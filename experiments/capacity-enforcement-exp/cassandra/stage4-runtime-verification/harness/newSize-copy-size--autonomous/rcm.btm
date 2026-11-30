@@ -1,0 +1,15 @@
+RULE o145 RefCountedMemory.copy
+CLASS org.apache.cassandra.cache.RefCountedMemory
+METHOD copy(long)
+AT ENTRY
+IF true
+DO traceln("O145 RCM.copy newSize=" + $1)
+ENDRULE
+
+RULE o145 RefCountedMemory alloc
+CLASS org.apache.cassandra.cache.RefCountedMemory
+METHOD <init>(long)
+AT EXIT
+IF true
+DO traceln("O145 RCM.alloc " + $1)
+ENDRULE

@@ -1,0 +1,52 @@
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/emulab-node1--bs   39G   21G   16G  57% /mydata
+Linux node1.jason92-326377.misconfiguration-pg0.utah.cloudlab.us 5.15.0-191-generic #201-Ubuntu SMP Fri Aug 7 18:37:36 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode)
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
++ [2026-11-30T01:28:45Z] git describe --tags
+cassandra-5.0.9
+  rc=0
++ [2026-11-30T01:28:45Z] sed -i s/^JMX_PORT="7199"/JMX_PORT="17199"/ conf/cassandra-env.sh
+  rc=0
+235:JMX_PORT="17199"
++ [2026-11-30T01:28:45Z] cp conf/cassandra.yaml /mydata/jingsong-cass-s4/o70/cassandra.yaml.pristine
+  rc=0
++ [2026-11-30T01:28:45Z] cp /mydata/jingsong-cass-s4/o70/harness/AllocatorRefCountTest.java test/unit/org/apache/cassandra/transport/
+  rc=0
++ [2026-11-30T01:28:45Z] javac -d /mydata/jingsong-cass-s4/o70/poll /mydata/jingsong-cass-s4/o70/harness/JmxPoll.java
+  rc=0
++ [2026-11-30T01:28:47Z] ls -l /mydata/jingsong-cass-s4/o70/src/build/lib/jars/byteman-4.0.20.jar
+-rw-r--r-- 1 jason92 misconfiguration 851761 Nov 16 19:17 /mydata/jingsong-cass-s4/o70/src/build/lib/jars/byteman-4.0.20.jar
+  rc=0
++ Byteman TestScript parse/type check of slow.btm
+Checking rule slow large native requests against class org.apache.cassandra.transport.Dispatcher
+Parsed rule "slow large native requests" for class org.apache.cassandra.transport.Dispatcher
+Type checked rule "slow large native requests"
+
+TestScript: no errors
++ python3 gen.py compile check
+ok
++ yamledit dry run
+
+# ---- stage-4 o70 (B3a, S4-A1) ----
+cluster_name: s4crl
+data_file_directories: [/mydata/jingsong-cass-s4/o70/run/data]
+commitlog_directory: /mydata/jingsong-cass-s4/o70/run/commitlog
+saved_caches_directory: /mydata/jingsong-cass-s4/o70/run/saved_caches
+hints_directory: /mydata/jingsong-cass-s4/o70/run/hints
+cdc_raw_directory: /mydata/jingsong-cass-s4/o70/run/cdc
+listen_address: 127.0.0.1
+rpc_address: 127.0.0.1
+storage_port: 17000
+native_transport_port: 19042
+seed_provider: [{class_name: org.apache.cassandra.locator.SimpleSeedProvider, parameters: [{seeds: "127.0.0.1:17000"}]}]
+native_transport_max_threads: 1
+native_transport_timeout: 120s
+native_transport_max_request_data_in_flight_per_ip: 64MiB
+native_transport_max_request_data_in_flight: 1GiB
+yaml parses; per_ip= 64MiB G= 1GiB seeds= [{'class_name': 'org.apache.cassandra.locator.SimpleSeedProvider', 'parameters': [{'seeds': '127.0.0.1:17000'}]}]
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/emulab-node1--bs   39G   21G   16G  57% /mydata
+PREP-DONE

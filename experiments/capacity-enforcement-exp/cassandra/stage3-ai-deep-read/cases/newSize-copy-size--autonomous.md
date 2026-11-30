@@ -19,6 +19,7 @@
 - **How it is set:** it cannot be set by an operator (no yaml key, `-D` property or JMX attribute). The tree contains no caller at all (see A3), so in 5.0.9 it is never set by code either.
 - **Restart:** not applicable.
 - **The other operand:** `size()` (`Memory.java:220-224`) is the size of the source region. That size is fixed when the source is created, in production only at `SerializingCache.java:100` with `serializedSize`.
+  > **Amendment 2026-11-29 (stage-4 audit, citation only).** `Memory.size()` is at `Memory.java:230-234`, not `:220-224` (the same applies to the B2d citation). Nothing else changes.
 
 **A2. What it caps.**
 - **Resource:** off-heap native memory. `RefCountedMemory` extends `Memory`, whose constructor calls `MemoryUtil.allocate(size)` → `Native.malloc` (`Memory.java:59-70`, `MemoryUtil.java:81-84`).
@@ -81,6 +82,8 @@ No git history was available in the source copy, so none was consulted.
   The `build-test` target pulls test deps, including Byteman 4.0.20 / BMUnit (`.build/parent-pom-template.xml:40`, `.build/cassandra-deps-template.xml:336-349`).
 - **Test source:** `/mydata/o145/cassandra/test/unit/org/apache/cassandra/cache/RefCountedMemoryCopyO145Test.java` (code in B2e).
 - **JVM:** default `ant testsome` JVM options. Set the environment variable `MALLOC_MMAP_THRESHOLD_=131072` for the run. Fixing the threshold turns off glibc's dynamic threshold, so every allocation ≥ 128 KiB is its own `mmap`, committed lazily and returned at free, which makes RSS deltas exact. The forked JUnit JVM inherits the environment.
+
+> **Amendment 2026-11-29 (stage-4 audit, A-1: host and paths; applies to B2a-B2e, B3a-B3e and B4).** The run node is the Utah m400 `ms0625` (aarch64, JDK 11.0.33, Ant 1.10.12, 27 GB free on `/mydata`, 61 GiB available RAM, `vm.overcommit_memory` = 0), per `cassandra/stage4-runtime-verification/environment.md`. Every `/mydata/o145` in B2, B3 and B4 reads `/mydata/jingsong-cass-s4/o145` (written `$W` below), and the build copy `/mydata/o145/cassandra` reads `$W/src`. The copy is made as environment.md prescribes for this node, not from `~/cassandra-5.0.9`: `cp -a /mydata/s4/cassandra-base $W/src` (build output only), then `rsync -a --exclude /build/` of the repository's `systems/cassandra/source/` (cassandra-5.0.9, `git status` clean, repo commit `20a31663b`) over it, then `ant -Dno-checkstyle=true jar build-test`. Commands, values, predictions and readings tables are unchanged.
 
 **B2b. Knobs.**
 - **Main knob:** `newSize` passed to `copy`. The source region is fixed at `S` = 128 MiB. Values, chosen to straddle `S` and then go far past it and past physical memory:
@@ -236,6 +239,7 @@ No git history was available in the source copy, so none was consulted.
    MALLOC_MMAP_THRESHOLD_=131072 ant testsome -Dtest.name=org.apache.cassandra.cache.RefCountedMemoryCopyO145Test
    grep -o 'O145 [^<]*' build/test/output/TEST-org.apache.cassandra.cache.RefCountedMemoryCopyO145Test.xml
    ```
+   > **Amendment 2026-11-29 (stage-4 runbook defect 1, found at the step-1 instrument check, before unit run 1).** In this build the test JVM's `System.out` goes to the test log, not to the JUnit XML (the XML holds only the `testcase` lines): read the `O145 ` lines with `grep -o 'O145 .*' build/test/logs/_jdk11/TEST-org.apache.cassandra.cache.RefCountedMemoryCopyO145Test.log` (the same applies to the B2d "Output" line). Pass/fail is still read from the XML. Predictions and readings tables are unchanged.
 5. Check nothing is left: `pgrep -f RefCountedMemoryCopyO145Test` should be empty.
 
 **B2f. Predictions** (stated before any run).
@@ -308,6 +312,8 @@ Static check (step 3): counts are 0, 0 and ≥ 3 (the three `SafeMemory.copy` si
   disk_access_mode: standard
   ```
   Edit these keys in place rather than appending duplicates. The non-default ports avoid other users of this machine. `file_cache_size: 32MiB` and `disk_access_mode: standard` keep the chunk cache and mmapped reads out of the reading.
+  > **Amendment 2026-11-29 (stage-4 audit, A-2: how to edit).** Most of these keys are commented out in the shipped `conf/cassandra.yaml` (`hints_directory`, `data_file_directories`, `commitlog_directory`, `cdc_raw_directory`, `disk_access_mode`, `row_cache_class_name`, `saved_caches_directory`, `file_cache_size`). An uncommented key is replaced in place; a key that is only commented is added once, uncommented; the seed list is changed by editing the existing `- seeds:` line inside `seed_provider`. The edited file is checked by loading it as YAML and comparing each key with this list before the node starts.
+  > **Amendment 2026-11-29 (stage-4 audit, A-3: stress build).** `ant stress-build` is not a separate step: `build-test` depends on it (`build.xml:1017`, `:577`), so the B2a build already gives `tools/bin/cassandra-stress`.
 - **JMX port:** edit the copied `conf/cassandra-env.sh` with `sed -i 's/^JMX_PORT="7199"/JMX_PORT="17199"/'`.
 - **Heap:** `MAX_HEAP_SIZE=2G HEAP_NEWSIZE=400M`. `-XX:+AlwaysPreTouch` is already on (`conf/jvm-server.options:128`), so the heap contributes a constant to RSS.
 - **Byteman agent:** `JVM_EXTRA_OPTS="-javaagent:$BM=script:/mydata/o145/rcm.btm"` (`conf/cassandra-env.sh:307`), with `/mydata/o145/rcm.btm` containing:
@@ -385,6 +391,7 @@ Static check (step 3): counts are 0, 0 and ≥ 3 (the three `SafeMemory.copy` si
      bin/cassandra -f -p /mydata/o145/run-$C/pid > /mydata/o145/run-$C/stdout.log 2>&1 &
    ```
    Wait until `bin/nodetool -p 17199 status` shows `UN`. Then set `PID=$(cat /mydata/o145/run-$C/pid)`, start the RSS sampler (B3d) in the background, and record the baseline `RssAnon`.
+   > **Amendment 2026-11-29 (stage-4 runbook defect 2, found in cluster run 1, attempt 1, C = 0, before any cluster reading was used).** With `-f`, `bin/cassandra` `exec`s the JVM in the foreground and writes no pid file (`bin/cassandra:193-198`; only the background branch writes it, `:204`, `:208`), and the daemon does not write it either, so `$(cat …/pid)` is empty and the sampler never runs. Take `PID=$!` of the backgrounded `bin/cassandra -f` (it is the JVM itself, because of the `exec`), write it to `/mydata/o145/run-$C/pid`, and check that `/proc/$PID/cmdline` names `CassandraDaemon`. The cluster tier restarts from C = 0. Predictions and readings tables are unchanged.
 3. Check the log: `grep -i 'Initializing row cache' logs/system.log` should show capacity `C`.
 4. Insert:
    ```
@@ -435,6 +442,7 @@ Static check (step 3): counts are 0, 0 and ≥ 3 (the three `SafeMemory.copy` si
 - **Processes:** the unit tier's JUnit fork exits with Ant. In the cluster tier, stop the node with `drain` + `kill`, kill the RSS sampler loop and any `cassandra-stress` JVMs. Verify with `pgrep -af 'o145|CassandraDaemon|cassandra-stress'` that none of this run's processes remain.
 - **Ports:** 17145, 19145 and 17199 are used to avoid colliding with other nodes on the machine.
 - **Cleanup:** `rm -rf /mydata/o145/node /mydata/o145/run-*`. Remove `/mydata/o145/cassandra` when stage 4 is done.
+- > **Amendment 2026-11-29 (stage-4 audit, A-4: process check).** The leftover check uses `ps -eo pid,cmd | grep -E '[C]assandraDaemon|[c]assandra-stress|[R]efCountedMemoryCopyO145Test'` on the node (the stage-4 README's rule: `pgrep -f` inside an inline `ssh` string matches its own shell). Paths per A-1.
 
 ## C. Sources read
 
@@ -469,4 +477,10 @@ Static check (step 3): counts are 0, 0 and ≥ 3 (the three `SafeMemory.copy` si
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29, stage 4 run 1 (Jingsong; fresh stage-4 agent, Claude Opus 5.5 `claude-opus-5-5`), node `ms0625` (Utah m400, aarch64, Ubuntu 22.04.1, `5.15.0-191-generic`, JDK 11.0.33, Ant 1.10.12).** Results: `~/writeup-ext/out/o145/results.md` (outside the repo). Frozen version (after the audit's amendments, before any reading): sha256 `e86efeab06ff2d934d747ba638be99d3bfb958bec70a245f4529848023bde2e0`; with the two runbook-defect fixes: `d54f9709e5e9e04989edb93ecb8f5df5d896cc3abb36beacca77f9670c76ac86`. B1, B2f, B2g, B3f and B3g were never changed.
+
+- **Unit tier: Confirmed — does not cap** (B2g row 1 and row 4). `c.size()` = `n` for every granted `n` (16, 64, 128, 512, 4096 MiB) against a 128 MiB source; the copied prefix is `min(S, n)`; `VmRSS` after the full touch rose by `n` within 4.1 MiB (4096 MiB: +4091.9 MiB) and returned within 4 MiB after `unreference`. `n` = 0 → `AssertionError`; `n` = 1 TiB → malloc's `OutOfMemoryError`. No Cassandra-level refusal anywhere. Positive control: `SerializingCache` at C = 32 / 128 MiB held 31 / 127 entries (weighted 32,505,980 / 133,169,660 B), peak `dRss` 34.0 / 128.5 MiB (moved by 94.4 MiB), `copies` = 0 under a BMUnit rule shown by a known-answer check to count direct and bridge calls. Static bytecode scan of `build/classes`: 0 `RefCountedMemory.copy`, 0 `Memory.copy`, 3 `SafeMemory.copy` call sites.
+- **Cluster tier: Confirmed — does not cap** (B3g row 2). `RCM.copy` = 0 at `row_cache_size` 0, 64 and 512 MiB and after the runtime shrink 512 → 64 MiB, while `RCM.alloc` fired 323,521 / 448,308 times (9-byte sentinels and 65,598-byte partitions). Row Cache size 0 / 64 MiB (1,023 entries) / 511.98 MiB (8,184 entries), then 64 MiB after the shrink. `RssAnon` growth post-insert → second read: +21.2 / +82.3 / +563.0 MiB; the 512 MiB run sits 480.7 MiB above the 64 MiB run; after the shrink RSS did not grow (−10.8 MiB).
+- **Outcome class: true negative** (estimate `negative`, effect `does not cap`, both tiers Confirmed). Off-heap `RefCountedMemory` use follows `row_cache_size`; `newSize` never takes a value on a node.
+- **Runbook defects (fixed as dated amendments, predictions unchanged):** (1) the test JVM's `System.out` goes to `build/test/logs/_jdk11/TEST-<class>.log`, not the JUnit XML (found at the instrument check, before unit run 1); in that log each `printf` fragment is its own log line, so the `O145` lines are rejoined by `harness/summarize_unit.py`. (2) `bin/cassandra -f` writes no pid file; take `$!` of the launch (found in cluster attempt 1 at C = 0; the tier restarted from C = 0).
+- **For stage 3:** add a readings row for a blind Byteman rule (a vacuous `copies = 0`) with a known-answer control; the unit part-2 hard assert stops before the second C if it fails. The case is `not-a-case` (dead code); its "true negative" says only that an uncalled argument caps nothing.

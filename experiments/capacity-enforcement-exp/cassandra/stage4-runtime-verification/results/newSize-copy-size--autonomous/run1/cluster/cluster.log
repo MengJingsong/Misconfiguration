@@ -1,0 +1,158 @@
+=== cluster.sh start Sun Nov 29 18:39:19 MST 2026 on node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 BM=/mydata/jingsong-cass-s4/o145/src/build/lib/jars/byteman-4.0.20.jar CS=0 64 512
+ulimit -n 100000
+235:JMX_PORT="17199"
+===== C=0 start Sun Nov 29 18:39:19 MST 2026
++ [1796002759049] rm -rf /mydata/jingsong-cass-s4/o145/node
+  rc=0
+YAML added=[] seeds=127.0.0.1:17145 bad={}
++ [1796002759633] start node C=0
+PID=995287 up after ~30 s
+SAMPLER=996421
+READING C=0 baseline 1796002817461 RssAnon:	 2528588 kB
+INFO  [MemtableFlushWriter:1] 2026-11-30T01:39:35,929 CacheService.java:143 - Initializing row cache with capacity of 0 MiBs
++ [1796002817470] insert
+  stress insert rc=0
+Op rate                   :      621 op/s  [insert: 621 op/s]
+Partition rate            :      621 pk/s  [insert: 621 pk/s]
+Total partitions          :     32,768 [insert: 32,768]
+Total errors              :          0 [insert: 0]
+Total operation time      : 00:00:52
++ [1796002897055] bin/nodetool -p 17199 flush o145
+  rc=0
+READING C=0 post-insert 1796002932000 RssAnon:	 2584500 kB
+READING C=0 post-insert Row Cache              : entries 0, size 0 bytes, capacity 0 bytes, 0 hits, 0 requests, NaN recent hit rate, 0 save period in seconds
++ [1796002936276] read pass 1
+  stress read1 rc=0
+Op rate                   :    1,992 op/s  [read1: 1,992 op/s]
+Partition rate            :    1,992 pk/s  [read1: 1,992 pk/s]
+Total partitions          :     65,536 [read1: 65,536]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:00:32
+READING C=0 read1 Row Cache              : entries 0, size 0 bytes, capacity 0 bytes, 0 hits, 0 requests, NaN recent hit rate, 0 save period in seconds
+READING C=0 read1 1796003000379 RssAnon:	 2604272 kB
++ [1796003000385] read pass 2
+  stress read2 rc=0
+Op rate                   :    2,376 op/s  [read1: 2,376 op/s]
+Partition rate            :    2,376 pk/s  [read1: 2,376 pk/s]
+Total partitions          :     65,536 [read1: 65,536]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:00:27
+READING C=0 read2 Row Cache              : entries 0, size 0 bytes, capacity 0 bytes, 0 hits, 0 requests, NaN recent hit rate, 0 save period in seconds
+READING C=0 read2 1796003054939 RssAnon:	 2606172 kB
+READING C=0 RCM.copy count 0
+READING C=0 RCM.alloc count 0 bytes 0
+BYTEMAN-ERRORS C=0 1
+INFO  [main] 2026-11-30T01:39:27,909 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=bin/../logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms2G, -Xmx2G, -XX:MaxDirectMemorySize=15872M, -XX:ParallelGCThreads=8, -XX:ConcGCThreads=8, -XX:CompileCommandFile=bin/../conf/hotspot_compiler, -javaagent:bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=bin/../logs/cassandra-1796002759-pid995287.hprof, -Dcassandra.jmx.local.port=17199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=bin/../lib/sigar-bin, -javaagent:/mydata/jingsong-cass-s4/o145/src/build/lib/jars/byteman-4.0.20.jar=script:/mydata/jingsong-cass-s4/o145/rcm.btm, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=bin/../logs, -Dcassandra.storagedir=bin/../data, -Dcassandra-pidfile=/mydata/jingsong-cass-s4/o145/run-0/pid, -Dcassandra-foreground=yes]
++ [1796003054965] bin/nodetool -p 17199 drain
+  rc=0
+LEFTOVER C=0: 0
+2.4G	/mydata/jingsong-cass-s4/o145/node
+===== C=0 done Sun Nov 29 18:44:25 MST 2026
+===== C=64 start Sun Nov 29 18:44:25 MST 2026
++ [1796003065081] rm -rf /mydata/jingsong-cass-s4/o145/node
+  rc=0
+YAML added=[] seeds=127.0.0.1:17145 bad={}
++ [1796003066736] start node C=64
+PID=998464 up after ~30 s
+SAMPLER=999394
+READING C=64 baseline 1796003124146 RssAnon:	 2531588 kB
+INFO  [MemtableFlushWriter:1] 2026-11-30T01:44:42,830 CacheService.java:143 - Initializing row cache with capacity of 64 MiBs
++ [1796003124156] insert
+  stress insert rc=0
+Op rate                   :      612 op/s  [insert: 612 op/s]
+Partition rate            :      612 pk/s  [insert: 612 pk/s]
+Total partitions          :     32,768 [insert: 32,768]
+Total errors              :          0 [insert: 0]
+Total operation time      : 00:00:53
++ [1796003203769] bin/nodetool -p 17199 flush o145
+  rc=0
+READING C=64 post-insert 1796003238995 RssAnon:	 2590984 kB
+READING C=64 post-insert Row Cache              : entries 0, size 0 bytes, capacity 64 MiB, 0 hits, 0 requests, NaN recent hit rate, 0 save period in seconds
++ [1796003243256] read pass 1
+  stress read1 rc=0
+Op rate                   :    1,935 op/s  [read1: 1,935 op/s]
+Partition rate            :    1,935 pk/s  [read1: 1,935 pk/s]
+Total partitions          :     65,536 [read1: 65,536]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:00:33
+READING C=64 read1 Row Cache              : entries 1023, size 64 MiB, capacity 64 MiB, 1124 hits, 81920 requests, 0.014 recent hit rate, 0 save period in seconds
+READING C=64 read1 1796003311274 RssAnon:	 2666360 kB
++ [1796003311280] read pass 2
+  stress read2 rc=0
+Op rate                   :    2,242 op/s  [read1: 2,242 op/s]
+Partition rate            :    2,242 pk/s  [read1: 2,242 pk/s]
+Total partitions          :     65,536 [read1: 65,536]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:00:29
+READING C=64 read2 Row Cache              : entries 1023, size 64 MiB, capacity 64 MiB, 1999 hits, 163840 requests, 0.012 recent hit rate, 0 save period in seconds
+READING C=64 read2 1796003369719 RssAnon:	 2675292 kB
+READING C=64 RCM.copy count 0
+READING C=64 RCM.alloc count 323521 bytes 10607341205
+BYTEMAN-ERRORS C=64 1
+INFO  [main] 2026-11-30T01:44:34,696 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=bin/../logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms2G, -Xmx2G, -XX:MaxDirectMemorySize=15872M, -XX:ParallelGCThreads=8, -XX:ConcGCThreads=8, -XX:CompileCommandFile=bin/../conf/hotspot_compiler, -javaagent:bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=bin/../logs/cassandra-1796003066-pid998464.hprof, -Dcassandra.jmx.local.port=17199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=bin/../lib/sigar-bin, -javaagent:/mydata/jingsong-cass-s4/o145/src/build/lib/jars/byteman-4.0.20.jar=script:/mydata/jingsong-cass-s4/o145/rcm.btm, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=bin/../logs, -Dcassandra.storagedir=bin/../data, -Dcassandra-pidfile=/mydata/jingsong-cass-s4/o145/run-64/pid, -Dcassandra-foreground=yes]
++ [1796003370258] bin/nodetool -p 17199 drain
+  rc=0
+LEFTOVER C=64: 0
+2.4G	/mydata/jingsong-cass-s4/o145/node
+===== C=64 done Sun Nov 29 18:49:40 MST 2026
+===== C=512 start Sun Nov 29 18:49:40 MST 2026
++ [1796003380382] rm -rf /mydata/jingsong-cass-s4/o145/node
+  rc=0
+YAML added=[] seeds=127.0.0.1:17145 bad={}
++ [1796003382030] start node C=512
+PID=1001140 up after ~30 s
+SAMPLER=1002076
+READING C=512 baseline 1796003439514 RssAnon:	 2525656 kB
+INFO  [MemtableFlushWriter:1] 2026-11-30T01:49:58,480 CacheService.java:143 - Initializing row cache with capacity of 512 MiBs
++ [1796003439524] insert
+  stress insert rc=0
+Op rate                   :      600 op/s  [insert: 600 op/s]
+Partition rate            :      600 pk/s  [insert: 600 pk/s]
+Total partitions          :     32,768 [insert: 32,768]
+Total errors              :          0 [insert: 0]
+Total operation time      : 00:00:54
++ [1796003519882] bin/nodetool -p 17199 flush o145
+  rc=0
+READING C=512 post-insert 1796003554978 RssAnon:	 2586732 kB
+READING C=512 post-insert Row Cache              : entries 0, size 0 bytes, capacity 512 MiB, 0 hits, 0 requests, NaN recent hit rate, 0 save period in seconds
++ [1796003559217] read pass 1
+  stress read1 rc=0
+Op rate                   :    1,822 op/s  [read1: 1,822 op/s]
+Partition rate            :    1,822 pk/s  [read1: 1,822 pk/s]
+Total partitions          :     65,536 [read1: 65,536]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:00:35
+READING C=512 read1 Row Cache              : entries 8184, size 511.98 MiB, capacity 512 MiB, 5551 hits, 81920 requests, 0.068 recent hit rate, 0 save period in seconds
+READING C=512 read1 1796003629352 RssAnon:	 3152644 kB
++ [1796003629359] read pass 2
+  stress read2 rc=0
+Op rate                   :    2,075 op/s  [read1: 2,075 op/s]
+Partition rate            :    2,075 pk/s  [read1: 2,075 pk/s]
+Total partitions          :     65,536 [read1: 65,536]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:00:31
+READING C=512 read2 Row Cache              : entries 8184, size 511.98 MiB, capacity 512 MiB, 19288 hits, 163840 requests, 0.118 recent hit rate, 0 save period in seconds
+READING C=512 read2 1796003688973 RssAnon:	 3163244 kB
++ [1796003688979] bin/nodetool -p 17199 setcachecapacity 100 64 50
+  rc=0
+READING C=512 after-shrink Row Cache              : entries 1023, size 64 MiB, capacity 64 MiB, 19288 hits, 163840 requests, 0.118 recent hit rate, 0 save period in seconds
+READING C=512 after-shrink 1796003696624 RssAnon:	 3163308 kB
++ [1796003696630] read pass 3 (after shrink)
+  stress read3 rc=0
+Op rate                   :    2,239 op/s  [read1: 2,239 op/s]
+Partition rate            :    2,239 pk/s  [read1: 2,239 pk/s]
+Total partitions          :     65,536 [read1: 65,536]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:00:29
+READING C=512 read3 Row Cache              : entries 1023, size 64 MiB, capacity 64 MiB, 21465 hits, 245760 requests, 0.087 recent hit rate, 0 save period in seconds
+READING C=512 read3 1796003752639 RssAnon:	 3152148 kB
+READING C=512 RCM.copy count 0
+READING C=512 RCM.alloc count 448308 bytes 14696823423
+BYTEMAN-ERRORS C=512 1
+INFO  [main] 2026-11-30T01:49:50,067 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=bin/../logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms2G, -Xmx2G, -XX:MaxDirectMemorySize=15872M, -XX:ParallelGCThreads=8, -XX:ConcGCThreads=8, -XX:CompileCommandFile=bin/../conf/hotspot_compiler, -javaagent:bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=bin/../logs/cassandra-1796003382-pid1001140.hprof, -Dcassandra.jmx.local.port=17199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=bin/../lib/sigar-bin, -javaagent:/mydata/jingsong-cass-s4/o145/src/build/lib/jars/byteman-4.0.20.jar=script:/mydata/jingsong-cass-s4/o145/rcm.btm, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=bin/../logs, -Dcassandra.storagedir=bin/../data, -Dcassandra-pidfile=/mydata/jingsong-cass-s4/o145/run-512/pid, -Dcassandra-foreground=yes]
++ [1796003753420] bin/nodetool -p 17199 drain
+  rc=0
+LEFTOVER C=512: 0
+2.4G	/mydata/jingsong-cass-s4/o145/node
+===== C=512 done Sun Nov 29 18:56:04 MST 2026
+=== cluster.sh done Sun Nov 29 18:56:04 MST 2026

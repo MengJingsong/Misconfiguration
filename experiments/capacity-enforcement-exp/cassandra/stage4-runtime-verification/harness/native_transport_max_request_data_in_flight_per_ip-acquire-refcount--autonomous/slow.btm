@@ -1,0 +1,7 @@
+RULE slow large native requests
+CLASS org.apache.cassandra.transport.Dispatcher
+METHOD processRequest(io.netty.channel.Channel, org.apache.cassandra.transport.Message$Request, org.apache.cassandra.transport.Dispatcher$FlushItemConverter, java.lang.Object, org.apache.cassandra.transport.ClientResourceLimits$Overload, org.apache.cassandra.transport.Dispatcher$RequestTime)
+AT ENTRY
+IF $2.getSource() != null && $2.getSource().header.bodySizeInBytes > 65536
+DO Thread.sleep(500)
+ENDRULE

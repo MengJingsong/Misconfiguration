@@ -826,3 +826,137 @@ Full agent output: stage-5 guided draft of order 64 (filed 2026-11-29 from the s
 sorted() (CQLSSTableWriter.java:606-610, :739) bypasses the buffer and queue; rows of a partition accumulate until the key changes (SSTableSimpleWriter.java:74-89) with no size check; the buffer size is ignored (Javadoc :602), maxSSTableSizeInMiB defaults to -1 in sorted mode (:679) and is only an on-disk check between partitions (SSTableSimpleWriter.java:103-106). One wide partition of P serialized bytes holds ~k*P heap: ~1.5 GiB for a 1 GiB partition of 1 KiB cells, ~1-1.7 GiB for 100 MiB of tiny rows, against a 1 GiB-class client heap.
 
 Full agent output: stage-5 guided draft of order 64 (filed 2026-11-29 from the stopped 2026-11-25 node session).
+
+## OC-650
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** V4 request Envelope body (retained slice of Envelope.Decoder's cumulation buffer) on the throw-on-overload discard path
+
+PreV5Handlers.discardAndThrow (PreV5Handlers.java:240-253, called at 157-160 and 166-173) throws OverloadedException without request.getSource().release(); the body is a retained slice of the ByteToMessageDecoder cumulation (Envelope.java:448-449); SimpleChannelInboundHandler auto-release does nothing because Message is not ReferenceCounted (Message.java:48); not charged to any limit, never returned to the Netty pool. Stage 4 logged two Netty LEAK reports for a cumulation buffer. Each rejected request leaks at least its body (up to 16 MiB frame); ~1000 rejected 1 MiB requests from one THROW_ON_OVERLOAD client leak about 1 GiB direct, building up until a direct OOM (MaxDirectMemorySize = Xmx).
+
+**Row text (agent output):**
+
+**V4 throw-on-overload discard never releases the request body (direct-memory leak).** V4 `Envelope.Decoder` gives each request a *retained slice of the decoder's cumulation buffer* as its body. On the normal path that body is released after flush. But when a request is rejected with `OverloadedException` (bytes in flight over the per-IP or global limit, or the QUEUE_TIME/REQUESTS paths), `discardAndThrow` builds the exception and throws, and nothing calls `request.getSource().release()`. `LegacyDispatchHandler` is a `SimpleChannelInboundHandler<Message.Request>`, and its auto-release does nothing because `Message` is not reference-counted. `ExceptionHandler` only writes the error frame. Compare: the decode-error path does release (`source.release()`), and V5 handles the same rejection by skipping the bytes in its own buffer. No limit counts the leaked buffer: `tryAllocate` failed, so nothing was charged, and the bytes are never returned to Netty's pool. Stage 4 saw this: two runs logged Netty `LEAK: ByteBuf.release() was not called` for a `ByteToMessageDecoder` cumulation buffer, and every run used throw-on-overload with 16–161 rejections. Stage 4 guessed "connection killed mid-frame", but this discard path fits the evidence. **Size:** each rejected request permanently loses at least its body (up to 16 MiB, the default `native_transport_max_frame_size`), and more when the slice pins a larger cumulation. One client that sends `THROW_ON_OVERLOAD=1` and keeps pipelining 1 MiB requests past the default per-IP budget (`Xmx/40`) gets thousands of rejections. 1 000 rejections × 1 MiB ≈ 1 GiB of leaked direct memory. It builds up over time and across connections until a direct-memory OOM (`MaxDirectMemorySize` defaults to `-Xmx`).
+
+**Where:** `transport/Envelope.java:448-449` (retained slice); `transport/PreV5Handlers.java:157-160`, `:166-173`, `:240-253` (throws at 252 without releasing); `:56` (`SimpleChannelInboundHandler`); `:104-106` (release on the normal path only); `:293` (release on the decode-error path); `transport/Message.java:48` (not `ReferenceCounted`); `transport/messages/StartupMessage.java:111`; contrast with V5 `transport/CQLMessageHandler.java:274-289`
+
+Full agent output: stage-5 autonomous draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-651
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** V4 admitted request (direct Envelope body + heap copy of bound values) force-allocated per connection in pause mode
+
+PreV5Handlers.java:177-187 force-allocates past both per-IP and global limits and only pauses that connection; :127 unpauses when the connection's own in-flight bytes reach 0 even while global is over; connections unlimited by default (Config.java:289-290); V4 message up to 16 MiB frame (Envelope.java:197, Config.java:285); heap copy at CBUtil.java:480; executor queue unbounded (Config.java:1394). n_conn x ~15 MiB direct + same on heap beyond G = Xmx/10: 64 connections at -Xmx2G hold about 1 GiB direct + 1 GiB heap.
+
+**Row text (agent output):**
+
+**V4 default (pause) mode admits one more message per connection past both limits, and connections are unlimited.** Without throw-on-overload, a request that fails `tryAllocate` is force-allocated (`allocate`) and still dispatched. Only that one connection is paused, and it is unpaused as soon as *its own* bytes in flight reach 0, even while the global counter is still over (`channelPayloadBytesInFlight == 0 \
+
+**Where:** \| …`). Then it admits the next message the same way. So every connection keeps about one message in flight above `native_transport_max_request_data_in_flight` (G = `Xmx/10`) and the per-IP limit. `native_transport_max_concurrent_connections` and `_per_ip` default to −1 (unlimited). A V4 message can be up to the 16 MiB frame limit. Each admitted message holds its direct body and also a heap copy of every bound value, made at decode (`ByteBuffer.wrap(readRawBytes)`). The executor queue is unbounded at the default `native_transport_queue_max_item_age_threshold = Double.MAX_VALUE`. **Size:** n_conn × ~15 MiB direct, plus about the same on heap, beyond G. At `-Xmx2G` (stage-4 node: G = 205 MiB), 64 connections each sending ~15 MiB inserts hold ≈ 1 GiB direct and ≈ 1 GiB heap. At `-Xmx8G`, ~300 connections hold ≈ 4.5 GiB of each. | `transport/PreV5Handlers.java:177-187` (force-allocate + pause), `:127` (unpause condition), `:166-173`; `transport/Envelope.java:197`, `:426-437` (16 MiB frame limit only); `config/Config.java:285`, `:289-290`, `:1394`; `conf/cassandra.yaml:1044-1052`; `transport/CBUtil.java:480` (heap copy)
+
+Full agent output: stage-5 autonomous draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-652
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Netty ChannelOutboundBuffer of encoded CQL responses (pooled direct) per client connection
+
+Request bytes are released when the response is written, not when it is sent (Flusher.java:248-250 -> PreV5Handlers.java:104-110; CQLMessageHandler.java:500-505); nothing under transport/ checks Channel.isWritable (watermark only set at PipelineConfigurator.java:139), so a client that pipelines large-result requests and does not read grows the outbound buffer without bound while the in-flight counters stay near 0. 10 000 SELECTs of a 1 MiB row queue about 10 GiB direct on one connection.
+
+**Row text (agent output):**
+
+**Response bytes are not bounded by any limit, and the request budget is returned before the response leaves.** The request's in-flight bytes are released when the Flusher has *written* the response to the channel (`item.release()` after `flushWrittenChannels`), not when the client has received it. Nothing in the native transport checks `Channel.isWritable()`: the 8/32 KiB write watermark is set but never read, and no handler pauses reads on writability. So a client that pipelines requests with large results (V4 or V5) and does not read its socket makes Netty's `ChannelOutboundBuffer` grow without bound in pooled direct memory. Meanwhile the per-IP and global counters show almost 0, because requests are small and released at once. **Size:** response size × number of requests sent. For example, 10 000 `SELECT`s of a 1 MiB row (~1 MiB of requests in total) queue ≈ 10 GiB of encoded responses for one connection. A single V4 connection can have up to 32 768 stream IDs in flight. This exceeds the default direct-memory limit (= `-Xmx`), so the result is an OOM.
+
+**Where:** `transport/Flusher.java:139-143` (unframed write), `:201-206`, `:226-253` (release after flush, line 248-250); `transport/PreV5Handlers.java:91-110`; `transport/CQLMessageHandler.java:500-505`; `transport/PipelineConfigurator.java:134-139` (watermark set; no `isWritable` use anywhere under `transport/`)
+
+Full agent output: stage-5 autonomous draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-653
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** V5 per-connection receive queue (native_transport_receive_queue_capacity, 1 MiB) outside the per-IP and global reserves
+
+AbstractMessageHandler.acquireCapacity charges reserves only above queueCapacity (AbstractMessageHandler.java:411-423); default 1 MiB per connection (Config.java:302), connections unlimited (Config.java:289-290); each byte also has a heap copy (CBUtil.java:480). 2048 connections hold about 2 GiB direct + 2 GiB heap beyond G.
+
+**Row text (agent output):**
+
+**V5: each connection's receive-queue capacity sits outside the per-IP and global reserves, and connections are unlimited.** `acquireCapacity` charges the reserves only for bytes above the connection's own `queueCapacity` (`native_transport_receive_queue_capacity`, default 1 MiB). So each V5 connection can hold up to 1 MiB of admitted request bytes (direct, plus the heap copy of bound values) that neither limit sees. Connections default to unlimited. **Size:** n_conn × 1 MiB (×~2 with heap copies) on top of G. 2 048 connections from one or a few IPs hold ≈ 2 GiB direct plus ≈ 2 GiB heap. That is a reachable OOM at `-Xmx2G`–`-Xmx4G`.
+
+**Where:** `net/AbstractMessageHandler.java:411-423` (charged only above `queueCapacity`), `:425-459`; `config/Config.java:289-290`, `:302`; `transport/CBUtil.java:480`
+
+Full agent output: stage-5 autonomous draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-654
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** guided · **Patterns:** CP-14, CP-6
+
+**Summary:** V4 request Envelope body (retained slice of the Envelope.Decoder pooled cumulation buffer) of a request rejected under THROW_ON_OVERLOAD
+
+discardAndThrow (PreV5Handlers.java:157-160, 168-173) never releases request.getSource(); the only releases are at flush (PreV5Handlers.java:106) and on decode error (:293); SimpleChannelInboundHandler auto-release does nothing (Message.Request is not ReferenceCounted, Message.java:198); ExceptionHandler (PreV5Handlers.java:328-369) releases nothing. Each rejection permanently pins its cumulation buffer (Envelope.java:448-449; about 2 MiB for a 1 MiB body), uncounted and never reclaimed, until OutOfDirectMemoryError at the direct limit (half the heap by default, cassandra-env.sh:62,66,139-140,157-158): about 2,000 rejected 1 MiB requests at -Xmx8G (4 GiB direct). Any client can opt in (StartupMessage.java:111). Stage 4: NMT Other followed bytes received, not admitted; two LEAK reports for a ByteToMessageDecoder cumulation buffer.
+
+Full agent output: stage-5 guided draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-655
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** guided · **Patterns:** CP-1, CP-3, CP-8
+
+**Summary:** Admitted native request data: pooled cumulation buffers pinned by V4 body slices plus heap copies of bound values, counted only as bodySizeInBytes
+
+Counter charges bodySizeInBytes (PreV5Handlers.java:153,182); held = whole power-of-two cumulation buffer (Envelope.java:448-449, about 2x for bodies just over 2^n) + heap copy of each bound value (CBUtil.java:480 from QueryOptions.java:626). Stage 4: heap after GC 1.0-1.4x RequestsSize, direct about 2.3x received bytes, so about 3x counted. The confirmed reconnect bypass (ClientResourceLimits.java:167,174-178; release on channelInactive PreV5Handlers.java:256-258) lets one IP fill the global maxMemory/10 (DatabaseDescriptor.java:649-652). At -Xmx8G: 819 MiB counted is about 0.8-1.1 GiB heap + 1.6 GiB direct (40% of the 4 GiB default direct limit), on top of memtables and caches.
+
+Full agent output: stage-5 guided draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-656
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** guided · **Patterns:** CP-7, CP-8
+
+**Summary:** V5 per-connection receive queue (native_transport_receive_queue_capacity, 1 MiB) of decoded request messages
+
+acquireCapacity charges only the connection's queueSize up to 1 MiB (AbstractMessageHandler.java:419-423; Config.java:302); only the excess hits the endpoint/global reserves (:427-436). Connection caps default to -1 (Config.java:289-290) and the limiter is not installed (PipelineConfigurator.java:240-241). In-flight = global + C x 1 MiB: 2,000 connections add about 2 GiB unseen by the limits.
+
+Full agent output: stage-5 guided draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-657
+
+**Case file:** `native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous` (order 70) · **Agent:** guided · **Patterns:** CP-6, CP-7
+
+**Summary:** V4 request force-allocated past the limit in pause mode (one or more frames per connection, up to 16 MiB each)
+
+Without THROW_ON_OVERLOAD, a request failing tryAllocate is force-allocated and the channel paused (PreV5Handlers.java:182-187); frames already in the cumulation are admitted too. V4 frames up to native_transport_max_frame_size 16 MiB (Envelope.java:197,428; max_message_size not applied on V4). Connections uncapped (-1, PipelineConfigurator.java:240-241): 200 connections with 16 MiB writes add about 3.2 GiB direct + heap copies past the 10%-of-heap global limit (direct limit 4 GiB at -Xmx8G).
+
+Full agent output: stage-5 guided draft of order 70 (stage 4/5 run of 2026-11-29).
+
+## OC-658
+
+**Case file:** `newSize-copy-size--autonomous` (order 145) · **Agent:** guided · **Patterns:** CP-14, CP-3, CP-9, CP-10
+
+**Summary:** SerializingCache row-cache entries (RefCountedMemory, JNA malloc) removed by clear()/keyIterator().remove() on nodetool invalidaterowcache, TRUNCATE and DROP TABLE
+
+Caffeine removal cause EXPLICIT; listener frees only on cause.wasEvicted() (SerializingCache.java:54-58); clear() (:144-147) and keyIterator().remove() (:258-261, via CacheService.java:292-305, ColumnFamilyStore.java:723, 2436-2442, 2820) never unreference, so native memory is never freed (Memory.java:59-70, no cleaner) while its weight leaves row_cache_size accounting. Each warm+truncate cycle leaks up to row_cache_size outside -Xmx and MaxDirectMemorySize; e.g. 512 MiB x 10 cycles ~ 5 GiB RSS. Requires SerializingCacheProvider, row_cache_size > 0, rows_per_partition != NONE (shipped: OHC, 0 MiB, NONE).
+
+Full agent output: stage-5 guided draft of order 145 (stage 4/5 run of 2026-11-29).
+
+## OC-659
+
+**Case file:** `newSize-copy-size--autonomous` (order 145) · **Agent:** guided · **Patterns:** CP-12, CP-2, CP-11
+
+**Summary:** Row-cache miss materialization: CachedBTreePartition on heap (SinglePartitionReadCommand.java:604) plus one serializedSize malloc up to 2 GiB (SerializingCache.java:93-100)
+
+rows_per_partition ALL (or any positive on clusterless tables, :547-549) caches the whole partition; rows counted, not bytes; race losers (:561) also build it; Caffeine weighs only after the malloc and put (:175, :236), entries larger than the cache are allocated then evicted. One 500 MiB partition ~ 0.5-1 GiB heap + 0.5 GiB native per miss; 32 concurrent_reads on distinct wide partitions ~ 16-32 GiB heap. Requires row cache enabled (shipped off).
+
+Full agent output: stage-5 guided draft of order 145 (stage 4/5 run of 2026-11-29).
+
+## OC-660
+
+**Case file:** `newSize-copy-size--autonomous` (order 145) · **Agent:** guided · **Patterns:** CP-1, CP-8
+
+**Summary:** SerializingCache per-entry overhead not in the weight (RowCacheKey, Caffeine/CHM nodes, RefCountedMemory object, malloc header)
+
+Weigher = value.size() serialized bytes only (SerializingCache.java:67-75; RowCacheKey.java:34-63). ~150-190 B uncounted per entry, mostly heap; small partitions (~60-100 B) hold 2.5-4x the counted bytes: row_cache_size 1 GiB of ~100 B entries ~ 10.7 M entries ~ 1.6-2 GiB heap outside the cap. Requires row cache enabled (shipped off).
+
+Full agent output: stage-5 guided draft of order 145 (stage 4/5 run of 2026-11-29).

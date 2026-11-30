@@ -83,6 +83,8 @@
 - The test source goes in `$S4/src/test/unit/org/apache/cassandra/transport/AllocatorRefCountTest.java`. It must be in that package because `Allocator`, `acquire`, `tryAllocate`, `release` and `endpointUsing` are package-private or private.
 - JVM options: the `ant testsome` defaults (test `cassandra.yaml` from `test/conf`).
 
+> **S4-A1 (2026-11-29, stage-4 audit, before any reading). Node and paths (B2a, B3a, B4).** Run node `ms0640` (Utah m400, aarch64, 8 cores, 62 GiB, JDK 11.0.33, Ant 1.10.12). `$S4` = `/mydata/jingsong-cass-s4/o70` (local disk, not `/local/<you>/s4-crl`); `$S4/src` is a `cp -a` of the node's built tree `/mydata/s4/cassandra-base` (cassandra-5.0.9; `src/java`, `test/unit`, `test/conf` and `conf` md5-checked against the repo's `systems/cassandra/source/` at repo commit `20a31663b`: identical except the generated `conf/hotspot_compiler`), not an `rsync` of the shared tree; `ant realclean` is not run (it would discard the verified build), `ant jar build-test` runs incrementally. Byteman is `$S4/src/build/lib/jars/byteman-4.0.20.jar` (B3a's `build/test/lib/jars/` path does not exist). Every yaml path `/local/<you>/s4-crl/run/...` reads `$S4/run/...`. Leftover checks use `ps -u $(id -un) -o pid=,args= | awk` instead of `pgrep -f`. A run stops if `/mydata` has < 3 GiB free. `JVM_EXTRA_OPTS` is passed only to the `bin/cassandra` command.
+
 **B2b. Knobs.**
 - The per-IP limit is `L ∈ {600 B, 1 MiB, 64 MiB}`:
   - 600 B is the value `ClientResourceLimitsTest` uses.
@@ -138,6 +140,10 @@
 2. Run `cd $S4/src && ant testsome -Dtest.name=org.apache.cassandra.transport.AllocatorRefCountTest`.
 3. Read the results in `build/test/output/TEST-org.apache.cassandra.transport.AllocatorRefCountTest.xml`. Log each recorded value with `System.out.printf` so the XML carries the numbers.
 
+> **S4-A11 (2026-11-29, stage-4 run 1, runbook defect D1; B2f/B2g unchanged).** In this build `ant testsome` does not put the test's standard output in the XML (its `<system-out>` is absent); each `System.out` fragment is logged as one `INFO [main]` line in `build/test/logs/_jdk11/TEST-org.apache.cassandra.transport.AllocatorRefCountTest.log`. Step 3 reads that log (fragments joined in order, split at each `READ`/`CHECK` record: `harness/unit-reassemble.py`) and the XML only for pass/fail. The unit tier was restarted from its beginning after this fix.
+
+> **S4-A7 (2026-11-29, stage-4 audit, before any reading). Unit test details (B2c, B2e).** Each test records every observable with `System.out.printf` before any assertion and asserts at the end (a mismatch still leaves all readings in the XML), and always runs its cleanup. In `anchorKeepsCap`, generations 2 and 3 expect `tryAllocate(L) == INSUFFICIENT_ENDPOINT` (not B2c step 2's `SUCCESS`), have no in-generation `tryAllocate(1)` step, and the cleanup is `anchor.release(L)` then `anchor.release()`. In `globalStillBinds`, generation 2 has no `tryAllocate(1)` step and its cleanup releases `L/2`. `reconnectGenerations` runs k = 3 once per L and records after each generation g = 1, 2, 3 (these are B2f's rows k = 1, 2, 3).
+
 **B2f. Predictions** (for every L):
 
 | Test | k | `getCurrentGlobalUsage()` | `getCurrentIpUsage().getMax()` | identity |
@@ -149,6 +155,8 @@
 | globalStillBinds (G = 1.5L) | 2 | 1.5·L | — | `a_2 ≠ a_1` |
 
 `refCount` after `release()` of the last holder is -1, and `acquire()` on it returns false.
+
+> **S4-A2 (2026-11-29, stage-4 audit, before any reading). When `getCurrentIpUsage().getMax()` is read, and its tolerance (B2f; also B3f).** B2f's `getMax()` column is internally inconsistent as filed (k = 1 "≈ L" but k = 2, 3 "0 / empty", while every generation ends with `release()`). It is read twice per generation: (i) **live**, after step 3 (before `release()`), predicted ≈ L for every g; (ii) **after release**, after step 4, predicted 0 (empty snapshot) for every g. In `anchorKeepsCap` both readings are ≈ L (the anchor stays live). "≈ L" means within [0.8·L, 1.25·L] (the histogram reports bucket bounds that grow by ×1.2); in B3f "`ByIp.Max` ≤ L" means ≤ 1.25·L for the same reason. The other B2f cells are unchanged.
 
 **B2g. Readings.**
 
@@ -285,6 +293,10 @@
   - per-retired-allocator usage (it is out of the map, so use `RequestsSize − RequestsSizeByIpDistribution.Max`);
   - exact retained bytes per request inside Netty's arenas.
 
+> **S4-A3 (2026-11-29, stage-4 audit, before any reading). Sampling instruments (B3d).** On the m400 each `nodetool`/`jcmd` call starts a JVM (≈ 1–3 s), so five observables at 1 s cannot be sampled serially as written. `RequestsSize` (`Value`), `RequestsSizeByIpDistribution` (`Max`) and `ConnectedNativeClients` (`Value`, standing in for `clientstats`/`Connections` during a run) are read every 0.25 s by one JMX client JVM (`harness/JmxPoll.java`, the same MBeans and attributes as the `sjk mx` commands; it also logs heap used and the `direct` buffer pool, extras not used in any B3f relation). One `nodetool sjk mx` read of `RequestsSize` and of the two limits at baseline cross-checks the poller and the knob values. NMT `Other` committed (`jcmd VM.native_memory summary`) and `GC.heap_info` are sampled by two separate loops as fast as attach allows (≈ 1–2 s). "Wait until no connection from 127.0.0.1" (B3e 4.ii) uses the poller's `ConnectedNativeClients` (= 0, or 1 with the anchor), up to 2 s.
+
+> **S4-A4 (2026-11-29, stage-4 audit, before any reading). When "heap after GC at peak" is taken (B3d, B3f).** B3d takes the one `GC.run` at t ≈ 9.5 s, which is the predicted peak only for k = 3 (for k = 1 the peak is at t ≈ 0–1 s and 9.5 s is ≈ 18 drained messages later). In every run the `GC.run` + `GC.heap_info` pair is taken at **last generation start + 1.5 s** (k = 3: t ≈ 9.5 s, unchanged; k = 1: t ≈ 1.5 s). Baselines (heap after `GC.run`, NMT `Other`) are taken after the schema is created and before generation 1. "NMT `Other` peak − baseline" = the largest NMT sample in the run minus the baseline.
+
 **B3e. Procedure** (per run):
 1. Do the B3a yaml for this run's knobs, start the node, wait for `UN`, and create the schema (B3c). Check that `clientstats` shows **no** native connection.
 2. Record baselines: `RequestsSize` (expect 0), NMT `Other`, and heap after `GC.run`.
@@ -316,6 +328,8 @@ Run order: L = 64 MiB {k = 1, k = 3, anchor, global control}, then L = 32 MiB {k
 
 Client admits per generation: 63 (L = 64 MiB) / 31 (L = 32 MiB) without an anchor. In the anchor run, gens 2–3 admit only as many as gen 1 has drained (≈ 6–8 each).
 
+> **S4-A5 (2026-11-29, stage-4 audit, before any reading). Third knob value: the default (B3b, B3e, B3f).** The audit asks for ≥ 3 values including the default; B3 has 32 and 64 MiB only. **Run 7** is added after the six runs: the key `native_transport_max_request_data_in_flight_per_ip` left **unset** (default `maxMemory()/40`), G = 1 GiB, k = 3, no anchor. Its value Ld is read from JMX (`StorageService` `NativeTransportMaxConcurrentRequestsInBytesPerIp`) at baseline (expected 53 687 091 B at `-Xmx2G`, G1). Predictions by B3f's own relations: per-generation admits n = floor(Ld / 1 048 638) (= 51 at the expected Ld); `RequestsSize` peak **≥ 2·Ld**, expected ≈ (3n − 18) msg (≈ 135 MiB); `ByIp.Max` ≤ Ld (S4-A2 tolerance); NMT `Other` and heap after GC track `RequestsSize` (≥ 0.8 × its peak). Run 7 is read with the k = 3 rows of B3g.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -327,6 +341,12 @@ Client admits per generation: 63 (L = 64 MiB) / 31 (L = 32 MiB) without an ancho
 | Global control does not stop at ≤ 96 MiB, or k = 1 exceeds L | Positive control failed: the limits are not in effect (yaml not loaded or wrong port); not confirmed |
 | `clientstats` still lists gen g after the kill, or k = 3 admits < 63 in gens 2–3 | Limit never reset (channel not closed, or gen 1 drained too fast: check the Byteman sleep); not confirmed, so rerun with a longer sleep |
 
+> **S4-A6 (2026-11-29, stage-4 audit, before any reading). Missing outcome row (B3g).** Added row: **a k = 3 run without an anchor whose `RequestsSize` peak is > L + 1 msg but < 2·L, while generations 2–3 each admit the full per-generation count** (63 / 31 / n) → the per-IP counter did reset on reconnect (admits show it) but the frozen numeric prediction (≥ 2·L) was missed (drain faster than assumed): **Not confirmed (prediction missed)**; the overshoot is recorded. "Admitted" for a generation = N − (ERROR frames it received); OverloadedException replies arrive at once, so a killed generation's count is complete when it is killed.
+
+> **S4-A9 (2026-11-29, stage-4 audit, before any reading). Memory rising but below B3f's 0.8 relation (B3g).** B3g row 1 needs "memory rising with it", which B3f states as NMT `Other` peak − baseline **and** heap after GC at peak − baseline each ≥ 0.8 × the `RequestsSize` peak. A k = 3 run (no anchor) whose accounting overshoot holds (`RequestsSize` peak ≥ 2·L, `ByIp.Max` ≤ L) but where either memory column is below 0.8 × the `RequestsSize` peak while above the same column of the k = 1 run at that L is read with **row 3 (partial)**: the accounting overshoot is shown, the memory part of the prediction is missed; both numbers are recorded. Row 3 as filed (neither column above the k = 1 run) is unchanged.
+
+> **S4-A10 (2026-11-29, stage-4 audit, before any reading). Effect field for each B2g / B3g row (README "Verdict wording").** Fixed before any reading. Claim tested (B1): per-IP in-flight request data is **not** held to L across reconnect generations. Row 1 of B2g / B3g (Confirmed) → Effect `caps only on some paths (bypass)`: the same tier's controls (in-generation `tryAllocate(1)`, `anchorKeepsCap`; k = 1 and anchor runs) show the per-IP cap binding on the normal path, and the reconnect path is a bypass of it, bounded only by the global limit. Row 2 (Refuted) → `caps`. Rows 3–6 (mechanism mis-traced, positive control failed, partial, limit never reset) → `undetermined`. The README's outcome class counts a recorded bypass as `caps`, so a Confirmed file with this negative estimate is classed **false negative** by that rule; that mapping is the README's, not a reading.
+
 **B3h. Controls.**
 - The **anchor** run is the same workload with one idle connection from the IP. `refCount` then never reaches -1, so line 167 always returns true and the allocator is shared. It isolates the reconnect path.
 - The **global control** shows the same workload is capped where a limit does bind.
@@ -334,6 +354,8 @@ Client admits per generation: 63 (L = 64 MiB) / 31 (L = 32 MiB) without an ancho
 - Two L values show that the overshoot scales with L.
 - Throw-on-overload removes the pause-mode overshoot (A3 step 7b). V4 removes the V5 per-connection queue allowance (A3 step 7c).
 - Ensure no other native client (cqlsh, drivers) runs during a run: check `clientstats` at B3e step 1.
+
+> **S4-A8 (2026-11-29, stage-4 audit, before any reading). Procedure details (B3a, B3e).** Ports 17000/19042/17199 and Byteman's default listener port 9091 are checked free before each start and after each stop. Start = `bin/cassandra -p $S4/run/pid` then wait (≤ 300 s) for `nodetool status` `UN` and `nodetool statusbinary` `running`, failing at once if the JVM dies. The Byteman rule is parse-checked once with `org.jboss.byteman.check.TestScript` against the built classes. One driver script per run logs every command; the generation schedule is timed from t0 = gen 1 start (gens at t0, t0+4 s, t0+8 s; kills at +3 s). Drain wait: until the poller's `RequestsSize` = 0, at most 240 s. Stop: `kill` the pid, wait ≤ 90 s, then `kill -9`. The seven runs run in this order: L = 64 MiB {k = 1, k = 3, anchor, global control}, L = 32 MiB {k = 1, k = 3}, default L k = 3 (run 7). Data directories are emptied between runs; `$S4` keeps only logs at the end.
 
 **B4. Risks and cleanup.**
 - **Disk:** all node data, commitlog and hints live under `$S4/run` on local disk (≤ 2 GiB total over all runs). Clear it between runs (B3e step 7) and remove it with `rm -rf $S4` at the end.
@@ -370,4 +392,10 @@ Client admits per generation: 63 (L = 64 MiB) / 31 (L = 32 MiB) without an ancho
 
 ## D. Stage-4 feedback
 
-`none yet`
+**2026-11-29 — stage 4, run 1 (Jingsong, node `ms0640`, Utah m400, aarch64; results `results/native_transport_max_request_data_in_flight_per_ip-acquire-refcount--autonomous.md`).**
+- **Audit:** Ready after amendments S4-A1…S4-A10 (before any reading; frozen sha256 `3550c593…6b8a`); runbook fix S4-A11 (defect D1, B2e step 3 output location; unit tier restarted; sha256 `266f8926…47eb`).
+- **Unit tier: Confirmed** (B2g row 1) — effect `caps only on some paths (bypass)`. For L = 600 B, 1 MiB and 64 MiB, three generations that each release without returning bytes get three distinct allocators and global usage 1·L, 2·L, 3·L exactly; with an anchor the allocator is shared and usage stays at L; with G = 1.5·L the global limit stops generation 2 at 1.5·L.
+- **Cluster tier: Confirmed** (B3g row 1) — effect `caps only on some paths (bypass)`. k = 3 reconnect generations (V4, throw-on-overload, one slowed executor thread) held `RequestsSize` peaks of 173 msg = 2.70·L (L = 64 MiB), 79 msg = 2.47·L (32 MiB) and 137 msg = 2.68·L (default 51.2 MiB at `-Xmx2G`) while `RequestsSizeByIpDistribution.Max` stayed ≤ 1.16·L, each generation admitting the full 63 / 31 / 51; live heap after a full GC rose by 1.0–1.4 × the peak. Controls: k = 1 ≤ L; anchor run 63 msg ≤ L (generations 2–3 admitted 7 and 8); global control G = 96 MiB stopped at 95 MiB.
+- **Recorded misses (no B3g condition):** NMT `Other` rose by 560–576 MiB in every three-generation run, including the anchor and global-control runs, and by 192 MiB in each k = 1 run, so under this workload it follows bytes received, not admitted (the memory evidence is heap after GC); heap cells of the anchor (+16 MiB, one G1 region) and global-control (+1 MiB, memtable) rows; client admits 64 / 32 in three generation 1s; B3f's "(≤ 91 msg)" for the global control is 95 by floor(96 MiB / 1 048 638 B).
+- **Outcome class:** **false negative** by the README rule (a recorded bypass counts as `caps`; mapping fixed in S4-A10 before any reading), although the claim (B1) was confirmed at both tiers; the estimate line is not changed.
+- **Side observation:** two runs logged one Netty `LEAK: ByteBuf.release() was not called` (a `ByteToMessageDecoder` cumulation buffer, likely from a connection killed mid-frame); in-flight accounting still returned to 0.

@@ -1,0 +1,18 @@
+keyspace: o145
+keyspace_definition: CREATE KEYSPACE o145 WITH replication = {'class':'SimpleStrategy','replication_factor':1};
+table: blobs
+table_definition: |
+  CREATE TABLE blobs (pk bigint PRIMARY KEY, v blob)
+    WITH caching = {'keys':'ALL','rows_per_partition':'ALL'} AND compression = {'enabled':false}
+columnspec:
+  - name: pk
+    population: seq(1..32768)
+  - name: v
+    size: fixed(65536)
+insert:
+  partitions: fixed(1)
+  batchtype: UNLOGGED
+queries:
+  read1:
+    cql: select * from blobs where pk = ?
+    fields: samerow

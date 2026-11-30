@@ -1,0 +1,174 @@
+READ test=globalStillBinds L=600 G=900 start global=0
+READ test=globalStillBinds L=600 G=900 g1.tryAllocate(L)=SUCCESS g1.tryAllocate(1)=INSUFFICIENT_ENDPOINT distinct=true g2.tryAllocate(L)=INSUFFICIENT_GLOBAL g2.tryAllocate(L/2)=SUCCESS global=900 globalOverL=1.500
+READ test=globalStillBinds L=600 cleanup global=0
+CHECK PASS L=600 g1 outcomes
+CHECK PASS L=600 g2 new allocator
+CHECK PASS L=600 g2 global binds
+CHECK PASS L=600 global == 1.5LChanged native_max_transport_requests_in_bytes_per_ip from 600 to 1048576Changed native_max_transport_requests_in_bytes from 900 to 1572864
+READ test=globalStillBinds L=1048576 G=1572864 start global=0
+READ test=globalStillBinds L=1048576 G=1572864 g1.tryAllocate(L)=SUCCESS g1.tryAllocate(1)=INSUFFICIENT_ENDPOINT distinct=true g2.tryAllocate(L)=INSUFFICIENT_GLOBAL g2.tryAllocate(L/2)=SUCCESS global=1572864 globalOverL=1.500
+READ test=globalStillBinds L=1048576 cleanup global=0
+CHECK PASS L=1048576 g1 outcomes
+CHECK PASS L=1048576 g2 new allocator
+CHECK PASS L=1048576 g2 global binds
+CHECK PASS L=1048576 global == 1.5LChanged native_max_transport_requests_in_bytes_per_ip from 1048576 to 67108864Changed native_max_transport_requests_in_bytes from 1572864 to 100663296
+READ test=globalStillBinds L=67108864 G=100663296 start global=0
+READ test=globalStillBinds L=67108864 G=100663296 g1.tryAllocate(L)=SUCCESS g1.tryAllocate(1)=INSUFFICIENT_ENDPOINT distinct=true g2.tryAllocate(L)=INSUFFICIENT_GLOBAL g2.tryAllocate(L/2)=SUCCESS global=100663296 globalOverL=1.500
+READ test=globalStillBinds L=67108864 cleanup global=0
+CHECK PASS L=67108864 g1 outcomes
+CHECK PASS L=67108864 g2 new allocator
+CHECK PASS L=67108864 g2 global binds
+CHECK PASS L=67108864 global == 1.5LChanged native_max_transport_requests_in_bytes_per_ip from 67108864 to 3000000000Changed native_max_transport_requests_in_bytes from 100663296 to 5000000000Changed native_max_transport_requests_in_bytes_per_ip from 3000000000 to 600Changed native_max_transport_requests_in_bytes from 5000000000 to 6000
+READ test=sharingWhileLive L=600 start global=0Scheduling approximate time conversion task with an interval of 10000 millisecondsScheduling approximate time-check task with a precision of 2 milliseconds
+READ test=sharingWhileLive L=600 refAfterA=1 same=true refAfterB=2 a.tryAllocate(L)=SUCCESS b.tryAllocate(1)=INSUFFICIENT_ENDPOINT global=600 ipMaxLive=642
+READ test=sharingWhileLive L=600 refAfterBRelease=1 refEnd=-1 acquireRetired=false refAfterAcquire=-1 nextGetIsNew=true refNew=1 global=0
+CHECK PASS L=600 shared while live
+CHECK PASS L=600 one budget
+CHECK PASS L=600 retired: -1, acquire false
+CHECK PASS L=600 next get after retire is a new allocator
+CHECK PASS L=600 global back to 0Changed native_max_transport_requests_in_bytes_per_ip from 600 to 1048576Changed native_max_transport_requests_in_bytes from 6000 to 10485760
+READ test=sharingWhileLive L=1048576 start global=0
+READ test=sharingWhileLive L=1048576 refAfterA=1 same=true refAfterB=2 a.tryAllocate(L)=SUCCESS b.tryAllocate(1)=INSUFFICIENT_ENDPOINT global=1048576 ipMaxLive=1131752
+READ test=sharingWhileLive L=1048576 refAfterBRelease=1 refEnd=-1 acquireRetired=false refAfterAcquire=-1 nextGetIsNew=true refNew=1 global=0
+CHECK PASS L=1048576 shared while live
+CHECK PASS L=1048576 one budget
+CHECK PASS L=1048576 retired: -1, acquire false
+CHECK PASS L=1048576 next get after retire is a new allocator
+CHECK PASS L=1048576 global back to 0Changed native_max_transport_requests_in_bytes_per_ip from 1048576 to 67108864Changed native_max_transport_requests_in_bytes from 10485760 to 671088640
+READ test=sharingWhileLive L=67108864 start global=0
+READ test=sharingWhileLive L=67108864 refAfterA=1 same=true refAfterB=2 a.tryAllocate(L)=SUCCESS b.tryAllocate(1)=INSUFFICIENT_ENDPOINT global=67108864 ipMaxLive=74975550
+READ test=sharingWhileLive L=67108864 refAfterBRelease=1 refEnd=-1 acquireRetired=false refAfterAcquire=-1 nextGetIsNew=true refNew=1 global=0
+CHECK PASS L=67108864 shared while live
+CHECK PASS L=67108864 one budget
+CHECK PASS L=67108864 retired: -1, acquire false
+CHECK PASS L=67108864 next get after retire is a new allocator
+CHECK PASS L=67108864 global back to 0Changed native_max_transport_requests_in_bytes_per_ip from 67108864 to 3000000000Changed native_max_transport_requests_in_bytes from 671088640 to 5000000000Changed native_max_transport_requests_in_bytes_per_ip from 3000000000 to 600Changed native_max_transport_requests_in_bytes from 5000000000 to 6000
+READ test=reconnectGenerations L=600 start global=0
+READ test=reconnectGenerations L=600 g=1 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=600 ipMaxLive=642 refAfterRelease=-1 ipMaxAfterRelease=0 global=600 globalOverL=1.000 sumEndpointUsing=600 distinctFromEarlier=true
+CHECK PASS L=600 g=1 tryAllocate(L) SUCCESS
+CHECK PASS L=600 g=1 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=600 g=1 allocator distinct
+CHECK PASS L=600 g=1 global == g*L
+CHECK PASS L=600 g=1 ipMax live ~ L
+CHECK PASS L=600 g=1 ipMax after release 0
+CHECK PASS L=600 g=1 refCount -1 after release
+READ test=reconnectGenerations L=600 g=2 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=1200 ipMaxLive=642 refAfterRelease=-1 ipMaxAfterRelease=0 global=1200 globalOverL=2.000 sumEndpointUsing=1200 distinctFromEarlier=true
+CHECK PASS L=600 g=2 tryAllocate(L) SUCCESS
+CHECK PASS L=600 g=2 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=600 g=2 allocator distinct
+CHECK PASS L=600 g=2 global == g*L
+CHECK PASS L=600 g=2 ipMax live ~ L
+CHECK PASS L=600 g=2 ipMax after release 0
+CHECK PASS L=600 g=2 refCount -1 after release
+READ test=reconnectGenerations L=600 g=3 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=1800 ipMaxLive=642 refAfterRelease=-1 ipMaxAfterRelease=0 global=1800 globalOverL=3.000 sumEndpointUsing=1800 distinctFromEarlier=true
+CHECK PASS L=600 g=3 tryAllocate(L) SUCCESS
+CHECK PASS L=600 g=3 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=600 g=3 allocator distinct
+CHECK PASS L=600 g=3 global == g*L
+CHECK PASS L=600 g=3 ipMax live ~ L
+CHECK PASS L=600 g=3 ipMax after release 0
+CHECK PASS L=600 g=3 refCount -1 after release
+READ test=reconnectGenerations L=600 cleanup global=0Changed native_max_transport_requests_in_bytes_per_ip from 600 to 1048576Changed native_max_transport_requests_in_bytes from 6000 to 10485760
+READ test=reconnectGenerations L=1048576 start global=0
+READ test=reconnectGenerations L=1048576 g=1 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=1048576 ipMaxLive=1131752 refAfterRelease=-1 ipMaxAfterRelease=0 global=1048576 globalOverL=1.000 sumEndpointUsing=1048576 distinctFromEarlier=true
+CHECK PASS L=1048576 g=1 tryAllocate(L) SUCCESS
+CHECK PASS L=1048576 g=1 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=1048576 g=1 allocator distinct
+CHECK PASS L=1048576 g=1 global == g*L
+CHECK PASS L=1048576 g=1 ipMax live ~ L
+CHECK PASS L=1048576 g=1 ipMax after release 0
+CHECK PASS L=1048576 g=1 refCount -1 after release
+READ test=reconnectGenerations L=1048576 g=2 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=2097152 ipMaxLive=1131752 refAfterRelease=-1 ipMaxAfterRelease=0 global=2097152 globalOverL=2.000 sumEndpointUsing=2097152 distinctFromEarlier=true
+CHECK PASS L=1048576 g=2 tryAllocate(L) SUCCESS
+CHECK PASS L=1048576 g=2 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=1048576 g=2 allocator distinct
+CHECK PASS L=1048576 g=2 global == g*L
+CHECK PASS L=1048576 g=2 ipMax live ~ L
+CHECK PASS L=1048576 g=2 ipMax after release 0
+CHECK PASS L=1048576 g=2 refCount -1 after release
+READ test=reconnectGenerations L=1048576 g=3 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=3145728 ipMaxLive=1131752 refAfterRelease=-1 ipMaxAfterRelease=0 global=3145728 globalOverL=3.000 sumEndpointUsing=3145728 distinctFromEarlier=true
+CHECK PASS L=1048576 g=3 tryAllocate(L) SUCCESS
+CHECK PASS L=1048576 g=3 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=1048576 g=3 allocator distinct
+CHECK PASS L=1048576 g=3 global == g*L
+CHECK PASS L=1048576 g=3 ipMax live ~ L
+CHECK PASS L=1048576 g=3 ipMax after release 0
+CHECK PASS L=1048576 g=3 refCount -1 after release
+READ test=reconnectGenerations L=1048576 cleanup global=0Changed native_max_transport_requests_in_bytes_per_ip from 1048576 to 67108864Changed native_max_transport_requests_in_bytes from 10485760 to 671088640
+READ test=reconnectGenerations L=67108864 start global=0
+READ test=reconnectGenerations L=67108864 g=1 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=67108864 ipMaxLive=74975550 refAfterRelease=-1 ipMaxAfterRelease=0 global=67108864 globalOverL=1.000 sumEndpointUsing=67108864 distinctFromEarlier=true
+CHECK PASS L=67108864 g=1 tryAllocate(L) SUCCESS
+CHECK PASS L=67108864 g=1 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=67108864 g=1 allocator distinct
+CHECK PASS L=67108864 g=1 global == g*L
+CHECK PASS L=67108864 g=1 ipMax live ~ L
+CHECK PASS L=67108864 g=1 ipMax after release 0
+CHECK PASS L=67108864 g=1 refCount -1 after release
+READ test=reconnectGenerations L=67108864 g=2 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=134217728 ipMaxLive=74975550 refAfterRelease=-1 ipMaxAfterRelease=0 global=134217728 globalOverL=2.000 sumEndpointUsing=134217728 distinctFromEarlier=true
+CHECK PASS L=67108864 g=2 tryAllocate(L) SUCCESS
+CHECK PASS L=67108864 g=2 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=67108864 g=2 allocator distinct
+CHECK PASS L=67108864 g=2 global == g*L
+CHECK PASS L=67108864 g=2 ipMax live ~ L
+CHECK PASS L=67108864 g=2 ipMax after release 0
+CHECK PASS L=67108864 g=2 refCount -1 after release
+READ test=reconnectGenerations L=67108864 g=3 refOnGet=1 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT globalLive=201326592 ipMaxLive=74975550 refAfterRelease=-1 ipMaxAfterRelease=0 global=201326592 globalOverL=3.000 sumEndpointUsing=201326592 distinctFromEarlier=true
+CHECK PASS L=67108864 g=3 tryAllocate(L) SUCCESS
+CHECK PASS L=67108864 g=3 tryAllocate(1) INSUFFICIENT_ENDPOINT
+CHECK PASS L=67108864 g=3 allocator distinct
+CHECK PASS L=67108864 g=3 global == g*L
+CHECK PASS L=67108864 g=3 ipMax live ~ L
+CHECK PASS L=67108864 g=3 ipMax after release 0
+CHECK PASS L=67108864 g=3 refCount -1 after release
+READ test=reconnectGenerations L=67108864 cleanup global=0Changed native_max_transport_requests_in_bytes_per_ip from 67108864 to 3000000000Changed native_max_transport_requests_in_bytes from 671088640 to 5000000000Changed native_max_transport_requests_in_bytes_per_ip from 3000000000 to 600Changed native_max_transport_requests_in_bytes from 5000000000 to 6000
+READ test=anchorKeepsCap L=600 start global=0
+READ test=anchorKeepsCap L=600 g=1 same=true refOnGet=2 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT ipMaxLive=642 refAfterRelease=1 ipMaxAfterRelease=642 global=600 globalOverL=1.000
+CHECK PASS L=600 g=1 same as anchor
+CHECK PASS L=600 g=1 outcomes
+CHECK PASS L=600 g=1 global stays L
+CHECK PASS L=600 g=1 ipMax ~ L live and after
+READ test=anchorKeepsCap L=600 g=2 same=true refOnGet=2 tryAllocate(L)=INSUFFICIENT_ENDPOINT tryAllocate(1)=null ipMaxLive=642 refAfterRelease=1 ipMaxAfterRelease=642 global=600 globalOverL=1.000
+CHECK PASS L=600 g=2 same as anchor
+CHECK PASS L=600 g=2 outcomes
+CHECK PASS L=600 g=2 global stays L
+CHECK PASS L=600 g=2 ipMax ~ L live and after
+READ test=anchorKeepsCap L=600 g=3 same=true refOnGet=2 tryAllocate(L)=INSUFFICIENT_ENDPOINT tryAllocate(1)=null ipMaxLive=642 refAfterRelease=1 ipMaxAfterRelease=642 global=600 globalOverL=1.000
+CHECK PASS L=600 g=3 same as anchor
+CHECK PASS L=600 g=3 outcomes
+CHECK PASS L=600 g=3 global stays L
+CHECK PASS L=600 g=3 ipMax ~ L live and after
+READ test=anchorKeepsCap L=600 cleanup global=0 anchorRef=-1Changed native_max_transport_requests_in_bytes_per_ip from 600 to 1048576Changed native_max_transport_requests_in_bytes from 6000 to 10485760
+READ test=anchorKeepsCap L=1048576 start global=0
+READ test=anchorKeepsCap L=1048576 g=1 same=true refOnGet=2 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT ipMaxLive=1131752 refAfterRelease=1 ipMaxAfterRelease=1131752 global=1048576 globalOverL=1.000
+CHECK PASS L=1048576 g=1 same as anchor
+CHECK PASS L=1048576 g=1 outcomes
+CHECK PASS L=1048576 g=1 global stays L
+CHECK PASS L=1048576 g=1 ipMax ~ L live and after
+READ test=anchorKeepsCap L=1048576 g=2 same=true refOnGet=2 tryAllocate(L)=INSUFFICIENT_ENDPOINT tryAllocate(1)=null ipMaxLive=1131752 refAfterRelease=1 ipMaxAfterRelease=1131752 global=1048576 globalOverL=1.000
+CHECK PASS L=1048576 g=2 same as anchor
+CHECK PASS L=1048576 g=2 outcomes
+CHECK PASS L=1048576 g=2 global stays L
+CHECK PASS L=1048576 g=2 ipMax ~ L live and after
+READ test=anchorKeepsCap L=1048576 g=3 same=true refOnGet=2 tryAllocate(L)=INSUFFICIENT_ENDPOINT tryAllocate(1)=null ipMaxLive=1131752 refAfterRelease=1 ipMaxAfterRelease=1131752 global=1048576 globalOverL=1.000
+CHECK PASS L=1048576 g=3 same as anchor
+CHECK PASS L=1048576 g=3 outcomes
+CHECK PASS L=1048576 g=3 global stays L
+CHECK PASS L=1048576 g=3 ipMax ~ L live and after
+READ test=anchorKeepsCap L=1048576 cleanup global=0 anchorRef=-1Changed native_max_transport_requests_in_bytes_per_ip from 1048576 to 67108864Changed native_max_transport_requests_in_bytes from 10485760 to 671088640
+READ test=anchorKeepsCap L=67108864 start global=0
+READ test=anchorKeepsCap L=67108864 g=1 same=true refOnGet=2 tryAllocate(L)=SUCCESS tryAllocate(1)=INSUFFICIENT_ENDPOINT ipMaxLive=74975550 refAfterRelease=1 ipMaxAfterRelease=74975550 global=67108864 globalOverL=1.000
+CHECK PASS L=67108864 g=1 same as anchor
+CHECK PASS L=67108864 g=1 outcomes
+CHECK PASS L=67108864 g=1 global stays L
+CHECK PASS L=67108864 g=1 ipMax ~ L live and after
+READ test=anchorKeepsCap L=67108864 g=2 same=true refOnGet=2 tryAllocate(L)=INSUFFICIENT_ENDPOINT tryAllocate(1)=null ipMaxLive=74975550 refAfterRelease=1 ipMaxAfterRelease=74975550 global=67108864 globalOverL=1.000
+CHECK PASS L=67108864 g=2 same as anchor
+CHECK PASS L=67108864 g=2 outcomes
+CHECK PASS L=67108864 g=2 global stays L
+CHECK PASS L=67108864 g=2 ipMax ~ L live and after
+READ test=anchorKeepsCap L=67108864 g=3 same=true refOnGet=2 tryAllocate(L)=INSUFFICIENT_ENDPOINT tryAllocate(1)=null ipMaxLive=74975550 refAfterRelease=1 ipMaxAfterRelease=74975550 global=67108864 globalOverL=1.000
+CHECK PASS L=67108864 g=3 same as anchor
+CHECK PASS L=67108864 g=3 outcomes
+CHECK PASS L=67108864 g=3 global stays L
+CHECK PASS L=67108864 g=3 ipMax ~ L live and after
+READ test=anchorKeepsCap L=67108864 cleanup global=0 anchorRef=-1Changed native_max_transport_requests_in_bytes_per_ip from 67108864 to 3000000000Changed native_max_transport_requests_in_bytes from 671088640 to 5000000000

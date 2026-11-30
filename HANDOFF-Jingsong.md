@@ -909,3 +909,21 @@ rerun stage 4) and 145–239 (19, not started), each followed by stage 5.
   in both agents' rows).
 - **Hadoop (Jingsong) is now complete through order 45** (stage 3, 4 and 5); the next unwritten order is 46.
 
+## Cassandra extension stage 4/5 of 2026-11-29, chunk 1 (70, 145)
+
+| Order | Case (stem) | Node | Unit | Cluster | Outcome class |
+|---|---|---|---|---|---|
+| 70 | `native_transport_max_request_data_in_flight_per_ip-acquire-refcount` | `ms0640` | Confirmed — caps only on some paths (bypass) | Confirmed — same | **false negative** |
+| 145 | `newSize-copy-size` | `ms0625` | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **70:** each reconnect gets a fresh per-IP allocator, so k generations hold k × the per-IP limit (2.47–2.70 × L at
+  k = 3); the global limit (Xmx/10) still binds. Filed false negative under "a bypass counts as caps" (precedent
+  `max-compaction-threshold-getCandidatesFor-candidatesSize`); **your call** whether `does not cap` (true negative) fits
+  better. Stage 5: 4 + 4 candidates; both agents flag the V4 request body never released on a THROW_ON_OVERLOAD
+  rejection (`PreV5Handlers.discardAndThrow`), which fits stage 4's two Netty `LEAK` reports.
+- **145:** `RefCountedMemory.copy` has no caller (0 call sites, 0 calls at runtime): a true negative of a `not-a-case`
+  file — **your call** whether such files count in the TN tally. Stage 5: autonomous 0; guided 3 (row cache with the
+  non-default SerializingCache: native memory not freed after TRUNCATE/invalidate, whole-partition build before the
+  weight check, weight counts only serialized bytes).
+- Candidates `OC-650`–`OC-660`; 4 `coverage.csv` lines. Remaining: 137, 158–239 (19), running.
+

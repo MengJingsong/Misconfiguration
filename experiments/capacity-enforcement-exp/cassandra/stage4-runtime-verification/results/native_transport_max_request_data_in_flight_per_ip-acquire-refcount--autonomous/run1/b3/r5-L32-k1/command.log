@@ -1,0 +1,67 @@
++ [2026-11-30T01:41:19.821Z 1796002879823] RUN r5-L32-k1 L=32MiB G=1GiB k=1 anchor=0
++ [2026-11-30T01:41:19.829Z 1796002879832] avail_kB=16679612
++ [2026-11-30T01:41:19.853Z 1796002879856] ports busy count=0
++ [2026-11-30T01:41:19.864Z 1796002879866] python3 -I /mydata/jingsong-cass-s4/o70/harness/yamledit.py /mydata/jingsong-cass-s4/o70/cassandra.yaml.pristine /mydata/jingsong-cass-s4/o70/src/conf/cassandra.yaml /mydata/jingsong-cass-s4/o70 32MiB 1GiB
+  rc=0
+
+# ---- stage-4 o70 (B3a, S4-A1) ----
+cluster_name: s4crl
+data_file_directories: [/mydata/jingsong-cass-s4/o70/run/data]
+commitlog_directory: /mydata/jingsong-cass-s4/o70/run/commitlog
+saved_caches_directory: /mydata/jingsong-cass-s4/o70/run/saved_caches
+hints_directory: /mydata/jingsong-cass-s4/o70/run/hints
+cdc_raw_directory: /mydata/jingsong-cass-s4/o70/run/cdc
+listen_address: 127.0.0.1
+rpc_address: 127.0.0.1
+storage_port: 17000
+native_transport_port: 19042
+seed_provider: [{class_name: org.apache.cassandra.locator.SimpleSeedProvider, parameters: [{seeds: "127.0.0.1:17000"}]}]
+native_transport_max_threads: 1
+native_transport_timeout: 120s
+native_transport_max_request_data_in_flight_per_ip: 32MiB
+native_transport_max_request_data_in_flight: 1GiB
++ [2026-11-30T01:41:19.948Z 1796002879950] start node
++ [2026-11-30T01:41:20.590Z 1796002880593] pid=922945
+ 922945 /usr/bin/java -ea -da:net.openhft... -XX:+UseThreadPriorities -XX:+HeapDumpOnOutOfMemoryError -Xss256k -XX:+AlwaysPreTouch -XX:+UseTLAB -XX:+ResizeTLAB -XX:+UseNUMA -XX:+PerfDisableSharedMem -
++ [2026-11-30T01:42:21.647Z 1796002941650] node UN + binary running
++ [2026-11-30T01:42:21.652Z 1796002941655] /mydata/jingsong-cass-s4/o70/src/bin/cqlsh 127.0.0.1 19042 -e CREATE KEYSPACE IF NOT EXISTS s4 WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE IF NOT EXISTS s4.blobs (k int PRIMARY KEY, v blob);
+  rc=0
++ [2026-11-30T01:42:26.836Z 1796002946838] /mydata/jingsong-cass-s4/o70/src/bin/nodetool -p 17199 clientstats
+Total connected clients: 0
+
+User Connections
+  rc=0
++ [2026-11-30T01:42:30.283Z 1796002950285] knobs (JMX)
+NativeTransportMaxConcurrentRequestsInBytesPerIp=33554432
+NativeTransportMaxConcurrentRequestsInBytes=1073741824
+sjk RequestsSize=0
++ [2026-11-30T01:42:41.717Z 1796002961720] byteman in system.log:
+INFO  [main] 2026-11-30T01:41:28,044 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-cass-s4/o70/run1/b3/r5-L32-k1/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms2G, -Xmx2G, -XX:MaxDirectMemorySize=15872M, -XX:ParallelGCThreads=8, -XX:ConcGCThreads=8, -XX:CompileCommandFile=bin/../conf/hotspot_compiler, -javaagent:bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=/mydata/jingsong-cass-s4/o70/run1/b3/r5-L32-k1/logs/cassandra-1796002880-pid922834.hprof, -Dcassandra.jmx.local.port=17199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=bin/../lib/sigar-bin, -XX:NativeMemoryTracking=summary, -javaagent:/mydata/jingsong-cass-s4/o70/src/build/lib/jars/byteman-4.0.20.jar=script:/mydata/jingsong-cass-s4/o70/harness/slow.btm, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=/mydata/jingsong-cass-s4/o70/run1/b3/r5-L32-k1/logs, -Dcassandra.storagedir=bin/../data, -Dcassandra-pidfile=/mydata/jingsong-cass-s4/o70/run1/b3/r5-L32-k1/pid]
+304
++ [2026-11-30T01:42:41.730Z 1796002961733] start samplers
++ [2026-11-30T01:42:41.737Z 1796002961739] samplers poll=924434 nmt=924435 heap=924436
++ [2026-11-30T01:42:44.746Z 1796002964749] baseline GC.run + heap_info + NMT
+ garbage-first heap   total 2097152K, used 64884K [0x0000000080000000, 0x0000000100000000)
+-                     Other (reserved=166353KB, committed=166353KB)
++ [2026-11-30T01:42:46.984Z 1796002966987] poller last: 1796002966769	0	0	0	66442064	52878341
++ [2026-11-30T01:42:51.997Z 1796002971999] T0=1796002971993
++ [2026-11-30T01:42:52.013Z 1796002972016] gen 1 start pid=925038
++ [2026-11-30T01:42:53.509Z 1796002973512] peak GC.run + heap_info (last gen start + 1.5 s)
+T 1796002973515 poll: 1796002973272	31459140	36157190	1	167105360	52892805
+T 1796002974371 after GC.run poll: 1796002974273	29361864	30130992	1	84477952	52892805
+922945:
++ [2026-11-30T01:42:55.123Z 1796002975126] drain wait (RequestsSize == 0, <= 240 s)
++ [2026-11-30T01:43:09.277Z 1796002989280] drained: 1796002989030	0	1	1	134809600	52892805
++ [2026-11-30T01:43:12.292Z 1796002992295] gens killed
++ [2026-11-30T01:43:14.197Z 1796002994200] samplers stopped
+125
+96
+27
+WARN count: 5
++ [2026-11-30T01:43:14.217Z 1796002994219] kill 922945 (node)
++ [2026-11-30T01:43:21.243Z 1796003001246] node stopped
++ [2026-11-30T01:43:21.268Z 1796003001271] ports busy after stop=0
++ [2026-11-30T01:43:21.273Z 1796003001276] leftovers:
+34M	/mydata/jingsong-cass-s4/o70/run/data
+8.0K	/mydata/jingsong-cass-s4/o70/run/commitlog
++ [2026-11-30T01:43:21.342Z 1796003001344] RUN-DONE r5-L32-k1
