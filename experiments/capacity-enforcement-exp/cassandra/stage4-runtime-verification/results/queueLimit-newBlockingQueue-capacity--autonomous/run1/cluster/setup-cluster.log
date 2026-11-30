@@ -1,0 +1,82 @@
+Total time: 18 seconds
+[2026-11-30T01:35:29.773Z 1796002529773] rc=0
+[2026-11-30T01:35:29.780Z 1796002529782] + sed -i s/^storage_port: 7000$/storage_port: 17000/; s/^native_transport_port: 9042$/native_transport_port: 19042/; s/- seeds: "127.0.0.1:7000"/- seeds: "127.0.0.1:17000"/ conf/cassandra.yaml
+[2026-11-30T01:35:29.786Z 1796002529787] rc=0
+706c706
+<       - seeds: "127.0.0.1:7000"
+---
+>       - seeds: "127.0.0.1:17000"
+960c960
+< storage_port: 7000
+---
+> storage_port: 17000
+1023c1023
+< native_transport_port: 9042
+---
+> native_transport_port: 19042
+2485a2486,2493
+> 
+> # --- order 137 stage-4 (B3a) ---
+> data_file_directories:
+>     - /mydata/jingsong-cass-s4/o137/data/d
+> commitlog_directory: /mydata/jingsong-cass-s4/o137/data/cl
+> hints_directory: /mydata/jingsong-cass-s4/o137/data/h
+> saved_caches_directory: /mydata/jingsong-cass-s4/o137/data/sc
+> cdc_raw_directory: /mydata/jingsong-cass-s4/o137/data/cdc
+[2026-11-30T01:35:29.791Z 1796002529791] + rsync -a --delete /mydata/jingsong-cass-s4/o137/src/ /mydata/jingsong-cass-s4/o137/src-uncapped/
+[2026-11-30T01:35:30.084Z 1796002530086] rc=0
+            .withQueueLimit(1000)
+[2026-11-30T01:35:30.088Z 1796002530089] + sed -i 103s/\.withQueueLimit(1000)/.withQueueLimit(Integer.MAX_VALUE)/ /mydata/jingsong-cass-s4/o137/src-uncapped/src/java/org/apache/cassandra/metrics/Sampler.java
+[2026-11-30T01:35:30.092Z 1796002530093] rc=0
+    @VisibleForTesting
+    public static final ExecutorPlus samplerExecutor = executorFactory()
+            .withJmxInternal()
+            .configureSequential("Sampler")
+            .withQueueLimit(Integer.MAX_VALUE)
+            .withRejectedExecutionHandler((runnable, executor) -> MessagingService.instance().metrics.recordSelfDroppedMessage(Verb._SAMPLE))
+            .build();
+103c103
+<             .withQueueLimit(1000)
+---
+>             .withQueueLimit(Integer.MAX_VALUE)
+Total time: 10 seconds
+[2026-11-30T01:35:40.644Z 1796002540645] rc=0
+[2026-11-30T01:35:40.648Z 1796002540649] javap src
+150-      24: invokeinterface #36,  2           // InterfaceMethod org/apache/cassandra/concurrent/ExecutorBuilderFactory.configureSequential:(Ljava/lang/String;)Lorg/apache/cassandra/concurrent/ExecutorBuilder;
+151-      29: sipush        1000
+152:      32: invokeinterface #37,  2           // InterfaceMethod org/apache/cassandra/concurrent/ExecutorBuilder.withQueueLimit:(I)Lorg/apache/cassandra/concurrent/ExecutorBuilder;
+153-      37: invokedynamic #38,  0             // InvokeDynamic #2:rejectedExecution:()Ljava/util/concurrent/RejectedExecutionHandler;
+154-      42: invokeinterface #39,  2           // InterfaceMethod org/apache/cassandra/concurrent/ExecutorBuilder.withRejectedExecutionHandler:(Ljava/util/concurrent/RejectedExecutionHandler;)Lorg/apache/cassandra/concurrent/ExecutorBuilder;
+[2026-11-30T01:35:40.934Z 1796002540935] javap src-uncapped
+150-      24: invokeinterface #36,  2           // InterfaceMethod org/apache/cassandra/concurrent/ExecutorBuilderFactory.configureSequential:(Ljava/lang/String;)Lorg/apache/cassandra/concurrent/ExecutorBuilder;
+151-      29: ldc           #38                 // int 2147483647
+152:      31: invokeinterface #39,  2           // InterfaceMethod org/apache/cassandra/concurrent/ExecutorBuilder.withQueueLimit:(I)Lorg/apache/cassandra/concurrent/ExecutorBuilder;
+153-      36: invokedynamic #40,  0             // InvokeDynamic #2:rejectedExecution:()Ljava/util/concurrent/RejectedExecutionHandler;
+154-      41: invokeinterface #41,  2           // InterfaceMethod org/apache/cassandra/concurrent/ExecutorBuilder.withRejectedExecutionHandler:(Ljava/util/concurrent/RejectedExecutionHandler;)Lorg/apache/cassandra/concurrent/ExecutorBuilder;
+-rw-r--r-- 1 jason92 misconfiguration 11153065 Nov 29 18:35 /mydata/jingsong-cass-s4/o137/src/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+-rw-r--r-- 1 jason92 misconfiguration 11153075 Nov 29 18:35 /mydata/jingsong-cass-s4/o137/src-uncapped/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+[2026-11-30T01:35:41.234Z 1796002541235] + javac -d /mydata/jingsong-cass-s4/o137/harness /mydata/jingsong-cass-s4/o137/harness/Poll137.java
+[2026-11-30T01:35:41.801Z 1796002541801] rc=0
+[2026-11-30T01:35:41.802Z 1796002541803] Byteman rule check
+Checking rule o137 slow FrequencySampler.insert against class org.apache.cassandra.metrics.FrequencySampler
+Parsed rule "o137 slow FrequencySampler.insert" for class org.apache.cassandra.metrics.FrequencySampler
+Type checked rule "o137 slow FrequencySampler.insert"
+
+TestScript: no errors
+2fe2da89914c7fd31d3a5b55d744b35c  /mydata/jingsong-cass-s4/o137/harness/analyze-cluster.py
+34799adab1acdb629e3bee05ab9cc947  /mydata/jingsong-cass-s4/o137/harness/case-as-filed.md
+40af337faffcd76100614b07513cbd6b  /mydata/jingsong-cass-s4/o137/harness/case-frozen.md
+714ee9bf58b3bc1710377ac16bcbba03  /mydata/jingsong-cass-s4/o137/harness/cassandra.yaml.orig
+908c3f4017e2a247758f60b28b9e7a97  /mydata/jingsong-cass-s4/o137/harness/freeze-pred.txt
+625e308e6f401d932144e62b5facdd70  /mydata/jingsong-cass-s4/o137/harness/freeze-sha256.txt
+39a5fb7c59f73a55345821f75b3a83ba  /mydata/jingsong-cass-s4/o137/harness/o137.yaml
+e538b273c2ebbcf01c54f8444c113f5b  /mydata/jingsong-cass-s4/o137/harness/Poll137.class
+b630cc1dbdd158061ba8ac94e55b265a  /mydata/jingsong-cass-s4/o137/harness/Poll137.java
+53173ae5dab20ed9c67a51141787aa03  /mydata/jingsong-cass-s4/o137/harness/QueueCapO137Test.java
+8c6126e39ff8f2f2a9f523f3b4b6a469  /mydata/jingsong-cass-s4/o137/harness/run-arm.sh
+f5875906dc7ef8be782357c06912671a  /mydata/jingsong-cass-s4/o137/harness/run-cluster.sh
+979f94b1b3b544b56aeeb9a9a5d39da8  /mydata/jingsong-cass-s4/o137/harness/run-unit.sh
+479e03003ac2865a4a4efc6d339b7e4f  /mydata/jingsong-cass-s4/o137/harness/setup-cluster.sh
+03af2e5e972f81f9f8ab8f556f869956  /mydata/jingsong-cass-s4/o137/harness/slow-sampler.btm
+7ccaff9966ea68f6c41cbe30f3027347  /mydata/jingsong-cass-s4/o137/harness/src-md5-repo.txt
+[2026-11-30T01:35:41.961Z 1796002541961] setup done

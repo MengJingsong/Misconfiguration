@@ -927,3 +927,22 @@ rerun stage 4) and 145–239 (19, not started), each followed by stage 5.
   weight check, weight counts only serialized bytes).
 - Candidates `OC-650`–`OC-660`; 4 `coverage.csv` lines. Remaining: 137, 158–239 (19), running.
 
+## Cassandra extension stage 4/5 of 2026-11-29, chunk 2 (137, 167)
+
+| Order | Case (stem) | Node | Unit | Cluster | Outcome class |
+|---|---|---|---|---|---|
+| 137 | `queueLimit-newBlockingQueue-capacity` | `pc91` | Confirmed — caps | Confirmed — caps | true positive |
+| 167 | `OnDiskIndexBuilder.BLOCK_SIZE-hasSpaceFor-sizeAfter` | `ms0604` | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **137:** the Sampler queue caps at 1000 tasks + 1 running (heap follows the limit; uncapped build ≈ 2 GiB in 60 s).
+  Stage 5: 3 + 5 candidates (sampled keys pinning 1 MiB memtable slab regions; LOCAL_READ_TIME sampler keeping full CQL
+  text; MonitoringTask reports rendering 50 whole commands; TracingStage queue counted in tasks; replica-side trace
+  sessions never removed on dropped responses).
+- **167:** `BLOCK_SIZE` bounds only the ≤ 28 KiB staging buffers. Side finding: the SASI builder's real heap is
+  1.13–1.71 × `estimatedMemoryUse()`. Stage 5: 2 + 3 candidates (CONTAINS-mode suffix array uncharged at `finish()`;
+  full segment builders queued on an unbounded 8-thread pool).
+- **Run lessons for stage-3 designs** (also in the prompts of later runs): `ant testsome` forces `-Xmx1024m`
+  (`build.xml:1153`); a patched `static final` on a copy of the pre-built `cassandra-base` stays inlined in other classes
+  unless they are recompiled; `-XX:+PerfDisableSharedMem` stops `jstat`; moving `storage_port` needs the seed moved too.
+- Candidates `OC-661`–`OC-673`; 4 `coverage.csv` lines.
+

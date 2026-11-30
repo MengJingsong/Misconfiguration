@@ -106,6 +106,8 @@
 - **Test source:** `$W/src/test/unit/org/apache/cassandra/metrics/QueueCapO137Test.java` (code in B2e).
 - **JVM:** run through `ant testsome`, which adds the jamm agent and the standard test JVM args (`build.xml:1159`, `:1191`). Pass `-Dtest.jvm.args="-Xmx2G -Xms2G"` (`build.xml:94`, `:1192`) so heap readings are stable and the uncapped arm fits.
 
+> **Amendment S4-A1 (stage 4, 2026-11-29, before any reading) — paths on the run node.** `~/cassandra-5.0.9` does not exist on the run node. `W=/mydata/jingsong-cass-s4/o137` (`pc91`, local LVM). The working copy is `$W/src` = `cp -a /mydata/s4/cassandra-base` (a `copy-source.sh` copy of the repository's `systems/cassandra/source/`, already built with `ant build-test`; key files md5-checked against the repository). `ant build-test` is re-run in `$W/src` (incremental). The same copy is the cluster tier's stock build (B3a), and `$W/src-uncapped` is an `rsync` of it.
+
 **B2b. Knobs.**
 
 - **Part A:** the shipped `Sampler.samplerExecutor`, with its fixed 1000-task limit, unchanged.
@@ -246,8 +248,14 @@ public class QueueCapO137Test
 ```
 
 2. Run it: `cd $W/src && ant testsome -Dtest.name=org.apache.cassandra.metrics.QueueCapO137Test -Dtest.jvm.args="-Xmx2G -Xms2G" 2>&1 | tee $W/unit.log`.
+> **Amendment S4-A8 (stage 4, 2026-11-29, runbook defect found at step 2 of the first unit attempt; no reading was produced) — test JVM heap.** `ant testsome` runs the test through `junit-timeout … maxmemory="1024m"` (`build.xml:1153`), which Ant appends as `-Xmx1024m` after `test.jvm.args`; with `-Dtest.jvm.args="-Xmx2G -Xms2G"` the forked JVM refuses to start ("Initial heap size set to a larger value than the maximum heap size") before any test code runs. Step 2 therefore passes `-Dtest.jvm.args="-Xms1024m"`: a fixed 1 GiB heap (initial = maximum), which still holds the largest arm (≈ 316 MiB, Part B uncapped) with room to spare. B2f and B2g are unchanged (every heap prediction is a delta in MiB, independent of the heap size as long as it fits). The run script records the forked JVM's command line to show the flags in force. The unit tier restarts from step 1.
+
 3. Extract the readings: `grep -h O137 $W/unit.log $W/src/build/test/output/TEST-org.apache.cassandra.metrics.QueueCapO137Test.* 2>/dev/null`. stdout is captured in the JUnit report.
 4. Repeat steps 2–3 twice more. Use the median of the three heap readings.
+
+> **Amendment S4-A2 (stage 4, 2026-11-29, before any reading) — output lines.** In the stage-4 run of order 123 (same tree, same `ant testsome`), the test JVM routed `System.out` through the logger and each `printf` piece became its own log line, so no whole result line could be grepped. Every `System.out.printf(fmt, args)` in the test above is therefore run as `System.out.println(String.format(fmt, args))` (same format strings, same values; the trailing `%n` dropped). Step 3 greps `O137` in `$W/src/build/test/logs/` and `build/test/output/` as well as `unit.log`. Each repeat's `unit.log`, test log and XML are saved to `$W/run1/unit/rep<k>/` before the next repeat, which overwrites them. Prediction and readings tables unchanged.
+
+> **Amendment S4-A6 (stage 4, 2026-11-29, before any reading) — Part A heap baseline.** In `partA_shippedSamplerExecutor` the baseline `h0 = liveHeap()` is taken before `dropped()` first calls `MessagingService.instance()`; the singleton (and its metrics) is otherwise first built inside the measured interval (by `dropped()` at once, and by the `_SAMPLE` drop handler, `Sampler.java:104`), so its one-time allocation would be counted as queue heap. The test therefore calls `dropped()` once, discarding the value, before `h0` is taken (`dropped(); long h0 = liveHeap(); int d0 = dropped();`). Prediction and readings tables unchanged.
 
 **B2f. Predictions.**
 
@@ -286,6 +294,15 @@ In every arm, heapDelta returns to ≈ 0 after shutdown.
 | `capacity` printed ≠ L | line 46 did not receive `queueLimit` (trace wrong) |
 | `queueClass` = `SynchronousQueue` for L ≠ 0 | line 45 was taken instead of 46 (trace wrong) |
 
+> **Amendment S4-A3 (stage 4, 2026-11-29, before any reading) — verdict labels and thresholds for B2g.** The rows above have no verdict labels and "≈", "flat", "keeps rising" and "∝" are not defined. Defined here from B2f's own tolerances (±10 %) plus B2d's stated heap resolution (±5 MiB), with no reading in hand. *heap(x)* is the median over the three repeats of that heapDeltaMiB reading; every count reading (queueClass, capacity, pending, active, droppedDelta, drops) must be identical in all three repeats, otherwise the tier is **Not confirmed (repeats disagree)**.
+>
+> - **U1 — Confirmed (effect: caps)** = rows 1 and 4 together. Part A: queueClass `java.util.concurrent.LinkedBlockingQueue`, capacity 1000; pending = min(N − 1, 1000) and active = 1 at every N; droppedDelta = max(0, N − 1001) at every N; heap(1001) in [46.7, 68.3] MiB (57.5 ± (10 % + 5 MiB)); heap(5000) − heap(1001) ≤ 10 MiB; drained heap within ±5 MiB of 0. Part B: for every L, queueClass `LinkedBlockingQueue`, capacity = L (2147483647 for `Integer.MAX_VALUE`), pending = min(L, 20000), drops = 20000 − min(L, 20000); heap(10000) in [142.2, 173.8] MiB; heap(1000) in [9.2, 22.4] MiB; heap(100) ≤ 6.6 MiB; heap(MAX) ≥ 284.4 MiB (row 4's control "at ≈ 316"); afterShutdown within ±5 MiB of 0 in every arm.
+> - **U2 — Refuted (count; effect: does not cap)** = row 2: Part A pending > 1000 at any N, or (for N ≥ 1002) droppedDelta < N − 1001 together with pending + active > 1001; or Part B pending > L for a finite L.
+> - **U3 — Refuted for heap (effect: does not cap)** = row 3: Part A counts as in U1 but heap(5000) − heap(1001) ≥ 115 MiB (half of the 3999 × 0.0575 MiB an uncapped queue would add).
+> - **U4 — Not confirmed (instrument)** = row 5: heap(MAX) < 284.4 MiB.
+> - **U5 — Refuted (trace)** = rows 6–7: capacity ≠ L, or `SynchronousQueue`, in any arm.
+> - Any other combination (for example counts as U1 but a heap reading outside its band, and not in U3) is **Not confirmed (no matching row)**.
+
 **B2h. Controls.**
 
 - **The uncapped arm** (`Integer.MAX_VALUE`) is the positive control: it uses the same payload and submission loop, and heap is expected to grow linearly.
@@ -316,6 +333,17 @@ In every arm, heapDelta returns to ≈ 0 after shutdown.
 - **JVM.**
   - `export MAX_HEAP_SIZE=4G HEAP_NEWSIZE=800M JMX_PORT=17199`
   - `export JVM_EXTRA_OPTS="-javaagent:$BMJAR=script:$W/slow-sampler.btm"`, honored at `conf/cassandra-env.sh:307`.
+
+> **Amendment S4-A9 (stage 4, 2026-11-29, runbook defect found at step 2 of the first C-base attempt; no reading was produced) — seed address.** With `storage_port: 17000` the shipped `seed_provider` entry `- seeds: "127.0.0.1:7000"` (`conf/cassandra.yaml:706`) names a port nothing listens on, and the node stops at start-up with "Unable to gossip with any peers" (`Gossiper.doShadowRound`). The seed entry is set to `"127.0.0.1:17000"` in both builds' `conf/cassandra.yaml`. Nothing else changes; B3f and B3g are unchanged. The cluster tier restarts from B3a's node configuration.
+
+> **Amendment S4-A4 (stage 4, 2026-11-29, before any reading) — JMX port, limits, PID, 1 s sampler.**
+> - `conf/cassandra-env.sh:235` sets `JMX_PORT="7199"` unconditionally, so `export JMX_PORT=17199` has no effect. JMX stays on **7199** (the node is held exclusively under `/mydata/s4/NODE-LOCK`, and 7199 is checked free); every `-p 17199` and `jmx=17199` below means 7199. `native_transport_port: 19042` and `storage_port: 17000` are set as written.
+> - `ulimit -n 100000` before starting the node (the node's soft limit is 1024). The JVM PID is read from the pid file when the node is up and kept in `$W/runs/<arm>/pid.saved` (the pid file is removed at shutdown). `jcmd`/`jstat` get that JVM PID.
+> - `JVM_EXTRA_OPTS` is set only on the `bin/cassandra` command line, never exported, so client JVMs (`nodetool`, stress) do not load the agent. `HEAP_NEWSIZE` is ignored under G1 (`conf/jvm11-server.options:63`, `cassandra-env.sh:126`); it is set as written.
+> - **1 s queue sampler.** `nodetool sjk mx` starts a JVM per call (1–2 s each), so it cannot sample every 1 s. B3d's PendingTasks loop is replaced by one JMX client, `Poll137` (JDK `javax.management` only, harness), that every 1000 ms prints the epoch ms and: `…:type=ThreadPools,path=internal,scope=Sampler,name=PendingTasks` `Value` (the same MBean as B3d), `…,name=ActiveTasks` `Value`, `…,name=CompletedTasks` `Value`, `…,name=TotalBlockedTasks` `Count`, `org.apache.cassandra.metrics:type=DroppedMessage,scope=_SAMPLE,name=Dropped` `Count`, and `org.apache.cassandra.metrics:type=Table,keyspace=ce137,scope=t,name=ReadLatency` `Count` (local reads of the table). The 10 s `tpstats` and class-histogram loop and `jstat` run as written. The run script implements step 8's abort (jstat `O` > 85 % stops stress).
+> - Timing: the run script records the epoch ms of stress start (t = 0), `profileload` start and end, and stress end, and the loops record epoch ms per sample, so every reading is placed on that time axis.
+
+> **Amendment S4-A7 (stage 4, 2026-11-29, before any reading) — the C2 abort rule (B3e step 8).** Under G1 (`conf/jvm11-server.options:63`) the `O` column of `jstat -gcutil` is old-generation use as a share of the *current* old-generation capacity, which G1 resizes against the young generation, so it can pass 85 % while the 4 GiB heap is far from full and would stop C2 early for no safety reason. The abort rule is read instead from `jstat -gc` (KB): stop the read when old-generation used `OU` exceeds 85 % of the 4 GiB heap (3,565,158 KB). `jstat -gcutil` is still recorded as written. The rule's purpose (keep C2 from exhausting the heap) and every prediction are unchanged.
 - **Byteman script** `$W/slow-sampler.btm`. It slows the one sampler thread to a known service rate. This is a lever that makes arrivals exceed service; the queue code path is unchanged.
 
 ```
@@ -436,6 +464,22 @@ queries:
 | C1 PendingTasks never reaches 1000 | the limit was not reached: **not confirmed**. Raise the rate (`fixed=2000/s`) or the sleep (5 ms). |
 | C0 reaches 1000 at natural load | extra finding: the cap also binds without fault injection |
 
+> **Amendment S4-A5 (stage 4, 2026-11-29, before any reading) — verdict labels and thresholds for B3g.** The rows above have no labels, and "≈ arrival − service", "flat", "approaching C2's slope", "≫" and "grows as predicted" are not defined. Defined here, with no reading in hand. Time t is seconds from the stress read start; the window is [`profileload` start, `profileload` end]. Readings, per arm run:
+> - P = the 1 s `PendingTasks` samples (S4-A4); Pmax = their maximum over the whole run.
+> - D = Δ `_SAMPLE` Dropped count over the run; Cw = Δ Sampler `CompletedTasks` over the run; P_end = P at the last sample; R = Δ table `ReadLatency` count over the window (reads that could submit a READS sample). **Conservation** holds when |D + Cw + P_end − R| ≤ 0.10 × R.
+> - H = the class-histogram `Total` bytes (live, after the full GC the histogram forces). H_base = median H of the C-base histograms taken over the same phase (t in the arm's window). Δ = H − H_base.
+> - s = least-squares slope of H against P over C2's histograms inside its window (each histogram paired with the P sample nearest in time), in bytes per queued task. g2 = least-squares slope of H against t over the same C2 histograms (bytes/s).
+> - C1 plateau = C1's histograms inside the window whose nearest P sample is ≥ 990. Δ1 = median Δ over the plateau; g1 = least-squares slope of H against t over the plateau (needs ≥ 3 plateau histograms, otherwise row 6's "not reached" applies).
+>
+> Labels (each C1 and C2 repeat is judged on its own; both repeats must give the same label, otherwise the tier is **Not confirmed (repeats disagree)**):
+> - **K1 — Confirmed (effect: caps)** = row 1: C1 Pmax ≤ 1000 and some window P ≥ 990; D > 0 and conservation holds; 0.5 × 1001 × s − 10 MiB ≤ Δ1 ≤ 1001 × s × 1.1 + 10 MiB (row 1's "≈ 1000 × s"; lower bound added 2026-11-29, before any reading); |g1| ≤ 0.1 × g2; and C2 grows: P at the window end ≥ 10,000 and Δ at C2's last in-window histogram ≥ 500 MiB.
+> - **K2 — Refuted (count; effect: does not cap)** = row 2: C1 Pmax > 1000.
+> - **K3 — Refuted for heap (effect: does not cap)** = row 3: C1 Pmax ≤ 1000 but g1 ≥ 0.5 × g2.
+> - **K4 — Count-capped, byte bound ≠ key bound (effect: caps)** = row 4: C1 as K1 except Δ1 > 3 × 1001 × s.
+> - **K5 — Not confirmed** = row 5 (C2 does not grow: P at window end < 10,000 or last in-window Δ < 500 MiB) or row 6 (C1 window P never ≥ 990).
+> - Any other combination (for example Δ1 between 1001 × s × 1.1 + 10 MiB and 3 × 1001 × s, or conservation failing with the count capped) is **Not confirmed (no matching row)**.
+> - Row 7 (C0): informational; C0 Pmax ≥ 990 is reported as the extra finding. The post-window return of C1's Δ to ≤ 10 MiB is reported, not required.
+
 **B3h. Controls.**
 
 - **C-base** isolates heap used by the read workload itself.
@@ -515,4 +559,10 @@ queries:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-30 (stage 4, run 1, node `pc91`, x86_64; results `results/queueLimit-newBlockingQueue-capacity--autonomous.md`, working copy `~/writeup-ext/out/o137/results.md`).**
+
+- **Unit tier (B2): Confirmed — caps** (row U1 of S4-A3). Part A: pending = min(N − 1, 1000), droppedDelta = N − 1001, heap 57.4 MiB at N = 1001 and 58.6 MiB at N = 5000 (median of 3 repeats), 1.2 MiB after the drain. Part B: pending = min(L, 20,000) and heap 1.0 / 15.6 / 157.0 / 314.1 MiB for L = 100 / 1000 / 10,000 / `Integer.MAX_VALUE`.
+- **Cluster tier (B3): Confirmed — caps** (row K1 of S4-A5, both repeats). C1: PendingTasks max 1000 (never above), 50,847 and 51,185 `_SAMPLE` drops, live heap flat at 55.8 and 60.8 MiB over C-base (+1000 queue nodes, 1001 sampler tasks). C2 (uncapped): ≈ 35,000 tasks and ≈ 2 GiB at the end of a 60 s window, s = 60.0–60.6 KB per task. C0: natural load at 1000 reads/s does not reach the cap.
+- **Outcome class: true positive (TP).** The estimate stands.
+- **Amendments made by stage 4** (all dated above, next to the text they change): S4-A1 to S4-A7 before the freeze; S4-A8 (unit test-JVM heap; `build.xml:1153` forces `-Xmx1024m`) and S4-A9 (seed address after the port change) were runbook defects found before their tier produced any reading.
+- **For stage 3** (not applied): `-Dtest.jvm.args="-Xmx…"` cannot raise the unit-test heap on this tree; `export JMX_PORT=…` has no effect (`cassandra-env.sh:235`); moving `storage_port` needs the seed moved too; `jstat` cannot attach to a node started with the shipped `-XX:+PerfDisableSharedMem` (`conf/jvm-server.options:137`), so a design that relies on `jstat` should use `jcmd` (`GC.heap_info`) instead. B3c assumed 450–500 inserts/s under the 2 ms delay; the run measured ≈ 430/s, so B3f's drop and C2 ranges were slightly exceeded (results §4.2). The byte bound with memtable-slab keys (A3 step 6) was not exercised: reads ran after a flush, as designed.

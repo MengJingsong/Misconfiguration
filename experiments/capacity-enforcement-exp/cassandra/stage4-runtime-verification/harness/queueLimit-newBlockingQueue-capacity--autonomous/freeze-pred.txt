@@ -1,0 +1,87 @@
+**B2f. Predictions.**
+
+**Part A** (shipped executor, `queueClass=java.util.concurrent.LinkedBlockingQueue`, `capacity=1000`):
+
+| N submitted | pending | active | droppedDelta | heapDeltaMiB |
+|---|---|---|---|---|
+| 500 | 499 | 1 | 0 | ≈ 28.7 (±10%) |
+| 1000 | 999 | 1 | 0 | ≈ 57.4 |
+| 1001 | 1000 | 1 | 0 | ≈ 57.5 |
+| 1002 | 1000 | 1 | 1 | ≈ 57.5 |
+| 2000 | 1000 | 1 | 999 | ≈ 57.5 |
+| 5000 | 1000 | 1 | 3999 | ≈ 57.5 (not ≈ 287) |
+| drained | 0 | — | 3999 | ≈ 0 (±5) |
+
+**Part B** (M = 20,000):
+
+| L | capacity | pending | drops | heapDeltaMiB |
+|---|---|---|---|---|
+| 100 | 100 | 100 | 19,900 | ≈ 1.6 (within noise) |
+| 1000 | 1000 | 1000 | 19,000 | ≈ 15.8 ±10% |
+| 10,000 | 10,000 | 10,000 | 10,000 | ≈ 158 ±10% |
+| `Integer.MAX_VALUE` | 2147483647 | 20,000 | 0 | ≈ 316 ±10% |
+
+In every arm, heapDelta returns to ≈ 0 after shutdown.
+
+**B2g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| Part A pending plateaus at exactly 1000, droppedDelta = N − 1001, heap flat at ≈ 57.5 MiB from N = 1001 to 5000 | claim confirmed at the unit level |
+| Part A pending > 1000, or droppedDelta < N − 1001 | **claim wrong**: the queue is not capped at 1000 (for example the capacity was not 1000, or a second worker started) |
+| Part A pending = 1000 but heap keeps rising with N (for example ≈ 287 MiB at 5000) | **claim wrong for heap**: rejected tasks are retained somewhere (for example the rejection path keeps a reference) |
+| Part B pending = min(L, M) and heap ∝ min(L, M), with the uncapped control at ≈ 316 MiB | the cap follows the knob, and the positive control shows the workload moves heap when uncapped (confirmed) |
+| Uncapped control does not reach ≈ 316 MiB | the measurement is not sensitive (heap reading, GC, payload elided): **not confirmed**, so fix the instrument |
+| `capacity` printed ≠ L | line 46 did not receive `queueLimit` (trace wrong) |
+| `queueClass` = `SynchronousQueue` for L ≠ 0 | line 45 was taken instead of 46 (trace wrong) |
+
+> **Amendment S4-A3 (stage 4, 2026-11-29, before any reading) — verdict labels and thresholds for B2g.** The rows above have no verdict labels and "≈", "flat", "keeps rising" and "∝" are not defined. Defined here from B2f's own tolerances (±10 %) plus B2d's stated heap resolution (±5 MiB), with no reading in hand. *heap(x)* is the median over the three repeats of that heapDeltaMiB reading; every count reading (queueClass, capacity, pending, active, droppedDelta, drops) must be identical in all three repeats, otherwise the tier is **Not confirmed (repeats disagree)**.
+>
+> - **U1 — Confirmed (effect: caps)** = rows 1 and 4 together. Part A: queueClass `java.util.concurrent.LinkedBlockingQueue`, capacity 1000; pending = min(N − 1, 1000) and active = 1 at every N; droppedDelta = max(0, N − 1001) at every N; heap(1001) in [46.7, 68.3] MiB (57.5 ± (10 % + 5 MiB)); heap(5000) − heap(1001) ≤ 10 MiB; drained heap within ±5 MiB of 0. Part B: for every L, queueClass `LinkedBlockingQueue`, capacity = L (2147483647 for `Integer.MAX_VALUE`), pending = min(L, 20000), drops = 20000 − min(L, 20000); heap(10000) in [142.2, 173.8] MiB; heap(1000) in [9.2, 22.4] MiB; heap(100) ≤ 6.6 MiB; heap(MAX) ≥ 284.4 MiB (row 4's control "at ≈ 316"); afterShutdown within ±5 MiB of 0 in every arm.
+> - **U2 — Refuted (count; effect: does not cap)** = row 2: Part A pending > 1000 at any N, or (for N ≥ 1002) droppedDelta < N − 1001 together with pending + active > 1001; or Part B pending > L for a finite L.
+> - **U3 — Refuted for heap (effect: does not cap)** = row 3: Part A counts as in U1 but heap(5000) − heap(1001) ≥ 115 MiB (half of the 3999 × 0.0575 MiB an uncapped queue would add).
+> - **U4 — Not confirmed (instrument)** = row 5: heap(MAX) < 284.4 MiB.
+> - **U5 — Refuted (trace)** = rows 6–7: capacity ≠ L, or `SynchronousQueue`, in any arm.
+> - Any other combination (for example counts as U1 but a heap reading outside its band, and not in U3) is **Not confirmed (no matching row)**.
+
+**B2h. Controls.**
+**B3f. Predictions.**
+
+| Arm | PendingTasks during sampling | `_SAMPLE` dropped / All time blocked | Queue-attributable live heap (vs C-base) |
+|---|---|---|---|
+| C-base | 0 | 0 | 0 (definition) |
+| C1 | rises to 1000 within ≤ 5 s of `profileload` start, then stays in [990, 1000] and **never exceeds 1000** | grows ≈ 450–550/s, ≈ 40,000–50,000 over 90 s | rises to ≈ 57–60 MiB (`[B` +≈ 57 MiB, `LinkedBlockingQueue$Node` +≈ 1000) and stays **flat** until the window ends, then returns to ≈ 0 within ≈ 3 s |
+| C2 | rises linearly ≈ 450–550/s, ≈ 27,000–33,000 at 60 s | 0 | rises linearly ≈ 26–33 MiB/s, to ≈ 1.6–1.9 GiB at 60 s, then drains over ≈ 60 s |
+| C0 | informational; likely stays well below 1000 at 1000 reads/s, since the sampler thread is not slowed | ≈ 0 | ≈ small (< 10 MiB) |
+
+- **Derived check:** let s = C2 slope (Δheap / Δpending). C1's plateau should be ≤ 1001 × s × 1.1.
+
+**B3g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| C1 PendingTasks ≤ 1000 throughout, drops ≈ arrival − service, heap delta flat at ≈ 1000 × s; C2 grows as predicted | **claim confirmed**: the cap binds and governs heap |
+| C1 PendingTasks > 1000 at any sample | **claim wrong**: the queue cap is not enforced |
+| C1 PendingTasks = 1000 but the heap delta keeps growing with time (approaching C2's slope) | **claim wrong for heap**: something outside the queue retains the samples (for example dropped `Future`s or sampler state) |
+| C1 heap plateau ≫ 1001 × s (for example several hundred MiB) with PendingTasks = 1000 | count cap holds but per-task retention is larger than the key, for example slab or frame pinning. Report it as **count-capped, byte bound ≠ key bound**. |
+| C2 does not grow (pending stays low) | the workload or Byteman lever did not create a backlog: **not confirmed**. Check that the rule fired (C1 pending also stays low) and that reads hit existing keys. |
+| C1 PendingTasks never reaches 1000 | the limit was not reached: **not confirmed**. Raise the rate (`fixed=2000/s`) or the sleep (5 ms). |
+| C0 reaches 1000 at natural load | extra finding: the cap also binds without fault injection |
+
+> **Amendment S4-A5 (stage 4, 2026-11-29, before any reading) — verdict labels and thresholds for B3g.** The rows above have no labels, and "≈ arrival − service", "flat", "approaching C2's slope", "≫" and "grows as predicted" are not defined. Defined here, with no reading in hand. Time t is seconds from the stress read start; the window is [`profileload` start, `profileload` end]. Readings, per arm run:
+> - P = the 1 s `PendingTasks` samples (S4-A4); Pmax = their maximum over the whole run.
+> - D = Δ `_SAMPLE` Dropped count over the run; Cw = Δ Sampler `CompletedTasks` over the run; P_end = P at the last sample; R = Δ table `ReadLatency` count over the window (reads that could submit a READS sample). **Conservation** holds when |D + Cw + P_end − R| ≤ 0.10 × R.
+> - H = the class-histogram `Total` bytes (live, after the full GC the histogram forces). H_base = median H of the C-base histograms taken over the same phase (t in the arm's window). Δ = H − H_base.
+> - s = least-squares slope of H against P over C2's histograms inside its window (each histogram paired with the P sample nearest in time), in bytes per queued task. g2 = least-squares slope of H against t over the same C2 histograms (bytes/s).
+> - C1 plateau = C1's histograms inside the window whose nearest P sample is ≥ 990. Δ1 = median Δ over the plateau; g1 = least-squares slope of H against t over the plateau (needs ≥ 3 plateau histograms, otherwise row 6's "not reached" applies).
+>
+> Labels (each C1 and C2 repeat is judged on its own; both repeats must give the same label, otherwise the tier is **Not confirmed (repeats disagree)**):
+> - **K1 — Confirmed (effect: caps)** = row 1: C1 Pmax ≤ 1000 and some window P ≥ 990; D > 0 and conservation holds; 0.5 × 1001 × s − 10 MiB ≤ Δ1 ≤ 1001 × s × 1.1 + 10 MiB (row 1's "≈ 1000 × s"; lower bound added 2026-11-29, before any reading); |g1| ≤ 0.1 × g2; and C2 grows: P at the window end ≥ 10,000 and Δ at C2's last in-window histogram ≥ 500 MiB.
+> - **K2 — Refuted (count; effect: does not cap)** = row 2: C1 Pmax > 1000.
+> - **K3 — Refuted for heap (effect: does not cap)** = row 3: C1 Pmax ≤ 1000 but g1 ≥ 0.5 × g2.
+> - **K4 — Count-capped, byte bound ≠ key bound (effect: caps)** = row 4: C1 as K1 except Δ1 > 3 × 1001 × s.
+> - **K5 — Not confirmed** = row 5 (C2 does not grow: P at window end < 10,000 or last in-window Δ < 500 MiB) or row 6 (C1 window P never ≥ 990).
+> - Any other combination (for example Δ1 between 1001 × s × 1.1 + 10 MiB and 3 × 1001 × s, or conservation failing with the count capped) is **Not confirmed (no matching row)**.
+> - Row 7 (C0): informational; C0 Pmax ≥ 990 is reported as the extra finding. The post-window return of C1's Δ to ≤ 10 MiB is reported, not required.
+
+**B3h. Controls.**

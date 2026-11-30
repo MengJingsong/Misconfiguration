@@ -1,0 +1,19 @@
+keyspace: ce137
+keyspace_definition: |
+  CREATE KEYSPACE ce137 WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
+table: t
+table_definition: |
+  CREATE TABLE t (k blob PRIMARY KEY, v int) WITH caching = {'keys': 'NONE', 'rows_per_partition': 'NONE'};
+columnspec:
+  - name: k
+    size: fixed(60000)
+    population: uniform(1..16)
+  - name: v
+    population: uniform(1..100)
+insert:
+  partitions: fixed(1)
+  batchtype: UNLOGGED
+queries:
+  read1:
+    cql: select * from t where k = ?
+    fields: samerow

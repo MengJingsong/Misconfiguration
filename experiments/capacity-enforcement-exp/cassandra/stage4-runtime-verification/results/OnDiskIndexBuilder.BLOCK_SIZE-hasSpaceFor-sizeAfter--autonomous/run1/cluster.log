@@ -1,0 +1,224 @@
+=== cluster tier start Sun Nov 29 19:03:33 MST 2026 host=node2.jason92-326377.misconfiguration-pg0.utah.cloudlab.us arch=aarch64
++ [1796004213360] test ! -e /mydata/jingsong-cass-s4/o167/conf && cp -r /mydata/jingsong-cass-s4/o167/stock/conf /mydata/jingsong-cass-s4/o167/conf
+  -> rc=0 [1796004213370]
++ [1796004213372] sed -i -e 's/^storage_port: 7000/storage_port: 17000/' -e 's/^ssl_storage_port: 7001/ssl_storage_port: 17001/' -e 's/^native_transport_port: 9042/native_transport_port: 19042/' -e 's/127.0.0.1:7000/127.0.0.1:17000/' -e 's/^sasi_indexes_enabled: false/sasi_indexes_enabled: true/' /mydata/jingsong-cass-s4/o167/conf/cassandra.yaml
+  -> rc=0 [1796004213383]
++ [1796004213386] printf 'data_file_directories:\n    - /mydata/jingsong-cass-s4/o167/data\ncommitlog_directory: /mydata/jingsong-cass-s4/o167/commitlog\nhints_directory: /mydata/jingsong-cass-s4/o167/hints\nsaved_caches_directory: /mydata/jingsong-cass-s4/o167/saved_caches\ncdc_raw_directory: /mydata/jingsong-cass-s4/o167/cdc_raw\n' >> /mydata/jingsong-cass-s4/o167/conf/cassandra.yaml
+  -> rc=0 [1796004213388]
++ [1796004213391] sed -i 's/^JMX_PORT="7199"/JMX_PORT="17199"/' /mydata/jingsong-cass-s4/o167/conf/cassandra-env.sh
+  -> rc=0 [1796004213397]
++ [1796004213400] grep -nE '^(storage_port|ssl_storage_port|native_transport_port|sasi_indexes_enabled|data_file_directories|commitlog_directory|hints_directory|saved_caches_directory|cdc_raw_directory)|seeds:|^    - /mydata/jingsong-cass-s4/o167' /mydata/jingsong-cass-s4/o167/conf/cassandra.yaml; grep -n '^JMX_PORT' /mydata/jingsong-cass-s4/o167/conf/cassandra-env.sh
+706:      - seeds: "127.0.0.1:17000"
+960:storage_port: 17000
+966:ssl_storage_port: 17001
+1023:native_transport_port: 19042
+1992:sasi_indexes_enabled: true
+2486:data_file_directories:
+2487:    - /mydata/jingsong-cass-s4/o167/data
+2488:commitlog_directory: /mydata/jingsong-cass-s4/o167/commitlog
+2489:hints_directory: /mydata/jingsong-cass-s4/o167/hints
+2490:saved_caches_directory: /mydata/jingsong-cass-s4/o167/saved_caches
+2491:cdc_raw_directory: /mydata/jingsong-cass-s4/o167/cdc_raw
+235:JMX_PORT="17199"
+  -> rc=0 [1796004213410]
++ [1796004213412] ! ss -ltn | grep -E ':(17000|17001|19042|17199) '
+  -> rc=0 [1796004213430]
+ulimit -n now 100000
++ [1796004213434] cd /mydata/jingsong-cass-s4/o167/stock && CASSANDRA_CONF=/mydata/jingsong-cass-s4/o167/conf CASSANDRA_LOG_DIR=/mydata/jingsong-cass-s4/o167/logs MAX_HEAP_SIZE=4G HEAP_NEWSIZE=800M bin/cassandra -p /mydata/jingsong-cass-s4/o167/cassandra.pid </dev/null > /mydata/jingsong-cass-s4/o167/logs/cassandra-start.out 2>&1
+  -> rc=0 [1796004214087]
+node up pid=562629 at 1796004271932
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load        Tokens  Owns (effective)  Host ID                               Rack 
+UN  127.0.0.1  114.71 KiB  16      100.0%            82301dc0-9842-4084-a4f8-cc94ffa0c182  rack1
+
++ [1796004275506] gen t16 100000 16 0 && gen t16m 1000000 16 0 && gen t256 100000 256 0 && gen h1 50000 16 0 && gen h2 50000 16 50000 && wc -l /mydata/jingsong-cass-s4/o167/*.csv && head -2 /mydata/jingsong-cass-s4/o167/t16.csv && tail -1 /mydata/jingsong-cass-s4/o167/h2.csv
+   50000 /mydata/jingsong-cass-s4/o167/h1.csv
+   50000 /mydata/jingsong-cass-s4/o167/h2.csv
+  100000 /mydata/jingsong-cass-s4/o167/t16.csv
+ 1000000 /mydata/jingsong-cass-s4/o167/t16m.csv
+  100000 /mydata/jingsong-cass-s4/o167/t256.csv
+ 1300000 total
+0,0000000000000000
+1,0000000000000001
+99999,0000000000099999
+  -> rc=0 [1796004279272]
++ [1796004279275] cat /mydata/jingsong-cass-s4/o167/schema.cql && /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -f /mydata/jingsong-cass-s4/o167/schema.cql
+CREATE KEYSPACE ks WITH replication = {'class':'SimpleStrategy','replication_factor':1};
+CREATE TABLE ks.t16 (id bigint PRIMARY KEY, v text) WITH compaction = {'class':'SizeTieredCompactionStrategy','enabled':'false'};
+CREATE CUSTOM INDEX t16_v_idx ON ks.t16 (v) USING 'org.apache.cassandra.index.sasi.SASIIndex' WITH OPTIONS = {'mode':'PREFIX'};
+CREATE TABLE ks.t16m (id bigint PRIMARY KEY, v text) WITH compaction = {'class':'SizeTieredCompactionStrategy','enabled':'false'};
+CREATE CUSTOM INDEX t16m_v_idx ON ks.t16m (v) USING 'org.apache.cassandra.index.sasi.SASIIndex' WITH OPTIONS = {'mode':'PREFIX'};
+CREATE TABLE ks.t256 (id bigint PRIMARY KEY, v text) WITH compaction = {'class':'SizeTieredCompactionStrategy','enabled':'false'};
+CREATE CUSTOM INDEX t256_v_idx ON ks.t256 (v) USING 'org.apache.cassandra.index.sasi.SASIIndex' WITH OPTIONS = {'mode':'PREFIX'};
+CREATE TABLE ks.pc_def (id bigint PRIMARY KEY, v text) WITH compaction = {'class':'SizeTieredCompactionStrategy','enabled':'false'};
+CREATE CUSTOM INDEX pc_def_v_idx ON ks.pc_def (v) USING 'org.apache.cassandra.index.sasi.SASIIndex' WITH OPTIONS = {'mode':'PREFIX'};
+CREATE TABLE ks.pc_cap (id bigint PRIMARY KEY, v text) WITH compaction = {'class':'SizeTieredCompactionStrategy','enabled':'false'};
+CREATE CUSTOM INDEX pc_cap_v_idx ON ks.pc_cap (v) USING 'org.apache.cassandra.index.sasi.SASIIndex' WITH OPTIONS = {'mode':'PREFIX','max_compaction_flush_memory_in_mb':'1'};
+
+Warnings :
+SASI indexes are experimental and are not recommended for production use.
+
+
+Warnings :
+SASI indexes are experimental and are not recommended for production use.
+
+
+Warnings :
+SASI indexes are experimental and are not recommended for production use.
+
+
+Warnings :
+SASI indexes are experimental and are not recommended for production use.
+
+
+Warnings :
+SASI indexes are experimental and are not recommended for production use.
+
+  -> rc=0 [1796004287665]
++ [1796004287668] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e 'DESCRIBE INDEX ks.pc_cap_v_idx; DESCRIBE INDEX ks.pc_def_v_idx'
+
+CREATE CUSTOM INDEX pc_cap_v_idx ON ks.pc_cap (v) USING 'org.apache.cassandra.index.sasi.SASIIndex' WITH OPTIONS = {'max_compaction_flush_memory_in_mb': '1', 'mode': 'PREFIX'};
+
+CREATE CUSTOM INDEX pc_def_v_idx ON ks.pc_def (v) USING 'org.apache.cassandra.index.sasi.SASIIndex' WITH OPTIONS = {'mode': 'PREFIX'};
+  -> rc=0 [1796004289427]
++ [1796004289430] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e "COPY ks.t16 (id, v) FROM '/mydata/jingsong-cass-s4/o167/t16.csv' WITH CHUNKSIZE=5000" 2>&1 | tail -4
+
+Starting copy of ks.t16 with columns [id, v].
+Processed: 5000 rows; Rate:     915 rows/s; Avg. rate:     915 rows/sProcessed: 10000 rows; Rate:    5071 rows/s; Avg. rate:    1665 rows/sProcessed: 20000 rows; Rate:   19685 rows/s; Avg. rate:    3176 rows/sProcessed: 25000 rows; Rate:   17480 rows/s; Avg. rate:    3774 rows/sProcessed: 35000 rows; Rate:   28701 rows/s; Avg. rate:    5091 rows/sProcessed: 40000 rows; Rate:   15329 rows/s; Avg. rate:    4241 rows/sProcessed: 45000 rows; Rate:   14666 rows/s; Avg. rate:    4597 rows/sProcessed: 60000 rows; Rate:   35904 rows/s; Avg. rate:    5969 rows/sProcessed: 70000 rows; Rate:   32528 rows/s; Avg. rate:    6734 rows/sProcessed: 75000 rows; Rate:   17611 rows/s; Avg. rate:    6122 rows/sProcessed: 100000 rows; Rate:   48274 rows/s; Avg. rate:    7957 rows/sProcessed: 100000 rows; Rate:   24137 rows/s; Avg. rate:    7886 rows/s
+100000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 12.680 seconds (0 skipped).
+  -> rc=0 [1796004303858]
++ [1796004303861] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 flush ks t16
+  -> rc=0 [1796004310673]
++ [1796004310675] SI t16 | tee -a /mydata/jingsong-cass-s4/o167/inst/inst1-si.txt
+t16 SI_bytes=12596080 SI_files=1
+  -> rc=0 [1796004310684]
++ [1796004310686] find /mydata/jingsong-cass-s4/o167/data/ks -path '*/t16-*' -name '*Data.db' -printf '%f %s\n' | tee -a /mydata/jingsong-cass-s4/o167/inst/sstables.txt
+nb-1-big-Data.db 1621433
+  -> rc=0 [1796004310692]
++ [1796004310695] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e "COPY ks.t256 (id, v) FROM '/mydata/jingsong-cass-s4/o167/t256.csv' WITH CHUNKSIZE=5000" 2>&1 | tail -4
+
+Starting copy of ks.t256 with columns [id, v].
+Processed: 5000 rows; Rate:    1661 rows/s; Avg. rate:    1661 rows/sProcessed: 10000 rows; Rate:    9794 rows/s; Avg. rate:    3041 rows/sProcessed: 15000 rows; Rate:   14200 rows/s; Avg. rate:    4217 rows/sProcessed: 35000 rows; Rate:   40791 rows/s; Avg. rate:    9082 rows/sProcessed: 40000 rows; Rate:   21848 rows/s; Avg. rate:    7175 rows/sProcessed: 45000 rows; Rate:   19113 rows/s; Avg. rate:    7652 rows/sProcessed: 70000 rows; Rate:   45759 rows/s; Avg. rate:   11244 rows/sProcessed: 75000 rows; Rate:   24723 rows/s; Avg. rate:    9892 rows/sProcessed: 90000 rows; Rate:   36061 rows/s; Avg. rate:   11394 rows/sProcessed: 100000 rows; Rate:   32780 rows/s; Avg. rate:   12139 rows/sProcessed: 100000 rows; Rate:   16390 rows/s; Avg. rate:   11989 rows/s
+100000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 8.341 seconds (0 skipped).
+  -> rc=0 [1796004320775]
++ [1796004320778] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 flush ks t256
+  -> rc=0 [1796004328454]
++ [1796004328457] SI t256 | tee -a /mydata/jingsong-cass-s4/o167/inst/inst1-si.txt
+t256 SI_bytes=56635240 SI_files=1
+  -> rc=0 [1796004328465]
++ [1796004328468] find /mydata/jingsong-cass-s4/o167/data/ks -path '*/t256-*' -name '*Data.db' -printf '%f %s\n' | tee -a /mydata/jingsong-cass-s4/o167/inst/sstables.txt
+nb-1-big-Data.db 2039823
+  -> rc=0 [1796004328473]
++ [1796004328476] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e "COPY ks.t16m (id, v) FROM '/mydata/jingsong-cass-s4/o167/t16m.csv' WITH CHUNKSIZE=5000" 2>&1 | tail -4
+
+Starting copy of ks.t16m with columns [id, v].
+Processed: 5000 rows; Rate:    2208 rows/s; Avg. rate:    2208 rows/sProcessed: 10000 rows; Rate:    8362 rows/s; Avg. rate:    3833 rows/sProcessed: 35000 rows; Rate:   53968 rows/s; Avg. rate:   12236 rows/sProcessed: 40000 rows; Rate:   28652 rows/s; Avg. rate:    9175 rows/sProcessed: 50000 rows; Rate:   30129 rows/s; Avg. rate:   10693 rows/sProcessed: 70000 rows; Rate:   46729 rows/s; Avg. rate:   14023 rows/sProcessed: 75000 rows; Rate:   25103 rows/s; Avg. rate:   11665 rows/sProcessed: 90000 rows; Rate:   34779 rows/s; Avg. rate:   13300 rows/sProcessed: 105000 rows; Rate:   40989 rows/s; Avg. rate:   14821 rows/sProcessed: 110000 rows; Rate:   22697 rows/s; Avg. rate:   13383 rows/sProcessed: 115000 rows; Rate:   18052 rows/s; Avg. rate:   13384 rows/sProcessed: 125000 rows; Rate:   24195 rows/s; Avg. rate:   14010 rows/sProcessed: 140000 rows; Rate:   33687 rows/s; Avg. rate:   15103 rows/sProcessed: 145000 rows; Rate:   18572 rows/s; Avg. rate:   13531 rows/sProcessed: 170000 rows; Rate:   46189 rows/s; Avg. rate:   15378 rows/sProcessed: 175000 rows; Rate:   26642 rows/s; Avg. rate:   14882 rows/sProcessed: 180000 rows; Rate:   20712 rows/s; Avg. rate:   14879 rows/sProcessed: 195000 rows; Rate:   38795 rows/s; Avg. rate:   15775 rows/sProcessed: 200000 rows; Rate:   23521 rows/s; Avg. rate:   15423 rows/sProcessed: 205000 rows; Rate:   18993 rows/s; Avg. rate:   15398 rows/sProcessed: 210000 rows; Rate:   14412 rows/s; Avg. rate:   15193 rows/sProcessed: 220000 rows; Rate:   26834 rows/s; Avg. rate:   15629 rows/sProcessed: 225000 rows; Rate:   19677 rows/s; Avg. rate:   15543 rows/sProcessed: 235000 rows; Rate:   26639 rows/s; Avg. rate:   15907 rows/sProcessed: 250000 rows; Rate:   35445 rows/s; Avg. rate:   16543 rows/sProcessed: 255000 rows; Rate:   25099 rows/s; Avg. rate:   16503 rows/sProcessed: 260000 rows; Rate:   19026 rows/s; Avg. rate:   16417 rows/sProcessed: 265000 rows; Rate:   14234 rows/s; Avg. rate:   16191 rows/sProcessed: 280000 rows; Rate:   31092 rows/s; Avg. rate:   16787 rows/sProcessed: 285000 rows; Rate:   24150 rows/s; Avg. rate:   16794 rows/sProcessed: 290000 rows; Rate:   15228 rows/s; Avg. rate:   16326 rows/sProcessed: 310000 rows; Rate:   46129 rows/s; Avg. rate:   17200 rows/sProcessed: 315000 rows; Rate:   27322 rows/s; Avg. rate:   16926 rows/sProcessed: 320000 rows; Rate:   16434 rows/s; Avg. rate:   16401 rows/sProcessed: 325000 rows; Rate:   14889 rows/s; Avg. rate:   16343 rows/sProcessed: 330000 rows; Rate:   15086 rows/s; Avg. rate:   16326 rows/sProcessed: 345000 rows; Rate:   34655 rows/s; Avg. rate:   16837 rows/sProcessed: 350000 rows; Rate:   24801 rows/s; Avg. rate:   16807 rows/sProcessed: 355000 rows; Rate:   22148 rows/s; Avg. rate:   16840 rows/sProcessed: 365000 rows; Rate:   30358 rows/s; Avg. rate:   17104 rows/sProcessed: 370000 rows; Rate:   23142 rows/s; Avg. rate:   17087 rows/sProcessed: 375000 rows; Rate:   16638 rows/s; Avg. rate:   16932 rows/sProcessed: 380000 rows; Rate:   16287 rows/s; Avg. rate:   16918 rows/sProcessed: 385000 rows; Rate:   13054 rows/s; Avg. rate:   16761 rows/sProcessed: 390000 rows; Rate:   15465 rows/s; Avg. rate:   16774 rows/sProcessed: 395000 rows; Rate:   14339 rows/s; Avg. rate:   16717 rows/sProcessed: 405000 rows; Rate:   23766 rows/s; Avg. rate:   16924 rows/sProcessed: 410000 rows; Rate:   20186 rows/s; Avg. rate:   16920 rows/sProcessed: 430000 rows; Rate:   39888 rows/s; Avg. rate:   17503 rows/sProcessed: 435000 rows; Rate:   27195 rows/s; Avg. rate:   17462 rows/sProcessed: 440000 rows; Rate:   21704 rows/s; Avg. rate:   17447 rows/sProcessed: 445000 rows; Rate:   19381 rows/s; Avg. rate:   17442 rows/sProcessed: 450000 rows; Rate:   12849 rows/s; Avg. rate:   17107 rows/sProcessed: 455000 rows; Rate:   15474 rows/s; Avg. rate:   17118 rows/sProcessed: 460000 rows; Rate:   15574 rows/s; Avg. rate:   17101 rows/sProcessed: 465000 rows; Rate:   14366 rows/s; Avg. rate:   17046 rows/sProcessed: 470000 rows; Rate:   12362 rows/s; Avg. rate:   16929 rows/sProcessed: 475000 rows; Rate:   13995 rows/s; Avg. rate:   16915 rows/sProcessed: 485000 rows; Rate:   22559 rows/s; Avg. rate:   17075 rows/sProcessed: 495000 rows; Rate:   27922 rows/s; Avg. rate:   17245 rows/sProcessed: 500000 rows; Rate:   23443 rows/s; Avg. rate:   17261 rows/sProcessed: 505000 rows; Rate:   19012 rows/s; Avg. rate:   17229 rows/sProcessed: 510000 rows; Rate:   17612 rows/s; Avg. rate:   17219 rows/sProcessed: 515000 rows; Rate:   18334 rows/s; Avg. rate:   17235 rows/sProcessed: 520000 rows; Rate:   14863 rows/s; Avg. rate:   17150 rows/sProcessed: 525000 rows; Rate:   16838 rows/s; Avg. rate:   17165 rows/sProcessed: 530000 rows; Rate:   11409 rows/s; Avg. rate:   16867 rows/sProcessed: 540000 rows; Rate:   21191 rows/s; Avg. rate:   17010 rows/sProcessed: 555000 rows; Rate:   32091 rows/s; Avg. rate:   17293 rows/sProcessed: 565000 rows; Rate:   33868 rows/s; Avg. rate:   17452 rows/sProcessed: 570000 rows; Rate:   20081 rows/s; Avg. rate:   17185 rows/sProcessed: 585000 rows; Rate:   39492 rows/s; Avg. rate:   17502 rows/sProcessed: 590000 rows; Rate:   23299 rows/s; Avg. rate:   17288 rows/sProcessed: 605000 rows; Rate:   35787 rows/s; Avg. rate:   17568 rows/sProcessed: 610000 rows; Rate:   26555 rows/s; Avg. rate:   17566 rows/sProcessed: 615000 rows; Rate:   20773 rows/s; Avg. rate:   17541 rows/sProcessed: 620000 rows; Rate:   18718 rows/s; Avg. rate:   17534 rows/sProcessed: 625000 rows; Rate:   19355 rows/s; Avg. rate:   17551 rows/sProcessed: 635000 rows; Rate:   25648 rows/s; Avg. rate:   17676 rows/sProcessed: 640000 rows; Rate:   19994 rows/s; Avg. rate:   17644 rows/sProcessed: 645000 rows; Rate:   18980 rows/s; Avg. rate:   17647 rows/sProcessed: 650000 rows; Rate:   16776 rows/s; Avg. rate:   17618 rows/sProcessed: 660000 rows; Rate:   27045 rows/s; Avg. rate:   17760 rows/sProcessed: 665000 rows; Rate:   22981 rows/s; Avg. rate:   17768 rows/sProcessed: 680000 rows; Rate:   41096 rows/s; Avg. rate:   18047 rows/sProcessed: 685000 rows; Rate:   23866 rows/s; Avg. rate:   17823 rows/sProcessed: 705000 rows; Rate:   49268 rows/s; Avg. rate:   18217 rows/sProcessed: 710000 rows; Rate:   29159 rows/s; Avg. rate:   18088 rows/sProcessed: 715000 rows; Rate:   18210 rows/s; Avg. rate:   17901 rows/sProcessed: 720000 rows; Rate:   18075 rows/s; Avg. rate:   17901 rows/sProcessed: 725000 rows; Rate:   12130 rows/s; Avg. rate:   17670 rows/sProcessed: 740000 rows; Rate:   29365 rows/s; Avg. rate:   17896 rows/sProcessed: 745000 rows; Rate:   21920 rows/s; Avg. rate:   17867 rows/sProcessed: 755000 rows; Rate:   28819 rows/s; Avg. rate:   17986 rows/sProcessed: 765000 rows; Rate:   33045 rows/s; Avg. rate:   18109 rows/sProcessed: 770000 rows; Rate:   20578 rows/s; Avg. rate:   17965 rows/sProcessed: 775000 rows; Rate:   18967 rows/s; Avg. rate:   17961 rows/sProcessed: 780000 rows; Rate:   18587 rows/s; Avg. rate:   17963 rows/sProcessed: 785000 rows; Rate:   15438 rows/s; Avg. rate:   17910 rows/sProcessed: 795000 rows; Rate:   26156 rows/s; Avg. rate:   18026 rows/sProcessed: 805000 rows; Rate:   31405 rows/s; Avg. rate:   18141 rows/sProcessed: 810000 rows; Rate:   22965 rows/s; Avg. rate:   18113 rows/sProcessed: 815000 rows; Rate:   13747 rows/s; Avg. rate:   17786 rows/sProcessed: 825000 rows; Rate:   22493 rows/s; Avg. rate:   17879 rows/sProcessed: 830000 rows; Rate:   19033 rows/s; Avg. rate:   17863 rows/sProcessed: 835000 rows; Rate:   17078 rows/s; Avg. rate:   17844 rows/sProcessed: 840000 rows; Rate:   17762 rows/s; Avg. rate:   17847 rows/sProcessed: 845000 rows; Rate:   17436 rows/s; Avg. rate:   17843 rows/sProcessed: 855000 rows; Rate:   25832 rows/s; Avg. rate:   17943 rows/sProcessed: 860000 rows; Rate:   20061 rows/s; Avg. rate:   17917 rows/sProcessed: 865000 rows; Rate:   19396 rows/s; Avg. rate:   17921 rows/sProcessed: 880000 rows; Rate:   34715 rows/s; Avg. rate:   18119 rows/sProcessed: 890000 rows; Rate:   33478 rows/s; Avg. rate:   18209 rows/sProcessed: 895000 rows; Rate:   20582 rows/s; Avg. rate:   18071 rows/sProcessed: 900000 rows; Rate:   19561 rows/s; Avg. rate:   18073 rows/sProcessed: 910000 rows; Rate:   28823 rows/s; Avg. rate:   18178 rows/sProcessed: 920000 rows; Rate:   29107 rows/s; Avg. rate:   18254 rows/sProcessed: 925000 rows; Rate:   19645 rows/s; Avg. rate:   18176 rows/sProcessed: 945000 rows; Rate:   48114 rows/s; Avg. rate:   18474 rows/sProcessed: 950000 rows; Rate:   28296 rows/s; Avg. rate:   18360 rows/sProcessed: 955000 rows; Rate:   24043 rows/s; Avg. rate:   18367 rows/sProcessed: 965000 rows; Rate:   26387 rows/s; Avg. rate:   18436 rows/sProcessed: 985000 rows; Rate:   45873 rows/s; Avg. rate:   18709 rows/sProcessed: 995000 rows; Rate:   39641 rows/s; Avg. rate:   18792 rows/sProcessed: 1000000 rows; Rate:   27648 rows/s; Avg. rate:   18773 rows/sProcessed: 1000000 rows; Rate:   13824 rows/s; Avg. rate:   18736 rows/s
+1000000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 53.373 seconds (0 skipped).
+  -> rc=0 [1796004383596]
++ [1796004383602] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 flush ks t16m
+  -> rc=0 [1796004405592]
+inst3 samples: 8, lines with Mutable*Block: 4
++ [1796004405643] SI t16m | tee -a /mydata/jingsong-cass-s4/o167/inst/inst1-si.txt
+t16m SI_bytes=125874524 SI_files=4
+  -> rc=0 [1796004405652]
++ [1796004405654] find /mydata/jingsong-cass-s4/o167/data/ks -path '*/t16m-*' -name '*Data.db' -printf '%f %s\n' | tee -a /mydata/jingsong-cass-s4/o167/inst/sstables.txt
+nb-1-big-Data.db 5967525
+nb-3-big-Data.db 5881219
+nb-4-big-Data.db 56891
+nb-2-big-Data.db 5928763
+  -> rc=0 [1796004405660]
++ [1796004405663] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e "COPY ks.pc_def (id, v) FROM '/mydata/jingsong-cass-s4/o167/h1.csv' WITH CHUNKSIZE=5000" 2>&1 | tail -4
+
+Starting copy of ks.pc_def with columns [id, v].
+Processed: 5000 rows; Rate:    2488 rows/s; Avg. rate:    2488 rows/sProcessed: 35000 rows; Rate:   50110 rows/s; Avg. rate:   15108 rows/sProcessed: 40000 rows; Rate:   32990 rows/s; Avg. rate:   15199 rows/sProcessed: 50000 rows; Rate:   34824 rows/s; Avg. rate:   17215 rows/sProcessed: 50000 rows; Rate:   17412 rows/s; Avg. rate:   16620 rows/s
+50000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 3.009 seconds (0 skipped).
+  -> rc=0 [1796004410406]
++ [1796004410409] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 flush ks pc_def
+  -> rc=0 [1796004414899]
++ [1796004414901] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e "COPY ks.pc_def (id, v) FROM '/mydata/jingsong-cass-s4/o167/h2.csv' WITH CHUNKSIZE=5000" 2>&1 | tail -4
+
+Starting copy of ks.pc_def with columns [id, v].
+Processed: 5000 rows; Rate:    2726 rows/s; Avg. rate:    2726 rows/sProcessed: 30000 rows; Rate:   49994 rows/s; Avg. rate:   14344 rows/sProcessed: 35000 rows; Rate:   34756 rows/s; Avg. rate:   14909 rows/sProcessed: 50000 rows; Rate:   43312 rows/s; Avg. rate:   18962 rows/sProcessed: 50000 rows; Rate:   21656 rows/s; Avg. rate:   18238 rows/s
+50000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.742 seconds (0 skipped).
+  -> rc=0 [1796004419348]
++ [1796004419351] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 flush ks pc_def
+  -> rc=0 [1796004423837]
++ [1796004423840] SI pc_def | sed 's/^/before-compact /' | tee -a /mydata/jingsong-cass-s4/o167/inst/inst1-si.txt
+before-compact pc_def SI_bytes=12604304 SI_files=2
+  -> rc=0 [1796004423849]
++ [1796004423851] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 compact ks pc_def
+  -> rc=0 [1796004433617]
++ [1796004438622] SI pc_def | tee -a /mydata/jingsong-cass-s4/o167/inst/inst1-si.txt
+pc_def SI_bytes=12596080 SI_files=1
+  -> rc=0 [1796004438631]
++ [1796004438633] find /mydata/jingsong-cass-s4/o167/data/ks -path '*/pc_def-*' -name '*Data.db' -printf '%f %s\n' | tee -a /mydata/jingsong-cass-s4/o167/inst/sstables.txt
+nb-3-big-Data.db 1623973
+  -> rc=0 [1796004438640]
++ [1796004438642] echo "pc_def segment_flush_lines=$(grep -c "Flushed index segment .*SI_pc_def_v_idx" /mydata/jingsong-cass-s4/o167/logs/system.log)" | tee -a /mydata/jingsong-cass-s4/o167/inst/inst2-segments.txt
+pc_def segment_flush_lines=0
+  -> rc=0 [1796004438651]
++ [1796004438653] echo "pc_def temp_segment_files_left=$(find /mydata/jingsong-cass-s4/o167/data/ks -name "*SI_pc_def_v_idx.db_*" | wc -l)" | tee -a /mydata/jingsong-cass-s4/o167/inst/inst2-segments.txt
+pc_def temp_segment_files_left=0
+  -> rc=0 [1796004438662]
++ [1796004438664] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e "COPY ks.pc_cap (id, v) FROM '/mydata/jingsong-cass-s4/o167/h1.csv' WITH CHUNKSIZE=5000" 2>&1 | tail -4
+
+Starting copy of ks.pc_cap with columns [id, v].
+Processed: 5000 rows; Rate:    2167 rows/s; Avg. rate:    2167 rows/sProcessed: 15000 rows; Rate:   20911 rows/s; Avg. rate:    5861 rows/sProcessed: 35000 rows; Rate:   43472 rows/s; Avg. rate:   12229 rows/sProcessed: 40000 rows; Rate:   27888 rows/s; Avg. rate:   12238 rows/sProcessed: 50000 rows; Rate:   28284 rows/s; Avg. rate:   13823 rows/sProcessed: 50000 rows; Rate:   14142 rows/s; Avg. rate:   13444 rows/s
+50000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 3.719 seconds (0 skipped).
+  -> rc=0 [1796004444098]
++ [1796004444101] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 flush ks pc_cap
+  -> rc=0 [1796004448542]
++ [1796004448545] /mydata/jingsong-cass-s4/o167/stock/bin/cqlsh 127.0.0.1 19042 -e "COPY ks.pc_cap (id, v) FROM '/mydata/jingsong-cass-s4/o167/h2.csv' WITH CHUNKSIZE=5000" 2>&1 | tail -4
+
+Starting copy of ks.pc_cap with columns [id, v].
+Processed: 5000 rows; Rate:    2687 rows/s; Avg. rate:    2687 rows/sProcessed: 35000 rows; Rate:   55729 rows/s; Avg. rate:   16382 rows/sProcessed: 45000 rows; Rate:   43123 rows/s; Avg. rate:   18261 rows/sProcessed: 50000 rows; Rate:   31441 rows/s; Avg. rate:   18401 rows/sProcessed: 50000 rows; Rate:   15721 rows/s; Avg. rate:   17735 rows/s
+50000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.819 seconds (0 skipped).
+  -> rc=0 [1796004453075]
++ [1796004453078] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 flush ks pc_cap
+  -> rc=0 [1796004457513]
++ [1796004457516] SI pc_cap | sed 's/^/before-compact /' | tee -a /mydata/jingsong-cass-s4/o167/inst/inst1-si.txt
+before-compact pc_cap SI_bytes=12604304 SI_files=2
+  -> rc=0 [1796004457525]
++ [1796004457527] /mydata/jingsong-cass-s4/o167/stock/bin/nodetool -p 17199 compact ks pc_cap
+  -> rc=0 [1796004467755]
++ [1796004472760] SI pc_cap | tee -a /mydata/jingsong-cass-s4/o167/inst/inst1-si.txt
+pc_cap SI_bytes=12596080 SI_files=1
+  -> rc=0 [1796004472770]
++ [1796004472773] find /mydata/jingsong-cass-s4/o167/data/ks -path '*/pc_cap-*' -name '*Data.db' -printf '%f %s\n' | tee -a /mydata/jingsong-cass-s4/o167/inst/sstables.txt
+nb-3-big-Data.db 1623961
+  -> rc=0 [1796004472779]
++ [1796004472782] echo "pc_cap segment_flush_lines=$(grep -c "Flushed index segment .*SI_pc_cap_v_idx" /mydata/jingsong-cass-s4/o167/logs/system.log)" | tee -a /mydata/jingsong-cass-s4/o167/inst/inst2-segments.txt
+pc_cap segment_flush_lines=23
+  -> rc=0 [1796004472791]
++ [1796004472793] echo "pc_cap temp_segment_files_left=$(find /mydata/jingsong-cass-s4/o167/data/ks -name "*SI_pc_cap_v_idx.db_*" | wc -l)" | tee -a /mydata/jingsong-cass-s4/o167/inst/inst2-segments.txt
+pc_cap temp_segment_files_left=0
+  -> rc=0 [1796004472802]
++ sanity query (not in design):
+
+ count
+-------
+   100
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+
+ id
+-------
+ 99999
+
+(1 rows)
++ log checks:
+0
+0
++ [1796004479264] stopping node pid 562629
++ CassandraDaemon processes left:
+none
+=== cluster tier end Sun Nov 29 19:08:06 MST 2026
++ CassandraDaemon processes left:
+none

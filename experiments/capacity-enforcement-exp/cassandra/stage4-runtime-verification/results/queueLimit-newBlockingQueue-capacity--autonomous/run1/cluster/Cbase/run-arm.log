@@ -1,0 +1,60 @@
+[2026-11-30T01:35:41.966Z 1796002541967] arm=Cbase build=stock S=/mydata/jingsong-cass-s4/o137/src byteman=yes window=0
+               total        used        free      shared  buff/cache   available
+Mem:             125           0         117           0           7         123
+[2026-11-30T01:35:41.998Z 1796002541999] + rm -rf /mydata/jingsong-cass-s4/o137/data
+[2026-11-30T01:35:42.001Z 1796002542001] rc=0
+[2026-11-30T01:35:42.003Z 1796002542004] + JVM_EXTRA_OPTS=-javaagent:/mydata/jingsong-cass-s4/o137/src/build/lib/jars/byteman-4.0.20.jar=listener:true,script:/mydata/jingsong-cass-s4/o137/harness/slow-sampler.btm MAX_HEAP_SIZE=4G HEAP_NEWSIZE=800M CASSANDRA_LOG_DIR=/mydata/jingsong-cass-s4/o137/run1/cluster/Cbase/logs /mydata/jingsong-cass-s4/o137/src/bin/cassandra -p /mydata/jingsong-cass-s4/o137
+[2026-11-30T01:36:22.017Z 1796002582018] node up, JVM PID 1442340
+-XX:+UseG1GC
+-Xms4G
+-Xmx4G
+-javaagent:/mydata/jingsong-cass-s4/o137/src/bin/../lib/jamm-0.4.0.jar
+-javaagent:/mydata/jingsong-cass-s4/o137/src/build/lib/jars/byteman-4.0.20.jar=listener:true,script:/mydata/jingsong-cass-s4/o137/harness/slow-sampler.btm
+# File /mydata/jingsong-cass-s4/o137/harness/slow-sampler.btm line 5
+RULE o137 slow FrequencySampler.insert
+CLASS org.apache.cassandra.metrics.FrequencySampler
+METHOD insert
+NOCOMPILE
+AT ENTRY
+IF true
+DO Thread.sleep(2)
+ENDRULE
+Transformed in:
+loader: jdk.internal.loader.ClassLoaders$AppClassLoader@3d4eac69
+trigger method: org.apache.cassandra.metrics.FrequencySampler.insert(java.lang.Object,long) void
+
+Op rate                   :    1,380 op/s  [insert: 1,380 op/s]
+Partition rate            :    1,380 pk/s  [insert: 1,380 pk/s]
+Total partitions          :      2,000 [insert: 2,000]
+Total errors              :          0 [insert: 0]
+Total operation time      : 00:00:01
+[2026-11-30T01:36:30.531Z 1796002590532] + /mydata/jingsong-cass-s4/o137/src/bin/nodetool -h 127.0.0.1 -p 7199 flush ce137 t
+[2026-11-30T01:36:31.634Z 1796002591635] rc=0
+[2026-11-30T01:36:31.635Z 1796002591636] + /mydata/jingsong-cass-s4/o137/src/bin/cqlsh 127.0.0.1 19042 -e SELECT count(*) FROM ce137.t
+
+ count
+-------
+    16
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+[2026-11-30T01:36:32.200Z 1796002592201] rc=0
+[2026-11-30T01:36:33.377Z 1796002593378] samplers: poll=1444246 jstat=1444247 loop=1444250
+[2026-11-30T01:36:33.381Z 1796002593382] stress read pid 1444258, T0=1796002593379
+[2026-11-30T01:39:46.839Z 1796002786840] stress ended rc=0
+Op rate                   :      997 op/s  [read1: 997 op/s]
+Partition rate            :      997 pk/s  [read1: 997 pk/s]
+Total partitions          :    180,063 [read1: 180,063]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:03:00
+[2026-11-30T01:40:23.814Z 1796002823815] loop stopped
+[2026-11-30T01:40:26.231Z 1796002826233] + /mydata/jingsong-cass-s4/o137/src/bin/nodetool -h 127.0.0.1 -p 7199 stopdaemon
+Cassandra has shutdown.
+[2026-11-30T01:40:36.118Z 1796002836119] rc=0
+[2026-11-30T01:40:36.137Z 1796002836138] leftover: none
+system.log ERROR lines: 0
+3.0M	/mydata/jingsong-cass-s4/o137/data
+[2026-11-30T01:40:36.150Z 1796002836151] arm Cbase done

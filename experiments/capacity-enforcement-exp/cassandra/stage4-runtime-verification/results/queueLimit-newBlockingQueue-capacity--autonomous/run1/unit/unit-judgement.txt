@@ -1,0 +1,21 @@
+counts identical across 3 repeats: True
+PASS A queueClass LBQ cap 1000
+PASS A N=500 pending=499 active=1 drop=0 medheap=28.7
+PASS A N=1000 pending=999 active=1 drop=0 medheap=60.1
+PASS A N=1001 pending=1000 active=1 drop=0 medheap=57.4
+PASS A N=1002 pending=1000 active=1 drop=1 medheap=65.6
+PASS A N=2000 pending=1000 active=1 drop=999 medheap=57.8
+PASS A N=5000 pending=1000 active=1 drop=3999 medheap=58.6
+PASS A heap(1001)=57.4 in [46.7,68.3]
+PASS A heap(5000)-heap(1001)=1.2 <=10
+PASS A drained=1.2 within 5
+PASS B L=100 class/cap=100 pending=100 drops=19900 medheap=1.0 after=-0.6
+PASS B L=1000 class/cap=1000 pending=1000 drops=19000 medheap=15.6 after=-0.1
+PASS B L=10000 class/cap=10000 pending=10000 drops=10000 medheap=157.0 after=-0.1
+PASS B L=2147483647 class/cap=2147483647 pending=20000 drops=0 medheap=314.1 after=-0.0
+PASS B heap(10000) in [142.2,173.8]
+PASS B heap(1000) in [9.2,22.4]
+PASS B heap(100) <= 6.6
+PASS B heap(MAX) >= 284.4
+U1 all conditions: True
+('A', 'drained') ['0.8', '1.2', '1.8'] median 1.2

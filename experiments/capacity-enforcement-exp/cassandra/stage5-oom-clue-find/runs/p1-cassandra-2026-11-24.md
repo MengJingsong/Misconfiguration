@@ -960,3 +960,163 @@ Full agent output: stage-5 guided draft of order 145 (stage 4/5 run of 2026-11-2
 Weigher = value.size() serialized bytes only (SerializingCache.java:67-75; RowCacheKey.java:34-63). ~150-190 B uncounted per entry, mostly heap; small partitions (~60-100 B) hold 2.5-4x the counted bytes: row_cache_size 1 GiB of ~100 B entries ~ 10.7 M entries ~ 1.6-2 GiB heap outside the cap. Requires row cache enabled (shipped off).
 
 Full agent output: stage-5 guided draft of order 145 (stage 4/5 run of 2026-11-29).
+
+## OC-661
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** LOCAL_READ_TIME MaxSampler (TableMetrics.topLocalReadQueryTime) and the 1000-task Sampler queue holding full CQL strings
+
+While LOCAL_READ_TIME is enabled (default sampler set of nodetool profileload/toppartitions), every local read builds command.toCQLString() with every bound key/clustering value in full (blob = 0x+hex, 2 chars/byte; clustering IN list printed in full) and submits it (ReadExecutionController.java:134,210-211,236-243; ClusteringIndexNamesFilter.java:166-197; BytesSerializer.java:65-67). MaxSampler keeps the `capacity` slowest entries, which are the largest strings, counted in entries not bytes (MaxSampler.java:40-75; -s default 256, max 1024 checked only on the client, ProfileLoad.java:52-53,79; no server check, ColumnFamilyStore.java:2056-2059). finishSampling removes only count+2 entries (MaxSampler.java:59-60), so about 244 strings stay referenced after the window until the next sampling. A ~16 MiB request is allowed by default (frame size 16 MiB, Config.java:285; max message size min(16 MiB, heap/40), DatabaseDescriptor.java:3237-3244; IN guardrails off, cassandra.yaml:2098-2105) and gives a ~33 MB string, so 256 x 33 MB is about 8 GiB per table (about 7.8 GiB still held after the window). k IN (N keys) multiplies it N-fold, since there is one string per command (SelectStatement.java:725-730). The 1000-task queue can add up to 1000 x that item size, and 32 concurrent reads each build their own transient string.
+
+**Row text (agent output):**
+
+**LOCAL_READ_TIME sampler retains full CQL text of the slowest reads, and keeps it after sampling ends.** While the sampler is enabled, every local read builds `command.toCQLString()` and submits it (`ReadExecutionController.java:134`, `:210-211`, `:236-243`). The text contains every bound partition and clustering value; a blob is printed as `0x` + hex, so 2 chars per byte (`BytesSerializer.java:65-67`). A clustering `IN` list goes into the text in full (`ClusteringIndexNamesFilter.java:166-197`, called from `SinglePartitionReadCommand.java:1226-1236`). `MaxSampler` keeps the `capacity` entries with the largest time (`MaxSampler.java:40-49`, `:66-75`), and large `IN` reads are also the slow ones, so the biggest strings are the ones it keeps. Nothing bounds the bytes: `capacity` counts entries (nodetool default `-s 256`, max 1024 checked only on the client, `ProfileLoad.java:52-53`, `:79`; no check on the server, `ColumnFamilyStore.java:2056-2059`). `finishSampling` takes only `count+2` entries out of the queue (`MaxSampler.java:52-63`, loop at `:59-60`). The other `capacity − k − 2` (244 at the defaults `-s 256 -k 10`) stay referenced from the table's `TableMetrics` sampler until that sampler starts again, which may be never. LOCAL_READ_TIME is in the default sampler set of `nodetool profileload`/`toppartitions` (`ProfileLoad.java:58-59`; `TopPartitions` is the same class). **Size:** one read can carry about 16 MiB of bound values. That is the default `native_transport_max_frame_size` of 16 MiB (`Config.java:285`), and the default max message size is min(max_mutation_size = 16 MiB, heap/10, heap/40) (`DatabaseDescriptor.java:3237-3244`). The IN-list guardrails are off by default (`conf/cassandra.yaml:2098-2105`). Such a read gives a CQL string of about 33 M chars (≈ 33 MB as a Latin-1 String). 256 × 33 MB ≈ **8 GiB per table**, and ≈ 244 × 33 MB ≈ 7.8 GiB stays after the window ends. A `k IN (k1..kN)` on top multiplies this: one request gives N commands that share the same clustering filter but each build their own string (`SelectStatement.java:725-730`). The 1000-task Sampler queue adds at most 1000 × the same item size (stage 4 confirmed only the count). On top of that, every concurrent read (`concurrent_reads: 32`, `conf/cassandra.yaml:722`) builds its own ≈ 33 MB+ string with StringBuilder growth copies, even when the sampler then discards it.
+
+**Where:** `db/ReadExecutionController.java:134, 210-211, 236-243`; `metrics/MaxSampler.java:40-75`; `metrics/Sampler.java:100-113`; `db/filter/ClusteringIndexNamesFilter.java:166-197`; `db/SinglePartitionReadCommand.java:1226-1236`; `db/AbstractReadQuery.java:101-108`; `serializers/BytesSerializer.java:65-67`; `cql3/statements/SelectStatement.java:725-730`; `tools/nodetool/ProfileLoad.java:52-59, 79`; `db/ColumnFamilyStore.java:2056-2059`; `config/Config.java:285`; `config/DatabaseDescriptor.java:3237-3244`; `conf/cassandra.yaml:2098-2105`
+
+Full agent output: stage-5 autonomous draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-662
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** MonitoringTask slow/failed OperationsQueue (newBlockingQueue(50) at BlockingQueues.java:46) and its 5 s report string
+
+Each queue is capped at 50 entries (cassandra.monitoring_max_operations default 50, CassandraRelevantProperties.java:361), and each entry keeps the whole read command (MonitoringTask.java:310-345). A read is queued when it is slower than slow_query_log_timeout 500 ms or aborted at its timeout (MonitorableImpl.java:95-122; StorageProxy.java:2205; ReadCommandVerbHandler.java:86). Every 5 s (CassandraRelevantProperties.java:363) popOperations builds the full toCQLString name of every entry (MonitoringTask.java:235-248,340-345), even with debug off. getLogMessage then adds every String.format("<%s>...") into one StringBuilder (277-298,368-375), which is logged at DEBUG (153-158,174-179); DEBUG is on by default, logback.xml:123,132. One 16 MiB request k IN (50 keys) AND c IN (~250 x 64 KiB blobs) gives 50 slow entries with ~33 M-char names. One report then makes names ~1.7 GB + format copies ~1.7 GB + builder ~1.7 G chars (~2.7 GB during growth) + toString ~1.7 GB + slf4j formatting ~1.7 GB, about 6-9 GB short-lived (x2 with the failed queue), against a default heap of half the RAM (cassandra-env.sh:50-67). The builder also nears the ~2^31 array-length limit, past which StringBuilder throws OutOfMemoryError. The count cap bounds none of the bytes.
+
+**Row text (agent output):**
+
+**MonitoringTask slow/timed-out queues (the third line-46 queue, 50 entries) are capped in count only, and every 5 s report turns all of them into one giant debug string.** Each `FailedOperation`/`SlowOperation` keeps a reference to the whole read command (`MonitoringTask.java:310-345`). Entries are queued by `offer` into `newBlockingQueue(50)` (`:207-226`; `MONITORING_MAX_OPERATIONS` default 50, `CassandraRelevantProperties.java:361`). A read gets there when it takes longer than `slow_query_log_timeout` 500 ms (`conf/cassandra.yaml:1398`) or is aborted at the 5 s timeout (`MonitorableImpl.java:95-122`). Local reads are timed from the start of the request, so time waiting in the read stage counts (`StorageProxy.java:2205`); remote reads are timed from message creation (`ReadCommandVerbHandler.java:86`). Every `MONITORING_REPORT_INTERVAL_MS` = 5000 ms (`CassandraRelevantProperties.java:363`), `popOperations` builds `name()` = full `toCQLString()` for every entry (`MonitoringTask.java:235-248`, `:340-345`). This happens even when debug logging is off. Then `getLogMessage` adds every entry's `String.format("<%s>…", name())` to one `StringBuilder` (`:277-298`, `:368-375`), and the result goes through `logger.debug` (`:153-158`, `:174-179`). `org.apache.cassandra` logs at DEBUG to the async debug.log by default (`conf/logback.xml:123`, `:132`). **Size:** a single 16 MiB request `k IN (50 small keys) AND c IN (≈ 250 × 64 KiB blobs)` gives 50 commands. When they are slow, they fill the slow queue with 50 distinct names of ≈ 33 M chars each. At one report that means: names ≈ 1.7 GB, plus per-op `String.format` copies ≈ 1.7 GB, plus a combined StringBuilder of ≈ 1.7 G chars (old and new arrays live during growth, ≈ 2.7 GB), plus `toString` ≈ 1.7 GB, plus slf4j message formatting ≈ 1.7 GB. That is **≈ 6–9 GB of short-lived heap on one scheduled-tasks thread** (×2 if the failed queue is also full), against a default heap of half the RAM (`conf/cassandra-env.sh:50-67`, so 8 GiB on a 16 GiB node). The combined builder also comes close to the JVM's ~2^31 array-length limit, where a `StringBuilder` throws `OutOfMemoryError` whatever heap is free. The 50-entry cap bounds none of these bytes.
+
+**Where:** `db/monitoring/MonitoringTask.java:64, 88-91, 145-181, 207-248, 277-298, 310-345, 368-375`; `db/monitoring/MonitorableImpl.java:95-122`; `service/StorageProxy.java:2205`; `db/ReadCommandVerbHandler.java:86`; `config/CassandraRelevantProperties.java:361, 363`; `conf/cassandra.yaml:1398`; `conf/logback.xml:123, 132`; `utils/concurrent/BlockingQueues.java:46`
+
+Full agent output: stage-5 autonomous draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-663
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Sampler key holders (FrequencySampler StreamSummary, MaxSampler queues, 1000-task Sampler queue) pinning 1 MiB on-heap memtable slab regions
+
+With the default memtable_allocation_type heap_buffers (cassandra.yaml:825; SlabPool, AbstractAllocatorMemtable.java:100-102), partition keys are cloned as slices of shared 1 MiB on-heap regions (SkipListMemtable.java:115; ByteBufferCloner.java:44-46; SlabAllocator.java:51-52,92-100,139,197-205). READS / READ_SSTABLE_COUNT / READ_ROW_COUNT samples of memtable-resident partitions take the memtable's key object (UnfilteredRowIterators.java:411; SkipListMemtable.java:200-207; SinglePartitionReadCommand.java:913-917,1053-1056; ReadCommand.java:612-615). After the memtable flushes and the pool releases its accounting, each held key keeps its whole 1 MiB region alive (on-heap regions are freed only by GC, SlabAllocator.java:59-60). FrequencySampler.finishSampling does not clear `summary` (FrequencySampler.java:46,67-79), and MaxSampler keeps capacity-k-2 entries (MaxSampler.java:52-63), so the pinning lasts past the window until each table is sampled again. Size: up to 1 MiB per distinct sampled key, which is about 256 MiB per table at -s 256 (1 GiB at -s 1024), plus about 1 GiB for a full 1000-task queue. profileload/toppartitions with no keyspace samples every table (ProfileLoad.java:83-104,162-163). The total is bounded by the memtable regions live during the window: about one memtable_heap_space (heap/4) per flushed generation, held unaccounted while new memtables refill.
+
+**Row text (agent output):**
+
+**Sampled partition keys pin whole 1 MiB memtable slab regions, during sampling and after it ends.** Under the default `memtable_allocation_type: heap_buffers` (`conf/cassandra.yaml:825`, `Config.java:524`), memtables use `SlabPool` (`AbstractAllocatorMemtable.java:100-102`). The partition key is cloned into a slice of a shared 1 MiB on-heap region (`SkipListMemtable.java:115`; `ByteBufferCloner.java:44-46`; `SlabAllocator.java:51-52`, `:139`, `:197-205`; keys ≤ 128 KiB are always sliced, `:92-100`). For a partition in the memtable, the READS / READ_SSTABLE_COUNT sample key is the memtable's key object: `merged.partitionKey()` takes the first iterator's key, and the memtable iterators come first (`UnfilteredRowIterators.java:411`; `SkipListMemtable.java:200-207`; `AbstractBTreePartition.java:72-74`; samples at `SinglePartitionReadCommand.java:913-917`, `:1053-1056`; READ_ROW_COUNT / READ_TOMBSTONE_COUNT at `ReadCommand.java:612-615`). The sampler holds the slice, so after the memtable is flushed and the pool has released its accounting, the whole 1 MiB `byte[]` region stays alive. GC is the only thing that frees on-heap regions (only off-heap regions are tracked for release, `SlabAllocator.java:59-60`). The memtable pool no longer counts them and lets new memtables fill up to `memtable_heap_space` again. Holders: `FrequencySampler`'s `StreamSummary` (up to `capacity` keys, and **not cleared** by `finishSampling`, `FrequencySampler.java:46`, `:55-61`, `:67-79`), the `MaxSampler` queues (the `capacity − k − 2` remainder kept after finish, `MaxSampler.java:52-63`), and the 1000-task Sampler queue (`Sampler.java:100-113`). **Size:** up to 1 MiB per distinct sampled key. That is ≈ 256 MiB per table at the default `-s 256` and ≈ 1 GiB at `-s 1024`, plus ≈ 1 GiB for a full sampler queue. `profileload`/`toppartitions` with no keyspace samples every table (`ProfileLoad.java:83-104`, `:162-163`). The total is bounded by the slab regions of the memtables live during the window: about a full `memtable_heap_space` (heap/4 by default) per memtable generation, and more if flushes happen within the window. It stays pinned, unaccounted, after the window until each table is sampled again.
+
+**Where:** `utils/memory/SlabAllocator.java:51-52, 59-60, 92-100, 139, 197-205`; `db/memtable/AbstractAllocatorMemtable.java:100-102`; `db/memtable/SkipListMemtable.java:115, 200-207`; `utils/memory/ByteBufferCloner.java:44-46`; `db/rows/UnfilteredRowIterators.java:411`; `db/SinglePartitionReadCommand.java:913-917, 1053-1056`; `db/ReadCommand.java:612-615`; `metrics/FrequencySampler.java:46, 55-79`; `metrics/MaxSampler.java:52-63`; `metrics/Sampler.java:100-113`; `conf/cassandra.yaml:825`
+
+Full agent output: stage-5 autonomous draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-664
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** guided · **Patterns:** CP-1, CP-3, CP-14, CP-7, CP-2, CP-8
+
+**Summary:** Sampler key slices of memtable slab regions (samplerExecutor queue <=1001 tasks; FrequencySampler.summary / MaxSampler.queue per table, kept after finishSampling)
+
+Under default heap_buffers a partition key read from a SkipListMemtable is a duplicate() slice of a 1 MiB heap region (SkipListMemtable.java:115, ByteBufferCloner.java:44-46, SlabAllocator.java:51,139,205); read samplers keep it (SinglePartitionReadCommand.java:915-917,1054-1056; ReadCommand.java:612-615). Memtable pool charge (heap/4) returns at discard while sampler references keep regions reachable; FrequencySampler.summary is never cleared and MaxSampler polls only count+1 (FrequencySampler.java:54-79, MaxSampler.java:52-63). Size: 4 read samplers x 256 keys x 1 MiB ~ 1 GiB per table at default -s (4 GiB at -s 1024), x tables sampled (profileload with no args = all, --interval = continuous); queue adds up to ~1 GiB while the sampler thread lags.
+
+Full agent output: stage-5 guided draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-665
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** guided · **Patterns:** CP-2, CP-1, CP-3, CP-5, CP-12, CP-6
+
+**Summary:** TracingStage queue (1000 tasks) of trace mutations; start-session mutation carries the full CQL text or rendered bound values; rejected FutureTasks kept in TraceStateImpl.pendingFutures
+
+Any client can set the TRACING flag (Message.java:236-247); begin() queues a start-session mutation with the whole query (QueryMessage.java:136-146, TraceKeyspace.java:115-136) or each bound value rendered to <=1000 chars for up to 65,535 variables (ExecuteMessage.java:215-239). Cap counts tasks (Stage.java:196-203). Single consumer blocks on each CL ANY write ack up to 2 s (StorageProxy.java:905-906, cassandra.yaml:1330) when a system_traces replica (RF 2) is slow. Native in-flight charge ends at response (Message.java:250-259) while the copy waits. Rejected tasks are returned and kept with their mutation until session end (ThreadPoolExecutorPlus.java:48-52, TraceStateImpl.java:104-110, FutureTask.java:64-81). Size: max message 16 MiB -> 1000 x 16 MiB = 16 GiB theoretical; ~1-2 GiB with ~10% large entries.
+
+Full agent output: stage-5 guided draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-666
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** guided · **Patterns:** CP-14, CP-4, CP-15, CP-6
+
+**Summary:** Tracing.sessions map: replica-side TraceStateImpl (with never-pruned pendingFutures) for traced requests whose response is never sent
+
+initializeFromMessage puts a session per traced inbound request (Tracing.java:248-270, InboundMessageHandler.java:395); only doneWithNonLocalSession removes it, reached only when a response is written (Tracing.java:191-195,296-297; OutboundConnection.java:815,982). Requests dropped as expired (InboundMessageHandler.java:420-423), responses expiring in the outbound queue, or a dead coordinator leave the entry forever: no timeout, no count cap. pendingFutures is add-only (TraceStateImpl.java:56,107); rejected event futures keep their Mutation (FutureTask.java:79). Size: ~0.5-2 KB per leaked session; settraceprobability 1 with 10k traced drops/s -> 5-20 MB/s (8 GiB heap in ~7-25 min); p=0.001 -> ~1-2 GB/day of sustained drops.
+
+Full agent output: stage-5 guided draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-667
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** guided · **Patterns:** CP-2, CP-1, CP-3, CP-11, CP-12
+
+**Summary:** MonitoringTask slow/failed operation queues (50 ops each) holding whole read commands, plus per-report toCQLString names and one concatenated debug log message
+
+Cap counts operations (cassandra.monitoring_max_operations=50; MonitoringTask.java:65,88-89,207-226); each Operation holds the whole read command (MonitoringTask.java:309-330) for up to 5 s. A single-partition read with a clustering IN of any length (guardrails off, cassandra.yaml:2098-2105) up to the 16 MiB message limit is one command; slow = >500 ms (cassandra.yaml:1398). popOperations renders name()=toCQLString() for every op regardless of log level (MonitoringTask.java:235-250; ReadCommand.java:895-898; ClusteringIndexNamesFilter.java:166-195), and getLogMessage joins all names in one StringBuilder logged at DEBUG, on by default (MonitoringTask.java:277-293; logback.xml:132). Native in-flight charge already released. Size: 2 x 50 x 16 MiB ~ 1.6 GiB commands (more after deserialization) + ~3 GiB names + ~3-6 GiB joined message per 5 s report.
+
+Full agent output: stage-5 guided draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-668
+
+**Case file:** `queueLimit-newBlockingQueue-capacity--autonomous` (order 137) · **Agent:** guided · **Patterns:** CP-2, CP-12, CP-14, CP-11
+
+**Summary:** LOCAL_READ_TIME sampler CQL strings (samplerExecutor queue <=1000; MaxSampler<String> <=capacity per table, slowest kept after finishSampling)
+
+While enabled (profileload default -a = all, ProfileLoad.java:58; --interval for continuous), every local read builds command.toCQLString() (ReadExecutionController.java:134,209-211,236-243): key as hex (<=128 KiB) and every clustering of an IN (ClusteringIndexNamesFilter.java:166-195), re-rendered per key of a partition-key IN. Kept in the queue (<=1000) and in MaxSampler<String> (TableMetrics.java:447), which keeps the slowest = largest queries and keeps them after sampling ends (MaxSampler.java:52-63). Size: 256 x 1 MiB renderings ~ 256 MiB per table, indefinitely; 1000 x 16-32 MiB renderings of 16 MiB requests = GiBs while the thread lags.
+
+Full agent output: stage-5 guided draft of order 137 (stage 4/5 run of 2026-11-29).
+
+## OC-669
+
+**Case file:** `OnDiskIndexBuilder.BLOCK_SIZE-hasSpaceFor-sizeAfter--autonomous` (order 167) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** SASI CONTAINS-mode SuffixSA in OnDiskIndexBuilder.finish (long[charCount] suffix array + LongTimSort tmp + per-term CharBuffer + per-suffix DynamicTokenTreeBuilder copies)
+
+About 14 B transient heap per character of every distinct term (8 B long[] SuffixSA.java:122, 4 B TimSort tmp LongTimSort.java:138-140/607, 2 B CharBuffer SuffixSA.java:99), plus merged token maps for shared suffixes (SuffixSA.java:193,205; ~100-160 B/key), none counted by estimatedMemoryUse (OnDiskIndexBuilder.java:180-194), so the segment rule PerSSTableIndexWriter.java:247 does not bound it. At the compaction/index-build default cap 0.15 GiB: ~0.7 GB per segment finish for 100-char values, ~1.85 GB for ~1000-char values (5-12x the cap). Up to 8 run at once on the shared SASI-General pool (PerSSTableIndexWriter.java:63-73), 6-15 GB against a default ½-RAM heap. Reached via compaction, CREATE CUSTOM INDEX on existing data (SASIIndexBuilder.java:85, OperationType.COMPACTION) or streaming. Not via memtable flush for literal text: the memtable suffix trie is accounted at ~L^2 B per term (TrieMemIndex.java:116-137,268-281).
+
+**Row text (agent output):**
+
+**SASI CONTAINS-mode suffix sort in `finish()` (SuffixSA) is not counted by the segment memory rule.** For a text (UTF8/Ascii) column indexed with `mode: CONTAINS`, `OnDiskIndexBuilder.finish` picks `SuffixSA` whatever the analyzer is. SuffixSA decodes every distinct term into a CharBuffer (2 B per char) and then allocates `long[charCount]`, one entry per character of every distinct term (8 B per char). `LongTimSort` adds a temporary array of up to n/2 longs (4 B per char). That is about 14 B of transient heap per indexed character. On top of that, each distinct suffix gets its own `DynamicTokenTreeBuilder` copy of its terms' token maps. A suffix shared by many terms (for example `.com`, `com`, `om`, `m` in an e-mail column) merges every such row's token, about 100–160 B per key, and a data block's worth of these containers stays live until the block is flushed. The only memory rule, `estimatedMemoryUse() < maxMemorySize`, counts 220+L B per distinct term and nothing that `finish()` allocates. At the compaction / index-build default cap (0.15 GiB estimate) a segment holds about 0.15 GiB × L/(220+L) characters. For L = 100 that is about 50 M chars, about 0.7 GB transient per segment finish. For L ≈ 1000 (just under MAX_TERM_SIZE) it is about 132 M chars, about 1.85 GB. That is 5–12× the cap, per segment. Up to 8 segments finish at once on the shared static SASI-General pool, so 6–15 GB, beyond a default heap (½ RAM, e.g. 8 GiB on a 16 GiB node). The memtable-flush path is not the way to reach it for literal text: the in-memory CONTAINS suffix trie is accounted in the memtable at about L² B per distinct term, so flushes stay small. Compaction, `CREATE CUSTOM INDEX` on existing data (SASIIndexBuilder) and streaming are not bounded that way.
+
+**Where:** `index/sasi/disk/OnDiskIndexBuilder.java:254-258` (SuffixSA for CONTAINS text); `index/sasi/sa/SuffixSA.java:97-100` (CharBuffer per term), `:122` (`new long[charCount]`), `:142-147` (sort), `:193,205` (per-suffix `DynamicTokenTreeBuilder` copy); `utils/LongTimSort.java:138-140,607` (tmp array); `index/sasi/disk/DynamicTokenTreeBuilder.java:38-41,48-55`; `index/sasi/disk/OnDiskIndexBuilder.java:582,609,638` (containers held per block); rule `index/sasi/disk/PerSSTableIndexWriter.java:247`, estimate `OnDiskIndexBuilder.java:180-194`; caps `PerSSTableIndexWriter.java:365-369`, `conf/IndexMode.java:59-60,186-188`; pool `PerSSTableIndexWriter.java:63-73,349-352`; index build as COMPACTION `index/sasi/SASIIndexBuilder.java:85`; memtable trie accounting `index/sasi/memory/TrieMemIndex.java:60-62,116-137,268-281`
+
+Full agent output: stage-5 autonomous draft of order 167 (stage 4/5 run of 2026-11-29).
+
+## OC-670
+
+**Case file:** `OnDiskIndexBuilder.BLOCK_SIZE-hasSpaceFor-sizeAfter--autonomous` (order 167) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** SASI segment builders queued on the unbounded SASI-General/SASI-Memtable executor (PerSSTableIndexWriter.Index.scheduleSegmentFlush)
+
+Each cap crossing (PerSSTableIndexWriter.java:247-251) submits a callable holding the full old builder (:254-261) to a static 8-thread pool whose queue is unbounded (ThreadPoolExecutorBuilder.java:160-168). The writer waits only at complete() (:150-154), after the whole SSTable (SASIIndexBuilder.java:78-119). The per-builder cap therefore does not bound the sum: live heap = queued+running segments x cap x SASI indexes on the table, with real heap 1.13-1.71x the estimate (stage-4 measured), ~0.17-0.27 GB per 0.15 GiB segment. For CONTAINS indexes finish (suffix sort with a comparator that UTF-8-encodes both suffixes per compare, SuffixSA.java:142-147, CharTerm.java:40-43) takes minutes per segment, while reading the next segment takes seconds. A 1 GB SSTable of ~100-char values gives ~13 segments, ~3 GB queued + 8 x ~0.7 GB finishing = ~9 GB. A 10 GB SSTable gives >25 GB. Both exceed a default 8 GiB heap.
+
+**Row text (agent output):**
+
+**Segment builders handed to the SASI flush executor have no back-pressure.** Each time a builder's estimate reaches the cap, `Index.add` swaps in a new builder and submits a callable that holds the full old builder until `finish()` completes on the SASI pool. The pool has 8 static threads shared by all tables, indexes and SSTables, with an **unbounded** queue (`queueLimit` unset gives `Integer.MAX_VALUE`). The writing thread waits only at `complete()`, at the end of the SSTable. So the cap bounds one builder, not the sum: live builder heap = (segments queued or finishing) × cap × (number of SASI indexes on the table). Stage 4 measured real builder heap at 1.13–1.71× the estimate (results §4.2 side reading), so each segment is about 0.17–0.27 GB at the 0.15 GiB default. When finish is slower than reading, the queue grows with SSTable size. This is the CONTAINS case of clue 1: sorting about 50 M suffixes with a comparator that UTF-8-encodes both suffixes on every compare takes minutes per segment, while reading the next 0.15 GiB of rows takes seconds. Building a CONTAINS index over a 1 GB SSTable of ~100-char values gives about 13 segments, about 3 GB queued, plus 8 running finishes of about 0.7 GB each, about 9 GB. A 10 GB SSTable gives about 130 segments, more than 25 GB. Either is beyond a default 8 GiB heap.
+
+**Where:** `index/sasi/disk/PerSSTableIndexWriter.java:247-251` (submit when the cap is reached), `:254-261` (callable captures `builder`), `:63-73` (static pools of 8), `:150-154` (wait only at `complete`), `:299-304`; `concurrent/ThreadPoolExecutorBuilder.java:160-168` (unbounded queue); `index/sasi/SASIIndexBuilder.java:78-119` (whole SSTable fed before `completeSSTable`); `index/sasi/sa/SuffixSA.java:142-147` (slow comparator, `sa/CharTerm.java:40-43`)
+
+Full agent output: stage-5 autonomous draft of order 167 (stage 4/5 run of 2026-11-29).
+
+## OC-671
+
+**Case file:** `OnDiskIndexBuilder.BLOCK_SIZE-hasSpaceFor-sizeAfter--autonomous` (order 167) · **Agent:** guided · **Patterns:** CP-1, CP-11, CP-12, CP-7
+
+**Summary:** SASI CONTAINS-mode OnDiskIndexBuilder.finish(): SuffixSA long[charCount] suffix array + decoded CharBuffer per term
+
+SuffixSA.java:41 decodes each term (2 B/char), SuffixSA.java:64 allocates new long[charCount] (8 B per char of every term in the segment), after the last segment-rule check (PerSSTableIndexWriter.java:247 compares only the add()-time estimate, OnDiskIndexBuilder.java:182,194, ~1 B/byte + ~220 B/term). ~10 KB transient per 1000-char term vs 1.22 KB charged (~8x). Compaction default segment 153.6 MiB est (~132k terms) -> ~1.3 GiB arrays + ~0.17 GiB builder per finishing segment, up to 8 at once in SASI-General (~12 GiB). Memtable flush (1 GiB cap, ~683 MiB memtable on 8 GiB heap, ~0.5M 1000-char rows) -> one ~4 GiB long[] + ~1 GiB chars while the memtable is live. Needs sasi_indexes_enabled and a CONTAINS index on text.
+
+Full agent output: stage-5 guided draft of order 167 (stage 4/5 run of 2026-11-29).
+
+## OC-672
+
+**Case file:** `OnDiskIndexBuilder.BLOCK_SIZE-hasSpaceFor-sizeAfter--autonomous` (order 167) · **Agent:** guided · **Patterns:** CP-1, CP-8, CP-7
+
+**Summary:** SASI OnDiskIndexBuilder heap vs its estimatedMemoryUse(), under the fixed 1 GiB memtable-flush segment cap
+
+PerSSTableIndexWriter.java:247,368 caps the estimate (OnDiskIndexBuilder.java:182,194), which omits HashMap nodes/table, key ByteBuffer objects and real LongHashSet size; stage 4 measured real heap 1.13-1.71x the estimate (+~163 B per distinct term). Flush cap 1 GiB est (~1.7 GiB real) per SASI index per SSTable, fixed regardless of -Xmx, outside memtable_heap_space accounting, x indexes per table x 2 default flush writers (e.g. 2 indexes x 2 flushes ~7 GiB on an 8 GiB heap with 2 GiB of memtables; reachable with offheap_objects). Compaction default 153.6 MiB est ~260 MiB real per index per compaction.
+
+Full agent output: stage-5 guided draft of order 167 (stage 4/5 run of 2026-11-29).
+
+## OC-673
+
+**Case file:** `OnDiskIndexBuilder.BLOCK_SIZE-hasSpaceFor-sizeAfter--autonomous` (order 167) · **Agent:** guided · **Patterns:** CP-3, CP-5, CP-7
+
+**Summary:** SASI segment-flush builders queued on the static SASI-General/SASI-Memtable pools (8 threads, unbounded queue)
+
+scheduleSegmentFlush captures the full builder and resets currentBuilder (PerSSTableIndexWriter.java:256-257), so the per-index charge returns to 0 while the old builder lives until finish() runs (:266) on a static 8-thread pool shared by all tables/indexes (:63,69-73) with an Integer.MAX_VALUE queue (ThreadPoolExecutorBuilder.java:163-166); nothing slows the producer. Live heap per index = current builder + all queued/finishing segments: ~260 MiB real per pending compaction segment (16-byte terms) to ~1.5 GiB (1000-char CONTAINS); 8 finishing ~2-12 GiB plus any queue from concurrent compactions or many SASI indexes.
+
+Full agent output: stage-5 guided draft of order 167 (stage 4/5 run of 2026-11-29).

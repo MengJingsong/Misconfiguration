@@ -87,6 +87,7 @@ The claim is refuted if total heap or disk levels off at a value set by `BLOCK_S
   - `$RUN/b8192`: `BLOCK_SIZE` changed to 8192. This is the only way to vary a constant. It changes the whole format consistently, because reader and writer both read the constant.
 - **Probe class:** `BlockSizeProbeTest` (below), placed in `test/unit/org/apache/cassandra/index/sasi/disk/` of **each copy only**, never in the shared tree.
 - **JVM:** the test JVM comes from `ant testsome`, which uses `-Xmx4G` and the jamm javaagent (`build.xml:1255`, `:1159`). Raise the timeout with `-Dtest.timeout=3600000` (the default is 480 s, `build.xml:125`).
+  - **Amendment 2026-11-29 (stage-4 audit, before run 1, A1; citation fix, no reading involved).** `ant testsome` does not use `-Xmx4G`: `build.xml:1255` is inside the `testlist` macro. `testsome` (`build.xml:1382`) runs through `testmacro`, whose `junit-timeout` task has `maxmemory="1024m"` (`build.xml:1153`), and Ant appends that `-Xmx1024m` after every `jvmarg`, so the probe JVM has a **1 GiB** heap. The jamm agent is still loaded (`build.xml:1159`). The predictions do not depend on the heap size; R3's builder (est 236 MB) is expected to fit. If any run fails with `OutOfMemoryError`, that is a runbook defect (results §3), not a reading.
 
 ```java
 package org.apache.cassandra.index.sasi.disk;
@@ -255,7 +256,7 @@ public class BlockSizeProbeTest
 If `ObjectSizes.measureDeep` throws on JDK 11 (module access), replace `deep` with the difference in `Runtime.totalMemory()-freeMemory()`, each reading taken after `System.gc()` three times: once before the add loop and once after it, with the builder still reachable. Note in the readings that this fallback was used.
 
 **B2b. Knobs.**
-- **`BLOCK_SIZE`:** 4096 (stock) and 8192 (patched copy). The patch is `sed -i 's/public static final int BLOCK_SIZE = 4096;/public static final int BLOCK_SIZE = 8192;/' src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java` in `$RUN/b8192`. The patched copy runs only R2 and R3 (`-Dtest.methods=r2,r3`). 8192 is the smallest change that keeps term offsets inside a signed short (`:534`) and keeps `MAX_TERM_SIZE` fitting. It isolates "does total usage follow the constant?".
+- **`BLOCK_SIZE`:** 4096 (stock) and 8192 (patched copy). The patch is `sed -i 's/public static final int BLOCK_SIZE = 4096;/public static final int BLOCK_SIZE = 8192;/' src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java` in `$RUN/b8192`. The patched copy runs only R2 and R3 (`-Dtest.methods=r2,r3`). **Amendment 2026-11-29 (stage-4 audit, before run 1, A4; consistency, no reading involved):** the patched copy runs `r2,r3,c1`, as B2e step 6 and B2f ("C1 (both builds)") already say. 8192 is the smallest change that keeps term offsets inside a signed short (`:534`) and keeps `MAX_TERM_SIZE` fitting. It isolates "does total usage follow the constant?".
 - **N (terms):** 10⁴, 10⁵, 10⁶ at L = 16. This shows whether usage grows with workload while the check's quantity stays bounded.
 - **L (term length):** 16, 64, 256, 1000. This varies how many terms fit per block, k, and the number of levels. 1000 is just under `MAX_TERM_SIZE`.
 
@@ -293,7 +294,9 @@ Pointer levels:
 **B2e. Procedure.**
 1. `RUN=/mydata/<operator>-s4/o167; mkdir -p $RUN/probe; df -h /mydata`. At least 10 GB must be free.
 2. `rsync -a ~/cassandra-5.0.9/ $RUN/stock/ && rsync -a ~/cassandra-5.0.9/ $RUN/b8192/`
+   - **Amendment 2026-11-29 (stage-4 audit, before run 1, A2; environment, no reading involved).** Per `cassandra/stage4-runtime-verification/environment.md`, the two copies are made with `cp -a /mydata/s4/cassandra-base $RUN/stock` and `cp -a /mydata/s4/cassandra-base $RUN/b8192`, after checking by md5 that the base's `src/`, `test/`, `conf/`, `bin/`, `tools/` and `build.xml` equal the repository's `systems/cassandra/source/` (only build-generated files may differ). The base is already built.
 3. Apply the B2b `sed` in `$RUN/b8192` only. Confirm with `grep -n 'BLOCK_SIZE =' $RUN/*/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java`.
+   - **Amendment 2026-11-29 (stage-4 audit, before run 1, A3; build fix, no reading involved).** `BLOCK_SIZE` is a compile-time constant, so `javac` inlines it into every class that reads it, and `build.xml` has no `<depend>` task: in a copy of an already-built tree only `OnDiskIndexBuilder.java` (made newer by `sed`) would be recompiled, and `OnDiskBlock.class` and `OnDiskIndex.class` would keep 4096. In `$RUN/b8192` also `touch src/java/org/apache/cassandra/index/sasi/disk/OnDiskBlock.java src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndex.java` (the only other source files that name `OnDiskIndexBuilder.BLOCK_SIZE`, by `grep -rl`), and after the build confirm with `javap -c -p` that `OnDiskIndexBuilder$MutableBlock.class` and `OnDiskBlock.class` contain `sipush 8192` and no `sipush 4096`, and that the stock copy's contain `sipush 4096`. The probe class is compiled after the patch, so its `B` is 8192 in the patched copy.
 4. Copy `BlockSizeProbeTest.java` into `test/unit/org/apache/cassandra/index/sasi/disk/` of both copies.
 5. `cd $RUN/stock && ant jar build-test && PROBE_DIR=$RUN/probe ant testsome -Dtest.name=org.apache.cassandra.index.sasi.disk.BlockSizeProbeTest -Dtest.timeout=3600000 -Dno-build-test=true`
 6. `cd $RUN/b8192 && ant jar build-test && PROBE_DIR=$RUN/probe ant testsome -Dtest.name=org.apache.cassandra.index.sasi.disk.BlockSizeProbeTest -Dtest.methods=r2,r3,c1 -Dtest.timeout=3600000 -Dno-build-test=true`
@@ -402,11 +405,11 @@ The edits do the following:
 **B3d. Observables and instruments.**
 1. **SI disk usage per table:** after each flush or compaction, `find $RUN/data/ks -path "*/<table>-*" -name '*SI_<table>_v_idx.db' -printf '%s\n' | awk '{s+=$1} END {print s, NR}'`. This gives total bytes and the file count.
 2. **Segment flushes (positive control):** `grep -c "Flushed index segment .*SI_pc_cap_v_idx" $RUN/logs/system.log`, and the same for `pc_def`. Each line is one segment that the heap cap forced (`PerSSTableIndexWriter.java:247,272-274`).
-3. **Check-governed heap (secondary):** `jcmd $PID GC.class_histogram | grep -E 'OnDiskIndexBuilder\$Mutable(Data)?Block '` in a loop, run back to back during `nodetool flush ks t16m`. This gives the instance count.
+3. **Check-governed heap (secondary):** `jcmd $PID GC.class_histogram | grep -E 'OnDiskIndexBuilder\$Mutable(Data)?Block '` in a loop, run back to back during `nodetool flush ks t16m`. This gives the instance count. **Amendment 2026-11-29 (stage-4 audit, before run 1, A5; instrument fix, no reading involved):** on JDK 11 a histogram line for a class in the unnamed module ends with the class name (no module suffix and no trailing space), so the pattern `'...Block '` never matches. Use `grep -E 'OnDiskIndexBuilder\$Mutable(Data)?Block( |$)'`.
 4. **Not observable directly:** the node's heap share for the ≤ 28 KiB of staging buffers. It is far below GC and sampling noise in a 4 GiB heap, and the histogram can miss the seconds-long `finish` window. Node-level heap is therefore not used as evidence. The unit tier carries the heap claim.
 
 **B3e. Procedure.**
-1. **Start the node:** `cd $RUN/stock && CASSANDRA_CONF=$C CASSANDRA_LOG_DIR=$RUN/logs MAX_HEAP_SIZE=4G HEAP_NEWSIZE=800M bin/cassandra -p $RUN/cassandra.pid`. Then wait until `bin/nodetool -p 17199 status` shows `UN`.
+1. **Start the node:** `cd $RUN/stock && CASSANDRA_CONF=$C CASSANDRA_LOG_DIR=$RUN/logs MAX_HEAP_SIZE=4G HEAP_NEWSIZE=800M bin/cassandra -p $RUN/cassandra.pid`. Then wait until `bin/nodetool -p 17199 status` shows `UN`. **Amendment 2026-11-29 (stage-4 audit, before run 1, A6; environment, no reading involved):** before starting, raise `ulimit -n` to 100000 if the soft limit is lower, and also wait for `bin/nodetool -p 17199 statusbinary` to print `running` (environment.md §6); the script stops at once if the daemon dies during start.
 2. **Generate CSVs:** `python3 -c "import sys;N,L,a=map(int,sys.argv[1:]);[print(f'{i},{str(i).zfill(L)}') for i in range(a,a+N)]" N L START > $RUN/<name>.csv`. Make:
    - `t16.csv` (100000 16 0)
    - `t16m.csv` (1000000 16 0)
@@ -489,4 +492,22 @@ https://issues.apache.org/jira/browse/CASSANDRA-10661 (cited, not opened)
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29, stage 4 run 1 (Jingsong; node `ms0604`, Utah m400, aarch64; results `~/writeup-ext/out/o167/results.md`).**
+Frozen version: this file with amendments A1–A6 and section D still reading "none yet", sha256
+`bbc0965593c24db4384216d1036e0c6c3fb5a3a2f66cd709b69499a898e6a6c6` (as filed: `fbf13e8c0`, `709201864cb6…6c44d`).
+
+- **Unit tier: Confirmed — does not cap** (B2g "Claim confirmed"). Every exact B2f value matched (k_first, F_max, data_blocks,
+  levels, block_buf_bytes, est_bytes in all 8 runs); file sizes within +0.11%. deep R3/R2 = 9.948, file R3/R2 = 9.992;
+  block_buf_bytes ≤ 28 672; B=8192 left deep_bytes identical and file_bytes −0.41% / −0.37%; F_max ≤ B−3 everywhere.
+  C1: 23 segments, maxEst 1 048 784, maxDeep 1 775 168 (0.99 × deep(R2)/22.5), both builds.
+- **Cluster tier: Confirmed — does not cap** (B3g "Claim confirmed"). SI bytes t16 12 596 080, t16m 125 874 524 (4 SSTables;
+  ratio 9.993), t256 56 635 240 — t16 and t256 equal the unit R2 and R5 files byte for byte. pc_cap 23 "Flushed index segment"
+  lines vs 0 for pc_def, same final SI size, temporary segment files deleted. Instrument 3: 3 `Mutable*Block` instances.
+- **Outcome class: true negative.**
+- **Pre-run amendments** (dated in the text above): A1 test heap is 1 GiB under `testsome` (`build.xml:1153`), not `-Xmx4G`;
+  A2 copies from `/mydata/s4/cassandra-base`; A3 a patched compile-time constant in a pre-built copy needs the reader classes
+  recompiled (`touch OnDiskBlock.java OnDiskIndex.java`, checked with `javap`), since `build.xml` has no `<depend>`;
+  A4 the patched build runs `r2,r3,c1`; A5 the histogram grep needed `( |$)` (JDK 11 lines end at the class name);
+  A6 `ulimit -n` and `statusbinary` wait. No runbook defect during the run.
+- **Side reading (not this claim):** `deep_bytes` is 1.13–1.71 × `estimatedMemoryUse()`, so the SASI segment rule
+  (`PerSSTableIndexWriter.java:247`) bounds an estimate that undercounts the builder's real heap.

@@ -1,0 +1,126 @@
+=== unit tier start Sun Nov 29 18:57:50 MST 2026 host=node2.jason92-326377.misconfiguration-pg0.utah.cloudlab.us arch=aarch64
++ [1796003870467] df -h /mydata
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/emulab-node2--bs   39G  7.9G   30G  22% /mydata
+  -> rc=0 [1796003870472]
++ [1796003870475] java -version 2>&1; ant -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode)
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
+  -> rc=0 [1796003871150]
++ [1796003871153] test ! -e /mydata/jingsong-cass-s4/o167/stock && test ! -e /mydata/jingsong-cass-s4/o167/b8192
+  -> rc=0 [1796003871155]
++ [1796003871158] cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o167/stock
+  -> rc=0 [1796003876331]
++ [1796003876334] cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o167/b8192
+  -> rc=0 [1796003881355]
++ [1796003881358] sed -i 's/public static final int BLOCK_SIZE = 4096;/public static final int BLOCK_SIZE = 8192;/' /mydata/jingsong-cass-s4/o167/b8192/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java
+  -> rc=0 [1796003881364]
++ [1796003881367] grep -n 'BLOCK_SIZE =' /mydata/jingsong-cass-s4/o167/*/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java
+/mydata/jingsong-cass-s4/o167/b8192/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java:127:    public static final int BLOCK_SIZE = 8192;
+/mydata/jingsong-cass-s4/o167/b8192/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java:129:    public static final int SUPER_BLOCK_SIZE = 64;
+/mydata/jingsong-cass-s4/o167/stock/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java:127:    public static final int BLOCK_SIZE = 4096;
+/mydata/jingsong-cass-s4/o167/stock/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java:129:    public static final int SUPER_BLOCK_SIZE = 64;
+  -> rc=0 [1796003881372]
++ [1796003881375] grep -q 'BLOCK_SIZE = 8192;' /mydata/jingsong-cass-s4/o167/b8192/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java && grep -q 'BLOCK_SIZE = 4096;' /mydata/jingsong-cass-s4/o167/stock/src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder.java
+  -> rc=0 [1796003881382]
++ [1796003881385] cd /mydata/jingsong-cass-s4/o167/b8192 && grep -rl 'OnDiskIndexBuilder.BLOCK_SIZE' src/java
+src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndex.java
+src/java/org/apache/cassandra/index/sasi/disk/OnDiskBlock.java
+  -> rc=0 [1796003881492]
++ [1796003881495] cd /mydata/jingsong-cass-s4/o167/b8192 && touch src/java/org/apache/cassandra/index/sasi/disk/OnDiskBlock.java src/java/org/apache/cassandra/index/sasi/disk/OnDiskIndex.java
+  -> rc=0 [1796003881499]
++ [1796003881502] cp /mydata/jingsong-cass-s4/o167/harness/BlockSizeProbeTest.java /mydata/jingsong-cass-s4/o167/stock/test/unit/org/apache/cassandra/index/sasi/disk/ && cp /mydata/jingsong-cass-s4/o167/harness/BlockSizeProbeTest.java /mydata/jingsong-cass-s4/o167/b8192/test/unit/org/apache/cassandra/index/sasi/disk/
+  -> rc=0 [1796003881510]
++ [1796003881513] cd /mydata/jingsong-cass-s4/o167/stock && ant jar build-test </dev/null > /mydata/jingsong-cass-s4/o167/logs/build-stock.log 2>&1; tail -3 /mydata/jingsong-cass-s4/o167/logs/build-stock.log; grep -q 'BUILD SUCCESSFUL' /mydata/jingsong-cass-s4/o167/logs/build-stock.log
+
+BUILD SUCCESSFUL
+Total time: 1 minute 3 seconds
+  -> rc=0 [1796003945472]
++ [1796003945475] cd /mydata/jingsong-cass-s4/o167/stock/build/classes/main && javap -c -p 'org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder$MutableBlock.class' org/apache/cassandra/index/sasi/disk/OnDiskBlock.class | grep -cE 'sipush +4096'
+2
+  -> rc=0 [1796003946495]
++ [1796003946498] cd /mydata/jingsong-cass-s4/o167/stock && PROBE_DIR=/mydata/jingsong-cass-s4/o167/probe ant testsome -Dtest.name=org.apache.cassandra.index.sasi.disk.BlockSizeProbeTest -Dtest.timeout=3600000 -Dno-build-test=true </dev/null > /mydata/jingsong-cass-s4/o167/logs/test-stock.log 2>&1; echo ant_rc=$?; tail -25 /mydata/jingsong-cass-s4/o167/logs/test-stock.log
+ant_rc=0
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,921 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_RSA_WITH_AES_256_GCM_SHA384 => AES256-GCM-SHA384
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,921 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,922 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,922 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,922 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,922 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,923 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,923 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,923 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,924 OpenSsl.java:430 - Supported protocols (OpenSSL): [SSLv2Hello, TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] 
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:14,924 OpenSsl.java:431 - Default cipher suites (OpenSSL): [TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_256_CBC_SHA, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256]
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:15,363 YamlConfigurationLoader.java:123 - Loading settings from file:/mydata/jingsong-cass-s4/o167/stock/test/conf/cassandra.yaml
+[junit-timeout] INFO  [ScheduledTasks:1] 2026-11-30T01:59:15,482 StorageService.java:318 - Overriding RING_DELAY to 1000ms
+[junit-timeout] WARN  [main] 2026-11-30T01:59:15,606 YamlConfigurationLoader.java:426 - [scripted_user_defined_functions_enabled] parameters have been deprecated. They have new names and/or value format; For more information, please refer to NEWS.txt
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:15,624 SimpleSeedProvider.java:99 - Only resolving one IP per DNS record - 127.0.0.1:7012 resolves to /127.0.0.1:7012
+[junit-timeout] DEBUG [main] 2026-11-30T01:59:15,655 SSLFactory.java:262 - Initializing hot reloading SSLContext
+[junit-timeout] INFO  [main] 2026-11-30T01:59:21,000 SyncUtil.java:56 - Skip fsync enabled due to property true and environment false
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/stock/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/stock/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/stock/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/stock/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 29 seconds
+  -> rc=0 [1796004037046]
++ [1796004037048] cd /mydata/jingsong-cass-s4/o167/b8192 && ant jar build-test </dev/null > /mydata/jingsong-cass-s4/o167/logs/build-b8192.log 2>&1; tail -3 /mydata/jingsong-cass-s4/o167/logs/build-b8192.log; grep -q 'BUILD SUCCESSFUL' /mydata/jingsong-cass-s4/o167/logs/build-b8192.log
+
+BUILD SUCCESSFUL
+Total time: 1 minute 5 seconds
+  -> rc=0 [1796004103524]
++ [1796004103526] cd /mydata/jingsong-cass-s4/o167/b8192/build/classes/main && javap -c -p 'org/apache/cassandra/index/sasi/disk/OnDiskIndexBuilder$MutableBlock.class' org/apache/cassandra/index/sasi/disk/OnDiskBlock.class > /mydata/jingsong-cass-s4/o167/logs/javap-b8192.txt; grep -cE 'sipush +8192' /mydata/jingsong-cass-s4/o167/logs/javap-b8192.txt; ! grep -qE 'sipush +4096' /mydata/jingsong-cass-s4/o167/logs/javap-b8192.txt
+2
+  -> rc=0 [1796004104619]
++ [1796004104621] cd /mydata/jingsong-cass-s4/o167/b8192 && PROBE_DIR=/mydata/jingsong-cass-s4/o167/probe ant testsome -Dtest.name=org.apache.cassandra.index.sasi.disk.BlockSizeProbeTest -Dtest.methods=r2,r3,c1 -Dtest.timeout=3600000 -Dno-build-test=true </dev/null > /mydata/jingsong-cass-s4/o167/logs/test-b8192.log 2>&1; echo ant_rc=$?; tail -25 /mydata/jingsong-cass-s4/o167/logs/test-b8192.log
+ant_rc=0
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,177 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_RSA_WITH_AES_256_GCM_SHA384 => AES256-GCM-SHA384
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,177 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,178 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,178 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,178 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,179 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,179 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,179 CipherSuiteConverter.java:352 - Cipher suite mapping: TLS_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,179 CipherSuiteConverter.java:353 - Cipher suite mapping: SSL_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,180 OpenSsl.java:430 - Supported protocols (OpenSSL): [SSLv2Hello, TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] 
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,181 OpenSsl.java:431 - Default cipher suites (OpenSSL): [TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_256_CBC_SHA, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256]
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,615 YamlConfigurationLoader.java:123 - Loading settings from file:/mydata/jingsong-cass-s4/o167/b8192/test/conf/cassandra.yaml
+[junit-timeout] INFO  [ScheduledTasks:1] 2026-11-30T02:01:53,733 StorageService.java:318 - Overriding RING_DELAY to 1000ms
+[junit-timeout] WARN  [main] 2026-11-30T02:01:53,800 YamlConfigurationLoader.java:426 - [scripted_user_defined_functions_enabled] parameters have been deprecated. They have new names and/or value format; For more information, please refer to NEWS.txt
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,818 SimpleSeedProvider.java:99 - Only resolving one IP per DNS record - 127.0.0.1:7012 resolves to /127.0.0.1:7012
+[junit-timeout] DEBUG [main] 2026-11-30T02:01:53,849 SSLFactory.java:262 - Initializing hot reloading SSLContext
+[junit-timeout] INFO  [main] 2026-11-30T02:02:02,982 SyncUtil.java:56 - Skip fsync enabled due to property true and environment false
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/b8192/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/b8192/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/b8192/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o167/b8192/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 11 seconds
+  -> rc=0 [1796004176783]
++ [1796004176786] cat /mydata/jingsong-cass-s4/o167/probe/probe-B4096.csv /mydata/jingsong-cass-s4/o167/probe/probe-B8192.csv
+run,B,L,N,k_first,F_max,F_min_nonfinal,data_blocks,ptr_blocks,levels,block_buf_bytes,est_bytes,deep_bytes,file_bytes
+C1,4096,16,100000,segments=23,maxEst=1048784,maxDeep=1775168
+R1,4096,16,10000,163,4079,4079,62,1,1,8192,2360000,3985888,1270284
+R2,4096,16,100000,163,4084,4079,614,5,2,12288,23600000,40248928,12596080
+R3,4096,16,1000000,163,4084,4079,6135,38,2,12288,236000000,400389152,125853952
+R4,4096,64,100000,55,4036,4019,1819,34,2,12288,28400000,45048928,22505984
+R5,4096,256,100000,15,3979,3979,6667,478,4,20480,47600000,64248928,56635240
+R6,4096,1000,10000,4,4040,4040,2500,834,6,28672,12200000,13825888,23926872
+run,B,L,N,k_first,F_max,F_min_nonfinal,data_blocks,ptr_blocks,levels,block_buf_bytes,est_bytes,deep_bytes,file_bytes
+C1,8192,16,100000,segments=23,maxEst=1048784,maxDeep=1775168
+R2,8192,16,100000,327,8179,8179,306,1,1,16384,23600000,40248928,12544428
+R3,8192,16,1000000,327,8188,8179,3059,10,2,24576,236000000,400389152,125386752
+  -> rc=0 [1796004176791]
++ ls /mydata/jingsong-cass-s4/o167/probe/*.db (expect none)
+ls: cannot access '/mydata/jingsong-cass-s4/o167/probe/*.db': No such file or directory
++ java processes from this run (expect none):
+ 560969 bash -c cd /mydata/jingsong-cass-s4/o167 && sha256sum harness/*.java harness/*.sh && setsid nohup bash harness/unit.sh > /dev/null 2>&1 < /dev/null & echo $! > /mydata/s4/DRIVER-jingsong-c167.pid; sleep 2; cat /mydata/s4/DRIVER-jingsong-c167.pid; ps -o pid,cmd -p $(cat /mydata/s4/DRIVER-jingsong-c167.pid)
+=== unit tier end Sun Nov 29 19:02:56 MST 2026

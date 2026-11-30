@@ -1,0 +1,75 @@
+[2026-11-30T01:55:13.752Z 1796003713753] arm=C1-r2 build=stock S=/mydata/jingsong-cass-s4/o137/src byteman=yes window=90000
+               total        used        free      shared  buff/cache   available
+Mem:             125           0         116           0           8         123
+[2026-11-30T01:55:13.783Z 1796003713784] + rm -rf /mydata/jingsong-cass-s4/o137/data
+[2026-11-30T01:55:13.785Z 1796003713786] rc=0
+[2026-11-30T01:55:13.788Z 1796003713789] + JVM_EXTRA_OPTS=-javaagent:/mydata/jingsong-cass-s4/o137/src/build/lib/jars/byteman-4.0.20.jar=listener:true,script:/mydata/jingsong-cass-s4/o137/harness/slow-sampler.btm MAX_HEAP_SIZE=4G HEAP_NEWSIZE=800M CASSANDRA_LOG_DIR=/mydata/jingsong-cass-s4/o137/run1/cluster/C1-r2/logs /mydata/jingsong-cass-s4/o137/src/bin/cassandra -p /mydata/jingsong-cass-s4/o137
+[2026-11-30T01:55:54.807Z 1796003754808] node up, JVM PID 1471113
+-XX:+UseG1GC
+-Xms4G
+-Xmx4G
+-javaagent:/mydata/jingsong-cass-s4/o137/src/bin/../lib/jamm-0.4.0.jar
+-javaagent:/mydata/jingsong-cass-s4/o137/src/build/lib/jars/byteman-4.0.20.jar=listener:true,script:/mydata/jingsong-cass-s4/o137/harness/slow-sampler.btm
+# File /mydata/jingsong-cass-s4/o137/harness/slow-sampler.btm line 5
+RULE o137 slow FrequencySampler.insert
+CLASS org.apache.cassandra.metrics.FrequencySampler
+METHOD insert
+NOCOMPILE
+AT ENTRY
+IF true
+DO Thread.sleep(2)
+ENDRULE
+Transformed in:
+loader: jdk.internal.loader.ClassLoaders$AppClassLoader@3d4eac69
+trigger method: org.apache.cassandra.metrics.FrequencySampler.insert(java.lang.Object,long) void
+
+Op rate                   :    1,727 op/s  [insert: 1,727 op/s]
+Partition rate            :    1,727 pk/s  [insert: 1,727 pk/s]
+Total partitions          :      2,000 [insert: 2,000]
+Total errors              :          0 [insert: 0]
+Total operation time      : 00:00:01
+[2026-11-30T01:56:03.245Z 1796003763246] + /mydata/jingsong-cass-s4/o137/src/bin/nodetool -h 127.0.0.1 -p 7199 flush ce137 t
+[2026-11-30T01:56:04.331Z 1796003764332] rc=0
+[2026-11-30T01:56:04.333Z 1796003764334] + /mydata/jingsong-cass-s4/o137/src/bin/cqlsh 127.0.0.1 19042 -e SELECT count(*) FROM ce137.t
+
+ count
+-------
+    16
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+[2026-11-30T01:56:04.872Z 1796003764874] rc=0
+[2026-11-30T01:56:06.073Z 1796003766074] samplers: poll=1473141 jstat=1473142 loop=1473145
+[2026-11-30T01:56:06.077Z 1796003766078] stress read pid 1473155, T0=1796003766076
+[2026-11-30T01:57:06.177Z 1796003826178] + /mydata/jingsong-cass-s4/o137/src/bin/nodetool -h 127.0.0.1 -p 7199 profileload -a READS -s 256 -k 10 ce137 t 90000
+[2026-11-30T01:58:37.607Z 1796003917608] profileload rc=0, window 91 s
+Frequency of reads by partition:
+   Table   Partition                                                                                                                                                                                                                                                                                                                                                                                            
+   ce137.t 595e980ef41eee16ad3a883df0e0cab9c5affc31181b50ee4d0f39961deba4d4ded8ff970e97c9db0c47eb5f61027925a41e5b42ba06255064c5dd85b183f932e28ab3d5c9f598dde98cd54d0e94be68937ba9237b93715e749ddffd3d5f85f81bd6b5e2794d70ecf0c503bf372506b2bfbdc0b3687ac700427e1818ee8f49881d31337537588f23ee3544ba7ac330094fc30d305b35660caebc1be516f2468f7b22b9c232f38dbaa454f453f2843601ce22d24e288632eade944ec64a79f249c3d77
+   ce137.t c216d52c08e1c4ac25877d377bdbfc72d89d7a0a1e15aee10647a21767f9f5d321da01ac43c3b1e1706c24fa7158e06c534fcaba8bbda29c089fc6870935b8b4ca1ebfcd6aeeab9176d1ca50696f2a0f8caffce62e0b5fbc58991e281c4f7d73cbd2e1d60f8b0e440b969c85758fa83a6ed16379868eb7dbe354ad98a84e323a2e56e8e71479f0c7f7903c6151ad5a2bc33212ed9282a733541dda8fd64459c4b72a133640e4e390f884573b22808dcc1ded4ef936fc1f575f157e859ced51200477d
+   ce137.t ad8649c31214e60f1e33173a3611cfcca97ba7278beca8927973f9b51a4aa59957ffac0c0f7bad5683fcf93db43c7b05781fc558826e52a2e0a951074dd03e71e9b3f350ffb58a4b45ba9cf60361baac741a10de8d8e4ea3beb8ba36759ad109c218ce4749034d5113c18953fe3f95d5c5fec5fcbce3d75dc5a1a53c68b703337d87f3232b58cfdb4dd79144c1bb627818f107832785ad6800b3c1e94e25ba8eefbbd3f6140ee27edac53f360f65dded8816b8ebaeb489e4b44766ac1c5f3d03c7680
+   ce137.t d3267356b45b379ba636566c10fca7a7f4bfba942e216971c0a9214f75c0a63792c7901eb99a0244f01de21d719599128470efb0bcd024d2aef1d5cfa283584fb4719ffbe7695eab09131d718eb1306ec9f4f65030965edef5594ee431a40486dec0eb69e9f0a74a7f71596b084428345dab900a3d9cf1be01692245c43156aab01c9c64b44fe142aa31fe3cefd11273c89aa0437e949f0da7db49c1f30989c5250fa18a47b2d2f7d3b897137aa04ba702b851d5f0124bf9bfc4b4d7b113baec1a805
+   ce137.t 003b568bf91ce21d21cc3caac99e8c28c3ff1dd969c8470b80d03ad903ad07a6c5f4bf37589bcf2173a12bafdd6a02bbfb7b0e6fcf4efd9970428184682d735086e7d66a9f3877dc2311748b37958bb621be6bda7389d63c1c70620bf37a0abf7ca5a91457a84007524e0096bb1ccc6c8c4299fc168cee2e52045fda56b25986f69f96a0e84c3a154e33865d3e7955530d6f257365bba42950980da7e8fdb950feabc32a991e455b5cc371976fce0db8cff430b62997f0f331524c0293e186ab4773e
+   ce137.t 39009f7e32dcf3e9dc5592c954a9319d9c368462542c8257bbfde643b533cd658d5934b2aa75fc83171b76e6d194d142a409bc9ad290c29d8978f240fa78a5737ababb42dee3c07674fe261c9d8a318aa35fa444ca1bb0666ed8b041a472b9e7e6162b4776837d7b6c7b9c30e957d0ae5479bad2678943d1641ad72482a65b05d18bcc2554dd52f79264ec43c18bb136321987b5dee94e2611d61929fbe27f4fd8067ceaa0d495780f643e272758a6f96ad3bf3da7f7bc1e0f1f148d55ab0a92aafa5
+   ce137.t dc806a5a20b1ca7ca22628e28c79e1cac5181c61e06c12c7449ecccac1c9fb4b51ebef5ef117bc781f69afd07ca4cfc8acec6f27ca7dbf2dd288a1e8a314ea68d4749bc1e114b7fac62776db0bbaac0a4fc35f8856db5f8908bb603692f89e2127f241d7b4bdbdd7ffbf406c7897a19ae1a6ed3f022f306a0fa3938cb84496b51aacd7ba51a7fedd474b6eb78a12d6d38411ca2baa724bd4a8ad447ed56179be5ff2935294377627c4e331ec1116b3c81866fb33e886d699cd666902861c30c6956b9
+   ce137.t b9dd0dc6e3cf9011acee4464fc20e5c1fdcc609fd0d6b821f1a394d01b61f94ff4052faadb2ad97d1c892839ffc0d29543e2a1ebbbdf13e547f389b1dff9c853cd0d933a0b709e740e60745247a888213d776b7145b51ac6621021b580651075572aa7c1b6ed366634aa675cd4259cdec8794704e7067f15cf89967b4db33b30e0f61e390172d77b6fe93f3b6f1f636d7942a59e9ac6c6688455ad455ae8a32ff9ea6c7be4a1d1de54cea45e80987594bb7a645952b243b0e9542da8c29c86d81ba30
+   ce137.t fc6322bd3b27b2016bfdffaa2d1723eb149936919d1aa68185792f02f53214f7fa7a9aadb2635614179e91d48d9550e9d5e8c5f2a3d66a1e06ccb3a7c948292743ca7b6653a8681fcf0a7757dc69a4af263a63418d141fc84f2e3af06a7b7afc773ca52d9507cd5b19cb1c3aa1176140246408ca97c8925ea37b7e2183de98277f367cc8f1e4a47fbebddb53d483d4213d76a1396ddf57d9d837f580afb9e203dbbdcf37b637844bba67bb5fcc0fda532e092a3a89d9b532cd5475d516fa5e4c69020
+   ce137.t 8e4441d0ffc1edc8f5eb510145d4b1bbeb84773815d4d830a1855dc8f825d22ab41bb43892da34d949ae9c6ed12229bb8432c6ddc8ac24672e0d9209a15ddee1c9bd99eff12994a8f59b897b8de24c88ab63b7fd8df337fe4db4bf3a2af9f70dcf3a444553cc2707b7b044b409184447ee38e2f712fdb6bb9f0507cb5d9b35353bd4c6d62f8e41fa67d11c6b2694cad345a166e68f8a2805fa35962d12ce00fc36a503b7522852b8b6e8aa25dbe1b2c92efee4fdafa1a1eb041f50e6d2fe9e12feefd
+
+[2026-11-30T01:59:19.655Z 1796003959656] stress ended rc=0
+Op rate                   :      998 op/s  [read1: 998 op/s]
+Partition rate            :      998 pk/s  [read1: 998 pk/s]
+Total partitions          :    180,064 [read1: 180,064]
+Total errors              :          0 [read1: 0]
+Total operation time      : 00:03:00
+[2026-11-30T01:59:56.862Z 1796003996863] loop stopped
+[2026-11-30T01:59:59.187Z 1796003999188] + /mydata/jingsong-cass-s4/o137/src/bin/nodetool -h 127.0.0.1 -p 7199 stopdaemon
+Cassandra has shutdown.
+[2026-11-30T02:00:09.120Z 1796004009121] rc=0
+[2026-11-30T02:00:09.142Z 1796004009143] leftover: none
+system.log ERROR lines: 0
+3.0M	/mydata/jingsong-cass-s4/o137/data
+[2026-11-30T02:00:09.155Z 1796004009156] arm C1-r2 done
