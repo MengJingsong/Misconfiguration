@@ -983,3 +983,20 @@ rerun stage 4) and 145–239 (19, not started), each followed by stage 5.
   sides; kernel socket buffers outside the bound; peer-supplied counts size receiver arrays).
 - Candidates `OC-682`–`OC-692`; 4 `coverage.csv` lines.
 
+## Cassandra extension stage 4/5 of 2026-11-29, chunk 5 (202, 208)
+
+| Order | Case (stem) | Node | Unit | Cluster | Outcome class |
+|---|---|---|---|---|---|
+| 202 | `cdc_total_space-visitFile-size` | `pc91` | Confirmed — caps only on some paths (bypass) | Partial — caps | true positive |
+| 208 | `partition_size_fail_threshold-guardPartitionThreshold-size` | `pc99` | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **202:** CDC space caps; an unreadable sub-directory is skipped by the walk (bypass). Cluster Partial only because du
+  counts a 4 KiB block per 17-byte `_cdc.idx` file — **your call** whether to override to Confirmed (class stays TP).
+  Stage-3 correction: a rejected CDC write reaches the client as WriteFailure 0x1500, not CDC_WRITE_FAILURE. Stage 5:
+  0 + 1 (repair streaming of CDC tables builds 100-row batches whole on the heap before the mutation-size check).
+- **208:** partition-size, collection-size and items-per-collection guardrails only log at sstable write; usage never
+  follows them (TN per constraint; tombstones unit only) — **your call** on counting the tombstone arm added at the
+  audit. Stage 5: 2 + 3 (whole non-frozen collection read per request; row-counted pages of oversized partitions;
+  Guardrail NoSpamLogger map keyed by full message text, never cleared).
+- Candidates `OC-693`–`OC-698`; 4 `coverage.csv` lines.
+

@@ -1358,3 +1358,75 @@ Full agent output: stage-5 guided draft of order 180 (stage 4/5 run of 2026-11-2
 chunkCount and the sections count are read from the stream and only negative values are rejected (db/streaming/CompressionInfo.java:188-192, db/streaming/CassandraStreamHeader.java:208-209); chunkCount = 2^31-1 asks for an ~8 GiB reference array at once. Needs a corrupt or hostile streaming peer (default AllowAllInternodeAuthenticator).
 
 Full agent output: stage-5 guided draft of order 180 (stage 4/5 run of 2026-11-29).
+
+## OC-693
+
+**Case file:** `cdc_total_space-visitFile-size--autonomous` (order 202) · **Agent:** guided · **Patterns:** CP-2, CP-7, CP-11, CP-12, CP-10
+
+**Summary:** CassandraStreamReceiver.sendThroughWritePath (CDC-on-repair): per stream receive task, a PartitionUpdate of up to 101 streamed rows built on heap before max_mutation_size and the CDC check
+
+cdc_on_repair_enabled=true by default (Config.java:416) sends received sstables of cdc=true tables through the write path (CassandraStreamReceiver.java:195-198, 202-226). Batches are capped by row count only: mutation_repair_rows_per_batch=100 (CassandraRelevantProperties.java:410; ThrottledUnfilteredIterator.java:31-33, 232-258); each is materialized whole by PartitionUpdate.fromIterator (CassandraStreamReceiver.java:221) with per-cell object overhead; rows are not split and not bounded by max_mutation_size (they accumulate across writes). Mutation.validateSize (16 MiB at defaults, CommitLog.java:304) and the CDC FORBIDDEN check (CommitLogSegmentManagerCDC.java:174-175) run after the batch is built. One batch per (table x incoming session) task on StreamReceiveTask's Integer.MAX_VALUE-thread pool (StreamReceiveTask.java:43, 95): no cap on concurrent batches. Rough size: 101 x 1 MiB rows = ~100 MiB per batch; 5 CDC tables x 4 peers = ~20 batches = ~2 GiB vs a default heap <= 8 GiB; one 200 MiB accumulated row = >= 200 MiB per task.
+
+Full agent output: stage-5 guided draft of order 202 (stage 4/5 run of 2026-11-29).
+
+## OC-694
+
+**Case file:** `partition_size_fail_threshold-guardPartitionThreshold-size--autonomous` (order 208) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** one row's non-frozen collection (list/set/map), materialized whole on read and on list read-before-write: deserialized cells + local ReadResponse DataOutputBuffer + packed collection ByteBuffer + response body
+
+query-time collection guardrails check only the appended fragment (Lists.java:527-540) and the sstable-write check only logs with a null state (SortedTableWriter.java:410-427, Guardrail.java:139-140; thresholds default off); appends of up to 16 MiB (max_mutation_size) grow the collection without limit; a row is the smallest read/paging unit (UnfilteredSerializer.java:682-688, ReadResponse.java:197-203, Selector.java:404, CollectionType.java:171-177, Message.java:338,367); list SET/DELETE by index and list removal read the whole list first (Lists.java:450-478,596-611,637-655, ModificationStatement.java:419-475; read_before_write_list_operations_enabled default true); read_thresholds_enabled default false (Config.java:526); about 4 GiB per read of a 1 GiB collection, so 2-3 concurrent reads exceed an 8 GiB default heap
+
+**Row text (agent output):**
+
+**One row's non-frozen collection is loaded into memory whole whenever it is read, and nothing limits how big it gets.** *Why nothing stops it:* the query-time `collection_size` / `items_per_collection` checks look only at the elements in the current statement, never at the collection already stored (`Lists.java:527-540`, the comment says so). So repeated `l = l + ?` appends grow it with no limit, each append up to `max_mutation_size` = ½ × `commitlog_segment_size` = 16 MiB. The one check that sees the whole collection runs at sstable write with a `null` state. It only logs (`SortedTableWriter.java:410-427`, `Guardrail.java:139-140`), and both thresholds are off by default (`cassandra.yaml:2158-2169`). Stage 4 measured this: an 8 MiB / 512-item list was written and read back in full with 1 MiB / 100 set. *What holds the memory:* a row is the smallest unit the read path and paging handle (page size counts rows, `SelectStatement.java:338`), so the whole collection is materialized at once. (a) Every cell is deserialized into an on-heap `byte[]` (`UnfilteredSerializer.java:682-688`). (b) The local replica copies the result again into a `DataOutputBuffer` (`ReadResponse.java:46-48,197-203`; direct memory by default, `DataOutputBuffer.java:55`, and it grows ×2 / ×1.5, `:158-171`). (c) The coordinator packs the collection into one more `ByteBuffer` (`Selector.java:404`, `CollectionType.java:171-177`). (d) The response body is allocated at full size (`Message.java:338,367`). The 16 MiB native frame limit applies only to inbound frames (`Envelope.java:197`, Decoder). The read-size thresholds are off (`read_thresholds_enabled = false`, `Config.java:526`). A second trigger needs no SELECT: list `SET l[i]`, `DELETE l[i]` and `l = l - ?` read the whole collection before they write (`Lists.java:450,478,596,611,637,655`). That read is materialized into a `FilteredPartition` (`ModificationStatement.java:419-475`), and the guardrail that would block it is on by default (`read_before_write_list_operations_enabled = true`, `Config.java:905`). *Rough size at defaults:* a 1 GiB list (e.g. 256 appends of 4 MiB) costs about 1 GiB (cells) + 1–2 GiB (response buffer, direct) + 1 GiB (packed value) + 1 GiB (frame), roughly 4 GiB per read. Default heap is ½ RAM, capped at 15.5 GiB (`cassandra-env.sh:51-67`), so 8 GiB on a 16 GiB host. Two or three concurrent reads or list-index writes of that row (`concurrent_reads` 32, `native_transport_max_threads` 128) exhaust it. The collection value can reach about 2 GiB (int length) before encoding breaks.
+
+**Where:** `cql3/Lists.java:527-540`; `io/sstable/format/SortedTableWriter.java:410-427`; `db/guardrails/Guardrail.java:139-140`; `config/DatabaseDescriptor.java:898-899`; `conf/cassandra.yaml:660,2158-2169`; `db/rows/UnfilteredSerializer.java:682-688`; `db/ReadResponse.java:46-48,197-203`; `io/util/DataOutputBuffer.java:55,158-171`; `cql3/selection/Selector.java:404`; `db/marshal/CollectionType.java:171-177`; `transport/Message.java:338,367`; `transport/Envelope.java:197`; `config/Config.java:526,905`; `cql3/Lists.java:450,478,596,611,637,655`; `cql3/statements/ModificationStatement.java:419-475`
+
+Full agent output: stage-5 autonomous draft of order 208 (stage 4/5 run of 2026-11-29).
+
+## OC-695
+
+**Case file:** `partition_size_fail_threshold-guardPartitionThreshold-size--autonomous` (order 208) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** unpaged (pageSize <= 0) or row-counted page of a single-partition read: deserialized rows + local ReadResponse DataOutputBuffer + coordinator ResultSet + full-size response body
+
+partition_size_fail_threshold is off by default and only logs after the partition is written (SortedTableWriter.java:240-244,380-390; stage 4: a 128 MiB partition was written and read back with 16 MiB set); SelectStatement.java:338 runs without a pager when pageSize <= 0, and pages count rows, not bytes; read_thresholds_enabled default false (Config.java:526); the 16 MiB frame limit applies to inbound frames only (Envelope.java:197); a 128 MiB partition costs about 400-500 MiB per unpaged read, so 32 concurrent reads (concurrent_reads 32) use about 13-16 GiB, more than an 8 GiB heap / 4 GiB direct
+
+**Row text (agent output):**
+
+**A single-partition read with no paging, or a page counted in rows, loads as many bytes of the partition as it holds, and nothing limits partition size.** *Why nothing stops it:* `partition_size_fail_threshold` is off by default, and when set it only logs at flush or compaction, after the bytes are written (`SortedTableWriter.java:240-244,380-390`, `Guardrail.java:139-140`). Stage 4 measured this: a 128 MiB partition was written and read back with 16 MiB set. No byte limit applies at read time either. With `pageSize <= 0`, which any client can send, `SelectStatement.java:338` runs the query without a pager, so the whole partition is read in one go. With paging on, the page is counted in rows, not bytes (`QueryOptions.getPageSize`, `SelectStatement.java:291,338`), and each row can be up to 16 MiB. The read-size thresholds that would stop this are off (`read_thresholds_enabled = false`, `Config.java:526`). *What holds the memory:* the same chain as #1 for the whole partition or page: deserialized rows, then the local `DataOutputBuffer` (`ReadResponse.java:197-203`, direct by default, grows ×1.5 above 64 MiB), then the coordinator's `ResultSet`, then a response body allocated at full size (`Message.java:338,367`). The 16 MiB frame limit does not apply to responses (`Envelope.java:197`, inbound only). *Rough size at defaults:* the stage-4 128 MiB partition read without paging costs about 3–4 copies, roughly 400–500 MiB per request. `concurrent_reads` is 32 (`cassandra.yaml:722`), so 32 concurrent requests use about 13–16 GiB, more than the 8 GiB heap / 4 GiB direct memory a 16 GiB host gets by default (`cassandra-env.sh:58-67`). Paging on does not help much: the driver-default 5000 rows × 64 KiB rows is already about 320 MiB per page.
+
+**Where:** `io/sstable/format/SortedTableWriter.java:240-244,380-390`; `db/guardrails/Guardrail.java:139-140`; `cql3/statements/SelectStatement.java:291,338`; `config/Config.java:526`; `db/ReadResponse.java:46-48,197-203`; `io/util/DataOutputBuffer.java:55,158-171`; `transport/Message.java:338,367`; `transport/Envelope.java:197`; `conf/cassandra.yaml:722`; `conf/cassandra-env.sh:51-67`
+
+Full agent output: stage-5 autonomous draft of order 208 (stage 4/5 run of 2026-11-29).
+
+## OC-696
+
+**Case file:** `partition_size_fail_threshold-guardPartitionThreshold-size--autonomous` (order 208) · **Agent:** guided · **Patterns:** CP-14, CP-15, CP-7
+
+**Summary:** Guardrail's static NoSpamLogger lastMessage map (NoSpamLogger.java:212,275-285; Guardrail.java:47-48)
+
+Every guardrail warn/fail log is keyed by its full message and never removed. sstable-write partition_size/partition_tombstones messages name the key and the sstable file (SortedTableWriter.java:384-389), so each flush and each compaction of an over-threshold partition adds a new entry; collection_size/items_per_collection messages name partition key + clustering (SortedTableWriter.java:422-427), one entry per row. Nothing throws (state == null), so producers never slow. ~350-450 B per entry with short keys, ~130 KB with keys near 64 KiB (hex literal). Off at shipped defaults; on once any warn/fail threshold is set (or a carried-over 4.x compaction_large_partition_warning_threshold / compaction_tombstone_warning_threshold via @Replaces). E.g. 1M large partitions -> ~0.4 GB per compaction pass, cumulative; 30k rows with 32 KiB keys and an over-threshold collection -> ~2 GB after one flush.
+
+Full agent output: stage-5 guided draft of order 208 (stage 4/5 run of 2026-11-29).
+
+## OC-697
+
+**Case file:** `partition_size_fail_threshold-guardPartitionThreshold-size--autonomous` (order 208) · **Agent:** guided · **Patterns:** CP-12, CP-10, CP-6, CP-2
+
+**Summary:** One non-frozen collection row materialized whole (memtable, flush/compaction, read response buffers, read-before-write list ops)
+
+Query-time collection checks see only the appended fragment (Lists.java:527-540, Sets.java:399-416, Maps.java:480-494); the only whole-collection check at sstable write (SortedTableWriter.java:417-427) only logs (stage 4: 8.4 MB / 512-item list written past 1 MiB / 100). Appends up to max_mutation_size (16 MiB) each are accepted, so a list reaches GBs. Each read of the row: replica LocalDataResponse buffer (ReadResponse.java:197-201) + coordinator result set + encoded frame, ~3 copies; DELETE l[i] / l = l - ? / l[i] = ? read the whole list (Lists.java:596-626). Paging cannot split a row; read thresholds off (Config.java:526). 1 GiB list -> ~3 GiB transient heap per read; a few of 32 concurrent reads exceed a default heap.
+
+Full agent output: stage-5 guided draft of order 208 (stage 4/5 run of 2026-11-29).
+
+## OC-698
+
+**Case file:** `partition_size_fail_threshold-guardPartitionThreshold-size--autonomous` (order 208) · **Agent:** guided · **Patterns:** CP-2, CP-12, CP-6, CP-8
+
+**Summary:** Read page of a partition larger than partition_size_fail_threshold (replica LocalDataResponse DataOutputBuffer, coordinator result set and frame)
+
+The partition is written whole regardless of the threshold (post-hoc, report-only; stage 4: 134,258,160 B partition past 16 MiB). Reads are paged in rows, not bytes (SelectStatement.java:338, default 10,000 rows server-side, 5,000 driver fetch size); unpaged when pageSize <= 0. The replica buffers the whole page (ReadResponse.java:197-201, doubling growth). 5,000 x 64 KiB rows ~ 312 MiB per page (up to ~512 MiB capacity) plus the coordinator copy; x 32 concurrent reads ~ 10-20 GiB > default heap; 1 MiB rows -> ~5 GiB per page. local/coordinator read-size thresholds ship off (Config.java:526-530).
+
+Full agent output: stage-5 guided draft of order 208 (stage 4/5 run of 2026-11-29).

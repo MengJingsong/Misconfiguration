@@ -1,0 +1,15 @@
+keyspace: cdcks
+keyspace_definition: |
+  CREATE KEYSPACE cdcks WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
+table: t
+table_definition: |
+  CREATE TABLE t (k bigint PRIMARY KEY, v blob) WITH cdc = true;
+columnspec:
+  - name: k
+    population: seq(1..300000)
+  - name: v
+    size: fixed(4096)
+insert:
+  partitions: fixed(1)
+  batchtype: UNLOGGED
+queries: {}

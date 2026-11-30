@@ -1,0 +1,78 @@
+[2026-11-29 20:21:41 1796008901474] == b64 T=64MiB mode=blocking sparse=no
++ rm -rf /mydata/jingsong-cass-s4/o202/vol/cl/data /mydata/jingsong-cass-s4/o202/vol/cl/commitlog /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw /mydata/jingsong-cass-s4/o202/vol/cl/hints /mydata/jingsong-cass-s4/o202/vol/cl/saved_caches /mydata/jingsong-cass-s4/o202/vol/cl/pid '/mydata/jingsong-cass-s4/o202/vol/cl/stress-*.log' '/mydata/jingsong-cass-s4/o202/vol/cl/stress-*.out'
++ mkdir -p /mydata/jingsong-cass-s4/o202/vol/cl/data /mydata/jingsong-cass-s4/o202/vol/cl/commitlog /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw /mydata/jingsong-cass-s4/o202/vol/cl/hints /mydata/jingsong-cass-s4/o202/vol/cl/saved_caches
++ '[' no = yes ']'
++ ls -ls /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+total 0
++ cp /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml.orig /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml
++ sed -i 's/^cdc_enabled: false$/cdc_enabled: true/; s/^commitlog_segment_size: 32MiB$/commitlog_segment_size: 8MiB/' /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml
++ cat
+++ '[' blocking = blocking ']'
+++ echo true
++ diff /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml.orig /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml
++ set +x
+413c413
+< cdc_enabled: false
+---
+> cdc_enabled: true
+660c660
+< commitlog_segment_size: 32MiB
+---
+> commitlog_segment_size: 8MiB
+2485a2486,2494
+> cdc_block_writes: true
+> cdc_total_space: 64MiB
+> cdc_free_space_check_interval: 250ms
+> commitlog_total_space: 2048MiB
+> cdc_raw_directory: /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+> commitlog_directory: /mydata/jingsong-cass-s4/o202/vol/cl/commitlog
+> data_file_directories: [/mydata/jingsong-cass-s4/o202/vol/cl/data]
+> hints_directory: /mydata/jingsong-cass-s4/o202/vol/cl/hints
+> saved_caches_directory: /mydata/jingsong-cass-s4/o202/vol/cl/saved_caches
+[2026-11-29 20:21:41 1796008901526] start node
+[2026-11-29 20:22:20 1796008940358] node up after 18s; pid 1495170
+INFO  [main] 2026-11-30T03:21:43,664 DatabaseDescriptor.java:697 - cdc_enabled is true. Starting casssandra node with Change-Data-Capture enabled.
+
+ name                          | value
+-------------------------------+----------------------------------------------
+              cdc_block_writes |                                         true
+                   cdc_enabled |                                         true
+ cdc_free_space_check_interval |                                        250ms
+             cdc_raw_directory | /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+               cdc_total_space |                                        64MiB
+    commitlog_disk_access_mode |                                       legacy
+        commitlog_segment_size |                                         8MiB
+         commitlog_total_space |                                      2048MiB
+             max_mutation_size |                                      4096KiB
+
+(9 rows)
+1796008944196,16777216,73728,77824,2,1,1,0,14954389504,,
+1796008946196,16777221,77824,81920,2,1,1,0,14954385408,,
+[2026-11-29 20:22:27 1796008947897] stress start
+[2026-11-29 20:22:47 1796008967933] stress end after 20 s
+Op rate                   :   23,653 op/s  [insert: 23,653 op/s]
+Partition rate            :   23,653 pk/s  [insert: 23,653 pk/s]
+Row rate                  :   23,653 row/s [insert: 23,653 row/s]
+Latency mean              :    0.6 ms [insert: 0.6 ms]
+Total partitions          :    300,000 [insert: 300,000]
+Total errors              :    285,883 [insert: 285,883]
+Total operation time      : 00:00:12
+[2026-11-29 20:23:18 1796008998061] flush
+[2026-11-29 20:23:19 1796008999705] flush done
+[2026-11-29 20:24:19 1796009059716] release: delete *.log and *_cdc.idx in cdc_raw
+1796009065096 release probe 1 P=1
+1796009066099 release probe 2 P=1
+1796009067102 release probe 3 P=1
+1796009068106 release probe 4 P=1
+1796009069109 release probe 5 P=1
+[2026-11-29 20:24:34 1796009074260] stop node
+[2026-11-29 20:24:39 1796009079415] daemon gone
+[2026-11-29 20:24:39 1796009079432] no Cassandra/stress process
+ERROR lines in system.log: 10378
+Rejecting mutation lines: 10387
+59219968	/mydata/jingsong-cass-s4/o202/vol/cl/data
+8192	/mydata/jingsong-cass-s4/o202/vol/cl/commitlog
+20480	/mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+/dev/loop0     16729894912 1119543296 14734581760   8% /mydata/jingsong-cass-s4/o202/vol
+[2026-11-29 20:24:39 1796009079533] == b64 done

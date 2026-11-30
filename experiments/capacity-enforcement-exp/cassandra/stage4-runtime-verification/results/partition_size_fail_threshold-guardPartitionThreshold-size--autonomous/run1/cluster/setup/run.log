@@ -1,0 +1,30 @@
+== setup host node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu x86_64 Sun Nov 29 08:37:17 PM MST 2026
++ [1796009837749] mkdir -p /mydata/jingsong-cass-s4/o208/node/{conf,data,commitlog,hints,saved_caches,cdc_raw,logs,client}
+  rc=0
++ [1796009837752] cp -r conf/* /mydata/jingsong-cass-s4/o208/node/conf/
+  rc=0
++ [1796009837756] sed -i 's/^JMX_PORT="7199"/JMX_PORT="17199"/' /mydata/jingsong-cass-s4/o208/node/conf/cassandra-env.sh
+  rc=0
++ [1796009837760] sed -i -e 's/^storage_port: 7000/storage_port: 17000/' -e 's/^native_transport_port: 9042/native_transport_port: 19042/' -e 's/^authenticator: AllowAllAuthenticator/authenticator: PasswordAuthenticator/' -e 's/^authorizer: AllowAllAuthorizer/authorizer: CassandraAuthorizer/' -e 's/- seeds: "127.0.0.1:7000"/- seeds: "127.0.0.1:17000"/' /mydata/jingsong-cass-s4/o208/node/conf/cassandra.yaml
+  rc=0
++ [1796009837765] grep -nE '^(storage_port|native_transport_port|authenticator|authorizer|data_file_directories|memtable_heap_space|read_request_timeout|incremental_backups)|seeds:' /mydata/jingsong-cass-s4/o208/node/conf/cassandra.yaml
+198:authenticator: PasswordAuthenticator
+217:authorizer: CassandraAuthorizer
+706:      - seeds: "127.0.0.1:17000"
+960:storage_port: 17000
+1023:native_transport_port: 19042
+1135:incremental_backups: false
+1322:read_request_timeout: 5000ms
+2486:data_file_directories: [/mydata/jingsong-cass-s4/o208/node/data]
+2491:memtable_heap_space: 2048MiB
+2492:read_request_timeout: 60000ms
+  rc=0
++ [1796009837768] grep -n '^JMX_PORT' /mydata/jingsong-cass-s4/o208/node/conf/cassandra-env.sh
+235:JMX_PORT="17199"
+  rc=0
++ [1796009837770] cp /mydata/jingsong-cass-s4/o208/node/conf/cassandra.yaml /mydata/jingsong-cass-s4/o208/node/conf/cassandra.yaml.base
+  rc=0
++ [1796009837773] cp /mydata/jingsong-cass-s4/o208/harness/O208Client.java /mydata/jingsong-cass-s4/o208/node/client/ && cd /mydata/jingsong-cass-s4/o208/node/client && javac -cp "/mydata/jingsong-cass-s4/o208/cassandra/build/lib/jars/*" O208Client.java && ls /mydata/jingsong-cass-s4/o208/node/client
+O208Client.class
+O208Client.java
+  rc=0

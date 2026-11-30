@@ -1,0 +1,59 @@
+== host node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu x86_64 Sun Nov 29 08:37:10 PM MST 2026
++ [1796009830361] java -version 2>&1 | head -1; ant -version
+openjdk version "11.0.33" 2026-10-20
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
+  rc=0
++ [1796009830547] df -h /mydata | tail -1
+/dev/mapper/emulab-node4--bs  753G   21G  694G   3% /mydata
+  rc=0
++ [1796009830549] git -C /proj/misconfiguration-PG0/git-repos/Misconfiguration status --short systems/cassandra/source | wc -l
+0
+  rc=0
++ [1796009831367] (cd /proj/misconfiguration-PG0/git-repos/Misconfiguration/systems/cassandra/source && find src/java test/unit conf -type f | sort | xargs md5sum) > /mydata/jingsong-cass-s4/o208/run1/unit/md5-repo.txt
+  rc=0
++ [1796009833511] (cd /mydata/jingsong-cass-s4/o208/cassandra && find src/java test/unit conf -type f | sort | xargs md5sum) > /mydata/jingsong-cass-s4/o208/run1/unit/md5-copy.txt
+  rc=0
++ [1796009833681] diff <(grep -v conf/hotspot_compiler /mydata/jingsong-cass-s4/o208/run1/unit/md5-repo.txt) <(grep -v conf/hotspot_compiler /mydata/jingsong-cass-s4/o208/run1/unit/md5-copy.txt) > /mydata/jingsong-cass-s4/o208/run1/unit/md5-diff.txt; wc -l < /mydata/jingsong-cass-s4/o208/run1/unit/md5-diff.txt
+0
+  rc=0
++ [1796009833691] cp /mydata/jingsong-cass-s4/o208/harness/O208SSTableWriteGuardrailTest.java /mydata/jingsong-cass-s4/o208/cassandra/test/unit/org/apache/cassandra/db/guardrails/
+  rc=0
++ [1796009833695] ant testsome -Dtest.name=org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest </dev/null > /mydata/jingsong-cass-s4/o208/run1/unit/ant-testsome.log 2>&1
+  rc=0
+ant rc=0
++ [1796009893733] grep -E 'Tests run|BUILD|testcase|FAILED|Caused by' /mydata/jingsong-cass-s4/o208/run1/unit/ant-testsome.log | head -40
+[junit-timeout] Testsuite: org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest-_jdk11 Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.958 sec
+BUILD SUCCESSFUL
+  rc=0
++ [1796009893737] cp build/test/output/TEST-org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest.xml /mydata/jingsong-cass-s4/o208/run1/unit/ 2>/dev/null; grep -h '^O208 ' build/test/output/TEST-org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest.xml > /mydata/jingsong-cass-s4/o208/run1/unit/o208-lines.txt; wc -l < /mydata/jingsong-cass-s4/o208/run1/unit/o208-lines.txt
+0
+  rc=0
++ [1796009893741] grep -E '<testcase|<failure|<error' build/test/output/TEST-org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest.xml | cut -c1-300 > /mydata/jingsong-cass-s4/o208/run1/unit/junit-cases.txt; cat /mydata/jingsong-cass-s4/o208/run1/unit/junit-cases.txt
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="p3_2MiB-_jdk11" time="1.512" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="tc_writeCL-_jdk11" time="0.832" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="c1_enabled-_jdk11" time="0.315" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="p0_disabled-_jdk11" time="0.43" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="c2_loose-_jdk11" time="0.287" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="t1_4000-_jdk11" time="1.153" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="t2_1000-_jdk11" time="1.077" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="t0_disabled-_jdk11" time="1.087" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="p4_split8MiB-_jdk11" time="0.335" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="pc_columnValueSize-_jdk11" time="0.208" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="cc_wholeInsert-_jdk11" time="0.15" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="c0_disabled-_jdk11" time="0.2" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="p1_8MiB-_jdk11" time="0.326" />
+  <testcase classname="org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest" name="p2_4MiB-_jdk11" time="0.372" />
+  rc=0
++ [1796009893743] grep -rh 'Guardrail \(partition_size\|partition_tombstones\|collection_size\|items_per_collection\|column_value_size\|write_consistency_levels\) violated' build/test/logs/ | cut -c1-400 > /mydata/jingsong-cass-s4/o208/run1/unit/guardrail-log-lines.txt; wc -l < /mydata/jingsong-cass-s4/o208/run1/unit/guardrail-log-lines.txt
+31
+  rc=0
++ [1796009893747] ls -la build/test/logs/ | head; du -sh build/test
+total 12
+drwxr-xr-x 3 jason92 misconfiguration 4096 Nov 29 20:38 .
+drwxr-xr-x 9 jason92 misconfiguration 4096 Nov 29 20:38 ..
+drwxr-xr-x 2 jason92 misconfiguration 4096 Nov 29 20:38 _jdk11
+105M	build/test
+  rc=0
++ [1796009893764] ps -eo pid,cmd | awk '/[j]unit|[J]UnitTestRunner/ {print}'
+  rc=0
+== done Sun Nov 29 08:38:13 PM MST 2026

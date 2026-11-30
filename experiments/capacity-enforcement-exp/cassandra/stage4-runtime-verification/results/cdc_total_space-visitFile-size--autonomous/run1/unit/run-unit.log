@@ -1,0 +1,86 @@
++ W=/mydata/jingsong-cass-s4/o202
++ U=/mydata/jingsong-cass-s4/o202/vol/unit
++ L=/mydata/jingsong-cass-s4/o202/logs/unit
++ mkdir -p /mydata/jingsong-cass-s4/o202/logs/unit
++ cd /mydata/jingsong-cass-s4/o202/vol/unit/cassandra
++ java -version
++ head -1
+openjdk version "11.0.33" 2026-10-20
++ id -u
+20001
++ id
+uid=20001(jason92) gid=2574(misconfiguration) groups=2574(misconfiguration),0(root)
++ T=test/unit/org/apache/cassandra/db/commitlog/CDCCapProbeTest.java
++ cp /mydata/jingsong-cass-s4/o202/harness/CDCCapProbeTest.java test/unit/org/apache/cassandra/db/commitlog/CDCCapProbeTest.java
++ sha256sum test/unit/org/apache/cassandra/db/commitlog/CDCCapProbeTest.java /mydata/jingsong-cass-s4/o202/harness/CDCCapProbeTest.java
+6e6d9331efe49f8bb34a89ac7223aa40ebd741fbde0e5b7ddad14ec8e769a340  test/unit/org/apache/cassandra/db/commitlog/CDCCapProbeTest.java
+6e6d9331efe49f8bb34a89ac7223aa40ebd741fbde0e5b7ddad14ec8e769a340  /mydata/jingsong-cass-s4/o202/harness/CDCCapProbeTest.java
++ df -B1 /mydata/jingsong-cass-s4/o202/vol
+Filesystem       1B-blocks      Used   Available Use% Mounted on
+/dev/loop0     16729894912 891691008 14962434048   6% /mydata/jingsong-cass-s4/o202/vol
++ date +%s%3N
+1796008596668
++ ant testsome -Dtest.name=org.apache.cassandra.db.commitlog.CDCCapProbeTest
++ echo 'ant rc=0'
+ant rc=0
++ date +%s%3N
+1796008632645
++ tail -30 /mydata/jingsong-cass-s4/o202/logs/unit/ant-testsome.log
+[junit-timeout] 	at org.apache.cassandra.db.Mutation.apply(Mutation.java:249)
+[junit-timeout] 	at org.apache.cassandra.db.Mutation.apply(Mutation.java:269)
+[junit-timeout] 	at org.apache.cassandra.cql3.statements.ModificationStatement.executeInternalWithoutCondition(ModificationStatement.java:692)
+[junit-timeout] 	at org.apache.cassandra.cql3.statements.ModificationStatement.executeLocally(ModificationStatement.java:683)
+[junit-timeout] 	at org.apache.cassandra.cql3.QueryProcessor.executeInternal(QueryProcessor.java:477)
+[junit-timeout] 	at org.apache.cassandra.db.SystemKeyspace.clearSSTableReadMeter(SystemKeyspace.java:1585)
+[junit-timeout] 	at org.apache.cassandra.db.lifecycle.LogTransaction$SSTableTidier.run(LogTransaction.java:390)
+[junit-timeout] 	at org.apache.cassandra.io.sstable.format.SSTableReader$GlobalTidy.tidy(SSTableReader.java:1676)
+[junit-timeout] 	at org.apache.cassandra.utils.concurrent.Ref$GlobalState.release(Ref.java:349)
+[junit-timeout] 	at org.apache.cassandra.utils.concurrent.Ref$State.release(Ref.java:239)
+[junit-timeout] 	at org.apache.cassandra.utils.concurrent.Ref.release(Ref.java:133)
+[junit-timeout] 	at org.apache.cassandra.io.sstable.format.SSTableReader$InstanceTidier$1.run(SSTableReader.java:1573)
+[junit-timeout] 	at org.apache.cassandra.concurrent.ExecutionFailure$1.run(ExecutionFailure.java:133)
+[junit-timeout] 	at org.apache.cassandra.concurrent.ExecutionFailure$1.run(ExecutionFailure.java:133)
+[junit-timeout] 	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+[junit-timeout] 	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+[junit-timeout] 	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+[junit-timeout] 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+[junit-timeout] 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+[junit-timeout] 	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+[junit-timeout] 	at java.base/java.lang.Thread.run(Thread.java:829)
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o202/vol/unit/cassandra/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o202/vol/unit/cassandra/build/test/cassandra/cdc_raw
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o202/vol/unit/cassandra/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o202/vol/unit/cassandra/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o202/vol/unit/cassandra/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 35 seconds
++ cp build/test/output/TEST-org.apache.cassandra.db.commitlog.CDCCapProbeTest.xml /mydata/jingsong-cass-s4/o202/logs/unit/
++ cp 'build/test/logs/*.log' /mydata/jingsong-cass-s4/o202/logs/unit/
++ ls build/test/logs/
++ head
+_jdk11
++ grep -h '^PROBE\|PROBE ' build/test/output/TEST-org.apache.cassandra.db.commitlog.CDCCapProbeTest.xml 'build/test/logs/*.log'
++ sed 's/.*\(PROBE .*\)/\1/'
++ sort -u
++ tee /mydata/jingsong-cass-s4/o202/logs/unit/probe-lines.txt
++ grep -o 'testcase [^>]*' build/test/output/TEST-org.apache.cassandra.db.commitlog.CDCCapProbeTest.xml
++ tee /mydata/jingsong-cass-s4/o202/logs/unit/testcases.txt
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u3_foreignSparseFile-_jdk11" time="2.108" /
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u1_limit20-_jdk11" time="2.325" /
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u1_limit40-_jdk11" time="2.313" /
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u1_limit80-_jdk11" time="2.469" /
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u2_foreignDenseFile-_jdk11" time="2.375" /
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u4_unreadableSubdir-_jdk11" time="2.515" /
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u5_bareCalculator-_jdk11" time="0.909" /
+testcase classname="org.apache.cassandra.db.commitlog.CDCCapProbeTest" name="u1_limit1024_uncapped-_jdk11" time="6.242" /
++ grep -c '<failure\|<error' build/test/output/TEST-org.apache.cassandra.db.commitlog.CDCCapProbeTest.xml
+0
++ ls -la build/test/cassandra/cdc_raw
+ls: cannot access 'build/test/cassandra/cdc_raw': No such file or directory
++ pgrep -af CDCCapProbeTest
+1488794 bash -c until grep -q "no CDCCapProbeTest process\|CDCCapProbeTest$" /mydata/jingsong-cass-s4/o202/logs/run-unit.log && grep -q "^Filesystem" <(tail -3 /mydata/jingsong-cass-s4/o202/logs/run-unit.log); do sleep 3; done; tail -24 /mydata/jingsong-cass-s4/o202/logs/run-unit.log; grep -o "PRE foreign=[^&<]*" /mydata/jingsong-cass-s4/o202/vol/unit/cassandra/build/test/output/TEST-*.xml
++ df -B1 /mydata/jingsong-cass-s4/o202/vol
+Filesystem       1B-blocks      Used   Available Use% Mounted on
+/dev/loop0     16729894912 897888256 14956236800   6% /mydata/jingsong-cass-s4/o202/vol

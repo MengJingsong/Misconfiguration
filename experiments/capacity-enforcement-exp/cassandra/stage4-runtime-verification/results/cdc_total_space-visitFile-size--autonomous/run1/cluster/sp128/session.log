@@ -1,0 +1,74 @@
+[2026-11-29 20:36:01 1796009761430] == sp128 T=128MiB mode=blocking sparse=yes
++ rm -rf /mydata/jingsong-cass-s4/o202/vol/cl/data /mydata/jingsong-cass-s4/o202/vol/cl/commitlog /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw /mydata/jingsong-cass-s4/o202/vol/cl/hints /mydata/jingsong-cass-s4/o202/vol/cl/saved_caches /mydata/jingsong-cass-s4/o202/vol/cl/pid '/mydata/jingsong-cass-s4/o202/vol/cl/stress-*.log' '/mydata/jingsong-cass-s4/o202/vol/cl/stress-*.out'
++ mkdir -p /mydata/jingsong-cass-s4/o202/vol/cl/data /mydata/jingsong-cass-s4/o202/vol/cl/commitlog /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw /mydata/jingsong-cass-s4/o202/vol/cl/hints /mydata/jingsong-cass-s4/o202/vol/cl/saved_caches
++ '[' yes = yes ']'
++ truncate -s 1G /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw/sparse.bin
++ ls -ls /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+total 0
+0 -rw-r--r-- 1 jason92 misconfiguration 1073741824 Nov 29 20:36 sparse.bin
++ cp /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml.orig /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml
++ sed -i 's/^cdc_enabled: false$/cdc_enabled: true/; s/^commitlog_segment_size: 32MiB$/commitlog_segment_size: 8MiB/' /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml
++ cat
+++ '[' blocking = blocking ']'
+++ echo true
++ diff /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml.orig /mydata/jingsong-cass-s4/o202/vol/cl/cassandra/conf/cassandra.yaml
++ set +x
+413c413
+< cdc_enabled: false
+---
+> cdc_enabled: true
+660c660
+< commitlog_segment_size: 32MiB
+---
+> commitlog_segment_size: 8MiB
+2485a2486,2494
+> cdc_block_writes: true
+> cdc_total_space: 128MiB
+> cdc_free_space_check_interval: 250ms
+> commitlog_total_space: 2048MiB
+> cdc_raw_directory: /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+> commitlog_directory: /mydata/jingsong-cass-s4/o202/vol/cl/commitlog
+> data_file_directories: [/mydata/jingsong-cass-s4/o202/vol/cl/data]
+> hints_directory: /mydata/jingsong-cass-s4/o202/vol/cl/hints
+> saved_caches_directory: /mydata/jingsong-cass-s4/o202/vol/cl/saved_caches
+[2026-11-29 20:36:01 1796009761470] start node
+[2026-11-29 20:36:40 1796009800300] node up after 18s; pid 1510185
+INFO  [main] 2026-11-30T03:36:03,610 DatabaseDescriptor.java:697 - cdc_enabled is true. Starting casssandra node with Change-Data-Capture enabled.
+
+ name                          | value
+-------------------------------+----------------------------------------------
+              cdc_block_writes |                                         true
+                   cdc_enabled |                                         true
+ cdc_free_space_check_interval |                                        250ms
+             cdc_raw_directory | /mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+               cdc_total_space |                                       128MiB
+    commitlog_disk_access_mode |                                       legacy
+        commitlog_segment_size |                                         8MiB
+         commitlog_total_space |                                      2048MiB
+             max_mutation_size |                                      4096KiB
+
+(9 rows)
+1796009804217,1090519040,73728,77824,2,1,1,0,14954389504,,
+1796009806218,1090519045,77824,81920,2,1,1,0,14954385408,,
+[2026-11-29 20:36:47 1796009807926] stress start
+[2026-11-29 20:37:09 1796009829970] stress end after 22 s
+Op rate                   :   23,458 op/s  [insert: 23,458 op/s]
+Partition rate            :   23,458 pk/s  [insert: 23,458 pk/s]
+Row rate                  :   23,458 row/s [insert: 23,458 row/s]
+Latency mean              :    0.6 ms [insert: 0.6 ms]
+Total partitions          :    300,000 [insert: 300,000]
+Total errors              :    295,978 [insert: 295,978]
+Total operation time      : 00:00:12
+[2026-11-29 20:37:40 1796009860099] flush
+[2026-11-29 20:37:41 1796009861405] flush done
+[2026-11-29 20:38:41 1796009921574] stop node
+[2026-11-29 20:38:46 1796009926730] daemon gone
+[2026-11-29 20:38:46 1796009926747] no Cassandra/stress process
+ERROR lines in system.log: 21021
+Rejecting mutation lines: 21030
+17911808	/mydata/jingsong-cass-s4/o202/vol/cl/data
+8192	/mydata/jingsong-cass-s4/o202/vol/cl/commitlog
+16789504	/mydata/jingsong-cass-s4/o202/vol/cl/cdc_raw
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+/dev/loop0     16729894912 1139621888 14714503168   8% /mydata/jingsong-cass-s4/o202/vol
+[2026-11-29 20:38:46 1796009926871] == sp128 done

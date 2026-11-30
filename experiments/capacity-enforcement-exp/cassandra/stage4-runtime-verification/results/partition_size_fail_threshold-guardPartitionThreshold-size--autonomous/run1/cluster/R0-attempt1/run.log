@@ -1,0 +1,174 @@
+== R0 host node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu x86_64 Sun Nov 29 08:40:45 PM MST 2026
++ [1796010045401] ss -ltn | grep -E ':(17000|19042|17199)\b'
+  rc=1
++ [1796010045409] df -h /mydata | tail -1
+/dev/mapper/emulab-node4--bs  753G   21G  694G   3% /mydata
+  rc=0
++ [1796010045412] cp /mydata/jingsong-cass-s4/o208/node/conf/cassandra.yaml.base /mydata/jingsong-cass-s4/o208/node/conf/cassandra.yaml
+  rc=0
++ [1796010045414] tail -12 /mydata/jingsong-cass-s4/o208/node/conf/cassandra.yaml
+#         partitions_per_assignment: 1048576
+#         # Maximum number of tables to include in a repair assignment. This reduces the number of repairs,
+#         # especially in keyspaces with many tables. The splitter avoids batching tables together if they
+#         # exceed other configuration parameters like bytes_per_assignment or partitions_per_assignment.
+#         max_tables_per_assignment: 64
+data_file_directories: [/mydata/jingsong-cass-s4/o208/node/data]
+commitlog_directory: /mydata/jingsong-cass-s4/o208/node/commitlog
+hints_directory: /mydata/jingsong-cass-s4/o208/node/hints
+saved_caches_directory: /mydata/jingsong-cass-s4/o208/node/saved_caches
+cdc_raw_directory: /mydata/jingsong-cass-s4/o208/node/cdc_raw
+memtable_heap_space: 2048MiB
+read_request_timeout: 60000ms
+  rc=0
++ [1796010045416] rm -rf /mydata/jingsong-cass-s4/o208/node/data/* /mydata/jingsong-cass-s4/o208/node/commitlog/* /mydata/jingsong-cass-s4/o208/node/hints/* /mydata/jingsong-cass-s4/o208/node/saved_caches/* /mydata/jingsong-cass-s4/o208/node/logs/* /mydata/jingsong-cass-s4/o208/node/pid
+  rc=0
++ [1796010045419] CASSANDRA_CONF=/mydata/jingsong-cass-s4/o208/node/conf CASSANDRA_LOG_DIR=/mydata/jingsong-cass-s4/o208/node/logs MAX_HEAP_SIZE=4G HEAP_NEWSIZE=800M bin/cassandra -p /mydata/jingsong-cass-s4/o208/node/pid > /mydata/jingsong-cass-s4/o208/run1/cluster/R0/start.out 2>&1
+  rc=0
+started after 38 s
++ [1796010083759] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 getguardrailsconfig 2>&1 | grep -E 'partition_size|partition_tombstones|collection_size|items_per_collection|column_value_size' > /mydata/jingsong-cass-s4/o208/run1/cluster/R0/guardrailsconfig.txt; cat /mydata/jingsong-cass-s4/o208/run1/cluster/R0/guardrailsconfig.txt
+collection_size_threshold                    [null, null]  
+column_value_size_threshold                  [null, null]  
+items_per_collection_threshold               [-1, -1]      
+partition_size_threshold                     [null, null]  
+partition_tombstones_threshold               [-1, -1]      
+  rc=0
++ [1796010098567] cat /mydata/jingsong-cass-s4/o208/run1/cluster/R0/setup.out | tail -3
+03:41:35.527 [main] DEBUG com.datastax.driver.core.Host.STATES -- [/127.0.0.1:19042] Connection[/127.0.0.1:19042-2, inFlight=0, closed=true] closed, remaining = 0
+03:41:37.536 [cluster1-nio-worker-1] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 12 thread-local buffer(s) from thread: cluster1-nio-worker-1
+03:41:37.536 [cluster1-nio-worker-0] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 17 thread-local buffer(s) from thread: cluster1-nio-worker-0
+  rc=0
++ [1796010098572] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 disableautocompaction s3o208
+  rc=0
++ [1796010099573] java -cp /mydata/jingsong-cass-s4/o208/node/client:/mydata/jingsong-cass-s4/o208/cassandra/build/lib/jars/* O208Client rows o208 o208 2048 65536 2>&1 | grep -v SLF4J | tail -2
+03:41:48.092 [cluster1-nio-worker-0] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 15 thread-local buffer(s) from thread: cluster1-nio-worker-0
+03:41:48.092 [cluster1-nio-worker-1] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 18 thread-local buffer(s) from thread: cluster1-nio-worker-1
+  rc=0
++ [1796010109132] java -cp /mydata/jingsong-cass-s4/o208/node/client:/mydata/jingsong-cass-s4/o208/cassandra/build/lib/jars/* O208Client append o208 o208 512 16384 2>&1 | grep -v SLF4J | tail -2
+03:41:53.825 [cluster1-nio-worker-1] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 19 thread-local buffer(s) from thread: cluster1-nio-worker-1
+03:41:53.825 [cluster1-nio-worker-0] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 15 thread-local buffer(s) from thread: cluster1-nio-worker-0
+  rc=0
++ [1796010114866] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 tablestats s3o208 | grep -E 'Table:|SSTable count|Memtable data size'
+		Table: big
+		SSTable count: 0
+		Old SSTable count: 0
+		Memtable data size: 134309896
+		Table: coll
+		SSTable count: 0
+		Old SSTable count: 0
+		Memtable data size: 8407081
+  rc=0
++ [1796010116117] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 flush s3o208
+  rc=0
++ [1796010117488] du -sb /mydata/jingsong-cass-s4/o208/node/data/s3o208/*/ ; ls -l /mydata/jingsong-cass-s4/o208/node/data/s3o208/*/*-Data.db 2>&1
+134320473	/mydata/jingsong-cass-s4/o208/node/data/s3o208/big-f0ee7380ec6f11f1acf6d32322a1746f/
+8410536	/mydata/jingsong-cass-s4/o208/node/data/s3o208/coll-f10556e0ec6f11f1acf6d32322a1746f/
+-rw-r--r-- 1 jason92 misconfiguration 134258123 Nov 29 20:41 /mydata/jingsong-cass-s4/o208/node/data/s3o208/big-f0ee7380ec6f11f1acf6d32322a1746f/nb-1-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   8400918 Nov 29 20:41 /mydata/jingsong-cass-s4/o208/node/data/s3o208/coll-f10556e0ec6f11f1acf6d32322a1746f/nb-1-big-Data.db
+  rc=0
++ [1796010117491] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 tablestats s3o208 | grep -E 'Table:|SSTable count|Space used \(live\)|Compacted partition maximum bytes'
+		Table: big
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 134316377
+		Compacted partition maximum bytes: 155469300
+		Table: coll
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 8406440
+		Compacted partition maximum bytes: 8409007
+  rc=0
++ [1796010118655] grep -E 'Guardrail (partition_size|collection_size|items_per_collection|column_value_size) violated' /mydata/jingsong-cass-s4/o208/node/logs/system.log | cut -c1-400 > /mydata/jingsong-cass-s4/o208/run1/cluster/R0/violations-flush.txt; cat /mydata/jingsong-cass-s4/o208/run1/cluster/R0/violations-flush.txt
+  rc=0
++ [1796010118659] java -cp /mydata/jingsong-cass-s4/o208/node/client:/mydata/jingsong-cass-s4/o208/cassandra/build/lib/jars/* O208Client count o208 o208 2>&1 | grep -v SLF4J | tail -2
+03:42:02.470 [cluster1-nio-worker-0] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 14 thread-local buffer(s) from thread: cluster1-nio-worker-0
+03:42:02.470 [cluster1-nio-worker-1] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 10 thread-local buffer(s) from thread: cluster1-nio-worker-1
+  rc=0
++ [1796010123507] grep -E '^(ERROR|WARN)' /mydata/jingsong-cass-s4/o208/node/logs/system.log | grep -v 'Guardrail' | cut -c1-300 | tail -15
+WARN  [main] 2026-11-30T03:40:48,992 StartupChecks.java:262 - jemalloc shared library could not be preloaded to speed up memory allocations
+WARN  [main] 2026-11-30T03:40:48,992 StartupChecks.java:320 - JMX is not enabled to receive remote connections. Please see cassandra-env.sh for more info.
+WARN  [main] 2026-11-30T03:40:49,005 SigarLibrary.java:173 - Cassandra server running in degraded mode. Is swap disabled? : false,  Address space adequate? : true,  nofile limit adequate? : true, nproc limit adequate? : true 
+WARN  [main] 2026-11-30T03:40:49,005 StartupChecks.java:555 - Maximum number of memory map areas per process (vm.max_map_count) 65530 is too low, recommended value: 1048575, you can change it with sysctl.
+WARN  [main] 2026-11-30T03:40:50,702 SystemKeyspace.java:1265 - No host ID found, created ddc0d6da-d445-43b5-afc8-8898402e8dac (Note: This should happen exactly once per node).
+  rc=0
++ [1796010123510] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 compact s3o208
+  rc=0
++ [1796010124921] du -sb /mydata/jingsong-cass-s4/o208/node/data/s3o208/*/ ; ls -l /mydata/jingsong-cass-s4/o208/node/data/s3o208/*/*-Data.db 2>&1
+134320477	/mydata/jingsong-cass-s4/o208/node/data/s3o208/big-f0ee7380ec6f11f1acf6d32322a1746f/
+8410540	/mydata/jingsong-cass-s4/o208/node/data/s3o208/coll-f10556e0ec6f11f1acf6d32322a1746f/
+-rw-r--r-- 1 jason92 misconfiguration 134258123 Nov 29 20:42 /mydata/jingsong-cass-s4/o208/node/data/s3o208/big-f0ee7380ec6f11f1acf6d32322a1746f/nb-2-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   8400918 Nov 29 20:42 /mydata/jingsong-cass-s4/o208/node/data/s3o208/coll-f10556e0ec6f11f1acf6d32322a1746f/nb-2-big-Data.db
+  rc=0
++ [1796010124925] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 tablestats s3o208 | grep -E 'Table:|SSTable count|Space used \(live\)|Compacted partition maximum bytes'
+		Table: big
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 134316381
+		Compacted partition maximum bytes: 155469300
+		Table: coll
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 8406444
+		Compacted partition maximum bytes: 8409007
+  rc=0
++ [1796010126126] grep -E 'Guardrail (partition_size|collection_size|items_per_collection|column_value_size) violated' /mydata/jingsong-cass-s4/o208/node/logs/system.log | cut -c1-400 > /mydata/jingsong-cass-s4/o208/run1/cluster/R0/violations-compact.txt; cat /mydata/jingsong-cass-s4/o208/run1/cluster/R0/violations-compact.txt
+  rc=0
++ [1796010126130] java -cp /mydata/jingsong-cass-s4/o208/node/client:/mydata/jingsong-cass-s4/o208/cassandra/build/lib/jars/* O208Client count o208 o208 2>&1 | grep -v SLF4J | tail -2
+03:42:09.760 [cluster1-nio-worker-1] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 10 thread-local buffer(s) from thread: cluster1-nio-worker-1
+03:42:09.760 [cluster1-nio-worker-0] DEBUG com.datastax.shaded.netty.buffer.PoolThreadCache -- Freed 14 thread-local buffer(s) from thread: cluster1-nio-worker-0
+  rc=0
++ [1796010130790] grep -E '^(ERROR|WARN)' /mydata/jingsong-cass-s4/o208/node/logs/system.log | grep -v 'Guardrail' | cut -c1-300 | tail -15
+WARN  [main] 2026-11-30T03:40:48,992 StartupChecks.java:262 - jemalloc shared library could not be preloaded to speed up memory allocations
+WARN  [main] 2026-11-30T03:40:48,992 StartupChecks.java:320 - JMX is not enabled to receive remote connections. Please see cassandra-env.sh for more info.
+WARN  [main] 2026-11-30T03:40:49,005 SigarLibrary.java:173 - Cassandra server running in degraded mode. Is swap disabled? : false,  Address space adequate? : true,  nofile limit adequate? : true, nproc limit adequate? : true 
+WARN  [main] 2026-11-30T03:40:49,005 StartupChecks.java:555 - Maximum number of memory map areas per process (vm.max_map_count) 65530 is too low, recommended value: 1048575, you can change it with sysctl.
+WARN  [main] 2026-11-30T03:40:50,702 SystemKeyspace.java:1265 - No host ID found, created ddc0d6da-d445-43b5-afc8-8898402e8dac (Note: This should happen exactly once per node).
+  rc=0
++ [1796010130797] /mydata/jingsong-cass-s4/o208/cassandra/bin/nodetool -p 17199 stopdaemon
+Cassandra has shutdown.
+  rc=0
++ [1796010140744] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print}'
+  rc=0
++ [1796010140764] CASSANDRA_CONF=/mydata/jingsong-cass-s4/o208/node/conf tools/bin/sstablepartitions /mydata/jingsong-cass-s4/o208/node/data/s3o208/big-*/*-Data.db 2>&1 | tail -20
+
+Processing s3o208.big-f0ee7380ec6f11f1acf6d32322a1746f #2 (big-nb) (128.039 MiB uncompressed, 128.039 MiB on disk)
+               Partition size            Row count           Cell count      Tombstone count
+  ~p50            148.267 MiB                 2299                 2299                    0
+  ~p75            148.267 MiB                 2299                 2299                    0
+  ~p90            148.267 MiB                 2299                 2299                    0
+  ~p95            148.267 MiB                 2299                 2299                    0
+  ~p99            148.267 MiB                 2299                 2299                    0
+  ~p999           148.267 MiB                 2299                 2299                    0
+  min             128.039 MiB                 2048                 2048                    0
+  max             128.039 MiB                 2048                 2048                    0
+  count                     1
+  rc=0
++ [1796010142011] CASSANDRA_CONF=/mydata/jingsong-cass-s4/o208/node/conf tools/bin/sstablepartitions /mydata/jingsong-cass-s4/o208/node/data/s3o208/coll-*/*-Data.db 2>&1 | tail -12
+
+Processing s3o208.coll-f10556e0ec6f11f1acf6d32322a1746f #2 (big-nb) (8.012 MiB uncompressed, 8.012 MiB on disk)
+               Partition size            Row count           Cell count      Tombstone count
+  ~p50              8.019 MiB                    1                  535                    0
+  ~p75              8.019 MiB                    1                  535                    0
+  ~p90              8.019 MiB                    1                  535                    0
+  ~p95              8.019 MiB                    1                  535                    0
+  ~p99              8.019 MiB                    1                  535                    0
+  ~p999             8.019 MiB                    1                  535                    0
+  min               8.012 MiB                    1                  512                    0
+  max               8.012 MiB                    1                  512                    0
+  count                     1
+  rc=0
++ [1796010143107] cp /mydata/jingsong-cass-s4/o208/node/logs/system.log /mydata/jingsong-cass-s4/o208/node/logs/debug.log /mydata/jingsong-cass-s4/o208/run1/cluster/R0/ 2>/dev/null; ls -la /mydata/jingsong-cass-s4/o208/run1/cluster/R0
+total 500
+drwxr-xr-x 2 jason92 misconfiguration   4096 Nov 29 20:42 .
+drwxr-xr-x 4 jason92 misconfiguration   4096 Nov 29 20:40 ..
+-rw-r--r-- 1 jason92 misconfiguration 290018 Nov 29 20:42 debug.log
+-rw-r--r-- 1 jason92 misconfiguration    300 Nov 29 20:41 guardrailsconfig.txt
+-rw-r--r-- 1 jason92 misconfiguration  13666 Nov 29 20:42 run.log
+-rw-r--r-- 1 jason92 misconfiguration  14859 Nov 29 20:41 setup.out
+-rw-r--r-- 1 jason92 misconfiguration  74327 Nov 29 20:41 start.out
+-rw-r--r-- 1 jason92 misconfiguration  97673 Nov 29 20:42 system.log
+-rw-r--r-- 1 jason92 misconfiguration      0 Nov 29 20:42 violations-compact.txt
+-rw-r--r-- 1 jason92 misconfiguration      0 Nov 29 20:41 violations-flush.txt
+  rc=0
++ [1796010143112] ps -eo pid,cmd | awk '/[C]assandraDaemon|[O]208Client/ {print}'
+  rc=0
+== R0 done Sun Nov 29 08:42:23 PM MST 2026 (98 s)

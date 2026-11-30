@@ -130,6 +130,12 @@ extends `GuardrailTester` (`test/unit/.../guardrails/GuardrailTester.java`), whi
 **ordinary-user** `ClientState` (`userClientState`, `:122-128`) so that query-time guardrails apply to the control.
 JVM options: Ant defaults for `testsome` (no change needed).
 
+> **Amendment 2026-11-29 (stage-4 audit, S4-A1(a)).** On the stage-4 node the B2a copy is replaced by
+> `cp -a /mydata/s4/cassandra-base $W/cassandra` with `W=/mydata/jingsong-cass-s4/o208` (the pre-built `cassandra-5.0.9`
+> copy of `environment.md`; its `src/`, `test/`, `conf/` md5-checked against the repository's `systems/cassandra/source/`);
+> `ant jar build-test` is not rerun (`ant testsome` compiles the new test class). The test class is extended by S4-A2 and
+> S4-A3 (B5); the listing below is unchanged otherwise.
+
 ```java
 package org.apache.cassandra.db.guardrails;
 
@@ -261,6 +267,11 @@ public class O208SSTableWriteGuardrailTest extends GuardrailTester
 - Positive controls: `column_value_size_fail_threshold = 32KiB` (half of each 64 KiB value), and the collection thresholds
   applied to a single 200-element INSERT.
 
+> **Amendment 2026-11-29 (S4-A2, S4-A3).** Collection knob gets a third value: `collection_size_fail_threshold = 2MiB` with
+> `items_per_collection_fail_threshold = 150` (test `c2_loose`). A supplementary arm for the fourth constraint checked at
+> line 382, `partition_tombstones_fail_threshold` ∈ {`-1` (disabled), `4000`, `1000`} (tests `t0`–`t2`), with positive
+> control `tc_writeCL` (`write_consistency_levels_disallowed = {ONE}`). Details, workload and predictions in B5.
+
 **B2c. Workload.**
 - Partition: one partition `k = 1`, 160 rows of 65,536 random bytes (uncompressible), table compression off:
   160 × 65,536 = 10,485,760 B of values; with per-row headers the serialized partition is ~10.49 MB, above 8/4/2 MiB
@@ -290,6 +301,15 @@ public class O208SSTableWriteGuardrailTest extends GuardrailTester
 3. `grep -h '^O208 ' build/test/output/TEST-org.apache.cassandra.db.guardrails.O208SSTableWriteGuardrailTest.xml` (or grep the
    `<system-out>` section) and record every line in a table.
 4. `grep -rh 'Guardrail \(partition_size\|collection_size\|items_per_collection\) violated' build/test/logs/ | head`
+
+> **Amendment 2026-11-29 (S4-A5, runbook defect R1, after unit attempt 1; predictions unchanged).** Step 3 finds nothing: at
+> this tag the JUnit XML has no `<system-out>` for the test (2 KB file), while `ant testsome` echoes the test's stdout as
+> `[junit-timeout] O208 …` lines. Step 3 reads `grep -o 'O208 [PSCT].*' <ant testsome log>` instead. The unit tier restarts.
+>
+> **Amendment 2026-11-29 (S4-A5, completed after unit attempt 2; extraction only, no rerun).** The test's `System.out` goes
+> through a logger that writes one `SubstituteLogger.java:222` log line per print fragment, so `printf` arrives split; step 3
+> joins the `[main]` fragments and splits them at `O208 ` (`harness/reassemble.py`), applied to attempt 2's raw ant log.
+
 5. Check the JUnit result: all tests pass (no exception from `flush()`/`compact()`).
 6. Cleanup per B4.
 
@@ -309,6 +329,8 @@ public class O208SSTableWriteGuardrailTest extends GuardrailTester
 - `CC` (positive control): `rejected=1`, list absent (length 0), `sstables=0`.
 - Wrong if: any enabled run shows `dataOnDisk` ≤ threshold or materially (> 1 %) below the `null` run, `readable < 160` (or
   list < 200), a non-zero `rejected` outside the controls, or `flush()`/`compact()` throws.
+- *(Amendment 2026-11-29, S4-A2/S4-A3; stated before any run.)* `C2` (2MiB/150): same as `C1`, with thresholds 2,097,152 and
+  150 in the two failure entries. Tombstone arm and its control: B5 S4-A3.
 
 **B2g. Readings.**
 
@@ -319,6 +341,15 @@ public class O208SSTableWriteGuardrailTest extends GuardrailTester
 | Enabled runs: no FAILED event at all and size unchanged | Not confirmed: limit not reached as configured (check the knob was applied, `isDaemonInitialized`, event subscription) |
 | Controls: inserts not rejected / Data written | Not confirmed: the positive control did not move, so a flat reading proves nothing (check ordinary-user state) |
 | `S-flushx2` shows a failure event | Mechanism differs from the trace (per-sstable claim wrong) — record, claim itself still decided by size/rows |
+
+> **Amendment 2026-11-29 (S4-A4, verdict labels and tolerances, before any run).** Row 1 = **Confirmed — does not cap**; row 2 =
+> **Refuted — caps**; rows 3 and 4 = **Not confirmed — undetermined**; row 5 is a mechanism note, not a verdict. "Same Data
+> size" means within ±1 % of the disabled run of the same arm (B2f's ±0.1 % is the expected value, not the decision line); a
+> drop > 1 % with all rows readable is investigated and decided on the compaction reading. **Per constraint:** the
+> `partition_size` verdict uses P0–P3, S and `pc`; the `collection_size` and `items_per_collection` verdicts use C0, C1, C2
+> and CC (the two thresholds are enabled together, so a cap by either would show; the FAILED entries show which fired);
+> the `partition_tombstones` verdict uses T0–T2 and TC (B5). A constraint's verdict is Confirmed only if its own arm and
+> its own positive control both meet row 1.
 
 **B2h. Controls.**
 - `null` run is the baseline for the same bytes (fixed `Random(208)`).
@@ -354,6 +385,10 @@ sed -i -e 's/^storage_port: 7000/storage_port: 17000/' -e 's/^native_transport_p
 grep -nE '^(storage_port|native_transport_port|authenticator|authorizer|data_file_directories|memtable_heap_space)' $RUN/conf/cassandra.yaml
 ss -ltn | grep -E ':(17000|19042|17199)\b' && echo "PORT BUSY - pick others"
 ```
+
+> **Amendment 2026-11-29 (S4-A1(b)).** The seed moves with the storage port: add
+> `-e 's/- seeds: "127.0.0.1:7000"/- seeds: "127.0.0.1:17000"/'` to the `sed` above. `RUN=$W/node` with
+> `W=/mydata/jingsong-cass-s4/o208`; `ulimit -n 100000` before each start.
 
 PasswordAuthenticator is required for the positive control only: with `AllowAllAuthenticator` every client is a superuser
 (`ClientState.java:602-605`) and query-time guardrails are skipped (`Guardrail.java:95`). The sstable-time check uses
@@ -426,6 +461,12 @@ runs so yaml loading is what is tested), and verified with `bin/nodetool -p 1719
 - Run RC (positive control): R2's lines plus `column_value_size_fail_threshold: 32KiB`.
 Why: 64 MiB and 16 MiB are 0.5× and 0.125× of the 128 MiB partition, so a binding cap would cut usage by 2× or 8×.
 
+> **Amendment 2026-11-29 (S4-A2).** R1's collection lines become `collection_size_fail_threshold: 4MiB` and
+> `items_per_collection_fail_threshold: 256` (R2 and RC keep 1MiB / 100), so the collection knobs also take three values
+> (disabled, 4 MiB/256, 1 MiB/100), all below the 8 MiB / 512-item list. `partition_tombstones` has no cluster arm: **n/a —
+> supplementary unit arm only** (B5 S4-A3; same line 382 with a `null` state as the partition-size check that the cluster
+> tier exercises).
+
 **B3c. Workload.** Per run, as the ordinary user `o208`:
 - W1: `$CLIENT rows o208 o208 2048 65536` → one partition of 2048 × 65,536 B = 134,217,728 B (128 MiB) of random bytes.
   In-memtable footprint ~150 MB is well below the flush trigger (`memtable_heap_space` 2048 MiB × cleanup threshold 1/3 ≈
@@ -489,6 +530,16 @@ pgrep -u $USER -f CassandraDaemon && echo "LEFTOVER PROCESS"
 If `SSTable count` before step 5 is not 0 (an automatic flush happened), record it; step 6 still merges into one sstable and
 its measurements decide.
 
+> **Amendment 2026-11-29 (S4-A1(c)).** Before step 2's `rm -rf`, the previous run's `system.log`, `debug.log` and the
+> measurement output are copied to `run1/cluster/<R>/` (outside the repo), so every run's log is kept. Step 2's wait fails at
+> once if the daemon dies (`ps -eo pid,cmd | awk` on the pid) and after 180 s; step 3's `setup` is retried every 5 s for up to
+> 90 s until the default superuser exists. `sstablepartitions` runs with `CASSANDRA_CONF=$RUN/conf`. A run longer than 20 min
+> is stopped and recorded as a defect.
+>
+> **Amendment 2026-11-29 (S4-A6, runbook defect R2, after cluster R0 attempt 1; predictions unchanged).** The Java driver
+> logs at DEBUG to stdout (no logback configuration on the client class path), so the `O208CLIENT` / `O208COUNT` lines are
+> buried; each client call is filtered with `grep -E '^O208|Exception'` instead of read in full. The cluster tier restarts at R0.
+
 **B3f. Predictions.** (stated before any run)
 - R0: `big` Data.db ≈ 134.2–134.6 MB (≥ 134,217,728 B), `du` of the `big` dir within +1 % of that; `count` rows=2048;
   `coll` Data.db ≈ 8.4–8.5 MB, listItems=512; no guardrail log lines; client `rejected=0`.
@@ -502,6 +553,8 @@ its measurements decide.
   the W2 appends (≈ 8.4 MB, 512 items, logged as violation at flush), not the rejected whole-list insert.
 - Wrong if: R1/R2 `big` Data size ≤ threshold or > 1 % below R0, rows < 2048, list < 512, a client rejection in W1/W2, or a
   flush/compaction error.
+- *(Amendment 2026-11-29, S4-A2; stated before any run.)* R1's collection lines read threshold 4,194,304 (`collection_size`) and
+  256 (`items_per_collection`); R2 and RC 1,048,576 and 100.
 
 **B3g. Readings.**
 
@@ -512,6 +565,11 @@ its measurements decide.
 | No violation lines in R1/R2 and sizes equal R0 | Not confirmed: limit not reached or knob not loaded (check `getguardrailsconfig`) |
 | RC W1 not rejected or `big` sstable written | Not confirmed: positive control did not move (likely client is a superuser / auth not enabled) |
 | R1/R2 sizes differ from R0 by > 1 % without lost rows | Investigate (e.g. an auto flush splitting the partition); decide on post-compaction numbers |
+
+> **Amendment 2026-11-29 (S4-A4).** Row 1 = **Confirmed — does not cap**; row 2 = **Refuted — caps**; rows 3 and 4 = **Not
+> confirmed — undetermined**; row 5 decides on the compaction reading. Per constraint as in B2g's amendment: `partition_size`
+> from the `big` table (R0/R1/R2, RC W1); `collection_size` and `items_per_collection` from the `coll` table (R0/R1/R2, RC
+> `whole`).
 
 **B3h. Controls.**
 - R0 baseline with identical bytes (`Random(208)`), schema, compression off, and autocompaction off.
@@ -528,6 +586,56 @@ its measurements decide.
   `pgrep -u $USER -f CassandraDaemon` must print nothing; also `pgrep -u $USER -f O208Client`.
 - Ports: non-default ports checked free before start.
 - Cleanup: `rm -rf $RUN/data $RUN/commitlog $RUN/hints $RUN/saved_caches` after recording; `rm -rf $W` when the case is done.
+
+### B5. Stage-4 amendments (2026-11-29, design audit before any run; Jingsong, AI session)
+
+- **S4-A1 — environment and runbook** (no change to claim, predictions or readings): (a) the B2a copy from the pre-built
+  `/mydata/s4/cassandra-base` (B2a note); (b) seed moved with `storage_port`, `ulimit -n` (B3a note); (c) per-run logs kept,
+  fail-fast start, retried setup, `sstablepartitions` conf, 20-min stop (B3e note); (d) all steps run from logged scripts
+  (`harness/unit.sh`, `harness/cluster.sh`); processes checked with `ps -eo pid,cmd | awk`, not `pgrep -f`.
+- **S4-A2 — third value for the collection knobs** (B2b, B2f, B3b, B3f notes). Unit test added to the B2a class:
+  `@Test public void c2_loose() throws Throwable { collectionRun("C2", "2MiB", 150, false); }`.
+- **S4-A3 — `partition_tombstones_fail_threshold` arm (unit tier only).** The fourth constraint checked at line 382
+  (`SortedTableWriter.java:245`, operand `metadataCollector.totalTombstones`, reset per partition at `MetadataCollector.java:184`).
+  Its unit is a count; the byte size it stands for is the tombstones' share of the Data component, measured directly.
+  Added to the B2a class (imports `java.util.Collections`, `com.google.common.collect.ImmutableSet` already present or added):
+  ```java
+  static final int TOMBS = 5000;
+  void tombRun(String tag, long fail, boolean clDisallowed) throws Throwable {
+      guardrails().setPartitionTombstonesThreshold(-1, fail);
+      if (clDisallowed) guardrails().setWriteConsistencyLevelsDisallowed(ImmutableSet.of("ONE"));
+      createTable("CREATE TABLE %s (k int, c int, v blob, PRIMARY KEY (k, c)) WITH compression = {'enabled':'false'}");
+      disableCompaction();
+      int rej = 0;
+      for (int c = 0; c < TOMBS; c++)
+          try { execute(userClientState, "DELETE FROM %s WHERE k = 1 AND c = ?", Arrays.asList(Int32Type.instance.decompose(c))); }
+          catch (RuntimeException e) { rej++; }
+      failed.clear(); warned.clear();
+      flush();   report(tag + "-flush",   String.valueOf(fail), rej, sstRows());
+      compact(); report(tag + "-compact", String.valueOf(fail), rej, sstRows());
+  }
+  long sstRows() { long n = 0; for (SSTableReader r : getCurrentColumnFamilyStore().getLiveSSTables()) n += r.getTotalRows(); return n; }
+  @Test public void t0_disabled() throws Throwable { tombRun("T0", -1, false); }
+  @Test public void t1_4000()     throws Throwable { tombRun("T1", 4000, false); }
+  @Test public void t2_1000()     throws Throwable { tombRun("T2", 1000, false); }
+  // POSITIVE CONTROL: the same 5000 deletions under a write guardrail that binds for an ordinary user at CL ONE
+  // (QueryOptions.forInternalCalls uses ONE, QueryOptions.java:72-75; checked at ModificationStatement.java:497)
+  @Test public void tc_writeCL()  throws Throwable { tombRun("TC", 1000, true); }
+  ```
+  and the `@After` also resets `g.setPartitionTombstonesThreshold(-1, -1); g.setWriteConsistencyLevelsDisallowed(Collections.emptySet());`.
+  Here `readable` is the sstables' `totalRows` (tombstoned rows written, `SSTableReader.java:1312`; every row, deleted or not,
+  is counted through `Rows.collectStats`, `Rows.java:111`).
+  **Predictions (stated before any run):** `T0-flush`/`T0-compact`: `sstables=1`, `readable=5000`, `rejected=0`, `failed=[]`,
+  `dataOnDisk` > 0 (expected 40–200 KB; no exact value is derived). `T1`, `T2`: `dataOnDisk` within ±1 % of `T0` at the same
+  step, `readable=5000`, `rejected=0`, `failed` holds exactly one `partition_tombstones` entry per step with value 5000 and
+  threshold 4000 / 1000; flush and compaction complete. `TC`: `rejected=5000`, `sstables=0`, `dataOnDisk=0`, `readable=0`.
+  **Readings:** the B2g rows apply with "Data size and 160 rows" read as "Data size and 5000 tombstoned rows" and the
+  control `TC` in place of `pc`.
+  **Cluster tier: n/a** — supplementary arm; the cluster tier exercises the same line-382 call with a `null` state for
+  `partition_size`.
+- **S4-A4 — verdict labels, tolerances, per-constraint verdicts** (B2g and B3g notes).
+- **Left for stage 3 (not applied):** the design's "one verdict for the three lines" in the entry row vs four constraints
+  in the type (`config ×4`); B1 should name the tombstone constraint's treatment explicitly.
 
 ## C. Sources read
 
@@ -576,4 +684,25 @@ https://issues.apache.org/jira/browse/CASSANDRA-17153 (cited from CHANGES.txt, n
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29 — stage 4 run 1 (Jingsong, AI session; node `pc99`, UMass x86_64, 32 cores, JDK 11.0.33, Ant 1.10.12).**
+Results: `~/writeup-ext/out/o208/results.md` (outside the repo; harness `~/writeup-ext/out/o208/harness/`, excerpts `run1/`).
+Audit amendments S4-A1–A4 before any run (B5); runbook fixes S4-A5 (unit output extraction) and S4-A6 (client output
+filter), predictions unchanged.
+- **Unit tier: Confirmed — does not cap**, per constraint. `partition_size` (null/8/4/2 MiB): Data 10,488,785–10,488,807 B at
+  every value (disabled 10,488,792), 160 rows, one FAILED event per flush and per compaction with N ≈ 10.49 M > T; split
+  partition seen only at compaction (2 × flush no event, merged 10,488,787 > 8 MiB). `collection_size` /
+  `items_per_collection` (null, 2 MiB/150, 1 MiB/100): Data 3,281,565–3,281,598 B, 200 items, FAILED 3,284,012 B and 200
+  items. `partition_tombstones` (supplementary arm S4-A3; −1/4000/1000): Data 59,928–59,950 B, 5000 tombstoned rows, FAILED
+  5000 > T. Positive controls moved to zero: column_value_size 32 KiB (160 rejected, no sstable), whole-list insert (rejected
+  by items_per_collection), write CL ONE disallowed (5000 rejected, no sstable). 14/14 tests pass.
+- **Cluster tier: Confirmed — does not cap** (`partition_size`, `collection_size`, `items_per_collection`; tombstones n/a).
+  R0/R1 (64 MiB, 4 MiB/256)/R2 (16 MiB, 1 MiB/100): `big` Data.db 134,258,160 / 134,258,090 / 134,257,645 B after flush and
+  after compaction, 2048 rows; `coll` 8,400,915–8,400,919 B, 512 items; violation lines with the full size and the
+  threshold; no client rejection, no exception. RC: 2048 rows rejected, no `big` sstable, whole-list insert rejected.
+- **Outcome class: true negative** (estimate negative, effect does not cap); `partition_tombstones` alone: weak true
+  negative (unit only).
+- **For stage 3 (not applied):** guardrail log lines go through a 10-minute `NoSpamLogger` (`Guardrail.java:47-48`), so an
+  identical message (the collection lines, which carry no sstable name) is not logged again at compaction — B3f's "after
+  compaction" collection lines are not observable this way; use diagnostic events or a fresh message. B2d's JUnit-XML
+  observable does not exist at this tag (stdout is in the ant log, fragmented). B1 should say how the fourth constraint
+  (`partition_tombstones`) is treated.
