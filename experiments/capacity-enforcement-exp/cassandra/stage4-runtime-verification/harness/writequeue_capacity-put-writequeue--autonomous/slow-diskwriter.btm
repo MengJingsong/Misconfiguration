@@ -1,0 +1,7 @@
+RULE slow DiskWriter before finish
+CLASS org.apache.cassandra.io.sstable.SSTableSimpleUnsortedWriter$DiskWriter
+METHOD run
+AT INVOKE org.apache.cassandra.io.sstable.SSTableTxnWriter.finish
+IF true
+DO java.lang.Thread.sleep(3000L)
+ENDRULE

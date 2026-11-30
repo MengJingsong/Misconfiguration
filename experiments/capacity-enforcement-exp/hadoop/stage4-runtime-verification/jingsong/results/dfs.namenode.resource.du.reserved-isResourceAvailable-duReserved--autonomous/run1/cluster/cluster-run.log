@@ -1,0 +1,342 @@
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/hadoop  [2026-11-25 14:59:40.160 MST]
+  rc=0
++ cp -r /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2/etc/hadoop /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/conf  [2026-11-25 14:59:41.126 MST]
+  rc=0
++ sed -i s/^\*\.period=10$/*.period=1/ /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/conf/hadoop-metrics2.properties  [2026-11-25 14:59:41.131 MST]
+  rc=0
+6:*.period=1
++ truncate -s 512M /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nn.img  [2026-11-25 14:59:41.135 MST]
+  rc=0
++ mkfs.ext4 -q -F -m 0 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nn.img  [2026-11-25 14:59:41.137 MST]
+  rc=0
++ sudo mount -o loop /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nn.img /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:59:41.144 MST]
+  rc=0
++ sudo chown 20001:2574 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:59:41.163 MST]
+  rc=0
++ df -B1 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:59:41.176 MST]
+Filesystem     1B-blocks  Used Available Use% Mounted on
+/dev/loop0     510873600 24576 500113408   1% /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol
+  rc=0
++ stat -f /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:59:41.178 MST]
+  File: "/mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol"
+    ID: 8202e02fc4f87880 Namelen: 255     Type: ext2/ext3
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 124725     Free: 124719     Available: 122098
+Inodes: Total: 32768      Free: 32757
+  rc=0
+## conf: du.reserved=0 check.interval=1000  [2026-11-25 14:59:41.182 MST] ms=1795643981183
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>0</value></property>
++ hdfs version  [2026-11-25 14:59:41.186 MST]
+SHUTDOWN_MSG: Shutting down NameNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+************************************************************/
+  rc=0
++ ss -ltn  [2026-11-25 14:59:43.276 MST]
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      128          0.0.0.0:16505      0.0.0.0:*          
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*          
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:111        0.0.0.0:*          
+LISTEN 0      128             [::]:22            [::]:*          
+LISTEN 0      4096            [::]:111           [::]:*          
+  rc=0
+instrument check: benchmark class loads (usage text):
+Usage: NNThroughputBenchmark
+	-op all <other ops options> | 
+	-op create [-threads T] [-files N] [-blockSize S] [-filesPerDir P] [-baseDirName D] [-close] | 
++ python3 -I /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/harness/validlen.py /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name/current  [2026-11-25 14:59:43.835 MST]
+0
+  rc=0
+=== cluster-run.sh setup end 2026-11-25 14:59:43.848 MST
+## phase=start  [2026-11-25 14:59:47.664 MST] ms=1795643987666
++ hdfs --daemon start namenode  [2026-11-25 14:59:47.667 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 14:59:50.935 MST] ms=1795643990936
++ hdfs --daemon start datanode  [2026-11-25 14:59:50.938 MST]
+  rc=0
+## Operational  [2026-11-25 14:59:53.037 MST] ms=1795643993037
+## U1=499036160  [2026-11-25 14:59:53.040 MST] ms=1795643993041
+  STATE avail=499036160 E=1048576 V=25 txid=1 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration 1048576 Nov 25 14:59 edits_inprogress_0000000000000000001
+    -rw-r--r-- 1 jason92 misconfiguration     402 Nov 25 14:59 fsimage_0000000000000000000
+## sampler pid 1367084  [2026-11-25 14:59:53.106 MST] ms=1795643993107
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=352235520  [2026-11-25 14:59:57.498 MST] ms=1795643997499
+## phase=cal  [2026-11-25 14:59:57.500 MST] ms=1795643997501
+## bench cal start N=50000 base=/bcal txid=1 avail=146800640 E=1048576 V=25  [2026-11-25 14:59:57.601 MST] ms=1795643997602
+## bench cal stop: completed rc=0 txid=50054 avail=141557760 E=6291456 V=6134221 FSState=Operational  [2026-11-25 15:00:05.906 MST] ms=1795644005907
+  failed-thread lines: 0
+## calibration: dtxid=50053 dV=6134196 dE=5242880 b=122.55401274648872 N=513362  [2026-11-25 15:00:05.990 MST] ms=1795644005991
+## phase=r0-restart  [2026-11-25 15:00:05.992 MST] ms=1795644005993
++ hdfs --daemon stop namenode  [2026-11-25 15:00:05.994 MST]
+  rc=0
+## NN stopped  [2026-11-25 15:00:07.076 MST] ms=1795644007077
+## conf: du.reserved=0 check.interval=1000  [2026-11-25 15:00:07.080 MST] ms=1795644007081
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>0</value></property>
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=346996736  [2026-11-25 15:00:07.110 MST] ms=1795644007111
++ hdfs --daemon start namenode  [2026-11-25 15:00:07.112 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 15:00:11.349 MST] ms=1795644011350
+## Operational  [2026-11-25 15:00:11.378 MST] ms=1795644011380
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=345944064  [2026-11-25 15:00:11.405 MST] ms=1795644011405
+  STATE avail=146800640 E=7340032 V=25 txid=50055 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration 1048576 Nov 25 15:00 edits_inprogress_0000000000000050055
+    -rw-r--r-- 1 jason92 misconfiguration     402 Nov 25 14:59 fsimage_0000000000000000000
+## phase=r0-work  [2026-11-25 15:00:11.501 MST] ms=1795644011502
+## bench r0 start N=513362 base=/br00 txid=50055 avail=146800640 E=7340032 V=25  [2026-11-25 15:00:11.552 MST] ms=1795644011553
+## bench r0 stop: completed rc=0 txid=563934 avail=82837504 E=71303168 V=64002213 FSState=Operational  [2026-11-25 15:00:57.941 MST] ms=1795644057942
+  failed-thread lines: 0
+## phase=r0-window  [2026-11-25 15:00:57.947 MST] ms=1795644057948
+## probe r0-1 rc=0   [2026-11-25 15:00:59.500 MST] ms=1795644059501
+## probe r0-2 rc=0   [2026-11-25 15:01:09.545 MST] ms=1795644069545
+## probe r0-3 rc=0   [2026-11-25 15:01:19.533 MST] ms=1795644079534
+## probe r0-4 rc=0   [2026-11-25 15:01:29.553 MST] ms=1795644089554
+## probe r0-5 rc=0   [2026-11-25 15:01:39.626 MST] ms=1795644099627
+## probe r0-6 rc=0   [2026-11-25 15:01:49.620 MST] ms=1795644109621
+  STATE avail=82837504 E=71303168 V=64002693 txid=563940 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration 65011712 Nov 25 15:01 edits_inprogress_0000000000000050055
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+## phase=r100-restart  [2026-11-25 15:01:58.134 MST] ms=1795644118135
++ hdfs --daemon stop namenode  [2026-11-25 15:01:58.136 MST]
+  rc=0
+## NN stopped  [2026-11-25 15:01:59.223 MST] ms=1795644119224
+## conf: du.reserved=100m check.interval=1000  [2026-11-25 15:01:59.228 MST] ms=1795644119229
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>100m</value></property>
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=281985024  [2026-11-25 15:01:59.257 MST] ms=1795644119258
++ hdfs --daemon start namenode  [2026-11-25 15:01:59.259 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 15:02:06.508 MST] ms=1795644126510
+## Operational  [2026-11-25 15:02:06.539 MST] ms=1795644126540
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=280932352  [2026-11-25 15:02:06.570 MST] ms=1795644126571
+  STATE avail=146800640 E=72351744 V=25 txid=563941 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:02 edits_inprogress_0000000000000563941
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+## phase=r100-work  [2026-11-25 15:02:06.669 MST] ms=1795644126670
+## bench r100 start N=513362 base=/br10 txid=563941 avail=146800640 E=72351744 V=25  [2026-11-25 15:02:06.721 MST] ms=1795644126722
+## bench r100 stop: all-4-threads-failed txid=914072 avail=103809024 E=115343360 V=43563856 FSState=safeMode  [2026-11-25 15:02:38.725 MST] ms=1795644158725
+org.apache.hadoop.ipc.RemoteException(org.apache.hadoop.hdfs.server.namenode.SafeModeException): Cannot create directory /br10/mkdirs/ThroughputBenchDir215/ThroughputBench215639. Name node is in safe mode.
+  failed-thread lines: 4
+## phase=r100-window  [2026-11-25 15:02:38.729 MST] ms=1795644158730
+## probe r100-1 rc=1 mkdir: Cannot create directory /probe-r100-1. Name node is in safe mode.  [2026-11-25 15:02:40.369 MST] ms=1795644160370
+## probe r100-2 rc=1 mkdir: Cannot create directory /probe-r100-2. Name node is in safe mode.  [2026-11-25 15:02:50.302 MST] ms=1795644170303
+## probe r100-3 rc=1 mkdir: Cannot create directory /probe-r100-3. Name node is in safe mode.  [2026-11-25 15:03:00.329 MST] ms=1795644180330
+## probe r100-4 rc=1 mkdir: Cannot create directory /probe-r100-4. Name node is in safe mode.  [2026-11-25 15:03:10.399 MST] ms=1795644190400
+## probe r100-5 rc=1 mkdir: Cannot create directory /probe-r100-5. Name node is in safe mode.  [2026-11-25 15:03:20.334 MST] ms=1795644200336
+## probe r100-6 rc=1 mkdir: Cannot create directory /probe-r100-6. Name node is in safe mode.  [2026-11-25 15:03:30.395 MST] ms=1795644210397
+  STATE avail=103809024 E=115343360 V=43563856 txid=914072 FSState=safeMode
+    -rw-r--r-- 1 jason92 misconfiguration 44040192 Nov 25 15:02 edits_inprogress_0000000000000563941
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+## phase=r100-manual-leave  [2026-11-25 15:03:38.921 MST] ms=1795644218923
+## manual-leave probe r100  [2026-11-25 15:03:38.924 MST] ms=1795644218926
++ hdfs dfsadmin -safemode leave  [2026-11-25 15:03:38.927 MST]
+2026-11-25 22:03:39,617 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+  rc=0
+  poll manual-leave-r100 ms=1795644220360 FSState=Operational
+  poll manual-leave-r100 ms=1795644220584 FSState=Operational
+  poll manual-leave-r100 ms=1795644220813 FSState=Operational
+  poll manual-leave-r100 ms=1795644221042 FSState=safeMode
+  poll manual-leave-r100 ms=1795644221272 FSState=safeMode
+  poll manual-leave-r100 ms=1795644221500 FSState=safeMode
+  poll manual-leave-r100 ms=1795644221731 FSState=safeMode
+  poll manual-leave-r100 ms=1795644221961 FSState=safeMode
+  poll manual-leave-r100 ms=1795644222192 FSState=safeMode
+  poll manual-leave-r100 ms=1795644222424 FSState=safeMode
+  poll manual-leave-r100 ms=1795644222652 FSState=safeMode
+  poll manual-leave-r100 ms=1795644222880 FSState=safeMode
+  poll manual-leave-r100 ms=1795644223109 FSState=safeMode
+  poll manual-leave-r100 ms=1795644223339 FSState=safeMode
+  poll manual-leave-r100 ms=1795644223571 FSState=safeMode
+  poll manual-leave-r100 ms=1795644223799 FSState=safeMode
+  poll manual-leave-r100 ms=1795644224028 FSState=safeMode
+  poll manual-leave-r100 ms=1795644224257 FSState=safeMode
+## phase=r100-savens  [2026-11-25 15:03:44.486 MST] ms=1795644224487
+## saveNamespace probe: before avail=103809024 du=115348145  [2026-11-25 15:03:44.496 MST] ms=1795644224497
+  STATE avail=103809024 E=115343360 V=43563856 txid=914072 FSState=safeMode
+    -rw-r--r-- 1 jason92 misconfiguration 44040192 Nov 25 15:02 edits_inprogress_0000000000000563941
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
++ hdfs dfsadmin -saveNamespace  [2026-11-25 15:03:44.569 MST]
+2026-11-25 22:03:45,234 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Save namespace successful
+  rc=0
+## saveNamespace probe: after avail=77762560 du=141386165  [2026-11-25 15:03:46.692 MST] ms=1795644226693
+  STATE avail=77762560 E=115915617 V=25 txid=914074 FSState=safeMode
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:03 edits_inprogress_0000000000000914074
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r100-recovery  [2026-11-25 15:03:46.774 MST] ms=1795644226775
++ truncate -s 0 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/filler  [2026-11-25 15:03:46.776 MST]
+  rc=0
+## filler freed: avail=358694912  [2026-11-25 15:03:46.784 MST] ms=1795644226786
+## recovery r100: FSState=Operational after 263 ms  [2026-11-25 15:03:47.043 MST] ms=1795644227045
+## after-mkdir r100 rc=0   [2026-11-25 15:03:48.564 MST] ms=1795644228565
+  STATE avail=358694912 E=115915617 V=105 txid=914074 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:03 edits_inprogress_0000000000000914074
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r130-restart  [2026-11-25 15:03:48.642 MST] ms=1795644228643
++ hdfs --daemon stop namenode  [2026-11-25 15:03:48.644 MST]
+  rc=0
+## NN stopped  [2026-11-25 15:03:49.732 MST] ms=1795644229733
+## conf: du.reserved=130m check.interval=1000  [2026-11-25 15:03:49.737 MST] ms=1795644229738
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>130m</value></property>
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=211898368  [2026-11-25 15:03:49.774 MST] ms=1795644229775
++ hdfs --daemon start namenode  [2026-11-25 15:03:49.776 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 15:03:53.936 MST] ms=1795644233937
+## Operational  [2026-11-25 15:03:53.965 MST] ms=1795644233966
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=210845696  [2026-11-25 15:03:53.989 MST] ms=1795644233990
+  STATE avail=146800640 E=116964193 V=25 txid=914076 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:03 edits_inprogress_0000000000000914076
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r130-work  [2026-11-25 15:03:54.073 MST] ms=1795644234074
+## bench r130 start N=513362 base=/br13 txid=914076 avail=146800640 E=116964193 V=25  [2026-11-25 15:03:54.116 MST] ms=1795644234117
+## bench r130 stop: all-4-threads-failed txid=1018755 avail=134217728 E=129547105 V=13009611 FSState=safeMode  [2026-11-25 15:04:06.512 MST] ms=1795644246512
+org.apache.hadoop.ipc.RemoteException(org.apache.hadoop.hdfs.server.namenode.SafeModeException): Cannot create directory /br13/mkdirs/ThroughputBenchDir411/ThroughputBench411510. Name node is in safe mode.
+  failed-thread lines: 4
+## phase=r130-window  [2026-11-25 15:04:06.516 MST] ms=1795644246517
+## probe r130-1 rc=1 mkdir: Cannot create directory /probe-r130-1. Name node is in safe mode.  [2026-11-25 15:04:08.070 MST] ms=1795644248071
+## probe r130-2 rc=1 mkdir: Cannot create directory /probe-r130-2. Name node is in safe mode.  [2026-11-25 15:04:18.085 MST] ms=1795644258086
+## probe r130-3 rc=1 mkdir: Cannot create directory /probe-r130-3. Name node is in safe mode.  [2026-11-25 15:04:28.149 MST] ms=1795644268151
+## probe r130-4 rc=1 mkdir: Cannot create directory /probe-r130-4. Name node is in safe mode.  [2026-11-25 15:04:38.128 MST] ms=1795644278129
+## probe r130-5 rc=1 mkdir: Cannot create directory /probe-r130-5. Name node is in safe mode.  [2026-11-25 15:04:48.154 MST] ms=1795644288155
+## probe r130-6 rc=1 mkdir: Cannot create directory /probe-r130-6. Name node is in safe mode.  [2026-11-25 15:04:58.120 MST] ms=1795644298121
+  STATE avail=134217728 E=129547105 V=13009611 txid=1018755 FSState=safeMode
+    -rw-r--r-- 1 jason92 misconfiguration 13631488 Nov 25 15:04 edits_inprogress_0000000000000914076
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r130-manual-leave  [2026-11-25 15:05:06.706 MST] ms=1795644306707
+## manual-leave probe r130  [2026-11-25 15:05:06.708 MST] ms=1795644306709
++ hdfs dfsadmin -safemode leave  [2026-11-25 15:05:06.710 MST]
+2026-11-25 22:05:07,375 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+  rc=0
+  poll manual-leave-r130 ms=1795644308145 FSState=Operational
+  poll manual-leave-r130 ms=1795644308369 FSState=Operational
+  poll manual-leave-r130 ms=1795644308597 FSState=safeMode
+  poll manual-leave-r130 ms=1795644308827 FSState=safeMode
+  poll manual-leave-r130 ms=1795644309055 FSState=safeMode
+  poll manual-leave-r130 ms=1795644309285 FSState=safeMode
+  poll manual-leave-r130 ms=1795644309513 FSState=safeMode
+  poll manual-leave-r130 ms=1795644309742 FSState=safeMode
+  poll manual-leave-r130 ms=1795644309975 FSState=safeMode
+  poll manual-leave-r130 ms=1795644310205 FSState=safeMode
+  poll manual-leave-r130 ms=1795644310434 FSState=safeMode
+  poll manual-leave-r130 ms=1795644310663 FSState=safeMode
+  poll manual-leave-r130 ms=1795644310894 FSState=safeMode
+  poll manual-leave-r130 ms=1795644311124 FSState=safeMode
+  poll manual-leave-r130 ms=1795644311353 FSState=safeMode
+  poll manual-leave-r130 ms=1795644311582 FSState=safeMode
+  poll manual-leave-r130 ms=1795644311815 FSState=safeMode
+  poll manual-leave-r130 ms=1795644312046 FSState=safeMode
+## phase=r130-recovery  [2026-11-25 15:05:12.272 MST] ms=1795644312273
++ truncate -s 0 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/filler  [2026-11-25 15:05:12.274 MST]
+  rc=0
+## filler freed: avail=345063424  [2026-11-25 15:05:12.284 MST] ms=1795644312285
+## recovery r130: FSState=Operational after 489 ms  [2026-11-25 15:05:12.769 MST] ms=1795644312770
+## after-mkdir r130 rc=0   [2026-11-25 15:05:14.294 MST] ms=1795644314295
+  STATE avail=345063424 E=129547105 V=13009691 txid=1018756 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration 13631488 Nov 25 15:05 edits_inprogress_0000000000000914076
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r130s-restart  [2026-11-25 15:05:14.375 MST] ms=1795644314376
++ hdfs --daemon stop namenode  [2026-11-25 15:05:14.377 MST]
+  rc=0
+## NN stopped  [2026-11-25 15:05:15.461 MST] ms=1795644315463
+## conf: du.reserved=130m check.interval=5000  [2026-11-25 15:05:15.466 MST] ms=1795644315467
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>5000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>130m</value></property>
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=198266880  [2026-11-25 15:05:15.497 MST] ms=1795644315498
++ hdfs --daemon start namenode  [2026-11-25 15:05:15.500 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 15:05:20.721 MST] ms=1795644320722
+## Operational  [2026-11-25 15:05:20.751 MST] ms=1795644320752
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=197214208  [2026-11-25 15:05:20.783 MST] ms=1795644320784
+  STATE avail=146800640 E=130595681 V=25 txid=1018757 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:05 edits_inprogress_0000000000001018757
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r130s-work  [2026-11-25 15:05:20.874 MST] ms=1795644320874
+## bench r130s start N=513362 base=/br5s txid=1018757 avail=146800640 E=130595681 V=25  [2026-11-25 15:05:20.924 MST] ms=1795644320925
+## bench r130s stop: all-4-threads-failed txid=1144680 avail=132120576 E=145275745 V=15655614 FSState=safeMode  [2026-11-25 15:05:37.488 MST] ms=1795644337489
+org.apache.hadoop.ipc.RemoteException(org.apache.hadoop.hdfs.server.namenode.SafeModeException): Cannot create directory /br5s/mkdirs/ThroughputBenchDir30/ThroughputBench30351. Name node is in safe mode.
+  failed-thread lines: 4
+## phase=r130s-window  [2026-11-25 15:05:37.492 MST] ms=1795644337494
+## probe r130s-1 rc=1 mkdir: Cannot create directory /probe-r130s-1. Name node is in safe mode.  [2026-11-25 15:05:39.111 MST] ms=1795644339112
+## probe r130s-2 rc=1 mkdir: Cannot create directory /probe-r130s-2. Name node is in safe mode.  [2026-11-25 15:05:49.100 MST] ms=1795644349102
+## probe r130s-3 rc=1 mkdir: Cannot create directory /probe-r130s-3. Name node is in safe mode.  [2026-11-25 15:05:59.157 MST] ms=1795644359158
+## probe r130s-4 rc=1 mkdir: Cannot create directory /probe-r130s-4. Name node is in safe mode.  [2026-11-25 15:06:09.101 MST] ms=1795644369103
+## probe r130s-5 rc=1 mkdir: Cannot create directory /probe-r130s-5. Name node is in safe mode.  [2026-11-25 15:06:19.147 MST] ms=1795644379149
+## probe r130s-6 rc=1 mkdir: Cannot create directory /probe-r130s-6. Name node is in safe mode.  [2026-11-25 15:06:29.173 MST] ms=1795644389173
+  STATE avail=132120576 E=145275745 V=15655614 txid=1144680 FSState=safeMode
+    -rw-r--r-- 1 jason92 misconfiguration 15728640 Nov 25 15:05 edits_inprogress_0000000000001018757
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r200-restart  [2026-11-25 15:06:37.683 MST] ms=1795644397684
++ hdfs --daemon stop namenode  [2026-11-25 15:06:37.685 MST]
+  rc=0
+## NN stopped  [2026-11-25 15:06:38.772 MST] ms=1795644398773
+## conf: du.reserved=200m check.interval=1000  [2026-11-25 15:06:38.777 MST] ms=1795644398778
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>200m</value></property>
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=182538240  [2026-11-25 15:06:38.809 MST] ms=1795644398810
+  STATE avail=146800640 E=145275745 V=15655614 txid=down FSState=down
+    -rw-r--r-- 1 jason92 misconfiguration 15728640 Nov 25 15:05 edits_inprogress_0000000000001018757
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r200-start  [2026-11-25 15:06:38.882 MST] ms=1795644398883
++ hdfs --daemon start namenode  [2026-11-25 15:06:38.884 MST]
+  rc=0
+## NN JMX up, FSState=safeMode  [2026-11-25 15:06:45.078 MST] ms=1795644405080
+  STATE avail=145747968 E=146324321 V=25 txid=1144681 FSState=safeMode
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:06 edits_inprogress_0000000000001144681
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r200-work  [2026-11-25 15:06:45.161 MST] ms=1795644405163
+## fallback mkdir batch 1 rc=1 errors=1000 first: mkdir: Cannot create directory /w/1/d1. Name node is in safe mode.  [2026-11-25 15:06:49.938 MST] ms=1795644409939
+## fallback mkdir batch 2 rc=1 errors=1000 first: mkdir: Cannot create directory /w/2/d1. Name node is in safe mode.  [2026-11-25 15:06:54.600 MST] ms=1795644414601
+## fallback mkdir batch 3 rc=1 errors=1000 first: mkdir: Cannot create directory /w/3/d1. Name node is in safe mode.  [2026-11-25 15:06:58.284 MST] ms=1795644418285
+## phase=r200-window  [2026-11-25 15:06:58.286 MST] ms=1795644418286
+## probe r200-1 rc=1 mkdir: Cannot create directory /probe-r200-1. Name node is in safe mode.  [2026-11-25 15:06:59.870 MST] ms=1795644419871
+## probe r200-2 rc=1 mkdir: Cannot create directory /probe-r200-2. Name node is in safe mode.  [2026-11-25 15:07:09.948 MST] ms=1795644429950
+## probe r200-3 rc=1 mkdir: Cannot create directory /probe-r200-3. Name node is in safe mode.  [2026-11-25 15:07:19.897 MST] ms=1795644439898
+## probe r200-4 rc=1 mkdir: Cannot create directory /probe-r200-4. Name node is in safe mode.  [2026-11-25 15:07:29.979 MST] ms=1795644449980
+## probe r200-5 rc=1 mkdir: Cannot create directory /probe-r200-5. Name node is in safe mode.  [2026-11-25 15:07:39.933 MST] ms=1795644459934
+## probe r200-6 rc=1 mkdir: Cannot create directory /probe-r200-6. Name node is in safe mode.  [2026-11-25 15:07:49.934 MST] ms=1795644469935
+  STATE avail=145747968 E=146324321 V=25 txid=1144681 FSState=safeMode
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:06 edits_inprogress_0000000000001144681
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=r200-recovery  [2026-11-25 15:07:58.486 MST] ms=1795644478487
++ truncate -s 0 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/filler  [2026-11-25 15:07:58.489 MST]
+  rc=0
+## filler freed: avail=328286208  [2026-11-25 15:07:58.499 MST] ms=1795644478500
+## recovery r200: FSState=Operational after 265 ms  [2026-11-25 15:07:58.759 MST] ms=1795644478760
+## after-mkdir r200 rc=0   [2026-11-25 15:08:00.295 MST] ms=1795644480296
+  STATE avail=328286208 E=146324321 V=105 txid=1144681 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 15:08 edits_inprogress_0000000000001144681
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:59 fsimage_0000000000000000000
+    -rw-r--r-- 1 jason92 misconfiguration 25465701 Nov 25 15:03 fsimage_0000000000000914073
+## phase=end  [2026-11-25 15:08:00.374 MST] ms=1795644480375
++ hdfs --daemon stop datanode  [2026-11-25 15:08:03.381 MST]
+  rc=0
++ hdfs --daemon stop namenode  [2026-11-25 15:08:04.451 MST]
+  rc=0
+## NN stopped  [2026-11-25 15:08:05.543 MST] ms=1795644485544
+## all done  [2026-11-25 15:08:05.545 MST] ms=1795644485546
+=== cluster-run.sh all end 2026-11-25 15:08:05.547 MST

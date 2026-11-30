@@ -116,3 +116,26 @@ setup, [`environment.md`](environment.md). Yang's [`../yang/case-notes.md`](../y
   `/mydata/jingsong-s4/fs.s3a.prefetch.block.count-acquireHelper-size-run1/` (1.5 GB).
 - pc29: `/mydata/jingsong-s4/fs.s3a.prefetch.max.blocks.count-addToLinkedListAndEvictIfRequired-maxBlocksCount-run1/` (1.4 MB, logs and conf only).
 - Each node: `/mydata/jingsong-s4/hadoop-base/` (built distribution) and `~/.m2`. Source copy for stage 3: `~/hadoop-3.4.2/` on pc41.
+
+## Open calls for Jingsong (2026-11-25 runs of orders 32–44, filed 2026-11-29)
+
+- Order 37 `dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects`: filed **weak true positive** (unit Confirmed —
+  caps; cluster Not confirmed). Arm M = 100000 misses the growth band (0.559 against 0.85–1.15) only under the frozen heap
+  measure `U` = OU + EU + S0U + S1U, because its baselines carry 2.8–4.6 MiB of young-generation noise. Read with OU (the
+  observable B3g row 1 names) or the histogram's live total, both arms meet the band and the plateau, so the cluster tier
+  would be Confirmed — caps and the class **true positive** (results §8).
+- Order 43 `mapreduce.reduce.markreset.buffer.percent-reserve-availableSize-2`: filed **weak true positive** (unit
+  Confirmed — caps; cluster Not confirmed by the A9 row only). C4's maxSize matches 0.0625 × the `maxMemory()` the JVM
+  reported when the store was built, not the setup-time value A9 froze. If that is accepted as an instrument-timing
+  artefact, the cluster tier is Confirmed — caps and the class **true positive** (results §8).
+
+Findings beyond the verdicts (from the results files' §8):
+- Order 37: one `mkdirs` with D missing components passes one check and adds D inodes (up to about 1,000 past the cap with
+  `MAX_PATH_DEPTH`); a NameNode restarted with a limit below its namespace loads everything (load-path bypass); every
+  refused `create` is logged with a full stack (about 1.9 KB each; 200,303 refusals wrote 380 MB in 5 minutes).
+- Orders 32–33: oversized ACLs in an fsimage or edit log load on a stock NameNode (load/replay bypass).
+- Orders 41–43: the mark-reset cache holds up to about 2 × maxSize with an adversarial record-size mix while its
+  accounting stays within maxSize; line 601 is true only at budget exhaustion.
+- Order 44: the index cache caps the entry count exactly, but counts only the index payload; real heap per entry is about
+  24P + 345 B.
+

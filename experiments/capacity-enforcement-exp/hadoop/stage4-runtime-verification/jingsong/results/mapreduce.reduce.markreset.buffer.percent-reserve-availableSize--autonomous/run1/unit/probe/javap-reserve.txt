@@ -1,0 +1,76 @@
+  int reserve(int);
+    Code:
+       0: getstatic     #7                  // Field L601_REACHED:J
+       3: lconst_1
+       4: ladd
+       5: putstatic     #7                  // Field L601_REACHED:J
+       8: invokestatic  #4                  // Method org/apache/hadoop/mapred/BackupStore.access$400:()Lorg/slf4j/Logger;
+      11: new           #8                  // class java/lang/StringBuilder
+      14: dup
+      15: invokespecial #9                  // Method java/lang/StringBuilder."<init>":()V
+      18: ldc           #10                 // String L601PROBE reached n=
+      20: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      23: getstatic     #7                  // Field L601_REACHED:J
+      26: invokevirtual #12                 // Method java/lang/StringBuilder.append:(J)Ljava/lang/StringBuilder;
+      29: ldc           #13                 // String  availableSize=
+      31: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      34: aload_0
+      35: getfield      #2                  // Field availableSize:I
+      38: invokevirtual #14                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      41: ldc           #15                 // String  requested=
+      43: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      46: iload_1
+      47: invokevirtual #14                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      50: invokevirtual #16                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      53: invokeinterface #17,  2           // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;)V
+      58: aload_0
+      59: getfield      #2                  // Field availableSize:I
+      62: ifne          113
+      65: getstatic     #18                 // Field L601_TRUE:J
+      68: lconst_1
+      69: ladd
+      70: putstatic     #18                 // Field L601_TRUE:J
+      73: invokestatic  #4                  // Method org/apache/hadoop/mapred/BackupStore.access$400:()Lorg/slf4j/Logger;
+      76: new           #8                  // class java/lang/StringBuilder
+      79: dup
+      80: invokespecial #9                  // Method java/lang/StringBuilder."<init>":()V
+      83: ldc           #19                 // String L601PROBE true n=
+      85: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      88: getstatic     #18                 // Field L601_TRUE:J
+      91: invokevirtual #12                 // Method java/lang/StringBuilder.append:(J)Ljava/lang/StringBuilder;
+      94: ldc           #15                 // String  requested=
+      96: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      99: iload_1
+     100: invokevirtual #14                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+     103: invokevirtual #16                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     106: invokeinterface #17,  2           // InterfaceMethod org/slf4j/Logger.info:(Ljava/lang/String;)V
+     111: iconst_0
+     112: ireturn
+     113: iload_1
+     114: aload_0
+     115: getfield      #2                  // Field availableSize:I
+     118: invokestatic  #20                 // Method java/lang/Math.min:(II)I
+     121: istore_2
+     122: aload_0
+     123: dup
+     124: getfield      #2                  // Field availableSize:I
+     127: iload_2
+     128: isub
+     129: putfield      #2                  // Field availableSize:I
+     132: invokestatic  #4                  // Method org/apache/hadoop/mapred/BackupStore.access$400:()Lorg/slf4j/Logger;
+     135: new           #8                  // class java/lang/StringBuilder
+     138: dup
+     139: invokespecial #9                  // Method java/lang/StringBuilder."<init>":()V
+     142: ldc           #21                 // String Reserving:
+     144: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     147: iload_2
+     148: invokevirtual #14                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+     151: ldc           #22                 // String  Requested:
+     153: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     156: iload_1
+     157: invokevirtual #14                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+     160: invokevirtual #16                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     163: invokeinterface #23,  2           // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;)V
+     168: iload_2
+     169: ireturn
+

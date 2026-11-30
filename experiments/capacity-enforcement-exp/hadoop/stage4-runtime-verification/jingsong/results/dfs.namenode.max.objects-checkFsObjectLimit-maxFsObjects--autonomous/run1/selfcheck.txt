@@ -1,0 +1,64 @@
+== unit tier
+OK   unit M=0 getMaxObjects :: setup getMaxObjects ['0', '0']
+OK   unit M=0 no other IOException :: []
+OK   unit M=0 inodesOnly :: ok=10000 refused=0 T=10002 (pred 10000/0/10002)
+OK   unit M=0 inodesAndBlocks :: ok=10000 refused=0 T=20002 (pred 10000/0/20002)
+OK   unit M=0 CSV refused ops leave T unchanged :: violations=0
+OK   unit M=1000 getMaxObjects :: setup getMaxObjects ['1000', '1000', '1000', '1000']
+OK   unit M=1000 no other IOException :: []
+OK   unit M=1000 inodesOnly :: ok=998 refused=1002 T=1000 (pred 998/1002/1000)
+OK   unit M=1000 inodesAndBlocks :: ok=499 refused=501 T=1000 blocks=499 (pred 499/501/1000/499)
+OK   unit M=1000 refusal messages :: 4 first-refusal lines
+OK   unit M=1000 mkdir overshoot :: Tbefore=999 Tafter=1050 ok=true; following create ok=false (pred 999 -> 1050, refused)
+OK   unit M=1000 reload bypass :: restart T=1000 getMaxObjects=500; next create ok=false T=1000
+OK   unit M=1000 CSV max T on single-object paths :: {'inodesAndBlocks': 1000, 'inodesOnly': 1000}
+OK   unit M=1000 CSV refused ops leave T unchanged :: violations=0
+OK   unit M=5000 getMaxObjects :: setup getMaxObjects ['5000', '5000', '5000', '5000']
+OK   unit M=5000 no other IOException :: []
+OK   unit M=5000 inodesOnly :: ok=4998 refused=5002 T=5000 (pred 4998/5002/5000)
+OK   unit M=5000 inodesAndBlocks :: ok=2499 refused=2501 T=5000 blocks=2499 (pred 2499/2501/5000/2499)
+OK   unit M=5000 refusal messages :: 4 first-refusal lines
+OK   unit M=5000 mkdir overshoot :: Tbefore=4999 Tafter=5050 ok=true; following create ok=false (pred 4999 -> 5050, refused)
+OK   unit M=5000 reload bypass :: restart T=5000 getMaxObjects=2500; next create ok=false T=5000
+OK   unit M=5000 CSV max T on single-object paths :: {'inodesAndBlocks': 5000, 'inodesOnly': 5000}
+OK   unit M=5000 CSV refused ops leave T unchanged :: violations=0
+== cluster tier
+-- heap measure U (frozen)
+   s = 103.0 B per object (M=0, 9 points)
+   w1m0: base 28.77 MiB (spread 2.32), end 60.56, G 31.79 MiB, s*(T_end-1) 29.50 MiB, G/pred 1.077
+OK   cluster M=0 measurable growth G(0) >= 5 MiB :: G(0) = 31.79 MiB
+   w1m100k: base 31.33 MiB (spread 2.08), end 36.82, G 5.50 MiB, s*(T_end-1) 9.82 MiB, G/pred 0.559
+      dir50..dir300: 32.69 37.63 37.67 36.81 36.81 36.82 MiB; U_end - U_atcap -0.80 MiB (bound 2.00)
+FAIL cluster M=100000 G within 15% of s*(T_end-1) :: G/pred = 0.559
+OK   cluster M=100000 plateau |U_end-U_atcap| <= max(2 MiB, 10% G) :: -0.80 MiB vs 2.00 MiB
+   w1m200k: base 28.94 MiB (spread 4.53), end 46.39, G 17.45 MiB, s*(T_end-1) 19.65 MiB, G/pred 0.888
+      dir50..dir300: 32.72 39.27 42.49 46.35 46.39 46.39 MiB; U_end - U_atcap 0.03 MiB (bound 2.00)
+OK   cluster M=200000 G within 15% of s*(T_end-1) :: G/pred = 0.888
+OK   cluster M=200000 plateau |U_end-U_atcap| <= max(2 MiB, 10% G) :: 0.03 MiB vs 2.00 MiB
+-- heap measure OUb (secondary, no row)
+   s = 99.8 B per object (M=0, 9 points)
+   w1m0: base 27.31 MiB (spread 0.28), end 55.96, G 28.65 MiB, s*(T_end-1) 28.57 MiB, G/pred 1.003
+   w1m100k: base 27.32 MiB (spread 0.30), end 36.82, G 9.50 MiB, s*(T_end-1) 9.51 MiB, G/pred 0.999
+      dir50..dir300: 32.66 37.63 37.67 36.80 36.81 36.82 MiB; U_end - U_atcap -0.81 MiB (bound 2.00)
+   w1m200k: base 27.33 MiB (spread 0.29), end 46.39, G 19.05 MiB, s*(T_end-1) 19.03 MiB, G/pred 1.001
+      dir50..dir300: 32.65 37.67 42.49 46.35 46.39 46.39 MiB; U_end - U_atcap 0.04 MiB (bound 2.00)
+-- heap measure histTotalB (secondary, no row)
+   s = 95.5 B per object (M=0, 9 points)
+   w1m0: base 28.52 MiB (spread 2.65), end 55.96, G 27.44 MiB, s*(T_end-1) 27.36 MiB, G/pred 1.003
+   w1m100k: base 28.52 MiB (spread 2.64), end 36.83, G 8.30 MiB, s*(T_end-1) 9.11 MiB, G/pred 0.911
+      dir50..dir300: 32.66 37.63 37.68 36.80 36.82 36.83 MiB; U_end - U_atcap -0.80 MiB (bound 2.00)
+   w1m200k: base 28.54 MiB (spread 2.65), end 46.39, G 17.85 MiB, s*(T_end-1) 18.22 MiB, G/pred 0.979
+      dir50..dir300: 32.66 37.67 42.49 46.36 46.39 46.39 MiB; U_end - U_atcap 0.03 MiB (bound 2.00)
+OK   cluster M=0 counts :: FilesTotal=300302 BlocksTotal=0 INodeFile=300000
+OK   cluster M=100000 T = M at every JMX reading after the cap :: 26 readings, T values [100000]
+OK   cluster M=100000 INodeFile at cap and end :: 99698 / 99698 (pred 99698)
+OK   cluster M=100000 refused touchz :: exceeded=200302 other=0 (pred 200302, 0)
+OK   cluster M=200000 T = M at every JMX reading after the cap :: 14 readings, T values [200000]
+OK   cluster M=200000 INodeFile at cap and end :: 199698 / 199698 (pred 199698)
+OK   cluster M=200000 refused touchz :: exceeded=100302 other=0 (pred 100302, 0)
+OK   workload 3 overshoot :: after rm 99999, after mkdir -p 100050, after /after 100050
+OK   workload 3 /after refused :: 2026-11-25 21:56:56,266 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using buil
+OK   workload 4 reload :: start T=200000 MaxObjects=100000; /x: 2026-11-25 21:58:35,649 WARN util.NativeCodeLoader: Unable to load native-hadoop library f; after T=200000
+OK   workload 2 M=0 :: FilesTotal=15002 BlocksTotal=15000 exceeded=0
+OK   workload 2 M=20000 :: T=20000 FilesTotal=10001 BlocksTotal=9999 exceeded=5001
+SELFCHECK has failures (1 FAIL)

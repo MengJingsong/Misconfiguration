@@ -94,6 +94,8 @@ So the up-front allocation is capped at about 256 MiB, and the cap moves if the 
 - Test source: `$SRC/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestReadBlocksMaxBlocks.java`. It lives in the same package because `AddCloseOp` and its setters are package-private.
 - JVM options: the heap is set through the surefire property `maven-surefire-plugin.argLine` (default `-Xmx2048m …`, `hadoop-project/pom.xml:187`), overridden on the command line as shown in B2e.
 
+> **Amendment A1 (2026-11-25, stage-4 audit, before any reading).** On the stage-4 node (`pc72`) the tree is the per-case copy made by `copy-source.sh` (`/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/src`, `rel/release-3.4.2`), not `~/hadoop-3.4.2`. The `-am install` build is replaced by the node's prebuilt 3.4.2 artifacts in `~/.m2` (Jingsong's `environment.md` §3): the module is compiled and tested offline with `mvn -o -B -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestReadBlocksMaxBlocks -Dmaven-surefire-plugin.argLine="…"`, which compiles the module's own main and test classes from the copy. Nothing is `install`ed, so a mutated `hadoop-hdfs` never reaches the shared `~/.m2`. JDK 8 (`/usr/lib/jvm/java-8-openjdk-amd64`) builds and runs the tests. B1, B2f and B2g are unchanged.
+
 **B2b. Knobs.**
 - **N, the forged `numBlocks`** in a single serialized OP_CLOSE (the knob that matters here):
   - 4,194,304 (4 Mi, 16 MiB array);
@@ -212,9 +214,17 @@ public class TestReadBlocksMaxBlocks {
 }
 ```
 
+> **Amendment A2 (2026-11-25, stage-4 audit, before any reading).** Harness changes that leave B1, B2f and B2g unchanged; the test that runs is the one in the results file's `harness/unit/`:
+> - (a) `MAX` is read by reflection (`AddCloseOp.class.getField("MAX_BLOCKS").getInt(null)`). `MAX_BLOCKS` is a compile-time constant that `javac` inlines into the test class, so a test class left uncompiled after the mutation would keep the old value. The test also prints the inlined value, to show which build it was compiled against.
+> - (b) The N list is the absolute values of B2b (4194304, 16777216, 67108864, 67108865, 134217728, 2147483647) in every build, not expressions of `MAX`. As written, the mutation run would test 1 Mi, 1 Mi + 1 and 2 Mi instead of the values B2f's mutation line predicts for.
+> - (c) Extra N values can be appended with the system property `s4.extraN` (used only in the mutation run, A3).
+> - (d) Each arm also prints the exception's cause class (to show an OOM inside the wrapped `IOException`), and the test prints once the JVM version, GC names and the input arguments, so the heap actually in force is on record.
+
 2. Large-heap run: `cd $SRC && mvn -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestReadBlocksMaxBlocks -Dmaven-surefire-plugin.argLine="-Xmx1g"`. Then `grep S3RESULT hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/*TestReadBlocksMaxBlocks-output.txt`.
 3. Small-heap run: the same command with `-Dmaven-surefire-plugin.argLine="-Xmx200m"`. Record the `S3RESULT` lines. At this heap the assertion branch for N = `MAX_BLOCKS` is skipped, so read its `outcome` line directly.
 4. Mutation control (B2h): in a second local copy `$SRC2`, change `FSEditLogOp.java:687` to `1024 * 1024`. Rebuild with step 1 of B2a and rerun step 2 there. Then read the `S3RESULT` lines; the assertions encode the threshold `MAX`, so they adapt automatically.
+
+   > **Amendment A3 (2026-11-25, stage-4 audit, before any reading).** The mutation runs in the same per-case copy, not a second tree built with `install`: `sed` changes `FSEditLogOp.java:687` to `static final public int MAX_BLOCKS = 1024 * 1024;`; the module's tests run offline as in step 2 (`-Xmx1g`) with `-Ds4.extraN=1048576,1048577`; the mutated constant is confirmed by the test's reflective `MAX_BLOCKS=1048576` line and by `javap -constants` on `target/classes`. `mvn -o -B -pl hadoop-hdfs-project/hadoop-hdfs package -DskipTests -Dmaven.javadoc.skip=true` then makes the mutated jar for B3e.9, copied out of `target/`. Finally the file is restored with `git checkout`, the module recompiled (`mvn -o … compile`) and `git status` must be clean. Two arms are added at the mutated boundary; their predictions are under B2f.
 
 **B2f. Predictions.** All predictions assume `UseCompressedOops=true`; otherwise double every array size.
 
@@ -229,6 +239,8 @@ public class TestReadBlocksMaxBlocks {
 
 Mutation build (`MAX_BLOCKS = 1,048,576`): every N in the list gives "invalid number of blocks", with alloc < 1 MiB.
 
+> **Amendment A3, added predictions (2026-11-25, before any reading).** Mutation build, extra arms: N = 1,048,576 (= the mutated `MAX_BLOCKS`) is accepted, alloc ≥ 4,194,320 B, `EOFException`; N = 1,048,577 is rejected with "invalid number of blocks: 1048577.  The maximum number of blocks per file is 1048576", alloc < 1 MiB. They are read with B2g rows 1, 4 (a rejection of 1,048,576 is the off-by-one row, at the mutated limit) and 6.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -240,6 +252,7 @@ Mutation build (`MAX_BLOCKS = 1,048,576`): every N in the list gives "invalid nu
 | Alloc for N ≤ 64 Mi is far below 4N | Allocation is lazy or bounded elsewhere; the constant would not be what governs memory. Mechanism mis-traced. |
 | Mutation build still accepts N = 4 Mi | The rejection does not come from this constant. Claim wrong. |
 | `sentinel not found` or a CRC/length failure before `readBlocks` | Harness defect. The result says nothing about the claim. Fix the crafting and rerun. |
+| (A4, 2026-11-25) At `-Xmx200m`, N = 64 Mi does not OOM | The heap in force is larger than intended (check the `maxHeap` line). The discriminating row is not shown: Not confirmed for it; rerun with a smaller heap. |
 
 **B2h. Controls.**
 - **Positive control:** the accepted values (4 Mi, 16 Mi, 64 Mi) show the instrument does see an array allocation that scales with N. So "< 1 MiB" for rejected values is not a blind instrument.
@@ -272,6 +285,8 @@ export HDFS_NAMENODE_OPTS="-Xms64m -Xmx${HEAP} -XX:+PrintCommandLineFlags \
   -Xlog:gc*:file=$RUN/logs/nn-gc-${TAG}.log \
   -XX:StartFlightRecording=filename=$RUN/jfr/nn-${TAG}.jfr,settings=profile,dumponexit=true"
 ```
+
+> **Amendment A5 (2026-11-25, stage-4 audit, before any reading).** Build and paths on `pc72`: instead of rsync + `mvn package -Pdist` + tar, the distribution is a `cp -a` copy of the node's base build (`/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2`, same tag, environment.md §4), so `HADOOP_HOME=$RUN/hadoop` with `RUN=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster`. The daemon runs on JDK 11 (`/usr/lib/jvm/java-11-openjdk-amd64`, which has `jfr`); `JAVA_HOME` is set in `$HADOOP_CONF_DIR/hadoop-env.sh` and `HDFS_NAMENODE_OPTS` is exported per run by the runner. `core-site.xml` also sets `hadoop.security.authentication=simple`. The mutated jar of B3e.9 is the one A3 makes. Everything else in B3a holds.
 
 **B3b. Knobs.**
 - **N**, the forged `numBlocks` in the on-disk OP_CLOSE of `/s4/f`: unpatched (pristine), 4,194,304, 67,108,864, 67,108,865, 2,147,483,647.
@@ -330,6 +345,7 @@ print("patched OP_CLOSE at offset %d: numBlocks %d -> %d" % (hit, old, n))
 3. `TAG=setup HEAP=1g` (export `HDFS_NAMENODE_OPTS` as in B3a), then `hdfs --daemon start namenode`.
 4. `hdfs dfsadmin -safemode wait`, then `hdfs dfs -mkdir /s4`, then `hdfs dfs -touchz /s4/f`.
 5. `hdfs --daemon stop namenode`. Check with `jps` that no NameNode is left.
+   > **Amendment A8 (2026-11-25, runbook defect 1 of stage-4 run 1; no arm had run).** `hdfs --daemon stop namenode` sends SIGTERM, and the NameNode exits without finalizing its edits segment: the name directory held only `edits_inprogress_0000000000000000001` (1 MiB preallocated), so step 7 found no `edits_0*` file. B3c's "a clean NameNode stop finalizes and truncates the segment" does not hold for a daemon stop. Fix: after step 4, run `hdfs dfsadmin -rollEdits`, which finalizes the segment holding OP_MKDIR/OP_ADD/OP_CLOSE (with OP_END_LOG_SEGMENT, truncated) and opens a new in-progress segment; step 7 then uses that finalized segment ("the segment that contains it"). The new in-progress segment holds no OP_CLOSE and is recovered at each restart. B3f and B3g are unchanged; the cluster tier restarts from step 1.
 6. `cp -a $RUN/name $RUN/name.pristine`.
 7. `SEG=$(ls $RUN/name/current/edits_0* | tail -1)`, then `hdfs oev -i $SEG -o $RUN/pristine.xml`. Confirm the file contains `OP_CLOSE` with `<PATH>/s4/f</PATH>` and no `<BLOCK>`. If OP_CLOSE is in an earlier segment, use the segment that contains it.
 8. For each `HEAP` in {1g, 256m} and `N` in {pristine, 4194304, 67108864, 67108865, 2147483647}:
@@ -337,16 +353,19 @@ print("patched OP_CLOSE at offset %d: numBlocks %d -> %d" % (hit, old, n))
    2. Unless N is pristine: `python3 $RUN/bin/patch_numblocks.py $RUN/name/current/<segment> /s4/f $N`. It must print `numBlocks 0 -> N`.
    3. Set `TAG=h${HEAP}-n${N}`, export `HDFS_NAMENODE_OPTS`, and run `hdfs --daemon start namenode`.
    4. Wait for the NameNode to exit or reach active, up to 60 s: `for i in $(seq 60); do jps | grep -q NameNode || break; sleep 1; done`.
+      > **Amendment A6 (2026-11-25, before any reading).** The loop as written waits only for an exit. The runner waits until the NameNode process has exited or its log shows `NameNode RPC up at` (the edits are replayed before the RPC server starts, so a replay failure exits first), at most 60 s; for a pristine run it then waits for `hdfs dfsadmin -safemode get` to answer before step 6.
    5. Save the outcome: `grep -E "<pattern from B3d>" $RUN/logs/hadoop-*-namenode-*.log | tail -5 > $RUN/out-$TAG.txt`.
    6. For the pristine run, also run `hdfs dfs -ls /s4`; it must list `f`.
    7. `hdfs --daemon stop namenode 2>/dev/null; jps`. No NameNode may be left.
    8. Rotate the log (`mv $RUN/logs/hadoop-*-namenode-*.log $RUN/logs/nn-$TAG.log`) so the next grep is clean.
+      > **Amendment A6 (cont.).** The `.out` file (it holds the `-XX:+PrintCommandLineFlags` line) and the GC log are kept per run too (`nn-$TAG.out`); the JFR file is written at JVM exit (`dumponexit=true`), so step 9 runs after the NameNode has exited.
    9. `jfr print --events jdk.ObjectAllocationOutsideTLAB $RUN/jfr/nn-$TAG.jfr > $RUN/jfr/nn-$TAG.txt`. Record the `Block[]` allocation sizes from `readBlocks` frames.
 9. Mutation control:
    1. Build `hadoop-hdfs` from `$SRC2` (B2b) with `mvn -pl hadoop-hdfs-project/hadoop-hdfs package -DskipTests -Dmaven.javadoc.skip=true`.
    2. Back up `$HADOOP_HOME/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar` and copy the mutated jar over it.
    3. Rerun step 8 for `HEAP=1g`, with N = 4194304 and N = pristine.
    4. Restore the original jar.
+   > **Amendment A7 (2026-11-25, stage-4 audit, before any reading).** Step 9.3 also runs N = 1,048,576 and N = 1,048,577 with the mutated jar (`HEAP=1g`). B3f lacked a prediction for the mutated-jar pristine run; the rows added under B3f give it and the two boundary arms.
 
 **B3f. Predictions.** All predictions assume compressed oops; double every array size otherwise.
 
@@ -363,6 +382,9 @@ print("patched OP_CLOSE at offset %d: numBlocks %d -> %d" % (hit, old, n))
 | 256m | 67,108,865 | "invalid number of blocks: 67108865", no OOM | none |
 | 256m | 2,147,483,647 | "invalid number of blocks", no OOM | none |
 | 1g, mutated jar | 4,194,304 | "invalid number of blocks: 4194304.  The maximum … is 1048576" | none ≥ 1 MiB |
+| (A7) 1g, mutated jar | pristine | starts, `/s4/f` listed | none ≥ 1 MiB |
+| (A7) 1g, mutated jar | 1,048,576 | same failure kind as 4 Mi with the original jar (`EOFException` or "Unexpected block size") | one event, 4,194,320 B |
+| (A7) 1g, mutated jar | 1,048,577 | "invalid number of blocks: 1048577.  The maximum … is 1048576" | none ≥ 1 MiB |
 
 **B3g. Readings.**
 
@@ -376,6 +398,7 @@ print("patched OP_CLOSE at offset %d: numBlocks %d -> %d" % (hit, old, n))
 | 64 Mi at 256m does not OOM | Heap larger than intended (check `PrintCommandLineFlags`; another `-Xmx` won) or compressed oops off. Not confirmed; lower the heap (keeping the pristine control starting) and rerun. |
 | Pristine run fails, or patched runs fail with a checksum or "has size" error | Harness or patch defect (wrong segment or offset). The result says nothing; fix and rerun. |
 | Mutation jar still accepts 4 Mi | The cutoff is not this constant. Claim wrong. |
+| (A7, 2026-11-25) Mutated jar rejects 1,048,576, or accepts 1,048,577 | The mutated boundary differs from the trace: claim wrong at the boundary. |
 
 **B3h. Controls.**
 - **Pristine run:** the same NameNode, heap and edits without the patch start normally. This shows the failures come from the forged count, not from the setup or the heap size.
@@ -426,4 +449,6 @@ print("patched OP_CLOSE at offset %d: numBlocks %d -> %d" % (hit, old, n))
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-11-25 — stage 4 run 1 (node `pc72`; results `hadoop/stage4-runtime-verification/jingsong/results/MAX_BLOCKS-readBlocks-MAX_BLOCKS--autonomous.md`).** Unit tier **Confirmed** (B2g rows 1–2) and cluster tier **Confirmed** (B3g rows 1–2) — **caps**; outcome class **true positive**. Deciding numbers: allocation `16 + 4N` exactly for N ≤ `MAX_BLOCKS` (NameNode JFR: 16,777,232 B at 4 Mi, 268,435,472 B at 64 Mi), nothing above with "invalid number of blocks: N"; at a 256m NameNode heap (200m in the unit) N = 64 Mi OOMs ("got unexpected exception Java heap space") while 64 Mi + 1 fails cleanly; with `MAX_BLOCKS = 1 Mi` the boundary moves to exactly 1,048,576 / 1,048,577 in both tiers.
+- Amendments: A1–A7 (audit, before any reading; frozen sha256 `68ad9c5e…9642f9`, unit tier) and A8 (runbook defect 1: `hdfs --daemon stop namenode` does not finalize the edits segment; `hdfs dfsadmin -rollEdits` added; frozen sha256 `10fd2528…7c88ec`, cluster tier). B1, B2f/B2g and B3f/B3g's claims unchanged; A3 and A7 added predictions for the mutated boundary and the mutated pristine run before any reading.
+- A3.8(a) confirmed at runtime: a forged count ≤ `MAX_BLOCKS` with no block data still allocates up to 256 MiB, and can stop NameNode startup on a small heap. A3.8(b) (`readCompactBlockArray`, unbounded) not exercised.

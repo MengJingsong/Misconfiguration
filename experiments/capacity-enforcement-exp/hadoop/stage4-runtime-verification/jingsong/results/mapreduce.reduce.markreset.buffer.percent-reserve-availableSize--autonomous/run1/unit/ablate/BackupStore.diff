@@ -1,0 +1,17 @@
+diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java
+index 5bd26883..58cd1003 100644
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java
+@@ -598,9 +598,9 @@ public boolean reserve(int requestedSize, InputStream in) {
+     }
+ 
+     int reserve(int requestedSize) {
+-      if (availableSize == 0) {
+-        return 0;
+-      }
++      // ABLATED (order 42): if (availableSize == 0) {
++      // ABLATED (order 42):   return 0;
++      // ABLATED (order 42): }
+       int reservedSize = Math.min(requestedSize, availableSize);
+       availableSize -= reservedSize;
+       LOG.debug("Reserving: " + reservedSize + " Requested: " + requestedSize);

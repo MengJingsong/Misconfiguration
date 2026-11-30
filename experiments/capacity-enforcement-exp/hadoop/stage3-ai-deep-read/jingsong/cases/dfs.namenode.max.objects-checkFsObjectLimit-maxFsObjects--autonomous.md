@@ -114,6 +114,8 @@ in package `org.apache.hadoop.hdfs.server.namenode`, so the package-private `fsn
 accessible (as in `TestFileLimit`). Surefire JVM defaults are enough; pass
 `-Dtest.build.data=/mydata/<run>/testdata-<M>` so MiniDFSCluster data stays on local disk.
 
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** Source: `copy-source.sh <run>/src` from the repository's `systems/hadoop/source` (not `~/hadoop-3.4.2`), `<run>` = `/mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1` on `pc72`. No `install` (the shared `~/.m2` already holds the 3.4.2 artifacts and must not be overwritten): the test is compiled and run only with `mvn -B -o -pl hadoop-hdfs-project/hadoop-hdfs test …` in the copy. Each `MiniDFSCluster` gets an explicit base directory `<run>/minidfs-<M>/<sub-test>` (`new MiniDFSCluster.Builder(conf, dir)`, from the system property `o37.basedir`) instead of `-Dtest.build.data`.
+
 **B2b. Knobs.** `DFSConfigKeys.DFS_NAMENODE_MAX_OBJECTS_KEY` set on the test `Configuration` before
 `new MiniDFSCluster.Builder(conf).numDataNodes(1).build()`, taken from a system property
 `-Dcap.max=<M>`: `M ∈ {0, 1000, 5000}`. 0 is the unlimited positive control; 1000 and 5000 show that
@@ -135,6 +137,10 @@ the stopping point scales with the knob. One new cluster per value and per sub-t
    `cluster.getConfiguration(0).setLong(DFS_NAMENODE_MAX_OBJECTS_KEY, M/2)`,
    `cluster.restartNameNode(true)`, then try one more `create`.
 
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** (a) Sub-test 2 also sets `dfs.namenode.fs-limits.min-block-size=1024`, as `TestFileLimit#testFileLimitSimulated` does: the default minimum (1 MiB, `hdfs-default.xml:475-476`) rejects a 1024 B block size at create. (b) Empty files are created with `fs.create(path, (short) 1).close()` (explicit replication 1). (c) Sub-tests 1 and 2 do **not** stop at the first "Exceeded" failure: they make all their attempts (2M for sub-test 1, M for sub-test 2, 10000 for M = 0) and count the refusals, so the limit is passed by about M attempts and B2f's "T_final does not depend on the number of attempts beyond the limit" is read directly. An `IOException` with any other message is logged and ends that sub-test. (d) Sub-test 4: after `restartNameNode(true)`, wait (at most 120 s) until `setSafeMode(SAFEMODE_GET)` returns false before the create, so a safe-mode refusal cannot be taken for the cap; `fs` and `fsn` are re-fetched from the cluster.
+
+> **Amendment 2026-11-25 (stage 4, runbook defect 1, during unit attempt 1; predictions and readings tables unchanged).** In the first attempt sub-test 2 at M = 0 slowed to one file per 0.41 s after about 650 files: the client's `completeFile` found the block not yet reported by the DataNode and slept its initial retry delay of 400 ms (`DFSOutputStream.java:986-989`), so 10000 files would take about 70 min, beyond surefire's 900 s fork timeout (`hadoop-project/pom.xml:204`). Fix, timing only: the test `Configuration` also sets `dfs.client.block.write.locateFollowingBlock.initial.delay.ms=10` and `dfs.client.block.write.locateFollowingBlock.retries=10`, and step 2 passes `-Dsurefire.fork.timeout=3600`. The unit tier restarts from its beginning; attempt 1 readings are not used.
+
 **B2d. Observables and instruments.** After every operation: `fsn.dir.totalInodes()`,
 `fsn.getBlocksTotal()`, their sum `T`, `fsn.getMaxObjects()` (re-fetch `fsn = cluster.getNamesystem()`
 after a restart), the number of successful operations, and the message of the first failure. Print as
@@ -143,6 +149,8 @@ CSV lines (`subtest,M,i,inodes,blocks,T,ok`) to stdout (run with `-Dsurefire.use
 `ManagementFactory.getMemoryMXBean()` after `System.gc()` at start and end, noisy because NameNode,
 DataNode and client share the JVM; the operand `T` is the primary measurement. Not observable here:
 heap per namespace object (cluster tier).
+
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** Output lines: `CSV,<subtest>,<M>,<i>,<inodes>,<blocks>,<T>,<ok>,<refusedSoFar>` after every operation, `RESULT,<subtest>,<M>,…` per sub-test (successes, refusals, final T, `getMaxObjects()`, first refusal message), and `HEAP,<subtest>,<M>,start|end,<bytes>` (secondary).
 
 **B2e. Procedure.**
 1. Write `TestMaxObjectsCap` with methods `inodesOnly`, `inodesAndBlocks`, `mkdirOvershoot`,
@@ -153,6 +161,8 @@ heap per namespace object (cluster tier).
 3. Sanity check with the stock test:
    `mvn -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestFileLimit#testFileLimit`.
 4. Collect the CSV lines; then `rm -rf /mydata/<run>/testdata-*`.
+
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** Step 2 runs `mvn -B -o -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestMaxObjectsCap -Dcap.max=$M -Do37.basedir=<run>/minidfs-$M -DtrimStackTrace=false` and reads `target/surefire-reports/*TestMaxObjectsCap-output.txt` (copied per M). Step 4 removes `<run>/minidfs-*`.
 
 **B2f. Predictions.**
 - Sub-test 1: `M=0`: all 10000 creates succeed, final `T = 10002`. `M=1000`: exactly 998 creates succeed
@@ -167,6 +177,8 @@ heap per namespace object (cluster tier).
   `getMaxObjects()` = M/2; the next create fails; `T` stays `M`.
 - In every capped run `T_final` does not depend on the number of attempts beyond the limit, and equals
   `M` (sub-tests 1, 2, 4) or `M + 50` (sub-test 3).
+
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** With amendment B2c (c) the refusal counts follow from the predictions above: sub-test 1 refuses 1002 (M = 1000) and 5002 (M = 5000) creates, sub-test 2 refuses 501 and 2501 file writes, every refusal with the "Exceeded the configured number of objects M" message; M = 0 refuses none.
 
 **B2g. Readings.**
 
@@ -202,6 +214,8 @@ and one DataNode (no YARN needed). JDK 8 for the build, JDK 8 or 11 to run. Buil
   `dfs.blocksize=1048576`.
 - Passwordless `ssh localhost` for `start-dfs.sh`. Local disk needed: < 5 GB (mostly the build).
 
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** (a) Each arm uses its own copy of the built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` (no rebuild), its own folder `<run>/cluster/<arm>/` (conf, logs, pids, nn, dn, tmp, err files) and its own ports (`fs.defaultFS=hdfs://localhost:4<i>20`, NameNode http `4<i>70`, DataNode `4<i>66/4<i>64/4<i>67`, SecondaryNameNode http `4<i>68`, arm i = 0…4). Daemons start and stop with `hdfs --daemon start|stop namenode|datanode|secondarynamenode` (SSH to localhost does not work on the nodes); `start-dfs.sh` / `stop-dfs.sh` below mean these commands. (b) The five arms of B3e (workload 1 at M = 0, 100000, 200000, followed by workload 3 in the 100000 arm and workload 4 in the 200000 arm; workload 2 at M = 0 and 20000) run at the same time as five independent one-node clusters. Every observable is read per NameNode process, so running them side by side changes only the wall-clock time. (c) Held fixed in every arm: `dfs.namenode.enable.retrycache=false` (the retry cache, an A4 consumer, keeps an entry per create RPC, accepted or refused, for 10 minutes; disabling it removes an expiring cache that is not the namespace from the post-GC readings), `dfs.namenode.checkpoint.period=86400` and `dfs.namenode.checkpoint.txns=100000000` (no checkpoint during a workload), `HADOOP_CLIENT_OPTS=-Xmx256m` for the client JVMs. JDK 8 runs everything.
+
 **B3b. Knobs.** `dfs.namenode.max.objects` in `hdfs-site.xml`, `M ∈ {0, 100000, 200000}`: 0 is the
 uncapped positive control; 100k and 200k are large enough for the namespace's heap to rise clearly above
 GC noise yet fit a 1 GB heap. Each value: stop the NameNode, edit, **restart** (not refreshable). A
@@ -229,6 +243,10 @@ freshly formatted namespace per value. For workload 2, `M ∈ {0, 20000}`.
 4. *Reload* (after workload 1 with `M=200000` has filled the namespace): `stop-dfs.sh`, set `M=100000`
    in `hdfs-site.xml`, `start-dfs.sh`, `hdfs dfsadmin -safemode wait`, try `hdfs dfs -touchz /x`.
 
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** **Workload 1 creates the 300 directories first**, in one call, `hdfs dfs -mkdir -p /w/d000 … /w/d299` (total 302), and then runs the per-directory `touchz` loop without the per-directory `mkdir`. Reason (source, not a reading): `hdfs dfs -touchz` refuses a path whose parent is missing on the client side with "No such file or directory" before any create RPC (`TouchCommands.java:80-85`), so with the per-directory `mkdir` refused after the cap the later `touchz` calls would never reach `checkFsObjectLimit` and B3f's "every later `touchz` … fails with the Exceeded message" could not happen. With the directories created first every refused `touchz` is a create RPC refused by the check. The predictions change accordingly (amendment under B3f).
+
+> **Amendment 2026-11-25 (stage 4, runbook defect 2, during cluster attempt 1 of workload 2; predictions and readings tables unchanged).** `hdfs dfs -put` of the 15,000 one-byte files ran at about 2 files/s (about 570 files in 4 min): as at unit tier, each file's `completeFile` found the block not yet reported and the client slept its 400 ms initial retry delay, so one arm would take about 2 h. Fix, client timing only: workload 2 runs `hdfs dfs -Ddfs.client.block.write.locateFollowingBlock.initial.delay.ms=10 -Ddfs.client.block.write.locateFollowingBlock.retries=10 -put …`. The two workload-2 arms restart from their beginning on fresh namespaces (format); the workload-1 arms, separate clusters whose commands this fix does not touch, continue.
+
 **B3d. Observables and instruments.**
 - Count: `curl -s 'http://localhost:9870/jmx?qry=Hadoop:service=NameNode,name=FSNamesystemState'`
   → `FilesTotal`, `BlocksTotal`, `MaxObjects` (`FSNamesystemMBean.java:52,83,185`); after every 10
@@ -244,6 +262,8 @@ freshly formatted namespace per value. For workload 2, `M ∈ {0, 20000}`.
 - Not directly observable: heap per individual object; derived as the slope of post-GC `OU` against
   `FilesTotal + BlocksTotal` in the `M=0` run.
 
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** (a) JMX is read from the arm's own NameNode http port. (b) **Post-GC heap used** `U` = `OU + EU + S0U + S1U` (KB, `jstat -gc`) read right after `jcmd <pid> GC.run`; after a full GC EU, S0U and S1U are normally 0. The class histogram (`jcmd <pid> GC.class_histogram`, itself a full GC) is taken just before and also gives its Total live bytes (secondary). (c) Heap samples: three at baseline 30 s apart (their spread is the noise), after directories 50, 100, 150, 200, 250, 300, and after workload 3 / 4; JMX after every 10 directories. For M = 100000 the sample after 100 directories is the first after the cap is reached (in d099) and those at 150–300 cover the refused remainder; for M = 200000 the cap falls in d199, so 200 is the first after it and 250–300 the remainder. (d) Refusals: lines containing "Exceeded the configured number of objects" in `touchz-$M.err`; other lines of that file are counted separately.
+
 **B3e. Procedure.** For each `M` in (0, 100000, 200000):
 1. `stop-dfs.sh` if running; `rm -rf /mydata/<run>/{nn,dn,tmp}`; set `dfs.namenode.max.objects=$M`.
 2. `hdfs namenode -format -nonInteractive`; `start-dfs.sh`; `hdfs dfsadmin -safemode wait`; check that
@@ -254,6 +274,8 @@ freshly formatted namespace per value. For workload 2, `M ∈ {0, 20000}`.
    and sample.
 6. Separately, for `M ∈ {0, 20000}` on a fresh namespace (steps 1-3), workload 2 with JMX before/after.
 7. `stop-dfs.sh`; `jps` must list no NameNode, DataNode or SecondaryNameNode.
+
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** Step 2 starts the daemons with `hdfs --daemon` (B3a amendment) and checks JMX `MaxObjects`. Step 4 of the M = 200000 arm, workload 4: stop the three daemons, set `dfs.namenode.max.objects=100000` in the arm's `hdfs-site.xml`, start them again, `hdfs dfsadmin -safemode wait`, JMX, heap sample, `touchz /x`. Step 6 (workload 2) runs as two arms beside the others (B3a amendment). Step 7 also checks with `ps` that no process of the run is left.
 
 **B3f. Predictions.** A fresh namespace has total 1 (root). Let `s` be the slope of post-GC `OU` against
 `FilesTotal + BlocksTotal` measured in the `M=0` run.
@@ -275,6 +297,8 @@ freshly formatted namespace per value. For workload 2, `M ∈ {0, 20000}`.
   workload 3's multi-level mkdir, or if post-GC heap keeps rising with the namespace size while creates
   keep succeeding past `M`.
 
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** **Predictions as amended for the directories-first workload, and tolerances** (from the design's own arithmetic; no reading exists). Totals after the 300 directories: 302. `M=0`: `FilesTotal = 300,302`, `BlocksTotal = 0`, `INodeFile` instances 300,000. `M=100000`: total stops at exactly 100,000 in d099 after **99,698** files (`INodeFile` = 99,698); **200,302** `touchz` refused with the "Exceeded … 100000 …" message. `M=200000`: stops at exactly 200,000 in d199 after **199,698** files; **100,302** refused. Workloads 2, 3 and 4 as above (workload 3: delete one file, total 99,999; `mkdir -p` of 51 directories gives **100,050**; `/after` refused). Tolerances: let `U_base` be the mean of the three baselines, `U_atcap` the first sample after the cap is reached (directory 100 / 200), `U_end` the sample after directory 300, `G(M) = U_end − U_base`, and `s` the least-squares slope of `U` against `FilesTotal + BlocksTotal` over the M = 0 samples (baselines and the six directory samples). "≈ `s × M`" means `G(M)` within ±15 % of `s × (T_end − 1)`; "plateau" / "stays flat" means `|U_end − U_atcap| ≤ max(2 MiB, 10 % of G(M))`; "keeps rising" means `U_end − U_atcap` above that bound. "Measurable growth" of the control means `G(0) ≥ 5 MiB`. Counts are exact: `FilesTotal + BlocksTotal = M` at every JMX reading after the cap is reached; `INodeFile` instances 99,698 / 199,698 at `U_atcap` and `U_end`. Workload 2: `M=0` exactly `FilesTotal = 15,002`, `BlocksTotal = 15,000`; `M=20000` total exactly 20,000 with `BlocksTotal` 9,999 or 10,000, and 5,000 ± 1 "Exceeded" lines from `put`.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -286,6 +310,8 @@ freshly formatted namespace per value. For workload 2, `M ∈ {0, 20000}`.
 | Count never reaches M in a capped run | Workload too small or knob not applied (check `MaxObjects` in JMX); not confirmed. |
 | Workload 3 overshoots by 50 | Confirms the approximate nature (A3 item 4); expected, not a refutation. |
 | Workload 4 NameNode starts with the count above M | Confirms the load-path bypass; expected. |
+
+> **Amendment 2026-11-25 (stage 4 audit, before run 1; no reading exists).** "≈", "plateau", "keeps rising" and "measurable" in this table have the meanings and tolerances of the amendment under B3f. The first row also needs the exact counts of that amendment (`FilesTotal + BlocksTotal = M` after the cap, `INodeFile` 99,698 / 199,698, refusals with the "Exceeded" message).
 
 **B3h. Controls.** The `M=0` run is the positive control (same workload, no cap; count and heap move).
 `MaxObjects` read from JMX proves the configured value is live. Fixed `-Xms = -Xmx` and a full GC before
@@ -330,4 +356,4 @@ the shared source tree.
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-25, stage 4 run 1 (pc72; results `~/writeup-hadoop/out/o37/results.md`, to be filed as `results/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects--autonomous.md`).** Unit tier **Confirmed — caps** (B2g row 1: T_final = 1,000 / 5,000 with 1,002 / 5,002 and 501 / 2,501 refusals, M = 0 ran all 10,000 + 10,000; mkdir -p overshoot +50 and the reload bypass as predicted). Cluster tier **Not confirmed (no matching row)**: counts exact (T = 100,000 / 200,000 after the cap, `INodeFile` 99,698 / 199,698, 200,302 / 100,302 refused creates with the `checkFsObjectLimit` stack in the NameNode log), plateau over the refused remainder (−0.80 / +0.03 MiB), workloads 2–4 as predicted; but under the frozen heap measure `U` = OU + EU + S0U + S1U the M = 100000 growth is 0.559 of `s·(T_end−1)` (band 0.85–1.15) because its baselines carry 2.8–4.6 MiB of eden allocated after the forced GC; OU alone gives 0.999 / 1.001 (open call for Jingsong). Outcome class **weak true positive**. Feedback for stage 3: (1) read retained heap as OU or the class histogram's live total, not with EU from a later `jstat`; (2) `hdfs dfs -touchz` refuses paths with a missing parent on the client (`TouchCommands.java:80-85`), so a per-directory `mkdir` that the cap refuses hides the later creates from the check (applied as an amendment here); (3) small-block writes in MiniDFSCluster / pseudo-distributed HDFS hit the client's 400 ms `completeFile` retry delay; set `dfs.client.block.write.locateFollowingBlock.initial.delay.ms` low in the design; (4) refused creates are logged with full stacks (≈ 1.9 KB each) in the NameNode log.

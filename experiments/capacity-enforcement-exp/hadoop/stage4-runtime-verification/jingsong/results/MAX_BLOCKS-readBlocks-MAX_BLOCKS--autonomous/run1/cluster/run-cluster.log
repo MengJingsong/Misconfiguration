@@ -1,0 +1,386 @@
+
+=== 2026-11-25T14:13:30-07:00 STEP: environment
++ hostname
+node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ uname -r
+5.15.0-203-generic
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)
+ports 19000 19870 19868 free
+
+=== 2026-11-25T14:13:30-07:00 STEP: B3a (A5) distribution copy and configuration
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop
++ hadoop version
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
++ cp -r /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/etc/hadoop /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf
++ cat /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf/core-site.xml /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf/hdfs-site.xml
+<?xml version="1.0"?>
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://localhost:19000</value></property>
+  <property><name>hadoop.tmp.dir</name><value>/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/tmp</value></property>
+  <property><name>hadoop.security.authentication</name><value>simple</value></property>
+</configuration>
+<?xml version="1.0"?>
+<configuration>
+  <property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name</value></property>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.namenode.http-address</name><value>localhost:19870</value></property>
+  <property><name>dfs.namenode.secondary.http-address</name><value>localhost:19868</value></property>
+</configuration>
++ tail -5 /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf/hadoop-env.sh
+
+# stage-4 o35 (A5)
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+export HADOOP_LOG_DIR=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs
+export HADOOP_PID_DIR=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/pids
+hadoop-env.sh sets no NN opts/heap
++ sha256sum /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
+b1f818e8cde30b9989e6675030ef2d6e05c1caa64e3c80a041c69c322de4e11a  /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
+
+=== 2026-11-25T14:13:32-07:00 STEP: B3e.2 format
+/************************************************************
+SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+************************************************************/
+
+=== 2026-11-25T14:13:35-07:00 STEP: B3e.3-5 setup: start, mkdir, touchz, rollEdits (A8), stop
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-setup.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-setup.jfr,settings=profile,dumponexit=true
++ hdfs dfsadmin -safemode wait
+2026-11-25 21:13:38,110 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
++ hdfs dfs -mkdir /s4
+2026-11-25 21:13:40,239 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
++ hdfs dfs -touchz /s4/f
+2026-11-25 21:13:44,473 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
++ hdfs dfs -ls /s4
+2026-11-25 21:13:48,401 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+-rw-r--r--   1 jason92 supergroup          0 2026-11-25 21:13 /s4/f
++ hdfs dfsadmin -rollEdits
+2026-11-25 21:13:50,253 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Successfully rolled edit logs.
+New segment starts at txid 6
++ hdfs --daemon stop namenode
+WARNING: namenode did not stop gracefully after 5 seconds: Trying to kill with kill -9
+ERROR: Unable to kill 1068979
+
+=== 2026-11-25T14:14:05-07:00 STEP: B3e.6-7 pristine copy and oev
++ cp -a /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name.pristine
++ ls -la /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name/current
+total 1052
+drwx------ 2 jason92 misconfiguration    4096 Nov 25 14:13 .
+drwxr-xr-x 3 jason92 misconfiguration    4096 Nov 25 14:13 ..
+-rw-r--r-- 1 jason92 misconfiguration     359 Nov 25 14:13 edits_0000000000000000001-0000000000000000005
+-rw-r--r-- 1 jason92 misconfiguration 1048576 Nov 25 14:13 edits_inprogress_0000000000000000006
+-rw-r--r-- 1 jason92 misconfiguration     399 Nov 25 14:13 fsimage_0000000000000000000
+-rw-r--r-- 1 jason92 misconfiguration      62 Nov 25 14:13 fsimage_0000000000000000000.md5
+-rw-r--r-- 1 jason92 misconfiguration       2 Nov 25 14:13 seen_txid
+-rw-r--r-- 1 jason92 misconfiguration     217 Nov 25 14:13 VERSION
+SEG=edits_0000000000000000001-0000000000000000005
++ hdfs oev -i /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name/current/edits_0000000000000000001-0000000000000000005 -o /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/out/pristine.xml
+1
+<OPCODE>OP_START_LOG_SEGMENT</OPCODE> <OPCODE>OP_MKDIR</OPCODE> <OPCODE>OP_ADD</OPCODE> <OPCODE>OP_CLOSE</OPCODE> <OPCODE>OP_END_LOG_SEGMENT</OPCODE> 
++ sha256sum /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name/current/edits_0000000000000000001-0000000000000000005
+9c11dc460c7d829fc6e26885c181d5980eac958d2cdb7b353df886666851d9fe  /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name/current/edits_0000000000000000001-0000000000000000005
+
+=== 2026-11-25T14:14:08-07:00 STEP: B3e.8 arm TAG=h1g-npristine
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-npristine.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-npristine.jfr,settings=profile,dumponexit=true
+NN pid 1069687
+ARM h1g-npristine wait=rpc-up after 2s
+2026-11-25 21:14:16,486 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+-rw-r--r--   1 jason92 supergroup          0 2026-11-25 21:13 /s4/f
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=312 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=4
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[B top=java/io/BufferedInputStream.fill:239
+GC humongous lines: 14
+SUMMARY h1g-npristine wait=rpc-up outcome=[] jfr=[JFR outsideTLABEvents=312 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=4] blockarr=[]
+
+=== 2026-11-25T14:14:19-07:00 STEP: B3e.8 arm TAG=h1g-n4194304
+patched OP_CLOSE at offset 259: numBlocks 0 -> 4194304
+bytes differing from pristine: 5
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-n4194304.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-n4194304.jfr,settings=profile,dumponexit=true
+NN pid 1070125
+ARM h1g-n4194304 wait=exited after 3s
+2026-11-25 21:14:22,116 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+2026-11-25 21:14:22,141 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=103 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=4
+BLOCKARR size=16777232 class=[Lorg/apache/hadoop/hdfs/protocol/Block;
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=16777232 class=[Lorg/apache/hadoop/hdfs/protocol/Block; top=org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699
+SAMPLESTACK org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readFields:650 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$LengthPrefixedReader.decodeOp:5207 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$Reader.readOp:5067 <- org/apache/hadoop/hdfs/server/namenode/EditLogFileInputStream.nextOpImpl:229
+GC humongous lines: 12
+SUMMARY h1g-n4194304 wait=exited outcome=[ 1 Exiting with status 1; 3 java.io.EOFException;] jfr=[JFR outsideTLABEvents=103 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=4] blockarr=[BLOCKARR size=16777232;]
+
+=== 2026-11-25T14:14:23-07:00 STEP: B3e.8 arm TAG=h1g-n67108864
+patched OP_CLOSE at offset 259: numBlocks 0 -> 67108864
+bytes differing from pristine: 5
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-n67108864.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-n67108864.jfr,settings=profile,dumponexit=true
+NN pid 1070370
+ARM h1g-n67108864 wait=exited after 3s
+2026-11-25 21:14:26,898 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+2026-11-25 21:14:26,925 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=117 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=4
+BLOCKARR size=268435472 class=[Lorg/apache/hadoop/hdfs/protocol/Block;
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=268435472 class=[Lorg/apache/hadoop/hdfs/protocol/Block; top=org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699
+SAMPLESTACK org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readFields:650 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$LengthPrefixedReader.decodeOp:5207 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$Reader.readOp:5067 <- org/apache/hadoop/hdfs/server/namenode/EditLogFileInputStream.nextOpImpl:229
+GC humongous lines: 12
+SUMMARY h1g-n67108864 wait=exited outcome=[ 1 Exiting with status 1; 3 java.io.EOFException;] jfr=[JFR outsideTLABEvents=117 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=4] blockarr=[BLOCKARR size=268435472;]
+
+=== 2026-11-25T14:14:28-07:00 STEP: B3e.8 arm TAG=h1g-n67108865
+patched OP_CLOSE at offset 259: numBlocks 0 -> 67108865
+bytes differing from pristine: 6
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-n67108865.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-n67108865.jfr,settings=profile,dumponexit=true
+NN pid 1070594
+ARM h1g-n67108865 wait=exited after 2s
+2026-11-25 21:14:31,338 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+2026-11-25 21:14:31,358 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=86 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+GC humongous lines: 9
+SUMMARY h1g-n67108865 wait=exited outcome=[ 1 Exiting with status 1; 3 invalid number of blocks: 67108865;] jfr=[JFR outsideTLABEvents=86 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3] blockarr=[]
+
+=== 2026-11-25T14:14:32-07:00 STEP: B3e.8 arm TAG=h1g-n2147483647
+patched OP_CLOSE at offset 259: numBlocks 0 -> 2147483647
+bytes differing from pristine: 8
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-n2147483647.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-n2147483647.jfr,settings=profile,dumponexit=true
+NN pid 1070810
+ARM h1g-n2147483647 wait=exited after 2s
+2026-11-25 21:14:34,964 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+2026-11-25 21:14:34,986 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=96 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+GC humongous lines: 10
+SUMMARY h1g-n2147483647 wait=exited outcome=[ 1 Exiting with status 1; 3 invalid number of blocks: 2147483647;] jfr=[JFR outsideTLABEvents=96 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3] blockarr=[]
+
+=== 2026-11-25T14:14:35-07:00 STEP: B3e.8 arm TAG=h256m-npristine
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx256m -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h256m-npristine.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h256m-npristine.jfr,settings=profile,dumponexit=true
+NN pid 1071044
+ARM h256m-npristine wait=rpc-up after 3s
+2026-11-25 21:14:42,788 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+-rw-r--r--   1 jason92 supergroup          0 2026-11-25 21:13 /s4/f
+FLAGS MaxHeapSize=268435456 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=341 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3
+BIG size=2097168 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[B top=java/io/BufferedInputStream.fill:239
+GC humongous lines: 24
+SUMMARY h256m-npristine wait=rpc-up outcome=[] jfr=[JFR outsideTLABEvents=341 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3] blockarr=[]
+
+=== 2026-11-25T14:14:45-07:00 STEP: B3e.8 arm TAG=h256m-n4194304
+patched OP_CLOSE at offset 259: numBlocks 0 -> 4194304
+bytes differing from pristine: 5
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx256m -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h256m-n4194304.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h256m-n4194304.jfr,settings=profile,dumponexit=true
+NN pid 1071485
+ARM h256m-n4194304 wait=exited after 3s
+2026-11-25 21:14:48,536 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+2026-11-25 21:14:48,558 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=268435456 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=112 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=3
+BLOCKARR size=16777232 class=[Lorg/apache/hadoop/hdfs/protocol/Block;
+BIG size=2097168 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=16777232 class=[Lorg/apache/hadoop/hdfs/protocol/Block; top=org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699
+SAMPLESTACK org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readFields:650 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$LengthPrefixedReader.decodeOp:5207 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$Reader.readOp:5067 <- org/apache/hadoop/hdfs/server/namenode/EditLogFileInputStream.nextOpImpl:229
+GC humongous lines: 14
+SUMMARY h256m-n4194304 wait=exited outcome=[ 1 Exiting with status 1; 3 java.io.EOFException;] jfr=[JFR outsideTLABEvents=112 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=3] blockarr=[BLOCKARR size=16777232;]
+
+=== 2026-11-25T14:14:50-07:00 STEP: B3e.8 arm TAG=h256m-n67108864
+patched OP_CLOSE at offset 259: numBlocks 0 -> 67108864
+bytes differing from pristine: 5
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx256m -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h256m-n67108864.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h256m-n67108864.jfr,settings=profile,dumponexit=true
+NN pid 1071705
+ARM h256m-n67108864 wait=exited after 3s
+Caused by: java.lang.OutOfMemoryError: Java heap space
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: got unexpected exception Java heap space
+Caused by: java.lang.OutOfMemoryError: Java heap space
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: got unexpected exception Java heap space
+Caused by: java.lang.OutOfMemoryError: Java heap space
+2026-11-25 21:14:53,138 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=268435456 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=119 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=2
+BIG size=2097168 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+GC humongous lines: 23
+SUMMARY h256m-n67108864 wait=exited outcome=[ 1 Exiting with status 1; 3 got unexpected exception Java heap space;] jfr=[JFR outsideTLABEvents=119 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=2] blockarr=[]
+
+=== 2026-11-25T14:14:54-07:00 STEP: B3e.8 arm TAG=h256m-n67108865
+patched OP_CLOSE at offset 259: numBlocks 0 -> 67108865
+bytes differing from pristine: 6
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx256m -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h256m-n67108865.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h256m-n67108865.jfr,settings=profile,dumponexit=true
+NN pid 1071952
+ARM h256m-n67108865 wait=exited after 2s
+2026-11-25 21:14:57,707 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+2026-11-25 21:14:57,728 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=268435456 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=108 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=2
+BIG size=2097168 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+GC humongous lines: 12
+SUMMARY h256m-n67108865 wait=exited outcome=[ 1 Exiting with status 1; 3 invalid number of blocks: 67108865;] jfr=[JFR outsideTLABEvents=108 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=2] blockarr=[]
+
+=== 2026-11-25T14:14:58-07:00 STEP: B3e.8 arm TAG=h256m-n2147483647
+patched OP_CLOSE at offset 259: numBlocks 0 -> 2147483647
+bytes differing from pristine: 8
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx256m -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h256m-n2147483647.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h256m-n2147483647.jfr,settings=profile,dumponexit=true
+NN pid 1072170
+ARM h256m-n2147483647 wait=exited after 2s
+2026-11-25 21:15:01,318 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+2026-11-25 21:15:01,340 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=268435456 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=116 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=2
+BIG size=2097168 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+GC humongous lines: 12
+SUMMARY h256m-n2147483647 wait=exited outcome=[ 1 Exiting with status 1; 3 invalid number of blocks: 2147483647;] jfr=[JFR outsideTLABEvents=116 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=2] blockarr=[]
+
+=== 2026-11-25T14:15:02-07:00 STEP: B3e.9 (A7) mutated jar
++ cp -a /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar.orig
++ cp -f /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/hadoop-hdfs-3.4.2-MUTATED-MAX_BLOCKS-1048576.jar /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
++ javap -constants -cp /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/out/jarcheck org.apache.hadoop.hdfs.server.namenode.FSEditLogOp$AddCloseOp
+  public static final int MAX_BLOCKS = 1048576;
+
+=== 2026-11-25T14:15:02-07:00 STEP: B3e.8 arm TAG=h1g-npristine-mut
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-npristine-mut.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-npristine-mut.jfr,settings=profile,dumponexit=true
+NN pid 1072412
+ARM h1g-npristine-mut wait=rpc-up after 3s
+2026-11-25 21:15:09,503 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+-rw-r--r--   1 jason92 supergroup          0 2026-11-25 21:13 /s4/f
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=272 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=4
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[B top=java/io/BufferedInputStream.fill:239
+GC humongous lines: 21
+SUMMARY h1g-npristine-mut wait=rpc-up outcome=[] jfr=[JFR outsideTLABEvents=272 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=4] blockarr=[]
+
+=== 2026-11-25T14:15:12-07:00 STEP: B3e.8 arm TAG=h1g-n4194304-mut
+patched OP_CLOSE at offset 259: numBlocks 0 -> 4194304
+bytes differing from pristine: 5
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-n4194304-mut.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-n4194304-mut.jfr,settings=profile,dumponexit=true
+NN pid 1072870
+ARM h1g-n4194304-mut wait=exited after 2s
+2026-11-25 21:15:15,075 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.IOException: invalid number of blocks: 4194304.  The maximum number of blocks per file is 1048576
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 4194304.  The maximum number of blocks per file is 1048576
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 4194304.  The maximum number of blocks per file is 1048576
+2026-11-25 21:15:15,097 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=99 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+GC humongous lines: 10
+SUMMARY h1g-n4194304-mut wait=exited outcome=[ 1 Exiting with status 1; 3 invalid number of blocks: 4194304;] jfr=[JFR outsideTLABEvents=99 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3] blockarr=[]
+
+=== 2026-11-25T14:15:15-07:00 STEP: B3e.8 arm TAG=h1g-n1048576-mut
+patched OP_CLOSE at offset 259: numBlocks 0 -> 1048576
+bytes differing from pristine: 5
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-n1048576-mut.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-n1048576-mut.jfr,settings=profile,dumponexit=true
+NN pid 1073087
+ARM h1g-n1048576-mut wait=exited after 3s
+2026-11-25 21:15:18,850 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.EOFException
+2026-11-25 21:15:18,872 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=120 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=4
+BLOCKARR size=4194320 class=[Lorg/apache/hadoop/hdfs/protocol/Block;
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/hdfs/protocol/Block; top=org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699
+SAMPLESTACK org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readBlocks:699 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.readFields:650 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$LengthPrefixedReader.decodeOp:5207 <- org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$Reader.readOp:5067 <- org/apache/hadoop/hdfs/server/namenode/EditLogFileInputStream.nextOpImpl:229
+GC humongous lines: 9
+SUMMARY h1g-n1048576-mut wait=exited outcome=[ 1 Exiting with status 1; 3 java.io.EOFException;] jfr=[JFR outsideTLABEvents=120 blockArrFromReadBlocks=1 bigEvents(>=1MiB)=4] blockarr=[BLOCKARR size=4194320;]
+
+=== 2026-11-25T14:15:20-07:00 STEP: B3e.8 arm TAG=h1g-n1048577-mut
+patched OP_CLOSE at offset 259: numBlocks 0 -> 1048577
+bytes differing from pristine: 6
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-h1g-n1048577-mut.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-h1g-n1048577-mut.jfr,settings=profile,dumponexit=true
+NN pid 1073309
+ARM h1g-n1048577-mut wait=exited after 2s
+2026-11-25 21:15:23,334 ERROR org.apache.hadoop.hdfs.server.namenode.FSImage: Error replaying edit log at offset 259.  Expected transaction ID was 4
+java.io.IOException: invalid number of blocks: 1048577.  The maximum number of blocks per file is 1048576
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 1048577.  The maximum number of blocks per file is 1048576
+org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+Caused by: java.io.IOException: invalid number of blocks: 1048577.  The maximum number of blocks per file is 1048576
+2026-11-25 21:15:23,354 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: org.apache.hadoop.hdfs.server.namenode.EditLogInputException: Error replaying edit log at offset 259.  Expected transaction ID was 4
+FLAGS MaxHeapSize=1073741824 UseCompressedOops UseG1GC 
+JFR outsideTLABEvents=118 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3
+BIG size=8388624 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=4194320 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+BIG size=1048592 class=[Lorg/apache/hadoop/util/LightWeightGSet$LinkedElement; top=org/apache/hadoop/util/LightWeightGSet.<init>:95
+GC humongous lines: 10
+SUMMARY h1g-n1048577-mut wait=exited outcome=[ 1 Exiting with status 1; 3 invalid number of blocks: 1048577;] jfr=[JFR outsideTLABEvents=118 blockArrFromReadBlocks=0 bigEvents(>=1MiB)=3] blockarr=[]
++ cp -f /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar.orig /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
++ rm -f /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar.orig
++ sha256sum /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
+b1f818e8cde30b9989e6675030ef2d6e05c1caa64e3c80a041c69c322de4e11a  /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
+
+=== 2026-11-25T14:15:24-07:00 STEP: done
+NameNode processes left: []
+=== 2026-11-25T14:15:24-07:00 DONE

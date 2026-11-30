@@ -1,0 +1,51 @@
+=== cluster-arm.sh w2m20k setup start 2026-11-25 14:38:06 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=20000 W=2 ports 4420/4470/4466/4464/4467/4468
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m20k/hadoop  [2026-11-25 14:38:06 MST]
+  rc=0
++ ss -ltn ( sport = :4420 or sport = :4470 or sport = :4466 or sport = :4464 or sport = :4467 or sport = :4468 )  [2026-11-25 14:38:07 MST]
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+  rc=0
+2026-11-25 21:38:09,825 INFO common.Storage: Storage directory /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m20k/nn has been successfully formatted.
+=== cluster-arm.sh w2m20k setup end 2026-11-25 14:38:10 MST
+=== cluster-arm.sh w2m20k run start 2026-11-25 14:38:12 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=20000 W=2 ports 4420/4470/4466/4464/4467/4468
++ hdfs --daemon start namenode  [2026-11-25 14:38:12 MST]
+  rc=0
++ hdfs --daemon start datanode  [2026-11-25 14:38:18 MST]
+  rc=0
++ hdfs --daemon start secondarynamenode  [2026-11-25 14:38:22 MST]
+  rc=0
+1356791 NameNode
+1357207 SecondaryNameNode
+1086932 SecondaryNameNode
+1357201 DataNode
+1087288 SecondaryNameNode
+1086585 DataNode
+1356894 DataNode
+1086525 NameNode
+1087582 SecondaryNameNode
+1087204 DataNode
+1086855 DataNode
+1086794 NameNode
+1086411 NameNode
+1355439 NameNode
+1357387 SecondaryNameNode
+  (jps lists every arm's daemons; this arm's pids: 1357201 1356791 1357387 )
++ timeout 300 hdfs dfsadmin -safemode wait  [2026-11-25 14:38:38 MST]
+2026-11-25 21:38:39,124 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+  rc=0
+  NN pid 1356791: -Xms1g -Xmx1g -XX:+UseParallelGC 
+JMX arm=w2m20k label=start ts=2026-11-25 14:38:40 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=20000
+HEAP arm=w2m20k label=base-a ts=2026-11-25 14:38:41 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=20000 INodeFile=0,0 INodeDirectory=1,64 byteArr=6605,5442984 BlockInfoContiguous=0,0 histTotal=239020,31229928 U_KB=27848.6 OU=27848.5 EU=0.1 S0U=0.0 S1U=0.0 FGC=4
+HEAP arm=w2m20k label=base-b ts=2026-11-25 14:39:12 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=20000 INodeFile=0,0 INodeDirectory=1,64 byteArr=5278,2824240 BlockInfoContiguous=0,0 histTotal=236093,28548280 U_KB=30882.0 OU=27869.4 EU=3012.6 S0U=0.0 S1U=0.0 FGC=6
+HEAP arm=w2m20k label=base-c ts=2026-11-25 14:39:43 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=20000 INodeFile=0,0 INodeDirectory=1,64 byteArr=5659,3756744 BlockInfoContiguous=0,0 histTotal=241354,29744328 U_KB=28100.2 OU=28100.2 EU=0.0 S0U=0.0 S1U=0.0 FGC=8
+small files: 15000, bytes: 342680
+JMX arm=w2m20k label=w2-before ts=2026-11-25 14:39:44 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=20000
++ hdfs dfs -Ddfs.client.block.write.locateFollowingBlock.initial.delay.ms=10 -Ddfs.client.block.write.locateFollowingBlock.retries=10 -put /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m20k/small /b  [2026-11-25 14:39:44 MST]
+  rc=1
+JMX arm=w2m20k label=w2-after ts=2026-11-25 14:42:04 MST FilesTotal=10001 BlocksTotal=9999 T=20000 MaxObjects=20000
+HEAP arm=w2m20k label=w2-after ts=2026-11-25 14:42:05 MST FilesTotal=10001 BlocksTotal=9999 T=20000 MaxObjects=20000 INodeFile=9999,719928 INodeDirectory=2,128 byteArr=15300,3056272 BlockInfoContiguous=9999,639936 histTotal=298848,31499104 U_KB=30857.0 OU=30759.0 EU=98.0 S0U=0.0 S1U=0.0 FGC=10
+2026-11-25 21:42:06,494 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+PUT arm=w2m20k M=20000 errLines=5002 exceeded=5001 other=1 lsCount=           1         9999               9999 /b
+--- NN log: Exceeded lines 5001, ERROR lines:
+  no daemon of arm w2m20k left
+=== cluster-arm.sh w2m20k run end 2026-11-25 14:42:14 MST

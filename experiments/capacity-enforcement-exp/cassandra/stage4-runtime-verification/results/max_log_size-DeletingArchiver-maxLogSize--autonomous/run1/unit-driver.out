@@ -1,0 +1,181 @@
++ date -u +%FT%TZ
+2026-11-25T21:05:00Z
++ date +%s%3N
+1795640700138
++ cd /mydata/jingsong-cass-s4/o57/src
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode)
++ ant -version
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
++ uname -a
+Linux node1.jason92-326377.misconfiguration-pg0.utah.cloudlab.us 5.15.0-191-generic #201-Ubuntu SMP Fri Aug 7 18:37:36 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
++ ant build-test
++ tail -3 /mydata/jingsong-cass-s4/o57/run1/unit/build-test.log
+
+BUILD SUCCESSFUL
+Total time: 32 seconds
++ BASE=/mydata/jingsong-cass-s4/o57/src/build/o57-unit
++ mkdir -p /mydata/jingsong-cass-s4/o57/src/build/o57-unit
++ cp /mydata/jingsong-cass-s4/o57/harness/MaxLogSizeCapTest.java test/unit/org/apache/cassandra/utils/binlog/MaxLogSizeCapTest.java
++ grep -q org.apache.cassandra.utils.binlog.DeletingArchiver test/conf/logback-test.xml
++ sed -i 's#<logger name="org.apache.hadoop" level="WARN"/>#<logger name="org.apache.hadoop" level="WARN"/>\n  <logger name="org.apache.cassandra.utils.binlog.DeletingArchiver" level="DEBUG"/>#' test/conf/logback-test.xml
++ grep -n DeletingArchiver test/conf/logback-test.xml
+61:  <logger name="org.apache.cassandra.utils.binlog.DeletingArchiver" level="DEBUG"/>
++ git status --short
+ M test/conf/logback-test.xml
+?? test/unit/org/apache/cassandra/utils/binlog/MaxLogSizeCapTest.java
++ T=org.apache.cassandra.utils.binlog.MaxLogSizeCapTest
++ ant testsome -Dtest.name=org.apache.cassandra.utils.binlog.MaxLogSizeCapTest -Dtest.methods=u1_M1048575,u1_M5MiB,u1_M10_5MiB,u1_M100MiB -Dcap.base=/mydata/jingsong-cass-s4/o57/src/build/o57-unit -Dtest.jvm.args=-Dcap.base=/mydata/jingsong-cass-s4/o57/src/build/o57-unit
++ tail -15 /mydata/jingsong-cass-s4/o57/run1/unit/ant-u1.log
+[junit-timeout] DEBUG [main] 2026-11-25T21:06:21,487 DeletingArchiver.java:59 - Chronicle store file /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u1-5242880-8632154246162010272/f19.cq4 rolled file size 1048576
+[junit-timeout] INFO  [main] 2026-11-25T21:06:21,488 DeletingArchiver.java:73 - Deleted chronicle store file: /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u1-5242880-8632154246162010272/f19.cq4 store file size: 1048576 bytes in store files: 5242880 max log size: 5242880.
+[junit-timeout] INFO  [main] 2026-11-25T21:06:21,489 SubstituteLogger.java:222 - U1,5242880,19,5242880,5242880,5,5242880,allFilesOnDisk=6291456,kept=15 16 17 18 19
+[junit-timeout] DEBUG [main] 2026-11-25T21:06:21,489 DeletingArchiver.java:59 - Chronicle store file /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u1-5242880-8632154246162010272/f20.cq4 rolled file size 1048576
+[junit-timeout] INFO  [main] 2026-11-25T21:06:21,490 DeletingArchiver.java:73 - Deleted chronicle store file: /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u1-5242880-8632154246162010272/f20.cq4 store file size: 1048576 bytes in store files: 5242880 max log size: 5242880.
+[junit-timeout] INFO  [main] 2026-11-25T21:06:21,490 SubstituteLogger.java:222 - U1,5242880,20,5242880,5242880,5,5242880,allFilesOnDisk=5242880,kept=16 17 18 19 20
+[junit-timeout] INFO  [main] 2026-11-25T21:06:21,491 SubstituteLogger.java:222 - U1END,M=5242880,mismatches=0
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 46 seconds
++ collect u1
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/unit/u1
++ find build/test/logs -name '*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u1/ ';' -exec rm -f '{}' ';'
++ find build/test/output -name 'TEST-*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u1/ ';' -exec rm -f '{}' ';'
++ ls -l /mydata/jingsong-cass-s4/o57/run1/unit/u1
+total 68
+-rw-r--r-- 1 jason92 misconfiguration   799 Nov 25 14:06 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u1_M1048575,u1_M5MiB,u1_M10_5MiB,u1_M100MiB.xml
+-rw-r--r-- 1 jason92 misconfiguration 62904 Nov 25 14:06 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest.log
++ DUPID=803855
++ trap 'kill $DUPID 2>/dev/null || true' EXIT
++ ant testsome -Dtest.name=org.apache.cassandra.utils.binlog.MaxLogSizeCapTest -Dtest.methods=u2_calibrate -Dtest.jvm.args=-Dcap.base=/mydata/jingsong-cass-s4/o57/src/build/o57-unit
++ tail -8 /mydata/jingsong-cass-s4/o57/run1/unit/ant-u2_calibrate.log
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 14 seconds
++ collect u2_calibrate
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/unit/u2_calibrate
++ find build/test/logs -name '*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_calibrate/ ';' -exec rm -f '{}' ';'
++ find build/test/output -name 'TEST-*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_calibrate/ ';' -exec rm -f '{}' ';'
++ ls -l /mydata/jingsong-cass-s4/o57/run1/unit/u2_calibrate
+total 80
+-rw-r--r-- 1 jason92 misconfiguration   453 Nov 25 14:07 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_calibrate.xml
+-rw-r--r-- 1 jason92 misconfiguration 75024 Nov 25 14:07 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest.log
++ grep -h 'rolled file size' /mydata/jingsong-cass-s4/o57/run1/unit/u2_calibrate/TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest.log
++ sed 's/.*rolled file size //'
++ sort
++ uniq -c
++ sort -rn
++ tee /mydata/jingsong-cass-s4/o57/run1/unit/calibration-sizes.txt
+     31 83886080
+++ grep -h 'rolled file size' /mydata/jingsong-cass-s4/o57/run1/unit/u2_calibrate/TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest.log
+++ wc -l
++ NROLL=31
++ '[' 31 -ge 5 ']'
+++ head -1 /mydata/jingsong-cass-s4/o57/run1/unit/calibration-sizes.txt
+++ awk '{print $2}'
++ S=83886080
++ echo S=83886080
++ tee /mydata/jingsong-cass-s4/o57/run1/unit/S.txt
+S=83886080
++ for m in u2_half u2_1_5 u2_3_5
++ ant testsome -Dtest.name=org.apache.cassandra.utils.binlog.MaxLogSizeCapTest -Dtest.methods=u2_half '-Dtest.jvm.args=-Dcap.base=/mydata/jingsong-cass-s4/o57/src/build/o57-unit -Dcap.S=83886080'
++ tail -8 /mydata/jingsong-cass-s4/o57/run1/unit/ant-u2_half.log
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 14 seconds
++ collect u2_half
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/unit/u2_half
++ find build/test/logs -name '*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_half/ ';' -exec rm -f '{}' ';'
++ find build/test/output -name 'TEST-*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_half/ ';' -exec rm -f '{}' ';'
++ ls -l /mydata/jingsong-cass-s4/o57/run1/unit/u2_half
+total 80
+-rw-r--r-- 1 jason92 misconfiguration   448 Nov 25 14:08 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_half.xml
+-rw-r--r-- 1 jason92 misconfiguration 76439 Nov 25 14:08 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest.log
++ for m in u2_half u2_1_5 u2_3_5
++ ant testsome -Dtest.name=org.apache.cassandra.utils.binlog.MaxLogSizeCapTest -Dtest.methods=u2_1_5 '-Dtest.jvm.args=-Dcap.base=/mydata/jingsong-cass-s4/o57/src/build/o57-unit -Dcap.S=83886080'
++ tail -8 /mydata/jingsong-cass-s4/o57/run1/unit/ant-u2_1_5.log
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 14 seconds
++ collect u2_1_5
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/unit/u2_1_5
++ find build/test/logs -name '*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_1_5/ ';' -exec rm -f '{}' ';'
++ find build/test/output -name 'TEST-*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_1_5/ ';' -exec rm -f '{}' ';'
++ ls -l /mydata/jingsong-cass-s4/o57/run1/unit/u2_1_5
+total 84
+-rw-r--r-- 1 jason92 misconfiguration   447 Nov 25 14:10 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_1_5.xml
+-rw-r--r-- 1 jason92 misconfiguration 79847 Nov 25 14:10 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest.log
++ for m in u2_half u2_1_5 u2_3_5
++ ant testsome -Dtest.name=org.apache.cassandra.utils.binlog.MaxLogSizeCapTest -Dtest.methods=u2_3_5 '-Dtest.jvm.args=-Dcap.base=/mydata/jingsong-cass-s4/o57/src/build/o57-unit -Dcap.S=83886080'
++ tail -8 /mydata/jingsong-cass-s4/o57/run1/unit/ant-u2_3_5.log
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o57/src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 14 seconds
++ collect u2_3_5
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/unit/u2_3_5
++ find build/test/logs -name '*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_3_5/ ';' -exec rm -f '{}' ';'
++ find build/test/output -name 'TEST-*MaxLogSizeCapTest*' -exec cp '{}' /mydata/jingsong-cass-s4/o57/run1/unit/u2_3_5/ ';' -exec rm -f '{}' ';'
++ ls -l /mydata/jingsong-cass-s4/o57/run1/unit/u2_3_5
+total 84
+-rw-r--r-- 1 jason92 misconfiguration   447 Nov 25 14:11 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_3_5.xml
+-rw-r--r-- 1 jason92 misconfiguration 79996 Nov 25 14:11 TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest.log
++ kill 803855
++ sleep 1
++ for d in "$U"/u1 "$U"/u2_*
++ grep -h -E '^(U1|U2END|U2BEGIN)|^ *\[junit\] (U1|U2END)' /mydata/jingsong-cass-s4/o57/run1/unit/u1/TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u1_M1048575,u1_M5MiB,u1_M10_5MiB,u1_M100MiB.xml
++ sed 's/^ *//'
++ for d in "$U"/u1 "$U"/u2_*
++ grep -h -E '^(U1|U2END|U2BEGIN)|^ *\[junit\] (U1|U2END)' /mydata/jingsong-cass-s4/o57/run1/unit/u2_1_5/TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_1_5.xml
++ sed 's/^ *//'
++ for d in "$U"/u1 "$U"/u2_*
++ grep -h -E '^(U1|U2END|U2BEGIN)|^ *\[junit\] (U1|U2END)' /mydata/jingsong-cass-s4/o57/run1/unit/u2_3_5/TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_3_5.xml
++ sed 's/^ *//'
++ for d in "$U"/u1 "$U"/u2_*
++ grep -h -E '^(U1|U2END|U2BEGIN)|^ *\[junit\] (U1|U2END)' /mydata/jingsong-cass-s4/o57/run1/unit/u2_calibrate/TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_calibrate.xml
++ sed 's/^ *//'
++ for d in "$U"/u1 "$U"/u2_*
++ grep -h -E '^(U1|U2END|U2BEGIN)|^ *\[junit\] (U1|U2END)' /mydata/jingsong-cass-s4/o57/run1/unit/u2_half/TEST-org.apache.cassandra.utils.binlog.MaxLogSizeCapTest-u2_half.xml
++ sed 's/^ *//'
++ true
++ du -sh /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_1_5 /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_3_5 /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_calibrate /mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_half
+7.6M	/mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_1_5
+21M	/mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_3_5
+301M	/mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_calibrate
+8.0K	/mydata/jingsong-cass-s4/o57/src/build/o57-unit/u2_half
++ rm -rf /mydata/jingsong-cass-s4/o57/src/build/o57-unit
++ git -C /mydata/jingsong-cass-s4/o57/src status --short
+ M test/conf/logback-test.xml
+?? test/unit/org/apache/cassandra/utils/binlog/MaxLogSizeCapTest.java
++ date -u +%FT%TZ
+2026-11-25T21:11:23Z
++ echo UNIT DONE
+UNIT DONE
++ kill 803855
++ true

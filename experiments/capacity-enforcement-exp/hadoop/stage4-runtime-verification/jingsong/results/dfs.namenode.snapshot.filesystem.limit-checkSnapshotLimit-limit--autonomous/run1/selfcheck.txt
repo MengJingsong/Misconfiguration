@@ -1,0 +1,85 @@
+OK   unit T1 present
+OK   unit T1 ok/failed/max/firstFail :: (40, 40, 40, 41)
+OK   unit T1 perRound :: [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40]
+OK   unit T1 fileDiffs :: 2000
+OK   unit T1 first message :: Failed to create snapshot: there are already 40 snapshot(s) and the file system snapshot limit is 40
+OK   unit T2 present
+OK   unit T2 ok/failed/max/firstFail :: (80, 0, 80, -1)
+OK   unit T2 perRound :: [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80]
+OK   unit T2 fileDiffs :: 4000
+OK   unit T2 first message :: null
+OK   unit T3 present
+OK   unit T3 ok/failed/max/firstFail :: (32, 48, 32, 33)
+OK   unit T3 perRound :: [4, 8, 12, 16, 20, 24, 28, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+OK   unit T3 fileDiffs :: 1600
+OK   unit T3 first message :: Failed to create snapshot: there are already 8 snapshot(s) and the per directory snapshot limit is 8
+OK   unit T4-before as T1 :: ok=40 failed=40 maxNumSnapshots=40 firstFailAttempt=41 fileDiffs=2000 perRound=[4, 8, 12, 
+OK   unit T4-after numSnapshots=40 (>20) :: 40
+OK   unit T4-after fileDiffs=2000 :: 2000
+OK   unit T4-after create refused, limit 20 :: Failed to create snapshot: there are already 40 snapshot(s) and the file system snapshot limit is 20
+OK   unit T4 replay fs-20 lines N=20..39 :: [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+OK   unit T4 replay dir-5 lines N=5..9 x4 :: [5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9]
+OK   cluster A all 21 samples :: [-1, 9, 19, 29, 39, 49, 59, 69, 79, 89, 99, 109, 119, 129, 139, 149, 159, 169, 179, 189, 199]
+OK   cluster A 2000 create attempts :: 2000
+OK   cluster A rounds 0-99: all 200 :: 0
+OK   cluster A rounds 100-199: all 403 with 'file system snapshot limit is 1000' :: 1000 x 403 of 1000; with msg 1000
+OK   cluster A Snapshots at end = 1000 :: 1000
+OK   cluster A Snapshot/Root instances = 1000 :: (1000, 1000)
+OK   cluster A FileDiff = 1000000 +-1% :: 1000000
+OK   cluster A CreateSnapshotOps = 10(r+1) at every sample :: []
+OK   cluster A Snapshots = 1000 at every sample from round 99
+OK   cluster A LastWrittenTransactionId rises after the limit :: [1021024, 1121024, 1221024]
+OK   cluster A B_snap flat from round 99 (<=2%) :: max dev 0.000% (B_snap(99) = 96128000)
+OK   cluster A Snapshot/Root/FileDiff instances equal from round 99
+OK   cluster A H flat from round 99 (<=5 MiB) :: max |dH| 0.11 MiB (H(99) = 142.40 MiB)
+OK   cluster B all 21 samples :: [-1, 9, 19, 29, 39, 49, 59, 69, 79, 89, 99, 109, 119, 129, 139, 149, 159, 169, 179, 189, 199]
+OK   cluster B 2000 create attempts :: 2000
+OK   cluster B rounds 0-19: all 200 :: 0
+OK   cluster B rounds 20-199: all 403 with 'file system snapshot limit is 200' :: 1800 x 403 of 1800; with msg 1800
+OK   cluster B Snapshots at end = 200 :: 200
+OK   cluster B Snapshot/Root instances = 200 :: (200, 200)
+OK   cluster B FileDiff = 200000 +-1% :: 200000
+OK   cluster B CreateSnapshotOps = 10(r+1) at every sample :: []
+OK   cluster B Snapshots = 200 at every sample from round 19
+OK   cluster B LastWrittenTransactionId rises after the limit :: [220222, 320222, 420222]
+OK   cluster B B_snap flat from round 19 (<=2%) :: max dev 0.000% (B_snap(19) = 19225600)
+OK   cluster B Snapshot/Root/FileDiff instances equal from round 19
+OK   cluster B H flat from round 19 (<=5 MiB) :: max |dH| 0.63 MiB (H(19) = 64.44 MiB)
+OK   cluster C all 21 samples :: [-1, 9, 19, 29, 39, 49, 59, 69, 79, 89, 99, 109, 119, 129, 139, 149, 159, 169, 179, 189, 199]
+OK   cluster C 2000 create attempts :: 2000
+OK   cluster C rounds 0-199: all 200 :: 0
+OK   cluster C Snapshots at end = 2000 :: 2000
+OK   cluster C Snapshot/Root instances = 2000 :: (2000, 2000)
+OK   cluster C FileDiff = 2000000 +-1% :: 2000000
+OK   cluster C CreateSnapshotOps = 10(r+1) at every sample :: []
+OK   cluster D all 21 samples :: [-1, 9, 19, 29, 39, 49, 59, 69, 79, 89, 99, 109, 119, 129, 139, 149, 159, 169, 179, 189, 199]
+OK   cluster D 2000 create attempts :: 2000
+OK   cluster D rounds 0-99: all 200 :: 0
+OK   cluster D rounds 100-199: all 403 with 'per directory snapshot limit is 100' :: 1000 x 403 of 1000; with msg 1000
+OK   cluster D Snapshots at end = 1000 :: 1000
+OK   cluster D Snapshot/Root instances = 1000 :: (1000, 1000)
+OK   cluster D FileDiff = 1000000 +-1% :: 1000000
+FAIL cluster D CreateSnapshotOps = 10(r+1) at every sample :: [(159, 1590)]
+OK   cluster D Snapshots = 1000 at every sample from round 99
+OK   cluster D LastWrittenTransactionId rises after the limit :: [1021024, 1121024, 1221024]
+OK   cluster D B_snap flat from round 99 (<=2%) :: max dev 0.000% (B_snap(99) = 96128000)
+OK   cluster D Snapshot/Root/FileDiff instances equal from round 99
+OK   cluster D H flat from round 99 (<=5 MiB) :: max |dH| 0.15 MiB (H(99) = 142.39 MiB)
+OK   cluster C B_snap rises at every sample
+OK   cluster C B_snap(199)/B_snap(99) in [1.6,2.4] :: 2.000
+OK   cluster B_snap(B)/B_snap(A) in [0.16,0.24] :: 0.2000
+OK   cluster B_snap(C)/B_snap(A) in [1.6,2.4] :: 2.0000
+OK   cluster B_snap(D)/B_snap(A) in [0.8,1.2] :: 1.0000
+OK   cluster fsimage size(B) < size(A) < size(C) :: {'A': 48439855, 'B': 10073454, 'C': 96408865, 'D': 48439855}
+OK   cluster fsimage relation in [0.75,1.25] :: 1.0002
+OK   cluster fsimage size(D)/size(A) in [0.8,1.2] :: 1.0000
+INFO A: r-1: snaps=0 FileDiff=0 Bsnap=0.00MiB H=42.14MiB, r9: snaps=100 FileDiff=100000 Bsnap=9.17MiB H=54.69MiB, r19: snaps=200 FileDiff=200000 Bsnap=18.33MiB H=64.40MiB, r99: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=142.40MiB, r109: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=142.41MiB, r199: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=142.50MiB, rE: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=163.58MiB
+INFO B: r-1: snaps=0 FileDiff=0 Bsnap=0.00MiB H=42.19MiB, r9: snaps=100 FileDiff=100000 Bsnap=9.17MiB H=54.73MiB, r19: snaps=200 FileDiff=200000 Bsnap=18.33MiB H=64.44MiB, r99: snaps=200 FileDiff=200000 Bsnap=18.33MiB H=64.70MiB, r109: snaps=200 FileDiff=200000 Bsnap=18.33MiB H=64.70MiB, r199: snaps=200 FileDiff=200000 Bsnap=18.33MiB H=64.79MiB
+INFO C: r-1: snaps=0 FileDiff=0 Bsnap=0.00MiB H=42.13MiB, r9: snaps=100 FileDiff=100000 Bsnap=9.17MiB H=54.68MiB, r19: snaps=200 FileDiff=200000 Bsnap=18.33MiB H=64.38MiB, r99: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=142.37MiB, r109: snaps=1100 FileDiff=1100000 Bsnap=100.84MiB H=151.55MiB, r199: snaps=2000 FileDiff=2000000 Bsnap=183.35MiB H=236.89MiB
+INFO D: r-1: snaps=0 FileDiff=0 Bsnap=0.00MiB H=42.18MiB, r9: snaps=100 FileDiff=100000 Bsnap=9.17MiB H=54.74MiB, r19: snaps=200 FileDiff=200000 Bsnap=18.33MiB H=64.43MiB, r99: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=142.39MiB, r109: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=142.44MiB, r199: snaps=1000 FileDiff=1000000 Bsnap=91.67MiB H=142.52MiB
+OK   cluster E Snapshots = 1000 after restart :: 1000
+OK   cluster E Snapshot instances = 1000 :: 1000
+OK   cluster E replay ERROR lines 0 and 0 :: E replay ERROR fs-500 lines: 0
+E replay ERROR dir-50 lines: 0
+OK   cluster E create 403 'already 1000 ... limit is 500' :: ['403', '{"RemoteException":{"exception":"SnapshotException","javaClassName":"org.apache.hadoop.hdfs.protocol.SnapshotException","message":"Failed to create snapshot: there are already 1000 snapshot(s) and the file system snapshot limit is 500"}}\n']
+SUMMARY: 1 FAIL

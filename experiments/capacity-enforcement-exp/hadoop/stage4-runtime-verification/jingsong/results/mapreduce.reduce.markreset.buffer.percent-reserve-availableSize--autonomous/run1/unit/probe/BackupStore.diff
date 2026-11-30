@@ -1,0 +1,24 @@
+diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java
+index 5bd26883..e5a86eb1 100644
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/BackupStore.java
+@@ -584,7 +584,7 @@ private Writer<K,V> createSpillFile() throws IOException {
+ 
+   static class BackupRamManager implements RamManager {
+ 
+-    private int availableSize = 0;
++    private int availableSize = 0; static long L601_REACHED = 0, L601_TRUE = 0;
+     private final int maxSize;
+ 
+     public BackupRamManager(int size) {
+@@ -597,8 +597,8 @@ public boolean reserve(int requestedSize, InputStream in) {
+       return false;
+     }
+ 
+-    int reserve(int requestedSize) {
+-      if (availableSize == 0) {
++    int reserve(int requestedSize) { L601_REACHED++; LOG.info("L601PROBE reached n=" + L601_REACHED + " availableSize=" + availableSize + " requested=" + requestedSize);
++      if (availableSize == 0) { L601_TRUE++; LOG.info("L601PROBE true n=" + L601_TRUE + " requested=" + requestedSize);
+         return 0;
+       }
+       int reservedSize = Math.min(requestedSize, availableSize);

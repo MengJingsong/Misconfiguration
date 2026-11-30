@@ -301,8 +301,33 @@ public class QueueProbe
 javac -cp "$(cp_of $WORK/c509)" -d $WORK/probe-classes $WORK/probe/QueueProbe.java
 ```
 
+> **S4-D1 (2026-11-25, stage-4 runbook defect found in run 1 before any reading; B2a probe source).** As written, the
+> probe dies in `Keyspace.setInitialized()` (`QueueProbe.java:50`) with `ExceptionInInitializerError` ← `NullPointerException`
+> at `DataRange.allData` (`DataRange.java:71`) from `PaxosUncommittedIndex.<clinit>`, because client initialization leaves
+> the partitioner unset. `CQLSSTableWriterClientTest.java:44` sets one before `Keyspace.setInitialized()`. Fix: the probe
+> calls `DatabaseDescriptor.setPartitionerUnsafe(org.apache.cassandra.dht.Murmur3Partitioner.instance);` immediately
+> before `Keyspace.setInitialized();` (Murmur3, the partitioner B2c assumes). No other change; B2f–B2g unchanged. The unit
+> tier restarts from its beginning.
+
 JVM options for every run:
 `-Xms2g -Xmx2g -XX:+UseG1GC -Xlog:gc:file=$RUN/gc.log $JOPTS -Dcassandra.logdir=$RUN -Dlogback.configurationFile=$WORK/c509/conf/logback-tools.xml`.
+
+> **S4-A1 (2026-11-25, stage-4 audit, before any reading; B2a, B2e — node and paths).** Run on `ms0640` (Utah m400, aarch64, 8 cores, 62 GiB).
+> `WORK=/mydata/jingsong-cass-s4/o64/work`. `$WORK/c509` and `$WORK/c509-unbounded` are `cp -a` copies of
+> `/mydata/s4/cassandra-base` (a built `cassandra-5.0.9` tree whose `src/java`, `tools/stress/src`, `tools/bin` and `conf`
+> are md5-equal to the repository's `systems/cassandra/source/`, except the build-generated `conf/hotspot_compiler`); they
+> replace the two `rsync` lines. The `sed` and `grep` on the unbounded copy run as written. Leftover checks use
+> `ps -u $(id -un) -o pid=,args= | awk '/QueueProbe/ && !/awk/'` in place of `pgrep -f`. A run is aborted when `/mydata`
+> has less than 3 GiB free.
+
+> **S4-A2 (2026-11-25, stage-4 audit, before any reading; B2a JVM options, B2d item 2).** Every unit-tier JVM (stock and unbounded) also gets
+> `'-XX:CompileCommand=exclude,org/apache/cassandra/io/sstable/SSTableSimpleUnsortedWriter$DiskWriter.run'`.
+> Reason: B2f's "live `Buffer` = 3" and "`heapDeltaMiB` ≈ 2·S·k" assume that the `DiskWriter`'s local `b` (:216) keeps
+> buffer B1 reachable while the listener blocks at :225. After the loop at :222-223, `b` is dead: HotSpot's interpreter
+> still reports such a local as a GC root, but a JIT/OSR-compiled `run` (likely at S=64, where the loop runs about 60,000
+> times) need not, so the reading would depend on JIT timing rather than on the hand-off (A3, "Stale local reference").
+> Keeping `run` interpreted measures the worst case that B1 bounds (B1 held by the disk writer, B2 by the producer). It
+> does not touch the producer, `put` or the queue. Not applied to B3, which runs the shipped tool as it is.
 
 **B2b. Knobs.**
 - **Varied:** `maxSSTableSizeInMiB` S in {4, 16, 64}, passed as the probe's first argument (set through
@@ -342,6 +367,11 @@ Not directly observable: the per-buffer heap/serialized factor `k`. It is derive
 `heapDeltaMiB / (2 x S)` in `stall` mode. The number of failed `offer` calls is also not observable;
 the parked state stands in for it.
 
+> **S4-A3 (2026-11-25, stage-4 audit, before any reading; B2d item 4, B2f `free` row).** In `free` mode the probe prints `heapUsedMiB` without a GC. "Peak
+> heap-after-GC" is read from `gc.log`: the after-value `Y` of every `Pause Full (Heap Inspection Initiated GC) X->Y` line
+> (one per `jmap -histo:live` sample, every 2 s); the reading is max `Y` over the run minus the run's `BASE heapMiB`. The
+> bound `2·S·k (+10 %)` uses `k` from the same S's `stall` run.
+
 **B2e. Procedure.**
 For each `(copy, S, mode)` in this list:
 - `(c509, 4|16|64, stall)`
@@ -377,6 +407,10 @@ Record from each run:
 - the `#instances` column of `histo.txt` (max over samples in `free` mode);
 - `datadb-count.txt`.
 
+> **S4-A7 (2026-11-25, stage-4 audit, before any reading; B2e — the PID that `jmap` reads).** `JPID=$!` is the PID of `timeout`, not of the JVM, so
+> `jmap -histo:live $JPID` would fail and `histo.txt` would stay empty. `jmap` is given the JVM's PID from the probe's
+> first output line (`PID=<n>` in `out.txt`, waited for); `kill -0 $JPID` and `wait $JPID` keep using the `timeout` PID.
+
 **B2f. Predictions (stated before any run).**
 
 | Run | Producer state | `accepted` at block | `currentSize` at block | live `Buffer` (incl. SENTINEL) | `heapDeltaMiB` | Data.db after close |
@@ -406,6 +440,11 @@ Relations that must hold:
 | Unbounded stall: producer finishes, `Buffer` 10–12, heap ≥ 4× stock | Positive control passed: the same workload moves heap when the hand-off is removed, so capacity 0 is what binds. |
 | Unbounded stall behaves like stock (blocks at about 2 buffers) | The ablation did not take effect (check the grep in B2a), or something else bounds intake; result not conclusive. |
 | `currentSize` at block ≤ S·2^20 | Mis-trace of the size check (:110); revisit A3. |
+
+> **S4-A4 (2026-11-25, stage-4 audit, before any reading; B2g, added row and a definition).** B2f's range for `k` ([1.2, 3.0]) estimates A2's
+> heap/serialized factor; it is not part of B1. Added row: *Stock stall: everything in row 1 holds, but `k =
+> heapDeltaMiB/(2S)` lies outside [1.2, 3.0]* → claim confirmed (row 1); the measured `k` is recorded as a finding (A2's
+> estimate wrong). Row 1's "∝ S" means both ratios of B2f's relations lie in [3.2, 4.8].
 
 **B2h. Controls.**
 - **Free vs. stall:** the producer blocks only when the `DiskWriter` is held. This shows that the
@@ -443,6 +482,13 @@ BYTEMAN=$(ls $WORK/c509/build/test/lib/jars/byteman-[0-9]*.jar | head -1); echo 
 
 If no Byteman jar is present, download `org.jboss.byteman:byteman:4.0.20` from Maven Central into
 `$WORK/lib/`.
+
+> **S4-A5 (2026-11-25, stage-4 audit, before any reading; B3a, B3d, B3e — paths and lookups).** The build puts Byteman at
+> `$WORK/c509/build/lib/jars/byteman-4.0.20.jar` (environment.md §4), not under `build/test/lib/jars/`, so the `ls` in
+> B3a finds nothing as written; `BYTEMAN` is set to that path. `WORK` is as in S4-A1. The PID lookup in B3d and the
+> leftover checks use `ps -u $(id -un) -o pid=,args= | awk '/org.apache.cassandra.stress.CompactionStress/ && !/awk/'`
+> (the newest PID) in place of `pgrep`. The contingency of B3g row 3 (10 s delay) uses `$WORK/slow-diskwriter-10s.btm`,
+> the same rule with `10000L`.
 
 - Stress profile `$WORK/s3probe.yaml`:
 
@@ -575,6 +621,15 @@ first sstable completes (≈ fixed overhead).
   - `Total` grows roughly linearly with time. It ends at ≥ 2 x `P(5)`, or the JVM fails with
     `OutOfMemoryError` before writing 1 GiB.
 
+> **S4-A6 (2026-11-25, stage-4 audit, before any reading; B3f, B3g — reading rules).** (i) In runs 1–3 each sample's `Total` swings between the fixed
+> overhead and overhead plus two buffers as the buffers fill, so "P flat after the first 2 samples (±10 %)" is judged on
+> the trend: drop the first 2 samples, split the rest into a first and a second half by time; the second half's maximum
+> `Total` must not exceed the first half's by more than 10 %. A stock run that fails this shows "P grows with GB written"
+> (B3g row 2). (ii) B3g row 1's "P ∝ S" means `P(16) < P(64) < P(128)` with B3f's two difference ranges; if both
+> differences are positive and `(P(128)−P(16))/(P(64)−P(16))` lies in [1.75, 2.92] (112/48 ± 25 %) but the absolute
+> differences fall outside B3f's k-derived ranges, row 1 still applies and the implied `k` is recorded as a finding (as
+> S4-A4). (iii) "`inPut.txt` > 0 in at least 50 % of samples" counts lines with a value ≥ 1 over all lines of the run.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -640,4 +695,20 @@ first sstable completes (≈ fixed overhead).
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-25, stage-4 run 1** (`ms0640`, aarch64; results: `~/writeup-ext/out/o64/results.md`, outside the repo).
+Audit amendments S4-A1 to S4-A7 and runbook-defect fix S4-D1 (probe partitioner) above.
+- **Unit (B2): Refuted (incomplete) — B2g row 4; effect caps.** The capacity-0 hand-off stopped intake at two buffers
+  exactly as traced: producer parked in `put` (:170), `accepted` 7,929 / 31,715 / 126,859 constant over the 30 s hold,
+  `currentSize` just over S·2^20, live `$Buffer` 3 (incl. SENTINEL). Retained heap was 17.87 / 52.34 / 191.31 MiB for
+  S = 4 / 16 / 64, i.e. ≈ 6 MiB + 2·S·1.45 MiB, so `heapDelta(16)/heapDelta(4)` = 2.93 (< 3.2): the heap is two buffers
+  plus a fixed amount (A4 consumers; not identified). Unbounded ablation: 10 Buffers, 196.7 MiB (3.76× stock, below the
+  4× predicted).
+- **B3 (compaction-stress): Not confirmed; effect observed caps.** `$Buffer` ≤ 2T+1 in every stock sample; P = 70.6 /
+  177.2 / 306.0 MiB for S = 16 / 64 / 128 (k ≈ 1.05–1.11, below B3f's range); run 5 (3 s throttle) blocked in `put`
+  57.7 % with P 129 MiB (0.73 × P(2), outside 15 %); run 6 (unbounded) 25 Buffers, 2.16 GiB. Run 2 fails S4-A6 (i)
+  (1.34), a literal B3g row 2 match not supported by the Buffer counts; run 4 (T=2) 1.30×, not 2×.
+- **Outcome class: weak true positive.** Findings: the per-writer heap is two buffers × k plus ≈ 6 MiB; with the cap
+  removed the backlog is unbounded (2.16 GiB in 70 s); in the shipped tool only one buffer was held during a slow
+  `finish` (JIT liveness of `b`, A3 "Stale local reference").
+- Recommendations for stage 3: sample B3 heap every 1–2 s; predict heap as `c + 2·S·k`, not `∝ S`; add a B2g row for
+  the t=0 sample taken before the listener runs.

@@ -1,0 +1,118 @@
+**B2f. Predictions (stated before any run).**
+
+| Run | Producer state | `accepted` at block | `currentSize` at block | live `Buffer` (incl. SENTINEL) | `heapDeltaMiB` | Data.db after close |
+|---|---|---|---|---|---|---|
+| stock, S=4, stall | `blocked-in-put`, `inPut=true` in every HOLD line | 6,452–8,066, identical in all HOLD lines | in (4,194,304, 4,195,604] | 3 | ≈ 2·4·k; flat ±5 % over the 30 s hold | 9–11 |
+| stock, S=16, stall | same | 25,808–32,264, constant | in (16,777,216, 16,778,516] | 3 | ≈ 2·16·k; flat | 9–11 |
+| stock, S=64, stall | same | 103,232–129,056, constant | in (67,108,864, 67,110,164] | 3 | ≈ 2·64·k; flat | 9–11 |
+| stock, S ∈ {4,16,64}, free | not persistently in put; `accepted` reaches 8·S·1024 | — | resets toward 0 after each sync | ≤ 3 in every sample | peak heap-after-GC ≤ baseline + 2·S·k (+10 %) | 9–11 |
+| unbounded, S=16, stall | **never** blocks: `STATE producer-finished`, `accepted` = 131,072 | — | — | 10–12 | ≈ k·(130–163) MiB, i.e. ≥ 4× the stock S=16 stall value | 9–11 |
+| unbounded, S=16, free | not blocked | — | — | ≤ 3 most of the time (more only if producer outruns writer) | similar to stock free | 9–11 |
+
+Relations that must hold:
+- `heapDeltaMiB(S=64)/heapDeltaMiB(S=16)` lies in [3.2, 4.8], and `(S=16)/(S=4)` lies in [3.2, 4.8]
+  (linear in S, ±20 %).
+- `k = heapDeltaMiB/(2S)` is roughly the same for all S and lies in [1.2, 3.0].
+- `produced` = 1 throughout every stall hold.
+
+**B2g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| Stock stall: producer parked in `put`, `accepted` constant over the hold, live `Buffer` = 3, `heapDeltaMiB` flat and ∝ S | Claim confirmed: the capacity-0 hand-off at :170 stops intake at two buffers. |
+| Stock stall: `accepted` keeps rising or reaches `totalRows` while `produced` = 1 | Claim **wrong**: rows are accepted while the disk writer is busy, so the hand-off does not bound intake. |
+| Stock: live `Buffer` > 3 in any sample | Claim **wrong**: more than two buffers are in flight. |
+| Stock stall: `heapDeltaMiB` grows during the hold, or does not scale with S (ratio outside [3.2, 4.8]) | Claim wrong or incomplete: something other than the two buffers holds the heap (look at A4 items). |
+| Stock stall: `STATE timeout` (never blocked) and `accepted` small | Limit never reached, so not confirmed; check that the listener really blocks (thread dump of the `DiskWriter`). |
+| Unbounded stall: producer finishes, `Buffer` 10–12, heap ≥ 4× stock | Positive control passed: the same workload moves heap when the hand-off is removed, so capacity 0 is what binds. |
+| Unbounded stall behaves like stock (blocks at about 2 buffers) | The ablation did not take effect (check the grep in B2a), or something else bounds intake; result not conclusive. |
+| `currentSize` at block ≤ S·2^20 | Mis-trace of the size check (:110); revisit A3. |
+
+> **S4-A4 (2026-11-25, stage-4 audit, before any reading; B2g, added row and a definition).** B2f's range for `k` ([1.2, 3.0]) estimates A2's
+> heap/serialized factor; it is not part of B1. Added row: *Stock stall: everything in row 1 holds, but `k =
+> heapDeltaMiB/(2S)` lies outside [1.2, 3.0]* → claim confirmed (row 1); the measured `k` is recorded as a finding (A2's
+> estimate wrong). Row 1's "∝ S" means both ratios of B2f's relations lie in [3.2, 4.8].
+
+**B2h. Controls.**
+**B3f. Predictions (stated before any run).**
+Let `P(run)` be the maximum histogram `Total` over the run, and `P0` the first sample taken before the
+first sstable completes (≈ fixed overhead).
+- Runs 1–3:
+  - `$Buffer` instances ≤ 3 in every sample.
+  - `P` is flat after the first 2 samples (±10 %) for the whole run, not growing with GB written.
+  - `P(128) − P(16)` lies in 2·k·112 MiB ≈ 270–670 MiB (k in [1.2, 3.0]), and `P(64) − P(16)` in
+    ≈ 115–290 MiB.
+  - Data.db files ≈ S MiB each (±10 %, uncompressed), except the last.
+- Run 4 (T=2): `$Buffer` ≤ 5; `P(4) − P0(4)` ≈ 2 x (`P(2) − P0(2)`) (±25 %).
+- Run 5 (throttled):
+  - `inPut.txt` > 0 in at least 50 % of samples (the hand-off binds).
+  - `$Buffer` ≤ 3.
+  - `P(5)` within 15 % of `P(2)`: a slower disk does not raise heap.
+- Run 6 (ablation, throttled):
+  - `inPut.txt` = 0 throughout.
+  - `$Buffer` count increases over time well beyond 3.
+  - `Total` grows roughly linearly with time. It ends at ≥ 2 x `P(5)`, or the JVM fails with
+    `OutOfMemoryError` before writing 1 GiB.
+
+> **S4-A6 (2026-11-25, stage-4 audit, before any reading; B3f, B3g — reading rules).** (i) In runs 1–3 each sample's `Total` swings between the fixed
+> overhead and overhead plus two buffers as the buffers fill, so "P flat after the first 2 samples (±10 %)" is judged on
+> the trend: drop the first 2 samples, split the rest into a first and a second half by time; the second half's maximum
+> `Total` must not exceed the first half's by more than 10 %. A stock run that fails this shows "P grows with GB written"
+> (B3g row 2). (ii) B3g row 1's "P ∝ S" means `P(16) < P(64) < P(128)` with B3f's two difference ranges; if both
+> differences are positive and `(P(128)−P(16))/(P(64)−P(16))` lies in [1.75, 2.92] (112/48 ± 25 %) but the absolute
+> differences fall outside B3f's k-derived ranges, row 1 still applies and the implied `k` is recorded as a finding (as
+> S4-A4). (iii) "`inPut.txt` > 0 in at least 50 % of samples" counts lines with a value ≥ 1 over all lines of the run.
+
+**B3g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| Runs 1–3 and 5: `$Buffer` ≤ 3, `P` flat over time, `P` ∝ S; run 5 blocked in `put` most of the time with `P(5)` ≈ `P(2)` | Claim confirmed in the real tool: heap follows the buffer size × 2, not the data volume or disk speed. |
+| `$Buffer` > 2·T+1, or `P` grows with GB written in a stock run | Claim **wrong**. |
+| Run 5 shows `inPut` ≈ 0 | Limit not reached (the producer was slower than the throttled writer). Raise the Byteman delay to 10 s and rerun; not confirmed until it binds. |
+| `P` does not change with S | The buffers are not the dominant heap user (A4 items dominate). The claim about the cap's effect on real heap is unsupported. |
+| Run 6: heap and `$Buffer` grow, `inPut` = 0 | Positive control passed: the same workload with the cap removed lets heap follow the backlog. |
+| Run 6 looks like run 5 | Ablation not effective, or another bound exists; not conclusive. |
+| Run 4 not ≈ 2× | The per-instance multiplication (A3 bypass) is mis-traced; note it. |
+
+**B3h. Controls.**
+> **S4-A1 (2026-11-25, stage-4 audit, before any reading; B2a, B2e — node and paths).** Run on `ms0640` (Utah m400, aarch64, 8 cores, 62 GiB).
+> `WORK=/mydata/jingsong-cass-s4/o64/work`. `$WORK/c509` and `$WORK/c509-unbounded` are `cp -a` copies of
+> `/mydata/s4/cassandra-base` (a built `cassandra-5.0.9` tree whose `src/java`, `tools/stress/src`, `tools/bin` and `conf`
+> are md5-equal to the repository's `systems/cassandra/source/`, except the build-generated `conf/hotspot_compiler`); they
+> replace the two `rsync` lines. The `sed` and `grep` on the unbounded copy run as written. Leftover checks use
+> `ps -u $(id -un) -o pid=,args= | awk '/QueueProbe/ && !/awk/'` in place of `pgrep -f`. A run is aborted when `/mydata`
+> has less than 3 GiB free.
+> **S4-A2 (2026-11-25, stage-4 audit, before any reading; B2a JVM options, B2d item 2).** Every unit-tier JVM (stock and unbounded) also gets
+> `'-XX:CompileCommand=exclude,org/apache/cassandra/io/sstable/SSTableSimpleUnsortedWriter$DiskWriter.run'`.
+> Reason: B2f's "live `Buffer` = 3" and "`heapDeltaMiB` ≈ 2·S·k" assume that the `DiskWriter`'s local `b` (:216) keeps
+> buffer B1 reachable while the listener blocks at :225. After the loop at :222-223, `b` is dead: HotSpot's interpreter
+> still reports such a local as a GC root, but a JIT/OSR-compiled `run` (likely at S=64, where the loop runs about 60,000
+> times) need not, so the reading would depend on JIT timing rather than on the hand-off (A3, "Stale local reference").
+> Keeping `run` interpreted measures the worst case that B1 bounds (B1 held by the disk writer, B2 by the producer). It
+> does not touch the producer, `put` or the queue. Not applied to B3, which runs the shipped tool as it is.
+> **S4-A3 (2026-11-25, stage-4 audit, before any reading; B2d item 4, B2f `free` row).** In `free` mode the probe prints `heapUsedMiB` without a GC. "Peak
+> heap-after-GC" is read from `gc.log`: the after-value `Y` of every `Pause Full (Heap Inspection Initiated GC) X->Y` line
+> (one per `jmap -histo:live` sample, every 2 s); the reading is max `Y` over the run minus the run's `BASE heapMiB`. The
+> bound `2·S·k (+10 %)` uses `k` from the same S's `stall` run.
+> **S4-A7 (2026-11-25, stage-4 audit, before any reading; B2e — the PID that `jmap` reads).** `JPID=$!` is the PID of `timeout`, not of the JVM, so
+> `jmap -histo:live $JPID` would fail and `histo.txt` would stay empty. `jmap` is given the JVM's PID from the probe's
+> first output line (`PID=<n>` in `out.txt`, waited for); `kill -0 $JPID` and `wait $JPID` keep using the `timeout` PID.
+> **S4-A4 (2026-11-25, stage-4 audit, before any reading; B2g, added row and a definition).** B2f's range for `k` ([1.2, 3.0]) estimates A2's
+> heap/serialized factor; it is not part of B1. Added row: *Stock stall: everything in row 1 holds, but `k =
+> heapDeltaMiB/(2S)` lies outside [1.2, 3.0]* → claim confirmed (row 1); the measured `k` is recorded as a finding (A2's
+> estimate wrong). Row 1's "∝ S" means both ratios of B2f's relations lie in [3.2, 4.8].
+> **S4-A5 (2026-11-25, stage-4 audit, before any reading; B3a, B3d, B3e — paths and lookups).** The build puts Byteman at
+> `$WORK/c509/build/lib/jars/byteman-4.0.20.jar` (environment.md §4), not under `build/test/lib/jars/`, so the `ls` in
+> B3a finds nothing as written; `BYTEMAN` is set to that path. `WORK` is as in S4-A1. The PID lookup in B3d and the
+> leftover checks use `ps -u $(id -un) -o pid=,args= | awk '/org.apache.cassandra.stress.CompactionStress/ && !/awk/'`
+> (the newest PID) in place of `pgrep`. The contingency of B3g row 3 (10 s delay) uses `$WORK/slow-diskwriter-10s.btm`,
+> the same rule with `10000L`.
+> **S4-A6 (2026-11-25, stage-4 audit, before any reading; B3f, B3g — reading rules).** (i) In runs 1–3 each sample's `Total` swings between the fixed
+> overhead and overhead plus two buffers as the buffers fill, so "P flat after the first 2 samples (±10 %)" is judged on
+> the trend: drop the first 2 samples, split the rest into a first and a second half by time; the second half's maximum
+> `Total` must not exceed the first half's by more than 10 %. A stock run that fails this shows "P grows with GB written"
+> (B3g row 2). (ii) B3g row 1's "P ∝ S" means `P(16) < P(64) < P(128)` with B3f's two difference ranges; if both
+> differences are positive and `(P(128)−P(16))/(P(64)−P(16))` lies in [1.75, 2.92] (112/48 ± 25 %) but the absolute
+> differences fall outside B3f's k-derived ranges, row 1 still applies and the implied `k` is recorded as a finding (as
+> S4-A4). (iii) "`inPut.txt` > 0 in at least 50 % of samples" counts lines with a value ≥ 1 over all lines of the run.

@@ -141,6 +141,13 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
 - Run: `mvn -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestAclMaxEntriesProbe -DfailIfNoTests=false`.
   Default surefire heap is fine. Print every reading with `System.out.println("READING ...")` and read
   `target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestAclMaxEntriesProbe-output.txt`.
+- *Amendment 2026-11-25 (stage-4 audit, before run 1; predictions unchanged).* Do **not** run the
+  `install` build: it would overwrite the shared `3.4.2` artifacts in `~/.m2`. Copy the source with
+  `hadoop/stage4-runtime-verification/jingsong/copy-source.sh <run>/src` and run
+  `mvn -B -o -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestAclMaxEntriesProbe -DfailIfNoTests=false`
+  in the copy (dependencies from the `3.4.2` artifacts already in `~/.m2`); read surefire counts, not the
+  exit code. The `MAX_ENTRIES` arms (B2b) edit only the copy's `AclTransformation.java:64`, run
+  `-Dtest=TestAclMaxEntriesProbe#u1Sweep`, and restore the line; nothing is installed.
 
 **B2b. Knobs.**
 - Primary (workload-side, since the constant is fixed): `k` = number of named default-user entries in
@@ -152,6 +159,12 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   `MAX_ENTRIES = 16` (rebuild `hadoop-hdfs` only, `mvn -pl hadoop-hdfs-project/hadoop-hdfs install -DskipTests`).
   Shows the acceptance boundary moves with the constant (last accepted `k` = 12). Never edit the
   shared tree.
+- *Amendment 2026-11-25 (stage-4 audit, before run 1).* The constraint knob is **run, not optional**,
+  with three values of the constant: 32 (as shipped), 16 and 8 (audit group A asks for ≥ 3 values).
+  For each patched value `U1` (merge and replace, `k = 1..40`) is run; the rule is the same as for 32:
+  result default size `k + 4`, accepted iff `k + 4 ≤ MAX_ENTRIES`, rejected from `buildAndValidateAcl`
+  for `MAX_ENTRIES − 3 ≤ k ≤ MAX_ENTRIES` and from `ValidatedAclSpec.<init>` for `k > MAX_ENTRIES`.
+  Predictions in B2f (amendment there).
 
 **B2c. Workload.**
 - U1 (pure transformation, no cluster): `existing = [ACCESS USER ALL, ACCESS GROUP READ_EXECUTE,
@@ -172,6 +185,10 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   existing directory `/u3` with a sorted list of 3 access base entries + `default:user::`, 40 named
   default users, `default:group::`, `default:mask::`, `default:other::` (44 default entries), then
   `fsd.writeUnlock()`.
+  *Amendment 2026-11-25 (stage-4 harness writing, before any run; predictions unchanged).* In 3.4.2
+  `FSDirectory.writeLock()`/`writeUnlock()` take no lock; they only assert that the namesystem write lock
+  is held (`FSDirectory.java:271-277`). Take `cluster.getNamesystem().writeLock()` and release it with
+  `writeUnlock()` (`FSNamesystem.java:1815`, `:1825`) instead.
 
 **B2d. Observables and instruments.**
 - U1: on success, `new ScopedAclEntries(result).getDefaultEntries().size()` (and access size); on
@@ -183,6 +200,9 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   `MemoryMXBean.getHeapMemoryUsage().getUsed()` after `System.gc()` ×3 before/after (coarse, supporting
   only).
 - Not directly observable here: real NameNode process heap/RSS and on-disk edits/fsimage (cluster tier).
+- *Amendment 2026-11-25 (stage-4 audit, before run 1; same quantity).* `ReferenceCountMap` has no
+  `size()`; the count of distinct `AclFeature`s is `AclStorage.getUniqueAclFeatures().getUniqueElementsSize()`
+  (`ReferenceCountMap.java:95`). Wherever this file says `getUniqueAclFeatures().size()`, read that method.
 
 **B2e. Procedure.**
 1. Copy and build (B2a).
@@ -214,6 +234,17 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   (coarse, may be lost in noise — supporting only).
 - `MAX_ENTRIES = 16` copy: last accepted `k = 12`, `k = 13` rejected "has 17 default entries".
 - U3: succeeds; `getEntriesSize() = 44` (> 32) — the replay path is unchecked.
+- *Amendment 2026-11-25 (stage-4 audit, before run 1): the constant arms, U1 `k = 1..40`, merge and replace alike.*
+
+  | `MAX_ENTRIES` | last accepted `k` (result size) | first rejected `k`, message, thrown from | first `k` rejected by the spec pre-check |
+  |---|---|---|---|
+  | 32 (shipped) | 28 (32) | 29, "has 33 default entries, which exceeds maximum of 32", `buildAndValidateAcl` | 33, "has 33 default entries", `ValidatedAclSpec.<init>` |
+  | 16 | 12 (16) | 13, "has 17 default entries, which exceeds maximum of 16", `buildAndValidateAcl` | 17, "has 17 default entries", `ValidatedAclSpec.<init>` |
+  | 8 | 4 (8) | 5, "has 9 default entries, which exceeds maximum of 8", `buildAndValidateAcl` | 9, "has 9 default entries", `ValidatedAclSpec.<init>` |
+
+  The ceiling on the stored default size equals the constant in every arm (32 / 16 / 8). The B2g row
+  "`MAX_ENTRIES = 16` copy boundary does not move to 12" applies to each arm with its own boundary
+  (12 at 16, 4 at 8).
 
 **B2g. Readings.**
 
@@ -258,6 +289,12 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   Ports 9000, 9870 (NN HTTP/WebHDFS), 9866/9864/9867 (DN) must be free.
 - Client: `hdfs dfs` for boundary points and `python3` (stdlib `urllib`) as a WebHDFS driver for the
   bulk heap runs.
+- *Amendment 2026-11-25 (stage-4 audit, before run 1; predictions unchanged).* Use the distribution
+  already built from the same source on the node (`/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2`,
+  `environment.md` §3), copied to `$RUN/hadoop`, with `HADOOP_CONF_DIR=$RUN/conf`; JDK 8 to run. The
+  `MAX_ENTRIES = 16` arm (B3b, step 7b) uses a `hadoop-hdfs-3.4.2.jar` packaged offline
+  (`mvn -o -pl hadoop-hdfs-project/hadoop-hdfs package -DskipTests`) in the unit tier's source copy with
+  line 64 edited, swapped into `$RUN/hadoop/share/hadoop/hdfs/` only (never into the base distribution or `~/.m2`).
 
 **B3b. Knobs.**
 - `k` ∈ {0 (dirs only, baseline), 8, 16, 28, 29, 32, 33} named default-user entries per directory,
@@ -266,6 +303,8 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   distribution from the `MAX_ENTRIES = 16` copy (B2b) run with k ∈ {12, 13}; requires NameNode restart
   with that build.
 - `M = 20,000` directories per `k` (enough for a clear heap and fsimage signal, see B3c).
+- *Amendment 2026-11-25 (stage-4 audit, before run 1).* The `MAX_ENTRIES = 16` distribution is **run**
+  (step 7b), not optional, so the cluster tier varies the constant itself (32 and 16) besides `k`.
 
 **B3c. Workload.**
 - Boundary points (CLI, one directory each):
@@ -299,6 +338,12 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   print("parent=%s k=%d M=%d phase=%s codes=%s" % (parent, k, M, phase, dict(codes)))
   if last: print("last error body:", last)
   ```
+- *Amendment 2026-11-25 (stage-4 audit, before run 1; prediction unchanged).* In `acl-same`, use
+  `jj = 32767` (u0..u4 all `rwx`) instead of `jj = 0`. With `jj = 0` the shared ACL is identical to the one
+  already stored on `/acl/k28/d0` (same spec, same 755 base bits from `MKDIRS`), so `UNIQUE_ACL_FEATURES`
+  would reuse that instance and the 28same phase would add 0 `AclFeature`s instead of the predicted +1.
+  32767 > M − 1, so it equals no ACL of the k = 28 phase. The driver line becomes
+  `jj = 32767 if phase == "acl-same" else j`.
 - Arithmetic: stored default ACL per accepted directory = `k + 4` entries ⇒ `int[k+4]` =
   align8(16 + 4(k+4)) bytes: k=8 → 64 B, k=16 → 96 B, k=28 → 144 B. Over M = 20,000: 1.28 MB, 1.92 MB,
   2.88 MB of `[I`; plus k-independent `AclFeature` 24 B, `Feature[1]` 24 B, CHM node 32 B per directory
@@ -325,6 +370,11 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   `hdfs dfs -getfacl` line count.
 - Not observable directly: the retained size of an individual `AclFeature` (histogram aggregates per
   class); per-inode attribution in the fsimage beyond the `oiv` dump.
+- *Amendment 2026-11-25 (stage-4 audit, before run 1; prediction unchanged).* The B3f fsimage relation
+  ("grows … per accepted k") cannot be read from only a baseline and a final image, which differ by every
+  later phase's directories too. After each mkdir phase and each ACL phase (after `du -b`), run the
+  `saveNamespace` sequence and record the newest `fsimage_*` size; Δ fsimage(k) = size after the ACL phase −
+  size after the mkdir phase of the same k. `du -b $RUN/name/current` is taken before that `saveNamespace`.
 
 **B3e. Procedure.**
 1. Build distribution (B3a), write configs, `hdfs namenode -format -nonInteractive`
@@ -343,6 +393,10 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
 7. Optional: restart the NameNode (`hdfs --daemon stop namenode; hdfs --daemon start namenode`) and
    confirm `getfacl /b/k28` still shows 32 default entries (loaded through the unchecked fsimage path,
    A3.7, but values came from checked writes).
+7b. *Amendment 2026-11-25 (stage-4 audit, before run 1).* Stop the NameNode, swap in the `MAX_ENTRIES = 16`
+   jar (B3a amendment), start it, wait for safe mode OFF. `getfacl /b/k28` (written under 32, loaded through
+   the fsimage/edit path); then the B3c CLI boundary points on fresh directories `/b16/k12` and `/b16/k13`.
+   Stop the NameNode and put the original jar back before cleanup.
 8. Cleanup (B4).
 
 **B3f. Predictions.** (Δ = ACL phase minus mkdir phase of the same k; M = 20,000.)
@@ -369,6 +423,10 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
   with "Invalid ACL: ACL has N default entries, which exceeds maximum of 32. Path: /b/k..".
 - The claim is wrong if any accepted directory shows > 32 default entries, any k ≥ 29 request
   returns 200, or a rejected k shows Δ AclFeature > 0 or `OP_SET_ACL` records.
+- *Amendment 2026-11-25 (stage-4 audit, before run 1): step 7b.* On the `MAX_ENTRIES = 16` NameNode:
+  the restart succeeds and `getfacl /b/k28` still lists 32 `default:` lines (the load path does not check,
+  A3.7); `-setfacl` at k = 12 exits 0 with 16 `default:` lines; at k = 13 exits non-zero with
+  "Invalid ACL: ACL has 17 default entries, which exceeds maximum of 16. Path: /b16/k13".
 
 **B3g. Readings.**
 
@@ -382,6 +440,9 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
 | Accepted k=8/16/28 do not move heap or fsimage (positive control did not move) | Instruments not sensitive; claim not confirmed either way |
 | 28same moves +1 AclFeature while 28 moves +M | Confirms the measured object is the per-distinct-ACL feature |
 | Optional MAX_ENTRIES=16 build: k=12 accepted, k=13 rejected | Boundary follows the constant |
+| *(Amendment 2026-11-25)* MAX_ENTRIES=16 build: boundary not at k = 12/13 | The boundary comes from somewhere else; claim about this constant wrong |
+| *(Amendment 2026-11-25)* MAX_ENTRIES=16 restart loads `/b/k28` with 32 default entries | Expected: load-path bypass (A3.7); does not refute the client-path claim |
+| *(Amendment 2026-11-25)* MAX_ENTRIES=16 restart fails or drops `/b/k28`'s ACL on load | A3.7 statement wrong (load path checks) — record it |
 
 **B3h. Controls.**
 - k = 0 directories-only phase gives the baseline heap and fsimage; every heap reading is a difference
@@ -438,4 +499,13 @@ still leaves an `AclFeature` / `OP_SET_ACL` behind.
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-11-25 — stage 4, run 1 on `pc82` (rerun after the owner stop of the first attempt; results `results.md`,
+  frozen file sha256 `000fe14e…`).** Unit **Confirmed** (B2g "Table B2f reproduced"): accepted k ≤ 28 with stored
+  default size `k + 4` ≤ 32 (merge and replace), k = 29–32 refused by the post-check (`buildAndValidateAcl:292`),
+  k ≥ 33 by the spec pre-check (`ValidatedAclSpec.<init>:464`), no `AclFeature` for any refused request; the boundary
+  moved with the constant (16 → 12/13, 8 → 4/5); replay path stored 44 entries (U3). Cluster **Confirmed** (B3g
+  "Table B3f reproduced"): Δ `AclFeature` +20,000 for k = 8/16/28 and 0 for k = 29/32/33 (20,000 × HTTP 403 each);
+  Δ`[I` 1.30/1.94/2.89 MB vs ≤ 17 kB; `OP_SET_ACL` 20,000 per accepted k, 0 per refused k; fsimage +1.04/+1.70/+2.72 MB
+  vs 0; 28same +1 `AclFeature`; a `MAX_ENTRIES = 16` NameNode accepted k = 12 (16 entries), refused k = 13, and loaded
+  the 32-entry `/b/k28` unchanged (load-path bypass, A3.7). Effect: **caps** (per inode and per request; replay/load
+  bypass). Outcome class: **true positive**. No amendment of A or B needed; harness-only fixes are in results §1.2/§3.

@@ -56,6 +56,20 @@
 - Build: `cd $W/hadoop-src && mvn -pl hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core -am install -DskipTests -Dmaven.javadoc.skip=true`.
 - Run: `mvn -pl hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core test -Dtest=TestBackupStoreCap`. Surefire runs with `-Xmx2048m` (`hadoop-project/pom.xml:187`), enough for ≤ 140 MB retained.
 
+> **Amendment A1 (2026-11-25, stage-4 audit, before any reading) — B2a on the stage-4 node.** Node `pc82`
+> (`node1.jason92-326665`, `environment.md`). Run folder
+> `R=/mydata/jingsong-s4/mapreduce.reduce.markreset.buffer.percent-reserve-availableSize-2-run1`; `$W/hadoop-src` is
+> `$R/src`, made with `copy-source.sh $R/src` from the repository's `systems/hadoop/source` (clean, repository HEAD
+> `4619e4a1c`). **No `-am install`** (it would overwrite the shared `~/.m2`, case-notes environment lesson 2): the
+> module's 3.4.2 dependencies are already in `~/.m2`, so the test runs with `mvn -B test -Dtest=TestBackupStoreCap` in
+> the module directory `$R/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core` (nothing is
+> installed). JAVA_HOME = JDK 8. Surefire ignores `-DargLine` (case-notes lesson 1): the heap is set with
+> `-Dmaven-surefire-plugin.argLine="-Xmx2048m -XX:+UseParallelGC"` (the pom's `-Xmx2048m`, `hadoop-project/pom.xml:187`,
+> made explicit, with the JDK 8 default collector named), and the test prints `maxMemory`, the GC bean names and the JVM
+> arguments so this is confirmed from inside the JVM. Local dirs for the store are under `$R/unit-tmp/rep<k>/`. The test
+> is run **twice** (two fresh `mvn` invocations, rep 1 and rep 2) as a determinism control. Harness:
+> `harness/TestBackupStoreCap.java`, `harness/unit-run.sh`.
+
 Test core (one call per knob × shape):
 
 ```java
@@ -115,6 +129,30 @@ Record shapes (record size r = key + value + vint(key) + vint(value), `BackupSto
 3. Collect `CAP` lines from `target/surefire-reports/org.apache.hadoop.mapred.TestBackupStoreCap-output.txt`.
 4. Delete `$W/hadoop-src/.../target/test-dir/bscap-*`.
 
+> **Amendment A2 (2026-11-25, stage-4 audit, before any reading) — B2d/B2e instrument details.**
+> (i) The 12 knob × shape runs and the percent run are made by **one** `@Test` method in a fixed order (sizes 0, 4, 16,
+> 64 MiB, each with small, half, large; then the percent run), each in its own local dir that is deleted after it is read;
+> a failed `count` is collected and asserted at the end, so one arm cannot stop the others. Each arm prints one
+> `BSCAP,<label>,…` line (the `CAP` line of B2d, with the fields below).
+> (ii) **Warm-up:** an arm labelled `WARMUP` (4 MiB, small shape, 20,000 records) runs first and is excluded from every
+> comparison; it loads the classes before the first `heapDelta` baseline (case-notes method lesson 1).
+> (iii) **Direct evidence for line 611 (added; B2d named only the spill).** Before each `write`, while the file cache is
+> inactive, the test reads `BackupRamManager.availableSize`; for the one record whose `write` activates the file cache, it
+> reads `availableSize` right after the call. The refusal at `:611` returns before `availableSize` changes (`:611-614`),
+> so this is the operand the check compared: `refusalIdx` (index of the first record not held in memory), `refusalAvail`,
+> and `minSize` = r + 18 (`:446-448`). A refusal by `:611` means `refusalAvail < minSize`.
+> (iv) **BackupStore DEBUG capture.** The test sets logger `org.apache.hadoop.mapred.BackupStore` to DEBUG and attaches a
+> capturing appender; a filter on the root logger's appenders drops BackupStore DEBUG events from the console (the
+> per-record `WRITE TO MEM/DISK` lines would flood it). The appender counts `Reserving:` (`:606`), `Unreserving:`
+> (`:622`) and `Created a new mem block` (`:412`) lines and prints every `No space available. Available: X MinSize: Y`
+> line — the only output of the true branch of `:611` (`:612-613`) — as `BSDBG,<label>,<message>`. INFO lines
+> (`Created a new BackupStore …`, `Created file: …`) still reach the console.
+> (v) **In-memory records** = records served from in-memory segments while iterating after `reset()` (`inMemRecs`,
+> exact); `memSegLen` is printed too. `disk` = bytes of `backup_*.out` (no `.crc`). `retained` is taken after `reset()`
+> (the last block is then a segment, or `dataOut` is null after a refusal; `doutNull` is printed).
+> (vi) Step 3 collects `BSCAP`/`BSDBG` lines from `target/surefire-reports/…TestBackupStoreCap-output.txt`
+> (`maven.test.redirectTestOutputToFile`) into `logs/unit/rep<k>/`.
+
 **B2f. Predictions.** (Exact from the code arithmetic; `heapDelta` ≈ `retained` ± 4 MB; `count` = n in every run.)
 
 | size | shape | in-mem records | retained (B) | accounted (B) | retained / size | disk ≈ (B) |
@@ -133,6 +171,31 @@ Record shapes (record size r = key + value + vint(key) + vint(value), `BackupSto
 Disk files also carry a few bytes of IFile EOF/checksum. Percent run (small shape): `retained` ≈ maxSize × 1.001, `accounted` ≤ maxSize, where maxSize = ⌊0.03125 × maxMemory⌋ as logged.
 Relations: `accounted ≤ maxSize` always; `retained` monotone in size and independent of n once n×r > 2×size.
 
+> **Amendment A3 (2026-11-25, stage-4 audit, before any reading) — the arithmetic checked, and the line-611 operands
+> predicted.** A source-only model of `BackupStore.java:304-314, 380-516, 585-629` (`harness/sim611.py`, written in this
+> audit and never fed with readings) reproduces **every** in-memory, retained and accounted cell of the table above, and the
+> disk column as (n − in-memory) × r + 6 (IFile EOF 2 B + checksum 4 B). It also gives the operands of the one refusal by
+> `:611` in each arm (`refusalIdx` = in-memory records; `refusalAvail` < `minSize`):
+>
+> | size | small (minSize 1,045) | half (minSize 524,318) | large (minSize 2,000,027) |
+> |---|---|---|---|
+> | 0 | 0 at record 0 | 0 at record 0 | 0 at record 0 |
+> | 4 MiB | 973 at record 4,083 | 524,078 at record 7 | 194,250 at record 2 |
+> | 16 MiB | 865 at record 16,335 | 523,358 at record 31 | 777,000 at record 8 |
+> | 64 MiB | 433 at record 65,343 | 520,478 at record 127 | 1,107,973 at record 33 |
+>
+> Exactly one `No space available. Available: <refusalAvail> MinSize: <minSize>` line per arm. At size 0 the first block
+> is refused by `:601` inside `reinitialize()` (`reserve(0, 0)`: `:611` false, `:601` true, no log line), and the first
+> record by `:611` (`Available: 0`). Informative (not required): `Reserving:` lines = 0 / 5, 7, 3 / 17, 31, 9 / 65, 127, 34
+> blocks for the rows above. The percent-run cells are `sim611.py <maxSize> 1027 131072` for the logged maxSize.
+
+> **Amendment A4 (2026-11-25, stage-4 audit, before any reading) — B2f made decidable.** "Match the table" means:
+> in-memory records, retained and accounted **equal** to the cells; disk within ± 64 B of (n − in-memory) × r + 6;
+> `count` = n and every value length as written; `heapDelta` within ± 4,194,304 B of `retained`. Percent run: logged
+> maxSize = `(int) min(maxMemory × 0.03125f, Integer.MAX_VALUE)` (the float product of `BackupStore.java:102-103`, printed as
+> `expFloat`), and in-memory records, retained, accounted, disk and the refusal operands equal `sim611.py` for that
+> maxSize (B2f's "≈ maxSize × 1.001" is that value). Rep 2 must equal rep 1 in every exact column.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -144,6 +207,28 @@ Relations: `accounted ≤ maxSize` always; `retained` monotone in size and indep
 | accounted > maxSize | Accounting broken; claim refuted as stated |
 | count ≠ n | Run invalid (data loss); not a cap result |
 | size 0 shows retained > 0 | Default does not disable the cache; A3 step 8 wrong |
+
+> **Amendment A5 (2026-11-25, stage-4 audit, before any reading) — what row 1 needs, and the rows that were missing.**
+> **Row 1 ("retained and in-memory records match the table; disk > 0 …") needs, in both reps:** every cell matched as in
+> A4 for all 12 arms and the percent run; disk > 0 in every arm (all arms overflow, size 0 included); the line-611
+> evidence of A2 (iii) in every arm — `refusalIdx` and `refusalAvail` as in A3's table (percent run: as `sim611.py`), so
+> `refusalAvail < minSize`; and, where the DEBUG capture works (at least one `Reserving:`, `Unreserving:` or
+> `Created a new mem block` line captured in the rep), exactly one `No space available` line per arm with
+> `Available` = `refusalAvail` and `MinSize` = `minSize`. Added rows:
+>
+> | Observation | Meaning |
+> |---|---|
+> | Cells differ from B2f, but B1's relations hold in every arm (small: \|retained − size\| ≤ 1 MiB; half: 1.7 ≤ retained/size ≤ 2.0; large: retained ≤ size; accounted ≤ maxSize; disk > 0; retained 0 at size 0; refusal operands with refusalAvail < minSize) | Claim B1 holds (caps), but the A3 arithmetic is wrong: Confirmed, with the trace miss sent to stage 3 |
+> | The first record sent to disk was refused with `refusalAvail ≥ minSize`, or no `No space available` line while other BackupStore DEBUG lines were captured | The spill is not caused by line 611 (another path refuses): Not confirmed for this check |
+> | No BackupStore DEBUG line of any kind captured in a rep | Instrument gap (log capture); the line-611 evidence rests on the refusal operands alone; recorded, row 1 not blocked |
+> | `heapDelta` > retained + 4 MiB in an arm with size > 0 | The store holds heap outside the counted arrays: Not confirmed (real heap not shown to follow the knob) |
+> | `heapDelta` < retained − 4 MiB in an arm | Heap-baseline artefact: if it is in one arm of one rep and the same arm is within tolerance in the other rep, row 1 stands and the artefact is recorded; otherwise Not confirmed |
+> | Rep 2 differs from rep 1 in an exact column | Non-deterministic: Not confirmed |
+> | Percent run: logged maxSize ≠ `expFloat` | Knob wiring differs from the trace: Not confirmed |
+> | Half shape: 1.01 < retained/size < 1.7 | Part of the tail is not retained: cap holds; B1's ≈ 2× statement fails: Not confirmed as stated (effect: caps) |
+>
+> B2g row 2 (half ≤ 1.01×) keeps its filed meaning; its verdict label is the same as the last added row (Not confirmed as
+> stated; effect caps). Any reading that fits no row is "Not confirmed (no matching row)".
 
 **B2h. Controls.** Size 0 (no cache) vs. non-zero sizes on the same workload isolates the knob. The large shape (no tail gap) shows the 2× effect comes from tails, not from measurement. `heapDelta` cross-checks the reflection sum against the JVM's own heap figure. `count = n` rules out records being dropped instead of spilled.
 
@@ -160,6 +245,16 @@ Relations: `accounted ≤ maxSize` always; `retained` monotone in size and indep
   - Mapper (`Mapper<LongWritable,Text,IntWritable,BytesWritable>`): in `cleanup()` emits `markcap.n` records `(IntWritable(0), BytesWritable(new byte[markcap.vlen]))`. Raw value length = vlen + 4 (`BytesWritable.java:192-195`), key raw length 4.
   - Reducer (`Reducer<IntWritable,BytesWritable,IntWritable,LongWritable>`): `pause("A")`; `MarkableIterator it = new MarkableIterator(values.iterator()); it.mark();` iterate all (c1); `pause("B")`; `it.reset(); pause("C")`; iterate all (c2); write `(key, c1*1_000_000 + c2)`. `pause(tag)` prints `MARKCAP-PAUSE-<tag>` to stderr, then sleeps `markcap.pause.ms` (default 60000) calling `context.progress()`.
   - Input: one HDFS file with one line (one map task).
+
+> **Amendment A6 (2026-11-25, stage-4 audit, before any reading) — B3a on the stage-4 node.** Node `pc82`, run folder
+> `$R` (A1). No `mvn package -Pdist` on the copied tree: the case changes no source, so `$HADOOP_HOME=$R/hadoop` is a
+> `cp -a` of the node's built 3.4.2 distribution (`environment.md` §4; same build). `hadoop-env.sh` adds `JAVA_HOME` (JDK 8),
+> `HADOOP_PID_DIR=$R/pids`, `HADOOP_LOG_DIR=$R/logs/daemons`, `HADOOP_HEAPSIZE_MAX=1g`; `HADOOP_CONF_DIR=$R/conf` (a
+> `cp -r` of `etc/hadoop` with the B3a settings, `hadoop.tmp.dir=$R/tmp`). Log aggregation stays off (default), so
+> container logs are read from `$R/nm-logs/<app>/<container>/`. `markcap.jar` is compiled from `harness/MarkCap.java` with
+> JDK 8 `javac -cp $(hadoop classpath)`; `MarkCap` implements `Tool` so `-D` options are parsed. The fixed job settings
+> of B3b are passed on every job exactly as written (reduce `-Xmx1536m`; the JDK 8 default collector, ParallelGC on these
+> nodes, is confirmed from inside the task, A7).
 
 **B3b. Knobs.** Per job on the command line (no restart): `-D mapreduce.reduce.markreset.buffer.size=<S>` or `-D mapreduce.reduce.markreset.buffer.percent=<p>`.
 
@@ -187,11 +282,36 @@ Fixed job settings: `-D mapreduce.job.reduces=1 -D mapreduce.reduce.memory.mb=20
 - Pause detection: poll `$R/nm-logs/.../stderr` for `MARKCAP-PAUSE-<tag>`.
 Not observable directly: which arrays belong to the cache (inferred by the A→B delta).
 
+> **Amendment A7 (2026-11-25, stage-4 audit, before any reading) — B3d instruments.** (i) `BackupStore` logs under
+> `org.apache.hadoop.mapred`, so R1 (`Created a new BackupStore with a memory of`) and `Created file: output/backup_0_0.out`
+> are in the reducer container's `syslog`; `syslog.shuffle` is copied too (case-notes lesson 10). Both are read from
+> `$R/nm-logs/` (A6), not with `yarn logs`. (ii) JDK 8 `jcmd`/`jstat`; the reduce JVM is the `YarnChild` whose arguments
+> hold the container id of the stderr that printed the pause tag. (iii) Disk is read at pause C (writer closed by
+> `reset()`) **and** after the job; the B3f "disk at C" reading is the pause-C size of `backup_*.out` (no `.crc`). (iv)
+> Clocks: node shell MST, daemon and container log lines UTC (case-notes lesson 9). (v) **Added to the job (instrument
+> only; BackupStore unchanged):** the reducer prints `MARKCAP-INSTR maxMemory=… gc=…` at setup; `MARKCAP-HEAP-<tag>
+> used=…` (heap used after `System.gc()`) at each pause (informative only); and, with the same DEBUG capture as A2 (iv),
+> one `MARKCAP-DBG611 No space available. Available: X MinSize: Y` line per true branch of `:611`, and the
+> `Reserving:`/`Unreserving:` counts in `MARKCAP-RESULT`. Predicted `:611` operands (A3 model with the first record
+> copied through `getOutputStream`, same r): C0 Available 0 MinSize 1,045; C1 433 / 1,045; C2 520,478 / 524,318; C3
+> 523,358 / 524,318; C4 from `sim611.py <M> 1027 131072`; C5 none. (vi) Δ = `[B` total bytes of the class histogram at
+> pause B minus the one at pause A of the same run.
+
 **B3e. Procedure.**
 1. Build distribution, write configs (B3a), `hdfs namenode -format`, `start-dfs.sh`, `start-yarn.sh`; `hdfs dfs -mkdir -p /markcap/in && echo x | hdfs dfs -put - /markcap/in/one.txt`.
 2. For each run C0–C5: launch the job in the background; when `MARKCAP-PAUSE-A` appears, take histogram + jstat; same at B; at C also run the `find` for disk; after completion, record `maxSize` from syslog and check the output count. `hdfs dfs -rm -r /markcap/out-<run>` afterwards.
 3. Wait for the app's local dirs to clear (or remove `$R/nm-local/usercache/*/appcache/*` after the run) before the next run.
 4. Cleanup (B4).
+
+> **Amendment A8 (2026-11-25, stage-4 audit, before any reading) — B3e start and stop.** SSH to `localhost` fails on the
+> nodes (case-notes lesson 13), so step 1 is `hdfs namenode -format -nonInteractive`, then `hdfs --daemon start namenode`,
+> `hdfs --daemon start datanode`, `yarn --daemon start resourcemanager`, `yarn --daemon start nodemanager` from
+> `$R/hadoop` with `HADOOP_CONF_DIR=$R/conf`, then `hdfs dfsadmin -safemode wait`. Step 2 is scripted
+> (`harness/cluster-run.sh`): it polls the reducer's `stderr` for each pause tag and samples within the pause; runs in the
+> order C0, C1, C2, C3, C4, C5; after each run it copies the app's container logs and removes the app's
+> `$R/nm-local/usercache/<user>/appcache/<app>` once read (step 3). Step 4 / B4: each daemon is stopped with
+> `--daemon stop`; `ps -u <user>` (not `jps` alone) must list no Java process with `$R` in its arguments; bulk data
+> (`src`, `hadoop`, `nn`, `dn`, `tmp`, `nm-local`, `nm-logs`, `job`) is deleted, small logs are kept.
 
 **B3f. Predictions.** (Δ = `[B`(B) − `[B`(A), ± 8 MB for IFile/merge buffers and GC timing.)
 
@@ -216,6 +336,36 @@ Relations: Δ(C1) ≈ Δ(C5)+36 MB only up to S, i.e. C1 stops at ≈ S although
 | Δ(C2) ≈ 67 MB (≈ S) | Cap tighter than traced; positive stands, tail-retention analysis wrong |
 | Δ(C5) not ≈ 30.8 MB | Instrument does not see the cache; reading of C1–C4 not valid |
 | Reduce OOM or output count wrong | Run invalid; rerun with larger -Xmx |
+
+> **Amendment A9 (2026-11-25, stage-4 audit, before any reading) — B3f/B3g made decidable.**
+> - "**± 8 MB**" means \|Δ − cell\| ≤ 8,000,000 B, with cells C0 0; C1 67,200,000; C2 133,200,000; C3 32,500,000; C4
+>   1.001 × M; C5 30,800,000. (The A3 model gives C1 67,174,016, C2 133,165,372, C3 32,504,956, C5 31,457,280 — C5 counts
+>   the open 30th block as a whole 1 MiB array — each inside its cell's tolerance, so the cells stand.)
+> - **maxSize (R1):** C1, C2, C5 = 67,108,864; C3 = 16,777,216; C0 = 0, exactly. C4 = `(int)(maxMemory × 0.0625f)` with
+>   maxMemory from `MARKCAP-INSTR`; B3f's "≈ 85–96 MB" is informative.
+> - **Disk at C:** \|disk − D\| ≤ 1,048,576 B with D = (n − in-memory) × r + 6 from the model: C0 134,610,950; C1
+>   67,503,689; C2 90,703,906; C3 141,036,706; C4 from `sim611.py`; C5 no `backup_*.out` at all.
+> - **Row 1 ("Δ follows the table …") needs, for all six runs:** maxSize as above; Δ within ± 8 MB of its cell; disk as
+>   above; `Created file: output/backup_0_0.out` in the syslog of C0–C4 and not in C5; output value = n × 1,000,001; and
+>   the line-611 evidence of A7 (v): exactly one `MARKCAP-DBG611` line in each of C0–C4 with the predicted Available and
+>   MinSize, none in C5. If a run captured no BackupStore DEBUG output at all (no `DBG611`, `dbgReserving` = 0 and
+>   `dbgUnreserving` = 0), that is an instrument gap: recorded, and row 1 then rests on the spill evidence for that run.
+>   The relations (Δ(C2)/Δ(C3) ≈ 4.1, Δ(C1) ≈ Δ(C5) + 36 MB) are informative; the per-run cells decide.
+> - **Added rows:**
+>
+> | Observation | Meaning |
+> |---|---|
+> | 75,000,000 < Δ(C2) < 125,200,000 | Overshoot smaller than traced but larger than S: cap holds; Not confirmed as stated (effect: caps) |
+> | Δ(C2) ≤ 75,000,000 | B3g row 4 ("≈ 67 MB (≈ S)"): Not confirmed as stated (effect: caps), as in A5 |
+> | Δ(C1) ≥ 120,000,000, or no `backup_*.out` in C0–C4 | B3g row 2: refuted |
+> | \|Δ(C1) − Δ(C0)\| < 8,000,000 | B3g row 3: refuted |
+> | Δ(C5) outside 30.8 MB ± 8 MB, or a spill file in C5 | B3g row 5 (instrument does not see the cache, or C5 is not the no-spill control): Not confirmed |
+> | A `MARKCAP-DBG611` line with Available ≥ MinSize, or none in a run of C0–C4 whose other BackupStore DEBUG lines were captured | The spill is not caused by line 611: Not confirmed for this check |
+> | C4's maxSize ≠ `(int)(maxMemory × 0.0625f)` | Knob wiring differs from the trace: Not confirmed |
+> | Any other reading out of tolerance (e.g. disk, one Δ) | Not confirmed (no matching row) |
+>
+> `[B` at pause A and the `syslog.shuffle` / `syslog` merge lines are recorded to show the shuffle's map output is no longer
+> held in memory at the samples (B3h).
 
 **B3h. Controls.** C0 (budget 0) is the same workload with no cache; C5 is a positive control showing the instrument sees cache growth (Δ follows group size when the group fits); C1 vs. C5 shows the stop is due to the budget, not the workload. Single reducer and single key avoid mixing several `BackupStore`s; baseline A is taken inside the same reduce call after shuffle buffers are released.
 
@@ -251,4 +401,19 @@ Relations: Δ(C1) ≈ Δ(C5)+36 MB only up to S, i.e. C1 stops at ≈ S although
 
 ## D. Stage-4 feedback
 
-none yet
+Audit amendments A1–A9 above (2026-11-25, before any reading; frozen sha256 `dbb2814d…99da7a3`).
+
+- **D1 (2026-11-25, stage-4 run 1 on `pc82`; results `results/mapreduce.reduce.markreset.buffer.percent-reserve-availableSize-2--autonomous.md`).**
+  Unit **Confirmed — caps** (B2g row 1): every B2f cell exact in two reps; every spill started by a `:611` refusal
+  (`No space available. Available: X MinSize: Y`, X as A3); 64 MiB with half-block records holds 133,165,372 B
+  (1.984 × size) while the budget accounts 66,588,386 B. Cluster **Not confirmed** under A9's frozen row "C4's maxSize ≠
+  (int)(maxMemory × 0.0625f)": R1 96,239,616 vs 89,489,408 from the `maxMemory()` printed at reducer setup; every other
+  row-1 requirement met (Δ 67.2 / 133.2 / 32.5 / 96.4 / 31.5 MB for C1–C5, C0 ≈ 0; disk byte-exact; `:611` lines as
+  predicted). Outcome class **weak true positive** (true positive if the C4 miss is accepted as an instrument-timing
+  artefact — open call in the results file §8).
+- **D2 (feedback to stage 3).** (i) B1 and A3 step 6 hold as traced; the ≈ 2× overshoot needs no adversarial mix —
+  uniform values of 512–1024 KiB raw size suffice. (ii) The percent knob is evaluated against `Runtime.maxMemory()` at
+  `BackupStore` construction, which under ParallelGC is Xmx minus the *current* survivor capacity and can grow during
+  the task (here 1,431,830,528 → 1,539,833,856 B at `-Xmx1536m`); a design that predicts maxSize from `maxMemory()`
+  should read it at `mark()` (or from the R1 log line), not at task setup. (iii) `:601` refuses only the first block at
+  maxSize 0 inside `reinitialize()`; every refusal of a record is `:611`.

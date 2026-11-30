@@ -1,0 +1,144 @@
+Warning: ignoring deprecated parameter: native
+Warning: ignoring deprecated parameter: cql3
+******************** Stress Settings ********************
+Command:
+  Type: write
+  Count: -1
+  Duration: 15 SECONDS
+  No Warmup: false
+  Consistency Level: ONE
+  Target Uncertainty: not applicable
+  Key Size (bytes): 10
+  Counter Increment Distibution: add=fixed(1)
+Rate:
+  Auto: false
+  Thread Count: 32
+  OpsPer Sec: 5000
+Population:
+  Sequence: 1..100000
+  Order: ARBITRARY
+  Wrap: true
+Insert:
+  Revisits: Uniform:  min=1,max=1000000
+  Visits: Fixed:  key=1
+  Row Population Ratio: Ratio: divisor=1.000000;delegate=Fixed:  key=1
+  Batch Type: not batching
+Columns:
+  Max Columns Per Key: 1
+  Column Names: [C0]
+  Comparator: AsciiType
+  Timestamp: null
+  Variable Column Count: false
+  Slice: false
+  Size Distribution: Fixed:  key=2048
+  Count Distribution: Fixed:  key=1
+Errors:
+  Ignore: false
+  Tries: 10
+Log:
+  No Summary: false
+  No Settings: false
+  File: null
+  Interval Millis: 1000
+  Level: NORMAL
+Mode:
+  API: JAVA_DRIVER_NATIVE
+  Connection Style: CQL_PREPARED
+  Protocol Version: V5
+  Username: null
+  Password: null
+  Auth Provide Class: null
+  Max Pending Per Connection: 128
+  Connections Per Host: 8
+  Compression: NONE
+Node:
+  Nodes: [127.0.0.1]
+  Is White List: false
+  Datacenter: null
+Schema:
+  Keyspace: keyspace1
+  Replication Strategy: org.apache.cassandra.locator.SimpleStrategy
+  Replication Strategy Options: {replication_factor=1}
+  Table Compression: null
+  Table Compaction Strategy: null
+  Table Compaction Strategy Options: {}
+Transport:
+  Truststore: null
+  Truststore Password: null
+  Keystore: null
+  Keystore Password: null
+  SSL Protocol: TLS
+  SSL Algorithm: null
+  SSL Ciphers: null
+Port:
+  Native Port: 9042
+  JMX Port: 7199
+JMX:
+  Username: null
+  Password: *not set*
+Graph:
+  File: null
+  Revision: unknown
+  Title: null
+  Operation: WRITE
+TokenRange:
+  Wrap: false
+  Split Factor: 1
+Credentials file:
+  File: *not set*
+  CQL username: *not set*
+  CQL password: *not set*
+  JMX username: *not set*
+  JMX password: *not set*
+  Transport truststore password: *not set*
+  Transport keystore password: *not set*
+Reporting:
+  Output frequency: 1s
+  Header frequency: *not set*
+
+Connected to cluster: s4-maxlogsize, max pending requests per connection 128, max connections per host 8
+Datacenter: datacenter1; Host: /127.0.0.1:9042; Rack: rack1
+Created keyspaces. Sleeping 1s for propagation.
+Sleeping 2s...
+Warming up WRITE with 50000 iterations...
+WARN  14:13:15,200 Query 'com.datastax.driver.core.Statement$1@2acc9452;' generated server side warning(s): `USE <keyspace>` with prepared statements is considered to be an anti-pattern due to ambiguity in non-qualified table names. Please consider removing instances of `Session#setKeyspace(<keyspace>)`, `Session#execute("USE <keyspace>")` and `cluster.newSession(<keyspace>)` from your code, and always use fully qualified table names (e.g. <keyspace>.<table>). Keyspace used: keyspace1, statement keyspace: keyspace1, statement id: b58a0d45c964315342e7c9b15dfab0f6
+Running WRITE with 32 threads 15 seconds
+type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .95,     .99,    .999,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+total,                                                  3953,    3953,    3953,    3953,    31.2,    31.2,    42.1,    50.7,    67.5,    81.4,    1.0,  0.00000,      0,      0,       0,       0,       0,       0
+total,                                                  8921,    4968,    4968,    4968,    43.4,    43.8,    57.8,    66.1,    82.2,    96.0,    2.0,  0.08604,      0,      0,       0,       0,       0,       0
+total,                                                 13961,    5040,    5040,    5040,    29.3,    28.0,    40.0,    51.9,    87.9,    94.4,    3.0,  0.06530,      0,      0,       0,       0,       0,       0
+total,                                                 19063,    5102,    5102,    5102,    48.4,    50.5,    72.8,    82.2,   100.7,   112.7,    4.0,  0.05406,      0,      0,       0,       0,       0,       0
+total,                                                 24076,    5013,    5013,    5013,     5.3,     4.3,    12.4,    20.0,    33.8,    40.5,    5.0,  0.04338,      0,      0,       0,       0,       0,       0
+total,                                                 29074,    4998,    4998,    4998,     5.0,     3.9,    12.1,    20.4,    36.1,    56.3,    6.0,  0.03613,      0,      0,       0,       0,       0,       0
+total,                                                 34072,    4998,    4998,    4998,    11.7,     6.9,    33.3,    45.2,    74.0,    87.6,    7.0,  0.03122,      0,      0,       0,       0,       0,       0
+total,                                                 38521,    4449,    4449,    4449,    83.8,   119.4,   161.6,   167.6,   178.8,   189.5,    8.0,  0.02750,      0,      1,     139,     139,       0,    1800
+total,                                                 43812,    5291,    5291,    5291,    96.6,    99.0,   118.4,   129.9,   149.3,   163.2,    9.0,  0.03071,      0,      0,       0,       0,       0,       0
+total,                                                 49073,    5261,    5261,    5261,    13.4,     5.7,    51.2,    58.8,    73.1,    81.2,   10.0,  0.02795,      0,      0,       0,       0,       0,       0
+total,                                                 54073,    5000,    5000,    5000,     3.5,     2.4,     9.9,    16.3,    27.4,    36.5,   11.0,  0.02590,      0,      0,       0,       0,       0,       0
+total,                                                 59083,    5010,    5010,    5010,     3.0,     2.3,     7.5,    13.7,    25.9,    30.6,   12.0,  0.02417,      0,      0,       0,       0,       0,       0
+total,                                                 64085,    5002,    5002,    5002,     3.0,     2.1,     7.4,    13.8,    32.4,    37.5,   13.0,  0.02259,      0,      0,       0,       0,       0,       0
+total,                                                 69084,    4999,    4999,    4999,     3.0,     2.2,     7.1,    13.7,    24.8,    36.8,   14.0,  0.02120,      0,      0,       0,       0,       0,       0
+total,                                                 74084,    5000,    5000,    5000,     2.9,     2.4,     6.1,     9.7,    18.9,    26.0,   15.0,  0.02008,      0,      0,       0,       0,       0,       0
+total,                                                 75023,    4495,    4495,    4495,     3.3,     2.2,     8.7,    21.1,    31.3,    31.3,   15.2,  0.01887,      0,      0,       0,       0,       0,       0
+
+
+Results:
+Op rate                   :    4,933 op/s  [WRITE: 4,933 op/s]
+Partition rate            :    4,933 pk/s  [WRITE: 4,933 pk/s]
+Row rate                  :    4,933 row/s [WRITE: 4,933 row/s]
+Latency mean              :   25.0 ms [WRITE: 25.0 ms]
+Latency median            :    6.0 ms [WRITE: 6.0 ms]
+Latency 95th percentile   :  111.0 ms [WRITE: 111.0 ms]
+Latency 99th percentile   :  154.4 ms [WRITE: 154.4 ms]
+Latency 99.9th percentile :  165.3 ms [WRITE: 165.3 ms]
+Latency max               :  189.5 ms [WRITE: 189.5 ms]
+Total partitions          :     75,023 [WRITE: 75,023]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 1
+Total GC memory           : 1.757 GiB
+Total GC time             :    0.1 seconds
+Avg GC time               :  139.0 ms
+StdDev GC time            :    0.0 ms
+Total operation time      : 00:00:15
+
+END

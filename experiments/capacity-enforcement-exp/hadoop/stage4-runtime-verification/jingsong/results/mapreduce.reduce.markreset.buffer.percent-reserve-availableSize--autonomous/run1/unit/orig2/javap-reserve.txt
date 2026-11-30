@@ -1,0 +1,35 @@
+  int reserve(int);
+    Code:
+       0: aload_0
+       1: getfield      #2                  // Field availableSize:I
+       4: ifne          9
+       7: iconst_0
+       8: ireturn
+       9: iload_1
+      10: aload_0
+      11: getfield      #2                  // Field availableSize:I
+      14: invokestatic  #7                  // Method java/lang/Math.min:(II)I
+      17: istore_2
+      18: aload_0
+      19: dup
+      20: getfield      #2                  // Field availableSize:I
+      23: iload_2
+      24: isub
+      25: putfield      #2                  // Field availableSize:I
+      28: invokestatic  #4                  // Method org/apache/hadoop/mapred/BackupStore.access$400:()Lorg/slf4j/Logger;
+      31: new           #8                  // class java/lang/StringBuilder
+      34: dup
+      35: invokespecial #9                  // Method java/lang/StringBuilder."<init>":()V
+      38: ldc           #10                 // String Reserving:
+      40: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      43: iload_2
+      44: invokevirtual #12                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      47: ldc           #13                 // String  Requested:
+      49: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      52: iload_1
+      53: invokevirtual #12                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      56: invokevirtual #14                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      59: invokeinterface #15,  2           // InterfaceMethod org/slf4j/Logger.debug:(Ljava/lang/String;)V
+      64: iload_2
+      65: ireturn
+

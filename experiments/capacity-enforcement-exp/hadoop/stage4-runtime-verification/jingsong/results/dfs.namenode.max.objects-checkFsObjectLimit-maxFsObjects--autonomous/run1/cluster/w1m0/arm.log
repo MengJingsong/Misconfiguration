@@ -1,0 +1,87 @@
+=== cluster-arm.sh w1m0 setup start 2026-11-25 14:27:32 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=0 W=1 ports 4020/4070/4066/4064/4067/4068
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w1m0/hadoop  [2026-11-25 14:27:32 MST]
+  rc=0
++ ss -ltn ( sport = :4020 or sport = :4070 or sport = :4066 or sport = :4064 or sport = :4067 or sport = :4068 )  [2026-11-25 14:27:33 MST]
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+  rc=0
+2026-11-25 21:27:35,461 INFO common.Storage: Storage directory /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w1m0/nn has been successfully formatted.
+=== cluster-arm.sh w1m0 setup end 2026-11-25 14:27:35 MST
+=== cluster-arm.sh w1m0 run start 2026-11-25 14:32:20 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=0 W=1 ports 4020/4070/4066/4064/4067/4068
++ hdfs --daemon start namenode  [2026-11-25 14:32:20 MST]
+  rc=0
++ hdfs --daemon start datanode  [2026-11-25 14:32:22 MST]
+  rc=0
++ hdfs --daemon start secondarynamenode  [2026-11-25 14:32:24 MST]
+  rc=0
+1086932 SecondaryNameNode
+1087288 SecondaryNameNode
+1087833 DataNode
+1086585 DataNode
+1087899 SecondaryNameNode
+1086525 NameNode
+1087582 SecondaryNameNode
+1087204 DataNode
+1087142 NameNode
+1086855 DataNode
+1087528 DataNode
+1086794 NameNode
+1086411 NameNode
+1087471 NameNode
+  (jps lists every arm's daemons; this arm's pids: 1086585 1086411 1086932 )
++ timeout 300 hdfs dfsadmin -safemode wait  [2026-11-25 14:32:31 MST]
+2026-11-25 21:32:33,596 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+  rc=0
+  NN pid 1086411: -Xms1g -Xmx1g -XX:+UseParallelGC 
+JMX arm=w1m0 label=start ts=2026-11-25 14:32:36 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0
+HEAP arm=w1m0 label=base-a ts=2026-11-25 14:32:37 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=6683,5562168 BlockInfoContiguous=0,0 histTotal=239302,31347824 U_KB=28661.9 OU=27866.0 EU=795.9 S0U=0.0 S1U=0.0 FGC=4
+HEAP arm=w1m0 label=base-b ts=2026-11-25 14:33:08 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=5324,2844232 BlockInfoContiguous=0,0 histTotal=236310,28565392 U_KB=28676.2 OU=27885.9 EU=790.3 S0U=0.0 S1U=0.0 FGC=6
+HEAP arm=w1m0 label=base-c ts=2026-11-25 14:33:38 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=5709,3776968 BlockInfoContiguous=0,0 histTotal=241800,29795976 U_KB=31039.5 OU=28151.9 EU=2887.6 S0U=0.0 S1U=0.0 FGC=8
++ hdfs dfs -mkdir -p /w/d000 /w/d001 /w/d002 /w/d003 /w/d004 /w/d005 /w/d006 /w/d007 /w/d008 /w/d009 /w/d010 /w/d011 /w/d012 /w/d013 /w/d014 /w/d015 /w/d016 /w/d017 /w/d018 /w/d019 /w/d020 /w/d021 /w/d022 /w/d023 /w/d024 /w/d025 /w/d026 /w/d027 /w/d028 /w/d029 /w/d030 /w/d031 /w/d032 /w/d033 /w/d034 /w/d035 /w/d036 /w/d037 /w/d038 /w/d039 /w/d040 /w/d041 /w/d042 /w/d043 /w/d044 /w/d045 /w/d046 /w/d047 /w/d048 /w/d049 /w/d050 /w/d051 /w/d052 /w/d053 /w/d054 /w/d055 /w/d056 /w/d057 /w/d058 /w/d059 /w/d060 /w/d061 /w/d062 /w/d063 /w/d064 /w/d065 /w/d066 /w/d067 /w/d068 /w/d069 /w/d070 /w/d071 /w/d072 /w/d073 /w/d074 /w/d075 /w/d076 /w/d077 /w/d078 /w/d079 /w/d080 /w/d081 /w/d082 /w/d083 /w/d084 /w/d085 /w/d086 /w/d087 /w/d088 /w/d089 /w/d090 /w/d091 /w/d092 /w/d093 /w/d094 /w/d095 /w/d096 /w/d097 /w/d098 /w/d099 /w/d100 /w/d101 /w/d102 /w/d103 /w/d104 /w/d105 /w/d106 /w/d107 /w/d108 /w/d109 /w/d110 /w/d111 /w/d112 /w/d113 /w/d114 /w/d115 /w/d116 /w/d117 /w/d118 /w/d119 /w/d120 /w/d121 /w/d122 /w/d123 /w/d124 /w/d125 /w/d126 /w/d127 /w/d128 /w/d129 /w/d130 /w/d131 /w/d132 /w/d133 /w/d134 /w/d135 /w/d136 /w/d137 /w/d138 /w/d139 /w/d140 /w/d141 /w/d142 /w/d143 /w/d144 /w/d145 /w/d146 /w/d147 /w/d148 /w/d149 /w/d150 /w/d151 /w/d152 /w/d153 /w/d154 /w/d155 /w/d156 /w/d157 /w/d158 /w/d159 /w/d160 /w/d161 /w/d162 /w/d163 /w/d164 /w/d165 /w/d166 /w/d167 /w/d168 /w/d169 /w/d170 /w/d171 /w/d172 /w/d173 /w/d174 /w/d175 /w/d176 /w/d177 /w/d178 /w/d179 /w/d180 /w/d181 /w/d182 /w/d183 /w/d184 /w/d185 /w/d186 /w/d187 /w/d188 /w/d189 /w/d190 /w/d191 /w/d192 /w/d193 /w/d194 /w/d195 /w/d196 /w/d197 /w/d198 /w/d199 /w/d200 /w/d201 /w/d202 /w/d203 /w/d204 /w/d205 /w/d206 /w/d207 /w/d208 /w/d209 /w/d210 /w/d211 /w/d212 /w/d213 /w/d214 /w/d215 /w/d216 /w/d217 /w/d218 /w/d219 /w/d220 /w/d221 /w/d222 /w/d223 /w/d224 /w/d225 /w/d226 /w/d227 /w/d228 /w/d229 /w/d230 /w/d231 /w/d232 /w/d233 /w/d234 /w/d235 /w/d236 /w/d237 /w/d238 /w/d239 /w/d240 /w/d241 /w/d242 /w/d243 /w/d244 /w/d245 /w/d246 /w/d247 /w/d248 /w/d249 /w/d250 /w/d251 /w/d252 /w/d253 /w/d254 /w/d255 /w/d256 /w/d257 /w/d258 /w/d259 /w/d260 /w/d261 /w/d262 /w/d263 /w/d264 /w/d265 /w/d266 /w/d267 /w/d268 /w/d269 /w/d270 /w/d271 /w/d272 /w/d273 /w/d274 /w/d275 /w/d276 /w/d277 /w/d278 /w/d279 /w/d280 /w/d281 /w/d282 /w/d283 /w/d284 /w/d285 /w/d286 /w/d287 /w/d288 /w/d289 /w/d290 /w/d291 /w/d292 /w/d293 /w/d294 /w/d295 /w/d296 /w/d297 /w/d298 /w/d299  [2026-11-25 14:33:39 MST]
+  rc=0
+JMX arm=w1m0 label=dirs ts=2026-11-25 14:33:42 MST FilesTotal=302 BlocksTotal=0 T=302 MaxObjects=0
+JMX arm=w1m0 label=dir10 ts=2026-11-25 14:34:32 MST FilesTotal=10302 BlocksTotal=0 T=10302 MaxObjects=0
+JMX arm=w1m0 label=dir20 ts=2026-11-25 14:35:20 MST FilesTotal=20302 BlocksTotal=0 T=20302 MaxObjects=0
+JMX arm=w1m0 label=dir30 ts=2026-11-25 14:36:08 MST FilesTotal=30302 BlocksTotal=0 T=30302 MaxObjects=0
+JMX arm=w1m0 label=dir40 ts=2026-11-25 14:36:57 MST FilesTotal=40302 BlocksTotal=0 T=40302 MaxObjects=0
+JMX arm=w1m0 label=dir50 ts=2026-11-25 14:37:44 MST FilesTotal=50302 BlocksTotal=0 T=50302 MaxObjects=0
+HEAP arm=w1m0 label=dir50 ts=2026-11-25 14:37:44 MST FilesTotal=50302 BlocksTotal=0 T=50302 MaxObjects=0 INodeFile=50000,3600000 INodeDirectory=302,19328 byteArr=55645,4043400 BlockInfoContiguous=0,0 histTotal=347493,34249824 U_KB=33536.9 OU=33443.0 EU=93.9 S0U=0.0 S1U=0.0 FGC=10
+JMX arm=w1m0 label=dir60 ts=2026-11-25 14:39:46 MST FilesTotal=60302 BlocksTotal=0 T=60302 MaxObjects=0
+JMX arm=w1m0 label=dir70 ts=2026-11-25 14:40:34 MST FilesTotal=70302 BlocksTotal=0 T=70302 MaxObjects=0
+JMX arm=w1m0 label=dir80 ts=2026-11-25 14:41:20 MST FilesTotal=80302 BlocksTotal=0 T=80302 MaxObjects=0
+JMX arm=w1m0 label=dir90 ts=2026-11-25 14:42:06 MST FilesTotal=90302 BlocksTotal=0 T=90302 MaxObjects=0
+JMX arm=w1m0 label=dir100 ts=2026-11-25 14:42:54 MST FilesTotal=100302 BlocksTotal=0 T=100302 MaxObjects=0
+HEAP arm=w1m0 label=dir100 ts=2026-11-25 14:42:55 MST FilesTotal=100302 BlocksTotal=0 T=100302 MaxObjects=0 INodeFile=100000,7200000 INodeDirectory=302,19328 byteArr=105654,5262968 BlockInfoContiguous=0,0 histTotal=453029,39510384 U_KB=38572.9 OU=38564.5 EU=8.4 S0U=0.0 S1U=0.0 FGC=12
+JMX arm=w1m0 label=dir110 ts=2026-11-25 14:43:44 MST FilesTotal=110302 BlocksTotal=0 T=110302 MaxObjects=0
+JMX arm=w1m0 label=dir120 ts=2026-11-25 14:44:33 MST FilesTotal=120302 BlocksTotal=0 T=120302 MaxObjects=0
+JMX arm=w1m0 label=dir130 ts=2026-11-25 14:45:22 MST FilesTotal=130302 BlocksTotal=0 T=130302 MaxObjects=0
+JMX arm=w1m0 label=dir140 ts=2026-11-25 14:46:11 MST FilesTotal=140302 BlocksTotal=0 T=140302 MaxObjects=0
+JMX arm=w1m0 label=dir150 ts=2026-11-25 14:47:00 MST FilesTotal=150302 BlocksTotal=0 T=150302 MaxObjects=0
+HEAP arm=w1m0 label=dir150 ts=2026-11-25 14:47:01 MST FilesTotal=150302 BlocksTotal=0 T=150302 MaxObjects=0 INodeFile=150000,10800000 INodeDirectory=302,19328 byteArr=155645,6443400 BlockInfoContiguous=0,0 histTotal=553280,44547416 U_KB=43505.2 OU=43503.2 EU=2.0 S0U=0.0 S1U=0.0 FGC=14
+JMX arm=w1m0 label=dir160 ts=2026-11-25 14:47:50 MST FilesTotal=160302 BlocksTotal=0 T=160302 MaxObjects=0
+JMX arm=w1m0 label=dir170 ts=2026-11-25 14:48:40 MST FilesTotal=170302 BlocksTotal=0 T=170302 MaxObjects=0
+JMX arm=w1m0 label=dir180 ts=2026-11-25 14:49:29 MST FilesTotal=180302 BlocksTotal=0 T=180302 MaxObjects=0
+JMX arm=w1m0 label=dir190 ts=2026-11-25 14:50:17 MST FilesTotal=190302 BlocksTotal=0 T=190302 MaxObjects=0
+JMX arm=w1m0 label=dir200 ts=2026-11-25 14:51:05 MST FilesTotal=200302 BlocksTotal=0 T=200302 MaxObjects=0
+HEAP arm=w1m0 label=dir200 ts=2026-11-25 14:51:06 MST FilesTotal=200302 BlocksTotal=0 T=200302 MaxObjects=0 INodeFile=200000,14400000 INodeDirectory=302,19328 byteArr=205464,7626272 BlockInfoContiguous=0,0 histTotal=636388,48644504 U_KB=47506.4 OU=47504.4 EU=2.0 S0U=0.0 S1U=0.0 FGC=16
+JMX arm=w1m0 label=dir210 ts=2026-11-25 14:51:55 MST FilesTotal=210302 BlocksTotal=0 T=210302 MaxObjects=0
+JMX arm=w1m0 label=dir220 ts=2026-11-25 14:52:43 MST FilesTotal=220302 BlocksTotal=0 T=220302 MaxObjects=0
+JMX arm=w1m0 label=dir230 ts=2026-11-25 14:53:31 MST FilesTotal=230302 BlocksTotal=0 T=230302 MaxObjects=0
+JMX arm=w1m0 label=dir240 ts=2026-11-25 14:54:19 MST FilesTotal=240302 BlocksTotal=0 T=240302 MaxObjects=0
+JMX arm=w1m0 label=dir250 ts=2026-11-25 14:55:07 MST FilesTotal=250302 BlocksTotal=0 T=250302 MaxObjects=0
+HEAP arm=w1m0 label=dir250 ts=2026-11-25 14:55:08 MST FilesTotal=250302 BlocksTotal=0 T=250302 MaxObjects=0 INodeFile=250000,18000000 INodeDirectory=302,19328 byteArr=255464,8826272 BlockInfoContiguous=0,0 histTotal=736523,53651880 U_KB=52396.7 OU=52392.6 EU=4.1 S0U=0.0 S1U=0.0 FGC=18
+JMX arm=w1m0 label=dir260 ts=2026-11-25 14:55:55 MST FilesTotal=260302 BlocksTotal=0 T=260302 MaxObjects=0
+JMX arm=w1m0 label=dir270 ts=2026-11-25 14:56:44 MST FilesTotal=270302 BlocksTotal=0 T=270302 MaxObjects=0
+JMX arm=w1m0 label=dir280 ts=2026-11-25 14:57:37 MST FilesTotal=280302 BlocksTotal=0 T=280302 MaxObjects=0
+JMX arm=w1m0 label=dir290 ts=2026-11-25 14:58:33 MST FilesTotal=290302 BlocksTotal=0 T=290302 MaxObjects=0
+JMX arm=w1m0 label=dir300 ts=2026-11-25 14:59:41 MST FilesTotal=300302 BlocksTotal=0 T=300302 MaxObjects=0
+HEAP arm=w1m0 label=dir300 ts=2026-11-25 14:59:42 MST FilesTotal=300302 BlocksTotal=0 T=300302 MaxObjects=0 INodeFile=300000,21600000 INodeDirectory=302,19328 byteArr=305463,10026248 BlockInfoContiguous=0,0 histTotal=836240,58677128 U_KB=62009.0 OU=57301.9 EU=4707.1 S0U=0.0 S1U=0.0 FGC=20
+TOUCHZ arm=w1m0 M=0 errLines=300 exceeded=0 other=300
+--- NN log: Exceeded lines 0, ERROR lines:
+  no daemon of arm w1m0 left
+/mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/harness/cluster-arm.sh: line 162: l: command not found
++ du -sh /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w1m0  [2026-11-25 14:59:49 MST]
+1.2G	/mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w1m0
+  rc=0
+/mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/harness/cluster-arm.sh: line 165: syntax error near unexpected token `;;'
+/mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/harness/cluster-arm.sh: line 165: `  run du -sh "$A" ;;'

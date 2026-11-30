@@ -1,0 +1,5789 @@
+++ dirname /mydata/jingsong-cass-s4/o57/run1
++ ROOT=/mydata/jingsong-cass-s4/o57
++ N=/mydata/jingsong-cass-s4/o57/node1
++ FQL=/mydata/jingsong-cass-s4/o57/fql
++ NT='/mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1'
++ STRESS_CMD=("$W/tools/bin/cassandra-stress" write duration=12m cl=ONE -pop seq=1..100000 -col 'size=FIXED(2048)' 'n=FIXED(1)' -rate threads=32 fixed=5000/s -mode native cql3 prepared -node 127.0.0.1)
++ date -u +%FT%TZ
+2026-11-25T21:11:48Z
++ date +%s%3N
+1795641108394
++ uname -a
+Linux node1.jason92-326377.misconfiguration-pg0.utah.cloudlab.us 5.15.0-191-generic #201-Ubuntu SMP Fri Aug 7 18:37:36 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode)
++ df -B1 /mydata
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 22482415616 17094729728  57% /mydata
++ ulimit -n 100000
++ ulimit -n
+100000
++ GUARD=810330
++ trap 'kill $GUARD 2>/dev/null || true; stop_node; kill $(jobs -p) 2>/dev/null || true' EXIT
++ true
++ setup_node
+++ df -B1 --output=avail /mydata
+++ tail -1
++ ps -eo cmd
+++ tr -d ' '
++ grep -q '[C]assandraDaemon'
++ fr=17094729728
++ '[' 17094729728 -lt 3221225472 ']'
++ sleep 5
++ for p in 7000 7199 9042
++ ss -ltn
++ grep -q ':7000 '
++ for p in 7000 7199 9042
++ ss -ltn
++ grep -q ':7199 '
++ for p in 7000 7199 9042
++ ss -ltn
++ grep -q ':9042 '
++ rm -rf /mydata/jingsong-cass-s4/o57/node1
++ mkdir -p /mydata/jingsong-cass-s4/o57/node1/data /mydata/jingsong-cass-s4/o57/node1/commitlog /mydata/jingsong-cass-s4/o57/node1/saved_caches /mydata/jingsong-cass-s4/o57/node1/hints /mydata/jingsong-cass-s4/o57/node1/logs
++ cp -r /mydata/jingsong-cass-s4/o57/src/conf /mydata/jingsong-cass-s4/o57/node1/conf
++ Y=/mydata/jingsong-cass-s4/o57/node1/conf/cassandra.yaml
++ sed -i 's#^cluster_name: .*#cluster_name: '\''s4-maxlogsize'\''#; s#^listen_address: .*#listen_address: 127.0.0.1#; s#^rpc_address: .*#rpc_address: 127.0.0.1#' /mydata/jingsong-cass-s4/o57/node1/conf/cassandra.yaml
++ cat
++ grep -n -E '^(cluster_name|listen_address|rpc_address|data_file_directories|commitlog_directory|saved_caches_directory|hints_directory|commitlog_total_space|full_query_logging_options)|^  (log_dir|roll_cycle|block|max_queue_weight|max_log_size|archive_command)|seeds:' /mydata/jingsong-cass-s4/o57/node1/conf/cassandra.yaml
+26:cluster_name: 's4-maxlogsize'
+706:      - seeds: "127.0.0.1:7000"
+981:listen_address: 127.0.0.1
+1090:rpc_address: 127.0.0.1
+2488:data_file_directories:
+2490:commitlog_directory: /mydata/jingsong-cass-s4/o57/node1/commitlog
+2491:saved_caches_directory: /mydata/jingsong-cass-s4/o57/node1/saved_caches
+2492:hints_directory: /mydata/jingsong-cass-s4/o57/node1/hints
+2493:commitlog_total_space: 1024MiB
+2494:full_query_logging_options:
+2495:  log_dir: /mydata/jingsong-cass-s4/o57/fql
+2496:  roll_cycle: MINUTELY
+2497:  block: true
+2498:  max_queue_weight: 268435456
+2499:  max_log_size: 2147483648
++ start_node
+++ seq 1 120
++ for i in $(seq 1 120)
++ sleep 3
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=17094139904
++ '[' 17094139904 -lt 3221225472 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ sleep 3
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093980160
++ '[' 17093980160 -lt 3221225472 ']'
++ sleep 5
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
++ for i in $(seq 1 120)
++ sleep 3
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093853184
++ '[' 17093853184 -lt 3221225472 ']'
++ sleep 5
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093398528
++ '[' 17093398528 -lt 3221225472 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ sleep 3
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093398528
++ '[' 17093398528 -lt 3221225472 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ sleep 3
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093394432
++ '[' 17093394432 -lt 3221225472 ']'
++ sleep 5
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
++ for i in $(seq 1 120)
++ sleep 3
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093394432
++ '[' 17093394432 -lt 3221225472 ']'
++ sleep 5
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093390336
++ '[' 17093390336 -lt 3221225472 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ sleep 3
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093386240
++ '[' 17093386240 -lt 3221225472 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ sleep 3
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17093353472
++ '[' 17093353472 -lt 3221225472 ']'
++ sleep 5
+++ cat /mydata/jingsong-cass-s4/o57/node1/pid
++ P=810462
++ '[' -n 810462 ']'
++ echo 810462
++ '[' -n 810462 ']'
++ kill -0 810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ grep -q '^UN'
+++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 statusbinary
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17092612096
++ '[' 17092612096 -lt 3221225472 ']'
++ sleep 5
++ '[' running = running ']'
++ break
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 status
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17092608000
++ '[' 17092608000 -lt 3221225472 ']'
++ sleep 5
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load        Tokens  Owns (effective)  Host ID                               Rack 
+UN  127.0.0.1  114.74 KiB  16      100.0%            606df7f8-4d45-411d-b04f-edc9deacd629  rack1
+
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 statusbinary
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17092603904
++ '[' 17092603904 -lt 3221225472 ']'
++ sleep 5
+running
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 version
+ReleaseVersion: 5.0.9-SNAPSHOT
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 setlogginglevel org.apache.cassandra.utils.binlog.DeletingArchiver DEBUG
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17092603904
++ '[' 17092603904 -lt 3221225472 ']'
++ sleep 5
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 getlogginglevels
++ grep -i -E 'binlog|org.apache.cassandra '
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17092603904
++ '[' 17092603904 -lt 3221225472 ']'
++ sleep 5
+org.apache.cassandra                                   DEBUG
+org.apache.cassandra.utils.binlog.DeletingArchiver     DEBUG
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/cluster/shakedown
++ SC=("${STRESS_CMD[@]}")
++ SC[2]=duration=15s
++ /mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress write duration=15s cl=ONE -pop seq=1..100000 -col 'size=FIXED(2048)' 'n=FIXED(1)' -rate threads=32 fixed=5000/s -mode native cql3 prepared -node 127.0.0.1
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17092583424
++ '[' 17092583424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=17092517888
++ '[' 17092517888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=17082380288
++ '[' 17082380288 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=17047691264
++ '[' 17047691264 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=16997675008
++ '[' 16997675008 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=16945860608
++ '[' 16945860608 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=16891609088
++ '[' 16891609088 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=16837525504
++ '[' 16837525504 -lt 3221225472 ']'
++ sleep 5
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o57/run1/cluster/shakedown/stress.log
++ head -20
+Results:
+Op rate                   :    4,933 op/s  [WRITE: 4,933 op/s]
+Partition rate            :    4,933 pk/s  [WRITE: 4,933 pk/s]
+Row rate                  :    4,933 row/s [WRITE: 4,933 row/s]
+Latency mean              :   25.0 ms [WRITE: 25.0 ms]
+Latency median            :    6.0 ms [WRITE: 6.0 ms]
+Latency 95th percentile   :  111.0 ms [WRITE: 111.0 ms]
+Latency 99th percentile   :  154.4 ms [WRITE: 154.4 ms]
+Latency 99.9th percentile :  165.3 ms [WRITE: 165.3 ms]
+Latency max               :  189.5 ms [WRITE: 189.5 ms]
+Total partitions          :     75,023 [WRITE: 75,023]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 1
+Total GC memory           : 1.757 GiB
+Total GC time             :    0.1 seconds
+Avg GC time               :  139.0 ms
+StdDev GC time            :    0.0 ms
+Total operation time      : 00:00:15
+
+END
++ for L in $LABELS
++ case $L in
++ period K1 2147483648 1 12m
++ local L=K1 M=2147483648 CLEAR=1 DUR=12m
++ local K=/mydata/jingsong-cass-s4/o57/run1/cluster/K1
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/cluster/K1
++ date -u +%FT%TZ
+2026-11-25T21:13:47Z
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K1/df-before.txt
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 22748446720 16828698624  58% /mydata
++ '[' 1 = 1 ']'
++ rm -rf /mydata/jingsong-cass-s4/o57/fql
++ mkdir -p /mydata/jingsong-cass-s4/o57/fql
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K1/ls-before.txt
+total 0
++ local TPID=812273
++ sleep 1
++ tail -F -n0 /mydata/jingsong-cass-s4/o57/node1/logs/debug.log
++ grep --line-buffered -E 'DeletingArchiver|bin log|BinLog|chronicle|Chronicle|FullQueryLogger'
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 enablefullquerylog --path /mydata/jingsong-cass-s4/o57/fql --roll-cycle MINUTELY --blocking true --max-log-size 2147483648
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16828682240
++ '[' 16828682240 -lt 3221225472 ']'
++ sleep 5
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 getfullquerylog
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K1/getfullquerylog.txt
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16828661760
++ '[' 16828661760 -lt 3221225472 ']'
++ sleep 5
+enabled             true                            
+log_dir             /mydata/jingsong-cass-s4/o57/fql
+archive_command                                     
+roll_cycle          MINUTELY                        
+block               true                            
+max_log_size        2147483648                      
+max_queue_weight    268435456                       
+max_archive_retries 10                              
++ local SPID=812509
++ bash /mydata/jingsong-cass-s4/o57/harness/fql-sampler.sh /mydata/jingsong-cass-s4/o57/fql /mydata/jingsong-cass-s4/o57/run1/cluster/K1/fql.csv
++ SC=('/mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress' 'write' 'duration=12m' 'cl=ONE' '-pop' 'seq=1..100000' '-col' 'size=FIXED(2048)' 'n=FIXED(1)' '-rate' 'threads=32' 'fixed=5000/s' '-mode' 'native' 'cql3' 'prepared' '-node' '127.0.0.1')
++ local SC
++ SC[2]=duration=12m
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress write duration=12m cl=ONE -pop seq=1..100000 -col 'size=FIXED(2048)' 'n=FIXED(1)' -rate threads=32 fixed=5000/s -mode native cql3 prepared -node 127.0.0.1
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16828637184
++ '[' 16828637184 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16828616704
++ '[' 16828616704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=16795803648
++ '[' 16795803648 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=16722313216
++ '[' 16722313216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=16609017856
++ '[' 16609017856 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=16474406912
++ '[' 16474406912 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=16346419200
++ '[' 16346419200 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16183934976
++ '[' 16183934976 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=16142217216
++ '[' 16142217216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=16240803840
++ '[' 16240803840 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15968989184
++ '[' 15968989184 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15698919424
++ '[' 15698919424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15923777536
++ '[' 15923777536 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15813103616
++ '[' 15813103616 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15702331392
++ '[' 15702331392 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15591571456
++ '[' 15591571456 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15471992832
++ '[' 15471992832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15461851136
++ '[' 15461851136 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15351193600
++ '[' 15351193600 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15240454144
++ '[' 15240454144 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15129821184
++ '[' 15129821184 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15019089920
++ '[' 15019089920 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14698168320
++ '[' 14698168320 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14902460416
++ '[' 14902460416 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14709321728
++ '[' 14709321728 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14500483072
++ '[' 14500483072 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15167459328
++ '[' 15167459328 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15056207872
++ '[' 15056207872 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14735306752
++ '[' 14735306752 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14893056000
++ '[' 14893056000 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14782390272
++ '[' 14782390272 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14671642624
++ '[' 14671642624 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14560976896
++ '[' 14560976896 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14450339840
++ '[' 14450339840 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=14297112576
++ '[' 14297112576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14354210816
++ '[' 14354210816 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14243221504
++ '[' 14243221504 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14132555776
++ '[' 14132555776 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14021902336
++ '[' 14021902336 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13911273472
++ '[' 13911273472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13590360064
++ '[' 13590360064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13687644160
++ '[' 13687644160 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13491408896
++ '[' 13491408896 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=13349421056
++ '[' 13349421056 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14079795200
++ '[' 14079795200 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13969141760
++ '[' 13969141760 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13648252928
++ '[' 13648252928 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13839577088
++ '[' 13839577088 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14323044352
++ '[' 14323044352 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14904913920
++ '[' 14904913920 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14794260480
++ '[' 14794260480 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14683607040
++ '[' 14683607040 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14362701824
++ '[' 14362701824 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14553911296
++ '[' 14553911296 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14443241472
++ '[' 14443241472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14332583936
++ '[' 14332583936 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14221930496
++ '[' 14221930496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14111272960
++ '[' 14111272960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13790224384
++ '[' 13790224384 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13924622336
++ '[' 13924622336 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14421741568
++ '[' 14421741568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15116951552
++ '[' 15116951552 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15006146560
++ '[' 15006146560 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14895509504
++ '[' 14895509504 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14574612480
++ '[' 14574612480 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14732230656
++ '[' 14732230656 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14621577216
++ '[' 14621577216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14510927872
++ '[' 14510927872 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14400278528
++ '[' 14400278528 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14289633280
++ '[' 14289633280 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13968515072
++ '[' 13968515072 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14193364992
++ '[' 14193364992 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14775271424
++ '[' 14775271424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14664622080
++ '[' 14664622080 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14553972736
++ '[' 14553972736 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14443212800
++ '[' 14443212800 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14122258432
++ '[' 14122258432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14227451904
++ '[' 14227451904 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14031818752
++ '[' 14031818752 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13882007552
++ '[' 13882007552 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14612287488
++ '[' 14612287488 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14501642240
++ '[' 14501642240 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14180614144
++ '[' 14180614144 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14371921920
++ '[' 14371921920 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14952951808
++ '[' 14952951808 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14842310656
++ '[' 14842310656 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14731550720
++ '[' 14731550720 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14620798976
++ '[' 14620798976 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14299877376
++ '[' 14299877376 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14491168768
++ '[' 14491168768 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14380523520
++ '[' 14380523520 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14269878272
++ '[' 14269878272 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14159110144
++ '[' 14159110144 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14048473088
++ '[' 14048473088 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13727559680
++ '[' 13727559680 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13871394816
++ '[' 13871394816 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14368690176
++ '[' 14368690176 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15055007744
++ '[' 15055007744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14944194560
++ '[' 14944194560 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14833340416
++ '[' 14833340416 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14512431104
++ '[' 14512431104 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14670163968
++ '[' 14670163968 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14559531008
++ '[' 14559531008 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14448857088
++ '[' 14448857088 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14338134016
++ '[' 14338134016 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14227365888
++ '[' 14227365888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13906472960
++ '[' 13906472960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14097768448
++ '[' 14097768448 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14679654400
++ '[' 14679654400 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14569025536
++ '[' 14569025536 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14458253312
++ '[' 14458253312 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14347599872
++ '[' 14347599872 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14026686464
++ '[' 14026686464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14136811520
++ '[' 14136811520 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13941321728
++ '[' 13941321728 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13788000256
++ '[' 13788000256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14516727808
++ '[' 14516727808 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14405976064
++ '[' 14405976064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14085058560
++ '[' 14085058560 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14276349952
++ '[' 14276349952 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14858235904
++ '[' 14858235904 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14747598848
++ '[' 14747598848 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14636806144
++ '[' 14636806144 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14526152704
++ '[' 14526152704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14205235200
++ '[' 14205235200 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14396522496
++ '[' 14396522496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14285877248
++ '[' 14285877248 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14175334400
++ '[' 14175334400 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14064500736
++ '[' 14064500736 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13953642496
++ '[' 13953642496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13632700416
++ '[' 13632700416 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13789958144
++ '[' 13789958144 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14287126528
++ '[' 14287126528 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14118600704
++ '[' 14118600704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14848839680
++ '[' 14848839680 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14738210816
++ '[' 14738210816 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14417301504
++ '[' 14417301504 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14575038464
++ '[' 14575038464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14464274432
++ '[' 14464274432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14353616896
++ '[' 14353616896 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14242955264
++ '[' 14242955264 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14132318208
++ '[' 14132318208 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13811412992
++ '[' 13811412992 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14002716672
++ '[' 14002716672 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14584504320
++ '[' 14584504320 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14473863168
++ '[' 14473863168 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14363197440
++ '[' 14363197440 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14252548096
++ '[' 14252548096 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ '[' -f /mydata/jingsong-cass-s4/o57/run1/cluster/ABORT-DISK ']'
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 disablefullquerylog
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14210424832
++ '[' 14210424832 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ sleep 30
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14902984704
++ '[' 14902984704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14902984704
++ '[' 14902984704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14902984704
++ '[' 14902984704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14902984704
++ '[' 14902984704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14902976512
++ '[' 14902976512 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14902976512
++ '[' 14902976512 -lt 3221225472 ']'
++ sleep 5
++ kill 812509
++ wait 812509
++ true
++ sleep 2
++ pkill -P 812273
++ kill 812273
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K1/ls-after.txt
+total 885084
+-rw-r--r-- 1 jason92 misconfiguration 692580788 1795641969 20261125-2125.cq4
+-rw-r--r-- 1 jason92 misconfiguration 285212672 1795641978 20261125-2126.cq4
+-rw-r--r-- 1 jason92 misconfiguration    131072 1795641960 metadata.cq4t
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K1/df-after.txt
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 24674172928 14902972416  63% /mydata
++ head -40 /mydata/jingsong-cass-s4/o57/run1/cluster/K1/stress-full.log
++ echo ...
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o57/run1/cluster/K1/stress-full.log
++ grep -c -i error /mydata/jingsong-cass-s4/o57/run1/cluster/K1/stress-full.log
++ gzip -f /mydata/jingsong-cass-s4/o57/run1/cluster/K1/stress-full.log
++ grep -c 'rolled file size' /mydata/jingsong-cass-s4/o57/run1/cluster/K1/archiver.log
+13
++ grep -c 'Deleted chronicle store file' /mydata/jingsong-cass-s4/o57/run1/cluster/K1/archiver.log
+11
++ for L in $LABELS
++ case $L in
++ period K2 1099511627776 1 12m
++ local L=K2 M=1099511627776 CLEAR=1 DUR=12m
++ local K=/mydata/jingsong-cass-s4/o57/run1/cluster/K2
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/cluster/K2
++ date -u +%FT%TZ
+2026-11-25T21:26:56Z
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K2/df-before.txt
++ true
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 24674041856 14903103488  63% /mydata
++ '[' 1 = 1 ']'
++ rm -rf /mydata/jingsong-cass-s4/o57/fql
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14903099392
++ '[' 14903099392 -lt 3221225472 ']'
++ sleep 5
++ mkdir -p /mydata/jingsong-cass-s4/o57/fql
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K2/ls-before.txt
+total 0
++ local TPID=817070
++ sleep 1
++ tail -F -n0 /mydata/jingsong-cass-s4/o57/node1/logs/debug.log
++ grep --line-buffered -E 'DeletingArchiver|bin log|BinLog|chronicle|Chronicle|FullQueryLogger'
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 enablefullquerylog --path /mydata/jingsong-cass-s4/o57/fql --roll-cycle MINUTELY --blocking true --max-log-size 1099511627776
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 getfullquerylog
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K2/getfullquerylog.txt
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15809409024
++ '[' 15809409024 -lt 3221225472 ']'
++ sleep 5
+enabled             true                            
+log_dir             /mydata/jingsong-cass-s4/o57/fql
+archive_command                                     
+roll_cycle          MINUTELY                        
+block               true                            
+max_log_size        1099511627776                   
+max_queue_weight    268435456                       
+max_archive_retries 10                              
++ local SPID=817247
++ bash /mydata/jingsong-cass-s4/o57/harness/fql-sampler.sh /mydata/jingsong-cass-s4/o57/fql /mydata/jingsong-cass-s4/o57/run1/cluster/K2/fql.csv
++ SC=('/mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress' 'write' 'duration=12m' 'cl=ONE' '-pop' 'seq=1..100000' '-col' 'size=FIXED(2048)' 'n=FIXED(1)' '-rate' 'threads=32' 'fixed=5000/s' '-mode' 'native' 'cql3' 'prepared' '-node' '127.0.0.1')
++ local SC
++ SC[2]=duration=12m
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress write duration=12m cl=ONE -pop seq=1..100000 -col 'size=FIXED(2048)' 'n=FIXED(1)' -rate threads=32 fixed=5000/s -mode native cql3 prepared -node 127.0.0.1
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15809388544
++ '[' 15809388544 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15809363968
++ '[' 15809363968 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=15743315968
++ '[' 15743315968 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15534215168
++ '[' 15534215168 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15329378304
++ '[' 15329378304 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15534321664
++ '[' 15534321664 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=15374725120
++ '[' 15374725120 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15219388416
++ '[' 15219388416 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14908678144
++ '[' 14908678144 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14686810112
++ '[' 14686810112 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15685472256
++ '[' 15685472256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15574671360
++ '[' 15574671360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15464026112
++ '[' 15464026112 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15353380864
++ '[' 15353380864 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15097438208
++ '[' 15097438208 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15223672832
++ '[' 15223672832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15112916992
++ '[' 15112916992 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=15002263552
++ '[' 15002263552 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14892232704
++ '[' 14892232704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14780985344
++ '[' 14780985344 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14536167424
++ '[' 14536167424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14615609344
++ '[' 14615609344 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14408175616
++ '[' 14408175616 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14219419648
++ '[' 14219419648 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14949650432
++ '[' 14949650432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14838992896
++ '[' 14838992896 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14601752576
++ '[' 14601752576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14710329344
++ '[' 14710329344 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14597451776
++ '[' 14597451776 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14486822912
++ '[' 14486822912 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14376169472
++ '[' 14376169472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14265520128
++ '[' 14265520128 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14078869504
++ '[' 14078869504 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14134505472
++ '[' 14134505472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14023860224
++ '[' 14023860224 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13913206784
++ '[' 13913206784 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13802520576
++ '[' 13802520576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13691858944
++ '[' 13691858944 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13463048192
++ '[' 13463048192 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13552394240
++ '[' 13552394240 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13349646336
++ '[' 13349646336 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13163950080
++ '[' 13163950080 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13894221824
++ '[' 13894221824 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13783572480
++ '[' 13783572480 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13558255616
++ '[' 13558255616 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13620363264
++ '[' 13620363264 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13509718016
++ '[' 13509718016 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13398933504
++ '[' 13398933504 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13288280064
++ '[' 13288280064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13177618432
++ '[' 13177618432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12961763328
++ '[' 12961763328 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13082796032
++ '[' 13082796032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12969676800
++ '[' 12969676800 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=12859019264
++ '[' 12859019264 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12748328960
++ '[' 12748328960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12637687808
++ '[' 12637687808 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12447731712
++ '[' 12447731712 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=12479504384
++ '[' 12479504384 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12273967104
++ '[' 12273967104 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12081180672
++ '[' 12081180672 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12806180864
++ '[' 12806180864 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12695486464
++ '[' 12695486464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12491165696
++ '[' 12491165696 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12565827584
++ '[' 12565827584 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=12455010304
++ '[' 12455010304 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12344082432
++ '[' 12344082432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=12233383936
++ '[' 12233383936 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=12122701824
++ '[' 12122701824 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11921469440
++ '[' 11921469440 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11959451648
++ '[' 11959451648 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11848699904
++ '[' 11848699904 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11738046464
++ '[' 11738046464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11627401216
++ '[' 11627401216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11516760064
++ '[' 11516760064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11326251008
++ '[' 11326251008 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11400183808
++ '[' 11400183808 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=11191316480
++ '[' 11191316480 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=10995486720
++ '[' 10995486720 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=10877886464
++ '[' 10877886464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11608338432
++ '[' 11608338432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11421286400
++ '[' 11421286400 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11445129216
++ '[' 11445129216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11334369280
++ '[' 11334369280 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11223707648
++ '[' 11223707648 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11113046016
++ '[' 11113046016 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=11002413056
++ '[' 11002413056 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=10825363456
++ '[' 10825363456 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10906120192
++ '[' 10906120192 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=10795454464
++ '[' 10795454464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10684784640
++ '[' 10684784640 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10574118912
++ '[' 10574118912 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10463440896
++ '[' 10463440896 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=10342342656
++ '[' 10342342656 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=10325495808
++ '[' 10325495808 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=10114899968
++ '[' 10114899968 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9918963712
++ '[' 9918963712 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10631901184
++ '[' 10631901184 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10521260032
++ '[' 10521260032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10363666432
++ '[' 10363666432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=10391482368
++ '[' 10391482368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10280828928
++ '[' 10280828928 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10170052608
++ '[' 10170052608 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=10059386880
++ '[' 10059386880 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9948741632
++ '[' 9948741632 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=9790205952
++ '[' 9790205952 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9819004928
++ '[' 9819004928 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9708257280
++ '[' 9708257280 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9597599744
++ '[' 9597599744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=9486942208
++ '[' 9486942208 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9376280576
++ '[' 9376280576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=9243959296
++ '[' 9243959296 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=9238130688
++ '[' 9238130688 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=9027248128
++ '[' 9027248128 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8831631360
++ '[' 8831631360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8703877120
++ '[' 8703877120 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9434128384
++ '[' 9434128384 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9288105984
++ '[' 9288105984 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=9304236032
++ '[' 9304236032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9193586688
++ '[' 9193586688 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=9082912768
++ '[' 9082912768 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8972255232
++ '[' 8972255232 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8861605888
++ '[' 8861605888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8751120384
++ '[' 8751120384 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8429678592
++ '[' 8429678592 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8620986368
++ '[' 8620986368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8510337024
++ '[' 8510337024 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8399605760
++ '[' 8399605760 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8288948224
++ '[' 8288948224 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=8160133120
++ '[' 8160133120 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=8143073280
++ '[' 8143073280 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=7934562304
++ '[' 7934562304 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=7738961920
++ '[' 7738961920 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8457740288
++ '[' 8457740288 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8347070464
++ '[' 8347070464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8221515776
++ '[' 8221515776 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8183812096
++ '[' 8183812096 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8073064448
++ '[' 8073064448 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=7962415104
++ '[' 7962415104 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=7851773952
++ '[' 7851773952 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=7741100032
++ '[' 7741100032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=7623163904
++ '[' 7623163904 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=7308976128
++ '[' 7308976128 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=8036995072
++ '[' 8036995072 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=7926345728
++ '[' 7926345728 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=7815680000
++ '[' 7815680000 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=7705018368
++ '[' 7705018368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=7592488960
++ '[' 7592488960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=7565721600
++ '[' 7565721600 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ '[' -f /mydata/jingsong-cass-s4/o57/run1/cluster/ABORT-DISK ']'
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 disablefullquerylog
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=7446900736
++ '[' 7446900736 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ sleep 30
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=7363100672
++ '[' 7363100672 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=7345389568
++ '[' 7345389568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8186298368
++ '[' 8186298368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8186298368
++ '[' 8186298368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8186294272
++ '[' 8186294272 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=8186290176
++ '[' 8186290176 -lt 3221225472 ']'
++ sleep 5
++ kill 817247
++ wait 817247
++ true
++ sleep 2
++ pkill -P 817070
++ kill 817070
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K2/ls-after.txt
+total 8228828
+-rw-r--r-- 1 jason92 misconfiguration 523175524 1795642089 20261125-2127.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692580764 1795642149 20261125-2128.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692580788 1795642209 20261125-2129.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692578456 1795642269 20261125-2130.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692580788 1795642329 20261125-2131.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692583072 1795642389 20261125-2132.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692580788 1795642449 20261125-2133.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692578456 1795642509 20261125-2134.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692580788 1795642569 20261125-2135.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692583096 1795642629 20261125-2136.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692578464 1795642689 20261125-2137.cq4
+-rw-r--r-- 1 jason92 misconfiguration 692583096 1795642749 20261125-2138.cq4
+-rw-r--r-- 1 jason92 misconfiguration 352321536 1795642764 20261125-2139.cq4
+-rw-r--r-- 1 jason92 misconfiguration    131072 1795642754 metadata.cq4t
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K2/df-after.txt
+Filesystem                     1B-blocks        Used  Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 31390867456 8186277888  80% /mydata
++ head -40 /mydata/jingsong-cass-s4/o57/run1/cluster/K2/stress-full.log
++ echo ...
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o57/run1/cluster/K2/stress-full.log
++ grep -c -i error /mydata/jingsong-cass-s4/o57/run1/cluster/K2/stress-full.log
++ gzip -f /mydata/jingsong-cass-s4/o57/run1/cluster/K2/stress-full.log
++ grep -c 'rolled file size' /mydata/jingsong-cass-s4/o57/run1/cluster/K2/archiver.log
+13
++ grep -c 'Deleted chronicle store file' /mydata/jingsong-cass-s4/o57/run1/cluster/K2/archiver.log
+0
++ true
++ for L in $LABELS
++ case $L in
++ period K3 1073741824 1 12m
++ local L=K3 M=1073741824 CLEAR=1 DUR=12m
++ local K=/mydata/jingsong-cass-s4/o57/run1/cluster/K3
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/cluster/K3
++ date -u +%FT%TZ
+2026-11-25T21:40:02Z
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K3/df-before.txt
+Filesystem                     1B-blocks        Used  Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 31390736384 8186408960  80% /mydata
++ '[' 1 = 1 ']'
++ rm -rf /mydata/jingsong-cass-s4/o57/fql
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=10264109056
++ '[' 10264109056 -lt 3221225472 ']'
++ sleep 5
++ mkdir -p /mydata/jingsong-cass-s4/o57/fql
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K3/ls-before.txt
+total 0
++ local TPID=821783
++ sleep 1
++ tail -F -n0 /mydata/jingsong-cass-s4/o57/node1/logs/debug.log
++ grep --line-buffered -E 'DeletingArchiver|bin log|BinLog|chronicle|Chronicle|FullQueryLogger'
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 enablefullquerylog --path /mydata/jingsong-cass-s4/o57/fql --roll-cycle MINUTELY --blocking true --max-log-size 1073741824
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16612712448
++ '[' 16612712448 -lt 3221225472 ']'
++ sleep 5
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 getfullquerylog
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K3/getfullquerylog.txt
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16612704256
++ '[' 16612704256 -lt 3221225472 ']'
++ sleep 5
+enabled             true                            
+log_dir             /mydata/jingsong-cass-s4/o57/fql
+archive_command                                     
+roll_cycle          MINUTELY                        
+block               true                            
+max_log_size        1073741824                      
+max_queue_weight    268435456                       
+max_archive_retries 10                              
++ local SPID=821987
++ bash /mydata/jingsong-cass-s4/o57/harness/fql-sampler.sh /mydata/jingsong-cass-s4/o57/fql /mydata/jingsong-cass-s4/o57/run1/cluster/K3/fql.csv
++ SC=('/mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress' 'write' 'duration=12m' 'cl=ONE' '-pop' 'seq=1..100000' '-col' 'size=FIXED(2048)' 'n=FIXED(1)' '-rate' 'threads=32' 'fixed=5000/s' '-mode' 'native' 'cql3' 'prepared' '-node' '127.0.0.1')
++ local SC
++ SC[2]=duration=12m
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress write duration=12m cl=ONE -pop seq=1..100000 -col 'size=FIXED(2048)' 'n=FIXED(1)' -rate threads=32 fixed=5000/s -mode native cql3 prepared -node 127.0.0.1
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16612675584
++ '[' 16612675584 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16608948224
++ '[' 16608948224 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=16495845376
++ '[' 16495845376 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=16346234880
++ '[' 16346234880 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16235003904
++ '[' 16235003904 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=16123396096
++ '[' 16123396096 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15862673408
++ '[' 15862673408 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15991271424
++ '[' 15991271424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15880536064
++ '[' 15880536064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15769894912
++ '[' 15769894912 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15659233280
++ '[' 15659233280 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15548567552
++ '[' 15548567552 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15227498496
++ '[' 15227498496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15418720256
++ '[' 15418720256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15308083200
++ '[' 15308083200 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15197417472
++ '[' 15197417472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15086764032
++ '[' 15086764032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14976122880
++ '[' 14976122880 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14655102976
++ '[' 14655102976 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14823186432
++ '[' 14823186432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14616772608
++ '[' 14616772608 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14886916096
++ '[' 14886916096 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15617187840
++ '[' 15617187840 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15506534400
++ '[' 15506534400 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15185645568
++ '[' 15185645568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15343140864
++ '[' 15343140864 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15232499712
++ '[' 15232499712 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15121842176
++ '[' 15121842176 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15011127296
++ '[' 15011127296 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14900490240
++ '[' 14900490240 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14579281920
++ '[' 14579281920 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14770585600
++ '[' 14770585600 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14659928064
++ '[' 14659928064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15241838592
++ '[' 15241838592 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15138713600
++ '[' 15138713600 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15019106304
++ '[' 15019106304 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14698119168
++ '[' 14698119168 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14824062976
++ '[' 14824062976 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14626979840
++ '[' 14626979840 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14457741312
++ '[' 14457741312 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15188000768
++ '[' 15188000768 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15077359616
++ '[' 15077359616 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14756425728
++ '[' 14756425728 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14947721216
++ '[' 14947721216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14836973568
++ '[' 14836973568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15418892288
++ '[' 15418892288 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15308206080
++ '[' 15308206080 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15197552640
++ '[' 15197552640 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14876688384
++ '[' 14876688384 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15067844608
++ '[' 15067844608 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14957019136
++ '[' 14957019136 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14846349312
++ '[' 14846349312 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14735691776
++ '[' 14735691776 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14625050624
++ '[' 14625050624 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14315327488
++ '[' 14315327488 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14471127040
++ '[' 14471127040 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14271692800
++ '[' 14271692800 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14789791744
++ '[' 14789791744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15520043008
++ '[' 15520043008 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15409274880
++ '[' 15409274880 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15093997568
++ '[' 15093997568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15246049280
++ '[' 15246049280 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15135383552
++ '[' 15135383552 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15024746496
++ '[' 15024746496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14914080768
++ '[' 14914080768 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14803329024
++ '[' 14803329024 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14502023168
++ '[' 14502023168 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14707212288
++ '[' 14707212288 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14596562944
++ '[' 14596562944 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15178461184
++ '[' 15178461184 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15067807744
++ '[' 15067807744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14957056000
++ '[' 14957056000 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14655397888
++ '[' 14655397888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14766010368
++ '[' 14766010368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14566031360
++ '[' 14566031360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14395404288
++ '[' 14395404288 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15125688320
++ '[' 15125688320 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15015022592
++ '[' 15015022592 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=14741450752
++ '[' 14741450752 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14885232640
++ '[' 14885232640 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14775816192
++ '[' 14775816192 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16049041408
++ '[' 16049041408 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15938359296
++ '[' 15938359296 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15827697664
++ '[' 15827697664 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15551160320
++ '[' 15551160320 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15697932288
++ '[' 15697932288 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15587176448
++ '[' 15587176448 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15476527104
++ '[' 15476527104 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15365791744
++ '[' 15365791744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15255138304
++ '[' 15255138304 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15005356032
++ '[' 15005356032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15051665408
++ '[' 15051665408 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14849445888
++ '[' 14849445888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15352856576
++ '[' 15352856576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16083111936
++ '[' 16083111936 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15972356096
++ '[' 15972356096 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15704682496
++ '[' 15704682496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15842738176
++ '[' 15842738176 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15732080640
++ '[' 15732080640 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15621427200
++ '[' 15621427200 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15510777856
++ '[' 15510777856 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15400001536
++ '[' 15400001536 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15137054720
++ '[' 15137054720 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15270346752
++ '[' 15270346752 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15163809792
++ '[' 15163809792 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15741480960
++ '[' 15741480960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15630839808
++ '[' 15630839808 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15520059392
++ '[' 15520059392 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15262445568
++ '[' 15262445568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15373471744
++ '[' 15373471744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15171112960
++ '[' 15171112960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14992347136
++ '[' 14992347136 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15722618880
++ '[' 15722618880 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15611973632
++ '[' 15611973632 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15368052736
++ '[' 15368052736 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15448551424
++ '[' 15448551424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16030441472
++ '[' 16030441472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15919800320
++ '[' 15919800320 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15809155072
++ '[' 15809155072 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15698505728
++ '[' 15698505728 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15463448576
++ '[' 15463448576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15602405376
++ '[' 15602405376 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15491624960
++ '[' 15491624960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15380979712
++ '[' 15380979712 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15270318080
++ '[' 15270318080 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15159660544
++ '[' 15159660544 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14931542016
++ '[' 14931542016 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14993375232
++ '[' 14993375232 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15481323520
++ '[' 15481323520 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15290896384
++ '[' 15290896384 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=16021172224
++ '[' 16021172224 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15910379520
++ '[' 15910379520 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15681921024
++ '[' 15681921024 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15780671488
++ '[' 15780671488 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15670018048
++ '[' 15670018048 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15559360512
++ '[' 15559360512 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15448719360
++ '[' 15448719360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15337930752
++ '[' 15337930752 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15118589952
++ '[' 15118589952 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15208251392
++ '[' 15208251392 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15790170112
++ '[' 15790170112 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15679533056
++ '[' 15679533056 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15568871424
++ '[' 15568871424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15458086912
++ '[' 15458086912 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15249989632
++ '[' 15249989632 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15325474816
++ '[' 15325474816 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15121530880
++ '[' 15121530880 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ '[' -f /mydata/jingsong-cass-s4/o57/run1/cluster/ABORT-DISK ']'
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 disablefullquerylog
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15014600704
++ '[' 15014600704 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ sleep 30
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15855435776
++ '[' 15855435776 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15855431680
++ '[' 15855431680 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15855431680
++ '[' 15855431680 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15855427584
++ '[' 15855427584 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15855427584
++ '[' 15855427584 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15855423488
++ '[' 15855423488 -lt 3221225472 ']'
++ sleep 5
++ kill 821987
++ wait 821987
++ true
++ sleep 2
++ pkill -P 821783
++ kill 821783
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K3/ls-after.txt
+total 360740
+-rw-r--r-- 1 jason92 misconfiguration 419430400 1795643552 20261125-2152.cq4
+-rw-r--r-- 1 jason92 misconfiguration    131072 1795643551 metadata.cq4t
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K3/df-after.txt
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 23721725952 15855419392  60% /mydata
++ head -40 /mydata/jingsong-cass-s4/o57/run1/cluster/K3/stress-full.log
++ echo ...
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o57/run1/cluster/K3/stress-full.log
++ grep -c -i error /mydata/jingsong-cass-s4/o57/run1/cluster/K3/stress-full.log
++ gzip -f /mydata/jingsong-cass-s4/o57/run1/cluster/K3/stress-full.log
++ grep -c 'rolled file size' /mydata/jingsong-cass-s4/o57/run1/cluster/K3/archiver.log
+13
++ grep -c 'Deleted chronicle store file' /mydata/jingsong-cass-s4/o57/run1/cluster/K3/archiver.log
+12
++ for L in $LABELS
++ case $L in
++ period K4a 2147483648 1 12m
++ local L=K4a M=2147483648 CLEAR=1 DUR=12m
++ local K=/mydata/jingsong-cass-s4/o57/run1/cluster/K4a
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/cluster/K4a
++ date -u +%FT%TZ
+2026-11-25T21:53:09Z
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/df-before.txt
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 23721603072 15855542272  60% /mydata
++ '[' 1 = 1 ']'
++ rm -rf /mydata/jingsong-cass-s4/o57/fql
++ mkdir -p /mydata/jingsong-cass-s4/o57/fql
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/ls-before.txt
+total 0
++ local TPID=826584
++ sleep 1
++ tail -F -n0 /mydata/jingsong-cass-s4/o57/node1/logs/debug.log
++ grep --line-buffered -E 'DeletingArchiver|bin log|BinLog|chronicle|Chronicle|FullQueryLogger'
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16224927744
++ '[' 16224927744 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 enablefullquerylog --path /mydata/jingsong-cass-s4/o57/fql --roll-cycle MINUTELY --blocking true --max-log-size 2147483648
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 getfullquerylog
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/getfullquerylog.txt
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16224915456
++ '[' 16224915456 -lt 3221225472 ']'
++ sleep 5
+enabled             true                            
+log_dir             /mydata/jingsong-cass-s4/o57/fql
+archive_command                                     
+roll_cycle          MINUTELY                        
+block               true                            
+max_log_size        2147483648                      
+max_queue_weight    268435456                       
+max_archive_retries 10                              
++ local SPID=826790
++ bash /mydata/jingsong-cass-s4/o57/harness/fql-sampler.sh /mydata/jingsong-cass-s4/o57/fql /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/fql.csv
++ SC=('/mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress' 'write' 'duration=12m' 'cl=ONE' '-pop' 'seq=1..100000' '-col' 'size=FIXED(2048)' 'n=FIXED(1)' '-rate' 'threads=32' 'fixed=5000/s' '-mode' 'native' 'cql3' 'prepared' '-node' '127.0.0.1')
++ local SC
++ SC[2]=duration=12m
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress write duration=12m cl=ONE -pop seq=1..100000 -col 'size=FIXED(2048)' 'n=FIXED(1)' -rate threads=32 fixed=5000/s -mode native cql3 prepared -node 127.0.0.1
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16224894976
++ '[' 16224894976 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16224878592
++ '[' 16224878592 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=16165847040
++ '[' 16165847040 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=16004026368
++ '[' 16004026368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15895785472
++ '[' 15895785472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=15693561856
++ '[' 15693561856 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=15730692096
++ '[' 15730692096 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15619624960
++ '[' 15619624960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15509012480
++ '[' 15509012480 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15398313984
++ '[' 15398313984 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15287664640
++ '[' 15287664640 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14988746752
++ '[' 14988746752 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15191437312
++ '[' 15191437312 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15080800256
++ '[' 15080800256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14970130432
++ '[' 14970130432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14859476992
++ '[' 14859476992 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14748725248
++ '[' 14748725248 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14455701504
++ '[' 14455701504 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=14567657472
++ '[' 14567657472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14365851648
++ '[' 14365851648 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14187225088
++ '[' 14187225088 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14917468160
++ '[' 14917468160 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14806679552
++ '[' 14806679552 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14517219328
++ '[' 14517219328 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14676942848
++ '[' 14676942848 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14566297600
++ '[' 14566297600 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14455660544
++ '[' 14455660544 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14344892416
++ '[' 14344892416 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14234025984
++ '[' 14234025984 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13965664256
++ '[' 13965664256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14104285184
++ '[' 14104285184 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13993635840
++ '[' 13993635840 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13882941440
++ '[' 13882941440 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13772283904
++ '[' 13772283904 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13661536256
++ '[' 13661536256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13384253440
++ '[' 13384253440 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13513814016
++ '[' 13513814016 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=13314228224
++ '[' 13314228224 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13133713408
++ '[' 13133713408 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13863981056
++ '[' 13863981056 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13755256832
++ '[' 13755256832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13482233856
++ '[' 13482233856 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13589471232
++ '[' 13589471232 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13478780928
++ '[' 13478780928 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14452113408
++ '[' 14452113408 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14341812224
++ '[' 14341812224 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14229671936
++ '[' 14229671936 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13974462464
++ '[' 13974462464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14133571584
++ '[' 14133571584 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14022922240
++ '[' 14022922240 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13912166400
++ '[' 13912166400 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13801512960
++ '[' 13801512960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13690789888
++ '[' 13690789888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=13434748928
++ '[' 13434748928 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13496344576
++ '[' 13496344576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13286592512
++ '[' 13286592512 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13788266496
++ '[' 13788266496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14518202368
++ '[' 14518202368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14407569408
++ '[' 14407569408 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14181302272
++ '[' 14181302272 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14244323328
++ '[' 14244323328 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14133665792
++ '[' 14133665792 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14023045120
++ '[' 14023045120 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13912264704
++ '[' 13912264704 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13801598976
++ '[' 13801598976 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=13555474432
++ '[' 13555474432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13973774336
++ '[' 13973774336 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13863084032
++ '[' 13863084032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14444896256
++ '[' 14444896256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14334242816
++ '[' 14334242816 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14223593472
++ '[' 14223593472 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13990879232
++ '[' 13990879232 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14058876928
++ '[' 14058876928 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=13851148288
++ '[' 13851148288 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13662113792
++ '[' 13662113792 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14392389632
++ '[' 14392389632 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14281674752
++ '[' 14281674752 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14065344512
++ '[' 14065344512 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14152024064
++ '[' 14152024064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14041391104
++ '[' 14041391104 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14623141888
++ '[' 14623141888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14512504832
++ '[' 14512504832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14401843200
++ '[' 14401843200 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14197014528
++ '[' 14197014528 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14271860736
++ '[' 14271860736 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14161166336
++ '[' 14161166336 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14050549760
++ '[' 14050549760 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13939847168
++ '[' 13939847168 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13829210112
++ '[' 13829210112 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13689729024
++ '[' 13689729024 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=13629202432
++ '[' 13629202432 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13517881344
++ '[' 13517881344 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14015082496
++ '[' 14015082496 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14723518464
++ '[' 14723518464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14612869120
++ '[' 14612869120 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14428327936
++ '[' 14428327936 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14449545216
++ '[' 14449545216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14338875392
++ '[' 14338875392 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14228135936
++ '[' 14228135936 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14117457920
++ '[' 14117457920 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=14006657024
++ '[' 14006657024 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13832679424
++ '[' 13832679424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13910507520
++ '[' 13910507520 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13799735296
++ '[' 13799735296 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14381617152
++ '[' 14381617152 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14270963712
++ '[' 14270963712 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14160310272
++ '[' 14160310272 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=14000611328
++ '[' 14000611328 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14011240448
++ '[' 14011240448 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=13802762240
++ '[' 13802762240 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13607190528
++ '[' 13607190528 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13488070656
++ '[' 13488070656 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14218395648
++ '[' 14218395648 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14064226304
++ '[' 14064226304 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14088740864
++ '[' 14088740864 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13977980928
++ '[' 13977980928 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14559887360
++ '[' 14559887360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14449225728
++ '[' 14449225728 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14338592768
++ '[' 14338592768 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14193885184
++ '[' 14193885184 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13906575360
++ '[' 13906575360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14097891328
++ '[' 14097891328 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13987209216
++ '[' 13987209216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13876543488
++ '[' 13876543488 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13765898240
++ '[' 13765898240 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13631254528
++ '[' 13631254528 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13654265856
++ '[' 13654265856 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13445054464
++ '[' 13445054464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13943193600
++ '[' 13943193600 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14660743168
++ '[' 14660743168 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14550093824
++ '[' 14550093824 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14418595840
++ '[' 14418595840 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14386847744
++ '[' 14386847744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14276079616
++ '[' 14276079616 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14165442560
++ '[' 14165442560 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14054776832
++ '[' 14054776832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13944107008
++ '[' 13944107008 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13821980672
++ '[' 13821980672 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13847887872
++ '[' 13847887872 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13737230336
++ '[' 13737230336 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14319144960
++ '[' 14319144960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14208462848
++ '[' 14208462848 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14097813504
++ '[' 14097813504 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13980602368
++ '[' 13980602368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13956698112
++ '[' 13956698112 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=13747249152
++ '[' 13747249152 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13559099392
++ '[' 13559099392 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13461622784
++ '[' 13461622784 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ '[' -f /mydata/jingsong-cass-s4/o57/run1/cluster/ABORT-DISK ']'
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 disablefullquerylog
++ date +%s%3N
++ sleep 30
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995091456
++ '[' 14995091456 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995087360
++ '[' 14995087360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995087360
++ '[' 14995087360 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995083264
++ '[' 14995083264 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995083264
++ '[' 14995083264 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995079168
++ '[' 14995079168 -lt 3221225472 ']'
++ sleep 5
++ kill 826790
++ wait 826790
++ true
++ sleep 2
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995079168
++ '[' 14995079168 -lt 3221225472 ']'
++ sleep 5
++ pkill -P 826584
++ kill 826584
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/ls-after.txt
+total 1083212
+-rw-r--r-- 1 jason92 misconfiguration 692580788 1795644309 20261125-2204.cq4
+-rw-r--r-- 1 jason92 misconfiguration 486539264 1795644336 20261125-2205.cq4
+-rw-r--r-- 1 jason92 misconfiguration    131072 1795644335 metadata.cq4t
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/df-after.txt
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 24582074368 14995070976  63% /mydata
++ head -40 /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/stress-full.log
++ echo ...
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/stress-full.log
++ grep -c -i error /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/stress-full.log
++ gzip -f /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/stress-full.log
++ grep -c 'rolled file size' /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/archiver.log
+13
++ grep -c 'Deleted chronicle store file' /mydata/jingsong-cass-s4/o57/run1/cluster/K4a/archiver.log
+11
++ period K4b 2147483648 0 6m
++ local L=K4b M=2147483648 CLEAR=0 DUR=6m
++ local K=/mydata/jingsong-cass-s4/o57/run1/cluster/K4b
++ mkdir -p /mydata/jingsong-cass-s4/o57/run1/cluster/K4b
++ date -u +%FT%TZ
+2026-11-25T22:06:14Z
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/df-before.txt
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 24581951488 14995193856  63% /mydata
++ '[' 0 = 1 ']'
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/ls-before.txt
+total 1083212
+-rw-r--r-- 1 jason92 misconfiguration 692580788 1795644309 20261125-2204.cq4
+-rw-r--r-- 1 jason92 misconfiguration 486539264 1795644336 20261125-2205.cq4
+-rw-r--r-- 1 jason92 misconfiguration    131072 1795644335 metadata.cq4t
++ local TPID=831386
++ sleep 1
++ tail -F -n0 /mydata/jingsong-cass-s4/o57/node1/logs/debug.log
++ grep --line-buffered -E 'DeletingArchiver|bin log|BinLog|chronicle|Chronicle|FullQueryLogger'
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 enablefullquerylog --path /mydata/jingsong-cass-s4/o57/fql --roll-cycle MINUTELY --blocking true --max-log-size 2147483648
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995181568
++ '[' 14995181568 -lt 3221225472 ']'
++ sleep 5
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 getfullquerylog
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/getfullquerylog.txt
+enabled             true                            
+log_dir             /mydata/jingsong-cass-s4/o57/fql
+archive_command                                     
+roll_cycle          MINUTELY                        
+block               true                            
+max_log_size        2147483648                      
+max_queue_weight    268435456                       
+max_archive_retries 10                              
++ local SPID=831563
++ bash /mydata/jingsong-cass-s4/o57/harness/fql-sampler.sh /mydata/jingsong-cass-s4/o57/fql /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/fql.csv
++ SC=('/mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress' 'write' 'duration=12m' 'cl=ONE' '-pop' 'seq=1..100000' '-col' 'size=FIXED(2048)' 'n=FIXED(1)' '-rate' 'threads=32' 'fixed=5000/s' '-mode' 'native' 'cql3' 'prepared' '-node' '127.0.0.1')
++ local SC
++ SC[2]=duration=6m
++ date +%s%3N
++ /mydata/jingsong-cass-s4/o57/src/tools/bin/cassandra-stress write duration=6m cl=ONE -pop seq=1..100000 -col 'size=FIXED(2048)' 'n=FIXED(1)' -rate threads=32 fixed=5000/s -mode native cql3 prepared -node 127.0.0.1
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995161088
++ '[' 14995161088 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14995140608
++ '[' 14995140608 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14979485696
++ '[' 14979485696 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14855966720
++ '[' 14855966720 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=14704959488
++ '[' 14704959488 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14414508032
++ '[' 14414508032 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14583443456
++ '[' 14583443456 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14472605696
++ '[' 14472605696 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14361894912
++ '[' 14361894912 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14251225088
++ '[' 14251225088 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14053990400
++ '[' 14053990400 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14121496576
++ '[' 14121496576 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14010720256
++ '[' 14010720256 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13900070912
++ '[' 13900070912 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13789450240
++ '[' 13789450240 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13678702592
++ '[' 13678702592 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ tail -1
+++ df -B1 --output=avail /mydata
++ fr=13490552832
++ '[' 13490552832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13527396352
++ '[' 13527396352 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13316608000
++ '[' 13316608000 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13120888832
++ '[' 13120888832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14956601344
++ '[' 14956601344 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14845943808
++ '[' 14845943808 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14663757824
++ '[' 14663757824 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14682722304
++ '[' 14682722304 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14571945984
++ '[' 14571945984 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14460829696
++ '[' 14460829696 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14349942784
++ '[' 14349942784 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14239264768
++ '[' 14239264768 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14063960064
++ '[' 14063960064 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14142959616
++ '[' 14142959616 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14032314368
++ '[' 14032314368 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13921665024
++ '[' 13921665024 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14153097216
++ '[' 14153097216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14042431488
++ '[' 14042431488 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13914038272
++ '[' 13914038272 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13903040512
++ '[' 13903040512 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13692350464
++ '[' 13692350464 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=13496274944
++ '[' 13496274944 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14210514944
++ '[' 14210514944 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=14099832832
++ '[' 14099832832 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=13933539328
++ '[' 13933539328 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13970149376
++ '[' 13970149376 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13859487744
++ '[' 13859487744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=13748723712
++ '[' 13748723712 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15023185920
++ '[' 15023185920 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14912552960
++ '[' 14912552960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14757552128
++ '[' 14757552128 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14782857216
++ '[' 14782857216 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14672101376
++ '[' 14672101376 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14561439744
++ '[' 14561439744 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14450782208
++ '[' 14450782208 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14340124672
++ '[' 14340124672 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14195953664
++ '[' 14195953664 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14835949568
++ '[' 14835949568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
++ fr=14625198080
++ '[' 14625198080 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14429442048
++ '[' 14429442048 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15838785536
++ '[' 15838785536 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15728123904
++ '[' 15728123904 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15586607104
++ '[' 15586607104 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15564877824
++ '[' 15564877824 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tail -1
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
++ fr=15454093312
++ '[' 15454093312 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15343464448
++ '[' 15343464448 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15232815104
++ '[' 15232815104 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15122157568
++ '[' 15122157568 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15005184000
++ '[' 15005184000 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14757285888
++ '[' 14757285888 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14915047424
++ '[' 14915047424 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=14804398080
++ '[' 14804398080 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15386308608
++ '[' 15386308608 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15275610112
++ '[' 15275610112 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15153377280
++ '[' 15153377280 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15129206784
++ '[' 15129206784 -lt 3221225472 ']'
++ sleep 5
++ true
+++ tr -d ' '
+++ df -B1 --output=avail /mydata
+++ tail -1
++ fr=14920761344
++ '[' 14920761344 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=14726713344
++ '[' 14726713344 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tr -d ' '
+++ tail -1
++ fr=15442984960
++ '[' 15442984960 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15332270080
++ '[' 15332270080 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ '[' -f /mydata/jingsong-cass-s4/o57/run1/cluster/ABORT-DISK ']'
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 disablefullquerylog
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302471680
++ '[' 15302471680 -lt 3221225472 ']'
++ sleep 5
++ date +%s%3N
++ sleep 30
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302463488
++ '[' 15302463488 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302459392
++ '[' 15302459392 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302455296
++ '[' 15302455296 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302455296
++ '[' 15302455296 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302451200
++ '[' 15302451200 -lt 3221225472 ']'
++ sleep 5
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302451200
++ '[' 15302451200 -lt 3221225472 ']'
++ sleep 5
++ kill 831563
++ wait 831563
++ true
++ sleep 2
++ pkill -P 831386
++ kill 831386
++ ls -l --time-style=+%s /mydata/jingsong-cass-s4/o57/fql
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/ls-after.txt
+total 1131372
+-rw-r--r-- 1 jason92 misconfiguration 692578460 1795644729 20261125-2211.cq4
+-rw-r--r-- 1 jason92 misconfiguration 486539264 1795644760 20261125-2212.cq4
+-rw-r--r-- 1 jason92 misconfiguration    131072 1795644754 metadata.cq4t
++ df -B1 /mydata
++ tee /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/df-after.txt
+Filesystem                     1B-blocks        Used   Available Use% Mounted on
+/dev/mapper/emulab-node1--bs 41729871872 24274702336 15302443008  62% /mydata
++ head -40 /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/stress-full.log
++ echo ...
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/stress-full.log
++ grep -c -i error /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/stress-full.log
++ gzip -f /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/stress-full.log
++ grep -c 'rolled file size' /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/archiver.log
+10
++ grep -c 'Deleted chronicle store file' /mydata/jingsong-cass-s4/o57/run1/cluster/K4b/archiver.log
+7
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 disablefullquerylog
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302504448
++ '[' 15302504448 -lt 3221225472 ']'
++ sleep 5
++ stop_node
++ '[' -f /mydata/jingsong-cass-s4/o57/run1/cluster/node.pid ']'
+++ cat /mydata/jingsong-cass-s4/o57/run1/cluster/node.pid
++ P=810462
++ /mydata/jingsong-cass-s4/o57/src/bin/nodetool -h 127.0.0.1 disablefullquerylog
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302504448
++ '[' 15302504448 -lt 3221225472 ']'
++ sleep 5
++ kill 810462
+++ seq 1 60
++ for i in $(seq 1 60)
++ kill -0 810462
++ sleep 2
++ for i in $(seq 1 60)
++ kill -0 810462
++ sleep 2
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15302496256
++ '[' 15302496256 -lt 3221225472 ']'
++ sleep 5
++ for i in $(seq 1 60)
++ kill -0 810462
++ sleep 2
++ for i in $(seq 1 60)
++ kill -0 810462
++ sleep 2
++ for i in $(seq 1 60)
++ kill -0 810462
++ sleep 2
++ true
+++ df -B1 --output=avail /mydata
+++ tail -1
+++ tr -d ' '
++ fr=15491059712
++ '[' 15491059712 -lt 3221225472 ']'
++ sleep 5
++ for i in $(seq 1 60)
++ kill -0 810462
++ sleep 2
++ for i in $(seq 1 60)
++ kill -0 810462
++ break
++ kill -9 810462
++ true
++ ps -eo pid,cmd
++ grep '[C]assandraDaemon'
++ echo 'no CassandraDaemon'
+no CassandraDaemon
++ ps -eo pid,cmd
++ grep '[S]tress'
++ echo 'no stress'
+no stress
++ rm -f /mydata/jingsong-cass-s4/o57/run1/cluster/node.pid
++ date -u +%FT%TZ
+2026-11-25T22:13:37Z
++ echo CLUSTER DONE
+CLUSTER DONE
++ kill 810330
++ stop_node
++ '[' -f /mydata/jingsong-cass-s4/o57/run1/cluster/node.pid ']'
++ ps -eo pid,cmd
++ grep '[C]assandraDaemon'
++ echo 'no CassandraDaemon'
+no CassandraDaemon
++ ps -eo pid,cmd
++ grep '[S]tress'
++ echo 'no stress'
+no stress
+++ jobs -p
++ kill
++ true

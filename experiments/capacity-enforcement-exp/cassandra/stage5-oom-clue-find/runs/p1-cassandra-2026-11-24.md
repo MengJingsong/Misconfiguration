@@ -748,3 +748,81 @@ Delivery stops serializing at flushingBytes >= 64 KiB (OutboundConnection.java:7
 **Row text (agent output):**
 
 **Internode outbound backlog held on heap behind the flush high-water mark.** Once 64 KiB is in flight on a SMALL/URGENT link, delivery stops serializing (`OutboundConnection.java:759-760, 851-859`) and every further message stays in `OutboundMessageQueue` as a deserialized `Message` (mutation, partition update) on the heap. The only bound is the send-queue capacity, charged in canonical **serialized** bytes (`:1045-1048`, `:325-356`, `:383-420`): 4 MiB per link × 3 links per peer, consumed **outside** any endpoint or global limit (yaml `:1374-1377`), plus 128 MiB per endpoint and 512 MiB global reserve. Capacity is returned when a frame reaches the kernel (`:866`), while write handlers stay in `RequestCallbacks` up to `write_request_timeout` 2 s. Stage 4 measured it: a merely slow (not stalled) replica held 45–67 MiB of backlog at ~6 000 op/s with 1 KiB values, 132 MiB per endpoint once stalled, with the coordinator in back-to-back G1 old-gen collections at a 2 GiB heap. Size at defaults: N peers × 12 MiB + 512 MiB serialized (e.g. 30 slow peers ≈ 870 MiB; 100 ≈ 1.7 GiB) × the heap/serialized ratio of the queued objects (≈ 1–2× for 1 KiB values, far more for many tiny cells), against a default heap of ½ RAM (2–4 GiB on 4–8 GiB hosts), shared with the receive-side queues of the same defaults and with memtables.
+
+## OC-644
+
+**Case file:** `writequeue_capacity-put-writequeue--autonomous` (order 64) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** SSTableSimpleUnsortedWriter.buffer (TreeMap<DecoratedKey, PartitionUpdate.Builder>) under DELETE statements
+
+Partition deletes (DeleteStatement:72 -> PartitionUpdate.Builder.addPartitionDeletion) and range deletes (DeleteStatement:84/:123 -> add(RangeTombstone) -> MutableDeletionInfo/RangeTombstoneList) bypass the only overridden method add(Row) (SSTableSimpleUnsortedWriter:126-131), so countRow and maybeSync (:110) never run; getUpdateFor adds ~22 B per new key (:89) but never checks it. A delete-only CQLSSTableWriter never syncs and keeps every key until close() (:138); ~320 B heap per partition-delete key, ~3.3 M keys fill a 1 GiB heap, 10 M ~3.2 GiB, independent of the 128 MiB default; range tombstones ~250-300 B each, uncounted.
+
+**Row text (agent output):**
+
+**Deletes are never counted and never trigger a sync, so a delete-only writer buffers its whole input until `close()`.** The only call to the buffer-size check is `maybeSync()` inside the anonymous `PartitionUpdate.Builder.add(Row)` override (:126-131 → :110). A `CQLSSTableWriter` built with `using("DELETE FROM t WHERE k = ?")` (a supported statement; `using` accepts INSERT/UPDATE/DELETE, and `CQLSSTableWriterTest` uses partition, row and range deletes) reaches `updateBuilder.addPartitionDeletion(...)` (DeleteStatement:72), and a range delete (`... AND c >= ?`, or a slice) reaches `updateBuilder.add(RangeTombstone)` (DeleteStatement:84, :123). Neither is overridden by the writer, so neither calls `countRow` or `maybeSync`. For partition deletes, `getUpdateFor` adds only ~22 B per new key to `currentSize` (:89: 16 B table id + key + flags) but never compares it with the limit; for range deletes on an existing key nothing is added at all, and the `RangeTombstoneList` keeps growing (MutableDeletionInfo:115-121, RangeTombstoneList:143). So `sync()` (:153) is never reached, `writeQueue` (:68/:170) never sees a buffer, and the single `Buffer` (a `TreeMap`, :204) keeps every key until `close()` (:138). Heap per partition-delete key ≈ 320 B (`DecoratedKey` + token + key `ByteBuffer` ≈ 120 B, `TreeMap.Entry` 40 B, builder subclass ≈ 48 B, `MutableDeletionInfo` + `DeletionTime` ≈ 48 B, `BTree.Builder` + `Object[4]` ≈ 64 B; same order as the ≈ 490 B per-row non-value overhead stage 4 measured, see #2). A bulk purge of ~3.3 M keys fills the 1 GiB heap the builder Javadoc calls reasonable (CQLSSTableWriter:556-557); 10 M keys ≈ 3.2 GiB, regardless of the 128 MiB default limit. A range tombstone (two `ClusteringBound`s + deletion time) is ≈ 250-300 B each and is not counted even for new keys.
+
+**Where:** `SSTableSimpleUnsortedWriter.java:81-94, :106-111, :121-133, :136-139, :153-161`; `cql3/statements/DeleteStatement.java:67-86, :115-124`; `db/partitions/PartitionUpdate.java:936, :941`; `db/MutableDeletionInfo.java:109-121`; `db/RangeTombstoneList.java:143`; `CQLSSTableWriter.java:522-527, :265-317`; `test/.../CQLSSTableWriterTest.java:291, :401, :455`
+
+Full agent output: stage-5 autonomous draft of order 64 (filed 2026-11-29 from the stopped 2026-11-25 node session).
+
+## OC-645
+
+**Case file:** `writequeue_capacity-put-writequeue--autonomous` (order 64) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** SSTableSimpleUnsortedWriter.Buffer contents (2 per writer) for small rows
+
+maxSSTableSizeInMiB counts serialized size (:89, :103; comment :96-102), but heap per buffered row carries ~490 B of object overhead (measured in stage 4: ~1,532 B heap vs ~1,058 B serialized per 1 KiB row) against ~34 B serialized overhead; for (int,int) rows k ~ 14, so one 128 MiB-default buffer (~3.6 M rows) is ~1.7 GiB and the two buffers the capacity-0 hand-off allows (:68, :170, :216-226) ~3.4 GiB per writer, against the Javadoc's 1 GiB heap (CQLSSTableWriter:556-557).
+
+**Row text (agent output):**
+
+**The limit counts serialized bytes, but buffered heap per small row is ~13-15× that, so one default buffer of small rows is ~1.7 GiB and the two the hand-off allows are ~3.4 GiB per writer.** `countRow` adds `UnfilteredSerializer.serializedSize` (:103) and `getUpdateFor` adds the empty-partition size (:89); the code comment says this is not heap (:96-102). Stage 4 measured, for single-row partitions `(k int, v blob(1024))`, ≈ 1,532 B heap per row (S=64 stall: (191.31 − 6.0) MiB / 126,859 rows, results.md §4.1) against ≈ 1,058 B serialized (2·64 MiB / 126,859); i.e. ≈ 490 B of heap per row beyond the 1 KiB value against ≈ 34 B of serialized overhead (key `DecoratedKey`/token/`ByteBuffer`, `TreeMap.Entry`, `PartitionUpdate.Builder` + `BTree.Builder` + `Object[4]` (PartitionUpdate:834-882, BTree:1477-1483), `BTreeRow`, `LivenessInfo`, `BufferCell`, value `ByteBuffer`). With `(k int, v int)` rows that is ≈ 37 B serialized vs ≈ 515 B heap (k ≈ 14): the 128 MiB default (CQLSSTableWriter:395, :679) is reached only after ≈ 3.6 M rows ≈ 1.7 GiB heap; while the `DiskWriter` writes it (:216-226) the producer fills a second one, ≈ 3.4 GiB live per writer. Javadoc: "128MiB … reasonable for a 1GiB heap" (CQLSSTableWriter:556-557). Clustering rows or collection elements of small values have the same per-row/per-cell overhead.
+
+**Where:** `SSTableSimpleUnsortedWriter.java:68, :89, :96-104, :110, :153-161, :170, :216-226`; `CQLSSTableWriter.java:395, :549-558, :679, :740`; `db/partitions/PartitionUpdate.java:834-882`; `utils/btree/BTree.java:1477-1483`
+
+Full agent output: stage-5 autonomous draft of order 64 (filed 2026-11-29 from the stopped 2026-11-25 node session).
+
+## OC-646
+
+**Case file:** `writequeue_capacity-put-writequeue--autonomous` (order 64) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Per-instance buffers summed across parallel CQLSSTableWriter / compaction-stress writer threads
+
+Each unsorted writer owns its own writeQueue, DiskWriter and two buffers (:68-69, :77); nothing caps the sum. compaction-stress defaults -t 2 -b 128 (CompactionStress:290-297, :315-320) with no -Xmx (JVM default 1/4 RAM): ~740 MiB at 1 KiB rows (k 1.45), ~7 GiB with small rows (k ~14); stage 4 B3 run 4 (-t 2) saw 5 live Buffers.
+
+**Row text (agent output):**
+
+**No process-wide cap across writer instances: each unsorted writer has its own queue, `DiskWriter` and two buffers, so heap multiplies with the number of writers.** The Javadoc allows many instances in parallel (CQLSSTableWriter:123-125); `compaction-stress write` creates one writer per thread with defaults `-t 2`, `-b 128` (CompactionStress:290-297, :315-320), and the launcher passes no `-Xmx`, so the JVM gets its ergonomic default (1/4 of RAM) (`tools/bin/compaction-stress`, `conf/jvm-clients.options` set no heap). At the shipped defaults with 1 KiB values (k ≈ 1.45, stage 4): 2 writers × 2 × 128 MiB × 1.45 ≈ 740 MiB + fixed; with small rows (#2, k ≈ 14) ≈ 7 GiB, which exceeds the default heap of any node with < 28 GiB RAM. The stage-4 B3 run with `-t 2` saw 5 live Buffers (2T+1), confirming the per-instance multiplication.
+
+**Where:** `SSTableSimpleUnsortedWriter.java:68-69, :77`; `CQLSSTableWriter.java:123-125, :740`; `tools/stress/src/org/apache/cassandra/stress/CompactionStress.java:290-297, :315-320`; `tools/bin/compaction-stress`
+
+Full agent output: stage-5 autonomous draft of order 64 (filed 2026-11-29 from the stopped 2026-11-25 node session).
+
+## OC-647
+
+**Case file:** `writequeue_capacity-put-writequeue--autonomous` (order 64) · **Agent:** guided · **Patterns:** CP-1, CP-7, CP-8, CP-16
+
+**Summary:** SSTableSimpleUnsortedWriter.buffer (TreeMap<DecoratedKey, PartitionUpdate.Builder>) plus the buffer held by its DiskWriter, per unsorted CQLSSTableWriter / compaction-stress writer
+
+Size check (SSTableSimpleUnsortedWriter.java:110) counts serialized bytes (:89, :103; authors' warning :98-102); the capacity-0 hand-off (:68, :170) caps buffers at 2 per writer, not heap. Stage 4 measured k ~1.45 only for 1 KiB blobs; tiny cells give k ~10-17 (layout estimate). Default 128 MiB (CQLSSTableWriter.java:395, :679) -> ~1.3-2.1 GiB per buffer, ~2.6-4.3 GiB per writer vs the Javadoc's 1 GiB heap (:556); compaction-stress defaults -t 2, -b 128 (CompactionStress.java:288-295) -> ~5-8 GiB vs a default 1/4-RAM heap; instances multiply with no total cap (:123-125); no upper bound on the buffer-size setting (:537-545).
+
+Full agent output: stage-5 guided draft of order 64 (filed 2026-11-29 from the stopped 2026-11-25 node session).
+
+## OC-648
+
+**Case file:** `writequeue_capacity-put-writequeue--autonomous` (order 64) · **Agent:** guided · **Patterns:** CP-6, CP-14, CP-5
+
+**Summary:** SSTableSimpleUnsortedWriter.buffer of a writer whose DiskWriter has failed, pinned by the never-ending DiskWriter thread
+
+After a DiskWriter exception (:228-233; e.g. ENOSPC, client disk_failure_policy=ignore, Config.java:124; or a throwing listener :225), each addRow inserts the row (:128) before sync/put/checkForWriterException throws (:110, :158, :167) and the buffer is never reset (:159-160 skipped): a caller that continues after the IOException grows it without bound. close() throws at sync()/put(SENTINEL) (:138-139), so the non-static inner DiskWriter thread (:206) blocks in take() forever (:212-216) and pins the writer and its full buffer (>=128 MiB counted; ~190 MiB at 1 KiB cells, GiB-scale at tiny cells). compaction-stress swallows it via closeQuietly (CompactionStress.java:319-330); a process that recreates writers leaks one full buffer per failed writer.
+
+Full agent output: stage-5 guided draft of order 64 (filed 2026-11-29 from the stopped 2026-11-25 node session).
+
+## OC-649
+
+**Case file:** `writequeue_capacity-put-writequeue--autonomous` (order 64) · **Agent:** guided · **Patterns:** CP-10, CP-12, CP-1
+
+**Summary:** SSTableSimpleWriter.update (the current partition's PartitionUpdate.Builder) in sorted CQLSSTableWriter mode
+
+sorted() (CQLSSTableWriter.java:606-610, :739) bypasses the buffer and queue; rows of a partition accumulate until the key changes (SSTableSimpleWriter.java:74-89) with no size check; the buffer size is ignored (Javadoc :602), maxSSTableSizeInMiB defaults to -1 in sorted mode (:679) and is only an on-disk check between partitions (SSTableSimpleWriter.java:103-106). One wide partition of P serialized bytes holds ~k*P heap: ~1.5 GiB for a 1 GiB partition of 1 KiB cells, ~1-1.7 GiB for 100 MiB of tiny rows, against a 1 GiB-class client heap.
+
+Full agent output: stage-5 guided draft of order 64 (filed 2026-11-29 from the stopped 2026-11-25 node session).

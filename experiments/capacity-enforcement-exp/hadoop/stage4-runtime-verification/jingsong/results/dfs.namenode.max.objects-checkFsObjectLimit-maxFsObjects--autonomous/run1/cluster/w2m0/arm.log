@@ -1,0 +1,51 @@
+=== cluster-arm.sh w2m0 setup start 2026-11-25 14:38:01 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=0 W=2 ports 4320/4370/4366/4364/4367/4368
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m0/hadoop  [2026-11-25 14:38:01 MST]
+  rc=0
++ ss -ltn ( sport = :4320 or sport = :4370 or sport = :4366 or sport = :4364 or sport = :4367 or sport = :4368 )  [2026-11-25 14:38:03 MST]
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+  rc=0
+2026-11-25 21:38:05,324 INFO common.Storage: Storage directory /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m0/nn has been successfully formatted.
+=== cluster-arm.sh w2m0 setup end 2026-11-25 14:38:05 MST
+=== cluster-arm.sh w2m0 run start 2026-11-25 14:38:10 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=0 W=2 ports 4320/4370/4366/4364/4367/4368
++ hdfs --daemon start namenode  [2026-11-25 14:38:10 MST]
+  rc=0
++ hdfs --daemon start datanode  [2026-11-25 14:38:12 MST]
+  rc=0
++ hdfs --daemon start secondarynamenode  [2026-11-25 14:38:18 MST]
+  rc=0
+1356791 NameNode
+1357207 SecondaryNameNode
+1086932 SecondaryNameNode
+1357201 DataNode
+1087288 SecondaryNameNode
+1086585 DataNode
+1356894 DataNode
+1086525 NameNode
+1087582 SecondaryNameNode
+1087204 DataNode
+1086855 DataNode
+1086794 NameNode
+1086411 NameNode
+1355439 NameNode
+1357387 SecondaryNameNode
+  (jps lists every arm's daemons; this arm's pids: 1356894 1355439 1357207 )
++ timeout 300 hdfs dfsadmin -safemode wait  [2026-11-25 14:38:27 MST]
+2026-11-25 21:38:28,584 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+  rc=0
+  NN pid 1355439: -Xms1g -Xmx1g -XX:+UseParallelGC 
+JMX arm=w2m0 label=start ts=2026-11-25 14:38:30 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0
+HEAP arm=w2m0 label=base-a ts=2026-11-25 14:38:31 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=6223,4345360 BlockInfoContiguous=0,0 histTotal=234997,29934000 U_KB=28777.1 OU=28135.0 EU=642.1 S0U=0.0 S1U=0.0 FGC=4
+HEAP arm=w2m0 label=base-b ts=2026-11-25 14:39:04 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=5599,3898400 BlockInfoContiguous=0,0 histTotal=236762,29631000 U_KB=35781.4 OU=27850.8 EU=7930.6 S0U=0.0 S1U=0.0 FGC=6
+HEAP arm=w2m0 label=base-c ts=2026-11-25 14:39:34 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=5667,3751176 BlockInfoContiguous=0,0 histTotal=241631,29773400 U_KB=33637.2 OU=28130.3 EU=5506.9 S0U=0.0 S1U=0.0 FGC=8
+small files: 15000, bytes: 342680
+JMX arm=w2m0 label=w2-before ts=2026-11-25 14:39:35 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0
++ hdfs dfs -Ddfs.client.block.write.locateFollowingBlock.initial.delay.ms=10 -Ddfs.client.block.write.locateFollowingBlock.retries=10 -put /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m0/small /b  [2026-11-25 14:39:35 MST]
+  rc=0
+JMX arm=w2m0 label=w2-after ts=2026-11-25 14:42:11 MST FilesTotal=15002 BlocksTotal=15000 T=30002 MaxObjects=0
+HEAP arm=w2m0 label=w2-after ts=2026-11-25 14:42:12 MST FilesTotal=15002 BlocksTotal=15000 T=30002 MaxObjects=0 INodeFile=15000,1080000 INodeDirectory=2,128 byteArr=20304,3170464 BlockInfoContiguous=15000,960000 histTotal=323658,32564728 U_KB=31945.9 OU=31797.2 EU=148.7 S0U=0.0 S1U=0.0 FGC=10
+2026-11-25 21:42:13,177 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+PUT arm=w2m0 M=0 errLines=1 exceeded=0 other=1 lsCount=           1        15000              15000 /b
+--- NN log: Exceeded lines 0, ERROR lines:
+  no daemon of arm w2m0 left
+=== cluster-arm.sh w2m0 run end 2026-11-25 14:42:20 MST

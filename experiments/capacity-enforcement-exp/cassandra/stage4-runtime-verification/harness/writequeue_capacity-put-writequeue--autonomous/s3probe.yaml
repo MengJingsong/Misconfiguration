@@ -1,0 +1,17 @@
+keyspace: s3probe
+keyspace_definition: |
+  CREATE KEYSPACE s3probe WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};
+table: t
+table_definition: |
+  CREATE TABLE t (k bigint PRIMARY KEY, v blob) WITH compression = {'enabled': false};
+columnspec:
+  - name: v
+    size: fixed(1024)
+insert:
+  partitions: fixed(1)
+  batchtype: UNLOGGED
+  select: fixed(1)/1
+queries:
+  simple1:
+    cql: select * from t where k = ?
+    fields: samerow

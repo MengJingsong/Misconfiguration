@@ -65,6 +65,9 @@ Paths that skip or exceed the check:
 - Build: `mvn -pl hadoop-hdfs-project/hadoop-hdfs -am install -DskipTests -Dmaven.javadoc.skip=true`.
 - New test file: `hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestAclMaxEntriesProbe.java`. It must be in this package to reach the package-private `AclTransformation`, `AclFeature.getEntriesSize()` and `FSDirAclOp.unprotectedSetAcl`.
 - Run: `mvn -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestAclMaxEntriesProbe -DfailIfNoTests=false`.
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: the source copy is made with `hadoop/stage4-runtime-verification/jingsong/copy-source.sh /mydata/jingsong-s4/AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES-run1/src` (from `systems/hadoop/source`, tag `rel/release-3.4.2`), not `rsync ~/hadoop-3.4.2`. No build of the tree is needed: every 3.4.2 module is in `~/.m2` on the node, so the run is `mvn -B -o -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestAclMaxEntriesProbe -DfailIfNoTests=false` in the copy (it compiles hadoop-hdfs main and test sources). `hdfs.minidfs.basedir` = `<run>/minidfs`. Predictions unchanged.
+
 - JVM options: Surefire's defaults are enough, since the test heap is tiny.
 - `MiniDFSCluster` setup: `new MiniDFSCluster.Builder(conf).numDataNodes(0).build()`, with `conf.set("hdfs.minidfs.basedir", "/mydata/<run>/minidfs")` and `dfs.namenode.acls.enabled=true` (the default).
 
@@ -74,6 +77,8 @@ Paths that skip or exceed the check:
 - The same k for the default scope on a directory.
 - An incremental variant: one entry per `modifyAclEntries` call, 40 calls.
 - Optional second knob: a patched copy with `MAX_ENTRIES = 1024` (`sed -i 's/MAX_ENTRIES = 32;/MAX_ENTRIES = 1024;/' .../AclTransformation.java` in the local copy only, then rebuild hadoop-hdfs). This shows the check alone is what stops growth.
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: the patched arm is run, not optional (the B3 control needs its jar). It is a second copy, `<run>/src-patched`, with the `sed` applied; the unit test runs there with the same `mvn -o test` command (which compiles the patched class), and the B3 jar is built with `mvn -B -o -pl hadoop-hdfs-project/hadoop-hdfs package -DskipTests` in that copy. Nothing is `install`ed (the node's `~/.m2` is shared by every case). Predictions unchanged.
 
 **B2c. Workload.** Four parts in one JUnit class.
 - **Part 1, direct.** Build `existing` = minimal ACL `[user::rwx, group::r-x, other::---]`. Build `spec` = `user::rwx` + k × `user:u<i>:r--` + `group::r-x` + `other::---` (k + 3 entries; the mask is added automatically). Call `AclTransformation.replaceAclEntries(existing, spec)` and `mergeAclEntries(existing, spec)`. Record whether `AclException` is thrown and its message (the message carries the operand N = k + 4), or else the result size.
@@ -92,6 +97,8 @@ Paths that skip or exceed the check:
   - Measure `Σ getEntriesSize()`.
   - Arithmetic: 2,000 × 61 ints = 122,000 ints ≈ 488 KB of `int[]` payload.
 
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: `UNIQUE_ACL_FEATURES` is one static map (`AclStorage.java:67-68`) shared by every part in the surefire JVM, and JUnit 4 does not run methods in source order. Part 4's "unique features" is therefore read as the increase over Part 4 (count after − count before), and Σ stored ints is summed over `/h/d<i>` only. Part 2 records the unique count before and after each rejected call (the B2g row "`UNIQUE_ACL_FEATURES` grew"). Predictions unchanged.
+
 **B2d. Observables and instruments.**
 - Exception presence and message: the operand N is printed in it.
 - `AclFeature.getEntriesSize()`, the stored-array length.
@@ -107,6 +114,9 @@ Paths that skip or exceed the check:
 3. Run `mvn -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestAclMaxEntriesProbe`.
 4. Run `grep READING hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/*TestAclMaxEntriesProbe-output.txt`.
 5. Optional: apply the patched constant (B2b), rebuild hadoop-hdfs (`mvn -pl hadoop-hdfs-project/hadoop-hdfs install -DskipTests -o`), and rerun steps 3–4.
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: step 5 is run (B2b amendment): copy `<run>/src-patched`, `sed`, `mvn -B -o ... test -Dtest=TestAclMaxEntriesProbe`, then `mvn -B -o ... package -DskipTests` for the jar; no `install`.
+
 6. Clean up: `rm -rf /mydata/<run>/minidfs`.
 
 **B2f. Predictions (stock, MAX_ENTRIES = 32).**
@@ -170,6 +180,8 @@ Paths that skip or exceed the check:
   - Compile: `javac -cp $(bin/hadoop classpath) -d /mydata/<run>/cls AclLoad.java`.
   - Run: `java -cp /mydata/<run>/cls:$(bin/hadoop classpath) AclLoad ...`.
 
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: SSH to `localhost` does not work on the nodes, so every `start-dfs.sh` / `stop-dfs.sh` in B3e and B4 means `hdfs --daemon start|stop namenode`, `datanode`, `secondarynamenode`. The stock distribution is a `cp -a` of the node's built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` (same tag) instead of a rebuild; `hadoop-patched` is a copy of it with `share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar` replaced by the jar from the patched copy (B2b amendment). One `HADOOP_CONF_DIR` under the run folder serves both homes; `HDFS_NAMENODE_OPTS`, `HADOOP_LOG_DIR`, `HADOOP_PID_DIR` and `HADOOP_HEAPSIZE_MAX` are exported in the starting shell (same effect as `hadoop-env.sh`). Ports are moved off the defaults: NameNode RPC `localhost:39320` (in place of 9000), HTTP 39370, DataNode 39366 / 39364 / 39367, SecondaryNameNode HTTP 39368. JDK 8. Predictions unchanged.
+
 **B3b. Knobs.**
 - Requested entries per directory:
   - Phase 1, at the cap: k = 28, kDefault = 28 (61 stored ints).
@@ -197,6 +209,9 @@ Paths that skip or exceed the check:
 - Fsimage disk: after each phase run `hdfs dfsadmin -safemode enter; hdfs dfsadmin -saveNamespace; hdfs dfsadmin -safemode leave` and `ls -l /mydata/<run>/nn/current/fsimage_*`.
 - Client: AclLoad accepted and rejected counts plus the first error message (carries N).
 - Sample check: `hdfs dfs -getfacl /acl/d0 | grep -c '^user:x\|^user:u'` gives the named count, which stays ≤ 28 per scope on stock.
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: edits per phase: `hdfs dfsadmin -rollEdits` after each phase; the phase's records are the finalized segments with first txid above the previous roll's last txid; bytes = Σ `du -b` of those segments; op counts with `hdfs oev -p stats`; entries per `OP_SET_ACL` from the `oev` XML (`<ENTRY>` count per record). Order after each phase: roll, histograms, saveNamespace.
+
 - Not observable directly: the check's local operand on success. It is inferred from `getfacl` (number of lines).
 
 **B3e. Procedure.**
@@ -224,6 +239,8 @@ Paths that skip or exceed the check:
 - H4 (stock reload): ≈ H3, and the NameNode starts with no ACL error.
 - Ratio test: per-directory growth when rejected (H2 − H1) is 0. With the cap removed (H3 − H2) it is about 1,000 × 4 B. The claim is wrong if H2 − H1 shows growth of more than 0.5 MB, or if any directory's `getfacl` shows more than 28 named entries per scope after phase 2 on stock.
 
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: (source arithmetic, made before any reading). `replaceAclEntries` keeps the existing entries of a scope the spec does not name (`AclTransformation.java:218-226`), so the control spec (k = 1000, kDefault = 0) on directories that hold phase 1's 32-entry default gives 1004 access + 32 default entries: each `OP_SET_ACL` carries 1036 entries, and each directory stores 1001 + 32 = 1033 ints (`int[1033]` = 4,152 B). H3 − H2 `[I` is therefore 10,000 × (4,152 − 264) = **38.88 MB** (the filed 37.6 MB left out the retained default). Tolerances, which the filed text gave only as "± a few", "≈" and "within noise": `AclFeature` instance change within ±10 of the stated value; phase-1 `[I` growth 2.64 MB ± 0.5 MB (the noise bound stated above); phase-2 \|Δ`[I`\| ≤ 0.5 MB; control `[I` growth 38.88 MB ± 10 % (34.99–42.77 MB, which contains the filed 37.6 MB); control edits: 10,000 `OP_SET_ACL` of 1036 entries each and ≥ 100 MB of segment bytes (source estimate from the `AclEditLogProto` encoding, about 14 B per named entry: ≈ 140 MB); H4 ≈ H3 means the same `AclFeature` count ±10 and `[I` within ±10 % of H3. Phase-1 ops carry 64 entries (unchanged).
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -235,6 +252,8 @@ Paths that skip or exceed the check:
 | Control did not move (patched build still rejects, or no growth) | Not confirmed: the patch did not take effect (check the jar) or another limit binds; re-trace |
 | H4 loads oversized ACLs without error | Confirms the A3 bypass: the cap is write-path-only and not checked on edit or fsimage load |
 | H4 fails to load | A load-time check exists that the trace missed; amend A3 |
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1)**: the rows are read with the B3f amendment's numbers: "H2 ≈ H1" = \|Δ`[I`\| ≤ 0.5 MB and `AclFeature` Δ within ±10; the control row's "≈ +37 MB and edits ≈ +100 MB" = `[I` growth 38.88 MB ± 10 % and 10,000 `OP_SET_ACL` of 1036 entries totalling ≥ 100 MB. No row is added or removed.
 
 **B3h. Controls.**
 - Three baseline histograms give the noise band.
@@ -285,4 +304,8 @@ https://issues.apache.org/jira/browse/HDFS-7582 (cited from the code comment; no
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-25, stage 4 run 1 (node `pc72`; results: `hadoop/stage4-runtime-verification/jingsong/results/AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES--autonomous.md`).** Audit: Ready after amendments (B2a, B2b, B2c, B2e, B3a, B3d, B3f, B3g amendments of 2026-11-25 above, all made before any reading; frozen sha256 `06a20cbbaf4053164b720a60dfaa116c22ac62324c0451361cc473430daa27d5`).
+- **Unit: Confirmed — caps.** Stock: accepted k ≤ 28, rejected k ≥ 29 with "ACL has 33 / 63 / 1003 access entries"; stored ints 2 / 28 / 29 (files), 7 / 59 / 61 (dirs), never > 61; rejections changed neither the stored array nor `UNIQUE_ACL_FEATURES`; incremental calls 1–28 accepted, 29–40 rejected at 29 stored; inheritance 61 / 29; Part 3 (edit path) stored 1001; Part 4 2,000 unique, Σ 122,000. Patched 1024: k = 29 / 60 / 1000 accepted, files store k + 1.
+- **Cluster: Confirmed — caps (load-path bypass recorded).** Phase 1: +10,000 `AclFeature`, `[I` +2,642,912 B, 10,000 `OP_SET_ACL` × 64 entries. Phase 2: 40,000 calls rejected (messages 33 / 103 / 1003 / 33), `[I` +6,872 B, 0 `OP_SET_ACL`, fsimage unchanged. Patched control: 10,000 accepted, `[I` +38,901,528 B (predicted 38.88 MB as amended), edits 144.4 MB of 10,000 × 1036-entry ops, fsimage +38.9 MB. Stock reload of that fsimage: no error, `getfacl` shows 1000 named entries — the A3 load-path bypass, observed.
+- **Outcome class:** true positive.
+- **For stage 3:** the filed B3f control figure (37.6 MB) omitted that `replaceAclEntries` keeps the existing default scope (1033 stored ints, 1036 logged entries); amended. Recommendation left: add an edit-replay arm at cluster tier (restart without saveNamespace).

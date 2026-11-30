@@ -1,0 +1,75 @@
+
+=== 2026-11-25T14:12:13-07:00 STEP: environment
++ hostname
+node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ uname -r
+5.15.0-203-generic
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)
+ports 19000 19870 19868 free
+
+=== 2026-11-25T14:12:13-07:00 STEP: B3a (A5) distribution copy and configuration
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop
++ hadoop version
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
++ cp -r /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/etc/hadoop /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf
++ cat /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf/core-site.xml /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf/hdfs-site.xml
+<?xml version="1.0"?>
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://localhost:19000</value></property>
+  <property><name>hadoop.tmp.dir</name><value>/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/tmp</value></property>
+  <property><name>hadoop.security.authentication</name><value>simple</value></property>
+</configuration>
+<?xml version="1.0"?>
+<configuration>
+  <property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name</value></property>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.namenode.http-address</name><value>localhost:19870</value></property>
+  <property><name>dfs.namenode.secondary.http-address</name><value>localhost:19868</value></property>
+</configuration>
++ tail -5 /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/conf/hadoop-env.sh
+
+# stage-4 o35 (A5)
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+export HADOOP_LOG_DIR=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs
+export HADOOP_PID_DIR=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/pids
+hadoop-env.sh sets no NN opts/heap
++ sha256sum /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
+b1f818e8cde30b9989e6675030ef2d6e05c1caa64e3c80a041c69c322de4e11a  /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/hadoop/share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar
+
+=== 2026-11-25T14:12:15-07:00 STEP: B3e.2 format
+/************************************************************
+SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+************************************************************/
+
+=== 2026-11-25T14:12:17-07:00 STEP: B3e.3-5 setup: start, mkdir, touchz, stop
+HDFS_NAMENODE_OPTS=-Xms64m -Xmx1g -XX:+PrintCommandLineFlags -Xlog:gc*:file=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/logs/nn-gc-setup.log -XX:StartFlightRecording=filename=/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/jfr/nn-setup.jfr,settings=profile,dumponexit=true
++ hdfs dfsadmin -safemode wait
+2026-11-25 21:12:20,474 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
++ hdfs dfs -mkdir /s4
+2026-11-25 21:12:22,619 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
++ hdfs dfs -touchz /s4/f
+2026-11-25 21:12:24,520 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
++ hdfs dfs -ls /s4
+2026-11-25 21:12:27,039 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+-rw-r--r--   1 jason92 supergroup          0 2026-11-25 21:12 /s4/f
++ hdfs --daemon stop namenode
+
+=== 2026-11-25T14:12:33-07:00 STEP: B3e.6-7 pristine copy and oev
++ cp -a /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name.pristine
++ ls -la /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name/current
+total 1048
+drwx------ 2 jason92 misconfiguration    4096 Nov 25 14:12 .
+drwxr-xr-x 3 jason92 misconfiguration    4096 Nov 25 14:12 ..
+-rw-r--r-- 1 jason92 misconfiguration 1048576 Nov 25 14:12 edits_inprogress_0000000000000000001
+-rw-r--r-- 1 jason92 misconfiguration     402 Nov 25 14:12 fsimage_0000000000000000000
+-rw-r--r-- 1 jason92 misconfiguration      62 Nov 25 14:12 fsimage_0000000000000000000.md5
+-rw-r--r-- 1 jason92 misconfiguration       2 Nov 25 14:12 seen_txid
+-rw-r--r-- 1 jason92 misconfiguration     218 Nov 25 14:12 VERSION
+ls: cannot access '/mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/cluster/name/current/edits_0*': No such file or directory
+=== 2026-11-25T14:12:33-07:00 cleanup
+NameNode processes left: []

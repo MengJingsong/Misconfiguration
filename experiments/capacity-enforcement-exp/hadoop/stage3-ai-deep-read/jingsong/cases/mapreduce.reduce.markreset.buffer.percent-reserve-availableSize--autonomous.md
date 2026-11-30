@@ -125,6 +125,17 @@ mvn -pl hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client
 mvn -pl hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core test -Dtest=TestBackupStoreBudget
 ```
 
+> **Amendment A1 (2026-11-25, stage-4 audit, before any reading) — B2a on the stage-4 node.** Node `pc91`, run folder
+> `$R` = `/mydata/jingsong-s4/mapreduce.reduce.markreset.buffer.percent-reserve-availableSize-run1`. Source:
+> `copy-source.sh $R/src` (from `systems/hadoop/source`, repository HEAD `4619e4a1c`; `$WORK/hadoop-3.4.2` and `rsync`
+> are not used). **No `-am install`**: the shared `~/.m2` already holds every 3.4.2 artifact and must never receive a
+> build from a per-case copy (environment.md §3). The test `TestBackupStoreBudget` (`harness/TestBackupStoreBudget.java`)
+> is copied into the module's `src/test/java/org/apache/hadoop/mapred/` and run in the module directory with
+> `mvn -B test -Dtest=TestBackupStoreBudget -Dmaven-surefire-plugin.argLine="-Xmx2048m -XX:+UseParallelGC"`
+> (surefire ignores `-DargLine`, case-notes lesson 1; the heap and GC are printed from inside the JVM, `BSBUD,instr`).
+> The file cache's local dir is `$R/unit-tmp/<build>/<test>` (env `BSBUD_TMP`), deleted after each test. The steps are
+> scripted in `harness/unit-run.sh`; surefire counts decide, not the Maven exit code.
+
 **B2b. Knobs.**
 
 | Run | `buffer.percent` | `buffer.size` | Why |
@@ -139,6 +150,17 @@ mvn -pl hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client
 Set with `conf.setFloat(MRJobConfig.REDUCE_MARKRESET_BUFFER_PERCENT, p)` /
 `conf.setInt(MRJobConfig.REDUCE_MARKRESET_BUFFER_SIZE, s)` on a fresh `Configuration` per run; also
 `conf.set(MRConfig.LOCAL_DIR, <junit temp dir>)` so the file cache writes to a known local directory.
+
+> **Amendment A3 (2026-11-25, stage-4 audit, before any reading) — direct line-601 instruments (B2b, B2e).** B2d says
+> no counter is available for line 601; one is added, and an ablation tests the Estimate's statement that the line is
+> behaviourally redundant. The seven arms of B2b (U0, U1, U4, U16, UP, UA4, UA16) run in four builds of the module, in
+> this order, each in a fresh surefire JVM: **orig1** and **orig2** (unmodified `BackupStore.java`; orig2 is the repeat),
+> **probe** (`harness/patch601.py probe`: static counters `L601_REACHED` / `L601_TRUE` in `BackupRamManager`, incremented
+> on entry to `reserve(int)` (line 600) and inside line 601's true branch, plus one INFO line `L601PROBE reached|true`
+> each; same line numbers), **ablate** (`patch601.py ablate`: lines 601–603 commented out, same line numbers).
+> `BackupStore.java` is restored with `git checkout` in `$R/src` after each build; `javap -c` of `reserve(int)` is saved
+> per build to show which code ran. The probe build also produces the probe jar for the cluster (A6, A7) with
+> `mvn -o -B package -Dmaven.test.skip=true` in the module (never installed).
 
 **B2c. Workload.**
 - Uniform (U0–U16, UP): 335,544 records, key 8 bytes, value 90 bytes → record = 8 + 90 + 1 + 1 = 100 B
@@ -166,6 +188,22 @@ and assert count and bytes equal to what was written (correctness control).
   `reinitialize()` with `maxSize == 0` (only line 601 produces that state for `maxSize == 0`).
 - Optionally `MemoryMXBean` heap-used after `System.gc()` as a coarse cross-check (noisy; not decisive).
 
+> **Amendment A2 (2026-11-25, stage-4 audit, before any reading) — B2d instrument details.** (i) **R counts distinct
+> arrays by identity.** After `reset()` without a spill, `dataOut` still references the array of the block that
+> `reset()` has just closed into a segment (`BackupStore.java:192`, `:508-513`), so B2d's sum would count it twice;
+> `R` = Σ of distinct `byte[]` capacities over in-memory segments' `reader.buffer` and `dataOut.getData()`.
+> (ii) Readings per arm (one `BSBUD,<build>,<arm>` line): 1st after `reinitialize()`: `maxSize`, `availableSize`
+> (`avail0`), `blockSize` (`block0`), `dataOut == null` (`dout0Null`); 2nd after the writes: `accW` = maxSize −
+> availableSize, `Rw`; 3rd after `reset()`: `acc`, `R`, array lengths, in-memory / disk segments, `fileBytes` = Σ
+> `backup_*.out` lengths (not the `.crc`); replay: `count`, `inmem` (records served while `segmentList.get(readSegmentIndex)`
+> is in memory), `diskRecs`, key/value length mismatches and CRC32 of all key and value bytes against the written ones
+> (`crcEqual`); 4th after `store.reinitialize()`: `avail4`, `segs4`, `R4closed`. (iii) Record contents vary per record
+> (key 8 B, value 90 B for U*, key 1 B for UA*) so the replay order is checked. (iv) Probe counters (A3): `p601true` =
+> true-branch count after the 1st reinitialize / after the writes / after the final reinitialize, `p601reach` = entries to
+> `reserve(int)` after the writes / after the final reinitialize, deltas within the arm; `na` in builds without the probe.
+> (v) Log lines `Created a new BackupStore with a memory of N`, `Created file: output/backup_…` and `L601PROBE true` are
+> taken from the surefire `-output.txt`. The `MemoryMXBean` cross-check of B2d is dropped (R is exact).
+
 **B2e. Procedure.**
 1. Copy tree, add the test, build (B2a).
 2. For each run in B2b: new temp local dir, new `Configuration`, create store, reinitialize, record state
@@ -189,6 +227,30 @@ and assert count and bytes equal to what was written (correctness control).
 General relation: accounted ≤ maxSize always; R ≤ 2 × maxSize + 1 MiB; disk = D − in-memory bytes.
 After `reinitialize()`: `availableSize == maxSize` (minus the fresh block) and R of closed segments = 0.
 
+> **Amendment A4 (2026-11-25, stage-4 audit, before any reading) — B2f made exact.** A source-only model,
+> `harness/model.py` (md5 `9ff8d8c7c68d01987d66d0a04e4b0fd9`, replays `BackupStore.java:380-628` record by record),
+> reproduces every B2f cell above exactly. The predictions are these exact values, for each of orig1, orig2, probe and
+> ablate (file bytes = disk records × record size + 6: the IFile EOF marker 2 B and checksum 4 B):
+>
+> | Run | maxSize | inmem | acc (after reset) | R | diskRecs | fileBytes | avail4 | p601true (probe) | p601reach (probe) |
+> |---|---|---|---|---|---|---|---|---|---|
+> | U0 | 0 | 0 | 0 | 0 | 335,544 | 33,554,406 | 0 | 1/1/2 | 1/2 |
+> | U1 | 1,048,576 | 10,485 | 1,048,518 | 1,048,576 | 325,059 | 32,505,906 | 0 | 0/0/0 | 1/2 |
+> | U4 | 4,194,304 | 41,942 | 4,194,290 | 4,194,536 | 293,602 | 29,360,206 | 3,145,728 | 0/0/0 | 5/6 |
+> | U16 | 16,777,216 | 167,769 | 16,777,206 | 16,778,144 | 167,775 | 16,777,506 | 15,728,640 | 0/0/0 | 17/18 |
+> | UA4 | 4,194,304 | 7 | 3,145,810 | 7,339,972 | 73 | 38,796,722 | 3,145,728 | 0/0/0 | 7/8 |
+> | UA16 | 16,777,216 | 31 | 15,728,962 | 32,505,556 | 49 | 26,214,002 | 15,728,640 | 0/0/0 | 31/32 |
+>
+> Also in every arm: `accW` = `acc`, `Rw` = `R`, `count` = N, no length mismatch, `crcEqual` true, `segs4` = 0,
+> `R4closed` = 0; U0 has `dout0Null` true and `block0` 0 (the state only line 601 produces at maxSize 0).
+> **UP:** maxSize = `(int) min(maxMemory × 0.01f, 2^31 − 1)` computed as `BackupStore.java:102-103` does (float
+> product), where `maxMemory` (printed by the test) lies in 0.85–1.0 × 2 GiB under ParallelGC (case-notes:
+> `maxMemory` < `-Xmx`), so maxSize ∈ [18,253,611, 21,474,836]; every other UP cell equals `model.py`'s output for
+> that maxSize (example only: maxMemory 1,908,932,608 → maxSize 19,089,326, inmem 190,889, R 19,090,370); p601 0/0/0.
+> **Ablate:** every compared field (`maxSize`, `avail0`, `block0`, `dout0Null`, `accW`, `Rw`, `acc`, `R`, `arrays`,
+> `memSegs`, `diskSegs`, `inmem`, `diskRecs`, `fileBytes`, `files`, `count`, `crcEqual`, `avail4`, `segs4`, `R4closed`,
+> `arrLens`) identical to orig1 in every arm (Math.min(0, 0) = 0 replaces the guard).
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -199,6 +261,24 @@ After `reinitialize()`: `availableSize == maxSize` (minus the fresh block) and R
 | U0 shows a non-null `dataOut` or any in-memory record | claim wrong about the default/line 601 path |
 | UA R ≈ maxSize (no overshoot) | mechanism of A3 step 6 wrong (slack not re-lent or block not retained); cap stricter than claimed |
 | Replay count/bytes differ | harness bug; readings invalid |
+
+> **Amendment A5 (2026-11-25, stage-4 audit, before any reading) — B2g made decidable; rows added.** Row 1 ("claim
+> confirmed") requires, in orig1 and orig2: every exact A4 cell of U0, U1, U4, U16, UA4, UA16; UP as A4; a
+> `backup_*.out` file and a `Created file` line in every arm (all have maxSize < data); R ≤ 2 × maxSize + 1 MiB in every
+> arm; replay valid. "≈ predicted" in row 1 means these exact values. "UA R ≈ maxSize" means UA R ≤ maxSize + 1 MiB.
+> The **line-601 statement** (Estimate; A3 step 2: true only at budget 0, redundant) is confirmed when the probe build
+> gives p601true 1/1/2 at U0 and 0/0/0 in every other arm with p601reach as A4, and the ablate build equals orig1.
+> Added rows:
+>
+> | Observation | Meaning |
+> |---|---|
+> | Cap as row 1 (R ≤ maxSize + blocks × 118 B for U*, R < 2 × maxSize + 1 MiB for UA*) but an exact A4 cell (inmem, acc, diskRecs, fileBytes, R) misses | **Not confirmed**: the cap holds, the trace missed; finding for stage 3 |
+> | orig2 differs from orig1 in a compared field | **Not confirmed**: not reproducible |
+> | UP maxSize ≠ the float formula, or outside A4's range | **Not confirmed**: percent derivation (A1 of the case) wrong |
+> | UA R between maxSize + 1 MiB and the A4 value − 1 MiB | **Not confirmed**: overshoot present, A3 step 6 trace off |
+> | Probe: p601true > 0 in an arm with maxSize > 0, or ≠ 1/1/2 at U0 | **Refuted (line-601 statement)**: the true branch is not limited to the zero budget; the cap rows still decide the Effect |
+> | Ablate differs from orig1 in a compared field | **Refuted (line-601 statement)**: line 601 is not redundant; the cap rows still decide the Effect |
+> | Probe fields `na` in the probe build, or the ablate `javap` still shows the guard | instrument failure: probe/ablate readings invalid (rebuild) |
 
 **B2h. Controls.** Same workload at four budgets (memory steps with budget, disk steps inversely); U0
 as the zero-budget case known to bind (all to disk); correctness replay; UA vs U4 (same budget, different
@@ -244,6 +324,20 @@ a `Tool` run via `ToolRunner` so `-D` works:
   `context.progress()` every 5 s.
 - Reducer (`mode=retain`, positive control for the instrument): no mark; copies the first
   `markreset.retain.records` values into an `ArrayList<byte[]>` (`v.copyBytes()`), then `hold("H1")`.
+
+> **Amendment A6 (2026-11-25, stage-4 audit, before any reading) — B3a on the stage-4 node.** Node `pc91`, `$RUN` = `$R`
+> (A1). No `mvn package -Pdist`: the measured runs change no source, so `$R/hadoop` is a `cp -a` of the built
+> distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` (environment.md §4). Configuration as
+> B3a, written by `harness/cluster-run.sh` into `$R/conf` (`cp -r` of `etc/hadoop`, then the four site files; NameNode,
+> DataNode, `hadoop.tmp.dir`, NM local and log dirs under `$R`), plus `yarn.scheduler.minimum-allocation-mb=512` and
+> `mapreduce.reduce.java.opts=-Xmx1536m -XX:+UseParallelGC` (ParallelGC is JDK 8's default; made explicit).
+> `hdfs namenode -format -nonInteractive` on the empty dir. **Daemons:** `hdfs --daemon start namenode|datanode`,
+> `yarn --daemon start resourcemanager|nodemanager` (SSH to `localhost` fails on the nodes; `start-dfs.sh` and
+> `start-yarn.sh` are not used); stop with `--daemon stop`, then any java process whose args contain the run folder is
+> killed. Job jar: `harness/MarkResetJob.java` compiled with `javac -cp "$(hadoop classpath)"` into `$R/job/markreset.jar`.
+> **Probe distribution:** `$R/hadoop-probe` = `cp -al $R/hadoop` with `share/hadoop/mapreduce/hadoop-mapreduce-client-core-3.4.2.jar`
+> removed and replaced by the probe jar (A3); only the probe runs' reduce containers use it, through
+> `-Dmapreduce.reduce.env=HADOOP_MAPRED_HOME=$R/hadoop-probe`.
 
 **B3b. Knobs** (all per job with `-D`, no restart):
 
@@ -291,6 +385,29 @@ reduce two passes + two 90 s holds; ≈ 6–8 min per run.
 5. Stop: `stop-yarn.sh; stop-dfs.sh`; `jps` must show no Hadoop process; `rm -rf $RUN/{nn,dn,tmp,nm-local}`
    after copying logs.
 
+> **Amendment A7 (2026-11-25, stage-4 audit, before any reading) — B3b–B3e runs and instruments.**
+> (i) Job keys: `markreset.mode` = `uniform`|`adversarial` selects the map output (B3a); the reducer behaviour, which B3a
+> also called "mode", is `markreset.reducer` = `markreset`|`retain`, with `markreset.retain.records`.
+> (ii) **Added run CA0** — adversarial, 400 records, percent 0.0, size unset: the baseline for CA's Δ. Reason (from the
+> source, not from a reading): every 1,048,539-byte value also grows per-record reduce-side buffers that C0's 100-byte
+> records never grow — the reducer's `BytesWritable` (capacity 1.5 × size, `BytesWritable.setSize`), the IFile reader's
+> value buffer (`new byte[currentValueLength << 1]`, `IFile.java` `nextRawValue`) and the store's `currentDiskValue` —
+> a few MB that would land on B3g's "CA Δ > 2 × N + 1 MiB" row with C0 as the baseline. CA0 has the same records and a
+> zero budget, so Δ(CA) = `[B`(CA) − `[B`(CA0) at the same hold point isolates the cache. CA − C0 is reported for
+> information only. **Added probe runs C0p, C5p** (A3): as C0 and C5, reduce container on `$R/hadoop-probe`,
+> `markreset.hold.ms=5000`, no heap readings; observable: `L601PROBE` lines in the reduce container `syslog`.
+> (iii) Order: C0, C5, C10, C25, CS, CA0, CA, CR, C0p, C5p, one at a time; holds 90 s (B3a default) except the probes.
+> (iv) The reducer prints `HOLD <label> start heapUsedAfterGC=<n> maxMemory=<n>` (after `System.gc()`; informative) and
+> `HOLD <label> end` to `stderr` and to its log; the driver polls the reduce container's `stderr` for `HOLD H1 start` /
+> `HOLD H2 start` and then takes, for the YarnChild whose args contain that container id: `jcmd <pid> GC.class_histogram`
+> (full GC; the `[B` line gives the live byte-array bytes), `jstat -gc`, `find nm-local -path '*<app>*' -name
+> 'backup_*.out' -printf '%s %p'`, `du -sb nm-local`, `VmRSS`. CR has only H1.
+> (v) N is read from `Created a new BackupStore with a memory of N` in the reduce container's `syslog` (the BackupStore
+> logger writes to `syslog`, not `syslog.shuffle`, case-notes lesson 10); `maxMemory` from the HOLD line.
+> (vi) After each job: copy `nm-logs/<app>/` (all containers), the output file and the backup listing; then remove the
+> app's `appcache` directory and the HDFS output. n1/n2 come from the `MRJ RESULT` line and the output file.
+> (vii) Clocks: node shell MST, container and daemon log lines UTC (MST + 7 h), session EST.
+
 **B3f. Predictions.** Let `N` = logged `maxSize`, `Δ` = `[B` bytes minus C0's at the same hold point.
 
 | Run | N | Δ at H1 / H2 | backup files at H2 |
@@ -319,6 +436,39 @@ The claim is wrong if Δ ≈ D in C5/C10/CS, or C0's backup file is missing, or 
 | CA Δ > 2 × N + 1 MiB | overshoot bound wrong |
 | CR Δ not ≈ 77.5 MB (± 5 %) | instrument does not see retained byte arrays; all Δ readings invalid |
 | `n1 ≠ n2` | replay broken; run invalid |
+
+> **Amendment A8 (2026-11-25, stage-4 audit, before any reading) — B3f/B3g made decidable; rows added.**
+> - **N.** C5/C10/C25: N = `(int)(maxMemory × p)` with the float product (`BackupStore.java:102-103`), `maxMemory` from
+>   the HOLD line; under `-Xmx1536m` ParallelGC `maxMemory` ∈ [0.85, 1.0] × 1536 MiB, so N ∈ C5 [68.4, 80.6] MB,
+>   C10 [136.9, 161.1] MB, C25 [342.3, 402.7] MB. CS 33,554,432; CA 67,108,864; C0, CA0 0; CR no BackupStore line.
+> - **R_model(N)** = `harness/model.py`'s R for the run's records and N: CS 33,556,288; CA 133,167,262; C25 269,484,032
+>   (257 blocks for any N ≥ 269,469,184); C5, C10 the model value for the logged N (≈ N + 4–8 KB).
+> - **Δ** = `[B` bytes of the run minus C0's at the same hold point (C5, C10, C25, CS, CR); Δ(CA) uses CA0 (A7 (ii)).
+>   "Δ ≈ N" (C5, C10, CS) means |Δ − R_model(N)| ≤ 1 MiB at H1 and at H2. C25 "flat" means |Δ − 269,484,032| ≤ 1 MiB at
+>   H1 and H2, no backup file and no `Created file` line. CR "≈ 77.5 MB ± 5 %" means Δ ∈ [73,670,615, 81,425,417]
+>   (745,654 × 104 B = 77,548,016 B).
+> - **Backup file at H2** (the writer is closed by `reset()`, `BackupStore.java:189-190`) within 0.1 % of the model:
+>   C0 268,435,406; CS 234,881,606; CA0 209,714,006 (200 × 14 + 200 × 1,048,556 + 6); CA 143,654,082; C5, C10 the
+>   model value for N; C25, CR none.
+> - **CA "Δ ≈ 2 × N"** means Δ(CA) ∈ [1.9 × N, 2 × N + 1 MiB] = [127,506,842, 135,266,304] (model 1.984 × N).
+>   "CA Δ ≤ N" means Δ(CA) ≤ N + 1 MiB.
+> - **Row 1 ("claim confirmed")** requires all of: N as above; C5, C10, CS within R_model ± 1 MiB at H1 and H2;
+>   Δ(C10)/Δ(C5) ∈ [1.95, 2.05] at H1; C25 flat; backup files as above with a `Created file: output/backup_` line in C0,
+>   C5, C10, CS, CA0, CA; n1 = n2 = records in every markreset run; CR inside its band. The **line-601 statement** holds
+>   at the cluster tier when C0p's reduce `syslog` has exactly 2 `L601PROBE true` lines (the `reinitialize()` of
+>   `mark()` and of `Reducer.run`'s `resetBackupStore()`) and C5p's has 0 `true` lines and `model.py`'s count of
+>   `L601PROBE reached` lines for its N (≥ 1, which also proves the probe jar was loaded).
+>
+> | Observation | Meaning |
+> |---|---|
+> | Δ within 5 MB of R_model(N) but outside ± 1 MiB in one of C5, C10, CS, C25 (all else as row 1) | **Not confirmed**: Δ follows N, tolerance missed |
+> | Δ > R_model(N) + 5 MB in C5, C10 or CS, but not ≈ D | **Refuted**: uniform-record overshoot larger than claimed |
+> | Δ < R_model(N) − 5 MB in C5, C10 or CS with a backup file | **Not confirmed**: the cache holds less than the budget; mechanism differs |
+> | A backup file outside 0.1 % of the model while the Δ rows hold | **Not confirmed**: record placement trace missed; cap holds |
+> | CA Δ between N + 1 MiB and 1.9 × N | **Not confirmed**: partial overshoot; A3 step 6 trace off |
+> | C0p `true` lines ≠ 2, or C5p `true` lines > 0 | **Refuted (line-601 statement)** at the cluster tier; the Δ rows still decide the Effect |
+> | C5p has no `L601PROBE` line | probe jar not loaded: probe runs invalid (other rows unaffected) |
+> | A hold reading missing for a run | that run invalid; the tier is Not confirmed unless it is rerun |
 
 **B3h. Controls.** C0 (budget 0 — the cap known to bind: no cache, all disk) as baseline for Δ; CR
 (instrument positive control: known retained bytes); one key group and single reducer so only one store
@@ -359,4 +509,21 @@ https://issues.apache.org/jira/browse/HADOOP-5494 (cited by code comment only; n
 
 ## D. Stage-4 feedback
 
-none yet
+Audit amendments A1–A8 above (2026-11-25, before any reading; frozen sha256 `4cd9bc5c…dad9ce`). Results:
+`results/mapreduce.reduce.markreset.buffer.percent-reserve-availableSize--autonomous.md` (stage-4 worker for Jingsong,
+node `pc91`).
+
+**D1 (2026-11-25, verdict).** Unit **Confirmed**, cluster **Confirmed** — effect **caps** (approximate); outcome class
+**true positive**. Unit: retained cache arrays R = 1,048,576 / 4,194,536 / 16,778,144 B at `buffer.size` 1 / 4 / 16 MiB
+and 20,243,862 B at `percent` 0.01 (maxSize 20,242,760), 0 at the default with every record on disk; the adversarial mix
+held 1.750 / 1.937 × maxSize; every B2f cell exact (A4) in four builds. Cluster (reduce `-Xmx1536m`, `maxMemory`
+1,431,830,528): live `[B` above the C0 baseline 71.63 / 143.28 MB at percent 0.05 / 0.10 (N 71.59 / 143.18 MB), 33.56 MB
+at size 32 MiB, flat at 257 MiB (no spill) at 0.25; backup files byte-exact to the trace; adversarial CA 1.985 × N.
+**Line 601:** a probe counted its true branch only at budget 0 (twice per key window, `requested=0`, unit and cluster);
+with lines 601–603 removed every unit observable is unchanged — the Estimate's "degenerate guard" statement holds.
+
+**D2 (2026-11-25, notes for stage 3).** The design ran as written apart from node paths (A1, A6) and added instruments
+(A3 probe/ablation, A7 CA0 baseline). The CA0 baseline mattered: 1 MiB values grow ≈ 3.7 MB of reduce-side buffers outside
+the cache (CA − C0 = 2.04 × N, which would have hit B3g's "> 2 × N + 1 MiB" row). B2b's "≈ 19–20 MB" UP range assumed
+`maxMemory` close to `-Xmx` (A4). Under ParallelGC `maxMemory` changes after a full GC (1.43 → 1.54 GB here), so a
+`percent` budget depends on when the task first calls `mark()`.

@@ -1,0 +1,99 @@
+
+=== 2026-11-25T14:08:34-07:00 STEP: environment
++ hostname
+node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ uname -r
+5.15.0-203-generic
++ java -version
+openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (build 1.8.0_514-8u514-b01~us1-0ubuntu1~22.04.1-b01)
+OpenJDK 64-Bit Server VM (build 25.514-b01, mixed mode)
++ mvn -version
+[1mApache Maven 3.6.3[m
+Maven home: /usr/share/maven
+Java version: 1.8.0_514, vendor: Ubuntu, runtime: /usr/lib/jvm/java-8-openjdk-amd64/jre
+Default locale: en_US, platform encoding: UTF-8
+OS name: "linux", version: "5.15.0-203-generic", arch: "amd64", family: "unix"
++ git log --oneline -1
+439293ec apache/hadoop rel/release-3.4.2 (copied from the Misconfiguration repository)
+git status before:
++ sed -n 687p hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+    static final public int MAX_BLOCKS = 1024 * 1024 * 64;
+
+=== 2026-11-25T14:08:34-07:00 STEP: install test file (A2)
++ cp /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/harness/unit/TestReadBlocksMaxBlocks.java hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestReadBlocksMaxBlocks.java
+
+=== 2026-11-25T14:08:34-07:00 STEP: mvn test tag=x1g argLine=-Xmx1g
+mvn exit=0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.571 s - in org.apache.hadoop.hdfs.server.namenode.TestReadBlocksMaxBlocks
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+S3RESULT MAX_BLOCKS=67108864 inlinedMAX=67108864 UseCompressedOops=true maxHeap=1029177344 java=1.8.0_514 gc=PS Scavenge;PS MarkSweep; args=[-Xmx1g]
+S3RESULT KNOWNANSWER int[1048576] alloc=4194320 expected=4194320 len=1048576
+S3RESULT N=4194304 alloc=16976888 expectedArray=16777232 cause=- outcome=java.io.EOFException: null
+S3RESULT N=16777216 alloc=67110296 expectedArray=67108880 cause=- outcome=java.io.EOFException: null
+S3RESULT N=67108864 alloc=268436888 expectedArray=268435472 cause=- outcome=java.io.EOFException: null
+S3RESULT N=67108865 alloc=2960 expectedArray=268435476 cause=- outcome=java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+S3RESULT N=134217728 alloc=2608 expectedArray=536870928 cause=- outcome=java.io.IOException: invalid number of blocks: 134217728.  The maximum number of blocks per file is 67108864
+S3RESULT N=2147483647 alloc=2624 expectedArray=8589934604 cause=- outcome=java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+no hprof
+
+=== 2026-11-25T14:09:18-07:00 STEP: mvn test tag=x200m argLine=-Xmx200m
+mvn exit=0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.492 s - in org.apache.hadoop.hdfs.server.namenode.TestReadBlocksMaxBlocks
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+S3RESULT MAX_BLOCKS=67108864 inlinedMAX=67108864 UseCompressedOops=true maxHeap=201326592 java=1.8.0_514 gc=PS Scavenge;PS MarkSweep; args=[-Xmx200m]
+S3RESULT KNOWNANSWER int[1048576] alloc=4194320 expected=4194320 len=1048576
+S3RESULT N=4194304 alloc=16976888 expectedArray=16777232 cause=- outcome=java.io.EOFException: null
+S3RESULT N=16777216 alloc=67110296 expectedArray=67108880 cause=- outcome=java.io.EOFException: null
+S3RESULT N=67108864 alloc=1832 expectedArray=268435472 cause=java.lang.OutOfMemoryError outcome=java.io.IOException: got unexpected exception Java heap space
+S3RESULT N=67108865 alloc=2880 expectedArray=268435476 cause=- outcome=java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 67108864
+S3RESULT N=134217728 alloc=2608 expectedArray=536870928 cause=- outcome=java.io.IOException: invalid number of blocks: 134217728.  The maximum number of blocks per file is 67108864
+S3RESULT N=2147483647 alloc=2624 expectedArray=8589934604 cause=- outcome=java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 67108864
+no hprof
+
+=== 2026-11-25T14:10:02-07:00 STEP: A3 mutation: MAX_BLOCKS = 1024 * 1024
++ sed -i 687s/1024 \* 1024 \* 64;/1024 * 1024;/ hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
++ sed -n 687p hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+    static final public int MAX_BLOCKS = 1024 * 1024;
+
+=== 2026-11-25T14:10:02-07:00 STEP: mvn test tag=mut-x1g argLine=-Xmx1g -Ds4.extraN=1048576,1048577
+mvn exit=0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.481 s - in org.apache.hadoop.hdfs.server.namenode.TestReadBlocksMaxBlocks
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+S3RESULT MAX_BLOCKS=1048576 inlinedMAX=1048576 UseCompressedOops=true maxHeap=1029177344 java=1.8.0_514 gc=PS Scavenge;PS MarkSweep; args=[-Xmx1g, -Ds4.extraN=1048576,1048577]
+S3RESULT KNOWNANSWER int[1048576] alloc=4194320 expected=4194320 len=1048576
+S3RESULT N=4194304 alloc=122880 expectedArray=16777232 cause=- outcome=java.io.IOException: invalid number of blocks: 4194304.  The maximum number of blocks per file is 1048576
+S3RESULT N=16777216 alloc=2656 expectedArray=67108880 cause=- outcome=java.io.IOException: invalid number of blocks: 16777216.  The maximum number of blocks per file is 1048576
+S3RESULT N=67108864 alloc=2656 expectedArray=268435472 cause=- outcome=java.io.IOException: invalid number of blocks: 67108864.  The maximum number of blocks per file is 1048576
+S3RESULT N=67108865 alloc=2656 expectedArray=268435476 cause=- outcome=java.io.IOException: invalid number of blocks: 67108865.  The maximum number of blocks per file is 1048576
+S3RESULT N=134217728 alloc=2608 expectedArray=536870928 cause=- outcome=java.io.IOException: invalid number of blocks: 134217728.  The maximum number of blocks per file is 1048576
+S3RESULT N=2147483647 alloc=2608 expectedArray=8589934604 cause=- outcome=java.io.IOException: invalid number of blocks: 2147483647.  The maximum number of blocks per file is 1048576
+S3RESULT N=1048576 alloc=4274040 expectedArray=4194320 cause=- outcome=java.io.EOFException: null
+S3RESULT N=1048577 alloc=2640 expectedArray=4194324 cause=- outcome=java.io.IOException: invalid number of blocks: 1048577.  The maximum number of blocks per file is 1048576
+no hprof
+  public static final int MAX_BLOCKS = 1048576;
+
+=== 2026-11-25T14:10:46-07:00 STEP: A3 mutated jar for B3e.9 (package, never install)
+package exit=0
+[INFO] Building jar: /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/hadoop-hdfs-3.4.2.jar
+[INFO] Building jar: /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/hadoop-hdfs-3.4.2-tests.jar
+[INFO] BUILD SUCCESS
++ cp hadoop-hdfs-project/hadoop-hdfs/target/hadoop-hdfs-3.4.2.jar /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/hadoop-hdfs-3.4.2-MUTATED-MAX_BLOCKS-1048576.jar
++ unzip -o -q /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/hadoop-hdfs-3.4.2-MUTATED-MAX_BLOCKS-1048576.jar org/apache/hadoop/hdfs/server/namenode/FSEditLogOp$AddCloseOp.class -d /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/unit/jarcheck
++ javap -constants -cp /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/unit/jarcheck org.apache.hadoop.hdfs.server.namenode.FSEditLogOp$AddCloseOp
+  public static final int MAX_BLOCKS = 1048576;
++ sha256sum /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/hadoop-hdfs-3.4.2-MUTATED-MAX_BLOCKS-1048576.jar
+1152c6f60b633b029cfb2164031aebbd606f97a5a01dbd106bc3f28bb0fe5b15  /mydata/jingsong-s4/MAX_BLOCKS-readBlocks-MAX_BLOCKS-run1/hadoop-hdfs-3.4.2-MUTATED-MAX_BLOCKS-1048576.jar
+
+=== 2026-11-25T14:11:30-07:00 STEP: restore source and recompile
++ git checkout -- hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
++ sed -n 687p hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+    static final public int MAX_BLOCKS = 1024 * 1024 * 64;
+recompile exit=0
+  public static final int MAX_BLOCKS = 67108864;
++ rm -f hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestReadBlocksMaxBlocks.java
+git status after (test file removed, main restored):
+=== 2026-11-25T14:12:02-07:00 DONE

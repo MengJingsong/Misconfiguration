@@ -875,3 +875,25 @@ State after the 2026-11-24/25 runs and chunk 1 of the 2026-11-25 node session (f
   `/mydata/jingsong-cass-s4/o<order>/` and `/mydata/jingsong-s4/<stem>-run1/`. Use the node-lock and cleanup rules in
   `HANDOFF.md` "Latest state and next steps". `pc99`'s stale lock is gone (2026-11-25).
 
+## Stopped 2026-11-25 node session: finished runs filed (2026-11-29)
+
+The 2026-11-25 node session kept running after chunk 1 and stopped at about 18:35 EST without filing; its outputs stayed in
+`~/writeup-hadoop/out/o<order>/` and `~/writeup-ext/out/o<order>/`. On 2026-11-29 the finished ones were filed the way
+chunk 1 was (`results/<stem>.md` + `results/<stem>/run1/`, `harness/<stem>/`, case file replaced by `case-amended.md` with a
+new `_INDEX.md` §4 sha256 row, `_INDEX.md` §1 and the queue/set CSV `stage4` = outcome class):
+
+| System | Orders | Outcome classes | Stage 5 |
+|---|---|---|---|
+| Hadoop | 32–44 (13) | true positive 10 (32–36, 38, 40–42, 44), weak true positive 2 (37, 43), true negative 1 (39) | 32–43: 56 candidates `hadoop:OC-124`–`OC-179` (autonomous 27, guided 29), 24 `coverage.csv` lines; 44 not run |
+| Cassandra | 57, 64 | weak true positive 2 (57: U Confirmed · C Not confirmed; 64: U Refuted (incomplete) · C Not confirmed) | 57: 0 candidates; 64: 6 candidates `OC-644`–`OC-649`; 4 `coverage.csv` lines |
+
+Candidate details are in `runs/p1-hadoop-2026-11-24.md` and `runs/p1-cassandra-2026-11-24.md` (summary from each agent's
+JSON; full agent drafts stay in the `out/` folders). The new rows are **not yet checked for holders already in the list**
+(the "likely same holder as OC-n" notes). Your calls on 37 and 43 are in
+`hadoop/stage4-runtime-verification/jingsong/case-notes.md`.
+
+**Nodes:** the four stale locks (`pc72` c145, `pc82` h45, `pc91` c137, `ms0640` c70; drivers dead, no processes) were
+removed on 2026-11-29. Run data stays under `/mydata/jingsong-s4/` and `/mydata/jingsong-cass-s4/` (7–13 GB per pc node).
+
+**Still waiting (22):** Hadoop 45 (stage 4 + 5) and 44 (stage 5); Cassandra 70 and 137 (partial results in `o70/`, `o137/`;
+rerun stage 4) and 145–239 (19, not started), each followed by stage 5.

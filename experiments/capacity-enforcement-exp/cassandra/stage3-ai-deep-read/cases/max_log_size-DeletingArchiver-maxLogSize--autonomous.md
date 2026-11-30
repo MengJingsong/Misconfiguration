@@ -75,12 +75,24 @@ deleted. Each length is taken at the moment the file is released (`DeletingArchi
      (`BinAuditLogger.java:45-52`, `build(false)`). Only `FullQueryLogger.enable` (`:91-104`) builds with
      `cleanDirectory=true`. A disable followed by an enable, or a node restart, can therefore leave up to about
      `max_log_size` of untracked files per earlier instance.
+     *Stage-4 note (2026-11-25, after the run; results file `max_log_size-DeletingArchiver-maxLogSize--autonomous.md`
+     §4, cluster K4, B3g row 6): not observed as stated. On a re-enable through nodetool on the same directory,
+     Chronicle released both files left by the earlier instance (the first and last cycles) to the new archiver when
+     the queue opened, so they were counted and deleted at the first over-limit release. The newest old file was
+     released a second time at the first roll, entered the FIFO twice, and the second delete failed
+     (`ERROR … Failed to delete … store file size: 0`), leaving its length in the counter for the life of the BinLog.
+     Untested: whether middle files of a longer residue are tracked.*
    - **(c) Length can change after release.** The length is read at release (`:58`). Chronicle's
      `QueueFileShrinkManager` may later shrink the file asynchronously
      (`doc/modules/cassandra/pages/managing/operating/auditlogging.adoc:290`). When the file is deleted, the smaller
      length is subtracted (`:63`, `:72`). The counter can only drift upward, so the archiver over-deletes, never
      under-deletes. Apparent size of a released file is at least the default block size (80 MiB per the same doc) even
      when it holds little data.
+     *Stage-4 note (2026-11-25, after the run; results file §4): observed on a real node. `MINUTELY` files were counted
+     at 754,974,720 B and deleted at ≈ 692,58x,xxx B, leaving +62.4 MB in the counter per deletion. At
+     `max_log_size` = 1 GiB the counter reached 359,864,232 B of deleted files after five deletions, and from then
+     every new file deleted itself at release (no rolled file kept). The unit tier (`TEST_SECONDLY`, deletion within
+     1–3 s of release) showed no drift, because shrinking came about 10 s after release.*
    - **(d) Archive command replaces the archiver.** With a non-empty `archive_command`, the archiver is replaced and
      there is no cap.
 
@@ -237,6 +249,21 @@ from an earlier BinLog instance are outside the cap.
   `floor(M/S)` ± 0.5, and (iii) that number is 0 for S/2, 1 for 1.5·S and 3 for 3.5·S (so it follows the knob). The B2g
   row "U2 plateaus at floor(M/S)·S" is read with this rule.
 
+**B2-amendments (stage-4 audit of the 2026-11-25 attempt on `ms0640`, before any reading of this attempt; B1, B2f and
+B2g unchanged).**
+- **S4-A8 (B2a, node and copy; replaces S4-A1's copy route for this attempt).** Node `ms0640` (Utah m400, aarch64).
+  `$W` = `/mydata/jingsong-cass-s4/o57/src`, a `cp -a` copy of the node's `/mydata/s4/cassandra-base`. That tree's
+  `src/`, `test/`, `conf/`, `bin/`, `tools/`, `build.xml` and `.build/` equal the repository's `systems/cassandra/source/`
+  (commit `8bd1dfb31`) file for file by md5, apart from files the build generates (`src/gen-java/…`,
+  `conf/hotspot_compiler`, `src/resources/…/version.properties`); `git describe` gives `cassandra-5.0.9`; it is already
+  built. `ant build-test` is run once more in `$W` (incremental) as the build check. Unit directories under
+  `$W/build/o57-unit/` as in S4-A1.
+- **S4-A9 (B2d and S4-A4 (ii), the window made exact).** The U2 sampler also records `seen`, the number of distinct
+  `*.cq4` names it has seen in the directory. At a write-phase sample, releases so far = `seen − 1 − untracked`. S4-A4
+  (ii)'s "write-phase samples after the limit is first crossed" are the write-phase samples with releases so far
+  ≥ `floor(M/S) + 1`. Reason: S4-A4 gave no exact rule for that moment (the 2026-11-24 harness used a fixed time offset);
+  the rule does not depend on any reading.
+
 ### B3. Cluster tier
 
 **B3a. Environment and build.**
@@ -361,6 +388,19 @@ from an earlier BinLog instance are outside the cap.
 - **S4-A7 (B3e step 7, K4).** K4 = K4a (K1 again, from a cleared directory, 12 min) then K4b (re-enable on the same path,
   not cleared, M = 2 GiB, 6 min). "Old files" = the `*.cq4` files listed after K4a's disable.
 
+**B3-amendments (stage-4 audit of the 2026-11-25 attempt on `ms0640`, before any reading of this attempt; B1, B3f and
+B3g unchanged).**
+- **S4-A10 (B3a, node and disk; replaces S4-A5's node note for this attempt).** Node `ms0640`, `$W` as S4-A8, node and FQL
+  directories `/mydata/jingsong-cass-s4/o57/{node1,fql}`. `/mydata` is 39 GB with 17 GB free at the start, below the
+  40 GB asked. The peak need is about 8 GiB of FQL (K2; K4 about 5 GiB), 1 GiB of commit log, table data bounded by the
+  100,000-key population, and about 0.5 GB for `$W`, so it suffices. The driver reads `df` every 5 s and stops stress and
+  the node if free space falls below 3 GiB (then a defect, not a reading). `ulimit -n 100000`; the 15 s shakedown of
+  S4-A5 is kept.
+- **S4-A11 (S4-A6 (iv), terms made exact).** "The samples after its first deletion" = the sampler rows from the UTC log
+  time of the run's first `Deleted chronicle store file` line up to the disable (`t-disable`). "Retained rolled count" =
+  the mean of (`*.cq4` count − 1) over the same rows. Reason: S4-A6 (iv) left both unstated; the rule does not depend on
+  any reading.
+
 **B4. Risks and cleanup.**
 - Disk: the cluster tier writes up to about 8 GiB of FQL (K2), plus small data and a 1 GiB commit log, all under
   `/mydata/$USER-s4/`. Check `df` shows ≥ 40 GB free first. The unit tier writes ≤ 30·S apparent (sparse) in `$W`.
@@ -395,4 +435,20 @@ from an earlier BinLog instance are outside the cap.
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-25, run 1 on `ms0640` (aarch64), results file
+`results/max_log_size-DeletingArchiver-maxLogSize--autonomous.md` (held outside the repo in `~/writeup-ext/out/o57/`).**
+Frozen version sha256 `b2ce696cf353ff8eb4210901cddd79b3a50535312ad34f4e54486675af2a6654` (prediction/conclusions
+tables `922092ef…`, unchanged).
+- **Unit (B2): Confirmed — caps** (B2g row 1). U1 matched B2f at all 80 steps (`C_20` = 0; 5,242,880 with files 16–20
+  kept, so the boundary is `>`; 10,485,760; 20,971,520). U2: S = 83,886,080 for all 31 releases; `C` = 0, S, 3·S for
+  M = S/2, 1.5·S, 3.5·S; calibration 31·S; 0 samples with `C` > M.
+- **Cluster (B3): Not confirmed (no matching row)** for K1–K3; **K4: B3g row 6** (old files deleted; A3 5b amended
+  above). Rolled bytes stayed ≤ M at every sample (K1 max 1.902 GiB at 2 GiB; K3 0.703 GiB at 1 GiB) while K2 grew
+  to 7.911 GiB, and K3 held less than K1 (S4-A6 (iii), (iv) hold). But length drift (A3 5c, note above) made K3 keep 0
+  rolled files from minute 7 (mean 0.480 against the predicted 1), which no B3g row covers; and the earlier-instance
+  files of K4 were tracked, contrary to B1's last sentence.
+- **Effect:** unit caps; cluster undetermined (observed: caps, over-enforcing). **Outcome class: weak true positive.**
+- **Findings:** length drift over-enforces the cap (phantom bytes of deleted files); double release on reopen leaves a
+  failed delete and permanent phantom bytes; the INFO "Deleted" line names the released file, not the deleted one
+  (`DeletingArchiver.java:73-74`). For stage 3: add a B3g row for "bound holds, retention below floor(M/S)" (R-b) and
+  fix A1's swapped yaml line citations (R-a).

@@ -1,0 +1,15 @@
+diff --git a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+index c8e0cd22..e5af1c3b 100644
+--- a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
++++ b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+@@ -1325,10 +1325,6 @@ void readFields(DataInputStream in, int logVersion)
+           throw new IOException("Incorrect data format. "
+               + "ConcatDeleteOp cannot have a negative number of data " +
+               " sources.");
+-      } else if (srcSize > MAX_CONCAT_SRC) {
+-          throw new IOException("Incorrect data format. "
+-              + "ConcatDeleteOp can have at most " + MAX_CONCAT_SRC +
+-              " sources, but we tried to have " + (length - 3) + " sources.");
+       }
+       this.srcs = new String [srcSize];
+       for(int i=0; i<srcSize;i++) {

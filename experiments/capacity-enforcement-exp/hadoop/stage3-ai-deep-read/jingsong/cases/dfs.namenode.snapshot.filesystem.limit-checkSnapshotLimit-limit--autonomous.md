@@ -93,6 +93,8 @@ Two related limits are hard-coded:
 - The test goes in `hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/snapshot/TestSnapshotLimitUsage.java`. It uses the same package, so it can reach package-private members.
 - The default surefire JVM options are enough. MiniDFSCluster data goes under the module's `target/test/data`, which is on local disk.
 
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B2a).** Environment as run on `pc72` (Jingsong's `environment.md`): the tree is copied with `hadoop/stage4-runtime-verification/jingsong/copy-source.sh <run>/src` (not `rsync ~/hadoop-3.4.2`), and nothing is installed into the shared `~/.m2` (all 3.4.2 modules are already there): the test is compiled and run offline in the module only, `mvn -B -o -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestSnapshotLimitUsage -DfailIfNoTests=false -DtrimStackTrace=false`. `<run>` = `/mydata/jingsong-s4/dfs.namenode.snapshot.filesystem.limit-checkSnapshotLimit-limit-run1`. The test class is the B2e listing, unchanged, kept as `harness/TestSnapshotLimitUsage.java`.
+
 **B2b. Knobs.** All set through `Configuration` before `MiniDFSCluster` starts:
 
 | Test | `filesystem.limit` | `max.limit` | Why |
@@ -246,6 +248,8 @@ public class TestSnapshotLimitUsage {
 3. Read the results: `grep RESULT hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/*TestSnapshotLimitUsage-output.txt`, or from `$WORK/unit.log`.
 4. For T4, also check the NameNode ERROR lines written during the restart by the edit-replay branch (`SnapshotManager.java:493`). MiniDFSCluster runs no checkpointer, so the restart rebuilds all 40 snapshots by replaying `OP_CREATE_SNAPSHOT` from the empty format-time fsimage. The replayed count `n` runs 0..39, so expect `there are already N snapshot(s) and the file system snapshot limit is 20` for N = 20..39 (20 lines), and `the per directory snapshot limit is 5` for N = 5..9 in each of the 4 directories (20 lines). The text `already 40 snapshot(s) ... limit is 20` appears only in the message of the post-restart create (`createMsg`), not in the replay log.
 
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B2e).** Step 3: the results are the `RESULT` lines of `target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.snapshot.TestSnapshotLimitUsage-output.txt`; surefire counts (not the Maven exit code) say whether a test errored. Step 4: the replay lines are counted in the same output file with `grep -E 'ERROR.*SnapshotManager.*there are already [0-9]+ snapshot\(s\) and the file system snapshot limit is 20'` and `grep -E 'ERROR.*SnapshotManager.*there are already [0-9]+ snapshot\(s\) and the per directory snapshot limit is 5'` (only T4 restarts a NameNode, so only T4 can write them). The knob values in force are read from the NameNode line `Loaded config ... maxSnapshotFSLimit: <L>, maxSnapshotLimit: <l>` (`SnapshotManager.java:163-171`) in the same file.
+
 **B2f. Predictions.**
 
 | Test | ok | failed | maxNumSnapshots | firstFailAttempt | first message contains | perRound | fileDiffs |
@@ -256,6 +260,8 @@ public class TestSnapshotLimitUsage {
 | T4-after (20/5) | — | — | numSnapshots = 40 (> 20) | — | `file system snapshot limit is 20` | — | 2000 (unchanged) |
 
 In T1 and T3, `fileDiffs` stays at its value from the round where the limit binds, even though `setPermission` keeps running on all 200 files every round.
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B2f).** Added prediction for B2e step 4 (stated in the step, now in the table's terms): T4's restart writes exactly 20 file-system replay lines, N = 20..39, and exactly 20 per-directory replay lines, N = 5..9 (five in each of the four directories). Exact means exact for every number in the table above (counts, indices and `perRound` lists); `fileDiffs` is exact too, because each `setPermission` round adds exactly one diff per file while a new snapshot exists (`AbstractINodeDiffList.java:306-326`).
 
 **B2g. Readings.**
 
@@ -269,6 +275,17 @@ In T1 and T3, `fileDiffs` stays at its value from the round where the limit bind
 | T3 = 32 / 1600 with the per-directory message | Secondary arm holds. |
 | T4-after numSnapshots = 40 and the create fails with limit 20 | Expected overshoot on restart, as predicted in A3. It is not a refutation; it marks where the limit does not apply. |
 | T4-after NameNode fails to start | Different from the source (HDFS-15568 behaviour); record it. |
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B2g).** The unit-tier verdict rests on rows 1-5 (T1 and T2). **Confirmed** = row 1 with every T1 and T2 number of B2f exact. T3 and T4 are secondary arms, reported on their own rows; they do not decide the tier. Added rows (every plausible outcome):
+>
+> | Observation | Meaning |
+> |---|---|
+> | T1 ok < 40, or the first failure before attempt 41, or T1 never fails | The limit was not reached as designed (something else refused early, or the knob was not applied): **Not confirmed**. |
+> | T1 and T2 counts as B2f but T1 `fileDiffs` between 2001 and 3999, or T2 `fileDiffs` ≠ 4000 | Diff accounting differs from the trace: **Not confirmed (no matching row)**. |
+> | T3 ok > 32 or maxNumSnapshots > 32 | Secondary arm refuted: the per-directory limit does not cap the per-directory count. |
+> | T3 stops at 32 with a message other than `per directory snapshot limit is 8` | Secondary arm: a different check bound; not confirmed. |
+> | T4-after numSnapshots < 40 | The load path enforced the lowered limit (contradicts A3 (b)); record as a finding. It does not bear on the live-path claim. |
+> | T4 replay line counts other than 20 and 20 | The replay path differs from B2e step 4; record as a finding (secondary). |
 
 **B2h. Controls.**
 - T2 runs the same workload with the limit not binding.
@@ -297,6 +314,8 @@ In T1 and T3, `fileDiffs` stays at its value from the round where the limit bind
   - `dfs.namenode.enable.retrycache=false`
   - the two knobs from B3b
 - **Ports:** if 9000, 9870, 9864, 9866 or 9867 are taken on a shared host, move them with `dfs.namenode.http-address`, `dfs.datanode.address`, `dfs.datanode.http.address`, `dfs.datanode.ipc.address` and the `fs.defaultFS` port. Update the URLs below to match.
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B3a).** As run on `pc72`: no build; one copy of the node's built distribution (`/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2`, `cp -a` to `<run>/hadoop`), used read-only by every arm. Each run (A, B, C, D; E follows A in A's cluster) is its own one-node cluster under `<run>/cluster/<arm>/` with its own `HADOOP_CONF_DIR` (`conf/`), `HADOOP_LOG_DIR`, `HADOOP_PID_DIR`, `hadoop.tmp.dir`, `nn/`, `dn/`, and its own ports: with `P = 20000 + 100·k` (k = 1, 2, 3, 4 for A, B, C, D) `fs.defaultFS=hdfs://localhost:P`, `dfs.namenode.http-address=localhost:P+70`, `dfs.namenode.https-address=localhost:P+71`, `dfs.datanode.address=localhost:P+66`, `dfs.datanode.http.address=localhost:P+64`, `dfs.datanode.https.address=localhost:P+65`, `dfs.datanode.ipc.address=localhost:P+67`. The four arms run side by side (3 h wall-clock cap; 40 cores, 125 GiB). SSH to localhost does not work on the nodes, so `start-dfs.sh`/`stop-dfs.sh` are replaced by `hdfs --daemon start|stop namenode|datanode` (no SecondaryNameNode is ever started). JDK 8 (`/usr/lib/jvm/java-8-openjdk-amd64`), NameNode `-Xms2g -Xmx2g`, DataNode `-Xmx512m`, retry cache off, as filed. Unset knobs are left out of `hdfs-site.xml`.
 
 **B3b. Knobs.** Each run starts from a freshly formatted NameNode, with the knobs in `hdfs-site.xml` (restart required).
 
@@ -337,6 +356,8 @@ In T1 and T3, `fileDiffs` stays at its value from the round where the limit bind
 - **Per-create outcome:** HTTP code and body of every WebHDFS create, logged to `$S4/creates.tsv`.
 - **Disk:** at the end of the run, after `hdfs dfsadmin -safemode enter && hdfs dfsadmin -saveNamespace && hdfs dfsadmin -safemode leave`, record the size of the newest `$S4/nn/current/fsimage_*`. Optionally, `hdfs oiv -p XML -i <fsimage> -o $S4/img.xml` and count the `<snapshot>` elements.
 - **Not directly observable:** the bytes of each individual snapshot. They are inferred from the class totals.
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B3d).** `jcmd <pid> GC.heap_info` does not exist on JDK 8 (the runtime of this build). **Heap-used after GC is therefore `H` = the `Total` bytes line of the same `GC.class_histogram`** (live objects after the histogram's full GC). `jstat -gc <pid>` taken right after is logged as a secondary reading (OU); no row uses it. For each of the five classes both the instance count and the bytes are kept; the `FileDiff` count is the `FileDiff` instance count. `NNPID` is read from `<arm>/pid/hadoop-<user>-namenode.pid`. Samples: a baseline after setup (round −1), then after rounds 9, 19, …, 199 (the B3e step-5 condition), so "round 99" and "the end" (round 199) are samples. The fsimage size is `stat -c %s` of the newest `nn/current/fsimage_<txid>` (not the `.md5`).
 
 **B3e. Procedure.**
 1. Build and configure (B3a). Set the run's knobs (B3b). Then run:
@@ -388,6 +409,8 @@ done
    - Try one create with curl and record its code and message.
 8. Stop the cluster: `stop-dfs.sh`, then `jps` must show no NameNode or DataNode. Archive `samples.txt`, `creates.tsv`, the fsimage sizes and the NameNode logs, then `rm -rf $S4/{nn,dn,tmp}`. Repeat from step 1 for the next run.
 
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B3e).** Step 1: `hdfs namenode -format -nonInteractive`, `hdfs --daemon start namenode`, wait until the RPC port listens, `hdfs --daemon start datanode`, `hdfs dfsadmin -safemode wait` (in place of `start-dfs.sh`/`jps`). Steps 7 and 8: `hdfs --daemon stop datanode; hdfs --daemon stop namenode` in place of `stop-dfs.sh`; for E the A cluster's `hdfs-site.xml` is rewritten with `filesystem.limit=500`, `max.limit=50` and the daemons are started as in step 1 (no format). The step-7 ERROR counts are taken on the NameNode log after the restart, before the create: `grep -c 'ERROR.*file system snapshot limit is 500'` and `grep -c 'ERROR.*per directory snapshot limit is 50'`. The E create is `CREATESNAPSHOT` of `/snaptest/d0` named `sE`. Variant E' is not run (the unit tier's T4 exercises the replay path). Every command and its output is logged (`<arm>/out/arm.log`); the arm script is `harness/cluster-arm.sh`.
+
 **B3f. Predictions.** Here `B_snap(r)` is the histogram bytes of the five snapshot classes at round r.
 
 | Run | `Snapshots` at the end | First 403 at | 403 count | 403 message | Histogram at the end | `B_snap` | fsimage |
@@ -403,6 +426,15 @@ Further predictions:
 - **`CreateSnapshotOps`:** rises by 10 every round in every run, before and after the limit.
 - **`LastWrittenTransactionId`:** keeps rising after the limit in A, B and D, because the chmod edits continue.
 
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B3f).** Tolerances, fixed before any reading ("≈", "flat", "linear" made decidable):
+- **Flat from round 99:** every sample r = 109, …, 199 has `B_snap` within ±2 % of `B_snap(99)`, the same `FileDiff`, `Snapshot` and `Snapshot$Root` instance counts as at round 99 (exact), and `H` within ±5 MiB of `H(99)`.
+- **Counts:** A: `Snapshot` = `Snapshot$Root` = 1000 exactly, `FileDiff` = 1,000,000 ± 1 %; B: 200 / 200 / 200,000 ± 1 %; C: 2000 / 2000 / 2,000,000 ± 1 %; D: 1000 / 1000 / 1,000,000 ± 1 %. Create responses: A 1000 × 200 (rounds 0-99) then 1000 × 403 (rounds 100-199); B 200 × 200 then 1800 × 403 from round 20; C 2000 × 200; D 1000 × 200 then 1000 × 403 from round 100; every 403 body contains the table's message.
+- **Linear (C):** `B_snap(C)` rises at every sample, and `B_snap(C,199) / B_snap(C,99)` ∈ [1.6, 2.4].
+- **Ratios to A at the end:** `B_snap(B)/B_snap(A)` ∈ [0.16, 0.24]; `B_snap(C)/B_snap(A)` ∈ [1.6, 2.4]; `B_snap(D)/B_snap(A)` ∈ [0.8, 1.2].
+- **fsimage:** `size(B) < size(A) < size(C)` and `(size(C) − size(A)) / ((size(A) − size(B)) × 1000/800)` ∈ [0.75, 1.25]; `size(D)/size(A)` ∈ [0.8, 1.2].
+- **Workload continued:** `CreateSnapshotOps` = 10 × (r + 1) at every sample of every run; `LastWrittenTransactionId` rises between consecutive samples after the limit in A, B and D.
+- **E:** `Snapshots` = 1000 and `Snapshot` instances = 1000 after the restart; 0 file-system and 0 per-directory replay ERROR lines; the create returns 403 with `there are already 1000 snapshot(s) and the file system snapshot limit is 500`.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -416,6 +448,18 @@ Further predictions:
 | D matches A, with the per-directory message | Secondary arm confirmed. |
 | E: `Snapshots` = 1000 > 500 after restart | Expected overshoot (bypass A3 (a) or (b)). The limit does not shrink existing usage. |
 | E: NameNode fails to start | Different from the source; record it as a finding. |
+
+> **Amendment 2026-11-25 (stage-4 audit, before run 1, B3g).** Row 1 (**Confirmed — caps**) requires all of: (a) the A counts and responses of B3f (amended tolerances), `Snapshots` = 1000 at every sample from round 99; (b) A flat from round 99 (`B_snap`, instance counts and `H`); (c) C's counts, 2000 × 200 and linear; (d) B's counts and responses and the B/A and C/A ratios (the 1 : 5 : 10 row); (e) the workload-continued readings; (f) the fsimage order and relation. D and E are secondary arms, judged on their own rows; they do not decide the tier. "At a rate comparable to C" (rows 3 and 4) means a growth over rounds 99 → 199 of at least half of C's growth of the same measure over the same rounds. Added rows:
+>
+> | Observation | Meaning |
+> |---|---|
+> | (a)-(e) hold, (f) fails | The heap is capped; the fsimage part of B1 is not settled: **Not confirmed** (heap side as row 1). |
+> | A counts and responses as (a), but `B_snap` or `H` moves past its flat tolerance by less than half of C's growth | Neither a clean cap nor a growth like C: **Not confirmed (no matching row)**. |
+> | A capped and flat, C linear, but a B/A or C/A ratio outside its band | Usage does not scale with L as predicted: **Not confirmed**. |
+> | C rises but fails its linearity band, or does not reach 2000 | Control ambiguous: **Not confirmed**. |
+> | A refuses a create before round 100 or with another message | The limit was not reached as designed: **Not confirmed** (or invalid if the knob was not applied). |
+> | D: more than 100 snapshots in a directory, or any 200 after round 99 | Secondary arm refuted. |
+> | E: `Snapshots` < 1000 after the restart | The load path enforced the lowered limit; differs from the source; record as a finding. |
 
 **B3h. Controls.**
 - **Run C** is the positive control: the same workload with a non-binding limit.
@@ -464,4 +508,8 @@ Further predictions:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-25, stage 4 run 1 (`pc72`, Jingsong's queue order 40; results `results/dfs.namenode.snapshot.filesystem.limit-checkSnapshotLimit-limit--autonomous.md`).**
+Audit: Ready after amendments (nine dated amendments above: B2a, B2e, B2f, B2g, B3a, B3d, B3e, B3f, B3g; filed sha256 `a3727f53…`, amended `401046df…`).
+- **Unit: Confirmed — caps** (B2g row 1). T1 40 ok / 40 refused from attempt 41 ("file system snapshot limit is 40"), `fileDiffs` 2000; T2 80 / 0 / 4000; every number of B2f exact. Secondary: T3 32 / 48 / 1600 ("per directory snapshot limit is 8"); T4 restart with 20/5 keeps 40 snapshots, replays them with 20 + 20 ERROR lines (N = 20..39; 5..9 per directory), the next create is refused ("already 40 … limit is 20").
+- **Cluster: Confirmed — caps** (B3g row 1, conditions (a)–(f) all met). A: `Snapshots` 1000 from round 99, 1000 × 200 then 1000 × 403 from round 100 dir 0 with "file system snapshot limit is 1000"; `B_snap` 96,128,000 B and `FileDiff` 1,000,000 identical at every sample from round 99 to 199; live heap `H` 142.40 → 142.50 MiB. B 200 snapshots, `B_snap` ratio B/A 0.2000; C (control) 2000 snapshots, ratio C/A 2.0000, `B_snap(C,199)/B_snap(C,99)` 2.000; fsimage 10.07 / 48.44 / 96.41 MB (B/A/C), relation 1.0002. D matches A with the per-directory message; one D control reading (`CreateSnapshotOps` 1590 instead of 1600 at round 159) is a JMX-cache lag (secondary). E: restart with 500/50 keeps 1000 snapshots (0 replay ERROR lines, image path), create refused "already 1000 … limit is 500".
+- Outcome class: **true positive**. Findings: per-snapshot heap is ≈ 96 B × modified files (the count is not a byte cap); after a restart the fsimage loader gives every snapshot copy its own name `byte[]` (`FSImageFormatPBSnapshot.java:244`), +21 MiB for 1,000,000 diffs; the lowered-limit restart keeps every snapshot (bypass A3 (a), (b) observed).

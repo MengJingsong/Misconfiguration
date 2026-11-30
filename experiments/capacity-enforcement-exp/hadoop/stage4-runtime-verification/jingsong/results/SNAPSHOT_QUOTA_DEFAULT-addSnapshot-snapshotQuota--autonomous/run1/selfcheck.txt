@@ -1,0 +1,62 @@
+UNIT T2 q=4 S=1048576 plateau spaceConsumed=16777216 dnBytes-1162=16908400 blocks=16 ratio-to-q*4*S=1.0000
+   round 5 refused-at-189=True n=4 spaceConsumed=16777216 dnBytes=16909562
+   round 6 refused-at-189=True n=4 spaceConsumed=16777216 dnBytes=16909562
+UNIT T2 q=4 S=8388608 plateau spaceConsumed=134217728 dnBytes-1162=135267200 blocks=128 ratio-to-q*4*S=1.0000
+   round 5 refused-at-189=True n=4 spaceConsumed=134217728 dnBytes=135268362
+   round 6 refused-at-189=True n=4 spaceConsumed=134217728 dnBytes=135268362
+UNIT T2 q=16 S=1048576 plateau spaceConsumed=67108864 dnBytes-1162=67633600 blocks=64 ratio-to-q*4*S=1.0000
+   round 17 refused-at-189=True n=16 spaceConsumed=67108864 dnBytes=67634762
+   round 18 refused-at-189=True n=16 spaceConsumed=67108864 dnBytes=67634762
+UNIT T1 q=4 accepted=4 n=4 ms=33 exception=org.apache.hadoop.hdfs.protocol.SnapshotException message=[Failed to add snapshot: there are already 4 snapshot(s) and the snapshot quota is 4
+UNIT T1 q=16 accepted=16 n=16 ms=37 exception=org.apache.hadoop.hdfs.protocol.SnapshotException message=[Failed to add snapshot: there are already 16 snapshot(s) and the snapshot quota is 16
+UNIT T1 q=65536 accepted=65536 n=65536 ms=38424 exception=org.apache.hadoop.hdfs.protocol.SnapshotException message=[Failed to add snapshot: there are already 65536 snapshot(s) and the snapshot quota is 65536
+UNIT T2rel q=4 S=1048576 n=0 spaceConsumed=0 csSpaceConsumed=0 csSnapshotSpaceConsumed=0 blocksTotal=0 filesTotal=2 dnBlkFiles=0 dnBytes=1162 settled
+UNIT T2rel q=4 S=8388608 n=0 spaceConsumed=0 csSpaceConsumed=0 csSnapshotSpaceConsumed=0 blocksTotal=0 filesTotal=3 dnBlkFiles=0 dnBytes=1162 settled
+UNIT T2rel q=16 S=1048576 n=0 spaceConsumed=0 csSpaceConsumed=0 csSnapshotSpaceConsumed=0 blocksTotal=0 filesTotal=4 dnBlkFiles=0 dnBytes=1162 settled
+UNIT T2plain S=8388608 round=6 spaceConsumed=0 csSpaceConsumed=0 csSnapshotSpaceConsumed=0 blocksTotal=0 filesTotal=5 dnBlkFiles=0 dnBytes=1162 settled
+UNIT C1 round=1 filesWritten=4  snapshot=ok n=1 spaceConsumed=33554432 csSpaceConsumed=33554432 csSnapshotSpaceConsumed=33554432 blocksTotal=32 filesTotal=10 dnBlkFiles=32 dnBytes=33817962 settled
+UNIT C1 round=2 filesWritten=1 file2Failed DSQuotaExceededException [The DiskSpace quota of /t2_ctrl is exceeded: quota = 41943040 B = 40 MB but diskspace consumed = 42991616 B = 41 MB] snapshot=ok n=2 spaceConsumed=41943040 cs
+UNIT C1 round=3 filesWritten=0 file1Failed DSQuotaExceededException [The DiskSpace quota of /t2_ctrl is exceeded: quota = 41943040 B = 40 MB but diskspace consumed = 42991616 B = 41 MB] snapshot=ok n=3 spaceConsumed=41943040 cs
+UNIT C1 round=4 filesWritten=0 file1Failed DSQuotaExceededException [The DiskSpace quota of /t2_ctrl is exceeded: quota = 41943040 B = 40 MB but diskspace consumed = 42991616 B = 41 MB] snapshot=ok n=4 spaceConsumed=41943040 cs
+UNIT C1 round=5 filesWritten=0 file1Failed DSQuotaExceededException [The DiskSpace quota of /t2_ctrl is exceeded: quota = 41943040 B = 40 MB but diskspace consumed = 42991616 B = 41 MB] snapshot=refused SnapshotException [Faile
+UNIT C1 round=6 filesWritten=0 file1Failed DSQuotaExceededException [The DiskSpace quota of /t2_ctrl is exceeded: quota = 41943040 B = 40 MB but diskspace consumed = 42991616 B = 41 MB] snapshot=refused SnapshotException [Faile
+UNIT T3 N=1000 q=4 n=1 base=2 afterCreate=1003 afterDelete=1003 deleteRc=true dFilesTotal=1001 exists(sub)=false | beforeSnapshot Snapshot=0 SnapshotRoot=0 INodeFile=1000 BlockInfoContiguous=0 DirectoryDiff=0 | afterDelete Snap
+UNIT T3 N=10000 q=4 n=1 base=1004 afterCreate=11005 afterDelete=11005 deleteRc=true dFilesTotal=10001 exists(sub)=false | beforeSnapshot Snapshot=1 SnapshotRoot=1 INodeFile=11000 BlockInfoContiguous=0 DirectoryDiff=2 | afterDel
+UNIT C2 made=500 refusal=NSQuotaExceededException [The NameSpace quota (directories and files) of directory /t3_ctrl is exceeded: quota=502 file count=503] base=11005 afterCreate=11507 afterDelete=11507 dFilesTotal=502
+CL P1 r64 sc=1073741824 r256 sc=4294967296 ratio=4.000 dnΔ64=1082138736 dnΔ256=4328521952
+CL C1 sc r1..r3 = [1073741824, 1073741824, 1073741824] plain dn equal to C1-r3: True
+CL release dn=33308
+CL P2 G1 dnΔ=1082130488 uncaptured dn same=True G4 dnΔ=4328521952 ratio=4.000
+CL HISTO P2-n0 Snapshot=0/0B SnapshotRoot=0/0B DirectoryDiff=0/0B INodeFile=1/72B BlockInfoContiguous=1/64B INodeDirectory=6/384B TotalLive=294648/32243256B
+CL P2DRIVE dir=/cap first=1 last=16384 codes={200: 16384} first_bad=None seconds=31.7
+CL P2DRIVE dir=/cap first=16385 last=32768 codes={200: 16384} first_bad=None seconds=29.1
+CL P2DRIVE dir=/cap first=32769 last=49152 codes={200: 16384} first_bad=None seconds=29.0
+CL P2DRIVE dir=/cap first=49153 last=65535 codes={200: 16383} first_bad=None seconds=29.7
+CL WSNAP /cap s065536 http=200 body=[{"Path":"/cap/.snapshot/s065536"}]
+CL HISTO P2-n65536 Snapshot=65536/1572864B SnapshotRoot=65536/4194304B DirectoryDiff=65536/2621440B INodeFile=2/144B BlockInfoContiguous=9/576B INodeDirectory=6/384B TotalLive=692297/45238528B
+CL WSNAP /cap s065537 http=403 body=[{"RemoteException":{"exception":"SnapshotException","javaClassName":"org.apache.hadoop.hdfs.protocol.SnapshotException","message":"Failed to add snapshot: there are already 65536 snapshot(s) and the snapshot quota is 65536"}}]
+CL WSNAP /cap s065536 http=200 body=[{"Path":"/cap/.snapshot/s065536"}]
+CL WSNAP /cap s065537 http=403 body=[{"RemoteException":{"exception":"SnapshotException","javaClassName":"org.apache.hadoop.hdfs.protocol.SnapshotException","message":"Failed to add snapshot: there are already 65536 snapshot(s) and the snapshot quota is 65536"}}]
+CL PHASE P3-N50000-empty | /h50k spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=0 dirCount=11 spaceQuota=-1 | BlocksTotal=33 FilesTotal=22 Snapshots=65536 SnapshottableDirectories=5 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:08:13 MST
+CL HISTO P3-N50000-empty Snapshot=65536/1572864B SnapshotRoot=65536/4194304B DirectoryDiff=65536/2621440B INodeFile=5/360B BlockInfoContiguous=33/2112B INodeDirectory=17/1088B TotalLive=692824/45277240B
+CL PHASE P3-N50000-created | /h50k spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=50000 dirCount=11 spaceQuota=-1 | BlocksTotal=33 FilesTotal=50022 Snapshots=65536 SnapshottableDirectories=5 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:12:20 MST
+CL HISTO P3-N50000-before-snapshot Snapshot=65536/1572864B SnapshotRoot=65536/4194304B DirectoryDiff=65536/2621440B INodeFile=50005/3600360B BlockInfoContiguous=33/2112B INodeDirectory=17/1088B TotalLive=928880/57580032B
+CL PHASE P3-N50000-deleted | /h50k spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=50000 dirCount=11 spaceQuota=-1 | BlocksTotal=33 FilesTotal=50022 Snapshots=65537 SnapshottableDirectories=5 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:12:27 MST
+CL HISTO P3-N50000-after-delete Snapshot=65537/1572888B SnapshotRoot=65537/4194368B DirectoryDiff=65547/2621880B INodeFile=50005/3600360B BlockInfoContiguous=33/2112B INodeDirectory=17/1088B TotalLive=929126/57587728B
+CL PHASE P3-N100000-empty | /h100k spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=0 dirCount=21 spaceQuota=-1 | BlocksTotal=33 FilesTotal=50043 Snapshots=65537 SnapshottableDirectories=6 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:12:34 MST
+CL HISTO P3-N100000-empty Snapshot=65537/1572888B SnapshotRoot=65537/4194368B DirectoryDiff=65547/2621880B INodeFile=50005/3600360B BlockInfoContiguous=33/2112B INodeDirectory=38/2432B TotalLive=929224/57587880B
+CL PHASE P3-N100000-created | /h100k spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=100000 dirCount=21 spaceQuota=-1 | BlocksTotal=33 FilesTotal=150043 Snapshots=65537 SnapshottableDirectories=6 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:20:38 MS
+CL HISTO P3-N100000-before-snapshot Snapshot=65537/1572888B SnapshotRoot=65537/4194368B DirectoryDiff=65547/2621880B INodeFile=150005/10800360B BlockInfoContiguous=33/2112B INodeDirectory=38/2432B TotalLive=1103098/66156728B
+CL PHASE P3-N100000-deleted | /h100k spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=100000 dirCount=21 spaceQuota=-1 | BlocksTotal=33 FilesTotal=150043 Snapshots=65538 SnapshottableDirectories=6 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:20:45 MS
+CL HISTO P3-N100000-after-delete Snapshot=65538/1572912B SnapshotRoot=65538/4194432B DirectoryDiff=65568/2622720B INodeFile=150005/10800360B BlockInfoContiguous=33/2112B INodeDirectory=38/2432B TotalLive=1103463/66181032B
+CL PHASE C2-base | / spaceConsumed=4294967297 snapshotSpaceConsumed=4294967296 length=4294967297 fileCount=150005 dirCount=38 spaceQuota=-1 | BlocksTotal=33 FilesTotal=150043 Snapshots=65538 SnapshottableDirectories=6 dnBlkFiles=33 dnBytes=4328555272 settled | t=
+CL PHASE C2-created | /nsq spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=20000 dirCount=2 spaceQuota=-1 | BlocksTotal=33 FilesTotal=170045 Snapshots=65538 SnapshottableDirectories=7 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:22:53 MST
+CL PHASE C2-deleted | /nsq spaceConsumed=0 snapshotSpaceConsumed=0 length=0 fileCount=20000 dirCount=2 spaceQuota=-1 | BlocksTotal=33 FilesTotal=170045 Snapshots=65539 SnapshottableDirectories=7 dnBlkFiles=33 dnBytes=4328555272 settled | t=15:23:00 MST
+CL SNAP /q16a s16 rc=0 msg=[Created snapshot /q16a/.snapshot/s16 ]
+CL SNAP /q16a s17 rc=1 msg=[createSnapshot: Failed to add snapshot: there are already 16 snapshot(s) and the snapshot quota is 16 ]
+CL SNAP /q16a s18 rc=1 msg=[createSnapshot: Failed to add snapshot: there are already 16 snapshot(s) and the snapshot quota is 16 ]
+CL SNAP /q16b s16 rc=0 msg=[Created snapshot /q16b/.snapshot/s16 ]
+CL SNAP /q16b s17 rc=1 msg=[createSnapshot: Failed to add snapshot: there are already 16 snapshot(s) and the snapshot quota is 16 ]
+CL SNAP /q16b s18 rc=1 msg=[createSnapshot: Failed to add snapshot: there are already 16 snapshot(s) and the snapshot quota is 16 ]
+CL Q16 q16a sc=1073741824 q16b sc=4294967296 ratio=4.000 dnΔa=1082130544 dnΔb=4328530144 r17/18 freed a=True b=True
+CL UNSETTLED count: 0

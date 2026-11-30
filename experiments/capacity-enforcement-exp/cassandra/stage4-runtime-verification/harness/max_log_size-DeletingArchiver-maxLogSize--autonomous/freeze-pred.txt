@@ -1,0 +1,125 @@
+**B2f. Predictions.**
+- U1, final values after 20 releases:
+
+  | M | C_20 = D_20 | Files kept |
+  |---|---|---|
+  | F−1 | 0 | 0 |
+  | 5,242,880 | 5,242,880 | files 16–20 |
+  | 11,010,048 | 10,485,760 | 10 |
+  | 104,857,600 | 20,971,520 | 20 (cap not reached) |
+
+  Each step k follows `C_k = D_k = F·min(k, floor(M/F))` for M ≥ F. `C_k ≤ M` at every step.
+- U2 calibration: `C(t)` and `R(t)` rise by S per second, to about 29·S by the end. Nothing is deleted.
+- U2 with M = S/2: `C` = 0 after every release. Rolled files: 0. Directory = active file + metadata.
+- U2 with M = 1.5·S: one rolled file kept, so `C` = S.
+- U2 with M = 3.5·S: three rolled files kept, so `C` = 3·S.
+- In every U2 run, `C(t) ≤ M` at all samples after a release. `R(t) ≤ C(t)` (shrink only lowers sizes). Apparent
+  directory size ≤ M + A(t) + metadata.
+
+**B2g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| U1 values match B2f exactly; U2 plateaus at floor(M/S)·S | Mechanism works as traced; claim holds at unit level |
+| `C_k` or `R(t)` exceeds M after a release completes | Claim wrong: the check does not bound the rolled bytes |
+| M = 5 MiB keeps 4 files (or 6) | Boundary is `>=` (or off by one), not `>` as at `:60`; amend A3 |
+| U2 rolled count does not change between M = 1.5·S and 3.5·S | Usage does not follow the knob; claim refuted |
+| Calibration (2^40) shows no growth, or no rolls | Workload never reached the limit; result inconclusive, so raise the rate or duration |
+| Files deleted while `C` stays above M and ERROR "Failed to delete" appears | Delete failure path (A3 4); check permissions and the root user |
+
+**B2h. Controls.**
+**B2-amendments (stage-4 audit, 2026-11-24, before any reading; B1's claim unchanged).**
+- **S4-A1 (B2a, paths).** `$W` = `/mydata/jingsong-cass-s4/o57/src`, a `copy-source.sh` copy of the repository's
+  `systems/cassandra/source/` (tag `cassandra-5.0.9`) made on the coordinating node and `rsync`ed to the run node, which
+  has no `/proj` mount; `ant jar build-test` there. Unit test directories under `$W/build/o57-unit/` (property `cap.base`).
+- **S4-A2 (B2e, one JVM per U2 value).** Each U2 method runs in its own `ant testsome` invocation: `BinLog.stop()` calls
+  the JVM-global `BackgroundResourceReleaser.stop()` (`BinLog.java:183`), so a second BinLog in the same JVM would release
+  its stores differently from the first. U1's four methods share one JVM (no BinLog). `-Dcap.S` is passed with
+  `-Dtest.jvm.args="-Dcap.S=<S>"`.
+- **S4-A3 (B2d, release lag).** The U2 sampler also reads the archiver's FIFO (`chronicleStoreFiles`, by reflection)
+  together with `C(t)` under the archiver's monitor (`onReleased` is `synchronized`, `DeletingArchiver.java:54`). A rolled
+  `*.cq4` on disk that is not in the FIFO has rolled but not yet been released, so the archiver cannot have counted it
+  (A3 step 2). `R(t) ≤ C(t)` and `R(t) ≤ M` are evaluated at samples with no such untracked rolled file; at other samples
+  `R` may exceed `C` by that one file.
+- **S4-A4 (B2f/B2g, U2 pass rule).** S = the modal release-time length of the calibration run. If every release-time
+  length equals S, B2f's plateau values apply exactly. If lengths vary, U2 passes when (i) `C(t) ≤ M` at every sample,
+  (ii) the mean number of tracked rolled files over the write-phase samples after the limit is first crossed is
+  `floor(M/S)` ± 0.5, and (iii) that number is 0 for S/2, 1 for 1.5·S and 3 for 3.5·S (so it follows the knob). The B2g
+  row "U2 plateaus at floor(M/S)·S" is read with this rule.
+
+**B2-amendments (stage-4 audit of the 2026-11-25 attempt on `ms0640`, before any reading of this attempt; B1, B2f and
+B2g unchanged).**
+- **S4-A8 (B2a, node and copy; replaces S4-A1's copy route for this attempt).** Node `ms0640` (Utah m400, aarch64).
+  `$W` = `/mydata/jingsong-cass-s4/o57/src`, a `cp -a` copy of the node's `/mydata/s4/cassandra-base`. That tree's
+  `src/`, `test/`, `conf/`, `bin/`, `tools/`, `build.xml` and `.build/` equal the repository's `systems/cassandra/source/`
+  (commit `8bd1dfb31`) file for file by md5, apart from files the build generates (`src/gen-java/…`,
+  `conf/hotspot_compiler`, `src/resources/…/version.properties`); `git describe` gives `cassandra-5.0.9`; it is already
+  built. `ant build-test` is run once more in `$W` (incremental) as the build check. Unit directories under
+  `$W/build/o57-unit/` as in S4-A1.
+- **S4-A9 (B2d and S4-A4 (ii), the window made exact).** The U2 sampler also records `seen`, the number of distinct
+  `*.cq4` names it has seen in the directory. At a write-phase sample, releases so far = `seen − 1 − untracked`. S4-A4
+  (ii)'s "write-phase samples after the limit is first crossed" are the write-phase samples with releases so far
+  ≥ `floor(M/S) + 1`. Reason: S4-A4 gave no exact rule for that moment (the 2026-11-24 harness used a fixed time offset);
+  the rule does not depend on any reading.
+
+### B3. Cluster tier
+**B3f. Predictions.**
+- **K2 (control):** apparent size grows about linearly at about 690 MiB/min and reaches about 8 GiB (≥ 7 GiB) at the end.
+  Nothing is deleted. The file count rises by 1 per minute.
+- **K1:**
+  - Rolled files each S_i ≈ 690–770 MiB (data rounded up to the block).
+  - From about minute 4, the directory's rolled `*.cq4` total plateaus at ≤ 2 GiB: two rolled files, about 1.4–1.5 GiB.
+  - Total apparent size stays ≤ 2 GiB + one active file (≤ about 0.8 GiB) + metadata, so ≤ about 2.9 GiB at every
+    sample.
+  - "Deleted" lines appear roughly once per minute after minute 4.
+- **K3:** plateau at one rolled file (≤ 1 GiB rolled). Total ≤ about 1.9 GiB. At every time after minute 3, K3 is below K1.
+- **K4:** after the re-enable, the 2–3 files left by the first instance (about 1.4–2.2 GiB, including the file released
+  at disable) are never deleted. The directory total rises to about old residue + 2 GiB + active, about 4–5 GiB, which
+  is above M. The new instance's own rolled files still plateau at ≤ 2 GiB.
+
+**B3g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| K1/K3 plateau at ≤ M rolled + one active file, while K2 grows to about 8 GiB | Claim confirmed: the limit governs real disk use |
+| K1 rolled total > M after a roll and stays there, with no "Deleted" lines | Claim wrong; the cap is not enforced on a real node |
+| K1 and K3 plateaus equal | Usage does not follow the knob; claim refuted |
+| K2 does not grow (or FQL is empty) | Workload or FQL not active; inconclusive. Check `getfullquerylog` and stress throughput |
+| K4 directory > M with old files persisting | Bypass A3 5b confirmed; the cap is per instance, not per directory |
+| K4 old files deleted | Some cleanup tracks earlier files; amend A3 5b |
+| Directory > M + one active + metadata within one instance | Overshoot beyond what was traced (for example onReleased not called on roll); claim wrong as stated |
+
+**B3h. Controls.**
+**B3-amendments (stage-4 audit, 2026-11-24, before any reading; B1's claim unchanged).**
+- **S4-A5 (B3a, paths and node).** `/mydata/$USER-s4/` = `/mydata/jingsong-cass-s4/o57/` (`node1/`, `fql/`); `$W` as
+  S4-A1. The run node had 29 GB free on `/mydata`, below the 40 GB asked; the peak need is about 8 GiB of FQL (K2), 1 GiB
+  of commit log and under 1 GiB of table data, so it suffices. `ulimit -n 100000` before start. A 15 s run of the B3c
+  stress command with FQL off checks the command and the node's throughput before K1 (instrument check).
+- **S4-A6 (B3f/B3g, reading rules fixed before the run).** B3f's file sizes (690–770 MiB) and counts assume the stress
+  reaches 5000 op/s; the achieved rate `r` is read from each stress summary. Independent of `r`:
+  (i) a sample with rolled total > M (rolled = every `*.cq4` but the newest) counts as "rolled total > M after a roll and
+  stays there" only if the next sample (5 s later) is also > M, since a file that just rolled is counted only when it is
+  released (A3 step 2);
+  (ii) the predicted number of retained rolled files is `floor(M/S_i)` with `S_i` the logged release-time lengths, and
+  B3f's "two files" (K1) and "one file" (K3) are read with the measured `S_i`;
+  (iii) the K2 control "grows" when its final apparent size is at least twice K1's largest apparent sample; otherwise
+  the B3g row "K2 does not grow" applies;
+  (iv) "follows the knob" = K3's mean total apparent size over the samples after its first deletion is below K1's over
+  the samples after K1's first deletion, and K3's retained rolled count is below K1's.
+- **S4-A7 (B3e step 7, K4).** K4 = K4a (K1 again, from a cleared directory, 12 min) then K4b (re-enable on the same path,
+  not cleared, M = 2 GiB, 6 min). "Old files" = the `*.cq4` files listed after K4a's disable.
+
+**B3-amendments (stage-4 audit of the 2026-11-25 attempt on `ms0640`, before any reading of this attempt; B1, B3f and
+B3g unchanged).**
+- **S4-A10 (B3a, node and disk; replaces S4-A5's node note for this attempt).** Node `ms0640`, `$W` as S4-A8, node and FQL
+  directories `/mydata/jingsong-cass-s4/o57/{node1,fql}`. `/mydata` is 39 GB with 17 GB free at the start, below the
+  40 GB asked. The peak need is about 8 GiB of FQL (K2; K4 about 5 GiB), 1 GiB of commit log, table data bounded by the
+  100,000-key population, and about 0.5 GB for `$W`, so it suffices. The driver reads `df` every 5 s and stops stress and
+  the node if free space falls below 3 GiB (then a defect, not a reading). `ulimit -n 100000`; the 15 s shakedown of
+  S4-A5 is kept.
+- **S4-A11 (S4-A6 (iv), terms made exact).** "The samples after its first deletion" = the sampler rows from the UTC log
+  time of the run's first `Deleted chronicle store file` line up to the disable (`t-disable`). "Retained rolled count" =
+  the mean of (`*.cq4` count − 1) over the same rows. Reason: S4-A6 (iv) left both unstated; the rule does not depend on
+  any reading.
+
+**B4. Risks and cleanup.**

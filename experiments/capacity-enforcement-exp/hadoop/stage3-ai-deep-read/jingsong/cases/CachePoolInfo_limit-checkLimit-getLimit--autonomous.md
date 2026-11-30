@@ -57,7 +57,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 
 ### B2. Unit tier
 
-**B2a. Environment and build.**
+**B2a. Environment and build.** *(Amended 2026-11-25, A1: see D1.)*
 - JDK 8 and Maven 3.3+. Copy the tree to local disk: `rsync -a ~/hadoop-3.4.2/ /mydata/<run>/hadoop-src/`. Build there with `mvn -pl hadoop-hdfs-project/hadoop-hdfs -am install -DskipTests -Dmaven.javadoc.skip=true`.
 - Add a test class `hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestO34CachePoolLimit.java` in that copy only. Model it on `TestCacheDirectives` and reuse its setup pattern (`TestCacheDirectives.java:114-160`):
   - In a static block and in `@Before`, call `NativeIO.POSIX.setCacheManipulator(new NoMlockCacheManipulator())`. Without native code, the DataNode then still mmaps and accounts cache usage, but skips `mlock` (`NativeIO.java:311`).
@@ -88,7 +88,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 - Phase D: in a fresh pool `p34d` with `L = 4B`, add a directive on the empty directory `/o34/grow` (needed 0, so it passes line 462). Then create 10 one-block files inside it.
 - Phase E: pool `p34r` with `L = 2B`, and a directive with replication 3 on f01. Needed is 3B > 2B, so it is rejected. With `L = 3B` it is accepted and 3 replicas are cached.
 
-**B2d. Observables and instruments.**
+**B2d. Observables and instruments.** *(Amended 2026-11-25, A3: see D1.)*
 - Pool statistics from `dfs.listCachePools()` → `CachePoolEntry.getStats()`: `getBytesNeeded`, `getBytesCached`, `getBytesOverlimit`, `getFilesNeeded`, `getFilesCached`.
 - Accept or reject result of each add, and the exception message.
 - DataNode-side reserved cache: the sum over `cluster.getDataNodes()` of `dn.getFSDataset().getCacheUsed()` and `getNumBlocksCached()` (`FSDatasetMBean.java:104-114`).
@@ -96,7 +96,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 - Poll every 500 ms until values are stable for 3 consecutive refresh intervals (wait up to 60 s, the way `waitForCachePoolStats` does at `TestCacheDirectives.java:843ff`). Log every sample.
 - Not observable here: real mlocked pages (mlock is stubbed). The cluster tier covers them.
 
-**B2e. Procedure.**
+**B2e. Procedure.** *(Amended 2026-11-25, A2: see D1.)*
 1. `@Before`: build the cluster as in B2a/B2b and `waitActive()`. Create the files.
 2. For each `L` in {4B-1, 4B, 4B+1, unlimited}, in a fresh cluster or after removing all directives and pools (do this between runs; `TestCacheDirectives.java:162-169` shows how):
    1. Run phase A and record how many adds were accepted and the first rejection message.
@@ -106,7 +106,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 4. Run phases D and E in fresh pools and record the same.
 5. `@After`: remove all directives, wait for `NumBlocksCached = 0` on every DataNode, and shut the cluster down.
 
-**B2f. Predictions.** With B = 65536:
+**B2f. Predictions.** With B = 65536: *(Amended 2026-11-25, A4, A5: see D1.)*
 
 | Run | Accepted without force | bytesNeeded | bytesCached = Σ DN cacheUsed |
 |---|---|---|---|
@@ -119,7 +119,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 | D, dir directive, L=4B | 1 (needed 0 at add) | 655360 after rescan | 262144 |
 | E, repl 3, L=2B / 3B | rejected / accepted | — / 196608 | — / 196608 (one replica on each of 3 DataNodes) |
 
-**B2g. Readings.**
+**B2g. Readings.** *(Amended 2026-11-25, A6: see D1.)*
 
 | Observation | Meaning |
 |---|---|
@@ -130,7 +130,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 | Unlimited control does not reach 655360 | The workload or DataNode capacity is limiting. Result not conclusive; check `dfs.datanode.max.locked.memory` and DataNode logs for "could not reserve" |
 | Phase C stays at 262144 after 60 s | Uncaching after a lowered limit failed. Claim (b) wrong for that path |
 
-**B2h. Controls.**
+**B2h. Controls.** *(Amended 2026-11-25, A5: see D1.)*
 - The unlimited pool on the same files and cluster shows that the workload can drive cache usage to 10B.
 - `dfs.datanode.max.locked.memory` (3 × 1 MiB) is far above every `L`, so the DataNode cap is not what binds.
 - Positive control for a known cap: an extra run with an unlimited pool and `dfs.datanode.max.locked.memory=131072` per DataNode must settle at ≤ 3 × 131072 cached with failed reservations logged. This shows the instruments respond to a binding cap.
@@ -139,7 +139,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 
 ### B3. Cluster tier
 
-**B3a. Environment and build.**
+**B3a. Environment and build.** *(Amended 2026-11-25, A7: see D1.)*
 - One Linux host, pseudo-distributed: 1 NameNode and 1 DataNode (plus SecondaryNameNode if `start-dfs.sh` starts it; it is not needed). Cache replication is 1, file replication 1.
 - **Native code is required.** The DataNode refuses to start with `max.locked.memory > 0` unless it can mlock (`DataNode.java:1892-1897`). Build the distribution with native code from a local copy:
   - Install the packages listed at `BUILDING.txt:64`: `build-essential cmake zlib1g-dev pkg-config libssl-dev ...`.
@@ -182,14 +182,14 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
   - D: a new pool `p34d -limit 67108864`, a directive on the empty `/o34/grow`, then put 16 files into it.
 - Each phase lasts until stable: about 30 s (3 refresh plus report intervals), capped at 120 s.
 
-**B3d. Observables and instruments.**
+**B3d. Observables and instruments.** *(Amended 2026-11-25, A8: see D1.)*
 - **Actual resource:** `VmLck` in `/proc/<DN pid>/status`, in kB of mlocked memory in the DataNode process. The DataNode pid comes from `jps | awk '/ DataNode$/{print $1}'`. Sample it every 2 s with timestamps into a CSV. Supporting reading: `grep Mlocked /proc/meminfo`, which is host-wide and noisy, so use deltas only.
 - **DataNode view:** `curl -s 'http://localhost:9864/jmx?qry=Hadoop:service=DataNode,name=FSDatasetState*'` → `CacheUsed`, `CacheCapacity`, `NumBlocksCached`, `NumBlocksFailedToCache`.
 - **NameNode view:** `hdfs cacheadmin -listPools -stats` (BYTES_NEEDED, BYTES_CACHED, BYTES_OVERLIMIT, FILES_*), `hdfs cacheadmin -listDirectives -stats -pool p34`, and `hdfs dfsadmin -report` ("Cache Used").
 - Exit status and stderr of each `-addDirective`.
 - Not observable: which pool a locked page "belongs" to. Attribution comes from using one pool at a time on a fresh DataNode cache (Σ VmLck delta equals that pool's caching).
 
-**B3e. Procedure.**
+**B3e. Procedure.** *(Amended 2026-11-25, A7, A8: see D1.)*
 1. Prepare the host:
    1. Raise memlock on the shell.
    2. Run `hdfs namenode -format -nonInteractive`, then `start-dfs.sh`.
@@ -202,7 +202,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 7. Positive control: `hdfs --daemon stop datanode`, set `dfs.datanode.max.locked.memory=67108864`, `hdfs --daemon start datanode` (from the memlock-raised shell). Repeat step 6 and record.
 8. Clean up: `hdfs cacheadmin -removePool` for every pool, `stop-dfs.sh`, `jps` shows no Hadoop process, then `rm -rf /mydata/<run>/{nn,dn,tmp}`.
 
-**B3f. Predictions.** Baseline VmLck is b (expected about 0 kB). With B = 16384 kB:
+**B3f. Predictions.** *(Amended 2026-11-25, A4, A5: see D1.)* Baseline VmLck is b (expected about 0 kB). With B = 16384 kB:
 - L = 4B-1: 3 directives accepted. The 4th fails with "would exceed pool p34's remaining capacity of 16777215 bytes". BYTES_CACHED = 50331648, VmLck = b + 49152 kB.
 - L = 4B, phase A: 4 accepted, the 5th fails (remaining capacity 0). BYTES_CACHED = 67108864, VmLck = b + 65536 kB.
 - Phase B (`-force`): BYTES_NEEDED = 268435456, BYTES_OVERLIMIT = 201326592, BYTES_CACHED stays 67108864, VmLck stays b + 65536 kB.
@@ -212,7 +212,7 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 - Positive control (DN cap 64 MiB, unlimited pool): VmLck plateaus at b + 65536 kB with `NumBlocksFailedToCache` > 0.
 - Tolerance on VmLck: ±1 page per cached block plus b drift. With 16 MiB page-aligned blocks the rounding is 0.
 
-**B3g. Readings.**
+**B3g. Readings.** *(Amended 2026-11-25, A6: see D1.)*
 
 | Observation | Meaning |
 |---|---|
@@ -266,4 +266,97 @@ Name parts: constraint `CachePoolInfo_limit` (the field `limit` that first carri
 
 ## D. Stage-4 feedback
 
-none yet
+### D1. Stage-4 audit amendments (2026-11-25, before any harness run or reading)
+
+Made by the stage-4 agent (Jingsong's queue order 34, node `pc91`) during the step-0 audit, from the pinned source
+(`systems/hadoop/source/`, repository HEAD `8bd1dfb31`, clean) and the node set-up, never from a reading. Results file:
+`hadoop/stage4-runtime-verification/jingsong/results/CachePoolInfo_limit-checkLimit-getLimit--autonomous.md`.
+
+- **A1 (B2a, node specifics).** Node `pc91`, JDK 8 (`/usr/lib/jvm/java-8-openjdk-amd64`), Maven 3.6.3. The source copy is made
+  with `hadoop/stage4-runtime-verification/jingsong/copy-source.sh /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/src`
+  (not `rsync ~/hadoop-3.4.2/`, which does not exist on `pc91`). No `install` step: the node's `~/.m2` holds every 3.4.2 module from
+  the base build, so `mvn -B -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestO34CachePoolLimit` runs directly. The test class is
+  added only in that copy. Surefire report counts, not Maven's exit code, are authoritative.
+- **A2 (B2e, run isolation).** Every run of B2e is its own `@Test` with a fresh `MiniDFSCluster` (3 DataNodes, the ten files
+  `/o34/f01..f10` written first): `L = 4B-1` (phases A, B), `L = 4B` (A, B, C), `L = 4B+1` (A, B), `L = unlimited` (A; phase B has
+  nothing left to add), phase D (pool `p34d` only, files `/o34/grow/g01..g10` written after the directive), phase E (pool `p34r`
+  only: add with `L = 2B` must be rejected; then `modifyCachePool(p34r, L = 3B)` and the same add must be accepted), and the B2h
+  DataNode-cap control (pool `p34u` unlimited, `dfs.datanode.max.locked.memory = 131072`). Reason: B2e step 4 left open whether pool
+  `p34` still caches f01–f02 during D and E; if it did, Σ DN cacheUsed would include its blocks and B2f's D and E numbers could not
+  hold for a reason unrelated to the claim. Phase A adds directives in order f01..f10 and stops at the first
+  `InvalidRequestException`; phase B adds the remaining files with `CacheFlag.FORCE`.
+- **A3 (B2d, steady rule and disallow evidence).** Poll every 500 ms. A reading is steady when the tuple (bytesNeeded, bytesCached,
+  bytesOverlimit, filesNeeded, filesCached, Σ DN cacheUsed, Σ DN blocks cached) is unchanged over 11 consecutive polls (5 s, more
+  than 3 refresh intervals of 1 s) and at least 5 s after the last change; give up at 60 s (`settled=false`). Also recorded per
+  reading: the maximum Σ DN cacheUsed seen in the phase, the per-DN cacheUsed, and the rescan's own disallow line
+  `Directive N: not scanning file <path> because bytesNeeded for pool …` (`CacheReplicationMonitor.java:404-410`, DEBUG), captured
+  with `LogCapturer` on `CacheReplicationMonitor`; the set of skipped files in the steady window is the direct evidence of the
+  runtime check. For the admission check the direct evidence is the `InvalidRequestException` and its message
+  (`CacheManager.java:462-467`); the harness records the first line of the message only.
+- **A4 (B2f, B3f, completed predictions).** Derived before any reading by B1's own logic (admission: accept while
+  `needed + new ≤ L`; rescan: files in directive-ID order, a file is cached while the running `bytesNeeded ≤ L`):
+  - Unit, phase B at `L = 4B-1`: 10 directives; bytesNeeded 655360; bytesOverlimit 393217; bytesCached = Σ DN cacheUsed = 196608
+    (f01..f03). Phase B at `L = 4B+1`: bytesNeeded 655360; overlimit 393215; cached 262144 (f01..f04). Phase D overlimit 393216.
+    Phase C bytesNeeded 655360, overlimit 524288 (as filed).
+  - Unit rejection messages (first line): phase A `L = 4B-1`: `Caching path /o34/f04 of size 65536 bytes at replication 1 would
+    exceed pool p34's remaining capacity of 65535 bytes.`; `L = 4B`: `… /o34/f05 … remaining capacity of 0 bytes.`; `L = 4B+1`:
+    `… /o34/f05 … remaining capacity of 1 bytes.`; phase E (`L = 2B`): `Caching path /o34/f01 of size 65536 bytes at replication 3
+    would exceed pool p34r's remaining capacity of 131072 bytes.`; the unlimited pool accepts all 10 without an exception.
+  - Expected skipped-file sets (DEBUG line, steady window): every phase-A row, the unlimited row, phase E (3B) and the DN-cap
+    control: none. Unit phase B: `L = 4B-1` f04..f10; `L = 4B` and `4B+1` f05..f10; phase C f03..f10; phase D `/o34/grow/g05..g10`.
+    Cluster: phase A rows none; phase B f05..f16; phase C f03..f16; phase D `/o34/grow/g05..g16`; unlimited and DN-cap control none.
+  - Cluster BYTES_NEEDED (supporting): `L = 4B-1` 50331648; `L = 4B` phase A 67108864; phases B, C, D, unlimited, DN-cap control
+    268435456; BYTES_OVERLIMIT C 234881024, D 201326592. Cluster rejection messages: `L = 4B-1` `… /o34/f04 of size 16777216 bytes
+    at replication 1 would exceed pool p34's remaining capacity of 16777215 bytes.`, `L = 4B` `… /o34/f05 … of 0 bytes.`
+- **A5 (B2h, B3f positive controls).** The NameNode does not schedule a cache command beyond a DataNode's reported remaining cache
+  capacity (`CacheReplicationMonitor.java:742-753`: `pendingCapacity < blockInfo.getNumBytes()` → the DataNode is not a
+  possibility). So the DataNode-cap controls are not expected to produce "could not reserve" lines (unit) or
+  `NumBlocksFailedToCache > 0` (cluster); that part of B2h and of B3f's last bullet is dropped (recorded only). Criterion, unit:
+  Σ DN cacheUsed settles at 393216 (2 blocks on each of 3 DataNodes; every block has a replica on all three), each DN ≤ 131072, and
+  < 655360. Cluster: VmLck plateaus at b + 65536 kB, CacheUsed 67108864, NumBlocksCached 4.
+- **A6 (B2g, B3g, verdict mapping and missing rows).** Verdict words: the first row of each table is **Confirmed** (effect
+  `caps`); rows saying "claim (a) wrong" or "claim (b) wrong" are **Refuted**; "not conclusive" rows are **Not confirmed**.
+  Confirmation needs, at every phase of the tier: accept/reject counts and messages as predicted (direct evidence of line 462), the
+  cached bytes as predicted and ≤ L (+ page rounding), and the predicted skipped-file set present (direct evidence of line 403).
+  Rows added:
+
+  | Observation (both tiers) | Meaning |
+  |---|---|
+  | Admission as predicted and every phase settles ≤ L, but a cached count, bytesNeeded or overlimit value differs from B2f/B3f (A4) | **Not confirmed** — the cap holds but the traced mechanism's prediction missed |
+  | Cached ≤ L in B/C/D but the `not scanning file` line is absent, or names other files than A4 | **Not confirmed** — the cut-off is not shown to come from the pool check |
+  | A positive control (A5) does not bind or exceeds its cap, or the unlimited control does not cache the whole workload | **Not confirmed** (instrument or workload cannot show a cap) |
+  | A reading does not settle within the time limit (A3 / A8) | **Not confirmed** for that tier unless the maximum over the phase already contradicts the claim (then the matching Refuted row) |
+  | Cluster: VmLck delta differs from CacheUsed/1024 by a constant (baseline drift, other locked memory) while CacheUsed matches | read VmLck as delta from the per-phase baseline; if the delta still exceeds L/1024 + 1 page per block, row "BYTES_CACHED ≤ L but VmLck delta > L" (**Refuted**) |
+- **A7 (B3a, B3e, node set-up).** Native code: the base distribution on `pc91` has no `libhadoop`; `cmake`, `zlib1g-dev`,
+  `libssl-dev`, `pkg-config` are installed on `pc91` (2026-11-25, order 12). Instead of a full `-Pdist,native` build, build
+  `hadoop-common` with `-Pnative` in the case copy (`mvn -B -pl hadoop-common-project/hadoop-common package -Pnative -DskipTests`)
+  and copy `libhadoop.so*` into `lib/native/` of a copy of `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2`; check
+  `hadoop checknative` → `hadoop: true`. RLIMIT_MEMLOCK: `ulimit -l` on `pc91` is 16492916 kB, above 512 MiB, so no `prlimit` is
+  needed (checked and logged). SSH to localhost does not work on the nodes: start and stop the NameNode and DataNode with
+  `hdfs --daemon start|stop namenode|datanode` instead of `start-dfs.sh`/`stop-dfs.sh`. Configuration, logs, PIDs and data under
+  `/mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/`; ports 9000, 9870, 9864, 9866, 9867 checked free.
+  DEBUG for `org.apache.hadoop.hdfs.server.blockmanagement.CacheReplicationMonitor` is set with `hadoop daemonlog -setlevel`.
+  Phase D files are `/o34/grow/g01..g16`; the DN-cap control (B3e step 7) uses pool `p34u` with 16 per-file directives.
+- **A8 (B3d, plateau rule).** Sample every 2 s (VmLck, DataNode JMX, `hdfs cacheadmin -listPools -stats <pool>`). A phase's reading
+  is its plateau: the last 10 samples of (CacheUsed, NumBlocksCached, VmLck, BYTES_CACHED) equal and at least 30 s after the
+  phase's last change; at most 120 s, else `settled=false`. The maximum CacheUsed and VmLck delta over the phase and the
+  skipped-file set from the NameNode log (plateau window) are recorded with it. VmLck baseline b is read before each phase, after the
+  previous pool's removal has emptied the cache (CacheUsed = 0).
+
+### D2. Post-freeze amendment (2026-11-25, 16:20 EST, after the unit readings; predictions and conclusions unchanged)
+
+Made by the stage-4 agent that resumed order 34 after the owner's stop of ~13:50 EST (results §3). B2f, B3f, B2g, B3g and
+D1 (A1–A8) are unchanged; their frozen hashes in results §1 still hold (D1's hash now covers D1 up to this heading:
+`sed -n '/^### D1\./,/^### D2\./p' | head -n -2 | sha256sum`).
+
+- **A9 (B3d/B3e, instruments only).** The cluster tier is rerun from the start (attempt 2; attempt 1 was stopped mid-phase B
+  and is not evidence). Two instrument additions, neither changing a prediction or a conclusions row: (i) a 1-s trace of the
+  DataNode's `VmLck` and JMX (`CacheUsed`, `NumBlocksCached`, `CacheCapacity`, `NumBlocksFailedToCache`) over the whole run,
+  with phase marks, so that A8's "maximum CacheUsed and VmLck delta over the phase" covers the whole phase from its first
+  action (`addPool` / first `-force` add / `modifyPool` / directory directive) and not only the sampler's window
+  (`harness/tracemax.py`, `TRACEMAX` lines); (ii) after each DataNode start, the run waits until the DataNode's JMX
+  `CacheCapacity` and the NameNode's `Configured Cache Capacity` both equal the configured `dfs.datanode.max.locked.memory`
+  (536870912; 67108864 after the restart for B3e step 7), because "1 live DataNode" is already true right after a restart
+  (the NameNode still lists the stopped one) and the NameNode would otherwise place cache work by the old capacity.
+  `NumBlocksFailedToCache` is recorded but is not an observable of any row: it also counts repeated cache commands for a block
+  already in the cache (`FsDatasetCache.java:277-282`), which attempt 1 showed in phase A (4 and 9 with no failure).

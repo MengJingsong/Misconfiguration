@@ -1,0 +1,129 @@
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/hadoop  [2026-11-25 14:55:14.516 MST]
+  rc=0
++ cp -r /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2/etc/hadoop /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/conf  [2026-11-25 14:55:15.552 MST]
+  rc=0
++ truncate -s 512M /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nn.img  [2026-11-25 14:55:15.558 MST]
+  rc=0
++ mkfs.ext4 -q -F -m 0 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nn.img  [2026-11-25 14:55:15.560 MST]
+  rc=0
++ sudo mount -o loop /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nn.img /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:55:15.566 MST]
+  rc=0
++ sudo chown 20001:2574 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:55:15.588 MST]
+  rc=0
++ df -B1 /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:55:15.598 MST]
+Filesystem     1B-blocks  Used Available Use% Mounted on
+/dev/loop1     510873600 24576 500113408   1% /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol
+  rc=0
++ stat -f /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:55:15.600 MST]
+  File: "/mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol"
+    ID: 47e09907a4f81f3b Namelen: 255     Type: ext2/ext3
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 124725     Free: 124719     Available: 122098
+Inodes: Total: 32768      Free: 32757
+  rc=0
+## conf: du.reserved=0 check.interval=1000  [2026-11-25 14:55:15.603 MST] ms=1795643715604
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>0</value></property>
++ hdfs version  [2026-11-25 14:55:15.606 MST]
+SHUTDOWN_MSG: Shutting down NameNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+************************************************************/
+  rc=0
++ ss -ltn  [2026-11-25 14:55:17.621 MST]
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+LISTEN 0      128          0.0.0.0:16505      0.0.0.0:*          
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*          
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*          
+LISTEN 0      4096         0.0.0.0:111        0.0.0.0:*          
+LISTEN 0      256        127.0.0.1:38711      0.0.0.0:*          
+LISTEN 0      256        127.0.0.1:34023      0.0.0.0:*          
+LISTEN 0      500        127.0.0.1:35199      0.0.0.0:*          
+LISTEN 0      4096       127.0.0.1:35431      0.0.0.0:*          
+LISTEN 0      256        127.0.0.1:42349      0.0.0.0:*          
+LISTEN 0      500        127.0.0.1:44663      0.0.0.0:*          
+LISTEN 0      128             [::]:22            [::]:*          
+LISTEN 0      4096            [::]:111           [::]:*          
+  rc=0
+instrument check: benchmark class loads (usage text):
+Usage: NNThroughputBenchmark
+	-op all <other ops options> | 
+	-op create [-threads T] [-files N] [-blockSize S] [-filesPerDir P] [-baseDirName D] [-close] | 
++ python3 -I /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/harness/validlen.py /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name/current  [2026-11-25 14:55:18.203 MST]
+0
+  rc=0
+=== cluster-run.sh setup end 2026-11-25 14:55:18.219 MST
+## phase=start  [2026-11-25 14:56:52.891 MST] ms=1795643812892
++ hdfs --daemon start namenode  [2026-11-25 14:56:52.893 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 14:56:56.144 MST] ms=1795643816145
++ hdfs --daemon start datanode  [2026-11-25 14:56:56.146 MST]
+  rc=0
+## Operational  [2026-11-25 14:56:58.237 MST] ms=1795643818239
+## U1=499036160  [2026-11-25 14:56:58.243 MST] ms=1795643818244
+  STATE avail=499036160 E=1048576 V=25 txid=1 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration 1048576 Nov 25 14:56 edits_inprogress_0000000000000000001
+    -rw-r--r-- 1 jason92 misconfiguration     402 Nov 25 14:55 fsimage_0000000000000000000
+## sampler pid 1362352  [2026-11-25 14:56:58.314 MST] ms=1795643818315
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=352235520  [2026-11-25 14:56:58.355 MST] ms=1795643818356
+## phase=cal  [2026-11-25 14:56:58.357 MST] ms=1795643818358
+## bench cal start N=50000 base=/bcal txid=1 avail=146800640 E=1048576 V=25  [2026-11-25 14:56:58.443 MST] ms=1795643818443
+## bench cal stop: completed rc=0 txid=50054 avail=141557760 E=6291456 V=6134221 FSState=Operational  [2026-11-25 14:57:06.710 MST] ms=1795643826711
+  failed-thread lines: 0
+## calibration: dtxid=50053 dV=6134196 dE=5242880 b=122.55401274648872 N=513362  [2026-11-25 14:57:06.769 MST] ms=1795643826769
+## phase=r0-restart  [2026-11-25 14:57:06.771 MST] ms=1795643826771
++ hdfs --daemon stop namenode  [2026-11-25 14:57:06.772 MST]
+  rc=0
+## NN stopped  [2026-11-25 14:57:07.849 MST] ms=1795643827850
+## conf: du.reserved=0 check.interval=1000  [2026-11-25 14:57:07.854 MST] ms=1795643827855
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>0</value></property>
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=346996736  [2026-11-25 14:57:07.887 MST] ms=1795643827888
++ hdfs --daemon start namenode  [2026-11-25 14:57:07.889 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 14:57:12.040 MST] ms=1795643832041
+## Operational  [2026-11-25 14:57:12.068 MST] ms=1795643832069
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=345944064  [2026-11-25 14:57:12.090 MST] ms=1795643832091
+  STATE avail=146800640 E=7340032 V=25 txid=50055 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration 1048576 Nov 25 14:57 edits_inprogress_0000000000000050055
+    -rw-r--r-- 1 jason92 misconfiguration     402 Nov 25 14:55 fsimage_0000000000000000000
+## phase=r0-work  [2026-11-25 14:57:12.177 MST] ms=1795643832178
+## bench r0 start N=513362 base=/br00 txid=50055 avail=146800640 E=7340032 V=25  [2026-11-25 14:57:12.224 MST] ms=1795643832225
+## bench r0 stop: completed rc=0 txid=482110 avail=82837504 E=71303168 V=64002213 FSState=Operational  [2026-11-25 14:58:00.753 MST] ms=1795643880754
+  failed-thread lines: 0
+## phase=r0-window  [2026-11-25 14:58:00.758 MST] ms=1795643880759
+## probe r0-1 rc=0   [2026-11-25 14:58:02.421 MST] ms=1795643882422
+## probe r0-2 rc=0   [2026-11-25 14:58:12.336 MST] ms=1795643892337
+## probe r0-3 rc=0   [2026-11-25 14:58:22.386 MST] ms=1795643902387
+## probe r0-4 rc=0   [2026-11-25 14:58:32.369 MST] ms=1795643912370
+## probe r0-5 rc=0   [2026-11-25 14:58:42.419 MST] ms=1795643922420
+## probe r0-6 rc=0   [2026-11-25 14:58:52.494 MST] ms=1795643932496
+  STATE avail=82837504 E=71303168 V=64002693 txid=563939 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration 65011712 Nov 25 14:58 edits_inprogress_0000000000000050055
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:55 fsimage_0000000000000000000
+## phase=r100-restart  [2026-11-25 14:59:00.949 MST] ms=1795643940950
++ hdfs --daemon stop namenode  [2026-11-25 14:59:00.952 MST]
+  rc=0
+## NN stopped  [2026-11-25 14:59:02.037 MST] ms=1795643942038
+## conf: du.reserved=100m check.interval=1000  [2026-11-25 14:59:02.042 MST] ms=1795643942043
+<property><name>dfs.namenode.name.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol/name</value></property>
+<property><name>dfs.datanode.data.dir</name><value>file:///mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/dn</value></property>
+<property><name>dfs.namenode.resource.check.interval</name><value>1000</value></property>
+<property><name>dfs.namenode.resource.du.reserved</name><value>100m</value></property>
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=281985024  [2026-11-25 14:59:02.076 MST] ms=1795643942077
++ hdfs --daemon start namenode  [2026-11-25 14:59:02.078 MST]
+  rc=0
+## NN JMX up, FSState=Operational  [2026-11-25 14:59:09.318 MST] ms=1795643949320
+## Operational  [2026-11-25 14:59:09.346 MST] ms=1795643949347
+## U_f set: avail=146800640 (target 146800640, diff 0) filler=280932352  [2026-11-25 14:59:09.373 MST] ms=1795643949374
+  STATE avail=146800640 E=72351744 V=25 txid=563941 FSState=Operational
+    -rw-r--r-- 1 jason92 misconfiguration  1048576 Nov 25 14:59 edits_inprogress_0000000000000563941
+    -rw-r--r-- 1 jason92 misconfiguration      402 Nov 25 14:55 fsimage_0000000000000000000
+## phase=r100-work  [2026-11-25 14:59:09.466 MST] ms=1795643949467
+## bench r100 start N=513362 base=/br10 txid=563941 avail=146800640 E=72351744 V=25  [2026-11-25 14:59:09.513 MST] ms=1795643949514
++ sudo umount /mydata/jingsong-s4/dfs.namenode.resource.du.reserved-isResourceAvailable-duReserved-run1/cluster/nnvol  [2026-11-25 14:59:16.791 MST]
+  rc=0
+  no loop device on nn.img
+=== cluster-run.sh teardown end 2026-11-25 14:59:16.837 MST

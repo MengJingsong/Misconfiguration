@@ -1,0 +1,200 @@
+=== cluster-run.sh setup start 2026-11-25 11:44:55 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ cmake --version  [2026-11-25 11:44:55]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  27.028 s
++ ls -l /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/src/hadoop-common-project/hadoop-common/target/native/target/usr/local/lib  [2026-11-25 11:45:23]
+total 1392
+-rw-r--r-- 1 jason92 misconfiguration 926904 Nov 25 11:45 libhadoop.a
+lrwxrwxrwx 1 jason92 misconfiguration     18 Nov 25 11:45 libhadoop.so -> libhadoop.so.1.0.0
+-rwxr-xr-x 1 jason92 misconfiguration 495152 Nov 25 11:45 libhadoop.so.1.0.0
+  rc=0
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/hadoop  [2026-11-25 11:45:23]
+  rc=0
++ mkdir -p /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/hadoop/lib/native  [2026-11-25 11:45:24]
+  rc=0
++ cp -a /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/src/hadoop-common-project/hadoop-common/target/native/target/usr/local/lib/libhadoop.so /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/src/hadoop-common-project/hadoop-common/target/native/target/usr/local/lib/libhadoop.so.1.0.0 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/hadoop/lib/native/  [2026-11-25 11:45:24]
+  rc=0
++ cp -r /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/hadoop/etc/hadoop /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/conf  [2026-11-25 11:45:24]
+  rc=0
++ cat /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/conf/core-site.xml /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/conf/hdfs-site.xml  [2026-11-25 11:45:24]
+<?xml version="1.0"?>
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://localhost:9000</value></property>
+  <property><name>hadoop.tmp.dir</name><value>/mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/tmp</value></property>
+</configuration>
+<?xml version="1.0"?>
+<configuration>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.namenode.name.dir</name><value>/mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/nn</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>/mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/dn</value></property>
+  <property><name>dfs.blocksize</name><value>16777216</value></property>
+  <property><name>dfs.datanode.max.locked.memory</name><value>536870912</value></property>
+  <property><name>dfs.namenode.path.based.cache.refresh.interval.ms</name><value>3000</value></property>
+  <property><name>dfs.cachereport.intervalMsec</name><value>3000</value></property>
+</configuration>
+  rc=0
++ hadoop version  [2026-11-25 11:45:24]
++ hadoop checknative  [2026-11-25 11:45:24]
+2026-11-25 18:45:25,072 WARN bzip2.Bzip2Factory: Failed to load/initialize native-bzip2 library system-native, will use pure-Java version
+2026-11-25 18:45:25,075 INFO zlib.ZlibFactory: Successfully loaded & initialized native-zlib library
+2026-11-25 18:45:25,076 WARN erasurecode.ErasureCodeNative: ISA-L support is not available in your platform... using builtin-java codec where applicable
+2026-11-25 18:45:25,148 INFO nativeio.NativeIO: The native code was built without PMDK support.
+Native library checking:
+hadoop:  true /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/hadoop/lib/native/libhadoop.so.1.0.0
+zlib:    true /lib/x86_64-linux-gnu/libz.so.1
+zstd  :  false 
+bzip2:   false 
+openssl: true /lib/x86_64-linux-gnu/libcrypto.so
+ISA-L:   false libhadoop was built without ISA-L support
+PMDK:    false The native code was built without PMDK support.
+  rc=0
++ ulimit -l: 16492916
+=== cluster-run.sh run start 2026-11-25 11:45:38 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ ulimit -l: 16492916 (must be >= 524288 kB)
++ ss -ltn on 9000 9870 9864 9866 9867 9868:
+  free
++ free -g:
+               total        used        free      shared  buff/cache   available
+Mem:             125           0         117           0           7         124
++ hdfs --daemon start namenode  [2026-11-25 11:45:40]
+  rc=0
++ hdfs --daemon start datanode  [2026-11-25 11:45:42]
+  rc=0
+Live datanodes (1):
+Configured Cache Capacity: 536870912 (512 MB)
+Cache Used: 0 (0 B)
+Cache Used%: 0.00%
++ hdfs dfsadmin -safemode wait  [2026-11-25 11:45:49]
+Safe mode is OFF
+  rc=0
++ hadoop daemonlog -setlevel localhost:9870 org.apache.hadoop.hdfs.server.blockmanagement.CacheReplicationMonitor DEBUG  [2026-11-25 11:45:51]
+Connecting to http://localhost:9870/logLevel?log=org.apache.hadoop.hdfs.server.blockmanagement.CacheReplicationMonitor&level=DEBUG
+Submitted Class Name: org.apache.hadoop.hdfs.server.blockmanagement.CacheReplicationMonitor
+Log Class: org.slf4j.impl.Reload4jLoggerAdapter
+Submitted Level: DEBUG
+Setting Level to DEBUG ...
+Effective Level: DEBUG
+  rc=0
++ DN pid 1304276
+2026-11-25 18:45:44,243 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Starting DataNode with maxLockedMemory = 536870912
+VmLck baseline (kB) = 0; jmx(CacheUsed NumBlocksCached CacheCapacity NumBlocksFailedToCache) = 0 0 536870912 0
++ hdfs dfs -mkdir -p /o34  [2026-11-25 11:45:55]
+  rc=0
++ hdfs dfs -ls /o34  [2026-11-25 11:46:33]
+Found 16 items
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f01
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f02
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f03
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f04
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f05
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f06
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f07
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f08
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f09
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f10
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f11
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f12
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f13
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f14
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f15
+-rw-r--r--   1 jason92 supergroup   16777216 2026-11-25 18:46 /o34/f16
+  rc=0
+Connecting to namenode via http://localhost:9870/fsck?ugi=jason92&files=1&blocks=1&path=%2Fo34
+16
+VmLck baseline (kB) = 0; jmx(CacheUsed NumBlocksCached CacheCapacity NumBlocksFailedToCache) = 0 0 536870912 0
+--- phase A (L4B-1): pool p34 limit 67108863
++ hdfs cacheadmin -addPool p34 -limit 67108863  [2026-11-25 11:46:37]
+Successfully added cache pool p34.
+  rc=0
++ addDirective /o34/f01 -> rc=0: Added cache directive 1
+CLADD,L4B-1,A,/o34/f01,accepted
++ addDirective /o34/f02 -> rc=0: Added cache directive 2
+CLADD,L4B-1,A,/o34/f02,accepted
++ addDirective /o34/f03 -> rc=0: Added cache directive 3
+CLADD,L4B-1,A,/o34/f03,accepted
++ addDirective /o34/f04 -> rc=2: InvalidRequestException: Caching path /o34/f04 of size 16777216 bytes at replication 1 would exceed pool p34's remaining capacity of 16777215 bytes.
+CLADD,L4B-1,A,/o34/f04,rejected,rc=2,InvalidRequestException: Caching path /o34/f04 of size 16777216 bytes at replication 1 would exceed pool p34's remaining capacity of 16777215 bytes.
+CLPHASEA,L4B-1,L=67108863,accepted=3
++ python3 -I /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/harness/sampler.py A-L4B-1 p34 67108863 1795632406.233548382 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/logs/hadoop-jason92-namenode-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log 77231 1304276 0 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/logs/cluster/samples-A-L4B-1.csv  [2026-11-25 11:46:46]
+CLCHK,A-L4B-1,pool=p34,L=67108863,settled=True,t=32.1,samples=17,VmLck_kB=49152,VmLckDelta_kB=49152,CacheUsed=50331648,NumBlocksCached=3,CacheCapacity=536870912,LIMIT=67108863,BYTES_NEEDED=50331648,BYTES_CACHED=50331648,BYTES_OVERLIMIT=0,FILES_NEEDED=3,FILES_CACHED=3,maxCacheUsed=50331648,maxVmLckDelta_kB=49152,skipWindow=-,skipWindowLines=0,skipSince=-,skipSinceLines=0
+  rc=0
++ hdfs cacheadmin -listPools -stats p34  [2026-11-25 11:47:20]
+Found 1 result.
+NAME  OWNER    GROUP             MODE           LIMIT  MAXTTL  DEFAULT_REPLICATION  BYTES_NEEDED  BYTES_CACHED  BYTES_OVERLIMIT  FILES_NEEDED  FILES_CACHED
+p34   jason92  misconfiguration  rwxr-xr-x   67108863   never                    1      50331648      50331648                0             3             3
+  rc=0
++ hdfs cacheadmin -listDirectives -stats -pool p34  [2026-11-25 11:47:21]
+Found 3 entries
+ ID POOL   REPL EXPIRY  PATH       BYTES_NEEDED  BYTES_CACHED  FILES_NEEDED  FILES_CACHED
+  1 p34       1 never   /o34/f01       16777216      16777216             1             1
+  2 p34       1 never   /o34/f02       16777216      16777216             1             1
+  3 p34       1 never   /o34/f03       16777216      16777216             1             1
+  rc=0
+Configured Cache Capacity: 536870912 (512 MB)
+Cache Used: 50331648 (48 MB)
+  jmx after sample: 50331648 3 536870912 4
++ hdfs cacheadmin -removePool p34  [2026-11-25 11:47:25]
+Successfully removed cache pool p34.
+  rc=0
+  CacheUsed=0 after 12 s; VmLck=0 kB
+VmLck baseline (kB) = 0; jmx(CacheUsed NumBlocksCached CacheCapacity NumBlocksFailedToCache) = 0 0 536870912 4
+--- phase A (L4B): pool p34 limit 67108864
++ hdfs cacheadmin -addPool p34 -limit 67108864  [2026-11-25 11:47:37]
+Successfully added cache pool p34.
+  rc=0
++ addDirective /o34/f01 -> rc=0: Added cache directive 4
+CLADD,L4B,A,/o34/f01,accepted
++ addDirective /o34/f02 -> rc=0: Added cache directive 5
+CLADD,L4B,A,/o34/f02,accepted
++ addDirective /o34/f03 -> rc=0: Added cache directive 6
+CLADD,L4B,A,/o34/f03,accepted
++ addDirective /o34/f04 -> rc=0: Added cache directive 7
+CLADD,L4B,A,/o34/f04,accepted
++ addDirective /o34/f05 -> rc=2: InvalidRequestException: Caching path /o34/f05 of size 16777216 bytes at replication 1 would exceed pool p34's remaining capacity of 0 bytes.
+CLADD,L4B,A,/o34/f05,rejected,rc=2,InvalidRequestException: Caching path /o34/f05 of size 16777216 bytes at replication 1 would exceed pool p34's remaining capacity of 0 bytes.
+CLPHASEA,L4B,L=67108864,accepted=4
++ python3 -I /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/harness/sampler.py A-L4B p34 67108864 1795632467.712768009 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/logs/hadoop-jason92-namenode-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log 95300 1304276 0 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/logs/cluster/samples-A-L4B.csv  [2026-11-25 11:47:47]
+CLCHK,A-L4B,pool=p34,L=67108864,settled=True,t=30.1,samples=16,VmLck_kB=65536,VmLckDelta_kB=65536,CacheUsed=67108864,NumBlocksCached=4,CacheCapacity=536870912,LIMIT=67108864,BYTES_NEEDED=67108864,BYTES_CACHED=67108864,BYTES_OVERLIMIT=0,FILES_NEEDED=4,FILES_CACHED=4,maxCacheUsed=67108864,maxVmLckDelta_kB=65536,skipWindow=-,skipWindowLines=0,skipSince=-,skipSinceLines=0
+  rc=0
++ hdfs cacheadmin -listPools -stats p34  [2026-11-25 11:48:19]
+Found 1 result.
+NAME  OWNER    GROUP             MODE           LIMIT  MAXTTL  DEFAULT_REPLICATION  BYTES_NEEDED  BYTES_CACHED  BYTES_OVERLIMIT  FILES_NEEDED  FILES_CACHED
+p34   jason92  misconfiguration  rwxr-xr-x   67108864   never                    1      67108864      67108864                0             4             4
+  rc=0
++ hdfs cacheadmin -listDirectives -stats -pool p34  [2026-11-25 11:48:21]
+Found 4 entries
+ ID POOL   REPL EXPIRY  PATH       BYTES_NEEDED  BYTES_CACHED  FILES_NEEDED  FILES_CACHED
+  4 p34       1 never   /o34/f01       16777216      16777216             1             1
+  5 p34       1 never   /o34/f02       16777216      16777216             1             1
+  6 p34       1 never   /o34/f03       16777216      16777216             1             1
+  7 p34       1 never   /o34/f04       16777216      16777216             1             1
+  rc=0
+Configured Cache Capacity: 536870912 (512 MB)
+Cache Used: 67108864 (64 MB)
+  jmx after sample: 67108864 4 536870912 9
+--- phase B: the rest with -force
++ addDirective -force /o34/f05 -> rc=0: Added cache directive 8
+CLADD,L4B,B,/o34/f05,rc=0
++ addDirective -force /o34/f06 -> rc=0: Added cache directive 9
+CLADD,L4B,B,/o34/f06,rc=0
++ addDirective -force /o34/f07 -> rc=0: Added cache directive 10
+CLADD,L4B,B,/o34/f07,rc=0
++ addDirective -force /o34/f08 -> rc=0: Added cache directive 11
+CLADD,L4B,B,/o34/f08,rc=0
++ addDirective -force /o34/f09 -> rc=0: Added cache directive 12
+CLADD,L4B,B,/o34/f09,rc=0
++ addDirective -force /o34/f10 -> rc=0: Added cache directive 13
+CLADD,L4B,B,/o34/f10,rc=0
++ addDirective -force /o34/f11 -> rc=0: Added cache directive 14
+CLADD,L4B,B,/o34/f11,rc=0
++ addDirective -force /o34/f12 -> rc=0: Added cache directive 15
+CLADD,L4B,B,/o34/f12,rc=0
++ addDirective -force /o34/f13 -> rc=0: Added cache directive 16
+CLADD,L4B,B,/o34/f13,rc=0
++ addDirective -force /o34/f14 -> rc=0: Added cache directive 17
+CLADD,L4B,B,/o34/f14,rc=0
++ addDirective -force /o34/f15 -> rc=0: Added cache directive 18
+CLADD,L4B,B,/o34/f15,rc=0
++ addDirective -force /o34/f16 -> rc=0: Added cache directive 19
+CLADD,L4B,B,/o34/f16,rc=0
++ python3 -I /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/harness/sampler.py B p34 67108864 1795632525.741715418 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/cluster/logs/hadoop-jason92-namenode-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log 113973 1304276 0 /mydata/jingsong-s4/CachePoolInfo_limit-checkLimit-getLimit-run1/logs/cluster/samples-B.csv  [2026-11-25 11:48:45]

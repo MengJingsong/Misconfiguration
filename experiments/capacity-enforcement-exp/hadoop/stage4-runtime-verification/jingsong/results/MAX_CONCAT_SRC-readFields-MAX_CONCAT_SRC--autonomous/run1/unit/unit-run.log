@@ -1,0 +1,187 @@
+=== unit-run.sh patch start 2026-11-25 14:26:38 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ sed -n 1324,1333p hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java  [2026-11-25 14:26:38 MST]
+      if (srcSize < 0) {
+          throw new IOException("Incorrect data format. "
+              + "ConcatDeleteOp cannot have a negative number of data " +
+              " sources.");
+      } else if (srcSize > MAX_CONCAT_SRC) {
+          throw new IOException("Incorrect data format. "
+              + "ConcatDeleteOp can have at most " + MAX_CONCAT_SRC +
+              " sources, but we tried to have " + (length - 3) + " sources.");
+      }
+      this.srcs = new String [srcSize];
+  rc=0
++ sed -i 1328,1331d hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java  [2026-11-25 14:26:38 MST]
+  rc=0
++ sed -n 1320,1332p hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java  [2026-11-25 14:26:38 MST]
+        srcSize = in.readInt();
+      } else {
+        srcSize = this.length - 1 - 1; // trg and timestamp
+      }
+      if (srcSize < 0) {
+          throw new IOException("Incorrect data format. "
+              + "ConcatDeleteOp cannot have a negative number of data " +
+              " sources.");
+      }
+      this.srcs = new String [srcSize];
+      for(int i=0; i<srcSize;i++) {
+        srcs[i]= FSImageSerialization.readString(in);
+      }
+  rc=0
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck diff --stat  [2026-11-25 14:26:38 MST]
+ .../main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java | 4 ----
+ 1 file changed, 4 deletions(-)
+  rc=0
+diff --git a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+index c8e0cd22..e5af1c3b 100644
+--- a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
++++ b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+@@ -1325,10 +1325,6 @@ void readFields(DataInputStream in, int logVersion)
+           throw new IOException("Incorrect data format. "
+               + "ConcatDeleteOp cannot have a negative number of data " +
+               " sources.");
+-      } else if (srcSize > MAX_CONCAT_SRC) {
+-          throw new IOException("Incorrect data format. "
+-              + "ConcatDeleteOp can have at most " + MAX_CONCAT_SRC +
+-              " sources, but we tried to have " + (length - 3) + " sources.");
+       }
+       this.srcs = new String [srcSize];
+       for(int i=0; i<srcSize;i++) {
+=== unit-run.sh patch end 2026-11-25 14:26:38 MST
+=== unit-run.sh compile nocheck start 2026-11-25 14:26:45 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
+=== unit-run.sh compile stock start 2026-11-25 14:26:45 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ cp /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:26:45 MST]
++ cp /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:26:45 MST]
+  rc=0
+  rc=0
++ md5sum /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:26:45 MST]
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
++ md5sum /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:26:45 MST]
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src status --short  [2026-11-25 14:26:45 MST]
+  rc=0
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck status --short  [2026-11-25 14:26:45 MST]
+ M hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+?? hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
+?? hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
+compile rc=0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  31.234 s
+=== unit-run.sh compile end 2026-11-25 14:27:17 MST
+=== unit-run.sh jar start 2026-11-25 14:27:17 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
+compile rc=0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  31.338 s
+=== unit-run.sh compile end 2026-11-25 14:27:17 MST
+package rc=0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  32.691 s
++ ls -l /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/hadoop-hdfs-3.4.2.jar  [2026-11-25 14:27:51 MST]
+-rw-r--r-- 1 jason92 misconfiguration 6364995 Nov 25 14:27 /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/hadoop-hdfs-3.4.2.jar
+  rc=0
+--- 'can have at most' in ConcatDeleteOp class (no-check jar, then stock base jar):
+0
+1
+=== unit-run.sh jar end 2026-11-25 14:27:51 MST
+=== unit-run.sh run stock stock-a-2048-oops4 2048m + countonly,fullop,framed start 2026-11-25 14:28:48 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ md5sum /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:28:48 MST]
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src status --short  [2026-11-25 14:28:48 MST]
+?? hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
+argLine: -Xmx2048m -XX:+UseCompressedOops -Do36.arm=stock -Do36.shapes=countonly,fullop,framed -Do36.tmp=/mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/tmp-stock-a-2048-oops4
+mvn rc=0 (surefire counts are authoritative, not rc)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.035 s - in org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ cp /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap-output.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/TEST-org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.xml /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/logs/unit/surefire-stock-a-2048-oops4/  [2026-11-25 14:29:44 MST]
+  rc=0
+lines: 145
+ENV,arm=stock,shapes=countonly,fullop,framed,r=4,maxHeap=2024275968,gc=PS Scavenge,java=1.8.0_514,CAP=1048576,allocEnabled=true
+SUMMARY,stock,r=4,failures=0
+=== unit-run.sh run end 2026-11-25 14:29:44 MST
+=== unit-run.sh run stock stock-b-2048-oops8 2048m - countonly,fullop start 2026-11-25 14:29:44 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ md5sum /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:29:44 MST]
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src status --short  [2026-11-25 14:29:44 MST]
+?? hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
+argLine: -Xmx2048m -XX:-UseCompressedOops -Do36.arm=stock -Do36.shapes=countonly,fullop -Do36.tmp=/mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/tmp-stock-b-2048-oops8
+mvn rc=0 (surefire counts are authoritative, not rc)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.15 s - in org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ cp /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap-output.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/TEST-org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.xml /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/logs/unit/surefire-stock-b-2048-oops8/  [2026-11-25 14:30:25 MST]
+  rc=0
+lines: 114
+ENV,arm=stock,shapes=countonly,fullop,r=8,maxHeap=2024275968,gc=PS Scavenge,java=1.8.0_514,CAP=1048576,allocEnabled=true
+SUMMARY,stock,r=8,failures=0
+=== unit-run.sh run end 2026-11-25 14:30:25 MST
+=== unit-run.sh run stock stock-c-256-oops4 256m + countonly start 2026-11-25 14:30:25 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ md5sum /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:30:25 MST]
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src status --short  [2026-11-25 14:30:25 MST]
+?? hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
+argLine: -Xmx256m -XX:+UseCompressedOops -Do36.arm=stock -Do36.shapes=countonly -Do36.tmp=/mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/tmp-stock-c-256-oops4
+mvn rc=0 (surefire counts are authoritative, not rc)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.217 s - in org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ cp /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap-output.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/TEST-org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.xml /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/logs/unit/surefire-stock-c-256-oops4/  [2026-11-25 14:30:58 MST]
+  rc=0
+lines: 82
+ENV,arm=stock,shapes=countonly,r=4,maxHeap=257425408,gc=PS Scavenge,java=1.8.0_514,CAP=1048576,allocEnabled=true
+SUMMARY,stock,r=4,failures=0
+=== unit-run.sh run end 2026-11-25 14:30:58 MST
+=== unit-run.sh run nocheck nocheck-2048-oops4 2048m + countonly start 2026-11-25 14:30:58 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ md5sum /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:30:58 MST]
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck status --short  [2026-11-25 14:30:58 MST]
+ M hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+?? hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
+argLine: -Xmx2048m -XX:+UseCompressedOops -Do36.arm=nocheck -Do36.shapes=countonly -Do36.tmp=/mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/tmp-nocheck-2048-oops4
+mvn rc=0 (surefire counts are authoritative, not rc)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.679 s - in org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ cp /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap-output.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/TEST-org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.xml /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/logs/unit/surefire-nocheck-2048-oops4/  [2026-11-25 14:31:35 MST]
+  rc=0
+lines: 69
+ENV,arm=nocheck,shapes=countonly,r=4,maxHeap=2024275968,gc=PS Scavenge,java=1.8.0_514,CAP=1048576,allocEnabled=true
+SUMMARY,nocheck,r=4,failures=0
+=== unit-run.sh run end 2026-11-25 14:31:35 MST
+=== unit-run.sh run nocheck nocheck-256-oops4 256m + countonly start 2026-11-25 14:31:35 MST host=node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
++ md5sum /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java  [2026-11-25 14:31:35 MST]
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/harness/TestConcatDeleteOpSrcCap.java
+88524d0ab937a38293c8478dd012b5d5  /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
++ git -C /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck status --short  [2026-11-25 14:31:35 MST]
+ M hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogOp.java
+?? hadoop-hdfs-project/hadoop-hdfs/src/test/java/org/apache/hadoop/hdfs/server/namenode/TestConcatDeleteOpSrcCap.java
+  rc=0
+argLine: -Xmx256m -XX:+UseCompressedOops -Do36.arm=nocheck -Do36.shapes=countonly -Do36.tmp=/mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/tmp-nocheck-256-oops4
+mvn rc=0 (surefire counts are authoritative, not rc)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.923 s - in org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
++ cp /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap-output.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.txt /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src-nocheck/hadoop-hdfs-project/hadoop-hdfs/target/surefire-reports/TEST-org.apache.hadoop.hdfs.server.namenode.TestConcatDeleteOpSrcCap.xml /mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/logs/unit/surefire-nocheck-256-oops4/  [2026-11-25 14:32:10 MST]
+  rc=0
+lines: 69
+ENV,arm=nocheck,shapes=countonly,r=4,maxHeap=257425408,gc=PS Scavenge,java=1.8.0_514,CAP=1048576,allocEnabled=true
+SUMMARY,nocheck,r=4,failures=0
+=== unit-run.sh run end 2026-11-25 14:32:10 MST

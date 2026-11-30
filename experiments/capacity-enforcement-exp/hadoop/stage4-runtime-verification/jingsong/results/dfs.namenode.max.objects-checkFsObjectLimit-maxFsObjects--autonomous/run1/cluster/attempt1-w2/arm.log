@@ -1,0 +1,46 @@
+=== cluster-arm.sh w2m0 setup start 2026-11-25 14:27:42 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=0 W=2 ports 4320/4370/4366/4364/4367/4368
++ cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m0/hadoop  [2026-11-25 14:27:42 MST]
+  rc=0
++ ss -ltn ( sport = :4320 or sport = :4370 or sport = :4366 or sport = :4364 or sport = :4367 or sport = :4368 )  [2026-11-25 14:27:44 MST]
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+  rc=0
+2026-11-25 21:27:48,161 INFO common.Storage: Storage directory /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m0/nn has been successfully formatted.
+=== cluster-arm.sh w2m0 setup end 2026-11-25 14:27:49 MST
+=== cluster-arm.sh w2m0 run start 2026-11-25 14:32:26 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=0 W=2 ports 4320/4370/4366/4364/4367/4368
++ hdfs --daemon start namenode  [2026-11-25 14:32:26 MST]
+  rc=0
++ hdfs --daemon start datanode  [2026-11-25 14:32:28 MST]
+  rc=0
++ hdfs --daemon start secondarynamenode  [2026-11-25 14:32:30 MST]
+  rc=0
+1086932 SecondaryNameNode
+1087288 SecondaryNameNode
+1087833 DataNode
+1086585 DataNode
+1087899 SecondaryNameNode
+1086525 NameNode
+1087582 SecondaryNameNode
+1087204 DataNode
+1087142 NameNode
+1086855 DataNode
+1087528 DataNode
+1086794 NameNode
+1088234 SecondaryNameNode
+1086411 NameNode
+1087471 NameNode
+  (jps lists every arm's daemons; this arm's pids: 1087528 1087142 1087899 )
++ timeout 300 hdfs dfsadmin -safemode wait  [2026-11-25 14:32:38 MST]
+2026-11-25 21:32:39,451 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+  rc=0
+  NN pid 1087142: -Xms1g -Xmx1g -XX:+UseParallelGC 
+JMX arm=w2m0 label=start ts=2026-11-25 14:32:41 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0
+HEAP arm=w2m0 label=base-a ts=2026-11-25 14:32:42 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=6629,5512928 BlockInfoContiguous=0,0 histTotal=239128,31298464 U_KB=30524.7 OU=27846.3 EU=2678.4 S0U=0.0 S1U=0.0 FGC=4
+HEAP arm=w2m0 label=base-b ts=2026-11-25 14:33:12 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=5303,2821872 BlockInfoContiguous=0,0 histTotal=236221,28545304 U_KB=28659.4 OU=27866.3 EU=793.1 S0U=0.0 S1U=0.0 FGC=6
+HEAP arm=w2m0 label=base-c ts=2026-11-25 14:33:43 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0 INodeFile=0,0 INodeDirectory=1,64 byteArr=5690,3754656 BlockInfoContiguous=0,0 histTotal=241736,29781008 U_KB=28137.2 OU=28137.2 EU=0.0 S0U=0.0 S1U=0.0 FGC=8
+small files: 15000, bytes: 342680
+JMX arm=w2m0 label=w2-before ts=2026-11-25 14:33:44 MST FilesTotal=1 BlocksTotal=0 T=1 MaxObjects=0
++ hdfs dfs -put /mydata/jingsong-s4/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects-run1/cluster/w2m0/small /b  [2026-11-25 14:33:44 MST]
+=== cluster-arm.sh w2m0 stop start 2026-11-25 14:37:37 MST host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu M=0 W=2 ports 4320/4370/4366/4364/4367/4368
+  no daemon of arm w2m0 left
+=== cluster-arm.sh w2m0 stop end 2026-11-25 14:37:43 MST

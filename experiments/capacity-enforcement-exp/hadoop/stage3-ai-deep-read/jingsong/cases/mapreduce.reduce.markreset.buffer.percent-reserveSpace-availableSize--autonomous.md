@@ -90,6 +90,17 @@ The claim is wrong if the held heap grows past these bounds as records are added
 - **New test file:** `hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/test/java/org/apache/hadoop/mapred/TestBackupStoreCap.java`, in package `org.apache.hadoop.mapred` so the package-private `segmentList`, `Merger.Segment.reader`/`inMemory()` and the protected `IFile.Reader.buffer` are reachable. The private fields are read by reflection: `BackupStore.memCache`, `MemoryCache.ramManager`/`blockSize`/`usedSize`/`dataOut`, and `BackupRamManager.availableSize`/`maxSize`.
 - **JVM options:** override the surefire heap with `-Dmaven-surefire-plugin.argLine="-Xmx512m -XX:+UseParallelGC"` (default from `hadoop-project/pom.xml:187`).
 
+> **Amendment A1 (2026-11-25, stage-4 audit, before any reading) — B2a on the stage-4 node.** Node `pc91`
+> (`environment.md`). Run folder `R=/mydata/jingsong-s4/mapreduce.reduce.markreset.buffer.percent-reserveSpace-availableSize-run1`.
+> There is no `~/hadoop-3.4.2`: copy with `copy-source.sh $R/src` from the repository's `systems/hadoop/source` (clean).
+> **No `-am install`** (it would overwrite the shared `~/.m2`, case-notes environment lesson 2): the module's 3.4.2
+> dependencies are already in `~/.m2`, so the test runs with `mvn -B test` in the module directory (online so that
+> surefire's providers resolve; the 3.4.2 artifacts come from `~/.m2`; nothing is installed)
+> (`$R/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core`). JAVA_HOME = JDK 8. The test
+> prints `maxMemory` and the GC bean names so the argLine can be confirmed from inside the JVM. The temp local dirs are under
+> `$R/unit-tmp/`. Log4j: the module's test `log4j.properties` has `rootLogger=info,stdout`, so O5 appears in the redirected
+> test output (`maven.test.redirectTestOutputToFile=true`, `hadoop-project/pom.xml:39`).
+
 **B2b. Knobs.**
 - **K1, `mapreduce.reduce.markreset.buffer.size`** (exact bytes, set on the `Configuration` passed to `BackupStore`), with percent left at 0. Values:
   - 0, the default path (maxSize 0, all on disk);
@@ -125,6 +136,14 @@ The claim is wrong if the held heap grows past these bounds as records are added
 - **O6, GC-level cross-check (optional, noisy):** `ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed()` after `System.gc()` twice, read before the store is created and after the write loop.
 - **Not observable directly:** none of significance at this tier. O2 is exact.
 
+> **Amendment A2 (2026-11-25, stage-4 audit, before any reading) — B2d instrument details.** (i) O2 after `reset()`:
+> when the cap refused a block, `memCache.dataOut` is `null` (`createNewMemoryBlock`, `BackupStore.java:418-420`), so O2 is
+> the segments' arrays only; in the 64 MiB case `dataOut` is the last segment's array, removed by the identity
+> de-duplication. (ii) O3 for W2 (and, as a cross-check, W1): after each `hasNext()` read the private
+> `readSegmentIndex` by reflection and test `segmentList.get(readSegmentIndex).inMemory()` for the record about to be served.
+> (iii) O4 is read after `reset()`, which closes the spill writer (`createInDiskSegment`, `BackupStore.java:559-566`); the
+> `.crc` side file is listed separately. (iv) O6 is printed but no B2g row depends on it.
+
 **B2e. Procedure.**
 1. Copy the tree, then run the build in B2a.
 2. Write `TestBackupStoreCap` with one `@Test` per (knob, workload). Each test does the following:
@@ -140,6 +159,12 @@ The claim is wrong if the held heap grows past these bounds as records are added
 3. Run `mvn -pl hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core test -Dtest=TestBackupStoreCap -Dmaven-surefire-plugin.argLine="-Xmx512m -XX:+UseParallelGC"`.
 4. Collect the lines from `target/surefire-reports/TestBackupStoreCap-output.txt`.
 5. For K3, assert that `new BackupStore(conf, tid)` throws `IOException`.
+
+> **Amendment A3 (2026-11-25, stage-4 audit, before any reading) — B2e step 3 and the B2h repeat.** Step 3 runs in the
+> module directory as A1 says: `mvn -B test -Dtest=TestBackupStoreCap -Dmaven-surefire-plugin.argLine="-Xmx512m -XX:+UseParallelGC"`.
+> Surefire already uses `reuseForks=false` (`hadoop-project/pom.xml:2467`); B2h's "run each test twice in fresh JVMs" is two
+> separate invocations (rep 1, rep 2), each a fresh JVM. Read surefire counts, not the exit code. The K2 arm at p = 0.0 is
+> run as well (it is listed in B2b).
 
 **B2f. Predictions** (stated before any run; derived by tracing the code with W1/W2 sizes).
 
@@ -164,6 +189,21 @@ How to read the table:
 - **O6:** the live-heap delta ≈ O2 + under 2 MB of bookkeeping.
 - **Accepted slack:** the exact numbers may shift by one record if the IFile EOF/CRC trailer or vint sizes differ from the trace. A difference larger than that is a finding.
 
+> **Amendment A4 (2026-11-25, stage-4 audit, before any reading) — B2f numbers made decidable.** The W1/W2 rows were
+> re-derived by hand from `BackupStore.java:409-450, 488-516, 600-618` and agree with every cell (e.g. 8 MiB: eight full
+> blocks return 8 × 238 B, so the ninth block is 1,904 B and holds one record; W2: 7 small 1 MiB blocks + 7 large blocks
+> of 1,048,587 B + a last small block of 1,048,261 B = 15,728,402 B). Tolerances, all fixed before any reading:
+> - "One record" of slack (above) means: O3 and disk records ±1, O1 and O4 ±1,026 B (one W1 record plus its 18-byte
+>   charge); O2 must equal the table or differ by at most one block array.
+> - **K2:** the "about 5.0–5.4 MB" range assumed `maxMemory` ≈ `-Xmx`. Under ParallelGC `maxMemory` excludes one survivor
+>   space (A5 of this file), so the range is 0.85–1.0 × 0.01 × 536,870,912 B ≈ **4.56–5.37 MB** (doubled at p = 0.02).
+>   The binding test is the equality of the logged maxSize with `(int)(maxMemory × p)` from the same JVM, evaluated as the
+>   Java expression of `BackupStore.java:102-103` (p is the configured `float`, so the product is `float` arithmetic; the
+>   `double` product is printed beside it for information). "O3 is about
+>   1040 × floor(maxSize / 1 MiB) plus a partial tail block" means 1040 × floor(maxSize/1 MiB) ≤ O3 ≤ 1040 × (floor + 1);
+>   "about double" means O3(0.02)/O3(0.01) and O2(0.02)/O2(0.01) in [1.9, 2.1]. At p = 0.0: O3 = 0, O2 = 0.
+> - **W2 "≈ 1.87":** O2/maxSize in [1.85, 1.90]. **"≈ 1.0":** in [0.95, 1.10].
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -177,6 +217,21 @@ How to read the table:
 | W2 O2/maxSize ≈ 1.0 | Path (a) traced wrongly (harmless) |
 | 64 MiB case shows a spill file | Accounting is more conservative than traced (e.g. per-key leak); the claim is not refuted, but recheck |
 | K2 logged maxSize ≠ `(int)(maxMemory × p)` | The derivation in A1 is wrong |
+
+> **Amendment A5 (2026-11-25, stage-4 audit, before any reading) — B2g rows that were missing, and what row 1 needs.**
+> Row 1 (the claim holds) also needs, with A4's tolerances: K2 logged maxSize = `(int)(maxMemory × p)` at 0.01 and 0.02,
+> O2 ≤ maxSize + 4 KB and O3 in A4's bracket there, the 0.02/0.01 ratios in [1.9, 2.1], O3 = 0 at p = 0.0; the iteration
+> count = N in every test; rep 2 equal to rep 1 in every O1–O4 value (they are deterministic). Confirmation evidence of the
+> disallow branch is the spill file (O4 > 0, "Created file" log) in every W1 case below 50.4 MB. Added rows:
+>
+> | Observation | Meaning |
+> |---|---|
+> | O2 ≤ maxSize + 4 KB holds for every W1 value, but O1, O3, disk records or O4 miss B2f by more than A4's slack | **Not confirmed**: the cap holds but the trace missed; finding for stage 3 |
+> | Iteration count ≠ N in any test | **Not confirmed**: records lost or duplicated (correctness finding) |
+> | Rep 2 differs from rep 1 in any O1–O4 value | **Not confirmed**: non-deterministic; find the cause |
+> | W2 O2/maxSize in (1.10, 1.85) or (1.90, 2.0] | Path (a) **not confirmed as traced** (the bound "below 2 × maxSize" still holds); the W1 verdict is unaffected |
+> | K3: no `IOException` for 1.5 or −0.1 | Validation finding only; it does not change the cap verdict |
+> | O6 (GC-level) | Informative; no row depends on it |
 
 **B2h. Controls.**
 - **Same workload, different knob:** the 64 MiB case shows the cache holding all 50,000 records when the limit is not reached. This is the positive control that the store does keep data in memory, and that the spill seen in the other cases comes from the limit.
@@ -220,6 +275,16 @@ How to read the table:
   - **Reducer, mode `nomark`:** the same, without `mark`/`reset` (one pass only).
   - The mode and `pauseSec` (default 60) come from the job configuration.
 
+> **Amendment A6 (2026-11-25, stage-4 audit, before any reading) — B3a on the stage-4 node.** Node `pc91`, run folder
+> `$R` (A1). No `mvn package -Pdist` on the copied tree: the case changes no source, so `$R/hadoop` is a `cp -a` of the
+> node's built 3.4.2 distribution (`environment.md` §4; same build). `hadoop-env.sh` sets `JAVA_HOME` to JDK 8,
+> `HADOOP_PID_DIR=$R/pids`, `HADOOP_LOG_DIR=$R/logs/daemons`, `HADOOP_HEAPSIZE_MAX=1g`; `HADOOP_CONF_DIR=$R/conf` (a
+> `cp -r` of `etc/hadoop` with the B3a settings). Log aggregation stays off (default), so the container logs are read
+> from `$R/nm-logs/<app>/<container>/`. `MarkResetCap.jar` is compiled with JDK 8 `javac -cp $(hadoop classpath)` and
+> implements `Tool` so that `-D` options are parsed. Run C's input is a separate file of 600 lines (`seq 1 600`, 300 pairs:
+> odd lines small, even lines large); its job sets `mapreduce.task.io.sort.mb=256`, `mapreduce.map.memory.mb=1536`,
+> `mapreduce.map.java.opts=-Xmx1200m` as B3c says.
+
 **B3b. Knobs.** Each is passed per job with `-D` on `yarn jar`, so no restart is needed.
 - **Run A:** `mapreduce.reduce.markreset.buffer.percent` ∈ {0.0 (default), 0.05, 0.10, 0.20}.
 - **Run B:** percent 0.20 plus `mapreduce.reduce.markreset.buffer.size=67108864`, to show the absolute size overrides the percent (expected maxSize 64 MiB).
@@ -248,6 +313,16 @@ How to read the table:
 - **R5, GC log:** heap occupancy after the explicit full GCs.
 - **Not directly observable:** the per-block split between memory and disk. It is inferred as memory records ≈ 400,000 − (backup file bytes / 1012).
 
+> **Amendment A7 (2026-11-25, stage-4 audit, before any reading) — B3d instruments.** (i) R1: `BackupStore` logs under
+> `org.apache.hadoop.mapred`, so its lines are in the reducer container's `syslog`; `syslog.shuffle` is copied too
+> (case-notes lesson 10). Both are read from `$R/nm-logs/` (A6), not with `yarn logs`. (ii) R3 uses JDK 8's
+> `jcmd`/`jstat`/`jps`. (iii) R4 is read twice: during the pause (the spill writer is still open, so the file can lack its
+> buffered tail and the 6-byte trailer) and after the job (closed by `reset()`); **the B3f/B3g "backup file bytes" reading
+> is the after-job size of `backup_0_0.out`** (the `.crc` is listed separately; the app directory survives for
+> `debug-delay-sec`). (iv) Clocks: the node shell is MST, daemon and container log lines are UTC (case-notes lesson 9).
+> (v) P0 is taken after `mark()`, which has already reserved and allocated the first 1 MiB block (`ReduceContextImpl.java:255-273`
+> → `BackupStore.java:308, 409-425`), so for M > 0 the expected ΔH is about M − 1 MiB, inside B3f's ± 5 MB.
+
 **B3e. Procedure.**
 1. Build the distribution and set the configuration (B3a).
 2. `hdfs namenode -format`, then `start-dfs.sh` and `start-yarn.sh`. Check with `jps` that NN, DN, RM and NM are running.
@@ -261,6 +336,13 @@ How to read the table:
 6. Stop and check:
    1. `stop-yarn.sh`, then `stop-dfs.sh`.
    2. `jps` shows no NameNode, DataNode, ResourceManager, NodeManager or YarnChild.
+
+> **Amendment A8 (2026-11-25, stage-4 audit, before any reading) — B3e start and stop.** SSH to `localhost` fails on the
+> nodes (case-notes lesson 13), so step 2 is `hdfs namenode -format -nonInteractive`, then `hdfs --daemon start namenode`,
+> `hdfs --daemon start datanode`, `yarn --daemon start resourcemanager`, `yarn --daemon start nodemanager` from `$R/hadoop`
+> with `HADOOP_CONF_DIR=$R/conf`, then `hdfs dfsadmin -safemode wait`; step 6 (and B4 cleanup step 1) stops each with
+> `--daemon stop`. Step 4.2 is done by a script that polls the reducer's `stderr` for the P1 tag. Run C runs last, after
+> the step-5 repeats.
 
 **B3f. Predictions** (stated before any run). Let M = R1's logged maxSize. With `-Xmx1024m` under ParallelGC, `maxMemory` is roughly 950–1024 MiB, so M ≈ 0.05/0.10/0.20 × that.
 
@@ -292,6 +374,37 @@ Further relations:
 | C ΔH ≈ 1.8–2.0 × M | Overshoot path (a) confirmed in a real task: the cap is approximate |
 | C ΔH > 2.05 × M | The overshoot bound is wrong |
 | R1 missing | Mark was never reached (the job is wrong); not confirmed |
+
+> **Amendment A9 (2026-11-25, stage-4 audit, before any reading) — B3f/B3g made decidable.** A source-only model of
+> `BackupStore.java:405-450, 488-516, 600-628` (`harness/trace_sim.py`, which reproduces every B2f cell) was used to check
+> the arithmetic; it is not fed with readings. Tolerances and rows, fixed before any reading:
+> - **M** is R1's logged value. The "≈ 50 / 100 / 200 MB" cells are approximations: `maxMemory` under ParallelGC at
+>   `-Xmx1024m` lies between 0.85 × and 1.0 × 1 GiB (A5 of this file), so M ≈ 46–54, 91–107, 183–215 MB.
+> - "**ΔH ≈ M ± 5 MB**" means |ΔH − M| ≤ 5,000,000 B (A7 (v): the expected value is about M − 1 MiB). "**ΔH ≈ 0**"
+>   means |ΔH| < 5,000,000 B.
+> - "**Backup file ≈ 404.8 MB − M**" means |R4 after the job − (404,800,006 − M)| ≤ 2,097,152 B (the model gives a
+>   difference under 4 KB); at A 0.0, |R4 − 404,800,006| ≤ 1,012 B. "Records in memory" is inferred from R4 (B3d).
+> - "**ΔH(0.20)/ΔH(0.10) ≈ 2**" means in [1.9, 2.1]. "**ΔH is the same across A values**" means ΔH(0.20) − ΔH(0.05)
+>   < 10,000,000 B. The R3 `[B` relation (run total minus A 0.0's total ≈ M) uses the same ± 5 MB; it supports row 1 but is
+>   not required by it.
+> - **Row 1 (the claim holds)** needs, for every A run including the step-5 repeats: R1 present (M as logged; M = 0 at
+>   0.0), ΔH within M ± 5 MB, the backup file within the tolerance above, "Created file: output/backup_0_0.out" in the
+>   syslog (direct evidence that the disallow branch fired), m == n; and the ratio in [1.9, 2.1]. It is reported together
+>   with the **N** control row (|ΔH_N| < 5 MB, no R1 line, while A 0.20 meets row 1); a failed N control makes the tier
+>   **Not confirmed**, not Confirmed.
+> - **B row:** M = 67,108,864 and |ΔH − 67,108,864| ≤ 5,000,000 B → override confirmed; otherwise "override not
+>   confirmed" (a finding; it does not change row 1).
+> - **C rows:** "ΔH ≈ 1.8–2.0 × M" means 1.8 ≤ ΔH/M ≤ 2.05 (± 5 MB is ± 0.05 × M at M ≈ 100 MB; the model gives about
+>   1.99); "> 2.05 × M" stays "the overshoot bound is wrong". ΔH/M in [0.9, 1.1] → path (a) does not occur in a real task
+>   (harmless); any other value → path (a) not confirmed as traced. C is optional: if it is not run, the cluster verdict
+>   rests on rows 1, N and B.
+>
+> | Observation (added rows) | Meaning |
+> |---|---|
+> | Some A run has ΔH outside M ± 5 MB but ΔH ≤ M + 10 MB, or its backup file outside the tolerance, while the others meet row 1 | **Not confirmed**: the cap's size is not as traced; finding |
+> | ΔH > M + 10 MB in an A run with M > 0 (B3f "claim is wrong") | **Refuted** (as row 2) |
+> | m ≠ n, or the job fails for a reason other than OOM | **Not confirmed** (invalid run of that arm; re-run once, then report) |
+> | N shows |ΔH| ≥ 5 MB, or an R1 line | Positive control failed: **Not confirmed** |
 
 **B3h. Controls.**
 - **A 0.0:** shows the disk path alone and gives the heap baseline.
@@ -340,4 +453,20 @@ Further relations:
 
 ## D. Stage-4 feedback
 
-none yet
+**D1 (2026-11-25, stage 4, run 1 on `pc91`, Jingsong's queue order 41).** Results file:
+`hadoop/stage4-runtime-verification/jingsong/results/mapreduce.reduce.markreset.buffer.percent-reserveSpace-availableSize--autonomous.md`.
+Audit amendments A1–A9 above (before any reading; frozen sha256 `f786cb2b…55e3d1`).
+- **Unit (B2): Confirmed — caps.** Every B2f cell held exactly (e.g. O2 = 8,390,512 B at 8 MiB, 16,781,024 B at
+  16 MiB; the 64 MiB control kept all 50,000 records; the default spilled all 50,400,006 B); K2 maxSize =
+  `(int)(maxMemory × p)` (5,148,508 / 10,297,016 at `-Xmx512m`); W2 O2/maxSize = 1.875 (path (a)); two reps identical.
+- **Cluster (B3): Confirmed — caps.** ΔH − M = −1.44 / −1.18 / −1.22 MB at percent 0.05 / 0.10 / 0.20 (M = 47,736,424 /
+  95,472,848 / 190,945,696; the first 1 MiB block is already in P0), repeats agree; backup files equal 404,800,006 − M
+  to within 3.6 KB; N control flat (−0.46 MB); `buffer.size` override gives M = 67,108,864; C (adversarial values)
+  ΔH/M = 2.011.
+- **Outcome class: true positive.**
+
+**D2 (2026-11-25, notes for stage 3).** The approximate-cap statement (Estimate, A3 (a)) is borne out at runtime and is
+worth keeping prominent: with an adversarial value-size mix the cache holds ≈ 2 × maxSize in a real reduce task. B3f's
+"1.8–2.0 × M" for run C was slightly tight (the exact trace gives ≈ 1.99 × M before measurement noise; A9 widened the
+band to 2.05 before the run). The K2 range "about 5.0–5.4 MB" assumed `maxMemory` = `-Xmx` (A4). The design ran as
+written apart from node paths (A1, A6, A8).

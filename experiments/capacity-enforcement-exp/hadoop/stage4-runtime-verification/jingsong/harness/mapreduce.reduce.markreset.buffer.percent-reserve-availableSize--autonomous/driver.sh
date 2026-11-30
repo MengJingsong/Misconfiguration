@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Order 42 driver on pc91: unit tier then cluster tier. Started detached; PID in /mydata/s4/DRIVER-jingsong-h42.pid
+R=/mydata/jingsong-s4/mapreduce.reduce.markreset.buffer.percent-reserve-availableSize-run1
+mkdir -p $R/logs
+exec >> $R/logs/driver.log 2>&1
+echo "[$(date '+%F %T %Z')] driver start pid $$"
+bash $R/harness/unit-run.sh; echo "[$(date '+%F %T %Z')] unit-run rc=$?"
+bash $R/harness/cluster-run.sh; echo "[$(date '+%F %T %Z')] cluster-run rc=$?"
+echo "[$(date '+%F %T %Z')] driver end"

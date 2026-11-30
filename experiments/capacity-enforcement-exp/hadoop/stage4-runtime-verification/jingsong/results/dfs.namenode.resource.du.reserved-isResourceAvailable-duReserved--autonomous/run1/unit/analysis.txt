@@ -1,0 +1,23 @@
+== checker
+   U0,1003896832
+   R=0,R=0,U=1003896832,avail=true
+   R=U0-64MiB,R=936787968,U=1003896832,avail=true
+   R=U0+64MiB,R=1071005696,U=1003896832,avail=false
+   R=MAX,R=9223372036854775807,U=1003896832,avail=false
+   before-filler,R=936787968,U=1003896832,avail=true
+   filler-written,R=936787968,U=869679104,avail=false
+   filler-deleted,R=936787968,U=1003896832,avail=true
+== tripped run: b=81.94 B/op ops_per_200ms=322.6 R=968093696 headroom H=U_after_filler-R=8388608 (8.000 MiB)
+   ops to trip=109275  dE(filler->trip)=9437184 (9.000 MiB)  dV(written)=8857036 (8.447 MiB)  bound 8MiB+1MiB+b*ops200=9463617 (9.025 MiB)  dE<=bound: True
+   U at trip=967045120  R-U=1048576  in [R-1MiB-b*ops200, R) = [967018686, 968093696): True
+   first background U<R: t=1795643678862 U=967045120
+   monitor WARN at 1795643678944: Space available on volume '/dev/loop0' is 967045120, which is below the configured reserved amount 968093696
+   "Entering safe mode" at 1795643678946 (= +84 ms after first U<R); last successful op ended at 1795643678947 (+1 ms vs entering)
+   first SafeModeException msg: msg=Cannot create directory /t/d109/109275. Name node is in safe mode. Resources are low on NN. Please add or free up more resourcesthen tur
+== post-trip 30 s: calls=147 results=['SafeModeException']  E values={'11534336'} txid values={'129408'}  U range=967045120..967045120 (spread 0 B)
+    post-summary,calls=147,ok=0,fail=147 | recovery,safeOffAfterMs=101,mkdirsAfter=true
+   after-recovery txid=129409 (trip txid 129408)
+== control R=0: ops=163913  SafeModeException rows=0  dE=13631488 (13.000 MiB)  dV=13396094 (12.776 MiB)  1.5 x tripped dE=13.500 MiB  U end=952193024
+   control at the tripped run's op count i=110000: dE=9.000 MiB (tripped run stopped at 9.000 MiB); safe ever true: False
+== noise guard trip: 2052 samples, jumps > 2 MiB: [(1795643618672, -4.477), (1795643618722, -19.523), (1795643709047, 24.0)]
+== noise guard ctl: 1806 samples, jumps > 2 MiB: [(1795643716212, -4.523), (1795643716262, -19.477)]

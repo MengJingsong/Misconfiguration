@@ -1,0 +1,162 @@
+== c509-S16-free
+  copy: c509
+  S: 16
+  mode: free
+  base: 13.5
+  maxBytes: 16777216
+  state: None
+  buffers: [3, 3, 3]
+  result: ('131072', '9')
+  exit: 0
+  datadb: 9
+  datamb: 133
+  nfree: 8
+  free_inPut_true: 3
+  free_last_accepted: 119699
+  nfull: 5
+  full_after_max: 65
+  peak_delta: 51.5
+== c509-S16-stall
+  copy: c509
+  S: 16
+  mode: stall
+  base: 13.5
+  maxBytes: 16777216
+  state: blocked-in-put
+  buffers: [3]
+  result: ('131072', '9')
+  exit: 0
+  datadb: 9
+  datamb: 133
+  acc: ['31715']
+  cs: ['16777764']
+  produced: ['0', '1']
+  inPut: ['true']
+  hd_min: 51.9
+  hd_max: 55.0
+  hd_mean: 52.34285714285714
+  flat_pct: 5.9224890829694345
+  k: 1.6357142857142857
+== c509-S4-free
+  copy: c509
+  S: 4
+  mode: free
+  base: 13.5
+  maxBytes: 4194304
+  state: None
+  buffers: [3, 3]
+  result: ('32768', '9')
+  exit: 0
+  datadb: 9
+  datamb: 34
+  nfree: 5
+  free_inPut_true: 2
+  free_last_accepted: 28945
+  nfull: 4
+  full_after_max: 30
+  peak_delta: 16.5
+== c509-S4-stall
+  copy: c509
+  S: 4
+  mode: stall
+  base: 13.5
+  maxBytes: 4194304
+  state: blocked-in-put
+  buffers: [3]
+  result: ('32768', '9')
+  exit: 0
+  datadb: 9
+  datamb: 34
+  acc: ['7929']
+  cs: ['4194970']
+  produced: ['0', '1']
+  inPut: ['true']
+  hd_min: 17.3
+  hd_max: 19.3
+  hd_mean: 17.87142857142857
+  flat_pct: 11.191047162270184
+  k: 2.2339285714285713
+== c509-S64-free
+  copy: c509
+  S: 64
+  mode: free
+  base: 13.5
+  maxBytes: 67108864
+  state: None
+  buffers: [2, 3, 3, 3, 3, 3, 3]
+  result: ('524288', '9')
+  exit: 0
+  datadb: 9
+  datamb: 530
+  nfree: 20
+  free_inPut_true: 6
+  free_last_accepted: 515876
+  nfull: 9
+  full_after_max: 204
+  peak_delta: 190.5
+== c509-S64-stall
+  copy: c509
+  S: 64
+  mode: stall
+  base: 13.5
+  maxBytes: 67108864
+  state: blocked-in-put
+  buffers: [3]
+  result: ('524288', '9')
+  exit: 0
+  datadb: 9
+  datamb: 530
+  acc: ['126859']
+  cs: ['67108940']
+  produced: ['0', '1']
+  inPut: ['true']
+  hd_min: 190.6
+  hd_max: 195.6
+  hd_mean: 191.3142857142857
+  flat_pct: 2.6135005973715653
+  k: 1.494642857142857
+== c509-unbounded-S16-free
+  copy: c509-unbounded
+  S: 16
+  mode: free
+  base: 13.5
+  maxBytes: 16777216
+  state: None
+  buffers: [2, 7, 5]
+  result: ('131072', '9')
+  exit: 0
+  datadb: 9
+  datamb: 133
+  nfree: 5
+  free_inPut_true: 0
+  free_last_accepted: 100058
+  nfull: 5
+  full_after_max: 148
+  peak_delta: 134.5
+== c509-unbounded-S16-stall
+  copy: c509-unbounded
+  S: 16
+  mode: stall
+  base: 13.5
+  maxBytes: 16777216
+  state: producer-finished
+  buffers: [10]
+  result: ('131072', '9')
+  exit: 0
+  datadb: 9
+  datamb: 133
+  acc: ['131072']
+  cs: ['4452064']
+  produced: ['1']
+  inPut: ['false']
+  hd_min: 196.7
+  hd_max: 196.7
+  hd_mean: 196.70000000000002
+  flat_pct: 0.0
+  k: 6.1468750000000005
+RATIO hd(64)/hd(16) = 3.655   hd(16)/hd(4) = 2.929
+K S=4 k=2.234  S=16 k=1.636  S=64 k=1.495
+FREE S=4 peak_delta=16 MiB bound 2*S*k*1.1=19.7 MiB  -> True
+FREE S=16 peak_delta=51 MiB bound 2*S*k*1.1=57.6 MiB  -> True
+FREE S=64 peak_delta=190 MiB bound 2*S*k*1.1=210.4 MiB  -> True
+UNBOUNDED/STOCK S=16 stall heapDelta ratio = 3.758

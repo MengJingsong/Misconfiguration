@@ -133,6 +133,17 @@ For the counterfactual control (B2h) make a **second** copy `/local/$USER/hadoop
 `FSEditLogOp.java:1328-1331` replaced by `}` (i.e. delete the `else if (srcSize > MAX_CONCAT_SRC)`
 branch), build it the same way, and run the same test class there.
 
+> **Amendment A1 (stage 4, 2026-11-25, before run 1; environment only, B2f/B2g unchanged).** On the
+> stage-4 node the two copies are made with `copy-source.sh` into
+> `/mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/src` and `.../src-nocheck`.
+> No `-am install`: the node's `~/.m2` already holds the 3.4.2 artifacts of the full build and is shared,
+> so each copy runs `mvn -B -o -pl hadoop-hdfs-project/hadoop-hdfs test -Dtest=TestConcatDeleteOpSrcCap
+> -Dmaven-surefire-plugin.argLine="-Xmx<H> <oops> -Do36.shapes=<list>"` (the property selects the shapes
+> of a step). The no-check copy's `hadoop-hdfs-3.4.2.jar` for B3 is built with `mvn -B -o -pl
+> hadoop-hdfs-project/hadoop-hdfs package -DskipTests` — never `install`. The no-check patch is checked
+> with `git diff` (only lines 1328–1331 changed) and `javap` (no `ConcatDeleteOp can have at most`
+> string in the no-check class).
+
 **B2b. Knobs.** The constant cannot be changed, so the knob is the operand: the stored count
 `srcSize` ∈ {0, 3, 1,048,575, 1,048,576 (= cap), 1,048,577 (= cap + 1), 2,097,152, 200,000,000,
 2,000,000,000, `Integer.MAX_VALUE` (2,147,483,647), −1}. These bracket the boundary exactly, include
@@ -183,6 +194,18 @@ NameNodeLayoutVersion.CURRENT_LAYOUT_VERSION)`:
 5. Repeat steps 3 (count-only, `-Xmx256m` and `-Xmx2048m`) in the no-check copy.
 6. Collect `target/surefire-reports/*TestConcatDeleteOpSrcCap*-output.txt`.
 
+> **Amendment A2 (stage 4, 2026-11-25, before run 1; procedure made exact, B2f/B2g unchanged).**
+> Step 3 is three surefire runs on the stock copy: (a) `-Xmx2048m -XX:+UseCompressedOops`, shapes
+> count-only, full op, framed (both maxOpSize values: this is step 4); (b) `-Xmx2048m
+> -XX:-UseCompressedOops`, shapes count-only and full op; (c) `-Xmx256m -XX:+UseCompressedOops`,
+> count-only. Step 5 is two runs on the no-check copy, count-only only, with `-XX:+UseCompressedOops`
+> at `-Xmx2048m` and at `-Xmx256m`. Every N of B2b runs in each count-only run (in the no-check copy the
+> huge N are expected to allocate or throw `OutOfMemoryError`; each call catches `Throwable` and goes on).
+> Assertions are soft: the test prints one `READING,` CSV line per call and per median, records each
+> mismatch against B2f for the stock copy, and fails once at the end; the no-check runs assert nothing
+> (they are read against B2h). Each value is run 3 times as warm-up, then 5 measured repetitions; the
+> reported ΔA is the median. The noise floor is the median ΔA of full op N = 3 in the same JVM.
+
 **B2f. Predictions.** (stock build; ΔA “≈0” means < 64 KiB above the noise floor)
 
 | Shape | N | Outcome | ΔA, r = 4 | ΔA, r = 8 |
@@ -202,11 +225,32 @@ NameNodeLayoutVersion.CURRENT_LAYOUT_VERSION)`:
 Relation that must hold: for count-only cases with N ≤ cap, ΔA − floor ≈ 16 + r·N (slope r per
 entry, ± 1 KiB); for every N > cap, ΔA is independent of N.
 
+> **Amendment A3 (stage 4, 2026-11-25, before run 1; a source fact, not a reading).** The framed rows
+> above omit the reader's own buffer: `EditLogFileInputStream` wraps the file in a `BufferedInputStream`
+> (`EditLogFileInputStream.java:154-159`) and `decodeOpFrame` calls `in.mark(maxOpSize)` and reads the
+> whole frame for the CRC (`FSEditLogOp.java:5229-5266`), so the 8 KiB buffer grows by doubling until it
+> holds the frame. For a ~13.6 MB frame that allocates up to 4 × opLength on **both** N = 1,048,576 and
+> N = 1,048,577, independent of `MAX_CONCAT_SRC` (A4 already names this buffer as another consumer). The
+> framed 50 MiB row therefore reads: N = 1,048,577 throws the "can have at most" IOException with
+> ΔA ≤ 4 × opLength + 64 KiB and **no** `String[]`/strings term, i.e.
+> ΔA(1,048,576) − ΔA(1,048,577) ≥ 4,194,320 + 1,048,576 × 40 B (≈ 46 MiB: the array plus at least a
+> 24-B `String` and a 16-B `char[]` header per decoded source); N = 1,048,576 returns the op. ("as full
+> op" in that row's ΔA columns means this relation.) The framed 1 MiB row is unchanged. Without
+> compressed oops a `String[]` header is 24 B, not 16 B (sizes 8 B larger); this is inside the ±1 KiB /
+> 64 KiB tolerances and changes no row.
+>
+> **Amendment A8 (stage 4, 2026-11-25, before run 1; a definition, not a reading).** The noise floor (full
+> op N = 3, a successful decode) and the count-only arms (which end in an `EOFException` whose stack trace
+> and message are allocated too) take different paths, so their fixed costs differ by an unknown amount up
+> to a few KiB. The per-row tolerance stays "< 64 KiB above the floor". The ±1 KiB slope relation is
+> evaluated between count-only arms on the same EOF path: ΔA(N) − ΔA(0) = r·N ± 1 KiB for N ∈ {3,
+> 1,048,575, 1,048,576} (the 16-B header and the 8-B alignment cancel or stay inside 1 KiB).
+
 **B2g. Readings.**
 
 | Observation | Meaning |
 |---|---|
-| N ≤ 1,048,576 decodes past the check and ΔA tracks 16 + r·N; every N > 1,048,576 throws "can have at most" with ΔA ≈ 0 | Claim confirmed: the cap bounds the allocation. |
+| N ≤ 1,048,576 decodes past the check and ΔA tracks 16 + r·N; every N > 1,048,576 throws "can have at most" with ΔA ≈ 0 (framed 50 MiB: within the A3 bound, A3 relation holding) | Claim confirmed: the cap bounds the allocation. |
 | Some N > 1,048,576 shows ΔA ∝ N, an `OutOfMemoryError`, or a different failure after allocation | Claim wrong: the check does not precede the allocation (or another path allocates first). |
 | N = 1,048,576 rejected by the check | Off-by-one versus the traced `>`; claim wrong at the boundary. |
 | ΔA ≈ 0 also for N = 1,048,576 count-only | Instrument blind (TLAB/JIT eliminated, or wrong thread); not confirmed — fix the instrument (see controls). |
@@ -244,6 +288,19 @@ distribution from the no-check copy (B2a) into `$S/hadoop-nocheck` (or just repl
 -XX:StartFlightRecording=filename=$S/logs/nn-%p.jfr,settings=profile,dumponexit=true"`
 (per run, use a run-specific file name). For the client tool `oev`:
 `export HADOOP_CLIENT_OPTS=-Xmx4g`. All settings need a NameNode restart (each case starts it fresh).
+
+> **Amendment A4 (stage 4, 2026-11-25, before run 1; environment only, B3f/B3g unchanged).**
+> `$S` = `/mydata/jingsong-s4/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC-run1/cluster`. The stock
+> distribution is a `cp -a` of the node's built `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2`
+> (no new dist build); `$S/hadoop-nocheck` is a second copy whose `share/hadoop/hdfs/hadoop-hdfs-3.4.2.jar`
+> is the no-check copy's packaged jar (A1). Configuration lives in `$S/conf` (`HADOOP_CONF_DIR`, a `cp -r`
+> of the distribution's `etc/hadoop` plus the site files above); `JAVA_HOME`, `HADOOP_LOG_DIR`,
+> `HADOOP_PID_DIR=$S/pids`, `HDFS_NAMENODE_OPTS` and `HADOOP_CLIENT_OPTS` are exported by the run script
+> (same effect as `hadoop-env.sh`). `JAVA_HOME` is JDK 11 (`/usr/lib/jvm/java-11-openjdk-amd64`) for every
+> daemon and client. The JFR file name is set per case (`nn-<case>.jfr`; JDK 11 does not expand `%p`).
+> SSH to `localhost` does not work on the nodes, so `start-dfs.sh` / `stop-dfs.sh` are replaced throughout by
+> `hdfs --daemon start|stop namenode` and `hdfs --daemon start|stop datanode`; `hdfs dfsadmin -safemode
+> wait` runs before the first client command. The ports of B4 were checked free (`ss -ltn`) and are kept.
 
 **B3b. Knobs.** As in the unit tier, the stored count N of the single `OP_CONCAT_DELETE` in the edit
 segment the NameNode replays at startup: count-only forgery N ∈ {3 (unmodified), 1,048,576,
@@ -292,6 +349,13 @@ and `LayoutFlags.java:56-58`; Hadoop's CRC32 is the standard IEEE CRC-32 that `z
 Sanity check after forging: `hdfs oev -i $SEG -o /dev/null -p stats` must fail with the same
 message as the NameNode for N > cap, and `cmp` must show exactly 8 changed bytes (count + CRC).
 
+> **Amendment A5 (stage 4, 2026-11-25, before run 1; check made exact, B3f/B3g unchanged).** A changed
+> count can share bytes with the old one (3 → 1,048,576 changes 2 of its 4 bytes), so the `cmp` check is:
+> `cmp -l` lists at most 8 bytes, and every listed offset lies inside the 4-byte count field or the 4-byte
+> CRC field that `forge-count.py` reports (the script prints both offsets). `oev -p stats` writes to a file in
+> the case folder, not `/dev/null` (the stats processor needs a writable output). The full-op forgery uses
+> source names `/c/x%07d` (11 bytes + 2 length bytes, so the op is ≈ 13.6 MB, still < 50 MiB).
+
 Duration: each case is one NameNode start (< 1 min).
 
 **B3d. Observables and instruments.**
@@ -309,6 +373,18 @@ Duration: each case is one NameNode start (< 1 min).
 - Not observable directly: whether the strings of a full op are retained vs. garbage (use the GC log
   heap-after values as an upper bound).
 
+> **Amendment A6 (stage 4, 2026-11-25, before run 1; instrument made exact, B3f/B3g unchanged).** JDK 11
+> has no `jdk.ObjectAllocationSample` event (JDK 16+); `jdk.ObjectAllocationOutsideTLAB` is the instrument.
+> `jfr print` renders sizes rounded ("4.0 MB"), so the harness reads `jfr print --json --stack-depth 64
+> --events jdk.ObjectAllocationOutsideTLAB` with a Python script and lists every event whose class is
+> `java.lang.String[]` or `org.apache.hadoop.hdfs.server.namenode.INodeFile[]` (either spelling, including
+> `[Ljava.lang.String;`) together with its exact `allocationSize` and its top frame and whether
+> `ConcatDeleteOp.readFields` / `FSEditLogLoader.applyEditLogOp` is on the stack; it also lists every event
+> ≥ 1 MiB of any class. Instrument known-answer check: the at-cap count-only case must show one 4,194,320 B
+> `String[]` event from `readFields` (B3h). Heap during load: G1 logs heap occupancy only at a GC; if no GC
+> runs between "Loading edits" and the failure, the GC-log column reads "no GC during load" (no occupancy
+> reading), which is not evidence of a rise; the JFR column then carries the heap observable.
+
 **B3e. Procedure.** For each case (fresh state each time):
 1. `rm -rf $S/name $S/data $S/tmp $S/logs/*`; steps 1–4 of B3c.
 2. Step 5 with the case's N (count-only or full op); verify with `cmp`/`oev` as above.
@@ -320,6 +396,14 @@ Duration: each case is one NameNode start (< 1 min).
    `String[]` allocation sizes from `ConcatDeleteOp.readFields`, and peak heap during edit load.
 6. Restore `cp $S/seg.orig $SEG` (or reformat at the next case's step 1).
 7. Counterfactual: repeat count-only N ∈ {200,000,000, 2,000,000,000} with `$S/hadoop-nocheck`.
+
+> **Amendment A7 (stage 4, 2026-11-25, before run 1; order and stop conditions, B3f/B3g unchanged).** Cases
+> run in this order, each from a fresh format (step 1): base N = 3; count-only 1,048,576 (instrument
+> check); 1,048,577; 200,000,000; 2,000,000,000; full op 1,048,576; full op 1,048,577; then the
+> counterfactual 200,000,000 and 2,000,000,000 (the whole case, format to replay, on `$S/hadoop-nocheck`).
+> The DataNode is stopped at step 3 of B3c, before forging, so only the NameNode runs during replay. A
+> case whose forgery sanity check (A5) fails stops the run (runbook defect). Step 4's wait is a poll every
+> 2 s of the NameNode PID file's process, up to 120 s.
 
 **B3f. Predictions.** (stock build, 1 GiB heap, compressed oops)
 
@@ -397,4 +481,17 @@ https://hadoop.apache.org/docs/r3.4.2/hadoop-project-dist/hadoop-hdfs/HdfsEditsV
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-25, stage 4 run 1 (Jingsong's queue order 36, node `pc91`; results `results/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC--autonomous.md`).**
+Audit: Ready after amendments A1–A8 (all before run 1; frozen sha256 `3972df65417e73dc…`). **Unit tier: Confirmed —
+caps** (B2g row 1): count-only ΔA − ΔA(0) = r·N exactly up to the cap (4,194,304 B at r = 4, 8,388,608 B at r = 8) and a
+constant 2,440 B (r = 4) / 2,992 B (r = 8) with the "can have at most 1048576 sources, but we tried to have -3 sources."
+IOException for every N from 1,048,577 to 2^31−1, also at `-Xmx256m`; the no-check copy allocated 800,001,536 B at
+N = 2·10^8 and threw `OutOfMemoryError` at 2·10^9 / 2^31−1. **Cluster tier: Confirmed — caps** (B3g rows 1 and 5): on a
+JDK 11 NameNode (1 GiB, G1) the at-cap forged count gave one 4,194,320 B `String[]` from `ConcatDeleteOp.readFields:1333`
+(EOFException); every N > cap (count-only up to 2·10^9, full op) failed with the cap message and no `String[]` event, heap
+flat, no full GC; the no-check distribution allocated an 800,000,016 B `String[]` (heap to 803–815 MB) at 2·10^8 and died
+with "got unexpected exception Java heap space" after two full GCs at 2·10^9. Outcome class: **true positive**.
+Runbook notes: B2a's "replaced by `}`" would leave an extra brace (the patch deletes lines 1328–1331); A3's mark-buffer
+term was observed exactly (framed N = cap+1 ΔA 33,553,456 B). Findings for stage 3 / upstream: the "-3 sources" message
+bug (A3) confirmed on both tiers; replaying a decodable op that fails to apply logs the whole op (`op.toString()` of
+1,048,576 sources = a 13.6 MB log line; JFR shows 15 transient `byte[]`/`char[]` of ≥ 1 MiB, 213,781,104 B in all, from `Arrays.toString`, `StringBuilder` growth and log4j on that path — about 15× the op).

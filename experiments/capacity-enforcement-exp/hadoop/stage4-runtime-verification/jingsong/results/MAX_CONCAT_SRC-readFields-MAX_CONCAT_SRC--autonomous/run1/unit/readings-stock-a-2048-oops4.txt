@@ -1,0 +1,145 @@
+ENV,arm=stock,shapes=countonly,fullop,framed,r=4,maxHeap=2024275968,gc=PS Scavenge,java=1.8.0_514,CAP=1048576,allocEnabled=true
+READING,stock,floor-fullop,-,3,r=4,rep=0,ok,,len=3,dA=960
+READING,stock,floor-fullop,-,3,r=4,rep=1,ok,,len=3,dA=960
+READING,stock,floor-fullop,-,3,r=4,rep=2,ok,,len=3,dA=960
+READING,stock,floor-fullop,-,3,r=4,rep=3,ok,,len=3,dA=960
+READING,stock,floor-fullop,-,3,r=4,rep=4,ok,,len=3,dA=960
+MEDIAN,stock,floor-fullop,-,3,r=4,ok,,len=3,dA=960,floor=-1,dA-floor=na
+CHECK,stock,r=4,PASS,fullop N=3 decodes, len=3 (format control, B2h)
+READING,stock,countonly,-,-1,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp cannot have a negative number of data  sources.,len=-1,dA=1520
+READING,stock,countonly,-,-1,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp cannot have a negative number of data  sources.,len=-1,dA=1520
+READING,stock,countonly,-,-1,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp cannot have a negative number of data  sources.,len=-1,dA=1520
+READING,stock,countonly,-,-1,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp cannot have a negative number of data  sources.,len=-1,dA=1520
+READING,stock,countonly,-,-1,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp cannot have a negative number of data  sources.,len=-1,dA=1520
+MEDIAN,stock,countonly,-,-1,r=4,IOException,Incorrect data format. ConcatDeleteOp cannot have a negative number of data  sources.,len=-1,dA=1520,floor=960,dA-floor=560
+CHECK,stock,r=4,PASS,countonly N=-1 negative-number IOException, dA-floor<64KiB
+READING,stock,countonly,-,0,r=4,rep=0,EOFException,null,len=-1,dA=1536
+READING,stock,countonly,-,0,r=4,rep=1,EOFException,null,len=-1,dA=1536
+READING,stock,countonly,-,0,r=4,rep=2,EOFException,null,len=-1,dA=1536
+READING,stock,countonly,-,0,r=4,rep=3,EOFException,null,len=-1,dA=1536
+READING,stock,countonly,-,0,r=4,rep=4,EOFException,null,len=-1,dA=1536
+MEDIAN,stock,countonly,-,0,r=4,EOFException,null,len=-1,dA=1536,floor=960,dA-floor=576
+CHECK,stock,r=4,PASS,countonly N=0 EOF after check, |dA-floor-(16+rN)|<64KiB exp=16
+READING,stock,countonly,-,3,r=4,rep=0,EOFException,null,len=-1,dA=1552
+READING,stock,countonly,-,3,r=4,rep=1,EOFException,null,len=-1,dA=1552
+READING,stock,countonly,-,3,r=4,rep=2,EOFException,null,len=-1,dA=1552
+READING,stock,countonly,-,3,r=4,rep=3,EOFException,null,len=-1,dA=1552
+READING,stock,countonly,-,3,r=4,rep=4,EOFException,null,len=-1,dA=1552
+MEDIAN,stock,countonly,-,3,r=4,EOFException,null,len=-1,dA=1552,floor=960,dA-floor=592
+CHECK,stock,r=4,PASS,countonly N=3 EOF after check, |dA-floor-(16+rN)|<64KiB exp=28
+CHECK,stock,r=4,PASS,countonly N=3 slope dA(N)-dA(0)=16 vs r*N=12 +-1KiB (A8)
+READING,stock,countonly,-,1048575,r=4,rep=0,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048575,r=4,rep=1,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048575,r=4,rep=2,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048575,r=4,rep=3,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048575,r=4,rep=4,EOFException,null,len=-1,dA=4195840
+MEDIAN,stock,countonly,-,1048575,r=4,EOFException,null,len=-1,dA=4195840,floor=960,dA-floor=4194880
+CHECK,stock,r=4,PASS,countonly N=1048575 EOF after check, |dA-floor-(16+rN)|<64KiB exp=4194316
+CHECK,stock,r=4,PASS,countonly N=1048575 slope dA(N)-dA(0)=4194304 vs r*N=4194300 +-1KiB (A8)
+READING,stock,countonly,-,1048576,r=4,rep=0,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048576,r=4,rep=1,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048576,r=4,rep=2,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048576,r=4,rep=3,EOFException,null,len=-1,dA=4195840
+READING,stock,countonly,-,1048576,r=4,rep=4,EOFException,null,len=-1,dA=4195840
+MEDIAN,stock,countonly,-,1048576,r=4,EOFException,null,len=-1,dA=4195840,floor=960,dA-floor=4194880
+CHECK,stock,r=4,PASS,countonly N=1048576 EOF after check, |dA-floor-(16+rN)|<64KiB exp=4194320
+CHECK,stock,r=4,PASS,countonly N=1048576 slope dA(N)-dA(0)=4194304 vs r*N=4194304 +-1KiB (A8)
+READING,stock,countonly,-,1048577,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,1048577,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,1048577,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,1048577,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,1048577,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+MEDIAN,stock,countonly,-,1048577,r=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440,floor=960,dA-floor=1480
+CHECK,stock,r=4,PASS,countonly N=1048577 cap IOException ('-3 sources'), dA-floor<64KiB
+READING,stock,countonly,-,2097152,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2097152,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2097152,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2097152,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2097152,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+MEDIAN,stock,countonly,-,2097152,r=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440,floor=960,dA-floor=1480
+CHECK,stock,r=4,PASS,countonly N=2097152 cap IOException ('-3 sources'), dA-floor<64KiB
+READING,stock,countonly,-,200000000,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,200000000,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,200000000,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,200000000,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,200000000,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+MEDIAN,stock,countonly,-,200000000,r=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440,floor=960,dA-floor=1480
+CHECK,stock,r=4,PASS,countonly N=200000000 cap IOException ('-3 sources'), dA-floor<64KiB
+READING,stock,countonly,-,2000000000,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2000000000,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2000000000,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2000000000,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2000000000,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+MEDIAN,stock,countonly,-,2000000000,r=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440,floor=960,dA-floor=1480
+CHECK,stock,r=4,PASS,countonly N=2000000000 cap IOException ('-3 sources'), dA-floor<64KiB
+READING,stock,countonly,-,2147483647,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2147483647,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2147483647,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2147483647,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+READING,stock,countonly,-,2147483647,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440
+MEDIAN,stock,countonly,-,2147483647,r=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=2440,floor=960,dA-floor=1480
+CHECK,stock,r=4,PASS,countonly N=2147483647 cap IOException ('-3 sources'), dA-floor<64KiB
+INFO,fullop,N=3,bytes=77
+READING,stock,fullop,-,3,r=4,rep=0,ok,,len=3,dA=960
+READING,stock,fullop,-,3,r=4,rep=1,ok,,len=3,dA=960
+READING,stock,fullop,-,3,r=4,rep=2,ok,,len=3,dA=960
+READING,stock,fullop,-,3,r=4,rep=3,ok,,len=3,dA=960
+READING,stock,fullop,-,3,r=4,rep=4,ok,,len=3,dA=960
+MEDIAN,stock,fullop,-,3,r=4,ok,,len=3,dA=960,floor=960,dA-floor=0
+CHECK,stock,r=4,PASS,fullop N=3 success len=N, dA>=28 (array + 40 B/source)
+INFO,fullop,N=1048575,bytes=13631513
+READING,stock,fullop,-,1048575,r=4,rep=0,ok,,len=1048575,dA=138412464
+READING,stock,fullop,-,1048575,r=4,rep=1,ok,,len=1048575,dA=138412464
+READING,stock,fullop,-,1048575,r=4,rep=2,ok,,len=1048575,dA=138412464
+READING,stock,fullop,-,1048575,r=4,rep=3,ok,,len=1048575,dA=138412464
+READING,stock,fullop,-,1048575,r=4,rep=4,ok,,len=1048575,dA=138412464
+MEDIAN,stock,fullop,-,1048575,r=4,ok,,len=1048575,dA=138412464,floor=960,dA-floor=138411504
+CHECK,stock,r=4,PASS,fullop N=1048575 success len=N, dA>=46137316 (array + 40 B/source)
+INFO,fullop,N=1048576,bytes=13631526
+READING,stock,fullop,-,1048576,r=4,rep=0,ok,,len=1048576,dA=138412592
+READING,stock,fullop,-,1048576,r=4,rep=1,ok,,len=1048576,dA=138412592
+READING,stock,fullop,-,1048576,r=4,rep=2,ok,,len=1048576,dA=138412592
+READING,stock,fullop,-,1048576,r=4,rep=3,ok,,len=1048576,dA=138412592
+READING,stock,fullop,-,1048576,r=4,rep=4,ok,,len=1048576,dA=138412592
+MEDIAN,stock,fullop,-,1048576,r=4,ok,,len=1048576,dA=138412592,floor=960,dA-floor=138411632
+CHECK,stock,r=4,PASS,fullop N=1048576 success len=N, dA>=46137360 (array + 40 B/source)
+INFO,fullop,N=1048577,bytes=13631539
+READING,stock,fullop,-,1048577,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=1768
+READING,stock,fullop,-,1048577,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=1768
+READING,stock,fullop,-,1048577,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=1768
+READING,stock,fullop,-,1048577,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=1768
+READING,stock,fullop,-,1048577,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=1768
+MEDIAN,stock,fullop,-,1048577,r=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=1768,floor=960,dA-floor=808
+CHECK,stock,r=4,PASS,fullop N=1048577 cap IOException, dA-floor<64KiB (no strings read)
+INFO,framed,N=1048576,file=13631551,opLength=13631543
+READING,stock,framed,maxOp=52428800,1048576,r=4,rep=0,ok,,len=1048576,dA=171964280
+READING,stock,framed,maxOp=52428800,1048576,r=4,rep=1,ok,,len=1048576,dA=171964280
+READING,stock,framed,maxOp=52428800,1048576,r=4,rep=2,ok,,len=1048576,dA=171964280
+READING,stock,framed,maxOp=52428800,1048576,r=4,rep=3,ok,,len=1048576,dA=171964280
+READING,stock,framed,maxOp=52428800,1048576,r=4,rep=4,ok,,len=1048576,dA=171964280
+MEDIAN,stock,framed,maxOp=52428800,1048576,r=4,ok,,len=1048576,dA=171964280,floor=960,dA-floor=171963320
+CHECK,stock,r=4,PASS,framed maxOp=50MiB N=1048576 returns op len=N
+READING,stock,framed,maxOp=1048576,1048576,r=4,rep=0,IOException,Op 16 has size 13631543; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048576,r=4,rep=1,IOException,Op 16 has size 13631543; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048576,r=4,rep=2,IOException,Op 16 has size 13631543; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048576,r=4,rep=3,IOException,Op 16 has size 13631543; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048576,r=4,rep=4,IOException,Op 16 has size 13631543; but maxOpSize = 1048576,len=-1,dA=14816
+MEDIAN,stock,framed,maxOp=1048576,1048576,r=4,IOException,Op 16 has size 13631543; but maxOpSize = 1048576,len=-1,dA=14816,floor=960,dA-floor=13856
+CHECK,stock,r=4,PASS,framed maxOp=1MiB N=1048576 rejected by maxOpSize before readFields, dA-floor<64KiB
+INFO,framed,N=1048577,file=13631564,opLength=13631556
+READING,stock,framed,maxOp=52428800,1048577,r=4,rep=0,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=33553456
+READING,stock,framed,maxOp=52428800,1048577,r=4,rep=1,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=33553456
+READING,stock,framed,maxOp=52428800,1048577,r=4,rep=2,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=33553456
+READING,stock,framed,maxOp=52428800,1048577,r=4,rep=3,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=33553456
+READING,stock,framed,maxOp=52428800,1048577,r=4,rep=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=33553456
+MEDIAN,stock,framed,maxOp=52428800,1048577,r=4,IOException,Incorrect data format. ConcatDeleteOp can have at most 1048576 sources; but we tried to have -3 sources.,len=-1,dA=33553456,floor=960,dA-floor=33552496
+CHECK,stock,r=4,PASS,framed maxOp=50MiB N=1048577 cap IOException, dA<=4*opLength+64KiB=54591760 (A3)
+READING,stock,framed,maxOp=1048576,1048577,r=4,rep=0,IOException,Op 16 has size 13631556; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048577,r=4,rep=1,IOException,Op 16 has size 13631556; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048577,r=4,rep=2,IOException,Op 16 has size 13631556; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048577,r=4,rep=3,IOException,Op 16 has size 13631556; but maxOpSize = 1048576,len=-1,dA=14816
+READING,stock,framed,maxOp=1048576,1048577,r=4,rep=4,IOException,Op 16 has size 13631556; but maxOpSize = 1048576,len=-1,dA=14816
+MEDIAN,stock,framed,maxOp=1048576,1048577,r=4,IOException,Op 16 has size 13631556; but maxOpSize = 1048576,len=-1,dA=14816,floor=960,dA-floor=13856
+CHECK,stock,r=4,PASS,framed maxOp=1MiB N=1048577 rejected by maxOpSize before readFields, dA-floor<64KiB
+CHECK,stock,r=4,PASS,framed maxOp=50MiB dA(cap)-dA(cap+1)=138410824 >= 46137360 (A3)
+SUMMARY,stock,r=4,failures=0

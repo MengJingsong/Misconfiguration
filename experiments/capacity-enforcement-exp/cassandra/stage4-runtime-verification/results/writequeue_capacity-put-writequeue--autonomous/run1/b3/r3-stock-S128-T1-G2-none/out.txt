@@ -1,0 +1,221 @@
+WARN  15:55:50,236 com.amazon.corretto.crypto.provider.AmazonCorrettoCryptoProvider is not on the class path! Check node's architecture (`uname -m`) is supported, see lib/<arch> subdirectories. The correct architecture-specific library for needs to be on the classpath.
+WARN  15:55:50,331 Only 17.465GiB free across all data volumes. Consider adding more capacity to your cluster or removing obsolete snapshots
+2026-11-25 15:55:52
+Full thread dump OpenJDK 64-Bit Server VM (11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu mixed mode):
+
+Threads class SMR info:
+_java_thread_list=0x0000ffff58000c40, length=17, elements={
+0x0000ffffa8018800, 0x0000ffffa8ba2800, 0x0000ffffa8ba7000, 0x0000ffffa8bbe800,
+0x0000ffffa8bc0800, 0x0000ffffa8bc2800, 0x0000ffffa8bc5000, 0x0000ffffa8bc7000,
+0x0000ffffa8c83800, 0x0000ffffa9a45800, 0x0000ffff5474a000, 0x0000ffffa9ad1000,
+0x0000ffff5474c000, 0x0000ffffa9ae5000, 0x0000ffff10057800, 0x0000ffff1005b000,
+0x0000ffff58001000
+}
+
+"main" #1 prio=5 os_prio=0 cpu=4961.62ms elapsed=5.85s tid=0x0000ffffa8018800 nid=0xcd729 waiting on condition  [0x0000ffffad52d000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33/Native Method)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33/LockSupport.java:323)
+	at org.apache.cassandra.utils.concurrent.WaitQueue$Standard$AbstractSignal.awaitUninterruptibly(WaitQueue.java:308)
+	at org.apache.cassandra.utils.concurrent.WaitQueue$Standard$AbstractSignal.awaitUninterruptibly(WaitQueue.java:299)
+	at org.apache.cassandra.db.commitlog.AbstractCommitLogSegmentManager.awaitAvailableSegment(AbstractCommitLogSegmentManager.java:343)
+	at org.apache.cassandra.db.commitlog.AbstractCommitLogSegmentManager.advanceAllocatingFrom(AbstractCommitLogSegmentManager.java:317)
+	at org.apache.cassandra.db.commitlog.AbstractCommitLogSegmentManager.start(AbstractCommitLogSegmentManager.java:160)
+	at org.apache.cassandra.db.commitlog.CommitLog.start(CommitLog.java:147)
+	- locked <0x00000007fb458220> (a org.apache.cassandra.db.commitlog.CommitLog)
+	at org.apache.cassandra.stress.CompactionStress.<clinit>(CompactionStress.java:93)
+
+"Reference Handler" #2 daemon prio=10 os_prio=0 cpu=3.20ms elapsed=5.77s tid=0x0000ffffa8ba2800 nid=0xcd730 waiting on condition  [0x0000ffff737fe000]
+   java.lang.Thread.State: RUNNABLE
+	at java.lang.ref.Reference.waitForReferencePendingList(java.base@11.0.33/Native Method)
+	at java.lang.ref.Reference.processPendingReferences(java.base@11.0.33/Reference.java:241)
+	at java.lang.ref.Reference$ReferenceHandler.run(java.base@11.0.33/Reference.java:213)
+
+"Finalizer" #3 daemon prio=8 os_prio=0 cpu=1.12ms elapsed=5.77s tid=0x0000ffffa8ba7000 nid=0xcd731 in Object.wait()  [0x0000ffff73600000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.33/Native Method)
+	- waiting on <0x00000007fb41d690> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.33/ReferenceQueue.java:155)
+	- waiting to re-lock in wait() <0x00000007fb41d690> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.33/ReferenceQueue.java:176)
+	at java.lang.ref.Finalizer$FinalizerThread.run(java.base@11.0.33/Finalizer.java:170)
+
+"Signal Dispatcher" #4 daemon prio=9 os_prio=0 cpu=0.71ms elapsed=5.75s tid=0x0000ffffa8bbe800 nid=0xcd732 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #5 daemon prio=9 os_prio=0 cpu=0.16ms elapsed=5.75s tid=0x0000ffffa8bc0800 nid=0xcd733 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C2 CompilerThread0" #6 daemon prio=9 os_prio=0 cpu=3980.63ms elapsed=5.75s tid=0x0000ffffa8bc2800 nid=0xcd734 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   Compiling: 2696       4       java.lang.invoke.MemberName::getInvocationType (56 bytes)
+
+"C1 CompilerThread0" #9 daemon prio=9 os_prio=0 cpu=2289.47ms elapsed=5.75s tid=0x0000ffffa8bc5000 nid=0xcd735 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"Sweeper thread" #10 daemon prio=9 os_prio=0 cpu=0.14ms elapsed=5.75s tid=0x0000ffffa8bc7000 nid=0xcd736 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Common-Cleaner" #11 daemon prio=8 os_prio=0 cpu=5.23ms elapsed=5.62s tid=0x0000ffffa8c83800 nid=0xcd737 in Object.wait()  [0x0000ffff72a0c000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.33/Native Method)
+	- waiting on <0x00000007fb41d9a8> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.33/ReferenceQueue.java:155)
+	- waiting to re-lock in wait() <0x00000007fb41d9a8> (a java.lang.ref.ReferenceQueue$Lock)
+	at jdk.internal.ref.CleanerImpl.run(java.base@11.0.33/CleanerImpl.java:148)
+	at java.lang.Thread.run(java.base@11.0.33/Thread.java:829)
+	at jdk.internal.misc.InnocuousThread.run(java.base@11.0.33/InnocuousThread.java:161)
+
+"ScheduledTasks:1" #14 daemon prio=5 os_prio=0 cpu=114.54ms elapsed=1.37s tid=0x0000ffffa9a45800 nid=0xcd748 waiting on condition  [0x0000ffff1f7fc000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33/Native Method)
+	- parking to wait for  <0x00000007fb4006b0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@11.0.33/LockSupport.java:234)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@11.0.33/AbstractQueuedSynchronizer.java:2123)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@11.0.33/ScheduledThreadPoolExecutor.java:1182)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@11.0.33/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@11.0.33/ThreadPoolExecutor.java:1054)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.33/ThreadPoolExecutor.java:1114)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.33/ThreadPoolExecutor.java:628)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@11.0.33/Thread.java:829)
+
+"C2 CompilerThread1" #7 daemon prio=9 os_prio=0 cpu=797.89ms elapsed=0.87s tid=0x0000ffff5474a000 nid=0xcd774 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   Compiling: 2695       4       java.lang.invoke.MethodType::insertParameterTypes (121 bytes)
+
+"ScheduledFastTasks:1" #15 daemon prio=5 os_prio=0 cpu=72.52ms elapsed=0.83s tid=0x0000ffffa9ad1000 nid=0xcd777 waiting on condition  [0x0000ffff72201000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33/Native Method)
+	- parking to wait for  <0x00000007fb43ba40> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@11.0.33/LockSupport.java:234)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(java.base@11.0.33/AbstractQueuedSynchronizer.java:2123)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@11.0.33/ScheduledThreadPoolExecutor.java:1182)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(java.base@11.0.33/ScheduledThreadPoolExecutor.java:899)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@11.0.33/ThreadPoolExecutor.java:1054)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.33/ThreadPoolExecutor.java:1114)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.33/ThreadPoolExecutor.java:628)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@11.0.33/Thread.java:829)
+
+"C2 CompilerThread2" #8 daemon prio=9 os_prio=0 cpu=637.33ms elapsed=0.81s tid=0x0000ffff5474c000 nid=0xcd778 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+   No compile task
+
+"COMMIT-LOG-ALLOCATOR" #16 prio=5 os_prio=0 cpu=581.42ms elapsed=0.77s tid=0x0000ffffa9ae5000 nid=0xcd77a runnable  [0x0000ffff1f1fe000]
+   java.lang.Thread.State: RUNNABLE
+	at java.util.zip.ZipFile$Source.getEntryPos(java.base@11.0.33/ZipFile.java:1830)
+	at java.util.zip.ZipFile.getEntry(java.base@11.0.33/ZipFile.java:360)
+	- locked <0x00000007fac94d60> (a java.util.jar.JarFile)
+	at java.util.zip.ZipFile$1.getEntry(java.base@11.0.33/ZipFile.java:1169)
+	at java.util.jar.JarFile.getEntry0(java.base@11.0.33/JarFile.java:585)
+	at java.util.jar.JarFile.getEntry(java.base@11.0.33/JarFile.java:515)
+	at java.util.jar.JarFile.getJarEntry(java.base@11.0.33/JarFile.java:477)
+	at jdk.internal.loader.URLClassPath$JarLoader.getResource(java.base@11.0.33/URLClassPath.java:945)
+	at jdk.internal.loader.URLClassPath.getResource(java.base@11.0.33/URLClassPath.java:317)
+	at jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(java.base@11.0.33/BuiltinClassLoader.java:695)
+	at jdk.internal.loader.BuiltinClassLoader.loadClassOrNull(java.base@11.0.33/BuiltinClassLoader.java:621)
+	- locked <0x00000007ffab44c0> (a java.lang.Object)
+	at jdk.internal.loader.BuiltinClassLoader.loadClass(java.base@11.0.33/BuiltinClassLoader.java:579)
+	at jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(java.base@11.0.33/ClassLoaders.java:178)
+	at java.lang.ClassLoader.loadClass(java.base@11.0.33/ClassLoader.java:527)
+	at com.fasterxml.jackson.databind.ObjectMapper.<init>(ObjectMapper.java:715)
+	at com.fasterxml.jackson.databind.ObjectMapper.<init>(ObjectMapper.java:615)
+	at org.apache.cassandra.utils.JsonUtils.<clinit>(JsonUtils.java:44)
+	at org.apache.cassandra.db.commitlog.CommitLogDescriptor.constructParametersString(CommitLogDescriptor.java:132)
+	at org.apache.cassandra.db.commitlog.CommitLogDescriptor.writeHeader(CommitLogDescriptor.java:108)
+	at org.apache.cassandra.db.commitlog.CommitLogSegment.writeLogHeader(CommitLogSegment.java:176)
+	at org.apache.cassandra.db.commitlog.CommitLogSegmentManagerStandard.createSegment(CommitLogSegmentManagerStandard.java:66)
+	at org.apache.cassandra.db.commitlog.AbstractCommitLogSegmentManager$AllocatorRunnable.run(AbstractCommitLogSegmentManager.java:189)
+	- locked <0x00000007fb458210> (a org.apache.cassandra.db.commitlog.AbstractCommitLogSegmentManager$AllocatorRunnable)
+	at org.apache.cassandra.concurrent.InfiniteLoopExecutor.loop(InfiniteLoopExecutor.java:121)
+	at org.apache.cassandra.concurrent.InfiniteLoopExecutor$$Lambda$372/0x00000008003ebc40.run(Unknown Source)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.lang.Thread.run(java.base@11.0.33/Thread.java:829)
+
+"process reaper" #17 daemon prio=10 os_prio=0 cpu=3.24ms elapsed=0.63s tid=0x0000ffff10057800 nid=0xcd77e waiting on condition  [0x0000ffff700dd000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33/Native Method)
+	- parking to wait for  <0x00000007fb458748> (a java.util.concurrent.SynchronousQueue$TransferStack)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@11.0.33/LockSupport.java:234)
+	at java.util.concurrent.SynchronousQueue$TransferStack.awaitFulfill(java.base@11.0.33/SynchronousQueue.java:462)
+	at java.util.concurrent.SynchronousQueue$TransferStack.transfer(java.base@11.0.33/SynchronousQueue.java:361)
+	at java.util.concurrent.SynchronousQueue.poll(java.base@11.0.33/SynchronousQueue.java:937)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@11.0.33/ThreadPoolExecutor.java:1053)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.33/ThreadPoolExecutor.java:1114)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.33/ThreadPoolExecutor.java:628)
+	at java.lang.Thread.run(java.base@11.0.33/Thread.java:829)
+
+"JNA Cleaner" #18 daemon prio=5 os_prio=0 cpu=1.02ms elapsed=0.61s tid=0x0000ffff1005b000 nid=0xcd77f in Object.wait()  [0x0000ffff1ce03000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.33/Native Method)
+	- waiting on <0x00000007fb43be80> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.33/ReferenceQueue.java:155)
+	- waiting to re-lock in wait() <0x00000007fb43be80> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(java.base@11.0.33/ReferenceQueue.java:176)
+	at com.sun.jna.internal.Cleaner$1.run(Cleaner.java:58)
+
+"Attach Listener" #19 daemon prio=9 os_prio=0 cpu=0.53ms elapsed=0.04s tid=0x0000ffff58001000 nid=0xcd783 runnable  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"VM Thread" os_prio=0 cpu=54.03ms elapsed=5.79s tid=0x0000ffffa8b9a800 nid=0xcd72f runnable  
+
+"GC Thread#0" os_prio=0 cpu=46.65ms elapsed=5.85s tid=0x0000ffffa8031000 nid=0xcd72a runnable  
+
+"GC Thread#1" os_prio=0 cpu=33.85ms elapsed=2.54s tid=0x0000ffff68001000 nid=0xcd73e runnable  
+
+"GC Thread#2" os_prio=0 cpu=29.82ms elapsed=2.54s tid=0x0000ffff68002800 nid=0xcd73f runnable  
+
+"GC Thread#3" os_prio=0 cpu=31.73ms elapsed=2.54s tid=0x0000ffff68004000 nid=0xcd740 runnable  
+
+"GC Thread#4" os_prio=0 cpu=41.35ms elapsed=2.54s tid=0x0000ffff68006000 nid=0xcd741 runnable  
+
+"GC Thread#5" os_prio=0 cpu=42.97ms elapsed=2.54s tid=0x0000ffff68007800 nid=0xcd742 runnable  
+
+"GC Thread#6" os_prio=0 cpu=28.39ms elapsed=2.54s tid=0x0000ffff68009000 nid=0xcd743 runnable  
+
+"GC Thread#7" os_prio=0 cpu=47.67ms elapsed=2.54s tid=0x0000ffff6800a800 nid=0xcd744 runnable  
+
+"G1 Main Marker" os_prio=0 cpu=4.28ms elapsed=5.85s tid=0x0000ffffa8051800 nid=0xcd72b runnable  
+
+"G1 Conc#0" os_prio=0 cpu=52.95ms elapsed=5.85s tid=0x0000ffffa8053800 nid=0xcd72c runnable  
+
+"G1 Conc#1" os_prio=0 cpu=58.74ms elapsed=2.51s tid=0x0000ffff7c001000 nid=0xcd745 runnable  
+
+"G1 Refine#0" os_prio=0 cpu=0.77ms elapsed=5.82s tid=0x0000ffffa8b36800 nid=0xcd72d runnable  
+
+"G1 Young RemSet Sampling" os_prio=0 cpu=1.98ms elapsed=5.82s tid=0x0000ffffa8b38000 nid=0xcd72e runnable  
+"VM Periodic Task Thread" os_prio=0 cpu=3.16ms elapsed=5.60s tid=0x0000ffffa8c8b000 nid=0xcd738 waiting on condition  
+
+JNI global refs: 41, weak refs: 51
+
+Heap
+ garbage-first heap   total 4194304K, used 17103K [0x0000000700000000, 0x0000000800000000)
+  region size 2048K, 10 young (20480K), 7 survivors (14336K)
+ Metaspace       used 35005K, capacity 36333K, committed 36688K, reserved 1081344K
+  class space    used 3997K, capacity 4579K, committed 4732K, reserved 1048576K
+
+[5.923s][warning][gc] GC locker is held; pre-dump GC was skipped
+Written 0.00GB of 2GB
+Written 0.00GB of 2GB
+Written 0.02GB of 2GB
+Written 0.13GB of 2GB
+Written 0.26GB of 2GB
+Written 0.38GB of 2GB
+Written 0.51GB of 2GB
+Written 0.57GB of 2GB
+Written 0.64GB of 2GB
+Written 0.77GB of 2GB
+Written 0.89GB of 2GB
+Written 1.00GB of 2GB
+Written 1.09GB of 2GB
+Written 1.15GB of 2GB
+Written 1.28GB of 2GB
+Written 1.41GB of 2GB
+Written 1.54GB of 2GB
+Written 1.65GB of 2GB
+Written 1.76GB of 2GB
+Written 1.87GB of 2GB
+Written 1.97GB of 2GB
+Finished writing 2.16GB
