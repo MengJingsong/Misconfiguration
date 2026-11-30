@@ -1,0 +1,83 @@
+ulimit -n 100000
++ [1796006396284] mkdir -p /mydata/jingsong-cass-s4/o173/c/probe-src /mydata/jingsong-cass-s4/o173/c/hp
+  rc=0
++ [1796006396289] cp -a /mydata/jingsong-cass-s4/o173/u/src /mydata/jingsong-cass-s4/o173/c/src
+  rc=0
++ [1796006401431] rsync -a /mydata/jingsong-cass-s4/o173/c/src/ /mydata/jingsong-cass-s4/o173/c/src-patched/
+  rc=0
++ [1796006408355] cp /mydata/jingsong-cass-s4/o173/c/src-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar /mydata/jingsong-cass-s4/o173/c/stock-jar.bak
+  rc=0
++ [1796006408395] (cd /mydata/jingsong-cass-s4/o173/u/patched && jar uf /mydata/jingsong-cass-s4/o173/c/src-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar org/apache/cassandra/io/util/DataOutputBuffer*.class)
+  rc=0
++ [1796006411520] javap -cp /mydata/jingsong-cass-s4/o173/c/src/build/apache-cassandra-5.0.9-SNAPSHOT.jar -constants -p org.apache.cassandra.io.util.DataOutputBuffer | grep MAX_ARRAY_SIZE
+  static final int MAX_ARRAY_SIZE = 2147483639;
+  rc=0
++ [1796006412639] javap -cp /mydata/jingsong-cass-s4/o173/c/src-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar -constants -p org.apache.cassandra.io.util.DataOutputBuffer | grep MAX_ARRAY_SIZE
+  static final int MAX_ARRAY_SIZE = 268435448;
+  rc=0
++ [1796006413756] cp /mydata/jingsong-cass-s4/o173/harness/JfrDob.java /mydata/jingsong-cass-s4/o173/c/probe-src/ && cp /mydata/jingsong-cass-s4/o173/harness/load.py /mydata/jingsong-cass-s4/o173/harness/read.py /mydata/jingsong-cass-s4/o173/c/ && javac -d /mydata/jingsong-cass-s4/o173/c/hp /mydata/jingsong-cass-s4/o173/harness/HeapPoll.java
+  rc=0
++ [1796006415609] sed -i -e "s/^cluster_name: 'Test Cluster'/cluster_name: dobcap/" -e 's/^read_request_timeout: 5000ms/read_request_timeout: 600000ms/' /mydata/jingsong-cass-s4/o173/c/src/conf/cassandra.yaml
+  rc=0
++ [1796006415621] grep -nE '^(cluster_name|read_request_timeout|data_file_directories|commitlog_directory|saved_caches_directory|hints_directory|commitlog_total_space|native_transport_timeout):' /mydata/jingsong-cass-s4/o173/c/src/conf/cassandra.yaml
+26:cluster_name: dobcap
+1322:read_request_timeout: 600000ms
+2487:data_file_directories: [ /mydata/jingsong-cass-s4/o173/c/data-stock ]
+2488:commitlog_directory: /mydata/jingsong-cass-s4/o173/c/cl-stock
+2489:saved_caches_directory: /mydata/jingsong-cass-s4/o173/c/caches-stock
+2490:hints_directory: /mydata/jingsong-cass-s4/o173/c/hints-stock
+2491:commitlog_total_space: 2048MiB
+2492:native_transport_timeout: 600s
+  rc=0
++ [1796006415629] sed -i -e "s/^cluster_name: 'Test Cluster'/cluster_name: dobcap/" -e 's/^read_request_timeout: 5000ms/read_request_timeout: 600000ms/' /mydata/jingsong-cass-s4/o173/c/src-patched/conf/cassandra.yaml
+  rc=0
++ [1796006415640] grep -nE '^(cluster_name|read_request_timeout|data_file_directories|commitlog_directory|saved_caches_directory|hints_directory|commitlog_total_space|native_transport_timeout):' /mydata/jingsong-cass-s4/o173/c/src-patched/conf/cassandra.yaml
+26:cluster_name: dobcap
+1322:read_request_timeout: 600000ms
+2487:data_file_directories: [ /mydata/jingsong-cass-s4/o173/c/data-patched ]
+2488:commitlog_directory: /mydata/jingsong-cass-s4/o173/c/cl-patched
+2489:saved_caches_directory: /mydata/jingsong-cass-s4/o173/c/caches-patched
+2490:hints_directory: /mydata/jingsong-cass-s4/o173/c/hints-patched
+2491:commitlog_total_space: 2048MiB
+2492:native_transport_timeout: 600s
+  rc=0
+PREP_DONE
+ulimit -n 100000
++ [1796006415654] ps -eo cmd | grep '[C]assandraDaemon' && { echo STOP: a CassandraDaemon already runs; exit 1; } || true
+  rc=0
++ [1796006415677] ss -ltn | grep -E ':(7000|7199|9042) ' && { echo STOP: port busy; exit 1; } || true
+  rc=0
++ [1796006415695] /mydata/jingsong-cass-s4/o173/c/src/bin/cassandra -p /mydata/jingsong-cass-s4/o173/c/node.pid > /mydata/jingsong-cass-s4/o173/c/start-src.log 2>&1
+  rc=0
+PID=571758
++ [1796006473468] /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool status | grep '^UN'; /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool statusbinary
+UN  127.0.0.1  114.73 KiB  16      100.0%            22f17968-7655-4c68-9963-ea19be261fda  rack1
+running
+  rc=0
++ [1796006480770] ps -o args= -p 571758 | tr ' ' '\n' | grep -E '^-Xm[sx]|PerfDisable|stackdepth|Xlog'
+-XX:+PerfDisableSharedMem
+-Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-cass-s4/o173/c/src/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760
+-Xms12G
+-Xmx12G
+-Xlog:gc*:file=/mydata/jingsong-cass-s4/o173/c/gc-src.log
+-XX:FlightRecorderOptions=stackdepth=128
+  rc=0
++ [1796006480794] timeout 3 java -cp /mydata/jingsong-cass-s4/o173/c/hp HeapPoll 500 | head -3
+1796006481782 654311424
+1796006482302 654311424
+1796006482808 654311424
+  rc=0
+===== stock N=1000 =====
++ [1796006483815] python3 /mydata/jingsong-cass-s4/o173/c/load.py 1000 2>&1 | tail -2 && /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool flush dobcap
+loaded 1000
+  rc=0
++ [1796006551514] du -sb /mydata/jingsong-cass-s4/o173/c/data-stock/dobcap* | tail -1
+1048697938	/mydata/jingsong-cass-s4/o173/c/data-stock/dobcap
+  rc=0
++ [1796006551526] jcmd 571758 JFR.start name=dob settings=profile
+571758:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 571758 JFR.dump name=dob filename=FILEPATH to copy recording data to file.
+  rc=0
++ [1796006556242] timeout 1500 python3 /mydata/jingsong-cass-s4/o173/c/read.py 2>&1 | tail -3 | tee /mydata/jingsong-cass-s4/o173/c/read-src-1000.log

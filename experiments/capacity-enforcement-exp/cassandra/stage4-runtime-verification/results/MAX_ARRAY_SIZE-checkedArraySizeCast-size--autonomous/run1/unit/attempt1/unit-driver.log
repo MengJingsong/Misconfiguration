@@ -1,0 +1,246 @@
++ [1796005604750] mkdir -p /mydata/jingsong-cass-s4/o173/u/probe-src/org/apache/cassandra/io/util /mydata/jingsong-cass-s4/o173/u/probe /mydata/jingsong-cass-s4/o173/u/patch-src/org/apache/cassandra/io/util /mydata/jingsong-cass-s4/o173/u/patched
+  rc=0
++ [1796005604756] cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o173/u/src
+  rc=0
++ [1796005609749] cd /mydata/jingsong-cass-s4/o173/u/src && ant jar </dev/null > /mydata/jingsong-cass-s4/o173/u/ant-jar.log 2>&1; tail -3 /mydata/jingsong-cass-s4/o173/u/ant-jar.log
+
+BUILD SUCCESSFUL
+Total time: 33 seconds
+  rc=0
+JOPTS=--add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED 
++ [1796005644012] cp /mydata/jingsong-cass-s4/o173/harness/org/apache/cassandra/io/util/DobCapProbe.java /mydata/jingsong-cass-s4/o173/u/probe-src/org/apache/cassandra/io/util/ && cp /mydata/jingsong-cass-s4/o173/harness/JfrDob.java /mydata/jingsong-cass-s4/o173/u/probe-src/
+  rc=0
++ [1796005644021] javac -cp "/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" -d /mydata/jingsong-cass-s4/o173/u/probe /mydata/jingsong-cass-s4/o173/u/probe-src/org/apache/cassandra/io/util/DobCapProbe.java
+  rc=0
++ [1796005647227] cp /mydata/jingsong-cass-s4/o173/u/src/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java /mydata/jingsong-cass-s4/o173/u/patch-src/org/apache/cassandra/io/util/
+  rc=0
++ [1796005647232] sed -i 's/Integer.MAX_VALUE - 8;/256 * 1024 * 1024 - 8;/' /mydata/jingsong-cass-s4/o173/u/patch-src/org/apache/cassandra/io/util/DataOutputBuffer.java
+  rc=0
++ [1796005647239] diff /mydata/jingsong-cass-s4/o173/u/src/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java /mydata/jingsong-cass-s4/o173/u/patch-src/org/apache/cassandra/io/util/DataOutputBuffer.java
+118c118
+<     static final int MAX_ARRAY_SIZE = Integer.MAX_VALUE - 8;
+---
+>     static final int MAX_ARRAY_SIZE = 256 * 1024 * 1024 - 8;
+  rc=1
++ [1796005647244] javac -cp "/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" -d /mydata/jingsong-cass-s4/o173/u/patched /mydata/jingsong-cass-s4/o173/u/patch-src/org/apache/cassandra/io/util/DataOutputBuffer.java
+  rc=0
++ [1796005650562] ls /mydata/jingsong-cass-s4/o173/u/patched/org/apache/cassandra/io/util/
+DataOutputBuffer$1$1.class
+DataOutputBuffer$1.class
+DataOutputBuffer$AllocationType.class
+DataOutputBuffer$GrowingChannel.class
+DataOutputBuffer.class
+  rc=0
++ [1796005650568] javap -cp /mydata/jingsong-cass-s4/o173/u/patched -constants -p org.apache.cassandra.io.util.DataOutputBuffer | grep MAX_ARRAY_SIZE
+  static final int MAX_ARRAY_SIZE = 268435448;
+  rc=0
++ [1796005651355] cp /mydata/jingsong-cass-s4/o173/harness/org/apache/cassandra/io/util/JfrKnownAnswer.java /mydata/jingsong-cass-s4/o173/u/probe-src/org/apache/cassandra/io/util/ && mkdir -p /mydata/jingsong-cass-s4/o173/u/check && javac -cp "/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" -d /mydata/jingsong-cass-s4/o173/u/check /mydata/jingsong-cass-s4/o173/u/probe-src/org/apache/cassandra/io/util/JfrKnownAnswer.java
+  rc=0
++ [1796005654204] java -Xmx1g --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED  -XX:StartFlightRecording=settings=profile,filename=/mydata/jingsong-cass-s4/o173/u/check.jfr -cp "/mydata/jingsong-cass-s4/o173/u/check:/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" org.apache.cassandra.io.util.JfrKnownAnswer > /mydata/jingsong-cass-s4/o173/u/check.log 2>&1; grep -v '^\[' /mydata/jingsong-cass-s4/o173/u/check.log | tail -3
+19:27:36.256 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.initialSize: 1024
+19:27:36.256 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.maxSize: 4096
+KNOWN_FINAL_CAPACITY=16777216
+  rc=0
++ [1796005656447] java /mydata/jingsong-cass-s4/o173/u/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/u/check.jfr | tail -4 | tee -a /mydata/jingsong-cass-s4/o173/u/check.log
+2026-11-30T02:27:36.305647227Z main 4194320
+2026-11-30T02:27:36.311119414Z main 8388624
+2026-11-30T02:27:36.321981768Z main 16777232
+DOB_GROWTH_ALLOCS=7 MAX_ALLOCATION_SIZE=16777232
+  rc=0
++ [1796005658719] java -Xms10g -Xmx10g -XX:+UseG1GC -XX:MaxDirectMemorySize=6g --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED  -XX:StartFlightRecording=settings=profile,filename=/mydata/jingsong-cass-s4/o173/u/u1.jfr -cp "/mydata/jingsong-cass-s4/o173/u/probe:/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" org.apache.cassandra.io.util.DobCapProbe heap > /mydata/jingsong-cass-s4/o173/u/u1.log 2>&1; cat /mydata/jingsong-cass-s4/o173/u/u1.log
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 567159 JFR.dump name=1 to copy recording data to file.
+19:27:41.183 [main] INFO org.apache.cassandra.config.DatabaseDescriptor -- Supported sstable formats are: big -> org.apache.cassandra.io.sstable.format.big.BigFormat with singleton components: [Data.db, Index.db, Statistics.db, CompressionInfo.db, Filter.db, Summary.db, Digest.crc32, CRC.db, TOC.txt], bti -> org.apache.cassandra.io.sstable.format.bti.BtiFormat with singleton components: [Data.db, Partitions.db, Rows.db, Statistics.db, CompressionInfo.db, Filter.db, Digest.crc32, CRC.db, TOC.txt]
+19:27:41.215 [main] DEBUG io.netty.util.internal.logging.InternalLoggerFactory -- Using SLF4J as the default logging framework
+19:27:41.216 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.initialSize: 1024
+19:27:41.216 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.maxSize: 4096
+MAX_ARRAY_SIZE=2147483639 DOUBLING_THRESHOLD_MB=64
+L131 direct: IAE as expected
+GROW cap=128 written=0 direct=0
+GROW cap=256 written=129 direct=0
+GROW cap=512 written=257 direct=0
+GROW cap=1024 written=513 direct=0
+GROW cap=2048 written=1025 direct=0
+GROW cap=4096 written=2049 direct=0
+GROW cap=8192 written=4097 direct=0
+GROW cap=16384 written=8193 direct=0
+GROW cap=32768 written=16385 direct=0
+GROW cap=65536 written=32769 direct=0
+GROW cap=131072 written=65537 direct=0
+GROW cap=262144 written=131073 direct=0
+GROW cap=524288 written=262145 direct=0
+GROW cap=1048576 written=524289 direct=0
+GROW cap=2097152 written=1048577 direct=0
+GROW cap=4194304 written=2097153 direct=0
+GROW cap=8388608 written=4194305 direct=0
+GROW cap=16777216 written=8388609 direct=0
+GROW cap=33554432 written=16777217 direct=0
+GROW cap=67108864 written=33554433 direct=0
+GROW cap=134217728 written=67108865 direct=0
+GROW cap=201326592 written=134217729 direct=0
+GROW cap=301989888 written=201326593 direct=0
+GROW cap=452984832 written=301989889 direct=0
+GROW cap=679477248 written=452984833 direct=0
+GROW cap=1019215872 written=679477249 direct=0
+GROW cap=1528823808 written=1019215873 direct=0
+GROW cap=2147483639 written=1528823809 direct=0
+END outcome=BOE at org.apache.cassandra.io.util.DataOutputBuffer.validateReallocation(DataOutputBuffer.java:153) written=2147483639 finalCap=2147483639 heapDelta=2151672928 directDelta=0 allocs=[128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 201326592, 301989888, 452984832, 679477248, 1019215872, 1528823808, 2147483639]
+AFTER_CLOSE cap=2147483639 directDelta=0
+  rc=0
++ [1796005693351] java /mydata/jingsong-cass-s4/o173/u/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/u/u1.jfr | tail -3 | tee -a /mydata/jingsong-cass-s4/o173/u/u1.log
+2026-11-30T02:27:56.615904070Z main 1528823824
+2026-11-30T02:28:04.186690248Z main 2147483656
+DOB_GROWTH_ALLOCS=15 MAX_ALLOCATION_SIZE=2147483656
+  rc=0
++ [1796005695926] java -Xms10g -Xmx10g -XX:+UseG1GC -XX:MaxDirectMemorySize=6g --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED  -cp "/mydata/jingsong-cass-s4/o173/u/probe:/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" org.apache.cassandra.io.util.DobCapProbe direct > /mydata/jingsong-cass-s4/o173/u/u2.log 2>&1; cat /mydata/jingsong-cass-s4/o173/u/u2.log
+19:28:17.301 [main] INFO org.apache.cassandra.config.DatabaseDescriptor -- Supported sstable formats are: big -> org.apache.cassandra.io.sstable.format.big.BigFormat with singleton components: [Data.db, Index.db, Statistics.db, CompressionInfo.db, Filter.db, Summary.db, Digest.crc32, CRC.db, TOC.txt], bti -> org.apache.cassandra.io.sstable.format.bti.BtiFormat with singleton components: [Data.db, Partitions.db, Rows.db, Statistics.db, CompressionInfo.db, Filter.db, Digest.crc32, CRC.db, TOC.txt]
+19:28:17.335 [main] DEBUG io.netty.util.internal.logging.InternalLoggerFactory -- Using SLF4J as the default logging framework
+19:28:17.336 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.initialSize: 1024
+19:28:17.336 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.maxSize: 4096
+MAX_ARRAY_SIZE=2147483639 DOUBLING_THRESHOLD_MB=64
+L131 direct: IAE as expected
+GROW cap=128 written=0 direct=128
+GROW cap=256 written=129 direct=256
+GROW cap=512 written=257 direct=512
+GROW cap=1024 written=513 direct=1024
+GROW cap=2048 written=1025 direct=2048
+GROW cap=4096 written=2049 direct=4096
+GROW cap=8192 written=4097 direct=8192
+GROW cap=16384 written=8193 direct=16384
+GROW cap=32768 written=16385 direct=32768
+GROW cap=65536 written=32769 direct=65536
+GROW cap=131072 written=65537 direct=131072
+GROW cap=262144 written=131073 direct=262144
+GROW cap=524288 written=262145 direct=524288
+GROW cap=1048576 written=524289 direct=1048576
+GROW cap=2097152 written=1048577 direct=2097152
+GROW cap=4194304 written=2097153 direct=4194304
+GROW cap=8388608 written=4194305 direct=8388608
+GROW cap=16777216 written=8388609 direct=16777216
+GROW cap=33554432 written=16777217 direct=33554432
+GROW cap=67108864 written=33554433 direct=67108864
+GROW cap=134217728 written=67108865 direct=134217728
+GROW cap=201326592 written=134217729 direct=201326592
+GROW cap=301989888 written=201326593 direct=301989888
+GROW cap=452984832 written=301989889 direct=452984832
+GROW cap=679477248 written=452984833 direct=679477248
+GROW cap=1019215872 written=679477249 direct=1019215872
+GROW cap=1528823808 written=1019215873 direct=1528823808
+GROW cap=2147483639 written=1528823809 direct=2147483639
+END outcome=BOE at org.apache.cassandra.io.util.DataOutputBuffer.validateReallocation(DataOutputBuffer.java:153) written=2147483639 finalCap=2147483639 heapDelta=13656 directDelta=2147483639 allocs=[]
+AFTER_CLOSE cap=128 directDelta=128
+  rc=0
++ [1796005729381] java -Xms10g -Xmx10g -XX:+UseG1GC -XX:MaxDirectMemorySize=6g --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED  -Dcassandra.DOB_DOUBLING_THRESHOLD_MB=4096 -cp "/mydata/jingsong-cass-s4/o173/u/probe:/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" org.apache.cassandra.io.util.DobCapProbe heap > /mydata/jingsong-cass-s4/o173/u/u3.log 2>&1; cat /mydata/jingsong-cass-s4/o173/u/u3.log
+19:28:50.799 [main] INFO org.apache.cassandra.config.DatabaseDescriptor -- Supported sstable formats are: big -> org.apache.cassandra.io.sstable.format.big.BigFormat with singleton components: [Data.db, Index.db, Statistics.db, CompressionInfo.db, Filter.db, Summary.db, Digest.crc32, CRC.db, TOC.txt], bti -> org.apache.cassandra.io.sstable.format.bti.BtiFormat with singleton components: [Data.db, Partitions.db, Rows.db, Statistics.db, CompressionInfo.db, Filter.db, Digest.crc32, CRC.db, TOC.txt]
+19:28:50.834 [main] DEBUG io.netty.util.internal.logging.InternalLoggerFactory -- Using SLF4J as the default logging framework
+19:28:50.835 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.initialSize: 1024
+19:28:50.836 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.maxSize: 4096
+MAX_ARRAY_SIZE=2147483639 DOUBLING_THRESHOLD_MB=4096
+L131 direct: IAE as expected
+GROW cap=128 written=0 direct=0
+GROW cap=256 written=129 direct=0
+GROW cap=512 written=257 direct=0
+GROW cap=1024 written=513 direct=0
+GROW cap=2048 written=1025 direct=0
+GROW cap=4096 written=2049 direct=0
+GROW cap=8192 written=4097 direct=0
+GROW cap=16384 written=8193 direct=0
+GROW cap=32768 written=16385 direct=0
+GROW cap=65536 written=32769 direct=0
+GROW cap=131072 written=65537 direct=0
+GROW cap=262144 written=131073 direct=0
+GROW cap=524288 written=262145 direct=0
+GROW cap=1048576 written=524289 direct=0
+GROW cap=2097152 written=1048577 direct=0
+GROW cap=4194304 written=2097153 direct=0
+GROW cap=8388608 written=4194305 direct=0
+GROW cap=16777216 written=8388609 direct=0
+GROW cap=33554432 written=16777217 direct=0
+GROW cap=67108864 written=33554433 direct=0
+GROW cap=134217728 written=67108865 direct=0
+GROW cap=268435456 written=134217729 direct=0
+GROW cap=536870912 written=268435457 direct=0
+GROW cap=1073741824 written=536870913 direct=0
+GROW cap=2147483639 written=1073741825 direct=0
+END outcome=BOE at org.apache.cassandra.io.util.DataOutputBuffer.validateReallocation(DataOutputBuffer.java:153) written=2147483639 finalCap=2147483639 heapDelta=2151690200 directDelta=0 allocs=[128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 268435456, 536870912, 1073741824, 2147483639]
+AFTER_CLOSE cap=2147483639 directDelta=0
+  rc=0
++ [1796005760550] java -Xms10g -Xmx10g -XX:+UseG1GC -XX:MaxDirectMemorySize=6g --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED  -XX:StartFlightRecording=settings=profile,filename=/mydata/jingsong-cass-s4/o173/u/u4.jfr -cp "/mydata/jingsong-cass-s4/o173/u/patched:/mydata/jingsong-cass-s4/o173/u/probe:/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" org.apache.cassandra.io.util.DobCapProbe heap > /mydata/jingsong-cass-s4/o173/u/u4.log 2>&1; cat /mydata/jingsong-cass-s4/o173/u/u4.log
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 567301 JFR.dump name=1 to copy recording data to file.
+19:29:22.980 [main] INFO org.apache.cassandra.config.DatabaseDescriptor -- Supported sstable formats are: big -> org.apache.cassandra.io.sstable.format.big.BigFormat with singleton components: [Data.db, Index.db, Statistics.db, CompressionInfo.db, Filter.db, Summary.db, Digest.crc32, CRC.db, TOC.txt], bti -> org.apache.cassandra.io.sstable.format.bti.BtiFormat with singleton components: [Data.db, Partitions.db, Rows.db, Statistics.db, CompressionInfo.db, Filter.db, Digest.crc32, CRC.db, TOC.txt]
+19:29:23.011 [main] DEBUG io.netty.util.internal.logging.InternalLoggerFactory -- Using SLF4J as the default logging framework
+19:29:23.012 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.initialSize: 1024
+19:29:23.012 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.maxSize: 4096
+MAX_ARRAY_SIZE=2147483639 DOUBLING_THRESHOLD_MB=64
+L131 direct: IAE as expected
+GROW cap=128 written=0 direct=0
+GROW cap=256 written=129 direct=0
+GROW cap=512 written=257 direct=0
+GROW cap=1024 written=513 direct=0
+GROW cap=2048 written=1025 direct=0
+GROW cap=4096 written=2049 direct=0
+GROW cap=8192 written=4097 direct=0
+GROW cap=16384 written=8193 direct=0
+GROW cap=32768 written=16385 direct=0
+GROW cap=65536 written=32769 direct=0
+GROW cap=131072 written=65537 direct=0
+GROW cap=262144 written=131073 direct=0
+GROW cap=524288 written=262145 direct=0
+GROW cap=1048576 written=524289 direct=0
+GROW cap=2097152 written=1048577 direct=0
+GROW cap=4194304 written=2097153 direct=0
+GROW cap=8388608 written=4194305 direct=0
+GROW cap=16777216 written=8388609 direct=0
+GROW cap=33554432 written=16777217 direct=0
+GROW cap=67108864 written=33554433 direct=0
+GROW cap=134217728 written=67108865 direct=0
+GROW cap=201326592 written=134217729 direct=0
+GROW cap=268435448 written=201326593 direct=0
+END outcome=BOE at org.apache.cassandra.io.util.DataOutputBuffer.validateReallocation(DataOutputBuffer.java:153) written=268435448 finalCap=268435448 heapDelta=272627440 directDelta=0 allocs=[128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216, 33554432, 67108864, 134217728, 201326592, 268435448]
+AFTER_CLOSE cap=268435448 directDelta=0
+  rc=0
++ [1796005767340] java /mydata/jingsong-cass-s4/o173/u/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/u/u4.jfr | tail -3 | tee -a /mydata/jingsong-cass-s4/o173/u/u4.log
+2026-11-30T02:29:25.215571594Z main 201326608
+2026-11-30T02:29:26.207490950Z main 268435464
+DOB_GROWTH_ALLOCS=10 MAX_ALLOCATION_SIZE=268435464
+  rc=0
++ [1796005769896] java -Xms10g -Xmx10g -XX:+UseG1GC -XX:MaxDirectMemorySize=6g --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED  -cp "/mydata/jingsong-cass-s4/o173/u/patched:/mydata/jingsong-cass-s4/o173/u/probe:/mydata/jingsong-cass-s4/o173/u/src/build/classes/main:/mydata/jingsong-cass-s4/o173/u/src/lib/*" org.apache.cassandra.io.util.DobCapProbe direct > /mydata/jingsong-cass-s4/o173/u/u5.log 2>&1; cat /mydata/jingsong-cass-s4/o173/u/u5.log
+19:29:31.362 [main] INFO org.apache.cassandra.config.DatabaseDescriptor -- Supported sstable formats are: big -> org.apache.cassandra.io.sstable.format.big.BigFormat with singleton components: [Data.db, Index.db, Statistics.db, CompressionInfo.db, Filter.db, Summary.db, Digest.crc32, CRC.db, TOC.txt], bti -> org.apache.cassandra.io.sstable.format.bti.BtiFormat with singleton components: [Data.db, Partitions.db, Rows.db, Statistics.db, CompressionInfo.db, Filter.db, Digest.crc32, CRC.db, TOC.txt]
+19:29:31.398 [main] DEBUG io.netty.util.internal.logging.InternalLoggerFactory -- Using SLF4J as the default logging framework
+19:29:31.399 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.initialSize: 1024
+19:29:31.400 [main] DEBUG io.netty.util.internal.InternalThreadLocalMap -- -Dio.netty.threadLocalMap.stringBuilder.maxSize: 4096
+MAX_ARRAY_SIZE=2147483639 DOUBLING_THRESHOLD_MB=64
+L131 direct: IAE as expected
+GROW cap=128 written=0 direct=128
+GROW cap=256 written=129 direct=256
+GROW cap=512 written=257 direct=512
+GROW cap=1024 written=513 direct=1024
+GROW cap=2048 written=1025 direct=2048
+GROW cap=4096 written=2049 direct=4096
+GROW cap=8192 written=4097 direct=8192
+GROW cap=16384 written=8193 direct=16384
+GROW cap=32768 written=16385 direct=32768
+GROW cap=65536 written=32769 direct=65536
+GROW cap=131072 written=65537 direct=131072
+GROW cap=262144 written=131073 direct=262144
+GROW cap=524288 written=262145 direct=524288
+GROW cap=1048576 written=524289 direct=1048576
+GROW cap=2097152 written=1048577 direct=2097152
+GROW cap=4194304 written=2097153 direct=4194304
+GROW cap=8388608 written=4194305 direct=8388608
+GROW cap=16777216 written=8388609 direct=16777216
+GROW cap=33554432 written=16777217 direct=33554432
+GROW cap=67108864 written=33554433 direct=67108864
+GROW cap=134217728 written=67108865 direct=134217728
+GROW cap=201326592 written=134217729 direct=201326592
+GROW cap=268435448 written=201326593 direct=268435448
+END outcome=BOE at org.apache.cassandra.io.util.DataOutputBuffer.validateReallocation(DataOutputBuffer.java:153) written=268435448 finalCap=268435448 heapDelta=12952 directDelta=268435448 allocs=[]
+AFTER_CLOSE cap=128 directDelta=128
+  rc=0
++ [1796005775566] pgrep -f DobCapProbe || echo 'no probe JVM left'
+no probe JVM left
+  rc=0
+UNIT_DONE 1796005775584

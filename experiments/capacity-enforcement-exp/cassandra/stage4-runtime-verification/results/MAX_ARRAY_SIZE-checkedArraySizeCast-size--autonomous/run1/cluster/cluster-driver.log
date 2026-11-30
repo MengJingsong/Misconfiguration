@@ -1,0 +1,340 @@
+ulimit -n 100000
++ [1796008017185] mkdir -p /mydata/jingsong-cass-s4/o173/c/probe-src /mydata/jingsong-cass-s4/o173/c/hp
+  rc=0
++ [1796008017191] cp -a /mydata/jingsong-cass-s4/o173/u/src /mydata/jingsong-cass-s4/o173/c/src
+  rc=0
++ [1796008022224] rsync -a /mydata/jingsong-cass-s4/o173/c/src/ /mydata/jingsong-cass-s4/o173/c/src-patched/
+  rc=0
++ [1796008029191] cp /mydata/jingsong-cass-s4/o173/c/src-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar /mydata/jingsong-cass-s4/o173/c/stock-jar.bak
+  rc=0
++ [1796008029230] (cd /mydata/jingsong-cass-s4/o173/u/patched && jar uf /mydata/jingsong-cass-s4/o173/c/src-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar org/apache/cassandra/io/util/DataOutputBuffer*.class)
+  rc=0
++ [1796008032306] javap -cp /mydata/jingsong-cass-s4/o173/c/src/build/apache-cassandra-5.0.9-SNAPSHOT.jar -constants -p org.apache.cassandra.io.util.DataOutputBuffer | grep MAX_ARRAY_SIZE
+  static final int MAX_ARRAY_SIZE = 2147483639;
+  rc=0
++ [1796008033469] javap -cp /mydata/jingsong-cass-s4/o173/c/src-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar -constants -p org.apache.cassandra.io.util.DataOutputBuffer | grep MAX_ARRAY_SIZE
+  static final int MAX_ARRAY_SIZE = 268435448;
+  rc=0
++ [1796008034637] cp /mydata/jingsong-cass-s4/o173/harness/JfrDob.java /mydata/jingsong-cass-s4/o173/c/probe-src/ && cp /mydata/jingsong-cass-s4/o173/harness/load.py /mydata/jingsong-cass-s4/o173/harness/read.py /mydata/jingsong-cass-s4/o173/c/ && javac -d /mydata/jingsong-cass-s4/o173/c/hp /mydata/jingsong-cass-s4/o173/harness/HeapPoll.java
+  rc=0
++ [1796008036513] sed -i -e "s/^cluster_name: 'Test Cluster'/cluster_name: dobcap/" -e 's/^read_request_timeout: 5000ms/read_request_timeout: 600000ms/' /mydata/jingsong-cass-s4/o173/c/src/conf/cassandra.yaml
+  rc=0
++ [1796008036525] grep -nE '^(cluster_name|read_request_timeout|data_file_directories|commitlog_directory|saved_caches_directory|hints_directory|commitlog_total_space|native_transport_timeout):' /mydata/jingsong-cass-s4/o173/c/src/conf/cassandra.yaml
+26:cluster_name: dobcap
+1322:read_request_timeout: 600000ms
+2487:data_file_directories: [ /mydata/jingsong-cass-s4/o173/c/data-stock ]
+2488:commitlog_directory: /mydata/jingsong-cass-s4/o173/c/cl-stock
+2489:saved_caches_directory: /mydata/jingsong-cass-s4/o173/c/caches-stock
+2490:hints_directory: /mydata/jingsong-cass-s4/o173/c/hints-stock
+2491:commitlog_total_space: 2048MiB
+2492:native_transport_timeout: 600s
+  rc=0
++ [1796008036533] sed -i -e "s/^cluster_name: 'Test Cluster'/cluster_name: dobcap/" -e 's/^read_request_timeout: 5000ms/read_request_timeout: 600000ms/' /mydata/jingsong-cass-s4/o173/c/src-patched/conf/cassandra.yaml
+  rc=0
++ [1796008036544] grep -nE '^(cluster_name|read_request_timeout|data_file_directories|commitlog_directory|saved_caches_directory|hints_directory|commitlog_total_space|native_transport_timeout):' /mydata/jingsong-cass-s4/o173/c/src-patched/conf/cassandra.yaml
+26:cluster_name: dobcap
+1322:read_request_timeout: 600000ms
+2487:data_file_directories: [ /mydata/jingsong-cass-s4/o173/c/data-patched ]
+2488:commitlog_directory: /mydata/jingsong-cass-s4/o173/c/cl-patched
+2489:saved_caches_directory: /mydata/jingsong-cass-s4/o173/c/caches-patched
+2490:hints_directory: /mydata/jingsong-cass-s4/o173/c/hints-patched
+2491:commitlog_total_space: 2048MiB
+2492:native_transport_timeout: 600s
+  rc=0
+PREP_DONE
+ulimit -n 100000
++ [1796008036559] ps -eo cmd | grep '[C]assandraDaemon' && { echo STOP: a CassandraDaemon already runs; exit 1; } || true
+  rc=0
++ [1796008036582] ss -ltn | grep -E ':(7000|7199|9042) ' && { echo STOP: port busy; exit 1; } || true
+  rc=0
++ [1796008036600] /mydata/jingsong-cass-s4/o173/c/src/bin/cassandra -p /mydata/jingsong-cass-s4/o173/c/node.pid > /mydata/jingsong-cass-s4/o173/c/start-src.log 2>&1
+  rc=0
+PID=579110
++ [1796008094472] /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool status | grep '^UN'; /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool statusbinary
+UN  127.0.0.1  114.73 KiB  16      100.0%            c1922335-65ad-4f14-a91b-766c7bde3bca  rack1
+running
+  rc=0
++ [1796008101770] ps -o args= -p 579110 | tr ' ' '\n' | grep -E '^-Xm[sx]|PerfDisable|stackdepth|Xlog'
+-XX:+PerfDisableSharedMem
+-Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-cass-s4/o173/c/src/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760
+-Xms12G
+-Xmx12G
+-Xlog:gc*:file=/mydata/jingsong-cass-s4/o173/c/gc-src.log
+-XX:FlightRecorderOptions=stackdepth=128
+  rc=0
++ [1796008101794] timeout 3 java -cp /mydata/jingsong-cass-s4/o173/c/hp HeapPoll 500 | head -3
+1796008102747 704643072
+1796008103266 704643072
+1796008103771 704643072
+  rc=0
+===== stock N=1000 =====
++ [1796008104816] python3 /mydata/jingsong-cass-s4/o173/c/load.py 1000 2>&1 | tail -2 && /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool flush dobcap
+loaded 1000
+  rc=0
++ [1796008171663] du -sb /mydata/jingsong-cass-s4/o173/c/data-stock/dobcap* | tail -1
+1048697938	/mydata/jingsong-cass-s4/o173/c/data-stock/dobcap
+  rc=0
++ [1796008171675] jcmd 579110 JFR.start name=dob settings=profile
+579110:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 579110 JFR.dump name=dob filename=FILEPATH to copy recording data to file.
+  rc=0
++ [1796008176400] timeout 1500 python3 /mydata/jingsong-cass-s4/o173/c/read.py 2>&1 | tail -3 | tee /mydata/jingsong-cass-s4/o173/c/read-src-1000.log
+READ_OK rows=1000 bytes=1048576000 secs=9.1
+  rc=0
++ [1796008190404] jcmd 579110 JFR.dump name=dob filename=/mydata/jingsong-cass-s4/o173/c/c-src-1000.jfr && jcmd 579110 JFR.stop name=dob
+579110:
+Dumped recording "dob", 475.5 kB written to:
+
+/mydata/jingsong-cass-s4/o173/c/c-src-1000.jfr
+579110:
+Stopped recording "dob".
+  rc=0
++ [1796008191823] java /mydata/jingsong-cass-s4/o173/c/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/c/c-src-1000.jfr > /mydata/jingsong-cass-s4/o173/c/jfrdob-src-1000.txt; tail -3 /mydata/jingsong-cass-s4/o173/c/jfrdob-src-1000.txt | tee -a /mydata/jingsong-cass-s4/o173/c/read-src-1000.log
+2026-11-30T03:09:38.354945748Z ReadStage-2 339748040
+2026-11-30T03:09:38.576573729Z ReadStage-2 509622048
+DOB_GROWTH_ALLOCS=14 MAX_ALLOCATION_SIZE=1146649584
+  rc=0
+BOE_LINES_DELTA=0 IAE_LINES_DELTA=0
++ [1796008194619] awk 'NR>1{print $2}' /mydata/jingsong-cass-s4/o173/c/heap-src-1000.log | sort -n | sed -n '1p;$p' | tr '\n' ' '; echo; head -1 /mydata/jingsong-cass-s4/o173/c/heap-src-1000.log; wc -l < /mydata/jingsong-cass-s4/o173/c/heap-src-1000.log
+3221225472 8959614992 
+1796008174386 3221225472
+32
+  rc=0
+===== stock N=2600 =====
++ [1796008194634] python3 /mydata/jingsong-cass-s4/o173/c/load.py 2600 2>&1 | tail -2 && /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool flush dobcap
+loaded 2600
+  rc=0
++ [1796008349077] du -sb /mydata/jingsong-cass-s4/o173/c/data-stock/dobcap* | tail -1
+3775306567	/mydata/jingsong-cass-s4/o173/c/data-stock/dobcap
+  rc=0
++ [1796008349090] jcmd 579110 JFR.start name=dob settings=profile
+579110:
+Started recording 2. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 579110 JFR.dump name=dob filename=FILEPATH to copy recording data to file.
+  rc=0
++ [1796008352724] timeout 1500 python3 /mydata/jingsong-cass-s4/o173/c/read.py 2>&1 | tail -3 | tee /mydata/jingsong-cass-s4/o173/c/read-src-2600.log
+READ_FAIL ReadFailure: Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from localhost/127.0.0.1:7000" info={'consistency': 'LOCAL_ONE', 'required_responses': 1, 'received_responses': 0, 'failures': 1} secs=4.0
+  rc=0
++ [1796008360964] jcmd 579110 JFR.dump name=dob filename=/mydata/jingsong-cass-s4/o173/c/c-src-2600.jfr && jcmd 579110 JFR.stop name=dob
+579110:
+Dumped recording "dob", 441.6 kB written to:
+
+/mydata/jingsong-cass-s4/o173/c/c-src-2600.jfr
+579110:
+Stopped recording "dob".
+  rc=0
++ [1796008362310] java /mydata/jingsong-cass-s4/o173/c/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/c/c-src-2600.jfr > /mydata/jingsong-cass-s4/o173/c/jfrdob-src-2600.txt; tail -3 /mydata/jingsong-cass-s4/o173/c/jfrdob-src-2600.txt | tee -a /mydata/jingsong-cass-s4/o173/c/read-src-2600.log
+2026-11-30T03:12:34.789620762Z ReadStage-2 764433064
+2026-11-30T03:12:36.038062087Z ReadStage-2 1719974368
+DOB_GROWTH_ALLOCS=16 MAX_ALLOCATION_SIZE=2147483656
+  rc=0
+BOE_LINES_DELTA=1 IAE_LINES_DELTA=0
++ [1796008364930] awk 'NR>1{print $2}' /mydata/jingsong-cass-s4/o173/c/heap-src-2600.log | sort -n | sed -n '1p;$p' | tr '\n' ' '; echo; head -1 /mydata/jingsong-cass-s4/o173/c/heap-src-2600.log; wc -l < /mydata/jingsong-cass-s4/o173/c/heap-src-2600.log
+3045029424 9621698096 
+1796008350665 5641752904
+20
+  rc=0
+===== stock N=1800 =====
++ [1796008364944] python3 /mydata/jingsong-cass-s4/o173/c/load.py 1800 2>&1 | tail -2 && /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool flush dobcap
+loaded 1800
+  rc=0
++ [1796008476810] du -sb /mydata/jingsong-cass-s4/o173/c/data-stock/dobcap* | tail -1
+5662962487	/mydata/jingsong-cass-s4/o173/c/data-stock/dobcap
+  rc=0
++ [1796008476823] jcmd 579110 JFR.start name=dob settings=profile
+579110:
+Started recording 3. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 579110 JFR.dump name=dob filename=FILEPATH to copy recording data to file.
+  rc=0
++ [1796008480454] timeout 1500 python3 /mydata/jingsong-cass-s4/o173/c/read.py 2>&1 | tail -3 | tee /mydata/jingsong-cass-s4/o173/c/read-src-1800.log
+READ_OK rows=1800 bytes=1887436800 secs=16.5
+  rc=0
++ [1796008501769] jcmd 579110 JFR.dump name=dob filename=/mydata/jingsong-cass-s4/o173/c/c-src-1800.jfr && jcmd 579110 JFR.stop name=dob
+579110:
+Dumped recording "dob", 516.4 kB written to:
+
+/mydata/jingsong-cass-s4/o173/c/c-src-1800.jfr
+579110:
+Stopped recording "dob".
+  rc=0
++ [1796008503109] java /mydata/jingsong-cass-s4/o173/c/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/c/c-src-1800.jfr > /mydata/jingsong-cass-s4/o173/c/jfrdob-src-1800.txt; tail -3 /mydata/jingsong-cass-s4/o173/c/jfrdob-src-1800.txt | tee -a /mydata/jingsong-cass-s4/o173/c/read-src-1800.log
+2026-11-30T03:14:42.452575898Z ReadStage-2 764433064
+2026-11-30T03:14:43.564494867Z ReadStage-2 1719974368
+DOB_GROWTH_ALLOCS=14 MAX_ALLOCATION_SIZE=2147483656
+  rc=0
+BOE_LINES_DELTA=0 IAE_LINES_DELTA=0
++ [1796008505856] awk 'NR>1{print $2}' /mydata/jingsong-cass-s4/o173/c/heap-src-1800.log | sort -n | sed -n '1p;$p' | tr '\n' ' '; echo; head -1 /mydata/jingsong-cass-s4/o173/c/heap-src-1800.log; wc -l < /mydata/jingsong-cass-s4/o173/c/heap-src-1800.log
+4411359344 11250197680 
+1796008478424 4411359344
+46
+  rc=0
+===== stock N=400 =====
++ [1796008505871] python3 /mydata/jingsong-cass-s4/o173/c/load.py 400 2>&1 | tail -2 && /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool flush dobcap
+loaded 400
+  rc=0
++ [1796008543066] du -sb /mydata/jingsong-cass-s4/o173/c/data-stock/dobcap* | tail -1
+6082454634	/mydata/jingsong-cass-s4/o173/c/data-stock/dobcap
+  rc=0
++ [1796008543079] jcmd 579110 JFR.start name=dob settings=profile
+579110:
+Started recording 4. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 579110 JFR.dump name=dob filename=FILEPATH to copy recording data to file.
+  rc=0
++ [1796008546727] timeout 1500 python3 /mydata/jingsong-cass-s4/o173/c/read.py 2>&1 | tail -3 | tee /mydata/jingsong-cass-s4/o173/c/read-src-400.log
+READ_OK rows=400 bytes=419430400 secs=3.6
+  rc=0
++ [1796008554632] jcmd 579110 JFR.dump name=dob filename=/mydata/jingsong-cass-s4/o173/c/c-src-400.jfr && jcmd 579110 JFR.stop name=dob
+579110:
+Dumped recording "dob", 491.2 kB written to:
+
+/mydata/jingsong-cass-s4/o173/c/c-src-400.jfr
+579110:
+Stopped recording "dob".
+  rc=0
++ [1796008555926] java /mydata/jingsong-cass-s4/o173/c/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/c/c-src-400.jfr > /mydata/jingsong-cass-s4/o173/c/jfrdob-src-400.txt; tail -3 /mydata/jingsong-cass-s4/o173/c/jfrdob-src-400.txt | tee -a /mydata/jingsong-cass-s4/o173/c/read-src-400.log
+2026-11-30T03:15:47.883636155Z ReadStage-2 67110736
+2026-11-30T03:15:47.928829360Z ReadStage-2 100666096
+DOB_GROWTH_ALLOCS=12 MAX_ALLOCATION_SIZE=509622048
+  rc=0
+BOE_LINES_DELTA=0 IAE_LINES_DELTA=0
++ [1796008558566] awk 'NR>1{print $2}' /mydata/jingsong-cass-s4/o173/c/heap-src-400.log | sort -n | sed -n '1p;$p' | tr '\n' ' '; echo; head -1 /mydata/jingsong-cass-s4/o173/c/heap-src-400.log; wc -l < /mydata/jingsong-cass-s4/o173/c/heap-src-400.log
+10484711536 12340716720 
+1796008544655 11015316656
+20
+  rc=0
++ [1796008558580] grep -n 'BufferOverflowException' -B2 -A14 /mydata/jingsong-cass-s4/o173/c/src/logs/system.log | head -60 > /mydata/jingsong-cass-s4/o173/c/boe-src.txt; wc -l < /mydata/jingsong-cass-s4/o173/c/boe-src.txt
+17
+  rc=0
++ [1796008558588] grep -nE '^(ERROR|WARN)' /mydata/jingsong-cass-s4/o173/c/src/logs/system.log | cut -c1-300 | tail -40 > /mydata/jingsong-cass-s4/o173/c/errwarn-src.txt; wc -l < /mydata/jingsong-cass-s4/o173/c/errwarn-src.txt
+7
+  rc=0
++ [1796008558597] grep -c OutOfMemoryError /mydata/jingsong-cass-s4/o173/c/src/logs/system.log; grep -c QueryCancelledException /mydata/jingsong-cass-s4/o173/c/src/logs/debug.log
+1
+0
+  rc=1
++ [1796008558606] /mydata/jingsong-cass-s4/o173/c/src/bin/nodetool stopdaemon
+WARN  20:16:03,094 Only 23.448GiB free across all data volumes. Consider adding more capacity to your cluster or removing obsolete snapshots
+Cassandra has shutdown.
+  rc=0
++ [1796008584846] ps -eo cmd | grep -E '[C]assandraDaemon|[H]eapPoll' || echo 'nothing left'
+nothing left
+  rc=0
+CLUSTER_stock_DONE 1796008584869
+ulimit -n 100000
++ [1796008584879] ps -eo cmd | grep '[C]assandraDaemon' && { echo STOP: a CassandraDaemon already runs; exit 1; } || true
+  rc=0
++ [1796008584900] ss -ltn | grep -E ':(7000|7199|9042) ' && { echo STOP: port busy; exit 1; } || true
+  rc=0
++ [1796008584919] /mydata/jingsong-cass-s4/o173/c/src-patched/bin/cassandra -p /mydata/jingsong-cass-s4/o173/c/node.pid > /mydata/jingsong-cass-s4/o173/c/start-src-patched.log 2>&1
+  rc=0
+PID=582706
++ [1796008642835] /mydata/jingsong-cass-s4/o173/c/src-patched/bin/nodetool status | grep '^UN'; /mydata/jingsong-cass-s4/o173/c/src-patched/bin/nodetool statusbinary
+UN  127.0.0.1  114.72 KiB  16      100.0%            f37b8a3e-565c-4650-b8de-aa788eb850e8  rack1
+running
+  rc=0
++ [1796008650130] ps -o args= -p 582706 | tr ' ' '\n' | grep -E '^-Xm[sx]|PerfDisable|stackdepth|Xlog'
+-XX:+PerfDisableSharedMem
+-Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-cass-s4/o173/c/src-patched/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760
+-Xms12G
+-Xmx12G
+-Xlog:gc*:file=/mydata/jingsong-cass-s4/o173/c/gc-src-patched.log
+-XX:FlightRecorderOptions=stackdepth=128
+  rc=0
++ [1796008650153] timeout 3 java -cp /mydata/jingsong-cass-s4/o173/c/hp HeapPoll 500 | head -3
+1796008651097 671088640
+1796008651616 671088640
+1796008652121 671088640
+  rc=0
+===== patched N=200 =====
++ [1796008653175] python3 /mydata/jingsong-cass-s4/o173/c/load.py 200 2>&1 | tail -2 && /mydata/jingsong-cass-s4/o173/c/src-patched/bin/nodetool flush dobcap
+loaded 200
+  rc=0
++ [1796008672057] du -sb /mydata/jingsong-cass-s4/o173/c/data-patched/dobcap* | tail -1
+209749991	/mydata/jingsong-cass-s4/o173/c/data-patched/dobcap
+  rc=0
++ [1796008672069] jcmd 582706 JFR.start name=dob settings=profile
+582706:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 582706 JFR.dump name=dob filename=FILEPATH to copy recording data to file.
+  rc=0
++ [1796008676782] timeout 1500 python3 /mydata/jingsong-cass-s4/o173/c/read.py 2>&1 | tail -3 | tee /mydata/jingsong-cass-s4/o173/c/read-src-patched-200.log
+READ_OK rows=200 bytes=209715200 secs=1.9
+  rc=0
++ [1796008683312] jcmd 582706 JFR.dump name=dob filename=/mydata/jingsong-cass-s4/o173/c/c-src-patched-200.jfr && jcmd 582706 JFR.stop name=dob
+582706:
+Dumped recording "dob", 407.8 kB written to:
+
+/mydata/jingsong-cass-s4/o173/c/c-src-patched-200.jfr
+582706:
+Stopped recording "dob".
+  rc=0
++ [1796008684680] java /mydata/jingsong-cass-s4/o173/c/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/c/c-src-patched-200.jfr > /mydata/jingsong-cass-s4/o173/c/jfrdob-src-patched-200.txt; tail -3 /mydata/jingsong-cass-s4/o173/c/jfrdob-src-patched-200.txt | tee -a /mydata/jingsong-cass-s4/o173/c/read-src-patched-200.log
+2026-11-30T03:17:58.492465652Z ReadStage-2 150999136
+2026-11-30T03:17:58.603986734Z ReadStage-2 226498696
+DOB_GROWTH_ALLOCS=10 MAX_ALLOCATION_SIZE=226498696
+  rc=0
+BOE_LINES_DELTA=0 IAE_LINES_DELTA=0
++ [1796008687309] awk 'NR>1{print $2}' /mydata/jingsong-cass-s4/o173/c/heap-src-patched-200.log | sort -n | sed -n '1p;$p' | tr '\n' ' '; echo; head -1 /mydata/jingsong-cass-s4/o173/c/heap-src-patched-200.log; wc -l < /mydata/jingsong-cass-s4/o173/c/heap-src-patched-200.log
+1375731712 2551089792 
+1796008674800 1375731712
+17
+  rc=0
+===== patched N=400 =====
++ [1796008687324] python3 /mydata/jingsong-cass-s4/o173/c/load.py 400 2>&1 | tail -2 && /mydata/jingsong-cass-s4/o173/c/src-patched/bin/nodetool flush dobcap
+loaded 400
+  rc=0
++ [1796008723544] du -sb /mydata/jingsong-cass-s4/o173/c/data-patched/dobcap* | tail -1
+629242106	/mydata/jingsong-cass-s4/o173/c/data-patched/dobcap
+  rc=0
++ [1796008723556] jcmd 582706 JFR.start name=dob settings=profile
+582706:
+Started recording 2. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 582706 JFR.dump name=dob filename=FILEPATH to copy recording data to file.
+  rc=0
++ [1796008727194] timeout 1500 python3 /mydata/jingsong-cass-s4/o173/c/read.py 2>&1 | tail -3 | tee /mydata/jingsong-cass-s4/o173/c/read-src-patched-400.log
+READ_FAIL ReadFailure: Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from localhost/127.0.0.1:7000" info={'consistency': 'LOCAL_ONE', 'required_responses': 1, 'received_responses': 0, 'failures': 1} secs=0.5
+  rc=0
++ [1796008731977] jcmd 582706 JFR.dump name=dob filename=/mydata/jingsong-cass-s4/o173/c/c-src-patched-400.jfr && jcmd 582706 JFR.stop name=dob
+582706:
+Dumped recording "dob", 352.7 kB written to:
+
+/mydata/jingsong-cass-s4/o173/c/c-src-patched-400.jfr
+582706:
+Stopped recording "dob".
+  rc=0
++ [1796008733353] java /mydata/jingsong-cass-s4/o173/c/probe-src/JfrDob.java /mydata/jingsong-cass-s4/o173/c/c-src-patched-400.jfr > /mydata/jingsong-cass-s4/o173/c/jfrdob-src-patched-400.txt; tail -3 /mydata/jingsong-cass-s4/o173/c/jfrdob-src-patched-400.txt | tee -a /mydata/jingsong-cass-s4/o173/c/read-src-patched-400.log
+2026-11-30T03:18:48.519771063Z ReadStage-2 150999136
+2026-11-30T03:18:48.611162636Z ReadStage-2 226498696
+DOB_GROWTH_ALLOCS=11 MAX_ALLOCATION_SIZE=268435464
+  rc=0
+BOE_LINES_DELTA=1 IAE_LINES_DELTA=0
++ [1796008735910] awk 'NR>1{print $2}' /mydata/jingsong-cass-s4/o173/c/heap-src-patched-400.log | sort -n | sed -n '1p;$p' | tr '\n' ' '; echo; head -1 /mydata/jingsong-cass-s4/o173/c/heap-src-patched-400.log; wc -l < /mydata/jingsong-cass-s4/o173/c/heap-src-patched-400.log
+3540945536 4849568384 
+1796008725133 3540945536
+14
+  rc=0
++ [1796008735925] grep -n 'BufferOverflowException' -B2 -A14 /mydata/jingsong-cass-s4/o173/c/src-patched/logs/system.log | head -60 > /mydata/jingsong-cass-s4/o173/c/boe-src-patched.txt; wc -l < /mydata/jingsong-cass-s4/o173/c/boe-src-patched.txt
+17
+  rc=0
++ [1796008735933] grep -nE '^(ERROR|WARN)' /mydata/jingsong-cass-s4/o173/c/src-patched/logs/system.log | cut -c1-300 | tail -40 > /mydata/jingsong-cass-s4/o173/c/errwarn-src-patched.txt; wc -l < /mydata/jingsong-cass-s4/o173/c/errwarn-src-patched.txt
+7
+  rc=0
++ [1796008735941] grep -c OutOfMemoryError /mydata/jingsong-cass-s4/o173/c/src-patched/logs/system.log; grep -c QueryCancelledException /mydata/jingsong-cass-s4/o173/c/src-patched/logs/debug.log
+1
+0
+  rc=1
++ [1796008735949] /mydata/jingsong-cass-s4/o173/c/src-patched/bin/nodetool stopdaemon
+WARN  20:19:00,642 Only 22.858GiB free across all data volumes. Consider adding more capacity to your cluster or removing obsolete snapshots
+Cassandra has shutdown.
+  rc=0
++ [1796008762247] ps -eo cmd | grep -E '[C]assandraDaemon|[H]eapPoll' || echo 'nothing left'
+nothing left
+  rc=0
+CLUSTER_patched_DONE 1796008762269

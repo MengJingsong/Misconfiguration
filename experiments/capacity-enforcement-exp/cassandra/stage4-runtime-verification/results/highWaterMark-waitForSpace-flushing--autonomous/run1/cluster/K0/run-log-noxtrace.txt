@@ -1,0 +1,98 @@
+Sun Nov 29 07:41:36 PM MST 2026
+MARK start 1796006496297
+/mydata/jingsong-cass-s4/o180/harness/run-knob.sh: line 30: /mydata/jingsong-cass-s4/o180/n1/logs/system.log: No such file or directory
+MARK n1up 1796006538980
+/mydata/jingsong-cass-s4/o180/harness/run-knob.sh: line 30: /mydata/jingsong-cass-s4/o180/n2/logs/system.log: No such file or directory
+MARK n2up 1796006614528
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load        Tokens  Owns (effective)  Host ID                               Rack 
+UN  127.0.0.2  119.68 KiB  16      100.0%            bb2593c2-e9c4-45e8-a288-518ac8e09958  rack1
+UN  127.0.0.1  119.86 KiB  16      100.0%            dfc3817f-7352-4cdb-a74a-f21c344de9eb  rack1
+
+      2 parallelTransfers=1
+      2 reset_bootstrap_progress=true
+MARK load-start 1796006616072
+Results:
+Op rate                   :   44,347 op/s  [WRITE: 44,347 op/s]
+Partition rate            :   44,347 pk/s  [WRITE: 44,347 pk/s]
+Row rate                  :   44,347 row/s [WRITE: 44,347 row/s]
+Latency mean              :    0.7 ms [WRITE: 0.7 ms]
+Latency median            :    0.4 ms [WRITE: 0.4 ms]
+Latency 95th percentile   :    0.9 ms [WRITE: 0.9 ms]
+Latency 99th percentile   :    1.8 ms [WRITE: 1.8 ms]
+Latency 99.9th percentile :   44.7 ms [WRITE: 44.7 ms]
+Latency max               :  519.0 ms [WRITE: 519.0 ms]
+Total partitions          :  1,000,000 [WRITE: 1,000,000]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 0
+Total GC memory           : 0 B
+Total GC time             :    0.0 seconds
+Avg GC time               :    NaN ms
+StdDev GC time            :    0.0 ms
+Total operation time      : 00:00:22
+
+END
+MARK load-done 1796006655982
+
+CREATE TABLE s4.standard1 (
+    key blob PRIMARY KEY,
+    "C0" blob
+) WITH additional_write_policy = '99p'
+    AND allow_auto_snapshot = true
+    AND bloom_filter_fp_chance = 0.01
+    AND caching = {'keys': 'ALL', 'rows_per_partition': 'NONE'}
+    AND cdc = false
+    AND comment = ''
+    AND compaction = {'class': 'org.apache.cassandra.db.compaction.SizeTieredCompactionStrategy', 'max_threshold': '32', 'min_threshold': '4'}
+    AND compression = {'enabled': 'false'}
+    AND memtable = 'default'
+    AND crc_check_chance = 1.0
+    AND default_time_to_live = 0
+    AND extensions = {}
+    AND gc_grace_seconds = 864000
+    AND incremental_backups = true
+    AND max_index_interval = 2048
+    AND memtable_flush_period_in_ms = 0
+    AND min_index_interval = 128
+    AND read_repair = 'BLOCKING'
+    AND speculative_retry = '99p';
+		SSTable count: 11
+		Old SSTable count: 0
+		Space used (live): 1077791615
+		SSTable count: 11
+		Old SSTable count: 0
+		Space used (live): 1077760477
+MARK baseline-done 1796006664093
+MARK rebuild-start 1796006664096
+bytes sent at detection: 16777216
+MARK streaming-seen 1796006669100
+MARK stop 1796006673608
+MARK threaddump 1796006678012
+MARK cont 1796006679615
+"NettyStreaming-Outbound-/127.0.0.2.7000:1" #211 daemon prio=5 os_prio=0 cpu=660.42ms elapsed=9.71s tid=0x00007f6790eae090 nid=0x1ea398 waiting on condition  [0x00007f67640cb000]
+   java.lang.Thread.State: WAITING (parking)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.parkUntilFlushed(AsyncChannelOutputPlus.java:178)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:160)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.waitForSpace(AsyncChannelOutputPlus.java:141)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.beginFlush(AsyncChannelOutputPlus.java:98)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus.lambda$writeToChannel$0(AsyncStreamingOutputPlus.java:131)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus$$Lambda$1895/0x000000084020dc40.get(Unknown Source)
+	at org.apache.cassandra.streaming.async.StreamCompressionSerializer.lambda$serialize$0(StreamCompressionSerializer.java:63)
+	at org.apache.cassandra.streaming.async.StreamCompressionSerializer$$Lambda$1894/0x000000084026a440.write(Unknown Source)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus.writeToChannel(AsyncStreamingOutputPlus.java:127)
+rebuild exit 0
+MARK rebuild-done 1796006715298
+6
+WARN  [main] 2026-11-30T02:41:40,515 StartupChecks.java:555 - Maximum number of memory map areas per process (vm.max_map_count) 65530 is too low, recommended value: 1048575, you can change it with sysctl.
+WARN  [main] 2026-11-30T02:41:42,655 SystemKeyspace.java:1265 - No host ID found, created dfc3817f-7352-4cdb-a74a-f21c344de9eb (Note: This should happen exactly once per node).
+WARN  [GossipTasks:1] 2026-11-30T02:42:28,767 FailureDetector.java:347 - Not marking nodes down due to local pause of 46929367106ns > 5000000000ns
+MARK compact-done 1796006750410
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 1079153614
+remaining java: 2
+MARK end 1796006763356
+/dev/mapper/emulab-node1--bs  753G   60G  655G   9% /mydata

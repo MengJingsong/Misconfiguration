@@ -965,3 +965,21 @@ rerun stage 4) and 145–239 (19, not started), each followed by stage 5.
   buffer; outbound native-transport responses with no writability check).
 - Candidates `OC-674`–`OC-681`; 6 `coverage.csv` lines.
 
+## Cassandra extension stage 4/5 of 2026-11-29, chunk 4 (173, 180)
+
+| Order | Case (stem) | Node | Unit | Cluster | Outcome class |
+|---|---|---|---|---|---|
+| 173 | `MAX_ARRAY_SIZE-checkedArraySizeCast-size` | `ms0604` | Confirmed — caps | Confirmed — caps | true positive |
+| 180 | `highWaterMark-waitForSpace-flushing` | `pc82` | Confirmed — caps | Confirmed — caps (per stream) | true positive |
+
+- **173:** the read-result buffer stops at MAX_ARRAY_SIZE (heap +3.98e9 B during the failing read). Your call: the
+  targeted line 131 is a redundant guard that never fires; the cap is enforced by the clamp at 124 and the throw at
+  152–153. Stage 5: 2 + 3 (whole read result held at once; replica builds replies over the 128 MiB internode cap before
+  the check; per-thread direct scratch buffer). Driver lesson: the bundled Python driver decodes v5 in quadratic time —
+  use protocol v4 and heartbeats off for huge results.
+- **180:** streaming in-flight bytes stop at the high-water mark per stream (needs `parallelTransfers=1`; up to nproc
+  transfers run by default). Side finding: `BufferPool` overflow/used metrics go negative after a spill (unused tail
+  subtracted twice). Stage 5: 2 + 4 (stream header with the whole chunk list bypasses the mark; chunk lists on heap on both
+  sides; kernel socket buffers outside the bound; peer-supplied counts size receiver arrays).
+- Candidates `OC-682`–`OC-692`; 4 `coverage.csv` lines.
+

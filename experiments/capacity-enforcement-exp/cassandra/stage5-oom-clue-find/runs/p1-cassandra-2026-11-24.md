@@ -1224,3 +1224,137 @@ Full agent output: stage-5 guided draft of order 172 (stage 4/5 run of 2026-11-2
 A row is bounded per write (max_mutation_size 16 MiB) but not across writes; collection/column guardrails ship off (Config.java:917-920), so a collection or many columns appended over many writes merge into one large row at compaction. Each of concurrent_compactors (2 at defaults, DatabaseDescriptor.java:777-778) and 2 flush writers grows its own direct scratch to the row size, old+new coexisting during growth (~1.67x, DataOutputBuffer.java:178-188). Default MaxDirectMemorySize = 1/4 RAM (cassandra-env.sh:66,139-158), shared with the chunk cache (min(512 MiB, heap/4)) and networking: on a 16 GiB host (4 GiB direct) two compactions writing ~1 GiB rows need ~5 GiB transient direct -> 'Direct buffer memory' OOM, forced into a heap OOM and the kill hook (JVMStabilityInspector.java:184-205).
 
 Full agent output: stage-5 guided draft of order 172 (stage 4/5 run of 2026-11-29).
+
+## OC-682
+
+**Case file:** `MAX_ARRAY_SIZE-checkedArraySizeCast-size--autonomous` (order 173) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Read result materialized whole: ReadResponse.LocalDataResponse.build's heap DataOutputBuffer (capacity up to 1.5x result, plus the old array during growth), the deserialized cell copies, and the direct CQL response ByteBuf (Message.encode) plus v5 frame copies
+
+MAX_ARRAY_SIZE caps only one DOB (DataOutputBuffer.java:118,124,152-153). A paging-off read, or a row-counted page (default 5000 rows), up to ~1.9 GB succeeds and holds the DOB (ReadResponse.java:197-203; duplicate keeps the backing array, DataOutputBuffer.java:227-240; 1.72e9+2.15e9 B transient at the last growth, :178-181), a full copy of the cells (ByteBufferUtil.java:444-451), and the whole response in one pooled direct ByteBuf (Message.java:338,367; CBUtil.java:60), then v5 frame copies flushed without a writability check (Flusher.java:163-206). No byte limit at defaults: read thresholds disabled/null and partition_size null (Config.java:526-532,910-911); page guardrail -1 and in rows (Config.java:873-874); internode_max_message_size 128 MiB is checked only after the replica has built the buffer (OutboundConnection.java:330-332); concurrency only by concurrent_reads=32. Stage 4 measured one 1.89e9 B read taking a 12 GiB heap from 4.41e9 to 11.25e9 B (87%), and an over-cap read +3.98e9 B before the BOE. At the default 8 GiB heap on a 16 GiB node, 2-3 concurrent ~1.9 GB reads or ~8 concurrent ~500 MB reads exceed the heap.
+
+**Row text (agent output):**
+
+**A read result is built whole in memory, several times over, and the only size stop is the 2 GiB per-buffer cap.** A data read serializes the full result (a whole partition when paging is off, or a page counted in **rows**: a driver's default 5000 rows) into one heap `new DataOutputBuffer()` (`ReadResponse.java:197-203`, called at `StorageProxy.java:2211` for local reads and `ReadCommandVerbHandler.java:95` on replicas). `MAX_ARRAY_SIZE` caps only that one buffer (`DataOutputBuffer.java:118,124,152-153`). Up to the cap the read succeeds, and while it runs the node holds: (a) the buffer, whose capacity is up to 1.5×S because it grows by 1.5× above 64 MiB (`:163-169`), plus the previous array during each copy (`:178-181`), so ≈ 1.72e9 + 2.15e9 B at the last growth. `buffer()` returns a duplicate that keeps the whole backing array alive (`:227-240`); (b) a second copy, because deserialization copies every cell value into a new `byte[]` (`ByteBufferAccessor.java:100-102` → `ByteBufferUtil.java:444-451`); (c) a third copy for the client: the whole CQL response goes into one ByteBuf of `messageSize` from the pooled **direct** allocator (`Message.java:338,367`; `CBUtil.java:60`). Under protocol v5 that body is then copied again into 128 KiB frames that are written and flushed with no check on writability (`Flusher.java:163-199,201-206`). **No byte limit applies on this path at defaults:** `read_thresholds_enabled=false`, every `*_read_size_*_threshold` is null, and so are `partition_size_*` (`Config.java:526-532,910-911`; commented out in `cassandra.yaml:2015-2026`). The page-size guardrail is −1 and counts rows (`Config.java:873-874`, `SelectStatement.java:517`). `native_transport_max_frame_size` checks only inbound frames, and `native_transport_max_request_data_in_flight` counts request bytes, not response bytes. The internode cap (`internode_max_message_size`, default 128 MiB, `DatabaseDescriptor.java:991-996`) is checked only at `OutboundConnection.java:330-332`, after the replica has already built the full buffer. Concurrency is bounded only by thread counts (`concurrent_reads=32`, `Config.java:179`). An over-cap read also allocates the full ≈ 3.9 GB before it fails with BOE. **Size measured in stage 4** (12 GiB heap; results §4.1): one paging-off read of a 1.89e9 B partition (stock N=1800, under the cap, `READ_OK`) took heap used from 4.41e9 to 11.25e9 B, which is 87 % of the heap from one query. The failing N=2600 read raised the heap by 3.98e9 B. **At defaults** (`cassandra-env.sh:58-66`: heap = ½ RAM, max 15.5 GB; direct = ¼ RAM), a 16 GiB node has an 8 GiB heap. There, 2–3 concurrent reads of ~1.9 GB partitions, or ~8 concurrent reads of ~500 MB results (≈ 0.5 GB buffer + 0.5 GB copied cells each, plus 0.5 GB direct), go past the heap. Partitions or pages that large are reachable with ordinary 1 MiB writes (each write is under `max_mutation_size`, 16 MiB).
+
+**Where:** `ReadResponse.java:197-203`; `DataOutputBuffer.java:118,124,152-153,163-169,178-181,227-240`; `ByteBufferUtil.java:444-451`; `Message.java:338,367`; `CBUtil.java:60`; `Flusher.java:163-206`; `Config.java:179,526-532,873-874,910-911`; `OutboundConnection.java:330-332`; `ReadCommandVerbHandler.java:95`; `StorageProxy.java:2211`
+
+Full agent output: stage-5 autonomous draft of order 173 (stage 4/5 run of 2026-11-29).
+
+## OC-683
+
+**Case file:** `MAX_ARRAY_SIZE-checkedArraySizeCast-size--autonomous` (order 173) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** DataOutputBuffer.scratchBuffer (thread-local, direct by default) used for every SSTable row body in UnfilteredSerializer.serialize
+
+Row bodies for SSTables are serialized into the per-thread direct scratch DOB (UnfilteredSerializer.java:193-204; DIRECT default, DataOutputBuffer.java:55,84-89). It grows to MAX_ARRAY_SIZE with old and new direct buffers both live during each copy (:163-169,178-188) and is trimmed only on close (:71-81). A row can exceed max_mutation_size (16 MiB per write) by accumulating writes, because collection_size and partition_size are null by default (Config.java:910-918), and compaction writes it as one body. Per compaction/flush thread that is up to ~2.15e9+1.43e9 B direct at the cap. With concurrent_compactors>=2 (DatabaseDescriptor.java:777-778) plus flush writers, ~7 GB exceeds the default direct limit of 1/4 RAM (4 GiB on a 16 GiB node, cassandra-env.sh:66): OutOfMemoryError: Direct buffer memory. Code-only; not exercised by stage 4.
+
+**Row text (agent output):**
+
+**The thread-local direct scratch buffer used for every SSTable row can grow to 2 GiB per writer thread, and nothing bounds the total across threads.** For SSTable output, each row body is serialized into `DataOutputBuffer.scratchBuffer` (`UnfilteredSerializer.java:193-204`). That buffer is **direct** by default (`DataOutputBuffer.java:55,84-89`). It grows by the same doubling/1.5× policy up to `MAX_ARRAY_SIZE`, and old and new direct buffers are both live during each copy (`:178-188`; the old one is freed only in `setBuffer`). It is trimmed back to 128 B only on `close()` and only when larger than 1 MiB (`:71-81`). A single write is capped at `max_mutation_size` (16 MiB), but no default limit stops a row from growing across writes: a non-frozen collection or many columns, with `collection_size_*` and `partition_size_*` null (`Config.java:910-918`). Compaction then writes that row as one body. Each compaction or flush thread therefore holds up to row size in direct memory, plus ≈ 0.67× more during the last growth: up to ≈ 2.15e9 + 1.43e9 B per thread at the cap. With `concurrent_compactors` ≥ 2 (`DatabaseDescriptor.java:777-778`) plus flush writers, 2 threads × ≈ 3.6 GB ≈ 7.2 GB exceeds the default direct-memory limit, which is ¼ RAM (4 GiB on a 16 GiB node, `cassandra-env.sh:66`). The result is `OutOfMemoryError: Direct buffer memory`. Smaller rows (~1 GB) on 2–3 threads approach the limit.
+
+**Where:** `UnfilteredSerializer.java:193-204`; `DataOutputBuffer.java:55,63-92,163-169,178-188`; `Config.java:910-918`; `DatabaseDescriptor.java:777-778`; `cassandra-env.sh:58-66`
+
+Full agent output: stage-5 autonomous draft of order 173 (stage 4/5 run of 2026-11-29).
+
+## OC-684
+
+**Case file:** `MAX_ARRAY_SIZE-checkedArraySizeCast-size--autonomous` (order 173) · **Agent:** guided · **Patterns:** CP-12, CP-7, CP-1, CP-6, CP-8
+
+**Summary:** ReadResponse.LocalDataResponse.build heap DataOutputBuffer holding a whole unpaged read result (local read on the coordinator-replica), one per concurrent read
+
+Whole result serialized into one new DataOutputBuffer (ReadResponse.java:197-203) via StorageProxy.java:2211, no size check on the local path; only stop is MAX_ARRAY_SIZE per buffer (DataOutputBuffer.java:124,153). Per read ~ final capacity (<=1.5xS, <=2.15e9) + old buffer during last growth (DataOutputBuffer.java:178-181) + encoded native body ~S direct (Message.java:367). Stage 4 measured a 3.98e9 B heap rise (1.85x the cap) for one failing read, and 4.41e9->11.25e9 used on a 12 GiB heap for one successful 1.89e9 read. concurrent_reads=32 (Config.java:179); read_thresholds_enabled=false, local/coordinator read-size fail null, page_size_fail_threshold -1, partition_size and collection_size fail null (Config.java:526-530,911,918). Default heap 8-15.5 GiB (cassandra-env.sh:51-66): 2 concurrent unpaged reads of a ~1.9 GB partition exceed 8 GiB; a >2 GiB result allocates ~3.9 GB before the BOE, repeated on each retry.
+
+Full agent output: stage-5 guided draft of order 173 (stage 4/5 run of 2026-11-29).
+
+## OC-685
+
+**Case file:** `MAX_ARRAY_SIZE-checkedArraySizeCast-size--autonomous` (order 173) · **Agent:** guided · **Patterns:** CP-11, CP-6, CP-7
+
+**Summary:** Replica-side read reply DataOutputBuffer built by ReadCommandVerbHandler before the 128 MiB internode_max_message_size check
+
+ReadCommandVerbHandler.java:95 builds the whole reply (ReadResponse.java:197-203), then sends; internode_max_message_size (default 128 MiB, DatabaseDescriptor.java:990-996, Config.java:252,259) is checked only at enqueue (OutboundConnection.java:330-332). Replies of 128 MiB-2 GiB are doomed but cost up to 1.5xS + old copy (~3.9 GB at S~1.9 GB) per attempt; coordinator times out (5 s) and speculative/client retries repeat it on the next replica; up to 32 concurrent per replica.
+
+Full agent output: stage-5 guided draft of order 173 (stage 4/5 run of 2026-11-29).
+
+## OC-686
+
+**Case file:** `MAX_ARRAY_SIZE-checkedArraySizeCast-size--autonomous` (order 173) · **Agent:** guided · **Patterns:** CP-11, CP-7, CP-12
+
+**Summary:** Thread-local direct scratch DataOutputBuffer (DataOutputBuffer.scratchBuffer) holding one whole row body in UnfilteredSerializer on flush/compaction threads
+
+UnfilteredSerializer.java:195-203 serializes each row body into the direct scratch DOB (DataOutputBuffer.java:55,84-89) for sstable writes; the 1 MiB recycle cap is applied only at close() (DataOutputBuffer.java:71-81), so in use it grows to the row size, up to 2.15e9 + old copy (~3.6-3.9 GB direct). A merged row (non-frozen collection or many columns written by many <=16 MiB mutations) is not bounded by max_mutation_size; collection_size_fail_threshold is off (Config.java:918). 2-8 compaction threads (DatabaseDescriptor.java:777-778) plus flush writers each own one; direct limit = heap by default, shared with other direct pools. Close to phase-2 S1's 'in-use scratch grows unchecked' shape (CP-11 example); may be covered.
+
+Full agent output: stage-5 guided draft of order 173 (stage 4/5 run of 2026-11-29).
+
+## OC-687
+
+**Case file:** `highWaterMark-waitForSpace-flushing--autonomous` (order 180) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** sender networking-pool/direct 8 KiB staging buffers carrying the serialized CassandraStreamHeader (CompressionInfo chunk list) via AsyncStreamingOutputPlus.doFlush
+
+doFlush uses beginFlush(byteCount, 0, Integer.MAX_VALUE) (AsyncStreamingOutputPlus.java:79-94), so header bytes bypass highWaterMark and the rate limiter until out.flush() (CassandraOutgoingFile.java:157-161,170-171); the header carries 12 B per 16 KiB chunk of the transferred sections (CompressionInfo.java:176-180), also on the entire-SSTable path; a 200 GiB-uncompressed STCS SSTable gives ~150 MiB of direct memory in flight per file to a slow peer, up to availableProcessors() files node-wide (StreamingMultiplexedChannel.java:94-98), spilling past the 128 MiB networking pool to allocateDirect (BufferPool.java:233-239), bounded only by MaxDirectMemorySize (default RAM/4)
+
+**Row text (agent output):**
+
+**The serialized stream header (the SSTable's compression chunk list) goes out through the unthrottled staging-buffer path, so the watermark does not bound it.** Before a file's data is sent, the sender serializes `CassandraStreamHeader` into the `AsyncStreamingOutputPlus` and then calls `out.flush()`. The header includes `CompressionInfo`, which is 12 bytes (`long` offset + `int` length) for every compressed chunk in the transferred sections. Every time the 8 KiB staging buffer fills, `doFlush` calls `beginFlush(byteCount, 0, Integer.MAX_VALUE)`, which never parks, hands the buffer to Netty and takes a fresh 8 KiB buffer from the networking pool. No rate limiter applies either. The writer only waits at the `flush()` that follows, by which point the whole header is already in flight. This is a gap in the case's A3 step 6 ("at most one such buffer is outstanding … at most 8 KiB"), which holds before a chunk's check but not while the header is being written. The header is not small. The lazy `CompressionInfo` covers the file's sections, and the entire-SSTable path (the default, `stream_entire_sstables: true`) still builds and sends `CompressionInfo` over the whole file even though zero-copy does not need it. **Size at defaults** (16 KiB `chunk_length`): 12 B per 16 KiB of uncompressed data streamed from the file, about 0.07 %. A 200 GiB (uncompressed) SizeTiered SSTable, the default compaction, gives 13.1 M chunks and about 150 MiB of off-heap memory in flight for one file to a slow or stalled peer, against the 64 KiB bound the case verified. Up to `availableProcessors()` files can be sent at once node-wide (the static semaphore), so 10 large files give about 1.5 GiB. Past the 128 MiB `networking_cache_size` the pool falls back to unpooled `allocateDirect`, so the only stop is `MaxDirectMemorySize`, which defaults to RAM/4 (for example 4 GiB on a 16 GiB host), and the failure is a direct-buffer OOM.
+
+**Where:** `db/streaming/CassandraOutgoingFile.java:79-81` (CompressionInfo always lazy-built when compressed), `:157-161` (entire-SSTable: header serialize, then `out.flush()`), `:170-171` (legacy path same); `db/streaming/CassandraStreamHeader.java:172`; `db/streaming/CompressionInfo.java:176-180` (12 B/chunk loop); `io/compress/CompressionMetadata.java:555-559`; `io/util/BufferedDataOutputStreamPlus.java:142-147` (`doFlush(1)` when full); `net/AsyncStreamingOutputPlus.java:72-76,79-94` (`beginFlush(byteCount, 0, Integer.MAX_VALUE)`, new 8 KiB pool buffer); `net/AsyncChannelOutputPlus.java:134-141,226-230` (no wait until `flush()`); `streaming/async/StreamingMultiplexedChannel.java:94-98`; `utils/memory/BufferPool.java:233-239`; `utils/memory/BufferPools.java:44`; `schema/CompressionParams.java:48`; `conf/cassandra-env.sh:58-67`
+
+Full agent output: stage-5 autonomous draft of order 180 (stage 4/5 run of 2026-11-29).
+
+## OC-688
+
+**Case file:** `highWaterMark-waitForSpace-flushing--autonomous` (order 180) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** on-heap CompressionMetadata.Chunk objects for a streamed SSTable: sender TreeSet + cached Chunk[] in lazy CompressionInfo, receiver deserialized Chunk[]
+
+getChunksForSections builds a TreeSet of one Chunk per 16 KiB chunk then toArray (CompressionMetadata.java:314-338), cached for the file's life (CompressionInfo.java:128-146); the receiver allocates new Chunk[chunkCount] plus per-entry Chunk (CompressionInfo.java:185-198) and holds them through the receive (CompressedInputStream.java:86); no limit beyond SSTable size; ~65 B transient / ~28 B retained per chunk, so a 200 GiB-uncompressed SSTable is ~850 MiB transient + ~370 MiB retained on the sender and ~370 MiB on the receiver per file; up to availableProcessors() concurrent files per sender vs the default heap min(RAM/2, 31 GiB)
+
+**Row text (agent output):**
+
+**The same chunk list is built on-heap as objects on both the sender and the receiver, and no limit bounds it.** On the sender, `CompressionInfo.chunks()` calls `CompressionMetadata.getChunksForSections`. That method puts one `Chunk` object per chunk into a `TreeSet` and then copies them into a `Chunk[]`, which the lazy instance caches for the life of the outgoing file. On the receiver, `CompressionInfoSerializer.deserialize` allocates `new Chunk[chunkCount]` plus one `Chunk` per entry, and holds them for the whole receive (`CompressedInputStream` iterates the array). Nothing bounds the count except the SSTable's size and the transferred sections. The same applies on the entire-SSTable path, where the data itself needs no chunk list. **Size at defaults:** about 24 B (`Chunk`) + 4 B (array slot) retained, plus about 40 B per `TreeMap` entry while it is being built, so roughly 65 B transient and 28 B retained per chunk. A 200 GiB (uncompressed) SSTable is 13.1 M chunks: about 850 MiB of transient heap and about 370 MiB retained on the sender per file, and about 370 MiB on the receiver per incoming file. Up to `availableProcessors()` concurrent outgoing files per sender, and a receiver bootstrapping or rebuilding from several senders takes concurrent files from each, so a handful of large STCS SSTables reaches the default heap (`min(RAM/2, 31 GiB)`, for example 8 GiB on a 16 GiB host).
+
+**Where:** `io/compress/CompressionMetadata.java:314-338` (TreeSet of `new Chunk`, `toArray`), `:504-512` (Chunk: long + int); `db/streaming/CompressionInfo.java:128-146` (lazy, cached `chunks`), `:185-198` (`new Chunk[chunkCount]` + per-entry `new Chunk`); `db/streaming/CompressedInputStream.java:86`; `db/streaming/CassandraOutgoingFile.java:79-81,157-160`; `streaming/async/StreamingMultiplexedChannel.java:94-98`; `conf/cassandra-env.sh:50-67`
+
+Full agent output: stage-5 autonomous draft of order 180 (stage 4/5 run of 2026-11-29).
+
+## OC-689
+
+**Case file:** `highWaterMark-waitForSpace-flushing--autonomous` (order 180) · **Agent:** guided · **Patterns:** CP-10, CP-6, CP-5
+
+**Summary:** Serialized CassandraStreamHeader (CompressionInfo chunk list, 12 B per 16 KiB chunk) in 8 KiB staging buffers flushed by AsyncStreamingOutputPlus.doFlush with beginFlush(n, 0, Integer.MAX_VALUE), held in Netty's outbound buffer (networking pool, then unpooled direct)
+
+doFlush bypasses the water marks and the rate limiter (net/AsyncStreamingOutputPlus.java:89-93); the whole header is written before out.flush() (db/streaming/CassandraOutgoingFile.java:159-161,170-171) for every compressed SSTable incl. entire-SSTable streaming (CompressionInfo.java:176-180, CompressionMetadata.java:555-558, CompressionParams.java:48 = 16 KiB). ~768 KiB per GiB uncompressed: ~75 MiB for a 100 GiB-uncompressed SSTable vs the 64 KiB bound, x up to nproc concurrent transfers (StreamingMultiplexedChannel.java:98); past the 128 MiB pool it falls back to allocateDirect (BufferPool.java:442-450,923), bounded only by MaxDirectMemorySize; a stopped peer keeps it (no timeout). The case's A3 step 6 ('adds at most 8 KiB') misses this path.
+
+Full agent output: stage-5 guided draft of order 180 (stage 4/5 run of 2026-11-29).
+
+## OC-690
+
+**Case file:** `highWaterMark-waitForSpace-flushing--autonomous` (order 180) · **Agent:** guided · **Patterns:** CP-9, CP-1, CP-8, CP-7
+
+**Summary:** Kernel TCP send/receive queues of streaming sockets (counted as flushed by AsyncChannelOutputPlus)
+
+flushed advances when the kernel accepts the bytes (net/AsyncChannelOutputPlus.java:99-104,184-187); internode_socket_send/receive_buffer_size ship 0B (config/Config.java:243,246; applied only if >0, OutboundConnectionInitiator.java:200-201, InboundConnectionInitiator.java:172-174), so Linux autotunes to 4 MiB send / ~5-6 MiB receive. Stage 4 K0 measured sender w4221632 B and receiver r4862216 B vs 65 809 B counted (~130x). Outside -Xmx and the direct limit, charged to the container memcg; sender <= nproc x 4 MiB (160 MiB at 40 cores), receiver uncapped: sum of peers' nproc x ~5-6 MiB (~0.8-1 GiB for a bootstrap from 10 peers x 16 transfers).
+
+Full agent output: stage-5 guided draft of order 180 (stage 4/5 run of 2026-11-29).
+
+## OC-691
+
+**Case file:** `highWaterMark-waitForSpace-flushing--autonomous` (order 180) · **Agent:** guided · **Patterns:** CP-12, CP-7, CP-14
+
+**Summary:** CompressionMetadata.Chunk objects of the stream header: sender TreeSet + cached Chunk[] in CassandraOutgoingFile.header; receiver Chunk[] from CompressionInfo deserialization
+
+Sender builds a TreeSet of every 16 KiB chunk of the sections then an array (io/compress/CompressionMetadata.java:314-338), cached in the lazy CompressionInfo (CompressionInfo.java:137-145) and kept in StreamTransferTask.streams until the receiver's ack (StreamTransferTask.java:70,89); receiver allocates new Chunk[chunkCount] + one object per chunk (CompressionInfo.java:188-194, CassandraStreamHeader.java:212) even for entire-SSTable transfers. Per GiB uncompressed: sender ~4 MiB transient / ~1.75 MiB retained, receiver ~1.75 MiB; a 100 GiB-uncompressed SSTable ~420 MiB transient + 180 MiB retained on the sender, 180 MiB on the receiver; x concurrent transfers (sender <= nproc, receiver sum of peers' nproc).
+
+Full agent output: stage-5 guided draft of order 180 (stage 4/5 run of 2026-11-29).
+
+## OC-692
+
+**Case file:** `highWaterMark-waitForSpace-flushing--autonomous` (order 180) · **Agent:** guided · **Patterns:** CP-13
+
+**Summary:** Receiver-side header arrays sized by peer-supplied counts (new Chunk[chunkCount], new ArrayList<>(sections count))
+
+chunkCount and the sections count are read from the stream and only negative values are rejected (db/streaming/CompressionInfo.java:188-192, db/streaming/CassandraStreamHeader.java:208-209); chunkCount = 2^31-1 asks for an ~8 GiB reference array at once. Needs a corrupt or hostile streaming peer (default AllowAllInternodeAuthenticator).
+
+Full agent output: stage-5 guided draft of order 180 (stage 4/5 run of 2026-11-29).

@@ -73,6 +73,7 @@ Outside the pool, the kernel socket send and receive buffers hold data the write
   ```
 - Test source: `$WORK/src/test/unit/org/apache/cassandra/net/S4WaterMarkCapTest.java` (B2e). It is placed in package `org.apache.cassandra.net` so it can construct `AsyncStreamingOutputPlus` and read `AsyncChannelOutputPlus.flushed` through reflection.
 - JVM options: those from `ant testsome` (the `build.xml` defaults). No extra options are needed.
+- *Amendment 2026-11-29 (stage-4 audit, before run 1; environment only, B2f/B2g unchanged):* the local copy is `cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o180/src` (built 5.0.9, md5-checked against the repo source), per `cassandra/stage4-runtime-verification/environment.md`; `WORK=/mydata/jingsong-cass-s4/o180`.
 
 **B2b. Knobs.**
 - The client channel's `ChannelOption.WRITE_BUFFER_WATER_MARK = new WriteBufferWaterMark(low, high)`. `AsyncStreamingOutputPlus` reads it in its constructor (`:66-68`).
@@ -117,6 +118,7 @@ Peaks of `inflight` and of `pool − baseline` are recorded. The kernel-buffered
    - One `@Test` per row of B2b, each calling `run` and then asserting the predictions of B2f.
 2. `cd $WORK/src && ant testsome -Dtest.name=org.apache.cassandra.net.S4WaterMarkCapTest`
 3. Collect the `S4UNIT` lines from `build/test/output/TEST-org.apache.cassandra.net.S4WaterMarkCapTest.xml` (system-out) into `$WORK/unit-results.txt`.
+   - *Amendment 2026-11-29 (runbook defect, stage-4 run 1):* in this build the XML report carries no system-out; the test's standard output is in `build/test/logs/_jdk11/TEST-org.apache.cassandra.net.S4WaterMarkCapTest.log`. Collect the `S4UNIT` lines from that file (copy it per repeat, since each run overwrites it). B2f/B2g unchanged; the unit tier restarted.
 4. Repeat the whole test three times, to check that peaks are deterministic (they should be identical).
 
 **B2f. Predictions** (stated before any run):
@@ -183,6 +185,9 @@ Peaks of `inflight` and of `pool − baseline` are recorded. The kernel-buffered
 
 **B3b. Knobs.** The `-Ds4.stream.lowWaterMark` and `-Ds4.stream.highWaterMark` properties, passed through `JVM_EXTRA_OPTS` when starting both nodes. Each change needs a restart.
 
+*Amendment 2026-11-29 (stage-4 audit, before run 1):* every run (K0, K1, K2, C, K0) also passes `-Dcassandra.streaming.session.parallelTransfers=1` to both nodes. Reason (source, not a reading): `StreamingMultiplexedChannel.java:94-98,133-134` runs up to `getAvailableProcessors()` file transfers at once (40 on the run node), each on its own channel with its own `AsyncStreamingOutputPlus`, sharing one rate limiter. B3f's `UsedSize` ranges (K1 ≤ 8 MiB, K2 28–40 MiB) assume one stream in flight; with N parallel streams the node-wide rise is up to N × P (the scope note), which B3f/B3g do not tabulate. Pinning one transfer at a time makes the run match the prediction as written; the claim, B3f and B3g are unchanged.
+
+
 | id | low | high | why | predicted per-stream peak P (b = 64 KiB) |
 |---|---|---|---|---|
 | K0 | unset (32 KiB) | unset (64 KiB) | production default | 64 KiB (≤ 72 KiB) |
@@ -207,7 +212,9 @@ Peaks of `inflight` and of `pool − baseline` are recorded. The kernel-buffered
   nodetool -p 7199 sjk mx -b org.apache.cassandra.metrics:type=BufferPool,scope=networking,name=UsedSize -mg -f Value
   ```
   `OverflowSize` (same bean pattern, `name=OverflowSize`) shows any spill past the 128 MiB pool. As a cross-check, sample `java.nio:type=BufferPool,name=direct` `MemoryUsed` the same way.
+  - *Amendment 2026-11-29:* each `nodetool sjk` call starts a JVM (about 1–2 s, `environment.md` §4), so it cannot sample every 1 s. The same three MBean attributes are read by a small JMX sampler in the harness (`S4JmxSampler`, one JVM, every 500 ms, epoch-ms stamped). The observable is unchanged.
 - **Writer state:** `jstack <node1 pid>` 4 s into the stall. Look for the `Stream-Out`/streaming thread in `AsyncChannelOutputPlus.parkUntilFlushed`.
+  - *Amendment 2026-11-29:* the writer thread is named `NettyStreaming-Outbound-<peer>…` (`StreamingMultiplexedChannel.java:134`); `jcmd <pid> Thread.print` is used (same output as `jstack`).
 - **Progress:** `nodetool -p 7199 netstats`, which shows bytes sent.
 - Not observable directly: kernel socket buffer occupancy (`ss -tmi` on the streaming port gives an approximate `skmem`; record it once per run).
 
@@ -217,6 +224,7 @@ Peaks of `inflight` and of `pool − baseline` are recorded. The kernel-buffered
 3. Start `nodetool -p 7299 rebuild -ks s4 datacenter1 &`. Poll `nodetool -p 7199 netstats` until the bytes sent increase (streaming has started), then wait a further 3 s.
 4. `kill -STOP $(cat $WORK/n2.pid)`. Sample node 1's `UsedSize` and `OverflowSize` every 1 s for 6 s, and run `jstack` at t = 4 s. Then `kill -CONT $(cat $WORK/n2.pid)` (**always**, also on any script error, via `trap`).
 5. Wait for the rebuild to finish. Collect the `S4 stream out` lines from node 1's log.
+   - *Amendment 2026-11-29 (runbook defect, stage-4 run 1):* on 5.0 the second `rebuild` of the same keyspace aborts at once (`RangeStreamer.java:738-749`: "Discovered existing bootstrap data and cassandra.reset_bootstrap_progress is not configured; aborting bootstrap"), because the first rebuild recorded its ranges as available. Every run therefore also passes `-Dcassandra.reset_bootstrap_progress=true` (with the B3b properties, both nodes), which clears the recorded ranges and streams them all again (`RangeStreamer.java:707-711`). B3f/B3g unchanged; the cluster tier restarted from its beginning (data wiped and reloaded).
 6. Run `nodetool -p 7299 compact s4`. Stop both nodes (`kill $(cat $WORK/nX.pid)`) and confirm with `pgrep -f CassandraDaemon` that none is left.
 
 **B3f. Predictions** (before any run):
@@ -295,4 +303,10 @@ Peaks of `inflight` and of `pool − baseline` are recorded. The kernel-buffered
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29 — stage 4, run 1 + self-check (no run 2), node `pc82` (x86_64, CloudLab UMass, `jason92-326665` node1); results file `results/highWaterMark-waitForSpace-flushing--autonomous.md` (written outside the repo at `~/writeup-ext/out/o180/results.md`, not yet committed).**
+
+- **Unit tier (B2): Confirmed — caps.** Every W row plateaued at exactly the predicted P (W1/W2 64 KiB, W3 512 KiB, W4 2 MiB, W5 16 MiB, W6 112 KiB — the low-branch overshoot of A3 step 4 as traced) with the writer parked in `parkUntilFlushed`; networking-pool delta = P + 8 KiB (the staging buffer); control C pinned all 64 MiB, never parked. Identical in three repeats.
+- **Cluster tier (B3): Confirmed — caps (per stream).** Max `peakInFlight` 65 809 B (K0, twice), 4 145 967 B (K1), 33 496 781 B (K2) — equal to B1's P to the byte with the actual chunk b = 65 809 B; `UsedSize` rise during the 6 s stall 0.13 / 2.51 / 31.88 MiB; control C 135.8 MiB in flight, `UsedSize` +127.4 MiB, `OverflowSize` 64 MiB, writer in the rate limiter. Writer parked under every finite knob.
+- **Outcome class: true positive.**
+- **Amendments made by the audit and run** (dated 2026-11-29, in place above): B2a (local copy), B2e step 3 (stdout location — runbook defect), B3b (`-Dcassandra.streaming.session.parallelTransfers=1`), B3d (thread name; JMX sampler), B3e step 5 (`-Dcassandra.reset_bootstrap_progress=true` — runbook defect). B2f/B2g/B3f/B3g unchanged.
+- **Notes for stage 3:** `cassandra-stress`'s default schema writes `compression = {'enabled': 'false'}`, so the cluster run used `CassandraStreamWriter` (64 KiB blocks LZ4-framed to 65 809 B), not `CassandraCompressedStreamWriter` as B3a states; add `-schema compression=LZ4Compressor` if the compressed writer is wanted. B3g has no row for N parallel transfers (node-wide = N × P), avoided here by the B3b amendment. Side finding: `BufferPool` overflow accounting drifts negative after a spill (`putUnusedPortion` + `put` on an unpooled buffer subtract the unused tail twice, `BufferPool.java:810-818,877-886`).

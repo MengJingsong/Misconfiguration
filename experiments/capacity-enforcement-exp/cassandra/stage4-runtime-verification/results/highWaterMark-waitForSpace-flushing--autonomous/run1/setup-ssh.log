@@ -1,0 +1,80 @@
++ date
+Sun Nov 29 07:33:26 PM MST 2026
++ cd /mydata/jingsong-cass-s4/o180/src
++ rm -f test/unit/org/apache/cassandra/net/S4WaterMarkCapTest.java
++ python3 /mydata/jingsong-cass-s4/o180/harness/patch-b3a.py /mydata/jingsong-cass-s4/o180/src
+patched
++ grep -n s4 src/java/org/apache/cassandra/net/AsyncStreamingOutputPlus.java src/java/org/apache/cassandra/net/AsyncChannelOutputPlus.java
+src/java/org/apache/cassandra/net/AsyncStreamingOutputPlus.java:67:        this.defaultLowWaterMark  = Integer.getInteger("s4.stream.lowWaterMark",  waterMark.low());
+src/java/org/apache/cassandra/net/AsyncStreamingOutputPlus.java:68:        this.defaultHighWaterMark = Integer.getInteger("s4.stream.highWaterMark", waterMark.high());
+src/java/org/apache/cassandra/net/AsyncStreamingOutputPlus.java:76:                              channel.remoteAddress(), defaultLowWaterMark, defaultHighWaterMark, s4PeakInFlight, s4PoolUsedAtPeak); }
+src/java/org/apache/cassandra/net/AsyncChannelOutputPlus.java:80:    protected long s4PeakInFlight, s4PoolUsedAtPeak; // S4 instrument, written only by writer
+src/java/org/apache/cassandra/net/AsyncChannelOutputPlus.java:143:        long s4 = flushing - flushed;
+src/java/org/apache/cassandra/net/AsyncChannelOutputPlus.java:144:        if (s4 > s4PeakInFlight) { s4PeakInFlight = s4; s4PoolUsedAtPeak = org.apache.cassandra.utils.memory.BufferPools.forNetworking().usedSizeInBytes(); }
++ ant jar
++ rc=0
++ tail -3 /mydata/jingsong-cass-s4/o180/logs/cluster/ant-jar.log
+
+BUILD SUCCESSFUL
+Total time: 13 seconds
++ '[' 0 -eq 0 ']'
++ ls -la build/apache-cassandra-5.0.9-SNAPSHOT.jar
+-rw-r--r-- 1 jason92 misconfiguration 11153551 Nov 29 19:33 build/apache-cassandra-5.0.9-SNAPSHOT.jar
++ unzip -p build/apache-cassandra-5.0.9-SNAPSHOT.jar org/apache/cassandra/net/AsyncStreamingOutputPlus.class
++ strings
++ grep -c s4.stream.highWaterMark
+1
++ mkdir -p /mydata/jingsong-cass-s4/o180/hx
++ javac -d /mydata/jingsong-cass-s4/o180/hx /mydata/jingsong-cass-s4/o180/harness/S4JmxSampler.java
++ for i in 1 2
++ rsync -a --delete --exclude build/test --exclude test /mydata/jingsong-cass-s4/o180/src/ /mydata/jingsong-cass-s4/o180/n1/
++ python3 - /mydata/jingsong-cass-s4/o180/n1 1
++ grep -nE '^JMX_PORT' /mydata/jingsong-cass-s4/o180/n1/conf/cassandra-env.sh
+235:JMX_PORT="7199"
++ tail -16 /mydata/jingsong-cass-s4/o180/n1/conf/cassandra.yaml
+
+# --- stage-4 order 180 (B3a) ---
+cluster_name: 's4'
+num_tokens: 16
+listen_address: 127.0.0.1
+rpc_address: 127.0.0.1
+data_file_directories:
+    - /mydata/jingsong-cass-s4/o180/n1/data/data
+commitlog_directory: /mydata/jingsong-cass-s4/o180/n1/data/commitlog
+hints_directory: /mydata/jingsong-cass-s4/o180/n1/data/hints
+saved_caches_directory: /mydata/jingsong-cass-s4/o180/n1/data/saved_caches
+cdc_raw_directory: /mydata/jingsong-cass-s4/o180/n1/data/cdc_raw
+stream_entire_sstables: false
+stream_throughput_outbound: 24MiB/s
+phi_convict_threshold: 12
+auto_snapshot: false
++ for i in 1 2
++ rsync -a --delete --exclude build/test --exclude test /mydata/jingsong-cass-s4/o180/src/ /mydata/jingsong-cass-s4/o180/n2/
++ python3 - /mydata/jingsong-cass-s4/o180/n2 2
++ grep -nE '^JMX_PORT' /mydata/jingsong-cass-s4/o180/n2/conf/cassandra-env.sh
+235:JMX_PORT="7299"
++ tail -16 /mydata/jingsong-cass-s4/o180/n2/conf/cassandra.yaml
+
+# --- stage-4 order 180 (B3a) ---
+cluster_name: 's4'
+num_tokens: 16
+listen_address: 127.0.0.2
+rpc_address: 127.0.0.2
+data_file_directories:
+    - /mydata/jingsong-cass-s4/o180/n2/data/data
+commitlog_directory: /mydata/jingsong-cass-s4/o180/n2/data/commitlog
+hints_directory: /mydata/jingsong-cass-s4/o180/n2/data/hints
+saved_caches_directory: /mydata/jingsong-cass-s4/o180/n2/data/saved_caches
+cdc_raw_directory: /mydata/jingsong-cass-s4/o180/n2/data/cdc_raw
+stream_entire_sstables: false
+stream_throughput_outbound: 24MiB/s
+phi_convict_threshold: 12
+auto_snapshot: false
++ du -sh /mydata/jingsong-cass-s4/o180/n1 /mydata/jingsong-cass-s4/o180/n2
+233M	/mydata/jingsong-cass-s4/o180/n1
+233M	/mydata/jingsong-cass-s4/o180/n2
++ df -h /mydata
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/emulab-node1--bs  753G   58G  657G   9% /mydata
++ date
+Sun Nov 29 07:33:43 PM MST 2026

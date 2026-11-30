@@ -1,0 +1,54 @@
+Sun Nov 29 07:46:57 PM MST 2026
+MARK start 1796006817719
+MARK n1up 1796006859197
+MARK n2up 1796006878050
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address    Load      Tokens  Owns (effective)  Host ID                               Rack 
+UN  127.0.0.2  1.01 GiB  16      100.0%            bb2593c2-e9c4-45e8-a288-518ac8e09958  rack1
+UN  127.0.0.1  1 GiB     16      100.0%            dfc3817f-7352-4cdb-a74a-f21c344de9eb  rack1
+
+      2 Ds4.stream.highWaterMark=4194304
+      2 Ds4.stream.lowWaterMark=1048576
+      2 parallelTransfers=1
+      2 reset_bootstrap_progress=true
+		SSTable count: 3
+		Old SSTable count: 0
+		Space used (live): 1078645131
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 1079153614
+MARK baseline-done 1796006886817
+MARK rebuild-start 1796006886820
+bytes sent at detection: 32309248
+MARK streaming-seen 1796006889866
+MARK stop 1796006894478
+MARK threaddump 1796006898863
+MARK cont 1796006900484
+"NettyStreaming-Outbound-/127.0.0.2.7000:1" #138 daemon prio=5 os_prio=0 cpu=815.32ms elapsed=10.44s tid=0x00007f560d265ad0 nid=0x1eb50b waiting on condition  [0x00007f55ccbc0000]
+   java.lang.Thread.State: WAITING (parking)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.parkUntilFlushed(AsyncChannelOutputPlus.java:178)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:160)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.waitForSpace(AsyncChannelOutputPlus.java:141)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.beginFlush(AsyncChannelOutputPlus.java:98)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus.lambda$writeToChannel$0(AsyncStreamingOutputPlus.java:131)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus$$Lambda$1775/0x0000000840889440.get(Unknown Source)
+	at org.apache.cassandra.streaming.async.StreamCompressionSerializer.lambda$serialize$0(StreamCompressionSerializer.java:63)
+	at org.apache.cassandra.streaming.async.StreamCompressionSerializer$$Lambda$1774/0x0000000840889040.write(Unknown Source)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus.writeToChannel(AsyncStreamingOutputPlus.java:127)
+rebuild exit 0
+MARK rebuild-done 1796006936635
+3
+WARN  [main] 2026-11-30T02:47:01,969 StartupChecks.java:555 - Maximum number of memory map areas per process (vm.max_map_count) 65530 is too low, recommended value: 1048575, you can change it with sysctl.
+WARN  [main] 2026-11-30T02:47:05,230 QueryProcessor.java:192 - Prepared statement recreation error, removing statement: e663a2ca230b6d5b822af0b0f1f3993d UPDATE "standard1" SET "C0" = ? WHERE KEY=? null, error details: No keyspace has been specified. USE a keyspace, or explicitly specify keyspace.tablename
+WARN  [Messaging-EventLoop-3-1] 2026-11-30T02:47:47,039 NoSpamLogger.java:107 - /127.0.0.1:7000->/127.0.0.2:7000-SMALL_MESSAGES-[no-channel] dropping message of type PING_REQ whose timeout expired before reaching the network
+WARN  [GossipTasks:1] 2026-11-30T02:47:49,736 FailureDetector.java:347 - Not marking nodes down due to local pause of 46422034540ns > 5000000000ns
+MARK compact-done 1796006973392
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 1079153614
+remaining java: 0
+MARK end 1796006988157
+/dev/mapper/emulab-node1--bs  753G   60G  655G   9% /mydata

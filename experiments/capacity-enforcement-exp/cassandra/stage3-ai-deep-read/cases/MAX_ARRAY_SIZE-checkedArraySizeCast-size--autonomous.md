@@ -172,9 +172,10 @@ the smaller value, so DOB memory follows the constant.
       {
           String mode = args[0];                         // heap | direct
           org.apache.cassandra.config.DatabaseDescriptor.clientInitialization();
-          System.out.printf("MAX_ARRAY_SIZE=%d DOUBLING_THRESHOLD_MB=%d%n", DataOutputBuffer.MAX_ARRAY_SIZE, DataOutputBuffer.DOUBLING_THRESHOLD);
+          int MAX = DataOutputBuffer.class.getDeclaredField("MAX_ARRAY_SIZE").getInt(null);   // reflective: not inlined (amendment D1)
+          System.out.printf("MAX_ARRAY_SIZE=%d DOUBLING_THRESHOLD_MB=%d loadedFrom=%s%n", MAX, DataOutputBuffer.DOUBLING_THRESHOLD, DataOutputBuffer.class.getProtectionDomain().getCodeSource().getLocation());
           // sanity: the check at line 131 works when reached directly
-          try { DataOutputBuffer.checkedArraySizeCast(DataOutputBuffer.MAX_ARRAY_SIZE + 1L); System.out.println("L131 direct: NO THROW"); }
+          try { DataOutputBuffer.checkedArraySizeCast(MAX + 1L); System.out.println("L131 direct: NO THROW"); }
           catch (IllegalArgumentException e) { System.out.println("L131 direct: IAE as expected"); }
 
           long heap0 = heapUsedAfterGc(), direct0 = direct();
@@ -202,6 +203,8 @@ the smaller value, so DOB memory follows the constant.
       }
   }
   ```
+> **Amendment 2026-11-29 (stage-4 runbook defect D1, found in unit run 1, attempt 1; B2f/B2g unchanged; the unit tier restarts):** `DataOutputBuffer.MAX_ARRAY_SIZE` is a compile-time constant, so javac inlined the stock value into `DobCapProbe` itself (JLS §13.1) when the probe was compiled against the stock classes. The first output line therefore printed `MAX_ARRAY_SIZE=2147483639` even with the patched class first on the classpath, and B2e's check ("first line shows 268435448, otherwise the run is void") and B2g row 3 could never pass for U4/U5; the "L131 direct" sanity call also used the inlined stock value. Fix (in the probe text above): the constant is read reflectively from the loaded class (`int MAX = DataOutputBuffer.class.getDeclaredField("MAX_ARRAY_SIZE").getInt(null)`), the first line also prints the code source of the loaded `DataOutputBuffer`, and the L131 sanity call uses `MAX + 1L`. Filed text replaced: `System.out.printf("MAX_ARRAY_SIZE=%d DOUBLING_THRESHOLD_MB=%d%n", DataOutputBuffer.MAX_ARRAY_SIZE, DataOutputBuffer.DOUBLING_THRESHOLD);` and `checkedArraySizeCast(DataOutputBuffer.MAX_ARRAY_SIZE + 1L)`.
+
 - JFR reader (`$W/probe-src/JfrDob.java`, run with the JDK 11 single-file launcher):
   ```java
   import jdk.jfr.consumer.*;
@@ -235,6 +238,8 @@ the smaller value, so DOB memory follows the constant.
       $W/probe-src/org/apache/cassandra/io/util/DobCapProbe.java
   ```
 - JVM options for every run: `-Xms10g -Xmx10g -XX:+UseG1GC -XX:MaxDirectMemorySize=6g $JOPTS`.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading; environment mapping, no change to B2f/B2g):** on node `ms0604` `W=/mydata/jingsong-cass-s4/o173/u`; `$W/src` is a `cp -a` of the node's pre-built `/mydata/s4/cassandra-base` (from the repository's `systems/cassandra/source/`, `cassandra-5.0.9`; `DataOutputBuffer.java`, `BufferedDataOutputStreamPlus.java`, `ReadResponse.java` md5-checked equal to the repository copy) instead of `rsync ~/cassandra-5.0.9`; `ant jar` is still run in it. The probe and reader texts are used verbatim (`harness/`).
 
 **B2b. Knobs.**
 
@@ -350,6 +355,8 @@ otherwise the classpath order is wrong and the run is void.
 - Client: Python 3 with `cassandra-driver==3.29.0` in a local venv
   (`python3 -m venv $W/venv && $W/venv/bin/pip install cassandra-driver==3.29.0`).
 
+> **Amendment 2026-11-29 (stage-4 audit, before any reading; environment mapping):** the node's Python 3.10.12 has no `ensurepip`, so `python3 -m venv` fails. The client uses the same driver version bundled with Cassandra, `lib/cassandra-driver-internal-only-3.29.0.zip` (pure Python, the copy `cqlsh` uses), via `PYTHONPATH=$C/lib/cassandra-driver-internal-only-3.29.0.zip/cassandra-driver-3.29.0:$C/lib/geomet-0.1.0.zip/geomet-0.1.0:$C/lib/pure_sasl-0.6.2-py2-none-any.zip` and plain `python3`, in place of `$W/venv/bin/python`. `load.py` and `read.py` are used verbatim. Paths: `W=/mydata/jingsong-cass-s4/o173/c` (local disk, 30 GB free), the B2 build copied there.
+
 **B3b. Knobs.**
 
 | Knob | Values | Why |
@@ -388,7 +395,7 @@ Read script `$W/read.py`:
 import time
 from cassandra.cluster import Cluster
 from cassandra.query import SimpleStatement
-s = Cluster(['127.0.0.1']).connect()
+s = Cluster(['127.0.0.1'], idle_heartbeat_interval=0, protocol_version=4).connect()   # amendments D2 (no driver heartbeat) and D3 (protocol v4)
 t0 = time.time()
 try:
     rows = s.execute(SimpleStatement("SELECT ck, v FROM dobcap.t WHERE pk=0", fetch_size=None), timeout=900)
@@ -399,6 +406,10 @@ except Exception as e:
     print("READ_FAIL %s: %s secs=%.1f" % (type(e).__name__, e, time.time() - t0))
 ```
 
+> **Amendment 2026-11-29 (stage-4 runbook defect D2, found in cluster run 1, attempt 1, stock N=1000; B3f/B3g unchanged; the cluster tier restarts):** the below-cap read (the B3h positive control) ended at the client with `READ_FAIL NoHostAvailable … ConnectionShutdown('errors=Connection heartbeat timeout after 30 seconds')` after 91 s, while the node completed the read with no error (no `ERROR` in `system.log`, JFR DOB growth to its final size, no BOE). The driver sends an idle heartbeat every 30 s (`idle_heartbeat_interval`, default 30) and drops the connection when its answer, queued behind a ~1 GB response, is not read within 30 s; receiving and decoding the response in the driver takes longer than that on this node. Fix (in `read.py` above): `Cluster(['127.0.0.1'], idle_heartbeat_interval=0)` disables the driver heartbeat; nothing on the node changes. Filed text replaced: `s = Cluster(['127.0.0.1']).connect()` in `read.py` (`load.py` unchanged).
+
+> **Amendment 2026-11-29 (stage-4 runbook defect D3, found in cluster run 1, attempt 2, stock N=1000; B3f/B3g unchanged; the cluster tier restarts):** with D2 applied the below-cap read still did not finish at the client: the node had sent the whole response (socket queues empty, JFR DOB growth to its final size, no BOE, no `ERROR`), but the driver (bundled 3.29.0, pure Python) was still decoding after 18 min at 100 % CPU and was stopped. An instrument check on the same node with a separate keyspace (`harness/clientcheck.py`, not a reading of this case) timed paging-off reads of one partition: 64 × 1 MiB took 0.5 s at native protocol v4 and 5.3 s at v5; 256 × 1 MiB took 2.1 s at v4 and 208.4 s at v5 — the driver's v5 segment reassembly is quadratic in the message size, v4 is linear. Fix (in `read.py` above): `protocol_version=4`. Only the client-side framing changes; the node's read path and `LocalDataResponse.build` do not depend on the protocol version, and the server checks the 16 MiB frame limit only on inbound frames (`Envelope.java:197`).
+
 **B3d. Observables and instruments.**
 
 - DOB allocations on the node: JFR started with `jcmd <pid> JFR.start name=dob settings=profile` before the
@@ -407,6 +418,8 @@ except Exception as e:
   Java allocation). Reported: count and maximum `allocationSize`, and the thread (`ReadStage-*`, or a `Native-Transport-Requests-*` thread when `Stage.READ.maybeExecuteImmediately` runs it inline, `AbstractReadExecutor.java:165`).
 - Heap actually used: `jstat -gc <pid> 500` during the read (S0U+S1U+EU+OU, KB) and the GC log
   (`$W/gc-<variant>.log`, humongous allocations / heap after GC).
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading; instrument fix, same observable, B3f/B3g unchanged):** `jstat` cannot attach to the node: Cassandra starts with `-XX:+PerfDisableSharedMem` (`conf/jvm-server.options:137`), so there is no hsperfdata for `jstat`. Heap used is sampled instead by one long-running JMX client, `HeapPoll.java` (harness), reading `java.lang:type=Memory` `HeapMemoryUsage.used` every 500 ms over the node's local JMX (`127.0.0.1:7199`, `LOCAL_JMX=yes`, `conf/cassandra-env.sh:229`), one line `epoch_ms used_bytes` per sample, to `$W/heap-<variant>-<N>.log`; in B3e it replaces the `jstat … &` line. The GC log stays.
 - Failure: `grep -n "BufferOverflowException" -A12 $C/logs/system.log` (logged as `RuntimeException` caused by `java.nio.BufferOverflowException`, wrapped at `StorageProxy.java:2609-2611`; stack through
   `DataOutputBuffer.validateReallocation` ← `calculateNewSize` ← `expandToFit` … `ReadResponse$LocalDataResponse.build`);
   client `READ_FAIL` (expected `ReadFailure`) vs `READ_OK`.
@@ -434,7 +447,9 @@ for N in <list for this variant>; do        # stock: 1000 2600 [1800] [400]; pat
 done
 $C/bin/nodetool stopdaemon; sleep 10; pgrep -f CassandraDaemon && kill $(pgrep -f CassandraDaemon)
 ```
-(`sleep` here is inside the operator's shell, not an agent tool.) Before the patched run, confirm the jar holds
+(`sleep` here is inside the operator's shell, not an agent tool.)
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading; clarification):** B3h names "same N=400 on stock vs patched" as a control while B3e/B3f mark stock 400 optional; both optional stock runs are run, so the stock list is `1000 2600 1800 400` and the patched list `200 400`, one variant at a time. Each N is a fresh load (the `DROP TABLE` in `load.py`). Before the patched run, confirm the jar holds
 the patched class: `javap -cp $(ls $C/build/apache-cassandra-*.jar | grep -v -e javadoc -e sources) -constants -p org.apache.cassandra.io.util.DataOutputBuffer | grep MAX_ARRAY_SIZE`
 shows `268435448`.
 
@@ -452,6 +467,8 @@ shows `268435448`.
 Heap (jstat): for stock N=2600 the heap used rises by roughly the DOB growth sequence, peaking at about
 c_prev + 2.15 GB (c_prev ∈ [1.43, 2.15) GB, so ≈ 3.6–4.3 GB above the pre-read baseline) and falls after the
 next GC; it never shows a DOB growth beyond the cap. For patched N=400 the read-attributable peak is ≈ 0.2 + 0.27 GB.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading; informational, source-derived, no row or prediction changed):** on this read path the first growth is to 1 MiB plus the few header bytes (`write(ByteBuffer)` fills the remainder and calls `doFlush(rest)`, `BufferedDataOutputStreamPlus.java:127-138`), then 2× to ≈ 64 MiB + 64·p0 (already above the 64 MiB threshold) and 1.5× after. Simulated from `DataOutputBuffer.java:158-172` with ~40 header bytes and ~20 bytes per row: final capacity stock 400 ≈ 509.6e6, stock 1000 ≈ 1,146.7e6, stock 1800 reaches 2,147,483,639 and **fits** (S ≈ 1.887e9 < cap, so no BOE: max allocation = cap + header without a failure), stock 2600 1,146.7e6 → 1,720.0e6 → 2,147,483,639 → BOE, patched 200 ≈ 226.5e6 (< 268,435,448), patched 400 151.0e6 → 226.5e6 → 268,435,448 → BOE. All inside the filed B3f intervals; the stock-2600 heap peak becomes ≈ 1.72e9 + 2.15e9 ≈ 3.87e9 B above baseline, inside the filed 3.6–4.3 GB.
 
 **B3g. Readings.**
 
@@ -510,4 +527,10 @@ next GC; it never shows a DOB growth beyond the cap. For patched N=400 the read-
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29 — stage 4 run 1 (Jingsong; node `ms0604`, Utah m400, aarch64; results `results/MAX_ARRAY_SIZE-checkedArraySizeCast-size--autonomous.md`, written at `~/writeup-ext/out/o173/results.md`).**
+
+- **Unit tier: Confirmed — caps** (B2g row 1). One DOB written 1 byte at a time stopped at exactly 2,147,483,639 (stock; heap, direct, and with `DOB_DOUBLING_THRESHOLD_MB=4096`) and at 268,435,448 (patched), each time with `BufferOverflowException` at `DataOutputBuffer.java:153`; JFR max DOB allocation 2,147,483,656 / 268,435,464 (constant + header); direct pool = capacity at every growth, 128 B after `close()`. Line 131 never fired; it throws IAE only when called directly.
+- **Cluster tier: Confirmed — caps** (B3g row 1). A paging-off read of one partition of N × 1 MiB: stock N = 2600 grew the `LocalDataResponse` buffer 1,719.97e6 → 2,147,483,639 and failed with BOE (`ReadResponse.java:201` → `DataOutputBuffer.java:153`), client `ReadFailure`; patched N = 400 stopped at 268,435,448 with the same failure; stock 400 / 1000 / 1800 and patched 200 read OK with final buffers 509.6e6 / 1,146.6e6 / 2,147.48e6 (fits) / 226.5e6, as the audit's growth note predicted. Heap rose ≈ 3.98e9 B during the failing stock read (last copy).
+- **Outcome class: true positive.**
+- **Runbook defects fixed (dated notes above):** D1 (the probe inlined the stock constant, so its first-line check could not show a patched value — now read reflectively); D2 and D3 (`read.py`: the bundled pure-Python driver drops a ~1 GB response on its 30 s heartbeat and decodes protocol v5 quadratically — heartbeat off, protocol v4). None changed B2f/B2g/B3f/B3g.
+- **For stage 3:** a design that patches a `static final` primitive must not read it from code compiled against the stock class; a cluster tier that reads results of hundreds of MB with the Python driver should pin `protocol_version=4` (or use the C-extension driver).

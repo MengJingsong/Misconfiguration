@@ -1,0 +1,42 @@
++ date
+Sun Nov 29 07:46:03 PM MST 2026
++ mark start
++ tee -a /mydata/jingsong-cass-s4/o180/logs/cluster/K1/markers.txt
+++ date +%s%3N
++ echo 'MARK start 1796006763365'
+MARK start 1796006763365
++ ps -eo cmd
++ grep -q '[C]assandraDaemon'
++ ss -ltn
++ grep -E '127.0.0.[12]:(7000|9042)|:(7199|7299) '
+LISTEN 0      50         127.0.0.1:7199       0.0.0.0:*          
+LISTEN 0      50         127.0.0.1:7299       0.0.0.0:*          
++ fail 'ports busy'
++ echo 'FAIL: ports busy'
+FAIL: ports busy
++ mark fail
++ tee -a /mydata/jingsong-cass-s4/o180/logs/cluster/K1/markers.txt
+++ date +%s%3N
++ echo 'MARK fail 1796006763395'
+MARK fail 1796006763395
++ stop_all
++ set +e
++ '[' -f /mydata/jingsong-cass-s4/o180/n2.pid ']'
++ '[' -n '' ']'
++ for i in 1 2
++ '[' -f /mydata/jingsong-cass-s4/o180/n1.pid ']'
++ for i in 1 2
++ '[' -f /mydata/jingsong-cass-s4/o180/n2.pid ']'
+++ seq 1 60
++ for t in $(seq 1 60)
++ ps -eo cmd
++ grep -q '[C]assandraDaemon'
++ break
++ ps -eo pid,cmd
++ grep '[C]assandraDaemon'
++ rm -f /mydata/jingsong-cass-s4/o180/n1.pid /mydata/jingsong-cass-s4/o180/n2.pid
+++ ps -eo pid,cmd
+++ grep -c '[j]ava'
++ echo 'remaining java: 1'
+remaining java: 1
++ exit 1
