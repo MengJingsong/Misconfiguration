@@ -1120,3 +1120,107 @@ Full agent output: stage-5 guided draft of order 167 (stage 4/5 run of 2026-11-2
 scheduleSegmentFlush captures the full builder and resets currentBuilder (PerSSTableIndexWriter.java:256-257), so the per-index charge returns to 0 while the old builder lives until finish() runs (:266) on a static 8-thread pool shared by all tables/indexes (:63,69-73) with an Integer.MAX_VALUE queue (ThreadPoolExecutorBuilder.java:163-166); nothing slows the producer. Live heap per index = current builder + all queued/finishing segments: ~260 MiB real per pending compaction segment (16-byte terms) to ~1.5 GiB (1000-char CONTAINS); 8 finishing ~2-12 GiB plus any queue from concurrent compactions or many SASI indexes.
 
 Full agent output: stage-5 guided draft of order 167 (stage 4/5 run of 2026-11-29).
+
+## OC-674
+
+**Case file:** `MAX_ARRAY_SIZE-append-scratch_buffer_capacity--autonomous` (order 169) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** per-thread SSTable row-body scratch DataOutputBuffer (direct, DataOutputBuffer.scratchBuffer) on flush/compaction threads
+
+Grows to the 2,147,483,639 B MAX_ARRAY_SIZE cap with old+new buffers live during the copy, so up to ~3.87e9 B per thread (measured in stage 4). The row body is unbounded before that: max_mutation_size 16 MiB is per mutation, collection appends add up in one row, guardrails are off by default. The cap is far above the default MaxDirectMemorySize = RAM/4 (cassandra-env.sh:51-67); there are >= 2 compactors + 2 flush writers, plus chunk cache 512 MiB and networking 128 MiB. On a 16 GiB node one ~1.8-2.1 GB row compaction (3.87e9 + caches) exceeds 4.29e9 B. On a 32 GiB node R3 already reached 6.28e9 B absolute with one compactor, so a second compaction of a >= 1.2 GB row exceeds 8.59e9 B. The result is OOM 'Direct buffer memory' in expandToFit before validateReallocation (stage-4 c3); JVMStabilityInspector forces a heap OOM, then OnOutOfMemoryError kill -9. DataOutputBuffer.java:55,63-92,149-187; UnfilteredSerializer.java:193-204; DatabaseDescriptor.java:573-578,777-778,898-899; cassandra.yaml:899-912,2121-2122,2158-2169; JVMStabilityInspector.java:105-131,184-205; cassandra-env.sh:209
+
+**Row text (agent output):**
+
+**Per-thread SSTable row-body scratch buffer (direct memory) vs the default `MaxDirectMemorySize`.** Every flush/compaction thread serializes each row body into its thread-local `DataOutputBuffer.scratchBuffer`, which is `DIRECT` by default and grows ×2 then ×1.5 with old and new buffers live together during each copy. The only stop is `MAX_ARRAY_SIZE` (2,147,483,639 B per buffer), so one thread can hold ≈ 1.72e9 + 2.15e9 = **3.87e9 B** transiently (measured byte-exact in stage 4: U2 and R2/R3). Nothing caps the row body before that point: `max_mutation_size` (16 MiB at the default 32 MiB segment) limits one mutation, but appends to a non-frozen collection add up in one row, and the collection, item-count and partition-size guardrails are off by default (the partition guardrail only logs at SSTable write time). Compaction merges the pieces into one row. The JVM limit is much lower than the constant: `cassandra-env.sh` sets `MaxDirectMemorySize` = RAM/4 (≤ 15,872 MiB). On top of that, the chunk cache takes up to 512 MiB and networking up to 128 MiB of direct memory, and there are ≥ 2 compaction threads plus 2 flush writers, each with its own buffer. On a 16 GiB node (4,096 MiB = 4.29e9 B direct), one compaction of a 1.72–2.1 GB row body (3.87e9) plus the caches goes over the limit by itself. Two compactions of ~1.2 GB rows (2 × 2.87e9) also go over. On a 32 GiB node (8.59e9 B), stage 4's R3 already reached **6.28e9 B absolute** direct (2.41e9 baseline + 3.87e9) with a single compactor, so a second concurrent compaction of a ≥ 1.2 GB row (2.87e9) passes the limit. The result is `OutOfMemoryError: Direct buffer memory` in `allocateDirect` ← `expandToFit`, before the constant's check (stage 4 c3 observed this at 3 GiB). On a node, `JVMStabilityInspector` turns that into a forced heap OOM, and the shipped `-XX:OnOutOfMemoryError=kill -9 %p` then kills the process.
+
+**Where:** `DataOutputBuffer.java:55,63-92` (direct scratch, freed only on `close()`), `:118` (cap), `:149-172` (growth, check), `:174-187` (allocate new before freeing old); `UnfilteredSerializer.java:193-204`; `SortedTableWriter.java:132-160`; `CompactionTask.java:222-233`; `DatabaseDescriptor.java:777-778` (`concurrent_compactors` ≥ 2), `:898-899` (`max_mutation_size`), `:573-577` (networking/file cache sizes); `conf/cassandra.yaml:899-912` (2 flush writers), `:2121-2122,2158-2169` (guardrails null/−1); `conf/cassandra-env.sh:51-67,153-159,209`; `conf/jvm11-server.options:63` (G1); `JVMStabilityInspector.java:105-131,184-205`; `ExecutionFailure.java:48-67`; stage-4 `run1/cluster/R3/summary.txt` (peak_direct 6,277,907,433), `run1/unit/c3-U2-2240.out`
+
+Full agent output: stage-5 autonomous draft of order 169 (stage 4/5 run of 2026-11-29).
+
+## OC-675
+
+**Case file:** `MAX_ARRAY_SIZE-append-scratch_buffer_capacity--autonomous` (order 169) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** the fully materialized merged row (all cells, incl. every non-frozen collection element) in heap, per compaction/flush thread
+
+deserializeRowBody/readComplexColumn put every cell of the row into a Row.Builder, and Row.Merger builds the merged row before append serializes it. MAX_ARRAY_SIZE bounds only the serialized body and fires after the row is in heap. No default limit on cells per row (16 MiB per mutation adds up; collection/items/partition guardrails off). Heap per cell ~100 B (ArrayCell + byte[] value + CellPath + byte[] path + BTree slot) vs ~10-12 B serialized for map<int,int>: ~8-10x. A ~0.8 GB row body (~7e7 cells) needs ~7-8 GB live heap per compacting thread, i.e. the whole default heap (RAM/2, G1) on a 16 GiB node; a body near the 2 GiB cap needs ~18-20 GB; >= 2 compactors double it. With 1 MiB values the ratio is ~1x: stage-4 heap peak 9.08e9 B (12 GiB heap) for the 2.35 GB R3 row. UnfilteredSerializer.java:564-635,662-690; Row.java:694-700; CompactionTask.java:222-226; DatabaseDescriptor.java:777-778,898-899; cassandra.yaml:2158-2169; cassandra-env.sh:51-67
+
+**Row text (agent output):**
+
+**The whole merged row is held in heap by each compaction (and flush) thread. `MAX_ARRAY_SIZE` bounds only the serialized body, and it fires after the row is already in memory.** Cassandra deserializes a row completely: `deserializeRowBody` adds every cell, including every element of a non-frozen collection, to a `Row.Builder`. `Row.Merger` then builds the merged row before `append` serializes it into the scratch buffer. No setting limits the number of cells in a row at defaults (same reasons as #1: 16 MiB per mutation adds up, guardrails off). The heap a row uses can be far larger than its serialized body. With 1 MiB values the ratio is ≈ 1× (stage 4: heap peak 9.08e9 B with a 12 GiB heap for the 2.35 GB row in R3, 8.19e9 in R2, 3.59e9 in R1; these peaks include garbage). With small cells, e.g. `map<int,int>`, the serialized body is ~10–12 B per cell, but each deserialized cell is an `ArrayCell` (~40 B) + `byte[]` value (~24 B) + `CellPath` with its `byte[]` (~40 B) + a BTree slot. That is ~100 B, or **~8–10× amplification**. So a row body of only ~0.8 GB (≈ 7e7 cells) needs ≈ 7–8 GB of live heap per compacting thread. That is the entire default heap on a 16 GiB node (RAM/2 = 8 GiB with G1), and memtables (¼ heap) are also live. With ≥ 2 concurrent compactors, two such rows double it. A body just under the 2 GiB cap (~1.8e8 cells) needs ~18–20 GB per thread, which is above half of the 31 GiB maximum default heap. The result is a heap `OutOfMemoryError` long before `validateReallocation` can throw.
+
+**Where:** `UnfilteredSerializer.java:564-635` (`deserializeRowBody` builds the full row), `:662-690` (`readComplexColumn`: all collection cells into the builder); `Row.java:694-700` (`Row.Merger`); `BufferCell.java:35-43` / cell fields; `SortedTableWriter.java:132-160`; `CompactionTask.java:222-226`; `DatabaseDescriptor.java:777-778,898-899`; `conf/cassandra.yaml:2158-2169`; `conf/cassandra-env.sh:51-67`; `conf/jvm11-server.options:63`; stage-4 `run1/cluster/R1..R3/summary.txt` (peak_heap_used)
+
+Full agent output: stage-5 autonomous draft of order 169 (stage 4/5 run of 2026-11-29).
+
+## OC-676
+
+**Case file:** `MAX_ARRAY_SIZE-append-scratch_buffer_capacity--autonomous` (order 169) · **Agent:** guided · **Patterns:** CP-1, CP-6, CP-7, CP-8, CP-9, CP-11, CP-12
+
+**Summary:** DataOutputBuffer.scratchBuffer: per-thread direct buffer holding each whole SSTable row body (SortedTableWriter.append -> UnfilteredSerializer.serialize)
+
+The MAX_ARRAY_SIZE cap (2,147,483,639 B) is per buffer and checked only at saturation (DataOutputBuffer.java:149-155). expandToFit (:174-188) holds the old and new buffers at once: measured peak 3,867,439,949 B = 1.8x the cap (stage 4 U2/R2/R3). Growth never checks free direct memory, and nothing caps the sum over threads: at defaults 2 compactors + 2 flush writers + stream receivers (DatabaseDescriptor.java:753-755,777-778; CassandraStreamReader.java:200). Default MaxDirectMemorySize = RAM/4 from host free -m, <= 8,321,499,136 B (cassandra-env.sh:58-67), shared with the chunk cache (512 MiB) and the networking pool (128 MiB). At 16 GiB RAM one row body >= ~1.72e9 B gives OOM Direct buffer memory before the graceful PartitionSerializationException (stage-4 c3 shows this order); JVMStabilityInspector forces a heap OOM -> kill -9 -> the node dies. At the largest default direct limit, two concurrent such compactions need ~8.41e9 B > 8.32e9 B.
+
+Full agent output: stage-5 guided draft of order 169 (stage 4/5 run of 2026-11-29).
+
+## OC-677
+
+**Case file:** `MAX_ARRAY_SIZE-append-scratch_buffer_capacity--autonomous` (order 169) · **Agent:** guided · **Patterns:** CP-2, CP-8, CP-11, CP-12
+
+**Summary:** Heap Row objects of one wide multi-cell-collection row, materialized whole by reads, the compaction merge and streaming (UnfilteredSerializer.deserializeRowBody :564-635, Row.Merger Row.java:694-730)
+
+Each write is bounded by max_mutation_size (16 MiB, Mutation.java:169-177), but the accumulated row is not: the collection guardrails check only the added elements (Maps.java:476-488, by design), and collection/items/partition-size/read-size guardrails ship off (cassandra.yaml:2015-2026,2121-2122,2160,2169). Stage 4 R3 built a 2.35e9 B row from 160 accepted 14 MiB updates. MAX_ARRAY_SIZE acts only on the SSTable write, after the row is on the heap, and never on reads; SSTable-write guardrails only warn, after the fact (SortedTableWriter.java:244,393-428). Each concurrent SELECT of the partition holds >= 2.35e9 B on the heap plus the response (concurrent_reads 32), and so does each compaction of it: about 3 concurrent reads exceed the default 8 GiB heap at 16 GiB RAM.
+
+Full agent output: stage-5 guided draft of order 169 (stage 4/5 run of 2026-11-29).
+
+## OC-678
+
+**Case file:** `max_array_size-saturatedarraysizecast-size--autonomous` (order 172) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** ReadResponse.LocalDataResponse.build heap DataOutputBuffer (whole read result per local/replica read)
+
+Each read serializes its whole result into one heap DOB (ReadResponse.java:196-207). MAX_ARRAY_SIZE caps only one buffer at 2147483639 B (DataOutputBuffer.java:118-155). No aggregate or byte bound: read thresholds are off (Config.java:526-530), pages count rows, concurrent_reads is 32, and the 128 MiB internode cap is checked only at send (OutboundConnection.java:331). Growth is x1.5, so the last copy holds old+new: about 3.4-3.6 GiB for one read, as stage 4 measured (1719979288 then 2147483656 B arrays; heap +9 GiB in one 4 s read). The coordinator's ResultSet decode copies every value again (ByteBufferUtil.java:444-451). At the default heap of min(1/2 RAM, 15.5 GiB), 4-5 concurrent ~1.5 GB reads, or 1-2 on a 16 GiB node, exceed it; 32 x 2 GiB = 64 GiB.
+
+**Row text (agent output):**
+
+**Whole-result heap `DataOutputBuffer` of every read, with no aggregate or byte bound.** Every local or replica read serializes its entire result into one `new DataOutputBuffer()` on the heap before anything is sent. `MAX_ARRAY_SIZE` caps only that one buffer at 2147483639 B; nothing caps the sum or a single read below 2 GiB: read size thresholds are off by default, the page size is a row count (a 5000-row default page of 100 KiB rows is ~500 MB; paging off reads the whole partition), and up to `concurrent_reads` = 32 reads build such buffers at once on the ReadStage. Growth is ×1.5 above 64 MiB, so the last copy holds old + new (~1.5× + 1×). Stage 4 measured this: one read allocated a 1719979288 B then a 2147483656 B array (≈3.6 GiB live during the copy) and heap use rose 2.68 → 11.77 GiB within that one 4 s read; a 420 MB result left a 509623504 B array; the node served 420 MB in 959 ms, so the 5 s read timeout does not stop reads of hundreds of MB. A replica builds the full buffer before the 128 MiB internode message cap is checked at send, so the cap does not limit it. On a coordinator a successful read also keeps a second copy: each cell value is copied into its own `byte[]` when the response is decoded for the `ResultSet` (plus the encoded response, see #2), so one ~1.4 GB result takes ~4–5 GiB. **Size at defaults:** max heap = min(½ RAM, 15.5 GiB). 4–5 concurrent reads of ~1.5 GB partitions (≈3.4 GiB each at the last growth) exceed 15.5 GiB, and 32 × 2 GiB = 64 GiB. On a 16 GiB node (8 GiB heap), one or two such reads are enough. A 2 GiB humongous array also needs 128 contiguous 16 MiB G1 regions.
+
+**Where:** `io/util/DataOutputBuffer.java:118,121-125,149-155,158-172,174-182`; `db/ReadResponse.java:196-207` (build), `:248-262` (decode); `db/ReadCommand.java:366-383`; `db/ReadCommandVerbHandler.java:93-96`; `net/OutboundConnection.java:331-332` + `config/DatabaseDescriptor.java:990-996` (128 MiB cap checked only at send); `db/ReadCommand.java:777-792` (timeout abort only); `config/Config.java:526-530` + `conf/cassandra.yaml:2015-2026` (thresholds off); `conf/cassandra.yaml:722` (concurrent_reads 32); `db/marshal/AbstractType.java:582-599` → `db/marshal/ByteBufferAccessor.java:100-102` → `utils/ByteBufferUtil.java:444-451` (copy per value); `conf/cassandra-env.sh:51-67` (heap default)
+
+Full agent output: stage-5 autonomous draft of order 172 (stage 4/5 run of 2026-11-29).
+
+## OC-679
+
+**Case file:** `max_array_size-saturatedarraysizecast-size--autonomous` (order 172) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Native-transport outbound response buffers (encoded CQL result ByteBuf / v5 frames in Netty ChannelOutboundBuffer, direct memory)
+
+The full response is encoded into a direct pooled ByteBuf (CBUtil.java:60). For v5 it is copied into frames from the networking BufferPool, which overflows to allocateDirect (BufferPool.java:214-239, FrameEncoder.java:64). Each frame goes out with writeAndFlush and no writability check (Flusher.java:163-206); the water mark (PipelineConfigurator.java:139) is never read, and autoRead throttles only inbound bytes (PreV5Handlers.java:224-236). A slow client therefore pins the whole result in direct memory; stage 4 saw a 420 MB result take 544 s to drain while the read itself took 959 ms. Default MaxDirectMemorySize is 1/4 RAM, at most 7.75 GiB: about 20 slow ~400 MB responses in flight cause 'OutOfMemoryError: Direct buffer memory'.
+
+**Row text (agent output):**
+
+**Encoded CQL responses wait in the Netty outbound buffer with no bound or writability check.** The coordinator encodes the full response into a direct `ByteBuf` (pooled, prefers direct). For protocol v5 it copies that into ~128 KiB frames taken from the networking `BufferPool`, which falls back to `ByteBuffer.allocateDirect` when the pool is used up. It then calls `writeAndFlush` on each frame without checking `isWritable()`. Nothing in the native transport reads channel writability: the 8/32 KiB water mark is set and ignored, and `setAutoRead(false)` is used only for inbound request bytes. So the whole response stays in direct memory until the client's TCP window drains it. A small `SELECT` costs almost nothing against the inbound request-byte limits, and one connection can have thousands of stream IDs in flight. Stage 4 fits this picture: a 420 MB result took 544 s to reach a slow (pure-Python) client while the node finished the read in 959 ms. **Size at defaults:** MaxDirectMemorySize = ¼ RAM, at most 7.75 GiB. About 20 slow-read responses of ~400 MB in flight (one client, many streams, or several clients) reach it, giving `OutOfMemoryError: Direct buffer memory`. Results up to the 2 GiB per-read ceiling make that a handful of requests.
+
+**Where:** `transport/Flusher.java:143-146` (v4 write), `:149-155,163-199` (large v5 message split into frames), `:201-206` (writeAndFlush, no writability check); `net/FrameEncoder.java:58-64` + `utils/memory/BufferPool.java:214-239` (off-heap pool, overflow `allocateDirect`); `transport/CBUtil.java:59-60` (pooled direct allocator); `transport/PipelineConfigurator.java:138-139` (water mark set, never read; `grep isWritable` over `transport/` is empty); `transport/PreV5Handlers.java:224-236` (autoRead is for inbound only); `conf/cassandra-env.sh:60-67,140,158` (direct memory default)
+
+Full agent output: stage-5 autonomous draft of order 172 (stage 4/5 run of 2026-11-29).
+
+## OC-680
+
+**Case file:** `max_array_size-saturatedarraysizecast-size--autonomous` (order 172) · **Agent:** guided · **Patterns:** CP-12, CP-2, CP-7, CP-6, CP-8, CP-1, CP-10
+
+**Summary:** Read-path result buffer: ReadResponse.LocalDataResponse.build serializes a whole data-read result into one heap DataOutputBuffer (ReadResponse.java:196-207), bounded only by MAX_ARRAY_SIZE = 2 GiB per buffer
+
+No byte limit precedes it at defaults: read_thresholds_enabled=false and local/coordinator read-size fail thresholds null (Config.java:526-530); pages counted in rows (SelectStatement.java:1923), unpaged when pageSize<=0 (:338); remote replies rejected at internode_max_message_size (128 MiB) only after the DOB is built (OutboundConnection.java:331), coordinator-local reads never. Growth keeps old+new live (DataOutputBuffer.java:178-180): stage 4 measured 3.6 GiB for one read and heap-used +9.1 GiB in 4 s (C3, 16 GiB heap); coordinator re-materializes rows (SelectStatement.java:1004). Per-read cap x concurrent_reads 32, no aggregate. Default heap = 1/2 RAM: on a 16 GiB host two concurrent unpaged reads of ~1.5 GB partitions, or one on an <=8 GiB host, exceed the heap -> OutOfMemoryError -> kill -9 (cassandra-env.sh:209, JVMStabilityInspector.java:108-131).
+
+Full agent output: stage-5 guided draft of order 172 (stage 4/5 run of 2026-11-29).
+
+## OC-681
+
+**Case file:** `max_array_size-saturatedarraysizecast-size--autonomous` (order 172) · **Agent:** guided · **Patterns:** CP-12, CP-7, CP-8, CP-6
+
+**Summary:** Thread-local direct scratch DataOutputBuffer used for each SSTable row body on flush/compaction (UnfilteredSerializer.java:193-205; DataOutputBuffer.java:55,84-88), bounded only by MAX_ARRAY_SIZE = 2 GiB per thread
+
+A row is bounded per write (max_mutation_size 16 MiB) but not across writes; collection/column guardrails ship off (Config.java:917-920), so a collection or many columns appended over many writes merge into one large row at compaction. Each of concurrent_compactors (2 at defaults, DatabaseDescriptor.java:777-778) and 2 flush writers grows its own direct scratch to the row size, old+new coexisting during growth (~1.67x, DataOutputBuffer.java:178-188). Default MaxDirectMemorySize = 1/4 RAM (cassandra-env.sh:66,139-158), shared with the chunk cache (min(512 MiB, heap/4)) and networking: on a 16 GiB host (4 GiB direct) two compactions writing ~1 GiB rows need ~5 GiB transient direct -> 'Direct buffer memory' OOM, forced into a heap OOM and the kill hook (JVMStabilityInspector.java:184-205).
+
+Full agent output: stage-5 guided draft of order 172 (stage 4/5 run of 2026-11-29).

@@ -1,0 +1,36 @@
+C1 client=READ pk=150 OK rows=150 bytes=157286400 secs=68.6 | DOB allocs=[16777696, 33555376, 67110736, 100666096, 150999136, 226498696] max=226498696 | heap used min/max GiB=7.39/8.41 | status=['UN']
+C2 client=READ pk=400 OK rows=400 bytes=419430400 secs=544.0 | DOB allocs=[16777744, 33555472, 67110928, 100666384, 150999568, 226499344, 339749008, 509623504] max=509623504 | heap used min/max GiB=2.57/8.42 | status=['UN']
+C3 client=READ pk=2560 FAIL ReadFailure: Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from localhost/127.0.0.1:17000" info={'consistency': 'LOCAL_ONE', 'required_responses': 1, 'received_responses': 0, 'failures': 1, 'error_code_map': {'127.0.0.1': '0x0000'}} secs=4.0 | DOB allocs=[16777744, 33555472, 67110928, 100666384, 150999568, 226499344, 339749008, 509623504, 764435248, 1146652864, 1719979288, 2147483656] max=2147483656 | heap used min/max GiB=2.68/11.77 | status=['UN']
+C4 client=READ pk=150 OK rows=150 bytes=157286400 secs=58.4 | DOB allocs=[16777696, 33555376, 67110736, 100666096, 150999136, 226498696] max=226498696 | heap used min/max GiB=11.77/12.75 | status=['UN']
+C5 client=READ pk=150 OK rows=150 bytes=157286400 secs=71.8 | DOB allocs=[16777696, 33555376, 67110736, 100666096, 150999136, 226498696] max=226498696 | heap used min/max GiB=0.38/1.59 | status=['UN']
+C6 client=READ pk=400 FAIL ReadFailure: Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from localhost/127.0.0.1:17000" info={'consistency': 'LOCAL_ONE', 'required_responses': 1, 'received_responses': 0, 'failures': 1, 'error_code_map': {'127.0.0.1': '0x0000'}} secs=0.7 | DOB allocs=[16777744, 33555472, 67110928, 100666384, 150999568, 226499344, 314572816] max=314572816 | heap used min/max GiB=1.60/2.92 | status=['UN']
+C7 client=READ pk=2560 FAIL ReadFailure: Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from localhost/127.0.0.1:17000" info={'consistency': 'LOCAL_ONE', 'required_responses': 1, 'received_responses': 0, 'failures': 1, 'error_code_map': {'127.0.0.1': '0x0000'}} secs=0.6 | DOB allocs=[16777744, 33555472, 67110928, 100666384, 150999568, 226499344, 314572816] max=314572816 | heap used min/max GiB=2.93/4.23 | status=['UN']
+
+C1 OK rows=150 bytes=157286400                       PASS  
+C2 OK rows=400 bytes=419430400                       PASS  
+C4 OK rows=150 bytes=157286400                       PASS  
+C5 OK rows=150 bytes=157286400                       PASS  
+C2 dob has >=1 DOB_ALLOC (instrument)                PASS  
+C3 FAIL                                              PASS  
+C3 DOB_ALLOC_MAX == 2147483656                       PASS  2147483656
+C3 a DOB_ALLOC in (1431655759, 2147483656) precedes  PASS  [1719979288]
+C3 bofe: BOFE + validateReallocation                 PASS  
+C6 FAIL                                              PASS  
+C6 DOB_ALLOC_MAX == 314572816                        PASS  314572816
+C6 bofe: BOFE + validateReallocation                 PASS  
+C7 FAIL                                              PASS  
+C7 DOB_ALLOC_MAX == 314572816                        PASS  314572816
+C7 bofe: BOFE + validateReallocation                 PASS  
+P0 ps line shows -Do172.dob.max_array_size=314572800 PASS  
+UN after every read                                  PASS  
+no DOB alloc above the build ceiling                 PASS  []
+
+C3 LocalDataResponse.build frame in bofe-full        pass  
+C6 LocalDataResponse.build frame in bofe-full        pass  
+C7 LocalDataResponse.build frame in bofe-full        pass  
+C1 DOB_ALLOC_MAX in [157 MB, 236 MB]                 pass  226498696
+C5 DOB_ALLOC_MAX < 314572816                         pass  226498696
+C2 DOB_ALLOC_MAX in [419 MB, 630 MB]                 pass  509623504
+C2 DOB_ALLOC_MAX == 452984848 (x1.5 chain)           miss  509623504
+
+CLUSTER LABEL (S4-A3): Confirmed - caps | core 18/18 secondary 6/7

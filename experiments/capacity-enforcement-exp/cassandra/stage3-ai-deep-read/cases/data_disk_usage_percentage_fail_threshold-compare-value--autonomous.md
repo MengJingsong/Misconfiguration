@@ -194,6 +194,12 @@ recorded at every step.
 - JVM options: the ant `testsome` defaults (they include `-XX:ActiveProcessorCount=2` and the jamm
   agent). No extra options.
 
+> **Amendment 2026-11-29 (stage-4 audit, A1).** On the stage-4 node the work directory is `W=/mydata/jingsong-cass-s4/o158`
+> (the `~/cassandra-5.0.9` and `/mydata/$USER-o158` paths above do not exist there), and the source is a copy of the node's
+> built `copy-source.sh` copy of the repository's `systems/cassandra/source/` (`cassandra-5.0.9`):
+> `cp -a /mydata/s4/cassandra-base $W/src` (environment.md, 2026-11-17 node set). The copy is already built, so `ant jar` is
+> skipped; B2e step 2's `ant build-test` builds whatever the new test file needs. B3 uses the same `$W/src`.
+
 **B2b. Knobs.**
 - **The fail threshold `F`**, one test method per value:
   - `probeFail50`: warn 40, fail 50.
@@ -255,6 +261,7 @@ import java.util.Arrays;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import org.junit.Test;
+import org.apache.cassandra.config.DatabaseDescriptor;          // stage-4 fix D1, 2026-11-29
 import org.apache.cassandra.db.Directories;
 import org.apache.cassandra.db.marshal.Int32Type;
 import org.apache.cassandra.gms.ApplicationState;
@@ -277,6 +284,8 @@ public class DiskUsageCapProbeTest extends GuardrailTester
     void run(String name, int warn, int fail) throws Throwable
     {
         createTable("CREATE TABLE %s (k int PRIMARY KEY, v blob) WITH compression = {'enabled': false}");
+        getCurrentColumnFamilyStore().disableAutoCompaction();   // stage-4 fix D1, 2026-11-29
+        DatabaseDescriptor.setIncrementalBackupsEnabled(false);    // stage-4 fix D1, 2026-11-29
         flush();
         long used0 = rawUsed() + m.getAllMemtableSize();
         long M = Math.max((used0 + 100 * MiB + MiB - 1) / MiB, (10 * used0 + MiB - 1) / MiB);
@@ -338,6 +347,15 @@ public class DiskUsageCapProbeTest extends GuardrailTester
     @Test public void probeDisabled() throws Throwable { run("disabled", -1, -1); }
 }
 ```
+
+> **Runbook fix 2026-11-29 (stage-4 run 1, defect D1).** The three lines marked `stage-4 fix D1` were added to the test
+> above. Run 1's first unit attempt showed that the unit JVM's yaml (`test/conf/cassandra.yaml:41`, `incremental_backups: true`)
+> hard-links every flushed sstable into `backups/`, and `getRawSize()` (`FileUtils.folderSize`, apparent size per path) counts
+> each link again, so an accepted 1 MiB row added about 2 MiB to `used` once flushed; and that autocompaction, left on, moved
+> `used` by tens of MiB after the writes were rejected. B2c's arithmetic ("each row adds about 1 MiB") and B2f's "flat across
+> REJECT rows" assume neither, and B3c disables autocompaction for the same reason. The fix turns both off for the probe table
+> before `used0` is measured; B2f, B2g and the claim are unchanged, and the unit tier restarts from step 1 in a fresh copy
+> (`$W/src-u2`). The first attempt's readings are kept in the results file.
 
 2. Build the test classes with the new file: `cd $W/src && ant build-test`. Then
    `rm -f build/test/probe-*.tsv`.
@@ -442,6 +460,17 @@ cp conf/cassandra.yaml conf/cassandra.yaml.tmpl
   the memtable space defaults to 512 MiB.
   For the interval variant only: `export JVM_EXTRA_OPTS="-Dcassandra.disk_usage.monitor_interval_ms=1000"` (appended to the JVM options at `conf/cassandra-env.sh:307`).
 
+> **Amendment 2026-11-29 (stage-4 audit, A2).** Node data goes on a separately sized volume: `$W/src/data` is the mount point of a
+> 10 GiB ext4 filesystem in a loop file `$W/vol.img` (`truncate -s 10G`, `mkfs.ext4 -q -F`, `sudo mount -o loop`, chowned to
+> the run user), so the node's data directory, commit log, hints and saved caches can never take more than 10 GiB of
+> `/mydata`. `total` is still `data_disk_usage_max_disk_size = 2048 MiB`, because `used + usable` on that filesystem stays above
+> 2 GiB in every run (≤ 3 GiB of data plus ≤ 2.5 GiB of commit log, which defaults to a quarter of the filesystem).
+> "Wipe `$W/src/data`" in B3b/B3e step 1 means: unmount, `mkfs.ext4 -q -F $W/vol.img`, mount again, chown.
+>
+> **Amendment 2026-11-29 (stage-4 audit, A3).** `MAX_HEAP_SIZE=2G` and (C50-fast only) `JVM_EXTRA_OPTS=…` are set on the `bin/cassandra`
+> command line only, never exported, so `nodetool`, `cqlsh` and stress do not inherit them (environment.md §6). `ulimit -n 100000`
+> is run before `bin/cassandra` (the node's soft limit is 1024).
+
 **B3b. Knobs.**
 
 | Run | warn / fail | Monitor interval | Authenticator | Purpose |
@@ -485,6 +514,12 @@ cp conf/cassandra.yaml conf/cassandra.yaml.tmpl
   - `nodetool … gossipinfo | grep DISK_USAGE`, which gives the `SPACIOUS`/`STUFFED`/`FULL` state.
 - **Client side:** the stress log (`-log interval=5s file=$W/stress-<run>.log`) gives op rate and
   total, and the error count from stderr (`grep -c "disk usage exceeds failure threshold"`).
+
+> **Amendment 2026-11-29 (stage-4 audit, A6).** The count of rejected operations is stress's own `Total errors` line from its
+> summary. The stderr `grep -c` is recorded as well, but it is not a per-operation count: `Operation.timeWithRetry`
+> (`tools/stress/.../Operation.java:83-108`) prints the exception and then an error line for each failed operation, so one
+> rejected op may give more than one matching line. The stderr file can be hundreds of MB; only its counts and a few sample lines
+> are kept.
 - **Server log:** `$W/src/logs/system.log`, line `Guardrail local_data_disk_usage violated: … will stop accepting writes`
   (once, because it is rate-limited).
 - **End state:** `nodetool flush` then `du -sb` once more, which puts the memtable on disk.
@@ -499,8 +534,18 @@ cp conf/cassandra.yaml conf/cassandra.yaml.tmpl
    `bin/cassandra -p $W/cassandra.pid > $W/start-<run>.out 2>&1`, then
    `until bin/nodetool -p 17159 status 2>/dev/null | grep -q '^UN'; do sleep 2; done`
    (nodetool JMX has no auth by default).
+
+> **Amendment 2026-11-29 (stage-4 audit, A4).** After the node is up, its pid is read once into `$W/node.pid`; the sampler (step 5)
+> loops on `kill -0 $(cat $W/node.pid)` and step 9 waits on that pid, because the JVM deletes `$W/cassandra.pid` at the start
+> of shutdown (`CassandraDaemon.java:733`, `deleteOnExit`). Step 2 also waits for `nodetool statusbinary` = `running` and
+> fails at once if the daemon dies during start (environment.md §6). Step 9's "no process left" check is
+> `ps -eo cmd | grep '[C]assandraDaemon'` and `ps -eo cmd | grep '[c]assandra-stress'`, and the sampler's pid is also killed
+> and checked.
 3. Create the role and the LWT table. Wait about 15 s for the default `cassandra` superuser to
    exist, then:
+
+> **Amendment 2026-11-29 (stage-4 audit, A5).** The fixed 15 s wait is replaced by a retry: `$CQL -e "SELECT now() FROM system.local"`
+> every 3 s, up to 90 s, before the `CREATE ROLE`.
 
 ```
 CQL="bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra"   # CALLOW: bin/cqlsh 127.0.0.1 19158
@@ -522,6 +567,13 @@ bin/nodetool -p 17159 disableautocompaction keyspace1 standard1 && bin/nodetool 
    `while kill -0 $(cat $W/cassandra.pid) 2>/dev/null; do echo "$(date +%s),$(du -sb $W/src/data/data|cut -f1),$(bin/nodetool -p 17159 tablestats keyspace1.standard1 | awk '/Memtable data size/{s+=$NF} END{print s}'),$(bin/nodetool -p 17159 gossipinfo | grep -o 'DISK_USAGE:[^ ]*')"; sleep 5; done >> $W/samples-<run>.csv &`
 6. Run the main load:
    `$S n=2600000 -rate threads=16 throttle=4000/s -errors ignore retries=0 -log interval=5s file=$W/stress-<run>.log 2> $W/stress-<run>.err`.
+> **Runbook fix 2026-11-29 (stage-4 run 1, defect D2).** As written, `$S n=1000 …` and `$S n=2600000 …` put `n=` after the
+> `-col … -port …` options, and cassandra-stress parses command options (`n=`, `cl=`) only between the command and the first
+> `-option`: run 1 stopped at step 4 with `Invalid parameter n=1000` before any load. The fix puts `n=<count>` right after
+> `write cl=ONE` (`tools/bin/cassandra-stress write cl=ONE n=<count> -col … -port … -rate … [-errors … -log …]`); every
+> other option and value is unchanged. B3f, B3g and the claim are unchanged; the cluster tier restarts from C50 step 1 (no
+> reading had been taken).
+
 7. When stress ends, record the gossip state. For the capped runs, generate the LWT file and run
    it as `stress`, then try the two plain inserts:
    - `python3 -c "v='a'*65536; [print(f\"INSERT INTO cap.t (k,v) VALUES ({i},'{v}') IF NOT EXISTS;\") for i in range(200)]" > $W/lwt.cql`
@@ -566,6 +618,7 @@ bin/nodetool -p 17159 disableautocompaction keyspace1 standard1 && bin/nodetool 
 |---|---|
 | C50 and C80 stop within their predicted bands, with stop points about 614 MiB apart; CDIS reaches about 2.7 GiB | **Claim confirmed**: data-directory usage follows `F`, with bounded overshoot |
 | C50-fast overshoot smaller than C50's by roughly `R·29 s` | Overshoot is the monitor lag, as traced |
+| C50-fast overshoot not smaller than C50's (difference < 40 MiB) or larger *(row added 2026-11-29, stage-4 audit A7)* | The overshoot is not set by the monitor interval as traced; amend A3 step 7 (detection lag). It does not by itself change the cap verdict, which rests on C50/C80/CDIS |
 | C50/C80 `du` keeps rising to about the attempted volume with `FULL` in gossip | **Claim wrong**: the `FULL` state does not stop writes |
 | No `FULL` while `du + memtable > F%·2048 MiB` for more than T + 10 s | **Claim wrong** at the given line or the monitor (or `total` is not as traced) |
 | Stop points of C50 and C80 equal | Usage does not follow the knob; claim refuted |
@@ -640,4 +693,25 @@ bin/nodetool -p 17159 disableautocompaction keyspace1 standard1 && bin/nodetool 
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29, stage 4 run 1** (node `pc72`, x86_64; results file `results/data_disk_usage_percentage_fail_threshold-compare-value--autonomous.md`,
+written outside the repo at `~/writeup-ext/out/o158/results.md`; not committed). Frozen versions: audit `933eb182…`, after the
+runbook fixes `a2f64f09…` (the unit restart and the cluster tier ran at it).
+
+- **Unit tier: Confirmed — caps.** With `M = 101 MiB`, the first rejected row followed the first `value` above F (51 > 50,
+  81 > 80); accepted rows 51 and 81 (predicted 50.4 and 80.7 ± 3); `used_bytes` flat within 5.1 KB after; disabled: all 116
+  rows accepted, 115% of `M`. LWT, superuser and system writes accepted, the user batch rejected; the 0.55 edge gave `FULL`.
+- **Cluster tier: Confirmed — caps, with the traced bypasses.** Final data-directory size 1086.5 MiB (fail 50%) and
+  1704.4 MiB (fail 80%) of a fixed 2048 MiB, 617.9 MiB apart (predicted 614 ± 130); disabled 2675.6 MiB; every user write
+  after gossip `FULL` rejected with the replica-disk-usage message (1,557,328 / 956,569 of 2.6 M). LWT 200/200 applied,
+  superuser accepted, `AllowAllAuthenticator` 0 rejections with the node `FULL`.
+- **Effect:** caps only on some paths (bypass). **Outcome class:** true positive.
+- **Prediction miss (secondary, no claim row):** C50-fast's overshoot (2.4 MiB) was smaller than C50's (50.0 MiB) by
+  47.6 MiB, not by `R·29 s` ≈ 125 ± 40: the lag is the crossing's phase within the 30 s period (about 14 s here), so
+  `R·T` is the upper bound of the overshoot, not its expected value. B3f's C50-fast difference should read `[0, R·T]`.
+- **Runbook fixes:** D1 (B2e: disable autocompaction and incremental backups in the unit test; the unit yaml's
+  `incremental_backups: true` made `getRawSize()` count each flushed sstable twice through its `backups/` hard link, and
+  compaction moved `used` after the cap bound), D2 (B3e: stress `n=` must follow `write cl=ONE`). Audit amendments A1–A7.
+- **For A2/A3:** `getRawSize()` sums apparent sizes per path, so hard-linked incremental backups are counted twice (snapshots of live sstables
+  should be too, by the same mechanism; inferred, not run): with `incremental_backups: true` the node turns `FULL` at about
+  half the user data. Unit attempt 1 also showed compaction alone pushing the counted usage to 110% of the total after
+  every user write was rejected, and the cap re-arming when compaction freed space.

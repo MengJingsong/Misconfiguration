@@ -1,0 +1,35 @@
+MAX_ARRAY_SIZE=2147483639 mode=heap total=2415919104 chunk=1048576
+BASELINE heapUsed=9581688 directUsed=0
+CAP 128 at position=0
+ERROR 19:14:53,625 FATAL: Cassandra is unable to access required classes. This usually means it has been run without the aid of the standard startup scripts or the scripts have been edited. If this was intentional, and you are attempting to use Java 11+ you may need to add the --add-exports and --add-opens jvm options from either jvm11-server.options or jvm11-client.options
+java.lang.IllegalAccessException: access to public member failed: jdk.internal.ref.Cleaner.clean[Ljava.lang.Object;@1787f2a0/invokeVirtual, from org.apache.cassandra.io.util.FileUtils (unnamed module @22f71333)
+	at java.base/java.lang.invoke.MemberName.makeAccessException(MemberName.java:942)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.checkAccess(MethodHandles.java:2201)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.checkMethod(MethodHandles.java:2141)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.getDirectMethodCommon(MethodHandles.java:2285)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.getDirectMethodNoSecurityManager(MethodHandles.java:2278)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.unreflect(MethodHandles.java:1747)
+	at org.apache.cassandra.io.util.FileUtils.<clinit>(FileUtils.java:95)
+	at org.apache.cassandra.io.util.DataOutputBuffer.setBuffer(DataOutputBuffer.java:186)
+	at org.apache.cassandra.io.util.DataOutputBuffer.expandToFit(DataOutputBuffer.java:181)
+	at org.apache.cassandra.io.util.DataOutputBuffer.doFlush(DataOutputBuffer.java:138)
+	at org.apache.cassandra.io.util.BufferedDataOutputStreamPlus.write(BufferedDataOutputStreamPlus.java:112)
+	at org.apache.cassandra.io.util.DobCapProbe.main(DobCapProbe.java:41)
+Exception in thread "main" java.lang.ExceptionInInitializerError
+	at org.apache.cassandra.io.util.DataOutputBuffer.setBuffer(DataOutputBuffer.java:186)
+	at org.apache.cassandra.io.util.DataOutputBuffer.expandToFit(DataOutputBuffer.java:181)
+	at org.apache.cassandra.io.util.DataOutputBuffer.doFlush(DataOutputBuffer.java:138)
+	at org.apache.cassandra.io.util.BufferedDataOutputStreamPlus.write(BufferedDataOutputStreamPlus.java:112)
+	at org.apache.cassandra.io.util.DobCapProbe.main(DobCapProbe.java:41)
+Caused by: java.lang.RuntimeException: java.lang.IllegalAccessException: access to public member failed: jdk.internal.ref.Cleaner.clean[Ljava.lang.Object;@1787f2a0/invokeVirtual, from org.apache.cassandra.io.util.FileUtils (unnamed module @22f71333)
+	at org.apache.cassandra.io.util.FileUtils.<clinit>(FileUtils.java:106)
+	... 5 more
+Caused by: java.lang.IllegalAccessException: access to public member failed: jdk.internal.ref.Cleaner.clean[Ljava.lang.Object;@1787f2a0/invokeVirtual, from org.apache.cassandra.io.util.FileUtils (unnamed module @22f71333)
+	at java.base/java.lang.invoke.MemberName.makeAccessException(MemberName.java:942)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.checkAccess(MethodHandles.java:2201)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.checkMethod(MethodHandles.java:2141)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.getDirectMethodCommon(MethodHandles.java:2285)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.getDirectMethodNoSecurityManager(MethodHandles.java:2278)
+	at java.base/java.lang.invoke.MethodHandles$Lookup.unreflect(MethodHandles.java:1747)
+	at org.apache.cassandra.io.util.FileUtils.<clinit>(FileUtils.java:95)
+	... 5 more

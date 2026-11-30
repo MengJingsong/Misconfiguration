@@ -946,3 +946,22 @@ rerun stage 4) and 145–239 (19, not started), each followed by stage 5.
   unless they are recompiled; `-XX:+PerfDisableSharedMem` stops `jstat`; moving `storage_port` needs the seed moved too.
 - Candidates `OC-661`–`OC-673`; 4 `coverage.csv` lines.
 
+## Cassandra extension stage 4/5 of 2026-11-29, chunk 3 (158, 169, 172)
+
+| Order | Case (stem) | Node | Unit | Cluster | Outcome class |
+|---|---|---|---|---|---|
+| 158 | `data_disk_usage_percentage_fail_threshold-compare-value` | `pc72` | Confirmed — caps | Confirmed — caps only on some paths (bypass) | true positive |
+| 169 | `MAX_ARRAY_SIZE-append-scratch_buffer_capacity` | `ms0625` | Confirmed — caps | Confirmed — caps | true positive |
+| 172 | `max_array_size-saturatedarraysizecast-size` | `ms0640` | Confirmed — caps | Confirmed — caps | true positive |
+
+- **158:** the disk guardrail holds for ordinary users; LWTs, superusers, internal writers and AllowAll are not checked.
+  With incremental backups on, hard links are counted twice, so the node goes `FULL` at about half the real data. Your
+  call: the unit tier was restarted after that defect (D1) rather than filed Not confirmed. Stage 5: 0 + 0.
+- **169:** the direct scratch buffer stops at MAX_ARRAY_SIZE, but the last growth holds old + new (3.87e9 B measured). Your
+  call: the audit moved the refutation line 3.7e9 → 4.0e9 B before any reading. Stage 5: 2 + 2 (per-thread direct
+  scratch buffers across compactors/flush writers vs MaxDirectMemorySize; whole wide collection row held on heap).
+- **172:** read responses hit the 2 GiB array cap (≈ 3.6 GiB live during growth). Your call: the cluster verdict comes
+  from attempt 2 after a client-heartbeat fix (otherwise weak true positive). Stage 5: 2 + 2 (whole read result in one heap
+  buffer; outbound native-transport responses with no writability check).
+- Candidates `OC-674`–`OC-681`; 6 `coverage.csv` lines.
+

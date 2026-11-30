@@ -1,0 +1,56 @@
+N=2240 outDir=/mydata/jingsong-cass-s4/o169/s3u/out/ks/t allocate_type=ONHEAP DOB_DOUBLING_THRESHOLD_MB=null maxHeap=12884901888 jvmArgs=[-Xmx6g, -XX:MaxDirectMemorySize=6g, -Dcassandra.storagedir=/mydata/jingsong-cass-s4/o169/s3u/storage, -Dcassandra.logdir=/mydata/jingsong-cass-s4/o169/s3u/logs, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, --add-opens=java.base/java.lang.reflect=ALL-UNNAMED, -Dcassandra.dob.allocate_type=ONHEAP, -Xmx12g]
+INFO  [main] 2026-11-30T02:21:44,181 DatabaseDescriptor.java:1644 - Supported sstable formats are: big -> org.apache.cassandra.io.sstable.format.big.BigFormat with singleton components: [Data.db, Index.db, Statistics.db, CompressionInfo.db, Filter.db, Summary.db, Digest.crc32, CRC.db, TOC.txt], bti -> org.apache.cassandra.io.sstable.format.bti.BtiFormat with singleton components: [Data.db, Partitions.db, Rows.db, Statistics.db, CompressionInfo.db, Filter.db, Digest.crc32, CRC.db, TOC.txt]
+INFO  [main] 2026-11-30T02:21:45,626 QueryProcessor.java:128 - Initialized prepared statement caches with 0 MiB
+ADDED entries=2240 calls=160
+BASELINE_DIRECT=8192 BASELINE_HEAP=2698239224
+INFO  [main] 2026-11-30T02:22:15,382 MonotonicClock.java:209 - Scheduling approximate time conversion task with an interval of 10000 milliseconds
+INFO  [main] 2026-11-30T02:22:15,386 MonotonicClock.java:345 - Scheduling approximate time-check task with a precision of 2 milliseconds
+INFO  [main] 2026-11-30T02:22:15,625 FBUtilities.java:187 - InetAddress.getLocalHost() was used to resolve listen_address to node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us/128.110.216.216, double check this is correct. Please check your node's config and set the listen_address in cassandra.yaml accordingly if applicable.
+INFO  [main] 2026-11-30T02:22:20,118 LogTransaction.java:249 - Unfinished transaction log, deleting /mydata/jingsong-cass-s4/o169/s3u/out/ks/t/oa-2-big-Data.db 
+INFO  [main] 2026-11-30T02:22:20,120 LogTransaction.java:249 - Unfinished transaction log, deleting /mydata/jingsong-cass-s4/o169/s3u/out/ks/t/oa-2-big-CRC.db 
+INFO  [main] 2026-11-30T02:22:20,121 LogTransaction.java:249 - Unfinished transaction log, deleting /mydata/jingsong-cass-s4/o169/s3u/out/ks/t/oa-2-big-Index.db 
+INFO  [main] 2026-11-30T02:22:20,141 LogTransaction.java:249 - Unfinished transaction log, deleting /mydata/jingsong-cass-s4/o169/s3u/out/ks/t/oa_txn_write_dbe41a40-ec64-11f1-97a9-99e49bc459cc.log 
+EXCEPTION org.apache.cassandra.db.rows.PartitionSerializationException: Failed to serialize partition key '1' on table 't' in keyspace 'ks'.
+CAUSE java.nio.BufferOverflowException: null
+org.apache.cassandra.db.rows.PartitionSerializationException: Failed to serialize partition key '1' on table 't' in keyspace 'ks'.
+	at org.apache.cassandra.io.sstable.format.SortedTableWriter.append(SortedTableWriter.java:157)
+	at org.apache.cassandra.io.sstable.SimpleSSTableMultiWriter.append(SimpleSSTableMultiWriter.java:49)
+	at org.apache.cassandra.io.sstable.SSTableTxnWriter.append(SSTableTxnWriter.java:55)
+	at org.apache.cassandra.io.sstable.SSTableSimpleWriter.writePartition(SSTableSimpleWriter.java:158)
+	at org.apache.cassandra.io.sstable.SSTableSimpleWriter.writeLastPartitionUpdate(SSTableSimpleWriter.java:128)
+	at org.apache.cassandra.io.sstable.SSTableSimpleWriter.close(SSTableSimpleWriter.java:96)
+	at org.apache.cassandra.io.sstable.CQLSSTableWriter.close(CQLSSTableWriter.java:369)
+	at S3RowWriterProbe.main(S3RowWriterProbe.java:87)
+Caused by: java.nio.BufferOverflowException
+	at org.apache.cassandra.io.util.DataOutputBuffer.validateReallocation(DataOutputBuffer.java:153)
+	at org.apache.cassandra.io.util.DataOutputBuffer.calculateNewSize(DataOutputBuffer.java:171)
+	at org.apache.cassandra.io.util.DataOutputBuffer.expandToFit(DataOutputBuffer.java:178)
+	at org.apache.cassandra.io.util.DataOutputBuffer.doFlush(DataOutputBuffer.java:138)
+	at org.apache.cassandra.io.util.BufferedDataOutputStreamPlus.write(BufferedDataOutputStreamPlus.java:135)
+	at org.apache.cassandra.db.marshal.ByteBufferAccessor.write(ByteBufferAccessor.java:63)
+	at org.apache.cassandra.db.marshal.ByteBufferAccessor.write(ByteBufferAccessor.java:42)
+	at org.apache.cassandra.db.marshal.ValueAccessor.writeWithVIntLength(ValueAccessor.java:174)
+	at org.apache.cassandra.db.marshal.AbstractType.writeValue(AbstractType.java:550)
+	at org.apache.cassandra.db.rows.Cell$Serializer.serialize(Cell.java:304)
+	at org.apache.cassandra.db.rows.UnfilteredSerializer.writeComplexColumn(UnfilteredSerializer.java:279)
+	at org.apache.cassandra.db.rows.UnfilteredSerializer.lambda$serializeRowBody$0(UnfilteredSerializer.java:254)
+	at org.apache.cassandra.utils.btree.BTree.applyValue(BTree.java:1765)
+	at org.apache.cassandra.utils.btree.BTree.applyLeaf(BTree.java:1773)
+	at org.apache.cassandra.utils.btree.BTree.apply(BTree.java:1788)
+	at org.apache.cassandra.utils.btree.BTree.apply(BTree.java:1814)
+	at org.apache.cassandra.db.rows.BTreeRow.apply(BTreeRow.java:201)
+	at org.apache.cassandra.db.rows.UnfilteredSerializer.serializeRowBody(UnfilteredSerializer.java:240)
+	at org.apache.cassandra.db.rows.UnfilteredSerializer.serialize(UnfilteredSerializer.java:197)
+	at org.apache.cassandra.db.rows.UnfilteredSerializer.serialize(UnfilteredSerializer.java:140)
+	at org.apache.cassandra.io.sstable.format.SortedTablePartitionWriter.addUnfiltered(SortedTablePartitionWriter.java:143)
+	at org.apache.cassandra.io.sstable.format.big.BigFormatPartitionWriter.addUnfiltered(BigFormatPartitionWriter.java:210)
+	at org.apache.cassandra.io.sstable.format.SortedTableWriter.addRow(SortedTableWriter.java:212)
+	at org.apache.cassandra.io.sstable.format.SortedTableWriter.addUnfiltered(SortedTableWriter.java:203)
+	at org.apache.cassandra.io.sstable.format.SortedTableWriter.append(SortedTableWriter.java:149)
+	... 7 more
+PEAK_DIRECT=8194 PEAK_DIRECT_ABOVE_BASELINE=2
+PEAK_HEAP=6576795784 PEAK_HEAP_ABOVE_BASELINE=3878556560
+AFTER_DIRECT=8192 AFTER_ABOVE_BASELINE=0
+LEVEL t_ms=33039 direct=8192 above=0
+RESULT fail org.apache.cassandra.db.rows.PartitionSerializationException
+EXIT 0

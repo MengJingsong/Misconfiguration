@@ -1,0 +1,243 @@
+Script started on 2026-11-29 18:36:05-07:00 [<not executed on terminal>]
++ W=/mydata/jingsong-cass-s4/o158
++ cd /mydata/jingsong-cass-s4/o158/src
++ NT='bin/nodetool -p 17159'
++ RUNS=("$@")
++ '[' 0 -eq 0 ']'
++ RUNS=(C50 C80 C50-fast CDIS CALLOW)
++ trap cleanup EXIT
++ '[' '!' -f conf/cassandra.yaml.tmpl ']'
++ sed -i -e 's/^authenticator: AllowAllAuthenticator/authenticator: PasswordAuthenticator/' -e 's/^native_transport_port: 9042/native_transport_port: 19158/' -e 's/^storage_port: 7000/storage_port: 17158/' -e 's/seeds: "127.0.0.1:7000"/seeds: "127.0.0.1:17158"/' -e 's/^# data_disk_usage_max_disk_size:$/data_disk_usage_max_disk_size: 2048MiB/' -e 's/^# data_disk_usage_percentage_warn_threshold: -1/data_disk_usage_percentage_warn_threshold: WARN_PH/' -e 's/^# data_disk_usage_percentage_fail_threshold: -1/data_disk_usage_percentage_fail_threshold: FAIL_PH/' conf/cassandra.yaml
++ sed -i 's/^JMX_PORT="7199"/JMX_PORT="17159"/' conf/cassandra-env.sh
++ cp conf/cassandra.yaml conf/cassandra.yaml.tmpl
+++ grep -cE '^authenticator: PasswordAuthenticator|^native_transport_port: 19158|^storage_port: 17158|seeds: "127.0.0.1:17158"|^data_disk_usage_max_disk_size: 2048MiB|^data_disk_usage_percentage_warn_threshold: WARN_PH|^data_disk_usage_percentage_fail_threshold: FAIL_PH' conf/cassandra.yaml.tmpl
++ n=7
++ '[' 7 = 7 ']'
++ grep -q '^JMX_PORT="17159"' conf/cassandra-env.sh
++ '[' -f /mydata/jingsong-cass-s4/o158/vol.img ']'
++ truncate -s 10G /mydata/jingsong-cass-s4/o158/vol.img
++ mkdir -p /mydata/jingsong-cass-s4/o158/src/data
++ python3 -c 'v='\''a'\''*65536; [print(f"INSERT INTO cap.t (k,v) VALUES ({i},'\''{v}'\'') IF NOT EXISTS;") for i in range(200)]'
++ S_BASE='tools/bin/cassandra-stress write cl=ONE -col n=FIXED(1) size=FIXED(1024) -schema replication(strategy=SimpleStrategy,factor=1) -mode native cql3'
++ S_TAIL='-node 127.0.0.1 -port native=19158 jmx=17159'
++ for RUN in "${RUNS[@]}"
++ case $RUN in
++ WARN=40
++ FAIL=50
++ INT=
++ AUTH=Password
+++ date +%s
++ echo '=== RUN C50 warn=40 fail=50 interval=30000(default) auth=Password start 1796002565 ==='
+=== RUN C50 warn=40 fail=50 interval=30000(default) auth=Password start 1796002565 ===
++ ps -eo user,cmd
++ grep '^jason92 .*[C]assandraDaemon'
++ mountpoint -q /mydata/jingsong-cass-s4/o158/src/data
++ rm -rf /mydata/jingsong-cass-s4/o158/src/logs
++ mkfs.ext4 -q -F /mydata/jingsong-cass-s4/o158/vol.img
++ sudo mount -o loop /mydata/jingsong-cass-s4/o158/vol.img /mydata/jingsong-cass-s4/o158/src/data
+^@+ sudo chown jason92 /mydata/jingsong-cass-s4/o158/src/data
++ df -B1 /mydata/jingsong-cass-s4/o158/src/data
+Filesystem       1B-blocks  Used  Available Use% Mounted on
+/dev/loop0     10464022528 24576 9910349824   1% /mydata/jingsong-cass-s4/o158/src/data
++ sed -e s/WARN_PH/40/ -e s/FAIL_PH/50/ conf/cassandra.yaml.tmpl
++ '[' Password = AllowAll ']'
++ grep -nE '^authenticator:|^data_disk_usage_|^native_transport_port:|^storage_port:|seeds:' conf/cassandra.yaml
+198:authenticator: PasswordAuthenticator
+706:      - seeds: "127.0.0.1:17158"
+960:storage_port: 17158
+1023:native_transport_port: 19158
+2200:data_disk_usage_percentage_warn_threshold: 40
+2201:data_disk_usage_percentage_fail_threshold: 50
+2210:data_disk_usage_max_disk_size: 2048MiB
++ ulimit -n 100000
++ rm -f /mydata/jingsong-cass-s4/o158/cassandra.pid
++ '[' -n '' ']'
++ MAX_HEAP_SIZE=2G
++ bin/cassandra -p /mydata/jingsong-cass-s4/o158/cassandra.pid
+++ seq 1 60
++ for i in $(seq 1 60)
++ '[' -s /mydata/jingsong-cass-s4/o158/cassandra.pid ']'
++ break
++ cp /mydata/jingsong-cass-s4/o158/cassandra.pid /mydata/jingsong-cass-s4/o158/node.pid
++ ok=0
+++ seq 1 90
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
++ sleep 2
++ for i in $(seq 1 90)
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ kill -0 2819872
++ bin/nodetool -p 17159 status
++ grep -q '^UN'
+++ bin/nodetool -p 17159 statusbinary
++ '[' running = running ']'
++ ok=1
++ break
++ '[' 1 = 1 ']'
+++ date +%s
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ echo 'NODE-UP 1796002605 pid 2819872'
+NODE-UP 1796002605 pid 2819872
++ tr ' ' '\n'
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ grep -E '^-Xmx|monitor_interval|^-XX:\+UseG1GC'
++ ps -o args= -p 2819872
+-XX:+UseG1GC
+-Xmx2G
++ '[' Password = Password ']'
++ CQL='bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra'
++ SAUTH='user=stress password=stress'
++ ok=0
+++ seq 1 30
++ for i in $(seq 1 30)
++ bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra -e 'SELECT now() FROM system.local'
++ sleep 3
++ for i in $(seq 1 30)
++ bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra -e 'SELECT now() FROM system.local'
++ sleep 3
++ for i in $(seq 1 30)
++ bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra -e 'SELECT now() FROM system.local'
++ sleep 3
++ for i in $(seq 1 30)
++ bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra -e 'SELECT now() FROM system.local'
++ ok=1
++ break
++ '[' 1 = 1 ']'
++ '[' Password = Password ']'
++ bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra -e 'CREATE ROLE stress WITH PASSWORD='\''stress'\'' AND LOGIN=true AND SUPERUSER=false;'
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
++ bin/cqlsh 127.0.0.1 19158 -u cassandra -p cassandra -e 'CREATE KEYSPACE cap WITH replication={'\''class'\'':'\''SimpleStrategy'\'','\''replication_factor'\'':1};
+           CREATE TABLE cap.t (k int PRIMARY KEY, v text) WITH compression={'\''enabled'\'':'\''false'\''};'
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
++ S='tools/bin/cassandra-stress write cl=ONE -col n=FIXED(1) size=FIXED(1024) -schema replication(strategy=SimpleStrategy,factor=1) -mode native cql3 user=stress password=stress -node 127.0.0.1 -port native=19158 jmx=17159'
++ tools/bin/cassandra-stress write cl=ONE -col 'n=FIXED(1)' 'size=FIXED(1024)' -schema 'replication(strategy=SimpleStrategy,factor=1)' -mode native cql3 user=stress password=stress -node 127.0.0.1 -port native=19158 jmx=17159 n=1000 -rate threads=1
++ tail -20 /mydata/jingsong-cass-s4/o158/stress-schema-C50.out
+print                : Inspect the output of a distribution definition
+version              : Print the version of cassandra stress
+
+---Options---
+-pop                  : Population distribution and intra-partition visit order
+-insert               : Insert specific options relating to various methods for batching and splitting partition updates
+-col                  : Column details such as size and count distribution, data generator, names, comparator and if super columns should be used
+-rate                 : Thread count, rate limit or automatic mode (default is auto)
+-mode                 : CQL mode options
+-errors               : How to handle errors when encountered during stress
+-schema               : Replication settings, compression, compaction, etc.
+-node                 : Nodes to connect to
+-log                  : Where to log progress to, and the interval at which to do it
+-transport            : Custom transport factories
+-port                 : The port to connect to cassandra nodes on
+-jmx                  : JMX credentials
+-graph                : Graph recorded metrics
+-tokenrange           : Token range settings
+-credentials-file     : Credentials file for CQL, JMX and transport
+-reporting            : Frequency of printing statistics and header for stress output
++ die 'schema stress'
++ echo 'DRIVER-STOP: schema stress'
+DRIVER-STOP: schema stress
++ exit 1
++ cleanup
++ stop_node
++ local p
+++ cat /mydata/jingsong-cass-s4/o158/node.pid
++ p=2819872
++ '[' -n 2819872 ']'
++ kill -0 2819872
++ bin/nodetool -p 17159 stopdaemon
+++ seq 1 60
++ for i in $(seq 1 60)
++ kill -0 2819872
++ break
++ kill -0 2819872
++ local s
+++ cat /mydata/jingsong-cass-s4/o158/sampler.pid
+++ true
++ s=
++ '[' -n '' ']'
++ pkill -u jason92 -f org.apache.cassandra.stress
++ sleep 2
++ rm -f /mydata/jingsong-cass-s4/o158/node.pid /mydata/jingsong-cass-s4/o158/sampler.pid
+++ ps -eo user,pid,cmd
+++ grep '[C]assandraDaemon'
+++ wc -l
+++ ps -eo cmd
+++ grep '[c]assandra.stress'
+++ wc -l
++ echo 'LEFT-DAEMON: 0  LEFT-STRESS: 0'
+LEFT-DAEMON: 0  LEFT-STRESS: 0
++ mountpoint -q /mydata/jingsong-cass-s4/o158/src/data
++ sudo umount /mydata/jingsong-cass-s4/o158/src/data
+++ date +%s
++ echo 'CLEANUP-DONE 1796002633'
+CLEANUP-DONE 1796002633
+
+Script done on 2026-11-29 18:37:13-07:00 [COMMAND_EXIT_CODE="1"]

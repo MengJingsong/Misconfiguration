@@ -1,0 +1,44 @@
+INFO  [ScheduledTasks:1] 2026-11-30T02:40:24,525 NoSpamLogger.java:104 - Some operations were slow, details available at debug level (debug.log)
+DEBUG [ScheduledTasks:1] 2026-11-30T02:40:24,529 MonitoringTask.java:175 - 1 operations were slow in the last 5006 msecs:
+<SELECT v FROM o172.p WHERE pk = 400 ALLOW FILTERING>, time 972 msec - slow timeout 500 msec
+--- GC pauses (stock gc.log.0, patched gc.log)
+[2026-11-29T19:35:28.526-0700][4.881s][950159][950178][info ] GC(0) Pause Young (Concurrent Start) (Metadata GC Threshold) 120M->9M(16384M) 49.718ms
+[2026-11-29T19:35:28.563-0700][4.918s][950159][950178][info ] GC(1) Pause Remark 25M->25M(16384M) 5.510ms
+[2026-11-29T19:35:28.565-0700][4.920s][950159][950178][info ] GC(1) Pause Cleanup 25M->25M(16384M) 0.435ms
+[2026-11-29T19:35:31.156-0700][7.511s][950159][950178][info ] GC(2) Pause Young (Concurrent Start) (Metadata GC Threshold) 121M->13M(16384M) 61.745ms
+[2026-11-29T19:35:31.182-0700][7.537s][950159][950178][info ] GC(3) Pause Remark 29M->29M(16384M) 7.282ms
+[2026-11-29T19:35:31.183-0700][7.538s][950159][950178][info ] GC(3) Pause Cleanup 29M->29M(16384M) 0.336ms
+[2026-11-29T19:35:39.725-0700][16.080s][950159][950178][info ] GC(4) Pause Young (Concurrent Start) (Metadata GC Threshold) 533M->32M(16384M) 107.485ms
+[2026-11-29T19:35:39.830-0700][16.185s][950159][950178][info ] GC(5) Pause Remark 80M->80M(16384M) 9.897ms
+[2026-11-29T19:35:39.844-0700][16.198s][950159][950178][info ] GC(5) Pause Cleanup 80M->80M(16384M) 0.406ms
+[2026-11-29T19:40:19.009-0700][295.364s][950159][950178][info ] GC(6) Pause Young (Normal) (G1 Evacuation Pause) 9535M->1123M(16384M) 99.418ms
+[2026-11-29T19:51:20.267-0700][4.992s][961939][961954][info ] GC(0) Pause Young (Concurrent Start) (Metadata GC Threshold) 120M->9M(16384M) 54.959ms
+[2026-11-29T19:51:20.296-0700][5.022s][961939][961954][info ] GC(1) Pause Remark 17M->17M(16384M) 8.753ms
+[2026-11-29T19:51:20.297-0700][5.023s][961939][961954][info ] GC(1) Pause Cleanup 17M->17M(16384M) 0.449ms
+[2026-11-29T19:51:22.899-0700][7.625s][961939][961954][info ] GC(2) Pause Young (Concurrent Start) (Metadata GC Threshold) 121M->13M(16384M) 65.448ms
+[2026-11-29T19:51:22.941-0700][7.667s][961939][961954][info ] GC(3) Pause Remark 29M->29M(16384M) 14.907ms
+[2026-11-29T19:51:22.942-0700][7.668s][961939][961954][info ] GC(3) Pause Cleanup 29M->29M(16384M) 0.411ms
+[2026-11-29T19:51:32.158-0700][16.884s][961939][961954][info ] GC(4) Pause Young (Concurrent Start) (Metadata GC Threshold) 701M->41M(16384M) 104.758ms
+[2026-11-29T19:51:32.315-0700][17.040s][961939][961954][info ] GC(5) Pause Remark 73M->73M(16384M) 12.268ms
+[2026-11-29T19:51:32.330-0700][17.056s][961939][961954][info ] GC(5) Pause Cleanup 81M->81M(16384M) 0.472ms
+--- ERROR/BOFE lines
+system-stock.log:320:ERROR [ReadStage-2] 2026-11-30T02:49:40,558 JVMStabilityInspector.java:70 - Exception in thread Thread[ReadStage-2,10,SharedPool]
+system-stock.log:331:	at org.apache.cassandra.db.ReadResponse$LocalDataResponse.build(ReadResponse.java:201)
+system-stock.log:338:Caused by: java.nio.BufferOverflowException: null
+system-patched.log:214:ERROR [ReadStage-2] 2026-11-30T02:53:09,218 JVMStabilityInspector.java:70 - Exception in thread Thread[ReadStage-2,10,SharedPool]
+system-patched.log:225:	at org.apache.cassandra.db.ReadResponse$LocalDataResponse.build(ReadResponse.java:201)
+system-patched.log:232:Caused by: java.nio.BufferOverflowException: null
+system-patched.log:257:ERROR [ReadStage-2] 2026-11-30T02:53:23,626 JVMStabilityInspector.java:70 - Exception in thread Thread[ReadStage-2,10,SharedPool]
+system-patched.log:268:	at org.apache.cassandra.db.ReadResponse$LocalDataResponse.build(ReadResponse.java:201)
+system-patched.log:275:Caused by: java.nio.BufferOverflowException: null
+--- start lines
+-Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-cass-s4/o172/node/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760,
+-XX:CompileCommandFile=/mydata/jingsong-cass-s4/o172/cass-patched/bin/../conf/hotspot_compiler,
+-javaagent:/mydata/jingsong-cass-s4/o172/cass-patched/bin/../lib/jamm-0.4.0.jar,
+-XX:HeapDumpPath=/mydata/jingsong-cass-s4/o172/node/logs/cassandra-1796007074-pid961828.hprof,
+-Djava.library.path=/mydata/jingsong-cass-s4/o172/cass-patched/bin/../lib/sigar-bin,
+-Xlog:gc*:file=/mydata/jingsong-cass-s4/o172/node/logs/gc-P0.log:time,uptime,
+-Do172.dob.max_array_size=314572800,
+-Dcassandra.logdir=/mydata/jingsong-cass-s4/o172/node/logs,
+-Dcassandra.storagedir=/mydata/jingsong-cass-s4/o172/cass-patched/bin/../data,
+-Dcassandra-pidfile=/mydata/jingsong-cass-s4/o172/node/cassandra.pid]

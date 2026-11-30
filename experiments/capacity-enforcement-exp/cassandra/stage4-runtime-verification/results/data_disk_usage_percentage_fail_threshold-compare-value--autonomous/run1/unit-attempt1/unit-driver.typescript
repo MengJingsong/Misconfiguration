@@ -1,0 +1,52 @@
+Script started on 2026-11-29 18:33:07-07:00 [<not executed on terminal>]
++ W=/mydata/jingsong-cass-s4/o158
++ cd /mydata/jingsong-cass-s4/o158/src
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)
++ ant -version
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
++ cp /mydata/jingsong-cass-s4/o158/harness/DiskUsageCapProbeTest.java test/unit/org/apache/cassandra/db/guardrails/DiskUsageCapProbeTest.java
++ ant build-test
++ tail -3 /mydata/jingsong-cass-s4/o158/unit-build-test.log
+
+BUILD SUCCESSFUL
+Total time: 14 seconds
++ rm -f 'build/test/probe-*.tsv'
++ for m in probeFail50 probeFail80 probeDisabled
++ rc=0
++ ant testsome -Dtest.name=org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest -Dtest.methods=probeFail50 -Dno-build-test=true
++ echo 'method probeFail50 ant rc=0'
+method probeFail50 ant rc=0
++ grep -E 'Tests run|BUILD|FAILED|junit\] Test ' /mydata/jingsong-cass-s4/o158/unit-probeFail50.antlog
++ head -10
+[junit-timeout] Testsuite: org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest-_jdk11 Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.76 sec
+BUILD SUCCESSFUL
++ for m in probeFail50 probeFail80 probeDisabled
++ rc=0
++ ant testsome -Dtest.name=org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest -Dtest.methods=probeFail80 -Dno-build-test=true
++ echo 'method probeFail80 ant rc=0'
+method probeFail80 ant rc=0
++ grep -E 'Tests run|BUILD|FAILED|junit\] Test ' /mydata/jingsong-cass-s4/o158/unit-probeFail80.antlog
++ head -10
+[junit-timeout] Testsuite: org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest-_jdk11 Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.805 sec
+BUILD SUCCESSFUL
++ for m in probeFail50 probeFail80 probeDisabled
++ rc=0
++ ant testsome -Dtest.name=org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest -Dtest.methods=probeDisabled -Dno-build-test=true
++ echo 'method probeDisabled ant rc=0'
+method probeDisabled ant rc=0
++ grep -E 'Tests run|BUILD|FAILED|junit\] Test ' /mydata/jingsong-cass-s4/o158/unit-probeDisabled.antlog
++ head -10
+[junit-timeout] Testsuite: org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest-_jdk11 Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.581 sec
+BUILD SUCCESSFUL
++ grep -h '^\(PROBE\|BYPASS\|EDGE\|#\)' build/test/probe-disabled.tsv build/test/probe-fail50.tsv build/test/probe-fail80.tsv
++ grep -h EDGE /mydata/jingsong-cass-s4/o158/unit-probeDisabled.antlog /mydata/jingsong-cass-s4/o158/unit-probeFail50.antlog /mydata/jingsong-cass-s4/o158/unit-probeFail80.antlog build/test/output/TEST-org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest-probeDisabled.xml build/test/output/TEST-org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest-probeFail50.xml build/test/output/TEST-org.apache.cassandra.db.guardrails.DiskUsageCapProbeTest-probeFail80.xml
++ sort -u
++ wc -l /mydata/jingsong-cass-s4/o158/unit-collected.txt
+360 /mydata/jingsong-cass-s4/o158/unit-collected.txt
++ echo UNIT-DONE
+UNIT-DONE
+
+Script done on 2026-11-29 18:35:56-07:00 [COMMAND_EXIT_CODE="0"]

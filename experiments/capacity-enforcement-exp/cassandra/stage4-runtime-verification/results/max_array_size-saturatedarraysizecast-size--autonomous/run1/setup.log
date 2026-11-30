@@ -1,0 +1,155 @@
++ date
+Sun Nov 29 19:12:57 MST 2026
++ hostname -f
+ms0640.utah.cloudlab.us
++ uname -m
+aarch64
++ uname -r
+5.15.0-191-generic
++ df -hT /mydata/jingsong-cass-s4/o172
+Filesystem                   Type  Size  Used Avail Use% Mounted on
+/dev/mapper/emulab-node1--bs ext4   39G   21G   17G  56% /mydata
++ free -g
+               total        used        free      shared  buff/cache   available
+Mem:              62           0          59           0           3          61
+Swap:              8           0           7
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode)
++ ant -version
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
++ '[' -e /mydata/jingsong-cass-s4/o172/cass-stock ']'
++ cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o172/cass-stock
++ '[' -e /mydata/jingsong-cass-s4/o172/cass-patched ']'
++ cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o172/cass-patched
++ sed -i 's/static final int MAX_ARRAY_SIZE = Integer.MAX_VALUE - 8;/static final int MAX_ARRAY_SIZE = Integer.getInteger("o172.dob.max_array_size", Integer.MAX_VALUE - 8);/' /mydata/jingsong-cass-s4/o172/cass-patched/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java
++ grep -n 'MAX_ARRAY_SIZE =' /mydata/jingsong-cass-s4/o172/cass-patched/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java
++ grep getInteger
+118:    static final int MAX_ARRAY_SIZE = Integer.getInteger("o172.dob.max_array_size", Integer.MAX_VALUE - 8);
++ grep -n 'MAX_ARRAY_SIZE =' /mydata/jingsong-cass-s4/o172/cass-stock/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java
+118:    static final int MAX_ARRAY_SIZE = Integer.MAX_VALUE - 8;
++ tail -15
+
+_check-test-names:
+[check-test-names] OpenJDK 64-Bit Server VM warning: Option UseConcMarkSweepGC was deprecated in version 9.0 and will likely be removed in a future release.
+[check-test-names] 19:13:31.535 [main] INFO org.reflections.Reflections -- Reflections took 3324 ms to scan 3 urls, producing 1030 keys and 13526 values
+[check-test-names] OpenJDK 64-Bit Server VM warning: Option UseConcMarkSweepGC was deprecated in version 9.0 and will likely be removed in a future release.
+[check-test-names] 19:13:41.212 [main] INFO org.reflections.Reflections -- Reflections took 3301 ms to scan 3 urls, producing 1030 keys and 13526 values
+
+stress-jar:
+
+fqltool-jar:
+
+jar:
+
+BUILD SUCCESSFUL
+Total time: 33 seconds
++ tail -15
+
+_check-test-names:
+[check-test-names] OpenJDK 64-Bit Server VM warning: Option UseConcMarkSweepGC was deprecated in version 9.0 and will likely be removed in a future release.
+[check-test-names] 19:14:08.182 [main] INFO org.reflections.Reflections -- Reflections took 3329 ms to scan 3 urls, producing 1030 keys and 13526 values
+[check-test-names] OpenJDK 64-Bit Server VM warning: Option UseConcMarkSweepGC was deprecated in version 9.0 and will likely be removed in a future release.
+[check-test-names] 19:14:17.880 [main] INFO org.reflections.Reflections -- Reflections took 3287 ms to scan 3 urls, producing 1030 keys and 13526 values
+
+stress-jar:
+
+fqltool-jar:
+
+jar:
+
+BUILD SUCCESSFUL
+Total time: 36 seconds
++ for B in stock patched
++ C=/mydata/jingsong-cass-s4/o172/cass-stock
++ ls -l --time-style=full-iso /mydata/jingsong-cass-s4/o172/cass-stock/build/classes/main/org/apache/cassandra/io/util/DataOutputBuffer.class /mydata/jingsong-cass-s4/o172/cass-stock/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+-rw-r--r-- 1 jason92 misconfiguration 11153126 2026-11-29 19:13:24.636540977 -0700 /mydata/jingsong-cass-s4/o172/cass-stock/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+-rw-r--r-- 1 jason92 misconfiguration     6046 2026-11-16 19:19:14.849490140 -0700 /mydata/jingsong-cass-s4/o172/cass-stock/build/classes/main/org/apache/cassandra/io/util/DataOutputBuffer.class
+++ javap -c -p -cp /mydata/jingsong-cass-s4/o172/cass-stock/build/classes/main org.apache.cassandra.io.util.DataOutputBuffer
+++ grep -c Integer.getInteger
+++ true
++ echo 'stock classes getInteger refs: 0'
+stock classes getInteger refs: 0
+++ javap -c -p -cp /mydata/jingsong-cass-s4/o172/cass-stock/build/apache-cassandra-5.0.9-SNAPSHOT.jar org.apache.cassandra.io.util.DataOutputBuffer
+++ grep -c Integer.getInteger
+++ true
++ echo 'stock jar getInteger refs: 0'
+stock jar getInteger refs: 0
++ for B in stock patched
++ C=/mydata/jingsong-cass-s4/o172/cass-patched
++ ls -l --time-style=full-iso /mydata/jingsong-cass-s4/o172/cass-patched/build/classes/main/org/apache/cassandra/io/util/DataOutputBuffer.class /mydata/jingsong-cass-s4/o172/cass-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+-rw-r--r-- 1 jason92 misconfiguration 11153205 2026-11-29 19:14:01.416473463 -0700 /mydata/jingsong-cass-s4/o172/cass-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+-rw-r--r-- 1 jason92 misconfiguration     6174 2026-11-29 19:13:53.592487856 -0700 /mydata/jingsong-cass-s4/o172/cass-patched/build/classes/main/org/apache/cassandra/io/util/DataOutputBuffer.class
+++ javap -c -p -cp /mydata/jingsong-cass-s4/o172/cass-patched/build/classes/main org.apache.cassandra.io.util.DataOutputBuffer
+++ grep -c Integer.getInteger
++ echo 'patched classes getInteger refs: 1'
+patched classes getInteger refs: 1
+++ javap -c -p -cp /mydata/jingsong-cass-s4/o172/cass-patched/build/apache-cassandra-5.0.9-SNAPSHOT.jar org.apache.cassandra.io.util.DataOutputBuffer
+++ grep -c Integer.getInteger
++ echo 'patched jar getInteger refs: 1'
+patched jar getInteger refs: 1
++ mkdir -p /mydata/jingsong-cass-s4/o172/harness/src/org/apache/cassandra/io/util /mydata/jingsong-cass-s4/o172/client
++ cp /mydata/jingsong-cass-s4/o172/h/DobCapProbe.java /mydata/jingsong-cass-s4/o172/harness/src/org/apache/cassandra/io/util/DobCapProbe.java
++ cp /mydata/jingsong-cass-s4/o172/h/o172.py /mydata/jingsong-cass-s4/o172/h/JfrDob.java /mydata/jingsong-cass-s4/o172/client/
++ for B in stock patched
++ C=/mydata/jingsong-cass-s4/o172/cass-stock
++ mkdir -p /mydata/jingsong-cass-s4/o172/harness/out-stock
++ javac -cp '/mydata/jingsong-cass-s4/o172/cass-stock/build/classes/main:/mydata/jingsong-cass-s4/o172/cass-stock/lib/*:/mydata/jingsong-cass-s4/o172/cass-stock/build/lib/jars/*' -d /mydata/jingsong-cass-s4/o172/harness/out-stock /mydata/jingsong-cass-s4/o172/harness/src/org/apache/cassandra/io/util/DobCapProbe.java
++ for B in stock patched
++ C=/mydata/jingsong-cass-s4/o172/cass-patched
++ mkdir -p /mydata/jingsong-cass-s4/o172/harness/out-patched
++ javac -cp '/mydata/jingsong-cass-s4/o172/cass-patched/build/classes/main:/mydata/jingsong-cass-s4/o172/cass-patched/lib/*:/mydata/jingsong-cass-s4/o172/cass-patched/build/lib/jars/*' -d /mydata/jingsong-cass-s4/o172/harness/out-patched /mydata/jingsong-cass-s4/o172/harness/src/org/apache/cassandra/io/util/DobCapProbe.java
++ ls -R /mydata/jingsong-cass-s4/o172/harness/out-stock
++ head
+/mydata/jingsong-cass-s4/o172/harness/out-stock:
+org
+
+/mydata/jingsong-cass-s4/o172/harness/out-stock/org:
+apache
+
+/mydata/jingsong-cass-s4/o172/harness/out-stock/org/apache:
+cassandra
+
+/mydata/jingsong-cass-s4/o172/harness/out-stock/org/apache/cassandra:
++ for B in stock patched
++ C=/mydata/jingsong-cass-s4/o172/cass-stock
++ cat
++ sed -i -e 's/^storage_port: 7000/storage_port: 17000/' -e 's/^native_transport_port: 9042/native_transport_port: 19042/' -e 's/- seeds: "127.0.0.1:7000"/- seeds: "127.0.0.1:17000"/' -e 's/^read_request_timeout: 5000ms/read_request_timeout: 600000ms/' /mydata/jingsong-cass-s4/o172/cass-stock/conf/cassandra.yaml
++ sed -i 's/^JMX_PORT="7199"/JMX_PORT="17199"/' /mydata/jingsong-cass-s4/o172/cass-stock/conf/cassandra-env.sh
++ grep -nE '^(storage_port|native_transport_port|read_request_timeout|native_transport_timeout|commitlog_directory)|seeds:' /mydata/jingsong-cass-s4/o172/cass-stock/conf/cassandra.yaml
+706:      - seeds: "127.0.0.1:17000"
+960:storage_port: 17000
+1023:native_transport_port: 19042
+1322:read_request_timeout: 600000ms
+2488:commitlog_directory: /mydata/jingsong-cass-s4/o172/node/commitlog
+2492:native_transport_timeout: 600s
++ grep -n '^JMX_PORT' /mydata/jingsong-cass-s4/o172/cass-stock/conf/cassandra-env.sh
+235:JMX_PORT="17199"
++ for B in stock patched
++ C=/mydata/jingsong-cass-s4/o172/cass-patched
++ cat
++ sed -i -e 's/^storage_port: 7000/storage_port: 17000/' -e 's/^native_transport_port: 9042/native_transport_port: 19042/' -e 's/- seeds: "127.0.0.1:7000"/- seeds: "127.0.0.1:17000"/' -e 's/^read_request_timeout: 5000ms/read_request_timeout: 600000ms/' /mydata/jingsong-cass-s4/o172/cass-patched/conf/cassandra.yaml
++ sed -i 's/^JMX_PORT="7199"/JMX_PORT="17199"/' /mydata/jingsong-cass-s4/o172/cass-patched/conf/cassandra-env.sh
++ grep -nE '^(storage_port|native_transport_port|read_request_timeout|native_transport_timeout|commitlog_directory)|seeds:' /mydata/jingsong-cass-s4/o172/cass-patched/conf/cassandra.yaml
+706:      - seeds: "127.0.0.1:17000"
+960:storage_port: 17000
+1023:native_transport_port: 19042
+1322:read_request_timeout: 600000ms
+2488:commitlog_directory: /mydata/jingsong-cass-s4/o172/node/commitlog
+2492:native_transport_timeout: 600s
++ grep -n '^JMX_PORT' /mydata/jingsong-cass-s4/o172/cass-patched/conf/cassandra-env.sh
+235:JMX_PORT="17199"
++ mkdir -p /mydata/jingsong-cass-s4/o172/node/data /mydata/jingsong-cass-s4/o172/node/commitlog /mydata/jingsong-cass-s4/o172/node/hints /mydata/jingsong-cass-s4/o172/node/saved_caches /mydata/jingsong-cass-s4/o172/node/cdc_raw /mydata/jingsong-cass-s4/o172/node/logs
++ ss -ltn
++ grep -E ':(17000|19042|17199|9091)\b'
++ echo ports free
+ports free
++ df -hT /mydata/jingsong-cass-s4/o172
+Filesystem                   Type  Size  Used Avail Use% Mounted on
+/dev/mapper/emulab-node1--bs ext4   39G   22G   16G  59% /mydata
++ du -sh /mydata/jingsong-cass-s4/o172/cass-stock /mydata/jingsong-cass-s4/o172/cass-patched
+469M	/mydata/jingsong-cass-s4/o172/cass-stock
+469M	/mydata/jingsong-cass-s4/o172/cass-patched
++ echo SETUP_DONE
+SETUP_DONE

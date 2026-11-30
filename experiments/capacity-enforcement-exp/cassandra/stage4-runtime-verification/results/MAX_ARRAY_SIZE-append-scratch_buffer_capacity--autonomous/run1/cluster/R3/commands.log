@@ -1,0 +1,39 @@
+[2026-11-30T02:42:51.377Z 1796006571379] cluster.sh R3 pk=3 updates=160 F=20 node=node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          43           0          18          61
+Swap:              8           0           8
+[2026-11-30T02:42:51.475Z 1796006571478] start: MAX_HEAP_SIZE=12G MAX_DIRECT_MEMORY_SIZE=8G bin/cassandra -p /mydata/jingsong-cass-s4/o169/s3c/pid
+[2026-11-30T02:43:51.020Z 1796006631023] node up pid=1028588
+[2026-11-30T02:43:51.050Z 1796006631053] schema
+[2026-11-30T02:43:57.095Z 1796006637097] writer pk=3 updates=160 F=20
+2026-11-30T02:45:50Z 1796006750590 UPDATE 160 pk=3 entries_total=2240 ms=193
+2026-11-30T02:45:59Z 1796006759292 FLUSH after update 160 rc=0 
+2026-11-30T02:45:59Z 1796006759292 WRITES DONE entries=2240
+		SSTable count: 8
+		Old SSTable count: 0
+		Space used (live): 2349022324
+[2026-11-30T02:46:03.659Z 1796006763661] Data.db files before: 8
+[2026-11-30T02:46:03.672Z 1796006763675] poller pid=1030602 rss-loop pid=1030605; baseline 10 s
+[2026-11-30T02:46:08.681Z 1796006768684] sjk cross-check start
+[2026-11-30T02:46:12.782Z 1796006772784] sjk cross-check end: 2410477218
+[2026-11-30T02:46:17.790Z 1796006777793] COMPACT_START
+[2026-11-30T02:46:29.654Z 1796006789656] COMPACT_END rc=2
+error: null
+-- StackTrace --
+java.nio.BufferOverflowException
+	at org.apache.cassandra.io.util.DataOutputBuffer.validateReallocation(DataOutputBuffer.java:153)
+	at org.apache.cassandra.io.util.DataOutputBuffer.calculateNewSize(DataOutputBuffer.java:171)
+[2026-11-30T02:52:07.625Z 1796007127627] compactionstats: concurrent compactors            1          
+[2026-11-30T02:52:17.728Z 1796007137731] poller lines 18517
+		SSTable count: 8
+		Old SSTable count: 0
+		Space used (live): 2349022324
+[2026-11-30T02:52:25.102Z 1796007145105] system.log matches: 3
+24:INFO  [main] 2026-11-30T02:42:59,776 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=bin/../logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms12G, -Xmx12G, -XX:MaxDirectMemorySize=8G, -XX:ParallelGCThreads=8, -XX:ConcGCThreads=8, -XX:CompileCommandFile=bin/../conf/hotspot_compiler, -javaagent:bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=bin/../logs/cassandra-1796006571-pid1028473.hprof, -Dcassandra.jmx.local.port=7199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=bin/../lib/sigar-bin, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=bin/../logs, -Dcassandra.storagedir=bin/../data, -Dcassandra-pidfile=/mydata/jingsong-cass-s4/o169/s3c/pid]
+332:org.apache.cassandra.db.rows.PartitionSerializationException: Failed to serialize partition key '3' on table 't' in keyspace 'ks'.
+350:Caused by: java.nio.BufferOverflowException: null
+[2026-11-30T02:52:25.111Z 1796007145113] stopdaemon
+[2026-11-30T02:52:41.583Z 1796007161585] no CassandraDaemon left
+[2026-11-30T02:52:42.551Z 1796007162554] cluster.sh R3 done; data wiped

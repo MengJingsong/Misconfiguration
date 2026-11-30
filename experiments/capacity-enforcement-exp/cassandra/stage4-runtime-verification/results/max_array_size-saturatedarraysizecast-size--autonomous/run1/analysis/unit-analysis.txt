@@ -1,0 +1,39 @@
+U1 M=2147483639 out=OVERFLOW pos=2147483639 cap=2147483639 heapDelta=2152720616 directDelta=0 caps=[1019215872, 1528823808, 2147483639]
+U2 M=2147483639 out=COMPLETED pos=1572864000 cap=2147483639 heapDelta=2152720168 directDelta=0 caps=[1019215872, 1528823808, 2147483639]
+U3 M=2147483639 out=COMPLETED pos=1468006400 cap=1528823808 heapDelta=1531967344 directDelta=0 caps=[679477248, 1019215872, 1528823808]
+U4 M=2147483639 out=OVERFLOW pos=2147483639 cap=2147483639 heapDelta=1048616 directDelta=2147483639 caps=[1019215872, 1528823808, 2147483639]
+U5 M=2147483639 out=OVERFLOW pos=67108864 cap=67108864 heapDelta=72337968 directDelta=0 caps=[67108864]
+U6 M=314572800 out=OVERFLOW pos=314572800 cap=314572800 heapDelta=319791904 directDelta=0 caps=[201326592, 301989888, 314572800]
+U7 M=104857600 out=OVERFLOW pos=104857600 cap=104857600 heapDelta=110076584 directDelta=0 caps=[33554432, 67108864, 104857600]
+U8 M=2147483639 out=OVERFLOW pos=2147483639 cap=2147483639 heapDelta=2152701024 directDelta=0 caps=[1019215872, 1528823808, 2147483639]
+U9 M=2147483639 out=COMPLETED pos=419430400 cap=452984832 heapDelta=458225648 directDelta=0 caps=[201326592, 301989888, 452984832]
+
+U1 OVERFLOW pos=cap=2147483639 + vR      PASS  
+U4 OVERFLOW pos=cap=2147483639 + vR      PASS  
+U6 OVERFLOW pos=cap=314572800, M ok      PASS  
+U7 OVERFLOW pos=cap=104857600, M ok      PASS  
+U9 COMPLETED pos 419430400 cap 452984832 PASS  
+U5 OVERFLOW at 67108864 in Fixed.doFlush PASS  
+U8 = U1 (caps, outcome, pos, cap, M)     PASS  
+no CAP > M in any run                    PASS  
+
+U1 heap delta in band                    PASS  delta=2152720616 cap=2147483639 diff=+5236977
+U2 heap delta in band                    PASS  delta=2152720168 cap=2147483639 diff=+5236529
+U3 heap delta in band                    PASS  delta=1531967344 cap=1528823808 diff=+3143536
+U5 heap delta in band                    PASS  delta=72337968 cap=67108864 diff=+5229104
+U6 heap delta in band                    PASS  delta=319791904 cap=314572800 diff=+5219104
+U7 heap delta in band                    PASS  delta=110076584 cap=104857600 diff=+5218984
+U8 heap delta in band                    PASS  delta=2152701024 cap=2147483639 diff=+5217385
+U9 heap delta in band                    PASS  delta=458225648 cap=452984832 diff=+5240816
+U4 direct delta in band                  PASS  delta=2147483639
+
+U2 COMPLETED cap 2147483639              PASS  
+U3 COMPLETED cap 1528823808              PASS  
+U1 caps = A3 step 5 chain + S            PASS  
+U6 caps = chain to 301989888 + 314572800 PASS  
+U7 caps = chain to 67108864 + 104857600  PASS  
+U9 caps = chain to 452984832             PASS  
+first CAP after 128 is 1048576           PASS  
+U4 AFTER_CLOSE cap 128, direct back      PASS  ad=128
+
+UNIT LABEL (S4-A2): Confirmed - caps | core 8/8 real 9/9 secondary 8/8

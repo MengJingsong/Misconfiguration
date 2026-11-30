@@ -131,6 +131,7 @@ constant in one buffer succeeds, or if the ceiling does not move with a patched 
 ### B2. Unit tier
 
 **B2a. Environment and build.**
+> *Amended 2026-11-29 (stage 4, before any reading): node, paths, copies and logging per B5 S4-A1(a)(d)(e). Amended again 2026-11-29 (runbook defect R1): JDK 11 module options added to B2e's `java` command, per B5 S4-A4.*
 - Linux node, JDK 11 (`java -version` shows 11.x), Ant ≥ 1.10.
 - Local-disk working directory (not NFS/shared), ≥ 20 GB free:
   ```bash
@@ -307,6 +308,8 @@ In every run no `CAP` value exceeds the run's `MAX_ARRAY_SIZE` and no OOM occurs
 | U8 differs from U1 | Patch not neutral; patched-build results invalid |
 | U4 AFTER_CLOSE directUsed still ≈ 2 GiB | Scratch trimming (`DataOutputBuffer.java:71-81`) not working; separate finding, does not refute the cap |
 
+> *Amended 2026-11-29 (stage 4, before any reading): verdict labels, tolerances and the missing "counter capped but real resource grows" row per B5 S4-A2.*
+
 **B2h. Controls.**
 - Positive control (cap known to bind): U5 `DataOutputBufferFixed` stops at its 64 MiB buffer with
   the same harness and instruments, so an overflow is detectable.
@@ -361,6 +364,7 @@ In every run no `CAP` value exceeds the run's `MAX_ARRAY_SIZE` and no OOM occurs
   300 MiB), **P2560** (2560 rows ≈ 2684 MB: above stock).
 
 **B3c. Workload.**
+> *Amended 2026-11-29 (stage 4, before any reading): the table is created with compaction disabled (disk), per B5 S4-A1(b).*
 - Schema: `CREATE KEYSPACE o172 WITH replication = {'class':'SimpleStrategy','replication_factor':1};`
   `CREATE TABLE o172.p (pk int, ck int, v blob, PRIMARY KEY (pk, ck)) WITH compression = {'enabled':'false'};`
 - Load: partitions pk = 150, 400, 2560 with that many rows each, `v` = 1048576 random bytes
@@ -443,6 +447,7 @@ In every run no `CAP` value exceeds the run's `MAX_ARRAY_SIZE` and no OOM occurs
   `DOB_ALLOC` sizes and the jstat OU peak.
 
 **B3e. Procedure.**
+> *Amended 2026-11-29 (stage 4, before any reading): start/stop failure handling, disk checks, BufferOverflowException excerpt for C7 and a full-depth excerpt, per B5 S4-A1(c)(f). Amended again 2026-11-29 (runbook defect R2): `jstat` replaced by a `jcmd GC.heap_info` sampler, per B5 S4-A5; and (defect R3) driver heartbeats off and a full exception excerpt, per B5 S4-A6.*
 ```bash
 export S4=/mydata/s4-o172; export CASSANDRA_LOG_DIR=$S4/node/logs
 start() { B=$1; RUN=$2; EXTRA=$3; C=$S4/cass-$B
@@ -514,6 +519,8 @@ pgrep -f "$S4/cass-" || echo "no node left"; pgrep -f "jstat -gc" || echo "no js
 | C1/C5 fail | Setup problem (client, ports, timeouts): fix before reading other rows |
 | JFR shows no DOB allocation in C2 | Instrument not working (it must see the known growth): fix JFR settings before trusting C3/C6 |
 
+> *Amended 2026-11-29 (stage 4, before any reading): verdict labels and core vs secondary observables per B5 S4-A3.*
+
 **B3h. Controls.**
 - Positive control (cap known to bind, same workload): C6 — the same P400 read that succeeds on
   stock (C2) fails at exactly the patched size, so the JFR + log instruments detect a binding cap.
@@ -524,6 +531,7 @@ pgrep -f "$S4/cass-" || echo "no node left"; pgrep -f "jstat -gc" || echo "no js
 - The `ps` line printed at each node start records the effective JVM options.
 
 **B4. Risks and cleanup.**
+> *Amended 2026-11-29 (stage 4, before any reading): the node has about 17 GB free, below the 20 GB asked here; see B5 S4-A1(b).*
 - Disk: data ≈ 3.3 GB + commit log up to ≈ 3.3 GB before flush + two builds (≈ 1–2 GB each) under
   `$S4` on local disk; check `df -h $S4` ≥ 20 GB free first. Nothing is written to the shared
   source tree, `/proj` or an NFS home (harness, client, logs, JFR files all under `$S4`).
@@ -536,6 +544,101 @@ pgrep -f "$S4/cass-" || echo "no node left"; pgrep -f "jstat -gc" || echo "no js
 - Cleanup: `rm -rf $S4/node $S4/jfr-*.jfr` once results are filed (keep `unit-*.txt`,
   `client-*.txt`, `dob-*.txt`, `jstat-*.txt`, `bofe-*.txt`); then
   `rm -rf $S4/cass-stock $S4/cass-patched $S4/harness` if no further runs are planned.
+
+### B5. Stage-4 amendments (2026-11-29, before any reading)
+
+Made by the stage-4 session (Jingsong, AI) during the step-0 audit, before any run of this case. B1, B2f and B3f are
+unchanged. S4-A1 fixes the runbook and environment; S4-A2 and S4-A3 turn B2g and B3g into verdict labels without changing
+any prediction.
+
+- **Amendment S4-A1 (2026-11-29, runbook and environment).**
+  (a) Node `ms0640` (Utah m400, aarch64, 8 cores, 62 GiB, Ubuntu 22.04.1, JDK 11.0.33, Ant 1.10.12).
+  `S4=/mydata/jingsong-cass-s4/o172`. Both copies are `cp -a /mydata/s4/cassandra-base` (already built; its `src/`, `conf/`
+  and `bin/` match the repository's `systems/cassandra/source/` file for file, apart from build-generated files), not
+  `rsync ~/cassandra-5.0.9`; the B2a `sed` patch is applied to `cass-patched` and `ant jar` runs in both copies. The node
+  classpath uses `build/apache-cassandra-5.0.9-SNAPSHOT.jar` (`bin/cassandra.in.sh:32-41`), so the patch must be in the jar:
+  setup checks with `javap` that the patched class and jar call `Integer.getInteger` and the stock ones do not.
+  `MAX_ARRAY_SIZE` is referenced only inside `DataOutputBuffer.java` in `src/java`, so no other class inlines the old constant.
+  (b) Disk: about 17 GB free on `/mydata`, below B4's 20 GB. Estimate: two copies 1 GB, data 3.3 GB, commit log up to
+  3.3 GB, JFR files under 1 GB; a compaction of the three partitions could add another 3.3 GB transiently, so the table is
+  created with `AND compaction = {'class':'SizeTieredCompactionStrategy','enabled':'false'}` (a read still merges every
+  SSTable of the partition into the one `DataOutputBuffer` of A3 step 7). The cluster script stops if free space falls below
+  4 GB at any checkpoint.
+  (c) Node start: `ulimit -n 100000` first; the wait loop stops the script if the daemon dies or after 600 s; `stop` waits up
+  to 120 s, then `kill -9`. A trap stops the node if the script exits early.
+  (d) Process checks use `ps -u $USER -o pid=,args= | awk ...` (the safety rule), not `pgrep -f`.
+  (e) Unit runs add the optional `-Xlog:gc*:file=$S4/unit-gc-<run>.log` of B2d; every tier runs from a script that tees its
+  output (`harness/unit-all.sh`, `harness/cluster-all.sh`).
+  (f) A BufferOverflowException excerpt is also taken for C7 (B3f predicts one), and each excerpt is also saved with 60 lines
+  of stack (`bofe-full-<run>.txt`) so the `LocalDataResponse.build` frame B3d names can be seen; `grep -A12` may stop above it.
+  (g) Retries allowed by B2g/B3g, decided now: an OOM in U1/U2/U4 reruns those runs once with `-Xmx20g -Xms20g
+  -XX:MaxDirectMemorySize=12g`; an OOM or node death in C3 reruns the stock reads once with `MAX_HEAP_SIZE=24G`; a timeout with
+  no BufferOverflowException is fixed and the read repeated once.
+
+- **Amendment S4-A2 (2026-11-29, B2g verdict labels).** Let `M` be the value on the run's `MAX_ARRAY_SIZE=` header line.
+  "Heap delta" is RESULT `heapUsed` − BASELINE `heapUsed`; "direct delta" the same for `directUsed`.
+  *Core readings:* (U1) `RESULT outcome=OVERFLOW position=2147483639 capacity=2147483639`, a stack frame
+  `DataOutputBuffer.validateReallocation`; (U4) the same with `scratch`; (U6) OVERFLOW at position = capacity = 314572800 with
+  header `M=314572800`; (U7) the same at 104857600 with `M=104857600`; (U9) COMPLETED, position 419430400, capacity 452984832;
+  (U5) OVERFLOW at position 67108864 with a frame `DataOutputBufferFixed.doFlush`; (U8) header `M=2147483639` and the same `CAP`
+  sequence, outcome, position and capacity as U1; in every run no `CAP` exceeds `M`.
+  *Real-resource readings:* in each heap run the heap delta is within [final capacity − 64 MiB, final capacity + 256 MiB] (the
+  delta includes the 1 MiB chunk array); in U4 the direct delta is within [2147483639 − 1 MiB, 2147483639 + 16 MiB].
+  *Growth-model readings (secondary):* U2 COMPLETED with capacity 2147483639; U3 COMPLETED with capacity 1528823808; the `CAP`
+  values of A3 step 5.
+  **Confirmed — caps:** every core reading holds and the real-resource readings hold.
+  **Refuted — does not cap:** any `CAP` > `M`; or U1/U4 COMPLETED; or U6/U7 COMPLETED or ending at a capacity other than their
+  `M` while the header shows the patched value.
+  **Not confirmed (counter capped but real resource grows):** core readings hold but a heap delta (or U4's direct delta) is
+  above its band. **Not confirmed:** any other combination, including a growth-model reading that fails (B2g's re-trace row).
+  **Invalid:** U5 does not overflow at 64 MiB, or U8 differs from U1. **Inconclusive, rerun (S4-A1(g)):** OOM in U1/U2/U4.
+  The U4 AFTER_CLOSE row of B2g is recorded and does not change the label.
+
+- **Amendment S4-A3 (2026-11-29, B3g verdict labels).** DOB sizes are JFR `allocationSize` values from `dob-<run>.txt`.
+  *Core readings:* C1, C2, C4, C5 print `READ ... OK` with 150/400/150/150 rows and 157286400 / 419430400 / 157286400 /
+  157286400 value bytes; C2's `dob-C2.txt` has at least one `DOB_ALLOC` line (instrument check); C3 prints `READ pk=2560 FAIL`,
+  its `DOB_ALLOC_MAX` is exactly 2147483656, a `DOB_ALLOC` in (1431655759, 2147483656) precedes it, and `bofe-C3.txt` shows
+  `java.nio.BufferOverflowException` with a frame `DataOutputBuffer.validateReallocation`; C6 and C7 print `FAIL`, their
+  `DOB_ALLOC_MAX` is exactly 314572816, and their excerpts show the same exception and frame; the node start line of P0 shows
+  `-Do172.dob.max_array_size=314572800`; every `status-<run>.txt` shows `UN`; no stock DOB allocation exceeds 2147483656 and no
+  patched one exceeds 314572816.
+  *Secondary readings:* the `LocalDataResponse.build` frame in `bofe-full-*.txt`; C1/C5 `DOB_ALLOC_MAX` ranges and C2's
+  (419–630 MB) of B3f; the jstat and GC-log heap columns of B3f (the copy-time peak is not directly observable, B3d). A
+  secondary reading that misses is recorded as a deviation and does not change the label, except that an OOM is the B3g
+  OOM row.
+  **Confirmed — caps:** every core reading holds. **Refuted — does not cap:** any DOB allocation above the build's ceiling; or C3
+  returns 2560 rows while JFR shows one growth chain (paging off); or C6 succeeds with the property applied.
+  **Setup problem (runbook defect, fix and restart the tier):** C1 or C5 fails. **Instrument broken:** no `DOB_ALLOC` in C2.
+  **Inconclusive, retry once (S4-A1(g)):** OOM / node death in C3, or a timeout with no BufferOverflowException.
+  **Not confirmed:** any other combination.
+
+- **Amendment S4-A4 (2026-11-29, runbook defect R1, after the first unit attempt; B2f, B2g, S4-A2 unchanged).** The B2e
+  `java` command has no JDK 11 module options, so the first growth of every run died in `FileUtils.<clinit>`
+  (`IllegalAccessException` on `jdk.internal.ref.Cleaner.clean`, called from `DataOutputBuffer.setBuffer`) before any
+  reading B2f predicts (only the `CAP 128` start line was printed). Fix: the unit `run()` adds the options of
+  `$C/conf/jvm11-clients.options` (`--add-exports` / `--add-opens`, `-Djdk.attach.allowAttachSelf=true`) to the `java`
+  command, the way `bin/` tools start. The unit tier restarts from U1; the first attempt's files are kept as
+  `unit-attempt0/`.
+
+- **Amendment S4-A5 (2026-11-29, runbook defect R2, during the first cluster attempt; B3f, B3g, S4-A3 unchanged).** B3e's
+  `jstat -gc <pid> 1000` cannot attach to the node: `conf/jvm-server.options:137` sets `-XX:+PerfDisableSharedMem`, so
+  jstat fails with `MonitorException: <pid> not found`. The first attempt was stopped during C1, before any client, JFR or
+  log reading was looked at (its files are kept unread as `cluster-attempt0/`). Fix: `readrun` samples the heap every
+  second with `jcmd <pid> GC.heap_info` (the `garbage-first heap ... used` line) into `heap-<run>.txt`, which stands in for
+  the jstat OU column of B3d/B3f; the GC log of B3d is unchanged. This is a secondary observable under S4-A3. The cluster
+  tier restarts from its beginning: node data wiped, load repeated.
+
+- **Amendment S4-A6 (2026-11-29, runbook defect R3, after cluster attempt 1; B3f, B3g, S4-A3 unchanged).** In attempt 1 the
+  C2 client (stock, P400, a below-ceiling control of B3h) failed with `NoHostAvailable ... Connection heartbeat timeout after
+  30 seconds` after 90 s, while the node had finished the read in 959 ms with no error (`debug.log` slow-query line;
+  no exception in `system.log` for C2) and JFR saw the read's buffer grow to 509623504 bytes. The bundled pure-Python driver takes
+  about 70 s to take in C1's 157 MB result, and its idle heartbeat (30 s) timed out while it was taking in C2's 420 MB.
+  This is the client/timeout failure that B3g's setup row and B3h's below-ceiling control are meant to exclude; S4-A3 named
+  only C1/C5 in that row, an omission. Fix: `o172.py` creates the cluster with `idle_heartbeat_interval=0` (driver
+  heartbeats off; the request timeout stays 900 s). Also, the `bofe-full-<run>.txt` excerpt of S4-A1(f) started at the
+  `Caused by` line and missed the outer frames, so it now takes the whole `ERROR` block (90 lines). Attempt 1's readings
+  and its S4-A3 label (Not confirmed, C2 alone failing) are kept in the results file. The cluster tier restarts from its
+  beginning: node data wiped, load repeated.
 
 ## C. Sources read
 
@@ -568,4 +671,22 @@ pgrep -f "$S4/cass-" || echo "no node left"; pgrep -f "jstat -gc" || echo "no js
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29 — stage 4 run 1 (Jingsong, AI session; node `ms0640`, Utah m400, aarch64, JDK 11.0.33).** Results:
+`~/writeup-ext/out/o172/results.md` (outside the repo; harness `~/writeup-ext/out/o172/harness/`, excerpts `run1/`).
+- **Unit tier: Confirmed — caps.** U1/U4 (heap, direct) overflow at exactly 2147483639 through
+  `validateReallocation`; U6/U7 (patched 314572800 / 104857600) stop at exactly those sizes while U9 (stock, same
+  400 MiB) completes at 452984832; U5 control and U8 neutrality hold; retained heap / direct memory equal the capacity
+  (+ 5 MB). Every `CAP` list is the A3 step 5 chain.
+- **Cluster tier: Confirmed — caps** (attempt 2). Stock: P2560 read fails with `BufferOverflowException` at
+  `validateReallocation` under `LocalDataResponse.build`, largest DOB array 2147483656 (after 1719979288); P400 succeeds
+  (DOB grew to 509623504). Patched 300 MiB: P400 and P2560 fail at exactly 314572816. Node `UN` throughout.
+- **Outcome class: true positive** (estimate positive, effect caps). Owner call: the cluster verdict uses attempt 2, run
+  after a client-side fix (R3: driver heartbeat off) made once attempt 1's C2 control had failed at the client; on
+  attempt 1 alone the cluster tier is Not confirmed and the class weak true positive.
+- **Runbook defects (fixed, predictions unchanged; B5 S4-A4–A6):** R1 the B2e `java` command needs the JDK 11 module
+  options of `conf/jvm11-clients.options`, else `FileUtils.<clinit>` fails at the first growth; R2 `jstat` cannot attach
+  to a node started with the shipped `-XX:+PerfDisableSharedMem`; R3 the bundled pure-Python driver needs heartbeats off
+  (or a C-extension driver) to take in a 420 MB result (544 s).
+- **For stage 3 (not applied):** the B2a note on `CAP` positions (the printed position is the full position plus one
+  chunk); B3f's heap bands ignore uncollected garbage (heap "used" rose 1.0–1.3 GiB in C1/C6); B3f's exact 452984848 for
+  C2 assumes the 1 MiB-aligned chain, which a row-serialized read does not follow (509623504 observed, inside the band).

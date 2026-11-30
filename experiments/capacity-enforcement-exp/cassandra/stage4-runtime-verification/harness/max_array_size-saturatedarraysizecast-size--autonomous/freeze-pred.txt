@@ -1,0 +1,121 @@
+**B2f. Predictions** (stated before any run; B = baseline heap, tens of MB):
+
+| Run | Build / cap | Kind, total | Outcome | Final capacity | Last `CAP` values | Memory at RESULT |
+|---|---|---|---|---|---|---|
+| U1 | stock 2147483639 | heap, 2304 MiB | OVERFLOW at position **2147483639** | **2147483639** | …1019215872, 1528823808, 2147483639 (at position 1528823808) | heapUsed ≈ B + 2147483639 (≈ 2.0 GiB + B) |
+| U2 | stock | heap, 1500 MiB | COMPLETED, position 1572864000 | **2147483639** (saturated) | …1528823808, 2147483639 | heapUsed ≈ B + 2.0 GiB |
+| U3 | stock | heap, 1400 MiB | COMPLETED, position 1468006400 | 1528823808 | …1019215872, 1528823808 | heapUsed ≈ B + 1.42 GiB |
+| U4 | stock | scratch, 2304 MiB | OVERFLOW at 2147483639 | 2147483639 | same as U1 | directUsed ≈ 2147483639 (+ < 1 MiB); AFTER_CLOSE capacity 128 and directUsed back to ≈ baseline |
+| U5 | stock | fixed 64 MiB, 400 MiB | OVERFLOW at 67108864 (stack in `DataOutputBufferFixed.doFlush`) | 67108864 | only `CAP 67108864 at position=0` | heapUsed ≈ B + 64 MiB |
+| U6 | patched 314572800 | heap, 400 MiB | OVERFLOW at **314572800** | **314572800** | …201326592, 301989888, 314572800 | heapUsed ≈ B + 300 MiB |
+| U7 | patched 104857600 | heap, 400 MiB | OVERFLOW at **104857600** | **104857600** | …33554432, 67108864, 104857600 | heapUsed ≈ B + 100 MiB |
+| U8 | patched, property unset | heap, 2304 MiB | identical to U1 | 2147483639 | identical to U1 | identical to U1 |
+| U9 | stock | heap, 400 MiB | COMPLETED, position 419430400 | 452984832 | …301989888, 452984832 | heapUsed ≈ B + 432 MiB |
+
+In every run no `CAP` value exceeds the run's `MAX_ARRAY_SIZE` and no OOM occurs. The first
+`CAP` after 128 is 1048576 (`max(256, 128 + 1048448)`).
+
+**B2g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| U1/U4 end OVERFLOW at position and capacity exactly 2147483639, stack through `validateReallocation`; no `CAP` above it | Claim confirmed for stock heap and direct buffers |
+| U6/U7 end at exactly 314572800 / 104857600 while U9 (same 400 MiB workload, stock) completes at 452984832 | Ceiling follows the constant: confirmed (usage follows the constraint) |
+| Any `CAP` > that run's `MAX_ARRAY_SIZE`, or U1 COMPLETED | **Claim wrong** |
+| U6/U7 complete, or stop at a different capacity | **Claim wrong** (ceiling not set by the constant), unless the `MAX_ARRAY_SIZE=` header shows the patch was not in force |
+| U2 final capacity < 2147483639 although position is 1572864000 | Growth model (A3 step 5) wrong; re-trace before reading the rest |
+| OOM in U1/U2/U4 | Inconclusive: heap/direct too small for the ≈3.42 GiB transient; raise `-Xmx`/`MaxDirectMemorySize` and rerun |
+| U5 does not overflow at 64 MiB | Harness/instrument broken (known-binding control failed): results invalid |
+| U8 differs from U1 | Patch not neutral; patched-build results invalid |
+| U4 AFTER_CLOSE directUsed still ≈ 2 GiB | Scratch trimming (`DataOutputBuffer.java:71-81`) not working; separate finding, does not refute the cap |
+
+> *Amended 2026-11-29 (stage 4, before any reading): verdict labels, tolerances and the missing "counter capped but real resource grows" row per B5 S4-A2.*
+
+**B2h. Controls.**
+- Positive control (cap known to bind): U5 `DataOutputBufferFixed` stops at its 64 MiB buffer with
+  the same harness and instruments, so an overflow is detectable.
+- Same workload, cap moved: U9 (stock, completes) vs U6/U7 (patched, stop at the cap) separates
+  "the clamp binds" from "the workload is too small".
+- Patch neutrality: U8 = U1.
+- Below / at / above the ceiling: U3 (no clamp), U2 (clamp hit, fits), U1 (clamp, then overflow).
+- The `MAX_ARRAY_SIZE=` header line records the value in force in each run.
+
+### B3. Cluster tier
+**B3f. Predictions** (before any run):
+
+| Run | Build / cap | Read | Client | DOB_ALLOC_MAX (JFR) | system.log | Heap (jstat OU) |
+|---|---|---|---|---|---|---|
+| C1 | stock | P150 | OK, 150 rows, 157286400 value bytes | between ≈157 MB and ≈236 MB | no BufferOverflowException | rises by ≤ ~0.5 GB, collected |
+| C2 | stock | P400 | OK, 400 rows, 419430400 value bytes | between ≈419 MB and ≈630 MB (452984848 if growth follows the ×1.5 chain); < 2147483656 | none | rises ~1–2 GB transiently (DOB + result copies) |
+| C3 | stock | P2560 | **FAIL** (`ReadFailure`, or a server error carrying it) | **exactly 2147483656** (length 2147483639), preceded by a DOB allocation > 1431655759 (the last ×1.5 step); **none** larger | ERROR with `java.nio.BufferOverflowException` at `DataOutputBuffer.validateReallocation` ← `LocalDataResponse.build` | peak rise ≥ ~3.5 GB (old + new buffer), drops after GC; stays < 16 GiB; no OOM |
+| C4 | stock | P150 | OK (node healthy after C3) | as C1 | none | as C1 |
+| C5 | patched 314572800 | P150 | OK | < 314572816 | none | as C1 |
+| C6 | patched 314572800 | P400 | **FAIL** | **exactly 314572816**; none larger | BufferOverflowException as in C3 | rise ≤ ~0.6 GB |
+| C7 | patched 314572800 | P2560 | **FAIL** | **exactly 314572816**; none larger | BufferOverflowException | as C6 |
+
+`nodetool status` shows `UN` after every read.
+
+**B3g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| C3 fails with BufferOverflowException and DOB_ALLOC_MAX = 2147483656, while C2 succeeds | Stock ceiling binds on the real client path: confirmed |
+| C6/C7 DOB_ALLOC_MAX = 314572816 and fail, while C2 (same P400 read, stock) succeeds | Ceiling follows the constant: confirmed |
+| Any DOB allocation > 2147483656 (stock) or > 314572816 (patched) | **Claim wrong** |
+| C3 returns all 2560 rows | **Claim wrong**, unless JFR shows the read was split into several smaller DOBs (paging was not off): fix `fetch_size=None` and repeat |
+| C6 succeeds | **Claim wrong**, unless the `ps` line at node start lacks `-Do172.dob.max_array_size` (property not applied) |
+| C3 fails with `OutOfMemoryError` / node dies | Inconclusive for the cap (heap too small for the ≈3.4 GiB transient plus result copies; G1 needs 128 contiguous 16 MiB regions); raise to `MAX_HEAP_SIZE=24G` and repeat |
+| C3 fails with a timeout and no BufferOverflowException in the log | Inconclusive: timeouts not raised; check `read_request_timeout` / `native_transport_timeout` and repeat |
+| C1/C5 fail | Setup problem (client, ports, timeouts): fix before reading other rows |
+| JFR shows no DOB allocation in C2 | Instrument not working (it must see the known growth): fix JFR settings before trusting C3/C6 |
+
+> *Amended 2026-11-29 (stage 4, before any reading): verdict labels and core vs secondary observables per B5 S4-A3.*
+
+**B3h. Controls.**
+- Positive control (cap known to bind, same workload): C6 — the same P400 read that succeeds on
+  stock (C2) fails at exactly the patched size, so the JFR + log instruments detect a binding cap.
+- Below-ceiling controls: C1/C2/C5 succeed, so failures in C3/C6 are not caused by the table,
+  client or timeouts.
+- Node-health control: C4 after C3.
+- Same data and JVM settings; only the constant changes between C2 and C6.
+- The `ps` line printed at each node start records the effective JVM options.
+
+**B4. Risks and cleanup.**
+- **Amendment S4-A2 (2026-11-29, B2g verdict labels).** Let `M` be the value on the run's `MAX_ARRAY_SIZE=` header line.
+  "Heap delta" is RESULT `heapUsed` − BASELINE `heapUsed`; "direct delta" the same for `directUsed`.
+  *Core readings:* (U1) `RESULT outcome=OVERFLOW position=2147483639 capacity=2147483639`, a stack frame
+  `DataOutputBuffer.validateReallocation`; (U4) the same with `scratch`; (U6) OVERFLOW at position = capacity = 314572800 with
+  header `M=314572800`; (U7) the same at 104857600 with `M=104857600`; (U9) COMPLETED, position 419430400, capacity 452984832;
+  (U5) OVERFLOW at position 67108864 with a frame `DataOutputBufferFixed.doFlush`; (U8) header `M=2147483639` and the same `CAP`
+  sequence, outcome, position and capacity as U1; in every run no `CAP` exceeds `M`.
+  *Real-resource readings:* in each heap run the heap delta is within [final capacity − 64 MiB, final capacity + 256 MiB] (the
+  delta includes the 1 MiB chunk array); in U4 the direct delta is within [2147483639 − 1 MiB, 2147483639 + 16 MiB].
+  *Growth-model readings (secondary):* U2 COMPLETED with capacity 2147483639; U3 COMPLETED with capacity 1528823808; the `CAP`
+  values of A3 step 5.
+  **Confirmed — caps:** every core reading holds and the real-resource readings hold.
+  **Refuted — does not cap:** any `CAP` > `M`; or U1/U4 COMPLETED; or U6/U7 COMPLETED or ending at a capacity other than their
+  `M` while the header shows the patched value.
+  **Not confirmed (counter capped but real resource grows):** core readings hold but a heap delta (or U4's direct delta) is
+  above its band. **Not confirmed:** any other combination, including a growth-model reading that fails (B2g's re-trace row).
+  **Invalid:** U5 does not overflow at 64 MiB, or U8 differs from U1. **Inconclusive, rerun (S4-A1(g)):** OOM in U1/U2/U4.
+  The U4 AFTER_CLOSE row of B2g is recorded and does not change the label.
+
+- **Amendment S4-A3 (2026-11-29, B3g verdict labels).** DOB sizes are JFR `allocationSize` values from `dob-<run>.txt`.
+  *Core readings:* C1, C2, C4, C5 print `READ ... OK` with 150/400/150/150 rows and 157286400 / 419430400 / 157286400 /
+  157286400 value bytes; C2's `dob-C2.txt` has at least one `DOB_ALLOC` line (instrument check); C3 prints `READ pk=2560 FAIL`,
+  its `DOB_ALLOC_MAX` is exactly 2147483656, a `DOB_ALLOC` in (1431655759, 2147483656) precedes it, and `bofe-C3.txt` shows
+  `java.nio.BufferOverflowException` with a frame `DataOutputBuffer.validateReallocation`; C6 and C7 print `FAIL`, their
+  `DOB_ALLOC_MAX` is exactly 314572816, and their excerpts show the same exception and frame; the node start line of P0 shows
+  `-Do172.dob.max_array_size=314572800`; every `status-<run>.txt` shows `UN`; no stock DOB allocation exceeds 2147483656 and no
+  patched one exceeds 314572816.
+  *Secondary readings:* the `LocalDataResponse.build` frame in `bofe-full-*.txt`; C1/C5 `DOB_ALLOC_MAX` ranges and C2's
+  (419–630 MB) of B3f; the jstat and GC-log heap columns of B3f (the copy-time peak is not directly observable, B3d). A
+  secondary reading that misses is recorded as a deviation and does not change the label, except that an OOM is the B3g
+  OOM row.
+  **Confirmed — caps:** every core reading holds. **Refuted — does not cap:** any DOB allocation above the build's ceiling; or C3
+  returns 2560 rows while JFR shows one growth chain (paging off); or C6 succeeds with the property applied.
+  **Setup problem (runbook defect, fix and restart the tier):** C1 or C5 fails. **Instrument broken:** no `DOB_ALLOC` in C2.
+  **Inconclusive, retry once (S4-A1(g)):** OOM / node death in C3, or a timeout with no BufferOverflowException.
+  **Not confirmed:** any other combination.
+
+## C. Sources read

@@ -60,6 +60,8 @@ Growth sequence with the default threshold (bytes): 128 → … → 67,108,864 �
 679,477,248 → 1,019,215,872 → 1,528,823,808 → **2,147,483,639** (saturated) → `BufferOverflowException` on the next expansion.
 **Overshoot:** during the last expansion the old buffer (1,528,823,808) and the new one (2,147,483,639) are both allocated, so the peak
 is about 3,676,307,447 B ≈ 3.42 GiB of direct memory per thread.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** The sequence above holds only when the first expansion happens at a 1 MiB boundary (U1's aligned 1 MiB writes, or a thread whose recycled buffer is exactly 1 MiB). `BufferedDataOutputStreamPlus.write(ByteBuffer)` (`:127-138`) fills the remaining space and then calls `doFlush(remaining)`, so for a row body whose first cell value starts at offset p0 (≈ 8–64 B of row and cell header) on a thread whose buffer is ≤ 512 KiB, the first expansion gives 1,048,576 + p0, doubling continues to 64 MiB + 64·p0 (which is > 64 MiB, so ×1.5 starts one step earlier), and the sequence runs … 509.6e6 → 764.4e6 → 1,146.6e6 → **1,719.94e6–1,720.03e6** → 2,147,483,639. The peak during the last expansion is then **≈ 3.8674e9 B ≈ 3.60 GiB**, not 3.42 GiB. On any growth path the last capacity before saturation is < `MAX_ARRAY_SIZE`, so the peak is always < 2 × `MAX_ARRAY_SIZE` = 4.295e9 B. This applies to U2 and to the cluster tier (a compaction thread); U1 keeps the numbers above. (Derived from source, `DataOutputBuffer.java:158-182` and `BufferedDataOutputStreamPlus.java:100-138`.)
 **Bypass / other failure modes:**
 - If `-XX:MaxDirectMemorySize` is smaller than that peak plus the baseline, `ByteBuffer.allocateDirect` throws
   `OutOfMemoryError: Direct buffer memory` before the check is reached. The JVM limit then binds first.
@@ -91,6 +93,8 @@ is about 3,676,307,447 B ≈ 3.42 GiB of direct memory per thread.
 **B1. Claim under test.** Serializing a row (body) for an SSTable never makes the scratch buffer larger than `MAX_ARRAY_SIZE` = 2,147,483,639 bytes.
 - A row body above that size makes `SortedTableWriter.append` fail with `PartitionSerializationException` (cause `BufferOverflowException`).
 - Direct memory used by that buffer peaks at no more than about 3.42 GiB above baseline, during the final copy, and returns to baseline after the failure.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** Read the bound as: the last capacity before saturation plus 2,147,483,639 — about 3.42 GiB (3.676e9 B) for 1 MiB-aligned writes and about 3.60 GiB (3.867e9 B) for a row body on a fresh thread (A3 amendment) — and in every case below 2 × `MAX_ARRAY_SIZE` = 4.295e9 B. The numeric line used by B2g/B3g is **4.0e9 B above baseline**.
 - A row body just below the limit is written successfully.
 
 ### B2. Unit tier
@@ -132,6 +136,7 @@ is about 3,676,307,447 B ≈ 3.42 GiB of direct memory per thread.
       .forTable("CREATE TABLE ks.t (pk int PRIMARY KEY, m map<int, blob>) WITH compression = {'enabled':'false'}")
       .using("UPDATE ks.t SET m = m + ? WHERE pk = ?").sorted().build();
   // N/14 calls (last call holds the remainder), each a Map<Integer,ByteBuffer> of 14 distinct keys -> 1 MiB random blob
+  // Amendment 2026-11-29 (audit): the map keys are distinct across ALL calls (keys 0..N-1), so every entry is a separate cell of the one row; a repeated key would overwrite and shrink the row.
   w.addRow(map, 1);   // all for pk = 1: merged into one row
   w.close();          // writes the single partition -> append
   ```
@@ -172,13 +177,21 @@ U1:
 
 U2:
 - **N = 1,400:** succeeds. The peak direct is about 2.55e9 B above baseline (1,019,215,872 + 1,528,823,808), and Data.db is about 1.468 GB.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** With the shifted sequence (A3 amendment) the buffer ends at ≈ 1.72e9, so the peak is ≈ 1,146.6e6 + 1,719.9e6 ≈ **2.87e9 B** (not 2.55e9). Data.db is unchanged.
 - **N = 2,046:** succeeds. The peak direct is about 3.68e9 B above baseline, and Data.db is about 2.145 GB.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** Peak ≈ **3.87e9 B** above baseline (≈ 1.72e9 + 2,147,483,639; A3 amendment), and in any case ≤ 4.0e9 B.
 - **N = 2,049 and N = 2,240:** `PartitionSerializationException: Failed to serialize partition key '1' on table 't' in keyspace 'ks'.`
   - The cause is `BufferOverflowException`, raised at `DataOutputBuffer.validateReallocation` and passing through
     `UnfilteredSerializer.serialize` and `SortedTableWriter.append`.
   - The peak direct is ≤ about 3.68e9 B above baseline, and after the failure it returns to baseline.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** read "≤ about 3.87e9 B (≤ 4.0e9 B)" for 3.68e9 (A3 amendment). c1 at U2 (doubling to 2 GiB): last capacity ≈ 1,073.75e6, peak ≈ 3.22e9.
   - No Data.db is left (the transaction aborted).
 - **c2 (`ONHEAP`):** same exception. The heap peak rises by about 3.4 GiB instead, and direct memory stays flat.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** heap rise ≈ 3.6 GiB (3.87e9 B; A3 amendment) rather than 3.4 GiB.
 - **c3 (3 GiB direct limit):** `OutOfMemoryError: Direct buffer memory` during the 1,528,823,808 → 2,147,483,639 expansion. There is no `PartitionSerializationException`.
 
 **B2g. Readings.**
@@ -189,6 +202,8 @@ U2:
 | U2 N=2,046 succeeds, N=2,049 fails | The boundary sits at the cap (within the per-cell overhead): confirms the cap and not some other limit |
 | U2 N=2,240 succeeds, or a Data.db > 2.15 GB is written | Claim wrong: the row body is not bounded by this buffer |
 | Peak direct > baseline + 3.7e9 B, or no return to baseline after the failure | Claim wrong about the memory bound (leak, or a second unbounded buffer) |
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** the threshold of this row is **4.0e9 B** above baseline (B1 and A3 amendments; the source-derived peak is ≈ 3.87e9 B for U2 and 3.68e9 B for U1, and < 4.295e9 on any path). The same 4.0e9 B replaces "3.7e9" wherever B2g relies on it.
 | Exception comes from somewhere other than `validateReallocation` (e.g. OOM, `MutationExceededMaxSize`) at default options | Not confirmed: another limit bound first. Check the options against B2a |
 | c1 changes the growth sequence but not the throw position | Confirms the cap is independent of the growth knob |
 | c3 gives OOM Direct instead of BOE | Shows the JVM direct limit can bind before the constant. This is not a refutation, but record it as a precondition |
@@ -246,10 +261,14 @@ Arithmetic, at about 1,048,586 B per entry:
 
 Duration: writes take a few minutes. Compaction at 64 MiB/s takes about 10 s (R1), 31 s (R2) and about 32 s up to the failure (R3).
 
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** `CompactionTask` acquires the rate limiter only after each whole partition (`CompactionTask.java:222-233`), so `compaction_throughput` does not slow the serialization of the single row. The buffer fills at memory speed once the 8 source rows are read: the R3 plateau at 2,147,483,639 may last well under 1 s (in R2 it lasts while the 2 GB body is written to the data file).
+
 **B3d. Observables and instruments.**
 - Direct buffer pool, sampled every 1 s during compaction:
   `while kill -0 $(cat /local/s3c/pid); do date +%s.%N; bin/nodetool sjk mx -b 'java.nio:type=BufferPool,name=direct' -mg -f MemoryUsed; sleep 1; done > direct.log`.
   The plateau at the cap lasts several seconds (R3: 1,458 → 2,048 MiB at 64 MiB/s ≈ 9 s), so 1 s sampling sees it.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** Because of the Duration amendment (B3c), 1 s `sjk mx` sampling (each call starts a JVM, several seconds on a slow node) can miss the plateau and the transient. **The direct `MemoryUsed` sampler is a single long-running JMX client** (`harness/DirectPoller.java`) that connects once to the node's local JMX port 7199 and reads the same attribute, `java.nio:type=BufferPool,name=direct` `MemoryUsed`, every 20 ms with epoch-ms timestamps; RSS is sampled every 1 s. One `sjk mx` reading is taken at baseline as a cross-check of the poller (agree within 1 MiB). The observable and its meaning are unchanged.
 - Process RSS: `ps -o rss= -p $(cat /local/s3c/pid)` in the same loop.
 - `logs/system.log`: `grep -n "PartitionSerializationException\|BufferOverflowException\|Direct buffer memory"`.
 - `bin/nodetool tablestats ks.t` (live SSTable count, space used) and `ls -l /local/s3c/data/ks/t-*/`.
@@ -268,14 +287,20 @@ What cannot be observed directly: the scratch buffer's capacity. It is inferred 
 
 **B3f. Predictions.** Direct values are given above the pre-compaction baseline.
 - **R1:** compaction succeeds and leaves 1 SSTable of about 0.587 GB. The direct peak is ≤ about 1.14e9 B (452,984,832 + 679,477,248), and it returns to baseline afterwards.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** with the shifted sequence (A3 amendment) R1's buffer ends at ≈ 764.4e6, so the plateau is ≈ 0.764e9 and the peak ≈ 509.6e6 + 764.4e6 ≈ **1.27e9 B** (not 1.14e9).
 - **R2:** compaction succeeds and leaves 1 SSTable of about 2.0 GB.
   - Direct memory plateaus at about 2.15e9 B, with a transient up to about 3.68e9 B, and returns to baseline.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** transient up to ≈ **3.87e9 B** (≤ 4.0e9 B; A3 amendment) rather than 3.68e9.
   - There is no `PartitionSerializationException` in the log.
 - **R3:** compaction fails.
   - `system.log` has `PartitionSerializationException: Failed to serialize partition key '3' on table 't' in keyspace 'ks'`, caused by
     `java.nio.BufferOverflowException` at `DataOutputBuffer.validateReallocation`.
   - 8 live SSTables remain, and no new SSTable of 2.3 GB appears.
   - Direct memory plateaus at about 2.15e9 B and never goes above about 3.68e9 B. Within one sample after the failure it is back at baseline.
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** read "never goes above about 3.87e9 B (4.0e9 B line)" (A3 amendment); "within one sample" means within one 1 s window of the 20 ms poller (B3d amendment).
   - The node stays up (no OOM).
 
 **B3g. Readings.**
@@ -283,9 +308,13 @@ What cannot be observed directly: the scratch buffer's capacity. It is inferred 
 | Observation | Meaning |
 |---|---|
 | R3 fails with PSE ← BOE; direct plateau ≈ 2.15e9 B, max ≤ ≈ 3.7e9 B; back to baseline | Claim confirmed: the constant caps the scratch buffer on the real node |
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** in this row read "max ≤ 4.0e9 B" for "≤ ≈ 3.7e9 B" (A3 amendment); the plateau ≈ 2.15e9 B is unchanged.
 | R2 succeeds with the same plateau ≈ 2.15e9 B | Positive control: the same workload drives the buffer up to the cap without failing |
 | R3 compaction succeeds and writes a 2.35 GB row | Claim wrong: row bodies are not bounded by this buffer on this path |
 | Direct above baseline + 3.7e9 B, or not released after the failure | Claim wrong about the memory bound |
+
+> **Amendment 2026-11-29 (stage-4 audit, before any reading).** the threshold of this row is **4.0e9 B** above baseline (A3 amendment).
 | OOM `Direct buffer memory` or node death instead of PSE | Not confirmed: the JVM direct limit bound first. Check `MAX_DIRECT_MEMORY_SIZE` |
 | `MutationExceededMaxSizeException` during writes, or the row split by unexpected flushes (fewer entries than E) | Not confirmed: the workload did not reach the operand. Reduce the entries per update |
 | Direct does not move in R1/R2 | Instrument or allocation type wrong (check `cassandra.dob.allocate_type`). Not confirmed |
@@ -336,4 +365,9 @@ https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/nio/ByteBuffer
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29 (stage 4, run 1, Jingsong; results `results/MAX_ARRAY_SIZE-append-scratch_buffer_capacity--autonomous.md`, written outside the repo at `~/writeup-ext/out/o169/results.md`).** Node `ms0625` (Utah m400, **aarch64**), JDK 11.0.33, Ant 1.10.12, `cassandra-5.0.9` from repo `28362d1b1`.
+- **Audit:** Ready after amendments. 15 dated notes (2026-11-29) were added before any reading: the row-body growth sequence and peak (A3, B1, B2f, B3f; ≈ 3.87e9 B, not 3.68e9), the B2g/B3g memory line moved to 4.0e9 B, distinct map keys across calls (B2c), and a 20 ms JMX poller for B3d because compaction is not throttled inside one partition. Frozen sha256 `5f98e5c3c7204b6ba502eefaad3ed1e5c56973094ae59ebadd6d4995e9d2ee78`.
+- **Unit tier: Confirmed** (B2g row 1, with rows 2, 6, 7), effect **caps**. U1 2,100 MiB → `BufferOverflowException` at position 2,147,483,639, capacity never above it; U2 N = 2,046 written (Data.db 2,145,419,249 B), N = 2,049 and 2,240 → `PartitionSerializationException` ← BOE from `validateReallocation` through `SortedTableWriter.append`, no Data.db, direct back to +130 B; peak 3,867,439,949 B = 1,719,956,310 + 2,147,483,639. c1 → pure doubling to 1,073,741,824, same throw position, peak 3.22e9; c2 → heap +3.88e9, direct flat; c3 → `OutOfMemoryError: Direct buffer memory` before the check (precondition).
+- **Cluster tier: Confirmed** (B3g row 1, with row 2), effect **caps**. R1 plateau 0.764e9, success; R2 plateau 2,147,483,748 B for 11.9 s, success, 1 SSTable 1.997 GB; R3 `PartitionSerializationException` for key '3' ← BOE, 8 SSTables left, plateau at the cap 0.32 s, peak 3,867,430,215 B, back to baseline, node up.
+- **Outcome class: true positive.** No refutation, no bypass; Estimate unchanged.
+- For stage 3: derive a predicted growth sequence from the real write pattern (the offset of the first expansion), and do not rely on `compaction_throughput` to slow the work inside a single partition.
