@@ -897,3 +897,15 @@ removed on 2026-11-29. Run data stays under `/mydata/jingsong-s4/` and `/mydata/
 
 **Still waiting (22):** Hadoop 45 (stage 4 + 5) and 44 (stage 5); Cassandra 70 and 137 (partial results in `o70/`, `o137/`;
 rerun stage 4) and 145–239 (19, not started), each followed by stage 5.
+
+## Hadoop 44 (stage 5) and 45 (stage 4 + 5), run 2026-11-29
+
+- **Order 45** (`mapreduce.task.index.cache.limit.bytes-spillSingleRecord-indexCacheMemoryLimit`) on `pc82`, 18:25–18:43
+  MST: unit and cluster Confirmed — does not cap → **true negative**; your call on the effect wording is in `case-notes.md`.
+  The stopped 2026-11-25 attempt was moved to `…-run1-partial-2026-11-25` on `pc82` (logs only, 74 MB); nothing from it
+  was used as a reading.
+- **Stage 5:** order 44: autonomous 2 + guided 3; order 45: autonomous 1 + guided 2 → `hadoop:OC-180`–`OC-187` (not yet
+  checked for holders already in the list; 44's NodeManager `IndexCache` entries and 45's merge-phase reload each appear
+  in both agents' rows).
+- **Hadoop (Jingsong) is now complete through order 45** (stage 3, 4 and 5); the next unwritten order is 46.
+

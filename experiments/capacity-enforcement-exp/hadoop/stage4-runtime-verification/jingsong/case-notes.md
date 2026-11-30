@@ -139,3 +139,14 @@ Findings beyond the verdicts (from the results files' §8):
 - Order 44: the index cache caps the entry count exactly, but counts only the index payload; real heap per entry is about
   24P + 345 B.
 
+## Open call for Jingsong (order 45, run 2026-11-29 on `pc82`)
+
+- Order 45 `mapreduce.task.index.cache.limit.bytes-spillSingleRecord-indexCacheMemoryLimit`: filed **true negative**
+  (unit and cluster Confirmed — does not cap). Amendment A4 fixed the wording `does not cap` before any reading: the claim
+  is about peak heap, and the limit only delays when index records are held. During collection the cached records follow
+  the limit (0 / 22 / 50 / 100 at L = 0 / 1 MiB / 2.4 MB / max), but `mergeParts` reloads every paged-out record with no
+  check and no counter update (`MapTask.java:1892-1895`), so the merge peak is the same for every L (101 records, 4.85 MB;
+  24.24 MB at 10,000 reduces against a 1 MiB limit). Reading the reload as a bypass of a cap that holds during collection
+  gives `caps only on some paths (bypass)` and the class **false negative**. Upstream/doc notes: the reload ignores the
+  limit and does not update `totalIndexCacheMemory`; the key has no `mapred-default.xml` entry.
+

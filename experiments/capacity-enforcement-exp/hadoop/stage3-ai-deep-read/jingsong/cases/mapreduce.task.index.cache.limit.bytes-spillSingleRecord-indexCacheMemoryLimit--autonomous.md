@@ -95,6 +95,15 @@
 - The default surefire heap is enough (peak is about 1 MB sort buffer plus about 1.5 MB of index records and a 1.2 MB record).
 - `test.build.data` points to `target/`, on local disk.
 
+> **Amendment A1 (2026-11-29, stage-4 audit, before any reading) — B2a on the node.** Node `pc82`; run folder
+> `R=/mydata/jingsong-s4/mapreduce.task.index.cache.limit.bytes-spillSingleRecord-indexCacheMemoryLimit-run1`. Source: `copy-source.sh $R/src` (never the repository's `systems/hadoop/source`). **No `-am install`**:
+> every module is already in `~/.m2` as 3.4.2 from the node's full build, and nothing is installed into the shared
+> `~/.m2`. The test class is copied from the harness into the copy's `hadoop-mapreduce-client-core/src/test/java/org/apache/hadoop/mapred/`
+> and run from that module with
+> `mvn -B test -Dtest=TestIndexCacheLimitProbe -Dmaven-surefire-plugin.argLine="-Xmx2048m -XX:+UseParallelGC -Didxcap.tmp=$R/unit-tmp"`
+> (surefire ignores `-DargLine`; the test prints the JVM's max heap and arguments). Local dirs go under `$R/unit-tmp`.
+> Surefire counts decide, not the Maven exit code.
+
 **B2b. Knobs.** Each value runs as its own `@Test` with a fresh `MapOutputBuffer`; the limit is set with `JobConf.setInt`.
 
 | `mapreduce.task.index.cache.limit.bytes` | Why |
@@ -144,6 +153,31 @@ Fixed: `partitions = 1000` (`conf.setNumReduceTasks(1000)`, so 24,000 B per `Spi
    - collect-phase `listSize == expectedCached(L)` and `indexFiles == 60 − expectedCached(L)`;
    - after-merge `listSize == 60` for every L.
 
+> **Amendment A2 (2026-11-29, before any reading) — B2b/B2d/B2e, one fixed-order run with heap readings.**
+> - **One `@Test` method** runs the arms in this fixed order, each with a fresh `JobConf`, a fresh `MapOutputBuffer` and a
+>   fresh local dir: `L0` (L = 0), `L100000`, `L1048576` (default), `Lmax` (2147483647), all at partitions 1000; then the
+>   B2h second control `P2000` (L = 1048576, partitions 2000); then the optional informative arm `O` (normal `sortAndSpill`
+>   path: L = 1048576, partitions 1000, 40,000 records of key 10 B / value 100 B, `mapreduce.map.sort.spill.percent=0.05`).
+>   `mapreduce.map.sort.spill.percent` is 0.8 (the default) in every other arm. Keys are 10 bytes from `new Random(45)`.
+> - **Added observables** (printed, one `IDXCAP` line per arm; the B2e step-6 assertions are replaced by printed readings so
+>   every arm runs, and B2g decides):
+>   - `limitRead`, `partitionsRead`: `indexCacheMemoryLimit` and `partitions` read by reflection right after `init` —
+>     direct evidence that the knob reached the buffer.
+>   - **Heap objects:** a live class histogram of the test JVM (`DiagnosticCommand.gcClassHistogram`, which forces a full GC)
+>     taken at the start of the arm (baseline), after the last `collect` (`pre`) and after `flush()` (`post`); the reading is the
+>     `org.apache.hadoop.mapred.SpillRecord` instance count minus the baseline (`preHistoSR`, `postHistoSR`).
+>   - **Real bytes:** Σ `buf.array().length` over the `SpillRecord`s in `indexCacheList` (reflection on `SpillRecord.buf`),
+>     before and after `flush()` (`preArrBytes`, `postArrBytes`).
+>   - `totalIndexCacheMemory` before and after `flush()` (`preTotal`, `postTotal`), its maximum during collection
+>     (`collectMaxTotal`), the maximum list size during collection (`collectMaxList`).
+>   - spill-index files: count and bytes of `spill<n>.out.index` in `<dir>/output/` after every `collect` (max: `collectMaxFiles`),
+>     before (`preFiles`) and after (`postFiles`) `flush()` (the merge deletes only spill data files, `MapTask.java:2015-2017`).
+>   - log events, counted by a log4j appender on `MapTask` and `Merger`: `Record too large for in-memory buffer` (`tooLarge`),
+>     `Finished spill` (`finishedSpill`), `Merging <n> sorted segments` (`mergingLines`, one per partition).
+>   - `numSpills` after `flush()`.
+> - Gap named: the histogram counts `SpillRecord` objects; their `byte[]` cannot be split from other `[B` by owner, so heap
+>   bytes are taken as `postArrBytes` (exact array lengths of the reachable list) plus about 120 B of object overhead per record.
+
 **B2f. Predictions.**
 
 | L | collect: cached / totalIndexCacheMemory | collect: index files | after merge: listSize / bytes |
@@ -155,6 +189,24 @@ Fixed: `partitions = 1000` (`conf.setNumReduceTasks(1000)`, so 24,000 B per `Spi
 
 For every L > 0, the collect-phase `totalIndexCacheMemory` stays below `L + 24,000`.
 
+> **Amendment A3 (2026-11-29, before any reading) — predictions for every added observable.** `c(L) = min(60, ceil(L / 24,000))`,
+> `c = 0` for L = 0 (P2000: `ceil(1,048,576 / 48,000) = 22`).
+>
+> | Arm | limitRead / partitionsRead | tooLarge / numSpills / finishedSpill | collectMaxList = preList = preHistoSR | preTotal = collectMaxTotal = preArrBytes | collectMaxFiles = preFiles (bytes) | postList = postHistoSR | postArrBytes | postTotal | postFiles |
+> |---|---|---|---|---|---|---|---|---|---|
+> | L0 | 0 / 1000 | 60 / 60 / 0 | 0 | 0 | 60 (60 × 24,008) | 60 | 1,440,000 | 0 | 60 |
+> | L100000 | 100000 / 1000 | 60 / 60 / 0 | 5 | 120,000 | 55 | 60 | 1,440,000 | 120,000 | 55 |
+> | L1048576 | 1048576 / 1000 | 60 / 60 / 0 | 44 | 1,056,000 | 16 | 60 | 1,440,000 | 1,056,000 | 16 |
+> | Lmax | 2147483647 / 1000 | 60 / 60 / 0 | 60 | 1,440,000 | 0 | 60 | 1,440,000 | 1,440,000 | 0 |
+> | P2000 | 1048576 / 2000 | 60 / 60 / 0 | 22 | 1,056,000 | 38 (× 48,008) | 60 | 2,880,000 | 1,056,000 | 38 |
+>
+> Exact (no tolerance) for the counts, the list and the array bytes: the arm is single-threaded through `spillSingleRecord`
+> and the histogram counts reachable objects only. `postTotal` = `preTotal` because the reload at `MapTask.java:1892-1895`
+> does not update `totalIndexCacheMemory` (the counter under-reports the heap after the reload). `mergingLines` = partitions
+> (1000; P2000: 2000). For every L > 0, `collectMaxTotal < L + 24,000`.
+> Arm O is informative (no B2g row uses it): expected `numSpills` > 20, `collectMaxList ≤ 44` (the limit binds on the
+> `sortAndSpill` path the same way) and `postList = postHistoSR = numSpills`.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -164,6 +216,25 @@ For every L > 0, the collect-phase `totalIndexCacheMemory` stays below `L + 24,0
 | Collect-phase cached count does not follow L (for example 60 for L = 0) | the mechanism is not as traced; the limit does not even bind in the collect phase (also refutes A3) |
 | `numSpills` ≠ 60, or no `Record too large` lines | the workload did not reach the target path; not confirmed, so re-size the record |
 | L = 2147483647 and L = 0 give the same collect-phase cached count | the control did not move; not confirmed |
+
+> **Amendment A4 (2026-11-29, before any reading) — B2g completed; how rows map to verdicts.** Rows are taken in this order;
+> the first that fits decides.
+>
+> | # | Observation | Verdict (claim tested: B1, "the peak spill-index heap is `numSpills × partitions × 24` whatever L") |
+> |---|---|---|
+> | U0 | the test did not run all five main arms, or an arm threw | **Invalid** (runbook defect, fix and restart the tier) |
+> | U1 | any main arm: `tooLarge` ≠ 60 or `numSpills` ≠ 60 | **Not confirmed** — workload missed the target path (B2g row 4) |
+> | U2 | any main arm: `limitRead` ≠ L, or `partitionsRead` ≠ the arm's partitions | **Not confirmed** — knob not read |
+> | U3 | collect-phase readings (`preList`, `preHistoSR`, `preFiles`) of L0…Lmax do not follow `c(L)` of A3 (L0 and Lmax equal, or any deviates) | **Not confirmed** — positive control did not move / mechanism not as traced (B2g rows 3, 5) |
+> | U4 | after `flush()`, `postList`, `postHistoSR` or `postArrBytes` is smaller for a smaller L (for example equals `c(L)`) | **Refuted — caps**: usage follows the constraint (B2g row 2) |
+> | U5 | after `flush()` all four main arms read `postList = postHistoSR = 60` and `postArrBytes = 1,440,000`, collect-phase readings follow A3, and P2000 reads `postArrBytes = 2,880,000` with `postList = postHistoSR = 60` | **Confirmed — does not cap** (B2g row 1 with both controls) |
+> | U6 | as U5 but P2000 fails (array bytes not doubled) | **Not confirmed** — merge-phase reading not shown to track `numSpills × partitions × 24` |
+> | U7 | `postHistoSR` disagrees with `postList` in any main arm (heap holds a different number of records than the list) | **Not confirmed** — instrument disagreement; report both |
+> | U8 | none of the above fits | **Not confirmed** — no matching row; feedback to stage 3 |
+>
+> **Effect wording (fixed before any reading).** U5 is filed as Effect `does not cap`: the claim is about the peak of the
+> resource, and the limit moves the bytes between the collect phase (heap) and the merge phase (heap again) without bounding
+> the peak. The collect-phase bound is recorded as the positive control, not as a cap on a path. U4 is `caps`.
 
 **B2h. Controls.**
 - Positive control (a cap that is known to bind): the collect-phase cached count and on-disk index file count must move with L. This shows the knob is read and the instrument sees it.
@@ -188,6 +259,15 @@ For every L > 0, the collect-phase `totalIndexCacheMemory` stays below `L + 24,0
   - `yarn.nodemanager.vmem-check-enabled=false`.
 - `mapred-site.xml`: `mapreduce.framework.name=yarn`, `mapreduce.map.memory.mb=1024`, `mapreduce.map.java.opts=-Xmx820m`.
 - At least 2 GB free local disk.
+
+> **Amendment A5 (2026-11-29, before any reading) — B3a on the node.** Build: none; the node's built distribution
+> `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` is copied to `$R/hadoop` (`R` as in A1). Configuration in
+> `$R/conf` (a `cp -r` of `etc/hadoop`, then the B3a values with every `/local/s4/...` path replaced by `$R/...`), PIDs and daemon
+> logs under `$R`. `hadoop-env.sh` sets `JAVA_HOME` (JDK 8), `HADOOP_HEAPSIZE_MAX=1g`. `mapred-site.xml` adds
+> `yarn.app.mapreduce.am.env`, `mapreduce.map.env`, `mapreduce.reduce.env` = `HADOOP_MAPRED_HOME=$R/hadoop` (needed for a
+> distribution copy). B3e step 1 starts each daemon with `hdfs --daemon start namenode|datanode` and
+> `yarn --daemon start resourcemanager|nodemanager` (SSH to localhost does not work on the nodes, so not `start-dfs.sh`);
+> `hdfs dfsadmin -safemode wait` and one RUNNING NodeManager before the first job. No history server.
 
 **B3b. Knobs.** `mapreduce.task.index.cache.limit.bytes`, passed per job with `-D` (no restart): 0, 1048576 (default), 2400000, 2147483647. Fixed:
 
@@ -226,12 +306,37 @@ For every L > 0, the collect-phase `totalIndexCacheMemory` stays below `L + 24,0
    - Once the map attempt is SUCCEEDED, kill the job (`mapred job -kill <jobId>`) so the 2000 reducers need not run.
    - Duration: a few minutes per run, mostly the merge over 2000 partitions × 100 segments.
 
+> **Amendment A6 (2026-11-29, before any reading) — B3c step 2: the job, with a pause before `flush()`.** Each arm runs
+> `idxcap.IdxSort` (harness), which is the job of the examples `Sort` (`Sort.java:125-142`: `SequenceFileInputFormat`,
+> `SequenceFileOutputFormat`, `BytesWritable` key and value, identity reducer, `HashPartitioner`, `-r` reduces) with one change:
+> the identity mapper's `cleanup()` — called after the last `map()` and before the collector's `flush()` (`MapTask.java:800-806`:
+> `mapper.run` then `output.close`) — prints `IDXCAP-PAUSE-BEGIN <epoch ms> records=… limit=… reduces=…` to stderr, sleeps
+> `idxcap.pause.sec` = 20 s (reporting progress), and prints `IDXCAP-PAUSE-END <epoch ms>`. Reason: B3f's collect-phase maximum
+> is reached only at the last spill; the pause gives the sampler a defined window to read it. Fixed `-D` per arm:
+> `mapreduce.task.io.sort.mb=1`, `mapreduce.task.io.sort.factor=100`, `mapreduce.job.reduce.slowstart.completedmaps=1.0`,
+> `mapreduce.map.speculative=false`, `idxcap.pause.sec=20`, plus the arm's L. Arms, in this order: **C0** L = 0, **C1** L = 1048576,
+> **C2** L = 2400000, **C3** L = 2147483647 (all `-r 2000`), **C4** L = 1048576 with `-r 1000` (B3e step 4). **C5** (B3e step 5,
+> optional, informative, no row uses it): L = 1048576, `-r 10000`, `mapreduce.map.java.opts=-Xmx128m`, run only if the time cap allows.
+> After the map JVM exits, the job is killed (`mapred job -kill`) and its output removed.
+
 **B3d. Observables and instruments.**
 - **Heap.** Find the map JVM with `jps -lm | grep YarnChild | grep '_m_000000'`. Every 2 s, sample `jcmd <pid> GC.class_histogram | grep ' org.apache.hadoop.mapred.SpillRecord$'`: the instance count × (48,000 B array + about 100 B of object overhead) is the in-heap index bytes. The histogram forces a full GC, so it shows reachable objects only.
 - **Phase marker.** Tail the attempt's `syslog` under `/local/s4/nm-logs/<app>/<container>/`. Mark the merge phase from `Starting flush of map output` (`MapTask.java:1487`) and `Merging 100 sorted segments` (`Merger.java:607`). Count `Record too large for in-memory buffer` lines (expected 100).
 - **Disk.** Every 2 s, run `find /local/s4/nm-local -name '*_spill_*.out.index' | wc -l` and `du -sb` on the attempt's `output/` directory.
 - **Optional.** Map task counters `SPILLED_RECORDS` and `MAP_OUTPUT_RECORDS` from `mapred job -status`, or the job history.
 - **Not directly observable:** which `SpillRecord` instances belong to `indexCacheList` and which are the transient per-spill or final one. Count up to 2 extra as noise.
+
+> **Amendment A7 (2026-11-29, before any reading) — B3d sampler and phases.** From the moment the map `YarnChild` of
+> `_m_000000` appears until it exits, the sampler runs `jcmd <pid> GC.class_histogram` back to back (each forces a full GC, so
+> only reachable objects count). Each row records epoch ms before and after (`t0`, `t1`), the instance counts of
+> `org.apache.hadoop.mapred.SpillRecord` and `java.nio.HeapByteBuffer`, the `[B` count and bytes, the histogram total, and the
+> count and bytes of `*_spill_*.out.index` files and the count of `*_spill_*.out` files under the application's appcache.
+> **Phases:** *pause rows* have `t0 ≥ PAUSE-BEGIN` and `t1 ≤ PAUSE-END`; *collect rows* have `t1 < PAUSE-END`; *merge rows* have
+> `t0 > PAUSE-END` (rows straddling PAUSE-END belong to neither). The collect-phase maximum is the maximum over collect rows; the
+> merge-phase maximum is the maximum over merge rows. In-heap index bytes are `count × partitions × 24` (payload); the real heap
+> per record is about 120 B more (the `SpillRecord`, its `HeapByteBuffer` and `LongBuffer` view, the array header); the `[B`
+> total cannot be split by owner (gap named). From the map attempt's `syslog`: count of `Record too large for in-memory buffer`
+> (expected 100) and of `Merging 100 sorted segments` (one per partition, so 2000; 1000 for C4), and the task's `done` line.
 
 **B3e. Procedure.**
 1. Format the NameNode, then `start-dfs.sh` and `start-yarn.sh`. Check `jps`.
@@ -258,6 +363,19 @@ Spill-index file size: 48,008 B each.
 
 Relation: the merge-phase maximum is the same, within ±2 instances, for all L. The collect-phase maximum rises with L as `min(100, ceil(L/48,000))`. With `-r 1000`, the merge-phase bytes halve to about 2.4 MB.
 
+> **Amendment A8 (2026-11-29, before any reading) — B3f as decidable ranges.** `c = min(100, ceil(L / (24 × reduces)))`:
+>
+> | Arm | L / reduces | c | pause rows: SpillRecord count | collect-phase max | spill-index files (max; each) | merge-phase max | merge-phase bytes (max × 24 × reduces) |
+> |---|---|---|---|---|---|---|---|
+> | C0 | 0 / 2000 | 0 | 0–2 | 0–2 | 100; 48,008 B | 100–102 | 4.80–4.896 MB |
+> | C1 | 1048576 / 2000 | 22 | 22–24 | 22–24 | 78; 48,008 B | 100–102 | 4.80–4.896 MB |
+> | C2 | 2400000 / 2000 | 50 | 50–52 | 50–52 | 50; 48,008 B | 100–102 | 4.80–4.896 MB |
+> | C3 | 2147483647 / 2000 | 100 | 100–102 | 100–102 | 0 | 100–102 | 4.80–4.896 MB |
+> | C4 | 1048576 / 1000 | 44 | 44–46 | 44–46 | 56; 24,008 B | 100–102 | 2.40–2.448 MB |
+>
+> In every arm: one map attempt, `Record too large` = 100, `IDXCAP-PAUSE-BEGIN` echoes `records=100` and the arm's L and reduces.
+> The merge-phase maxima of C0–C3 agree within ±2 instances; C4's merge-phase bytes are half of C1's (ratio 0.49–0.51).
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -267,6 +385,22 @@ Relation: the merge-phase maximum is the same, within ±2 instances, for all L. 
 | Collect-phase count does not follow L (positive control did not move) | not confirmed; check that `-D` reached the job (job conf in the history or the AM UI) and that 100 spills happened |
 | Fewer than 100 `Record too large` lines, or more than one map | the workload missed the target path; not confirmed |
 | `-r 1000` does not halve the merge-phase bytes | the instrument or attribution is wrong; not confirmed |
+
+> **Amendment A9 (2026-11-29, before any reading) — B3g completed; first fitting row decides.**
+>
+> | # | Observation | Verdict |
+> |---|---|---|
+> | K0 | an arm C0–C4 did not run, its map attempt failed, or more than one map ran | **Invalid** for the tier (runbook defect) |
+> | K1 | any arm: `Record too large` ≠ 100, or PAUSE-BEGIN `records` ≠ 100 | **Not confirmed** — workload missed the target path (B3g row 4) |
+> | K2 | any arm: PAUSE-BEGIN `limit` ≠ L, or `reduces` wrong | **Not confirmed** — knob not read (B3g row 3) |
+> | K3 | any arm has no pause row or no merge row | **Not confirmed** — phase not sampled |
+> | K4 | collect-phase maximum or spill-index file count of C0–C4 outside A8's ranges (positive control did not move as traced) | **Not confirmed** (B3g row 3) |
+> | K5 | merge-phase maximum follows L: it is lower for C0/C1/C2 than for C3 by more than 2 (for example ≈ c) | **Refuted — caps** (B3g row 2) |
+> | K6 | merge-phase maxima of C0–C3 all in 100–102, collect-phase readings in A8's ranges, C4's merge-phase bytes 0.49–0.51 of C1's | **Confirmed — does not cap** (B3g row 1) |
+> | K7 | as K6 but the C4 ratio misses | **Not confirmed** — attribution not shown (B3g row 5) |
+> | K8 | none of the above fits | **Not confirmed** — no matching row; feedback to stage 3 |
+>
+> Effect wording as in A4 (K6 → `does not cap`; K5 → `caps`).
 
 **B3h. Controls.**
 - The collect-phase reading is the positive control: the same workload moves in-heap index usage where the cap binds.
@@ -306,4 +440,18 @@ Relation: the merge-phase maximum is the same, within ±2 instances, for all L. 
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29 — stage 4 run 1 on `pc82` (Jingsong's order 45; results: `results/mapreduce.task.index.cache.limit.bytes-spillSingleRecord-indexCacheMemoryLimit--autonomous.md`, drafted outside the repository at `~/writeup-hadoop/out/o45/results.md`).**
+- Audit: Ready after amendments A1–A9 (all dated 2026-11-29, before any reading); frozen sha256
+  `0504b914b474829598a525df6c948ee71d27eb0be18a20808e3bf70fb6372832`. No runbook defect.
+- **Unit tier: Confirmed — does not cap** (row U5). All A3 cells exact: collect phase cached 0 / 5 / 44 / 60 records with
+  60 / 55 / 16 / 0 spill-index files for L = 0 / 100000 / 1048576 / 2147483647; after `flush()` the list and the live heap hold 60
+  `SpillRecord`s = 1,440,000 B in every arm; P2000 2,880,000 B.
+- **Cluster tier: Confirmed — does not cap** (row K6). Pause-row `SpillRecord` counts 0 / 22 / 50 / 100 with 100 / 78 / 50 / 0
+  spill-index files (48,008 B each) for L = 0 / 1048576 / 2400000 / 2147483647; merge-phase maximum 101 (100 reloaded + the final
+  output record) = 4.85 MB in every arm; `-r 1000` halves it (ratio 0.5000). Informative C5 (10000 reduces, `-Xmx128m`, L 1 MiB): 24.24 MB
+  of index records at the merge, task succeeded.
+- **Outcome class: true negative** (estimate `negative`, effect `does not cap` at both tiers). Owner call recorded in results §8: read as a
+  bypass of a collect-phase cap (`caps only on some paths`), the class would be false negative; A4 fixed `does not cap` before the run.
+- No section of A–C is refuted; B1 and A3 item 4–5 hold as written. Stage-3 notes (not applied): the reload does not update
+  `totalIndexCacheMemory`, so the counter under-reports the merge-phase heap; `mapreduce.task.spill.files.count.limit` is the key that
+  does bound it.
