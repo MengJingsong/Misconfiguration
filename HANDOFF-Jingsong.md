@@ -1031,3 +1031,20 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
   1 MiB. Stage 5: autonomous 2 + guided 2 (`mask_default` on a vector type allocates 4·D per call from the declared
   dimension alone — reachable at defaults by any login, no EXECUTE needed; UDF codec buffers and row-counted pages of
   large UDF results, which need `user_defined_functions_enabled`). Candidates `OC-704`–`OC-707`.
+| 205 | `sai_string_term_size_fail_threshold+…frozen…+…vector…-validateTermSize-term_remaining` | `ms0604` (rerun 2026-12-02) | Confirmed (vector: bypass) | Confirmed (vector: bypass) | true positive |
+| 212 | `trickle_fsync_interval-doFlush-bytesSinceTrickleFsync` | `pc72` (rerun 2026-12-02) | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **205:** string and frozen terms above the threshold add 0 B to the SAI memtable index and leave a 24 B component on
+  disk; index size follows the knob (8/16/32 KiB). Vector: an oversized insert is refused, but overwriting a row still in
+  the memtable puts it in the index and onto disk at flush (bypass); a rebuild drops it. **Your call:** the SAI gauge
+  `MemtableIndexBytes` never counts memtable-index updates (`MemtableIndex.java:97` vs `101-103`), so the vector verdict
+  rests on ANN and flushed bytes; no answer-table row fits "counter flat, index grows" — accept, or add a dated row and run
+  a run 2 (the agent recommends run 2). Stage 5: 2 + 3 (`CompactionVectorValues` charges ~0.75 KB per vector but holds
+  4·d bytes, so the 1 GiB segment limit never trips on compaction / index build, at defaults; PQ training copy at segment
+  flush; `SegmentTrieBuffer` direct memory uncounted with off-heap allocation; fixed 1 GiB `segment_write_buffer_size`
+  not scaled to heap). Candidates `OC-708`–`OC-712`.
+- **212:** the interval changes only the fdatasync count and the dirty-page peak (1704 MiB off → 2.6 MiB at 1 MiB); disk,
+  cache residency, RSS and heap are flat across off/1M/10M/100M/2G. Values ≥ 2 GiB overflow (fsync every 64 KiB buffer).
+  **Your call:** the knob does drop each hints file's clean page cache (the case's own named exception) — true negative as
+  filed, false negative if that counts as `caps only on some paths`. Stage 5: 0 + 0 (guided notes an untested run: the
+  default `trickle_fsync: false` under a tight container memory cap).

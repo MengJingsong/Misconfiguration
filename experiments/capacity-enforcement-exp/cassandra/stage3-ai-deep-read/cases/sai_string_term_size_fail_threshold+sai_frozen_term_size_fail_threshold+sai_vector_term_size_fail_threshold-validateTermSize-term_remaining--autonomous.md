@@ -88,6 +88,11 @@
 - Test source: `test/unit/org/apache/cassandra/index/sai/TermSizeCapProbeTest.java` (below).
 - It extends `SAITester`. That extends `CQLTester`, which calls `ServerTestUtils.daemonInitialization()` (CQLTester.java:411-414), so `isDaemonInitialized()` is true and the guardrails are active with a null state. Test config: `test/conf/cassandra.yaml` (`memtable_allocation_type: heap_buffers`).
 - JVM options: the `testsome` defaults.
+- **Amendment 2026-12-02 (stage-4 audit, before any reading; A1).** Build: instead of `ant realclean && ant jar && ant build-test`
+  in a fresh rsync, copy the node's pre-built, unmodified 5.0.9 tree (`cp -a /mydata/s4/cassandra-base <run>/c509-unit`) and run
+  `ant build-test` there (incremental). `testsome` forces `-Xmx1024m` (build.xml:1153); the largest arm holds ≈ 6 MB of terms, so
+  1 GiB is enough. The test class below gains the arms of amendments A2 and A3 (`harness/TermSizeCapProbeTest.java` holds the
+  exact file).
 
 ```java
 package org.apache.cassandra.index.sai;
@@ -182,6 +187,19 @@ public class TermSizeCapProbeTest extends SAITester
 
 (Optional frozen arm: the same as `stringArm`, with `v frozen<list<text>>`, `CREATE INDEX ON %s(FULL(v)) USING 'sai'`, three 4 KiB elements per row (value ≈ 12.3 KB), and `setSaiFrozenTermSizeThreshold`. The predictions mirror the string arm.)
 
+**Amendment 2026-12-02 (stage-4 audit, before any reading).**
+- **A2 — frozen arm made mandatory**, so each of the three constraints gets its own unit verdict: `frozenBelowKnob` (fail 8KiB,
+  flip to 16KiB), `frozenAboveKnob` (fail 16KiB, flip to 8KiB), `frozenControlSmall` (8KiB/8KiB, three 256-char elements, term
+  ≈ 784 B). N = 500 rows, three 4,096-char elements per row; serialized term = 4 + 3 × (4 + 4096) = 12,304 B (between 8 and
+  16 KiB). Same observables as `stringArm`, printed as `arm=frozen`.
+- **A3 — three knob values including the default** (audit group A). `stringSweep8` / `stringSweep16` / `stringSweep32`: one fresh
+  table per value of `sai_string_term_size_fail_threshold` ∈ {8KiB (default), 16KiB, 32KiB}, each loaded with the same mixed
+  workload: 150 rows of 4,096 B, 150 of 12,288 B, 150 of 24,576 B (random lowercase ASCII, seed 42). Admitted term bytes
+  A = 614,400 (8KiB), 2,457,600 (16KiB), 6,144,000 (32KiB). Read `memIndexBytes`, a probe hit for one term of each size in the
+  memtable and after flush, `diskFlush` and `liveDiskSpaceUsed`, printed as `arm=sweep`. Vector: `vectorAtBoundary`
+  (fail 16KiB with the 16,384 B vector, no overwrite) adds a third vector value, {8KiB, 16KiB, 32KiB (default)}, and checks the
+  strict `>` on the vector path.
+
 **B2b. Knobs.**
 - `sai_string_term_size_fail_threshold` ∈ {8KiB (default), 16KiB}. A 12 KiB term sits between them, so the knob alone decides admission.
 - `sai_vector_term_size_fail_threshold` ∈ {8KiB, 32KiB (default)}. A 16 KiB vector sits between them.
@@ -211,6 +229,10 @@ public class TermSizeCapProbeTest extends SAITester
 3. `grep -h 'PROBE' build/test/output/TEST-org.apache.cassandra.index.sai.TermSizeCapProbeTest*.xml`
 4. `grep -h 'too large and cannot be indexed' build/test/logs/*/*.log | head` (if the logs are elsewhere, use `find build/test/logs -name '*.log' | xargs grep -l 'too large'`).
 5. Repeat step 2 three times and check the readings agree.
+- **Runbook-defect fix D1, 2026-12-02 (stage-4 run 1; §B2f/B2g unchanged).** The test JVM routes `System.out` through a logger
+  (`SubstituteLogger`) one event per write call, so `printf` splits a PROBE line over many log lines, and nothing reaches the
+  XML's `<system-out>`: step 3 finds no line. Fix: `out()` prints one `String.format(...)` with `println`, and step 3 greps
+  `PROBE arm=` in the `ant testsome` output (step 2's tee log) instead of the XML. The unit tier restarts from its beginning.
 
 **B2f. Predictions** (stated before any run):
 
@@ -224,6 +246,12 @@ public class TermSizeCapProbeTest extends SAITester
 | vectorRefused (fail 8KiB) | memInsert = memAfter = 0; annRows = 0; diskFlush ≤ 64 KiB |
 | vectorAdmitted (fail 32KiB) | memInsert ≥ 3.27 MB; annRows = 5; diskFlush ≥ 3.0 MB |
 | vectorOverwriteBypass (fail 8KiB) | memInsert = 0, then **memAfter ≥ 3.27 MB**; annRows = 5; diskFlush ≥ 3.0 MB; diskRebuilt ≤ 64 KiB (line 207 drops them again) |
+| *(amendment 2026-12-02)* frozenBelowKnob (fail 8KiB, term 12,304 B, N·S = 6,152,000) | memIndexBytes = 0; hitsMem = 0; diskFlush ≤ 64 KiB; hitsFlush = 0. After flip to 16KiB + rebuild: diskRebuilt ≥ 0.9·N·S ≈ 5.5 MB; hitsRebuilt = 1 |
+| *(amendment 2026-12-02)* frozenAboveKnob (fail 16KiB) | 6.15 MB ≤ memIndexBytes ≤ 18.5 MB; hitsMem = 1; diskFlush ≥ 5.5 MB; hitsFlush = 1. After flip to 8KiB + rebuild: diskRebuilt ≤ 64 KiB; hitsRebuilt = 0 |
+| *(amendment 2026-12-02)* frozenControlSmall | memIndexBytes ≥ 392,000; hits 1 at every stage; diskFlush, diskRebuilt ≥ 0.9·392,000 |
+| *(amendment 2026-12-02)* frozen liveDiskSpaceUsed | within ±10 % between frozenBelowKnob and frozenAboveKnob |
+| *(amendment 2026-12-02)* stringSweep8 / 16 / 32 | for each value, with A = admitted term bytes (614,400 / 2,457,600 / 6,144,000): A ≤ memIndexBytes ≤ 3·A and 0.9·A ≤ diskFlush ≤ 3·A + 64 KiB; so memIndexBytes and diskFlush strictly increase 8KiB < 16KiB < 32KiB. Probe hits (memtable and after flush): 4 KiB term 1/1/1; 12 KiB term 0/1/1; 24 KiB term 0/0/1. liveDiskSpaceUsed equal within ±10 % across the three |
+| *(amendment 2026-12-02)* vectorAtBoundary (fail 16KiB, vector 16,384 B) | memInsert ≥ 3.27 MB; annRows = 5; diskFlush ≥ 3.0 MB (16,384 is not > 16,384) |
 
 **B2g. Readings.**
 
@@ -237,6 +265,12 @@ public class TermSizeCapProbeTest extends SAITester
 | Boundary 8192 → false | The comparison is `≥`, not `>`; adjust the boundary claim |
 | Control memIndexBytes = 0 | Index not being fed, or guardrail broken in general; run not valid |
 | All refused cases also show 0 in the admitted cases | Workload never reached the index; not confirmed |
+| *(amendment 2026-12-02)* frozenBelowKnob memIndexBytes ≥ N·S or hitsMem = 1; or frozenAboveKnob diskRebuilt ≥ 0.9·N·S after flip to 8KiB | `sai_frozen_term_size_fail_threshold` does not refuse on that path; claim (a) **wrong** for frozen |
+| *(amendment 2026-12-02)* sweep: memIndexBytes or diskFlush not increasing with the knob (equal within 10 % between two values), or a probe hit that contradicts the size/knob table | usage does **not** follow `sai_string_term_size_fail_threshold`; claim (a) **wrong** |
+| *(amendment 2026-12-02)* sweep: a reading outside [A, 3·A] (memory) or [0.9·A, 3·A + 64 KiB] (disk) while the order 8 < 16 < 32 and the hits hold | usage follows the knob, but the size model (A2 of the case) is off; claim (a) holds, the ratio is recorded |
+| *(amendment 2026-12-02)* vectorAtBoundary memInsert = 0 | the vector comparison is `≥`; adjust the boundary claim |
+| *(amendment 2026-12-02)* frozenControlSmall memIndexBytes = 0 | frozen index not fed; the frozen arm is not valid |
+| *(amendment 2026-12-02)* a numeric bound missed by a reading while the refused/admitted pattern, the hits and the knob ordering all hold | the cap holds as claimed; the bound's size model is off — recorded as a deviation, not a refutation |
 
 **B2h. Controls.**
 - The small-term control and the admitted runs show that the same workload moves the measured numbers. The `liveDiskSpaceUsed` comparison shows the base table is written in every run, so a 0 reading comes from the index skipping the term and not from the write being lost.
@@ -260,6 +294,15 @@ public class TermSizeCapProbeTest extends SAITester
 - `conf/cassandra-env.sh`: `MAX_HEAP_SIZE=2G`, `HEAP_NEWSIZE=400M`.
 - `conf/jvm-server.options`: no changes. JMX stays local-only on 7199.
 - Start: `bin/cassandra -p $R/cassandra.pid > $R/stdout.log 2>&1`. Wait until `bin/nodetool status` shows `UN`.
+- **Amendment 2026-12-02 (stage-4 audit, before any reading; A4).**
+  - Copy, not rebuild: `cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o205-r2/c509` (pre-built, unmodified 5.0.9);
+    `R=/mydata/jingsong-cass-s4/o205-r2/s4run`.
+  - Because A5 adds a second 24.6 MB indexed table, `memtable_heap_space: 1024MiB` (flush trigger ≈ 340 MiB) and
+    `MAX_HEAP_SIZE=3G` (`HEAP_NEWSIZE=400M`), so no automatic flush can happen before `nodetool flush`. Validity check: no
+    `Data.db` under `$R/data/ks` before step 3's `nodetool flush` (else the memtable readings of that run are invalid).
+  - `memtable_allocation_type` stays `heap_buffers` (the shipped value, conf/cassandra.yaml:825), so the SAI tries are heap
+    `byte[]` (`TrieMemtable.BUFFER_TYPE`) and the `[B` histogram can see them.
+  - The node runs with swap off for its process: `systemd-run --user --scope -p MemorySwapMax=0 bin/cassandra -p …`.
 
 **B3b. Knobs.**
 
@@ -309,12 +352,25 @@ EOF
   - `bin/cqlsh -e "COPY ks.t_big (k,v) FROM '$R/gen/big.csv' WITH MAXBATCHSIZE=5 AND CHUNKSIZE=50"`
   - the same for `t_small` with `small.csv`
   - vector runs: `bin/cqlsh -f $R/gen/vec1.cql`, then (overwrite) `bin/cqlsh -f $R/gen/vec2.cql`
+  - **Runbook-defect fix D2, 2026-12-02 (stage-4 run 1; B3f/B3g unchanged).** `MAXBATCHSIZE=5` makes each COPY batch
+    5 × 12 KiB = 60.3 KiB, above the shipped `batch_size_fail_threshold: 50KiB`, so every t_big (and t_frz) batch was
+    rejected ("Batch for [ks.t_big] is of size 60.342KiB, exceeding specified threshold of 50.000KiB") and the tables held
+    0 rows. Fix: `MAXBATCHSIZE=1` for every COPY (one 12 KiB row per batch), and stop the run unless each table counts 2000
+    rows after loading. The cluster tier restarts from its beginning.
 - Arithmetic:
   - t_big: 2000 × 12,288 B = 24,576,000 B ≈ 23.4 MiB of terms.
   - t_small: 2,048,000 B.
   - Vectors: 2304 × 4 = 9,216 B per term, which is > 8 KiB and < 32 KiB. 500 × 9,216 = 4,608,000 B.
   - Base data plus index in memory ≤ ~100 MB, below the ≈170 MiB flush trigger, so no flush happens until `nodetool flush`.
 - Duration: loading takes a few minutes per table. Each run takes about 15 minutes.
+- **Amendment 2026-12-02 (stage-4 audit, before any reading; A5 — frozen at the cluster tier).** So the frozen constraint gets a
+  cluster verdict too, C1–C4 also carry `CREATE TABLE ks.t_frz (k int PRIMARY KEY, v frozen<list<text>>);` with
+  `CREATE INDEX idx_frz ON ks.t_frz(FULL(v)) USING 'sai';`, loaded with `COPY ks.t_frz (k,v) FROM '$R/gen/frz.csv'` (same
+  options) after t_big: 2000 rows of three 4,096-char random lowercase elements (seed 43, generated after the files above), term
+  12,304 B, 2000 × 12,304 = 24,608,000 B. C1 keeps `sai_frozen_term_size_fail_threshold` at its default 8KiB; C2 sets it to
+  16KiB in the yaml; C3/C4 flip it at run time with `nodetool setguardrailsconfig sai_frozen_term_size_threshold <fail> 1KiB`
+  and `rebuild_index ks t_frz idx_frz`, as for idx_big. Probe: the first row's list. Readings as for idx_big (`MemtableIndexBytes`,
+  `MemtableOnHeapDataSize` of t_frz, disk, probe).
 
 **B3d. Observables and instruments.**
 - SAI memtable-index bytes, per index, read before flush:
@@ -341,6 +397,9 @@ EOF
 7. C5: `sai_vector_term_size_fail_threshold: 8KiB`, fresh node, schema. Run `cqlsh -f vec1.cql` and read `MemtableIndexBytes` (idx_vec) and ANN rows. Run `cqlsh -f vec2.cql` (overwrite, no flush in between) and read them again. Then `nodetool flush ks`, read idx_vec disk, run `rebuild_index ks t_vec idx_vec`, and read the disk again. Stop and wipe.
 8. C6: as C5 with `32KiB`, vec1 only (and optionally vec2).
 9. Repeat C1, C2, C5 twice more.
+   - **Amendment 2026-12-02 (stage-4 audit, before any reading; A6):** dropped for run 1 (the session's 3-hour cap; the check
+     is a deterministic per-term admission with a fixed-seed workload, so the repeats add little). Each B3f reading is a single
+     run, not a median. Repeats are a run-2 item if one is chosen.
 
 **B3f. Predictions** (stated before any run; N·S = 24.58 MB):
 
@@ -357,6 +416,10 @@ EOF
 | C5 after vec1 | idx_vec `MemtableIndexBytes` = 0; ANN 0 rows |
 | C5 after vec2 overwrite | `MemtableIndexBytes` ≥ 4.6 MB (bypass); ANN 5 rows. After flush, disk ≥ 4.0 MB; after `rebuild_index`, ≤ 64 KiB |
 | C6 after vec1 | `MemtableIndexBytes` ≥ 4.6 MB; ANN 5 rows |
+| *(amendment 2026-12-02)* C1 load, idx_frz | `MemtableIndexBytes` = 0; probe 0 rows |
+| *(amendment 2026-12-02)* C2 load, idx_frz | `MemtableIndexBytes` between 24.6 MB and 73.8 MB; probe 1 row; t_frz `MemtableOnHeapDataSize` C2 − C1 ≥ +24 MB. With both indexes admitted, the `[B` live total C2 − C1 ≥ +40 MB (replaces the +20 MB row for this amended workload) |
+| *(amendment 2026-12-02)* C1 / C2 flush, idx_frz | ≤ 64 KiB / ≥ 22 MB; t_frz Data.db within ±5 % |
+| *(amendment 2026-12-02)* C3 / C4, idx_frz | ≤ 64 KiB and probe 0 rows / ≥ 22 MB and probe 1 row |
 
 **B3g. Readings.**
 
@@ -369,6 +432,9 @@ EOF
 | C5 after vec1 > 0 | VectorMemoryIndex:90 not effective; claim (a) wrong for vectors |
 | idx_small = 0 or C2 also 0 | Workload did not reach the index; not confirmed |
 | Data.db differs > 20 % between C1 and C2 | Something other than the index changed (for example coordinator rejection is active); check the authenticator and rerun |
+| *(amendment 2026-12-02)* C1 idx_frz `MemtableIndexBytes` ≥ 24.6 MB, or C3 idx_frz disk ≥ 22 MB | `sai_frozen_term_size_fail_threshold` does not cap; claim (a) wrong for frozen |
+| *(amendment 2026-12-02)* a `Data.db` file exists before step 3's `nodetool flush` | an automatic flush happened; that run's memtable readings are invalid |
+| *(amendment 2026-12-02)* a numeric bound missed while the refused/admitted pattern, the probes and the C1/C2 order all hold | the cap holds as claimed; the size model is off — a deviation, not a refutation |
 
 **B3h. Controls.**
 - t_small (always admitted) gives a positive-control series in every run.
@@ -417,4 +483,23 @@ EOF
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-02 — run 1 + self-check, node `ms0604` (Utah m400, aarch64), JDK 11.0.33; results `~/writeup-ext/out/o205/results.md`.**
+Outcome class **true positive** (string TP, frozen TP, vector TP with the recorded bypass); both tiers agree.
+- `sai_string_term_size_fail_threshold`: unit Confirmed / cluster Confirmed — **caps**. Above-threshold terms add 0 B to the
+  memtable index and 24 B (empty component) to disk on flush and rebuild; the 3-value sweep 8/16/32 KiB gives 0.72 / 2.84 /
+  7.06 MB of index memory and 1.25 / 4.95 / 12.34 MB of disk. Boundary strict (8192 admitted, 8193 refused).
+- `sai_frozen_term_size_fail_threshold`: unit Confirmed / cluster Confirmed — **caps** (12,304 B frozen lists: 0 vs 28.3 MB memtable
+  index, 24 B vs 49.3 MB disk, both directions by run-time flip + rebuild).
+- `sai_vector_term_size_fail_threshold`: unit and cluster Confirmed with bypass — **caps only on some paths (bypass)**. Insert is
+  refused (0 B, ANN 0 rows); an overwrite of a memtable row puts the oversized vector in the graph (ANN 5 rows), the flush writes it
+  (C5 4,688,418 B = the admitted C6), and rebuild drops it (24 B).
+- **Prediction missed (instrument):** B2f `memAfter ≥ 3.27 MB` and B3f "C5 after vec2 `MemtableIndexBytes` ≥ 4.6 MB" read **0**.
+  `MemtableIndex.update` (MemtableIndex.java:101-103) does not add to `estimatedMemoryUsed` (only `index`, line 97, does), so the
+  `MemtableIndexBytes` gauge cannot see the bypass; the bytes are charged only to the memtable's on-heap count
+  (StorageAttachedIndex.java:999-1007). The gauge under-reports SAI memory under vector overwrites — a monitoring gap worth noting
+  beside the bypass.
+- **Prediction missed (instrument):** B2f "liveDiskSpaceUsed within ±10 %" — the metric includes the SAI components written at
+  flush; live − diskFlush is equal to < 0.01 %. Use `-Data.db` bytes (as B3d does) for the base-data control.
+- For stage 3: B2g/B3g need a row for "counter flat, index grows" (the README's *counter capped but the real resource grows*);
+  give each tier ≥ 3 knob values; use `MAXBATCHSIZE=1` for 12 KiB rows (runbook defect D2: 5 × 12 KiB batches exceed
+  `batch_size_fail_threshold` 50 KiB); the test JVM's stdout is a logger, so print each PROBE line as one string (D1).

@@ -1520,3 +1520,53 @@ Full agent output: stage-5 guided draft of order 219 (stage 4/5 run of 2026-12-0
 Each row holds a 4*D-byte UDF result (ResultSetBuilder.java:135/:162 -> ResultSet.java:72-75); page bounded in rows only (driver 5000 or unpaged, SelectStatement.java:338; page_size guardrail off); whole page copied by Message.java:338,:367 into CBUtil.allocator (direct, CBUtil.java:60); no outbound size limit; in-flight limit charges only the ~100 B request (DatabaseDescriptor.java:649-651). D=1M x 5000 rows = 20 GB heap (+20 GB direct); D=10M x 200 rows = 8 GB from one query. Same UDF precondition.
 
 Full agent output: stage-5 guided draft of order 219 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-708
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_frozen_term_size_fail_threshold+sai_vector_term_size_fail_threshold-validateTermSize-term_remaining--autonomous` (order 205) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** CompactionVectorValues.values (raw vector ByteBuffers) + OnHeapGraph in SAI VectorSegmentBuilder during compaction / index build
+
+CompactionVectorValues.add (CompactionVectorValues.java:62-69, 97-100) reports one reference + CHM estimate per vector, not the D*4-byte vector it retains (ConcurrentVectorValues counts D*4, :71-74); SEGMENT_BUILD_MEMORY_LIMITER (segment_write_buffer_size 1024MiB default, V1OnDiskFormat.java:126-129; SSTableIndexWriter.java:225, 245-260) therefore flushes only after ~0.7-1.5M vectors; vectors up to the 32KiB default sai_vector_term_size_fail_threshold admitted at SSTableIndexWriter.java:207. ~4-9 GiB live heap at 1536 dims, ~30 GiB per 1M vectors at 8192 dims, vs default heap 1/2 RAM (<=15.5 GiB); reachable by compaction (STCS) or initial/rebuild_index build of a vector SAI index on ~1M-row SSTables.
+
+Full agent output: stage-5 autonomous draft of order 205 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-709
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_frozen_term_size_fail_threshold+sai_vector_term_size_fail_threshold-validateTermSize-term_remaining--autonomous` (order 205) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** PQ training set (List<float[]>) and encoded codes in OnHeapGraph.writePQ at compaction/build segment flush
+
+OnHeapGraph.java:370-397 runs ProductQuantization.compute(M=D/2) for segments >= 1024 vectors (MIN_PQ_ROWS, :72); on the compaction path CompactionVectorValues.vectorValue (:56-59) decodes a fresh float[D] per call, so the training sample is a full second copy (min(N, jvector sample cap ~128k) x D x 4 B) plus N x D/2 B codes, none counted by the segment limiter (released only after flush, SSTableIndexWriter.java:263-296); one PQ at a time (synchronized). ~0.8 GiB at 1536 dims, ~4 GiB at 8192 dims (32KiB default cap), on top of candidate 1's holdings.
+
+Full agent output: stage-5 autonomous draft of order 205 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-710
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_frozen_term_size_fail_threshold+sai_vector_term_size_fail_threshold-validateTermSize-term_remaining--autonomous` (order 205) · **Agent:** guided · **Patterns:** ['CP-1', 'CP-6', 'CP-12']
+
+**Summary:** SAI VectorSegmentBuilder / CompactionVectorValues on compaction, index build and rebuild_index (SSTableIndexWriter path)
+
+CompactionVectorValues.add (CompactionVectorValues.java:62-69,97-100) charges CHM(1)+one reference per vector to SEGMENT_BUILD_MEMORY_LIMITER (1 GiB) but holds the whole 4*d-byte term ByteBuffer; the memtable twin ConcurrentVectorValues charges d*4. Counted ~0.75 KB vs held 4d+0.75 KB per vector (9x at d=1536, 45x at d=8192, the largest vector the default 32 KiB threshold admits), so the early segment flush (SSTableIndexWriter.java:245-261) never fires and one segment holds every vector of the output SSTable plus its HNSW graph until complete(); writePQ (OnHeapGraph.java:371-395) adds an uncounted float[] training copy of <=128k vectors and byte[N][d/2] codes at flush. 1M x 1536-d vectors: ~6.9 GB held vs ~0.75 GB counted, +~1.6 GB at flush, against a default 8 GiB heap (16 GB host); x concurrent compactors.
+
+Full agent output: stage-5 guided draft of order 205 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-711
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_frozen_term_size_fail_threshold+sai_vector_term_size_fail_threshold-validateTermSize-term_remaining--autonomous` (order 205) · **Agent:** guided · **Patterns:** ['CP-1', 'CP-6']
+
+**Summary:** SAI SegmentTrieBuffer (string/frozen compaction and index-build segment) under memtable_allocation_type offheap_buffers/offheap_objects
+
+SegmentTrieBuffer.java:48 builds its InMemoryTrie with the memtable buffer type, but memoryUsed/add (57-78) count only trie.sizeOnHeap() + postings; off-heap, sizeOnHeap excludes allocatedPos (InMemoryTrie.java:969-981), so the direct-memory trie cells (~1.15-2x term length, doubling allocateDirect chunks) are uncounted. With terms near the default 8 KiB fail threshold, counted ~0.25 KB vs held ~9.4-16 KB per term (~36x), so the 1 GiB limiter never flushes early and the whole output SSTable's index sits in direct memory: 200k x 8 KiB distinct terms ~1.9-3.7 GiB per index per compaction vs MaxDirectMemorySize = RAM/4 (4 GiB on 16 GB host) shared with the 512 MiB chunk cache. Also, the memtable SAI trie's direct bytes are charged to the on-heap pool (TrieMemoryIndex.java:81,122-125). Needs the non-default (documented) off-heap allocation type.
+
+Full agent output: stage-5 guided draft of order 205 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-712
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_frozen_term_size_fail_threshold+sai_vector_term_size_fail_threshold-validateTermSize-term_remaining--autonomous` (order 205) · **Agent:** guided · **Patterns:** ['CP-8', 'CP-16', 'CP-11']
+
+**Summary:** sai_options.segment_write_buffer_size (SEGMENT_BUILD_MEMORY_LIMITER), the only total bound on SAI string/frozen segment-builder heap
+
+Fixed 1024 MiB default (StorageAttachedIndexOptions.java:26,35), validated only <= 32768 MiB (41), not scaled to the heap; soft: the limiter is a counter (NamedMemoryLimiter.java:53-62), and only the builder that is adding flushes, once global > limit and that builder >= limit/active (SegmentBuilder.java:149,211-214); held can reach ~2x counted (trie chunk doubling). With default heap = RAM/2 and memtable_heap_space = heap/4: 4 GB host, 1 GiB (to ~2 GiB held) SAI + 0.5 GiB memtables of a 2 GiB heap; 8 GB host, 1-2 GiB + 1 GiB of 4 GiB. Trigger: an index build or compaction whose index exceeds 1 GiB (~1M rows of 1 KiB distinct terms) under write load.
+
+Full agent output: stage-5 guided draft of order 205 (stage 4/5 run of 2026-12-02, filed 2026-12-02).

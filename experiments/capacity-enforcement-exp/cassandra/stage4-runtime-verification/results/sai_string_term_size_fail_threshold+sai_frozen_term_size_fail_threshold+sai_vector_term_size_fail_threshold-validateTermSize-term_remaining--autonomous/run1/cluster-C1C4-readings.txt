@@ -1,0 +1,40 @@
+-Xms3G,
+-Xmx3G,
+sai_frozen_term_size_threshold               [8KiB, 1KiB] 
+sai_string_term_size_threshold               [8KiB, 1KiB] 
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.457 seconds (0 skipped).
+load t_small ms=4217
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.773 seconds (0 skipped).
+load t_big ms=4510
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 3.428 seconds (0 skipped).
+load t_frz ms=5191
+  2000
+  2000
+  2000
+R C1-load sstables_Data.db=0
+R C1-load mtIdxBytes idx_big=0 idx_small=2509760 idx_frz=0
+R C1-load MemtableOnHeapDataSize t_big=25586000 t_frz=25618000 t_small=5567760
+R C1-load heap_[B_live=74761720
+R C1-load probe_big=(0 rows) probe_frz=(0 rows)
+R C1-load refusal_log_lines=4000
+R C1-flush du idx_big=24	total idx_small=4465889	total idx_frz=24	total
+R C1-flush Data.db t_big=24732748	total t_frz=24762526	total t_small=2089669	total
+R C1-flush view   idx_small | /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_small-63720910ee9d11f1a3cc4bece7e736eb/nb-1-big-Data.db |              4465889
+R C1-flush view (1 rows)
+R C1-flush probe_big=(0 rows) probe_frz=(0 rows)
+sai_frozen_term_size_threshold               [16KiB, 1KiB]
+sai_string_term_size_threshold               [16KiB, 1KiB]
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+rebuild ms=41553
+R C4-rebuild du idx_big=49251334	total idx_small=4465889	total idx_frz=49315694	total
+R C4-rebuild Data.db t_big=24732748	total t_frz=24762526	total t_small=2089669	total
+R C4-rebuild view     idx_big |   /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_big-62b71d80ee9d11f1a3cc4bece7e736eb/nb-1-big-Data.db |             49251334
+R C4-rebuild view     idx_frz |   /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_frz-640d37a0ee9d11f1a3cc4bece7e736eb/nb-1-big-Data.db |             49315694
+R C4-rebuild view   idx_small | /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_small-63720910ee9d11f1a3cc4bece7e736eb/nb-1-big-Data.db |              4465889
+R C4-rebuild view (3 rows)
+R C4-rebuild probe_big=(1 rows) probe_frz=(1 rows)
+R C4-rebuild refusal_log_lines=4000
+CLUSTER-C1C4-DONE
+
+[exited with code 0]

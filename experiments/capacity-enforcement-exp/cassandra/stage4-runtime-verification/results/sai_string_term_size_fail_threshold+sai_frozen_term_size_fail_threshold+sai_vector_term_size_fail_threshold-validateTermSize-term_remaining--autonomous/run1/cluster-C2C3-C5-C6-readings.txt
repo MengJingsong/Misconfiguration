@@ -1,0 +1,66 @@
+#### C2C3
+sai_frozen_term_size_threshold               [16KiB, 1KiB]
+sai_string_term_size_threshold               [16KiB, 1KiB]
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.649 seconds (0 skipped).
+load t_small ms=4384
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 3.368 seconds (0 skipped).
+load t_big ms=5112
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 3.523 seconds (0 skipped).
+load t_frz ms=5263
+  2000
+  2000
+  2000
+R C2-load sstables_Data.db=0
+R C2-load mtIdxBytes idx_big=28236736 idx_small=2509984 idx_frz=28302496
+R C2-load MemtableOnHeapDataSize t_big=53820736 t_frz=53918496 t_small=5565984
+R C2-load heap_[B_live=141355240
+R C2-load probe_big=(1 rows) probe_frz=(1 rows)
+R C2-load refusal_log_lines=0
+R C2-flush du idx_big=49251334	total idx_small=4465889	total idx_frz=49315694	total
+R C2-flush Data.db t_big=24732477	total t_frz=24762606	total t_small=2089584	total
+R C2-flush view     idx_big |   /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_big-e6300960ee9d11f1b49c77f7b5dc1125/nb-1-big-Data.db |             49251334
+R C2-flush view     idx_frz |   /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_frz-e7851210ee9d11f1b49c77f7b5dc1125/nb-1-big-Data.db |             49315694
+R C2-flush view   idx_small | /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_small-e6ea7fc0ee9d11f1b49c77f7b5dc1125/nb-1-big-Data.db |              4465889
+R C2-flush view (3 rows)
+R C2-flush probe_big=(1 rows) probe_frz=(1 rows)
+sai_frozen_term_size_threshold               [8KiB, 1KiB] 
+sai_string_term_size_threshold               [8KiB, 1KiB] 
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+rebuild ms=10383
+R C3-rebuild du idx_big=24	total idx_small=4465889	total idx_frz=24	total
+R C3-rebuild Data.db t_big=24732477	total t_frz=24762606	total t_small=2089584	total
+R C3-rebuild view   idx_small | /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_small-e6ea7fc0ee9d11f1b49c77f7b5dc1125/nb-1-big-Data.db |              4465889
+R C3-rebuild view (1 rows)
+R C3-rebuild probe_big=(0 rows) probe_frz=(0 rows)
+R C3-rebuild refusal_log_lines=4000
+CLUSTER-C2C3-DONE
+#### C5
+sai_frozen_term_size_threshold               [8KiB, 1KiB]
+sai_string_term_size_threshold               [8KiB, 1KiB]
+sai_vector_term_size_threshold               [8KiB, 1KiB]
+vec1 ms=53064 errors=0
+   500
+R C5-vec1 sstables_Data.db=0 mtIdxBytes idx_vec=0 MemtableOnHeapDataSize t_vec=4860000 heap_[B_live=21620872 ann=(0 rows) refusal_log_lines=500
+vec2 ms=55980 errors=0
+R C5-vec2 sstables_Data.db=0 mtIdxBytes idx_vec=0 MemtableOnHeapDataSize t_vec=14456500 heap_[B_live=26074040 ann=(5 rows) refusal_log_lines=500
+R C5-flush du idx_vec=4688418	total Data.db t_vec=4555557	total ann=(5 rows)
+R C5-flush view     idx_vec | /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_vec-6c5aced0ee9e11f189ef8356c69c039b/nb-1-big-Data.db |              4688418
+R C5-flush view (1 rows)
+rebuild ms=4237
+R C5-rebuild du idx_vec=24	total ann=(0 rows) refusal_log_lines=1000
+R C5-rebuild view (0 rows)
+CLUSTER-C5-DONE
+#### C6
+sai_frozen_term_size_threshold               [8KiB, 1KiB] 
+sai_string_term_size_threshold               [8KiB, 1KiB] 
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+vec1 ms=56639 errors=0
+   500
+R C6-vec1 sstables_Data.db=0 mtIdxBytes idx_vec=4988500 MemtableOnHeapDataSize t_vec=9848500 heap_[B_live=21571472 ann=(5 rows) refusal_log_lines=0
+R C6-flush du idx_vec=4688418	total Data.db t_vec=4546114	total ann=(5 rows)
+R C6-flush view     idx_vec | /mydata/jingsong-cass-s4/o205-r2/s4run/data/ks/t_vec-027181c0ee9f11f1b4191bc50a93e301/nb-1-big-Data.db |              4688418
+R C6-flush view (1 rows)
+CLUSTER-C6-DONE
+
+[exited with code 0]

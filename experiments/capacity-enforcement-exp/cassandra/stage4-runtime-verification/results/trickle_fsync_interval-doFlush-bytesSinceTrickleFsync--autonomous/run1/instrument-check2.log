@@ -1,0 +1,68 @@
++ RUN=/mydata/jingsong-cass-s4/o212-r2
++ P=/mydata/jingsong-cass-s4/o212-r2/probe-check
++ mkdir -p /mydata/jingsong-cass-s4/o212-r2/probe-check/src/org/apache/cassandra/hints /mydata/jingsong-cass-s4/o212-r2/probe-check/classes /mydata/jingsong-cass-s4/o212-r2/probe-check/out /mydata/jingsong-cass-s4/o212-r2/probe-check/storage
++ cp /mydata/jingsong-cass-s4/o212-r2/harness/TrickleProbe.java /mydata/jingsong-cass-s4/o212-r2/probe-check/src/org/apache/cassandra/hints/
++ cp /mydata/jingsong-cass-s4/o212-r2/src/conf/cassandra.yaml /mydata/jingsong-cass-s4/o212-r2/probe-check/cassandra.yaml
++ printf 'data_file_directories:\n    - /mydata/jingsong-cass-s4/o212-r2/probe-check/storage/data\ncommitlog_directory: /mydata/jingsong-cass-s4/o212-r2/probe-check/storage/commitlog\nhints_directory: /mydata/jingsong-cass-s4/o212-r2/probe-check/storage/hints\nsaved_caches_directory: /mydata/jingsong-cass-s4/o212-r2/probe-check/storage/saved_caches\ncdc_raw_directory: /mydata/jingsong-cass-s4/o212-r2/probe-check/storage/cdc_raw\n'
++ CP='/mydata/jingsong-cass-s4/o212-r2/probe-check/classes:/mydata/jingsong-cass-s4/o212-r2/src/build/classes/main:/mydata/jingsong-cass-s4/o212-r2/src/build/lib/jars/*:/mydata/jingsong-cass-s4/o212-r2/src/lib/*'
++ javac -cp '/mydata/jingsong-cass-s4/o212-r2/probe-check/classes:/mydata/jingsong-cass-s4/o212-r2/src/build/classes/main:/mydata/jingsong-cass-s4/o212-r2/src/build/lib/jars/*:/mydata/jingsong-cass-s4/o212-r2/src/lib/*' -d /mydata/jingsong-cass-s4/o212-r2/probe-check/classes /mydata/jingsong-cass-s4/o212-r2/probe-check/src/org/apache/cassandra/hints/TrickleProbe.java
++ echo JAVAC-OK
+JAVAC-OK
+++ grep -E '^--add' /mydata/jingsong-cass-s4/o212-r2/src/conf/jvm11-server.options
+++ tr '\n' ' '
++ JOPT='-Xmx1g -Dcassandra.config=file:///mydata/jingsong-cass-s4/o212-r2/probe-check/cassandra.yaml -Dcassandra.storagedir=/mydata/jingsong-cass-s4/o212-r2/probe-check/storage --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/jdk.internal.util=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED '
++ java -Xmx1g -Dcassandra.config=file:///mydata/jingsong-cass-s4/o212-r2/probe-check/cassandra.yaml -Dcassandra.storagedir=/mydata/jingsong-cass-s4/o212-r2/probe-check/storage --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/jdk.internal.util=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED -cp '/mydata/jingsong-cass-s4/o212-r2/probe-check/classes:/mydata/jingsong-cass-s4/o212-r2/src/build/classes/main:/mydata/jingsong-cass-s4/o212-r2/src/build/lib/jars/*:/mydata/jingsong-cass-s4/o212-r2/src/lib/*' org.apache.cassandra.hints.TrickleProbe sw true 1024 /mydata/jingsong-cass-s4/o212-r2/probe-check/out 16
++ grep -v '^\(INFO\|DEBUG\)'
++ tail -20
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_ECDHE_RSA_WITH_AES_256_CBC_SHA => ECDHE-RSA-AES256-SHA
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_ECDHE_PSK_WITH_AES_256_CBC_SHA => ECDHE-PSK-AES256-CBC-SHA
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_ECDHE_PSK_WITH_AES_256_CBC_SHA => ECDHE-PSK-AES256-CBC-SHA
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_128_GCM_SHA256 => AES128-GCM-SHA256
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_128_GCM_SHA256 => AES128-GCM-SHA256
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_256_GCM_SHA384 => AES256-GCM-SHA384
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_256_GCM_SHA384 => AES256-GCM-SHA384
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+21:41:35.749 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+21:41:35.750 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+21:41:35.750 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+21:41:35.750 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+21:41:35.750 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+21:41:35.750 [main] DEBUG io.netty.handler.ssl.OpenSsl -- Supported protocols (OpenSSL): [SSLv2Hello, TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] 
+21:41:35.750 [main] DEBUG io.netty.handler.ssl.OpenSsl -- Default cipher suites (OpenSSL): [TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_256_CBC_SHA, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256]
+21:41:35.974 [main] INFO org.apache.cassandra.utils.FBUtilities -- InetAddress.getLocalHost() was used to resolve listen_address to node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83, double check this is correct. Please check your node's config and set the listen_address in cassandra.yaml accordingly if applicable.
+CONF trickle=true intervalKiB=1024 intBytes=1048576
+SW trickleSyncs=15 syncsInclFinish=17 maxOperandAfterWrite=983040 maxOperandAtSync=1048576 fileBytes=16777216
++ fincore --bytes /mydata/jingsong-cass-s4/o212-r2/probe-check/out/probe-sw.db
+     RES PAGES     SIZE FILE
+16777216  4096 16777216 /mydata/jingsong-cass-s4/o212-r2/probe-check/out/probe-sw.db
++ rm -f /mydata/jingsong-cass-s4/o212-r2/probe-check/out/probe-sw.db
++ java -Xmx1g -Dcassandra.config=file:///mydata/jingsong-cass-s4/o212-r2/probe-check/cassandra.yaml -Dcassandra.storagedir=/mydata/jingsong-cass-s4/o212-r2/probe-check/storage --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/jdk.internal.ref=ALL-UNNAMED --add-exports java.base/jdk.internal.util=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED --add-exports java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports java.rmi/sun.rmi.server=ALL-UNNAMED --add-exports java.sql/java.sql=ALL-UNNAMED --add-opens java.base/java.lang.module=ALL-UNNAMED --add-opens java.base/jdk.internal.loader=ALL-UNNAMED --add-opens java.base/jdk.internal.ref=ALL-UNNAMED --add-opens java.base/jdk.internal.reflect=ALL-UNNAMED --add-opens java.base/jdk.internal.math=ALL-UNNAMED --add-opens java.base/jdk.internal.module=ALL-UNNAMED --add-opens java.base/jdk.internal.util.jar=ALL-UNNAMED --add-opens jdk.management/com.sun.management.internal=ALL-UNNAMED -cp '/mydata/jingsong-cass-s4/o212-r2/probe-check/classes:/mydata/jingsong-cass-s4/o212-r2/src/build/classes/main:/mydata/jingsong-cass-s4/o212-r2/src/build/lib/jars/*:/mydata/jingsong-cass-s4/o212-r2/src/lib/*' org.apache.cassandra.hints.TrickleProbe hints true 102400 /mydata/jingsong-cass-s4/o212-r2/probe-check/out 16
++ grep -v '^\(INFO\|DEBUG\)'
++ tail -20
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_128_GCM_SHA256 => AES128-GCM-SHA256
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_128_GCM_SHA256 => AES128-GCM-SHA256
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_256_GCM_SHA384 => AES256-GCM-SHA384
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_256_GCM_SHA384 => AES256-GCM-SHA384
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_128_CBC_SHA => AES128-SHA
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_PSK_WITH_AES_128_CBC_SHA => PSK-AES128-CBC-SHA
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_RSA_WITH_AES_256_CBC_SHA => AES256-SHA
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: TLS_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+21:41:37.549 [main] DEBUG io.netty.handler.ssl.CipherSuiteConverter -- Cipher suite mapping: SSL_PSK_WITH_AES_256_CBC_SHA => PSK-AES256-CBC-SHA
+21:41:37.550 [main] DEBUG io.netty.handler.ssl.OpenSsl -- Supported protocols (OpenSSL): [SSLv2Hello, TLSv1, TLSv1.1, TLSv1.2, TLSv1.3] 
+21:41:37.550 [main] DEBUG io.netty.handler.ssl.OpenSsl -- Default cipher suites (OpenSSL): [TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256, TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384, TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA, TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA, TLS_RSA_WITH_AES_128_GCM_SHA256, TLS_RSA_WITH_AES_128_CBC_SHA, TLS_RSA_WITH_AES_256_CBC_SHA, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_AES_128_GCM_SHA256, TLS_AES_256_GCM_SHA384, TLS_CHACHA20_POLY1305_SHA256]
+21:41:37.767 [main] INFO org.apache.cassandra.utils.FBUtilities -- InetAddress.getLocalHost() was used to resolve listen_address to node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83, double check this is correct. Please check your node's config and set the listen_address in cassandra.yaml accordingly if applicable.
+CONF trickle=true intervalKiB=102400 intBytes=104857600
+HINTS position=8388650 lastSyncPosition=0
+8392704 8388650 /mydata/jingsong-cass-s4/o212-r2/probe-check/out/8262d745-be1b-46fc-beae-05de7119857b-1796247697785-2.hints
+HINTS position=16777258 lastSyncPosition=0
+16781312 16777258 /mydata/jingsong-cass-s4/o212-r2/probe-check/out/8262d745-be1b-46fc-beae-05de7119857b-1796247697785-2.hints
++ ls -l /mydata/jingsong-cass-s4/o212-r2/probe-check/out
+total 16392
+-rw-r--r-- 1 jason92 misconfiguration        8 Dec  2 14:41 8262d745-be1b-46fc-beae-05de7119857b-1796247697785-2.crc32
+-rw-r--r-- 1 jason92 misconfiguration 16777258 Dec  2 14:41 8262d745-be1b-46fc-beae-05de7119857b-1796247697785-2.hints
++ rm -rf /mydata/jingsong-cass-s4/o212-r2/probe-check

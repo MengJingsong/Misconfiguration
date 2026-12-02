@@ -79,6 +79,8 @@ Heap: each writer's 64 KiB buffer (`SequentialWriterOption.java:107-109`), which
 - Do **not** run it through `ant testsome`. That target passes `-Dcassandra.skip_sync=true` (`build.xml:1390`), which turns `SyncUtil.force` into a no-op (`SyncUtil.java:89`). Also make sure the environment variable `CASSANDRA_SKIP_SYNC` is unset.
 - JVM: `-Xmx1g`.
 
+- *Amendment 2026-12-02 (stage-4 audit):* on the run node `RUN=/mydata/jingsong-cass-s4/o212-r2`, and the source is a copy of the pre-built `/mydata/s4/cassandra-base` (`cp -a`, already built with `ant build-test`; no `ant jar`). The javac/java classpath also needs `$RUN/src/build/lib/jars/*` (5.0 keeps its dependencies there). Each probe JVM runs inside `systemd-run --user --scope -p MemorySwapMax=0` (no swap for a measured process); the scope's `memory.stat` lines `file`, `file_dirty`, `file_writeback` are sampled with the meminfo sampler as an added, secondary per-process dirty reading. No prediction changes.
+
 ```java
 package org.apache.cassandra.hints;
 
@@ -205,12 +207,14 @@ All values are set by the probe's arguments, which write `Config` fields before 
 1. `mkdir -p $RUN/probe/{src/org/apache/cassandra/hints,classes,out,storage}`. Write the file above. `cp $RUN/src/conf/cassandra.yaml $RUN/probe/cassandra.yaml`, then set all `*_directory` / `data_file_directories` keys in it under `$RUN/probe/storage`.
 2. `javac -cp "$RUN/src/build/classes/main:$RUN/src/lib/*" -d $RUN/probe/classes $RUN/probe/src/org/apache/cassandra/hints/TrickleProbe.java`
 3. `CP="$RUN/probe/classes:$RUN/src/build/classes/main:$RUN/src/lib/*"; JOPT="-Xmx1g -Dcassandra.config=file://$RUN/probe/cassandra.yaml -Dcassandra.storagedir=$RUN/probe/storage"`
+   - *Amendment 2026-12-02 (runbook defect found by the pre-run instrument check, before run 1):* `JOPT` also needs the JDK 11 module flags of `conf/jvm11-server.options` (all its `--add-exports`/`--add-opens` lines); without them `FileUtils.<clinit>` fails with `IllegalAccessException` on `jdk.internal.ref.Cleaner.clean` and the sw probe dies. No prediction changes.
 4. For each sw run R with args (T, I):
    1. `rm -f $RUN/probe/out/*`
    2. start the meminfo sampler in the background and let it record a baseline for 10 s
    3. `env -u CASSANDRA_SKIP_SYNC java $JOPT -cp "$CP" org.apache.cassandra.hints.TrickleProbe sw T I $RUN/probe/out 1024 | tee $RUN/probe/sw-R.txt`
    4. `fincore --bytes $RUN/probe/out/probe-sw.db >> $RUN/probe/sw-R.txt`
    5. stop the sampler, then `rm -f $RUN/probe/out/*`.
+   - *Amendment 2026-12-02:* for sw-1M, step 6's positive control is done between 4.4 and 4.5, on the file sw-1M just wrote (the probe opens the file fresh, so it is not rerun over an existing file).
 5. For each hints run R with args (T, I): `rm -f $RUN/probe/out/*; env -u CASSANDRA_SKIP_SYNC java $JOPT -cp "$CP" org.apache.cassandra.hints.TrickleProbe hints T I $RUN/probe/out 120 | tee $RUN/probe/h-R.txt; rm -f $RUN/probe/out/*`.
 6. Positive control (see B2h), right after sw-1M is rewritten: rerun sw-1M without deleting the file, then `dd if=$RUN/probe/out/probe-sw.db iflag=nocache count=0 status=none` (GNU dd: fadvise DONTNEED on the whole file) and `fincore --bytes` again.
 
@@ -247,18 +251,21 @@ Hints, after each 8 MiB session close (k = 1…15, position ≈ 8k MiB):
 | hints RES follows I as predicted | sub-claim H confirmed (the only memory quantity that follows) |
 | hints RES ≈ position in every run | the cache drop does not bind; H refuted |
 | positive control: RES drops to ≈ 0 after `dd iflag=nocache` | the instrument detects a binding cache cap. If RES does not drop, fincore readings cannot be used and the result is not confirmed |
+| *(Amendment 2026-12-02)* any other combination (e.g. instruments disagree, or the operand follows I but a usage reading moves beyond the stated tolerance for a reason not identified and checked) | Not confirmed |
 
 **B2h. Controls.**
 - sw-off is the baseline, with the same workload and the check disabled.
 - The `dd iflag=nocache` step is a positive control: a known cache cap (DONTNEED) applied to the same file must make RES drop.
 - The h-1M-off run shows that the hints effect does not depend on `trickle_fsync`.
-- Running outside `ant testsome`, with `CASSANDRA_SKIP_SYNC` unset, rules out no-op syncs. To check, `strace -f -c -e trace=fdatasync` on one sw-1M run shows ≈ 1024 calls.
+- Running outside `ant testsome`, with `CASSANDRA_SKIP_SYNC` unset, rules out no-op syncs. To check, `strace -f -c -e trace=fdatasync` on one sw-1M run shows ≈ 1024 calls. *(Amendment 2026-12-02: a separate, unmeasured sw-1M run under `strace -f -c -e trace=fdatasync,fsync`.)*
 - Require `MemAvailable` ≥ 4 GiB at the start, so that reclaim under memory pressure cannot be mistaken for a cap. Record `free -m` before each run.
 
 ### B3. Cluster tier
 
 **B3a. Environment and build.**
 - Same `$RUN/src` build plus `cd $RUN/src && ant stress-build` (for `tools/bin/cassandra-stress`). JDK 11.
+
+- *Amendment 2026-12-02 (stage-4 audit):* the `cassandra-base` copy already holds `build/classes/stress`, so no `ant stress-build`; `ulimit -n 100000` before starting a node (the node's soft limit is 1024).
 - Phase S uses one node, n1 on 127.0.0.1. Phase H uses two nodes on one host, n1 on 127.0.0.1 and n2 on 127.0.0.2 (loopback aliases work on Linux without setup).
 - Each node gets its own conf copy, `cp -r $RUN/src/conf $RUN/nX/conf`, with these edits in `$RUN/nX/conf/cassandra.yaml`:
   - `data_file_directories: [$RUN/nX/data]`
@@ -294,6 +301,7 @@ Hints, after each 8 MiB session close (k = 1…15, position ≈ 8k MiB):
 - `/proc/meminfo` lines `Dirty`, `Writeback`, `Cached`, `MemAvailable`;
 - n1 RSS from `ps -o rss= -p $(cat $RUN/n1/pid)`;
 - heap from `jstat -gc $(cat $RUN/n1/pid) 1000`;
+  - *Amendment 2026-12-02:* `jstat` cannot attach (`-XX:+PerfDisableSharedMem`, `conf/jvm-server.options:137`); heap is sampled with `jcmd <pid> GC.heap_info` every 2 s instead. Every node runs inside `systemd-run --user --scope -p MemorySwapMax=0`; its scope's `memory.current` and `memory.stat` (`file`, `file_dirty`, `file_writeback`) are sampled every 0.5 s as an added per-node reading (secondary; the predictions keep the machine-wide Dirty reading).
 - disk from `du -sb $RUN/n1/data/keyspace1`, sampled before and after the rewrite;
 - page cache of the new sstable from `fincore --bytes $RUN/n1/data/keyspace1/standard1-*/*-Data.db` after the rewrite;
 - (H) `fincore --bytes $RUN/n1/hints/*.hints` and `ls -l $RUN/n1/hints`, every second;
@@ -323,6 +331,7 @@ Not directly observable: per-file dirty bytes. Dirty is machine-wide, so take a 
 **B3f. Predictions.** U is the uncompressed size from step 2. These are relations fixed before the runs.
 - **Disk:** `du` after the rewrite is equal across all S runs (± 1 %).
 - **Total page cache:** `fincore` RES of the new `Data.db` ≈ its size (≥ 90 %) in every S run. The rise in `Cached` during the rewrite is roughly the new sstable size in every run (± 15 %), so the 1 MiB run is not lower than the off run.
+  - *Amendment 2026-12-02 (a missing definition):* "the rise in `Cached`" is the peak of `Cached` from the start to the end of `upgradesstables` minus the median of the 60 s baseline, compared with the new sstable's total on-disk size (all components, from `du` of the new generation).
 - **Heap and RSS:** peak heap used and RSS do not differ between S runs by more than run-to-run noise (± 10 %).
 - **Dirty:** the peak of (Dirty+Writeback) above the baseline median follows the knob:
   - off: large, governed by the kernel (≥ 10× the 1 MiB run; typically hundreds of MiB or more);
@@ -345,10 +354,11 @@ Not directly observable: per-file dirty bytes. Dirty is machine-wide, so take a 
 | H: RES follows I as predicted | sub-claim H confirmed: hints cache residency is bounded per file |
 | H: 1024KiB with `trickle_fsync: false` behaves like 262144KiB | hints use is gated by the flag after all; amend A3 |
 | H: RES ≈ size in both runs | cache drop does not bind (e.g. no JNA/fadvise). H refuted; check the log for "Failed trySkipCache" |
+| *(Amendment 2026-12-02)* any other combination (instruments disagree, or a reading moves beyond its tolerance for a reason not identified and checked) | Not confirmed |
 
 **B3h. Controls.**
 - The S off run is the baseline: the same rewrite with the check disabled.
-- **Positive control S (a cap known to bind, same workload):** repeat the 1 MiB rewrite with n1 started inside a memory-capped cgroup: `systemd-run --user --scope -p MemoryMax=4G -- env CASSANDRA_CONF=... $RUN/src/bin/cassandra -f`. Use 4G = 2G heap + about 1G off-heap + 1G page cache, which is less than the 4 GiB output. Expected: the scope's `memory.current` stays ≤ 4G and the new Data.db RES is well below its size, so the same workload's page cache visibly follows a binding cap.
+- **Positive control S (a cap known to bind, same workload):** repeat the 1 MiB rewrite with n1 started inside a memory-capped cgroup: `systemd-run --user --scope -p MemoryMax=4G -- env CASSANDRA_CONF=... $RUN/src/bin/cassandra -f`. *(Amendment 2026-12-02: also `-p MemorySwapMax=0`, so the cap cannot be met by swapping.)* Use 4G = 2G heap + about 1G off-heap + 1G page cache, which is less than the 4 GiB output. Expected: the scope's `memory.current` stays ≤ 4G and the new Data.db RES is well below its size, so the same workload's page cache visibly follows a binding cap.
   - This needs cgroup v2 user delegation with `memory` listed in `/sys/fs/cgroup/user.slice/user-$(id -u).slice/user@$(id -u).service/cgroup.controllers`.
   - If delegation is not available, the fallback is `dd if=<Data.db> iflag=nocache count=0 status=none` followed by `fincore`: RES must fall to about 0.
 - Phase H's 262144KiB run is the "no drop" control for the 1024KiB run.
@@ -395,4 +405,12 @@ Not directly observable: per-file dirty bytes. Dirty is machine-wide, so take a 
 
 ## D. Stage-4 feedback
 
-none yet
+**Stage 4, 2026-12-02 (Jingsong, AI session; node `pc72`, x86_64; results `~/writeup-ext/out/o212/results.md`, outside the repo).** Run 1 + self-check, no run 2. Frozen version: sha256 `eaa8c643873884bf1fa5f4199974705e4a03a451c27617abdac7079de65eb7f8` (amendments S4-A1–A9 above, dated 2026-12-02; predictions file `abd379ae…` recorded before any run).
+
+- **Verdict:** unit **Confirmed — does not cap**; cluster **Confirmed — does not cap**. Effect on the constraint: `does not cap`. **Outcome class: true negative.** Disk (byte-identical), Data.db residency (100 %), Cached rise, scope page cache, RSS and exact pre-GC heap peaks are flat across off/1M/10M/100M/2G, while dirty bytes (cluster: 2.6 / 18.7 / 113.9 / 1704.5 MiB) and fdatasync counts (2408 / 245 / 29 / 6) follow the interval. Positive controls moved (unit `dd iflag=nocache` → RES 0; cluster `MemoryMax=4G` → `memory.current` pinned at 4 GiB, new Data.db 57 % resident).
+- **Sub-claim H confirmed** on both tiers: hints RES < interval after each session close (cluster 1 MiB: ≤ 16 KiB per file at the end), whole file at 256 MiB, and `trickle_fsync: false` has no effect.
+- **Overflow confirmed** (A3 step 5): ≥ 2097152 KiB → every 64 KiB buffer is fsynced (unit 16383 syncs; cluster 38457 fdatasync).
+- **For A3 step 4:** after a hints session close the resident cache is ≤ one session, not ≈ `position − lastSyncPosition`: h-100M read 8 MiB at k = 15 (predicted ≈ 16 MiB). Probable cause (inferred): `POSIX_FADV_DONTNEED` starts writeback of the dirty range, so the next close drops it.
+- **For B3f:** the "rise in Cached ≈ new sstable size" does not hold for any value, because `SSTableRewriter.java:162` (`trySkipFileCacheBefore`, A4) drops the input sstable's cache during the rewrite; the rise was ≈ 320 MiB in every run. A per-process page-cache reading (a cgroup scope's `memory.stat file`) measures the new sstable directly (≈ 2410–2420 MiB in every run).
+- **For B2f:** counts are one less than predicted before `finish()` (1023, 16383): the last full buffer is flushed lazily inside `finish()`.
+- **For B3c/B3e:** the stress load at 64 threads aborted on write timeouts at ≈ 2.3 M of 4 M rows (2.35 GiB, uncompressed table); n2 needs `auto_bootstrap: false` or it streams `keyspace1`; `jstat` cannot attach (`-XX:+PerfDisableSharedMem`); strace needs `sudo` under Yama `ptrace_scope` 1; the probe needs the JDK 11 `--add-exports/--add-opens` flags.
