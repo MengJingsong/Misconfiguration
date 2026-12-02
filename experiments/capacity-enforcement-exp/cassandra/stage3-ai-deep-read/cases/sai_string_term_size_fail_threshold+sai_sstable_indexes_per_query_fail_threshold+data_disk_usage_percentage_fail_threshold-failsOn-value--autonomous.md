@@ -196,6 +196,9 @@ It extends `GuardrailTester` so that it gets an ordinary-user, a superuser and a
 authentication on (`GuardrailTester.java:112-150`). The JVM options are the ones `testsome` uses (test config
 `test/conf/cassandra.yaml`). Data goes under `$SRC/build/test/cassandra/`.
 
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A1(a)).** The copy is `/mydata/jingsong-cass-s4/o207-r2/cassandra` on `ms0625`, built with `ant build-test`. See B5.
+
 **B2b. Knobs.** Each is set live through `Guardrails.instance` (via `guardrails()`).
 
 - P1: `sai_string_term_size_fail_threshold` ∈ {`8KiB` (default), `1MiB`}, warn `1KiB`. Term size S ∈ {4096 (below both),
@@ -204,6 +207,9 @@ authentication on (`GuardrailTester.java:112-150`). The JVM options are the ones
   between 8 and 32.
 - P3: `data_disk_usage_max_disk_size = 512MiB`, `data_disk_usage_percentage_fail_threshold` ∈ {`50`, `-1`}, warn 40
   (or -1 when fail is -1). Writer ∈ {ordinary user, superuser, ordinary user with `IF NOT EXISTS`}.
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A2).** Third values: P1 `fail` `64KiB`; P2 `fail` `64`; P3 a `user/70` variant. See B5.
 
 **B2c. Workload.**
 
@@ -440,6 +446,9 @@ public class CapacitySetVerifyTest extends GuardrailTester
 }
 ```
 
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A2, S4-A3).** The listing above runs with the S4-A2 values and the S4-A3 `liveDiskAfter`/`saiDiskAfter` print (harness `CapacitySetVerifyTest.java`). See B5.
+
 2. Run each method on its own and keep the output:
 
 ```
@@ -452,6 +461,9 @@ done
 
    (The test-output file name is `TEST-${test.name}-${test.methods}.xml`, `build.xml:608`. If the grep finds nothing,
    use `grep -rh 'VERIFY,' build/test/` instead.)
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A1(b)).** The `VERIFY,` lines are read from the ant log when the XML has none. See B5.
+
 3. Check that no test JVM is left: `pgrep -f CapacitySetVerifyTest` should print nothing.
 
 **B2f. Predictions.**
@@ -481,6 +493,9 @@ done
   - user/-1: state `NOT_AVAILABLE` and no rejections across 100 rounds.
   - user-lwt/50: FULL is reached and `accepted` = 1000 in every round (the LWT bypass).
 
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A2, S4-A3).** Predictions for the added values and the after-query disk reading are in B5 (stated before any run). See B5.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -496,6 +511,9 @@ done
 | P3: user/50 stops at ≈256 MiB while super/50 and user-lwt/50 run past it, and user/-1 never rejects | P3 confirmed, including the bypasses |
 | P3: user/50 still accepting after state = FULL | P3 claim wrong |
 | P3: FULL first reported at a used value off by more than 1% of 512 MiB from 256 MiB | the formula traced in A2 is wrong |
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A4).** Verdict labels for the rows above are in B5. See B5.
 
 **B2h. Controls.**
 
@@ -594,6 +612,9 @@ heap() { jcmd $(cat $RUN/pid) GC.run >/dev/null; jcmd $(cat $RUN/pid) GC.heap_in
 mx()   { $SRC/bin/nodetool sjk mx -b "$1" -mg -f Value; }
 ```
 
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A1(c)).** Node paths, start/stop, waits and time limits as in B5; `RUN=$W/n1`, `W=/mydata/jingsong-cass-s4/o207-r2`. See B5.
+
 **B3b. Knobs.** Each is set in the yaml before a start.
 
 - P1: `sai_string_term_size_fail_threshold` ∈ {`8KiB`, `1MiB`} with `sai_string_term_size_warn_threshold: 1KiB`;
@@ -602,6 +623,9 @@ mx()   { $SRC/bin/nodetool sjk mx -b "$1" -mg -f Value; }
 - P3: `authenticator: PasswordAuthenticator`, `data_disk_usage_max_disk_size: 1GiB`,
   `data_disk_usage_percentage_warn_threshold: 40`, `data_disk_usage_percentage_fail_threshold` ∈ {`50`, `70`}, and
   `EXTRA="-Dcassandra.disk_usage.monitor_interval_ms=1000"`, so the overshoot window is 1 s instead of 30 s.
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A2).** Third values: P1 `FAIL=64KiB`; P2 `FAIL=100` (order -1, 100, 50); P3 `FAIL=-1`. See B5.
 
 **B3c. Workload.**
 
@@ -774,6 +798,9 @@ P3, run once with `FAIL=50` and once with `FAIL=70`:
       rejected.
   - `FAIL=70`: `du1` lies in [700, 765] MiB.
 
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A2).** Predictions for the added runs are in B5 (stated before any run). See B5.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -789,6 +816,9 @@ P3, run once with `FAIL=50` and once with `FAIL=70`:
 | P3: writer keeps being accepted beyond 560 MiB (50) or 765 MiB (70) | P3 wrong |
 | P3: plateau moves from 50 to 70 by about 205 MiB | usage follows the knob |
 | P3: LWT rows rejected | the LWT bypass in A3 is wrong; P3 holds more broadly |
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A4).** Verdict labels for the rows above are in B5. See B5.
 
 **B3h. Controls.**
 
@@ -812,6 +842,81 @@ P3, run once with `FAIL=50` and once with `FAIL=70`:
   empty).
 - Cleanup: copy the CSV, txt and jfr results out of `$W`, then `rm -rf $W/n1 $SRC/build/test/cassandra`. Delete `$W`
   entirely when stage 4 is done.
+
+### B5. Stage-4 amendments (2026-12-02, design audit before any run; Jingsong, AI session, node `ms0625`)
+
+None of these changes B1. S4-A2 adds knob values with their predictions; S4-A3 fixes a measurement that could not show
+B2g row 6; S4-A4 adds verdict labels. All were made for reasons that do not depend on any reading (no reading existed).
+
+- **S4-A1 — environment and runbook** (no change to claims, predictions or readings).
+  - (a) Node `ms0625` (Utah m400, aarch64, 8 cores, 62 GiB). `W=/mydata/jingsong-cass-s4/o207-r2`,
+    `SRC=$W/cassandra`: a `cp -a` of the pre-built `/mydata/s4/cassandra-base` with the repository's
+    `systems/cassandra/source/` rsynced over it (`src`, `test`, `conf` md5-checked equal to the repository, 5597 files),
+    then `ant -Dno-checkstyle=true build-test` instead of `ant clean jar build-test` (`clean` would drop the pre-built
+    dependency jars; the source is identical, and the test class is compiled by `testsome`).
+  - (b) B2e step 2: at this tag the JUnit XML may carry no `<system-out>` (seen on order 208), so the `VERIFY,` lines are
+    taken from the `ant testsome` log (`[junit]` prefix stripped, a line split across log lines re-joined), and from the
+    XML if present. Each method's ant log is kept. `testsome` gets `-Dtest.timeout=3600000` (the default 480 s is short for P3's five variants
+    on an m400; added 2026-12-02 before any run).
+  - (c) B3a/B3e: `RUN=$W/n1`. `start` adds `ulimit -n 100000`, runs `bin/cassandra -f` under
+    `systemd-run --user --scope -p MemorySwapMax=0` (swap is on at the node), waits for `UN` **and**
+    `nodetool statusbinary` = `running`, fails at once if the daemon dies, and gives up after 300 s. `stop` waits 120 s,
+    then `kill -9`. Before each `fresh`, the previous run's `system.log` and `debug.log` are copied out. P3 step 1's
+    `sleep 15` becomes a wait until `cqlsh -u cassandra -p cassandra` answers (180 s limit). P3 step 5's
+    `compactionstats` wait gets a 600 s limit (on time-out the `du` is taken anyway and the time-out recorded). P1 step 6
+    puts the probe statement into a file and uses `cqlsh -f`. `load.py` connects with `idle_heartbeat_interval=0`
+    (bundled driver pitfall). P2 step 4: `jfr` of the JDK; a thread's allocation is its last value minus its first, with 0
+    as the first value of a thread first seen after the recording's first sample (`ThreadAllocationStatistics` has period
+    `everyChunk` in `profile.jfc`). All steps run from the logged script `cluster.sh`.
+- **S4-A2 — a third knob value per place** (group A: at least three values including the default).
+  - Unit P1: `fail` ∈ {`8KiB`, `64KiB`, `1MiB`} (the loop in `p1TermSize`). Prediction for `64KiB`, from `value > threshold`
+    (`MaxThreshold.java:50-60`): a 65,536-byte term is not above 65,536, so it is indexed as at `1MiB`:
+    `memtableIndexBytes` ≥ 13,107,200, `probeHits` = 1, `saiDiskBytes` ≥ 10 MiB; S 4096 as at the other values (±10 %).
+  - Cluster P1: `FAIL` ∈ {`8KiB`, `64KiB`, `1MiB`}. `64KiB` is predicted as `1MiB`: `MemtableIndexBytes`(p1big)
+    ≥ 65,536,000, probe 1, p1big SAI disk ≥ 50 MiB, heap delta ≥ 8KiB's + 50 MiB, p1small and p1big "Space used (live)"
+    as the 8KiB run ±10 %. The compaction step stays in the `1MiB` run only.
+  - Unit P2: `fail` ∈ {`-1`, `16`, `64`}. At `64`: N = 8 and 32 ok with `rows` = N; N = 128 gives
+    `QueryReferencingTooManyIndexesException` with `(128)` and `max allowed is 64`; `medianAllocBytes` at N = 128 no larger
+    than at `-1`.
+  - Cluster P2: `FAIL` ∈ {`-1`, `100`, `50`}, in that order (the compaction control stays in the last, `FAIL=50`, run).
+    At `100`: ok = 0, error or trace contains `too many indexes (200) but max allowed is 100`; table `du`, SAI disk and heap
+    as in the other runs within B3f's margins; allocation per query ≤ `FAIL=-1`'s.
+  - Unit P3: a fifth variant `{ "user", 70 }` (after `user/-1`, before `user-lwt/50`). Prediction: SPACIOUS → STUFFED (above
+    204.8 MiB) → FULL (above 358.4 MiB); the round after FULL has `rejected` = 1000 with `GuardrailViolatedException`;
+    final `dataDirRawBytes` ≤ 358.4 + 4 + 2 MiB.
+  - Cluster P3: a third run `FAIL=-1` (warn also `-1`; no controls). Prediction: every chunk accepted (rejected = 0) up to
+    262,144 rows, `du1` ≥ 1000 MiB, no `exceeds failure threshold` log line.
+- **S4-A3 — P2 unit measurement.** The filed `p2IndexesPerQuery` reads `liveDiskSpaceUsed` and `diskUsage()` once per N,
+  before the knob is set, so B2g row 6 ("disk or SAI bytes differ between -1 and 16") could never be observed. After each
+  fail value's 70 queries the test also prints `liveDiskAfter` and `saiDiskAfter`. Prediction: equal to that N's
+  `baseLiveDiskBytes` and `saiDiskBytes` (no write happens in between).
+- **S4-A4 — verdict labels and decision rules** (B2g/B3g are readings; the labels map them).
+  - P1 (claim: caps). Unit: B2g row 1 with the compaction row at < 1 MiB and 0 hits = **Confirmed — caps**; row 2 =
+    **Refuted — does not cap**; row 3 = **Partly — caps only on some paths (bypass)**; row 4 = **Not confirmed —
+    undetermined**. A `64KiB` reading that skips the 65,536-byte term is a mechanism deviation (the comparison is `>=`),
+    recorded, and does not change the cap label. Cluster: B3g row 1 (with the `64KiB` run indexed or not as just said) =
+    **Confirmed — caps**; row 2 = **Refuted — does not cap**; row 3 = **Not confirmed**; the compaction step keeping
+    ≥ 50 MiB SAI disk = **Partly — caps only on some paths (bypass)**.
+  - P2 (claim: does not cap). Unit: B2g row 5 (disk and SAI bytes equal across `-1`/`16`/`64` at every N, before and after
+    the queries, rejections exactly where N > fail) = **Confirmed — does not cap**; rows 6 or 7 = **Refuted — caps**;
+    row 8 = **Not confirmed — undetermined**. "Equal" is exact; up to ±1 % is accepted if a background write is shown. An
+    allocation slope between 64 KiB and 1 MiB per index misses B2f but is no refutation row: recorded as a prediction miss,
+    label unchanged. Cluster: B3g row 4 = **Confirmed — does not cap**; rows 5 or 6 = **Refuted — caps**; row 7 = **Not
+    confirmed**.
+  - P3 (claim: caps for ordinary users, with the bypasses). Unit: B2g row 9 = **Confirmed — caps only on some paths
+    (bypass)**; row 10 = **Refuted — does not cap**; user/50 never reaching FULL = **Not confirmed**; row 11 (FULL off by
+    more than 1 %) is a formula deviation, recorded beside the cap label; LWT rejected = **Confirmed — caps** (the LWT bypass
+    is wrong, recorded). Cluster: decided on the writer CSV: the last chunk with accepted > 0 has `du` ≤ 560 MiB (`50`) /
+    ≤ 765 MiB (`70`), and rejections follow with the B3f error = **Confirmed — caps only on some paths (bypass)** (bypass
+    part from the super and LWT controls); a `du1` outside its band with that holding is a prediction miss, recorded; B3g
+    row 2 = **Refuted — does not cap**; no rejection at `50` or `70` = **Not confirmed**.
+  - Each place gets its own outcome class (README "Outcome class"); P1 and P3 estimates are `positive`, P2 `negative`.
+- **S4-A5 — cluster P1 instrument (2026-12-02, after the unit tier's P1 reading, before any cluster run; predictions and
+  readings tables unchanged).** `liveDiskSpaceUsed` and tablestats "Space used (live)" include the SAI per-SSTable
+  components (`SSTable.java:337-348` adds a registered component's file length to `liveDiskSpaceUsed`;
+  `SSTableReader.java:1859-1868` sums every component). So B2f's and B3f's "base table size the same" reading of that
+  counter moves with the SAI bytes. Step 7 also records, per table, `du -cb` of the SSTable files that are not SAI
+  components (the base table's own bytes); the results file reports both and says which one each conclusion uses.
 
 ## C. Sources read
 
@@ -856,4 +961,34 @@ P3, run once with `FAIL=50` and once with `FAIL=70`:
 
 ## D. Stage-4 feedback
 
-`none yet`
+**2026-12-02 — stage 4, run 1 + self-check (Jingsong, AI session; node `ms0625`, aarch64; results
+`~/writeup-ext/out/o207/results.md`, not committed).** Audit: Ready after amendments (B5 S4-A1–A4; S4-A5 before the cluster tier).
+
+| Place | Unit | Cluster | Outcome class |
+|---|---|---|---|
+| P1 `StorageAttachedIndex.java:823` | Confirmed — caps (B2g row 1) | Confirmed — caps (B3g row 1) | true positive |
+| P2 `QueryController.java:331` | Confirmed — does not cap (B2g row 5) | Confirmed — does not cap (B3g row 4) | true negative |
+| P3 `DiskUsageMonitor.java:194` | Confirmed — caps only on some paths (bypass) (B2g row 9) | Confirmed — caps only on some paths (bypass) (B3g row 1) | true positive |
+
+Feedback for stage 3 (none changes a verdict):
+
+- **`liveDiskSpaceUsed` and tablestats "Space used (live)" include the SAI per-SSTable components** (`SSTable.java:337-348`,
+  `SSTableReader.java:1859-1868`). B2f/B3f's "base table size the same at both thresholds" therefore failed as read (unit
+  13.2 MB vs 39.6 MB; cluster 65.9 MB vs 197.2 MB); the difference equals the SAI bytes to within 604 B, and the non-SAI files
+  are equal. Say "non-SAI component bytes" for the base table.
+- **P2's rejection reaches the client as `ReadFailure … UNKNOWN`**, not as the guardrail text (B3f expected it in the error or
+  trace); the text is in `system.log`, as an ERROR with a stack per rejected query (`JVMStabilityInspector`) — a log-volume
+  cost when a client retries such queries. The per-query allocation the guardrail saves is about 24 KB (unit) to 35 KB
+  (cluster) per referenced index: transient, as the estimate said.
+- **P3's cap is soft in both directions.** Early, transient FULL states during flushes rejected 3,725 (50) and 6,354 (70)
+  ordinary-user writes well below the limit, with the logged percentage jumping (50 % → 60 % in 1 s); this fits a flushing
+  memtable counted twice (memtable live size plus the new SSTable files in `folderSize`, A2) — an inference to check in the
+  trace. The overshoot after the final FULL is small (`du1` +3.4 MiB over 512 MiB, +4.4 MiB over 716.8 MiB). B3f's "accepted
+  until about 512 MiB, then rejected" should allow for the early transient.
+- **B3e step 5's `grep 'pending tasks: 0'` never matches at 5.0** (`nodetool compactionstats` prints a table, `pending tasks
+  0`); without a time limit it hangs. Use `grep -E 'pending tasks:? +0( |$)'`.
+- **B2e step 2:** the JUnit XML holds no `VERIFY,` lines at this tag; read them from the `ant testsome` log. P3's five
+  variants need `-Dtest.timeout` above the default 480 s on an m400 (ran in 346 s; the margin is thin).
+- **B2d/B2e P2 (fixed here as S4-A3):** the filed test measured disk once per N, before setting the knob, so "disk differs
+  between −1 and 16" could not be observed.
+

@@ -1,0 +1,60 @@
+== p3 50 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:31:48 MST 2026 epoch_ms 1796250708473
++ [1796250708475] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796250708567] printf 'authenticator: PasswordAuthenticator\ndata_disk_usage_max_disk_size: 1GiB\ndata_disk_usage_percentage_warn_threshold: %s\ndata_disk_usage_percentage_fail_threshold: %s\n' 40 50 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796250708572] start EXTRA='-Dcassandra.disk_usage.monitor_interval_ms=1000'
+  started pid 1080874 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r08ca5059960a49129def69367063d3e2.scope
+  superuser ready after 7 s
++ [1796250776501] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -u cassandra -p cassandra -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p3 (k int PRIMARY KEY, v blob) WITH compression={'enabled':'false'}; CREATE ROLE writer WITH LOGIN = true AND PASSWORD = 'writer' AND SUPERUSER = false;"
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+  rc=0
++ [1796250779735] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du0.txt
+326291	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796250779745] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 0 262144 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-writer.csv
+  rc=0
++ [1796250896187] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
+  compactionstats wait TIMED OUT after 600 s
+  settle waited 607 s
++ [1796251510880] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du1.txt
+540441328	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796251510888] grep 'local_data_disk_usage' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-log.txt; wc -l < /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-log.txt; head -3 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-log.txt | cut -c1-300
+2
+WARN  [ScheduledTasks:1] 2026-12-02T22:34:07,128 NoSpamLogger.java:107 - Guardrail local_data_disk_usage violated: Local data disk usage 50%(Stuffed) exceeds warning threshold of 40%
+ERROR [ScheduledTasks:1] 2026-12-02T22:34:08,120 NoSpamLogger.java:110 - Guardrail local_data_disk_usage violated: Local data disk usage 60%(Full) exceeds failure threshold of 50%, will stop accepting writes
+  rc=0
++ [1796251510898] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 cassandra cassandra 1000000 51200 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-super.csv
+  rc=0
++ [1796251553407] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 2000000 25600 1 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-lwt.csv
+  rc=0
++ [1796251600381] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 3000000 4000 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-writer-after.csv
+  rc=0
++ [1796251604796] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
+  compactionstats wait TIMED OUT after 600 s
+  settle waited 606 s
++ [1796252215023] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du2.txt
+863270289	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252215031] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du2-byks.txt
+109335	/mydata/jingsong-cass-s4/o207-r2/n1/data/system
+36864	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_auth
+20480	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_distributed
+135036	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_schema
+12288	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_traces
+862952190	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify
+  rc=0
++ [1796252226076] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796252226120] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+932M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   25G  33% /mydata
+  rc=0
+== p3 50 done Wed Dec  2 15:57:06 MST 2026

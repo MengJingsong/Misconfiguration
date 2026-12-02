@@ -1,0 +1,752 @@
+=== cluster-all: p1 8KiB start Wed Dec  2 14:55:41 MST 2026
+== p1 8KiB host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 14:55:41 MST 2026 epoch_ms 1796248541041
++ [1796248541044] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796248541079] printf 'sai_string_term_size_warn_threshold: 1KiB\nsai_string_term_size_fail_threshold: %s\n' 8KiB >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796248541084] start EXTRA=''
+  started pid 1049310 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r89f40405cd74450d8c6d53e7c7dd7fb7.scope
++ [1796248602178] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p1big (k int PRIMARY KEY, v text); CREATE INDEX p1big_v_idx ON verify.p1big (v) USING 'sai'; CREATE TABLE verify.p1small (k int PRIMARY KEY, v text); CREATE INDEX p1small_v_idx ON verify.p1small (v) USING 'sai';"
+  rc=0
++ [1796248606846] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-heap0.txt
+ garbage-first heap   total 4194304K, used 82662K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796248608445] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p1 p1big 1000 65536 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/probe-big-8KiB.txt
+  rc=0
++ [1796248682375] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p1 p1small 1000 4096 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/probe-small-8KiB.txt
+  rc=0
++ [1796248731681] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-heap1.txt
+ garbage-first heap   total 4194304K, used 167178K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796248733084] echo p1big $(mx 'org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1big,index=p1big_v_idx,scope=IndexMetrics,name=MemtableIndexBytes') | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-memidx.txt
+p1big org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1big,index=p1big_v_idx,scope=IndexMetrics,name=MemtableIndexBytes 0
+  rc=0
++ [1796248736811] echo p1small $(mx 'org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1small,index=p1small_v_idx,scope=IndexMetrics,name=MemtableIndexBytes') | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-memidx.txt
+p1small org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1small,index=p1small_v_idx,scope=IndexMetrics,name=MemtableIndexBytes 4777312
+  rc=0
++ [1796248740531] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/q-big.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-probe-memtable.txt
+
+ count
+-------
+     0
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796248742585] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/q-small.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-probe-memtable.txt
+
+ count
+-------
+     1
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796248744371] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
++ [1796248753081] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT index_name, sstable_name, per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify';" | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-saiview-flushed.txt
+
+ index_name    | sstable_name                                                                                              | per_column_disk_size
+---------------+-----------------------------------------------------------------------------------------------------------+----------------------
+ p1small_v_idx | /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-4424f3d0ee9b11f19acc79088e099c7a/nb-1-big-Data.db |              8229004
+
+(1 rows)
+  rc=0
++ [1796248754840] echo p1big $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-saidu-flushed.txt
+p1big 12918 total
+  rc=0
++ [1796248754849] echo p1small $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-saidu-flushed.txt
+p1small 8241898 total
+  rc=0
++ [1796248754857] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool tablestats verify | grep -E 'Table:|Space used \(live\)|SSTable count' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-tablestats.txt
+		Table: p1big
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 65901189
+		Table: p1small
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 12401188
+  rc=0
++ [1796248759152] echo p1big base-nonSAI $(find /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-*/ -maxdepth 1 -type f ! -name '*SAI*' -print0 | xargs -0 du -cb | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-basedu.txt
+p1big base-nonSAI 65888310 total
+  rc=0
++ [1796248759163] echo p1small base-nonSAI $(find /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-*/ -maxdepth 1 -type f ! -name '*SAI*' -print0 | xargs -0 du -cb | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-basedu.txt
+p1small base-nonSAI 4159329 total
+  rc=0
++ [1796248759174] grep -c 'is too large and cannot be indexed' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-8KiB/p1-8KiB-logcount.txt
+1000
+  rc=0
++ [1796248759181] grep -m3 'is too large and cannot be indexed' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log | cut -c1-300
+WARN  [MutationStage-2] 2026-12-02T21:56:49,686 NoSpamLogger.java:107 - [verify.p1big.p1big_v_idx] Term in column 'v' for key 'DecoratedKey(-3485513579396041028, 00000000)' is too large and cannot be indexed. (term size: 64.000KiB)
+WARN  [MutationStage-2] 2026-12-02T21:56:49,725 NoSpamLogger.java:107 - [verify.p1big.p1big_v_idx] Term in column 'v' for key 'DecoratedKey(-4069959284402364209, 00000001)' is too large and cannot be indexed. (term size: 64.000KiB)
+WARN  [MutationStage-2] 2026-12-02T21:56:49,805 NoSpamLogger.java:107 - [verify.p1big.p1big_v_idx] Term in column 'v' for key 'DecoratedKey(-3248873570005575792, 00000002)' is too large and cannot be indexed. (term size: 64.000KiB)
+  rc=0
++ [1796248767215] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796248767269] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+79M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   26G  30% /mydata
+  rc=0
+== p1 8KiB done Wed Dec  2 14:59:27 MST 2026
+=== cluster-all: p1 64KiB start Wed Dec  2 14:59:27 MST 2026
+== p1 64KiB host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 14:59:27 MST 2026 epoch_ms 1796248767300
++ [1796248767303] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796248767398] printf 'sai_string_term_size_warn_threshold: 1KiB\nsai_string_term_size_fail_threshold: %s\n' 64KiB >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796248767403] start EXTRA=''
+  started pid 1051425 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r2b5572600fcb495585ad092c2aa858e0.scope
++ [1796248828292] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p1big (k int PRIMARY KEY, v text); CREATE INDEX p1big_v_idx ON verify.p1big (v) USING 'sai'; CREATE TABLE verify.p1small (k int PRIMARY KEY, v text); CREATE INDEX p1small_v_idx ON verify.p1small (v) USING 'sai';"
+  rc=0
++ [1796248833129] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-heap0.txt
+ garbage-first heap   total 4194304K, used 82565K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796248834683] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p1 p1big 1000 65536 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/probe-big-64KiB.txt
+  rc=0
++ [1796248912653] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p1 p1small 1000 4096 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/probe-small-64KiB.txt
+  rc=0
++ [1796248961734] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-heap1.txt
+ garbage-first heap   total 4194304K, used 358262K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796248963089] echo p1big $(mx 'org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1big,index=p1big_v_idx,scope=IndexMetrics,name=MemtableIndexBytes') | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-memidx.txt
+p1big org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1big,index=p1big_v_idx,scope=IndexMetrics,name=MemtableIndexBytes 74985088
+  rc=0
++ [1796248966785] echo p1small $(mx 'org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1small,index=p1small_v_idx,scope=IndexMetrics,name=MemtableIndexBytes') | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-memidx.txt
+p1small org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1small,index=p1small_v_idx,scope=IndexMetrics,name=MemtableIndexBytes 4777024
+  rc=0
++ [1796248970457] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/q-big.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-probe-memtable.txt
+
+ count
+-------
+     1
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796248972531] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/q-small.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-probe-memtable.txt
+
+ count
+-------
+     1
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796248974301] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
++ [1796249029712] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT index_name, sstable_name, per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify';" | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-saiview-flushed.txt
+
+ index_name    | sstable_name                                                                                              | per_column_disk_size
+---------------+-----------------------------------------------------------------------------------------------------------+----------------------
+   p1big_v_idx |   /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-ca4f9230ee9b11f1a4a69bfb1fa5b3a4/nb-1-big-Data.db |            131318381
+ p1small_v_idx | /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-cb0d63f0ee9b11f1a4a69bfb1fa5b3a4/nb-1-big-Data.db |              8228945
+
+(2 rows)
+  rc=0
++ [1796249031458] echo p1big $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-saidu-flushed.txt
+p1big 131331275 total
+  rc=0
++ [1796249031467] echo p1small $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-saidu-flushed.txt
+p1small 8241839 total
+  rc=0
++ [1796249031475] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool tablestats verify | grep -E 'Table:|Space used \(live\)|SSTable count' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-tablestats.txt
+		Table: p1big
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 197220259
+		Table: p1small
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 12401532
+  rc=0
++ [1796249035683] echo p1big base-nonSAI $(find /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-*/ -maxdepth 1 -type f ! -name '*SAI*' -print0 | xargs -0 du -cb | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-basedu.txt
+p1big base-nonSAI 65889023 total
+  rc=0
++ [1796249035694] echo p1small base-nonSAI $(find /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-*/ -maxdepth 1 -type f ! -name '*SAI*' -print0 | xargs -0 du -cb | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-basedu.txt
+p1small base-nonSAI 4159732 total
+  rc=0
++ [1796249035704] grep -c 'is too large and cannot be indexed' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-64KiB/p1-64KiB-logcount.txt
+0
+  rc=0
++ [1796249035710] grep -m3 'is too large and cannot be indexed' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log | cut -c1-300
+  rc=0
++ [1796249043744] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796249043788] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+204M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   26G  31% /mydata
+  rc=0
+== p1 64KiB done Wed Dec  2 15:04:03 MST 2026
+=== cluster-all: p1 1MiB start Wed Dec  2 15:04:03 MST 2026
+== p1 1MiB host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:04:03 MST 2026 epoch_ms 1796249043819
++ [1796249043822] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796249043970] printf 'sai_string_term_size_warn_threshold: 1KiB\nsai_string_term_size_fail_threshold: %s\n' 1MiB >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796249043975] start EXTRA=''
+  started pid 1053511 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r34f0fed51bc3441695ed7a720a536352.scope
++ [1796249104247] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p1big (k int PRIMARY KEY, v text); CREATE INDEX p1big_v_idx ON verify.p1big (v) USING 'sai'; CREATE TABLE verify.p1small (k int PRIMARY KEY, v text); CREATE INDEX p1small_v_idx ON verify.p1small (v) USING 'sai';"
+  rc=0
++ [1796249108836] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-heap0.txt
+ garbage-first heap   total 4194304K, used 82661K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796249110350] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p1 p1big 1000 65536 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/probe-big-1MiB.txt
+  rc=0
++ [1796249188813] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p1 p1small 1000 4096 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/probe-small-1MiB.txt
+  rc=0
++ [1796249237458] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-heap1.txt
+ garbage-first heap   total 4194304K, used 358361K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796249238864] echo p1big $(mx 'org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1big,index=p1big_v_idx,scope=IndexMetrics,name=MemtableIndexBytes') | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-memidx.txt
+p1big org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1big,index=p1big_v_idx,scope=IndexMetrics,name=MemtableIndexBytes 74985376
+  rc=0
++ [1796249242689] echo p1small $(mx 'org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1small,index=p1small_v_idx,scope=IndexMetrics,name=MemtableIndexBytes') | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-memidx.txt
+p1small org.apache.cassandra.metrics:type=StorageAttachedIndex,keyspace=verify,table=p1small,index=p1small_v_idx,scope=IndexMetrics,name=MemtableIndexBytes 4776800
+  rc=0
++ [1796249246487] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/q-big.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-probe-memtable.txt
+
+ count
+-------
+     1
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796249248568] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/q-small.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-probe-memtable.txt
+
+ count
+-------
+     1
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796249250355] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
++ [1796249302414] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT index_name, sstable_name, per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify';" | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-saiview-flushed.txt
+
+ index_name    | sstable_name                                                                                              | per_column_disk_size
+---------------+-----------------------------------------------------------------------------------------------------------+----------------------
+   p1big_v_idx |   /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-6eaa4f00ee9c11f18478832233d5eb11/nb-1-big-Data.db |            131322340
+ p1small_v_idx | /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-6f664c00ee9c11f18478832233d5eb11/nb-1-big-Data.db |              8228833
+
+(2 rows)
+  rc=0
++ [1796249304186] echo p1big $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-saidu-flushed.txt
+p1big 131335234 total
+  rc=0
++ [1796249304195] echo p1small $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-saidu-flushed.txt
+p1small 8241727 total
+  rc=0
++ [1796249304204] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool tablestats verify | grep -E 'Table:|Space used \(live\)|SSTable count' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-tablestats.txt
+		Table: p1big
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 197224109
+		Table: p1small
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 12401349
+  rc=0
++ [1796249308587] echo p1big base-nonSAI $(find /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-*/ -maxdepth 1 -type f ! -name '*SAI*' -print0 | xargs -0 du -cb | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-basedu.txt
+p1big base-nonSAI 65888914 total
+  rc=0
++ [1796249308598] echo p1small base-nonSAI $(find /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-*/ -maxdepth 1 -type f ! -name '*SAI*' -print0 | xargs -0 du -cb | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-basedu.txt
+p1small base-nonSAI 4159661 total
+  rc=0
++ [1796249308609] grep -c 'is too large and cannot be indexed' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-logcount.txt
+0
+  rc=0
++ [1796249308615] grep -m3 'is too large and cannot be indexed' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log | cut -c1-300
+  rc=0
++ [1796249316648] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796249316672] printf 'sai_string_term_size_fail_threshold: 8KiB\n' >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796249316677] start EXTRA=''
+  started pid 1055499 after 28 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r57470b90c489492686384540ebce3beb.scope
++ [1796249344748] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool compact verify p1big
+  rc=0
++ [1796249351386] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT index_name, sstable_name, per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify';" | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-saiview-compacted.txt
+
+ index_name    | sstable_name                                                                                              | per_column_disk_size
+---------------+-----------------------------------------------------------------------------------------------------------+----------------------
+ p1small_v_idx | /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-6f664c00ee9c11f18478832233d5eb11/nb-1-big-Data.db |              8228833
+
+(1 rows)
+  rc=0
++ [1796249353473] echo p1big $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1big-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-saidu-compacted.txt
+p1big 12918 total
+  rc=0
++ [1796249353482] echo p1small $(du -cb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p1small-*/*SAI* | tail -1) | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-saidu-compacted.txt
+p1small 8241727 total
+  rc=0
++ [1796249353497] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/q-big.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-probe-compacted.txt
+
+ count
+-------
+     0
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796249355756] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/q-small.cql | tee -a /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p1-1MiB/p1-1MiB-probe-compacted.txt
+
+ count
+-------
+     1
+
+(1 rows)
+
+Warnings :
+Aggregation query used without partition key
+
+  rc=0
++ [1796249357724] grep -c 'is too large and cannot be indexed' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log
+1000
+  rc=0
++ [1796249366764] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796249366827] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+80M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   26G  30% /mydata
+  rc=0
+== p1 1MiB done Wed Dec  2 15:09:26 MST 2026
+=== cluster-all: p2build start Wed Dec  2 15:09:26 MST 2026
+== p2build  host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:09:26 MST 2026 epoch_ms 1796249366859
++ [1796249366861] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796249366964] start EXTRA=''
+  started pid 1056460 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r7a3ed35baed34c028d75ff40fa08541e.scope
++ [1796249427651] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p2 (k int PRIMARY KEY, v int) WITH compaction={'class':'SizeTieredCompactionStrategy','enabled':'false'}; CREATE INDEX p2_v_idx ON verify.p2 (v) USING 'sai';"
+  rc=0
++ [1796250406741] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db'
+200
+  rc=0
++ [1796250414788] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796250414848] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+19M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+  rc=0
+== p2build  done Wed Dec  2 15:26:54 MST 2026
+=== cluster-all: p2 -1 start Wed Dec  2 15:26:54 MST 2026
+== p2 -1 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:26:54 MST 2026 epoch_ms 1796250414904
++ [1796250414906] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796250414925] printf 'sai_sstable_indexes_per_query_warn_threshold: -1\nsai_sstable_indexes_per_query_fail_threshold: %s\n' -1 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796250414931] start EXTRA=''
+  started pid 1077111 after 29 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r2db3f4703ba3407f94fc8d24f58424b2.scope
++ [1796250444010] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-count-before.txt
+200
+  rc=0
++ [1796250444029] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-du-before.txt
+1549970	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c
+  rc=0
++ [1796250444060] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify' AND table_name='p2';" > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-saiview-before.txt; awk '$1 ~ /^[0-9]+$/ {s+=$1; n++} END {print "sum=" s, "rows=" n}' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-saiview-before.txt | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-saisum-before.txt
+sum=96000 rows=200
+  rc=0
++ [1796250446525] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-heap-before.txt
+ garbage-first heap   total 4194304K, used 81199K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250448098] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.start name=p2 settings=profile filename=/mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1.jfr
+1077111:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 1077111 JFR.dump name=p2 to copy recording data to file.
+  rc=0
++ [1796250449719] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p2q 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-q.txt
+ok=1000 fail=0 rows=200 first_error=None
+  rc=0
++ [1796250551271] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.stop name=p2
+1077111:
+Stopped recording "p2".
+  rc=0
++ [1796250551994] jfr print --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-alloc.txt
+  rc=0
++ [1796250553283] jfr print --json --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-alloc.json
+  rc=0
++ [1796250554471] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/alloc.py /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-alloc.json 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-alloc-sum.txt
+thread=Native-Transport-Requests-1 first=0 last=3435885120 delta=3435885120
+thread=Native-Transport-Requests-11 first=0 last=249712 delta=249712
+thread=Native-Transport-Requests-12 first=0 last=175688 delta=175688
+thread=Native-Transport-Requests-14 first=0 last=1435416 delta=1435416
+thread=Native-Transport-Requests-4 first=0 last=1431896 delta=1431896
+thread=Native-Transport-Requests-7 first=0 last=263120 delta=263120
+thread=Native-Transport-Requests-9 first=0 last=337888 delta=337888
+thread=ReadStage-10 first=0 last=371576 delta=371576
+thread=ReadStage-13 first=0 last=34640 delta=34640
+thread=ReadStage-15 first=0 last=45520 delta=45520
+thread=ReadStage-16 first=0 last=23728 delta=23728
+thread=ReadStage-17 first=0 last=457200 delta=457200
+thread=ReadStage-18 first=0 last=18184 delta=18184
+thread=ReadStage-19 first=0 last=17896 delta=17896
+thread=ReadStage-2 first=0 last=3659297752 delta=3659297752
+thread=ReadStage-20 first=0 last=19848 delta=19848
+thread=ReadStage-3 first=0 last=847880 delta=847880
+thread=ReadStage-5 first=0 last=611000 delta=611000
+thread=ReadStage-6 first=0 last=374064 delta=374064
+thread=ReadStage-8 first=0 last=207248 delta=207248
+samples=155 timestamps=155 threads=85 read_threads_total=7102105376 per_query=7102105
+  rc=0
++ [1796250554545] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-heap-after.txt
+ garbage-first heap   total 4194304K, used 69329K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250555947] printf 'TRACING ON;\nSELECT k FROM verify.p2 WHERE v = 5;\n' > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/trace.cql; /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/trace.cql > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-trace.txt 2>&1; grep -iE 'too many indexes|max allowed|rows\)' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2--1/p2--1-trace.txt | cut -c1-300
+(200 rows)
+  rc=0
++ [1796250570996] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796250571072] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+22M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+  rc=0
+== p2 -1 done Wed Dec  2 15:29:31 MST 2026
+=== cluster-all: p2 100 start Wed Dec  2 15:29:31 MST 2026
+== p2 100 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:29:31 MST 2026 epoch_ms 1796250571128
++ [1796250571130] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796250571149] printf 'sai_sstable_indexes_per_query_warn_threshold: -1\nsai_sstable_indexes_per_query_fail_threshold: %s\n' 100 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796250571155] start EXTRA=''
+  started pid 1078354 after 28 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-rfc855ef594d74096b1ed21b5338bdad0.scope
++ [1796250599907] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-count-before.txt
+200
+  rc=0
++ [1796250599926] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-du-before.txt
+1549970	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c
+  rc=0
++ [1796250599957] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify' AND table_name='p2';" > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-saiview-before.txt; awk '$1 ~ /^[0-9]+$/ {s+=$1; n++} END {print "sum=" s, "rows=" n}' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-saiview-before.txt | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-saisum-before.txt
+sum=96000 rows=200
+  rc=0
++ [1796250602471] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-heap-before.txt
+ garbage-first heap   total 4194304K, used 81013K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250604052] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.start name=p2 settings=profile filename=/mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100.jfr
+1078354:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 1078354 JFR.dump name=p2 to copy recording data to file.
+  rc=0
++ [1796250605728] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p2q 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-q.txt
+ok=0 fail=1000 rows=None first_error=ReadFailure('Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from /127.0.0.1:7000" info={\'consistency\': \'LOCAL_ONE\', \'required_responses\': 1, \'received_responses\': 0, \'failures\': 1, \'error_code_map\'
+  rc=0
++ [1796250614673] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.stop name=p2
+1078354:
+Stopped recording "p2".
+  rc=0
++ [1796250615383] jfr print --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc.txt
+  rc=0
++ [1796250616277] jfr print --json --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc.json
+  rc=0
++ [1796250617174] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/alloc.py /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc.json 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc-sum.txt
+thread=Native-Transport-Requests-1 first=26034848 last=96383104 delta=70348256
+thread=Native-Transport-Requests-11 first=283360 last=402120 delta=118760
+thread=Native-Transport-Requests-3 first=727488 last=765536 delta=38048
+thread=Native-Transport-Requests-4 first=399480 last=1686792 delta=1287312
+thread=Native-Transport-Requests-5 first=135448 last=158344 delta=22896
+thread=Native-Transport-Requests-6 first=659336 last=786424 delta=127088
+thread=Native-Transport-Requests-8 first=91296 last=243336 delta=152040
+thread=Native-Transport-Requests-9 first=162648 last=196224 delta=33576
+thread=ReadStage-10 first=317424 last=336256 delta=18832
+thread=ReadStage-12 first=0 last=301240 delta=301240 (new)
+thread=ReadStage-13 first=0 last=25936 delta=25936 (new)
+thread=ReadStage-14 first=0 last=34384 delta=34384 (new)
+thread=ReadStage-15 first=0 last=18584 delta=18584 (new)
+thread=ReadStage-16 first=0 last=637096 delta=637096 (new)
+thread=ReadStage-2 first=4441032 last=75022768 delta=70581736
+thread=ReadStage-7 first=147080 last=189912 delta=42832
+events=149 batches=[71, 78] threads=79 read_threads_total=143788616 per_query=143789
+  rc=0
++ [1796250617254] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-heap-after.txt
+ garbage-first heap   total 4194304K, used 82814K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250618698] printf 'TRACING ON;\nSELECT k FROM verify.p2 WHERE v = 5;\n' > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/trace.cql; /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/trace.cql > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-trace.txt 2>&1; grep -iE 'too many indexes|max allowed|rows\)' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-trace.txt | cut -c1-300
+  rc=0
++ [1796250629640] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796250629782] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+29M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+  rc=0
+== p2 100 done Wed Dec  2 15:30:29 MST 2026
+=== cluster-all: p2 50 start Wed Dec  2 15:30:29 MST 2026
+== p2 50 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:30:29 MST 2026 epoch_ms 1796250629841
++ [1796250629843] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796250629862] printf 'sai_sstable_indexes_per_query_warn_threshold: -1\nsai_sstable_indexes_per_query_fail_threshold: %s\n' 50 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796250629868] start EXTRA=''
+  started pid 1079513 after 35 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-rffa11e98ce1f4064b7f2713dd89840dc.scope
++ [1796250664975] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-count-before.txt
+200
+  rc=0
++ [1796250664994] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-du-before.txt
+1549970	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c
+  rc=0
++ [1796250665024] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify' AND table_name='p2';" > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-before.txt; awk '$1 ~ /^[0-9]+$/ {s+=$1; n++} END {print "sum=" s, "rows=" n}' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-before.txt | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saisum-before.txt
+sum=96000 rows=200
+  rc=0
++ [1796250667551] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-heap-before.txt
+ garbage-first heap   total 4194304K, used 81439K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250669053] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.start name=p2 settings=profile filename=/mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50.jfr
+1079513:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 1079513 JFR.dump name=p2 to copy recording data to file.
+  rc=0
++ [1796250670719] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p2q 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-q.txt
+ok=0 fail=1000 rows=None first_error=ReadFailure('Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from /127.0.0.1:7000" info={\'consistency\': \'LOCAL_ONE\', \'required_responses\': 1, \'received_responses\': 0, \'failures\': 1, \'error_code_map\'
+  rc=0
++ [1796250679118] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.stop name=p2
+1079513:
+Stopped recording "p2".
+  rc=0
++ [1796250679828] jfr print --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc.txt
+  rc=0
++ [1796250680760] jfr print --json --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc.json
+  rc=0
++ [1796250681606] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/alloc.py /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc.json 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc-sum.txt
+thread=Native-Transport-Requests-1 first=25901792 last=35157592 delta=9255800
+thread=Native-Transport-Requests-11 first=48568 last=253904 delta=205336
+thread=Native-Transport-Requests-14 first=26040 last=1379528 delta=1353488
+thread=Native-Transport-Requests-3 first=136488 last=60876072 delta=60739584
+thread=Native-Transport-Requests-4 first=138832 last=172432 delta=33600
+thread=Native-Transport-Requests-5 first=146256 last=177376 delta=31120
+thread=Native-Transport-Requests-6 first=822608 last=956936 delta=134328
+thread=Native-Transport-Requests-7 first=163512 last=190632 delta=27120
+thread=Native-Transport-Requests-8 first=267128 last=393976 delta=126848
+thread=Native-Transport-Requests-9 first=165360 last=191792 delta=26432
+thread=ReadStage-10 first=132736 last=152120 delta=19384
+thread=ReadStage-12 first=319072 last=345688 delta=26616
+thread=ReadStage-13 first=1374016 last=1397168 delta=23152
+thread=ReadStage-15 first=241472 last=465736 delta=224264
+thread=ReadStage-16 first=20736 last=51648 delta=30912
+thread=ReadStage-17 first=0 last=811080 delta=811080 (new)
+thread=ReadStage-18 first=0 last=20344 delta=20344 (new)
+thread=ReadStage-19 first=0 last=41224 delta=41224 (new)
+thread=ReadStage-2 first=579848 last=70492160 delta=69912312
+events=157 batches=[76, 81] threads=82 read_threads_total=143042944 per_query=143043
+  rc=0
++ [1796250681687] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-heap-after.txt
+ garbage-first heap   total 4194304K, used 66980K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250683141] printf 'TRACING ON;\nSELECT k FROM verify.p2 WHERE v = 5;\n' > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/trace.cql; /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/trace.cql > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-trace.txt 2>&1; grep -iE 'too many indexes|max allowed|rows\)' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-trace.txt | cut -c1-300
+  rc=0
++ [1796250685070] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool compact verify p2
+  rc=0
++ [1796250693023] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-count-compacted.txt
+191
+  rc=0
++ [1796250693046] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-du-compacted.txt
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Summary.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Summary.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Filter.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Index.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Digest.crc32': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-TOC.txt': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Data.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-3-big-Index.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Filter.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-CompressionInfo.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-TOC.txt': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Digest.crc32': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-Data.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-3-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-132-big-Index.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-3-big-Filter.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-132-big-Summary.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-132-big-Digest.crc32': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-CompressionInfo.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-TOC.txt': No such file or directory
+1574130	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c
+  rc=0
++ [1796250693083] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify' AND table_name='p2';" > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-compacted.txt; awk '$1 ~ /^[0-9]+$/ {s+=$1; n++} END {print "sum=" s, "rows=" n}' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-compacted.txt | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saisum-compacted.txt
+sum=4575 rows=1
+  rc=0
++ [1796250695052] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-heap-compacted.txt
+ garbage-first heap   total 4194304K, used 99335K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250696571] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p2q 10 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-q-compacted.txt
+ok=10 fail=0 rows=200 first_error=None
+  rc=0
++ [1796250708234] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796250708440] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+20M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+  rc=0
+== p2 50 done Wed Dec  2 15:31:48 MST 2026
+=== cluster-all: p3 50 start Wed Dec  2 15:31:48 MST 2026
+== p3 50 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:31:48 MST 2026 epoch_ms 1796250708473
++ [1796250708475] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796250708567] printf 'authenticator: PasswordAuthenticator\ndata_disk_usage_max_disk_size: 1GiB\ndata_disk_usage_percentage_warn_threshold: %s\ndata_disk_usage_percentage_fail_threshold: %s\n' 40 50 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796250708572] start EXTRA='-Dcassandra.disk_usage.monitor_interval_ms=1000'
+  started pid 1080874 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r08ca5059960a49129def69367063d3e2.scope
+  superuser ready after 7 s
++ [1796250776501] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -u cassandra -p cassandra -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p3 (k int PRIMARY KEY, v blob) WITH compression={'enabled':'false'}; CREATE ROLE writer WITH LOGIN = true AND PASSWORD = 'writer' AND SUPERUSER = false;"
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+  rc=0
++ [1796250779735] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du0.txt
+326291	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796250779745] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 0 262144 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-writer.csv
+  rc=0
++ [1796250896187] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
+  compactionstats wait TIMED OUT after 600 s
+  settle waited 607 s
++ [1796251510880] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du1.txt
+540441328	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796251510888] grep 'local_data_disk_usage' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-log.txt; wc -l < /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-log.txt; head -3 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-log.txt | cut -c1-300
+2
+WARN  [ScheduledTasks:1] 2026-12-02T22:34:07,128 NoSpamLogger.java:107 - Guardrail local_data_disk_usage violated: Local data disk usage 50%(Stuffed) exceeds warning threshold of 40%
+ERROR [ScheduledTasks:1] 2026-12-02T22:34:08,120 NoSpamLogger.java:110 - Guardrail local_data_disk_usage violated: Local data disk usage 60%(Full) exceeds failure threshold of 50%, will stop accepting writes
+  rc=0
++ [1796251510898] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 cassandra cassandra 1000000 51200 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-super.csv
+  rc=0
++ [1796251553407] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 2000000 25600 1 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-lwt.csv
+  rc=0
++ [1796251600381] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 3000000 4000 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-writer-after.csv
+  rc=0
++ [1796251604796] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
+  compactionstats wait TIMED OUT after 600 s
+  settle waited 606 s
++ [1796252215023] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du2.txt
+863270289	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252215031] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-50/p3-50-du2-byks.txt
+109335	/mydata/jingsong-cass-s4/o207-r2/n1/data/system
+36864	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_auth
+20480	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_distributed
+135036	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_schema
+12288	/mydata/jingsong-cass-s4/o207-r2/n1/data/system_traces
+862952190	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify
+  rc=0
++ [1796252226076] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796252226120] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+932M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   25G  33% /mydata
+  rc=0
+== p3 50 done Wed Dec  2 15:57:06 MST 2026
+=== cluster-all: p3 70 start Wed Dec  2 15:57:06 MST 2026
+== p3 70 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:57:06 MST 2026 epoch_ms 1796252226151
++ [1796252226153] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796252226615] printf 'authenticator: PasswordAuthenticator\ndata_disk_usage_max_disk_size: 1GiB\ndata_disk_usage_percentage_warn_threshold: %s\ndata_disk_usage_percentage_fail_threshold: %s\n' 40 70 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796252226620] start EXTRA='-Dcassandra.disk_usage.monitor_interval_ms=1000'
+  started pid 1096471 after 60 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-rf7559cfec3ef4f6b8319f26a83570d36.scope
+  superuser ready after 7 s
++ [1796252293738] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -u cassandra -p cassandra -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p3 (k int PRIMARY KEY, v blob) WITH compression={'enabled':'false'}; CREATE ROLE writer WITH LOGIN = true AND PASSWORD = 'writer' AND SUPERUSER = false;"
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+  rc=0
++ [1796252296966] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-70/p3-70-du0.txt
+326317	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252296975] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 0 262144 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-70/p3-70-writer.csv
+  rc=0
++ [1796252456421] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
+  settle waited 4 s
++ [1796252465359] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-70/p3-70-du1.txt
+756188060	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252465367] grep 'local_data_disk_usage' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-70/p3-70-log.txt; wc -l < /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-70/p3-70-log.txt; head -3 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3-70/p3-70-log.txt | cut -c1-300
+2
+WARN  [ScheduledTasks:1] 2026-12-02T22:59:24,013 NoSpamLogger.java:107 - Guardrail local_data_disk_usage violated: Local data disk usage 42%(Stuffed) exceeds warning threshold of 40%
+ERROR [ScheduledTasks:1] 2026-12-02T23:00:26,004 NoSpamLogger.java:110 - Guardrail local_data_disk_usage violated: Local data disk usage 77%(Full) exceeds failure threshold of 70%, will stop accepting writes
+  rc=0
++ [1796252473406] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796252473450] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+724M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   26G  32% /mydata
+  rc=0
+== p3 70 done Wed Dec  2 16:01:13 MST 2026
+=== cluster-all: p3 -1 start Wed Dec  2 16:01:13 MST 2026
+== p3 -1 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 16:01:13 MST 2026 epoch_ms 1796252473480
++ [1796252473482] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796252473854] printf 'authenticator: PasswordAuthenticator\ndata_disk_usage_max_disk_size: 1GiB\ndata_disk_usage_percentage_warn_threshold: %s\ndata_disk_usage_percentage_fail_threshold: %s\n' -1 -1 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796252473859] start EXTRA='-Dcassandra.disk_usage.monitor_interval_ms=1000'
+  started pid 1098415 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r5b1c648b405b4f5d9907041d0a7af4ba.scope
+  superuser ready after 7 s
++ [1796252541386] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -u cassandra -p cassandra -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p3 (k int PRIMARY KEY, v blob) WITH compression={'enabled':'false'}; CREATE ROLE writer WITH LOGIN = true AND PASSWORD = 'writer' AND SUPERUSER = false;"
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+  rc=0
++ [1796252544654] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-du0.txt
+326319	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252544662] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 0 262144 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-writer.csv
+  rc=0
++ [1796252756540] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
+  settle waited 3 s
++ [1796252765943] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-du1.txt
+1092992842	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252765951] grep 'local_data_disk_usage' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-log.txt; wc -l < /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-log.txt; head -3 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-log.txt | cut -c1-300
+0
+  rc=0
++ [1796252773990] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796252774033] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+1.1G	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   25G  33% /mydata
+  rc=0
+== p3 -1 done Wed Dec  2 16:06:14 MST 2026
+=== cluster-all done Wed Dec  2 16:06:14 MST 2026

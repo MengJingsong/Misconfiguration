@@ -1,0 +1,111 @@
+== p2 50 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:30:29 MST 2026 epoch_ms 1796250629841
++ [1796250629843] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796250629862] printf 'sai_sstable_indexes_per_query_warn_threshold: -1\nsai_sstable_indexes_per_query_fail_threshold: %s\n' 50 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796250629868] start EXTRA=''
+  started pid 1079513 after 35 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-rffa11e98ce1f4064b7f2713dd89840dc.scope
++ [1796250664975] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-count-before.txt
+200
+  rc=0
++ [1796250664994] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-du-before.txt
+1549970	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c
+  rc=0
++ [1796250665024] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify' AND table_name='p2';" > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-before.txt; awk '$1 ~ /^[0-9]+$/ {s+=$1; n++} END {print "sum=" s, "rows=" n}' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-before.txt | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saisum-before.txt
+sum=96000 rows=200
+  rc=0
++ [1796250667551] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-heap-before.txt
+ garbage-first heap   total 4194304K, used 81439K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250669053] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.start name=p2 settings=profile filename=/mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50.jfr
+1079513:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 1079513 JFR.dump name=p2 to copy recording data to file.
+  rc=0
++ [1796250670719] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p2q 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-q.txt
+ok=0 fail=1000 rows=None first_error=ReadFailure('Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from /127.0.0.1:7000" info={\'consistency\': \'LOCAL_ONE\', \'required_responses\': 1, \'received_responses\': 0, \'failures\': 1, \'error_code_map\'
+  rc=0
++ [1796250679118] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.stop name=p2
+1079513:
+Stopped recording "p2".
+  rc=0
++ [1796250679828] jfr print --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc.txt
+  rc=0
++ [1796250680760] jfr print --json --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc.json
+  rc=0
++ [1796250681606] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/alloc.py /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc.json 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-alloc-sum.txt
+thread=Native-Transport-Requests-1 first=25901792 last=35157592 delta=9255800
+thread=Native-Transport-Requests-11 first=48568 last=253904 delta=205336
+thread=Native-Transport-Requests-14 first=26040 last=1379528 delta=1353488
+thread=Native-Transport-Requests-3 first=136488 last=60876072 delta=60739584
+thread=Native-Transport-Requests-4 first=138832 last=172432 delta=33600
+thread=Native-Transport-Requests-5 first=146256 last=177376 delta=31120
+thread=Native-Transport-Requests-6 first=822608 last=956936 delta=134328
+thread=Native-Transport-Requests-7 first=163512 last=190632 delta=27120
+thread=Native-Transport-Requests-8 first=267128 last=393976 delta=126848
+thread=Native-Transport-Requests-9 first=165360 last=191792 delta=26432
+thread=ReadStage-10 first=132736 last=152120 delta=19384
+thread=ReadStage-12 first=319072 last=345688 delta=26616
+thread=ReadStage-13 first=1374016 last=1397168 delta=23152
+thread=ReadStage-15 first=241472 last=465736 delta=224264
+thread=ReadStage-16 first=20736 last=51648 delta=30912
+thread=ReadStage-17 first=0 last=811080 delta=811080 (new)
+thread=ReadStage-18 first=0 last=20344 delta=20344 (new)
+thread=ReadStage-19 first=0 last=41224 delta=41224 (new)
+thread=ReadStage-2 first=579848 last=70492160 delta=69912312
+events=157 batches=[76, 81] threads=82 read_threads_total=143042944 per_query=143043
+  rc=0
++ [1796250681687] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-heap-after.txt
+ garbage-first heap   total 4194304K, used 66980K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250683141] printf 'TRACING ON;\nSELECT k FROM verify.p2 WHERE v = 5;\n' > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/trace.cql; /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/trace.cql > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-trace.txt 2>&1; grep -iE 'too many indexes|max allowed|rows\)' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-trace.txt | cut -c1-300
+  rc=0
++ [1796250685070] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool compact verify p2
+  rc=0
++ [1796250693023] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-count-compacted.txt
+191
+  rc=0
++ [1796250693046] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-du-compacted.txt
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Summary.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Summary.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Filter.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Index.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Digest.crc32': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-TOC.txt': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-Data.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-3-big-Index.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Filter.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-CompressionInfo.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-189-big-TOC.txt': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-124-big-Digest.crc32': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-Data.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-3-big-Statistics.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-132-big-Index.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-3-big-Filter.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-132-big-Summary.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-132-big-Digest.crc32': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-CompressionInfo.db': No such file or directory
+du: cannot access '/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c/nb-67-big-TOC.txt': No such file or directory
+1574130	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c
+  rc=0
++ [1796250693083] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify' AND table_name='p2';" > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-compacted.txt; awk '$1 ~ /^[0-9]+$/ {s+=$1; n++} END {print "sum=" s, "rows=" n}' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saiview-compacted.txt | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-saisum-compacted.txt
+sum=4575 rows=1
+  rc=0
++ [1796250695052] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-heap-compacted.txt
+ garbage-first heap   total 4194304K, used 99335K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250696571] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p2q 10 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-50/p2-50-q-compacted.txt
+ok=10 fail=0 rows=200 first_error=None
+  rc=0
++ [1796250708234] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796250708440] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+20M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+  rc=0
+== p2 50 done Wed Dec  2 15:31:48 MST 2026

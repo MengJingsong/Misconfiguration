@@ -1,0 +1,18 @@
+== p2build  host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:09:26 MST 2026 epoch_ms 1796249366859
++ [1796249366861] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796249366964] start EXTRA=''
+  started pid 1056460 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r7a3ed35baed34c028d75ff40fa08541e.scope
++ [1796249427651] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p2 (k int PRIMARY KEY, v int) WITH compaction={'class':'SizeTieredCompactionStrategy','enabled':'false'}; CREATE INDEX p2_v_idx ON verify.p2 (v) USING 'sai';"
+  rc=0
++ [1796250406741] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db'
+200
+  rc=0
++ [1796250414788] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796250414848] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+19M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+  rc=0
+== p2build  done Wed Dec  2 15:26:54 MST 2026

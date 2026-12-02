@@ -1,0 +1,68 @@
+== p2 100 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 15:29:31 MST 2026 epoch_ms 1796250571128
++ [1796250571130] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796250571149] printf 'sai_sstable_indexes_per_query_warn_threshold: -1\nsai_sstable_indexes_per_query_fail_threshold: %s\n' 100 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796250571155] start EXTRA=''
+  started pid 1078354 after 28 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-rfc855ef594d74096b1ed21b5338bdad0.scope
++ [1796250599907] ls /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-*/ | grep -c 'Data.db' | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-count-before.txt
+200
+  rc=0
++ [1796250599926] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-* | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-du-before.txt
+1549970	/mydata/jingsong-cass-s4/o207-r2/n1/data/verify/p2-2f7292b0ee9d11f1a7ab1d9ec9a12f6c
+  rc=0
++ [1796250599957] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -e "SELECT per_column_disk_size FROM system_views.sai_sstable_indexes WHERE keyspace_name='verify' AND table_name='p2';" > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-saiview-before.txt; awk '$1 ~ /^[0-9]+$/ {s+=$1; n++} END {print "sum=" s, "rows=" n}' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-saiview-before.txt | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-saisum-before.txt
+sum=96000 rows=200
+  rc=0
++ [1796250602471] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-heap-before.txt
+ garbage-first heap   total 4194304K, used 81013K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250604052] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.start name=p2 settings=profile filename=/mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100.jfr
+1078354:
+Started recording 1. No limit specified, using maxsize=250MB as default.
+
+Use jcmd 1078354 JFR.dump name=p2 to copy recording data to file.
+  rc=0
++ [1796250605728] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p2q 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-q.txt
+ok=0 fail=1000 rows=None first_error=ReadFailure('Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 failures: UNKNOWN from /127.0.0.1:7000" info={\'consistency\': \'LOCAL_ONE\', \'required_responses\': 1, \'received_responses\': 0, \'failures\': 1, \'error_code_map\'
+  rc=0
++ [1796250614673] jcmd $(cat /mydata/jingsong-cass-s4/o207-r2/n1/pid) JFR.stop name=p2
+1078354:
+Stopped recording "p2".
+  rc=0
++ [1796250615383] jfr print --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc.txt
+  rc=0
++ [1796250616277] jfr print --json --events jdk.ThreadAllocationStatistics /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100.jfr > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc.json
+  rc=0
++ [1796250617174] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/alloc.py /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc.json 1000 | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-alloc-sum.txt
+thread=Native-Transport-Requests-1 first=26034848 last=96383104 delta=70348256
+thread=Native-Transport-Requests-11 first=283360 last=402120 delta=118760
+thread=Native-Transport-Requests-3 first=727488 last=765536 delta=38048
+thread=Native-Transport-Requests-4 first=399480 last=1686792 delta=1287312
+thread=Native-Transport-Requests-5 first=135448 last=158344 delta=22896
+thread=Native-Transport-Requests-6 first=659336 last=786424 delta=127088
+thread=Native-Transport-Requests-8 first=91296 last=243336 delta=152040
+thread=Native-Transport-Requests-9 first=162648 last=196224 delta=33576
+thread=ReadStage-10 first=317424 last=336256 delta=18832
+thread=ReadStage-12 first=0 last=301240 delta=301240 (new)
+thread=ReadStage-13 first=0 last=25936 delta=25936 (new)
+thread=ReadStage-14 first=0 last=34384 delta=34384 (new)
+thread=ReadStage-15 first=0 last=18584 delta=18584 (new)
+thread=ReadStage-16 first=0 last=637096 delta=637096 (new)
+thread=ReadStage-2 first=4441032 last=75022768 delta=70581736
+thread=ReadStage-7 first=147080 last=189912 delta=42832
+events=149 batches=[71, 78] threads=79 read_threads_total=143788616 per_query=143789
+  rc=0
++ [1796250617254] heap | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-heap-after.txt
+ garbage-first heap   total 4194304K, used 82814K [0x0000000700000000, 0x0000000800000000)
+  rc=0
++ [1796250618698] printf 'TRACING ON;\nSELECT k FROM verify.p2 WHERE v = 5;\n' > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/trace.cql; /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -f /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/trace.cql > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-trace.txt 2>&1; grep -iE 'too many indexes|max allowed|rows\)' /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p2-100/p2-100-trace.txt | cut -c1-300
+  rc=0
++ [1796250629640] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796250629782] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+29M	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   11G   26G  30% /mydata
+  rc=0
+== p2 100 done Wed Dec  2 15:30:29 MST 2026

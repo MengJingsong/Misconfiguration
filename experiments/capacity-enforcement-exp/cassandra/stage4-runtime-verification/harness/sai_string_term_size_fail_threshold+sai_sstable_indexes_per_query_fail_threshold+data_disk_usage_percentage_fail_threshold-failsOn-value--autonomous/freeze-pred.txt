@@ -1,0 +1,174 @@
+**B2f. Predictions.**
+
+- P1:
+  - fail 8KiB, S 65536: `memtableIndexBytes` < 256 KiB, `probeHits` = 0, `saiDiskBytes` < 1 MiB.
+  - fail 1MiB, S 65536: `memtableIndexBytes` ≥ 12.5 MiB (13,107,200), `probeHits` = 1, `saiDiskBytes` ≥ 10 MiB.
+  - S 4096: indexed in both settings. `memtableIndexBytes` ≥ 800 KiB and `probeHits` = 1, equal within ±10% across the
+    two fail values.
+  - After compaction at 8KiB: `saiDiskBytes` < 1 MiB and `probeHits` = 0.
+  - `baseLiveDiskBytes` for S 65536 is the same within ±10% at both fail values (the base data is not capped).
+  - `P1-client` outcome = `GuardrailViolatedException`.
+- P2:
+  - `viewIndexes` = 8, 32, 128.
+  - fail -1: `rows` = N and outcome ok at every N.
+  - fail 16: N = 8 is ok. N = 32 and 128 give `QueryReferencingTooManyIndexesException` with a message containing
+    `(32)` or `(128)` and `max allowed is 16`.
+  - `baseLiveDiskBytes` and `saiDiskBytes` grow with N and are printed once per N, the same for both fail values.
+  - `medianAllocBytes` at fail -1 grows roughly linearly with N, with a slope of at most 64 KiB per referenced index
+    (≤ 8 MiB at N = 128). At fail 16 and N ≥ 32 it is no larger than at fail -1.
+- P3, with baseline B0 = the first round's `dataDirRawBytes` minus about 4 MiB:
+  - user/50: state goes SPACIOUS → STUFFED (above 204.8 MiB) → FULL (above 256 MiB). The round after FULL has
+    `rejected` = 1000 and `err` = `GuardrailViolatedException`, and the loop stops. The final `dataDirRawBytes` is at
+    most 256 MiB + 4 MiB plus one round of flush overhead (< 2 MiB).
+  - super/50: FULL is reached, but `accepted` = 1000 in every round. `dataDirRawBytes` reaches B0 + about 400 MiB, past
+    the 256 MiB limit.
+  - user/-1: state `NOT_AVAILABLE` and no rejections across 100 rounds.
+  - user-lwt/50: FULL is reached and `accepted` = 1000 in every round (the LWT bypass).
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A2, S4-A3).** Predictions for the added values and the after-query disk reading are in B5 (stated before any run). See B5.
+
+**B2g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| P1: 65 KiB terms give ~0 index bytes and 0 hits at 8KiB, but ≥ 12.5 MiB and 1 hit at 1MiB | P1 claim confirmed: index bytes follow the threshold |
+| P1: index bytes ≥ 12.5 MiB at 8KiB | P1 claim wrong: line 823 does not stop oversize terms reaching the trie |
+| P1: compaction at 8KiB keeps ≥ 10 MiB SAI disk | the SSTable-writer path does not enforce it; P1 is only partly true (memtable only) |
+| P1: the 4 KiB control differs between the fail values | an effect other than the threshold; P1 not confirmed |
+| P2: disk and SAI bytes the same for -1 and 16 at every N, only the query outcome changes, and per-index allocation ≤ 64 KiB | P2 negative confirmed: usage flat while the positive control (N) moves it |
+| P2: disk or SAI bytes differ between -1 and 16 | usage follows the knob: P2 negative refuted |
+| P2: per-query allocation slope > 1 MiB per referenced index | the transient cost is memory-significant: P2 negative refuted for heap |
+| P2: N = 32 at fail 16 is not rejected (limit never reached), or disk does not grow with N (control did not move) | not confirmed |
+| P3: user/50 stops at ≈256 MiB while super/50 and user-lwt/50 run past it, and user/-1 never rejects | P3 confirmed, including the bypasses |
+| P3: user/50 still accepting after state = FULL | P3 claim wrong |
+| P3: FULL first reported at a used value off by more than 1% of 512 MiB from 256 MiB | the formula traced in A2 is wrong |
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A4).** Verdict labels for the rows above are in B5. See B5.
+
+**B2h. Controls.**
+**B3f. Predictions.**
+
+- P1:
+  - `FAIL=8KiB`:
+    - `MemtableIndexBytes`(p1big) < 1 MiB and (p1small) ≥ 3.9 MiB.
+    - probe count 0 for p1big and 1 for p1small.
+    - after flush, p1big SAI disk < 1 MiB and p1small ≥ 3 MiB.
+    - the log count is ≥ 1.
+  - `FAIL=1MiB`:
+    - `MemtableIndexBytes`(p1big) ≥ 62.5 MiB (65,536,000), and p1big probe count 1.
+    - p1big SAI disk ≥ 50 MiB.
+    - (heap1 − heap0) in this run is at least 50 MiB more than (heap1 − heap0) in the 8KiB run.
+    - p1small is the same as in the 8KiB run within ±10%, and so is "Space used (live)" of p1big.
+  - The compaction step at 8KiB brings p1big SAI disk to < 1 MiB and the probe count to 0.
+- P2:
+  - N = 200 in both runs, and the table `du` and SAI disk are identical within ±2%.
+  - Heap after GC is within ±5% (or ±20 MiB) between the runs.
+  - `FAIL=-1`: ok = 1000 with rows = 200.
+  - `FAIL=50`: ok = 0, and the error or trace contains `too many indexes (200) but max allowed is 50`.
+  - Read-thread allocation per query: `FAIL=50` ≤ `FAIL=-1`, and `FAIL=-1` ≤ 200 × 64 KiB = 12.5 MiB per query.
+  - After the compaction control: N = 1, the SAI disk and file count drop, and queries succeed under `FAIL=50`.
+- P3:
+  - `FAIL=50`:
+    - The writer CSV shows accepted = 2000 per chunk until the estimated used (du plus memtable) reaches about
+      512 MiB. After that, rejected = 2000 with the error `Write request failed because disk usage exceeds failure threshold`.
+    - `du1` lies in [496, 560] MiB: the limit plus at most one 1 s monitor window and one chunk in flight.
+    - The log shows `exceeds failure threshold of 50`.
+    - Controls: the super and LWT CSVs show all accepted, `du2` ≥ `du1` + 280 MiB, and the writer-after CSV is all
+      rejected.
+  - `FAIL=70`: `du1` lies in [700, 765] MiB.
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A2).** Predictions for the added runs are in B5 (stated before any run). See B5.
+
+**B3g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| P1: at 8KiB, ~0 SAI heap or disk for 64 KiB terms; at 1MiB, ≥ 62.5 MiB and ≥ 50 MiB more heap | P1 confirmed on the real node |
+| P1: at 8KiB, ≥ 62.5 MiB `MemtableIndexBytes` or a heap delta matching the 1MiB run | P1 wrong |
+| P1: the p1small control or base-table size differs between runs | a confound; not confirmed |
+| P2: disk and heap after GC equal across -1 and 50, queries fail only at 50, and the compaction control moves disk and SAI size | P2 negative confirmed: usage flat while the positive control moves |
+| P2: disk, SAI or retained heap differ by more than the stated margins between -1 and 50 | usage follows the knob: P2 negative refuted |
+| P2: per-query allocation at -1 > 200 MiB, or `FAIL=50` saves > 1 MiB per index | the transient cost is memory-significant: refuted for heap |
+| P2: queries succeed at `FAIL=50` (limit never reached), or compaction does not change N (control did not move) | not confirmed |
+| P3: writer rejected near 50% / 70% of 1 GiB, `du` plateaus in the predicted bands, super and LWT exceed it | P3 confirmed, bypasses confirmed |
+| P3: writer keeps being accepted beyond 560 MiB (50) or 765 MiB (70) | P3 wrong |
+| P3: plateau moves from 50 to 70 by about 205 MiB | usage follows the knob |
+| P3: LWT rows rejected | the LWT bypass in A3 is wrong; P3 holds more broadly |
+
+
+> **Amendment 2026-12-02 (stage-4 audit, before any run; S4-A4).** Verdict labels for the rows above are in B5. See B5.
+
+**B3h. Controls.**
+### B5. Stage-4 amendments (2026-12-02, design audit before any run; Jingsong, AI session, node `ms0625`)
+
+None of these changes B1. S4-A2 adds knob values with their predictions; S4-A3 fixes a measurement that could not show
+B2g row 6; S4-A4 adds verdict labels. All were made for reasons that do not depend on any reading (no reading existed).
+
+- **S4-A1 — environment and runbook** (no change to claims, predictions or readings).
+  - (a) Node `ms0625` (Utah m400, aarch64, 8 cores, 62 GiB). `W=/mydata/jingsong-cass-s4/o207-r2`,
+    `SRC=$W/cassandra`: a `cp -a` of the pre-built `/mydata/s4/cassandra-base` with the repository's
+    `systems/cassandra/source/` rsynced over it (`src`, `test`, `conf` md5-checked equal to the repository, 5597 files),
+    then `ant -Dno-checkstyle=true build-test` instead of `ant clean jar build-test` (`clean` would drop the pre-built
+    dependency jars; the source is identical, and the test class is compiled by `testsome`).
+  - (b) B2e step 2: at this tag the JUnit XML may carry no `<system-out>` (seen on order 208), so the `VERIFY,` lines are
+    taken from the `ant testsome` log (`[junit]` prefix stripped, a line split across log lines re-joined), and from the
+    XML if present. Each method's ant log is kept. `testsome` gets `-Dtest.timeout=3600000` (the default 480 s is short for P3's five variants
+    on an m400; added 2026-12-02 before any run).
+  - (c) B3a/B3e: `RUN=$W/n1`. `start` adds `ulimit -n 100000`, runs `bin/cassandra -f` under
+    `systemd-run --user --scope -p MemorySwapMax=0` (swap is on at the node), waits for `UN` **and**
+    `nodetool statusbinary` = `running`, fails at once if the daemon dies, and gives up after 300 s. `stop` waits 120 s,
+    then `kill -9`. Before each `fresh`, the previous run's `system.log` and `debug.log` are copied out. P3 step 1's
+    `sleep 15` becomes a wait until `cqlsh -u cassandra -p cassandra` answers (180 s limit). P3 step 5's
+    `compactionstats` wait gets a 600 s limit (on time-out the `du` is taken anyway and the time-out recorded). P1 step 6
+    puts the probe statement into a file and uses `cqlsh -f`. `load.py` connects with `idle_heartbeat_interval=0`
+    (bundled driver pitfall). P2 step 4: `jfr` of the JDK; a thread's allocation is its last value minus its first, with 0
+    as the first value of a thread first seen after the recording's first sample (`ThreadAllocationStatistics` has period
+    `everyChunk` in `profile.jfc`). All steps run from the logged script `cluster.sh`.
+- **S4-A2 — a third knob value per place** (group A: at least three values including the default).
+  - Unit P1: `fail` ∈ {`8KiB`, `64KiB`, `1MiB`} (the loop in `p1TermSize`). Prediction for `64KiB`, from `value > threshold`
+    (`MaxThreshold.java:50-60`): a 65,536-byte term is not above 65,536, so it is indexed as at `1MiB`:
+    `memtableIndexBytes` ≥ 13,107,200, `probeHits` = 1, `saiDiskBytes` ≥ 10 MiB; S 4096 as at the other values (±10 %).
+  - Cluster P1: `FAIL` ∈ {`8KiB`, `64KiB`, `1MiB`}. `64KiB` is predicted as `1MiB`: `MemtableIndexBytes`(p1big)
+    ≥ 65,536,000, probe 1, p1big SAI disk ≥ 50 MiB, heap delta ≥ 8KiB's + 50 MiB, p1small and p1big "Space used (live)"
+    as the 8KiB run ±10 %. The compaction step stays in the `1MiB` run only.
+  - Unit P2: `fail` ∈ {`-1`, `16`, `64`}. At `64`: N = 8 and 32 ok with `rows` = N; N = 128 gives
+    `QueryReferencingTooManyIndexesException` with `(128)` and `max allowed is 64`; `medianAllocBytes` at N = 128 no larger
+    than at `-1`.
+  - Cluster P2: `FAIL` ∈ {`-1`, `100`, `50`}, in that order (the compaction control stays in the last, `FAIL=50`, run).
+    At `100`: ok = 0, error or trace contains `too many indexes (200) but max allowed is 100`; table `du`, SAI disk and heap
+    as in the other runs within B3f's margins; allocation per query ≤ `FAIL=-1`'s.
+  - Unit P3: a fifth variant `{ "user", 70 }` (after `user/-1`, before `user-lwt/50`). Prediction: SPACIOUS → STUFFED (above
+    204.8 MiB) → FULL (above 358.4 MiB); the round after FULL has `rejected` = 1000 with `GuardrailViolatedException`;
+    final `dataDirRawBytes` ≤ 358.4 + 4 + 2 MiB.
+  - Cluster P3: a third run `FAIL=-1` (warn also `-1`; no controls). Prediction: every chunk accepted (rejected = 0) up to
+    262,144 rows, `du1` ≥ 1000 MiB, no `exceeds failure threshold` log line.
+- **S4-A3 — P2 unit measurement.** The filed `p2IndexesPerQuery` reads `liveDiskSpaceUsed` and `diskUsage()` once per N,
+  before the knob is set, so B2g row 6 ("disk or SAI bytes differ between -1 and 16") could never be observed. After each
+  fail value's 70 queries the test also prints `liveDiskAfter` and `saiDiskAfter`. Prediction: equal to that N's
+  `baseLiveDiskBytes` and `saiDiskBytes` (no write happens in between).
+- **S4-A4 — verdict labels and decision rules** (B2g/B3g are readings; the labels map them).
+  - P1 (claim: caps). Unit: B2g row 1 with the compaction row at < 1 MiB and 0 hits = **Confirmed — caps**; row 2 =
+    **Refuted — does not cap**; row 3 = **Partly — caps only on some paths (bypass)**; row 4 = **Not confirmed —
+    undetermined**. A `64KiB` reading that skips the 65,536-byte term is a mechanism deviation (the comparison is `>=`),
+    recorded, and does not change the cap label. Cluster: B3g row 1 (with the `64KiB` run indexed or not as just said) =
+    **Confirmed — caps**; row 2 = **Refuted — does not cap**; row 3 = **Not confirmed**; the compaction step keeping
+    ≥ 50 MiB SAI disk = **Partly — caps only on some paths (bypass)**.
+  - P2 (claim: does not cap). Unit: B2g row 5 (disk and SAI bytes equal across `-1`/`16`/`64` at every N, before and after
+    the queries, rejections exactly where N > fail) = **Confirmed — does not cap**; rows 6 or 7 = **Refuted — caps**;
+    row 8 = **Not confirmed — undetermined**. "Equal" is exact; up to ±1 % is accepted if a background write is shown. An
+    allocation slope between 64 KiB and 1 MiB per index misses B2f but is no refutation row: recorded as a prediction miss,
+    label unchanged. Cluster: B3g row 4 = **Confirmed — does not cap**; rows 5 or 6 = **Refuted — caps**; row 7 = **Not
+    confirmed**.
+  - P3 (claim: caps for ordinary users, with the bypasses). Unit: B2g row 9 = **Confirmed — caps only on some paths
+    (bypass)**; row 10 = **Refuted — does not cap**; user/50 never reaching FULL = **Not confirmed**; row 11 (FULL off by
+    more than 1 %) is a formula deviation, recorded beside the cap label; LWT rejected = **Confirmed — caps** (the LWT bypass
+    is wrong, recorded). Cluster: decided on the writer CSV: the last chunk with accepted > 0 has `du` ≤ 560 MiB (`50`) /
+    ≤ 765 MiB (`70`), and rejections follow with the B3f error = **Confirmed — caps only on some paths (bypass)** (bypass
+    part from the super and LWT controls); a `du1` outside its band with that holding is a prediction miss, recorded; B3g
+    row 2 = **Refuted — does not cap**; no rejection at `50` or `70` = **Not confirmed**.
+  - Each place gets its own outcome class (README "Outcome class"); P1 and P3 estimates are `positive`, P2 `negative`.
+
+## C. Sources read

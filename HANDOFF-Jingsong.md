@@ -1059,3 +1059,16 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
 - **236 (in progress):** unit tier Confirmed — does not cap (the overlap trigger counts sstables, ignores bytes; cross-level
   quirk real). Cluster attempt 1 stopped after arm `ks_t4`; the cluster tier is being rerun from the start on `ms0617` at
   the frozen version `cf9cfd03…`. **Your call:** whether 236–239 keep a full cluster tier (≈ 2 h per case on an m400).
+| 207 | `sai_string_term_size_fail_threshold+sai_sstable_indexes_per_query_fail_threshold+data_disk_usage_percentage_fail_threshold-failsOn-value` | `ms0625` (rerun 2026-12-02) | P1 Confirmed — caps · P2 Confirmed — does not cap · P3 Confirmed — bypass | same | true positive (per place: P1 TP, P2 TN, P3 TP) |
+
+- **207:** P1 (string term size) caps: 64 KiB terms not indexed at 8 KiB, 75 MB memtable index at 64 KiB. P2 (indexes
+  per query) does not cap: disk, SAI size and post-GC heap identical across thresholds; it saves only ≈ 24–35 KB of
+  transient allocation per referenced index; rejections reach the client as `ReadFailure UNKNOWN`. P3 (disk usage
+  percentage) caps ordinary users (257/360 MiB unit, 515/721 MiB cluster at 50/70) but superuser and LWT writes pass while
+  FULL; brief early FULL during flushes (likely a flushing memtable counted twice; inferred). **Your call:** one outcome
+  per case (filed true positive, P2's true negative noted in the cell) or a per-place split; and whether P3's bypass needs a
+  run 2. Runbook notes for everyone: 5.0 prints `pending tasks     0` as a table; "Space used (live)" includes SAI files.
+  Stage 5: 2 + 4 (SAI memtable trie chunks charged by bytes used, not allocated — ≈ 2×; per-query SAI iterators over every
+  referenced sstable index with the threshold off by default; NoSpamLogger map keyed by messages that contain the partition
+  key — one entry per oversize row, never removed, at defaults; SAI mmapped files vs `vm.max_map_count`). Candidates
+  `OC-713`–`OC-718`.

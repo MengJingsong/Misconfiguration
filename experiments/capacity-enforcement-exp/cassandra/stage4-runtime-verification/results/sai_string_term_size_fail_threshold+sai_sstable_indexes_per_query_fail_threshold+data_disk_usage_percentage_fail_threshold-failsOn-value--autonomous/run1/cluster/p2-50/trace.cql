@@ -1,0 +1,2 @@
+TRACING ON;
+SELECT k FROM verify.p2 WHERE v = 5;

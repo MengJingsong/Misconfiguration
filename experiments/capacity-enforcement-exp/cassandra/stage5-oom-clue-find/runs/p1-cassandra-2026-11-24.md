@@ -1570,3 +1570,63 @@ Full agent output: stage-5 guided draft of order 205 (stage 4/5 run of 2026-12-0
 Fixed 1024 MiB default (StorageAttachedIndexOptions.java:26,35), validated only <= 32768 MiB (41), not scaled to the heap; soft: the limiter is a counter (NamedMemoryLimiter.java:53-62), and only the builder that is adding flushes, once global > limit and that builder >= limit/active (SegmentBuilder.java:149,211-214); held can reach ~2x counted (trie chunk doubling). With default heap = RAM/2 and memtable_heap_space = heap/4: 4 GB host, 1 GiB (to ~2 GiB held) SAI + 0.5 GiB memtables of a 2 GiB heap; 8 GB host, 1-2 GiB + 1 GiB of 4 GiB. Trigger: an index build or compaction whose index exceeds 1 GiB (~1M rows of 1 KiB distinct terms) under write load.
 
 Full agent output: stage-5 guided draft of order 205 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-713
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_sstable_indexes_per_query_fail_threshold+data_disk_usage_percentage_fail_threshold-failsOn-value--autonomous` (order 207) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** SAI memtable InMemoryTrie buffers (per memtable, per SAI index)
+
+TrieMemoryIndex.add charges the memtable only the delta of InMemoryTrie.sizeOnHeap(), which counts used bytes (allocatedPos), while allocateBlock allocates doubling chunks (256 B << leadBit, up to 1 GiB); the uncharged tail of the last chunk is up to the used size, outside memtable_heap_space (default heap/4); the SAI trie never checks reachedAllocatedSizeThreshold; per-term cap only, each analyzer token indexed. Rough size: up to ~2 GiB uncharged with an 8 GiB heap and 2 GiB memtable budget (memtables ~heap/2); stage 4: 186.7 MiB extra heap vs 71.5 MiB charged for 1000 x 64 KiB terms. TrieMemoryIndex.java:94-128,218-240; InMemoryTrie.java:140-158,969-981; StorageAttachedIndex.java:1002-1007; DatabaseDescriptor.java:586-587
+
+Full agent output: stage-5 autonomous draft of order 207 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-714
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_sstable_indexes_per_query_fail_threshold+data_disk_usage_percentage_fail_threshold-failsOn-value--autonomous` (order 207) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** SAI per-query search iterators over referenced SSTable indexes/segments (QueryController.getIndexQueryResults)
+
+sai_sstable_indexes_per_query_fail_threshold defaults to -1 (off; warn 32 only warns); one IndexSearchResultIterator sub-iterator per referenced SSTable index and per segment (posting readers, IndexInputs, per-SSTable primary key map; numeric range: PriorityQueue sized numLeaves plus PostingsReader per hit node), all built before iteration and held until close; SSTable count unbounded; guardrail uses max over expressions, not sum. Rough size: stage 4 measured ~24-35 KB per referenced index per query; concurrent_reads 32 x 2,000 SSTables x 35 KB ~ 2.2 GB, ~7,500 SSTables reach an 8 GiB heap. QueryController.java:253-346; IndexSearchResultIterator.java:71-110; V1SSTableIndex.java:161-171; IndexSegmentSearcher.java:106-117; BlockBalancedTreeReader.java:137-148,300-341; Config.java:939-940
+
+Full agent output: stage-5 autonomous draft of order 207 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-715
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_sstable_indexes_per_query_fail_threshold+data_disk_usage_percentage_fail_threshold-failsOn-value--autonomous` (order 207) · **Agent:** guided · **Patterns:** ['CP-14', 'CP-12', 'CP-6']
+
+**Summary:** NoSpamLogger statement map (NoSpamLogger.lastMessage, static) filled by SAI TERM_OVERSIZE_MESSAGE
+
+StorageAttachedIndex.java:823-829 pre-formats the oversize-term warning with the partition key in hex, so every oversize row on a new key adds a NoSpamLogStatement + String that is never removed (NoSpamLogger.java:212,275-285). Reached at defaults (8KiB fail, AllowAllAuthenticator skips the client guard) on memtable insert, compaction and SAI index build. Stage 4 saw 1000 log lines for 1000 rows. ~250-300 B + 2 B per key byte per row: 10M oversize rows ~2.5-3 GB; 64 KiB keys ~128 KiB per row. Same map also gets one entry per distinct (column, size) from the client-path guardrail message (Guardrail.java:110,130).
+
+Full agent output: stage-5 guided draft of order 207 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-716
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_sstable_indexes_per_query_fail_threshold+data_disk_usage_percentage_fail_threshold-failsOn-value--autonomous` (order 207) · **Agent:** guided · **Patterns:** ['CP-1', 'CP-8', 'CP-7']
+
+**Summary:** SAI memtable index InMemoryTrie buffers (TrieMemoryIndex per memtable x per index)
+
+Memtable pool charged allocatedPos (InMemoryTrie.java:975-980 via StorageAttachedIndex.java:1002-1007), but buffers grow by doubling chunks 256<<k (InMemoryTrie.java:144-158), so up to ~2x held, plus G1 humongous rounding. Measured 186.7 MiB retained vs 71.5 MiB counted. SAI-heavy memtables can hold ~1/2 heap or more inside a 1/4-heap memtable_heap_space. Off-heap allocation types: direct buffers charged to the on-heap pool.
+
+Full agent output: stage-5 guided draft of order 207 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-717
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_sstable_indexes_per_query_fail_threshold+data_disk_usage_percentage_fail_threshold-failsOn-value--autonomous` (order 207) · **Agent:** guided · **Patterns:** ['CP-7', 'CP-2', 'CP-8']
+
+**Summary:** Per-query SAI search iterators over all referenced SSTable indexes (QueryController.getIndexQueryResults)
+
+One iterator per SSTable index per expression, all held until the query ends (QueryController.java:253-312, IndexSearchResultIterator.java:71-110). sai_sstable_indexes_per_query_fail_threshold is -1 (off), and when set it caps the max, not the sum, over expressions. Measured 7.07 MB allocated per query at 200 indexes (~35 KB/index). At 2000 indexes ~70 MB/query x 32 concurrent_reads ~2.2 GB in flight; the live share is not measured.
+
+Full agent output: stage-5 guided draft of order 207 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-718
+
+**Case file:** `sai_string_term_size_fail_threshold+sai_sstable_indexes_per_query_fail_threshold+data_disk_usage_percentage_fail_threshold-failsOn-value--autonomous` (order 207) · **Agent:** guided · **Patterns:** ['CP-9', 'CP-7', 'CP-15']
+
+**Summary:** SAI mmapped FileHandles per SSTable (primary-key map components + 2 per indexed column)
+
+4 (skinny) / 7 (wide) per-SSTable plus 2 per index, mmapped for the SSTable's life (SkinnyPrimaryKeyMap.java:79-82, WidePrimaryKeyMap.java:74-76, PerColumnIndexFiles.java:46-53, IndexDescriptor.java:274,296). No SSTable-count cap, and StartupChecks only warns on vm.max_map_count < 1048575. With the Linux default 65530 and a wide table with 5 SAI indexes, ~3000 SSTables exhaust the map count, after which mmap and native thread creation fail with OOM. Weaker: needs the OS default and a high SSTable count.
+
+Full agent output: stage-5 guided draft of order 207 (stage 4/5 run of 2026-12-02, filed 2026-12-02).

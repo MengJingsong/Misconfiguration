@@ -1,0 +1,36 @@
+== p3 -1 host node0.jason92-326377.misconfiguration-pg0.utah.cloudlab.us aarch64 Wed Dec  2 16:01:13 MST 2026 epoch_ms 1796252473480
++ [1796252473482] ss -ltn | grep -E ':(7000|7199|9042)\b'
+  rc=1
++ [1796252473854] printf 'authenticator: PasswordAuthenticator\ndata_disk_usage_max_disk_size: 1GiB\ndata_disk_usage_percentage_warn_threshold: %s\ndata_disk_usage_percentage_fail_threshold: %s\n' -1 -1 >> /mydata/jingsong-cass-s4/o207-r2/n1/conf/cassandra.yaml
+  rc=0
++ [1796252473859] start EXTRA='-Dcassandra.disk_usage.monitor_interval_ms=1000'
+  started pid 1098415 after 61 s
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r5b1c648b405b4f5d9907041d0a7af4ba.scope
+  superuser ready after 7 s
++ [1796252541386] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/cqlsh 127.0.0.1 -u cassandra -p cassandra -e "CREATE KEYSPACE verify WITH replication={'class':'SimpleStrategy','replication_factor':1}; CREATE TABLE verify.p3 (k int PRIMARY KEY, v blob) WITH compression={'enabled':'false'}; CREATE ROLE writer WITH LOGIN = true AND PASSWORD = 'writer' AND SUPERUSER = false;"
+
+Warning: Using a password on the command line interface can be insecure.
+Recommendation: use the credentials file to securely provide the password.
+
+  rc=0
++ [1796252544654] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-du0.txt
+326319	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252544662] python3 -I /mydata/jingsong-cass-s4/o207-r2/harness/load.py p3 writer writer 0 262144 0 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-writer.csv
+  rc=0
++ [1796252756540] /mydata/jingsong-cass-s4/o207-r2/cassandra/bin/nodetool flush verify
+  rc=0
+  settle waited 3 s
++ [1796252765943] du -sb /mydata/jingsong-cass-s4/o207-r2/n1/data | tee /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-du1.txt
+1092992842	/mydata/jingsong-cass-s4/o207-r2/n1/data
+  rc=0
++ [1796252765951] grep 'local_data_disk_usage' /mydata/jingsong-cass-s4/o207-r2/n1/logs/system.log > /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-log.txt; wc -l < /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-log.txt; head -3 /mydata/jingsong-cass-s4/o207-r2/run1/cluster/p3--1/p3--1-log.txt | cut -c1-300
+0
+  rc=0
++ [1796252773990] ps -eo pid,cmd | awk '/[C]assandraDaemon/ {print substr($0,1,120)}'
+  rc=0
++ [1796252774033] du -sh /mydata/jingsong-cass-s4/o207-r2/n1 2>/dev/null; df -h /mydata | tail -1
+1.1G	/mydata/jingsong-cass-s4/o207-r2/n1
+/dev/mapper/emulab-node0--bs   39G   12G   25G  33% /mydata
+  rc=0
+== p3 -1 done Wed Dec  2 16:06:14 MST 2026
