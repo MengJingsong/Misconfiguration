@@ -113,6 +113,7 @@ The capacity set at the target line is the dimension count `D` of the **driver-s
 - Build with `ant -Dno-checkstyle=true jar build-test`. The first run resolves dependencies from Maven Central.
 - Test source: `test/unit/org/apache/cassandra/db/guardrails/VectorDimsUdfBypassTest.java`, in the copy, contents below. It extends the in-tree `GuardrailTester`, which starts an in-JVM node with `PasswordAuthenticator` and an ordinary user `guardrail_user` (`GuardrailTester.java:113-150`). The test `conf/cassandra.yaml` already has `user_defined_functions_enabled: true` (`test/conf/cassandra.yaml:46`).
 - JVM options: the `testsome` default `maxmemory="1024m"` (`build.xml:1153`). No change is needed.
+- **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** on the stage-4 node, `$WORK=/mydata/jingsong-cass-s4/o219-r2/unit`, and the tree is a `cp -a` of the pre-built `/mydata/s4/cassandra-base` (repo `systems/cassandra/source/`, `ant build-test` already done) instead of the rsync + build above; `ant testsome` compiles the new test. No source file is patched. Ant (and so the forked JUnit JVM) runs under `systemd-run --user --scope -p MemorySwapMax=0` so the measured JVM cannot swap. The test file adds one instrument check before the loop (no effect on the predictions): `long k0 = alloc(); byte[] kb = new byte[4_000_000]; long kd = alloc() - k0; System.out.printf("KNOWN new byte[4000000] alloc=%d len=%d%n", kd, kb.length);` — expected `alloc` 4,000,016 ± 64.
 
 ```java
 package org.apache.cassandra.db.guardrails;
@@ -147,7 +148,7 @@ public class VectorDimsUdfBypassTest extends GuardrailTester
     {
         execute(systemClientState, "CREATE TABLE IF NOT EXISTS " + keyspace() + ".base (k int PRIMARY KEY)");
         execute(systemClientState, "INSERT INTO " + keyspace() + ".base (k) VALUES (0)");
-        int[][] settings = { { 8, 16 }, { -1, -1 } };   // {warn, fail}
+        int[][] settings = { { 8, 16 }, { 500, 1000 }, { -1, -1 } };   // {warn, fail}; {500, 1000} added by the 2026-12-02 amendment (B2b)
         for (int[] s : settings)
         {
             Guardrails.instance.setVectorDimensionsThreshold(s[0], s[1]);
@@ -220,6 +221,7 @@ public class VectorDimsUdfBypassTest extends GuardrailTester
 - **Guardrail setting**, set with `Guardrails.instance.setVectorDimensionsThreshold(warn, fail)` (the JMX setter, `Guardrails.java:1150-1153`):
   - `(8, 16)`: a small, binding limit.
   - `(-1, -1)`: the default, disabled. This is the "knob moved" comparison.
+  - **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** `(500, 1000)` (tag `f1000`): an intermediate binding limit, so the knob takes three values including the default (audit group A). Order in the test: `f16`, `f1000`, `off`.
 - **D** ∈ {16, 17, 1,000, 1,000,000, 50,000,000}:
   - 16 is at the limit and allowed.
   - 17 is just over it.
@@ -253,6 +255,8 @@ public class VectorDimsUdfBypassTest extends GuardrailTester
    ```bash
    grep -h RESULT build/test/output/TEST-org.apache.cassandra.db.guardrails.VectorDimsUdfBypassTest*.xml | sed 's/^.*RESULT/RESULT/' > $WORK/unit-results.txt
    ```
+   **Amendment 2026-12-02 (runbook defect found in run 1, o219-r2; §B2f/B2g unchanged):** in this build the forked test JVM sends `System.out` through a logger (`SubstituteLogger.java:222`), which writes each `printf` fragment as its own log line, so the `grep` above returns nothing. Collect instead with
+   `grep 'SubstituteLogger.java:222 - ' $WORK/unit.log | sed 's/^.*SubstituteLogger.java:222 - //' | tr -d '\n' | sed -e 's/RESULT/\nRESULT/g' -e 's/KNOWN/\nKNOWN/g' | grep -E '^(RESULT|KNOWN)' > $WORK/unit-results.txt`. The unit tier restarts from its beginning.
 4. Run `pgrep -f VectorDimsUdfBypassTest` and confirm it prints nothing (the forked JUnit JVM has exited).
 
 **B2f. Predictions** (identical for `th=f16` and `th=off` unless a row says otherwise)
@@ -270,6 +274,7 @@ The relation the claim needs:
 - `serEmpty ≈ 4·D` (the slope between D = 1,000,000 and D = 50,000,000 is 4.0 ± 0.01 B per dimension), under both settings.
 - `udf=created` for every D under `f16`.
 - `table=REJECTED` for every D > 16 under `f16`.
+- **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** under `f1000` every column equals the `f16` and `off` rows except `table`, which is `created` for D = 16, 17 and 1,000 and **REJECTED** for D = 1,000,000 and 50,000,000; `udf=created` for every D.
 
 **B2g. Readings**
 
@@ -277,6 +282,8 @@ The relation the claim needs:
 |---|---|
 | `udf=created`, `dims@36 = D`, `serEmpty ≈ 4·D` for D ≫ 16 under `f16`, and the `f16` numbers equal the `off` numbers | Usage flat across the knob and following D. **Claim confirmed** (negative estimate holds). |
 | `table=REJECTED` for D > 16 under `f16`, `created` under `off` | Positive control moved: the guardrail is live and binds for this user on its own path. |
+| **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** under `f1000`, `table=created` for D ≤ 1,000 and `REJECTED` for D ≥ 1,000,000, while `udf=created` and the codec numbers equal those of `f16` and `off` | Positive control follows the knob's value (three values), the UDF side does not. Supports **Claim confirmed** together with the first row. |
+| **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** under `f1000`, the `table` outcome does not follow the threshold (e.g. REJECTED for D = 1,000) | The guardrail does not behave as traced on its own path. **Not confirmed**. |
 | `udf=REJECTED` (GuardrailViolatedException) for D > 16 under `f16` | The guardrail does govern UDF types. **Claim refuted** (usage follows the constraint). |
 | `serEmpty` or `udfRetLen` under `f16` capped at about 4·16 for large D (e.g. D clamped) | Usage follows the constraint. **Claim refuted**. |
 | `table=created` for D > 16 under `f16` | The positive control did not move (the guardrail is not applied, e.g. the user is treated as superuser). **Not confirmed**: fix the user setup and rerun. |
@@ -320,13 +327,14 @@ The relation the claim needs:
   cdc_raw_directory: <RUN>/cdc_raw
   ```
   Replace `<RUN>` with the real path.
-- JVM: start with `MAX_HEAP_SIZE=2G HEAP_NEWSIZE=400M`. G1 is the default (`conf/jvm11-server.options:63`). With a 2 GB heap the G1 region is 1 MB, so any allocation ≥ 512 KB is humongous and goes straight to old-generation regions. The GC log goes to `$CASSANDRA_LOG_DIR/gc.log` (`conf/cassandra-env.sh:81-83`).
+- JVM: start with `MAX_HEAP_SIZE=2G HEAP_NEWSIZE=400M`. **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** `$RUN=/mydata/jingsong-cass-s4/o219-r2/cluster`, and `$RUN/src` is a `cp -a` of the pre-built `/mydata/s4/cassandra-base` (no `ant jar` needed). In `$RUN/src/conf/jvm-server.options` the line `-XX:+PerfDisableSharedMem` is commented out, because that flag stops `jstat` (B3d item 2); `jcmd <pid> GC.heap_info` is taken before and after each D block as a second reading. The node runs under `systemd-run --user --scope -p MemorySwapMax=0`. The 10 calls per D are driven by a bash loop of `bin/cqlsh -u alice -p alice -e '<SELECT>'` with `sleep 2` between calls (step 7's "for example"). G1 is the default (`conf/jvm11-server.options:63`). With a 2 GB heap the G1 region is 1 MB, so any allocation ≥ 512 KB is humongous and goes straight to old-generation regions. The GC log goes to `$CASSANDRA_LOG_DIR/gc.log` (`conf/cassandra-env.sh:81-83`).
 
 **B3b. Knobs.**
 
 - **Guardrail setting:**
   - Run A: `vector_dimensions_fail_threshold: 16` (warn 8).
   - Run B: both keys `-1`, the default. Change the yaml and restart.
+  - **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** Run C: `vector_dimensions_warn_threshold: 500`, `vector_dimensions_fail_threshold: 1000`, so the knob takes three values including the default. Run order A, C, B; each starts from wiped data (step 11).
 - **D in the UDF signature** ∈ {16, 1,000,000, 50,000,000, 100,000,000}:
   - 16 is the in-limit baseline.
   - 1,000,000 gives a 4 MB buffer.
@@ -402,6 +410,7 @@ Not observable directly: the live size of the buffer after the call, since it is
 4. As `alice` (`bin/cqlsh -u alice -p alice 127.0.0.1`), run the positive control:
    - `CREATE TABLE vd.pc ...` (above) → record the outcome.
    - Also `CREATE TABLE vd.pc2 (k int PRIMARY KEY, v vector<float, 1000000>);` → record the outcome.
+   - **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** also `CREATE TABLE vd.pc3 (k int PRIMARY KEY, v vector<float, 1000>);` → record the outcome (a column D between the Run A and Run C thresholds).
 5. As `alice`, create `vd.mk100k`, `vd.mk1m`, `vd.vsize` and `vd.big_16`, `vd.big_1000000`, `vd.big_50000000`, `vd.big_100000000` (bodies above). Record each outcome.
 6. Run `SELECT vd.vsize(vd.mk1m()) FROM vd.base WHERE k = 0;` and record the result.
 7. For each D in 16, 1000000, 50000000, 100000000, run `SELECT vd.big_D() FROM vd.base WHERE k = 0;` 10 times, 2 s apart, as `alice`. For example, put the statements in `$RUN/calls.cql` and run `bin/cqlsh -u alice -p alice -f $RUN/calls.cql`. Note the wall-clock start of each D block.
@@ -427,6 +436,7 @@ Not observable directly: the live size of the buffer after the call, since it is
     ```
     Also run `grep -c "Humongous Allocation" $RUN/logs/gc.log`.
 11. Run B. Stop the node with `kill $PID`, wait for the process to exit, and set both thresholds to `-1`. Wipe `$RUN/data`, `$RUN/commitlog`, `$RUN/hints` and `$RUN/saved_caches` so the schema starts clean, then repeat steps 1–10 with `-B` file names.
+    **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** Run C is done the same way with the Run C keys and `-C` file names, between Run A and Run B.
 12. Clean up per B4.
 
 **B3f. Predictions.**
@@ -443,6 +453,7 @@ Not observable directly: the live size of the buffer after the call, since it is
   - Step 8: no table, so 0 bytes on disk.
 - **Run B (−1).** Same as Run A for steps 5–7: the same allocation sizes and counts within ±16 B. In step 4 both tables are **created**, and in step 8 `du` of `vd.pc` is ≥ 8,000,000 B (20 × 400,000 B plus small overhead).
 - **Relation the claim needs:** the allocation per call equals 4·D + 16 independently of the threshold. The positive control's disk goes from 0 to about 8 MB only when the threshold is lifted.
+- **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** `vd.pc3` (D = 1,000) is **rejected** in Run A ("… 1000 dimensions, this exceeds the failure threshold of 16.") and **created** in Runs B and C. **Run C (fail = 1000):** `pc` and `pc2` **rejected** ("… exceeds the failure threshold of 1000."), `pc3` created; step 5–7 readings as in Run A (same allocation sizes and counts within ±16 B); step 8: `vd.pc` does not exist, 0 bytes.
 
 **B3g. Readings**
 
@@ -450,6 +461,8 @@ Not observable directly: the live size of the buffer after the call, since it is
 |---|---|
 | Run A: functions created, JFR shows 4·D+16-byte `serialize` allocations for D = 1M/50M/100M, matching Run B | Usage follows D and is flat across the knob. **Claim confirmed**. |
 | Run A: `pc`/`pc2` rejected and `vd.pc` disk = 0; Run B: created and about 8 MB on disk | Positive control moved: the guardrail binds where it is applied. |
+| **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** Run C: `pc3` created and `pc`/`pc2` rejected; Run A: `pc3` rejected; Run C allocations equal Run A's and Run B's | Positive control follows the knob's value across three values while the UDF allocations do not. Supports **Claim confirmed** with the first row. |
+| **Amendment 2026-12-02 (stage-4 audit, before run 1, o219-r2):** Run C: `pc3` rejected, or `pc`/`pc2` created | The guardrail does not behave as traced on its own path. **Not confirmed**. |
 | Run A: `CREATE FUNCTION … vector<float, 1000000>` rejected by the guardrail, or the allocations are capped at about 64 B | Usage follows the constraint. **Claim refuted**. |
 | Run A: `pc` created | Positive control did not move (wrong user, wrong yaml). **Not confirmed**: check `nodetool getguardrailsconfig` and that the session is `alice`. |
 | No `serialize` allocation events at all, but the calls error | Instrument failure (JFR settings) or a different code path. **Not confirmed**: check that `jfr summary` lists `jdk.ObjectAllocationOutsideTLAB`, then rerun. |
@@ -534,4 +547,8 @@ Not observable directly: the live size of the buffer after the call, since it is
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-02, stage 4 run 1 (o219-r2, node `ms0611`, aarch64; results `~/writeup-ext/out/o219/results.md`).** Unit tier **Confirmed — does not cap** (B2g row 1); cluster tier **Confirmed — does not cap** (B3g row 1). Outcome class **true negative**. Estimate left as filed.
+
+- Unit: under fail = 16 and fail = 1000 and off, the ordinary user created every UDF; `dims@36 = D`; an empty serialize allocated 4·D + 840 B (slope 4.000 B/dim from 1M to 50M) in all three settings; table columns of the same D were REJECTED exactly when D > threshold.
+- Cluster: as `alice`, `vector<float, 100000000>` functions were created under fail 16 and 1000; each call allocated 4·D + 16 B in `VectorCodec$FixedLength.serialize` (JFR: 4,000,016 / 200,000,016 / 400,000,016 B, the same in Runs A, C, B); the table positive control followed the threshold (`pc3` D = 1,000 rejected at 16, created at 1000/−1; `vd.pc` 0 B → 8,010,477 B only with the guardrail off).
+- Corrections for stage 3 (no §9a change): B3a's "2 GiB heap → 1 MB G1 regions" is wrong for Cassandra (`-XX:G1HeapRegionSize=16m`, `conf/jvm11-server.options:66`), so 4 MB buffers are not humongous and B3f's "≥ 20 humongous-allocation pauses" missed (4–5 per run); B3d's "every buffer ≥ 4 MB is allocated outside a TLAB" does not always hold (one 4 MB call in Run C went into a TLAB); B2e step 3's `grep RESULT` needs the fragments joined (amended above); `-XX:+PerfDisableSharedMem` must be removed for jstat (amended in B3a); B2b/B3b needed a third knob value (amended).

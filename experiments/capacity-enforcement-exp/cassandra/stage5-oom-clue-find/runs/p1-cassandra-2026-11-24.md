@@ -1480,3 +1480,43 @@ Full agent output: stage-5 guided draft of order 181 (stage 4/5 run of 2026-11-2
 InboundConnectionInitiator.java:433 (handshake timeout cancelled), :449-452 (new input + startThread per connection); AsyncStreamingInputPlus.java:108 take() without timeout; -Xss256k native stack (jvm-server.options:123) + <=64-128 KiB direct per connection (stage 4: 65,536-131,072 B); legit bootstrap 100 peers x 33 ~3,300 threads ~0.8 GiB stack + 0.2-0.4 GiB direct; silent connections after handshake accumulate to 'unable to create native thread' OOM, 10k ~2.5 GiB stack + ~1.25 GiB direct
 
 Full agent output: stage-5 guided draft of order 181 (stage 4/5 run of 2026-11-29, filed 2026-12-02).
+
+## OC-704
+
+**Case file:** `vector_dimensions-VectorType-dimensions--autonomous` (order 219) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** DefaultMaskingFunction.execute -> db.marshal.VectorType.getMaskedValue / serializeRaw: a fresh 4*D-byte heap ByteBuffer per call (per row for a vector column, once per query for a type-hinted null), held in the page ResultSet
+
+mask_default is a native function, always registered (dynamic_data_masking_enabled=false does not gate it), skips the EXECUTE permission check and is called on null input; it ignores its argument and allocates size*dimension bytes (VectorType.java:371-375, 463-476). D is checked only for D>0 (max 536,870,911 -> ~2 GiB). The vector_dimensions guardrail is -1 by default and is never consulted for a selector type hint (Selectable.java:1335-1342). Shape (a): table with vector<float,D> column, N key-only rows, SELECT mask_default(v) -> N x 4*D live in one page (16 x 2 GiB = 32 GiB > 31 GiB max default heap; 4 rows on an 8 GiB heap). Shape (b): SELECT mask_default((vector<float,536870911>) null) FROM system.local -> 2 GiB per execution, up to 128 native-transport threads concurrently. Request size is a few hundred bytes, so the frame and in-flight byte limits do not apply.
+
+Full agent output: stage-5 autonomous draft of order 219 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-705
+
+**Case file:** `vector_dimensions-VectorType-dimensions--autonomous` (order 219) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** UDF return codec VectorCodec.FixedLength.serialize: ByteBuffer.allocate(4*D) per call on the UserDefinedFunctions pool (availableProcessors threads), plus D boxed elements per vector argument
+
+Requires user_defined_functions_enabled=true (default false). CREATE FUNCTION prepares argument and return types without validate (CreateFunctionStatement.java:110-114), so the vector_dimensions guardrail (off by default) never applies. D can go up to 536,870,911. serialize allocates 4*D before reading the list (VectorCodec.java:106), so an empty return still allocates up to 2 GiB (stage 4 measured exactly 4*D+16 B per call at D=1M/50M/100M under fail=16/1000/-1). The only UDF limit is CPU time (1500 ms). With nproc concurrent calls, e.g. 8 x 2 GiB = 16 GiB > an 8 GiB heap. Full-success results stay live per row in the page ResultSet. Argument deserialize builds about 8x the input as boxed elements (stage 4: 32.6 MB for 4 MB at D=1M).
+
+Full agent output: stage-5 autonomous draft of order 219 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-706
+
+**Case file:** `vector_dimensions-VectorType-dimensions--autonomous` (order 219) · **Agent:** guided · **Patterns:** ['CP-10', 'CP-13', 'CP-6', 'CP-1', 'CP-12', 'CP-7', 'CP-8', 'CP-11']
+
+**Summary:** UDF codec buffers per call: VectorCodec.FixedLength.serialize ByteBuffer.allocate(4*D) and deserialize's ImmutableList of D boxed Floats, with D from an unchecked UDF signature vector<float,D> (CREATE FUNCTION skips the vector_dimensions guardrail)
+
+VectorCodec.java:90,:106 (allocate before reading the list), :133-144 (D boxed elements, ~20-24 B per 4-B float); CreateFunctionStatement.java:110-114 (no validate); nested f(g())/UDA-state arguments escape the 16 MiB native message limit (DatabaseDescriptor.java:3237-3244); concurrency = one UDF executor thread per core (UDFExecutorService.java:41); only the per-call CPU timeout (1500 ms) and JVM heap stop it. Stage 4 measured 400,000,016 B per call at D=100M independent of the threshold. ~2 GiB per call at D=536,870,911; 8 cores x D=50M ~10 GB vs a 4-8 GB default heap. Needs user_defined_functions_enabled=true (default false) and CREATE permission.
+
+Full agent output: stage-5 guided draft of order 219 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-707
+
+**Case file:** `vector_dimensions-VectorType-dimensions--autonomous` (order 219) · **Agent:** guided · **Patterns:** ['CP-2', 'CP-12', 'CP-1', 'CP-6', 'CP-10', 'CP-7', 'CP-8']
+
+**Summary:** Coordinator result page of a SELECT whose UDF returns vector<float,D>: ResultSet rows (heap) plus the encoded response (pooled direct ByteBuf)
+
+Each row holds a 4*D-byte UDF result (ResultSetBuilder.java:135/:162 -> ResultSet.java:72-75); page bounded in rows only (driver 5000 or unpaged, SelectStatement.java:338; page_size guardrail off); whole page copied by Message.java:338,:367 into CBUtil.allocator (direct, CBUtil.java:60); no outbound size limit; in-flight limit charges only the ~100 B request (DatabaseDescriptor.java:649-651). D=1M x 5000 rows = 20 GB heap (+20 GB direct); D=10M x 200 rows = 8 GB from one query. Same UDF precondition.
+
+Full agent output: stage-5 guided draft of order 219 (stage 4/5 run of 2026-12-02, filed 2026-12-02).

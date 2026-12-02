@@ -1,0 +1,87 @@
++ date
+Wed Dec  2 15:06:07 MST 2026
++ hostname
+node3.jason92-326377.misconfiguration-pg0.utah.cloudlab.us
++ uname -a
+Linux node3.jason92-326377.misconfiguration-pg0.utah.cloudlab.us 5.15.0-191-generic #201-Ubuntu SMP Fri Aug 7 18:37:36 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode)
++ ant -version
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
++ mkdir -p /mydata/jingsong-cass-s4/o219-r2/unit
++ rm -rf /mydata/jingsong-cass-s4/o219-r2/unit/src
++ cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o219-r2/unit/src
++ cd /mydata/jingsong-cass-s4/o219-r2/unit/src
++ git describe --tags
+cassandra-5.0.9
++ git status --short
++ head
++ cp /mydata/jingsong-cass-s4/o219-r2/harness/VectorDimsUdfBypassTest.java test/unit/org/apache/cassandra/db/guardrails/VectorDimsUdfBypassTest.java
++ date +%s%3N
+1796249176784
++ systemd-run --user --scope -p MemorySwapMax=0 ant testsome -Dtest.name=org.apache.cassandra.db.guardrails.VectorDimsUdfBypassTest
++ echo 'ant exit=0'
+ant exit=0
++ date +%s%3N
+1796249242005
++ tail -30 /mydata/jingsong-cass-s4/o219-r2/unit/unit.log
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,720 SubstituteLogger.java:222 -  serFullLen=
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,720 SubstituteLogger.java:222 - -1
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,720 SubstituteLogger.java:222 -  deser=
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,720 SubstituteLogger.java:222 - -1
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,721 SubstituteLogger.java:222 -  table=
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,721 SubstituteLogger.java:222 - created
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,721 SubstituteLogger.java:222 -  udf=
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,721 SubstituteLogger.java:222 - created
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,721 SubstituteLogger.java:222 -  udfRetLen=
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,721 SubstituteLogger.java:222 - -
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,722 SubstituteLogger.java:222 -  udfArgSize=
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,722 SubstituteLogger.java:222 - -
+[junit-timeout] DEBUG [main] 2026-12-02T22:07:19,737 DefaultSchemaUpdateHandler.java:260 - Schema updated: SchemaTransformationResult{59f125cd-58ec-3b5d-86d1-034f7397b92c --> ce21bf0d-f315-3f92-98cb-cab9794a017c, diff=KeyspacesDiff{created=[], dropped=[KeyspaceMetadata{name=cql_test_keyspace_alt, kind=REGULAR, params=KeyspaceParams{durable_writes=true, replication=ReplicationParams{class=org.apache.cassandra.locator.SimpleStrategy, replication_factor=1}}, tables=[], views=[], functions=[], types=[]}], altered=[]}}
+[junit-timeout] DEBUG [Test Cluster-nio-worker-0] 2026-12-02T22:07:19,780 Cluster.java:2738 - Received event EVENT DROPPED KEYSPACE cql_test_keyspace_alt, scheduling delivery
+[junit-timeout] DEBUG [main] 2026-12-02T22:07:19,798 Connection.java:894 - Connection[localhost/127.0.0.1:38069-2, inFlight=0, closed=true] closing connection
+[junit-timeout] DEBUG [main] 2026-12-02T22:07:19,799 ConvictionPolicy.java:93 - [localhost/127.0.0.1:38069] Connection[localhost/127.0.0.1:38069-2, inFlight=0, closed=true] closed, remaining = 1
+[junit-timeout] DEBUG [main] 2026-12-02T22:07:19,803 Cluster.java:1917 - Shutting down
+[junit-timeout] DEBUG [main] 2026-12-02T22:07:19,805 Connection.java:894 - Connection[localhost/127.0.0.1:38069-1, inFlight=0, closed=true] closing connection
+[junit-timeout] DEBUG [main] 2026-12-02T22:07:19,805 ConvictionPolicy.java:93 - [localhost/127.0.0.1:38069] Connection[localhost/127.0.0.1:38069-1, inFlight=0, closed=true] closed, remaining = 0
+[junit-timeout] DEBUG [Test Cluster-nio-worker-1] 2026-12-02T22:07:19,816 PoolThreadCache.java:221 - Freed 9 thread-local buffer(s) from thread: Test Cluster-nio-worker-1
+[junit-timeout] DEBUG [Test Cluster-nio-worker-0] 2026-12-02T22:07:19,817 PoolThreadCache.java:221 - Freed 19 thread-local buffer(s) from thread: Test Cluster-nio-worker-0
+[junit-timeout] INFO  [main] 2026-12-02T22:07:19,828 Server.java:203 - Stop listening for CQL clients
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 4 seconds
++ grep 'SubstituteLogger.java:222 - ' /mydata/jingsong-cass-s4/o219-r2/unit/unit.log
++ sed 's/^.*SubstituteLogger.java:222 - //'
++ tr -d '\n'
++ sed -e 's/RESULT/\nRESULT/g' -e 's/KNOWN/\nKNOWN/g'
++ grep -E '^(RESULT|KNOWN)'
++ cat /mydata/jingsong-cass-s4/o219-r2/unit/unit-results.txt
+KNOWN new byte[4000000] alloc=4000016 len=4000000
+RESULT th=f16 D=16 dims@36=16 valueLen=64 serEmpty=1080(NoSuchElementException) serFull=1464 serFullLen=64 deser=656 table=created udf=created udfRetLen=64 udfArgSize=16
+RESULT th=f16 D=17 dims@36=17 valueLen=68 serEmpty=912(NoSuchElementException) serFull=1432 serFullLen=68 deser=592 table=REJECTED udf=created udfRetLen=68 udfArgSize=17
+RESULT th=f16 D=1000 dims@36=1000 valueLen=4000 serEmpty=4840(NoSuchElementException) serFull=76136 serFullLen=4000 deser=33016 table=REJECTED udf=created udfRetLen=4000 udfArgSize=1000
+RESULT th=f16 D=1000000 dims@36=1000000 valueLen=4000000 serEmpty=4000840(NoSuchElementException) serFull=45014232 serFullLen=4000000 deser=32598872 table=REJECTED udf=created udfRetLen=4000000 udfArgSize=1000000
+RESULT th=f16 D=50000000 dims@36=50000000 valueLen=200000000 serEmpty=200000840(NoSuchElementException) serFull=-1 serFullLen=-1 deser=-1 table=REJECTED udf=created udfRetLen=- udfArgSize=-
+RESULT th=f1000 D=16 dims@36=16 valueLen=64 serEmpty=904(NoSuchElementException) serFull=552 serFullLen=64 deser=632 table=created udf=created udfRetLen=64 udfArgSize=16
+RESULT th=f1000 D=17 dims@36=17 valueLen=68 serEmpty=912(NoSuchElementException) serFull=584 serFullLen=68 deser=568 table=created udf=created udfRetLen=68 udfArgSize=17
+RESULT th=f1000 D=1000 dims@36=1000 valueLen=4000 serEmpty=4840(NoSuchElementException) serFull=76136 serFullLen=4000 deser=32992 table=created udf=created udfRetLen=4000 udfArgSize=1000
+RESULT th=f1000 D=1000000 dims@36=1000000 valueLen=4000000 serEmpty=4000840(NoSuchElementException) serFull=28049288 serFullLen=4000000 deser=32598848 table=REJECTED udf=created udfRetLen=4000000 udfArgSize=1000000
+RESULT th=f1000 D=50000000 dims@36=50000000 valueLen=200000000 serEmpty=200000840(NoSuchElementException) serFull=-1 serFullLen=-1 deser=-1 table=REJECTED udf=created udfRetLen=- udfArgSize=-
+RESULT th=off D=16 dims@36=16 valueLen=64 serEmpty=904(NoSuchElementException) serFull=584 serFullLen=64 deser=632 table=created udf=created udfRetLen=64 udfArgSize=16
+RESULT th=off D=17 dims@36=17 valueLen=68 serEmpty=912(NoSuchElementException) serFull=616 serFullLen=68 deser=568 table=created udf=created udfRetLen=68 udfArgSize=17
+RESULT th=off D=1000 dims@36=1000 valueLen=4000 serEmpty=4840(NoSuchElementException) serFull=28136 serFullLen=4000 deser=32992 table=created udf=created udfRetLen=4000 udfArgSize=1000
+RESULT th=off D=1000000 dims@36=1000000 valueLen=4000000 serEmpty=4000840(NoSuchElementException) serFull=28000136 serFullLen=4000000 deser=32598848 table=created udf=created udfRetLen=4000000 udfArgSize=1000000
+RESULT th=off D=50000000 dims@36=50000000 valueLen=200000000 serEmpty=200000840(NoSuchElementException) serFull=-1 serFullLen=-1 deser=-1 table=created udf=created udfRetLen=- udfArgSize=-
++ ps -eo pid,cmd
++ grep '[V]ectorDimsUdfBypassTest'
++ echo NO_TEST_JVM_LEFT
+NO_TEST_JVM_LEFT
++ echo UNIT_DONE
+UNIT_DONE

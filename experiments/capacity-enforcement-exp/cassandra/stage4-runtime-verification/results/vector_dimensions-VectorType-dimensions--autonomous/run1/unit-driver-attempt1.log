@@ -1,0 +1,68 @@
++ date
+Wed Dec  2 14:41:15 MST 2026
++ hostname
+node3.jason92-326377.misconfiguration-pg0.utah.cloudlab.us
++ uname -a
+Linux node3.jason92-326377.misconfiguration-pg0.utah.cloudlab.us 5.15.0-191-generic #201-Ubuntu SMP Fri Aug 7 18:37:36 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
++ java -version
+openjdk version "11.0.33" 2026-10-20
+OpenJDK Runtime Environment (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33+9-post-1ubuntu1-22.04.1-Ubuntu, mixed mode)
++ ant -version
+Apache Ant(TM) version 1.10.12 compiled on January 17 1970
++ mkdir -p /mydata/jingsong-cass-s4/o219-r2/unit
++ '[' -d /mydata/jingsong-cass-s4/o219-r2/unit/src ']'
++ cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o219-r2/unit/src
++ cd /mydata/jingsong-cass-s4/o219-r2/unit/src
++ git describe --tags
+cassandra-5.0.9
++ git status --short
++ head
++ cp /mydata/jingsong-cass-s4/o219-r2/harness/VectorDimsUdfBypassTest.java test/unit/org/apache/cassandra/db/guardrails/VectorDimsUdfBypassTest.java
++ date +%s%3N
+1796247682293
++ systemd-run --user --scope -p MemorySwapMax=0 ant testsome -Dtest.name=org.apache.cassandra.db.guardrails.VectorDimsUdfBypassTest
++ echo 'ant exit=0'
+ant exit=0
++ date +%s%3N
+1796247748079
++ tail -30 /mydata/jingsong-cass-s4/o219-r2/unit/unit.log
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,141 SubstituteLogger.java:222 -  serFullLen=
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,141 SubstituteLogger.java:222 - -1
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,141 SubstituteLogger.java:222 -  deser=
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,141 SubstituteLogger.java:222 - -1
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,142 SubstituteLogger.java:222 -  table=
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,142 SubstituteLogger.java:222 - created
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,142 SubstituteLogger.java:222 -  udf=
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,142 SubstituteLogger.java:222 - created
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,142 SubstituteLogger.java:222 -  udfRetLen=
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,143 SubstituteLogger.java:222 - -
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,143 SubstituteLogger.java:222 -  udfArgSize=
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,143 SubstituteLogger.java:222 - -
+[junit-timeout] DEBUG [main] 2026-12-02T21:42:26,156 DefaultSchemaUpdateHandler.java:260 - Schema updated: SchemaTransformationResult{d5ea9b35-6344-30dd-9cc6-efb1b5acaf30 --> 4c2e7bfc-511f-3bce-b76f-dd5d3360611b, diff=KeyspacesDiff{created=[], dropped=[KeyspaceMetadata{name=cql_test_keyspace_alt, kind=REGULAR, params=KeyspaceParams{durable_writes=true, replication=ReplicationParams{class=org.apache.cassandra.locator.SimpleStrategy, replication_factor=1}}, tables=[], views=[], functions=[], types=[]}], altered=[]}}
+[junit-timeout] DEBUG [Test Cluster-nio-worker-0] 2026-12-02T21:42:26,193 Cluster.java:2738 - Received event EVENT DROPPED KEYSPACE cql_test_keyspace_alt, scheduling delivery
+[junit-timeout] DEBUG [main] 2026-12-02T21:42:26,209 Connection.java:894 - Connection[localhost/127.0.0.1:45369-2, inFlight=0, closed=true] closing connection
+[junit-timeout] DEBUG [main] 2026-12-02T21:42:26,210 ConvictionPolicy.java:93 - [localhost/127.0.0.1:45369] Connection[localhost/127.0.0.1:45369-2, inFlight=0, closed=true] closed, remaining = 1
+[junit-timeout] DEBUG [main] 2026-12-02T21:42:26,214 Cluster.java:1917 - Shutting down
+[junit-timeout] DEBUG [main] 2026-12-02T21:42:26,216 Connection.java:894 - Connection[localhost/127.0.0.1:45369-1, inFlight=0, closed=true] closing connection
+[junit-timeout] DEBUG [main] 2026-12-02T21:42:26,217 ConvictionPolicy.java:93 - [localhost/127.0.0.1:45369] Connection[localhost/127.0.0.1:45369-1, inFlight=0, closed=true] closed, remaining = 0
+[junit-timeout] DEBUG [Test Cluster-nio-worker-1] 2026-12-02T21:42:26,227 PoolThreadCache.java:221 - Freed 9 thread-local buffer(s) from thread: Test Cluster-nio-worker-1
+[junit-timeout] DEBUG [Test Cluster-nio-worker-0] 2026-12-02T21:42:26,227 PoolThreadCache.java:221 - Freed 18 thread-local buffer(s) from thread: Test Cluster-nio-worker-0
+[junit-timeout] INFO  [main] 2026-12-02T21:42:26,239 Server.java:203 - Stop listening for CQL clients
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o219-r2/unit/src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 1 minute 5 seconds
++ grep -h 'RESULT\|KNOWN' build/test/output/TEST-org.apache.cassandra.db.guardrails.VectorDimsUdfBypassTest.xml
++ sed 's/^.*\(RESULT\|KNOWN\)/\1/'
++ cat /mydata/jingsong-cass-s4/o219-r2/unit/unit-results.txt
++ ps -eo pid,cmd
++ grep '[V]ectorDimsUdfBypassTest'
++ echo NO_TEST_JVM_LEFT
+NO_TEST_JVM_LEFT
++ echo UNIT_DONE
+UNIT_DONE

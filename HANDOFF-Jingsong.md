@@ -1022,3 +1022,12 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
   binds. Stage 5: autonomous 2 (2026-11-29) + guided 3 (2026-12-02): per-file `CompressionMetadata.Chunk[]` held per
   inbound stream, one deserializer thread + queue per inbound streaming connection with no cap or idle timeout, and receive
   buffers sized by peer-supplied lengths (needs malformed input). Candidates `OC-699`–`OC-703`; 2 `coverage.csv` lines.
+| 219 | `vector_dimensions-VectorType-dimensions` | `ms0611` (rerun 2026-12-02) | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **219:** a non-superuser creates `vector<float, 100000000>` UDFs at fail 16, 1000 and off (`CREATE FUNCTION` never
+  checks the guardrail); the codec allocates 4·D + 16 B per call at every setting; the `pc3` table control followed the
+  knob. **Your call:** filed `does not cap` at the UDF-side `VectorType` (the targeted place); reading it as the guardrail
+  with a UDF bypass (`caps only on some paths`) makes it a false negative. Side note: Cassandra's G1 region is 16 MiB, not
+  1 MiB. Stage 5: autonomous 2 + guided 2 (`mask_default` on a vector type allocates 4·D per call from the declared
+  dimension alone — reachable at defaults by any login, no EXECUTE needed; UDF codec buffers and row-counted pages of
+  large UDF results, which need `user_defined_functions_enabled`). Candidates `OC-704`–`OC-707`.
