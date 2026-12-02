@@ -1048,3 +1048,14 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
   **Your call:** the knob does drop each hints file's clean page cache (the case's own named exception) — true negative as
   filed, false negative if that counts as `caps only on some paths`. Stage 5: 0 + 0 (guided notes an untested run: the
   default `trickle_fsync: false` under a tight container memory cap).
+| 235 | `NO_COMPACTION_LIMIT-getOverlappingStarvedSSTables-compactionCounter` | `ms0617` (2026-12-02) | Confirmed — does not cap | Not confirmed — effect undetermined | weak true negative |
+
+- **235:** unit: the first starved-L3 pull comes at call N+1 for N = 5/25/100 and adds exactly one sstable, whatever its
+  size. Cluster (N = 5, 25, 50, off): positive controls worked (off arm +76.8 MB), but only ≈ 45 % of rounds past the limit
+  found an L3 sstable inside the span, so no finite arm drained; quiescent disk rose 7.8 % from N=5 to N=50, between the
+  ±5 % Confirmed band and the > 10 % Refuted example → Not confirmed. **Your call:** accept, or amend B3c/B3f (≥ 10
+  overwrite passes plus a drain criterion, ≈ 25 min per arm) and rerun the cluster tier. Runbook defects fixed: MockSchema
+  bounds with empty keys block every pull (`LeveledManifest.java:374`); 5.0.9 prints `pending tasks   0`. Stage 5: 0 + 0.
+- **236 (in progress):** unit tier Confirmed — does not cap (the overlap trigger counts sstables, ignores bytes; cross-level
+  quirk real). Cluster attempt 1 stopped after arm `ks_t4`; the cluster tier is being rerun from the start on `ms0617` at
+  the frozen version `cf9cfd03…`. **Your call:** whether 236–239 keep a full cluster tier (≈ 2 h per case on an m400).

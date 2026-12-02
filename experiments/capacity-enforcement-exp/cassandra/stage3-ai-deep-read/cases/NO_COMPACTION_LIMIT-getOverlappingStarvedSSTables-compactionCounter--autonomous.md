@@ -70,6 +70,8 @@
   ```
 - The test source goes in the copy at `test/unit/org/apache/cassandra/db/compaction/NoCompactionLimitProbeTest.java`. It must be in the same package because the `LeveledManifest` constructor is package-private.
 - JVM options: those of `ant testsome` (unchanged).
+> **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM1, paths and build on this host. Node `ms0617` (Utah m400, aarch64). One local copy for both tiers, used in turn: `cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o235/cassandra` (the node's pre-built `cassandra-5.0.9` copy; `LeveledManifest.java` and `MockSchema.java` md5-identical to the repo's `systems/cassandra/source/`). `W=C=/mydata/jingsong-cass-s4/o235/cassandra`; no `ant realclean` (the copy is already built); `ant testsome` builds incrementally. The unit tier runs first and restores line 69 to 25 before the cluster tier.
+
 
 **B2b. Knobs.**
 1. **K1, `NO_COMPACTION_LIMIT` ∈ {5, 25 (stock), 100}.** Set by editing line 69 of the copy, e.g. `sed -i 's/NO_COMPACTION_LIMIT = 25;/NO_COMPACTION_LIMIT = 5;/' src/java/org/apache/cassandra/db/compaction/LeveledManifest.java`. `ant testsome` recompiles it. Confirm with `grep -n "NO_COMPACTION_LIMIT =" src/java/org/apache/cassandra/db/compaction/LeveledManifest.java`. The values are below, at and above the stock value, so the trigger round moves by a known amount.
@@ -82,6 +84,10 @@
 - L2: empty. `getCandidatesFor(1)` therefore returns the single L1 sstable `[0,50]` (`LeveledManifest.java:577-588`), and `getNextLevel` = 2.
 - L3: one sstable of size `S3` with tokens `[10,40]`, which is inside the candidate span (0,50] (`Range.contains`, `Range.java:73-86`). L3 score = `S3` / 1000 MiB < 1, so L3 is never a source. L3 is the highest non-empty level.
 - Call `getCompactionCandidates()` 200 times. Nothing is marked compacting and `lastCompactedSSTables` does not move, so every call returns the same L1 candidate. `compactionCounter[3]` rises by 1 per call (target level 2 is reset), so the limit is reached at call K1 and passed at call K1+1. 200 > 100+1, so every K1 value is passed.
+
+> **Amendment 2026-12-02 (stage-4 run 1, runbook defect; §9a unchanged, unit tier restarted):** in `setUp()`, replace `DatabaseDescriptor.daemonInitialization();` with `SchemaLoader.prepareServer();` (import `org.apache.cassandra.SchemaLoader`), as `LeveledCompactionStrategyTest` does. As written, `MockSchema.newCFS()` fails with a `NullPointerException` in `AbstractCommitLogSegmentManager.getCurrentPosition` (`ColumnFamilyStore.<init>`, `ColumnFamilyStore.java:509`) because the commit log is not started.
+
+> **Amendment 2026-12-02 (stage-4 run 1, runbook defect; §9a unchanged, unit tier restarted):** in the run copy, change `MockSchema.readerBounds(long)` (`test/unit/org/apache/cassandra/schema/MockSchema.java:345-348`) to give each bound a distinct key, `new BufferDecoratedKey(new Murmur3Partitioner.LongToken(generation), ByteBufferUtil.bytes(generation))`. As shipped, every mock sstable's first and last key are `EMPTY_BYTE_BUFFER`; `DecoratedKey.equals` compares key bytes only (`DecoratedKey.java:68-77`), so the single-partition guard `min.equals(max)` (`LeveledManifest.java:374`) is true for any mock span and `getOverlappingStarvedSSTables` returns the candidates unchanged before the containment scan. Seen in the second attempt: `hasL3` false on all 600 `over` rows for N = 5, 25, 100 while counter3 = call index; a diagnostic (`NoCompactionLimitDiagTest`) showed L3 non-empty, counter3 past 25, span containing the L3 sstable, and it not compacting. Real sstables spanning more than one partition have distinct first and last keys, so this is a property of the mock, not of the mechanism. The unit tier runs in a second local copy (`/mydata/jingsong-cass-s4/o235/diag`) because the cluster tier was by then patching and building the first.
 
 Test body (sketch, complete enough to type in):
 ```java
@@ -129,6 +135,8 @@ public class NoCompactionLimitProbeTest {
    - `grep -h '^PROBE' build/test/output/*NoCompactionLimitProbeTest* | sed "s/^/N=$N,/" > $W/probe-N$N.csv`
 3. Restore: `sed -i -E 's/NO_COMPACTION_LIMIT = [0-9]+;/NO_COMPACTION_LIMIT = 25;/' ...`.
 4. For each CSV, find the first call where `hasL3=true`, and the candidate bytes before and after it.
+> **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM2, stale-class check. After each patch and build, confirm the compiled constant: `javap -constants -p -cp build/classes/main org.apache.cassandra.db.compaction.LeveledManifest | grep NO_COMPACTION_LIMIT` must print N (the constant is `private`, read only in `LeveledManifest`, so recompiling that class is enough).
+
 
 **B2f. Predictions** (before any run).
 - Tag `over`, any N, any S3:
@@ -172,6 +180,8 @@ public class NoCompactionLimitProbeTest {
   - `compaction_throughput: 0MiB/s`, so compaction keeps up.
 - `conf/cassandra-env.sh`: `MAX_HEAP_SIZE=2G`, `HEAP_NEWSIZE=400M`.
 - `conf/logback.xml`: unchanged. `debug.log` has no threshold, and TRACE for one class is turned on at runtime.
+> **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM1 (cluster): data, commit log, hints, saved caches, cdc under `/mydata/jingsong-cass-s4/o235/cluster/{data,commitlog,hints,saved_caches,cdc}`; arm folders `/mydata/jingsong-cass-s4/o235/cluster/arm-N/`. `ant jar` only (stress is already built in the copy). The node is started with `ulimit -n 100000` and, where `systemd-run --user --scope` works, inside a scope with `MemorySwapMax=0` (the node has 8 GiB swap).
+
 
 **B3b. Knobs.**
 - **K1, `NO_COMPACTION_LIMIT` ∈ {5, 25 (stock), 50, 1000000 ("effectively off")}.** For each arm: patch line 69 in `$C/cassandra-5.0.9` with the `sed` of B2e, `grep` to confirm, `ant jar` (incremental), then start the node on a **wiped** data dir. The 1000000 arm is the positive control for the mechanism itself.
@@ -195,10 +205,13 @@ public class NoCompactionLimitProbeTest {
 4. **Phase 2, five overwrite passes** of the same 200k keys:
    - `for p in 1 2 3 4 5; do tools/bin/cassandra-stress write n=200000 -pop seq=1..200000 -col n=FIXED\(1\) size=FIXED\(1000\) -rate threads=8 throttle=5000/s -node 127.0.0.1; done`
    - That is ≈ 1.05 GB written, about 40 s per pass.
+> **Amendment 2026-12-02 (stage-4 step 0, before any cluster reading):** AM7, every `cassandra-stress write` above (phase 1 and phase 2) also takes `no-warmup`. By default stress first runs 25% of `n` (≤ 50,000 writes) of the same population as a warmup (`StressAction.java:71,105-107`), which would put overwrites into phase 1 and break B3f's premise that phase 1 has none. Phase 2 still writes exactly 5 × 200,000.
    - L1 fills past 40 MiB and L1→L2 rounds begin. Expected rounds ≈ (1.05 GB − 40 MB) / 4 MiB ≈ 240 (accept 150–350).
    - Each L1 4 MiB sstable spans about 1/10 of the ring, and each L3 1 MiB sstable about 1/100, so about 10 L3 sstables fall inside a typical candidate span. Nearly every round past the limit can add one.
    - Reaching the limit needs N+1 rounds: 6 / 26 / 51 ≪ 240. Draining ≈ 100 L3 sstables needs ≈ 100 more rounds, so all finite arms should drain within the run.
 5. Quiesce: `nodetool flush`, wait for 0 pending compactions, then 60 s idle.
+> **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM3, quiesce stop condition. After `nodetool flush`, poll `nodetool compactionstats` every 10 s; quiet = `pending tasks: 0` and no active compaction row, on 3 consecutive polls. Hard timeout 20 min per wait (on timeout, record it as a deviation for that arm and continue). Then 60 s idle. The same wait is used after phase 1 and after `nodetool compact`.
+
 
 **B3d. Observables and instruments.**
 - (1) **Actual disk**, sampled every 10 s from phase 1 to the end into `$C/arm-N/disk.csv`:
@@ -214,6 +227,8 @@ public class NoCompactionLimitProbeTest {
 - (4) **Heap**, for completeness: `nodetool info | grep Heap` every 10 s. No difference is expected.
 - (5) **End-state floor**: after the reading, `nodetool compact keyspace1 standard1`, then `Space used (live)` again.
 - Not directly observable: per-key shadowing inside sstables. It is inferred from the live size and from the before/after major compaction.
+> **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM4, per-level bytes. At P1, Q and F also record `SSTable bytes in each level` (`TableStatsPrinter.java:96`), so the L3 residual and `Q_L23` = L2 + L3 bytes are direct readings. Sampling: `du -sb` every 10 s; `tablestats` and `nodetool info` every 30 s (each `nodetool` call starts a JVM on an 8-core node).
+
 
 **B3e. Procedure** (per arm N, in order 25, 5, 50, 1000000).
 1. Patch line 69 to N, `grep` to confirm, `ant jar`.
@@ -249,6 +264,15 @@ public class NoCompactionLimitProbeTest {
 | Trigger round ≠ N+1 | Patch not active, or the counter advanced by failed `tryModify` loops (A3 step 6). Note it and recount from the TRACE lines. |
 | `to level=3` > 0 in phase 2 | L2 overflowed and L3 was targeted, resetting the counter. Arm invalid; rerun with fewer passes. |
 | Heap differs systematically across arms | Unexpected. Investigate; this would contradict A2. |
+> **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM5, two rows the table did not state.
+>
+> | Observation | Meaning |
+> |---|---|
+> | Q differs among finite arms by more than 5% but `Q_L23` (L2 + L3 bytes) agrees within 5% | The difference is in L0/L1 residual (fresh data not yet compacted down, set by flush timing, up to the 40 MiB L1 target), not in stranded L3 data. Read the finite-arm comparison on `Q_L23`; the L0/L1 residual is not evidence for either row. |
+> | A finite arm ends with more than 5 L3 sstables and `R − N` < its phase-1 L3 count | That arm did not reach the "enough rounds" horizon of B1. Its Q is not evidence for the Refuted row. If fewer than two finite arms reach the horizon, the cluster tier is Not confirmed (horizon too short). |
+>
+> Effect mapping (README verdict wording): Confirmed → `does not cap`; Refuted → `caps`; Not confirmed / Invalid → `undetermined`. The same mapping applies to B2g.
+
 
 **B3h. Controls.**
 - The positive controls are the N = 1000000 arm (the same workload with the mechanism off moves disk) and the major-compaction floor F (the reclaimable bytes exist, and the instruments see them).
@@ -257,6 +281,8 @@ public class NoCompactionLimitProbeTest {
 - The `to level=3` check rules out normal L3 targeting.
 - The P1 equality check rules out differences in the starting level layout.
 - If time allows, run the stock N=25 arm twice to measure the run-to-run spread used for the ±5% band.
+> **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM6, arm order 25, 5, 50, 1000000 as B3e; the repeat of N=25 runs only if the 3-hour cap leaves room.
+
 
 **B4. Risks and cleanup.**
 - **Disk**: the unit tier uses < 1 GB (mock sstable files under the copy's `build/test`). The cluster tier peaks at about 1.5 GB of data plus commit log under `$C`; a single node with 20 GB local disk is enough. Do not point any directory at shared storage.
@@ -293,4 +319,16 @@ https://issues.apache.org/jira/browse/CASSANDRA-7414 (cited, not fetched)
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-02, stage 4 run 1** (Claude Opus 5.5, as Jingsong; node `ms0617`, Utah m400, aarch64; results `~/writeup-ext/out/o235/results.md`, not yet committed). The frozen versions are recorded in the results file, §1.
+
+- **Unit tier — Confirmed, `does not cap`.** For N = 5 / 25 / 100, the first pull came at call N+1 (6 / 26 / 101). Each pull added one sstable whose bytes equalled S3 exactly (1 / 4 / 16 MiB) for every N, counter3 = call index throughout, and `under` gave `null` on all 200 calls. Two runbook defects fixed (dated amendments above):
+  1. `setUp()` needs `SchemaLoader.prepareServer()`.
+  2. `MockSchema` bounds all have empty keys, and `DecoratedKey.equals` compares keys only, so the single-partition guard (`LeveledManifest.java:374`) blocks every mock pull. Give the bounds distinct keys.
+  - Collection only: test stdout reaches the console as one log line per `printf` fragment, not as `^PROBE` lines.
+- **Cluster tier — Not confirmed, effect `undetermined`.** Q = 260.1 / 270.8 / 280.5 / 347.6 MB for N = 5 / 25 / 50 / 1000000, F = 211.6 MB in every arm, `to level=3` = 0, R ≈ 186–188, T = 81 / 72 / 62 / 0, first pull at round 6 / 27 / 51.
+  - Only ≈ 45% of the rounds past the limit found an L3 sstable fully inside the candidate span. B3c step 4 assumed "nearly every round".
+  - So no finite arm drained (L3 left: 7 / 16 / 26 of 88), and at this horizon Q rose with N by 7.8% (5 → 50), all of it in L3 residual.
+  - That falls between B3g's Confirmed band (±5%) and its Refuted example (> 10%). No row fits.
+  - For stage 3: B3c/B3f need a drain horizon. Either ≥ 10 overwrite passes (L2 stays near 207 MB, far under its 400 MiB target, so `to level=3` stays 0), or a stop rule "until the finite arms' L3 count stops falling", with the hit-rate premise stated. B3g needs a row for "Q follows N only through undrained L3 at the run's horizon".
+  - Minor: `compactionstats` in 5.0.9 prints `pending tasks   0`, not `pending tasks: 0`. Stress warms up with 25% of `n` on the same keys unless given `no-warmup` (AM7).
+- **Outcome class:** weak true negative (estimate `negative`; unit `does not cap`; cluster could not settle). The Estimate line is left as filed.

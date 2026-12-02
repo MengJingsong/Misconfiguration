@@ -1,0 +1,48 @@
+ARM N=50
+javap:   private static final int NO_COMPACTION_LIMIT = 50;
+      1 + echo 'compact exit 0'
+      1 Op rate                   :    4,256 op/s  [WRITE: 4,349 op/s]
+      1 Op rate                   :    4,886 op/s  [WRITE: 4,886 op/s]
+      1 Op rate                   :    4,899 op/s  [WRITE: 4,899 op/s]
+      1 Op rate                   :    4,927 op/s  [WRITE: 4,927 op/s]
+      1 Op rate                   :    4,955 op/s  [WRITE: 4,955 op/s]
+      1 Op rate                   :    4,984 op/s  [WRITE: 4,984 op/s]
+      1 QUIESCE quiet after 101 s
+      1 QUIESCE quiet after 31 s
+      1 QUIESCE quiet after 86 s
+      6 Total errors              :          0 [WRITE: 0]
+      6 Total partitions          :    200,000 [WRITE: 200,000]
+      1 compact exit 0
+      1 stress p1 exit 0
+      1 stress p2-1 exit 0
+      1 stress p2-2 exit 0
+      1 stress p2-3 exit 0
+      1 stress p2-4 exit 0
+      1 stress p2-5 exit 0
+P1: + grep -E 'Space used|SSTable count|SSTables in each level|SSTable bytes in each level'
+P1: 		SSTables in each level: [0, 10, 100, 88, 0, 0, 0, 0, 0]
+P1: 		SSTable bytes in each level: [0, 9899923, 104945547, 92352074, 0, 0, 0, 0, 0]
+P1: 		Space used (live): 212104615
+P1: + du -sb /mydata/jingsong-cass-s4/o235/cluster/data/keyspace1
+P1: 212190631	/mydata/jingsong-cass-s4/o235/cluster/data/keyspace1
+Q: + grep -E 'Space used|SSTable count|SSTables in each level|SSTable bytes in each level'
+Q: 		SSTables in each level: [0, 10, 59, 26, 0, 0, 0, 0, 0]
+Q: 		SSTable bytes in each level: [0, 40142928, 207292329, 27285848, 0, 0, 0, 0, 0]
+Q: 		Space used (live): 280540050
+Q: + du -sb /mydata/jingsong-cass-s4/o235/cluster/data/keyspace1
+Q: 280638354	/mydata/jingsong-cass-s4/o235/cluster/data/keyspace1
+F: + grep -E 'Space used|SSTable count|SSTables in each level|SSTable bytes in each level'
+F: 		SSTables in each level: [0, 10, 40, 0, 0, 0, 0, 0, 0]
+F: 		SSTable bytes in each level: [0, 41946650, 165453350, 0, 0, 0, 0, 0, 0]
+F: 		Space used (live): 211578820
+F: + du -sb /mydata/jingsong-cass-s4/o235/cluster/data/keyspace1
+F: 211677124	/mydata/jingsong-cass-s4/o235/cluster/data/keyspace1
+phase1: to level=2 188  Adding-L3 0
+phase2: R(to level=2)=188  to level=3=0  to level=1=7  T(Adding L3)=62  Adding other=0
+note: phase2 counts include the major compaction; split at PHASE2-END line 2492
+2492
+phase2 to Q: R=188  to3=0  T=62
+first trigger: counter3=51 at counter-line #51
+counter3 lines=188 triggers(debug)=62 last counter3=188
+trigger rounds (counter3 at trigger): first=51 n=62
+counter3 resets/jumps after first line: 0

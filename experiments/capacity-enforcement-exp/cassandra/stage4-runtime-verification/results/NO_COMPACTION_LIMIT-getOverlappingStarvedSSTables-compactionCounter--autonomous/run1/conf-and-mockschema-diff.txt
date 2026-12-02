@@ -1,0 +1,60 @@
+97c97
+< # hints_directory: /var/lib/cassandra/hints
+---
+> hints_directory: /mydata/jingsong-cass-s4/o235/cluster/hints
+395c395,397
+< # data_file_directories:
+---
+> data_file_directories:
+>     - /mydata/jingsong-cass-s4/o235/cluster/data
+> # (was) data_file_directories:
+408c410
+< # commitlog_directory: /var/lib/cassandra/commitlog
+---
+> commitlog_directory: /mydata/jingsong-cass-s4/o235/cluster/commitlog
+431c433
+< # cdc_raw_directory: /var/lib/cassandra/cdc_raw
+---
+> cdc_raw_directory: /mydata/jingsong-cass-s4/o235/cluster/cdc
+611c613
+< # saved_caches_directory: /var/lib/cassandra/saved_caches
+---
+> saved_caches_directory: /mydata/jingsong-cass-s4/o235/cluster/saved_caches
+981c983
+< listen_address: localhost
+---
+> listen_address: 127.0.0.1
+1090c1092
+< rpc_address: localhost
+---
+> rpc_address: 127.0.0.1
+1230c1232
+< # concurrent_compactors: 1
+---
+> concurrent_compactors: 1
+1251c1253
+< compaction_throughput: 64MiB/s
+---
+> compaction_throughput: 0MiB/s
+118,119c118,119
+< #MAX_HEAP_SIZE="20G"
+< #HEAP_NEWSIZE="10G"
+---
+> MAX_HEAP_SIZE="2G"
+> HEAP_NEWSIZE="400M"
+ conf/cassandra.yaml                                  | 20 +++++++++++---------
+ .../unit/org/apache/cassandra/schema/MockSchema.java |  2 +-
+ 3 files changed, 14 insertions(+), 12 deletions(-)
+diff --git a/test/unit/org/apache/cassandra/schema/MockSchema.java b/test/unit/org/apache/cassandra/schema/MockSchema.java
+index 5d8b7c1..41226a3 100644
+--- a/test/unit/org/apache/cassandra/schema/MockSchema.java
++++ b/test/unit/org/apache/cassandra/schema/MockSchema.java
+@@ -344,7 +344,7 @@ public class MockSchema
+ 
+     public static BufferDecoratedKey readerBounds(long generation)
+     {
+-        return new BufferDecoratedKey(new Murmur3Partitioner.LongToken(generation), ByteBufferUtil.EMPTY_BYTE_BUFFER);
++        return new BufferDecoratedKey(new Murmur3Partitioner.LongToken(generation), ByteBufferUtil.bytes(generation));
+     }
+ 
+     private static File temp(String id)

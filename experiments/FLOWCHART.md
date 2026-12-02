@@ -85,11 +85,11 @@ flowchart TD
     S3A["Stage 3: autonomous agent<br/>left: 8,355/19,624"]
     S3G["Stage 3: guided agent"]
     CF[("Phase-1 case files")]
-    S4["Stage 4: runtime verification<br/>left: not run 49/0"]
+    S4["Stage 4: runtime verification<br/>left: not run 48/0"]
     JR[("JIRA OOM reports")]
     CPAT[("OOM clue patterns")]
-    S5A["Stage 5: autonomous agent<br/>left: 6/1"]
-    S5G["Stage 5: guided agent<br/>left: 6/1"]
+    S5A["Stage 5: autonomous agent<br/>left: 5/1"]
+    S5G["Stage 5: guided agent<br/>left: 5/1"]
     CL[("Phase 1 OOM candidate list")]
   end
 
@@ -112,11 +112,11 @@ flowchart TD
   S2 -->|"targets: 29/–"| S3G
   S3A -->|"case files: 315/46"| CF
   S3G -->|"case files: 29/–"| CF
-  CF -->|"run: 295/46 (of 344/46)"| S4
+  CF -->|"run: 296/46 (of 344/46)"| S4
   S4 -.->|"TP 137/32, TN 109/10, FN 7/0"| CF
   JR -->|"issues kept: 246/368; 16 patterns"| CPAT
-  CF -->|"files read: 338/45"| S5A
-  CF -->|"files read: 338/45"| S5G
+  CF -->|"files read: 339/45"| S5A
+  CF -->|"files read: 339/45"| S5G
   CPAT --> S5G
   S5A -->|"candidates: 312/84"| CL
   S5G -->|"candidates: 336/103"| CL
@@ -218,12 +218,12 @@ Hadoop: **46** case files = autonomous 46 = positive 36 + negative 10 (Yang 1 ne
 
 **Stage 4, runtime verification** (`_INDEX.md` outcome column, `stage4-runtime-verification/results/`).
 
-- **Cassandra: 344 = run 295 + not run 49.**
-  - run 295 = TP 137 + FP 0 + TN 109 + FN 7 + undetermined 18 + weak 24 (TP 11, TN 12, FN 1); 57 and 64 (weak true positive)
+- **Cassandra: 344 = run 296 + not run 48.**
+  - run 296 = TP 137 + FP 0 + TN 109 + FN 7 + undetermined 18 + weak 25 (TP 11, TN 13, FN 1); 57 and 64 (weak true positive)
     ran in the 2026-11-25 node session, filed 2026-11-29; 70 (false negative: per-IP bypass by reconnecting) and 145 (true
-    negative) ran 2026-11-29, then 137 (true positive), 167 (true negative), 158, 169, 172, 173, 180, 202 (true positive), 208 (true negative); 181 (true negative, ran 2026-11-29 on `pc72`, stage 5 and filing 2026-12-02); 219 (true negative, rerun 2026-12-02 on `ms0611`), 205 (true positive, `ms0604`), 212 (true negative, `pc72`);
+    negative) ran 2026-11-29, then 137 (true positive), 167 (true negative), 158, 169, 172, 173, 180, 202 (true positive), 208 (true negative); 181 (true negative, ran 2026-11-29 on `pc72`, stage 5 and filing 2026-12-02); 219 (true negative, rerun 2026-12-02 on `ms0611`), 205 (true positive, `ms0604`), 212 (true negative, `pc72`), 235 (weak true negative, `ms0617`);
   - not run 52 = `none`-type cases awaiting the owner's decision 29 + cases with a constraint type but no stage-4 run
-    recorded 14 + waiting 6 (extension batch 2 of 2026-11-24: 207, 235–239); the 2026-11-29 session stopped at
+    recorded 14 + waiting 5 (extension batch 2 of 2026-11-24: 207, 236–239); the 2026-11-29 session stopped at
     the usage limit before finishing 205, 207, 212, 219 (no usable verdicts); all are being run in the 2026-12-02 session.
 - **Hadoop: 46 = run 46 + waiting 0**; run 46 = TP 32 + TN 10 + undetermined 1 + weak 3 (TP 3). Orders 32–44 ran in the
   2026-11-25 node session and were filed 2026-11-29: true positive 10, weak true positive 2 (37, 43), true negative 1 (39);
@@ -241,8 +241,8 @@ Hadoop: **46** case files = autonomous 46 = positive 36 + negative 10 (Yang 1 ne
 
 **Stage 5, clue find** (`<sys>/stage5-oom-clue-find/coverage.csv`, `phase1-oom-candidates.md`).
 
-- **Cassandra:** case files read 338 of 344 by each agent (coverage.csv has 677 rows = 338 + 338 + 1 placeholder row; the
-  6 waiting for stage 4 are not read yet); files with at least one candidate: autonomous 209, guided 226.
+- **Cassandra:** case files read 339 of 344 by each agent (coverage.csv has 679 rows = 339 + 339 + 1 placeholder row; the
+  5 waiting for stage 4 are not read yet); files with at least one candidate: autonomous 209, guided 226.
 - **Candidates 712** (OC-1–712), agent × Status:
 
 | Agent \ Status | Open | Picked (phase-2 stage 1) | True positive | Covered | Retry | Skipped | Total |
@@ -325,10 +325,10 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | Stage 1 — CodeQL | nothing; optional: numeric `switch` case labels are not matched | — | `stage1-codeql-preprocessing/README.md` |
 | Stage 2 — banding | nothing | — | `bands.csv` |
 | Stage 3 — deep read | queued, not read **2,437/10,631** (C: band-D set A 2,164, extension band C 273 from order 240; H: Yang 8,930, Jingsong 1,701 from order 46); not queued **5,918/8,993** (extension band D); judged but not written up 169/– (set B); unresolved unit 1/–; notes backlog (stage-3 notes not applied to filed cases, `undetermined.md` §2 re-audit, `predicted-negative.md` §10 band-D lines); filer's calls of 2026-11-24 open to overrule (Cassandra extension: orders 100, 125 counted new, 70 and 122 typed `not-a-case`, builder/JMX arguments typed `query parameter`; batch 2: 207 (one verdict per place, P2 negative) counted positive, 145 typed `not-a-case`, 236–239 `scaling_parameters` typed `mixed ×2`) | **queue** (Jingsong: band-D set A, extension, Hadoop queue; Yang: set B write-ups, Hadoop queue); **owner**: whether to queue extension band D; the 2026-11-24 filer's calls | set CSVs, `hadoop/<name>/queue.csv`, `HANDOFF.md` "Open follow-ups", `HANDOFF-Jingsong.md` 2026-11-24 |
-| Stage 4 — runtime verification | not run **49/0**: C 29 `none`-type + 14 with no run recorded + **6 waiting** (207, 235–239; running in the 2026-12-02 session; filed 2026-12-02: 181, 212, 219 true negative, 205 true positive), H 0 waiting (order 45 ran 2026-11-29: true negative); 2026-11-29: the stopped session's finished runs filed (C 57, 64; H 32–44), its 4 stale node locks cleared; undetermined **18/1** (rerun list in the handoff; C 133: each tier missed one frozen control threshold; C 116: unit Partly confirmed — caps, cluster Not confirmed); owner's calls: H 10's effect (filed `does not cap`, could read `caps only on some paths`, which would make it a false negative); H 14 (filed true positive under B3f's noise allowance; strict reading weak true positive); **H 37** (weak true positive; cluster Confirmed — caps, so true positive, if OU or the live histogram total is accepted as the heap measure); **H 43** (weak true positive; true positive if C4's maxSize miss is accepted as instrument timing); **C 70** (filed false negative under "a bypass counts as caps"; `does not cap` would make it true negative); **C 145** (true negative of a `not-a-case` file: count it in the TN tally or report separately); **C 158** (unit tier restarted after defect D1 — incremental-backup hard links counted twice — rather than filed Not confirmed); **C 169** (the audit moved the memory-bound refutation line from 3.7e9 to 4.0e9 B from source arithmetic before any reading); **C 173** (true positive on the constant, though the targeted guard at line 131 is redundant and never fires; the cap is the clamp at 124 and the throw at 152–153); **C 202** (cluster Partial only from the 4 KiB disk block per `_cdc.idx` file in B3f's "D ≤ A after flush"; an override to Confirmed keeps the class TP); **C 208** (whether the tombstone arm added at the audit counts toward the `config ×4` tally); **C 219** (filed `does not cap` at the UDF-side `VectorType`; reading it as the guardrail with a UDF bypass, `caps only on some paths`, makes it a false negative); **C 205** (vector place filed `Confirmed with bypass` from ANN and flushed-bytes evidence — the SAI memory gauge never counts memtable-index updates; accept, or a new answer-table row plus run 2); **C 212** (the knob drops each hints file's clean page cache, the case's own exception: true negative as filed, false negative if counted as `caps only on some paths`); **C 172** (cluster verdict from attempt 2, after a client-heartbeat fix made once attempt-1 readings existed; otherwise weak true positive); **H 45** (filed true negative, `does not cap` fixed before any reading in A4; reading the merge-phase reload as a bypass gives `caps only on some paths` and a false negative); C 116 (weak true positive if the unit tier's Partly confirmed settles the effect, true positive if the 0.16 MiB heap miss is also accepted); C 115's cluster band miss | **owner**: the `none`-type design (29 cases); the H 10, H 14, H 37, H 43, H 45, C 70, C 115, C 116, C 145, C 158, C 169, C 172, C 173, C 202, C 205, C 208, C 212, C 219 calls; **queue**: the 6 waiting Cassandra cases (running 2026-12-02), reruns | `_INDEX.md` §1 (both systems), `hadoop/stage4-runtime-verification/jingsong/case-notes.md`, `HANDOFF-Jingsong.md` 2026-11-29, `HANDOFF.md` |
+| Stage 4 — runtime verification | not run **48/0**: C 29 `none`-type + 14 with no run recorded + **5 waiting** (207, 236–239; running in the 2026-12-02 session; 236 unit tier done, cluster tier rerunning; filed 2026-12-02: 181, 212, 219 true negative, 205 true positive, 235 weak true negative), H 0 waiting (order 45 ran 2026-11-29: true negative); 2026-11-29: the stopped session's finished runs filed (C 57, 64; H 32–44), its 4 stale node locks cleared; undetermined **18/1** (rerun list in the handoff; C 133: each tier missed one frozen control threshold; C 116: unit Partly confirmed — caps, cluster Not confirmed); owner's calls: H 10's effect (filed `does not cap`, could read `caps only on some paths`, which would make it a false negative); H 14 (filed true positive under B3f's noise allowance; strict reading weak true positive); **H 37** (weak true positive; cluster Confirmed — caps, so true positive, if OU or the live histogram total is accepted as the heap measure); **H 43** (weak true positive; true positive if C4's maxSize miss is accepted as instrument timing); **C 70** (filed false negative under "a bypass counts as caps"; `does not cap` would make it true negative); **C 145** (true negative of a `not-a-case` file: count it in the TN tally or report separately); **C 158** (unit tier restarted after defect D1 — incremental-backup hard links counted twice — rather than filed Not confirmed); **C 169** (the audit moved the memory-bound refutation line from 3.7e9 to 4.0e9 B from source arithmetic before any reading); **C 173** (true positive on the constant, though the targeted guard at line 131 is redundant and never fires; the cap is the clamp at 124 and the throw at 152–153); **C 202** (cluster Partial only from the 4 KiB disk block per `_cdc.idx` file in B3f's "D ≤ A after flush"; an override to Confirmed keeps the class TP); **C 208** (whether the tombstone arm added at the audit counts toward the `config ×4` tally); **C 219** (filed `does not cap` at the UDF-side `VectorType`; reading it as the guardrail with a UDF bypass, `caps only on some paths`, makes it a false negative); **C 205** (vector place filed `Confirmed with bypass` from ANN and flushed-bytes evidence — the SAI memory gauge never counts memtable-index updates; accept, or a new answer-table row plus run 2); **C 212** (the knob drops each hints file's clean page cache, the case's own exception: true negative as filed, false negative if counted as `caps only on some paths`); **C 235** (cluster Not confirmed: disk rose 7.8 % from N=5 to N=50 through undrained L3 sstables, between the ±5 % band and the >10 % Refuted example — accept, or amend B3c/B3f with ≥ 10 overwrite passes and a drain criterion and rerun the cluster tier); **C 236–239** (whether the four `scaling_parameters` cases keep a full cluster tier, ≈ 2 h each on an m400); **C 172** (cluster verdict from attempt 2, after a client-heartbeat fix made once attempt-1 readings existed; otherwise weak true positive); **H 45** (filed true negative, `does not cap` fixed before any reading in A4; reading the merge-phase reload as a bypass gives `caps only on some paths` and a false negative); C 116 (weak true positive if the unit tier's Partly confirmed settles the effect, true positive if the 0.16 MiB heap miss is also accepted); C 115's cluster band miss | **owner**: the `none`-type design (29 cases); the H 10, H 14, H 37, H 43, H 45, C 70, C 115, C 116, C 145, C 158, C 169, C 172, C 173, C 202, C 205, C 208, C 212, C 219, C 235, C 236–239 calls; **queue**: the 5 waiting Cassandra cases (running 2026-12-02), reruns | `_INDEX.md` §1 (both systems), `hadoop/stage4-runtime-verification/jingsong/case-notes.md`, `HANDOFF-Jingsong.md` 2026-11-29, `HANDOFF.md` |
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
-| Stage 5 — clue find | case files not yet read **6/1** (C: the 6 waiting for stage 4; H: Yang's 1 of 2026-11-06) | **queue** (after their stage 4) | `coverage.csv` |
+| Stage 5 — clue find | case files not yet read **5/1** (C: the 5 waiting for stage 4; H: Yang's 1 of 2026-11-06) | **queue** (after their stage 4) | `coverage.csv` |
 | Candidate list | open **193/187** (2026-11-29/12-02: C OC-644–712 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205; H OC-124–187 from 32–45; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
 
 **Phase 2 — `OOM-exp`** (Cassandra; Hadoop not started)
