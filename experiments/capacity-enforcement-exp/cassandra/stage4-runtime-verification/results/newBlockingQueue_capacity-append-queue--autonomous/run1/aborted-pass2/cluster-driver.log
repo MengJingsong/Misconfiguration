@@ -1,0 +1,44 @@
++ [1796009032913] rm -rf /mydata/jingsong-cass-s4/o181/run /mydata/jingsong-cass-s4/o181/loader /mydata/jingsong-cass-s4/o181/results; mkdir -p /mydata/jingsong-cass-s4/o181/results /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
+  rc=0
++ [1796009032918] start_node /mydata/jingsong-cass-s4/o181/stock ''
+  rc=0
++ [1796009073662] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=2000000 -errors ignore -col 'n=FIXED(1)' 'size=FIXED(1024)' -rate threads=32 -node 127.0.0.1 > /mydata/jingsong-cass-s4/o181/results/stress-prep.log 2>&1; grep -E '^(Total partitions|Total errors|Op rate|END|FAILURE)' /mydata/jingsong-cass-s4/o181/results/stress-prep.log | head
+Op rate                   :   12,324 op/s  [WRITE: 12,324 op/s]
+Total partitions          :  2,000,000 [WRITE: 2,000,000]
+Total errors              :         64 [WRITE: 64]
+END
+  rc=0
++ [1796009245532] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 flush keyspace1 standard1
+  rc=0
++ [1796009247770] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 | grep -E 'Space used \(live\)|SSTable count|Number of partitions'
+		SSTable count: 7
+		Old SSTable count: 0
+		Space used (live): 2156767285
+		Number of partitions (estimate): 1972278
+  rc=0
++ [1796009251058] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 snapshot -t o181 keyspace1
+Requested creating snapshot(s) for [keyspace1] with snapshot name [o181] and options {skipFlush=false}
+Snapshot directory: o181
+  rc=0
++ [1796009252520] find /mydata/jingsong-cass-s4/o181/run/data/keyspace1 -path '*snapshots/o181/*' -type f ! -name manifest.json ! -name schema.cql -exec cp {} /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/ \;
+  rc=0
++ [1796009315254] du -sb /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 | tee /mydata/jingsong-cass-s4/o181/results/D_bytes; ls -la /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 | grep Data.db
+2156771381	/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
+-rw-r--r-- 1 jason92 misconfiguration 144923196 Nov 29 20:28 nb-11-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251188223 Nov 29 20:28 nb-5-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 969485768 Nov 29 20:28 nb-6-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251152659 Nov 29 20:28 nb-7-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251268561 Nov 29 20:28 nb-8-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251079720 Nov 29 20:27 nb-9-big-Data.db
+  rc=0
++ [1796009315262] stop_node
+cat: /mydata/jingsong-cass-s4/o181/run/cassandra.pid: No such file or directory
+  rc=0
+DATA-DONE
+==== ARM N0 build=/mydata/jingsong-cass-s4/o181/stock opts='' loader=/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
++ [1796009316276] mkdir -p /mydata/jingsong-cass-s4/o181/results/N0
+  rc=0
++ [1796009316280] start_node /mydata/jingsong-cass-s4/o181/stock ''
+daemon died
+  rc=1
+STOP: start N0

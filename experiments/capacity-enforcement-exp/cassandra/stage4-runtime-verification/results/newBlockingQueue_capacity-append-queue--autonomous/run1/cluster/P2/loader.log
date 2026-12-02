@@ -1,0 +1,121 @@
+Established connection to initial hosts
+Opening sstables and calculating sections to stream
+Streaming relevant part of /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-5-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-7-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-8-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-9-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-10-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-6-big-Data.db to [/127.0.0.1:7000]
+progress: [/127.0.0.1:7000]0:2/24 0  % total: 0% 5.174KiB/s (avg: 5.174KiB/s)
+progress: [/127.0.0.1:7000]0:2/24 0  % total: 0% 0.000B/s (avg: 5.172KiB/s)
+progress: [/127.0.0.1:7000]0:3/24 0  % total: 0% 8.893GiB/s (avg: 1.023MiB/s)
+progress: [/127.0.0.1:7000]0:4/24 0  % total: 0% 8.378GiB/s (avg: 2.015MiB/s)
+progress: [/127.0.0.1:7000]0:5/24 12 % total: 12% 8.512GiB/s (avg: 65.024MiB/s)
+progress: [/127.0.0.1:7000]0:6/24 24 % total: 24% 10.650GiB/s (avg: 125.755MiB/s)
+ERROR 03:52:04,834 [Stream #67ae93f0-ec71-11f1-9dbe-3feb183a0ee3] Streaming error occurred on session with peer 127.0.0.1:7000
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.waitForSpace(AsyncChannelOutputPlus.java:140)
+	at org.apache.cassandra.net.AsyncChannelOutputPlus.beginFlush(AsyncChannelOutputPlus.java:97)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus.writeFileToChannelZeroCopyUnthrottled(AsyncStreamingOutputPlus.java:221)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus.writeFileToChannelZeroCopy(AsyncStreamingOutputPlus.java:209)
+	at org.apache.cassandra.net.AsyncStreamingOutputPlus.writeFileToChannel(AsyncStreamingOutputPlus.java:165)
+	at org.apache.cassandra.db.streaming.CassandraEntireSSTableStreamWriter.write(CassandraEntireSSTableStreamWriter.java:92)
+	at org.apache.cassandra.db.streaming.CassandraOutgoingFile.write(CassandraOutgoingFile.java:164)
+	at org.apache.cassandra.streaming.messages.OutgoingStreamMessage.serialize(OutgoingStreamMessage.java:87)
+	at org.apache.cassandra.streaming.messages.OutgoingStreamMessage$1.serialize(OutgoingStreamMessage.java:45)
+	at org.apache.cassandra.streaming.messages.OutgoingStreamMessage$1.serialize(OutgoingStreamMessage.java:34)
+	at org.apache.cassandra.streaming.messages.StreamMessage.serialize(StreamMessage.java:39)
+	at org.apache.cassandra.streaming.async.StreamingMultiplexedChannel$FileStreamTask.run(StreamingMultiplexedChannel.java:320)
+	at org.apache.cassandra.concurrent.FutureTask$2.call(FutureTask.java:124)
+	at org.apache.cassandra.concurrent.FutureTask.call(FutureTask.java:61)
+	at org.apache.cassandra.concurrent.FutureTask.run(FutureTask.java:71)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+	Suppressed: java.nio.channels.ClosedChannelException: null
+		at org.apache.cassandra.net.AsyncStreamingOutputPlus.doFlush(AsyncStreamingOutputPlus.java:82)
+		at org.apache.cassandra.net.AsyncChannelOutputPlus.flush(AsyncChannelOutputPlus.java:229)
+		at org.apache.cassandra.net.AsyncChannelOutputPlus.close(AsyncChannelOutputPlus.java:248)
+		at org.apache.cassandra.streaming.async.NettyStreamingChannel$1.close(NettyStreamingChannel.java:139)
+		at org.apache.cassandra.streaming.async.StreamingMultiplexedChannel$FileStreamTask.run(StreamingMultiplexedChannel.java:318)
+		... 7 common frames omitted
+Caused by: io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+progress: [/127.0.0.1:7000]0:6/24 24 % total: 24% 0.000B/s (avg: 124.187MiB/s)
+WARN  03:52:04,846 [Stream #67ae93f0-ec71-11f1-9dbe-3feb183a0ee3] Stream failed: 
+Session peer /127.0.0.1:7000 Failed because of an unknown exception
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+
+Streaming to the following hosts failed:
+[/127.0.0.1:7000]
+java.util.concurrent.ExecutionException: org.apache.cassandra.streaming.StreamException: Stream failed: 
+Session peer /127.0.0.1:7000 Failed because of an unknown exception
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+
+	at org.apache.cassandra.utils.concurrent.AbstractFuture.getWhenDone(AbstractFuture.java:239)
+	at org.apache.cassandra.utils.concurrent.AbstractFuture.get(AbstractFuture.java:246)
+	at org.apache.cassandra.tools.BulkLoader.load(BulkLoader.java:109)
+	at org.apache.cassandra.tools.BulkLoader.main(BulkLoader.java:58)
+Caused by: org.apache.cassandra.streaming.StreamException: Stream failed: 
+Session peer /127.0.0.1:7000 Failed because of an unknown exception
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+
+	at org.apache.cassandra.streaming.StreamResultFuture.maybeComplete(StreamResultFuture.java:251)
+	at org.apache.cassandra.streaming.StreamResultFuture.handleSessionComplete(StreamResultFuture.java:205)
+	at org.apache.cassandra.streaming.StreamSession.lambda$closeSession$2(StreamSession.java:552)
+	at org.apache.cassandra.concurrent.FutureTask$2.call(FutureTask.java:124)
+	at org.apache.cassandra.concurrent.FutureTask.call(FutureTask.java:61)
+	at org.apache.cassandra.concurrent.FutureTask.run(FutureTask.java:71)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Exception in thread "main" org.apache.cassandra.tools.BulkLoadException: java.util.concurrent.ExecutionException: org.apache.cassandra.streaming.StreamException: Stream failed: 
+Session peer /127.0.0.1:7000 Failed because of an unknown exception
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+
+	at org.apache.cassandra.tools.BulkLoader.load(BulkLoader.java:124)
+	at org.apache.cassandra.tools.BulkLoader.main(BulkLoader.java:58)
+Caused by: java.util.concurrent.ExecutionException: org.apache.cassandra.streaming.StreamException: Stream failed: 
+Session peer /127.0.0.1:7000 Failed because of an unknown exception
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+
+	at org.apache.cassandra.utils.concurrent.AbstractFuture.getWhenDone(AbstractFuture.java:239)
+	at org.apache.cassandra.utils.concurrent.AbstractFuture.get(AbstractFuture.java:246)
+	at org.apache.cassandra.tools.BulkLoader.load(BulkLoader.java:109)
+	... 1 more
+Caused by: org.apache.cassandra.streaming.StreamException: Stream failed: 
+Session peer /127.0.0.1:7000 Failed because of an unknown exception
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+
+	at org.apache.cassandra.streaming.StreamResultFuture.maybeComplete(StreamResultFuture.java:251)
+	at org.apache.cassandra.streaming.StreamResultFuture.handleSessionComplete(StreamResultFuture.java:205)
+	at org.apache.cassandra.streaming.StreamSession.lambda$closeSession$2(StreamSession.java:552)
+	at org.apache.cassandra.concurrent.FutureTask$2.call(FutureTask.java:124)
+	at org.apache.cassandra.concurrent.FutureTask.call(FutureTask.java:61)
+	at org.apache.cassandra.concurrent.FutureTask.run(FutureTask.java:71)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)

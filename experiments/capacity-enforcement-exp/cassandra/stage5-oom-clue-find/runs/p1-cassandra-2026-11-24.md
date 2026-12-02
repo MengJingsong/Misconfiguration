@@ -1430,3 +1430,53 @@ Full agent output: stage-5 guided draft of order 208 (stage 4/5 run of 2026-11-2
 The partition is written whole regardless of the threshold (post-hoc, report-only; stage 4: 134,258,160 B partition past 16 MiB). Reads are paged in rows, not bytes (SelectStatement.java:338, default 10,000 rows server-side, 5,000 driver fetch size); unpaged when pageSize <= 0. The replica buffers the whole page (ReadResponse.java:197-201, doubling growth). 5,000 x 64 KiB rows ~ 312 MiB per page (up to ~512 MiB capacity) plus the coordinator copy; x 32 concurrent reads ~ 10-20 GiB > default heap; 1 MiB rows -> ~5 GiB per page. local/coordinator read-size thresholds ship off (Config.java:526-530).
 
 Full agent output: stage-5 guided draft of order 208 (stage 4/5 run of 2026-11-29).
+
+## OC-699
+
+**Case file:** `newBlockingQueue_capacity-append-queue--autonomous` (order 181) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Per-file CompressionMetadata.Chunk[] (and the sender's transient TreeSet<Chunk>) for partial compressed sstable streaming
+
+Receiver CompressionInfo.deserialize builds Chunk[chunkCount] for the whole streamed section at once (CompressionInfo.java:188-195, via CassandraStreamHeader.java:212) and keeps it for the file's whole read (CassandraCompressedStreamReader.java:48,74; CompressedInputStream.java:86). That is about 28 B per 16 KiB LZ4 chunk (CompressionParams.java:48,59-64), about 1.75 MiB of heap per GiB of uncompressed section. The sender's getChunksForSections first builds a TreeSet of every chunk (CompressionMetadata.java:314-338, about 64 B per chunk, about 4 GiB per TiB transient), then caches the array in the lazy CompressionInfo (CompressionInfo.java:129-147). No limit on section size (STCS default, CompactionParams.java:96). Concurrency is nproc files per sender (StreamingMultiplexedChannel.java:94-98) and one per inbound connection on the receiver. Example: 48 concurrent 100 GiB sections take about 8.4 GiB of receiver heap; one 1 TiB section takes about 6 GiB at the sender's peak. The default heap is half of RAM, capped (cassandra-env.sh:51-67). The partial path is used whenever the sstable is not wholly inside the ranges (CassandraOutgoingFile.java:181-190).
+
+Full agent output: stage-5 autonomous draft of order 181 (stage 4/5 run of 2026-11-29, filed 2026-12-02).
+
+## OC-700
+
+**Case file:** `newBlockingQueue_capacity-append-queue--autonomous` (order 181) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Inbound streaming connections: one Stream-Deserializer platform thread plus one AsyncStreamingInputPlus per connection, unbounded count, no idle timeout
+
+Every inbound STREAMING handshake starts a new thread and builds a new AsyncStreamingInputPlus (InboundConnectionInitiator.java:447-453; NettyStreamingChannel.java:81-86; ExecutorFactory.java:294-301), and the handshake timeout is cancelled (InboundConnectionInitiator.java:433). An idle connection then blocks forever in queue.take() (AsyncStreamingInputPlus.java:96-108; StreamDeserializingTask.java:58). There is no idle or read-timeout handler, SO_KEEPALIVE is on (InboundConnectionInitiator.java:109), there is no connection limit, and the default AllowAllInternodeAuthenticator (DatabaseDescriptor.java:179) runs with no TLS. The handshake needs only magic, flags, a from address and a CRC (HandshakeProtocol.java:141-181). Each connection costs a 256 KiB reserved stack (jvm-server.options:123), a few KiB of heap, and up to 64 KiB of direct memory. At about 32k connections (a typical nproc limit) the result is OutOfMemoryError: unable to create native thread on the event loop, with about 8 GiB reserved and about 1-3 GiB committed native memory.
+
+Full agent output: stage-5 autonomous draft of order 181 (stage 4/5 run of 2026-11-29, filed 2026-12-02).
+
+## OC-701
+
+**Case file:** `newBlockingQueue_capacity-append-queue--autonomous` (order 181) · **Agent:** guided · **Patterns:** ['CP-13', 'CP-6']
+
+**Summary:** Receive-side stream decompression/chunk buffers sized by peer-supplied lengths (StreamCompressionSerializer.deserialize new byte[compressedLength] + directBuffer(uncompressedLength); CompressionInfo Chunk[chunkCount]; CompressedInputStream direct chunk buffers)
+
+StreamCompressionSerializer.java:78-79,101,106; CompressionInfo.java:188-192; CompressedInputStream.java:78,87,142,150; legit <=64 KiB (CassandraStreamWriter.java:50); one malformed/hostile header asks for up to 2 GiB heap + 2 GiB direct per stream; only stop is the JVM OOM, rethrown via StreamDeserializingTask.java:80 / JVMStabilityInspector.java:108-131 to OnOutOfMemoryError=kill -9 (cassandra-env.sh:209); reachable from any storage-port host with the default allow-all internode authenticator, or a corrupt sender; needs malformed input
+
+Full agent output: stage-5 guided draft of order 181 (stage 4/5 run of 2026-11-29, filed 2026-12-02).
+
+## OC-702
+
+**Case file:** `newBlockingQueue_capacity-append-queue--autonomous` (order 181) · **Agent:** guided · **Patterns:** ['CP-12', 'CP-7']
+
+**Summary:** Whole CompressionMetadata.Chunk[] of a compressed sstable section deserialized into each inbound stream header and held for the transfer
+
+CompressionInfo.java:188-193; ~28 B heap per 16 KiB chunk (CompressionParams.java:48) = ~0.17% of section size, ~175 MiB per 100 GiB section; one per concurrent inbound file, capped only per sender (static semaphore = processors, StreamingMultiplexedChannel.java:94-98), no receiver cap; e.g. 3 senders x 16 cores ~48 arrays ~8 GiB; non-entire-sstable streaming of large partly-in-range compressed sstables
+
+Full agent output: stage-5 guided draft of order 181 (stage 4/5 run of 2026-11-29, filed 2026-12-02).
+
+## OC-703
+
+**Case file:** `newBlockingQueue_capacity-append-queue--autonomous` (order 181) · **Agent:** guided · **Patterns:** ['CP-7', 'CP-4', 'CP-9']
+
+**Summary:** Per inbound streaming connection: Stream-Deserializer platform thread + AsyncStreamingInputPlus, no connection cap, no idle timeout
+
+InboundConnectionInitiator.java:433 (handshake timeout cancelled), :449-452 (new input + startThread per connection); AsyncStreamingInputPlus.java:108 take() without timeout; -Xss256k native stack (jvm-server.options:123) + <=64-128 KiB direct per connection (stage 4: 65,536-131,072 B); legit bootstrap 100 peers x 33 ~3,300 threads ~0.8 GiB stack + 0.2-0.4 GiB direct; silent connections after handshake accumulate to 'unable to create native thread' OOM, 10k ~2.5 GiB stack + ~1.25 GiB direct
+
+Full agent output: stage-5 guided draft of order 181 (stage 4/5 run of 2026-11-29, filed 2026-12-02).

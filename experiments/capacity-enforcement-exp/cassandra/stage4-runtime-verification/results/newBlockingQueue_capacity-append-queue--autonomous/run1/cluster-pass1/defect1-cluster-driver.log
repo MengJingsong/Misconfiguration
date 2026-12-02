@@ -1,0 +1,69 @@
++ [1796007386497] test -d /mydata/jingsong-cass-s4/o181/stock/build/classes/main
+  rc=0
++ [1796007386498] test ! -e /mydata/jingsong-cass-s4/o181/probe
+  rc=0
++ [1796007386500] cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o181/probe
+  rc=0
++ [1796007387901] cp /mydata/jingsong-cass-s4/o181/harness/patch_asip.py /mydata/jingsong-cass-s4/o181/patch_asip.py; cp /mydata/jingsong-cass-s4/o181/harness/sampler.sh /mydata/jingsong-cass-s4/o181/sampler.sh; chmod +x /mydata/jingsong-cass-s4/o181/sampler.sh
+  rc=0
++ [1796007387906] python3 -I /mydata/jingsong-cass-s4/o181/patch_asip.py /mydata/jingsong-cass-s4/o181/probe/src/java/org/apache/cassandra/net/AsyncStreamingInputPlus.java
+patched /mydata/jingsong-cass-s4/o181/probe/src/java/org/apache/cassandra/net/AsyncStreamingInputPlus.java
+  rc=0
++ [1796007387928] diff -u /mydata/jingsong-cass-s4/o181/stock/src/java/org/apache/cassandra/net/AsyncStreamingInputPlus.java /mydata/jingsong-cass-s4/o181/probe/src/java/org/apache/cassandra/net/AsyncStreamingInputPlus.java > /mydata/jingsong-cass-s4/o181/probe.diff; wc -l /mydata/jingsong-cass-s4/o181/probe.diff
+116 /mydata/jingsong-cass-s4/o181/probe.diff
+  rc=0
++ [1796007387932] (cd /mydata/jingsong-cass-s4/o181/probe && ant -Dno-checkstyle=true jar < /dev/null > /mydata/jingsong-cass-s4/o181/probe-build.log 2>&1); tail -3 /mydata/jingsong-cass-s4/o181/probe-build.log; grep -q 'BUILD SUCCESSFUL' /mydata/jingsong-cass-s4/o181/probe-build.log
+
+BUILD SUCCESSFUL
+Total time: 14 seconds
+  rc=0
++ [1796007402514] unzip -l /mydata/jingsong-cass-s4/o181/probe/build/apache-cassandra-5.0.9-SNAPSHOT.jar | grep 'net/AsyncStreamingInputPlus.class'; javap -p -cp /mydata/jingsong-cass-s4/o181/probe/build/apache-cassandra-5.0.9-SNAPSHOT.jar org.apache.cassandra.net.AsyncStreamingInputPlus | grep PROBE
+     7865  2026-11-30 02:56   org/apache/cassandra/net/AsyncStreamingInputPlus.class
+  private static final org.slf4j.Logger PROBE_LOG;
+  private static final int PROBE_CAPACITY;
+  private static final boolean PROBE_AUTOREAD;
+  private static final long PROBE_SLEEP_MS;
+  static final java.util.concurrent.atomic.AtomicLong PROBE_QUEUED;
+  static final java.util.concurrent.atomic.AtomicLong PROBE_MAX_QUEUED;
+  static final java.util.concurrent.atomic.AtomicInteger PROBE_MAX_SIZE;
+  static final java.util.concurrent.atomic.AtomicInteger PROBE_LIVE;
+  static final java.util.concurrent.atomic.AtomicLong PROBE_ISE;
+  rc=0
++ [1796007402963] rm -rf /mydata/jingsong-cass-s4/o181/conf; cp -a /mydata/jingsong-cass-s4/o181/stock/conf /mydata/jingsong-cass-s4/o181/conf
+  rc=0
++ [1796007402969] sed -i 's/^listen_address: localhost/listen_address: 127.0.0.1/; s/^rpc_address: localhost/rpc_address: 127.0.0.1/; s/^auto_snapshot: true/auto_snapshot: false/' /mydata/jingsong-cass-s4/o181/conf/cassandra.yaml
+  rc=0
++ [1796007402973] grep -nE '^(data_file_directories|commitlog_directory|hints_directory|saved_caches_directory|cdc_raw_directory|auto_snapshot|listen_address|rpc_address):' /mydata/jingsong-cass-s4/o181/conf/cassandra.yaml
+981:listen_address: 127.0.0.1
+1090:rpc_address: 127.0.0.1
+1147:auto_snapshot: false
+2488:data_file_directories: [/mydata/jingsong-cass-s4/o181/run/data]
+2489:commitlog_directory: /mydata/jingsong-cass-s4/o181/run/commitlog
+2490:hints_directory: /mydata/jingsong-cass-s4/o181/run/hints
+2491:saved_caches_directory: /mydata/jingsong-cass-s4/o181/run/saved_caches
+2492:cdc_raw_directory: /mydata/jingsong-cass-s4/o181/run/cdc_raw
+  rc=0
++ [1796007402978] mkdir -p /mydata/jingsong-cass-s4/o181/results /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
+  rc=0
++ [1796007402980] start_node /mydata/jingsong-cass-s4/o181/stock ''
+  rc=0
++ [1796007446513] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=2000000 -col 'n=FIXED(1)' 'size=FIXED(1024)' -rate threads=32 -node 127.0.0.1 > /mydata/jingsong-cass-s4/o181/results/stress-prep.log 2>&1; tail -25 /mydata/jingsong-cass-s4/o181/results/stress-prep.log | grep -E 'Total partitions|Total errors|Op rate|END|FAIL'
+FAILURE
+  rc=0
++ [1796007498964] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 flush keyspace1 standard1
+  rc=0
++ [1796007509713] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 snapshot -t o181 keyspace1
+Requested creating snapshot(s) for [keyspace1] with snapshot name [o181] and options {skipFlush=false}
+Snapshot directory: o181
+  rc=0
++ [1796007511218] find /mydata/jingsong-cass-s4/o181/run/data/keyspace1 -path '*snapshots/o181/*' -type f ! -name manifest.json ! -name schema.cql -exec cp {} /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/ \;
+  rc=0
++ [1796007512044] du -sb /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 | tee /mydata/jingsong-cass-s4/o181/results/D_bytes; ls -la /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 | grep Data.db
+729711876	/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
+-rw-r--r-- 1 jason92 misconfiguration 215581740 Nov 29 19:58 nb-1-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251110663 Nov 29 19:58 nb-2-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 250479320 Nov 29 19:58 nb-3-big-Data.db
+  rc=0
+D < 1.5 GiB: appending n=1000000 (B3c)
+STOP: D too small; extend per B3c (not scripted)
+cat: /mydata/jingsong-cass-s4/o181/run/cassandra.pid: No such file or directory

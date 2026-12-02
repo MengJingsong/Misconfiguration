@@ -1000,3 +1000,25 @@ rerun stage 4) and 145–239 (19, not started), each followed by stage 5.
   Guardrail NoSpamLogger map keyed by full message text, never cleared).
 - Candidates `OC-693`–`OC-698`; 4 `coverage.csv` lines.
 
+
+## Cassandra extension stage 4/5, 2026-12-02 session (finishing the stopped 2026-11-29 session)
+
+The 2026-11-29 session hit the 5-hour usage limit at ≈ 23:20 EST. Found on 2026-12-02: 181 finished stage 4 (and stage-5
+autonomous); 205, 207, 212, 219 were stopped mid-run with no usable verdict (207's results file was a stub and its restarted
+cluster tier left no readings); 235–239 were not started. Their partial outputs are kept outside the repo as
+`~/writeup-ext/out/o<order>-stopped-2026-11-29/` and are not used; all four are rerun fresh (run data `/mydata/jingsong-cass-s4/o<order>-r2/`).
+
+**Nodes left for you:** stale locks on `pc91` (c212), `pc82` (c205), `pc75` (c207), `pc99` (c219), and the o212 Cassandra
+JVM still running on `pc91` (pid 1541397, since 2026-11-29 20:53 MST). Killing it and removing the locks was refused by
+the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
+`ssh pc91 kill 1541397`, then `ssh <node> rm -rf /mydata/s4/NODE-LOCK` on the four nodes; the stopped runs' data is in
+`/mydata/jingsong-cass-s4/o<order>/` there.
+
+| Order | Case (stem) | Node | Unit | Cluster | Outcome class |
+|---|---|---|---|---|---|
+| 181 | `newBlockingQueue_capacity-append-queue` | `pc72` (2026-11-29) | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **181:** read-on-demand flow control keeps each streaming connection's queue at one read; the 2^31−1 capacity never
+  binds. Stage 5: autonomous 2 (2026-11-29) + guided 3 (2026-12-02): per-file `CompressionMetadata.Chunk[]` held per
+  inbound stream, one deserializer thread + queue per inbound streaming connection with no cap or idle timeout, and receive
+  buffers sized by peer-supplied lengths (needs malformed input). Candidates `OC-699`–`OC-703`; 2 `coverage.csv` lines.

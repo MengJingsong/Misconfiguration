@@ -60,6 +60,13 @@
 ### B2. Unit tier
 
 **B2a. Environment and build.**
+
+> **Amendment 2026-11-29 (stage-4 audit, environment only; B2f/B2g unchanged).** On the run node (`pc72`, x86_64) the source
+> is the pre-built copy of this repository's `systems/cassandra/source/` (`cassandra-5.0.9`) at `/mydata/s4/cassandra-base`
+> (environment.md, 2026-11-17); `~/cassandra-5.0.9` does not exist. Read every `~/cassandra-5.0.9/` below as
+> `/mydata/s4/cassandra-base/`, copied with `cp -a` (not built in), and `$WORK` as `/mydata/jingsong-cass-s4/o181`.
+> Note for B2a "JVM options": `ant testsome` forks with `maxmemory=1024m` (`build.xml:1153`), so the test JVM's default
+> direct-memory limit is 1 GiB; the largest arm (P1) needs 256 MiB, so no option is added.
 - **Host and JDK:** one Linux host, JDK 11 (`java -version` shows 11), Ant ≥ 1.10, at least 8 GiB free RAM and at least 10 GiB free local disk.
 - **Work copy:** `export WORK=/mydata/$USER/o181` (any local disk; check with `df -h $WORK`). Make a copy for the unit tier with `rsync -a ~/cassandra-5.0.9/ $WORK/stock/`. The shared tree is never built in.
 - **Test source:** `$WORK/stock/test/unit/org/apache/cassandra/net/AsyncStreamingInputPlusCapacityTest.java`, exactly the source in the listing below. It uses only Netty, JUnit and the stock `AsyncStreamingInputPlus`. It does not need `DatabaseDescriptor`.
@@ -420,11 +427,17 @@ public class AsyncStreamingInputPlusCapacityTest
 
 **B2e. Procedure.**
 1. `export WORK=/mydata/$USER/o181; mkdir -p $WORK; df -h $WORK` (at least 10 GiB free).
-2. `rsync -a ~/cassandra-5.0.9/ $WORK/stock/`
+2. `rsync -a ~/cassandra-5.0.9/ $WORK/stock/` *(amended 2026-11-29: `cp -a /mydata/s4/cassandra-base $WORK/stock`)*
 3. Save the test source above as `$WORK/stock/test/unit/org/apache/cassandra/net/AsyncStreamingInputPlusCapacityTest.java`.
 4. `cd $WORK/stock && ant -Dno-checkstyle=true jar 2>&1 | tail -5` (expect `BUILD SUCCESSFUL`).
 5. `ant -Dno-checkstyle=true -Dtest.timeout=900000 testsome -Dtest.name=org.apache.cassandra.net.AsyncStreamingInputPlusCapacityTest 2>&1 | tee $WORK/unit-run.log | tail -30`
 6. `grep -o 'O181 arm=[^<]*' build/test/output/TEST-org.apache.cassandra.net.AsyncStreamingInputPlusCapacityTest.xml > $WORK/unit-results.txt; cat $WORK/unit-results.txt`
+   > **Amendment 2026-11-29 (stage-4 run 1, runbook defect 4; B2f/B2g unchanged).** Step 6's file holds no `O181` lines:
+   > the test JVM sends `System.out` to logback, and `CassandraXMLJUnitResultFormatter` writes no system-out, so the XML has
+   > none. The lines are in `build/test/logs/<tag>/TEST-org.apache.cassandra.net.AsyncStreamingInputPlusCapacityTest.log`
+   > (and in step 5's `$WORK/unit-run.log`). Step 6 reads:
+   > `grep -ho 'O181 arm=.*' build/test/logs/*/TEST-org.apache.cassandra.net.AsyncStreamingInputPlusCapacityTest.log > $WORK/unit-results.txt`.
+   > Pass/fail per method is still read from the XML's `<testcase>`/`<failure>` elements. The unit tier restarts from step 1.
 7. Record the pass or fail of each JUnit method. Each method's assertions are the predictions in B2f, so a failure names the refuted row.
 8. Check that nothing is left with `pgrep -u $USER -f 'junit|JUnitTestRunner' || echo none`.
 
@@ -465,6 +478,12 @@ The claim is wrong if, under flow control (U1/U2), `maxQueuedBytes` or `maxDirec
 ### B3. Cluster tier
 
 **B3a. Environment and build.**
+
+> **Amendment 2026-11-29 (stage-4 audit, environment only; B3f/B3g unchanged).** As in B2a's amendment: `$WORK` =
+> `/mydata/jingsong-cass-s4/o181`, and `$WORK/probe` is `cp -a /mydata/s4/cassandra-base $WORK/probe` before the patch
+> (the patch changes only `AsyncStreamingInputPlus.java`, whose new fields are not compile-time constants, so no other
+> class inlines them and the incremental `ant jar` is sufficient). `$WORK/sampler.sh` and `$WORK/patch_asip.py` are the
+> verbatim listings, kept with the harness outside the repo.
 - **Node:** one Linux node, JDK 11, at least 16 GiB RAM, and at least 30 GiB free local disk under `$WORK` (`/mydata/$USER/o181`). Ports 7000, 9042 and 7199 must be free (`ss -ltn | grep -E ':(7000|9042|7199)\b' || echo free`). If they are not, see B4.
 - **Single Cassandra node on 127.0.0.1:** inbound streaming is driven by `sstableloader` from the same host. Every inbound streaming connection gets an `AsyncStreamingInputPlus` (`InboundConnectionInitiator.java:447-453`). One node is enough because the queue is per-connection on the receiver.
 - **Builds:**
@@ -568,7 +587,7 @@ print("patched", p)
 
 ```bash
 export WORK=/mydata/$USER/o181
-rsync -a ~/cassandra-5.0.9/ $WORK/probe/
+rsync -a ~/cassandra-5.0.9/ $WORK/probe/   # amended 2026-11-29: cp -a /mydata/s4/cassandra-base $WORK/probe
 python3 -I $WORK/patch_asip.py $WORK/probe/src/java/org/apache/cassandra/net/AsyncStreamingInputPlus.java
 (cd $WORK/probe && ant -Dno-checkstyle=true jar 2>&1 | tail -3)
 # one conf dir, used by every arm; data, logs and commitlog under $WORK/run
@@ -617,6 +636,12 @@ grep -nE '^(data_file_directories|commitlog_directory|hints_directory|saved_cach
 - **Duration:** at most 10 minutes per arm (`timeout 600`).
 
 **B3d. Observables and instruments.**
+
+> **Amendment 2026-11-29 (stage-4 run 1, runbook defect 2; B3f/B3g unchanged).** The probe's lines do not contain the text
+> `ASIP-PROBE`: Cassandra's `conf/logback.xml` pattern prints the level, the thread, the date and the file:line, not the
+> logger name, so a line reads `INFO  [asip-probe] <date> AsyncStreamingInputPlus.java:72 - live=… queued_bytes=… …`.
+> Wherever B3d/B3e say "`ASIP-PROBE` lines" or `grep ASIP-PROBE`, read the thread tag `[asip-probe]`
+> (`grep '\[asip-probe\]'`). The probe itself is unchanged; the cluster tier restarts from step 1.
 - **Operand** (probe builds only): `ASIP-PROBE` lines in `$WORK/run/logs/system.log`, one a second, with `live` (open queues), `queued_bytes`, `max_queued_bytes`, `max_queue_size`, `ise` and the active settings.
 - **Resource, the node's direct memory**, sampled at 1 Hz by the sampler script into `$WORK/results/<arm>/samples.tsv`:
   - (i) NMT `Other` committed (`jcmd <pid> VM.native_memory summary`): direct `ByteBuffer`s are accounted there on JDK 11;
@@ -647,6 +672,13 @@ done
 
 **B3e. Procedure.**
 1. **Preparation (once):**
+
+   > **Amendment 2026-11-29 (stage-4 run 1, runbook defect 1; B3f/B3g unchanged).** On `pc72` the data-set `cassandra-stress
+   > write n=2000000 … -rate threads=32` ended `FAILURE` (WriteTimeoutException after its retries, during a 23.7 s first
+   > commit-log sync, environment.md §6) with D = 729,711,876 bytes (< 1.5 GiB). Fix: add `-errors ignore` to the data-set
+   > stress command(s), and make B3c's "append another `n=1000000`" a new key range (`-pop seq=2000001..3000000`) so it adds
+   > rather than overwrites; check D ≥ 1.5 GiB after the snapshot copy. The data set only sets the volume D, so the claim,
+   > predictions and readings tables are unchanged; the cluster tier restarts from step 1.
    ```bash
    export WORK=/mydata/$USER/o181; mkdir -p $WORK/results $WORK/loader/keyspace1/standard1; chmod +x $WORK/sampler.sh
    start_node() {  # $1 = build dir, $2 = extra -D options
@@ -663,6 +695,13 @@ done
    du -sb $WORK/loader/keyspace1/standard1   # = D; need >= 1.5 GiB
    stop_node
    ```
+   > **Amendment 2026-11-29 (stage-4 run 1, runbook defect 3; B3f/B3g unchanged).** `stop_node` re-reads
+   > `$WORK/run/cassandra.pid` while waiting, but Cassandra deletes that file on exit (`CassandraDaemon.java:729`,
+   > `deleteOnExit`), so `kill -0 $(cat …)` fails early and `stop_node` returns while the JVM still holds its ports; the next
+   > `start_node` then died with "Port already in use: 7199". Fix: read the PID once into a variable, wait on it (escalate to
+   > `kill -9` after 60 s), then wait until ports 7000, 9042 and 7199 are free; `start_node` refuses to start while they are
+   > bound. The cluster tier restarts from step 1.
+
 2. **For each arm A in N0, N1, N2, N3, P1, P2** (and optionally N2h, after moving half of the sstable generations, all components of each, into a second loader dir), with `B` = its build dir and `X` = its options from B3b:
    ```bash
    A=N2; B=$WORK/probe; X="-Dasip.test.rebuffer_sleep_ms=2"
@@ -789,4 +828,20 @@ https://github.com/netty/netty/blob/4.1/transport/src/main/java/io/netty/channel
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-11-29 — stage 4, run 1 + self-check (node `pc72`, UMass x86_64; JDK 11.0.33, Ant 1.10.12).** Results file:
+`results/newBlockingQueue_capacity-append-queue--autonomous.md` (kept outside the repo at `~/writeup-ext/out/o181/results.md`).
+
+- **Unit tier: Confirmed — does not cap** (B2g row 1). All 12 JUnit methods passed (NIO and epoll). U1/U2: `maxQueuedBytes` = 65,536 and
+  `maxDirectBytes` = 65,536 for every capacity (default, 16, 2), volume (64/256 MiB) and consumer delay (0/1/10 ms); P1 (flow control
+  off) held all 268,435,456 B; P2 (capacity 16, flow off) bound with 4,082 (NIO) / 4,794 (epoll) `IllegalStateException`s; U5 followed
+  the 1 MiB read size.
+- **Cluster tier: Confirmed — does not cap** (B3g row 1). N1/N2/N3 (capacity 8)/N2h: `max_queued_bytes` 131,072, `max_queue_size` 1,
+  `ise` 0, Δ `java.nio` direct 0.0 MiB, Δ NMT `Other` 32–48 MiB (the same jump as stock N0), all loads exit 0 with live space = D
+  (2.16 GB). P1 (autoread on): 1,376,191,539 B queued, Δ NMT `Other` 1,238.5 MiB, Δ `java.nio` direct 1,268.4 MiB. P2 (autoread on,
+  capacity 64): `IllegalStateException: Queue full` through `AsyncStreamingInputPlus.append`, loader exit 1, live space 0.
+- **Outcome class: true negative.**
+- **Runbook fixes (dated amendments above, B2f/B2g/B3f/B3g unchanged):** B2a/B3a source path; B2e step 6 readout file (defect 4);
+  B3e step 1 data-set stress (defect 1); B3d probe-line tag `[asip-probe]` (defect 2); B3e `stop_node` (defect 3).
+- **Left for stage 3:** the per-arm schema step should use the data set's `-col`; `UsedSize` of the networking pool already includes
+  the overflow, so B3e step 3's `UsedSize + OverflowSize` double-counts; the sampler runs at ~2.5 s (NMT/RSS) and ~12 s (pool and
+  `java.nio`) per sample, not 1 Hz.

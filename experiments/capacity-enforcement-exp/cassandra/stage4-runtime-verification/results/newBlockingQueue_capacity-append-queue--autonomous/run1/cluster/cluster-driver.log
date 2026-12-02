@@ -1,0 +1,454 @@
++ [1796009383090] rm -rf /mydata/jingsong-cass-s4/o181/run /mydata/jingsong-cass-s4/o181/loader /mydata/jingsong-cass-s4/o181/results; mkdir -p /mydata/jingsong-cass-s4/o181/results /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
+  rc=0
++ [1796009383095] start_node /mydata/jingsong-cass-s4/o181/stock ''
+  rc=0
++ [1796009426748] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=2000000 -errors ignore -col 'n=FIXED(1)' 'size=FIXED(1024)' -rate threads=32 -node 127.0.0.1 > /mydata/jingsong-cass-s4/o181/results/stress-prep.log 2>&1; grep -E '^(Total partitions|Total errors|Op rate|END|FAILURE)' /mydata/jingsong-cass-s4/o181/results/stress-prep.log | head
+Op rate                   :   13,069 op/s  [WRITE: 13,069 op/s]
+Total partitions          :  2,000,000 [WRITE: 2,000,000]
+Total errors              :         32 [WRITE: 32]
+END
+  rc=0
++ [1796009597374] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 flush keyspace1 standard1
+  rc=0
++ [1796009612074] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 | grep -E 'Space used \(live\)|SSTable count|Number of partitions'
+		SSTable count: 7
+		Old SSTable count: 0
+		Space used (live): 2157206220
+		Number of partitions (estimate): 1972278
+  rc=0
++ [1796009615335] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 snapshot -t o181 keyspace1
+Requested creating snapshot(s) for [keyspace1] with snapshot name [o181] and options {skipFlush=false}
+Snapshot directory: o181
+  rc=0
++ [1796009616809] find /mydata/jingsong-cass-s4/o181/run/data/keyspace1 -path '*snapshots/o181/*' -type f ! -name manifest.json ! -name schema.cql -exec cp {} /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/ \;
+  rc=0
++ [1796009693403] du -sb /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 | tee /mydata/jingsong-cass-s4/o181/results/D_bytes; ls -la /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 | grep Data.db
+2157210316	/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
+-rw-r--r-- 1 jason92 misconfiguration 138296830 Nov 29 20:34 nb-10-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 257812410 Nov 29 20:34 nb-5-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 969707512 Nov 29 20:34 nb-6-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251336214 Nov 29 20:34 nb-7-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251227103 Nov 29 20:34 nb-8-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 251156534 Nov 29 20:34 nb-9-big-Data.db
+  rc=0
++ [1796009693412] stop_node
+  rc=0
+DATA-DONE
+==== ARM N0 build=/mydata/jingsong-cass-s4/o181/stock opts='' loader=/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
++ [1796009699442] mkdir -p /mydata/jingsong-cass-s4/o181/results/N0
+  rc=0
++ [1796009699445] start_node /mydata/jingsong-cass-s4/o181/stock ''
+  rc=0
++ [1796009781604] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=1 -rate threads=1 -node 127.0.0.1 > /dev/null 2>&1
+  rc=0
++ [1796009789749] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 disableautocompaction keyspace1
+  rc=0
++ [1796009791129] ps -o args= -p 2974890 | tr ' ' '\n' | grep -E 'asip|NativeMemory|MaxDirect|Xmx' | tr '\n' ' '; echo
+-Xmx4G -XX:MaxDirectMemorySize=4G -XX:NativeMemoryTracking=summary 
+  rc=0
++ [1796009791156] sleep 15
+  rc=0
++ [1796009806162] JVM_OPTS='-Dcassandra.streaming.session.parallelTransfers=2' timeout 600 /mydata/jingsong-cass-s4/o181/stock/bin/sstableloader -d 127.0.0.1 /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 > /mydata/jingsong-cass-s4/o181/results/N0/loader.log 2>&1; echo $? > /mydata/jingsong-cass-s4/o181/results/N0/loader_exit
+  rc=0
++ [1796009867440] cat /mydata/jingsong-cass-s4/o181/results/N0/loader_exit; grep -vE 'progress:' /mydata/jingsong-cass-s4/o181/results/N0/loader.log | tail -20
+0
+Established connection to initial hosts
+Opening sstables and calculating sections to stream
+Streaming relevant part of /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-10-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-5-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-6-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-9-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-7-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-8-big-Data.db to [/127.0.0.1:7000]
+
+Summary statistics: 
+   Connections per host    : 1         
+   Total files transferred : 24        
+   Total bytes transferred : 2.007GiB  
+   Total duration          : 58702 ms  
+   Average transfer rate   : 35.003MiB/s
+   Peak transfer rate      : 343.905MiB/s
+
+  rc=0
++ [1796009867444] sleep 15
+  rc=0
++ [1796009882448] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 > /mydata/jingsong-cass-s4/o181/results/N0/tablestats.txt; grep -E 'Space used \(live\)|SSTable count' /mydata/jingsong-cass-s4/o181/results/N0/tablestats.txt
+		SSTable count: 6
+		Old SSTable count: 0
+		Space used (live): 2154592171
+  rc=0
++ [1796009884074] /mydata/jingsong-cass-s4/o181/stock/bin/nodetool -h 127.0.0.1 info > /mydata/jingsong-cass-s4/o181/results/N0/info.txt
+  rc=0
++ [1796009885734] cp /mydata/jingsong-cass-s4/o181/run/logs/system.log /mydata/jingsong-cass-s4/o181/results/N0/
+  rc=0
++ [1796009885737] grep '\[asip-probe\]' /mydata/jingsong-cass-s4/o181/run/logs/system.log | tail -3 > /mydata/jingsong-cass-s4/o181/results/N0/probe-last.txt; cat /mydata/jingsong-cass-s4/o181/results/N0/probe-last.txt
+  rc=0
++ [1796009885742] grep -c 'Queue full' /mydata/jingsong-cass-s4/o181/run/logs/system.log > /mydata/jingsong-cass-s4/o181/results/N0/queue_full_count; cat /mydata/jingsong-cass-s4/o181/results/N0/queue_full_count
+0
+  rc=0
++ [1796009885747] grep -c 'exception occurred while in processing streaming data' /mydata/jingsong-cass-s4/o181/run/logs/system.log
+0
+  rc=1
++ [1796009885750] stop_node
+  rc=0
++ [1796009893488] pgrep -u jason92 -f 'CassandraDaemon|BulkLoader|org.apache.cassandra.stress' && echo LEFTOVER || echo clean
+clean
+  rc=0
+==== ARM N1 build=/mydata/jingsong-cass-s4/o181/probe opts='' loader=/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
++ [1796009893495] mkdir -p /mydata/jingsong-cass-s4/o181/results/N1
+  rc=0
++ [1796009893498] start_node /mydata/jingsong-cass-s4/o181/probe ''
+  rc=0
++ [1796009937465] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=1 -rate threads=1 -node 127.0.0.1 > /dev/null 2>&1
+  rc=0
++ [1796009945671] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 disableautocompaction keyspace1
+  rc=0
++ [1796009947022] ps -o args= -p 2981413 | tr ' ' '\n' | grep -E 'asip|NativeMemory|MaxDirect|Xmx' | tr '\n' ' '; echo
+-Xmx4G -XX:MaxDirectMemorySize=4G -XX:NativeMemoryTracking=summary 
+  rc=0
++ [1796009947048] sleep 15
+  rc=0
++ [1796009962053] JVM_OPTS='-Dcassandra.streaming.session.parallelTransfers=2' timeout 600 /mydata/jingsong-cass-s4/o181/stock/bin/sstableloader -d 127.0.0.1 /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 > /mydata/jingsong-cass-s4/o181/results/N1/loader.log 2>&1; echo $? > /mydata/jingsong-cass-s4/o181/results/N1/loader_exit
+  rc=0
++ [1796010035449] cat /mydata/jingsong-cass-s4/o181/results/N1/loader_exit; grep -vE 'progress:' /mydata/jingsong-cass-s4/o181/results/N1/loader.log | tail -20
+0
+Established connection to initial hosts
+Opening sstables and calculating sections to stream
+Streaming relevant part of /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-6-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-9-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-7-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-10-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-5-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-8-big-Data.db to [/127.0.0.1:7000]
+
+Summary statistics: 
+   Connections per host    : 1         
+   Total files transferred : 24        
+   Total bytes transferred : 2.007GiB  
+   Total duration          : 70816 ms  
+   Average transfer rate   : 29.015MiB/s
+   Peak transfer rate      : 297.374MiB/s
+
+  rc=0
++ [1796010035454] sleep 15
+  rc=0
++ [1796010050457] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 > /mydata/jingsong-cass-s4/o181/results/N1/tablestats.txt; grep -E 'Space used \(live\)|SSTable count' /mydata/jingsong-cass-s4/o181/results/N1/tablestats.txt
+		SSTable count: 6
+		Old SSTable count: 0
+		Space used (live): 2154592171
+  rc=0
++ [1796010052046] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 info > /mydata/jingsong-cass-s4/o181/results/N1/info.txt
+  rc=0
++ [1796010053685] cp /mydata/jingsong-cass-s4/o181/run/logs/system.log /mydata/jingsong-cass-s4/o181/results/N1/
+  rc=0
++ [1796010053687] grep '\[asip-probe\]' /mydata/jingsong-cass-s4/o181/run/logs/system.log | tail -3 > /mydata/jingsong-cass-s4/o181/results/N1/probe-last.txt; cat /mydata/jingsong-cass-s4/o181/results/N1/probe-last.txt
+INFO  [asip-probe] 2026-11-30T03:40:51,022 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=0
+INFO  [asip-probe] 2026-11-30T03:40:52,022 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=0
+INFO  [asip-probe] 2026-11-30T03:40:53,023 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=0
+  rc=0
++ [1796010053691] grep -c 'Queue full' /mydata/jingsong-cass-s4/o181/run/logs/system.log > /mydata/jingsong-cass-s4/o181/results/N1/queue_full_count; cat /mydata/jingsong-cass-s4/o181/results/N1/queue_full_count
+0
+  rc=0
++ [1796010053695] grep -c 'exception occurred while in processing streaming data' /mydata/jingsong-cass-s4/o181/run/logs/system.log
+0
+  rc=1
++ [1796010053697] stop_node
+  rc=0
++ [1796010062677] pgrep -u jason92 -f 'CassandraDaemon|BulkLoader|org.apache.cassandra.stress' && echo LEFTOVER || echo clean
+clean
+  rc=0
+==== ARM N2 build=/mydata/jingsong-cass-s4/o181/probe opts='-Dasip.test.rebuffer_sleep_ms=2' loader=/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
++ [1796010062685] mkdir -p /mydata/jingsong-cass-s4/o181/results/N2
+  rc=0
++ [1796010062688] start_node /mydata/jingsong-cass-s4/o181/probe '-Dasip.test.rebuffer_sleep_ms=2'
+  rc=0
++ [1796010106696] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=1 -rate threads=1 -node 127.0.0.1 > /dev/null 2>&1
+  rc=0
++ [1796010114798] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 disableautocompaction keyspace1
+  rc=0
++ [1796010116161] ps -o args= -p 2988583 | tr ' ' '\n' | grep -E 'asip|NativeMemory|MaxDirect|Xmx' | tr '\n' ' '; echo
+-Xmx4G -XX:MaxDirectMemorySize=4G -XX:NativeMemoryTracking=summary -Dasip.test.rebuffer_sleep_ms=2 
+  rc=0
++ [1796010116188] sleep 15
+  rc=0
++ [1796010131193] JVM_OPTS='-Dcassandra.streaming.session.parallelTransfers=2' timeout 600 /mydata/jingsong-cass-s4/o181/stock/bin/sstableloader -d 127.0.0.1 /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 > /mydata/jingsong-cass-s4/o181/results/N2/loader.log 2>&1; echo $? > /mydata/jingsong-cass-s4/o181/results/N2/loader_exit
+  rc=0
++ [1796010251009] cat /mydata/jingsong-cass-s4/o181/results/N2/loader_exit; grep -vE 'progress:' /mydata/jingsong-cass-s4/o181/results/N2/loader.log | tail -20
+0
+Established connection to initial hosts
+Opening sstables and calculating sections to stream
+Streaming relevant part of /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-9-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-7-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-10-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-5-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-6-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-8-big-Data.db to [/127.0.0.1:7000]
+
+Summary statistics: 
+   Connections per host    : 1         
+   Total files transferred : 24        
+   Total bytes transferred : 2.007GiB  
+   Total duration          : 117226 ms 
+   Average transfer rate   : 17.528MiB/s
+   Peak transfer rate      : 107.501MiB/s
+
+  rc=0
++ [1796010251013] sleep 15
+  rc=0
++ [1796010266016] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 > /mydata/jingsong-cass-s4/o181/results/N2/tablestats.txt; grep -E 'Space used \(live\)|SSTable count' /mydata/jingsong-cass-s4/o181/results/N2/tablestats.txt
+		SSTable count: 6
+		Old SSTable count: 0
+		Space used (live): 2154592171
+  rc=0
++ [1796010267622] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 info > /mydata/jingsong-cass-s4/o181/results/N2/info.txt
+  rc=0
++ [1796010269373] cp /mydata/jingsong-cass-s4/o181/run/logs/system.log /mydata/jingsong-cass-s4/o181/results/N2/
+  rc=0
++ [1796010269376] grep '\[asip-probe\]' /mydata/jingsong-cass-s4/o181/run/logs/system.log | tail -3 > /mydata/jingsong-cass-s4/o181/results/N2/probe-last.txt; cat /mydata/jingsong-cass-s4/o181/results/N2/probe-last.txt
+INFO  [asip-probe] 2026-11-30T03:44:26,872 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:44:27,872 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:44:28,873 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=2
+  rc=0
++ [1796010269380] grep -c 'Queue full' /mydata/jingsong-cass-s4/o181/run/logs/system.log > /mydata/jingsong-cass-s4/o181/results/N2/queue_full_count; cat /mydata/jingsong-cass-s4/o181/results/N2/queue_full_count
+0
+  rc=0
++ [1796010269383] grep -c 'exception occurred while in processing streaming data' /mydata/jingsong-cass-s4/o181/run/logs/system.log
+0
+  rc=1
++ [1796010269386] stop_node
+  rc=0
++ [1796010281191] pgrep -u jason92 -f 'CassandraDaemon|BulkLoader|org.apache.cassandra.stress' && echo LEFTOVER || echo clean
+clean
+  rc=0
+==== ARM N3 build=/mydata/jingsong-cass-s4/o181/probe opts='-Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.capacity=8' loader=/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
++ [1796010281198] mkdir -p /mydata/jingsong-cass-s4/o181/results/N3
+  rc=0
++ [1796010281201] start_node /mydata/jingsong-cass-s4/o181/probe '-Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.capacity=8'
+  rc=0
++ [1796010321995] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=1 -rate threads=1 -node 127.0.0.1 > /dev/null 2>&1
+  rc=0
++ [1796010330129] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 disableautocompaction keyspace1
+  rc=0
++ [1796010331494] ps -o args= -p 2997475 | tr ' ' '\n' | grep -E 'asip|NativeMemory|MaxDirect|Xmx' | tr '\n' ' '; echo
+-Xmx4G -XX:MaxDirectMemorySize=4G -XX:NativeMemoryTracking=summary -Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.capacity=8 
+  rc=0
++ [1796010331522] sleep 15
+  rc=0
++ [1796010346526] JVM_OPTS='-Dcassandra.streaming.session.parallelTransfers=2' timeout 600 /mydata/jingsong-cass-s4/o181/stock/bin/sstableloader -d 127.0.0.1 /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 > /mydata/jingsong-cass-s4/o181/results/N3/loader.log 2>&1; echo $? > /mydata/jingsong-cass-s4/o181/results/N3/loader_exit
+  rc=0
++ [1796010455686] cat /mydata/jingsong-cass-s4/o181/results/N3/loader_exit; grep -vE 'progress:' /mydata/jingsong-cass-s4/o181/results/N3/loader.log | tail -20
+0
+Established connection to initial hosts
+Opening sstables and calculating sections to stream
+Streaming relevant part of /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-9-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-7-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-10-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-5-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-6-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-8-big-Data.db to [/127.0.0.1:7000]
+
+Summary statistics: 
+   Connections per host    : 1         
+   Total files transferred : 24        
+   Total bytes transferred : 2.007GiB  
+   Total duration          : 106589 ms 
+   Average transfer rate   : 19.278MiB/s
+   Peak transfer rate      : 124.833MiB/s
+
+  rc=0
++ [1796010455690] sleep 15
+  rc=0
++ [1796010470693] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 > /mydata/jingsong-cass-s4/o181/results/N3/tablestats.txt; grep -E 'Space used \(live\)|SSTable count' /mydata/jingsong-cass-s4/o181/results/N3/tablestats.txt
+		SSTable count: 6
+		Old SSTable count: 0
+		Space used (live): 2154592171
+  rc=0
++ [1796010472334] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 info > /mydata/jingsong-cass-s4/o181/results/N3/info.txt
+  rc=0
++ [1796010474004] cp /mydata/jingsong-cass-s4/o181/run/logs/system.log /mydata/jingsong-cass-s4/o181/results/N3/
+  rc=0
++ [1796010474007] grep '\[asip-probe\]' /mydata/jingsong-cass-s4/o181/run/logs/system.log | tail -3 > /mydata/jingsong-cass-s4/o181/results/N3/probe-last.txt; cat /mydata/jingsong-cass-s4/o181/results/N3/probe-last.txt
+INFO  [asip-probe] 2026-11-30T03:47:51,087 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=8 autoread=false sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:47:52,087 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=8 autoread=false sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:47:53,088 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=8 autoread=false sleep_ms=2
+  rc=0
++ [1796010474011] grep -c 'Queue full' /mydata/jingsong-cass-s4/o181/run/logs/system.log > /mydata/jingsong-cass-s4/o181/results/N3/queue_full_count; cat /mydata/jingsong-cass-s4/o181/results/N3/queue_full_count
+0
+  rc=0
++ [1796010474015] grep -c 'exception occurred while in processing streaming data' /mydata/jingsong-cass-s4/o181/run/logs/system.log
+0
+  rc=1
++ [1796010474018] stop_node
+  rc=0
++ [1796010485754] pgrep -u jason92 -f 'CassandraDaemon|BulkLoader|org.apache.cassandra.stress' && echo LEFTOVER || echo clean
+clean
+  rc=0
+==== ARM P1 build=/mydata/jingsong-cass-s4/o181/probe opts='-Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.autoread=true' loader=/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
++ [1796010485761] mkdir -p /mydata/jingsong-cass-s4/o181/results/P1
+  rc=0
++ [1796010485764] start_node /mydata/jingsong-cass-s4/o181/probe '-Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.autoread=true'
+  rc=0
++ [1796010527174] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=1 -rate threads=1 -node 127.0.0.1 > /dev/null 2>&1
+  rc=0
++ [1796010535304] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 disableautocompaction keyspace1
+  rc=0
++ [1796010536657] ps -o args= -p 3005816 | tr ' ' '\n' | grep -E 'asip|NativeMemory|MaxDirect|Xmx' | tr '\n' ' '; echo
+-Xmx4G -XX:MaxDirectMemorySize=4G -XX:NativeMemoryTracking=summary -Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.autoread=true 
+  rc=0
++ [1796010536682] sleep 15
+  rc=0
++ [1796010551686] JVM_OPTS='-Dcassandra.streaming.session.parallelTransfers=2' timeout 600 /mydata/jingsong-cass-s4/o181/stock/bin/sstableloader -d 127.0.0.1 /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 > /mydata/jingsong-cass-s4/o181/results/P1/loader.log 2>&1; echo $? > /mydata/jingsong-cass-s4/o181/results/P1/loader_exit
+  rc=0
++ [1796010625025] cat /mydata/jingsong-cass-s4/o181/results/P1/loader_exit; grep -vE 'progress:' /mydata/jingsong-cass-s4/o181/results/P1/loader.log | tail -20
+0
+Established connection to initial hosts
+Opening sstables and calculating sections to stream
+Streaming relevant part of /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-9-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-7-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-10-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-5-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-6-big-Data.db /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1/nb-8-big-Data.db to [/127.0.0.1:7000]
+
+Summary statistics: 
+   Connections per host    : 1         
+   Total files transferred : 24        
+   Total bytes transferred : 2.007GiB  
+   Total duration          : 70762 ms  
+   Average transfer rate   : 29.038MiB/s
+   Peak transfer rate      : 192.187MiB/s
+
+  rc=0
++ [1796010625030] sleep 15
+  rc=0
++ [1796010640034] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 > /mydata/jingsong-cass-s4/o181/results/P1/tablestats.txt; grep -E 'Space used \(live\)|SSTable count' /mydata/jingsong-cass-s4/o181/results/P1/tablestats.txt
+		SSTable count: 6
+		Old SSTable count: 0
+		Space used (live): 2154592171
+  rc=0
++ [1796010641707] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 info > /mydata/jingsong-cass-s4/o181/results/P1/info.txt
+  rc=0
++ [1796010643331] cp /mydata/jingsong-cass-s4/o181/run/logs/system.log /mydata/jingsong-cass-s4/o181/results/P1/
+  rc=0
++ [1796010643334] grep '\[asip-probe\]' /mydata/jingsong-cass-s4/o181/run/logs/system.log | tail -3 > /mydata/jingsong-cass-s4/o181/results/P1/probe-last.txt; cat /mydata/jingsong-cass-s4/o181/results/P1/probe-last.txt
+INFO  [asip-probe] 2026-11-30T03:50:41,125 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=1376191539 max_queue_size=13988 ise=0 capacity=default autoread=true sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:50:42,125 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=1376191539 max_queue_size=13988 ise=0 capacity=default autoread=true sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:50:43,125 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=1376191539 max_queue_size=13988 ise=0 capacity=default autoread=true sleep_ms=2
+  rc=0
++ [1796010643338] grep -c 'Queue full' /mydata/jingsong-cass-s4/o181/run/logs/system.log > /mydata/jingsong-cass-s4/o181/results/P1/queue_full_count; cat /mydata/jingsong-cass-s4/o181/results/P1/queue_full_count
+0
+  rc=0
++ [1796010643342] grep -c 'exception occurred while in processing streaming data' /mydata/jingsong-cass-s4/o181/run/logs/system.log
+0
+  rc=1
++ [1796010643345] stop_node
+  rc=0
++ [1796010654411] pgrep -u jason92 -f 'CassandraDaemon|BulkLoader|org.apache.cassandra.stress' && echo LEFTOVER || echo clean
+clean
+  rc=0
+==== ARM P2 build=/mydata/jingsong-cass-s4/o181/probe opts='-Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.autoread=true -Dasip.test.capacity=64' loader=/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
++ [1796010654417] mkdir -p /mydata/jingsong-cass-s4/o181/results/P2
+  rc=0
++ [1796010654421] start_node /mydata/jingsong-cass-s4/o181/probe '-Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.autoread=true -Dasip.test.capacity=64'
+  rc=0
++ [1796010695104] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=1 -rate threads=1 -node 127.0.0.1 > /dev/null 2>&1
+  rc=0
++ [1796010703268] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 disableautocompaction keyspace1
+  rc=0
++ [1796010704599] ps -o args= -p 3012420 | tr ' ' '\n' | grep -E 'asip|NativeMemory|MaxDirect|Xmx' | tr '\n' ' '; echo
+-Xmx4G -XX:MaxDirectMemorySize=4G -XX:NativeMemoryTracking=summary -Dasip.test.rebuffer_sleep_ms=2 -Dasip.test.autoread=true -Dasip.test.capacity=64 
+  rc=0
++ [1796010704627] sleep 15
+  rc=0
++ [1796010719631] JVM_OPTS='-Dcassandra.streaming.session.parallelTransfers=2' timeout 600 /mydata/jingsong-cass-s4/o181/stock/bin/sstableloader -d 127.0.0.1 /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 > /mydata/jingsong-cass-s4/o181/results/P2/loader.log 2>&1; echo $? > /mydata/jingsong-cass-s4/o181/results/P2/loader_exit
+  rc=0
++ [1796010725313] cat /mydata/jingsong-cass-s4/o181/results/P2/loader_exit; grep -vE 'progress:' /mydata/jingsong-cass-s4/o181/results/P2/loader.log | tail -20
+1
+Caused by: org.apache.cassandra.streaming.StreamException: Stream failed: 
+Session peer /127.0.0.1:7000 Failed because of an unknown exception
+org.apache.cassandra.net.AsyncChannelOutputPlus$FlushException: The channel this output stream was writing to has been closed
+	org.apache.cassandra.net.AsyncChannelOutputPlus.propagateFailedFlush(AsyncChannelOutputPlus.java:200)
+	org.apache.cassandra.net.AsyncChannelOutputPlus.waitUntilFlushed(AsyncChannelOutputPlus.java:158)
+io.netty.channel.unix.Errors$NativeIoException: sendfile(..) failed with error(-32): Broken pipe
+
+	at org.apache.cassandra.streaming.StreamResultFuture.maybeComplete(StreamResultFuture.java:251)
+	at org.apache.cassandra.streaming.StreamResultFuture.handleSessionComplete(StreamResultFuture.java:205)
+	at org.apache.cassandra.streaming.StreamSession.lambda$closeSession$2(StreamSession.java:552)
+	at org.apache.cassandra.concurrent.FutureTask$2.call(FutureTask.java:124)
+	at org.apache.cassandra.concurrent.FutureTask.call(FutureTask.java:61)
+	at org.apache.cassandra.concurrent.FutureTask.run(FutureTask.java:71)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:515)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+  rc=0
++ [1796010725319] sleep 15
+  rc=0
++ [1796010740323] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 > /mydata/jingsong-cass-s4/o181/results/P2/tablestats.txt; grep -E 'Space used \(live\)|SSTable count' /mydata/jingsong-cass-s4/o181/results/P2/tablestats.txt
+		SSTable count: 0
+		Old SSTable count: 0
+		Space used (live): 0
+  rc=0
++ [1796010741956] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 info > /mydata/jingsong-cass-s4/o181/results/P2/info.txt
+  rc=0
++ [1796010743572] cp /mydata/jingsong-cass-s4/o181/run/logs/system.log /mydata/jingsong-cass-s4/o181/results/P2/
+  rc=0
++ [1796010743575] grep '\[asip-probe\]' /mydata/jingsong-cass-s4/o181/run/logs/system.log | tail -3 > /mydata/jingsong-cass-s4/o181/results/P2/probe-last.txt; cat /mydata/jingsong-cass-s4/o181/results/P2/probe-last.txt
+INFO  [asip-probe] 2026-11-30T03:52:20,649 AsyncStreamingInputPlus.java:72 - live=1 queued_bytes=0 max_queued_bytes=7572712 max_queue_size=64 ise=2 capacity=64 autoread=true sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:52:21,650 AsyncStreamingInputPlus.java:72 - live=1 queued_bytes=0 max_queued_bytes=7572712 max_queue_size=64 ise=2 capacity=64 autoread=true sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:52:22,650 AsyncStreamingInputPlus.java:72 - live=1 queued_bytes=0 max_queued_bytes=7572712 max_queue_size=64 ise=2 capacity=64 autoread=true sleep_ms=2
+  rc=0
++ [1796010743580] grep -c 'Queue full' /mydata/jingsong-cass-s4/o181/run/logs/system.log > /mydata/jingsong-cass-s4/o181/results/P2/queue_full_count; cat /mydata/jingsong-cass-s4/o181/results/P2/queue_full_count
+4
+  rc=0
++ [1796010743585] grep -c 'exception occurred while in processing streaming data' /mydata/jingsong-cass-s4/o181/run/logs/system.log
+2
+  rc=0
++ [1796010743588] stop_node
+  rc=0
++ [1796010758640] pgrep -u jason92 -f 'CassandraDaemon|BulkLoader|org.apache.cassandra.stress' && echo LEFTOVER || echo clean
+clean
+  rc=0
+ARMS-DONE
+total 2157258347 moved 1169982687 generations 8
++ [1796010758688] du -sb /mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1 /mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1 | tee /mydata/jingsong-cass-s4/o181/results/Dhalf_bytes
+987279756	/mydata/jingsong-cass-s4/o181/loader/keyspace1/standard1
+1169934656	/mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1
+  rc=0
+==== ARM N2h build=/mydata/jingsong-cass-s4/o181/probe opts='-Dasip.test.rebuffer_sleep_ms=2' loader=/mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1
++ [1796010758691] mkdir -p /mydata/jingsong-cass-s4/o181/results/N2h
+  rc=0
++ [1796010758693] start_node /mydata/jingsong-cass-s4/o181/probe '-Dasip.test.rebuffer_sleep_ms=2'
+  rc=0
++ [1796010798948] /mydata/jingsong-cass-s4/o181/stock/tools/bin/cassandra-stress write n=1 -rate threads=1 -node 127.0.0.1 > /dev/null 2>&1
+  rc=0
++ [1796010807161] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 disableautocompaction keyspace1
+  rc=0
++ [1796010808526] ps -o args= -p 3016855 | tr ' ' '\n' | grep -E 'asip|NativeMemory|MaxDirect|Xmx' | tr '\n' ' '; echo
+-Xmx4G -XX:MaxDirectMemorySize=4G -XX:NativeMemoryTracking=summary -Dasip.test.rebuffer_sleep_ms=2 
+  rc=0
++ [1796010808547] sleep 15
+  rc=0
++ [1796010823554] JVM_OPTS='-Dcassandra.streaming.session.parallelTransfers=2' timeout 600 /mydata/jingsong-cass-s4/o181/stock/bin/sstableloader -d 127.0.0.1 /mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1 > /mydata/jingsong-cass-s4/o181/results/N2h/loader.log 2>&1; echo $? > /mydata/jingsong-cass-s4/o181/results/N2h/loader_exit
+  rc=0
++ [1796010897440] cat /mydata/jingsong-cass-s4/o181/results/N2h/loader_exit; grep -vE 'progress:' /mydata/jingsong-cass-s4/o181/results/N2h/loader.log | tail -20
+0
+Established connection to initial hosts
+Opening sstables and calculating sections to stream
+Streaming relevant part of /mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1/nb-8-big-Data.db /mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1/nb-7-big-Data.db /mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1/nb-9-big-Data.db /mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1/nb-10-big-Data.db /mydata/jingsong-cass-s4/o181/loader-half/keyspace1/standard1/nb-5-big-Data.db to [/127.0.0.1:7000]
+
+Summary statistics: 
+   Connections per host    : 1         
+   Total files transferred : 20        
+   Total bytes transferred : 1.088GiB  
+   Total duration          : 71337 ms  
+   Average transfer rate   : 15.621MiB/s
+   Peak transfer rate      : 126.955MiB/s
+
+  rc=0
++ [1796010897445] sleep 15
+  rc=0
++ [1796010912448] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 tablestats keyspace1.standard1 > /mydata/jingsong-cass-s4/o181/results/N2h/tablestats.txt; grep -E 'Space used \(live\)|SSTable count' /mydata/jingsong-cass-s4/o181/results/N2h/tablestats.txt
+		SSTable count: 5
+		Old SSTable count: 0
+		Space used (live): 1168503485
+  rc=0
++ [1796010914131] /mydata/jingsong-cass-s4/o181/probe/bin/nodetool -h 127.0.0.1 info > /mydata/jingsong-cass-s4/o181/results/N2h/info.txt
+  rc=0
++ [1796010915805] cp /mydata/jingsong-cass-s4/o181/run/logs/system.log /mydata/jingsong-cass-s4/o181/results/N2h/
+  rc=0
++ [1796010915808] grep '\[asip-probe\]' /mydata/jingsong-cass-s4/o181/run/logs/system.log | tail -3 > /mydata/jingsong-cass-s4/o181/results/N2h/probe-last.txt; cat /mydata/jingsong-cass-s4/o181/results/N2h/probe-last.txt
+INFO  [asip-probe] 2026-11-30T03:55:13,484 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:55:14,484 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=2
+INFO  [asip-probe] 2026-11-30T03:55:15,484 AsyncStreamingInputPlus.java:72 - live=0 queued_bytes=0 max_queued_bytes=131072 max_queue_size=1 ise=0 capacity=default autoread=false sleep_ms=2
+  rc=0
++ [1796010915812] grep -c 'Queue full' /mydata/jingsong-cass-s4/o181/run/logs/system.log > /mydata/jingsong-cass-s4/o181/results/N2h/queue_full_count; cat /mydata/jingsong-cass-s4/o181/results/N2h/queue_full_count
+0
+  rc=0
++ [1796010915815] grep -c 'exception occurred while in processing streaming data' /mydata/jingsong-cass-s4/o181/run/logs/system.log
+0
+  rc=1
++ [1796010915818] stop_node
+  rc=0
++ [1796010923543] pgrep -u jason92 -f 'CassandraDaemon|BulkLoader|org.apache.cassandra.stress' && echo LEFTOVER || echo clean
+clean
+  rc=0
+HALF-DONE
