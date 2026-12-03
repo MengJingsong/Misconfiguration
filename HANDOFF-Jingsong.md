@@ -43,6 +43,14 @@ Cassandra material below this section is unchanged and still applies to the Cass
 
 ### Hadoop log (newest first)
 
+- **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
+  (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
+  nodes are in use again. Stage 3 for 46–51 written (one fresh agent per unit, source copy `~/hadoop-3.4.2`, kit
+  `~/writeup-hadoop/`, list `~/writeup-hadoop/batch-2026-12-03.tsv`; 61 is a helper unit: `DirectoryCollection.java:577`);
+  stage 4 one case per node; filing with `~/filing/file_h45.py` (stage-3 original hashed from `run1/case-as-filed.md`).
+  **Order 46** `mapreduce.task.spill.files.count.limit` (`pc91`): unit and cluster Confirmed — caps (exactly L+1 spill
+  files left, no `file.out`) → **true positive**; stage 5: 1 + 2 → `OC-188`–`OC-190` (the `mergeParts` reload of every
+  spill index past the 1 MiB index-cache limit; `io.sort.mb` never checked against the heap).
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each
