@@ -1670,3 +1670,93 @@ Full agent output: stage-5 guided draft of order 239 (stage 4/5 run of 2026-12-0
 Each open sstable reader takes a 16-64 KiB buffer from the chunk-cache buffer pool (BufferManagingRebufferer.java:45; pool min(512 MiB, heap/4), DatabaseDescriptor.java:576-577) and falls back to allocateDirect when exhausted (BufferPool.java:904-923). The reader count equals the overlap, which t does not bound: a read of an overwritten key opens every overlapping sstable, and the compaction pick is uncapped (max_sstables_to_compact default 0 -> Integer.MAX_VALUE, Controller.java:202-203,414; constructPick UnifiedCompactionStrategy.java:767-800). concurrent_reads 32 x 200 overlapping x 64 KiB ~ 400 MiB direct, plus N x 64 KiB per compaction.
 
 Full agent output: stage-5 guided draft of order 239 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-723
+
+**Case file:** `scaling_parameters-Level-threshold--autonomous` (order 237) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** UCS compaction scanners' direct read-ahead buffers (256 KiB compressed_read_ahead_buffer_size + 16 KiB chunk buffer per input sstable), with compaction input count unbounded at default (max_sstables_to_compact "0" -> Integer.MAX_VALUE)
+
+CompactionTask.java:200-202 opens all input scanners at once; each scan reader allocates a 256 KiB ByteBuffer.allocateDirect read-ahead buffer (CompressedChunkReader.java:236-238, 202-205; ThreadLocalReadAheadBuffer; Config.java:341; LZ4 OFF_HEAP) under the default mmap_index_only (Config.java:122). Controller.java:414 + 202-203 make max_sstables_to_compact unlimited (Javadoc :121-124 says 32). When compaction lags, overlap grows past t (stage 4: 31 at T16) and constructPick/selectPickSize (UnifiedCompactionStrategy.java:759-825) picks fanout^k <= maxOverlap inputs (T4: 1024 for overlap 1024-4095, 4096 above that; levelled: nearly all), and getMaximalTask (:150-165) takes whole non-overlapping groups. ~272 KiB per input: 1,024 inputs ~272 MiB, 4,096 ~1.06 GiB per compaction, times concurrent_compactors 2-8; a major compaction over n sstables ~n x 272 KiB (15k ~3.9 GiB). Default MaxDirectMemorySize = RAM/4 capped at heap_limit/2 (cassandra-env.sh:62,66), shared with the 512 MiB file cache -> OutOfMemoryError: Direct buffer memory.
+
+Full agent output: stage-5 autonomous draft of order 237 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-724
+
+**Case file:** `scaling_parameters-Level-threshold--autonomous` (order 237) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Off-heap bloom filters of live sstables (OffHeapBitSet via Memory.allocate), growing with the number of overlapping sstables that t does not bound
+
+t only gates compaction offers (UnifiedCompactionStrategy.java:671-672); writes and flushes are not held back by overlap (stage 4: 12-31 live sstables against t-1 = 1-15, no errors). Each live sstable keeps a native bloom filter (FilterFactory.java:73 -> OffHeapBitSet.java:48 -> Memory.java:80), outside heap and MaxDirectMemorySize and with no capacity cap (index summaries have index_summary_capacity, Config.java:539-540; filters do not). With overwrites each overlapping copy repeats the keys: ~10 bits/key/copy at fp 0.01, so a 1 M-partition flush ~1.2 MB and a 1,000-5,000-sstable backlog ~1.2-6 GB native, on top of default heap RAM/2 and direct RAM/4 (cassandra-env.sh:62-66) -> native OOM / OOM killer.
+
+Full agent output: stage-5 autonomous draft of order 237 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-725
+
+**Case file:** `scaling_parameters-Level-threshold--autonomous` (order 237) · **Agent:** guided · **Patterns:** ['CP-7', 'CP-11', 'CP-5', 'CP-6']
+
+**Summary:** Per-scanner direct read-ahead (256 KiB) + chunk buffer (16 KiB) opened for every intersecting sstable by partition-range reads
+
+SSTableScanner.java:78 -> createReaderForScan -> CompressedChunkReader.java:95/:241-247 -> ThreadLocalReadAheadBuffer.java:79-84 allocateDirect (Config.java:341 compressed_read_ahead_buffer_size=256KiB); PartitionRangeReadCommand.java:331-341 opens one scanner per intersecting sstable, no cap; overlap bounded only by background compaction (UCS t check :671 only offers a compaction; stage 4: 12-31 live overlapping vs t-1 = 1-15). ~272 KiB x intersecting sstables x 32 concurrent reads: 200 sstables -> ~1.7 GiB, 1000 -> ~8.5 GiB vs MaxDirectMemorySize = 1/4 RAM or half heap cap (cassandra-env.sh:62,66); only the JVM direct-memory error stops it
+
+Full agent output: stage-5 guided draft of order 237 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-726
+
+**Case file:** `scaling_parameters-Level-threshold--autonomous` (order 237) · **Agent:** guided · **Patterns:** ['CP-8', 'CP-7', 'CP-10', 'CP-6']
+
+**Summary:** Scanner direct buffers of all inputs of one late or major UCS compaction (max_sstables_to_compact shipped unlimited)
+
+Controller.java:414 default "0" -> Integer.MAX_VALUE (:202-203) while Javadoc :121-126 says 32; selectPickSize (UnifiedCompactionStrategy.java:803-826) picks the largest power of f <= maxOverlap (T4: 1000 -> 256, 4096 -> 4096; L4: up to all); getMaximalTask (:150-165) puts all transitively overlapping sstables in one task. ~272 KiB direct per input: 1024 inputs ~272 MiB per compaction, x2 compactors (DatabaseDescriptor.java:778) ~0.5 GiB; major compaction of 4000 overlapping ~1.1 GiB; no refusal before the direct-memory error
+
+Full agent output: stage-5 guided draft of order 237 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-727
+
+**Case file:** `scaling_parameters-Level-threshold--autonomous` (order 237) · **Agent:** guided · **Patterns:** ['CP-9', 'CP-15', 'CP-11', 'CP-5']
+
+**Summary:** Native (malloc) bloom filters, compression offsets and index summaries of every live overlapping sstable copy
+
+FilterFactory.java:73 -> OffHeapBitSet.java:48 -> Memory.java:65 -> MemoryUtil.java:81-83 Native.malloc; CompressionMetadata.java:202 offsets; outside -Xmx and MaxDirectMemorySize. Copies of updated partitions bounded only by compaction catching up (stage 4: live bytes 12-30x unique while lagging), at quiescence by t-1 per level with no upper bound on t (:132-137 checks f>=2 only); no sstable-count cap or guardrail. ~1.25 B per partition per copy at fp 0.01: 1e9 updated partitions x 10 lagging copies ~12.5 GB native -> container/memcg kill
+
+Full agent output: stage-5 guided draft of order 237 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-728
+
+**Case file:** `scaling_parameters-Level-maxSize--autonomous` (order 238) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** UCS compaction task inputs: one scanner per input SSTable, each with a 256 KiB direct read-ahead buffer (ThreadLocalReadAheadBuffer) plus a 16 KiB chunk buffer, ~272 KiB per input held for the whole task
+
+max_sstables_to_compact defaults to 0 = Integer.MAX_VALUE (Controller.java:202-203); late picks take F^k <= maxOverlap SSTables (UnifiedCompactionStrategy.java:799, 803-816), and happy-path/second-branch picks return the whole TRANSITIVE bucket with no cap at all (:776, :783; Overlaps.java:135-159, 187-200); CompactionTask.java:200-202 opens every scanner, CompressedChunkReader.java:201-205/240-246 allocates the 256 KiB read-ahead (Config.java:341) off-heap (LZ4Compressor.java:240-243). ~272 MiB per 1,024-input pick, ~1.06 GiB per 4,096-input pick, up to concurrent_compactors (2-8) tasks at once vs default MaxDirectMemorySize = RAM/4 (cassandra-env.sh:58-67); reachable after an L0 backlog (bulk load with autocompaction off, streaming/import, writes above the 64 MiB/s compaction throughput). OOM -> kill -9 (cassandra-env.sh:209).
+
+Full agent output: stage-5 autonomous draft of order 238 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-729
+
+**Case file:** `scaling_parameters-Level-maxSize--autonomous` (order 238) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** UCS Level SSTable list, pre-sized new ArrayList<>(threshold) on every compaction pick (UnifiedCompactionStrategy.java:562)
+
+threshold = 2+W (:111-114) with no upper bound on scaling_parameters (parseScalingParameter only checks F >= 2, :116-138; Controller.validateOptions only parses, Controller.java:466-470). Needs a non-default value: 'T2147483647' -> Object[Integer.MAX_VALUE] ('Requested array size exceeds VM limit'); 'T1000000000' -> ~4 GB per Level per pick; 'T100000000' -> ~400 MB. Allocated in formLevels (:469, :487) on every background compaction check (:220-227, :325-333), so one accepted ALTER TABLE makes every replica OOM (JVMStabilityInspector.java:108-131 -> kill -9) and the OOM repeats after a restart. At the default T4 it is 4 slots.
+
+Full agent output: stage-5 autonomous draft of order 238 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-730
+
+**Case file:** `scaling_parameters-Level-maxSize--autonomous` (order 238) · **Agent:** guided · **Patterns:** ['CP-16', 'CP-7', 'CP-6']
+
+**Summary:** UnifiedCompactionStrategy.Level.sstables = new ArrayList<>(threshold) (UnifiedCompactionStrategy.java:562), built for L0 on every formLevels call (:468)
+
+threshold = 2+W from scaling_parameters (:111-114); W parsed with Integer.parseInt, only f>=2 checked (:116-136), Controller.validateOptions accepts it (Controller.java:468-470); ALTER takes effect immediately; Object[threshold] allocated eagerly on every background compaction check (getNextBackgroundTask :220 -> :325 -> :375), even for an empty table; nothing refuses before OutOfMemoryError. Default T4: 32 B. T100000000: 400 MB; T600000000: 2.4 GB; T2000000000: 8 GB per Level per check; multiplied by UCS strategy instances checked concurrently on compaction threads. Same field as sibling case scaling_parameters-Level-threshold--autonomous.
+
+Full agent output: stage-5 guided draft of order 238 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-731
+
+**Case file:** `scaling_parameters-Level-maxSize--autonomous` (order 238) · **Agent:** guided · **Patterns:** ['CP-16', 'CP-6']
+
+**Summary:** formLevels' levels list and the Level objects appended by the while(true) loop (UnifiedCompactionStrategy.java:464, :482-497)
+
+Loop ends only when density < max, max = floor(min*F*o) (Controller.java:668-671); o = -Dunified_compaction.survival_factor (default 1, parsed with no range check, Controller.java:113-118, CassandraRelevantProperties.java:614, :831-837). With F*o <= 1 (o=0.5 with N/T2, o<=0.25 with default T4, o=0/negative/NaN) max never grows; the first SSTable above L0 max (~0.55 x flush size) makes the loop append empty Levels (~120 B each at T4, incl. Object[threshold]) without end inside synchronized getNextBackgroundTask (:220); MAX_LEVELS=32 (:70) is only an initial capacity. 2 GiB heap fills after ~17 M steps, 8 GiB after ~70 M. At the shipped default o=1 the loop always ends.
+
+Full agent output: stage-5 guided draft of order 238 (stage 4/5 run of 2026-12-02, filed 2026-12-02).

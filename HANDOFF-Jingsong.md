@@ -1082,3 +1082,20 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
   log misses checks while the compactor is busy — Confirmed as filed, Partial would give a weak true negative. Stage 5:
   2 + 2 (UCS pick with unlimited `max_sstables_to_compact` opens a 256 KiB direct read-ahead buffer per input; range reads
   open one per overlapping sstable; bloom-filter native memory and reader buffers × overlap). Candidates `OC-719`–`OC-722`.
+| 237 | `scaling_parameters-Level-threshold` | `ms0604` (2026-12-02) | Confirmed — does not cap | Confirmed — does not cap | true negative |
+| 238 | `scaling_parameters-Level-maxSize` | `pc72` (2026-12-02) | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **237:** unit: the `Level.sstables` list always holds all K sstables (≈ 4 B each, independent of t); a compaction is
+  offered from K = t on. Cluster (compaction throttled): peak live sstables 12/13/17/31 vs t − 1 = 1/3/7/15, no write
+  errors; insert-only settled bytes equal across t (0.04 %). **Your call:** the major-compaction control could only move at
+  T8/T16 (L4/T4 already at 1 S) — counted as moved with the per-flush rise; Phase C's four keyspaces ran concurrently
+  (timing only). Stage 5: 2 + 3 (uncapped UCS pick — `max_sstables_to_compact` "0" = unlimited although its Javadoc says
+  32 — with a 256 KiB direct read-ahead buffer per input; range-read scanners per overlapping sstable; native bloom
+  filters × overlapping copies). Candidates `OC-723`–`OC-727`.
+- **238:** unit: F = 2/4/16 form 43/22/11 levels (F = 2 past `MAX_LEVELS`), all 63 sstables placed, 0 violations; the
+  pick-size control moved. Cluster (T4, T16, N): live bytes follow data 1:2:4, one 4.24 GB sstable ends above every lower
+  level's max; the disk-usage guardrail control rejected 2.94 M of 4 M writes. **Your call:** fold run C (`N`) and the
+  post-compaction `enableautocompaction` step (needed to log the final level) into the stage-3 design. Stage 5: 2 + 2
+  (uncapped UCS pick with whole-bucket branches; `new ArrayList<>(threshold)` per pick with no upper bound on W — one
+  `ALTER TABLE ... T1000000000` OOMs every replica, non-default; `formLevels` loops without end when F·o ≤ 1 via
+  `-Dunified_compaction.survival_factor`). Candidates `OC-728`–`OC-731`.

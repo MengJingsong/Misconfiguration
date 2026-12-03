@@ -1,0 +1,1839 @@
++ ID=A
++ SP=T4
++ MODE=normal
++ R=/mydata/jingsong-cass-s4/o238
++ SRC=/mydata/jingsong-cass-s4/o238/node-src
++ RUN=/mydata/jingsong-cass-s4/o238/cluster/A
++ mkdir -p /mydata/jingsong-cass-s4/o238/cluster/A/data /mydata/jingsong-cass-s4/o238/cluster/A/commitlog /mydata/jingsong-cass-s4/o238/cluster/A/hints /mydata/jingsong-cass-s4/o238/cluster/A/saved_caches /mydata/jingsong-cass-s4/o238/cluster/A/cdc /mydata/jingsong-cass-s4/o238/cluster/A/logs /mydata/jingsong-cass-s4/o238/cluster/A/readings
++ NT=/mydata/jingsong-cass-s4/o238/node-src/bin/nodetool
++ cp /mydata/s4/cassandra-base/conf/cassandra.yaml /mydata/jingsong-cass-s4/o238/node-src/conf/cassandra.yaml
++ python3 -I /mydata/jingsong-cass-s4/o238/harness/edit-yaml.py /mydata/jingsong-cass-s4/o238/node-src/conf/cassandra.yaml 'cluster_name='\''ucs-levelmax'\''' num_tokens=16 listen_address=127.0.0.1 rpc_address=127.0.0.1 data_file_directories=/mydata/jingsong-cass-s4/o238/cluster/A/data commitlog_directory=/mydata/jingsong-cass-s4/o238/cluster/A/commitlog hints_directory=/mydata/jingsong-cass-s4/o238/cluster/A/hints saved_caches_directory=/mydata/jingsong-cass-s4/o238/cluster/A/saved_caches cdc_raw_directory=/mydata/jingsong-cass-s4/o238/cluster/A/cdc commitlog_total_space=1024MiB memtable_heap_space=256MiB concurrent_compactors=2 compaction_throughput=0MiB/s
++ EXTRA=
++ '[' normal = P ']'
++ diff /mydata/s4/cassandra-base/conf/cassandra.yaml /mydata/jingsong-cass-s4/o238/node-src/conf/cassandra.yaml
++ cat /mydata/jingsong-cass-s4/o238/cluster/A/readings/yaml-diff.txt
+26c26
+< cluster_name: 'Test Cluster'
+---
+> cluster_name: 'ucs-levelmax'
+981c981
+< listen_address: localhost
+---
+> listen_address: 127.0.0.1
+1090c1090
+< rpc_address: localhost
+---
+> rpc_address: 127.0.0.1
+1251c1251
+< compaction_throughput: 64MiB/s
+---
+> compaction_throughput: 0MiB/s
+2485a2486,2495
+> 
+> data_file_directories:
+>     - /mydata/jingsong-cass-s4/o238/cluster/A/data
+> commitlog_directory: /mydata/jingsong-cass-s4/o238/cluster/A/commitlog
+> hints_directory: /mydata/jingsong-cass-s4/o238/cluster/A/hints
+> saved_caches_directory: /mydata/jingsong-cass-s4/o238/cluster/A/saved_caches
+> cdc_raw_directory: /mydata/jingsong-cass-s4/o238/cluster/A/cdc
+> commitlog_total_space: 1024MiB
+> memtable_heap_space: 256MiB
+> concurrent_compactors: 2
+\ No newline at end of file
++ ss -ltn
++ grep -E ':(7000|7199|9042|9091) '
++ pgrep -f CassandraDaemon
++ cd /mydata/jingsong-cass-s4/o238/node-src
++ ulimit -n 100000
+++ ts
+++ date +%s%3N
++ echo 'START 1796251371633'
+START 1796251371633
++ MAX_HEAP_SIZE=2G
++ CASSANDRA_LOG_DIR=/mydata/jingsong-cass-s4/o238/cluster/A/logs
++ JVM_EXTRA_OPTS=
++ bin/cassandra -p /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ sleep 2
+++ seq 1 80
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ kill -0 3119251
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ ss -ltn
++ grep -q ':9042 '
+++ ts
+++ date +%s%3N
++ echo 'UP 1796251410237'
+UP 1796251410237
++ break
++ ss -ltn
++ grep -q ':9042 '
++ tr ' ' '\n'
+++ cat /mydata/jingsong-cass-s4/o238/cluster/A/c.pid
++ grep -E '^-Xm[sx]|disk_usage'
++ ps -o pid,args -p 3119251
+-Xms2G
+-Xmx2G
++ STRESS=tools/bin/cassandra-stress
++ CQLSH='bin/cqlsh 127.0.0.1'
++ '[' normal = P ']'
++ tools/bin/cassandra-stress write n=1 cl=ONE -col 'n=FIXED(1)' 'size=FIXED(1024)' -schema 'replication(factor=1)' -rate threads=1 -node 127.0.0.1
++ tail -5 /mydata/jingsong-cass-s4/o238/cluster/A/readings/stress-schema.out
+Avg GC time               :    NaN ms
+StdDev GC time            :    0.0 ms
+Total operation time      : 00:00:00
+
+END
++ bin/cqlsh 127.0.0.1 -e 'ALTER TABLE keyspace1.standard1 WITH compression = {'\''enabled'\'':'\''false'\''} AND compaction = {'\''class'\'':'\''UnifiedCompactionStrategy'\'','\''scaling_parameters'\'':'\''T4'\'','\''flush_size_override'\'':'\''64MiB'\'','\''base_shard_count'\'':'\''1'\'','\''sstable_growth'\'':'\''1'\''}; TRUNCATE keyspace1.standard1;'
++ bin/cqlsh 127.0.0.1 -e 'DESCRIBE TABLE keyspace1.standard1'
++ grep -E 'compaction|compression'
++ tee /mydata/jingsong-cass-s4/o238/cluster/A/readings/table-options.txt
+    AND compaction = {'base_shard_count': '1', 'class': 'org.apache.cassandra.db.compaction.UnifiedCompactionStrategy', 'flush_size_override': '64MiB', 'scaling_parameters': 'T4', 'sstable_growth': '1'}
+    AND compression = {'enabled': 'false'}
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool setlogginglevel org.apache.cassandra.db.compaction.UnifiedCompactionStrategy TRACE
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool getlogginglevels
++ grep -i unified
+org.apache.cassandra.db.compaction.UnifiedCompactionStrategy     TRACE
++ DUPID=3120728
++ echo 3120728
++ '[' normal = P ']'
++ i=0
++ for spec in "1000000 1..1000000" "1000000 1000001..2000000" "2000000 2000001..4000000"
++ i=1
++ set -- 1000000 1..1000000
++ stressrun ph1 1000000 1..1000000 ''
++ local tag=ph1 n=1000000 pop=1..1000000 mode=
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph1 start 1796251422753'
+STRESS ph1 start 1796251422753
++ tools/bin/cassandra-stress write n=1000000 cl=ONE -pop seq=1..1000000 -col 'n=FIXED(1)' 'size=FIXED(1024)' -rate threads=32 -errors ignore -node 127.0.0.1
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph1 exit 0 end 1796251527480'
+STRESS ph1 exit 0 end 1796251527480
++ head -40 /mydata/jingsong-cass-s4/o238/cluster/A/stress-ph1.full
++ grep -v -iE 'exception|error'
++ echo ....
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o238/cluster/A/stress-ph1.full
++ head -40
+++ grep -ciE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/A/stress-ph1.full
++ echo 'error-lines: 438'
++ echo 'distinct error messages:'
++ grep -iE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/A/stress-ph1.full
++ sed -E 's/[0-9]+/N/g'
++ sort
++ uniq -c
++ sort -rn
++ head -8
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/A/stress-ph1.full
+-rw-r--r-- 1 jason92 misconfiguration 84779 Dec  2 15:45 /mydata/jingsong-cass-s4/o238/cluster/A/stress-ph1.full
++ rm -f /mydata/jingsong-cass-s4/o238/cluster/A/stress-ph1.full
++ cat /mydata/jingsong-cass-s4/o238/cluster/A/readings/stress-ph1.txt
++ sed -n '/^Results:/,$p'
+Results:
+Op rate                   :   10,498 op/s  [WRITE: 10,498 op/s]
+Partition rate            :   10,498 pk/s  [WRITE: 10,498 pk/s]
+Row rate                  :   10,498 row/s [WRITE: 10,498 row/s]
+Latency mean              :    3.0 ms [WRITE: 3.0 ms]
+Latency median            :    0.4 ms [WRITE: 0.4 ms]
+Latency 95th percentile   :    0.6 ms [WRITE: 0.6 ms]
+Latency 99th percentile   :    0.9 ms [WRITE: 0.9 ms]
+Latency 99.9th percentile :   19.6 ms [WRITE: 19.6 ms]
+Latency max               : 17666.4 ms [WRITE: 17,666.4 ms]
+Total partitions          :  1,000,000 [WRITE: 1,000,000]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 19
+Total GC memory           : 12.611 GiB
+Total GC time             :    0.7 seconds
+Avg GC time               :   35.9 ms
+StdDev GC time            :   37.7 ms
+Total operation time      : 00:01:35
+
+END
+error-lines: 438
+distinct error messages:
+    378 com.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+     55 com.datastax.driver.core.exceptions.OperationTimedOutException: [/N.N.N.N:N] Timed out waiting for server response
+      1 type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .N,     .N,    .N,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+      1 total,                                                N,   N,   N,   N,     N.N,     N.N,     N.N,     N.N,    N.N,    N.N,   N.N,  N.N,      N,      N,      N,      N,       N,     Ncom.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 total,                                                N,   N,   N,   N,     N.N,     N.N,     N.N,     N.N,     N.N,    N.N,   N.N,  N.N,      N,      N,      N,      N,       N,    Ncom.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 Total errors              :          N [WRITE: N]
+      1 Errors:
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool flush keyspace1 standard1
++ waitq
+++ date +%s
++ local t0=1796251547 q=0
+++ date +%s
++ '[' 0 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.54/minute            
+mean rate                        189.98/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.54/minute            
+mean rate                        189.98/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 11 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.53/minute            
+mean rate                        178.07/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.53/minute            
+mean rate                        178.07/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 23 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.53/minute            
+mean rate                        167.55/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.53/minute            
+mean rate                        167.55/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 34 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.52/minute            
+mean rate                        158.23/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.52/minute            
+mean rate                        158.23/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 45 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.51/minute            
+mean rate                        149.90/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.51/minute            
+mean rate                        149.90/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 57 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.51/minute            
+mean rate                        142.37/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.51/minute            
+mean rate                        142.37/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 68 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.50/minute            
+mean rate                        135.57/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.50/minute            
+mean rate                        135.57/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 80 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.49/minute            
+mean rate                        129.40/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.49/minute            
+mean rate                        129.40/hour            
++ grep -q 'pending tasks: 0'
+compaction throughput (MiB/s)    throttling disabled (0)'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 91 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.49/minute            
+mean rate                        123.75/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.49/minute            
+mean rate                        123.75/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 102 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.48/minute            
+mean rate                        118.60/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.48/minute            
+mean rate                        118.60/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 114 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.48/minute            
+mean rate                        113.84/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.48/minute            
+mean rate                        113.84/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 125 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.47/minute            
+mean rate                        109.44/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.47/minute            
+mean rate                        109.44/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 137 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.47/minute            
+mean rate                        105.38/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.47/minute            
+mean rate                        105.38/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 148 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.46/minute            
+mean rate                        101.59/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.46/minute            
+mean rate                        101.59/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 160 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.45/minute            
+mean rate                        98.08/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.45/minute            
+mean rate                        98.08/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 171 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.45/minute            
+mean rate                        94.81/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.45/minute            
+mean rate                        94.81/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 182 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.44/minute            
+mean rate                        91.76/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.44/minute            
+mean rate                        91.76/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 194 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.44/minute            
+mean rate                        88.90/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.44/minute            
+mean rate                        88.90/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 205 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.43/minute            
+mean rate                        86.20/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.43/minute            
+mean rate                        86.20/hour             
++ grep -q 'pending tasks: 0'
+compaction throughput (MiB/s)    throttling disabled (0)'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 217 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.43/minute            
+mean rate                        83.66/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.43/minute            
+mean rate                        83.66/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 228 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.42/minute            
+mean rate                        81.28/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.42/minute            
+mean rate                        81.28/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 239 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.41/minute            
+mean rate                        79.01/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.41/minute            
+mean rate                        79.01/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 251 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.41/minute            
+mean rate                        76.87/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.41/minute            
+mean rate                        76.87/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 262 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        74.84/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        74.84/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 274 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        72.92/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        72.92/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 285 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        71.10/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        71.10/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 296 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        69.37/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        69.37/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 308 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        67.71/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        67.71/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 319 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.38/minute            
+mean rate                        66.14/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.38/minute            
+mean rate                        66.14/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 331 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        64.63/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        64.63/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 342 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        63.14/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        63.14/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 354 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        61.77/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        61.77/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 365 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.36/minute            
+mean rate                        60.45/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.36/minute            
+mean rate                        60.45/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 377 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.36/minute            
+mean rate                        59.19/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.36/minute            
+mean rate                        59.19/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 388 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.35/minute            
+mean rate                        57.98/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.35/minute            
+mean rate                        57.98/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 399 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.35/minute            
+mean rate                        56.83/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.35/minute            
+mean rate                        56.83/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 411 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.34/minute            
+mean rate                        55.71/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.34/minute            
+mean rate                        55.71/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 422 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.34/minute            
+mean rate                        54.64/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.34/minute            
+mean rate                        54.64/hour             
++ grep -q 'pending tasks: 0'
+compaction throughput (MiB/s)    throttling disabled (0)'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 434 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.34/minute            
+mean rate                        53.60/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.34/minute            
+mean rate                        53.60/hour             
++ grep -q 'pending tasks: 0'
+compaction throughput (MiB/s)    throttling disabled (0)'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 445 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.33/minute            
+mean rate                        52.61/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.33/minute            
+mean rate                        52.61/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 457 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.33/minute            
+mean rate                        51.65/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.33/minute            
+mean rate                        51.65/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 468 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.32/minute            
+mean rate                        50.73/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.32/minute            
+mean rate                        50.73/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 479 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.32/minute            
+mean rate                        49.84/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.32/minute            
+mean rate                        49.84/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 491 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.31/minute            
+mean rate                        48.98/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.31/minute            
+mean rate                        48.98/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 502 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.31/minute            
+mean rate                        48.15/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.31/minute            
+mean rate                        48.15/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 514 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.31/minute            
+mean rate                        47.35/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.31/minute            
+mean rate                        47.35/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 525 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        46.57/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        46.57/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 536 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        45.82/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        45.82/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 548 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        45.10/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        45.10/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 559 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.29/minute            
+mean rate                        44.39/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.29/minute            
+mean rate                        44.39/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 571 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.29/minute            
+mean rate                        43.71/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.29/minute            
+mean rate                        43.71/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 582 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.28/minute            
+mean rate                        43.05/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.28/minute            
+mean rate                        43.05/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 593 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.28/minute            
+mean rate                        42.41/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.28/minute            
+mean rate                        42.41/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 605 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.28/minute            
+mean rate                        41.79/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.28/minute            
+mean rate                        41.79/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 616 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.27/minute            
+mean rate                        41.18/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.27/minute            
+mean rate                        41.18/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 627 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.27/minute            
+mean rate                        40.59/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   1142750942             
+compressed data compacted        1142716483             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.27/minute            
+mean rate                        40.59/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -q 'pending tasks: 0'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10

@@ -1,0 +1,67 @@
+******************** Stress Settings ********************
+Command:
+  Type: write
+  Count: 1,000,000
+  No Warmup: false
+  Consistency Level: ONE
+  Target Uncertainty: not applicable
+  Key Size (bytes): 10
+  Counter Increment Distibution: add=fixed(1)
+Rate:
+  Auto: false
+  Thread Count: 32
+  OpsPer Sec: 0
+Population:
+  Sequence: 1000001..2000000
+  Order: ARBITRARY
+  Wrap: true
+Insert:
+  Revisits: Uniform:  min=1,max=1000000
+  Visits: Fixed:  key=1
+  Row Population Ratio: Ratio: divisor=1.000000;delegate=Fixed:  key=1
+  Batch Type: not batching
+Columns:
+  Max Columns Per Key: 1
+  Column Names: [C0]
+  Comparator: AsciiType
+  Timestamp: null
+  Variable Column Count: false
+  Slice: false
+  Size Distribution: Fixed:  key=1024
+  Count Distribution: Fixed:  key=1
+  Ignore: true
+  Tries: 10
+Log:
+  No Summary: false
+  No Settings: false
+  File: null
+  Interval Millis: 1000
+  Level: NORMAL
+....
+Results:
+Op rate                   :   20,265 op/s  [WRITE: 20,265 op/s]
+Partition rate            :   20,265 pk/s  [WRITE: 20,265 pk/s]
+Row rate                  :   20,265 row/s [WRITE: 20,265 row/s]
+Latency mean              :    1.6 ms [WRITE: 1.6 ms]
+Latency median            :    0.3 ms [WRITE: 0.3 ms]
+Latency 95th percentile   :    0.6 ms [WRITE: 0.6 ms]
+Latency 99th percentile   :    0.8 ms [WRITE: 0.8 ms]
+Latency 99.9th percentile :    9.3 ms [WRITE: 9.3 ms]
+Latency max               : 15367.9 ms [WRITE: 15,367.9 ms]
+Total partitions          :  1,000,000 [WRITE: 1,000,000]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 13
+Total GC memory           : 10.267 GiB
+Total GC time             :    0.4 seconds
+Avg GC time               :   33.1 ms
+StdDev GC time            :   30.5 ms
+Total operation time      : 00:00:49
+
+END
+error-lines: 110
+distinct error messages:
+     91 com.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+     16 com.datastax.driver.core.exceptions.OperationTimedOutException: [/N.N.N.N:N] Timed out waiting for server response
+      1 type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .N,     .N,    .N,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+      1 Total errors              :          N [WRITE: N]
+      1 Errors:

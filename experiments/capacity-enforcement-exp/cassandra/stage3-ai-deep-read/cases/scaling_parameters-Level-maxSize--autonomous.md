@@ -81,6 +81,10 @@ Total live bytes follow the data written, independent of F, while a known disk c
 - `cd /local/ucs-unit/cassandra-5.0.9 && ant jar build-test` (`ant realclean` first if a stale `build/` was copied).
 - Test source: `test/unit/org/apache/cassandra/db/compaction/UCSLevelMaxProbeTest.java` in the local copy. It is in the same package as `Level`, so it can read the package-private `min`/`max`/`index`/`fanout`.
 - The test runs under the standard `testsome` JVM options from `build.xml`.
+- **Amendment 2026-12-02 (stage-4 audit, AM1; environment only, B2f/B2g unchanged):** per the Cassandra stage-4 `environment.md`,
+  the local copy is `cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o238/unit-src` on the run node (the pre-built
+  `cassandra-5.0.9` tree, `ant build-test` already done; its `UnifiedCompactionStrategy.java` md5 equals the repo source).
+  The rsync and `ant jar build-test` of B2a are replaced by that copy; `ant testsome` compiles the added test class.
 
 Test source (subclasses the existing test to reuse its `setUp`, `cfs`/`dataTracker` mocks and `mockSSTable`; only the two new methods are run):
 
@@ -218,6 +222,12 @@ public class UCSLevelMaxProbeTest extends UnifiedCompactionStrategyTest
 2. Write the file above into the local copy's `test/unit/org/apache/cassandra/db/compaction/`.
 3. Run `ant testsome -Dtest.name=org.apache.cassandra.db.compaction.UCSLevelMaxProbeTest -Dtest.methods=probeLevelMax,controlPickCap`.
 4. Extract the results with `grep -oE '(PROBE|PROBE-SUM|CONTROL)[^<]*' build/test/output/TEST-org.apache.cassandra.db.compaction.UCSLevelMaxProbeTest-*.xml`.
+   - **Amendment 2026-12-02 (runbook defect D1, found in unit attempt 1; B2f/B2g unchanged):** the test JVM routes `System.out`
+     through its logger (`SubstituteLogger.java:222`), one log line per `printf` fragment, into the `ant` console log, and the
+     XML's `<system-out>` is empty, so this grep finds nothing. Extract instead from the saved `ant` output: take the text after
+     `SubstituteLogger.java:222 - ` on each such line, join the fragments, and break before each `PROBE `, `PROBE-SUM ` and
+     `CONTROL ` (`harness/join-fragments.sh`). Java's `%.0f` prints a double to 17 significant digits (e.g. 2^62 as
+     4611686018427387900), so B2f numbers are compared at 17 significant digits. The unit tier restarts from step 1.
 5. Check that the run started no JVM that is still alive: `pgrep -f UCSLevelMaxProbeTest` must print nothing.
 
 **B2f. Predictions** (computed from the formulas in A1 before any run):
@@ -262,6 +272,11 @@ public class UCSLevelMaxProbeTest extends UnifiedCompactionStrategyTest
   - `data_file_directories: [$RUN/data]`, `commitlog_directory: $RUN/commitlog`, `hints_directory: $RUN/hints`, `saved_caches_directory: $RUN/saved_caches`, `cdc_raw_directory: $RUN/cdc`.
   - `commitlog_total_space: 1024MiB`, `memtable_heap_space: 256MiB`, `concurrent_compactors: 2`, `compaction_throughput: 0MiB/s` (unthrottled, for short runs).
 - `conf/jvm11-server.options` / env: `-Xms2G -Xmx2G`. JMX stays local on 7199.
+- **Amendment 2026-12-02 (stage-4 audit, AM2; environment only):** `$RUN=/mydata/jingsong-cass-s4/o238/cluster` on the run node;
+  the source is `cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o238/node-src` (pre-built: `ant build-test` includes
+  `ant jar` and stress). The heap is set with `MAX_HEAP_SIZE=2G` in the `bin/cassandra` command's environment (G1;
+  `cassandra-env.sh:131-151` turns it into `-Xms2G -Xmx2G`). `ulimit -n 100000` before starting the node (soft limit is 1024).
+  Ports 7000, 7199, 9042 must be free before each start.
 
 **B3b. Knobs.**
 - Run A: `scaling_parameters` = `T4` (F=4). Run B: `T16` (F=16). Each run starts on a fresh data directory.
@@ -272,6 +287,10 @@ public class UCSLevelMaxProbeTest extends UnifiedCompactionStrategyTest
 - Resulting level maxes:
   - T4: L0 208,037,478; L1 832,149,912; L2 3,328,599,648; L3 13,314,398,592 B.
   - T16: L0 1,013,343,846; L1 16,213,501,536 B.
+- **Amendment 2026-12-02 (stage-4 audit, AM3; before any reading — group A asks for at least three knob values including the
+  default, the cluster tier had two):** add **Run C: `scaling_parameters` = `N`** (W=0, F=2, T=2), otherwise identical to A.
+  Level maxes (flush 64 MiB, `base = 64 MiB·(1−0.45) = 36,909,875.2`): L0 73,819,750; L1 147,639,500; L2 295,279,000;
+  L3 590,558,000; L4 1,181,116,000; L5 2,362,232,000; L6 4,724,464,000; L7 9,448,928,000 B. Run order A, B, C, then P.
 - Positive-control run P: `T4` as in A, plus the guardrail:
   - `data_disk_usage_max_disk_size: 2GiB`, `data_disk_usage_percentage_warn_threshold: 40`, `data_disk_usage_percentage_fail_threshold: 50`.
   - `authenticator: PasswordAuthenticator`, and a non-superuser role. The guardrail is skipped for superusers and for AllowAll auth: `Guardrail.java:93-96`, `ClientState.java:594-605`.
@@ -292,15 +311,31 @@ public class UCSLevelMaxProbeTest extends UnifiedCompactionStrategyTest
 - Write outcome: stress summary "Total errors" and the op rate.
 - Sampling: the readings at each checkpoint after quiescence (`nodetool compactionstats` shows 0 pending, polled every 10 s), plus `du` every 30 s during writes, in a background loop that is killed at the end.
 - Not directly observable: in-memory level objects (only through the TRACE log). Exact density uses span≈1 because the SSTables cover the whole ring on a single node.
+- **Amendment 2026-12-02 (stage-4 audit, AM8; observability note, no prediction changed):** the `Level:` TRACE lines come from
+  `Level.complete()` (`UnifiedCompactionStrategy.java:582-586`) and reach `logs/debug.log` only (`DEBUGLOG` has no threshold
+  filter; `system.log` is INFO). `formLevels` calls `complete()` for the level it closes at `:479-480` and for the last non-empty
+  level (`:500-504`), but appends the intermediate empty levels at `:495` without `complete()`, so those are never logged.
+  "Lower levels are empty" is therefore read as: L0's line shows 0 sstables, and the occupied level's `index` is above the
+  lower ones (the levels between are the on-demand empty ones, by `:482-497`).
 
 **B3e. Procedure (run A, then B with `T16`).**
 1. `export RUN=/local/ucs-run; mkdir -p $RUN/{data,commitlog,hints,saved_caches,cdc}`. Edit the yaml as in B3a. Start the node with `cd $RUN/cassandra-5.0.9 && bin/cassandra -p $RUN/c.pid`, then wait for `bin/nodetool status` to show `UN`.
+   - **Amendment 2026-12-02 (AM4):** wait for `UN` **and** port 9042 listening (`ss -ltn`), polling every 3 s with a 240 s
+     timeout; stop at once if the daemon process is gone (`kill -0 $(cat $RUN/c.pid)`).
 2. Create the schema with `tools/bin/cassandra-stress write n=1 cl=ONE -col n=FIXED\(1\) size=FIXED\(1024\) -schema replication\(factor=1\) -rate threads=1`.
 3. Configure the table with `bin/cqlsh -e "ALTER TABLE keyspace1.standard1 WITH compression = {'enabled':'false'} AND compaction = {'class':'UnifiedCompactionStrategy','scaling_parameters':'T4','flush_size_override':'64MiB','base_shard_count':'1','sstable_growth':'1'}; TRUNCATE keyspace1.standard1;"`
 4. Turn on level logging with `bin/nodetool setlogginglevel org.apache.cassandra.db.compaction.UnifiedCompactionStrategy TRACE`. Start `(while true; do date +%s; du -sb $RUN/data/keyspace1; sleep 30; done) > $RUN/du.log & echo $! > $RUN/du.pid`.
 5. For each range `1..1000000`, `1000001..2000000` and `2000001..4000000`:
    1. Run `tools/bin/cassandra-stress write n=<count> cl=ONE -pop seq=<range> -col n=FIXED\(1\) size=FIXED\(1024\) -rate threads=32 -errors ignore`, then `bin/nodetool flush keyspace1 standard1`.
    2. Poll `bin/nodetool compactionstats` until there are 0 pending tasks.
+      - **Amendment 2026-12-02 (AM5):** the poll ends when `pending tasks: 0` is shown and no compaction is listed, or
+        after 900 s; a timeout is recorded with the reading (that checkpoint is then "not quiescent").
+      - **Amendment 2026-12-02 (runbook defect D2, harness wording; B3f/B3g unchanged):** 5.0.9's `compactionstats` prints
+        `pending tasks                    0` (a table, no colon); the poll matches `^pending tasks[: ]+0` on two consecutive
+        polls. The cluster tier restarted from run A step 1.
+   - **Amendment 2026-12-02 (AM7):** stress runs with `-node 127.0.0.1`; its output goes to a per-phase file of which only
+     the header and results block (from `Results:`) are kept; any errors are classified by their message, and only errors
+     tied to an SSTable crossing a level max count for the "writes fail" row of B3g (a write timeout is reported as such).
    3. Record `tablestats`, the `ls -l *-Data.db` listing, and the last `Level: W:` block from the log.
 6. Run `bin/nodetool compact keyspace1 standard1`, wait for it to finish, then record the same readings again (expect one Data.db).
 7. Clean up:
@@ -308,8 +343,11 @@ public class UCSLevelMaxProbeTest extends UnifiedCompactionStrategyTest
    - Confirm that `pgrep -f CassandraDaemon` and `pgrep -f cassandra-stress` print nothing.
    - Run `rm -rf $RUN/{data,commitlog,hints,saved_caches,cdc}/*`.
 8. Run B: repeat steps 1–7 with `'scaling_parameters':'T16'`.
+   - **Amendment 2026-12-02 (AM3):** then Run C: repeat steps 1–7 with `'scaling_parameters':'N'`.
 9. Positive control P:
    1. Use the yaml of run A plus the B3b guardrail and auth settings and the JVM option. Start on a fresh data directory and wait about 15 s for the default `cassandra` role.
+      - **Amendment 2026-12-02 (AM6):** instead of a fixed 15 s, retry `bin/cqlsh -u cassandra -p cassandra -e "LIST ROLES"`
+        every 5 s for up to 120 s.
    2. Run `bin/cqlsh -u cassandra -p cassandra -e "CREATE ROLE stressuser WITH PASSWORD='stress' AND LOGIN=true;"`.
    3. Do steps 2–3 with `-mode native cql3 user=cassandra password=cassandra` for the schema step only.
    4. Run one stress write of `n=4000000 -pop seq=1..4000000` with `-mode native cql3 user=stressuser password=stress -errors ignore`.
@@ -324,6 +362,10 @@ public class UCSLevelMaxProbeTest extends UnifiedCompactionStrategyTest
   - TRACE shows it in `index: 3` (min 3.1 GiB, max 12.4 GiB) for T4, and in `index: 1` (min 966 MiB, max 15.1 GiB) for T16. Lower levels are empty.
   - The SSTable is larger than every lower level's max (T4: L0–L2; T16: L0), and nothing refused it.
 - **During writes**, SSTables above L0 max appear in A (> 208 MB) before the 2 M checkpoint, because tiered merges of F=4 L0 SSTables produce them. Peak `du` during compaction may reach up to about 2× live. That is transient compaction space, not governed by `max`.
+- **Run C (amendment 2026-12-02, AM3):** as A and B: 0 errors; live at each checkpoint within ±5% of A; after `nodetool compact`
+  one Data.db of 4.0–4.6 GB in `index: 6` (min 2.2 GiB = 2,362,232,000 B, max 4.4 GiB = 4,724,464,000 B), or `index: 7` if the
+  SSTable exceeds 4,724,464,000 B; it is larger than every lower level's max (L0–L5), and nothing refused it. In the B3g rows
+  below, "A and B" reads "A, B and C" and the expected level is "3 (T4) / 1 (T16) / 6 or 7 (N)".
 - **Run P:**
   - Writes by `stressuser` start failing once data-dir usage plus memtables reaches about 1 GiB (50% of 2 GiB), within about 1 s plus one flush. That is around row 0.9–1.1 M.
   - "Total errors" > 0 (about 3 M), and "Space used (live)" plateaus at about 0.9–1.3 GB.
@@ -387,4 +429,18 @@ public class UCSLevelMaxProbeTest extends UnifiedCompactionStrategyTest
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-02, stage 4 run 1 (Jingsong; node pc72, x86_64; results `~/writeup-ext/out/o238/results.md`):**
+- **Verdicts:** unit **Confirmed** (B2g row 1) and cluster **Confirmed** (B3g row 1); Effect on the constraint: **does not
+  cap**; outcome class **true negative**. B2f matched exactly (43/22/11 levels, 63/63 placed, bytes equal, violations 0,
+  control pick 12 → 8). Cluster: T4 / T16 / N gave live 1:2:4 within 1.8 % of each other and one 4.24 GB SSTable in levels
+  3 / 1 / 6 above every lower max; the guardrail control refused 2.94 M of 4 M writes and held `du` at 1.10 GB.
+- **Amendments made before the freeze (2026-12-02):** AM1–AM2 (environment), AM3 (cluster Run C `N`, third knob value),
+  AM4–AM7 (start wait, compaction-wait timeout, role wait, stress output and error classification), AM8 (TRACE observability).
+- **Runbook defects:** D1 — B2e step 4 reads the XML `<system-out>`, which is empty: the test JVM routes `System.out` through
+  its logger into the `ant` console one fragment per line; join the fragments. D2 — 5.0.9's `compactionstats` prints
+  `pending tasks   0` (no colon).
+- **For stage 3 (not applied):** (1) B3d/B3e: the post-compaction `Level:` TRACE appears only when a background compaction
+  check runs; add `nodetool enableautocompaction keyspace1 standard1` after `nodetool compact` (run B missed it; Bs and C used
+  it). (2) B3g has no row for write errors that are not tied to a level max (run C had 58 write timeouts under commit-log sync
+  stalls). (3) Early UCS compactions reported output ~84 % of input (unexplained; does not affect the cross-F comparison).
+

@@ -1,0 +1,57 @@
++ R=/mydata/jingsong-cass-s4/o238
++ SRC=/mydata/jingsong-cass-s4/o238/unit-src
++ LOG=/mydata/jingsong-cass-s4/o238/logs
++ mkdir -p /mydata/jingsong-cass-s4/o238/logs
++ cp /mydata/jingsong-cass-s4/o238/harness/UCSLevelMaxProbeTest.java /mydata/jingsong-cass-s4/o238/unit-src/test/unit/org/apache/cassandra/db/compaction/
++ cd /mydata/jingsong-cass-s4/o238/unit-src
++ date +%s%3N
+1796251204367
++ ant testsome -Dtest.name=org.apache.cassandra.db.compaction.UCSLevelMaxProbeTest -Dtest.methods=probeLevelMax,controlPickCap
++ echo 'ant exit 0'
+ant exit 0
++ date +%s%3N
+1796251227176
++ tail -30 /mydata/jingsong-cass-s4/o238/logs/unit-testsome.antlog
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,955 SubstituteLogger.java:222 -  n=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,955 SubstituteLogger.java:222 - 3
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,955 SubstituteLogger.java:222 - PROBE-SUM W=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,955 SubstituteLogger.java:222 - 14
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,955 SubstituteLogger.java:222 -  levels=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,955 SubstituteLogger.java:222 - 11
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 -  placed=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 63
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - /
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 63
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 -  bytes=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 9223372036854776000
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - /
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 9223372036854776000
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 -  violations=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 0
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 -  maxDensity=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 4611686018427387900
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 -  topMin=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 1088069628741025790
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 -  topMax=
+[junit-timeout] INFO  [main] 2026-12-02T22:40:26,956 SubstituteLogger.java:222 - 17409114059856413000
+[junit-timeout] ------------- ---------------- ---------------
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o238/unit-src/build/test/cassandra/commitlog
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o238/unit-src/build/test/cassandra/data
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o238/unit-src/build/test/cassandra/saved_caches
+   [delete] Deleting directory /mydata/jingsong-cass-s4/o238/unit-src/build/test/cassandra/hints
+
+BUILD SUCCESSFUL
+Total time: 22 seconds
++ ls -l build/test/output/
++ grep UCSLevelMax
+-rw-r--r-- 1 jason92 misconfiguration 586 Dec  2 15:40 TEST-org.apache.cassandra.db.compaction.UCSLevelMaxProbeTest-probeLevelMax,controlPickCap.xml
++ grep -ohE '(PROBE|PROBE-SUM|CONTROL)[^<&]*' build/test/output/TEST-org.apache.cassandra.db.compaction.UCSLevelMaxProbeTest-probeLevelMax,controlPickCap.xml
++ wc -l /mydata/jingsong-cass-s4/o238/logs/unit-probe-lines.txt
+0 /mydata/jingsong-cass-s4/o238/logs/unit-probe-lines.txt
++ grep -E 'PROBE-SUM|CONTROL' /mydata/jingsong-cass-s4/o238/logs/unit-probe-lines.txt
++ cp build/test/output/TEST-org.apache.cassandra.db.compaction.UCSLevelMaxProbeTest-probeLevelMax,controlPickCap.xml /mydata/jingsong-cass-s4/o238/logs/
++ echo pgrep:
+pgrep:
++ pgrep -fa UCSLevelMaxProbeTest
++ echo none
+none

@@ -1,0 +1,70 @@
+Warning: ignoring deprecated parameter: native
+Warning: ignoring deprecated parameter: cql3
+******************** Stress Settings ********************
+Command:
+  Type: write
+  Count: 4,000,000
+  No Warmup: false
+  Consistency Level: ONE
+  Target Uncertainty: not applicable
+  Key Size (bytes): 10
+  Counter Increment Distibution: add=fixed(1)
+Rate:
+  Auto: false
+  Thread Count: 32
+  OpsPer Sec: 0
+Population:
+  Sequence: 1..4000000
+  Order: ARBITRARY
+  Wrap: true
+Insert:
+  Revisits: Uniform:  min=1,max=1000000
+  Visits: Fixed:  key=1
+  Row Population Ratio: Ratio: divisor=1.000000;delegate=Fixed:  key=1
+  Batch Type: not batching
+Columns:
+  Max Columns Per Key: 1
+  Column Names: [C0]
+  Comparator: AsciiType
+  Timestamp: null
+  Variable Column Count: false
+  Slice: false
+  Size Distribution: Fixed:  key=1024
+  Count Distribution: Fixed:  key=1
+  Ignore: true
+  Tries: 10
+Log:
+  No Summary: false
+  No Settings: false
+  File: null
+....
+Results:
+Op rate                   :    4,132 op/s  [WRITE: 4,132 op/s]
+Partition rate            :    4,132 pk/s  [WRITE: 4,132 pk/s]
+Row rate                  :    4,132 row/s [WRITE: 4,132 row/s]
+Latency mean              :    7.1 ms [WRITE: 7.1 ms]
+Latency median            :    7.2 ms [WRITE: 7.2 ms]
+Latency 95th percentile   :   12.6 ms [WRITE: 12.6 ms]
+Latency 99th percentile   :   15.3 ms [WRITE: 15.3 ms]
+Latency 99.9th percentile :   18.9 ms [WRITE: 18.9 ms]
+Latency max               : 16458.4 ms [WRITE: 16,458.4 ms]
+Total partitions          :  4,000,000 [WRITE: 4,000,000]
+Total errors              :  2,944,109 [WRITE: 2,944,109]
+Total GC count            : 207
+Total GC memory           : 200.574 GiB
+Total GC time             :    4.7 seconds
+Avg GC time               :   22.6 ms
+StdDev GC time            :  232.3 ms
+Total operation time      : 00:16:07
+
+END
+error-lines: 32385859
+distinct error messages:
+29440911 com.datastax.driver.core.exceptions.InvalidQueryException: Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold
+ 116303 Operation xN on key(s) [N]: Error executing: (InvalidQueryException): Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold
+  91077 Operation xN on key(s) [NeN]: Error executing: (InvalidQueryException): Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold
+  90760 Operation xN on key(s) [NbN]: Error executing: (InvalidQueryException): Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold
+  90601 Operation xN on key(s) [NcN]: Error executing: (InvalidQueryException): Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold
+  90322 Operation xN on key(s) [NfN]: Error executing: (InvalidQueryException): Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold
+  90302 Operation xN on key(s) [NdN]: Error executing: (InvalidQueryException): Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold
+  31777 Operation xN on key(s) [NfNdN]: Error executing: (InvalidQueryException): Guardrail replica_disk_usage violated: Write request failed because disk usage exceeds failure threshold

@@ -1,0 +1,44 @@
+++ ts
+++ date +%s%3N
+++ date -u +%FT%T
++ echo '== compacted 1796257538820 2026-12-03T00:25:38'
+== compacted 1796257538820 2026-12-03T00:25:38
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool tablestats keyspace1.standard1
++ grep -E 'SSTable count|Space used \(live\)|Space used \(total\)|Number of partitions'
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 4319436285
+		Space used (total): 4319436285
+		Number of partitions (estimate): 3967638
+++ du -sb /mydata/jingsong-cass-s4/o238/cluster/Bs/data/keyspace1
+++ cut -f1
++ echo 'du keyspace1: 4319480293'
+du keyspace1: 4319480293
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/Bs/data/keyspace1/standard1-5fbcb980eeae11f1bebf8d550a9dbd47/snapshots
+++ tail -1
+++ cut -f1
++ echo 'du keyspace1 snapshots: 15336'
+du keyspace1 snapshots: 15336
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/Bs/data/system /mydata/jingsong-cass-s4/o238/cluster/Bs/data/system_auth /mydata/jingsong-cass-s4/o238/cluster/Bs/data/system_distributed /mydata/jingsong-cass-s4/o238/cluster/Bs/data/system_schema /mydata/jingsong-cass-s4/o238/cluster/Bs/data/system_traces
+++ tail -1
+++ cut -f1
++ echo 'du system*: 338989'
+du system*: 338989
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/Bs/data/keyspace1/standard1-5fbcb980eeae11f1bebf8d550a9dbd47/nb-77-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 4241776542 Dec  2 17:23 /mydata/jingsong-cass-s4/o238/cluster/Bs/data/keyspace1/standard1-5fbcb980eeae11f1bebf8d550a9dbd47/nb-77-big-Data.db
++ echo '-- last Level lines (debug.log)'
+-- last Level lines (debug.log)
++ grep 'Level: W:' /mydata/jingsong-cass-s4/o238/cluster/Bs/logs/debug.log
++ tail -12
+TRACE [CompactionExecutor:4] 2026-12-03T00:21:31,310 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 8 sstables, overlap -1
+TRACE [CompactionExecutor:4] 2026-12-03T00:21:31,310 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:4] 2026-12-03T00:21:37,279 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 9 sstables, overlap -1
+TRACE [CompactionExecutor:4] 2026-12-03T00:21:37,279 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-03T00:22:14,726 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 10 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-03T00:22:14,726 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:4] 2026-12-03T00:22:29,620 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 10 sstables, overlap -1
+TRACE [CompactionExecutor:4] 2026-12-03T00:22:29,621 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:4] 2026-12-03T00:25:16,142 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 0 sstables, overlap -1
+TRACE [CompactionExecutor:4] 2026-12-03T00:25:16,143 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-03T00:25:29,621 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 0 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-03T00:25:29,622 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1

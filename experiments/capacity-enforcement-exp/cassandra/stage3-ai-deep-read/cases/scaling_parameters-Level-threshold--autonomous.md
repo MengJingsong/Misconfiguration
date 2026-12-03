@@ -130,6 +130,13 @@ every `t`, and for non-overwriting data the converged on-disk size is the same f
   extends the existing `UnifiedCompactionStrategyTest` to reuse its mocked `ColumnFamilyStore`,
   dummy `Tracker` and `mockSSTable(...)` helper (same package, package-private access to
   `Level.sstables` and `Level.threshold`).
+> **Amendment 2026-12-02 (stage 4, step-0 audit; environment mapping only, §B1/B2f/B2g unchanged).** The paths
+> `/local/$USER/...` and `~/cassandra-5.0.9` do not exist on the stage-4 nodes. On the run node `$WORK/src` is a `cp -a`
+> copy of the node's pre-built `/mydata/s4/cassandra-base` (repo `systems/cassandra/source/`, tag `cassandra-5.0.9`,
+> already `ant build-test`-built), at `/mydata/jingsong-cass-s4/o237/src`; step B2e.1 (`ant build-test`) then only
+> rebuilds what is missing. The test's `RESULT` lines are read from the `ant testsome` console log (B2e.4's
+> alternative); fragments split by the test logger are joined before parsing.
+
 - JVM options: those of `ant testsome` (it adds the jamm agent `-javaagent:.../jamm-0.4.0.jar` and the
   JDK 11 `--add-opens`; on JDK 11 the reflective read of `ArrayList.elementData` is also allowed by the
   default `--illegal-access=permit`).
@@ -291,6 +298,16 @@ claim: whether `t` bounds live sstables / bytes on disk.
 - One Linux node, JDK 11, Ant; ≥ 4 CPU cores, ≥ 8 GiB RAM, a local (non-shared) filesystem with
   ≥ 20 GiB free at `$RUN` (e.g. `export RUN=/local/$USER/ucs-s4`).
 - Build in a local copy: `rsync -a ~/cassandra-5.0.9/ $RUN/src/ && cd $RUN/src && ant jar && ant stress-build`.
+> **Amendment 2026-12-02 (stage 4, step-0 audit; environment mapping and stop conditions only, §B1/B3f/B3g unchanged).**
+> (1) `$RUN` = `/mydata/jingsong-cass-s4/o237/run` on the run node's local disk; `$RUN/src` is a `cp -a` copy of the
+> node's pre-built `/mydata/s4/cassandra-base` (it already holds `build/classes/stress`, so `ant jar && ant stress-build`
+> is a no-op check). (2) Each `nodetool` call starts a JVM (≈ 2–4 s on the aarch64 m400), so the "every 5 s" sampler
+> runs at 5 s plus the two calls' time; the achieved interval is recorded from the timestamps. (3) Stop conditions
+> made explicit: each stress pass is bounded by `timeout 300`; the Phase B / Phase C quiescence wait ("0 pending and no
+> active compaction for 60 s") is capped at 30 min as written, and each `nodetool compact` at 30 min; a cap reached
+> is recorded and the run continues with the next step. (4) A keyspace's sampler is stopped and the keyspace dropped
+> before the next `P` starts, as written.
+
 - `$RUN/src/conf/cassandra.yaml` changes:
   ```
   data_file_directories: [ $RUN/data ]      # write the expanded path
@@ -437,4 +454,19 @@ Finally `nodetool setcompactionthroughput 64`, stop the node (B4).
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-02 — stage 4 run 1 (Jingsong, node `ms0604`, Utah m400, aarch64).** Results: `results/scaling_parameters-Level-threshold--autonomous.md`
+(outside the repo for now: `~/writeup-ext/out/o237/results.md`). Frozen version: this file with the two dated step-0
+amendments (B2a, B3a), sha256 `0348957658e6ec43b55566e1a085d3c0a252b437ae6794e27a49ec10d332ccac`.
+
+- **Unit (pair 1, `t` vs. heap): Confirmed — does not cap.** All 20 (w, K) rows equal the B2f table exactly (size = K;
+  capacity 2398/2398/2296/2053 at K = 2000; `pick` flips at K = t for t = 2, 4, 8, 16); three runs identical.
+- **Cluster (pair 2, `t` vs. disk): Confirmed — does not cap.** Phase A peak count 12/13/17/31 and peak live bytes
+  12.0/13.0/17.0/30.0 S against t − 1 = 1/3/7/15 (S = 20.6 MiB); Phase C quiescent bytes 690.5–690.8 MB for all four
+  `t` (spread 0.04 %), after major compaction 690.80 MB each. Control: major compaction 2.00 S → 1.00 S at T8/T16;
+  Phase B already at 1.00 S for L4/T4.
+- **Outcome class: true negative.**
+- Feedback for stage 3: (1) the B3d awk `/SSTable count/` also matches 5.0's `Old SSTable count`; (2) the B3g
+  control row cannot move where Phase B ends at 1 S (small `t`); (3) one stress pass + flush takes ≈ 24 s on the m400,
+  not 10–15 s, so B3e takes ≈ 3 h if run sequentially (Phase C was run for the four keyspaces concurrently); (4) the
+  DEBUG level lines show overlap > t only between compactions (single compactor), so for T16 the logged maximum was
+  16 = t while the live count was 31.

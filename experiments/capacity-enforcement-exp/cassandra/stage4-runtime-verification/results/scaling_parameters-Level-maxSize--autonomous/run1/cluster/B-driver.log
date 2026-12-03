@@ -1,0 +1,1342 @@
++ ID=B
++ SP=T16
++ MODE=normal
++ R=/mydata/jingsong-cass-s4/o238
++ SRC=/mydata/jingsong-cass-s4/o238/node-src
++ RUN=/mydata/jingsong-cass-s4/o238/cluster/B
++ mkdir -p /mydata/jingsong-cass-s4/o238/cluster/B/data /mydata/jingsong-cass-s4/o238/cluster/B/commitlog /mydata/jingsong-cass-s4/o238/cluster/B/hints /mydata/jingsong-cass-s4/o238/cluster/B/saved_caches /mydata/jingsong-cass-s4/o238/cluster/B/cdc /mydata/jingsong-cass-s4/o238/cluster/B/logs /mydata/jingsong-cass-s4/o238/cluster/B/readings
++ NT=/mydata/jingsong-cass-s4/o238/node-src/bin/nodetool
++ cp /mydata/s4/cassandra-base/conf/cassandra.yaml /mydata/jingsong-cass-s4/o238/node-src/conf/cassandra.yaml
++ python3 -I /mydata/jingsong-cass-s4/o238/harness/edit-yaml.py /mydata/jingsong-cass-s4/o238/node-src/conf/cassandra.yaml 'cluster_name='\''ucs-levelmax'\''' num_tokens=16 listen_address=127.0.0.1 rpc_address=127.0.0.1 data_file_directories=/mydata/jingsong-cass-s4/o238/cluster/B/data commitlog_directory=/mydata/jingsong-cass-s4/o238/cluster/B/commitlog hints_directory=/mydata/jingsong-cass-s4/o238/cluster/B/hints saved_caches_directory=/mydata/jingsong-cass-s4/o238/cluster/B/saved_caches cdc_raw_directory=/mydata/jingsong-cass-s4/o238/cluster/B/cdc commitlog_total_space=1024MiB memtable_heap_space=256MiB concurrent_compactors=2 compaction_throughput=0MiB/s
++ EXTRA=
++ '[' normal = P ']'
++ diff /mydata/s4/cassandra-base/conf/cassandra.yaml /mydata/jingsong-cass-s4/o238/node-src/conf/cassandra.yaml
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/yaml-diff.txt
+26c26
+< cluster_name: 'Test Cluster'
+---
+> cluster_name: 'ucs-levelmax'
+981c981
+< listen_address: localhost
+---
+> listen_address: 127.0.0.1
+1090c1090
+< rpc_address: localhost
+---
+> rpc_address: 127.0.0.1
+1251c1251
+< compaction_throughput: 64MiB/s
+---
+> compaction_throughput: 0MiB/s
+2485a2486,2495
+> 
+> data_file_directories:
+>     - /mydata/jingsong-cass-s4/o238/cluster/B/data
+> commitlog_directory: /mydata/jingsong-cass-s4/o238/cluster/B/commitlog
+> hints_directory: /mydata/jingsong-cass-s4/o238/cluster/B/hints
+> saved_caches_directory: /mydata/jingsong-cass-s4/o238/cluster/B/saved_caches
+> cdc_raw_directory: /mydata/jingsong-cass-s4/o238/cluster/B/cdc
+> commitlog_total_space: 1024MiB
+> memtable_heap_space: 256MiB
+> concurrent_compactors: 2
+\ No newline at end of file
++ ss -ltn
++ grep -E ':(7000|7199|9042|9091) '
++ pgrep -f CassandraDaemon
++ cd /mydata/jingsong-cass-s4/o238/node-src
++ ulimit -n 100000
+++ ts
+++ date +%s%3N
++ echo 'START 1796253120103'
+START 1796253120103
++ MAX_HEAP_SIZE=2G
++ CASSANDRA_LOG_DIR=/mydata/jingsong-cass-s4/o238/cluster/B/logs
++ JVM_EXTRA_OPTS=
++ bin/cassandra -p /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ sleep 2
+++ seq 1 80
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ sleep 3
++ for i in $(seq 1 80)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ kill -0 3137608
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool status
++ grep -q '^UN'
++ ss -ltn
++ grep -q ':9042 '
+++ ts
+++ date +%s%3N
++ echo 'UP 1796253159402'
+UP 1796253159402
++ break
++ ss -ltn
++ grep -q ':9042 '
++ tr ' ' '\n'
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
++ grep -E '^-Xm[sx]|disk_usage'
++ ps -o pid,args -p 3137608
+-Xms2G
+-Xmx2G
++ STRESS=tools/bin/cassandra-stress
++ CQLSH='bin/cqlsh 127.0.0.1'
++ '[' normal = P ']'
++ tools/bin/cassandra-stress write n=1 cl=ONE -col 'n=FIXED(1)' 'size=FIXED(1024)' -schema 'replication(factor=1)' -rate threads=1 -node 127.0.0.1
++ tail -5 /mydata/jingsong-cass-s4/o238/cluster/B/readings/stress-schema.out
+Avg GC time               :    NaN ms
+StdDev GC time            :    0.0 ms
+Total operation time      : 00:00:00
+
+END
++ bin/cqlsh 127.0.0.1 -e 'ALTER TABLE keyspace1.standard1 WITH compression = {'\''enabled'\'':'\''false'\''} AND compaction = {'\''class'\'':'\''UnifiedCompactionStrategy'\'','\''scaling_parameters'\'':'\''T16'\'','\''flush_size_override'\'':'\''64MiB'\'','\''base_shard_count'\'':'\''1'\'','\''sstable_growth'\'':'\''1'\''}; TRUNCATE keyspace1.standard1;'
++ bin/cqlsh 127.0.0.1 -e 'DESCRIBE TABLE keyspace1.standard1'
++ grep -E 'compaction|compression'
++ tee /mydata/jingsong-cass-s4/o238/cluster/B/readings/table-options.txt
+    AND compaction = {'base_shard_count': '1', 'class': 'org.apache.cassandra.db.compaction.UnifiedCompactionStrategy', 'flush_size_override': '64MiB', 'scaling_parameters': 'T16', 'sstable_growth': '1'}
+    AND compression = {'enabled': 'false'}
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool setlogginglevel org.apache.cassandra.db.compaction.UnifiedCompactionStrategy TRACE
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool getlogginglevels
++ grep -i unified
+org.apache.cassandra.db.compaction.UnifiedCompactionStrategy     TRACE
++ DUPID=3139275
++ echo 3139275
++ '[' normal = P ']'
++ i=0
++ for spec in "1000000 1..1000000" "1000000 1000001..2000000" "2000000 2000001..4000000"
++ i=1
++ set -- 1000000 1..1000000
++ stressrun ph1 1000000 1..1000000 ''
++ local tag=ph1 n=1000000 pop=1..1000000 mode=
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph1 start 1796253171921'
+STRESS ph1 start 1796253171921
++ tools/bin/cassandra-stress write n=1000000 cl=ONE -pop seq=1..1000000 -col 'n=FIXED(1)' 'size=FIXED(1024)' -rate threads=32 -errors ignore -node 127.0.0.1
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph1 exit 0 end 1796253222590'
+STRESS ph1 exit 0 end 1796253222590
++ head -40 /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph1.full
++ grep -v -iE 'exception|error'
++ echo ....
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph1.full
++ head -40
+++ grep -ciE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph1.full
++ echo 'error-lines: 52'
++ echo 'distinct error messages:'
++ grep -iE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph1.full
++ sed -E 's/[0-9]+/N/g'
++ sort
++ uniq -c
++ sort -rn
++ head -8
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph1.full
+-rw-r--r-- 1 jason92 misconfiguration 17723 Dec  2 16:13 /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph1.full
++ rm -f /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph1.full
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/stress-ph1.txt
++ sed -n '/^Results:/,$p'
+Results:
+Op rate                   :   24,176 op/s  [WRITE: 24,176 op/s]
+Partition rate            :   24,176 pk/s  [WRITE: 24,176 pk/s]
+Row rate                  :   24,176 row/s [WRITE: 24,176 row/s]
+Latency mean              :    1.3 ms [WRITE: 1.3 ms]
+Latency median            :    0.3 ms [WRITE: 0.3 ms]
+Latency 95th percentile   :    0.6 ms [WRITE: 0.6 ms]
+Latency 99th percentile   :    0.8 ms [WRITE: 0.8 ms]
+Latency 99.9th percentile :   16.1 ms [WRITE: 16.1 ms]
+Latency max               : 7059.0 ms [WRITE: 7,059.0 ms]
+Total partitions          :  1,000,000 [WRITE: 1,000,000]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 14
+Total GC memory           : 10.475 GiB
+Total GC time             :    0.4 seconds
+Avg GC time               :   32.1 ms
+StdDev GC time            :   38.4 ms
+Total operation time      : 00:00:41
+
+END
+error-lines: 52
+distinct error messages:
+     48 com.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .N,     .N,    .N,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+      1 total,                                                N,    N,    N,    N,     N.N,     N.N,     N.N,     N.N,     N.N,     N.N,    N.N,  N.N,      N,      N,       N,       N,       N,       Ncom.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 Total errors              :          N [WRITE: N]
+      1 Errors:
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool flush keyspace1 standard1
++ waitq
+++ date +%s
++ local t0=1796253238 q=0
+++ date +%s
++ '[' 0 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                             
+pending tasks                        1                                                                             
+keyspace1                            standard1               1                                                     
+compactions completed                5                                                                             
+data compacted                       49221                                                                         
+compressed data compacted            14756                                                                         
+compactions aborted                  0                                                                             
+compactions reduced                  0                                                                             
+sstables dropped from compaction     0                                                                             
+15 minute rate                       0.31/minute                                                                   
+mean rate                            159.11/hour                                                                   
+compaction throughput (MiB/s)        throttling disabled (0)                                                       
+id                                   compaction type         keyspace  table     completed total     unit  progress
+02821f60-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 663157348 995888722 bytes 66.59%  
+active compaction remaining time     n/a                                                                           '
++ echo 'concurrent compactors                2                                                                             
+pending tasks                        1                                                                             
+keyspace1                            standard1               1                                                     
+compactions completed                5                                                                             
+data compacted                       49221                                                                         
+compressed data compacted            14756                                                                         
+compactions aborted                  0                                                                             
+compactions reduced                  0                                                                             
+sstables dropped from compaction     0                                                                             
+15 minute rate                       0.31/minute                                                                   
+mean rate                            159.11/hour                                                                   
+compaction throughput (MiB/s)        throttling disabled (0)                                                       
+id                                   compaction type         keyspace  table     completed total     unit  progress
+02821f60-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 663157348 995888722 bytes 66.59%  
+active compaction remaining time     n/a                                                                           '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 11 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                             
+pending tasks                        1                                                                             
+keyspace1                            standard1               1                                                     
+compactions completed                5                                                                             
+data compacted                       49221                                                                         
+compressed data compacted            14756                                                                         
+compactions aborted                  0                                                                             
+compactions reduced                  0                                                                             
+sstables dropped from compaction     0                                                                             
+15 minute rate                       0.30/minute                                                                   
+mean rate                            144.53/hour                                                                   
+compaction throughput (MiB/s)        throttling disabled (0)                                                       
+id                                   compaction type         keyspace  table     completed total     unit  progress
+02821f60-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 995844596 995888722 bytes 100.00% 
+active compaction remaining time     n/a                                                                           '
++ echo 'concurrent compactors                2                                                                             
+pending tasks                        1                                                                             
+keyspace1                            standard1               1                                                     
+compactions completed                5                                                                             
+data compacted                       49221                                                                         
+compressed data compacted            14756                                                                         
+compactions aborted                  0                                                                             
+compactions reduced                  0                                                                             
+sstables dropped from compaction     0                                                                             
+15 minute rate                       0.30/minute                                                                   
+mean rate                            144.53/hour                                                                   
+compaction throughput (MiB/s)        throttling disabled (0)                                                       
+id                                   compaction type         keyspace  table     completed total     unit  progress
+02821f60-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 995844596 995888722 bytes 100.00% 
+active compaction remaining time     n/a                                                                           '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 29 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            6                      
+data compacted                   995937943              
+compressed data compacted        995903478              
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        151.95/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            6                      
+data compacted                   995937943              
+compressed data compacted        995903478              
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        151.95/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qE '^pending tasks[: ]+0 *$'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            6                      
+data compacted                   995937943              
+compressed data compacted        995903478              
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.30/minute            
+mean rate                        151.95/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=1
++ '[' 1 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 40 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            6                      
+data compacted                   995937943              
+compressed data compacted        995903478              
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.36/minute            
+mean rate                        140.64/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            6                      
+data compacted                   995937943              
+compressed data compacted        995903478              
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.36/minute            
+mean rate                        140.64/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qE '^pending tasks[: ]+0 *$'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            6                      
+data compacted                   995937943              
+compressed data compacted        995903478              
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.36/minute            
+mean rate                        140.64/hour            
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=2
++ '[' 2 -ge 2 ']'
+++ date +%s
++ echo 'QUIESCENT after 42 s'
+QUIESCENT after 42 s
++ return 0
++ readings cp1
++ local tag=cp1 f=/mydata/jingsong-cass-s4/o238/cluster/B/readings/cp1.txt
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/cp1.txt
+++ ts
+++ date +%s%3N
+++ date -u +%FT%T
++ echo '== cp1 1796253280271 2026-12-02T23:14:40'
+== cp1 1796253280271 2026-12-02T23:14:40
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool tablestats keyspace1.standard1
++ grep -E 'SSTable count|Space used \(live\)|Space used \(total\)|Number of partitions'
+		SSTable count: 3
+		Old SSTable count: 0
+		Space used (live): 1079019170
+		Space used (total): 1079019170
+		Number of partitions (estimate): 979130
+++ du -sb /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1
+++ cut -f1
++ echo 'du keyspace1: 1079054986'
+du keyspace1: 1079054986
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/snapshots
+++ tail -1
+++ cut -f1
++ echo 'du keyspace1 snapshots: 15336'
+du keyspace1 snapshots: 15336
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/system /mydata/jingsong-cass-s4/o238/cluster/B/data/system_auth /mydata/jingsong-cass-s4/o238/cluster/B/data/system_distributed /mydata/jingsong-cass-s4/o238/cluster/B/data/system_schema /mydata/jingsong-cass-s4/o238/cluster/B/data/system_traces
+++ tail -1
+++ cut -f1
++ echo 'du system*: 338988'
+du system*: 338988
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-18-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-19-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-20-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration  62848522 Dec  2 16:13 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-18-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 958301519 Dec  2 16:14 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-19-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration  38720885 Dec  2 16:13 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-20-big-Data.db
++ echo '-- last Level lines (debug.log)'
+-- last Level lines (debug.log)
++ grep 'Level: W:' /mydata/jingsong-cass-s4/o238/cluster/B/logs/debug.log
++ tail -12
+TRACE [CompactionExecutor:1] 2026-12-02T23:13:18,967 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 8 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:13:23,816 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 9 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:13:24,471 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 10 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:13:25,340 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 11 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:13:36,945 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 12 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:13:37,740 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 13 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:13:39,180 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 14 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:13:39,190 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 15 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:13:39,922 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 16 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:13:56,728 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:13:58,365 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 2 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:14:27,432 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 3 sstables, overlap -1
++ for spec in "1000000 1..1000000" "1000000 1000001..2000000" "2000000 2000001..4000000"
++ i=2
++ set -- 1000000 1000001..2000000
++ stressrun ph2 1000000 1000001..2000000 ''
++ local tag=ph2 n=1000000 pop=1000001..2000000 mode=
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph2 start 1796253281954'
+STRESS ph2 start 1796253281954
++ tools/bin/cassandra-stress write n=1000000 cl=ONE -pop seq=1000001..2000000 -col 'n=FIXED(1)' 'size=FIXED(1024)' -rate threads=32 -errors ignore -node 127.0.0.1
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph2 exit 0 end 1796253352713'
+STRESS ph2 exit 0 end 1796253352713
++ head -40 /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph2.full
++ grep -v -iE 'exception|error'
++ echo ....
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph2.full
++ head -40
+++ grep -ciE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph2.full
++ echo 'error-lines: 167'
++ echo 'distinct error messages:'
++ grep -iE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph2.full
++ sed -E 's/[0-9]+/N/g'
++ sort
++ uniq -c
++ head -8
++ sort -rn
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph2.full
+-rw-r--r-- 1 jason92 misconfiguration 39509 Dec  2 16:15 /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph2.full
++ rm -f /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph2.full
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/stress-ph2.txt
++ sed -n '/^Results:/,$p'
+Results:
+Op rate                   :   15,997 op/s  [WRITE: 15,997 op/s]
+Partition rate            :   15,997 pk/s  [WRITE: 15,997 pk/s]
+Row rate                  :   15,997 row/s [WRITE: 15,997 row/s]
+Latency mean              :    2.0 ms [WRITE: 2.0 ms]
+Latency median            :    0.3 ms [WRITE: 0.3 ms]
+Latency 95th percentile   :    0.6 ms [WRITE: 0.6 ms]
+Latency 99th percentile   :    0.7 ms [WRITE: 0.7 ms]
+Latency 99.9th percentile :   20.9 ms [WRITE: 20.9 ms]
+Latency max               : 11794.4 ms [WRITE: 11,794.4 ms]
+Total partitions          :  1,000,000 [WRITE: 1,000,000]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 15
+Total GC memory           : 11.467 GiB
+Total GC time             :    0.6 seconds
+Avg GC time               :   40.1 ms
+StdDev GC time            :   36.2 ms
+Total operation time      : 00:01:02
+
+END
+error-lines: 167
+distinct error messages:
+    162 com.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .N,     .N,    .N,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+      1 Total errors              :          N [WRITE: N]
+      1 Errors:
+      1 com.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)total,                                                N,   N,   N,   N,     N.N,     N.N,     N.N,     N.N,     N.N,   N.N,   N.N,  N.N,      N,      N,     N,     N,      N,    N
+      1 com.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)total,                                                N,    N,    N,    N,    N.N,     N.N,     N.N,     N.N,  N.N,  N.N,   N.N,  N.N,      N,      N,       N,       N,       N,       N
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool flush keyspace1 standard1
++ waitq
+++ date +%s
++ local t0=1796253354 q=0
+++ date +%s
++ '[' 0 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                              
+pending tasks                        1                                                                              
+keyspace1                            standard1               1                                                      
+compactions completed                6                                                                              
+data compacted                       995937943                                                                      
+compressed data compacted            995903478                                                                      
+compactions aborted                  0                                                                              
+compactions reduced                  0                                                                              
+sstables dropped from compaction     0                                                                              
+15 minute rate                       0.33/minute                                                                    
+mean rate                            94.31/hour                                                                     
+compaction throughput (MiB/s)        throttling disabled (0)                                                        
+id                                   compaction type         keyspace  table     completed total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 445476221 1866959553 bytes 23.86%  
+active compaction remaining time     n/a                                                                            '
++ echo 'concurrent compactors                2                                                                              
+pending tasks                        1                                                                              
+keyspace1                            standard1               1                                                      
+compactions completed                6                                                                              
+data compacted                       995937943                                                                      
+compressed data compacted            995903478                                                                      
+compactions aborted                  0                                                                              
+compactions reduced                  0                                                                              
+sstables dropped from compaction     0                                                                              
+15 minute rate                       0.33/minute                                                                    
+mean rate                            94.31/hour                                                                     
+compaction throughput (MiB/s)        throttling disabled (0)                                                        
+id                                   compaction type         keyspace  table     completed total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 445476221 1866959553 bytes 23.86%  
+active compaction remaining time     n/a                                                                            '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 11 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.33/minute                                                                     
+mean rate                            89.84/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1292038844 1866959553 bytes 69.21%  
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.33/minute                                                                     
+mean rate                            89.84/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1292038844 1866959553 bytes 69.21%  
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 24 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.32/minute                                                                     
+mean rate                            85.18/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1866924875 1866959553 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.32/minute                                                                     
+mean rate                            85.18/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1866924875 1866959553 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 37 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.32/minute                                                                     
+mean rate                            80.97/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1866924875 1866959553 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.32/minute                                                                     
+mean rate                            80.97/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1866924875 1866959553 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 50 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.31/minute                                                                     
+mean rate                            75.34/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1866924875 1866959553 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                6                                                                               
+data compacted                       995937943                                                                       
+compressed data compacted            995903478                                                                       
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.31/minute                                                                     
+mean rate                            75.34/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+44122e20-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1866924875 1866959553 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 69 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            7                      
+data compacted                   2862897496             
+compressed data compacted        2862863031             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        84.53/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            7                      
+data compacted                   2862897496             
+compressed data compacted        2862863031             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        84.53/hour             
++ grep -qE '^pending tasks[: ]+0 *$'
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            7                      
+data compacted                   2862897496             
+compressed data compacted        2862863031             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        84.53/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=1
++ '[' 1 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 80 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            7                      
+data compacted                   2862897496             
+compressed data compacted        2862863031             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        81.41/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            7                      
+data compacted                   2862897496             
+compressed data compacted        2862863031             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        81.41/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qE '^pending tasks[: ]+0 *$'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            7                      
+data compacted                   2862897496             
+compressed data compacted        2862863031             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.37/minute            
+mean rate                        81.41/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=2
++ '[' 2 -ge 2 ']'
+++ date +%s
++ echo 'QUIESCENT after 82 s'
+QUIESCENT after 82 s
++ return 0
++ readings cp2
++ local tag=cp2 f=/mydata/jingsong-cass-s4/o238/cluster/B/readings/cp2.txt
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/cp2.txt
+++ ts
+++ date +%s%3N
+++ date -u +%FT%T
++ echo '== cp2 1796253436210 2026-12-02T23:17:16'
+== cp2 1796253436210 2026-12-02T23:17:16
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool tablestats keyspace1.standard1
++ grep -E 'SSTable count|Space used \(live\)|Space used \(total\)|Number of partitions'
+		SSTable count: 6
+		Old SSTable count: 0
+		Space used (live): 2158076093
+		Space used (total): 2158076093
+		Number of partitions (estimate): 1972278
+++ du -sb /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1
+++ cut -f1
++ echo 'du keyspace1: 2158111909'
+du keyspace1: 2158111909
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/snapshots
+++ tail -1
+++ cut -f1
++ echo 'du keyspace1 snapshots: 15336'
+du keyspace1 snapshots: 15336
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/system /mydata/jingsong-cass-s4/o238/cluster/B/data/system_auth /mydata/jingsong-cass-s4/o238/cluster/B/data/system_distributed /mydata/jingsong-cass-s4/o238/cluster/B/data/system_schema /mydata/jingsong-cass-s4/o238/cluster/B/data/system_traces
+++ tail -1
+++ cut -f1
++ echo 'du system*: 338988'
+du system*: 338988
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-34-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-35-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-36-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-37-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-38-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-39-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 1829140654 Dec  2 16:16 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-34-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62851599 Dec  2 16:15 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-35-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62902786 Dec  2 16:15 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-36-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62865621 Dec  2 16:15 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-37-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62831098 Dec  2 16:15 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-38-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   39011185 Dec  2 16:15 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-39-big-Data.db
++ echo '-- last Level lines (debug.log)'
+-- last Level lines (debug.log)
++ grep 'Level: W:' /mydata/jingsong-cass-s4/o238/cluster/B/logs/debug.log
++ tail -12
+TRACE [CompactionExecutor:2] 2026-12-02T23:15:16,982 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 12 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:15:27,751 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 13 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:15:29,247 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 14 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:15:29,251 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 15 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:15:29,921 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 16 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:15:48,763 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:15:49,473 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 2 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:15:50,176 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 3 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:15:50,769 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 4 sstables, overlap -1
+TRACE [CompactionExecutor:1] 2026-12-02T23:15:54,280 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 5 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:16:59,669 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 5 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:16:59,669 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
++ for spec in "1000000 1..1000000" "1000000 1000001..2000000" "2000000 2000001..4000000"
++ i=3
++ set -- 2000000 2000001..4000000
++ stressrun ph3 2000000 2000001..4000000 ''
++ local tag=ph3 n=2000000 pop=2000001..4000000 mode=
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph3 start 1796253437844'
+STRESS ph3 start 1796253437844
++ tools/bin/cassandra-stress write n=2000000 cl=ONE -pop seq=2000001..4000000 -col 'n=FIXED(1)' 'size=FIXED(1024)' -rate threads=32 -errors ignore -node 127.0.0.1
+++ ts
+++ date +%s%3N
++ echo 'STRESS ph3 exit 0 end 1796253632483'
+STRESS ph3 exit 0 end 1796253632483
++ head -40 /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph3.full
++ grep -v -iE 'exception|error'
++ echo ....
++ sed -n '/^Results:/,$p' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph3.full
++ head -40
+++ grep -ciE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph3.full
++ echo 'error-lines: 874'
++ echo 'distinct error messages:'
++ grep -iE 'exception|error' /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph3.full
++ sed -E 's/[0-9]+/N/g'
++ sort
++ uniq -c
++ sort -rn
++ head -8
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph3.full
+-rw-r--r-- 1 jason92 misconfiguration 166709 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph3.full
++ rm -f /mydata/jingsong-cass-s4/o238/cluster/B/stress-ph3.full
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/stress-ph3.txt
++ sed -n '/^Results:/,$p'
+Results:
+Op rate                   :   10,749 op/s  [WRITE: 10,749 op/s]
+Partition rate            :   10,749 pk/s  [WRITE: 10,749 pk/s]
+Row rate                  :   10,749 row/s [WRITE: 10,749 row/s]
+Latency mean              :    2.9 ms [WRITE: 2.9 ms]
+Latency median            :    0.3 ms [WRITE: 0.3 ms]
+Latency 95th percentile   :    0.6 ms [WRITE: 0.6 ms]
+Latency 99th percentile   :    0.7 ms [WRITE: 0.7 ms]
+Latency 99.9th percentile :   20.5 ms [WRITE: 20.5 ms]
+Latency max               : 23437.8 ms [WRITE: 23,437.8 ms]
+Total partitions          :  2,000,000 [WRITE: 2,000,000]
+Total errors              :          0 [WRITE: 0]
+Total GC count            : 36
+Total GC memory           : 27.321 GiB
+Total GC time             :    1.3 seconds
+Avg GC time               :   34.8 ms
+StdDev GC time            :   41.4 ms
+Total operation time      : 00:03:06
+
+END
+error-lines: 874
+distinct error messages:
+    769 com.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+     99 com.datastax.driver.core.exceptions.OperationTimedOutException: [/N.N.N.N:N] Timed out waiting for server response
+      1 type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .N,     .N,    .N,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+      1 total,                                               N,   N,   N,   N,     N.N,     N.N,     N.N,     N.N,    N.N,   N.N,  N.N,  N.N,      N,      N,     N,     N,      N,    Ncom.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 total,                                               N,    N,    N,    N,     N.N,     N.N,     N.N,     N.N,     N.N,     N.N,  N.N,  N.N,      N,      N,       N,       N,       N,       Ncom.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 total,                                                N,   N,   N,   N,     N.N,     N.N,     N.N,     N.N,     N.N,    N.N,   N.N,  N.N,      N,      N,      N,      N,       N,     Ncom.datastax.driver.core.exceptions.WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (N replica were required but only N acknowledged the write)
+      1 Total errors              :          N [WRITE: N]
+      1 Errors:
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool flush keyspace1 standard1
++ waitq
+++ date +%s
++ local t0=1796253657 q=0
+++ date +%s
++ '[' 0 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.35/minute                                                                     
+mean rate                            54.06/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1610369900 1870839483 bytes 86.08%  
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.35/minute                                                                     
+mean rate                            54.06/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1610369900 1870839483 bytes 86.08%  
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 14 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.34/minute                                                                     
+mean rate                            52.75/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1870791026 1870839483 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.34/minute                                                                     
+mean rate                            52.75/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1870791026 1870839483 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 25 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.34/minute                                                                     
+mean rate                            51.67/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1870791026 1870839483 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.34/minute                                                                     
+mean rate                            51.67/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1870791026 1870839483 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 37 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.33/minute                                                                     
+mean rate                            50.30/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1870791026 1870839483 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ echo 'concurrent compactors                2                                                                               
+pending tasks                        1                                                                               
+keyspace1                            standard1               1                                                       
+compactions completed                8                                                                               
+data compacted                       3832523854                                                                      
+compressed data compacted            3832489389                                                                      
+compactions aborted                  0                                                                               
+compactions reduced                  0                                                                               
+sstables dropped from compaction     0                                                                               
+15 minute rate                       0.33/minute                                                                     
+mean rate                            50.30/hour                                                                      
+compaction throughput (MiB/s)        throttling disabled (0)                                                         
+id                                   compaction type         keyspace  table     completed  total      unit  progress
+e0bd4c00-eea6-11f1-ad1a-17a5d923eea0 Compaction              keyspace1 standard1 1870791026 1870839483 bytes 100.00% 
+active compaction remaining time     n/a                                                                             '
++ grep -qE '^pending tasks[: ]+0 *$'
++ q=0
++ '[' 0 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 57 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   5703363337             
+compressed data compacted        5703328872             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        55.02/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   5703363337             
+compressed data compacted        5703328872             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        55.02/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qE '^pending tasks[: ]+0 *$'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   5703363337             
+compressed data compacted        5703328872             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        55.02/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=1
++ '[' 1 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 68 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   5703363337             
+compressed data compacted        5703328872             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        53.97/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   5703363337             
+compressed data compacted        5703328872             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        53.97/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qE '^pending tasks[: ]+0 *$'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            9                      
+data compacted                   5703363337             
+compressed data compacted        5703328872             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.39/minute            
+mean rate                        53.97/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=2
++ '[' 2 -ge 2 ']'
+++ date +%s
++ echo 'QUIESCENT after 70 s'
+QUIESCENT after 70 s
++ return 0
++ readings cp3
++ local tag=cp3 f=/mydata/jingsong-cass-s4/o238/cluster/B/readings/cp3.txt
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/cp3.txt
+++ ts
+++ date +%s%3N
+++ date -u +%FT%T
++ echo '== cp3 1796253727011 2026-12-02T23:22:07'
+== cp3 1796253727011 2026-12-02T23:22:07
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool tablestats keyspace1.standard1
++ grep -E 'SSTable count|Space used \(live\)|Space used \(total\)|Number of partitions'
+		SSTable count: 11
+		Old SSTable count: 0
+		Space used (live): 4316292120
+		Space used (total): 4316292120
+		Number of partitions (estimate): 3967638
+++ du -sb /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1
+++ cut -f1
++ echo 'du keyspace1: 4316327936'
+du keyspace1: 4316327936
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/snapshots
+++ tail -1
+++ cut -f1
++ echo 'du keyspace1 snapshots: 15336'
+du keyspace1 snapshots: 15336
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/system /mydata/jingsong-cass-s4/o238/cluster/B/data/system_auth /mydata/jingsong-cass-s4/o238/cluster/B/data/system_distributed /mydata/jingsong-cass-s4/o238/cluster/B/data/system_schema /mydata/jingsong-cass-s4/o238/cluster/B/data/system_traces
+++ tail -1
+++ cut -f1
++ echo 'du system*: 338988'
+du system*: 338988
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-34-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-67-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-68-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-69-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-70-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-71-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-72-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-73-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-74-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-75-big-Data.db /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-76-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 1829140654 Dec  2 16:16 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-34-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62475248 Dec  2 16:19 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-67-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 1871244019 Dec  2 16:21 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-68-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62467789 Dec  2 16:19 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-69-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62466802 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-70-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62965889 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-71-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62516680 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-72-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62460395 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-73-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   63868885 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-74-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   62555921 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-75-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration   37181173 Dec  2 16:20 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-76-big-Data.db
++ echo '-- last Level lines (debug.log)'
+-- last Level lines (debug.log)
++ grep 'Level: W:' /mydata/jingsong-cass-s4/o238/cluster/B/logs/debug.log
++ tail -12
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:11,504 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 5 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:11,505 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:21,927 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 6 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:21,928 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:32,013 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 7 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:32,013 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:52,214 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 8 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:52,214 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:57,948 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 9 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:57,948 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:21:49,598 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 9 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:21:49,598 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 2 sstables, overlap -1
+++ ts
+++ date +%s%3N
++ echo 'COMPACT start 1796253728706'
+COMPACT start 1796253728706
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compact keyspace1 standard1
+++ ts
+++ date +%s%3N
++ echo 'COMPACT exit 0 end 1796253850567'
+COMPACT exit 0 end 1796253850567
++ waitq
+++ date +%s
++ local t0=1796253850 q=0
+++ date +%s
++ '[' 0 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            10                     
+data compacted                   9942706792             
+compressed data compacted        9942672327             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        49.63/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            10                     
+data compacted                   9942706792             
+compressed data compacted        9942672327             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        49.63/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qE '^pending tasks[: ]+0 *$'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            10                     
+data compacted                   9942706792             
+compressed data compacted        9942672327             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        49.63/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=1
++ '[' 1 -ge 2 ']'
++ sleep 10
+++ date +%s
++ '[' 11 -lt 900 ']'
+++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool compactionstats
++ out='concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            10                     
+data compacted                   9942706792             
+compressed data compacted        9942672327             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        48.86/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            10                     
+data compacted                   9942706792             
+compressed data compacted        9942672327             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        48.86/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qE '^pending tasks[: ]+0 *$'
++ echo 'concurrent compactors            2                      
+pending tasks                    0                      
+compactions completed            10                     
+data compacted                   9942706792             
+compressed data compacted        9942672327             
+compactions aborted              0                      
+compactions reduced              0                      
+sstables dropped from compaction 0                      
+15 minute rate                   0.40/minute            
+mean rate                        48.86/hour             
+compaction throughput (MiB/s)    throttling disabled (0)'
++ grep -qi 'compaction type'
++ q=2
++ '[' 2 -ge 2 ']'
+++ date +%s
++ echo 'QUIESCENT after 13 s'
+QUIESCENT after 13 s
++ return 0
++ sleep 15
++ readings compacted
++ local tag=compacted f=/mydata/jingsong-cass-s4/o238/cluster/B/readings/compacted.txt
++ cat /mydata/jingsong-cass-s4/o238/cluster/B/readings/compacted.txt
+++ ts
+++ date +%s%3N
+++ date -u +%FT%T
++ echo '== compacted 1796253878420 2026-12-02T23:24:38'
+== compacted 1796253878420 2026-12-02T23:24:38
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool tablestats keyspace1.standard1
++ grep -E 'SSTable count|Space used \(live\)|Space used \(total\)|Number of partitions'
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 4319177114
+		Space used (total): 4319177114
+		Number of partitions (estimate): 3967638
+++ du -sb /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1
+++ cut -f1
++ echo 'du keyspace1: 4319212930'
+du keyspace1: 4319212930
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/snapshots
+++ tail -1
+++ cut -f1
++ echo 'du keyspace1 snapshots: 15336'
+du keyspace1 snapshots: 15336
+++ du -sbc /mydata/jingsong-cass-s4/o238/cluster/B/data/system /mydata/jingsong-cass-s4/o238/cluster/B/data/system_auth /mydata/jingsong-cass-s4/o238/cluster/B/data/system_distributed /mydata/jingsong-cass-s4/o238/cluster/B/data/system_schema /mydata/jingsong-cass-s4/o238/cluster/B/data/system_traces
+++ tail -1
+++ cut -f1
++ echo 'du system*: 338988'
+du system*: 338988
++ ls -l /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-77-big-Data.db
+-rw-r--r-- 1 jason92 misconfiguration 4241517401 Dec  2 16:23 /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1/standard1-dfdec850eea511f1ad1a17a5d923eea0/nb-77-big-Data.db
++ echo '-- last Level lines (debug.log)'
+-- last Level lines (debug.log)
++ grep 'Level: W:' /mydata/jingsong-cass-s4/o238/cluster/B/logs/debug.log
++ tail -12
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:11,504 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 5 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:11,505 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:21,927 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 6 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:21,928 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:32,013 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 7 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:32,013 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:52,214 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 8 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:52,214 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:57,948 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 9 sstables, overlap -1
+TRACE [CompactionExecutor:3] 2026-12-02T23:20:57,948 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 1 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:21:49,598 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 0, min: 0.000 B, max 966.400 MiB, 9 sstables, overlap -1
+TRACE [CompactionExecutor:2] 2026-12-02T23:21:49,598 UnifiedCompactionStrategy.java:585 - Level: W: 14, T: 16, F: 16, index: 1, min: 966.400 MiB, max 15.100 GiB, 2 sstables, overlap -1
++ grep -E 'Compacted \(|Compacting \(' /mydata/jingsong-cass-s4/o238/cluster/B/logs/debug.log
++ grep -i standard1
++ sed -E 's/^(.{0,400}).*/\1/'
++ grep -c 'Level: W:' /mydata/jingsong-cass-s4/o238/cluster/B/logs/debug.log
+117
++ grep 'Level: W:' /mydata/jingsong-cass-s4/o238/cluster/B/logs/debug.log
++ kill 3139275
++ sleep 1
++ /mydata/jingsong-cass-s4/o238/node-src/bin/nodetool stopdaemon
+Cassandra has shutdown.
+++ seq 1 30
++ for i in $(seq 1 30)
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
+cat: /mydata/jingsong-cass-s4/o238/cluster/B/c.pid: No such file or directory
++ kill -0
++ break
+++ cat /mydata/jingsong-cass-s4/o238/cluster/B/c.pid
+cat: /mydata/jingsong-cass-s4/o238/cluster/B/c.pid: No such file or directory
++ kill -0
++ echo pgrep:
+pgrep:
++ pgrep -fa 'CassandraDaemon|cassandra-stress|UCSLevelMaxProbeTest'
++ echo none
+none
++ gzip -c /mydata/jingsong-cass-s4/o238/cluster/B/logs/system.log
++ du -sb /mydata/jingsong-cass-s4/o238/cluster/B/data
+4319617386	/mydata/jingsong-cass-s4/o238/cluster/B/data
++ rm -rf /mydata/jingsong-cass-s4/o238/cluster/B/data/keyspace1 /mydata/jingsong-cass-s4/o238/cluster/B/data/system /mydata/jingsong-cass-s4/o238/cluster/B/data/system_auth /mydata/jingsong-cass-s4/o238/cluster/B/data/system_distributed /mydata/jingsong-cass-s4/o238/cluster/B/data/system_schema /mydata/jingsong-cass-s4/o238/cluster/B/data/system_traces /mydata/jingsong-cass-s4/o238/cluster/B/commitlog/CommitLog-7-1796253124212.log '/mydata/jingsong-cass-s4/o238/cluster/B/hints/*' '/mydata/jingsong-cass-s4/o238/cluster/B/saved_caches/*' '/mydata/jingsong-cass-s4/o238/cluster/B/cdc/*'
+++ ts
+++ date +%s%3N
++ echo 'END 1796253893103'
+END 1796253893103
