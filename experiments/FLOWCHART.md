@@ -121,10 +121,10 @@ flowchart TD
   S5A -->|"candidates: 323/93"| CL
   S5G -->|"candidates: 350/118"| CL
 
-  CL -->|"candidates: 737/211, open 218/165, picked 0/1"| O1
+  CL -->|"candidates: 737/211, open 218/163, picked 0/2"| O1
   RL -->|"retry rows: 25/–, open 2/–, picked again 0/–"| O1
   O1 --> CASE
-  CASE -->|"cases: 79/1"| O2
+  CASE -->|"cases: 79/2"| O2
   O2 -->|"52/–"| TP
   O2 -->|"4/–"| FP
   O2 -->|"23/–"| RT
@@ -150,7 +150,7 @@ Notes on the chart:
 - **Hadoop** has run phase 1 stages 1–3 (Jingsong's queue orders 1–52, Yang's first 5 rechecks), stage 4 on all 53 of its
   case files, its JIRA OOM report and stage 5 on 52 case files (Jingsong's orders 1–52; 211
   candidates);
-  its guided stage-3 agent is not started; phase 2 started on 2026-12-03 (wave 1 from the triage of 2026-12-03: 1 case at stage 1).
+  its guided stage-3 agent is not started; phase 2 started on 2026-12-03 (wave 1 from the triage of 2026-12-03: 2 cases at stage 1).
 
 ### 5.1 Results snapshot (as of 2026-12-03)
 
@@ -262,7 +262,7 @@ Hadoop: **53** case files = autonomous 53 = positive 42 + negative 11 (Yang 1 ne
   positive (B8; R23). Retry 3 = OC-2 (B7), OC-140 (U6), OC-578 (U16).
 - **Hadoop:** case files read 52 of 53 by each agent (Jingsong's orders 1–52; coverage.csv has 104 rows);
   not read 1 = Yang's 1 of 2026-11-06; files with at least one candidate: autonomous 44, guided 46.
-  **Candidates 211** (`hadoop:OC-1`–`OC-211`) = autonomous 93 + guided 118 = open 165 + picked 1 (OC-25 → C1) + skipped 45 (NFS gateway 44, owner 2026-12-03; OC-27 duplicate of C1) (NFS gateway out of scope, owner 2026-12-03); triage of 2026-12-03 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, advisory): 116 duplicate rows, 92 more proposed skips, 28 distinct open holders before the NFS ruling.
+  **Candidates 211** (`hadoop:OC-1`–`OC-211`) = autonomous 93 + guided 118 = open 163 + picked 2 (OC-25 → C1, OC-145 → U2) + skipped 46 (NFS gateway 44, owner 2026-12-03; OC-27 duplicate of C1, OC-147 of U2) (NFS gateway out of scope, owner 2026-12-03); triage of 2026-12-03 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, advisory): 116 duplicate rows, 92 more proposed skips, 28 distinct open holders before the NFS ruling.
 
 #### Phase 2 — `OOM-exp` (Cassandra; Hadoop started 2026-12-03)
 
@@ -273,8 +273,9 @@ R24) + a true positive re-opened → true positive 1 (B8 → R23) + re-tried →
 
 **Stages 1–2, verdicts** (`OOM-exp/cassandra/cases/_INDEX.md`; verdicts matched with and without bold).
 
-- **Hadoop** (`OOM-exp/hadoop/cases/_INDEX.md`, started 2026-12-03): **case files 1 = verified 0 + at stage 1 1** (C1 from
-  `hadoop:OC-25`, NameNode RPC reader buffers × stalled connections; frozen, waiting for its stage-2 run). Retry list: 0 rows.
+- **Hadoop** (`OOM-exp/hadoop/cases/_INDEX.md`, started 2026-12-03): **case files 2 = verified 0 + at stage 1 2** (C1 from
+  `hadoop:OC-25`, NameNode RPC reader buffers × stalled connections; U2 from `hadoop:OC-145`, per-handler audit builders
+  retained after denied concats; both frozen, stage-2 runs started). Retry list: 0 rows.
 
 - **Case files 79 = verified 79 + at stage 1 0.** Wave 7 (the owner-approved batch of 2026-11-24, filed 2026-11-25) gave
   all 10 a verdict: from the candidate list 7 (B25, B26, B27, B28, B29, U17 true positive; U16 retry) + from the retry
@@ -332,13 +333,13 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
 | Stage 5 — clue find | case files not yet read **0/1** (C: none; H: Yang's 1 of 2026-11-06) | **queue** (after their stage 4) | `coverage.csv` |
-| Candidate list | open **218/165** (2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; H OC-124–211 from 32–52; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
+| Candidate list | open **218/163** (2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; H OC-124–211 from 32–52; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
 
 **Phase 2 — `OOM-exp`** (Cassandra; Hadoop started 2026-12-03)
 
 | Step | What is left | Waiting on | Tracked in |
 |---|---|---|---|
-| Stages 1–2 — design, verify | **Hadoop (2026-12-03):** wave 1 = triage ranks 1–10; C1 (OC-25) at stage 1, ranks 2–10 not designed yet. **Cassandra:** cases at stage 1 or 2 **0** (wave 7 filed 2026-11-25: 8 true positive, 2 retry); open retries **2** (U16: a control that stays abort-free, or an owner ruling that the intervention arm serves as the matched control; R25: fixed rate and total from its diagnostics, smoothness judged on sends); owner rulings **6** (B19 T2's form, B21 failed I-2G intervention, U13 deployment vs diagnostic, U15 "not corrupt input", B15 proposed status, R23 proposed `deployment` with the archive restore and the slow data volume as an external fault); optional follow-ups 4 (R21 unclaimed lead, R22 512 MiB service-loss arm, R20 2 GiB matched set, B6 status caveat) | **owner**: the 6 rulings, U16's control ruling, a new batch; **queue**: the 2 retries, follow-ups | `cassandra/phase2-retry-list.md`, `cases/_INDEX.md`, `HANDOFF.md` waves |
+| Stages 1–2 — design, verify | **Hadoop (2026-12-03):** wave 1 = triage ranks 1–10; C1 (OC-25) and U2 (OC-145) at stage 1 (stage-2 runs started), ranks 3–10 not designed yet. **Cassandra:** cases at stage 1 or 2 **0** (wave 7 filed 2026-11-25: 8 true positive, 2 retry); open retries **2** (U16: a control that stays abort-free, or an owner ruling that the intervention arm serves as the matched control; R25: fixed rate and total from its diagnostics, smoothness judged on sends); owner rulings **6** (B19 T2's form, B21 failed I-2G intervention, U13 deployment vs diagnostic, U15 "not corrupt input", B15 proposed status, R23 proposed `deployment` with the archive restore and the slow data volume as an external fault); optional follow-ups 4 (R21 unclaimed lead, R22 512 MiB service-loss arm, R20 2 GiB matched set, B6 status caveat) | **owner**: the 6 rulings, U16's control ruling, a new batch; **queue**: the 2 retries, follow-ups | `cassandra/phase2-retry-list.md`, `cases/_INDEX.md`, `HANDOFF.md` waves |
 | Stage 3-a — JIRA check | true positives not checked **0**; not ruled: C9, R1-V labels (as filed); flagged for the owner on 2026-11-24: B10 (`new` if CASSANDRA-20052 is rated related), C7 (by design or known-open), C8 (CASSANDRA-20752 borderline partial); flagged from wave 7: R24 (`new` if CASSANDRA-15907 is rated related), B27 (known-open via 21091), B28 (known-open via 13157), B29 (by design via 19018, or known-fixed (incomplete) via 15907); U4 and R14 ruled 2026-11-24 (an opt-in fix counts) | **owner**: the 7 flags; **queue** | `stage3-jira-check/README.md` |
 | Stage 3-b — client trigger | true positives not analysed **0**; confirm runs not run: B26 (recommended, cheap: its login-role path is code reading only); confirm: U14 one more run (OOM 1 of 2), R24's victim effect (why 20 ops/s of other traffic prevents the OOM), repetition across nodes (all cases), B21 ring-wide fan-out, B20/U14 cluster-wide reach, B28 multi-node `system_traces` path, B27 `system_traces` no-grants path, B29 rolling restart; 7 cases of 2026-11-23 and 6 others not confirm-run (low value or outside condition decides) | **owner**: approve B26's confirm run; **queue** | `stage3b-client-trigger/README.md` |
 | Nodes (both experiments) | stale locks and orphaned runs from the 02:30 interrupt were cleared on 2026-11-24 at 09:15 (owner); stale locks from the 15:00 stop were cleared at 15:00; wave 7 left every node unlocked with no processes, small logs under `/mydata/s4/<case>` and `/mydata/s4/3b-<ID>`; larger leftovers: pc82 `/mydata/s4/b27` (≈ 49 GB, 10 hprofs, B27 attempt 1, deletable), pc91 `/mydata/s4/b26` 1.3 GB, pc82 `/mydata/s4/r24` ≈ 0.9 GB, pc72 `/mydata/s4/3b-R24` 693 MB, pc91 `/mydata/s4/b27` 508 MB; **2026-11-25:** `pc99`'s stale lock (`jingsong-o70-stage4`) is gone; the phase-1 stage-4 runs (deferred run and chunk 1) left small logs in `/mydata/jingsong-cass-s4/o<order>` and `/mydata/jingsong-s4/<stem>-run1` on `pc72`, `pc75`, `pc82`, `pc91`, `ms0625`, `ms0640`; the 2026-11-25 node session runs the remaining phase-1 stage-4 cases; **2026-12-02:** the 2026-11-29 session (stopped by the usage limit) left stale locks on `pc91` (c212), `pc82` (c205), `pc75` (c207), `pc99` (c219) and the o212 Cassandra JVM running on `pc91`; these four nodes are left for the owner to clear (killing and unlocking was refused by the permission check), and the 2026-12-02 runs use `pc72` and the m400s | **owner**: delete wave-7 node data; clear the 2026-11-29 locks and the `pc91` JVM | `HANDOFF.md`, `HANDOFF-Jingsong.md` 2026-11-25 |
