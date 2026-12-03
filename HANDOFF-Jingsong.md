@@ -73,6 +73,12 @@ Cassandra material below this section is unchanged and still applies to the Cass
   **Your call:** accept the missing `.crc` allowance as an audit error → cluster Confirmed, true negative. Stage 5: 2 + 2 →
   `OC-197`–`OC-200` (NM localization tracker again; RM `submissionContext` and per-container launch contexts holding the
   whole resource list).
+  **Order 51** `mapreduce.job.counters.groups.max` (`pc91`): the cap held at both tiers (failing `findCounter` at index g;
+  the AM rejects task reports with more than g groups and the job fails; the AM ignores a per-job `-D` and uses its site
+  value), but unit Not confirmed (heap ratio R1 = 11.96 outside the frozen 7–11; arm-dependent heap offsets) and cluster
+  Not confirmed (maps make g − 1 groups: `File Input Format Counters` counts against the limit) → **undetermined**.
+  **Your call:** accept both misses → true positive. Stage 5: 2 + 2 → `OC-201`–`OC-204` (MR AM keeps every attempt's
+  counters with no cap on attempts; JobHistory server caches 5 whole jobs by count).
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each
