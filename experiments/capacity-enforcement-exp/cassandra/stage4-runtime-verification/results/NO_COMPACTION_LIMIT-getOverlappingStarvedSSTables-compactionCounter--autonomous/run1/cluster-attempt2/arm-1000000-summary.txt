@@ -1,0 +1,68 @@
+ARM TAG=1000000 N=1000000
+javap:   private static final int NO_COMPACTION_LIMIT = 1000000;
+      1 + echo 'compact exit 0'
+      1 Op rate                   :    4,132 op/s  [WRITE: 4,220 op/s]
+      1 Op rate                   :    4,879 op/s  [WRITE: 5,001 op/s]
+      1 Op rate                   :    4,896 op/s  [WRITE: 4,896 op/s]
+      1 Op rate                   :    4,916 op/s  [WRITE: 4,916 op/s]
+      1 Op rate                   :    4,931 op/s  [WRITE: 4,931 op/s]
+      1 Op rate                   :    4,958 op/s  [WRITE: 4,958 op/s]
+      1 Op rate                   :    4,961 op/s  [WRITE: 4,961 op/s]
+      1 Op rate                   :    4,973 op/s  [WRITE: 4,973 op/s]
+      1 Op rate                   :    4,978 op/s  [WRITE: 4,978 op/s]
+      1 Op rate                   :    4,982 op/s  [WRITE: 4,982 op/s]
+      1 Op rate                   :    4,995 op/s  [WRITE: 4,995 op/s]
+      1 QUIESCE quiet after 114 s
+      1 QUIESCE quiet after 31 s
+      1 QUIESCE quiet after 59 s
+     11 Total errors              :          0 [WRITE: 0]
+     11 Total partitions          :    200,000 [WRITE: 200,000]
+      1 compact exit 0
+      1 stress p1 exit 0
+      1 stress p2-1 exit 0
+      1 stress p2-10 exit 0
+      1 stress p2-2 exit 0
+      1 stress p2-3 exit 0
+      1 stress p2-4 exit 0
+      1 stress p2-5 exit 0
+      1 stress p2-6 exit 0
+      1 stress p2-7 exit 0
+      1 stress p2-8 exit 0
+      1 stress p2-9 exit 0
+P1: + grep -E 'Space used|SSTable count|SSTables in each level|SSTable bytes in each level'
+P1: 		SSTables in each level: [0, 10, 100, 88, 0, 0, 0, 0, 0]
+P1: 		SSTable bytes in each level: [0, 9899928, 104945599, 92352123, 0, 0, 0, 0, 0]
+P1: 		Space used (live): 212104732
+P1: + du -sb /mydata/jingsong-cass-s4/o235-c2/cluster/data/keyspace1
+P1: 212186652	/mydata/jingsong-cass-s4/o235-c2/cluster/data/keyspace1
+Q: + grep -E 'Space used|SSTable count|SSTables in each level|SSTable bytes in each level'
+Q: 		SSTables in each level: [0, 10, 58, 88, 0, 0, 0, 0, 0]
+Q: 		SSTable bytes in each level: [0, 41947640, 207202721, 92352123, 0, 0, 0, 0, 0]
+Q: 		Space used (live): 348884307
+Q: + du -sb /mydata/jingsong-cass-s4/o235-c2/cluster/data/keyspace1
+Q: 348990803	/mydata/jingsong-cass-s4/o235-c2/cluster/data/keyspace1
+F: + grep -E 'Space used|SSTable count|SSTables in each level|SSTable bytes in each level'
+F: 		SSTables in each level: [0, 10, 40, 0, 0, 0, 0, 0, 0]
+F: 		SSTable bytes in each level: [0, 41946650, 165453350, 0, 0, 0, 0, 0, 0]
+F: 		Space used (live): 211560014
+F: + du -sb /mydata/jingsong-cass-s4/o235-c2/cluster/data/keyspace1
+F: 211666510	/mydata/jingsong-cass-s4/o235-c2/cluster/data/keyspace1
+phase1: to level=2 188  Adding-L3 0
+phase2: R(to level=2)=432  to level=3=0  to level=1=17  T(Adding L3)=0  Adding other=0
+note: phase2 counts include the major compaction; split at PHASE2-END line 3959
+3959
+phase2 to Q: R=432  to3=0  T=0
+counter3 lines=432 triggers(debug)= last counter3=432
+trigger rounds (counter3 at trigger): first= n=
+counter3 resets/jumps after first line: 0
+PASS 1 L3=88 wait=quiet 31 rounds=21 T=0 1796323952815
+PASS 2 L3=88 wait=quiet 60 rounds=73 T=0 1796324067344
+PASS 3 L3=88 wait=quiet 59 rounds=125 T=0 1796324181950
+PASS 4 L3=88 wait=quiet 45 rounds=151 T=0 1796324282287
+PASS 5 L3=88 wait=quiet 59 rounds=203 T=0 1796324396501
+PASS 6 L3=88 wait=quiet 59 rounds=255 T=0 1796324510429
+PASS 7 L3=88 wait=quiet 31 rounds=281 T=0 1796324596489
+PASS 8 L3=88 wait=quiet 58 rounds=333 T=0 1796324709851
+PASS 9 L3=88 wait=quiet 60 rounds=385 T=0 1796324824196
+PASS 10 L3=88 wait=quiet 31 rounds=411 T=0 1796324910360
+DRAIN-STOP stalled after pass 10 L3=88 1796324910365

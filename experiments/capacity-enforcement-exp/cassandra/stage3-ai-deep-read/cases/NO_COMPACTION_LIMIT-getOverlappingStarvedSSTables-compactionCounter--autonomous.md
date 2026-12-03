@@ -211,6 +211,19 @@ public class NoCompactionLimitProbeTest {
    - Reaching the limit needs N+1 rounds: 6 / 26 / 51 ≪ 240. Draining ≈ 100 L3 sstables needs ≈ 100 more rounds, so all finite arms should drain within the run.
 5. Quiesce: `nodetool flush`, wait for 0 pending compactions, then 60 s idle.
 > **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM3, quiesce stop condition. After `nodetool flush`, poll `nodetool compactionstats` every 10 s; quiet = `pending tasks: 0` and no active compaction row, on 3 consecutive polls. Hard timeout 20 min per wait (on timeout, record it as a deviation for that arm and continue). Then 60 s idle. The same wait is used after phase 1 and after `nodetool compact`.
+> **Amendment 2026-12-03 (owner ruling 2026-12-03, made after cluster attempt 1's readings; cluster tier restarted from the start as attempt 2; attempt 1 stays as recorded and is not used for the new verdict):** AM8a, drain horizon (replaces B3c step 4's pass count and its "nearly every round" premise).
+>
+> - **Hit-rate premise, from attempt 1.** Only ≈ 45 % of the L1→L2 rounds past the limit found an L3 sstable fully inside the candidate span (T / (R − N) = 0.448 / 0.447 / 0.449 for N = 5 / 25 / 50), not "nearly every round". In 30-round windows the rate stayed 0.3–0.6 down to 7 L3 sstables left (arm 5). Phase 2 gave ≈ 37 L1→L2 rounds per pass (R = 186–188 for 5 passes).
+> - **Arithmetic.** Draining the ≈ 88 phase-1 L3 sstables at 0.45 needs ≈ 196 eligible rounds; for N = 50 that is ≈ 246 rounds ≈ 6.6 passes. At a pessimistic tail rate of 0.30 it is 88 / 0.30 + 50 ≈ 343 rounds ≈ 9.3 passes. So: **at least 10 passes** (≈ 370 rounds), and a **hard cap of 14 passes** (≈ 520 rounds; covers a rate down to ≈ 0.19 for N = 50). L2 holds one version of every key (≈ 207 MB, attempt 1) and stays far under its 400 MiB target, so more passes do not make L3 a target (`to level=3` stays 0).
+> - **Passes.** Phase 2 writes the same 200,000 keys pass by pass (same stress command, `no-warmup`), p = 1, 2, …, at most 14.
+> - **Drain check** after every pass: wait until compaction is quiet (poll `nodetool compactionstats` every 10 s; quiet = `pending tasks[: ]+0( |$)` and no `keyspace1` row on 2 consecutive polls; timeout 5 min — a reading whose wait timed out does not count for the stop rule), then read the L3 sstable count from `SSTables in each level` and log `PASS p L3=x`.
+> - **Drain criterion** (applied after pass p only when p ≥ 10 and the wait ended quiet):
+>   - **drained (D):** L3 count ≤ **3** (≤ ≈ 3.1 MB of stranded data, ≈ 1.2 % of Q, a quarter of the ±5 % band);
+>   - **stalled (S):** L3 count > 3 and the same at the quiet readings after passes p−3, p−2, p−1 and p (unchanged over **K = 3** passes): the arm has reached its asymptote for this workload;
+>   - otherwise continue; after pass 14 with neither: **not drained by the cap (X)**.
+>   - The arm stops at the first pass that meets D or S (or at 14), and only then is quiesced and Q read. The mechanism-off arm (N = 1000000) is expected to stop as S at pass 10 with its phase-1 L3 count.
+> - **Time.** Attempt 1 took ≈ 12.6 min per arm with 5 passes (≈ 9 min outside the passes); a pass plus its drain-check wait ≈ 70 s, so 10 passes ≈ 21 min and the 14-pass cap ≈ 25 min per arm.
+
 
 
 **B3d. Observables and instruments.**
@@ -228,6 +241,8 @@ public class NoCompactionLimitProbeTest {
 - (5) **End-state floor**: after the reading, `nodetool compact keyspace1 standard1`, then `Space used (live)` again.
 - Not directly observable: per-key shadowing inside sstables. It is inferred from the live size and from the before/after major compaction.
 > **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM4, per-level bytes. At P1, Q and F also record `SSTable bytes in each level` (`TableStatsPrinter.java:96`), so the L3 residual and `Q_L23` = L2 + L3 bytes are direct readings. Sampling: `du -sb` every 10 s; `tablestats` and `nodetool info` every 30 s (each `nodetool` call starts a JVM on an 8-core node).
+> **Amendment 2026-12-03 (owner ruling 2026-12-03, made after cluster attempt 1's readings; cluster tier restarted from the start as attempt 2; attempt 1 stays as recorded and is not used for the new verdict):** AM8b, per-pass record. After every phase-2 pass, `arm.log` gets `PASS p L3=x wait=… rounds=R_p T=T_p` (R_p, T_p counted in `system.log` since the ALTER) and, at the stop, `DRAIN-STOP {drained|stalled|cap} after pass p`. The per-pass L3 curve is the drain observable; Q, Q_L23 and F are read as before (AM4).
+
 
 
 **B3e. Procedure** (per arm N, in order 25, 5, 50, 1000000).
@@ -239,6 +254,8 @@ public class NoCompactionLimitProbeTest {
 6. ALTER, then `setlogginglevel ... TRACE`, then phase 2, then quiesce. Record **Q** (= `Space used (live)`), the L3 sstable count, the rounds `R`, the trigger count `T`, and the first trigger's round index.
 7. `nodetool compact keyspace1 standard1`, wait, then record **F** (the floor).
 8. Stop: `kill $(cat $C/cassandra.pid)`, kill the sampler, then `pgrep -f CassandraDaemon` and `pgrep -f cassandra-stress` should be empty. Copy `logs/` to `$C/arm-N/`.
+> **Amendment 2026-12-03 (owner ruling 2026-12-03, made after cluster attempt 1's readings; cluster tier restarted from the start as attempt 2; attempt 1 stays as recorded and is not used for the new verdict):** AM8c, step 6 becomes: ALTER, `setlogginglevel … TRACE`, then phase 2 as passes with the drain check and stop rule of AM8a, then `nodetool flush`, quiesce (AM3, with the 5.0.9-tolerant `pending tasks[: ]+0( |$)` regex), and record Q, L3 left, R, T, the first trigger's round and the stop state (D / S / X) with its pass. Arm order 25, 5, 50, 1000000, then the N = 25 repeat (AM6) if less than 3 h has elapsed. Run data `/mydata/jingsong-cass-s4/o235-c2/` (a fresh `cp -a` of `/mydata/s4/cassandra-base`); harness `cluster-arm2.sh`, `drainwait.sh`.
+
 
 **B3f. Predictions** (before any run).
 - **P1** is the same across arms within ±5% (≈ 200–230 MB). With no overwrites in phase 1, a triggered pull reclaims nothing.
@@ -252,6 +269,16 @@ public class NoCompactionLimitProbeTest {
   - No finite-N arm differs from another by more than one L3 sstable's worth per remaining L3 sstable.
 - **F** is equal across all four arms within ±5% (≈ 210 MB, one version per key), and F ≤ every Q.
 - Heap is not distinguishable across arms.
+> **Amendment 2026-12-03 (owner ruling 2026-12-03, made after cluster attempt 1's readings; cluster tier restarted from the start as attempt 2; attempt 1 stays as recorded and is not used for the new verdict):** AM8d, predictions restated for attempt 2 (before any attempt-2 reading). They replace the L3, Q and round bullets above; P1, `to level=3`, one sstable per trigger, F and heap stay as written.
+>
+> - P1 ≈ 212.1 MB in every arm (±5 %), layout `[0, 10, 100, ≈88, 0, …]`; `to level=3` = 0 in phase 2.
+> - First trigger at round N+1, or within a few rounds after it when round N+1's span holds no fully contained L3 sstable (attempt 1: 6 / 27 / 51); counter3 contiguous, no reset.
+> - Hit rate T / (rounds from N+1 to the drain) ≈ 0.45 (accept 0.25–0.65). Each trigger removes one L3 sstable (L3 count falls by exactly T).
+> - **Drain:** every finite arm (N = 5, 25, 50) is **D** at pass 10 (L3 ≤ 3; T = phase-1 L3 count − L3 left ≈ 85–88), R at the stop ≈ 370 (accept 300–450). The off arm keeps its phase-1 L3 count at every pass and stops as **S** at pass 10, with T = 0.
+> - **Q:** Q(5), Q(25), Q(50) within ±5 % of each other (max / min ≤ 1.05), ≈ 245–255 MB (L1 ≈ 40 MB + L2 ≈ 207 MB + L3 ≤ 3 MB); Q_L23 within ±5 % too. Q(1000000) ≥ Q(25) + 50 MB (≈ +90 MB: the ≈ 88 stranded L3 sstables).
+> - F ≈ 211.6 MB, equal across arms within ±5 %, F ≤ every Q. Heap not distinguishable.
+> - The N = 25 repeat, if run: Q within ±5 % of the first N = 25 arm.
+
 
 **B3g. Readings.**
 
@@ -272,6 +299,28 @@ public class NoCompactionLimitProbeTest {
 > | A finite arm ends with more than 5 L3 sstables and `R − N` < its phase-1 L3 count | That arm did not reach the "enough rounds" horizon of B1. Its Q is not evidence for the Refuted row. If fewer than two finite arms reach the horizon, the cluster tier is Not confirmed (horizon too short). |
 >
 > Effect mapping (README verdict wording): Confirmed → `does not cap`; Refuted → `caps`; Not confirmed / Invalid → `undetermined`. The same mapping applies to B2g.
+> **Amendment 2026-12-03 (owner ruling 2026-12-03, made after cluster attempt 1's readings; cluster tier restarted from the start as attempt 2; attempt 1 stays as recorded and is not used for the new verdict):** AM8e, readings for attempt 2. This table replaces the table above and AM5 for attempt 2 (AM5's two rows are folded in: rows 1 and 7). D / S / X are the drain states of AM8a; "rises with N" means value(5) < value(25) < value(50).
+>
+> | # | Observation | Meaning |
+> |---|---|---|
+> | 1 | Every finite arm **D**; Q(5), Q(25), Q(50) within ±5 % (or, if not, Q_L23 within ±5 % with the difference in L0/L1 residual); off arm keeps ≥ 80 L3 sstables and Q(1000000) ≥ Q(25) + 50 MB; F equal ±5 % and F ≤ every Q | **Confirmed — does not cap.** Once the stranded data is reclaimed, every finite value gives the same disk use; the limit only set when reclamation started. |
+> | 2 | Every finite arm **D**, Q_L23 differs by > 5 % among finite arms and rises with N | **Refuted — caps.** Disk use follows the limit even after the drain. |
+> | 3 | Every finite arm **D**, Q_L23 differs by > 5 % but does not rise with N | **Not confirmed.** Run-to-run spread is larger than the band; size it with the N = 25 repeat and record. |
+> | 4 | At least one finite arm **S**, none **X**; the finite arms' L3 left within 3 sstables of each other and Q (or Q_L23) within ±5 % | **Confirmed — does not cap.** The asymptote does not depend on N; the residual is set by sstable geometry. |
+> | 5 | At least one finite arm **S**, none **X**; L3 left rises with N by more than 3 sstables (5 → 50) and Q_L23 rises with N by > 5 % | **Refuted — caps.** The stranded residual at the asymptote follows N (this would contradict A3 step 4: the counter is never reset). |
+> | 6 | At least one finite arm **S**, none **X**; L3 left or Q_L23 differs beyond rows 4/5's bounds but not monotonically in N | **Not confirmed.** Geometry noise; record. |
+> | 7 | Any finite arm **X** (L3 still changing at pass 14) | **Not confirmed** (horizon too short), whatever Q shows: the arm did not reach B1's "after enough rounds". Record the per-pass L3 curve and hit rate. |
+> | 8 | Off arm loses more than 2 L3 sstables, or logs any "Adding high-level" line | The patch is not active there. That arm is **Invalid**; check `javap` and rerun it. |
+> | 9 | Q flat across all four arms including the off arm, while F < Q | The mechanism never acted. **Not confirmed**; check T and containment. |
+> | 10 | Off arm keeps ≥ 80 L3 sstables but Q(1000000) − Q(25) < 50 MB | The stranded L3 bytes are not reclaimable as assumed (positive control did not move). **Not confirmed**; compare with F. |
+> | 11 | F differs by > 5 % across arms, or F > some Q, or P1 differs by > 5 % | Arms did not start or end alike. The affected arm is **Invalid**; investigate. |
+> | 12 | `to level=3` > 0 in phase 2 | L3 was targeted normally (counter reset). That arm is **Invalid**; if it recurs, the tier is **Not confirmed**. |
+> | 13 | First trigger round ≠ N+1 | Note it and recount from the TRACE lines. Not a failure if counter3 is contiguous and the rounds from N+1 to the first trigger found no contained L3 sstable. |
+> | 14 | The N = 25 repeat's Q differs from the first N = 25 arm by > 5 % | The ±5 % band is narrower than run-to-run spread; rows 1 and 4 cannot be read. **Not confirmed**. |
+> | 15 | Heap differs systematically across arms | Unexpected; investigate (contradicts A2). |
+>
+> Effect mapping unchanged (AM5): Confirmed → `does not cap`; Refuted → `caps`; Not confirmed / Invalid → `undetermined`.
+
 
 
 **B3h. Controls.**
@@ -282,6 +331,8 @@ public class NoCompactionLimitProbeTest {
 - The P1 equality check rules out differences in the starting level layout.
 - If time allows, run the stock N=25 arm twice to measure the run-to-run spread used for the ±5% band.
 > **Amendment 2026-12-02 (stage-4 step 0, before any reading):** AM6, arm order 25, 5, 50, 1000000 as B3e; the repeat of N=25 runs only if the 3-hour cap leaves room.
+> **Amendment 2026-12-03 (owner ruling 2026-12-03, made after cluster attempt 1's readings; cluster tier restarted from the start as attempt 2; attempt 1 stays as recorded and is not used for the new verdict):** AM8f, controls kept: the N = 1000000 arm (mechanism off: its L3 count must not fall) and the major-compaction floor F (the reclaimable bytes exist). The N = 25 repeat (AM6) now also checks the ±5 % band against run-to-run spread.
+
 
 
 **B4. Risks and cleanup.**
@@ -332,3 +383,12 @@ https://issues.apache.org/jira/browse/CASSANDRA-7414 (cited, not fetched)
   - For stage 3: B3c/B3f need a drain horizon. Either ≥ 10 overwrite passes (L2 stays near 207 MB, far under its 400 MiB target, so `to level=3` stays 0), or a stop rule "until the finite arms' L3 count stops falling", with the hit-rate premise stated. B3g needs a row for "Q follows N only through undrained L3 at the run's horizon".
   - Minor: `compactionstats` in 5.0.9 prints `pending tasks   0`, not `pending tasks: 0`. Stress warms up with 25% of `n` on the same keys unless given `no-warmup` (AM7).
 - **Outcome class:** weak true negative (estimate `negative`; unit `does not cap`; cluster could not settle). The Estimate line is left as filed.
+
+**2026-12-03, stage 4 cluster attempt 2** (Claude Opus 5.5, as Jingsong; node `ms0617`; owner ruling 2026-12-03; results `~/writeup-ext/out/o235/results-r2.md` §1.2, §4A, §5.3, not yet committed). Frozen version with AM8 (before any attempt-2 reading): sha256 `a269c0dae2577c81e633a80a0c056ab9536f6fc4bf2ba4fa4a416aae9ab42929`.
+
+- **Design change (AM8a–f):** ≥ 10 overwrite passes, cap 14; drain check after each pass (quiet compaction, then L3 count); stop when drained (L3 ≤ 3) or stalled (unchanged over 3 passes); predictions and readings restated so drained / stalled / not-drained outcomes each have a row. Positive controls kept (off arm, floor F).
+- **Cluster tier attempt 2 — Confirmed, `does not cap`** (AM8e row 1). Every finite arm drained to L3 = 0 by pass 6 (N = 5, 25) or 8 (N = 50) and stopped as drained at pass 10; Q = 254.37 / 254.35 / 254.35 MB for N = 5 / 25 / 50 (max/min 1.00006; N = 25 repeat 254.38 MB), off arm stalled at 88 L3 sstables with Q = 348.9 MB (+94.5 MB), F = 211.6 MB in all five arms, `to level=3` = 0, R = 431–432, T = 88 / 88 / 88 / 0 / 88, first pull at round 6 / 27 / 51 / — / 27.
+  - Attempt 1's 7.8 % spread is the transient at passes 1–5 (pass-5 L3 left 4 / 11 / 21), as section D of 2026-12-02 supposed.
+  - Pull rate to the last pull 0.35–0.39 (attempt 1's 0.45 was measured before the tail); the 10-pass floor covered it.
+  - Minor: arm wall time ≈ 27 min, not ≈ 25; the per-pass drain wait is ≈ 60 s on every other pass.
+- **Outcome class:** **true negative** (unit and cluster both `does not cap`); replaces the weak true negative of 2026-12-02. The Estimate line is left as filed.

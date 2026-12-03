@@ -1189,3 +1189,9 @@ Each ruling is recorded under the Outcome-class line of the case's results file;
 agrees with run 1 on every criterion → true positive stands. It also measured the vector bypass on real heap (4.73 MB of
 `float[]` at the 8 KiB threshold, gauge 0). Side finding for a possible upstream note: `MemtableIndexBytes` under-counts
 every vector overwrite. Results §6 and `results/<stem>/run2/`.
+
+**235 cluster attempt 2 (filed 2026-12-03):** the owner-ruled amendment AM8 (≥ 10 overwrite passes, drain check after each
+pass; written after attempt 1's readings, frozen `a269c0da…` before attempt 2) ran on `ms0617`: every finite arm drained
+(L3 left 0 by pass 6–8), Q flat across N = 5/25/50 to 0.006 % (N = 25 repeat within 0.009 %), off arm +94.5 MB (88 stranded
+L3 sstables), floor F equal → cluster **Confirmed — does not cap** → **true negative** (was weak TN). Attempt 1's 7.8 %
+spread was the early transient. Case file, results (§1.2, §4A, §5.3), `run1/cluster-attempt2/`, `harness/<stem>/attempt2/`.

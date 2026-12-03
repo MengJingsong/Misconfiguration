@@ -2,9 +2,9 @@
 
 > **Case:** [`NO_COMPACTION_LIMIT-getOverlappingStarvedSSTables-compactionCounter--autonomous`](../../stage3-ai-deep-read/cases/NO_COMPACTION_LIMIT-getOverlappingStarvedSSTables-compactionCounter--autonomous.md) (Cassandra extension set, order 235, band C; typed `non-config`, a hard-coded constant)
 >
-> **Status:** verdict filed (run 1, self-checked; no run 2)
+> **Status:** verdict filed (run 1, self-checked; no run 2). Cluster tier re-run 2026-12-03 as **attempt 2** under the owner ruling of 2026-12-03 (amendment AM8), self-checked; cluster attempt 1 kept as recorded and not used for the verdict.
 >
-> **Outcome class:** weak true negative — unit Confirmed (`does not cap`), cluster Not confirmed (`undetermined`); estimate `negative`
+> **Outcome class:** **true negative** — unit Confirmed (`does not cap`), cluster attempt 2 Confirmed (`does not cap`); estimate `negative`. Replaces the weak true negative of 2026-12-02 (README: a later run that settles the cluster tier replaces the weak class).
 >
 > **Agent:** autonomous. "§9a" means B2f/B2g (unit) and B3f/B3g (cluster); feedback goes to the case file's section D.
 
@@ -53,6 +53,17 @@ Draft location (outside the repo): `~/writeup-ext/out/o235/` on the repo host; r
 
 **Agreement criteria:** run 2 not planned (see §5.2).
 
+### 1.2 Cluster attempt 2 — amendment and freeze (2026-12-03)
+
+**Owner ruling 2026-12-03:** amend the drain design and re-run the cluster tier from the start. The amendment was written after cluster attempt 1's readings (it says so in the case file) and before any attempt-2 reading.
+
+| Field | Content |
+|---|---|
+| Amendment | AM8a–AM8f in the case copy `~/writeup-ext/out/o235/case-amended-r2.md` (B3c, B3d, B3e, B3f, B3g, B3h). AM8a: ≥ 10 overwrite passes, hard cap 14; drain check after every pass (compaction quiet, then the L3 sstable count); stop when **drained** (L3 ≤ 3) or **stalled** (L3 unchanged over K = 3 passes), else **not drained by the cap**; Q read only after the stop. Arithmetic from attempt 1's ≈ 45 % pull rate and ≈ 37 rounds per pass: N = 50 drains in ≈ 6.6 passes at 0.45, ≈ 9.3 at 0.30. AM8d restates the predictions; AM8e restates the readings table (15 rows: every finite arm drained / stalled / not drained, positive controls, validity). Positive controls kept: the N = 1000000 arm and the floor F. |
+| Freeze | **Cluster attempt-2 frozen version** (case with AM8, section D as filed on 2026-12-02): sha256 `a269c0dae2577c81e633a80a0c056ab9536f6fc4bf2ba4fa4a416aae9ab42929`, recorded 2026-12-03 10:22 MST before the driver started (copy: `case-amended-r2.frozen-cluster2.md`). Attempt-1 cluster freeze, for reference: `7e240830579f49d9e98e07c179ad3a671d6101765e29220ebf317975ebeb3dc7`. Base: the repo's filed case (sha256 `f1d14f33…dcb`, last changed in `66628a5bc`). Sections A, B1, B2 are byte-identical to the attempt-1 version. |
+| Harness | `~/writeup-ext/out/o235/harness-r2/`: `cluster-arm2.sh` (B3e with the AM8 pass loop and stop rule), `drainwait.sh` (AM8a wait: 2 quiet polls, 300 s timeout), `cluster-all2.sh` (arm order 25, 5, 50, 1000000, then the N = 25 repeat if < 3 h elapsed; restores line 69), `quiesce.sh` (AM3 with the 5.0.9-tolerant regex), `sampler.sh`, `analyze-arm.sh` (+ per-pass lines), `selfcheck.sh` (independent recount). |
+| Agreement criteria (N = 25 repeat) | Q within ±5 % of the first N = 25 arm (AM8e row 14); drain state and T equal. |
+
 ## 2. Environment
 
 | Field | Value |
@@ -60,7 +71,8 @@ Draft location (outside the repo): `~/writeup-ext/out/o235/` on the repo host; r
 | Node | `ms0617` (Utah CloudLab m400), aarch64, 8 cores, 62 GiB RAM, 8 GiB swap (0 used at start), `/mydata` 39 GB (34 GB free) |
 | JDK / Ant | OpenJDK 11.0.33 / Ant 1.10.12 |
 | Source | `/mydata/s4/cassandra-base` (pre-built `cassandra-5.0.9`, md5 of `LeveledManifest.java` and `MockSchema.java` equal to the repo's `systems/cassandra/source/`), copied with `cp -a` to `/mydata/jingsong-cass-s4/o235/cassandra` |
-| Lock | `/mydata/s4/NODE-LOCK` held as `jingsong-c235-stage4` from 2026-12-02 14:43:58 MST |
+| Lock | `/mydata/s4/NODE-LOCK` held as `jingsong-c235-stage4` from 2026-12-02 14:43:58 MST; attempt 2: held as `jingsong-c235-cluster2` 2026-12-03 10:21:20 – 12:45 MST, released |
+| Attempt-2 copy | 2026-12-03: fresh `cp -a /mydata/s4/cassandra-base /mydata/jingsong-cass-s4/o235-c2/cassandra`; `cassandra.yaml` and `cassandra-env.sh` changed exactly as in attempt 1 (same diff, paths under `o235-c2/cluster/`); `/mydata` 35 GB free |
 
 ## 3. Runbook defects
 
@@ -131,6 +143,50 @@ Unit tier: third attempt (after defects 1 and 3), 2026-12-02 ≈14:57–15:00 MS
 - *Verdict (cluster):* **Not confirmed — effect undetermined.** The disk use followed N at the run's horizon by a margin between the file's Confirmed band (±5%) and its Refuted example (> 10%), and no finite arm reached the drained state the claim speaks of.
 - *Deviations and gaps:* defects 1–4 (§3); AM7. Per-key shadowing is not observed directly (inferred from Q − F). The arm 25 run-to-run repeat (AM6) was not run.
 
+## 4A. Cluster tier, attempt 2 (2026-12-03, frozen version `a269c0da…`)
+
+Five arms, 2026-12-03 10:23–12:40 MST, node `ms0617`, each on a wiped data dir, `javap` = N in each `arm-TAG/arm.log`. Phase 1 200,000 writes, then 10 phase-2 passes of 200,000 writes in every arm (the stop rule fired at pass 10 everywhere); 11 stress runs per arm, 0 errors, ≈ 4,300–5,000 op/s. All quiesce waits ended quiet (31–101 s); all drain-check waits ended quiet (31–60 s). Run data `/mydata/jingsong-cass-s4/o235-c2/cluster/arm-TAG/` (logs only; bulk data deleted). Excerpts: `run1/cluster-attempt2/arm-TAG-{summary.txt,passes.txt,disk.csv,system-compactions.txt.gz}`.
+
+### 4A.1 Readings
+
+L3 sstables after each pass (drain check, quiet readings):
+
+| Arm (N) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | Stop |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 77 | 56 | 30 | 22 | 4 | 0 | 0 | 0 | 0 | 0 | **drained** after pass 10 |
+| 25 | 88 | 67 | 41 | 33 | 11 | 0 | 0 | 0 | 0 | 0 | **drained** after pass 10 |
+| 50 | 88 | 79 | 53 | 45 | 21 | 3 | 3 | 0 | 0 | 0 | **drained** after pass 10 |
+| 1000000 | 88 | 88 | 88 | 88 | 88 | 88 | 88 | 88 | 88 | 88 | **stalled** after pass 10 |
+| 25 (repeat) | 88 | 67 | 40 | 33 | 12 | 0 | 0 | 0 | 0 | 0 | **drained** after pass 10 |
+
+| N | P1 (B) | R | `to level=3` | T | first trigger (counter3) | pull rate T / (last trigger round − N) | L3 at Q (sstables / B) | L1 at Q (B) | L2 at Q (B) | **Q** (B) | Q_L23 (B) | **F** (B) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | 212,104,716 | 432 | 0 | 88 | 6 | 88/242 = 0.364 | 0 / 0 | 41,947,640 | 207,213,178 | **254,368,738** | 207,213,178 | **211,588,419** |
+| 25 | 212,104,635 | 432 | 0 | 88 | **27** | 88/228 = 0.386 | 0 / 0 | 41,947,640 | 207,212,396 | **254,353,775** | 207,212,396 | **211,588,416** |
+| 50 | 212,104,627 | 431 | 0 | 88 | 51 | 88/255 = 0.345 | 0 / 0 | 41,947,640 | 207,213,514 | **254,353,192** | 207,213,514 | **211,588,409** |
+| 1000000 | 212,104,732 | 432 | 0 | 0 | — | — | 88 / 92,352,123 | 41,947,640 | 207,202,721 | **348,884,307** | 299,554,844 | **211,560,014** |
+| 25 (repeat) | 212,104,774 | 432 | 0 | 88 | **27** | 88/226 = 0.389 | 0 / 0 | 41,947,640 | 207,216,437 | **254,377,204** | 207,216,437 | **211,588,414** |
+
+- P1 layout `[0, 10, 100, 88, 0, …]` in every arm; P1 spread 147 B.
+- Counter3 in `debug.log`: one TRACE line per round (431–432), contiguous, no reset or jump in any arm; every selection became a compaction.
+- Each trigger pulled a distinct L3 sstable (88 distinct `nb-*-big` paths per finite arm), and L3 fell by exactly T (88 → 0).
+- Finite arms: Q max / min = **1.00006** (15.5 KB); with the repeat, 1.00009. Q_L23 max / min = 1.000005 (1.1 KB; 4.0 KB with the repeat). N = 25 vs its repeat: Q differs by 23,429 B (0.009 %).
+- Off arm: Q(1000000) − Q(25) = **94.5 MB** (= the 88 stranded L3 sstables: 92.35 MB of data bytes plus 2.19 MB of their other components — Q minus the level bytes is 7.38 MB in the off arm, 5.19 MB in arm 25; L1 equal, L2 within 10 KB); no "Adding high-level" line at all.
+- F spread across all five arms 28.4 KB (0.013 %); F ≤ every Q.
+- Transient: after passes 1–5 the L3 count follows N (pass 5: 4 / 11 / 21), the attempt-1 pattern at its 5-pass horizon; from pass 6 (N = 5, 25) or pass 8 (N = 50) every finite arm is at 0.
+- Heap (`nodetool info` every 30 s): the same sawtooth in every arm, used 0.24–0.46 GB min, 1.57–1.88 GB max of 2 GB; `du` peak 0.54–0.61 GB.
+- Arm wall time 27.1–27.8 min (AM8a estimated ≈ 21 min for 10 passes; the drain-check wait took ≈ 60 s on every other pass).
+
+### 4A.2 Conclusion and logic
+
+- *Validity:* valid. The constant was compiled as patched in every arm (`javap`); P1 and F agree across arms to 147 B and 28 KB; `to level=3` = 0 in every arm; the off arm kept all 88 L3 sstables and logged no pull (AM8e row 8 excluded); the off arm moved Q by +94.5 MB and F shows the reclaimable bytes exist (positive controls moved). Every stop decision was taken on a quiet reading.
+- *Readings against AM8d (predictions):* all hold — P1 ≈ 212.1 MB, layout as predicted; `to level=3` = 0; first trigger 6 / 27 / 51 (N+1 for 5 and 50; 25 gave 27, recounted from TRACE, row 13); one L3 sstable per trigger, L3 falls by exactly T; every finite arm drained by pass 10 (R = 431–432, inside 300–450); off arm stalled at 88 at pass 10, T = 0; Q(finite) 254.35–254.37 MB (inside 245–255) within ±5 % (0.006 %), Q_L23 too; Q(1000000) ≥ Q(25) + 50 MB (+94.5 MB); F ≈ 211.6 MB, equal, F ≤ every Q; heap indistinguishable; repeat within ±5 % (0.009 %). The pull rate measured to the last trigger, 0.345–0.389, is inside the accepted 0.25–0.65 but under attempt 1's 0.45: the last few L3 sstables took longer to fall inside a span (tail), which the ≥ 10-pass floor covered.
+- *Matched row (AM8e):* **row 1** — every finite arm drained; Q(5), Q(25), Q(50) within ±5 %; off arm ≥ 80 L3 sstables and Q(1000000) ≥ Q(25) + 50 MB; F equal and ≤ every Q → **Confirmed — does not cap.** Row 13 (first trigger ≠ N+1 for N = 25) is noted, not a failure: counter3 is contiguous and round 26 found no contained L3 sstable, in both N = 25 arms and in attempt 1.
+- *Excluded rows:* 2/3 (Q_L23 differs by 0.0005 %, not > 5 %); 4–6 (no finite arm stalled); 7 (no finite arm undrained at the cap); 8 (off arm lost no sstable, no pull line); 9 (Q not flat: the off arm differs by 94.5 MB); 10 (off arm Q − Q(25) = 94.5 MB ≥ 50 MB); 11 (F, P1 equal; F ≤ Q); 12 (`to level=3` = 0); 14 (repeat 0.009 %); 15 (heap same).
+- *Observed vs inferred:* observed — per-pass L3 counts, Q, per-level bytes, F, rounds, pulls and counter values. Inferred — that the 94.5 MB off-arm excess is fully shadowed data (supported by F being equal in all arms, not observed per key).
+- *Verdict (cluster, attempt 2):* **Confirmed — does not cap.** With enough rounds every finite `NO_COMPACTION_LIMIT` reaches the same quiescent disk use (to 0.006 %), while the mechanism-off arm keeps 94.5 MB of stranded data: the constant sets *when* stranded L3 data starts to be reclaimed, not how much disk the table uses. The attempt-1 spread (7.8 %) was the transient seen here at passes 1–5.
+- *Deviations and gaps:* (1) arm wall time ≈ 27 min against AM8a's ≈ 25 min estimate (no criterion depends on it); (2) the ssh call that launched the detached driver did not return (the backgrounded compound held the channel); after the remote driver (PIDs 641745/641746, recorded in `/mydata/s4/DRIVER-jingsong-c235.pid`) was confirmed running, the local ssh was stopped; the driver ran to `ALL-DONE` — no effect on the runs; (3) per-key shadowing still inferred from Q − F.
+
 ## 5. Self-check of run 1 — AI
 
 ### 5.1 Check of run 1's conclusion
@@ -151,15 +207,37 @@ Unit tier: third attempt (after defects 1 and 3), 2026-12-02 ≈14:57–15:00 MS
 
 Not run. Neither tier's conclusion rests on a part the self-check could not settle, and the cluster verdict is already the conservative one. A useful next run is a re-designed cluster tier (longer horizon), not a repeat (§8).
 
+### 5.3 Self-check of cluster attempt 2 — AI
+
+| Part | Checked against (raw file, re-opened) | Holds? | Note |
+|---|---|---|---|
+| Constant per arm | `arm-TAG/arm.log` `javap` line (re-grepped) | holds | 25 / 5 / 50 / 1000000 / 25 |
+| R, `to level=3`, T, distinct pulled sstables | `arm-TAG/system.log` between the ALTER line and PHASE2-END, re-counted with a separate awk (`harness-r2/selfcheck.sh`) | holds | R 432/432/431/432/432; 0 everywhere; T 88/88/88/0/88; 88 distinct paths per finite arm |
+| Q, per-level bytes, F, P1 | `arm-TAG/arm.log` `== P1/Q/F` blocks (re-read with a separate awk) | holds | figures as tabled |
+| Drain stops | `arm-TAG/arm.log` `PASS` and `DRAIN-STOP` lines | holds | every finite arm ≤ 3 at pass 10 on a quiet reading; off arm 88 at passes 7–10, quiet |
+| Counter contiguity, first trigger | `arm-TAG/debug.log.gz` (re-read) | holds | 0 jumps; first trigger 6 / 27 / 51 / — / 27 |
+| Matched row | AM8e table, §4A.1 ratios | holds | row 1 is the only row whose conditions all hold; rows 2–12, 14, 15 excluded on the numbers in §4A.2 |
+| Attempt 1 not used | §4.1–4.2 unchanged | holds | its 7.8 % spread is the transient at passes 1–5 of attempt 2 (pass-5 L3 4 / 11 / 21 against attempt 1's 7 / 16 / 26) |
+| Core question answered | — | holds | unit: one sstable per pull, bytes = that sstable; cluster: drained finite arms give the same disk to 0.006 % with the off arm 94.5 MB higher |
+
+Run 2 of the cluster tier: not needed; the N = 25 repeat inside attempt 2 agrees to 0.009 %.
+
 ## 8. Verdict — AI
 
 | Tier | Claim tested (B1) | Verdict | Effect on the constraint | Evidence |
 |---|---|---|---|---|
 | Unit | Changing `NO_COMPACTION_LIMIT` changes only the round of the first pull, not the bytes (one sstable of its own size) | **Confirmed** | `does not cap` | §4.1 unit table |
-| Cluster | Among finite values, the quiescent on-disk size after enough rounds does not depend on N | **Not confirmed** | `undetermined` | §4.1 cluster table: finite Q 260.1 / 270.8 / 280.5 MB (+7.8%, all in L3 residual), off arm 347.6 MB, F 211.6 MB everywhere |
+| Cluster (attempt 2, 2026-12-03) | Among finite values, the quiescent on-disk size after enough rounds does not depend on N | **Confirmed** | `does not cap` | §4A.1: all finite arms drained (L3 0); Q 254.37 / 254.35 / 254.35 MB (N = 5 / 25 / 50; repeat 254.38), off arm 348.9 MB, F 211.6 MB everywhere |
+| Cluster (attempt 1, 2026-12-02; superseded, kept as recorded) | same | Not confirmed | `undetermined` | §4.1: no finite arm drained at 5 passes; finite Q 260.1 / 270.8 / 280.5 MB |
 
-**Stage-3 estimate:** negative. **Outcome class:** **weak true negative.** The unit tier settles the effect (does not cap: the constant moves the round of the first pull and each pull is one sstable); the cluster tier could not settle it (Not confirmed), so the class comes from the unit tier alone (rule of 2026-10-29). It is not marked "cluster disagrees": the cluster tier is not Refuted.
+**Stage-3 estimate:** negative. **Outcome class:** **true negative** (2026-12-03). Both tiers settle the effect as `does not cap`: the constant moves the round of the first pull, each pull is one sstable, and once the stranded data is drained every finite value gives the same disk use. This replaces the weak true negative of 2026-12-02 (README: a later run that settles the cluster tier replaces the weak class); the per-tier verdicts of attempt 1 are left as recorded.
 
-**Owner call.** At the cluster run's horizon (≈ 186 rounds, 45% of eligible rounds pulling an sstable), disk use follows N: 7.8% of Q, or 0.47 MB per unit of N, all in undrained L3 sstables. That sits between the file's Confirmed band (±5%) and its Refuted example (> 10%). Two options:
-1. Accept Not confirmed (filed).
-2. Amend B3c and B3f after the reading (README "No §9a row fits"): ≥ 10 overwrite passes, a drain criterion read from the L3 count, and a hit-rate premise of ≈ 45% instead of "nearly every round". Then re-run the cluster tier (≈ 25 min per arm on an m400).
+**Owner call (2026-12-02)** — resolved by the owner ruling of 2026-12-03 (option 2: amend and re-run; §1.2, §4A). The 2026-12-02 text, kept as recorded:
+
+> (2026-12-02) **Stage-3 estimate:** negative. **Outcome class:** **weak true negative.** The unit tier settles the effect (does not cap: the constant moves the round of the first pull and each pull is one sstable); the cluster tier could not settle it (Not confirmed), so the class comes from the unit tier alone (rule of 2026-10-29). It is not marked "cluster disagrees": the cluster tier is not Refuted.
+
+> **Owner call.** At the cluster run's horizon (≈ 186 rounds, 45% of eligible rounds pulling an sstable), disk use follows N: 7.8% of Q, or 0.47 MB per unit of N, all in undrained L3 sstables. That sits between the file's Confirmed band (±5%) and its Refuted example (> 10%). Two options:
+> 1. Accept Not confirmed (filed).
+> 2. Amend B3c and B3f after the reading (README "No §9a row fits"): ≥ 10 overwrite passes, a drain criterion read from the L3 count, and a hit-rate premise of ≈ 45% instead of "nearly every round". Then re-run the cluster tier (≈ 25 min per arm on an m400).
+
+**Owner call (2026-12-03).** None needed for the verdict. One point to note: AM8 was written after attempt 1's readings (README "No §9a row fits"), but its prediction and readings table were frozen before any attempt-2 reading, and the matched row (row 1) is the one the original B3g would also have picked (finite Q within ±5 %, off arm higher, F equal).
