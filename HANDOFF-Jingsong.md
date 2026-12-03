@@ -79,6 +79,13 @@ Cassandra material below this section is unchanged and still applies to the Cass
   Not confirmed (maps make g − 1 groups: `File Input Format Counters` counts against the limit) → **undetermined**.
   **Your call:** accept both misses → true positive. Stage 5: 2 + 2 → `OC-201`–`OC-204` (MR AM keeps every attempt's
   counters with no cap on attempts; JobHistory server caches 5 whole jobs by count).
+  **Order 52** `mapreduce.aggregate.max.num.unique.values` (`pc82`): cluster Confirmed — caps (the reduce JVM holds exactly
+  ≈ 983 + min(R − 2, c + 1) `TreeMap$Entry`, ≈ 104 B each; unset at a 256 MB reduce heap → 4 OOM attempts in
+  `UniqValueCount.addNextValue:90`, c = 100,000 succeeds); unit Not confirmed (repetition check < 1 MB missed by 10–13 MB:
+  all arms in one surefire JVM) → **undetermined**. **Your call:** accept the unit miss as a shared-JVM artefact → true
+  positive. Over-cap values are dropped silently and c + 1 reads like a true count. Stage 5: 3 + 4 → `OC-205`–`OC-211`
+  (the uncapped default; the map-side combiner over all spills; `ValueHistogram` never capped; the old-API reduce-side
+  combiner runs before the cap is configured, `ReduceTask.java:377` vs `:411`).
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each
