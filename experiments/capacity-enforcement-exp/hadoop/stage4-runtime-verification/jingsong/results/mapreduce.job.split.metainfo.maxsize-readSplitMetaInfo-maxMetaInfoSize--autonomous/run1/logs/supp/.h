@@ -1,0 +1,3781 @@
+3309110:
+
+ num     #instances         #bytes  class name
+----------------------------------------------
+   1:         40145        4545264  [C
+   2:          2358        1948624  [B
+   3:          9243        1044360  java.lang.Class
+   4:         39769         954456  java.lang.String
+   5:         22866         731712  java.util.concurrent.ConcurrentHashMap$Node
+   6:          7184         511480  [Ljava.lang.Object;
+   7:          5258         462704  java.lang.reflect.Method
+   8:         10612         339584  java.util.HashMap$Node
+   9:          9891         316512  java.util.Hashtable$Entry
+  10:           110         286080  [Ljava.util.concurrent.ConcurrentHashMap$Node;
+  11:          2389         231312  [Ljava.util.HashMap$Node;
+  12:         12933         206928  java.lang.Object
+  13:          4932         197280  java.util.LinkedHashMap$Entry
+  14:          5369         180984  [Ljava.lang.String;
+  15:          4018         178992  [I
+  16:          6160         140536  [Ljava.lang.Class;
+  17:          1421         113680  java.lang.reflect.Constructor
+  18:          1423         102456  java.lang.reflect.Field
+  19:          2055          98640  java.util.HashMap
+  20:            97          77616  [Ljava.util.Hashtable$Entry;
+  21:          1220          68320  java.util.LinkedHashMap
+  22:          1074          60144  java.lang.Class$ReflectionData
+  23:          1491          59640  java.lang.ref.SoftReference
+  24:           702          44928  java.net.URL
+  25:           822          43088  [Ljava.lang.reflect.Method;
+  26:          1732          41568  java.util.LinkedList$Node
+  27:          1039          41560  java.util.TreeMap$Entry
+  28:          1608          38592  java.util.ArrayList
+  29:           155          35904  [Z
+  30:           627          35112  java.lang.invoke.MemberName
+  31:           407          33328  [Ljava.util.WeakHashMap$Entry;
+  32:           453          32616  org.apache.avro.JsonProperties$2
+  33:           783          31320  java.lang.ref.Finalizer
+  34:           427          30744  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto
+  35:           956          30592  java.util.LinkedList
+  36:           426          27264  org.apache.hadoop.thirdparty.protobuf.Descriptors$FieldDescriptor
+  37:          1051          25224  java.util.jar.Attributes$Name
+  38:           250          24000  java.util.jar.JarFile$JarFileEntry
+  39:            80          23992  [J
+  40:           391          21896  java.lang.Package
+  41:           329          21056  java.util.jar.JarFile
+  42:           366          20496  sun.nio.cs.UTF_8$Encoder
+  43:           636          20352  java.lang.ref.ReferenceQueue
+  44:            52          19552  java.lang.Thread
+  45:           609          19488  java.util.concurrent.locks.ReentrantLock$NonfairSync
+  46:           402          19296  java.util.WeakHashMap
+  47:           332          18592  sun.misc.URLClassPath$JarLoader
+  48:           449          17960  java.lang.invoke.MethodType
+  49:           553          17696  java.lang.invoke.LambdaForm$Name
+  50:           727          17488  [Ljava.lang.reflect.Constructor;
+  51:           431          17240  java.math.BigInteger
+  52:           698          16752  sun.reflect.annotation.AnnotationInvocationHandler
+  53:             4          16448  [Ljava.nio.ByteBuffer;
+  54:           502          16064  java.lang.ref.WeakReference
+  55:           100          15200  org.apache.hadoop.mapred.MapTaskAttemptImpl
+  56:           313          15024  java.util.zip.Inflater
+  57:           230          14720  java.util.concurrent.ConcurrentHashMap
+  58:           605          14520  java.util.concurrent.ConcurrentLinkedQueue$Node
+  59:           603          14472  java.util.concurrent.ConcurrentLinkedQueue
+  60:           452          14464  java.lang.invoke.MethodType$ConcurrentWeakInternSet$WeakEntry
+  61:           587          14088  sun.reflect.generics.tree.SimpleClassTypeSignature
+  62:           585          14040  sun.reflect.NativeConstructorAccessorImpl
+  63:           350          14000  sun.nio.cs.UTF_8$Decoder
+  64:            10          12968  [[C
+  65:           100          12800  org.apache.hadoop.mapreduce.v2.app.job.impl.MapTaskImpl
+  66:           190          12160  org.apache.hadoop.metrics2.lib.Interns$CacheWith2Keys$2
+  67:            31          11904  org.apache.hadoop.ipc.Server$Handler
+  68:           211          11816  java.security.Provider$Service
+  69:           360          11520  org.apache.hadoop.yarn.state.StateMachineFactory
+  70:           141          11344  [Ljava.lang.ThreadLocal$ThreadLocalMap$Entry;
+  71:           351          11232  java.util.zip.ZipCoder
+  72:           587          11168  [Lsun.reflect.generics.tree.TypeArgument;
+  73:           341          10912  sun.misc.FDBigInteger
+  74:           442          10608  java.security.Provider$ServiceKey
+  75:           649          10384  java.util.HashSet
+  76:           143          10296  java.util.regex.Pattern
+  77:           638          10208  java.lang.ref.ReferenceQueue$Lock
+  78:           244           9760  java.util.WeakHashMap$Entry
+  79:           607           9712  sun.reflect.DelegatingConstructorAccessorImpl
+  80:           202           9696  java.util.concurrent.locks.ReentrantReadWriteLock$NonfairSync
+  81:           585           9360  sun.reflect.generics.tree.ClassTypeSignature
+  82:           127           9144  com.sun.xml.bind.v2.model.impl.RuntimeElementPropertyInfoImpl
+  83:           189           9072  org.apache.avro.Schema$Field
+  84:           376           9024  java.util.ArrayDeque
+  85:           221           8840  org.apache.log4j.Logger
+  86:           144           8640  [Ljava.lang.ref.SoftReference;
+  87:           231           8608  [Ljava.lang.reflect.Field;
+  88:           354           8496  org.apache.hadoop.yarn.state.StateMachineFactory$ApplicableSingleOrMultipleTransition
+  89:           354           8496  org.apache.hadoop.yarn.state.StateMachineFactory$TransitionsListNode
+  90:           176           8448  [Lorg.apache.avro.util.springframework.ConcurrentReferenceHashMap$Reference;
+  91:           257           8224  java.lang.invoke.DirectMethodHandle
+  92:           337           8088  org.apache.hadoop.yarn.state.StateMachineFactory$SingleInternalArc
+  93:           249           7968  com.sun.xml.bind.v2.runtime.Name
+  94:           331           7944  org.apache.log4j.CategoryKey
+  95:           165           7920  java.nio.HeapByteBuffer
+  96:           239           7648  com.sun.xml.bind.v2.util.QNameMap$Entry
+  97:           313           7512  java.util.Collections$UnmodifiableRandomAccessList
+  98:           313           7512  java.util.zip.ZStreamRef
+  99:           229           7328  javax.management.MBeanAttributeInfo
+ 100:           300           7200  javax.xml.namespace.QName
+ 101:           314           7168  [Ljava.lang.reflect.Type;
+ 102:           221           7072  java.util.regex.Pattern$Curly
+ 103:           146           7056  [Ljava.lang.invoke.LambdaForm$Name;
+ 104:           176           7040  org.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment
+ 105:           146           7008  java.util.logging.LogManager$LoggerWeakRef
+ 106:           289           6936  java.util.concurrent.CopyOnWriteArrayList
+ 107:           285           6840  java.util.regex.Pattern$GroupHead
+ 108:           285           6840  java.util.regex.Pattern$GroupTail
+ 109:            95           6840  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$DescriptorProto
+ 110:           141           6768  java.lang.invoke.LambdaForm
+ 111:            94           6768  org.apache.hadoop.thirdparty.protobuf.Descriptors$Descriptor
+ 112:           187           6688  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$FieldDescriptor;
+ 113:           270           6480  java.lang.Long
+ 114:           201           6432  org.apache.hadoop.yarn.state.StateMachineFactory$InternalStateMachine
+ 115:           100           6400  org.apache.hadoop.mapreduce.v2.app.job.event.TaskAttemptStatusUpdateEvent$TaskAttemptStatus
+ 116:           258           6192  java.lang.Class$AnnotationData
+ 117:           254           6096  javax.management.ImmutableDescriptor
+ 118:           185           5920  java.util.concurrent.atomic.LongAdder
+ 119:           243           5832  java.lang.invoke.LambdaForm$NamedFunction
+ 120:           361           5776  java.util.concurrent.locks.ReentrantLock
+ 121:           230           5520  org.apache.hadoop.conf.Configuration$DeprecatedKeyInfo
+ 122:            65           5456  [Lcom.sun.xml.bind.v2.util.QNameMap$Entry;
+ 123:           168           5376  java.lang.ThreadLocal$ThreadLocalMap$Entry
+ 124:           332           5312  java.util.concurrent.atomic.AtomicInteger
+ 125:           132           5280  com.sun.xml.bind.v2.model.impl.RuntimeTypeRefImpl
+ 126:           219           5256  org.slf4j.impl.Reload4jLoggerAdapter
+ 127:           130           5200  org.eclipse.jetty.io.ByteBufferPool$Bucket
+ 128:           216           5184  java.util.concurrent.atomic.AtomicLong
+ 129:            72           5184  java.util.logging.Logger
+ 130:           321           5136  java.lang.Integer
+ 131:           159           5088  com.sun.jmx.mbeanserver.ConvertingMethod
+ 132:           210           5040  sun.reflect.generics.factory.CoreReflectionFactory
+ 133:           312           4992  java.util.LinkedHashMap$LinkedValues
+ 134:           100           4800  org.apache.hadoop.mapreduce.v2.app.rm.RMContainerRequestor$ContainerRequest
+ 135:           100           4800  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskAttemptIdProto$Builder
+ 136:           100           4800  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskIdProto$Builder
+ 137:           100           4800  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$EnumValueDescriptorProto
+ 138:           298           4768  java.util.concurrent.atomic.AtomicBoolean
+ 139:           149           4768  java.util.logging.LogManager$LogNode
+ 140:            99           4752  java.util.TreeMap
+ 141:           194           4656  sun.reflect.generics.reflectiveObjects.ParameterizedTypeImpl
+ 142:           186           4464  com.sun.xml.bind.v2.model.impl.RuntimeClassInfoImpl$RuntimePropertySeed
+ 143:           185           4440  com.sun.xml.bind.v2.model.impl.FieldPropertySeed
+ 144:           185           4440  com.sun.xml.bind.v2.runtime.reflect.Accessor$FieldReflection
+ 145:           185           4440  org.apache.hadoop.metrics2.lib.MetricsInfoImpl
+ 146:           110           4400  java.security.AccessControlContext
+ 147:           109           4360  java.security.ProtectionDomain
+ 148:            77           4312  java.lang.invoke.MethodTypeForm
+ 149:           176           4224  org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceManager
+ 150:           171           4104  com.sun.xml.bind.v2.runtime.unmarshaller.ChildLoader
+ 151:           171           4104  sun.reflect.generics.scope.ClassScope
+ 152:           256           4096  java.lang.Byte
+ 153:           256           4096  java.lang.Short
+ 154:            85           4080  com.sun.xml.bind.v2.runtime.LeafBeanInfoImpl
+ 155:           102           4080  java.util.Collections$SingletonMap
+ 156:           165           3960  javax.management.Attribute
+ 157:           163           3912  com.sun.istack.FinalArrayList
+ 158:            94           3760  java.io.ObjectStreamField
+ 159:            50           3744  [Ljava.lang.invoke.MethodHandle;
+ 160:            78           3744  org.eclipse.jetty.http.HttpHeader
+ 161:            65           3640  java.beans.MethodDescriptor
+ 162:            91           3640  java.lang.invoke.DirectMethodHandle$Accessor
+ 163:           226           3616  java.util.HashMap$KeySet
+ 164:           150           3600  sun.reflect.NativeMethodAccessorImpl
+ 165:           222           3552  java.lang.Character$UnicodeBlock
+ 166:            62           3520  [Ljavax.management.MBeanAttributeInfo;
+ 167:           110           3520  org.apache.log4j.ProvisionNode
+ 168:           109           3488  org.apache.avro.Schema$StringSchema
+ 169:           141           3384  java.lang.ThreadLocal$ThreadLocalMap
+ 170:           170           3368  [Lcom.sun.jmx.mbeanserver.MXBeanMapping;
+ 171:            94           3352  [Lorg.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$FieldAccessorTable$FieldAccessor;
+ 172:           104           3328  sun.reflect.generics.repository.ClassRepository
+ 173:           203           3248  java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock
+ 174:           203           3248  java.util.concurrent.locks.ReentrantReadWriteLock$Sync$ThreadLocalHoldCounter
+ 175:           203           3248  java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock
+ 176:           101           3232  org.apache.hadoop.mapreduce.split.JobSplit$TaskSplitMetaInfo
+ 177:           100           3200  org.apache.hadoop.mapreduce.v2.api.records.impl.pb.TaskAttemptIdPBImpl
+ 178:           100           3200  org.apache.hadoop.mapreduce.v2.api.records.impl.pb.TaskIdPBImpl
+ 179:            36           3168  com.sun.xml.bind.v2.runtime.ClassBeanInfoImpl
+ 180:            99           3168  org.apache.hadoop.thirdparty.protobuf.Descriptors$EnumValueDescriptor
+ 181:            49           3136  javax.management.openmbean.OpenMBeanAttributeInfoSupport
+ 182:            97           3104  java.security.CodeSource
+ 183:           127           3048  com.sun.xml.bind.v2.model.impl.ElementPropertyInfoImpl$1
+ 184:           127           3048  org.apache.hadoop.io.Text
+ 185:            94           3008  org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$FieldAccessorTable
+ 186:            62           2976  javax.management.MBeanInfo
+ 187:           123           2952  org.eclipse.jetty.util.component.ContainerLifeCycle$Bean
+ 188:            92           2944  java.util.Collections$UnmodifiableMap
+ 189:           121           2904  java.beans.MethodRef
+ 190:            36           2880  com.google.common.cache.LocalCache$Segment
+ 191:            36           2880  com.sun.xml.bind.v2.model.impl.RuntimeClassInfoImpl
+ 192:           119           2856  java.util.regex.Pattern$BitClass
+ 193:            86           2768  [Ljava.security.ProtectionDomain;
+ 194:            57           2736  java.util.Hashtable
+ 195:            84           2688  java.lang.invoke.BoundMethodHandle$Species_L
+ 196:            84           2688  java.lang.reflect.WeakCache$CacheValue
+ 197:           143           2632  [Lsun.reflect.generics.tree.FormalTypeParameter;
+ 198:           107           2568  java.security.Provider$UString
+ 199:           160           2560  sun.reflect.DelegatingMethodAccessorImpl
+ 200:           104           2496  sun.reflect.generics.tree.ClassSignature
+ 201:            76           2432  java.util.Vector
+ 202:           101           2424  org.apache.hadoop.mapred.JobID
+ 203:           101           2424  org.apache.hadoop.mapreduce.split.JobSplit$TaskSplitIndex
+ 204:            75           2400  java.util.regex.Pattern$Branch
+ 205:            99           2376  java.util.regex.Pattern$Ctype
+ 206:            74           2368  java.lang.reflect.Proxy$Key1
+ 207:             2           2320  [Lorg.eclipse.jetty.http.HttpStatus$Code;
+ 208:            96           2304  com.sun.org.apache.xml.internal.serializer.EncodingInfo
+ 209:            48           2304  com.sun.xml.bind.v2.runtime.property.SingleElementNodeProperty
+ 210:            32           2304  sun.reflect.DelegatingClassLoader
+ 211:            95           2280  com.google.inject.TypeLiteral
+ 212:            86           2264  [Ljava.lang.annotation.Annotation;
+ 213:            94           2256  java.util.regex.Pattern$Start
+ 214:            28           2240  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Segment
+ 215:            69           2208  com.google.inject.Key
+ 216:            46           2208  com.sun.jersey.api.model.Parameter
+ 217:            92           2208  com.sun.xml.bind.v2.runtime.property.TagAndType
+ 218:            91           2184  java.util.regex.Pattern$SliceI
+ 219:            89           2136  com.sun.xml.bind.v2.runtime.unmarshaller.XsiTypeLoader
+ 220:            38           2128  com.sun.xml.bind.v2.runtime.property.ArrayElementNodeProperty
+ 221:           104           2120  [Lsun.reflect.generics.tree.ClassTypeSignature;
+ 222:            53           2120  sun.security.util.NamedCurve
+ 223:             4           2112  [Ljava.util.TimerTask;
+ 224:            33           2112  com.sun.xml.bind.v2.model.impl.RuntimeAttributePropertyInfoImpl
+ 225:            87           2088  java.util.regex.Pattern$Single
+ 226:            87           2088  java.util.regex.Pattern$Slice
+ 227:            65           2080  com.sun.xml.bind.v2.util.QNameMap
+ 228:             1           2064  [Lorg.eclipse.jetty.http.HttpGenerator$PreparedResponse;
+ 229:            86           2064  com.sun.xml.bind.v2.runtime.unmarshaller.TextLoader
+ 230:            99           2056  [Lsun.reflect.generics.tree.FieldTypeSignature;
+ 231:           128           2048  java.lang.Character
+ 232:            28           2016  java.beans.PropertyDescriptor
+ 233:            63           2016  java.security.Permissions
+ 234:            36           2016  java.util.zip.ZipFile$ZipFileInflaterInputStream
+ 235:            36           2016  java.util.zip.ZipFile$ZipFileInputStream
+ 236:            25           2000  [[B
+ 237:            62           1984  sun.reflect.annotation.AnnotationType
+ 238:            79           1968  [Ljavax.xml.namespace.QName;
+ 239:            82           1968  java.util.Currency$OtherCurrencyEntry
+ 240:            61           1952  java.io.FilePermission
+ 241:            80           1920  javax.ws.rs.core.MediaType
+ 242:            60           1920  org.eclipse.jetty.http.HttpStatus$Code
+ 243:            48           1920  sun.management.DiagnosticCommandArgumentInfo
+ 244:            40           1920  sun.util.locale.LocaleObjectCache$CacheEntry
+ 245:            75           1888  [Ljava.util.regex.Pattern$Node;
+ 246:            59           1888  java.security.BasicPermissionCollection
+ 247:           110           1856  [Ljava.security.Principal;
+ 248:            58           1856  sun.reflect.UnsafeObjectFieldAccessorImpl
+ 249:            56           1824  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$EnumValueDescriptor;
+ 250:            76           1824  java.util.regex.Pattern$CharProperty$1
+ 251:            76           1824  org.apache.hadoop.hdfs.DFSOpsCountStatistics$OpType
+ 252:            22           1760  sun.net.www.protocol.jar.URLJarFile
+ 253:           109           1744  java.security.ProtectionDomain$Key
+ 254:            31           1736  org.apache.avro.Schema$RecordSchema
+ 255:            36           1728  com.sun.xml.bind.v2.runtime.unmarshaller.StructureLoader
+ 256:            54           1728  sun.reflect.generics.reflectiveObjects.TypeVariableImpl
+ 257:            71           1704  sun.misc.JarIndex
+ 258:            53           1696  com.google.common.cache.LocalCache$StrongEntry
+ 259:            53           1696  java.security.spec.EllipticCurve
+ 260:            70           1680  java.lang.RuntimePermission
+ 261:            42           1680  javax.management.MBeanOperationInfo
+ 262:            52           1664  java.util.RegularEnumSet
+ 263:           103           1648  java.util.Collections$SingletonSet
+ 264:            67           1632  [Ljavax.management.ObjectName$Property;
+ 265:            68           1632  com.sun.xml.bind.v2.runtime.reflect.TransducedAccessor$CompositeTransducedAccessorImpl
+ 266:            51           1632  org.apache.avro.Schema$LockableArrayList
+ 267:            51           1632  org.apache.hadoop.metrics2.util.SampleStat$MinMax
+ 268:            68           1632  sun.reflect.generics.repository.FieldRepository
+ 269:            29           1624  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$EnumDescriptorProto
+ 270:            67           1608  java.util.regex.Pattern$Dollar
+ 271:            40           1600  com.sun.xml.bind.v2.runtime.property.SingleElementLeafProperty
+ 272:            40           1600  org.eclipse.jetty.http.HttpMethod
+ 273:            49           1568  java.util.concurrent.locks.AbstractQueuedSynchronizer$Node
+ 274:            28           1568  org.apache.hadoop.thirdparty.protobuf.Descriptors$EnumDescriptor
+ 275:             4           1536  java.util.TimerThread
+ 276:            19           1520  java.net.URI
+ 277:            38           1520  sun.reflect.UnsafeQualifiedStaticObjectFieldAccessorImpl
+ 278:            94           1504  [Lorg.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$FieldAccessorTable$OneofAccessor;
+ 279:            62           1488  java.util.jar.Manifest
+ 280:            61           1464  java.io.FilePermissionCollection
+ 281:            60           1440  com.sun.jersey.core.spi.component.ComponentInjector
+ 282:            60           1440  com.sun.jersey.core.spi.component.ProviderFactory$SingletonComponentProvider
+ 283:            30           1440  java.time.temporal.ValueRange
+ 284:            25           1400  java.lang.invoke.LambdaFormEditor$Transform
+ 285:            38           1392  [Lcom.sun.xml.bind.v2.runtime.property.Property;
+ 286:            58           1392  com.sun.jersey.core.impl.provider.entity.Inflector$Replacer
+ 287:            29           1392  java.nio.HeapByteBufferR
+ 288:            58           1392  java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject
+ 289:            58           1392  org.eclipse.jetty.http.HttpGenerator$PreparedResponse
+ 290:             1           1376  [Lsun.misc.FDBigInteger;
+ 291:            57           1368  javax.management.ObjectName$Property
+ 292:            19           1368  sun.nio.ch.EPollArrayWrapper
+ 293:            19           1368  sun.nio.ch.EPollSelectorImpl
+ 294:            34           1360  javax.management.ObjectName
+ 295:            34           1360  org.apache.hadoop.metrics2.util.SampleStat
+ 296:            44           1352  [Ljavax.management.MBeanOperationInfo;
+ 297:            56           1344  com.sun.xml.bind.v2.runtime.unmarshaller.LeafPropertyLoader
+ 298:            55           1320  sun.reflect.generics.tree.FormalTypeParameter
+ 299:            41           1312  javax.management.MBeanParameterInfo
+ 300:            54           1296  java.security.spec.ECPoint
+ 301:            27           1296  java.util.Properties
+ 302:            39           1280  [Ljava.math.BigInteger;
+ 303:            40           1280  org.apache.hadoop.metrics2.lib.MethodMetric
+ 304:            53           1272  com.sun.xml.bind.v2.runtime.property.ArrayERProperty$ReceiverImpl
+ 305:            79           1264  com.sun.proxy.$Proxy4
+ 306:            52           1248  com.sun.jersey.server.impl.uri.rules.HttpMethodRule$ResourceMethodListPair
+ 307:            39           1248  sun.reflect.generics.tree.MethodTypeSignature
+ 308:            31           1240  java.math.BigDecimal
+ 309:            31           1240  java.util.IdentityHashMap
+ 310:            38           1216  com.google.inject.internal.asm.$Type
+ 311:            76           1216  com.sun.proxy.$Proxy33
+ 312:            76           1216  java.util.concurrent.atomic.AtomicReferenceArray
+ 313:            38           1216  java.util.regex.Pattern$BnM
+ 314:            50           1200  [Ljava.lang.reflect.TypeVariable;
+ 315:            30           1200  java.time.temporal.ChronoField
+ 316:            75           1200  java.util.regex.Pattern$BranchConn
+ 317:            15           1200  org.apache.hadoop.metrics2.lib.MutableRate
+ 318:            37           1184  com.sun.jersey.core.header.QualitySourceMediaType
+ 319:            37           1184  org.apache.avro.Schema$IntSchema
+ 320:            21           1176  java.util.ResourceBundle$CacheKey
+ 321:            73           1168  com.google.common.cache.LocalCache$StrongValueReference
+ 322:            16           1152  [S
+ 323:             9           1152  com.google.common.cache.LocalCache
+ 324:            36           1152  com.sun.xml.bind.v2.runtime.LifecycleMethods
+ 325:             8           1152  java.text.DecimalFormat
+ 326:            47           1128  java.util.BitSet
+ 327:            14           1120  com.sun.xml.bind.v2.model.impl.RuntimeReferencePropertyInfoImpl
+ 328:            70           1120  java.util.regex.Pattern$Dot
+ 329:            70           1120  org.eclipse.jetty.util.log.JettyAwareLogger
+ 330:            70           1120  org.eclipse.jetty.util.log.Slf4jLog
+ 331:            46           1104  com.google.inject.internal.cglib.core.$Signature
+ 332:            46           1104  com.sun.jmx.mbeanserver.PerInterface$MethodAndSig
+ 333:            46           1104  org.apache.hadoop.metrics2.impl.MetricCounterLong
+ 334:            23           1104  sun.management.DiagnosticCommandInfo
+ 335:            34           1088  com.google.inject.spi.ElementSource
+ 336:             3           1080  [Ljava.lang.Integer;
+ 337:            45           1080  com.sun.jersey.core.spi.factory.InjectableProviderFactory$MetaInjectableProvider
+ 338:            19           1064  javax.management.openmbean.ArrayType
+ 339:             2           1056  [Ljava.lang.Byte;
+ 340:             2           1056  [Ljava.lang.Long;
+ 341:             2           1056  [Ljava.lang.Short;
+ 342:            33           1056  com.sun.xml.bind.v2.runtime.property.AttributeProperty
+ 343:             1           1048  [Ljava.lang.Character$UnicodeBlock;
+ 344:            65           1040  org.eclipse.jetty.io.AbstractByteBufferPool$$Lambda$96/2003961164
+ 345:            65           1040  org.eclipse.jetty.io.AbstractByteBufferPool$$Lambda$97/794949943
+ 346:            43           1032  java.util.Arrays$ArrayList
+ 347:            32           1024  com.google.inject.spi.Dependency
+ 348:            64           1024  java.util.jar.Attributes
+ 349:             7           1008  [Lorg.eclipse.jetty.util.TreeTrie;
+ 350:            21           1008  java.util.ResourceBundle$BundleReference
+ 351:            31            992  com.fasterxml.jackson.databind.MapperFeature
+ 352:            41            984  java.util.regex.Pattern$SingleI
+ 353:             2            976  org.apache.hadoop.ipc.Client$Connection
+ 354:            20            960  com.fasterxml.jackson.databind.type.SimpleType
+ 355:            20            960  com.google.inject.internal.ProviderInstanceBindingImpl
+ 356:            60            960  com.sun.jersey.core.spi.component.ComponentDestructor
+ 357:            30            960  java.security.Provider$EngineDescription
+ 358:            12            960  org.eclipse.jetty.io.ManagedSelector
+ 359:            12            960  org.eclipse.jetty.util.thread.strategy.EatWhatYouKill
+ 360:            39            936  org.apache.hadoop.metrics2.impl.MetricGaugeInt
+ 361:            28            928  [Ljava.time.format.DateTimeFormatterBuilder$DateTimePrinterParser;
+ 362:            23            920  java.util.concurrent.atomic.LongAccumulator
+ 363:            38            912  org.apache.hadoop.metrics2.lib.MethodMetric$2
+ 364:            19            912  org.eclipse.jetty.http.MimeTypes$Type
+ 365:             9            896  [D
+ 366:            28            896  com.fasterxml.jackson.databind.DeserializationFeature
+ 367:            16            896  com.sun.jersey.api.model.AbstractSubResourceMethod
+ 368:            28            896  java.lang.invoke.DirectMethodHandle$Special
+ 369:            28            896  org.apache.avro.Schema$LongSchema
+ 370:             7            896  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache
+ 371:            16            896  org.apache.hadoop.yarn.api.records.ResourceInformation
+ 372:             7            888  [Ljava.beans.MethodDescriptor;
+ 373:            11            880  [Ljava.util.concurrent.RunnableScheduledFuture;
+ 374:            36            880  [Ljavax.management.MBeanParameterInfo;
+ 375:            11            880  [Lorg.apache.avro.util.springframework.ConcurrentReferenceHashMap$Segment;
+ 376:            22            880  com.sun.jmx.mbeanserver.MXBeanSupport
+ 377:            55            880  com.sun.xml.bind.v2.runtime.reflect.Lister$CollectionLister
+ 378:            18            864  com.sun.jersey.server.impl.model.method.ResourceHttpMethod
+ 379:            18            864  org.apache.avro.specific.SpecificDatumReader
+ 380:            27            864  org.apache.commons.text.translate.LookupTranslator
+ 381:            35            840  com.sun.jersey.core.spi.factory.MessageBodyFactory$MessageBodyWriterPair
+ 382:            35            840  java.util.Collections$SingletonList
+ 383:            21            840  sun.reflect.generics.repository.MethodRepository
+ 384:            25            832  [Ljava.io.ObjectStreamField;
+ 385:            52            832  javax.ws.rs.core.MediaType$1
+ 386:             2            832  org.apache.hadoop.ipc.Server$Listener
+ 387:             8            832  org.eclipse.jetty.servlet.ServletHolder
+ 388:            39            824  [Lsun.reflect.generics.tree.TypeSignature;
+ 389:            17            816  com.sun.jersey.server.impl.model.method.ResourceHeadWrapperMethod
+ 390:            17            816  com.sun.jersey.server.impl.wadl.WadlMethodFactory$WadlOptionsMethod
+ 391:            34            816  java.lang.ProcessEnvironment$Value
+ 392:            34            816  java.lang.ProcessEnvironment$Variable
+ 393:            51            816  java.util.Collections$UnmodifiableSet
+ 394:            51            816  sun.reflect.generics.tree.TypeVariableSignature
+ 395:            25            800  com.fasterxml.jackson.databind.SerializationFeature
+ 396:            20            800  com.google.common.cache.LocalCache$WeakEntry
+ 397:            25            800  com.sun.xml.bind.v2.model.impl.RuntimeEnumConstantImpl
+ 398:            10            800  java.util.concurrent.ScheduledThreadPoolExecutor
+ 399:            25            800  org.apache.commons.lang3.JavaVersion
+ 400:            33            792  com.sun.jmx.mbeanserver.NamedObject
+ 401:            33            792  com.sun.xml.bind.v2.runtime.unmarshaller.XsiNilLoader$Array
+ 402:            33            792  java.util.regex.Pattern$5
+ 403:            33            792  org.apache.avro.Schema$Name
+ 404:            14            784  com.sun.xml.bind.v2.runtime.property.ArrayReferenceNodeProperty
+ 405:            14            784  javax.management.openmbean.OpenMBeanParameterInfoSupport
+ 406:             2            784  org.apache.hadoop.ipc.Server$Listener$Reader
+ 407:             2            784  org.apache.hadoop.ipc.Server$Responder
+ 408:            32            768  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory$IdentityMapping
+ 409:            24            768  java.time.format.DateTimeFormatterBuilder$NumberPrinterParser
+ 410:            16            768  java.util.Currency$SpecialCaseEntry
+ 411:            48            768  java.util.LinkedHashSet
+ 412:            32            768  org.apache.hadoop.mapreduce.jobhistory.EventType
+ 413:             2            768  org.apache.hadoop.util.Daemon
+ 414:            19            760  sun.util.locale.BaseLocale$Key
+ 415:            31            744  com.google.inject.internal.ProvisionListenerCallbackStore$KeyBinding
+ 416:            17            736  [Ljava.lang.invoke.LambdaForm$BasicType;
+ 417:            23            736  com.sun.jmx.mbeanserver.WeakIdentityHashMap$IdentityWeakReference
+ 418:            23            736  java.lang.StackTraceElement
+ 419:            23            736  sun.management.DiagnosticCommandImpl$Wrapper
+ 420:            13            728  javax.management.openmbean.CompositeType
+ 421:            18            720  com.sun.jersey.server.impl.uri.PathTemplate
+ 422:            30            720  com.sun.xml.bind.v2.runtime.SchemaTypeTransducer
+ 423:            30            720  java.lang.Double
+ 424:            15            720  java.lang.management.PlatformComponent
+ 425:            45            720  java.util.HashMap$EntrySet
+ 426:            45            720  java.util.LinkedHashMap$LinkedKeySet
+ 427:            30            720  java.util.regex.Pattern$1
+ 428:            18            720  org.apache.avro.Schema$UnionSchema
+ 429:            22            704  com.sun.jersey.core.util.KeyComparatorHashMap$Entry
+ 430:            44            704  java.lang.ThreadLocal
+ 431:            11            704  java.nio.DirectByteBuffer
+ 432:            22            704  org.eclipse.jetty.http.PreEncodedHttpField
+ 433:            16            696  [Ljava.lang.invoke.LambdaForm$NamedFunction;
+ 434:            43            688  java.util.LinkedHashMap$LinkedEntrySet
+ 435:            43            688  java.util.concurrent.atomic.AtomicReference
+ 436:            17            680  org.apache.avro.Schema$ArraySchema
+ 437:            42            672  com.sun.proxy.$Proxy30
+ 438:            28            672  java.time.format.DateTimeFormatterBuilder$CompositePrinterParser
+ 439:            21            672  java.util.ResourceBundle$LoaderReference
+ 440:            14            672  java.util.concurrent.LinkedBlockingQueue
+ 441:             2            656  [Lorg.eclipse.jetty.http.HttpHeader;
+ 442:             9            648  com.google.inject.internal.ProviderMethod$FastClassProviderMethod
+ 443:            27            648  com.sun.jersey.server.impl.uri.rules.PatternRulePair
+ 444:            27            648  java.util.concurrent.ConcurrentHashMap$KeySetView
+ 445:             9            648  org.apache.hadoop.metrics2.impl.MetricsSourceAdapter
+ 446:             2            640  [Lorg.apache.hadoop.hdfs.DFSOpsCountStatistics$OpType;
+ 447:            40            640  com.sun.proxy.$Proxy35
+ 448:            16            640  java.time.format.DateTimeFormatter
+ 449:            20            640  org.eclipse.jetty.util.ArrayTernaryTrie
+ 450:             3            624  [Ljava.lang.invoke.LambdaForm;
+ 451:            13            624  com.fasterxml.jackson.core.JsonToken
+ 452:            26            624  java.security.spec.ECFieldF2m
+ 453:            39            624  java.util.regex.Pattern$CharPropertyNames$1
+ 454:            26            624  org.apache.hadoop.yarn.api.ApplicationConstants$Environment
+ 455:            26            624  org.eclipse.jetty.webapp.ClasspathPattern$PackageEntry
+ 456:            11            616  sun.util.calendar.ZoneInfo
+ 457:             3            608  [Ljava.lang.Thread;
+ 458:            19            608  com.google.inject.internal.InjectorImpl$1
+ 459:            19            608  java.nio.file.attribute.FileTime
+ 460:            19            608  java.util.Locale
+ 461:            19            608  sun.nio.ch.AllocatedNativeObject
+ 462:            19            608  sun.util.locale.BaseLocale
+ 463:            15            600  [Ljava.lang.invoke.BoundMethodHandle$SpeciesData;
+ 464:            25            600  com.sun.jersey.server.impl.model.parameter.multivalued.StringExtractor
+ 465:            25            600  java.time.LocalTime
+ 466:            15            600  java.util.EnumMap
+ 467:             1            600  org.apache.hadoop.hdfs.DataStreamer
+ 468:            23            584  [Lsun.management.DiagnosticCommandArgumentInfo;
+ 469:            24            576  com.sun.jersey.server.impl.model.parameter.PathParamInjectableProvider$PathParamInjectable
+ 470:            18            576  com.sun.jersey.server.impl.uri.PathPattern
+ 471:            36            576  com.sun.proxy.$Proxy46
+ 472:            24            576  java.util.Collections$SetFromMap
+ 473:            18            576  java.util.Collections$SynchronizedMap
+ 474:            12            576  jdk.xml.internal.XMLSecurityManager$Limit
+ 475:            18            576  org.apache.avro.Schema$NullSchema
+ 476:            24            576  org.apache.hadoop.metrics2.source.JvmMetricsInfo
+ 477:            18            576  sun.reflect.generics.repository.ConstructorRepository
+ 478:            19            560  [Ljava.lang.annotation.ElementType;
+ 479:             2            560  [Lorg.eclipse.jetty.io.ByteBufferPool$Bucket;
+ 480:            14            560  com.sun.jmx.mbeanserver.PerInterface
+ 481:            14            560  java.lang.invoke.BoundMethodHandle$SpeciesData
+ 482:            14            560  java.lang.invoke.BoundMethodHandle$Species_LL
+ 483:            14            560  javax.management.openmbean.SimpleType
+ 484:            10            560  org.apache.avro.specific.SpecificData
+ 485:            10            560  sun.invoke.util.Wrapper
+ 486:            23            552  com.sun.jersey.api.uri.UriPattern
+ 487:            23            552  org.apache.hadoop.metrics2.lib.MutableCounterLong
+ 488:             2            544  [Lcom.ctc.wstx.util.SymbolTable$Bucket;
+ 489:             2            544  [Ljava.lang.Character;
+ 490:            17            544  com.sun.jersey.server.impl.uri.rules.HttpMethodRule
+ 491:            17            544  com.sun.jersey.server.impl.wadl.WadlMethodFactory$WadlOptionsMethodDispatcher
+ 492:            34            544  com.sun.proxy.$Proxy31
+ 493:            17            544  org.apache.commons.configuration2.interpol.DefaultLookups
+ 494:            11            528  com.google.inject.internal.ConstructorBindingImpl
+ 495:            11            528  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory$CompositeMapping
+ 496:            33            528  com.sun.proxy.$Proxy29
+ 497:            33            528  com.sun.proxy.$Proxy47
+ 498:            33            528  com.sun.proxy.$Proxy64
+ 499:            13            520  java.lang.invoke.MethodHandleImpl$IntrinsicMethodHandle
+ 500:            16            512  java.io.FileDescriptor
+ 501:            16            512  java.lang.ClassValue$Entry
+ 502:             8            512  java.text.DecimalFormatSymbols
+ 503:            16            512  java.time.temporal.ChronoUnit
+ 504:            16            512  org.eclipse.jetty.http.HttpComplianceSection
+ 505:            16            512  org.eclipse.jetty.util.statistic.SampleStatistic
+ 506:            21            504  java.util.AbstractMap$SimpleImmutableEntry
+ 507:            21            504  org.apache.hadoop.metrics2.impl.MetricGaugeDouble
+ 508:            21            504  sun.reflect.generics.scope.MethodScope
+ 509:            15            480  com.fasterxml.jackson.core.JsonParser$Feature
+ 510:            15            480  com.sun.jersey.server.impl.model.method.dispatch.AbstractResourceMethodDispatchProvider$TypeOutInvoker
+ 511:            15            480  java.io.File
+ 512:            20            480  java.lang.management.ManagementPermission
+ 513:            20            480  org.apache.hadoop.mapreduce.v2.app.job.event.JobEventType
+ 514:            20            480  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$WriteQueue$1
+ 515:            15            480  org.apache.hadoop.yarn.util.UnitsConversionUtil$Converter
+ 516:             6            456  [Lsun.invoke.util.Wrapper;
+ 517:            19            456  java.time.Duration
+ 518:            19            456  java.util.Locale$LocaleKey
+ 519:            19            456  org.apache.avro.specific.SpecificDatumWriter
+ 520:            19            456  org.apache.hadoop.mapreduce.v2.app.job.event.TaskAttemptEventType
+ 521:             4            448  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$Descriptor;
+ 522:            14            448  java.net.InetAddress$InetAddressHolder
+ 523:            14            448  org.apache.hadoop.thirdparty.protobuf.WireFormat$FieldType
+ 524:            20            440  [Ljavax.management.MBeanNotificationInfo;
+ 525:            11            440  com.google.inject.internal.MembersInjectorImpl
+ 526:            11            440  com.google.inject.internal.SingletonScope$1
+ 527:            11            440  org.apache.avro.util.springframework.ConcurrentReferenceHashMap
+ 528:            11            440  org.apache.hadoop.yarn.webapp.Router$Dest
+ 529:             3            432  [Lorg.apache.commons.collections4.map.AbstractHashedMap$HashEntry;
+ 530:             9            432  com.google.inject.internal.InternalProviderInstanceBindingImpl
+ 531:            27            432  java.lang.Float
+ 532:            27            432  java.security.spec.ECFieldFp
+ 533:            18            432  java.text.DateFormat$Field
+ 534:            18            432  java.util.regex.Pattern$7
+ 535:            18            432  org.apache.avro.generic.GenericDatumReader$ReaderCache
+ 536:            18            432  org.apache.hadoop.metrics2.lib.UniqueNames$Count
+ 537:            18            432  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto$Type
+ 538:            18            432  org.apache.hadoop.thirdparty.protobuf.Descriptors$FieldDescriptor$Type
+ 539:            18            432  sun.reflect.generics.scope.ConstructorScope
+ 540:            13            416  java.lang.invoke.SimpleMethodHandle
+ 541:            17            408  com.sun.jersey.server.impl.uri.rules.RightHandPathRule
+ 542:            17            408  java.io.ExpiringCache$Entry
+ 543:            17            408  org.apache.hadoop.yarn.state.StateMachineFactory$MultipleInternalArc
+ 544:            10            400  java.lang.invoke.DirectMethodHandle$Constructor
+ 545:            10            400  java.lang.reflect.Proxy$Key2
+ 546:             1            392  org.apache.hadoop.hdfs.DFSUtilClient$1
+ 547:             6            384  com.fasterxml.jackson.jaxrs.util.LRUMap
+ 548:            12            384  com.google.inject.spi.InjectionPoint
+ 549:            24            384  com.sun.proxy.$Proxy56
+ 550:            16            384  java.lang.invoke.Invokers
+ 551:             1            384  java.lang.ref.Finalizer$FinalizerThread
+ 552:             1            384  java.util.logging.LogManager$Cleaner
+ 553:            12            384  org.apache.avro.util.internal.ClassValueCache$1
+ 554:             1            384  org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl$1
+ 555:             1            384  org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator$1
+ 556:            16            384  org.apache.hadoop.thirdparty.protobuf.ByteString$LiteralByteString
+ 557:             4            384  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FileOptions
+ 558:            12            384  org.eclipse.jetty.http.HttpHeaderValue
+ 559:             8            384  org.eclipse.jetty.http.pathmap.ServletPathSpec
+ 560:            16            384  sun.nio.ch.OptionKey
+ 561:            16            384  sun.nio.ch.SocketOptionRegistry$RegistryKey
+ 562:            12            384  sun.reflect.UnsafeStaticObjectFieldAccessorImpl
+ 563:             1            376  java.lang.ref.Reference$ReferenceHandler
+ 564:             1            376  org.apache.hadoop.util.ShutdownHookManager$1
+ 565:             5            368  [Lcom.sun.jersey.core.util.KeyComparatorHashMap$Entry;
+ 566:            23            368  java.time.format.DateTimeFormatterBuilder$CharLiteralPrinterParser
+ 567:             7            360  [Ljava.beans.PropertyDescriptor;
+ 568:             5            360  com.fasterxml.jackson.databind.introspect.AnnotatedClass
+ 569:            15            360  com.google.inject.internal.InternalFactoryToProviderAdapter
+ 570:            15            360  com.google.inject.internal.ProviderToInternalFactoryAdapter
+ 571:             9            360  com.sun.org.apache.xerces.internal.utils.XMLSecurityManager$Limit
+ 572:             9            360  java.lang.invoke.DirectMethodHandle$Interface
+ 573:             5            360  java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask
+ 574:            15            360  java.util.regex.Pattern$Ques
+ 575:            15            360  javax.management.StandardMBean
+ 576:            15            360  org.apache.hadoop.mapreduce.v2.app.job.TaskAttemptStateInternal
+ 577:            15            360  org.apache.hadoop.metrics2.MetricsTag
+ 578:             9            360  org.apache.hadoop.thirdparty.com.google.common.util.concurrent.ThreadFactoryBuilder$1
+ 579:             9            360  org.eclipse.jetty.util.ArrayTrie
+ 580:            12            352  [Lcom.sun.xml.bind.v2.runtime.property.AttributeProperty;
+ 581:            11            352  com.google.inject.internal.ConstructorBindingImpl$Factory
+ 582:            11            352  com.google.inject.internal.ConstructorInjector
+ 583:            11            352  com.google.inject.internal.CycleDetectingLock$CycleDetectingLockFactory$ReentrantCycleDetectingLock
+ 584:            11            352  com.google.inject.internal.DefaultConstructionProxyFactory$FastClassProxy
+ 585:            11            352  java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue
+ 586:             4            352  org.apache.hadoop.fs.FileSystem$Statistics$StatisticsData
+ 587:             4            352  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FileDescriptorProto
+ 588:            22            352  sun.reflect.BootstrapConstructorAccessorImpl
+ 589:            21            336  com.sun.proxy.$Proxy0
+ 590:            14            336  com.sun.xml.bind.v2.runtime.unmarshaller.DomLoader
+ 591:             7            336  java.beans.BeanDescriptor
+ 592:            14            336  java.lang.ThreadLocal$SuppliedThreadLocal
+ 593:            14            336  java.lang.invoke.LambdaFormEditor$Transform$Kind
+ 594:             3            336  java.net.SocksSocketImpl
+ 595:             6            336  java.nio.DirectLongBufferU
+ 596:            14            336  java.util.Collections$SynchronizedSet
+ 597:             3            336  java.util.GregorianCalendar
+ 598:            14            336  java.util.concurrent.LinkedBlockingQueue$Node
+ 599:             7            336  java.util.concurrent.ThreadPoolExecutor$Worker
+ 600:            14            336  org.apache.avro.Schema$Type
+ 601:            14            336  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$Status
+ 602:            14            336  org.apache.hadoop.mapreduce.v2.app.job.JobStateInternal
+ 603:             1            336  org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator
+ 604:             6            336  sun.management.MemoryPoolImpl
+ 605:             7            336  sun.util.locale.provider.LocaleResources$ResourceReference
+ 606:            16            328  [Ljava.lang.management.PlatformComponent;
+ 607:             1            328  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl
+ 608:            10            320  com.fasterxml.jackson.core.JsonGenerator$Feature
+ 609:            10            320  java.lang.OutOfMemoryError
+ 610:             5            320  java.security.SecureRandom
+ 611:             8            320  java.text.DigitList
+ 612:             4            320  java.util.concurrent.ThreadPoolExecutor
+ 613:            20            320  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$WriteQueue
+ 614:             2            320  org.eclipse.jetty.server.session.SessionHandler
+ 615:             4            320  org.eclipse.jetty.servlet.FilterHolder
+ 616:            10            320  sun.security.jca.ProviderConfig
+ 617:            13            312  com.fasterxml.jackson.databind.type.LogicalType
+ 618:            13            312  com.google.inject.internal.SingleParameterInjector
+ 619:            13            312  com.sun.xml.bind.v2.runtime.unmarshaller.WildcardLoader
+ 620:            13            312  java.lang.ClassValue$Version
+ 621:            13            312  org.apache.hadoop.metrics2.impl.MetricGaugeLong
+ 622:            13            312  org.apache.hadoop.service.LifecycleEvent
+ 623:            13            312  org.apache.hadoop.service.ServiceStateModel
+ 624:            13            312  org.apache.log4j.Level
+ 625:            19            304  com.sun.jersey.core.impl.provider.xml.ThreadLocalSingletonContextProvider$2
+ 626:            19            304  java.nio.channels.spi.AbstractSelector$1
+ 627:            19            304  sun.nio.ch.Util$3
+ 628:             1            296  org.eclipse.jetty.webapp.WebAppContext
+ 629:             2            288  [Lcom.fasterxml.jackson.databind.MapperFeature;
+ 630:             9            288  [Lcom.google.common.cache.LocalCache$Segment;
+ 631:             2            288  [Ljava.util.concurrent.ConcurrentMap;
+ 632:             2            288  [Lorg.apache.hadoop.mapreduce.jobhistory.EventType;
+ 633:             9            288  com.google.common.collect.RegularImmutableSet
+ 634:            12            288  com.sun.jersey.api.uri.UriComponent$Type
+ 635:            12            288  com.sun.jersey.server.impl.application.WebApplicationImpl$ContextInjectableProvider
+ 636:            18            288  com.sun.jersey.server.impl.inject.InjectableValuesProvider
+ 637:             9            288  com.sun.xml.bind.v2.runtime.reflect.AdaptedAccessor
+ 638:             3            288  java.util.jar.JarVerifier
+ 639:             9            288  java.util.logging.Level
+ 640:            18            288  java.util.regex.Pattern$CharPropertyNames$4
+ 641:             9            288  javax.management.MBeanNotificationInfo
+ 642:             9            288  jdk.internal.org.objectweb.asm.Type
+ 643:            18            288  org.apache.avro.generic.GenericDatumReader$$Lambda$33/699221219
+ 644:             9            288  org.apache.avro.message.BinaryMessageDecoder
+ 645:            12            288  org.apache.avro.util.internal.ClassValueCache
+ 646:            12            288  org.apache.hadoop.hdfs.protocol.datatransfer.Op
+ 647:             9            288  org.apache.hadoop.metrics2.impl.MBeanInfoBuilder
+ 648:            12            288  org.apache.hadoop.metrics2.impl.MetricCounterInt
+ 649:             9            288  org.apache.hadoop.metrics2.impl.MetricsRecordImpl
+ 650:            12            288  org.apache.hadoop.metrics2.lib.MutableCounterInt
+ 651:            12            288  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$AccessQueue$1
+ 652:             6            288  org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$FieldAccessorTable$SingularFieldAccessor$ReflectionInvoker
+ 653:             6            288  org.apache.hadoop.util.StringUtils$TraditionalBinaryPrefix
+ 654:            12            288  org.eclipse.jetty.io.ManagedSelector$SelectorProducer
+ 655:             2            288  org.eclipse.jetty.servlet.ServletHandler
+ 656:             3            288  sun.nio.ch.ServerSocketChannelImpl
+ 657:             3            288  sun.util.calendar.Gregorian$Date
+ 658:             7            280  java.beans.GenericBeanInfo
+ 659:             5            280  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcSaslProto$SaslAuth
+ 660:             7            280  org.eclipse.jetty.util.TreeTrie
+ 661:            16            272  [Ljavax.management.MBeanConstructorInfo;
+ 662:            17            272  com.sun.jersey.api.model.PathValue
+ 663:            17            272  com.sun.proxy.$Proxy18
+ 664:            17            272  org.apache.commons.configuration2.interpol.StringLookupAdapter
+ 665:            11            264  com.fasterxml.jackson.annotation.JsonFormat$Shape
+ 666:            11            264  com.google.inject.internal.ConstructionContext
+ 667:             3            264  com.sun.xml.bind.v2.runtime.JAXBContextImpl
+ 668:            11            264  java.net.Inet4Address
+ 669:            11            264  java.net.InetSocketAddress$InetSocketAddressHolder
+ 670:            11            264  java.net.StandardSocketOptions$StdSocketOption
+ 671:            11            264  java.util.concurrent.ConcurrentLinkedDeque$Node
+ 672:             2            256  [Lcom.fasterxml.jackson.databind.DeserializationFeature;
+ 673:             8            256  com.google.inject.servlet.ServletDefinition
+ 674:             4            256  com.sun.xml.bind.v2.model.impl.RuntimeEnumLeafInfoImpl
+ 675:             8            256  java.lang.StringCoding$StringEncoder
+ 676:             8            256  org.apache.hadoop.fs.permission.FsPermission$ImmutableFsPermission
+ 677:             2            256  org.apache.hadoop.ipc.metrics.RpcMetrics
+ 678:             8            256  org.apache.hadoop.metrics2.impl.MetricsSystemImpl$1
+ 679:             8            256  org.eclipse.jetty.servlet.ServletMapping
+ 680:             4            256  org.eclipse.jetty.util.thread.ScheduledExecutorScheduler
+ 681:             8            256  sun.misc.ProxyGenerator$PrimitiveTypeInfo
+ 682:             2            240  [Lcom.fasterxml.jackson.databind.SerializationFeature;
+ 683:            10            240  com.fasterxml.jackson.databind.cfg.CoercionInputShape
+ 684:             5            240  com.fasterxml.jackson.databind.introspect.BasicBeanDescription
+ 685:            10            240  com.google.inject.spi.TypeConverterBinding
+ 686:             5            240  com.sun.jersey.core.util.KeyComparatorHashMap
+ 687:            15            240  com.sun.proxy.$Proxy1
+ 688:            15            240  com.sun.proxy.$Proxy60
+ 689:            15            240  com.sun.proxy.$Proxy65
+ 690:             6            240  java.lang.ClassLoader$NativeLibrary
+ 691:            10            240  java.lang.annotation.ElementType
+ 692:            15            240  java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet
+ 693:             5            240  java.util.concurrent.ConcurrentSkipListMap
+ 694:            10            240  java.util.concurrent.Executors$DefaultThreadFactory
+ 695:            10            240  org.apache.commons.configuration2.event.EventType
+ 696:            10            240  org.apache.hadoop.fs.CreateFlag
+ 697:             6            240  org.apache.hadoop.metrics2.lib.MutableRatesWithAggregation
+ 698:             5            240  org.apache.hadoop.thirdparty.protobuf.SmallSortedMap$1
+ 699:             6            240  org.apache.hadoop.yarn.proto.YarnProtos$PriorityProto$Builder
+ 700:            10            240  org.eclipse.jetty.http.HttpCompliance
+ 701:             6            240  sun.management.MemoryPoolImpl$CollectionSensor
+ 702:             6            240  sun.management.MemoryPoolImpl$PoolSensor
+ 703:             8            232  [Ljava.lang.Boolean;
+ 704:             1            232  org.apache.hadoop.mapreduce.v2.app.MRAppMaster
+ 705:             7            224  [Lorg.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Segment;
+ 706:             4            224  com.fasterxml.jackson.databind.type.MapType
+ 707:            14            224  com.sun.xml.bind.v2.util.QNameMap$EntrySet
+ 708:             7            224  java.io.FileInputStream
+ 709:            14            224  java.util.regex.Pattern$Begin
+ 710:             4            224  javax.management.openmbean.OpenMBeanOperationInfoSupport
+ 711:            14            224  javax.xml.bind.annotation.W3CDomHandler
+ 712:             1            224  org.apache.hadoop.hdfs.client.impl.DfsClientConf
+ 713:             7            224  org.apache.hadoop.metrics2.lib.MetricsSourceBuilder
+ 714:            14            224  org.apache.hadoop.service.ServiceOperations$ServiceListeners
+ 715:             1            224  org.eclipse.jetty.servlet.ServletContextHandler
+ 716:             2            224  sun.nio.ch.SocketChannelImpl
+ 717:             7            224  sun.nio.fs.UnixPath
+ 718:            10            216  [Lcom.fasterxml.jackson.databind.JavaType;
+ 719:             9            216  com.fasterxml.jackson.databind.node.JsonNodeType
+ 720:             9            216  com.google.inject.internal.InternalFactoryToInitializableAdapter
+ 721:             9            216  com.sun.jersey.api.model.Parameter$Source
+ 722:             9            216  com.sun.xml.bind.v2.model.core.Adapter
+ 723:             9            216  java.nio.file.attribute.PosixFilePermission
+ 724:             9            216  java.util.logging.Level$KnownLevel
+ 725:             9            216  org.apache.avro.message.BinaryMessageEncoder$V1MessageEncoder
+ 726:             9            216  org.apache.hadoop.hdfs.protocol.datatransfer.BlockConstructionStage
+ 727:             9            216  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpWriteBlockProto$BlockConstructionStage
+ 728:             9            216  org.apache.hadoop.mapred.TaskStatus$State
+ 729:             9            216  org.apache.hadoop.mapreduce.v2.app.job.event.TaskEventType
+ 730:             9            216  org.apache.hadoop.thirdparty.protobuf.Descriptors$FieldDescriptor$JavaType
+ 731:             9            216  org.apache.hadoop.thirdparty.protobuf.WireFormat$JavaType
+ 732:             3            216  sun.security.provider.NativePRNG$RandomIO
+ 733:             9            216  sun.util.logging.PlatformLogger$Level
+ 734:             8            208  [Lcom.google.inject.internal.SingleParameterInjector;
+ 735:             5            208  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$EnumDescriptor;
+ 736:            13            208  com.sun.jersey.server.impl.inject.AbstractHttpContextInjectable$1
+ 737:            13            208  com.sun.proxy.$Proxy62
+ 738:            13            208  java.lang.ClassValue$Identity
+ 739:            13            208  org.apache.hadoop.fs.Path
+ 740:             2            200  [Ljava.text.DateFormat$Field;
+ 741:             5            200  java.util.stream.StreamOpFlag
+ 742:             1            200  org.apache.hadoop.ipc.ProtobufRpcEngine2$Server
+ 743:             1            200  org.apache.hadoop.ipc.WritableRpcEngine$Server
+ 744:             5            200  sun.misc.Cleaner
+ 745:             4            192  [Lorg.apache.hadoop.fs.permission.FsAction;
+ 746:             2            192  [Lorg.apache.hadoop.mapreduce.v2.app.job.event.JobEventType;
+ 747:             2            192  [Lorg.apache.hadoop.mapreduce.v2.app.job.event.TaskAttemptEventType;
+ 748:             8            192  com.fasterxml.jackson.annotation.JsonFormat$Feature
+ 749:            12            192  com.fasterxml.jackson.databind.node.IntNode
+ 750:             6            192  com.fasterxml.jackson.databind.ser.impl.ReadOnlyClassToSerializerMap$Bucket
+ 751:             6            192  com.fasterxml.jackson.databind.util.TypeKey
+ 752:             8            192  com.google.inject.servlet.UriPatternType$ServletStyleUriPatternMatcher
+ 753:             6            192  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory$CollectionMapping
+ 754:            12            192  com.sun.proxy.$Proxy68
+ 755:             6            192  com.sun.xml.bind.v2.model.impl.ClassInfoImpl$SecondaryAnnotation
+ 756:             6            192  java.lang.invoke.LambdaForm$BasicType
+ 757:             8            192  java.lang.invoke.MethodHandleImpl$Intrinsic
+ 758:             8            192  java.math.RoundingMode
+ 759:             8            192  java.net.NetPermission
+ 760:             6            192  java.time.format.TextStyle
+ 761:             6            192  java.util.concurrent.ConcurrentSkipListMap$HeadIndex
+ 762:             8            192  java.util.concurrent.ConcurrentSkipListMap$Node
+ 763:             8            192  jdk.net.SocketFlow$Status
+ 764:             6            192  org.apache.commons.lang3.Range
+ 765:             4            192  org.apache.hadoop.conf.Configuration
+ 766:             8            192  org.apache.hadoop.conf.Configuration$DeprecationDelta
+ 767:             8            192  org.apache.hadoop.fs.permission.FsAction
+ 768:             4            192  org.apache.hadoop.hdfs.util.LongBitFormat
+ 769:             4            192  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcSaslProto
+ 770:             8            192  org.apache.hadoop.metrics2.impl.MetricsSystemImpl$3
+ 771:             8            192  org.apache.hadoop.metrics2.impl.MsInfo
+ 772:             8            192  org.apache.hadoop.metrics2.lib.MetricsRegistry
+ 773:             6            192  org.apache.hadoop.security.UserGroupInformation$AuthenticationMethod
+ 774:            12            192  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$AccessQueue
+ 775:             4            192  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$WeakKeyDummyValueSegment
+ 776:             8            192  org.apache.hadoop.yarn.api.records.YarnApplicationState
+ 777:             3            192  org.apache.hadoop.yarn.proto.YarnProtos$ResourceInformationProto
+ 778:             8            192  org.eclipse.jetty.http.pathmap.MappedResource
+ 779:            12            192  org.eclipse.jetty.io.ManagedSelector$$Lambda$136/1887326180
+ 780:             8            192  org.eclipse.jetty.servlet.ServletHolder$Config
+ 781:             8            192  org.eclipse.jetty.util.ArrayTernaryTrie$Growing
+ 782:             4            192  sun.misc.URLClassPath
+ 783:             4            192  sun.nio.cs.StreamEncoder
+ 784:             2            192  sun.security.jgss.SunProvider
+ 785:             2            176  [Lorg.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto$Type;
+ 786:             2            176  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$FieldDescriptor$Type;
+ 787:             2            176  [Lorg.apache.hadoop.thirdparty.protobuf.WireFormat$FieldType;
+ 788:             1            176  [Lorg.eclipse.jetty.http.HttpMethod;
+ 789:            11            176  com.google.inject.internal.Initializables$1
+ 790:            11            176  com.sun.proxy.$Proxy49
+ 791:            11            176  java.net.InetSocketAddress
+ 792:            11            176  java.text.NumberFormat$Field
+ 793:            11            176  org.apache.commons.text.translate.AggregateTranslator
+ 794:             2            168  [Ljava.lang.ClassValue$Entry;
+ 795:             3            168  [Lorg.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpWriteBlockProto$BlockConstructionStage;
+ 796:             1            168  [[Ljava.math.BigInteger;
+ 797:             7            168  com.fasterxml.jackson.annotation.JsonInclude$Include
+ 798:             7            168  com.fasterxml.jackson.jaxrs.util.ClassKey
+ 799:             7            168  com.google.inject.internal.TypeConverterBindingProcessor$5
+ 800:             7            168  com.sun.org.apache.xerces.internal.util.FeatureState
+ 801:             7            168  com.sun.xml.bind.v2.model.impl.ClassInfoImpl$PropertyGroup
+ 802:             3            168  com.sun.xml.bind.v2.model.impl.RuntimeModelBuilder
+ 803:             3            168  com.sun.xml.bind.v2.model.impl.RuntimeTypeInfoSetImpl
+ 804:             3            168  com.sun.xml.bind.v2.runtime.ElementBeanInfoImpl
+ 805:             7            168  java.util.concurrent.ConcurrentLinkedDeque
+ 806:             7            168  org.apache.hadoop.hdfs.inotify.Event$EventType
+ 807:             7            168  org.apache.hadoop.hdfs.protocol.proto.InotifyProtos$EventType
+ 808:             7            168  org.apache.hadoop.mapred.JobPriority
+ 809:             7            168  org.apache.hadoop.mapreduce.v2.api.records.JobState
+ 810:             7            168  org.apache.hadoop.mapreduce.v2.api.records.TaskAttemptState
+ 811:             7            168  org.apache.hadoop.mapreduce.v2.app.job.TaskStateInternal
+ 812:             7            168  org.apache.hadoop.metrics2.impl.MetricGaugeFloat
+ 813:             7            168  org.apache.hadoop.metrics2.lib.MutableGaugeInt
+ 814:             7            168  org.apache.hadoop.security.UserGroupInformation
+ 815:             7            168  org.apache.hadoop.thirdparty.protobuf.Descriptors$DescriptorPool$PackageDescriptor
+ 816:             7            168  org.eclipse.jetty.http.HttpURI$Violation
+ 817:             1            168  org.eclipse.jetty.server.ServerConnector
+ 818:             7            168  org.eclipse.jetty.util.statistic.CounterStatistic
+ 819:             7            168  org.eclipse.jetty.webapp.ClasspathPattern$ClassEntry
+ 820:             3            168  sun.misc.ObjectInputFilter$Config$Global
+ 821:             4            160  [F
+ 822:             2            160  [Lorg.apache.hadoop.ipc.Server$Handler;
+ 823:             2            160  [Lorg.apache.hadoop.mapreduce.v2.app.job.TaskAttemptStateInternal;
+ 824:             2            160  [Lorg.eclipse.jetty.http.HttpComplianceSection;
+ 825:             4            160  com.fasterxml.jackson.core.Base64Variant
+ 826:            10            160  com.sun.proxy.$Proxy50
+ 827:             5            160  com.sun.xml.bind.v2.model.core.PropertyKind
+ 828:            10            160  com.sun.xml.bind.v2.model.impl.RuntimeModelBuilder$IDTransducerImpl
+ 829:             4            160  java.io.BufferedInputStream
+ 830:             5            160  java.io.DataInputStream
+ 831:             4            160  java.lang.invoke.MethodHandleImpl$AsVarargsCollector
+ 832:             5            160  java.nio.DirectByteBuffer$Deallocator
+ 833:            10            160  java.util.Formatter$Flags
+ 834:             5            160  java.util.Stack
+ 835:             5            160  java.util.concurrent.SynchronousQueue
+ 836:             5            160  java.util.regex.Pattern$3
+ 837:             5            160  javax.management.StandardEmitterMBean
+ 838:             4            160  jdk.xml.internal.JdkXmlFeatures$XmlFeature
+ 839:            10            160  org.apache.avro.specific.SpecificData$$Lambda$24/1296109622
+ 840:             2            160  org.apache.hadoop.metrics2.lib.MutableStat
+ 841:             5            160  org.apache.hadoop.security.SaslRpcServer$AuthMethod
+ 842:             5            160  org.apache.hadoop.thirdparty.com.google.common.base.Splitter
+ 843:             4            160  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$StrongKeyDummyValueSegment
+ 844:             5            160  org.apache.hadoop.util.DataChecksum$Type
+ 845:             2            160  org.apache.hadoop.util.concurrent.HadoopThreadPoolExecutor
+ 846:             5            160  org.apache.log4j.helpers.PatternParser$LiteralPatternConverter
+ 847:             4            160  org.eclipse.jetty.http.HttpVersion
+ 848:             2            160  org.eclipse.jetty.server.session.DefaultSessionCache
+ 849:             5            160  org.eclipse.jetty.servlet.FilterMapping
+ 850:             5            160  sun.util.locale.provider.LocaleProviderAdapter$Type
+ 851:             1            144  [Lcom.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$Bucket;
+ 852:             2            144  [Ljava.math.BigDecimal;
+ 853:             2            144  [Lorg.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$Status;
+ 854:             2            144  [Lorg.apache.hadoop.mapreduce.v2.app.job.JobStateInternal;
+ 855:             6            144  com.fasterxml.jackson.annotation.JsonAutoDetect$Visibility
+ 856:             6            144  com.fasterxml.jackson.core.JsonParser$NumberType
+ 857:             6            144  com.google.common.collect.ImmutableMapEntry
+ 858:             9            144  com.google.inject.Key$AnnotationInstanceStrategy
+ 859:             6            144  com.google.inject.Key$AnnotationTypeStrategy
+ 860:             3            144  com.google.inject.internal.InstanceBindingImpl
+ 861:             6            144  com.google.inject.internal.MoreTypes$ParameterizedTypeImpl
+ 862:             9            144  com.google.inject.internal.TypeConverterBindingProcessor$6
+ 863:             9            144  com.google.inject.internal.UniqueAnnotations$1
+ 864:             6            144  com.sun.jersey.spi.container.servlet.WebComponent$ContextInjectableProvider
+ 865:             6            144  com.sun.org.apache.xerces.internal.util.Status
+ 866:             9            144  com.sun.proxy.$Proxy14
+ 867:             9            144  com.sun.proxy.$Proxy17
+ 868:             9            144  com.sun.proxy.$Proxy26
+ 869:             9            144  com.sun.proxy.$Proxy27
+ 870:             9            144  com.sun.proxy.$Proxy66
+ 871:             6            144  java.lang.Thread$State
+ 872:             6            144  java.util.regex.Pattern$CharPropertyNames$2
+ 873:             6            144  javax.security.auth.Subject$SecureSet
+ 874:             6            144  javax.xml.datatype.DatatypeConstants$Field
+ 875:             9            144  org.apache.avro.message.BinaryMessageEncoder
+ 876:             9            144  org.apache.avro.message.RawMessageDecoder
+ 877:             6            144  org.apache.commons.text.translate.NumericEntityEscaper
+ 878:             6            144  org.apache.hadoop.fs.StorageType
+ 879:             6            144  org.apache.hadoop.hdfs.inotify.Event$MetadataUpdateEvent$MetadataType
+ 880:             6            144  org.apache.hadoop.hdfs.protocol.HdfsConstants$DatanodeReportType
+ 881:             6            144  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateFlagProto
+ 882:             6            144  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DatanodeReportTypeProto
+ 883:             1            144  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeInfoProto
+ 884:             6            144  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$StorageTypeProto
+ 885:             6            144  org.apache.hadoop.hdfs.protocol.proto.InotifyProtos$MetadataUpdateType
+ 886:             6            144  org.apache.hadoop.io.retry.CallReturn$State
+ 887:             2            144  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcRequestHeaderProto
+ 888:             6            144  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcSaslProto$SaslState
+ 889:             6            144  org.apache.hadoop.mapred.TaskStatus$Phase
+ 890:             1            144  org.apache.hadoop.mapreduce.jobhistory.JobHistoryEventHandler
+ 891:             6            144  org.apache.hadoop.mapreduce.v2.api.records.Phase
+ 892:             6            144  org.apache.hadoop.mapreduce.v2.api.records.TaskState
+ 893:             9            144  org.apache.hadoop.thirdparty.com.google.common.base.Joiner
+ 894:             3            144  org.apache.hadoop.thirdparty.protobuf.Descriptors$FileDescriptor
+ 895:             6            144  org.apache.hadoop.util.Shell$OSType
+ 896:             6            144  org.apache.hadoop.yarn.api.records.impl.pb.PriorityPBImpl
+ 897:             6            144  org.eclipse.jetty.http.pathmap.MatchedPath$2
+ 898:             6            144  org.eclipse.jetty.http.pathmap.PathSpecGroup
+ 899:             3            144  org.eclipse.jetty.server.SymlinkAllowedResourceAliasChecker
+ 900:             2            144  org.eclipse.jetty.util.resource.JarFileResource
+ 901:             6            144  sun.misc.MetaIndex
+ 902:             6            144  sun.misc.PerfCounter
+ 903:             1            136  [Ljava.time.temporal.ChronoField;
+ 904:             1            136  com.sun.jersey.server.impl.application.WebApplicationImpl
+ 905:             4            128  [Ljava.nio.channels.SelectionKey;
+ 906:             3            128  [Lsun.security.jca.ProviderConfig;
+ 907:             2            128  com.fasterxml.jackson.databind.cfg.BaseSettings
+ 908:             4            128  com.fasterxml.jackson.databind.type.TypeBindings
+ 909:             2            128  com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider
+ 910:             8            128  com.google.common.cache.LocalCache$LocalLoadingCache
+ 911:             8            128  com.google.inject.matcher.Matchers$IdenticalTo
+ 912:             4            128  com.google.inject.servlet.ServletScopes$RequestScope$1
+ 913:             4            128  com.google.inject.servlet.ServletScopes$RequestScope$1$1
+ 914:             4            128  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory$ArrayMapping
+ 915:             8            128  com.sun.proxy.$Proxy2
+ 916:             8            128  com.sun.proxy.$Proxy22
+ 917:             2            128  java.io.ExpiringCache$1
+ 918:             4            128  java.lang.UNIXProcess$Platform
+ 919:             2            128  java.text.DateFormatSymbols
+ 920:             8            128  java.util.concurrent.ConcurrentHashMap$ValuesView
+ 921:             4            128  java.util.concurrent.SynchronousQueue$TransferQueue$QNode
+ 922:             8            128  java.util.regex.Pattern$CharPropertyNames$3
+ 923:             4            128  org.apache.hadoop.fs.permission.FsPermission
+ 924:             1            128  org.apache.hadoop.hdfs.DFSOutputStream
+ 925:             1            128  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto
+ 926:             2            128  org.apache.hadoop.ipc.Client$ConnectionId
+ 927:             2            128  org.apache.hadoop.ipc.Server$ConnectionManager
+ 928:             1            128  org.apache.hadoop.mapreduce.v2.app.commit.CommitterEventHandler
+ 929:             2            128  org.apache.hadoop.metrics2.lib.Interns$CacheWith2Keys$1
+ 930:             4            128  org.apache.hadoop.service.Service$STATE
+ 931:             8            128  org.apache.hadoop.thirdparty.com.google.common.base.CharMatcher$Is
+ 932:             4            128  org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$FieldAccessorTable$SingularFieldAccessor
+ 933:             4            128  org.apache.hadoop.util.ShutdownHookManager$HookEntry
+ 934:             4            128  org.eclipse.jetty.http.HttpScheme
+ 935:             1            128  org.eclipse.jetty.server.handler.StatisticsHandler
+ 936:             2            128  org.eclipse.jetty.server.session.NullSessionDataStore
+ 937:             4            128  org.eclipse.jetty.util.IncludeExcludeSet
+ 938:             4            128  sun.reflect.UnsafeQualifiedObjectFieldAccessorImpl
+ 939:             1            120  [Lorg.apache.commons.lang3.JavaVersion;
+ 940:             1            120  [Lorg.apache.hadoop.yarn.api.ApplicationConstants$Environment;
+ 941:             5            120  [Lorg.apache.hadoop.yarn.api.records.ResourceInformation;
+ 942:             1            120  [[Ljava.lang.String;
+ 943:             1            120  com.ctc.wstx.api.ReaderConfig
+ 944:             5            120  com.ctc.wstx.util.SymbolTable$Bucket
+ 945:             5            120  com.fasterxml.jackson.annotation.Nulls
+ 946:             5            120  com.fasterxml.jackson.jaxrs.cfg.JaxRSFeature
+ 947:             3            120  com.google.inject.internal.LinkedBindingImpl
+ 948:             3            120  com.sun.jersey.api.json.JSONConfiguration
+ 949:             5            120  com.sun.jersey.core.header.reader.HttpHeaderReader$Event
+ 950:             5            120  com.sun.org.apache.xalan.internal.utils.FeaturePropertyBase$State
+ 951:             5            120  com.sun.org.apache.xerces.internal.util.PropertyState
+ 952:             5            120  com.sun.org.apache.xerces.internal.utils.XMLSecurityManager$State
+ 953:             5            120  com.sun.org.apache.xerces.internal.utils.XMLSecurityPropertyManager$State
+ 954:             5            120  com.sun.research.ws.wadl.ParamStyle
+ 955:             1            120  com.sun.security.sasl.digest.DigestMD5Client
+ 956:             5            120  com.sun.xml.bind.v2.model.annotation.MethodLocatable
+ 957:             3            120  com.sun.xml.bind.v2.runtime.AnyTypeBeanInfo
+ 958:             3            120  java.net.InetAddress$CachedAddresses
+ 959:             5            120  java.time.format.SignStyle
+ 960:             3            120  java.util.PropertyResourceBundle
+ 961:             5            120  java.util.concurrent.Executors$RunnableAdapter
+ 962:             5            120  java.util.stream.StreamOpFlag$Type
+ 963:             5            120  jdk.xml.internal.JdkXmlFeatures$State
+ 964:             5            120  jdk.xml.internal.XMLSecurityManager$State
+ 965:             3            120  org.apache.commons.collections4.map.AbstractLinkedMap$LinkEntry
+ 966:             3            120  org.apache.commons.text.StringSubstitutor
+ 967:             5            120  org.apache.hadoop.fs.XAttr$NameSpace
+ 968:             1            120  org.apache.hadoop.hdfs.DFSClient
+ 969:             5            120  org.apache.hadoop.hdfs.protocol.DatanodeInfo$AdminStates
+ 970:             5            120  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeInfoProto$AdminState
+ 971:             1            120  org.apache.hadoop.mapred.TaskAttemptListenerImpl
+ 972:             5            120  org.apache.hadoop.mapreduce.TaskType
+ 973:             1            120  org.apache.hadoop.mapreduce.jobhistory.JobSummary
+ 974:             5            120  org.apache.hadoop.mapreduce.v2.api.records.TaskAttemptCompletionEventStatus
+ 975:             1            120  org.apache.hadoop.metrics2.impl.MetricsSystemImpl
+ 976:             5            120  org.apache.hadoop.thirdparty.protobuf.FieldSet
+ 977:             1            120  org.apache.hadoop.yarn.event.AsyncDispatcher
+ 978:             5            120  org.apache.hadoop.yarn.webapp.WebApp$HTTP
+ 979:             3            120  org.eclipse.jetty.http.MetaData$Response
+ 980:             5            120  org.eclipse.jetty.server.handler.ContextHandler$Availability
+ 981:             1            120  org.eclipse.jetty.util.thread.QueuedThreadPool
+ 982:             5            120  sun.misc.FloatingDecimal$PreparedASCIIToBinaryBuffer
+ 983:             4            112  [Lcom.sun.jersey.core.spi.component.ComponentScope;
+ 984:             2            112  [Ljava.lang.invoke.MethodType;
+ 985:             2            112  [Ljava.nio.file.attribute.PosixFilePermission;
+ 986:             1            112  [Ljava.time.LocalTime;
+ 987:             2            112  [Lorg.apache.hadoop.fs.CreateFlag;
+ 988:             2            112  [Lorg.apache.hadoop.mapreduce.v2.app.job.event.TaskEventType;
+ 989:             1            112  [Lorg.apache.hadoop.metrics2.source.JvmMetricsInfo;
+ 990:             6            112  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$FileDescriptor;
+ 991:             2            112  com.sun.jersey.api.model.AbstractResource
+ 992:             2            112  com.sun.jersey.api.model.AbstractResourceMethod
+ 993:             7            112  java.util.Collections$UnmodifiableCollection
+ 994:             7            112  java.util.HashMap$Values
+ 995:             7            112  java.util.IdentityHashMap$KeySet
+ 996:             7            112  java.util.TreeSet
+ 997:             2            112  org.apache.avro.Schema$EnumSchema
+ 998:             2            112  org.apache.commons.collections4.map.LinkedMap
+ 999:             1            112  org.apache.hadoop.hdfs.protocol.HdfsNamedFileStatus
+1000:             1            112  org.apache.hadoop.mapreduce.v2.app.TaskHeartbeatHandler
+1001:             7            112  org.apache.hadoop.metrics2.lib.MetricsSourceBuilder$1
+1002:             2            112  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap
+1003:             2            112  org.apache.hadoop.yarn.proto.YarnProtos$ResourceProto$Builder
+1004:             1            112  org.eclipse.jetty.server.HttpConfiguration
+1005:             2            112  org.eclipse.jetty.util.MultiMap
+1006:             1            112  org.eclipse.jetty.webapp.WebAppClassLoader
+1007:             2            104  [Lcom.google.common.collect.ImmutableMapEntry;
+1008:             5            104  [Ljava.nio.file.LinkOption;
+1009:             2            104  [Ljdk.xml.internal.XMLSecurityManager$State;
+1010:             1            104  org.apache.hadoop.hdfs.client.impl.DfsClientConf$ShortCircuitConf
+1011:             1            104  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpWriteBlockProto
+1012:             1            104  org.eclipse.jetty.security.ConstraintSecurityHandler
+1013:             2             96  [Lcom.google.common.cache.LocalCache$EntryFactory;
+1014:             2             96  [Ljava.util.concurrent.TimeUnit;
+1015:             3             96  [Lorg.apache.hadoop.fs.StorageType;
+1016:             2             96  [Lorg.apache.hadoop.hdfs.protocol.proto.InotifyProtos$EventType;
+1017:             2             96  [Lorg.apache.hadoop.mapreduce.v2.api.records.JobState;
+1018:             2             96  [Lorg.apache.hadoop.mapreduce.v2.api.records.TaskAttemptState;
+1019:             2             96  [Lorg.apache.hadoop.mapreduce.v2.app.job.TaskStateInternal;
+1020:             2             96  [Lorg.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory;
+1021:             2             96  [Lorg.eclipse.jetty.http.HttpURI$Violation;
+1022:             1             96  [Lorg.eclipse.jetty.http.MimeTypes$Type;
+1023:             1             96  [[J
+1024:             2             96  [[Z
+1025:             4             96  com.fasterxml.jackson.core.JsonFactory$Feature
+1026:             3             96  com.fasterxml.jackson.core.StreamReadCapability
+1027:             4             96  com.fasterxml.jackson.databind.cfg.CoercionAction
+1028:             6             96  com.fasterxml.jackson.databind.ser.std.ToStringSerializer
+1029:             4             96  com.fasterxml.jackson.databind.util.LRUMap
+1030:             3             96  com.fasterxml.jackson.jaxrs.json.JsonMapperConfigurator
+1031:             4             96  com.google.common.base.AbstractIterator$State
+1032:             6             96  com.google.common.collect.SingletonImmutableList
+1033:             3             96  com.google.inject.internal.FactoryProxy
+1034:             2             96  com.google.inject.internal.LinkedProviderBindingImpl
+1035:             4             96  com.google.inject.spi.ModuleSource
+1036:             4             96  com.google.inject.spi.ScopeBinding
+1037:             1             96  com.sun.crypto.provider.SunJCE
+1038:             4             96  com.sun.jersey.api.json.JSONConfiguration$Notation
+1039:             4             96  com.sun.jersey.api.json.JSONJAXBContext$JSONNotation
+1040:             4             96  com.sun.jersey.core.impl.provider.xml.ThreadLocalSingletonContextProvider$1
+1041:             3             96  com.sun.jersey.server.impl.model.method.dispatch.AbstractResourceMethodDispatchProvider$ResponseOutInvoker
+1042:             3             96  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory$EnumMapping
+1043:             1             96  com.sun.net.ssl.internal.ssl.Provider
+1044:             3             96  com.sun.org.apache.xerces.internal.utils.XMLSecurityManager$NameMap
+1045:             6             96  com.sun.proxy.$Proxy11
+1046:             6             96  com.sun.proxy.$Proxy3
+1047:             1             96  com.sun.security.sasl.Provider
+1048:             3             96  com.sun.xml.bind.v2.runtime.CompositeStructureBeanInfo
+1049:             3             96  com.sun.xml.bind.v2.runtime.NameList
+1050:             4             96  java.io.BufferedOutputStream
+1051:             3             96  java.io.FileOutputStream
+1052:             4             96  java.io.OutputStreamWriter
+1053:             2             96  java.lang.ThreadGroup
+1054:             3             96  java.net.Inet6Address
+1055:             3             96  java.net.Inet6Address$Inet6AddressHolder
+1056:             4             96  java.time.format.DateTimeFormatterBuilder$OffsetIdPrinterParser
+1057:             4             96  java.time.format.DateTimeFormatterBuilder$SettingsParser
+1058:             3             96  java.time.format.DateTimeFormatterBuilder$TextPrinterParser
+1059:             6             96  java.util.Hashtable$EntrySet
+1060:             4             96  java.util.TaskQueue
+1061:             4             96  java.util.Timer
+1062:             4             96  java.util.stream.StreamShape
+1063:             2             96  javax.crypto.KeyGenerator
+1064:             3             96  javax.management.MBeanConstructorInfo
+1065:             2             96  javax.management.openmbean.TabularType
+1066:             4             96  javax.security.auth.login.AppConfigurationEntry
+1067:             4             96  javax.xml.bind.annotation.XmlAccessType
+1068:             4             96  jdk.net.ExtendedSocketOptions$ExtSocketOption
+1069:             3             96  jdk.xml.internal.XMLSecurityManager$NameMap
+1070:             6             96  org.apache.commons.text.matcher.AbstractStringMatcher$CharMatcher
+1071:             3             96  org.apache.hadoop.crypto.CipherSuite
+1072:             4             96  org.apache.hadoop.fs.permission.AclEntryType
+1073:             4             96  org.apache.hadoop.hdfs.protocol.HdfsConstants$SafeModeAction
+1074:             4             96  org.apache.hadoop.hdfs.protocol.HdfsFileStatus$Flags
+1075:             4             96  org.apache.hadoop.hdfs.protocol.datatransfer.PipelineAck$ECN
+1076:             4             96  org.apache.hadoop.hdfs.protocol.datatransfer.PipelineAck$SLOW
+1077:             4             96  org.apache.hadoop.hdfs.protocol.datatransfer.PipelineAck$StatusFormat
+1078:             4             96  org.apache.hadoop.hdfs.protocol.datatransfer.ReplaceDatanodeOnFailure$Policy
+1079:             4             96  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SafeModeActionProto
+1080:             4             96  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$AccessModeProto
+1081:             4             96  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto$Flags
+1082:             4             96  org.apache.hadoop.hdfs.security.token.block.BlockTokenIdentifier$AccessMode
+1083:             1             96  org.apache.hadoop.hdfs.shortcircuit.ShortCircuitCache
+1084:             4             96  org.apache.hadoop.io.retry.CallReturn
+1085:             2             96  org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker
+1086:             4             96  org.apache.hadoop.ipc.RPC$Server$ProtoClassProtoImpl
+1087:             4             96  org.apache.hadoop.ipc.RPC$Server$ProtoNameVer
+1088:             2             96  org.apache.hadoop.mapred.JobConf
+1089:             1             96  org.apache.hadoop.mapreduce.v2.app.TaskAttemptFinishingMonitor
+1090:             4             96  org.apache.hadoop.mapreduce.v2.app.commit.CommitterEventType
+1091:             1             96  org.apache.hadoop.mapreduce.v2.app.launcher.ContainerLauncherImpl
+1092:             4             96  org.apache.hadoop.mapreduce.v2.app.speculate.Speculator$EventType
+1093:             4             96  org.apache.hadoop.metrics2.annotation.Metric$Type
+1094:             1             96  org.apache.hadoop.security.SaslPlainServer$SecurityProvider
+1095:             4             96  org.apache.hadoop.security.SaslPropertiesResolver
+1096:             4             96  org.apache.hadoop.thirdparty.com.google.common.base.AbstractIterator$State
+1097:             6             96  org.apache.hadoop.thirdparty.com.google.common.collect.RegularImmutableList
+1098:             4             96  org.apache.hadoop.thirdparty.protobuf.Descriptors$FileDescriptor$Syntax
+1099:             2             96  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationIdProto
+1100:             2             96  org.apache.hadoop.yarn.proto.YarnProtos$ContainerIdProto
+1101:             2             96  org.apache.hadoop.yarn.proto.YarnProtos$ResourceProto
+1102:             3             96  org.apache.log4j.helpers.COWArrayList
+1103:             3             96  org.apache.log4j.helpers.PatternParser$BasicPatternConverter
+1104:             4             96  org.eclipse.jetty.server.AbstractConnector$Acceptor
+1105:             4             96  org.eclipse.jetty.servlet.FilterHolder$Config
+1106:             4             96  org.eclipse.jetty.servlet.Source$Origin
+1107:             4             96  org.eclipse.jetty.util.component.ContainerLifeCycle$Managed
+1108:             4             96  org.eclipse.jetty.util.thread.strategy.EatWhatYouKill$Mode
+1109:             4             96  org.eclipse.jetty.webapp.ClasspathPattern$ByClass
+1110:             4             96  org.eclipse.jetty.webapp.ClasspathPattern$ByLocationOrModule
+1111:             4             96  org.eclipse.jetty.webapp.ClasspathPattern$ByModule
+1112:             4             96  org.eclipse.jetty.webapp.ClasspathPattern$ByPackageOrName
+1113:             1             96  org.jcp.xml.dsig.internal.dom.XMLDSigRI
+1114:             2             96  sun.management.GarbageCollectorImpl
+1115:             1             96  sun.misc.Launcher$AppClassLoader
+1116:             3             96  sun.nio.ch.ServerSocketAdaptor
+1117:             4             96  sun.nio.ch.Util$BufferCache
+1118:             1             96  sun.security.ec.SunEC
+1119:             1             96  sun.security.jca.ProviderList$1
+1120:             2             96  sun.security.jca.ProviderList$ServiceList
+1121:             1             96  sun.security.provider.Sun
+1122:             1             96  sun.security.rsa.SunRsaSign
+1123:             1             96  sun.security.smartcardio.SunPCSC
+1124:             3             96  sun.security.util.ObjectIdentifier
+1125:             3             96  sun.util.locale.provider.LocaleServiceProviderPool
+1126:             2             88  [Lcom.fasterxml.jackson.databind.cfg.CoercionAction;
+1127:             1             88  [Lorg.apache.commons.configuration2.interpol.DefaultLookups;
+1128:             1             88  com.fasterxml.jackson.databind.DeserializationConfig
+1129:             1             88  org.apache.hadoop.mapreduce.v2.app.metrics.MRAppMetrics
+1130:             1             88  org.apache.hadoop.yarn.ContainerLogAppender
+1131:             1             88  org.eclipse.jetty.server.Server
+1132:             1             88  org.eclipse.jetty.server.ServerConnector$ServerConnectorManager
+1133:             1             88  sun.misc.Launcher$ExtClassLoader
+1134:             1             80  [Lcom.fasterxml.jackson.core.JsonParser$Feature;
+1135:             1             80  [Lcom.fasterxml.jackson.databind.ser.impl.ReadOnlyClassToSerializerMap$Bucket;
+1136:             2             80  [Lcom.sun.research.ws.wadl.ParamStyle;
+1137:             2             80  [Lcom.sun.xml.bind.v2.model.impl.ClassInfoImpl$SecondaryAnnotation;
+1138:             1             80  [Ljava.time.temporal.ChronoUnit;
+1139:             2             80  [Ljava.util.stream.StreamOpFlag$Type;
+1140:             3             80  [Ljavax.xml.bind.annotation.XmlElement;
+1141:             2             80  [Lorg.apache.hadoop.fs.XAttr$NameSpace;
+1142:             2             80  [Lorg.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateFlagProto;
+1143:             2             80  [Lorg.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DatanodeReportTypeProto;
+1144:             2             80  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeInfoProto$AdminState;
+1145:             2             80  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$StorageTypeProto;
+1146:             2             80  [Lorg.apache.hadoop.hdfs.protocol.proto.InotifyProtos$MetadataUpdateType;
+1147:             2             80  [Lorg.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcSaslProto$SaslState;
+1148:             2             80  [Lorg.apache.hadoop.mapreduce.TaskType;
+1149:             2             80  [Lorg.apache.hadoop.mapreduce.v2.api.records.TaskState;
+1150:             2             80  [Lorg.apache.hadoop.security.SaslRpcServer$AuthMethod;
+1151:             2             80  [Lorg.apache.hadoop.security.UserGroupInformation$AuthenticationMethod;
+1152:             2             80  [Lorg.apache.hadoop.util.DataChecksum$Type;
+1153:             2             80  [Lorg.apache.hadoop.yarn.webapp.WebApp$HTTP;
+1154:             1             80  [Lorg.eclipse.jetty.http.HttpField;
+1155:             2             80  com.ctc.wstx.util.SymbolTable
+1156:             1             80  com.fasterxml.jackson.databind.SerializationConfig
+1157:             2             80  com.google.common.collect.RegularImmutableMap
+1158:             5             80  com.google.inject.internal.MoreTypes$GenericArrayTypeImpl
+1159:             5             80  com.google.inject.servlet.InternalServletModule$$FastClassByGuice$$4969bc56
+1160:             2             80  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory$TabularMapping
+1161:             5             80  com.sun.proxy.$Proxy13
+1162:             5             80  com.sun.proxy.$Proxy73
+1163:             5             80  com.sun.proxy.$Proxy77
+1164:             2             80  java.io.BufferedWriter
+1165:             2             80  java.io.ExpiringCache
+1166:             1             80  java.lang.invoke.BoundMethodHandle$Species_L13
+1167:             2             80  java.util.Locale$Category
+1168:             2             80  java.util.ServiceLoader$LazyIterator
+1169:             5             80  java.util.TreeMap$EntrySet
+1170:             2             80  java.util.regex.Pattern$Loop
+1171:             2             80  org.apache.avro.Schema$MapSchema
+1172:             1             80  org.apache.commons.configuration2.PropertiesConfiguration
+1173:             5             80  org.apache.commons.text.lookup.FunctionStringLookup
+1174:             2             80  org.apache.hadoop.fs.FileSystem$Statistics$StatisticsDataReference
+1175:             1             80  org.apache.hadoop.hdfs.ClientContext
+1176:             1             80  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateRequestProto
+1177:             1             80  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$FsServerDefaultsProto
+1178:             1             80  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$LocatedBlockProto
+1179:             2             80  org.apache.hadoop.io.retry.RetryInvocationHandler
+1180:             2             80  org.apache.hadoop.ipc.Server$ConnectionManager$1
+1181:             2             80  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RPCCallerContextProto
+1182:             1             80  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcResponseHeaderProto
+1183:             2             80  org.apache.hadoop.mapreduce.Counters
+1184:             1             80  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$ContainerAllocatorRouter
+1185:             1             80  org.apache.hadoop.mapreduce.v2.app.client.MRClientService
+1186:             1             80  org.apache.hadoop.security.Groups
+1187:             2             80  org.apache.hadoop.security.SaslRpcClient
+1188:             2             80  org.apache.hadoop.security.User
+1189:             2             80  org.apache.hadoop.security.authentication.util.KerberosName$Rule
+1190:             5             80  org.apache.hadoop.thirdparty.com.google.common.base.Splitter$1
+1191:             2             80  org.apache.hadoop.thirdparty.com.google.common.collect.RegularImmutableMap
+1192:             5             80  org.apache.hadoop.thirdparty.com.google.common.collect.SingletonImmutableList
+1193:             2             80  org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$FieldAccessorTable$SingularMessageFieldAccessor
+1194:             1             80  org.apache.hadoop.util.concurrent.HadoopScheduledThreadPoolExecutor
+1195:             2             80  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationAttemptIdProto
+1196:             1             80  org.apache.hadoop.yarn.proto.YarnProtos$ResourceRequestProto$Builder
+1197:             2             80  org.eclipse.jetty.jndi.NamingContext
+1198:             1             80  org.eclipse.jetty.server.session.DefaultSessionIdManager
+1199:             2             80  sun.management.MemoryManagerImpl
+1200:             2             80  sun.misc.FloatingDecimal$BinaryToASCIIBuffer
+1201:             2             80  sun.misc.URLClassPath$1
+1202:             2             80  sun.nio.ch.SelectionKeyImpl
+1203:             2             80  sun.nio.ch.SocketAdaptor
+1204:             5             80  sun.security.provider.NativePRNG
+1205:             1             72  [Lcom.fasterxml.jackson.core.JsonToken;
+1206:             1             72  [Lcom.fasterxml.jackson.databind.type.LogicalType;
+1207:             3             72  [Lcom.fasterxml.jackson.jaxrs.cfg.Annotations;
+1208:             1             72  [Ljava.lang.invoke.LambdaFormEditor$Transform$Kind;
+1209:             3             72  [Ljava.net.InetAddress;
+1210:             1             72  [Ljavax.management.openmbean.SimpleType;
+1211:             1             72  [Lorg.apache.avro.Schema$Type;
+1212:             3             72  [Lorg.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskTypeProto;
+1213:             3             72  [Lorg.apache.hadoop.yarn.proto.YarnProtos$ExecutionTypeProto;
+1214:             3             72  [Lorg.apache.hadoop.yarn.proto.YarnServiceProtos$SchedulerResourceTypes;
+1215:             4             72  [Lorg.apache.log4j.Appender;
+1216:             3             72  com.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour
+1217:             1             72  com.fasterxml.jackson.core.util.InternCache
+1218:             1             72  com.fasterxml.jackson.databind.ObjectMapper
+1219:             3             72  com.fasterxml.jackson.databind.PropertyName
+1220:             1             72  com.fasterxml.jackson.databind.deser.DefaultDeserializationContext$Impl
+1221:             1             72  com.fasterxml.jackson.databind.ser.DefaultSerializerProvider$Impl
+1222:             3             72  com.fasterxml.jackson.databind.ser.std.NumberSerializer
+1223:             3             72  com.fasterxml.jackson.databind.type.TypeBindings$AsKey
+1224:             3             72  com.google.common.collect.ImmutableMapEntry$NonTerminalImmutableMapEntry
+1225:             3             72  com.google.common.net.PercentEscaper
+1226:             3             72  com.google.inject.Stage
+1227:             1             72  com.google.inject.internal.InheritingState
+1228:             3             72  com.google.inject.internal.InjectorImpl$JitLimitation
+1229:             3             72  com.google.inject.internal.InternalFlags$IncludeStackTraceOption
+1230:             3             72  com.google.inject.internal.InternalFlags$NullableProvidesOption
+1231:             3             72  com.google.inject.servlet.UriPatternType$ServletStyleUriPatternMatcher$Kind
+1232:             3             72  com.sun.jersey.core.spi.component.ComponentScope
+1233:             3             72  com.sun.xml.bind.v2.model.annotation.RuntimeInlineAnnotationReader
+1234:             3             72  com.sun.xml.bind.v2.model.core.ID
+1235:             3             72  com.sun.xml.bind.v2.model.core.WildcardMode
+1236:             3             72  com.sun.xml.bind.v2.runtime.ElementBeanInfoImpl$1
+1237:             3             72  com.sun.xml.bind.v2.runtime.JAXBContextImpl$1
+1238:             3             72  com.sun.xml.bind.v2.runtime.JAXBContextImpl$2
+1239:             3             72  com.sun.xml.bind.v2.runtime.reflect.ListTransducedAccessorImpl
+1240:             3             72  java.lang.StringBuffer
+1241:             3             72  java.lang.UNIXProcess$LaunchMechanism
+1242:             3             72  java.lang.annotation.RetentionPolicy
+1243:             3             72  java.lang.reflect.ReflectPermission
+1244:             3             72  java.security.SecurityPermission
+1245:             3             72  java.time.Instant
+1246:             3             72  java.time.ZoneOffset
+1247:             3             72  java.time.format.ResolverStyle
+1248:             3             72  java.util.Date
+1249:             1             72  java.util.ResourceBundle$RBClassLoader
+1250:             3             72  java.util.concurrent.atomic.AtomicMarkableReference$Pair
+1251:             1             72  java.util.logging.LogManager$RootLogger
+1252:             3             72  java.util.stream.Collector$Characteristics
+1253:             3             72  javax.servlet.SessionTrackingMode
+1254:             3             72  javax.xml.bind.annotation.XmlNsForm
+1255:             3             72  org.apache.avro.Schema$Field$Order
+1256:             3             72  org.apache.commons.text.translate.JavaUnicodeEscaper
+1257:             3             72  org.apache.commons.text.translate.NumericEntityUnescaper$OPTION
+1258:             3             72  org.apache.hadoop.fs.viewfs.ViewFileSystem$RenameStrategy
+1259:             3             72  org.apache.hadoop.hdfs.AddBlockFlag
+1260:             1             72  org.apache.hadoop.hdfs.DFSPacket
+1261:             3             72  org.apache.hadoop.hdfs.DataStreamer$ErrorType
+1262:             1             72  org.apache.hadoop.hdfs.client.impl.LeaseRenewer
+1263:             3             72  org.apache.hadoop.hdfs.inotify.Event$CreateEvent$INodeType
+1264:             3             72  org.apache.hadoop.hdfs.protocol.HdfsConstants$RollingUpgradeAction
+1265:             3             72  org.apache.hadoop.hdfs.protocol.ZoneReencryptionStatus$State
+1266:             1             72  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetAdditionalDatanodeRequestProto
+1267:             3             72  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RollingUpgradeActionProto
+1268:             3             72  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptionStateProto
+1269:             3             72  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$ChecksumTypeProto
+1270:             3             72  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$CipherSuiteProto
+1271:             3             72  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto$FileType
+1272:             3             72  org.apache.hadoop.hdfs.protocol.proto.InotifyProtos$INodeType
+1273:             3             72  org.apache.hadoop.hdfs.server.protocol.DatanodeStorage$State
+1274:             3             72  org.apache.hadoop.http.HttpConfig$Policy
+1275:             1             72  org.apache.hadoop.http.HttpServer2
+1276:             3             72  org.apache.hadoop.http.HttpServer2$XFrameOption
+1277:             3             72  org.apache.hadoop.ipc.RPC$RpcKind
+1278:             3             72  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcKindProto
+1279:             3             72  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcRequestHeaderProto$OperationProto
+1280:             3             72  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcResponseHeaderProto$RpcStatusProto
+1281:             3             72  org.apache.hadoop.mapreduce.v2.api.records.Locality
+1282:             1             72  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$ContainerLauncherRouter
+1283:             3             72  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$DeallocateContainerTransition
+1284:             3             72  org.apache.hadoop.mapreduce.v2.app.rm.ContainerAllocator$EventType
+1285:             1             72  org.apache.hadoop.mapreduce.v2.proto.MRProtos$AMInfoProto$Builder
+1286:             1             72  org.apache.hadoop.metrics2.impl.MetricsConfig
+1287:             3             72  org.apache.hadoop.security.Credentials
+1288:             3             72  org.apache.hadoop.security.SaslRpcServer$QualityOfProtection
+1289:             1             72  org.apache.hadoop.security.UserGroupInformation$HadoopLoginContext
+1290:             3             72  org.apache.hadoop.security.UserGroupInformation$LoginParam
+1291:             3             72  org.apache.hadoop.thirdparty.com.google.common.collect.ImmutableMapEntry
+1292:             3             72  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto$Label
+1293:             1             72  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldOptions
+1294:             3             72  org.apache.hadoop.thirdparty.protobuf.Descriptors$DescriptorPool
+1295:             3             72  org.apache.hadoop.thirdparty.protobuf.Descriptors$DescriptorPool$SearchFilter
+1296:             3             72  org.apache.hadoop.thirdparty.protobuf.LazyStringArrayList
+1297:             1             72  org.apache.hadoop.yarn.proto.YarnSecurityTokenProtos$YARNDelegationTokenIdentifierProto
+1298:             1             72  org.apache.hadoop.yarn.proto.YarnServiceProtos$RegisterApplicationMasterResponseProto
+1299:             3             72  org.eclipse.jetty.http.CookieCompliance
+1300:             3             72  org.eclipse.jetty.http.HttpMethod$Type
+1301:             1             72  org.eclipse.jetty.http.PathMap
+1302:             1             72  org.eclipse.jetty.server.HttpConnectionFactory
+1303:             3             72  org.eclipse.jetty.server.handler.ContextHandler$ContextStatus
+1304:             1             72  org.eclipse.jetty.servlet.ErrorPageErrorHandler
+1305:             3             72  org.eclipse.jetty.util.thread.Invocable$InvocationType
+1306:             1             72  org.eclipse.jetty.util.thread.ReservedThreadExecutor
+1307:             3             72  org.eclipse.jetty.util.thread.ThreadPoolBudget$Leased
+1308:             3             72  org.eclipse.jetty.util.thread.strategy.EatWhatYouKill$State
+1309:             1             72  org.eclipse.jetty.webapp.MetaData
+1310:             3             72  org.ietf.jgss.Oid
+1311:             3             72  sun.misc.FloatingDecimal$ExceptionalBinaryToASCIIBuffer
+1312:             3             72  sun.misc.ObjectInputFilter$Status
+1313:             3             72  sun.misc.Signal
+1314:             3             72  sun.misc.URLClassPath$FileLoader
+1315:             3             72  sun.security.jca.ProviderList
+1316:             3             72  sun.security.jca.ProviderList$3
+1317:             3             72  sun.security.provider.NativePRNG$Variant
+1318:             1             72  sun.util.locale.provider.JRELocaleProviderAdapter
+1319:             3             72  sun.util.resources.ParallelListResourceBundle$KeySet
+1320:             1             64  [Lcom.fasterxml.jackson.annotation.JsonFormat$Shape;
+1321:             1             64  [Lcom.fasterxml.jackson.databind.node.IntNode;
+1322:             1             64  [Lcom.sun.jersey.api.uri.UriComponent$Type;
+1323:             2             64  [Ljava.lang.UNIXProcess$LaunchMechanism;
+1324:             2             64  [Ljava.lang.annotation.RetentionPolicy;
+1325:             2             64  [Ljava.lang.invoke.LambdaFormEditor$Transform;
+1326:             3             64  [Ljava.util.Map$Entry;
+1327:             2             64  [Ljava.util.stream.Collector$Characteristics;
+1328:             2             64  [Ljavax.servlet.SessionTrackingMode;
+1329:             2             64  [Ljavax.xml.bind.annotation.XmlAccessType;
+1330:             2             64  [Ljavax.xml.bind.annotation.XmlNsForm;
+1331:             1             64  [Ljdk.xml.internal.XMLSecurityManager$Limit;
+1332:             2             64  [Lorg.apache.commons.text.translate.NumericEntityUnescaper$OPTION;
+1333:             2             64  [Lorg.apache.hadoop.fs.permission.AclEntryType;
+1334:             2             64  [Lorg.apache.hadoop.hdfs.AddBlockFlag;
+1335:             2             64  [Lorg.apache.hadoop.hdfs.protocol.HdfsFileStatus$Flags;
+1336:             1             64  [Lorg.apache.hadoop.hdfs.protocol.datatransfer.Op;
+1337:             2             64  [Lorg.apache.hadoop.hdfs.protocol.datatransfer.PipelineAck$ECN;
+1338:             2             64  [Lorg.apache.hadoop.hdfs.protocol.datatransfer.PipelineAck$SLOW;
+1339:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RollingUpgradeActionProto;
+1340:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SafeModeActionProto;
+1341:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptionStateProto;
+1342:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$AccessModeProto;
+1343:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$ChecksumTypeProto;
+1344:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$CipherSuiteProto;
+1345:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto$FileType;
+1346:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto$Flags;
+1347:             2             64  [Lorg.apache.hadoop.hdfs.protocol.proto.InotifyProtos$INodeType;
+1348:             2             64  [Lorg.apache.hadoop.hdfs.security.token.block.BlockTokenIdentifier$AccessMode;
+1349:             2             64  [Lorg.apache.hadoop.http.HttpConfig$Policy;
+1350:             2             64  [Lorg.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcKindProto;
+1351:             2             64  [Lorg.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcRequestHeaderProto$OperationProto;
+1352:             2             64  [Lorg.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcResponseHeaderProto$RpcStatusProto;
+1353:             2             64  [Lorg.apache.hadoop.metrics2.annotation.Metric$Type;
+1354:             2             64  [Lorg.apache.hadoop.security.SaslRpcServer$QualityOfProtection;
+1355:             2             64  [Lorg.apache.hadoop.security.UserGroupInformation$LoginParam;
+1356:             2             64  [Lorg.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$Segment;
+1357:             2             64  [Lorg.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto$Label;
+1358:             1             64  [Lorg.eclipse.jetty.http.HttpHeaderValue;
+1359:             1             64  [Lorg.eclipse.jetty.io.ManagedSelector;
+1360:             2             64  [Lorg.eclipse.jetty.servlet.ServletHolder;
+1361:             2             64  [Lorg.eclipse.jetty.servlet.ServletMapping;
+1362:             1             64  com.fasterxml.jackson.core.JsonFactory
+1363:             2             64  com.fasterxml.jackson.core.StreamWriteCapability
+1364:             2             64  com.fasterxml.jackson.core.io.SerializedString
+1365:             1             64  com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer
+1366:             1             64  com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer
+1367:             4             64  com.fasterxml.jackson.core.util.JacksonFeatureSet
+1368:             2             64  com.fasterxml.jackson.databind.ser.std.NumberSerializers$DoubleSerializer
+1369:             2             64  com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer
+1370:             2             64  com.fasterxml.jackson.databind.ser.std.NumberSerializers$LongSerializer
+1371:             1             64  com.fasterxml.jackson.jaxrs.json.JacksonJaxbJsonProvider
+1372:             1             64  com.google.common.cache.CacheStats
+1373:             4             64  com.google.common.collect.RegularImmutableList
+1374:             1             64  com.google.inject.internal.InjectorImpl
+1375:             4             64  com.google.inject.internal.Scoping$7
+1376:             4             64  com.sun.jersey.core.util.KeyComparatorHashMap$EntrySet
+1377:             2             64  com.sun.jersey.server.impl.template.ViewableRule
+1378:             4             64  com.sun.jersey.server.impl.uri.rules.TerminatingRule
+1379:             2             64  com.sun.org.apache.xalan.internal.utils.XMLSecurityPropertyManager$Property
+1380:             2             64  com.sun.org.apache.xerces.internal.utils.XMLSecurityPropertyManager$Property
+1381:             4             64  com.sun.org.apache.xml.internal.serializer.CharInfo$CharKey
+1382:             4             64  com.sun.proxy.$Proxy12
+1383:             4             64  com.sun.proxy.$Proxy15
+1384:             4             64  com.sun.proxy.$Proxy5
+1385:             4             64  com.sun.proxy.$Proxy8
+1386:             4             64  com.sun.proxy.$Proxy81
+1387:             2             64  java.io.DataOutputStream
+1388:             2             64  java.io.PrintStream
+1389:             1             64  java.lang.ClassValue$ClassValueMap
+1390:             2             64  java.lang.VirtualMachineError
+1391:             2             64  java.lang.ref.ReferenceQueue$Null
+1392:             1             64  java.nio.DirectByteBufferR
+1393:             1             64  java.text.SimpleDateFormat
+1394:             2             64  java.time.temporal.IsoFields$Unit
+1395:             2             64  java.util.PropertyPermission
+1396:             2             64  java.util.Random
+1397:             2             64  java.util.ServiceLoader
+1398:             4             64  java.util.Timer$1
+1399:             4             64  java.util.concurrent.ConcurrentHashMap$EntrySetView
+1400:             2             64  java.util.concurrent.atomic.AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl
+1401:             2             64  javax.security.auth.Subject
+1402:             4             64  javax.security.auth.login.AppConfigurationEntry$LoginModuleControlFlag
+1403:             2             64  org.apache.avro.Schema$BooleanSchema
+1404:             1             64  org.apache.commons.collections4.map.LRUMap
+1405:             2             64  org.apache.commons.configuration2.PropertiesConfigurationLayout$PropertyLayoutData
+1406:             2             64  org.apache.commons.configuration2.interpol.ConfigurationInterpolator
+1407:             2             64  org.apache.hadoop.crypto.CryptoProtocolVersion
+1408:             2             64  org.apache.hadoop.fs.FileSystem$Statistics
+1409:             1             64  org.apache.hadoop.hdfs.protocol.DatanodeID
+1410:             1             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddBlockRequestProto
+1411:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$FinalizeUpgradeRequestProto
+1412:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetDataEncryptionKeyRequestProto
+1413:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFsECBlockGroupStatsRequestProto
+1414:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFsReplicatedBlockStatsRequestProto
+1415:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFsStatusRequestProto
+1416:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetServerDefaultsRequestProto
+1417:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetStoragePoliciesRequestProto
+1418:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RefreshNodesRequestProto
+1419:             2             64  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UpgradeStatusRequestProto
+1420:             1             64  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$PipelineAckProto
+1421:             2             64  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetErasureCodingCodecsRequestProto
+1422:             2             64  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetErasureCodingPoliciesRequestProto
+1423:             1             64  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeIDProto
+1424:             1             64  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$ExtendedBlockProto
+1425:             1             64  org.apache.hadoop.http.WebServlet
+1426:             2             64  org.apache.hadoop.io.retry.RetryInvocationHandler$ProxyDescriptor
+1427:             2             64  org.apache.hadoop.ipc.CallQueueManager
+1428:             1             64  org.apache.hadoop.ipc.Client
+1429:             2             64  org.apache.hadoop.ipc.Client$IpcStreams
+1430:             2             64  org.apache.hadoop.ipc.metrics.RpcDetailedMetrics
+1431:             1             64  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$StagingDirCleaningService
+1432:             4             64  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$KilledTransition
+1433:             1             64  org.apache.hadoop.mapreduce.v2.jobhistory.JobIndexInfo
+1434:             1             64  org.apache.hadoop.mapreduce.v2.proto.MRProtos$AMInfoProto
+1435:             2             64  org.apache.hadoop.net.SocketInputStream$Reader
+1436:             2             64  org.apache.hadoop.net.SocketOutputStream$Writer
+1437:             2             64  org.apache.hadoop.security.authorize.AccessControlList
+1438:             2             64  org.apache.hadoop.security.token.Token
+1439:             1             64  org.apache.hadoop.thirdparty.com.google.common.cache.CacheStats
+1440:             1             64  org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder
+1441:             2             64  org.apache.hadoop.yarn.api.records.impl.pb.ResourcePBImpl
+1442:             1             64  org.apache.hadoop.yarn.proto.YarnProtos$ResourceRequestProto
+1443:             1             64  org.apache.hadoop.yarn.proto.YarnServiceProtos$AllocateRequestProto
+1444:             2             64  org.apache.hadoop.yarn.util.resource.Resources$FixedValueResource
+1445:             4             64  org.apache.hadoop.yarn.webapp.WebApp$$FastClassByGuice$$6dfbcd77
+1446:             2             64  org.eclipse.jetty.http.CompressedContentFormat
+1447:             2             64  org.eclipse.jetty.http.pathmap.PathMappings
+1448:             1             64  org.eclipse.jetty.io.ArrayByteBufferPool
+1449:             1             64  org.eclipse.jetty.server.CustomRequestLog
+1450:             1             64  org.eclipse.jetty.server.handler.ContextHandlerCollection
+1451:             1             64  org.eclipse.jetty.server.session.HouseKeeper
+1452:             2             64  org.eclipse.jetty.server.session.SessionContext
+1453:             4             64  org.eclipse.jetty.util.thread.ScheduledExecutorScheduler$$Lambda$108/1589968642
+1454:             4             64  org.eclipse.jetty.webapp.ClasspathPattern$ByLocation
+1455:             4             64  org.eclipse.jetty.webapp.ClasspathPattern$ByPackage
+1456:             4             64  sun.net.www.protocol.jar.Handler
+1457:             2             64  sun.nio.fs.LinuxFileSystem
+1458:             2             64  sun.reflect.generics.reflectiveObjects.WildcardTypeImpl
+1459:             2             64  sun.util.locale.provider.LocaleResources
+1460:             1             56  [Lcom.fasterxml.jackson.core.JsonGenerator$Feature;
+1461:             1             56  [Lcom.fasterxml.jackson.databind.cfg.CoercionInputShape;
+1462:             1             56  [Lcom.fasterxml.jackson.databind.node.JsonNodeType;
+1463:             1             56  [Lcom.sun.jersey.api.model.Parameter$Source;
+1464:             1             56  [Lcom.sun.org.apache.xerces.internal.utils.XMLSecurityManager$Limit;
+1465:             1             56  [Ljava.lang.Runnable;
+1466:             1             56  [Lorg.apache.hadoop.hdfs.protocol.datatransfer.BlockConstructionStage;
+1467:             1             56  [Lorg.apache.hadoop.mapred.TaskStatus$State;
+1468:             1             56  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$FieldDescriptor$JavaType;
+1469:             1             56  [Lorg.apache.hadoop.thirdparty.protobuf.WireFormat$JavaType;
+1470:             1             56  [Lorg.eclipse.jetty.http.HttpCompliance;
+1471:             2             56  [Lorg.eclipse.jetty.server.Handler;
+1472:             2             56  [Lorg.eclipse.jetty.servlet.FilterHolder;
+1473:             2             56  [Lorg.eclipse.jetty.servlet.FilterMapping;
+1474:             1             56  [Lsun.util.logging.PlatformLogger$Level;
+1475:             1             56  [[I
+1476:             1             56  com.ctc.wstx.util.InternCache
+1477:             1             56  com.google.inject.internal.asm.$Label
+1478:             1             56  com.sun.security.auth.module.UnixLoginModule
+1479:             1             56  com.sun.xml.bind.v2.runtime.property.ArrayElementLeafProperty
+1480:             1             56  java.net.SocketPermission
+1481:             1             56  java.util.logging.ConsoleHandler
+1482:             1             56  java.util.logging.LogManager
+1483:             1             56  org.apache.commons.logging.impl.WeakHashtable
+1484:             1             56  org.apache.hadoop.fs.FsServerDefaults
+1485:             1             56  org.apache.hadoop.hdfs.DistributedFileSystem
+1486:             1             56  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AbandonBlockRequestProto
+1487:             1             56  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CompleteRequestProto
+1488:             1             56  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$FsyncRequestProto
+1489:             1             56  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetBlockLocationsRequestProto
+1490:             1             56  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetQuotaRequestProto
+1491:             1             56  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetTimesRequestProto
+1492:             1             56  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UpdatePipelineRequestProto
+1493:             1             56  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$BlockOpResponseProto
+1494:             1             56  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto
+1495:             1             56  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$PacketHeaderProto
+1496:             1             56  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$LocatedBlocksProto
+1497:             1             56  org.apache.hadoop.ipc.protobuf.ProtobufRpcEngine2Protos$RequestHeaderProto
+1498:             1             56  org.apache.hadoop.mapreduce.jobhistory.JobHistoryEventHandler$MetaInfo
+1499:             1             56  org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator$ScheduleStats
+1500:             1             56  org.apache.hadoop.mapreduce.v2.app.webapp.AMWebApp
+1501:             1             56  org.apache.hadoop.thirdparty.com.google.common.collect.LinkedListMultimap
+1502:             1             56  org.eclipse.jetty.server.ResourceService
+1503:             1             56  org.eclipse.jetty.server.handler.ErrorHandler
+1504:             1             56  org.eclipse.jetty.server.handler.HandlerCollection
+1505:             1             56  org.eclipse.jetty.server.handler.RequestLogHandler
+1506:             1             56  sun.security.provider.SHA
+1507:             1             48  [Lcom.fasterxml.jackson.annotation.JsonFormat$Feature;
+1508:             1             48  [Lcom.fasterxml.jackson.annotation.JsonInclude$Include;
+1509:             1             48  [Lcom.google.inject.servlet.ServletDefinition;
+1510:             1             48  [Lcom.sun.beans.util.Cache$CacheEntry;
+1511:             2             48  [Lcom.sun.jersey.spi.uri.rules.UriRules;
+1512:             1             48  [Lcom.sun.xml.bind.v2.model.impl.ClassInfoImpl$PropertyGroup;
+1513:             1             48  [Ljava.beans.WeakIdentityMap$Entry;
+1514:             3             48  [Ljava.lang.StackTraceElement;
+1515:             1             48  [Ljava.lang.invoke.MethodHandleImpl$Intrinsic;
+1516:             1             48  [Ljava.math.RoundingMode;
+1517:             3             48  [Ljava.security.CodeSigner;
+1518:             2             48  [Ljava.util.Enumeration;
+1519:             2             48  [Ljavax.ws.rs.ext.ContextResolver;
+1520:             1             48  [Ljdk.net.SocketFlow$Status;
+1521:             1             48  [Lorg.apache.hadoop.conf.Configuration$DeprecationDelta;
+1522:             1             48  [Lorg.apache.hadoop.conf.Configuration$ParsedTimeDuration;
+1523:             2             48  [Lorg.apache.hadoop.crypto.CryptoProtocolVersion;
+1524:             2             48  [Lorg.apache.hadoop.fs.Options$ChecksumCombineMode;
+1525:             2             48  [Lorg.apache.hadoop.fs.ReadOption;
+1526:             2             48  [Lorg.apache.hadoop.fs.permission.AclEntryScope;
+1527:             1             48  [Lorg.apache.hadoop.hdfs.inotify.Event$EventType;
+1528:             2             48  [Lorg.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptActionProto;
+1529:             2             48  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$BlockChecksumTypeProto;
+1530:             2             48  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$CryptoProtocolVersionProto;
+1531:             2             48  [Lorg.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeStorageProto$StorageState;
+1532:             2             48  [Lorg.apache.hadoop.io.FastByteComparisons$LexicographicalComparerHolder$UnsafeComparer;
+1533:             2             48  [Lorg.apache.hadoop.ipc.Server$Listener$Reader;
+1534:             1             48  [Lorg.apache.hadoop.mapred.JobPriority;
+1535:             2             48  [Lorg.apache.hadoop.mapreduce.v2.api.records.TaskType;
+1536:             2             48  [Lorg.apache.hadoop.metrics2.MetricsInfo;
+1537:             2             48  [Lorg.apache.hadoop.metrics2.impl.MetricsSystemImpl$InitMode;
+1538:             1             48  [Lorg.apache.hadoop.metrics2.impl.MsInfo;
+1539:             2             48  [Lorg.apache.hadoop.security.Credentials$SerializedFormat;
+1540:             2             48  [Lorg.apache.hadoop.yarn.api.protocolrecords.ResourceTypes;
+1541:             2             48  [Lorg.apache.hadoop.yarn.api.records.ApplicationAccessType;
+1542:             2             48  [Lorg.apache.hadoop.yarn.api.records.ExecutionType;
+1543:             1             48  [Lorg.apache.hadoop.yarn.api.records.YarnApplicationState;
+1544:             2             48  [Lorg.apache.hadoop.yarn.proto.YarnProtos$ApplicationAccessTypeProto;
+1545:             2             48  [Lorg.apache.hadoop.yarn.proto.YarnProtos$ResourceTypesProto;
+1546:             1             48  [[Ljava.lang.Object;
+1547:             3             48  com.ctc.wstx.api.WstxInputProperties$ParsingMode
+1548:             2             48  com.fasterxml.jackson.core.util.BufferRecycler
+1549:             1             48  com.fasterxml.jackson.databind.cfg.ConfigOverride$Empty
+1550:             2             48  com.fasterxml.jackson.databind.ser.std.BooleanSerializer
+1551:             1             48  com.fasterxml.jackson.databind.util.StdDateFormat
+1552:             3             48  com.fasterxml.jackson.jaxrs.base.nocontent.JaxRS1NoContentExceptionSupplier
+1553:             2             48  com.fasterxml.jackson.jaxrs.cfg.Annotations
+1554:             1             48  com.google.common.collect.ArrayListMultimap
+1555:             1             48  com.google.common.collect.EmptyImmutableListMultimap
+1556:             1             48  com.google.common.collect.LinkedHashMultimap
+1557:             1             48  com.google.common.collect.LinkedHashMultimap$ValueEntry
+1558:             2             48  com.google.common.collect.SingletonImmutableSet
+1559:             3             48  com.google.common.escape.Escaper$1
+1560:             2             48  com.google.inject.internal.Annotations$AnnotationChecker
+1561:             2             48  com.google.inject.internal.InternalFlags$CustomClassLoadingOption
+1562:             2             48  com.google.inject.internal.InternalProviderInstanceBindingImpl$InitializationTiming
+1563:             2             48  com.google.inject.servlet.ServletDefinition$1
+1564:             2             48  com.google.inject.servlet.UriPatternType
+1565:             2             48  com.sun.crypto.provider.HmacSHA1KeyGenerator
+1566:             2             48  com.sun.jersey.api.json.JSONJAXBContext
+1567:             1             48  com.sun.jersey.api.json.JSONJAXBContext$1
+1568:             2             48  com.sun.jersey.api.model.AbstractResourceConstructor
+1569:             1             48  com.sun.jersey.core.header.MediaTypes$4
+1570:             1             48  com.sun.jersey.core.spi.factory.MessageBodyFactory
+1571:             1             48  com.sun.jersey.guice.spi.container.servlet.GuiceContainer
+1572:             2             48  com.sun.jersey.server.impl.ThreadLocalInvoker
+1573:             2             48  com.sun.jersey.server.impl.ThreadLocalInvoker$1
+1574:             3             48  com.sun.jersey.server.impl.uri.rules.AtomicMatchingPatterns
+1575:             2             48  com.sun.jersey.server.impl.uri.rules.ResourceClassRule
+1576:             1             48  com.sun.jersey.server.spi.component.ResourceComponentInjector
+1577:             2             48  com.sun.jmx.mbeanserver.ClassLoaderRepositorySupport$LoaderEntry
+1578:             1             48  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory$Mappings
+1579:             1             48  com.sun.jmx.mbeanserver.MBeanIntrospector$MBeanInfoMap
+1580:             1             48  com.sun.jmx.mbeanserver.MBeanIntrospector$PerInterfaceMap
+1581:             2             48  com.sun.jmx.mbeanserver.WeakIdentityHashMap
+1582:             3             48  com.sun.naming.internal.ObjectFactoriesFilter$ValidFilter
+1583:             3             48  com.sun.org.apache.xerces.internal.impl.dv.dtd.ListDatatypeValidator
+1584:             3             48  com.sun.proxy.$Proxy21
+1585:             3             48  com.sun.proxy.$Proxy28
+1586:             3             48  com.sun.proxy.$Proxy75
+1587:             2             48  com.sun.security.auth.UnixNumericGroupPrincipal
+1588:             2             48  com.sun.xml.bind.v2.model.annotation.XmlSchemaQuick
+1589:             3             48  com.sun.xml.bind.v2.model.impl.ModelBuilder$1
+1590:             3             48  com.sun.xml.bind.v2.model.impl.TypeInfoSetImpl$1
+1591:             3             48  com.sun.xml.bind.v2.runtime.IllegalAnnotationsException$Builder
+1592:             2             48  com.sun.xml.bind.v2.runtime.reflect.TransducedAccessor$CompositeContextDependentTransducedAccessorImpl
+1593:             2             48  java.io.ByteArrayOutputStream
+1594:             2             48  java.io.File$PathStatus
+1595:             1             48  java.lang.invoke.BoundMethodHandle$Species_L4
+1596:             1             48  java.lang.invoke.BoundMethodHandle$Species_L5
+1597:             2             48  java.lang.invoke.MethodHandles$Lookup
+1598:             2             48  java.net.StandardProtocolFamily
+1599:             2             48  java.net.URLClassLoader$3
+1600:             1             48  java.nio.channels.Channels$WritableByteChannelImpl
+1601:             3             48  java.nio.channels.spi.AbstractInterruptibleChannel$1
+1602:             2             48  java.nio.charset.CoderResult
+1603:             3             48  java.nio.charset.CodingErrorAction
+1604:             3             48  java.text.AttributedCharacterIterator$Attribute
+1605:             2             48  java.time.LocalDate
+1606:             2             48  java.time.LocalDateTime
+1607:             2             48  java.time.format.DateTimeFormatterBuilder$1
+1608:             3             48  java.time.format.DateTimeFormatterBuilder$StringLiteralPrinterParser
+1609:             2             48  java.time.format.DateTimeFormatterBuilder$ZoneIdPrinterParser
+1610:             2             48  java.time.format.DateTimeTextProvider$LocaleStore
+1611:             2             48  java.util.Currency
+1612:             2             48  java.util.concurrent.ConcurrentSkipListMap$Index
+1613:             2             48  java.util.concurrent.Executors$DelegatedScheduledExecutorService
+1614:             2             48  java.util.concurrent.SynchronousQueue$TransferQueue
+1615:             3             48  java.util.concurrent.SynchronousQueue$TransferStack
+1616:             3             48  java.util.concurrent.atomic.AtomicMarkableReference
+1617:             2             48  java.util.concurrent.locks.ReentrantReadWriteLock
+1618:             1             48  java.util.concurrent.locks.ReentrantReadWriteLock$FairSync
+1619:             3             48  java.util.jar.JarVerifier$3
+1620:             2             48  java.util.logging.Logger$LoggerBundle
+1621:             2             48  java.util.regex.Pattern$Prolog
+1622:             2             48  javax.crypto.spec.SecretKeySpec
+1623:             2             48  javax.management.NotificationBroadcasterSupport
+1624:             1             48  javax.security.auth.SubjectDomainCombiner$WeakKeyValueMap
+1625:             2             48  javax.security.auth.login.LoginContext$ModuleInfo
+1626:             2             48  javax.xml.bind.annotation.XmlAccessOrder
+1627:             1             48  jdk.management.jfr.FlightRecorderMXBeanImpl
+1628:             2             48  jdk.xml.internal.XMLSecurityManager$Processor
+1629:             2             48  org.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType
+1630:             2             48  org.apache.commons.codec.CodecPolicy
+1631:             1             48  org.apache.commons.configuration2.PropertiesConfigurationLayout
+1632:             3             48  org.apache.commons.configuration2.interpol.ConfigurationInterpolator$$Lambda$42/683718244
+1633:             3             48  org.apache.commons.configuration2.io.ConfigurationLogger
+1634:             2             48  org.apache.commons.configuration2.io.HomeDirectoryLocationStrategy
+1635:             2             48  org.apache.commons.configuration2.sync.LockMode
+1636:             3             48  org.apache.commons.logging.impl.NoOpLog
+1637:             2             48  org.apache.commons.text.matcher.AbstractStringMatcher$CharArrayMatcher
+1638:             3             48  org.apache.commons.text.translate.NumericEntityUnescaper
+1639:             2             48  org.apache.hadoop.fs.Options$ChecksumCombineMode
+1640:             2             48  org.apache.hadoop.fs.permission.AclEntryScope
+1641:             1             48  org.apache.hadoop.hdfs.DataStreamer$ErrorState
+1642:             2             48  org.apache.hadoop.hdfs.protocol.BlockChecksumType
+1643:             2             48  org.apache.hadoop.hdfs.protocol.BlockType
+1644:             2             48  org.apache.hadoop.hdfs.protocol.HdfsConstants$ReencryptAction
+1645:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AppendRequestProto
+1646:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateSymlinkRequestProto
+1647:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshotDiffReportListingRequestProto
+1648:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshotDiffReportRequestProto
+1649:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListCacheDirectivesRequestProto
+1650:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListOpenFilesRequestProto
+1651:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$MkdirsRequestProto
+1652:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RenameSnapshotRequestProto
+1653:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SaveNamespaceRequestProto
+1654:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetOwnerRequestProto
+1655:             1             48  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$TruncateRequestProto
+1656:             1             48  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$BaseHeaderProto
+1657:             1             48  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ReadOpChecksumInfoProto
+1658:             2             48  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptActionProto
+1659:             2             48  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$BlockChecksumTypeProto
+1660:             2             48  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$CryptoProtocolVersionProto
+1661:             2             48  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeStorageProto$StorageState
+1662:             1             48  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$SetXAttrRequestProto
+1663:             2             48  org.apache.hadoop.hdfs.server.datanode.CachingStrategy
+1664:             2             48  org.apache.hadoop.io.retry.AsyncCallHandler
+1665:             2             48  org.apache.hadoop.io.retry.AsyncCallHandler$AsyncCallQueue
+1666:             2             48  org.apache.hadoop.io.retry.AsyncCallHandler$AsyncCallQueue$Processor
+1667:             2             48  org.apache.hadoop.io.retry.AsyncCallHandler$ConcurrentQueue
+1668:             2             48  org.apache.hadoop.io.retry.FailoverProxyProvider$ProxyInfo
+1669:             1             48  org.apache.hadoop.io.retry.RetryPolicies$RetryUpToMaximumTimeWithFixedSleep
+1670:             2             48  org.apache.hadoop.ipc.Client$$Lambda$15/1520267010
+1671:             2             48  org.apache.hadoop.ipc.Client$Connection$PingInputStream
+1672:             3             48  org.apache.hadoop.ipc.ProtobufRpcEngine2
+1673:             2             48  org.apache.hadoop.ipc.Server$1
+1674:             2             48  org.apache.hadoop.ipc.Server$AuthProtocol
+1675:             2             48  org.apache.hadoop.ipc.Server$ExceptionsHandler
+1676:             2             48  org.apache.hadoop.ipc.Server$MetricsUpdateRunner
+1677:             2             48  org.apache.hadoop.ipc.Server$RpcKindMapValue
+1678:             2             48  org.apache.hadoop.mapreduce.Counters$GroupFactory$1
+1679:             2             48  org.apache.hadoop.mapreduce.counters.Limits
+1680:             2             48  org.apache.hadoop.mapreduce.jobhistory.EventWriter$WriteMode
+1681:             2             48  org.apache.hadoop.mapreduce.v2.api.records.Avataar
+1682:             2             48  org.apache.hadoop.mapreduce.v2.api.records.TaskType
+1683:             1             48  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$RunningAppContext
+1684:             3             48  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$KilledDuringAbortTransition
+1685:             3             48  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$TooManyFetchFailureTransition
+1686:             1             48  org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator$ScheduledRequests
+1687:             1             48  org.apache.hadoop.mapreduce.v2.proto.MRProtos$JobIdProto$Builder
+1688:             1             48  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskIdProto
+1689:             2             48  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskTypeProto
+1690:             2             48  org.apache.hadoop.metrics2.impl.MetricsSystemImpl$InitMode
+1691:             2             48  org.apache.hadoop.metrics2.lib.MethodMetric$3
+1692:             1             48  org.apache.hadoop.metrics2.source.JvmMetrics
+1693:             2             48  org.apache.hadoop.net.SocketInputWrapper
+1694:             2             48  org.apache.hadoop.security.Credentials$SerializedFormat
+1695:             2             48  org.apache.hadoop.security.authorize.ServiceAuthorizationManager
+1696:             1             48  org.apache.hadoop.security.proto.SecurityProtos$TokenProto
+1697:             3             48  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$LocalLoadingCache
+1698:             3             48  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$LocalManualCache
+1699:             1             48  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$MessageOptions
+1700:             2             48  org.apache.hadoop.thirdparty.protobuf.TextFormat$Parser$SingularOverwritePolicy
+1701:             2             48  org.apache.hadoop.yarn.api.records.ApplicationAccessType
+1702:             2             48  org.apache.hadoop.yarn.api.records.ExecutionType
+1703:             1             48  org.apache.hadoop.yarn.conf.YarnConfiguration
+1704:             2             48  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationAccessTypeProto
+1705:             2             48  org.apache.hadoop.yarn.proto.YarnProtos$ExecutionTypeProto
+1706:             1             48  org.apache.hadoop.yarn.proto.YarnProtos$ResourceTypeInfoProto
+1707:             1             48  org.apache.hadoop.yarn.proto.YarnServiceProtos$FinishApplicationMasterRequestProto
+1708:             1             48  org.apache.hadoop.yarn.proto.YarnServiceProtos$RegisterApplicationMasterRequestProto
+1709:             2             48  org.apache.hadoop.yarn.proto.YarnServiceProtos$SchedulerResourceTypes
+1710:             1             48  org.apache.log4j.Hierarchy
+1711:             3             48  org.apache.log4j.helpers.AppenderAttachableImpl
+1712:             1             48  org.apache.log4j.helpers.PatternParser
+1713:             3             48  org.eclipse.jetty.server.AllowedResourceAliasChecker$AllowedResourceAliasCheckListener
+1714:             2             48  org.eclipse.jetty.server.MultiPartFormDataCompliance
+1715:             2             48  org.eclipse.jetty.servlet.Source
+1716:             2             48  org.eclipse.jetty.util.AtomicBiInteger
+1717:             1             48  org.eclipse.jetty.util.BlockingArrayQueue
+1718:             1             48  org.eclipse.jetty.util.component.AttributeContainerMap
+1719:             2             48  org.eclipse.jetty.util.thread.Locker
+1720:             2             48  org.eclipse.jetty.webapp.ClasspathPattern
+1721:             2             48  org.slf4j.helpers.BasicMarker
+1722:             2             48  sun.management.ManagementFactoryHelper$1
+1723:             2             48  sun.misc.CompoundEnumeration
+1724:             2             48  sun.misc.NativeSignalHandler
+1725:             2             48  sun.nio.cs.ext.EUC_KR
+1726:             3             48  sun.reflect.generics.tree.ArrayTypeSignature
+1727:             2             48  sun.reflect.generics.tree.Wildcard
+1728:             2             48  sun.security.jca.ProviderList$ServiceList$1
+1729:             1             48  sun.text.resources.FormatData
+1730:             1             48  sun.text.resources.en.FormatData_en
+1731:             1             48  sun.text.resources.en.FormatData_en_US
+1732:             1             48  sun.util.resources.CalendarData
+1733:             1             48  sun.util.resources.CurrencyNames
+1734:             1             48  sun.util.resources.TimeZoneNames
+1735:             1             48  sun.util.resources.en.CalendarData_en
+1736:             1             48  sun.util.resources.en.CurrencyNames_en_US
+1737:             1             48  sun.util.resources.en.TimeZoneNames_en
+1738:             1             40  [Lcom.fasterxml.jackson.annotation.JsonAutoDetect$Visibility;
+1739:             1             40  [Lcom.fasterxml.jackson.annotation.Nulls;
+1740:             1             40  [Lcom.fasterxml.jackson.core.JsonParser$NumberType;
+1741:             1             40  [Lcom.fasterxml.jackson.jaxrs.cfg.JaxRSFeature;
+1742:             2             40  [Lcom.google.inject.internal.asm.$Type;
+1743:             1             40  [Lcom.sun.jersey.core.header.reader.HttpHeaderReader$Event;
+1744:             2             40  [Lcom.sun.jmx.mbeanserver.ClassLoaderRepositorySupport$LoaderEntry;
+1745:             1             40  [Lcom.sun.org.apache.xalan.internal.utils.FeaturePropertyBase$State;
+1746:             1             40  [Lcom.sun.org.apache.xerces.internal.util.Status;
+1747:             1             40  [Lcom.sun.org.apache.xerces.internal.utils.XMLSecurityManager$State;
+1748:             1             40  [Lcom.sun.org.apache.xerces.internal.utils.XMLSecurityPropertyManager$State;
+1749:             1             40  [Lcom.sun.xml.bind.v2.model.core.PropertyKind;
+1750:             1             40  [Ljava.lang.Thread$State;
+1751:             1             40  [Ljava.lang.management.MemoryPoolMXBean;
+1752:             1             40  [Ljava.time.format.SignStyle;
+1753:             1             40  [Ljava.time.format.TextStyle;
+1754:             1             40  [Ljava.util.stream.StreamOpFlag;
+1755:             1             40  [Ljdk.xml.internal.JdkXmlFeatures$State;
+1756:             1             40  [Lorg.apache.hadoop.hdfs.inotify.Event$MetadataUpdateEvent$MetadataType;
+1757:             1             40  [Lorg.apache.hadoop.hdfs.protocol.DatanodeInfo$AdminStates;
+1758:             1             40  [Lorg.apache.hadoop.hdfs.protocol.HdfsConstants$DatanodeReportType;
+1759:             1             40  [Lorg.apache.hadoop.io.retry.CallReturn$State;
+1760:             1             40  [Lorg.apache.hadoop.mapred.TaskStatus$Phase;
+1761:             1             40  [Lorg.apache.hadoop.mapreduce.v2.api.records.Phase;
+1762:             1             40  [Lorg.apache.hadoop.mapreduce.v2.api.records.TaskAttemptCompletionEventStatus;
+1763:             1             40  [Lorg.apache.hadoop.util.Shell$OSType;
+1764:             1             40  [Lorg.apache.hadoop.util.StringUtils$TraditionalBinaryPrefix;
+1765:             2             40  [Lorg.eclipse.jetty.http.CompressedContentFormat;
+1766:             1             40  [Lorg.eclipse.jetty.http.pathmap.PathSpecGroup;
+1767:             1             40  [Lorg.eclipse.jetty.server.handler.ContextHandler$Availability;
+1768:             1             40  [Lsun.util.locale.provider.LocaleProviderAdapter$Type;
+1769:             1             40  [[Ljava.lang.invoke.LambdaForm$Name;
+1770:             1             40  com.fasterxml.jackson.annotation.JsonFormat$Value
+1771:             1             40  com.fasterxml.jackson.core.sym.ByteQuadsCanonicalizer$TableInfo
+1772:             1             40  com.fasterxml.jackson.core.util.DefaultPrettyPrinter
+1773:             1             40  com.fasterxml.jackson.databind.cfg.ConfigOverrides
+1774:             1             40  com.google.common.collect.AbstractMapBasedMultimap$AsMap
+1775:             1             40  com.google.inject.internal.InjectorImpl$SyntheticProviderBindingImpl
+1776:             1             40  com.sun.beans.finder.MethodFinder$1
+1777:             1             40  com.sun.jersey.api.core.DefaultResourceConfig
+1778:             1             40  com.sun.jersey.api.uri.UriTemplate
+1779:             1             40  com.sun.jersey.core.impl.provider.entity.XMLJAXBElementProvider$App
+1780:             1             40  com.sun.jersey.core.impl.provider.entity.XMLJAXBElementProvider$General
+1781:             1             40  com.sun.jersey.core.impl.provider.entity.XMLJAXBElementProvider$Text
+1782:             1             40  com.sun.jersey.core.impl.provider.entity.XMLListElementProvider$App
+1783:             1             40  com.sun.jersey.core.impl.provider.entity.XMLListElementProvider$General
+1784:             1             40  com.sun.jersey.core.impl.provider.entity.XMLListElementProvider$Text
+1785:             1             40  com.sun.jersey.core.impl.provider.entity.XMLRootElementProvider$App
+1786:             1             40  com.sun.jersey.core.impl.provider.entity.XMLRootElementProvider$General
+1787:             1             40  com.sun.jersey.core.impl.provider.entity.XMLRootElementProvider$Text
+1788:             1             40  com.sun.jersey.core.impl.provider.entity.XMLRootObjectProvider$App
+1789:             1             40  com.sun.jersey.core.impl.provider.entity.XMLRootObjectProvider$General
+1790:             1             40  com.sun.jersey.core.impl.provider.entity.XMLRootObjectProvider$Text
+1791:             1             40  com.sun.jersey.json.impl.provider.entity.JSONJAXBElementProvider$App
+1792:             1             40  com.sun.jersey.json.impl.provider.entity.JSONJAXBElementProvider$General
+1793:             1             40  com.sun.jersey.json.impl.provider.entity.JSONListElementProvider$App
+1794:             1             40  com.sun.jersey.json.impl.provider.entity.JSONListElementProvider$General
+1795:             1             40  com.sun.jersey.json.impl.provider.entity.JSONRootElementProvider$App
+1796:             1             40  com.sun.jersey.json.impl.provider.entity.JSONRootElementProvider$General
+1797:             1             40  com.sun.jersey.json.impl.provider.entity.JSONRootElementProvider$Wadl
+1798:             1             40  com.sun.jersey.server.impl.wadl.WadlApplicationContextImpl
+1799:             1             40  com.sun.jersey.server.impl.wadl.WadlResource
+1800:             1             40  com.sun.jersey.spi.container.servlet.ServletContainer$InternalWebComponent
+1801:             1             40  com.sun.jmx.interceptor.DefaultMBeanServerInterceptor
+1802:             1             40  com.sun.jmx.mbeanserver.JmxMBeanServer
+1803:             1             40  com.sun.jmx.mbeanserver.MBeanServerDelegateImpl
+1804:             1             40  com.sun.org.apache.xml.internal.serializer.CharInfo
+1805:             1             40  com.sun.security.auth.module.UnixSystem
+1806:             1             40  java.beans.WeakIdentityMap$Entry
+1807:             1             40  java.io.PrintWriter
+1808:             1             40  java.time.format.DateTimeFormatterBuilder
+1809:             1             40  java.time.zone.ZoneRules
+1810:             1             40  java.util.HashMap$EntryIterator
+1811:             1             40  java.util.ResourceBundle$1
+1812:             1             40  javax.crypto.CryptoAllPermission
+1813:             1             40  jdk.xml.internal.XMLSecurityManager
+1814:             1             40  org.apache.avro.generic.GenericData
+1815:             1             40  org.apache.commons.configuration2.io.FileLocator
+1816:             1             40  org.apache.hadoop.hdfs.protocol.proto.AclProtos$FsPermissionProto
+1817:             1             40  org.apache.hadoop.hdfs.protocol.proto.AclProtos$GetAclStatusRequestProto
+1818:             1             40  org.apache.hadoop.hdfs.protocol.proto.AclProtos$ModifyAclEntriesRequestProto
+1819:             1             40  org.apache.hadoop.hdfs.protocol.proto.AclProtos$RemoveAclEntriesRequestProto
+1820:             1             40  org.apache.hadoop.hdfs.protocol.proto.AclProtos$RemoveAclRequestProto
+1821:             1             40  org.apache.hadoop.hdfs.protocol.proto.AclProtos$RemoveDefaultAclRequestProto
+1822:             1             40  org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto
+1823:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddBlockResponseProto
+1824:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddCacheDirectiveRequestProto
+1825:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddCachePoolRequestProto
+1826:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AllowSnapshotRequestProto
+1827:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CheckAccessRequestProto
+1828:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ConcatRequestProto
+1829:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateResponseProto
+1830:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateSnapshotRequestProto
+1831:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DeleteRequestProto
+1832:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DeleteSnapshotRequestProto
+1833:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DisallowSnapshotRequestProto
+1834:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetBatchedListingRequestProto
+1835:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetBlockLocationsResponseProto
+1836:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetContentSummaryRequestProto
+1837:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetDatanodeReportRequestProto
+1838:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetDatanodeStorageReportRequestProto
+1839:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetEditsFromTxidRequestProto
+1840:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetEnclosingRootRequestProto
+1841:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFileInfoRequestProto
+1842:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFileInfoResponseProto
+1843:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFileLinkInfoRequestProto
+1844:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetLinkTargetRequestProto
+1845:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetListingRequestProto
+1846:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetLocatedFileInfoRequestProto
+1847:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetPreferredBlockSizeRequestProto
+1848:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetQuotaUsageRequestProto
+1849:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetServerDefaultsResponseProto
+1850:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshotListingRequestProto
+1851:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetStoragePolicyRequestProto
+1852:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$IsFileClosedRequestProto
+1853:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListCachePoolsRequestProto
+1854:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListCorruptFileBlocksRequestProto
+1855:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$MetaSaveRequestProto
+1856:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ModifyCacheDirectiveRequestProto
+1857:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ModifyCachePoolRequestProto
+1858:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RecoverLeaseRequestProto
+1859:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RemoveCacheDirectiveRequestProto
+1860:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RemoveCachePoolRequestProto
+1861:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$Rename2RequestProto
+1862:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RenameRequestProto
+1863:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RenewLeaseRequestProto
+1864:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RestoreFailedStorageRequestProto
+1865:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RollingUpgradeRequestProto
+1866:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SatisfyStoragePolicyRequestProto
+1867:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetBalancerBandwidthRequestProto
+1868:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetPermissionRequestProto
+1869:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetReplicationRequestProto
+1870:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetSafeModeRequestProto
+1871:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetStoragePolicyRequestProto
+1872:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UnsetStoragePolicyRequestProto
+1873:             1             40  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UpdateBlockForPipelineRequestProto
+1874:             1             40  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$CachingStrategyProto
+1875:             1             40  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ChecksumProto
+1876:             1             40  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto
+1877:             1             40  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientReadStatusProto
+1878:             1             40  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$CreateEncryptionZoneRequestProto
+1879:             1             40  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$GetEZForPathRequestProto
+1880:             1             40  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ListEncryptionZonesRequestProto
+1881:             1             40  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ListReencryptionStatusRequestProto
+1882:             1             40  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptEncryptionZoneRequestProto
+1883:             1             40  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$DisableErasureCodingPolicyRequestProto
+1884:             1             40  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$EnableErasureCodingPolicyRequestProto
+1885:             1             40  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetErasureCodingPolicyRequestProto
+1886:             1             40  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$RemoveErasureCodingPolicyRequestProto
+1887:             1             40  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$SetErasureCodingPolicyRequestProto
+1888:             1             40  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$UnsetErasureCodingPolicyRequestProto
+1889:             1             40  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$GetXAttrsRequestProto
+1890:             1             40  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$ListXAttrsRequestProto
+1891:             1             40  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$RemoveXAttrRequestProto
+1892:             1             40  org.apache.hadoop.ipc.protobuf.IpcConnectionContextProtos$IpcConnectionContextProto
+1893:             1             40  org.apache.hadoop.ipc.protobuf.IpcConnectionContextProtos$UserInformationProto
+1894:             1             40  org.apache.hadoop.mapreduce.v2.proto.MRProtos$JobIdProto
+1895:             1             40  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskAttemptIdProto
+1896:             1             40  org.apache.hadoop.metrics2.impl.MetricsSystemImpl$4
+1897:             1             40  org.apache.hadoop.metrics2.lib.DefaultMetricsSystem
+1898:             1             40  org.apache.hadoop.security.UserGroupInformation$LoginParams
+1899:             1             40  org.apache.hadoop.security.UserGroupInformation$UgiMetrics
+1900:             1             40  org.apache.hadoop.security.proto.SecurityProtos$CancelDelegationTokenRequestProto
+1901:             1             40  org.apache.hadoop.security.proto.SecurityProtos$GetDelegationTokenRequestProto
+1902:             1             40  org.apache.hadoop.security.proto.SecurityProtos$RenewDelegationTokenRequestProto
+1903:             1             40  org.apache.hadoop.yarn.api.records.impl.pb.ResourceRequestPBImpl
+1904:             1             40  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationACLMapProto
+1905:             1             40  org.apache.hadoop.yarn.proto.YarnProtos$ExecutionTypeRequestProto
+1906:             1             40  org.apache.hadoop.yarn.proto.YarnProtos$ExecutionTypeRequestProto$Builder
+1907:             1             40  org.apache.hadoop.yarn.proto.YarnProtos$PriorityProto
+1908:             1             40  org.apache.hadoop.yarn.proto.YarnSecurityTokenProtos$AMRMTokenIdentifierProto
+1909:             1             40  org.apache.hadoop.yarn.server.webproxy.amfilter.AmIpFilter
+1910:             1             40  org.apache.log4j.helpers.PatternParser$CategoryPatternConverter
+1911:             1             40  org.apache.log4j.helpers.PatternParser$DatePatternConverter
+1912:             1             40  org.apache.log4j.spi.RootLogger
+1913:             1             40  org.eclipse.jetty.jndi.local.localContextRoot$NamingRoot
+1914:             1             40  org.eclipse.jetty.server.Slf4jRequestLogWriter
+1915:             1             40  org.eclipse.jetty.servlet.ServletContextHandler$Context
+1916:             1             40  org.eclipse.jetty.util.DateCache
+1917:             1             40  org.eclipse.jetty.webapp.StandardDescriptorProcessor
+1918:             1             40  org.eclipse.jetty.webapp.WebAppContext$Context
+1919:             1             40  sun.management.DiagnosticCommandImpl
+1920:             1             40  sun.management.OperatingSystemImpl$ProcessCpuTicks
+1921:             1             40  sun.management.OperatingSystemImpl$SystemCpuTicks
+1922:             1             40  sun.misc.URLClassPath$2
+1923:             1             40  sun.nio.cs.StandardCharsets$Aliases
+1924:             1             40  sun.nio.cs.StandardCharsets$Cache
+1925:             1             40  sun.nio.cs.StandardCharsets$Classes
+1926:             1             40  sun.nio.cs.ext.ExtendedCharsets
+1927:             1             40  sun.reflect.UnsafeQualifiedStaticLongFieldAccessorImpl
+1928:             1             40  sun.util.logging.resources.logging
+1929:             1             32  [Lcom.fasterxml.jackson.core.Base64Variant$PaddingReadBehaviour;
+1930:             1             32  [Lcom.fasterxml.jackson.core.JsonFactory$Feature;
+1931:             1             32  [Lcom.fasterxml.jackson.core.StreamReadCapability;
+1932:             2             32  [Lcom.fasterxml.jackson.databind.deser.Deserializers;
+1933:             1             32  [Lcom.google.common.base.AbstractIterator$State;
+1934:             1             32  [Lcom.google.common.cache.LocalCache$Strength;
+1935:             1             32  [Lcom.google.inject.Stage;
+1936:             1             32  [Lcom.google.inject.internal.InjectorImpl$JitLimitation;
+1937:             1             32  [Lcom.google.inject.internal.InternalFlags$IncludeStackTraceOption;
+1938:             1             32  [Lcom.google.inject.internal.InternalFlags$NullableProvidesOption;
+1939:             1             32  [Lcom.google.inject.servlet.UriPatternType$ServletStyleUriPatternMatcher$Kind;
+1940:             1             32  [Lcom.sun.beans.util.Cache$Kind;
+1941:             1             32  [Lcom.sun.jersey.api.json.JSONConfiguration$Notation;
+1942:             1             32  [Lcom.sun.jersey.api.json.JSONJAXBContext$JSONNotation;
+1943:             2             32  [Lcom.sun.jersey.server.impl.inject.AbstractHttpContextInjectable;
+1944:             1             32  [Lcom.sun.org.apache.xerces.internal.utils.XMLSecurityManager$NameMap;
+1945:             1             32  [Lcom.sun.xml.bind.v2.model.core.ID;
+1946:             1             32  [Lcom.sun.xml.bind.v2.model.core.WildcardMode;
+1947:             2             32  [Ljava.lang.Enum;
+1948:             1             32  [Ljava.lang.OutOfMemoryError;
+1949:             1             32  [Ljava.lang.ThreadGroup;
+1950:             2             32  [Ljava.lang.Throwable;
+1951:             1             32  [Ljava.lang.UNIXProcess$Platform;
+1952:             1             32  [Ljava.lang.management.MemoryManagerMXBean;
+1953:             1             32  [Ljava.time.format.DateTimeFormatterBuilder$SettingsParser;
+1954:             1             32  [Ljava.time.format.ResolverStyle;
+1955:             1             32  [Ljava.time.temporal.IsoFields$Field;
+1956:             1             32  [Ljava.util.stream.StreamShape;
+1957:             1             32  [Ljdk.xml.internal.JdkXmlFeatures$XmlFeature;
+1958:             1             32  [Ljdk.xml.internal.XMLSecurityManager$NameMap;
+1959:             1             32  [Lorg.apache.avro.Schema$Field$Order;
+1960:             1             32  [Lorg.apache.hadoop.crypto.CipherSuite;
+1961:             1             32  [Lorg.apache.hadoop.fs.viewfs.ViewFileSystem$RenameStrategy;
+1962:             1             32  [Lorg.apache.hadoop.hdfs.DataStreamer$ErrorType;
+1963:             1             32  [Lorg.apache.hadoop.hdfs.inotify.Event$CreateEvent$INodeType;
+1964:             1             32  [Lorg.apache.hadoop.hdfs.protocol.HdfsConstants$RollingUpgradeAction;
+1965:             1             32  [Lorg.apache.hadoop.hdfs.protocol.HdfsConstants$SafeModeAction;
+1966:             1             32  [Lorg.apache.hadoop.hdfs.protocol.ZoneReencryptionStatus$State;
+1967:             1             32  [Lorg.apache.hadoop.hdfs.protocol.datatransfer.PipelineAck$StatusFormat;
+1968:             1             32  [Lorg.apache.hadoop.hdfs.protocol.datatransfer.ReplaceDatanodeOnFailure$Policy;
+1969:             1             32  [Lorg.apache.hadoop.hdfs.server.protocol.DatanodeStorage$State;
+1970:             1             32  [Lorg.apache.hadoop.http.HttpServer2$XFrameOption;
+1971:             1             32  [Lorg.apache.hadoop.ipc.RPC$RpcKind;
+1972:             1             32  [Lorg.apache.hadoop.mapreduce.v2.api.records.Locality;
+1973:             1             32  [Lorg.apache.hadoop.mapreduce.v2.app.commit.CommitterEventType;
+1974:             1             32  [Lorg.apache.hadoop.mapreduce.v2.app.rm.ContainerAllocator$EventType;
+1975:             1             32  [Lorg.apache.hadoop.mapreduce.v2.app.speculate.Speculator$EventType;
+1976:             1             32  [Lorg.apache.hadoop.service.Service$STATE;
+1977:             1             32  [Lorg.apache.hadoop.thirdparty.com.google.common.base.AbstractIterator$State;
+1978:             1             32  [Lorg.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Strength;
+1979:             1             32  [Lorg.apache.hadoop.thirdparty.com.google.common.collect.ImmutableMapEntry;
+1980:             1             32  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$DescriptorPool$SearchFilter;
+1981:             1             32  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$FileDescriptor$Syntax;
+1982:             1             32  [Lorg.eclipse.jetty.http.CookieCompliance;
+1983:             1             32  [Lorg.eclipse.jetty.http.HttpMethod$Type;
+1984:             1             32  [Lorg.eclipse.jetty.http.HttpScheme;
+1985:             1             32  [Lorg.eclipse.jetty.http.HttpVersion;
+1986:             1             32  [Lorg.eclipse.jetty.server.handler.ContextHandler$ContextStatus;
+1987:             2             32  [Lorg.eclipse.jetty.servlet.ListenerHolder;
+1988:             1             32  [Lorg.eclipse.jetty.servlet.Source$Origin;
+1989:             1             32  [Lorg.eclipse.jetty.util.component.ContainerLifeCycle$Managed;
+1990:             1             32  [Lorg.eclipse.jetty.util.thread.Invocable$InvocationType;
+1991:             1             32  [Lorg.eclipse.jetty.util.thread.strategy.EatWhatYouKill$Mode;
+1992:             1             32  [Lorg.eclipse.jetty.util.thread.strategy.EatWhatYouKill$State;
+1993:             1             32  [Lsun.misc.ObjectInputFilter$Status;
+1994:             1             32  [Lsun.security.provider.NativePRNG$Variant;
+1995:             1             32  com.ctc.wstx.stax.WstxInputFactory
+1996:             1             32  com.fasterxml.jackson.annotation.JsonInclude$Value
+1997:             1             32  com.fasterxml.jackson.core.sym.CharsToNameCanonicalizer$TableInfo
+1998:             1             32  com.fasterxml.jackson.databind.cfg.CoercionConfigs
+1999:             1             32  com.fasterxml.jackson.databind.cfg.DeserializerFactoryConfig
+2000:             1             32  com.fasterxml.jackson.databind.introspect.DefaultAccessorNamingStrategy$Provider
+2001:             1             32  com.fasterxml.jackson.databind.introspect.VisibilityChecker$Std
+2002:             2             32  com.fasterxml.jackson.databind.node.JsonNodeFactory
+2003:             2             32  com.fasterxml.jackson.databind.ser.impl.PropertySerializerMap$Empty
+2004:             1             32  com.fasterxml.jackson.databind.ser.std.CalendarSerializer
+2005:             1             32  com.fasterxml.jackson.databind.ser.std.DateSerializer
+2006:             1             32  com.fasterxml.jackson.databind.ser.std.NumberSerializers$FloatSerializer
+2007:             1             32  com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntLikeSerializer
+2008:             1             32  com.fasterxml.jackson.databind.ser.std.NumberSerializers$ShortSerializer
+2009:             1             32  com.fasterxml.jackson.databind.type.TypeFactory
+2010:             2             32  com.google.common.base.Joiner
+2011:             1             32  com.google.common.base.Splitter
+2012:             2             32  com.google.common.collect.ComparisonChain$InactiveComparisonChain
+2013:             1             32  com.google.common.collect.Iterators$ArrayItr
+2014:             2             32  com.google.inject.internal.Annotations$AnnotationChecker$1
+2015:             1             32  com.google.inject.internal.BoundProviderFactory
+2016:             2             32  com.google.inject.internal.ConstantFactory
+2017:             2             32  com.google.inject.internal.FailableCache$1
+2018:             1             32  com.google.inject.internal.cglib.core.$AbstractClassGenerator$ClassLoaderData
+2019:             2             32  com.google.inject.internal.cglib.core.$AbstractClassGenerator$Source
+2020:             1             32  com.google.inject.internal.cglib.core.$ClassNameReader$EarlyExitException
+2021:             1             32  com.google.inject.servlet.FilterDefinition
+2022:             2             32  com.google.inject.servlet.GuiceFilter
+2023:             1             32  com.google.inject.servlet.ManagedFilterPipeline
+2024:             2             32  com.sun.beans.WeakCache
+2025:             1             32  com.sun.beans.finder.BeanInfoFinder
+2026:             1             32  com.sun.jersey.core.header.AcceptableMediaType
+2027:             1             32  com.sun.jersey.core.spi.component.ProviderServices
+2028:             2             32  com.sun.jersey.core.spi.component.ioc.IoCProviderFactory$ManagedSingleton
+2029:             2             32  com.sun.jersey.core.spi.factory.ContextResolverFactory$ContextResolverAdapter
+2030:             1             32  com.sun.jersey.server.impl.component.IoCResourceFactory
+2031:             1             32  com.sun.jersey.server.impl.container.filter.FilterFactory
+2032:             1             32  com.sun.jersey.server.impl.container.servlet.JSPTemplateProcessor
+2033:             2             32  com.sun.jersey.server.impl.model.parameter.HttpContextInjectableProvider$UriInfoInjectable
+2034:             1             32  com.sun.jersey.server.impl.resource.SingletonFactory$Singleton
+2035:             2             32  com.sun.jersey.server.impl.uri.rules.CombiningMatchingPatterns
+2036:             2             32  com.sun.jersey.server.impl.uri.rules.SequentialMatchingPatterns
+2037:             1             32  com.sun.jersey.server.impl.wadl.WadlFactory
+2038:             1             32  com.sun.jmx.mbeanserver.Repository
+2039:             1             32  com.sun.org.apache.xerces.internal.impl.XMLEntityScanner$1
+2040:             2             32  com.sun.org.apache.xerces.internal.impl.dv.dtd.ENTITYDatatypeValidator
+2041:             1             32  com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl
+2042:             2             32  com.sun.org.apache.xerces.internal.jaxp.datatype.DatatypeFactoryImpl
+2043:             1             32  com.sun.org.apache.xml.internal.utils.XMLReaderManager
+2044:             2             32  com.sun.proxy.$Proxy19
+2045:             2             32  com.sun.proxy.$Proxy24
+2046:             2             32  com.sun.proxy.$Proxy32
+2047:             2             32  com.sun.proxy.$Proxy34
+2048:             2             32  com.sun.proxy.$Proxy55
+2049:             2             32  com.sun.proxy.$Proxy7
+2050:             2             32  com.sun.security.sasl.digest.FactoryImpl
+2051:             2             32  com.sun.security.sasl.gsskerb.FactoryImpl
+2052:             2             32  com.sun.security.sasl.ntlm.FactoryImpl
+2053:             1             32  com.sun.xml.bind.v2.model.impl.RegistryInfoImpl
+2054:             1             32  java.beans.ThreadGroupContext
+2055:             1             32  java.beans.ThreadGroupContext$1
+2056:             1             32  java.io.FileNotFoundException
+2057:             1             32  java.io.UnixFileSystem
+2058:             1             32  java.lang.ArithmeticException
+2059:             2             32  java.lang.Boolean
+2060:             2             32  java.lang.InheritableThreadLocal
+2061:             1             32  java.lang.NullPointerException
+2062:             2             32  java.lang.Shutdown$Lock
+2063:             1             32  java.lang.StringCoding$StringDecoder
+2064:             1             32  java.lang.reflect.WeakCache
+2065:             1             32  java.lang.reflect.WeakCache$CacheKey
+2066:             1             32  java.net.InetAddress$CachedLocalHost
+2067:             2             32  java.nio.ByteOrder
+2068:             2             32  java.nio.file.attribute.PosixFilePermissions$1
+2069:             1             32  java.security.MessageDigest$Delegate
+2070:             1             32  java.text.DontCareFieldPosition
+2071:             1             32  java.time.format.DateTimeFormatterBuilder$FractionPrinterParser
+2072:             1             32  java.util.ArrayList$Itr
+2073:             2             32  java.util.Comparator$$Lambda$110/265052195
+2074:             1             32  java.util.JumboEnumSet
+2075:             2             32  java.util.WeakHashMap$KeySet
+2076:             2             32  java.util.concurrent.CopyOnWriteArraySet
+2077:             1             32  java.util.concurrent.CountDownLatch$Sync
+2078:             1             32  java.util.concurrent.Semaphore$NonfairSync
+2079:             1             32  java.util.concurrent.SynchronousQueue$TransferStack$SNode
+2080:             1             32  java.util.concurrent.ThreadLocalRandom
+2081:             1             32  java.util.logging.LogManager$SystemLoggerContext
+2082:             1             32  java.util.regex.Pattern$Behind
+2083:             2             32  java.util.regex.Pattern$LastMatch
+2084:             1             32  javax.naming.Binding
+2085:             1             32  javax.naming.Reference
+2086:             1             32  javax.security.auth.SubjectDomainCombiner
+2087:             1             32  org.apache.avro.io.BufferedBinaryEncoder
+2088:             2             32  org.apache.commons.collections4.map.UnmodifiableMap
+2089:             2             32  org.apache.commons.configuration2.ConfigurationLookup
+2090:             1             32  org.apache.commons.configuration2.convert.DefaultConversionHandler$1
+2091:             2             32  org.apache.commons.configuration2.event.EventListenerList
+2092:             2             32  org.apache.commons.logging.impl.Slf4jLogFactory$Slf4jLocationAwareLog
+2093:             1             32  org.apache.commons.logging.impl.WeakHashtable$WeakKey
+2094:             2             32  org.apache.commons.text.matcher.AbstractStringMatcher$CharSetMatcher
+2095:             2             32  org.apache.commons.text.translate.UnicodeUnpairedSurrogateRemover
+2096:             1             32  org.apache.hadoop.fs.FSDataOutputStream$PositionCache
+2097:             1             32  org.apache.hadoop.fs.FileSystem$Cache
+2098:             1             32  org.apache.hadoop.fs.FileSystem$Cache$Key
+2099:             1             32  org.apache.hadoop.hdfs.PeerCache
+2100:             1             32  org.apache.hadoop.hdfs.client.HdfsDataOutputStream
+2101:             1             32  org.apache.hadoop.hdfs.protocol.FsPermissionExtension
+2102:             1             32  org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferClient
+2103:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CompleteResponseProto
+2104:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetCurrentEditLogTxidRequestProto
+2105:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSlowDatanodeReportRequestProto
+2106:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshottableDirListingRequestProto
+2107:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$HAServiceStateRequestProto
+2108:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$MsyncRequestProto
+2109:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ReportBadBlocksRequestProto
+2110:             1             32  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RollEditsRequestProto
+2111:             1             32  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$AddErasureCodingPoliciesRequestProto
+2112:             1             32  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetECTopologyResultForPoliciesRequestProto
+2113:             1             32  org.apache.hadoop.io.Text$Comparator
+2114:             1             32  org.apache.hadoop.io.retry.RetryPolicies$RetryUpToMaximumCountWithFixedSleep
+2115:             2             32  org.apache.hadoop.ipc.Client$Connection$RpcRequestSender
+2116:             2             32  org.apache.hadoop.ipc.ClientCache
+2117:             2             32  org.apache.hadoop.ipc.DefaultRpcScheduler
+2118:             2             32  org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker
+2119:             2             32  org.apache.hadoop.ipc.ProtocolMetaInfoServerSideTranslatorPB
+2120:             2             32  org.apache.hadoop.ipc.protobuf.ProtocolInfoProtos$ProtocolInfoService$2
+2121:             1             32  org.apache.hadoop.mapreduce.jobhistory.EventWriter
+2122:             1             32  org.apache.hadoop.mapreduce.jobhistory.JobHistoryEvent
+2123:             1             32  org.apache.hadoop.mapreduce.task.JobContextImpl
+2124:             1             32  org.apache.hadoop.mapreduce.v2.api.records.impl.pb.AMInfoPBImpl
+2125:             1             32  org.apache.hadoop.mapreduce.v2.api.records.impl.pb.JobIdPBImpl
+2126:             1             32  org.apache.hadoop.mapreduce.v2.app.commit.CommitterJobSetupEvent
+2127:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$JobAbortCompletedTransition
+2128:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$ExitFinishingOnContainerCleanedupTransition
+2129:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$ExitFinishingOnContainerCompletedTransition
+2130:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$FailedTransition
+2131:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$KilledAfterSuccessTransition
+2132:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$RequestContainerTransition
+2133:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$StatusUpdater
+2134:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$TaskCleanupTransition
+2135:             2             32  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$AttemptFailedTransition
+2136:             1             32  org.apache.hadoop.mapreduce.v2.app.rm.RMContainerAllocator$AssignedRequests
+2137:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AMAttemptInfo$JaxbAccessorF_containerId
+2138:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AMAttemptInfo$JaxbAccessorF_logsLink
+2139:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AMAttemptInfo$JaxbAccessorF_nodeHttpAddress
+2140:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AMAttemptInfo$JaxbAccessorF_nodeId
+2141:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AppInfo$JaxbAccessorF_appId
+2142:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AppInfo$JaxbAccessorF_name
+2143:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AppInfo$JaxbAccessorF_user
+2144:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ConfEntryInfo$JaxbAccessorF_name
+2145:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ConfEntryInfo$JaxbAccessorF_value
+2146:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ConfInfo$JaxbAccessorF_path
+2147:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.CounterGroupInfo$JaxbAccessorF_counterGroupName
+2148:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.CounterInfo$JaxbAccessorF_name
+2149:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobCounterInfo$JaxbAccessorF_id
+2150:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_diagnostics
+2151:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_id
+2152:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_name
+2153:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_queue
+2154:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_state
+2155:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_user
+2156:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobTaskAttemptCounterInfo$JaxbAccessorF_id
+2157:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobTaskCounterInfo$JaxbAccessorF_id
+2158:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_assignedContainerId
+2159:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_diagnostics
+2160:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_id
+2161:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_nodeHttpAddress
+2162:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_rack
+2163:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_state
+2164:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_status
+2165:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_type
+2166:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskCounterGroupInfo$JaxbAccessorF_counterGroupName
+2167:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskCounterInfo$JaxbAccessorF_name
+2168:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_id
+2169:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_state
+2170:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_status
+2171:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_successfulAttempt
+2172:             2             32  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_type
+2173:             2             32  org.apache.hadoop.metrics2.lib.UniqueNames
+2174:             1             32  org.apache.hadoop.net.SocketIOWithTimeout$SelectorPool$SelectorInfo
+2175:             2             32  org.apache.hadoop.net.SocketInputStream
+2176:             2             32  org.apache.hadoop.net.SocketOutputStream
+2177:             2             32  org.apache.hadoop.net.StandardSocketFactory
+2178:             2             32  org.apache.hadoop.security.Groups$TimerToTickerAdapter
+2179:             1             32  org.apache.hadoop.security.authentication.util.RandomSignerSecretProvider
+2180:             2             32  org.apache.hadoop.thirdparty.com.google.common.collect.Interners$InternerImpl
+2181:             1             32  org.apache.hadoop.thirdparty.com.google.common.collect.Iterators$ArrayItr
+2182:             1             32  org.apache.hadoop.thirdparty.com.google.common.collect.RegularImmutableSet
+2183:             1             32  org.apache.hadoop.thirdparty.protobuf.BooleanArrayList
+2184:             1             32  org.apache.hadoop.thirdparty.protobuf.ExtensionRegistry
+2185:             1             32  org.apache.hadoop.thirdparty.protobuf.IntArrayList
+2186:             1             32  org.apache.hadoop.thirdparty.protobuf.TextFormat$Parser
+2187:             1             32  org.apache.hadoop.thirdparty.protobuf.WireFormat$FieldType$1
+2188:             1             32  org.apache.hadoop.thirdparty.protobuf.WireFormat$FieldType$2
+2189:             1             32  org.apache.hadoop.thirdparty.protobuf.WireFormat$FieldType$3
+2190:             1             32  org.apache.hadoop.thirdparty.protobuf.WireFormat$FieldType$4
+2191:             1             32  org.apache.hadoop.util.DataChecksum
+2192:             1             32  org.apache.hadoop.yarn.client.api.impl.ContainerManagementProtocolProxy
+2193:             1             32  org.apache.hadoop.yarn.webapp.Dispatcher
+2194:             1             32  org.apache.log4j.PatternLayout
+2195:             1             32  org.apache.log4j.helpers.QuietWriter
+2196:             1             32  org.eclipse.jetty.http.HttpField
+2197:             2             32  org.eclipse.jetty.http.MimeTypes
+2198:             2             32  org.eclipse.jetty.jndi.java.javaNameParser
+2199:             1             32  org.eclipse.jetty.server.ShutdownMonitor
+2200:             2             32  org.eclipse.jetty.server.session.SessionHandler$CookieConfig
+2201:             2             32  org.eclipse.jetty.util.AttributesMap
+2202:             2             32  org.eclipse.jetty.util.DecoratedObjectFactory
+2203:             2             32  org.eclipse.jetty.util.DeprecationWarning
+2204:             1             32  org.eclipse.jetty.util.JavaVersion
+2205:             1             32  org.eclipse.jetty.util.resource.PathResource
+2206:             2             32  org.eclipse.jetty.util.thread.Locker$Lock
+2207:             1             32  org.eclipse.jetty.util.thread.ThreadPoolBudget
+2208:             1             32  sun.management.OperatingSystemImpl
+2209:             2             32  sun.misc.ObjectInputFilter$Config$Global$$Lambda$126/1380085944
+2210:             2             32  sun.misc.ObjectInputFilter$Config$Global$$Lambda$127/1254850252
+2211:             2             32  sun.nio.ch.SocketDispatcher
+2212:             1             32  sun.nio.cs.StandardCharsets
+2213:             2             32  sun.nio.fs.LinuxFileSystemProvider
+2214:             1             32  sun.security.provider.SecureRandom
+2215:             1             24  [Lcom.fasterxml.jackson.core.StreamWriteCapability;
+2216:             1             24  [Lcom.fasterxml.jackson.databind.deser.KeyDeserializers;
+2217:             1             24  [Lcom.google.common.cache.CacheBuilder$NullListener;
+2218:             1             24  [Lcom.google.common.cache.CacheBuilder$OneWeigher;
+2219:             1             24  [Lcom.google.inject.Key$NullAnnotationStrategy;
+2220:             1             24  [Lcom.google.inject.internal.BytecodeGen$Visibility;
+2221:             1             24  [Lcom.google.inject.internal.InternalFlags$CustomClassLoadingOption;
+2222:             1             24  [Lcom.google.inject.internal.InternalProviderInstanceBindingImpl$InitializationTiming;
+2223:             1             24  [Lcom.google.inject.servlet.FilterDefinition;
+2224:             1             24  [Lcom.google.inject.servlet.UriPatternType;
+2225:             1             24  [Lcom.sun.org.apache.xalan.internal.utils.XMLSecurityPropertyManager$Property;
+2226:             1             24  [Lcom.sun.org.apache.xerces.internal.utils.XMLSecurityPropertyManager$Property;
+2227:             1             24  [Ljava.io.File$PathStatus;
+2228:             1             24  [Ljava.net.InetSocketAddress;
+2229:             1             24  [Ljava.net.StandardProtocolFamily;
+2230:             1             24  [Ljava.time.ZoneOffset;
+2231:             1             24  [Ljava.time.temporal.IsoFields$Unit;
+2232:             1             24  [Ljava.util.Comparators$NaturalOrderComparator;
+2233:             1             24  [Ljava.util.Locale$Category;
+2234:             1             24  [Ljavax.security.auth.login.LoginContext$ModuleInfo;
+2235:             1             24  [Ljavax.xml.bind.annotation.XmlAccessOrder;
+2236:             1             24  [Ljdk.xml.internal.XMLSecurityManager$Processor;
+2237:             1             24  [Lorg.apache.avro.util.springframework.ConcurrentReferenceHashMap$ReferenceType;
+2238:             1             24  [Lorg.apache.commons.codec.CodecPolicy;
+2239:             1             24  [Lorg.apache.commons.configuration2.sync.LockMode;
+2240:             1             24  [Lorg.apache.commons.configuration2.sync.NoOpSynchronizer;
+2241:             1             24  [Lorg.apache.commons.lang3.Range$ComparableComparator;
+2242:             1             24  [Lorg.apache.hadoop.fs.GlobalStorageStatistics;
+2243:             1             24  [Lorg.apache.hadoop.hdfs.protocol.BlockChecksumType;
+2244:             1             24  [Lorg.apache.hadoop.hdfs.protocol.BlockType;
+2245:             1             24  [Lorg.apache.hadoop.hdfs.protocol.HdfsConstants$ReencryptAction;
+2246:             1             24  [Lorg.apache.hadoop.hdfs.shortcircuit.ShortCircuitCache;
+2247:             1             24  [Lorg.apache.hadoop.ipc.Server$AuthProtocol;
+2248:             1             24  [Lorg.apache.hadoop.mapreduce.jobhistory.EventWriter$WriteMode;
+2249:             1             24  [Lorg.apache.hadoop.mapreduce.v2.api.records.Avataar;
+2250:             1             24  [Lorg.apache.hadoop.metrics2.lib.DefaultMetricsFactory;
+2251:             1             24  [Lorg.apache.hadoop.metrics2.lib.DefaultMetricsSystem;
+2252:             1             24  [Lorg.apache.hadoop.metrics2.lib.Interns$Info;
+2253:             1             24  [Lorg.apache.hadoop.metrics2.lib.Interns$Tags;
+2254:             1             24  [Lorg.apache.hadoop.metrics2.source.JvmMetrics$Singleton;
+2255:             1             24  [Lorg.apache.hadoop.thirdparty.com.google.common.cache.CacheBuilder$NullListener;
+2256:             1             24  [Lorg.apache.hadoop.thirdparty.com.google.common.cache.CacheBuilder$OneWeigher;
+2257:             1             24  [Lorg.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$Strength;
+2258:             1             24  [Lorg.apache.hadoop.thirdparty.protobuf.TextFormat$Parser$SingularOverwritePolicy;
+2259:             1             24  [Lorg.eclipse.jetty.http.HttpFieldPreEncoder;
+2260:             1             24  [Lorg.eclipse.jetty.server.MultiPartFormDataCompliance;
+2261:             1             24  [Lorg.eclipse.jetty.server.handler.ContextHandler;
+2262:             1             24  [Lorg.eclipse.jetty.server.handler.ContextHandlerCollection$Branch;
+2263:             1             24  [Lsun.launcher.LauncherHelper;
+2264:             1             24  com.fasterxml.jackson.annotation.JsonFormat$Features
+2265:             1             24  com.fasterxml.jackson.annotation.JsonIgnoreProperties$Value
+2266:             1             24  com.fasterxml.jackson.annotation.JsonSetter$Value
+2267:             1             24  com.fasterxml.jackson.core.util.DefaultIndenter
+2268:             1             24  com.fasterxml.jackson.core.util.Separators
+2269:             1             24  com.fasterxml.jackson.databind.cfg.ContextAttributes$Impl
+2270:             1             24  com.fasterxml.jackson.databind.cfg.MutableCoercionConfig
+2271:             1             24  com.fasterxml.jackson.databind.cfg.SerializerFactoryConfig
+2272:             1             24  com.fasterxml.jackson.databind.deser.DeserializerCache
+2273:             1             24  com.fasterxml.jackson.databind.deser.std.JsonNodeDeserializer
+2274:             1             24  com.fasterxml.jackson.databind.introspect.AnnotatedClass$Creators
+2275:             1             24  com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector
+2276:             1             24  com.fasterxml.jackson.databind.introspect.SimpleMixInResolver
+2277:             1             24  com.fasterxml.jackson.databind.ser.SerializerCache
+2278:             1             24  com.fasterxml.jackson.databind.ser.impl.FailingSerializer
+2279:             1             24  com.fasterxml.jackson.databind.ser.impl.ReadOnlyClassToSerializerMap
+2280:             1             24  com.fasterxml.jackson.databind.ser.std.UUIDSerializer
+2281:             1             24  com.google.common.base.Joiner$MapJoiner
+2282:             1             24  com.google.common.cache.CacheBuilder$NullListener
+2283:             1             24  com.google.common.cache.CacheBuilder$OneWeigher
+2284:             1             24  com.google.common.cache.LocalCache$EntryFactory$1
+2285:             1             24  com.google.common.cache.LocalCache$EntryFactory$2
+2286:             1             24  com.google.common.cache.LocalCache$EntryFactory$3
+2287:             1             24  com.google.common.cache.LocalCache$EntryFactory$4
+2288:             1             24  com.google.common.cache.LocalCache$EntryFactory$5
+2289:             1             24  com.google.common.cache.LocalCache$EntryFactory$6
+2290:             1             24  com.google.common.cache.LocalCache$EntryFactory$7
+2291:             1             24  com.google.common.cache.LocalCache$EntryFactory$8
+2292:             1             24  com.google.common.cache.LocalCache$Strength$1
+2293:             1             24  com.google.common.cache.LocalCache$Strength$2
+2294:             1             24  com.google.common.cache.LocalCache$Strength$3
+2295:             1             24  com.google.common.util.concurrent.AbstractFuture$Listener
+2296:             1             24  com.google.common.util.concurrent.AbstractFuture$Waiter
+2297:             1             24  com.google.inject.Key$NullAnnotationStrategy
+2298:             1             24  com.google.inject.internal.BytecodeGen$Visibility$1
+2299:             1             24  com.google.inject.internal.BytecodeGen$Visibility$2
+2300:             1             24  com.google.inject.internal.ConstructorInjectorStore
+2301:             1             24  com.google.inject.internal.ConstructorInjectorStore$1
+2302:             1             24  com.google.inject.internal.InjectorImpl$InjectorOptions
+2303:             1             24  com.google.inject.internal.MembersInjectorStore
+2304:             1             24  com.google.inject.internal.MembersInjectorStore$1
+2305:             1             24  com.google.inject.internal.ProvisionListenerCallbackStore
+2306:             1             24  com.google.inject.internal.ProvisionListenerStackCallback
+2307:             1             24  com.google.inject.internal.WeakKeySet
+2308:             1             24  com.google.inject.internal.cglib.core.$EmitUtils$ArrayDelimiters
+2309:             1             24  com.google.inject.internal.cglib.core.$MethodWrapper$MethodWrapperKey$$$KeyFactoryByCGLIB$$e23ecb5d
+2310:             1             24  com.google.inject.internal.cglib.core.internal.$LoadingCache
+2311:             1             24  com.google.inject.internal.util.SourceProvider
+2312:             1             24  com.google.inject.servlet.FilterDefinition$1
+2313:             1             24  com.google.inject.servlet.UriPatternType$RegexUriPatternMatcher
+2314:             1             24  com.google.inject.spi.StaticInjectionRequest
+2315:             1             24  com.sun.beans.util.Cache$Kind$1
+2316:             1             24  com.sun.beans.util.Cache$Kind$2
+2317:             1             24  com.sun.beans.util.Cache$Kind$3
+2318:             1             24  com.sun.jersey.api.model.AbstractField
+2319:             1             24  com.sun.jersey.core.impl.provider.entity.DocumentProvider
+2320:             1             24  com.sun.jersey.core.impl.provider.entity.Inflector
+2321:             1             24  com.sun.jersey.core.impl.provider.entity.SourceProvider$SourceWriter
+2322:             1             24  com.sun.jersey.core.impl.provider.xml.DocumentBuilderFactoryProvider
+2323:             1             24  com.sun.jersey.core.impl.provider.xml.SAXParserContextProvider
+2324:             1             24  com.sun.jersey.core.impl.provider.xml.TransformerFactoryProvider
+2325:             1             24  com.sun.jersey.core.impl.provider.xml.XMLStreamReaderContextProvider
+2326:             1             24  com.sun.jersey.core.spi.component.ioc.IoCProviderFactory
+2327:             1             24  com.sun.jersey.core.spi.factory.ContextResolverFactory
+2328:             1             24  com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory$GuiceManagedComponentProvider
+2329:             1             24  com.sun.jersey.guice.spi.container.servlet.GuiceContainer$ServletGuiceComponentProviderFactory
+2330:             1             24  com.sun.jersey.json.impl.provider.entity.JacksonProviderProxy
+2331:             1             24  com.sun.jersey.server.impl.application.ExceptionMapperFactory$ExceptionMapperType
+2332:             1             24  com.sun.jersey.server.impl.application.WebApplicationImpl$1WadlContextResolver
+2333:             1             24  com.sun.jersey.server.impl.application.WebApplicationImpl$23
+2334:             1             24  com.sun.jersey.server.impl.application.WebApplicationImpl$24
+2335:             1             24  com.sun.jersey.server.impl.application.WebApplicationImpl$4
+2336:             1             24  com.sun.jersey.server.impl.application.WebApplicationImpl$DispatchingListenerProxy
+2337:             1             24  com.sun.jersey.server.impl.component.IoCResourceFactory$PerRequestWrapper
+2338:             1             24  com.sun.jersey.server.impl.model.method.dispatch.EntityParamDispatchProvider$EntityInjectable
+2339:             1             24  com.sun.jersey.server.impl.model.method.dispatch.FormDispatchProvider
+2340:             1             24  com.sun.jersey.server.impl.model.method.dispatch.MultipartFormDispatchProvider
+2341:             1             24  com.sun.jersey.server.impl.model.parameter.QueryParamInjectableProvider$QueryParamInjectable
+2342:             1             24  com.sun.jersey.server.impl.model.parameter.multivalued.JAXBStringReaderProviders$RootElementProvider
+2343:             1             24  com.sun.jersey.server.impl.provider.RuntimeDelegateImpl
+2344:             1             24  com.sun.jersey.server.impl.template.ViewableMessageBodyWriter
+2345:             1             24  com.sun.jersey.spi.container.servlet.ServletContainer$ContextInjectableProvider
+2346:             1             24  com.sun.jmx.mbeanserver.ClassLoaderRepositorySupport
+2347:             1             24  com.sun.jmx.mbeanserver.MXBeanLookup
+2348:             1             24  com.sun.jmx.remote.util.ClassLogger
+2349:             1             24  com.sun.org.apache.xml.internal.serializer.Encodings$EncodingInfos
+2350:             1             24  com.sun.xml.bind.v2.model.annotation.LocatableAnnotation
+2351:             1             24  com.sun.xml.bind.v2.model.annotation.XmlAttributeQuick
+2352:             1             24  com.sun.xml.bind.v2.model.annotation.XmlElementDeclQuick
+2353:             1             24  com.sun.xml.bind.v2.model.annotation.XmlElementQuick
+2354:             1             24  com.sun.xml.bind.v2.model.annotation.XmlElementRefQuick
+2355:             1             24  com.sun.xml.bind.v2.model.annotation.XmlElementRefsQuick
+2356:             1             24  com.sun.xml.bind.v2.model.annotation.XmlEnumQuick
+2357:             1             24  com.sun.xml.bind.v2.model.annotation.XmlRootElementQuick
+2358:             1             24  com.sun.xml.bind.v2.model.annotation.XmlSchemaTypeQuick
+2359:             1             24  com.sun.xml.bind.v2.model.annotation.XmlTransientQuick
+2360:             1             24  com.sun.xml.bind.v2.model.annotation.XmlTypeQuick
+2361:             1             24  com.sun.xml.bind.v2.model.annotation.XmlValueQuick
+2362:             1             24  com.sun.xml.bind.v2.model.impl.GetterSetterPropertySeed
+2363:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeAnyTypeImpl
+2364:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$1
+2365:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$10
+2366:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$11
+2367:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$12
+2368:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$13
+2369:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$14
+2370:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$15
+2371:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$16
+2372:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$17
+2373:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$18
+2374:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$19
+2375:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$2
+2376:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$20
+2377:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$21
+2378:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$22
+2379:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$23
+2380:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$25
+2381:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$26
+2382:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$3
+2383:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$4
+2384:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$5
+2385:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$6
+2386:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$7
+2387:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$8
+2388:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$9
+2389:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$StringImplImpl
+2390:             1             24  com.sun.xml.bind.v2.model.impl.RuntimeBuiltinLeafInfoImpl$UUIDImpl
+2391:             1             24  com.sun.xml.bind.v2.runtime.property.ArrayReferenceNodeProperty$MixedTextLoader
+2392:             1             24  com.sun.xml.bind.v2.runtime.reflect.Accessor$GetterOnlyReflection
+2393:             1             24  java.lang.ProcessEnvironment$StringEnvironment
+2394:             1             24  java.lang.StringBuilder
+2395:             1             24  java.lang.invoke.MethodHandleImpl$4
+2396:             1             24  java.lang.invoke.MethodType$ConcurrentWeakInternSet
+2397:             1             24  java.net.Inet6AddressImpl
+2398:             1             24  java.nio.file.LinkOption
+2399:             1             24  java.security.AllPermissionCollection
+2400:             1             24  java.security.Policy$PolicyInfo
+2401:             1             24  java.security.Policy$UnsupportedEmptyCollection
+2402:             1             24  java.time.ZoneRegion
+2403:             1             24  java.time.format.DecimalStyle
+2404:             1             24  java.time.temporal.IsoFields$Field$1
+2405:             1             24  java.time.temporal.IsoFields$Field$2
+2406:             1             24  java.time.temporal.IsoFields$Field$3
+2407:             1             24  java.time.temporal.IsoFields$Field$4
+2408:             1             24  java.util.Collections$EmptyMap
+2409:             1             24  java.util.Comparators$NaturalOrderComparator
+2410:             1             24  java.util.Locale$Cache
+2411:             1             24  java.util.ResourceBundle$Control$CandidateListCache
+2412:             1             24  java.util.concurrent.TimeUnit$1
+2413:             1             24  java.util.concurrent.TimeUnit$2
+2414:             1             24  java.util.concurrent.TimeUnit$3
+2415:             1             24  java.util.concurrent.TimeUnit$4
+2416:             1             24  java.util.concurrent.TimeUnit$5
+2417:             1             24  java.util.concurrent.TimeUnit$6
+2418:             1             24  java.util.concurrent.TimeUnit$7
+2419:             1             24  java.util.logging.LogManager$LoggerContext
+2420:             1             24  java.util.logging.LoggingPermission
+2421:             1             24  java.util.regex.Pattern$6
+2422:             1             24  java.util.regex.Pattern$Block
+2423:             1             24  java.util.regex.Pattern$Neg
+2424:             1             24  javax.crypto.CryptoAllPermissionCollection
+2425:             1             24  javax.crypto.CryptoPermissions
+2426:             1             24  javax.naming.StringRefAddr
+2427:             1             24  javax.xml.bind.JAXBPermission
+2428:             1             24  jdk.management.jfr.StreamManager
+2429:             1             24  org.apache.avro.io.BufferedBinaryEncoder$OutputStreamSink
+2430:             1             24  org.apache.avro.io.EncoderFactory$DefaultEncoderFactory
+2431:             1             24  org.apache.commons.configuration2.convert.DefaultConversionHandler
+2432:             1             24  org.apache.commons.configuration2.event.EventListenerRegistrationData
+2433:             1             24  org.apache.commons.configuration2.io.DefaultFileSystem
+2434:             1             24  org.apache.commons.configuration2.sync.NoOpSynchronizer
+2435:             1             24  org.apache.commons.lang3.Range$ComparableComparator
+2436:             1             24  org.apache.commons.lang3.tuple.ImmutablePair
+2437:             1             24  org.apache.commons.logging.impl.Slf4jLogFactory
+2438:             1             24  org.apache.commons.logging.impl.WeakHashtable$Referenced
+2439:             1             24  org.apache.hadoop.conf.Configuration$DeprecationContext
+2440:             1             24  org.apache.hadoop.conf.Configuration$ParsedTimeDuration$1
+2441:             1             24  org.apache.hadoop.conf.Configuration$ParsedTimeDuration$2
+2442:             1             24  org.apache.hadoop.conf.Configuration$ParsedTimeDuration$3
+2443:             1             24  org.apache.hadoop.conf.Configuration$ParsedTimeDuration$4
+2444:             1             24  org.apache.hadoop.conf.Configuration$ParsedTimeDuration$5
+2445:             1             24  org.apache.hadoop.conf.Configuration$ParsedTimeDuration$6
+2446:             1             24  org.apache.hadoop.conf.Configuration$ParsedTimeDuration$7
+2447:             1             24  org.apache.hadoop.conf.Configuration$Resource
+2448:             1             24  org.apache.hadoop.fs.FileSystemStorageStatistics
+2449:             1             24  org.apache.hadoop.fs.GlobalStorageStatistics
+2450:             1             24  org.apache.hadoop.fs.Options$ChecksumOpt
+2451:             1             24  org.apache.hadoop.fs.ReadOption
+2452:             1             24  org.apache.hadoop.hdfs.DFSHedgedReadMetrics
+2453:             1             24  org.apache.hadoop.hdfs.DFSOpsCountStatistics
+2454:             1             24  org.apache.hadoop.hdfs.DataStreamer$LastExceptionInStreamer
+2455:             1             24  org.apache.hadoop.hdfs.client.impl.LeaseRenewer$1
+2456:             1             24  org.apache.hadoop.hdfs.client.impl.LeaseRenewer$Factory$Key
+2457:             1             24  org.apache.hadoop.hdfs.protocol.datatransfer.ReplaceDatanodeOnFailure
+2458:             1             24  org.apache.hadoop.hdfs.shortcircuit.DomainSocketFactory
+2459:             1             24  org.apache.hadoop.http.HttpServer2$QuotingInputFilter
+2460:             1             24  org.apache.hadoop.http.HttpServer2Metrics
+2461:             1             24  org.apache.hadoop.io.FastByteComparisons$LexicographicalComparerHolder$UnsafeComparer
+2462:             1             24  org.apache.hadoop.io.retry.DefaultFailoverProxyProvider
+2463:             1             24  org.apache.hadoop.io.retry.RetryPolicies$OtherThanRemoteAndSaslExceptionDependentRetry
+2464:             1             24  org.apache.hadoop.ipc.CallerContext
+2465:             1             24  org.apache.hadoop.mapred.JobACLsManager
+2466:             1             24  org.apache.hadoop.mapred.JvmTask
+2467:             1             24  org.apache.hadoop.mapreduce.jobhistory.NormalizedResourceEvent
+2468:             1             24  org.apache.hadoop.mapreduce.security.token.JobTokenSecretManager
+2469:             1             24  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$SpeculatorEventDispatcher
+2470:             1             24  org.apache.hadoop.mapreduce.v2.app.client.MRClientService$MRClientProtocolHandler
+2471:             1             24  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$InternalErrorTransition
+2472:             1             24  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$InternalRebootTransition
+2473:             1             24  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$KillWaitAttemptFailedTransition
+2474:             1             24  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$KillWaitAttemptKilledTransition
+2475:             1             24  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$KillWaitAttemptSucceededTransition
+2476:             1             24  org.apache.hadoop.mapreduce.v2.app.webapp.JAXBContextResolver
+2477:             1             24  org.apache.hadoop.metrics2.impl.MetricsCollectorImpl
+2478:             1             24  org.apache.hadoop.metrics2.lib.DefaultMetricsFactory
+2479:             1             24  org.apache.hadoop.metrics2.lib.Interns$Info
+2480:             1             24  org.apache.hadoop.metrics2.lib.Interns$Info$1
+2481:             1             24  org.apache.hadoop.metrics2.lib.Interns$Tags
+2482:             1             24  org.apache.hadoop.metrics2.lib.Interns$Tags$1
+2483:             1             24  org.apache.hadoop.metrics2.lib.MutableGaugeLong
+2484:             1             24  org.apache.hadoop.metrics2.source.JvmMetrics$Singleton
+2485:             1             24  org.apache.hadoop.net.ScriptBasedMapping
+2486:             1             24  org.apache.hadoop.net.ScriptBasedMapping$RawScriptBasedMapping
+2487:             1             24  org.apache.hadoop.security.Groups$GroupCacheLoader
+2488:             1             24  org.apache.hadoop.security.SaslRpcClient$SaslClientCallbackHandler
+2489:             1             24  org.apache.hadoop.security.ShellBasedUnixGroupsMapping
+2490:             1             24  org.apache.hadoop.security.UserGroupInformation$HadoopConfiguration
+2491:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.CacheBuilder$NullListener
+2492:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.CacheBuilder$OneWeigher
+2493:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$1
+2494:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$2
+2495:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$3
+2496:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$4
+2497:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$5
+2498:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$6
+2499:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$7
+2500:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$EntryFactory$8
+2501:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$KeySet
+2502:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Strength$1
+2503:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Strength$2
+2504:             1             24  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Strength$3
+2505:             1             24  org.apache.hadoop.thirdparty.com.google.common.collect.ImmutableMapEntry$NonTerminalImmutableMapEntry
+2506:             1             24  org.apache.hadoop.thirdparty.com.google.common.collect.ImmutableMapEntrySet$RegularEntrySet
+2507:             1             24  org.apache.hadoop.thirdparty.com.google.common.collect.LinkedListMultimap$1EntriesImpl
+2508:             1             24  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$Strength$1
+2509:             1             24  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$Strength$2
+2510:             1             24  org.apache.hadoop.thirdparty.com.google.common.collect.RegularImmutableMap$KeySet
+2511:             1             24  org.apache.hadoop.thirdparty.protobuf.TextFormat$Printer
+2512:             1             24  org.apache.hadoop.tracing.Tracer
+2513:             1             24  org.apache.hadoop.util.ShutdownHookManager
+2514:             1             24  org.apache.hadoop.yarn.api.protocolrecords.ResourceTypes
+2515:             1             24  org.apache.hadoop.yarn.api.records.impl.pb.ApplicationAttemptIdPBImpl
+2516:             1             24  org.apache.hadoop.yarn.api.records.impl.pb.ApplicationIdPBImpl
+2517:             1             24  org.apache.hadoop.yarn.api.records.impl.pb.ContainerIdPBImpl
+2518:             1             24  org.apache.hadoop.yarn.api.records.impl.pb.ExecutionTypeRequestPBImpl
+2519:             1             24  org.apache.hadoop.yarn.client.DefaultNoHARMFailoverProxyProvider
+2520:             1             24  org.apache.hadoop.yarn.factories.impl.pb.RecordFactoryPBImpl
+2521:             1             24  org.apache.hadoop.yarn.factories.impl.pb.RpcServerFactoryPBImpl
+2522:             1             24  org.apache.hadoop.yarn.proto.YarnProtos$ResourceTypesProto
+2523:             1             24  org.apache.hadoop.yarn.security.client.ClientToAMTokenSecretManager
+2524:             1             24  org.apache.hadoop.yarn.webapp.Router
+2525:             1             24  org.apache.log4j.helpers.FormattingInfo
+2526:             1             24  org.apache.log4j.helpers.ISO8601DateFormat
+2527:             1             24  org.apache.log4j.helpers.OnlyOnceErrorHandler
+2528:             1             24  org.eclipse.jetty.http.HttpGenerator$1
+2529:             1             24  org.eclipse.jetty.server.ResourceContentFactory
+2530:             1             24  org.eclipse.jetty.server.handler.ContextHandlerCollection$Branch
+2531:             1             24  org.eclipse.jetty.server.handler.ContextHandlerCollection$Mapping
+2532:             1             24  org.eclipse.jetty.server.handler.StatisticsHandler$1
+2533:             1             24  org.eclipse.jetty.servlet.ServletHolder$Registration
+2534:             1             24  org.eclipse.jetty.util.IO$NullWrite
+2535:             1             24  org.eclipse.jetty.util.Uptime$DefaultImpl
+2536:             1             24  org.eclipse.jetty.util.component.DumpableCollection
+2537:             1             24  org.slf4j.helpers.FormattingTuple
+2538:             1             24  org.slf4j.helpers.SubstituteLoggerFactory
+2539:             1             24  sun.launcher.LauncherHelper
+2540:             1             24  sun.management.CompilationImpl
+2541:             1             24  sun.management.MemoryImpl
+2542:             1             24  sun.management.RuntimeImpl
+2543:             1             24  sun.management.ThreadImpl
+2544:             1             24  sun.management.VMManagementImpl
+2545:             1             24  sun.net.ProgressMonitor
+2546:             1             24  sun.net.sdp.SdpProvider
+2547:             1             24  sun.net.www.protocol.http.Handler
+2548:             1             24  sun.nio.cs.IBM850
+2549:             1             24  sun.nio.cs.ISO_8859_1
+2550:             1             24  sun.nio.cs.ISO_8859_13
+2551:             1             24  sun.nio.cs.ISO_8859_15
+2552:             1             24  sun.nio.cs.ISO_8859_2
+2553:             1             24  sun.nio.cs.ISO_8859_4
+2554:             1             24  sun.nio.cs.ISO_8859_5
+2555:             1             24  sun.nio.cs.ISO_8859_7
+2556:             1             24  sun.nio.cs.ISO_8859_9
+2557:             1             24  sun.nio.cs.KOI8_R
+2558:             1             24  sun.nio.cs.MS1250
+2559:             1             24  sun.nio.cs.MS1251
+2560:             1             24  sun.nio.cs.MS1252
+2561:             1             24  sun.nio.cs.US_ASCII
+2562:             1             24  sun.nio.cs.UTF_16
+2563:             1             24  sun.nio.cs.UTF_16BE
+2564:             1             24  sun.nio.cs.UTF_16LE
+2565:             1             24  sun.nio.cs.UTF_8
+2566:             1             24  sun.nio.cs.ext.Big5
+2567:             1             24  sun.nio.cs.ext.EUC_CN
+2568:             1             24  sun.nio.cs.ext.EUC_JP
+2569:             1             24  sun.nio.cs.ext.EUC_TW
+2570:             1             24  sun.nio.cs.ext.IBM037
+2571:             1             24  sun.nio.cs.ext.IBM1047
+2572:             1             24  sun.nio.cs.ext.IBM277
+2573:             1             24  sun.nio.cs.ext.IBM278
+2574:             1             24  sun.nio.cs.ext.IBM280
+2575:             1             24  sun.nio.cs.ext.IBM284
+2576:             1             24  sun.nio.cs.ext.IBM285
+2577:             1             24  sun.nio.cs.ext.IBM297
+2578:             1             24  sun.nio.cs.ext.IBM420
+2579:             1             24  sun.nio.cs.ext.IBM424
+2580:             1             24  sun.nio.cs.ext.IBM500
+2581:             1             24  sun.nio.cs.ext.IBM860
+2582:             1             24  sun.nio.cs.ext.IBM870
+2583:             1             24  sun.nio.cs.ext.IBM871
+2584:             1             24  sun.nio.cs.ext.IBM918
+2585:             1             24  sun.nio.cs.ext.ISO2022_JP
+2586:             1             24  sun.nio.cs.ext.ISO2022_KR
+2587:             1             24  sun.nio.cs.ext.ISO_8859_11
+2588:             1             24  sun.nio.cs.ext.ISO_8859_3
+2589:             1             24  sun.nio.cs.ext.ISO_8859_6
+2590:             1             24  sun.nio.cs.ext.ISO_8859_8
+2591:             1             24  sun.nio.cs.ext.MacRoman
+2592:             1             24  sun.nio.cs.ext.SJIS
+2593:             1             24  sun.util.locale.BaseLocale$Cache
+2594:             1             24  sun.util.locale.provider.CalendarDataProviderImpl
+2595:             1             24  sun.util.locale.provider.CalendarProviderImpl
+2596:             1             24  sun.util.locale.provider.CurrencyNameProviderImpl
+2597:             1             24  sun.util.locale.provider.DateFormatSymbolsProviderImpl
+2598:             1             24  sun.util.locale.provider.DecimalFormatSymbolsProviderImpl
+2599:             1             24  sun.util.locale.provider.NumberFormatProviderImpl
+2600:             1             24  sun.util.locale.provider.TimeZoneNameProviderImpl
+2601:             1             16  [Lcom.fasterxml.jackson.databind.AbstractTypeResolver;
+2602:             1             16  [Lcom.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
+2603:             1             16  [Lcom.fasterxml.jackson.databind.deser.ValueInstantiators;
+2604:             1             16  [Lcom.fasterxml.jackson.databind.ser.BeanSerializerModifier;
+2605:             1             16  [Lcom.fasterxml.jackson.databind.ser.Serializers;
+2606:             1             16  [Lcom.fasterxml.jackson.databind.util.ClassUtil$Ctor;
+2607:             1             16  [Lcom.google.inject.internal.util.StackTraceElements$InMemoryStackTraceElement;
+2608:             1             16  [Lcom.google.inject.spi.ProvisionListener;
+2609:             1             16  [Ljava.beans.EventSetDescriptor;
+2610:             1             16  [Ljava.lang.Double;
+2611:             1             16  [Ljava.lang.Float;
+2612:             1             16  [Ljava.net.SocketAddress;
+2613:             1             16  [Ljava.nio.file.attribute.FileAttribute;
+2614:             1             16  [Ljava.security.Provider;
+2615:             1             16  [Ljava.security.cert.Certificate;
+2616:             1             16  [Ljava.text.FieldPosition;
+2617:             1             16  [Ljava.time.LocalDateTime;
+2618:             1             16  [Ljava.time.zone.ZoneOffsetTransitionRule;
+2619:             1             16  [Ljava.util.logging.Handler;
+2620:             1             16  [Ljavax.xml.bind.annotation.XmlNs;
+2621:             1             16  [Lorg.apache.commons.lang3.tuple.ImmutablePair;
+2622:             1             16  [Lorg.apache.commons.lang3.tuple.Pair;
+2623:             1             16  [Lorg.apache.hadoop.hdfs.protocol.DatanodeID;
+2624:             1             16  [Lorg.apache.hadoop.hdfs.protocol.DatanodeInfo;
+2625:             1             16  [Lorg.apache.hadoop.hdfs.protocol.DatanodeInfoWithStorage;
+2626:             1             16  [Lorg.apache.hadoop.mapred.TaskCompletionEvent;
+2627:             1             16  [Lorg.apache.hadoop.mapreduce.TaskCompletionEvent;
+2628:             1             16  [Lorg.apache.hadoop.mapreduce.v2.api.records.TaskAttemptCompletionEvent;
+2629:             1             16  [Lorg.apache.hadoop.security.SecurityInfo;
+2630:             1             16  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$OneofDescriptor;
+2631:             1             16  [Lorg.apache.hadoop.thirdparty.protobuf.Descriptors$ServiceDescriptor;
+2632:             1             16  [Lorg.apache.hadoop.tracing.SpanContext;
+2633:             1             16  com.fasterxml.jackson.annotation.JsonIncludeProperties$Value
+2634:             1             16  com.fasterxml.jackson.core.io.JsonStringEncoder
+2635:             1             16  com.fasterxml.jackson.core.util.DefaultPrettyPrinter$FixedSpaceIndenter
+2636:             1             16  com.fasterxml.jackson.core.util.DefaultPrettyPrinter$NopIndenter
+2637:             1             16  com.fasterxml.jackson.databind.deser.BeanDeserializerFactory
+2638:             1             16  com.fasterxml.jackson.databind.deser.std.StdKeyDeserializers
+2639:             1             16  com.fasterxml.jackson.databind.ext.Java7SupportImpl
+2640:             1             16  com.fasterxml.jackson.databind.introspect.AnnotationCollector$EmptyCollector
+2641:             1             16  com.fasterxml.jackson.databind.introspect.AnnotationCollector$NoAnnotations
+2642:             1             16  com.fasterxml.jackson.databind.introspect.BasicClassIntrospector
+2643:             1             16  com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator
+2644:             1             16  com.fasterxml.jackson.databind.jsontype.impl.StdSubtypeResolver
+2645:             1             16  com.fasterxml.jackson.databind.node.NullNode
+2646:             1             16  com.fasterxml.jackson.databind.node.TextNode
+2647:             1             16  com.fasterxml.jackson.databind.ser.BeanSerializerFactory
+2648:             1             16  com.fasterxml.jackson.databind.ser.impl.UnknownSerializer
+2649:             1             16  com.fasterxml.jackson.databind.ser.std.NullSerializer
+2650:             1             16  com.fasterxml.jackson.databind.ser.std.SerializableSerializer
+2651:             1             16  com.fasterxml.jackson.databind.ser.std.StdKeySerializer
+2652:             1             16  com.fasterxml.jackson.databind.ser.std.StdKeySerializers$StringKeySerializer
+2653:             1             16  com.fasterxml.jackson.databind.ser.std.StringSerializer
+2654:             1             16  com.fasterxml.jackson.databind.type.TypeParser
+2655:             1             16  com.fasterxml.jackson.databind.util.RootNameLookup
+2656:             1             16  com.google.common.base.CharMatcher$Is
+2657:             1             16  com.google.common.base.CharMatcher$None
+2658:             1             16  com.google.common.base.Equivalence$Equals
+2659:             1             16  com.google.common.base.Equivalence$Identity
+2660:             1             16  com.google.common.base.Platform$JdkPatternCompiler
+2661:             1             16  com.google.common.base.Splitter$1
+2662:             1             16  com.google.common.base.Suppliers$SupplierOfInstance
+2663:             1             16  com.google.common.base.Ticker$1
+2664:             1             16  com.google.common.cache.CacheBuilder$1
+2665:             1             16  com.google.common.cache.CacheBuilder$2
+2666:             1             16  com.google.common.cache.CacheBuilder$3
+2667:             1             16  com.google.common.cache.LocalCache$1
+2668:             1             16  com.google.common.cache.LocalCache$2
+2669:             1             16  com.google.common.cache.LocalCache$LocalManualCache
+2670:             1             16  com.google.common.collect.AbstractMapBasedMultimap$AsMap$AsMapEntries
+2671:             1             16  com.google.common.collect.AbstractMultimap$Values
+2672:             1             16  com.google.common.collect.ComparisonChain$1
+2673:             1             16  com.google.common.collect.Maps$Values
+2674:             1             16  com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+2675:             1             16  com.google.inject.Scopes$1
+2676:             1             16  com.google.inject.Scopes$2
+2677:             1             16  com.google.inject.internal.$Proxy16
+2678:             1             16  com.google.inject.internal.Annotations$1
+2679:             1             16  com.google.inject.internal.BytecodeGen$1
+2680:             1             16  com.google.inject.internal.BytecodeGen$2
+2681:             1             16  com.google.inject.internal.BytecodeGen$3
+2682:             1             16  com.google.inject.internal.CycleDetectingLock$CycleDetectingLockFactory
+2683:             1             16  com.google.inject.internal.DeclaredMembers$1
+2684:             1             16  com.google.inject.internal.DeclaredMembers$2
+2685:             1             16  com.google.inject.internal.DeclaredMembers$3
+2686:             1             16  com.google.inject.internal.InjectorImpl$SyntheticProviderBindingImpl$1
+2687:             1             16  com.google.inject.internal.InjectorShell$InjectorFactory
+2688:             1             16  com.google.inject.internal.InjectorShell$LoggerFactory
+2689:             1             16  com.google.inject.internal.ProvidesMethodScanner
+2690:             1             16  com.google.inject.internal.ProvisionListenerCallbackStore$1
+2691:             1             16  com.google.inject.internal.Scoping$1
+2692:             1             16  com.google.inject.internal.Scoping$2
+2693:             1             16  com.google.inject.internal.Scoping$3
+2694:             1             16  com.google.inject.internal.Scoping$4
+2695:             1             16  com.google.inject.internal.Scoping$5
+2696:             1             16  com.google.inject.internal.SingletonScope
+2697:             1             16  com.google.inject.internal.State$1
+2698:             1             16  com.google.inject.internal.TypeConverterBindingProcessor$1
+2699:             1             16  com.google.inject.internal.TypeConverterBindingProcessor$2
+2700:             1             16  com.google.inject.internal.TypeConverterBindingProcessor$3
+2701:             1             16  com.google.inject.internal.TypeConverterBindingProcessor$4
+2702:             1             16  com.google.inject.internal.WeakKeySet$$Lambda$99/131096911
+2703:             1             16  com.google.inject.internal.cglib.core.$AbstractClassGenerator$ClassLoaderData$1
+2704:             1             16  com.google.inject.internal.cglib.core.$AbstractClassGenerator$ClassLoaderData$2
+2705:             1             16  com.google.inject.internal.cglib.core.$AbstractClassGenerator$ClassLoaderData$3
+2706:             1             16  com.google.inject.internal.cglib.core.$DefaultGeneratorStrategy
+2707:             1             16  com.google.inject.internal.cglib.core.$DefaultNamingPolicy
+2708:             1             16  com.google.inject.internal.cglib.core.$KeyFactory$1
+2709:             1             16  com.google.inject.internal.cglib.core.$KeyFactory$2
+2710:             1             16  com.google.inject.internal.cglib.core.$KeyFactory$3
+2711:             1             16  com.google.inject.internal.cglib.core.$KeyFactory$4
+2712:             1             16  com.google.inject.internal.cglib.core.$MethodInfoTransformer
+2713:             1             16  com.google.inject.internal.cglib.core.internal.$LoadingCache$1
+2714:             1             16  com.google.inject.internal.util.StackTraceElements$1
+2715:             1             16  com.google.inject.matcher.Matchers$Any
+2716:             1             16  com.google.inject.matcher.Matchers$SubclassesOf
+2717:             1             16  com.google.inject.servlet.GuiceFilter$$FastClassByGuice$$aa1eee37
+2718:             1             16  com.google.inject.servlet.InternalServletModule
+2719:             1             16  com.google.inject.servlet.InternalServletModule$BackwardsCompatibleServletContextProvider$$FastClassByGuice$$2e3e1d1
+2720:             1             16  com.google.inject.servlet.ManagedFilterPipeline$$FastClassByGuice$$84fd56bb
+2721:             1             16  com.google.inject.servlet.ManagedServletPipeline
+2722:             1             16  com.google.inject.servlet.ManagedServletPipeline$$FastClassByGuice$$c910e7a6
+2723:             1             16  com.google.inject.servlet.ServletScopes$RequestScope
+2724:             1             16  com.google.inject.servlet.ServletScopes$SessionScope
+2725:             1             16  com.google.inject.spi.Elements$1
+2726:             1             16  com.google.inject.util.Modules$EmptyModule
+2727:             1             16  com.sun.jersey.api.container.filter.GZIPContentEncodingFilter
+2728:             1             16  com.sun.jersey.api.uri.UriPattern$EmptyStringMatchResult
+2729:             1             16  com.sun.jersey.api.uri.UriTemplate$1
+2730:             1             16  com.sun.jersey.api.wadl.config.WadlGeneratorConfigLoader$1
+2731:             1             16  com.sun.jersey.core.header.MediaTypes$1
+2732:             1             16  com.sun.jersey.core.header.MediaTypes$2
+2733:             1             16  com.sun.jersey.core.header.MediaTypes$3
+2734:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$1
+2735:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$2
+2736:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$3
+2737:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$4
+2738:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$5
+2739:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$7
+2740:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$8
+2741:             1             16  com.sun.jersey.core.header.reader.HttpHeaderReader$9
+2742:             1             16  com.sun.jersey.core.impl.provider.entity.ByteArrayProvider
+2743:             1             16  com.sun.jersey.core.impl.provider.entity.DataSourceProvider
+2744:             1             16  com.sun.jersey.core.impl.provider.entity.EntityHolderReader
+2745:             1             16  com.sun.jersey.core.impl.provider.entity.FileProvider
+2746:             1             16  com.sun.jersey.core.impl.provider.entity.FormMultivaluedMapProvider
+2747:             1             16  com.sun.jersey.core.impl.provider.entity.FormProvider
+2748:             1             16  com.sun.jersey.core.impl.provider.entity.InputStreamProvider
+2749:             1             16  com.sun.jersey.core.impl.provider.entity.ReaderProvider
+2750:             1             16  com.sun.jersey.core.impl.provider.entity.RenderedImageProvider
+2751:             1             16  com.sun.jersey.core.impl.provider.entity.SourceProvider$DOMSourceReader
+2752:             1             16  com.sun.jersey.core.impl.provider.entity.SourceProvider$SAXSourceReader
+2753:             1             16  com.sun.jersey.core.impl.provider.entity.SourceProvider$StreamSourceReader
+2754:             1             16  com.sun.jersey.core.impl.provider.entity.StreamingOutputProvider
+2755:             1             16  com.sun.jersey.core.impl.provider.entity.StringProvider
+2756:             1             16  com.sun.jersey.core.impl.provider.header.CacheControlProvider
+2757:             1             16  com.sun.jersey.core.impl.provider.header.CookieProvider
+2758:             1             16  com.sun.jersey.core.impl.provider.header.DateProvider
+2759:             1             16  com.sun.jersey.core.impl.provider.header.EntityTagProvider
+2760:             1             16  com.sun.jersey.core.impl.provider.header.LocaleProvider
+2761:             1             16  com.sun.jersey.core.impl.provider.header.MediaTypeProvider
+2762:             1             16  com.sun.jersey.core.impl.provider.header.NewCookieProvider
+2763:             1             16  com.sun.jersey.core.impl.provider.header.StringProvider
+2764:             1             16  com.sun.jersey.core.impl.provider.header.URIProvider
+2765:             1             16  com.sun.jersey.core.provider.jaxb.AbstractListElementProvider$1
+2766:             1             16  com.sun.jersey.core.reflection.ReflectionHelper$1
+2767:             1             16  com.sun.jersey.core.spi.factory.ContextResolverFactory$1
+2768:             1             16  com.sun.jersey.core.spi.factory.ContextResolverFactory$NullContextResolverAdapter
+2769:             1             16  com.sun.jersey.core.spi.factory.MessageBodyFactory$1
+2770:             1             16  com.sun.jersey.core.util.PriorityUtil$InstanceComparator
+2771:             1             16  com.sun.jersey.guice.spi.container.servlet.GuiceContainer$$FastClassByGuice$$e2c73ffc
+2772:             1             16  com.sun.jersey.json.impl.provider.entity.JSONArrayProvider$App
+2773:             1             16  com.sun.jersey.json.impl.provider.entity.JSONArrayProvider$General
+2774:             1             16  com.sun.jersey.json.impl.provider.entity.JSONObjectProvider$App
+2775:             1             16  com.sun.jersey.json.impl.provider.entity.JSONObjectProvider$General
+2776:             1             16  com.sun.jersey.server.impl.ThreadLocalHttpContext
+2777:             1             16  com.sun.jersey.server.impl.application.CloseableServiceFactory
+2778:             1             16  com.sun.jersey.server.impl.application.ExceptionMapperFactory
+2779:             1             16  com.sun.jersey.server.impl.application.ResourceMethodDispatcherFactory
+2780:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$1
+2781:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$14
+2782:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$15
+2783:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$16
+2784:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$17
+2785:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$18
+2786:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$19
+2787:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$2
+2788:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$20
+2789:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$21
+2790:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$22
+2791:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$3
+2792:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$5
+2793:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$6
+2794:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$7
+2795:             1             16  com.sun.jersey.server.impl.application.WebApplicationImpl$8
+2796:             1             16  com.sun.jersey.server.impl.container.filter.AnnotationResourceFilterFactory
+2797:             1             16  com.sun.jersey.server.impl.container.filter.NormalizeFilter
+2798:             1             16  com.sun.jersey.server.impl.inject.ServerInjectableProviderFactory
+2799:             1             16  com.sun.jersey.server.impl.model.method.ResourceMethod$1
+2800:             1             16  com.sun.jersey.server.impl.model.method.dispatch.EntityParamDispatchProvider
+2801:             1             16  com.sun.jersey.server.impl.model.method.dispatch.HttpReqResDispatchProvider
+2802:             1             16  com.sun.jersey.server.impl.model.method.dispatch.VoidVoidDispatchProvider
+2803:             1             16  com.sun.jersey.server.impl.model.parameter.CookieParamInjectableProvider
+2804:             1             16  com.sun.jersey.server.impl.model.parameter.FormParamInjectableProvider
+2805:             1             16  com.sun.jersey.server.impl.model.parameter.HeaderParamInjectableProvider
+2806:             1             16  com.sun.jersey.server.impl.model.parameter.HttpContextInjectableProvider
+2807:             1             16  com.sun.jersey.server.impl.model.parameter.HttpContextInjectableProvider$HttpContextInjectable
+2808:             1             16  com.sun.jersey.server.impl.model.parameter.HttpContextInjectableProvider$HttpContextRequestInjectable
+2809:             1             16  com.sun.jersey.server.impl.model.parameter.MatrixParamInjectableProvider
+2810:             1             16  com.sun.jersey.server.impl.model.parameter.PathParamInjectableProvider
+2811:             1             16  com.sun.jersey.server.impl.model.parameter.QueryParamInjectableProvider
+2812:             1             16  com.sun.jersey.server.impl.model.parameter.multivalued.MultivaluedParameterExtractorFactory
+2813:             1             16  com.sun.jersey.server.impl.model.parameter.multivalued.StringReaderFactory
+2814:             1             16  com.sun.jersey.server.impl.model.parameter.multivalued.StringReaderProviders$DateProvider
+2815:             1             16  com.sun.jersey.server.impl.model.parameter.multivalued.StringReaderProviders$StringConstructor
+2816:             1             16  com.sun.jersey.server.impl.model.parameter.multivalued.StringReaderProviders$TypeFromString
+2817:             1             16  com.sun.jersey.server.impl.model.parameter.multivalued.StringReaderProviders$TypeFromStringEnum
+2818:             1             16  com.sun.jersey.server.impl.model.parameter.multivalued.StringReaderProviders$TypeValueOf
+2819:             1             16  com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller$1
+2820:             1             16  com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller$2
+2821:             1             16  com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller$3
+2822:             1             16  com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller$4
+2823:             1             16  com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller$5
+2824:             1             16  com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller$6
+2825:             1             16  com.sun.jersey.server.impl.modelapi.annotation.IntrospectionModeller$7
+2826:             1             16  com.sun.jersey.server.impl.monitoring.MonitoringProviderFactory$EmptyListener
+2827:             1             16  com.sun.jersey.server.impl.resource.SingletonFactory
+2828:             1             16  com.sun.jersey.server.impl.template.TemplateFactory
+2829:             1             16  com.sun.jersey.server.impl.uri.PathPattern$1
+2830:             1             16  com.sun.jersey.server.impl.uri.rules.RootResourceClassesRule
+2831:             1             16  com.sun.jersey.server.impl.wadl.WadlApplicationContextInjectionProxy
+2832:             1             16  com.sun.jersey.server.spi.component.ResourceComponentDestructor
+2833:             1             16  com.sun.jersey.server.wadl.generators.AbstractWadlGeneratorGrammarGenerator$2
+2834:             1             16  com.sun.jersey.spi.container.JavaMethodInvokerFactory$1
+2835:             1             16  com.sun.jersey.spi.container.ResourceMethodCustomInvokerDispatchFactory
+2836:             1             16  com.sun.jersey.spi.container.servlet.WebFilterConfig
+2837:             1             16  com.sun.jersey.spi.service.ServiceFinder$1
+2838:             1             16  com.sun.jersey.spi.service.ServiceFinder$DefaultServiceIteratorProvider
+2839:             1             16  com.sun.jmx.interceptor.DefaultMBeanServerInterceptor$ResourceContext$1
+2840:             1             16  com.sun.jmx.mbeanserver.DefaultMXBeanMappingFactory
+2841:             1             16  com.sun.jmx.mbeanserver.DescriptorCache
+2842:             1             16  com.sun.jmx.mbeanserver.MBeanAnalyzer$MethodOrder
+2843:             1             16  com.sun.jmx.mbeanserver.MBeanInstantiator
+2844:             1             16  com.sun.jmx.mbeanserver.MXBeanIntrospector
+2845:             1             16  com.sun.jmx.mbeanserver.SecureClassLoaderRepository
+2846:             1             16  com.sun.naming.internal.VersionHelper12
+2847:             1             16  com.sun.org.apache.xalan.internal.utils.SecuritySupport
+2848:             1             16  com.sun.org.apache.xerces.internal.dom.CharacterDataImpl$1
+2849:             1             16  com.sun.org.apache.xerces.internal.impl.dv.dtd.IDDatatypeValidator
+2850:             1             16  com.sun.org.apache.xerces.internal.impl.dv.dtd.IDREFDatatypeValidator
+2851:             1             16  com.sun.org.apache.xerces.internal.impl.dv.dtd.NMTOKENDatatypeValidator
+2852:             1             16  com.sun.org.apache.xerces.internal.impl.dv.dtd.NOTATIONDatatypeValidator
+2853:             1             16  com.sun.org.apache.xerces.internal.impl.dv.dtd.StringDatatypeValidator
+2854:             1             16  com.sun.org.apache.xerces.internal.utils.SecuritySupport
+2855:             1             16  com.sun.proxy.$Proxy10
+2856:             1             16  com.sun.proxy.$Proxy20
+2857:             1             16  com.sun.proxy.$Proxy23
+2858:             1             16  com.sun.proxy.$Proxy25
+2859:             1             16  com.sun.proxy.$Proxy36
+2860:             1             16  com.sun.proxy.$Proxy37
+2861:             1             16  com.sun.proxy.$Proxy38
+2862:             1             16  com.sun.proxy.$Proxy39
+2863:             1             16  com.sun.proxy.$Proxy40
+2864:             1             16  com.sun.proxy.$Proxy41
+2865:             1             16  com.sun.proxy.$Proxy42
+2866:             1             16  com.sun.proxy.$Proxy43
+2867:             1             16  com.sun.proxy.$Proxy44
+2868:             1             16  com.sun.proxy.$Proxy45
+2869:             1             16  com.sun.proxy.$Proxy51
+2870:             1             16  com.sun.proxy.$Proxy52
+2871:             1             16  com.sun.proxy.$Proxy53
+2872:             1             16  com.sun.proxy.$Proxy54
+2873:             1             16  com.sun.proxy.$Proxy57
+2874:             1             16  com.sun.proxy.$Proxy58
+2875:             1             16  com.sun.proxy.$Proxy6
+2876:             1             16  com.sun.proxy.$Proxy61
+2877:             1             16  com.sun.proxy.$Proxy70
+2878:             1             16  com.sun.proxy.$Proxy72
+2879:             1             16  com.sun.proxy.$Proxy79
+2880:             1             16  com.sun.proxy.$Proxy80
+2881:             1             16  com.sun.proxy.$Proxy82
+2882:             1             16  com.sun.proxy.$Proxy83
+2883:             1             16  com.sun.proxy.$Proxy9
+2884:             1             16  com.sun.research.ws.wadl.Application$JaxbAccessorF_any
+2885:             1             16  com.sun.research.ws.wadl.Application$JaxbAccessorF_doc
+2886:             1             16  com.sun.research.ws.wadl.Application$JaxbAccessorF_grammars
+2887:             1             16  com.sun.research.ws.wadl.Application$JaxbAccessorF_resourceTypeOrMethodOrRepresentation
+2888:             1             16  com.sun.research.ws.wadl.Application$JaxbAccessorF_resources
+2889:             1             16  com.sun.research.ws.wadl.Doc$JaxbAccessorF_content
+2890:             1             16  com.sun.research.ws.wadl.Doc$JaxbAccessorF_title
+2891:             1             16  com.sun.research.ws.wadl.Grammars$JaxbAccessorF_any
+2892:             1             16  com.sun.research.ws.wadl.Grammars$JaxbAccessorF_doc
+2893:             1             16  com.sun.research.ws.wadl.Grammars$JaxbAccessorF_include
+2894:             1             16  com.sun.research.ws.wadl.Include$JaxbAccessorF_doc
+2895:             1             16  com.sun.research.ws.wadl.Include$JaxbAccessorF_href
+2896:             1             16  com.sun.research.ws.wadl.Link$JaxbAccessorF_any
+2897:             1             16  com.sun.research.ws.wadl.Link$JaxbAccessorF_doc
+2898:             1             16  com.sun.research.ws.wadl.Link$JaxbAccessorF_resourceType
+2899:             1             16  com.sun.research.ws.wadl.Method$JaxbAccessorF_any
+2900:             1             16  com.sun.research.ws.wadl.Method$JaxbAccessorF_doc
+2901:             1             16  com.sun.research.ws.wadl.Method$JaxbAccessorF_href
+2902:             1             16  com.sun.research.ws.wadl.Method$JaxbAccessorF_name
+2903:             1             16  com.sun.research.ws.wadl.Method$JaxbAccessorF_request
+2904:             1             16  com.sun.research.ws.wadl.Method$JaxbAccessorF_response
+2905:             1             16  com.sun.research.ws.wadl.Option$JaxbAccessorF_any
+2906:             1             16  com.sun.research.ws.wadl.Option$JaxbAccessorF_doc
+2907:             1             16  com.sun.research.ws.wadl.Option$JaxbAccessorF_mediaType
+2908:             1             16  com.sun.research.ws.wadl.Option$JaxbAccessorF_value
+2909:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF__default
+2910:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_any
+2911:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_doc
+2912:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_fixed
+2913:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_href
+2914:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_link
+2915:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_option
+2916:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_path
+2917:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_repeating
+2918:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_required
+2919:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_style
+2920:             1             16  com.sun.research.ws.wadl.Param$JaxbAccessorF_type
+2921:             1             16  com.sun.research.ws.wadl.Representation$JaxbAccessorF_any
+2922:             1             16  com.sun.research.ws.wadl.Representation$JaxbAccessorF_doc
+2923:             1             16  com.sun.research.ws.wadl.Representation$JaxbAccessorF_element
+2924:             1             16  com.sun.research.ws.wadl.Representation$JaxbAccessorF_href
+2925:             1             16  com.sun.research.ws.wadl.Representation$JaxbAccessorF_mediaType
+2926:             1             16  com.sun.research.ws.wadl.Representation$JaxbAccessorF_param
+2927:             1             16  com.sun.research.ws.wadl.Request$JaxbAccessorF_any
+2928:             1             16  com.sun.research.ws.wadl.Request$JaxbAccessorF_doc
+2929:             1             16  com.sun.research.ws.wadl.Request$JaxbAccessorF_param
+2930:             1             16  com.sun.research.ws.wadl.Request$JaxbAccessorF_representation
+2931:             1             16  com.sun.research.ws.wadl.Resource$JaxbAccessorF_any
+2932:             1             16  com.sun.research.ws.wadl.Resource$JaxbAccessorF_doc
+2933:             1             16  com.sun.research.ws.wadl.Resource$JaxbAccessorF_methodOrResource
+2934:             1             16  com.sun.research.ws.wadl.Resource$JaxbAccessorF_param
+2935:             1             16  com.sun.research.ws.wadl.Resource$JaxbAccessorF_path
+2936:             1             16  com.sun.research.ws.wadl.Resource$JaxbAccessorF_queryType
+2937:             1             16  com.sun.research.ws.wadl.ResourceType$JaxbAccessorF_any
+2938:             1             16  com.sun.research.ws.wadl.ResourceType$JaxbAccessorF_doc
+2939:             1             16  com.sun.research.ws.wadl.ResourceType$JaxbAccessorF_methodOrResource
+2940:             1             16  com.sun.research.ws.wadl.ResourceType$JaxbAccessorF_param
+2941:             1             16  com.sun.research.ws.wadl.Resources$JaxbAccessorF_any
+2942:             1             16  com.sun.research.ws.wadl.Resources$JaxbAccessorF_base
+2943:             1             16  com.sun.research.ws.wadl.Resources$JaxbAccessorF_doc
+2944:             1             16  com.sun.research.ws.wadl.Resources$JaxbAccessorF_resource
+2945:             1             16  com.sun.research.ws.wadl.Response$JaxbAccessorF_any
+2946:             1             16  com.sun.research.ws.wadl.Response$JaxbAccessorF_doc
+2947:             1             16  com.sun.research.ws.wadl.Response$JaxbAccessorF_param
+2948:             1             16  com.sun.research.ws.wadl.Response$JaxbAccessorF_representation
+2949:             1             16  com.sun.security.auth.UnixNumericUserPrincipal
+2950:             1             16  com.sun.security.auth.UnixPrincipal
+2951:             1             16  com.sun.security.sasl.ClientFactoryImpl
+2952:             1             16  com.sun.security.sasl.ServerFactoryImpl
+2953:             1             16  com.sun.xml.bind.AccessorFactoryImpl
+2954:             1             16  com.sun.xml.bind.DatatypeConverterImpl
+2955:             1             16  com.sun.xml.bind.api.impl.NameConverter$1
+2956:             1             16  com.sun.xml.bind.api.impl.NameConverter$2
+2957:             1             16  com.sun.xml.bind.api.impl.NameConverter$Standard
+2958:             1             16  com.sun.xml.bind.v2.ClassFactory$1
+2959:             1             16  com.sun.xml.bind.v2.model.nav.ReflectionNavigator
+2960:             1             16  com.sun.xml.bind.v2.model.nav.ReflectionNavigator$1
+2961:             1             16  com.sun.xml.bind.v2.model.nav.ReflectionNavigator$2
+2962:             1             16  com.sun.xml.bind.v2.model.nav.ReflectionNavigator$3
+2963:             1             16  com.sun.xml.bind.v2.runtime.JAXBContextImpl$8
+2964:             1             16  com.sun.xml.bind.v2.runtime.reflect.Accessor$1
+2965:             1             16  com.sun.xml.bind.v2.runtime.reflect.Accessor$2
+2966:             1             16  com.sun.xml.bind.v2.runtime.reflect.Lister$1
+2967:             1             16  com.sun.xml.bind.v2.runtime.reflect.Lister$2
+2968:             1             16  com.sun.xml.bind.v2.runtime.reflect.Lister$ArrayLister
+2969:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerBoolean
+2970:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerByte
+2971:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerCharacter
+2972:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerDouble
+2973:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerFloat
+2974:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerInteger
+2975:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerLong
+2976:             1             16  com.sun.xml.bind.v2.runtime.reflect.PrimitiveArrayListerShort
+2977:             1             16  java.io.DeleteOnExitHook$1
+2978:             1             16  java.io.FileDescriptor$1
+2979:             1             16  java.lang.ApplicationShutdownHooks$1
+2980:             1             16  java.lang.CharacterDataLatin1
+2981:             1             16  java.lang.ClassLoader$2
+2982:             1             16  java.lang.ProcessBuilder$NullInputStream
+2983:             1             16  java.lang.ProcessBuilder$NullOutputStream
+2984:             1             16  java.lang.Runtime
+2985:             1             16  java.lang.String$CaseInsensitiveComparator
+2986:             1             16  java.lang.System$2
+2987:             1             16  java.lang.Terminator$1
+2988:             1             16  java.lang.UNIXProcess$$Lambda$4/2023938592
+2989:             1             16  java.lang.UNIXProcess$$Lambda$5/2076287037
+2990:             1             16  java.lang.UNIXProcess$Platform$$Lambda$1/1366025231
+2991:             1             16  java.lang.invoke.MemberName$Factory
+2992:             1             16  java.lang.invoke.MethodHandleImpl$2
+2993:             1             16  java.lang.invoke.MethodHandleImpl$3
+2994:             1             16  java.lang.management.PlatformComponent$1
+2995:             1             16  java.lang.management.PlatformComponent$10
+2996:             1             16  java.lang.management.PlatformComponent$11
+2997:             1             16  java.lang.management.PlatformComponent$12
+2998:             1             16  java.lang.management.PlatformComponent$13
+2999:             1             16  java.lang.management.PlatformComponent$14
+3000:             1             16  java.lang.management.PlatformComponent$15
+3001:             1             16  java.lang.management.PlatformComponent$2
+3002:             1             16  java.lang.management.PlatformComponent$3
+3003:             1             16  java.lang.management.PlatformComponent$4
+3004:             1             16  java.lang.management.PlatformComponent$5
+3005:             1             16  java.lang.management.PlatformComponent$6
+3006:             1             16  java.lang.management.PlatformComponent$7
+3007:             1             16  java.lang.management.PlatformComponent$8
+3008:             1             16  java.lang.management.PlatformComponent$9
+3009:             1             16  java.lang.ref.Reference$1
+3010:             1             16  java.lang.ref.Reference$Lock
+3011:             1             16  java.lang.reflect.Proxy$KeyFactory
+3012:             1             16  java.lang.reflect.Proxy$ProxyClassFactory
+3013:             1             16  java.lang.reflect.ReflectAccess
+3014:             1             16  java.math.BigDecimal$1
+3015:             1             16  java.net.InetAddress$2
+3016:             1             16  java.net.URLClassLoader$7
+3017:             1             16  java.nio.Bits$1
+3018:             1             16  java.nio.Bits$1$1
+3019:             1             16  java.nio.charset.CoderResult$1
+3020:             1             16  java.nio.charset.CoderResult$2
+3021:             1             16  java.security.AllPermission
+3022:             1             16  java.security.ProtectionDomain$2
+3023:             1             16  java.security.ProtectionDomain$JavaSecurityAccessImpl
+3024:             1             16  java.text.DontCareFieldPosition$1
+3025:             1             16  java.text.MessageFormat$Field
+3026:             1             16  java.time.chrono.AbstractChronology$$Lambda$88/2058174333
+3027:             1             16  java.time.chrono.AbstractChronology$$Lambda$89/1449987177
+3028:             1             16  java.time.chrono.AbstractChronology$$Lambda$90/734971558
+3029:             1             16  java.time.chrono.IsoChronology
+3030:             1             16  java.time.format.DateTimeFormatter$$Lambda$91/1985869725
+3031:             1             16  java.time.format.DateTimeFormatter$$Lambda$92/353580491
+3032:             1             16  java.time.format.DateTimeFormatterBuilder$$Lambda$87/1711641083
+3033:             1             16  java.time.format.DateTimeFormatterBuilder$2
+3034:             1             16  java.time.format.DateTimeFormatterBuilder$InstantPrinterParser
+3035:             1             16  java.time.format.DateTimeTextProvider
+3036:             1             16  java.time.format.DateTimeTextProvider$1
+3037:             1             16  java.util.Collections$EmptyEnumeration
+3038:             1             16  java.util.Collections$EmptyIterator
+3039:             1             16  java.util.Collections$EmptyList
+3040:             1             16  java.util.Collections$EmptySet
+3041:             1             16  java.util.Currency$CurrencyNameGetter
+3042:             1             16  java.util.EnumMap$1
+3043:             1             16  java.util.Hashtable$KeySet
+3044:             1             16  java.util.Optional
+3045:             1             16  java.util.ResourceBundle$Control
+3046:             1             16  java.util.Spliterators$EmptySpliterator$OfDouble
+3047:             1             16  java.util.Spliterators$EmptySpliterator$OfInt
+3048:             1             16  java.util.Spliterators$EmptySpliterator$OfLong
+3049:             1             16  java.util.Spliterators$EmptySpliterator$OfRef
+3050:             1             16  java.util.concurrent.ConcurrentSkipListMap$KeySet
+3051:             1             16  java.util.concurrent.ConcurrentSkipListSet
+3052:             1             16  java.util.concurrent.CountDownLatch
+3053:             1             16  java.util.concurrent.Executors$FinalizableDelegatedExecutorService
+3054:             1             16  java.util.concurrent.Semaphore
+3055:             1             16  java.util.concurrent.ThreadPoolExecutor$AbortPolicy
+3056:             1             16  java.util.jar.JavaUtilJarAccessImpl
+3057:             1             16  java.util.logging.ErrorManager
+3058:             1             16  java.util.logging.LoggingProxyImpl
+3059:             1             16  java.util.logging.SimpleFormatter
+3060:             1             16  java.util.regex.Pattern$4
+3061:             1             16  java.util.regex.Pattern$CharPropertyNames$10
+3062:             1             16  java.util.regex.Pattern$CharPropertyNames$11
+3063:             1             16  java.util.regex.Pattern$CharPropertyNames$12
+3064:             1             16  java.util.regex.Pattern$CharPropertyNames$13
+3065:             1             16  java.util.regex.Pattern$CharPropertyNames$14
+3066:             1             16  java.util.regex.Pattern$CharPropertyNames$15
+3067:             1             16  java.util.regex.Pattern$CharPropertyNames$16
+3068:             1             16  java.util.regex.Pattern$CharPropertyNames$17
+3069:             1             16  java.util.regex.Pattern$CharPropertyNames$18
+3070:             1             16  java.util.regex.Pattern$CharPropertyNames$19
+3071:             1             16  java.util.regex.Pattern$CharPropertyNames$20
+3072:             1             16  java.util.regex.Pattern$CharPropertyNames$21
+3073:             1             16  java.util.regex.Pattern$CharPropertyNames$22
+3074:             1             16  java.util.regex.Pattern$CharPropertyNames$23
+3075:             1             16  java.util.regex.Pattern$CharPropertyNames$5
+3076:             1             16  java.util.regex.Pattern$CharPropertyNames$6
+3077:             1             16  java.util.regex.Pattern$CharPropertyNames$7
+3078:             1             16  java.util.regex.Pattern$CharPropertyNames$8
+3079:             1             16  java.util.regex.Pattern$CharPropertyNames$9
+3080:             1             16  java.util.regex.Pattern$LastNode
+3081:             1             16  java.util.regex.Pattern$Node
+3082:             1             16  java.util.stream.Collectors$$Lambda$53/1671816300
+3083:             1             16  java.util.stream.Collectors$$Lambda$54/1240412896
+3084:             1             16  java.util.stream.Collectors$$Lambda$57/246264949
+3085:             1             16  java.util.stream.Collectors$$Lambda$76/1685134322
+3086:             1             16  java.util.stream.Collectors$$Lambda$77/379430898
+3087:             1             16  java.util.stream.Collectors$$Lambda$78/1008608255
+3088:             1             16  java.util.stream.Collectors$$Lambda$83/1566099239
+3089:             1             16  java.util.stream.Collectors$$Lambda$84/1386440976
+3090:             1             16  java.util.stream.Collectors$$Lambda$85/973692608
+3091:             1             16  java.util.stream.FindOps$$Lambda$131/438493423
+3092:             1             16  java.util.stream.FindOps$$Lambda$132/1929218620
+3093:             1             16  java.util.stream.IntPipeline$$Lambda$102/2031467683
+3094:             1             16  java.util.stream.Nodes$EmptyNode$OfDouble
+3095:             1             16  java.util.stream.Nodes$EmptyNode$OfInt
+3096:             1             16  java.util.stream.Nodes$EmptyNode$OfLong
+3097:             1             16  java.util.stream.Nodes$EmptyNode$OfRef
+3098:             1             16  java.util.zip.ZipFile$1
+3099:             1             16  javax.management.JMX
+3100:             1             16  javax.management.MBeanServerBuilder
+3101:             1             16  javax.management.NotificationBroadcasterSupport$1
+3102:             1             16  javax.naming.spi.NamingManager$$Lambda$123/1184974266
+3103:             1             16  javax.security.sasl.Sasl$$Lambda$19/2120063568
+3104:             1             16  javax.xml.datatype.SecuritySupport
+3105:             1             16  javax.xml.parsers.SecuritySupport
+3106:             1             16  javax.xml.transform.SecuritySupport
+3107:             1             16  jdk.internal.misc.TerminatingThreadLocal$1
+3108:             1             16  jdk.internal.platform.CgroupMetrics
+3109:             1             16  jdk.internal.platform.CgroupSubsystemFactory$$Lambda$73/1406004470
+3110:             1             16  jdk.internal.platform.cgroupv2.CgroupV2Subsystem
+3111:             1             16  jdk.internal.platform.cgroupv2.CgroupV2SubsystemController
+3112:             1             16  jdk.management.jfr.SettingDescriptorInfo$1
+3113:             1             16  org.apache.avro.JsonProperties$1
+3114:             1             16  org.apache.avro.JsonProperties$Null
+3115:             1             16  org.apache.avro.LogicalType
+3116:             1             16  org.apache.avro.LogicalTypes$BigDecimal
+3117:             1             16  org.apache.avro.LogicalTypes$Date
+3118:             1             16  org.apache.avro.LogicalTypes$LocalTimestampMicros
+3119:             1             16  org.apache.avro.LogicalTypes$LocalTimestampMillis
+3120:             1             16  org.apache.avro.LogicalTypes$TimeMicros
+3121:             1             16  org.apache.avro.LogicalTypes$TimeMillis
+3122:             1             16  org.apache.avro.LogicalTypes$TimestampMicros
+3123:             1             16  org.apache.avro.LogicalTypes$TimestampMillis
+3124:             1             16  org.apache.avro.Schema$$Lambda$20/1418622705
+3125:             1             16  org.apache.avro.Schema$$Lambda$21/983767354
+3126:             1             16  org.apache.avro.Schema$$Lambda$22/1917562344
+3127:             1             16  org.apache.avro.Schema$$Lambda$23/24097622
+3128:             1             16  org.apache.avro.Schema$Field$1
+3129:             1             16  org.apache.avro.generic.GenericDatumReader$$Lambda$32/238874235
+3130:             1             16  org.apache.avro.io.BinaryData$$Lambda$141/342382356
+3131:             1             16  org.apache.avro.io.BinaryData$$Lambda$142/2117659422
+3132:             1             16  org.apache.avro.message.BinaryMessageDecoder$$Lambda$30/324507700
+3133:             1             16  org.apache.avro.message.BinaryMessageDecoder$$Lambda$31/1540832538
+3134:             1             16  org.apache.avro.message.MessageDecoder$BaseDecoder$$Lambda$28/1089680530
+3135:             1             16  org.apache.avro.message.MessageDecoder$BaseDecoder$$Lambda$29/718512571
+3136:             1             16  org.apache.avro.message.RawMessageEncoder$$Lambda$27/1366722422
+3137:             1             16  org.apache.avro.specific.SpecificData$$Lambda$25/1443173326
+3138:             1             16  org.apache.avro.specific.SpecificData$$Lambda$26/318794136
+3139:             1             16  org.apache.commons.configuration2.ConfigurationUtils$1
+3140:             1             16  org.apache.commons.configuration2.PropertiesConfiguration$$Lambda$34/1710783020
+3141:             1             16  org.apache.commons.configuration2.PropertiesConfiguration$$Lambda$35/1365790282
+3142:             1             16  org.apache.commons.configuration2.PropertiesConfiguration$DefaultIOFactory
+3143:             1             16  org.apache.commons.configuration2.PropertiesConfigurationLayout$$Lambda$62/1801422599
+3144:             1             16  org.apache.commons.configuration2.convert.DefaultListDelimiterHandler
+3145:             1             16  org.apache.commons.configuration2.convert.DisabledListDelimiterHandler
+3146:             1             16  org.apache.commons.configuration2.convert.ListDelimiterHandler$$Lambda$43/626626764
+3147:             1             16  org.apache.commons.configuration2.interpol.ConfigurationInterpolator$DefaultPrefixLookupsHolder
+3148:             1             16  org.apache.commons.configuration2.interpol.ConfigurationInterpolator$DefaultStringConverter
+3149:             1             16  org.apache.commons.configuration2.io.AbsoluteNameLocationStrategy
+3150:             1             16  org.apache.commons.configuration2.io.BasePathLocationStrategy
+3151:             1             16  org.apache.commons.configuration2.io.ClasspathLocationStrategy
+3152:             1             16  org.apache.commons.configuration2.io.CombinedLocationStrategy
+3153:             1             16  org.apache.commons.configuration2.io.FileHandler$1
+3154:             1             16  org.apache.commons.configuration2.io.FileSystemLocationStrategy
+3155:             1             16  org.apache.commons.configuration2.io.ProvidedURLLocationStrategy
+3156:             1             16  org.apache.commons.lang3.ObjectUtils$Null
+3157:             1             16  org.apache.commons.lang3.SystemUtils$$Lambda$13/2096539129
+3158:             1             16  org.apache.commons.lang3.function.Suppliers$$Lambda$11/408069119
+3159:             1             16  org.apache.commons.logging.LogFactory$$Lambda$45/1513029997
+3160:             1             16  org.apache.commons.logging.impl.Slf4jLogFactory$$Lambda$48/1822630059
+3161:             1             16  org.apache.commons.text.StringEscapeUtils$XsiUnescaper
+3162:             1             16  org.apache.commons.text.lookup.ConstantStringLookup
+3163:             1             16  org.apache.commons.text.lookup.DateStringLookup
+3164:             1             16  org.apache.commons.text.lookup.DnsStringLookup
+3165:             1             16  org.apache.commons.text.lookup.FileStringLookup
+3166:             1             16  org.apache.commons.text.lookup.JavaPlatformStringLookup
+3167:             1             16  org.apache.commons.text.lookup.LocalHostStringLookup
+3168:             1             16  org.apache.commons.text.lookup.PropertiesStringLookup
+3169:             1             16  org.apache.commons.text.lookup.ResourceBundleStringLookup
+3170:             1             16  org.apache.commons.text.lookup.ScriptStringLookup
+3171:             1             16  org.apache.commons.text.lookup.StringLookupFactory
+3172:             1             16  org.apache.commons.text.lookup.StringLookupFactory$$Lambda$36/1720865719
+3173:             1             16  org.apache.commons.text.lookup.StringLookupFactory$$Lambda$37/876962272
+3174:             1             16  org.apache.commons.text.lookup.StringLookupFactory$$Lambda$38/1725054538
+3175:             1             16  org.apache.commons.text.lookup.StringLookupFactory$$Lambda$39/917277283
+3176:             1             16  org.apache.commons.text.lookup.StringLookupFactory$$Lambda$40/1302141801
+3177:             1             16  org.apache.commons.text.lookup.UrlDecoderStringLookup
+3178:             1             16  org.apache.commons.text.lookup.UrlEncoderStringLookup
+3179:             1             16  org.apache.commons.text.lookup.UrlStringLookup
+3180:             1             16  org.apache.commons.text.lookup.XmlStringLookup
+3181:             1             16  org.apache.commons.text.matcher.AbstractStringMatcher$NoneMatcher
+3182:             1             16  org.apache.commons.text.matcher.AbstractStringMatcher$TrimMatcher
+3183:             1             16  org.apache.commons.text.matcher.StringMatcherFactory
+3184:             1             16  org.apache.commons.text.translate.AggregateTranslator$$Lambda$59/234223040
+3185:             1             16  org.apache.commons.text.translate.CsvTranslators$CsvEscaper
+3186:             1             16  org.apache.commons.text.translate.CsvTranslators$CsvUnescaper
+3187:             1             16  org.apache.commons.text.translate.EntityArrays$$Lambda$51/980533504
+3188:             1             16  org.apache.commons.text.translate.EntityArrays$$Lambda$52/1533672820
+3189:             1             16  org.apache.commons.text.translate.OctalUnescaper
+3190:             1             16  org.apache.commons.text.translate.UnicodeUnescaper
+3191:             1             16  org.apache.hadoop.fs.ChecksumFileSystem$9
+3192:             1             16  org.apache.hadoop.fs.FileContext$1
+3193:             1             16  org.apache.hadoop.fs.FileContext$FileContextFinalizer
+3194:             1             16  org.apache.hadoop.fs.FileSystem$3
+3195:             1             16  org.apache.hadoop.fs.FileSystem$Cache$ClientFinalizer
+3196:             1             16  org.apache.hadoop.fs.FileSystem$Statistics$StatisticsDataReferenceCleaner
+3197:             1             16  org.apache.hadoop.fs.FsServerDefaults$1
+3198:             1             16  org.apache.hadoop.fs.permission.FsPermission$1
+3199:             1             16  org.apache.hadoop.hdfs.DFSClientFaultInjector
+3200:             1             16  org.apache.hadoop.hdfs.DFSUtilClient$2
+3201:             1             16  org.apache.hadoop.hdfs.DataStreamer$1
+3202:             1             16  org.apache.hadoop.hdfs.DataStreamer$2
+3203:             1             16  org.apache.hadoop.hdfs.DataStreamer$BlockToWrite
+3204:             1             16  org.apache.hadoop.hdfs.KeyProviderCache
+3205:             1             16  org.apache.hadoop.hdfs.KeyProviderCache$1
+3206:             1             16  org.apache.hadoop.hdfs.KeyProviderCache$KeyProviderCacheFinalizer
+3207:             1             16  org.apache.hadoop.hdfs.PeerCache$1
+3208:             1             16  org.apache.hadoop.hdfs.client.impl.BlockReaderFactory$FailureInjector
+3209:             1             16  org.apache.hadoop.hdfs.client.impl.LeaseRenewer$Factory
+3210:             1             16  org.apache.hadoop.hdfs.protocol.Block$1
+3211:             1             16  org.apache.hadoop.hdfs.protocol.LocatedBlock$ProvidedLastComparator
+3212:             1             16  org.apache.hadoop.hdfs.protocol.datatransfer.ReplaceDatanodeOnFailure$1
+3213:             1             16  org.apache.hadoop.hdfs.protocol.datatransfer.ReplaceDatanodeOnFailure$2
+3214:             1             16  org.apache.hadoop.hdfs.protocol.datatransfer.ReplaceDatanodeOnFailure$3
+3215:             1             16  org.apache.hadoop.hdfs.protocol.datatransfer.TrustedChannelResolver
+3216:             1             16  org.apache.hadoop.hdfs.protocol.proto.AclProtos$FsPermissionProto$1
+3217:             1             16  org.apache.hadoop.hdfs.protocol.proto.AclProtos$GetAclStatusRequestProto$1
+3218:             1             16  org.apache.hadoop.hdfs.protocol.proto.AclProtos$ModifyAclEntriesRequestProto$1
+3219:             1             16  org.apache.hadoop.hdfs.protocol.proto.AclProtos$RemoveAclEntriesRequestProto$1
+3220:             1             16  org.apache.hadoop.hdfs.protocol.proto.AclProtos$RemoveAclRequestProto$1
+3221:             1             16  org.apache.hadoop.hdfs.protocol.proto.AclProtos$RemoveDefaultAclRequestProto$1
+3222:             1             16  org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto$1
+3223:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AbandonBlockRequestProto$1
+3224:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddBlockRequestProto$1
+3225:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddBlockRequestProto$2
+3226:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddBlockResponseProto$1
+3227:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddCacheDirectiveRequestProto$1
+3228:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AddCachePoolRequestProto$1
+3229:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AllowSnapshotRequestProto$1
+3230:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$AppendRequestProto$1
+3231:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CheckAccessRequestProto$1
+3232:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CompleteRequestProto$1
+3233:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CompleteResponseProto$1
+3234:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ConcatRequestProto$1
+3235:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateFlagProto$1
+3236:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateRequestProto$1
+3237:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateRequestProto$2
+3238:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateResponseProto$1
+3239:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateSnapshotRequestProto$1
+3240:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$CreateSymlinkRequestProto$1
+3241:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DatanodeReportTypeProto$1
+3242:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DeleteRequestProto$1
+3243:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DeleteSnapshotRequestProto$1
+3244:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$DisallowSnapshotRequestProto$1
+3245:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$FinalizeUpgradeRequestProto$1
+3246:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$FsyncRequestProto$1
+3247:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetAdditionalDatanodeRequestProto$1
+3248:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetBatchedListingRequestProto$1
+3249:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetBlockLocationsRequestProto$1
+3250:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetBlockLocationsResponseProto$1
+3251:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetContentSummaryRequestProto$1
+3252:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetCurrentEditLogTxidRequestProto$1
+3253:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetDataEncryptionKeyRequestProto$1
+3254:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetDatanodeReportRequestProto$1
+3255:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetDatanodeStorageReportRequestProto$1
+3256:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetEditsFromTxidRequestProto$1
+3257:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetEnclosingRootRequestProto$1
+3258:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFileInfoRequestProto$1
+3259:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFileInfoResponseProto$1
+3260:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFileLinkInfoRequestProto$1
+3261:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFsECBlockGroupStatsRequestProto$1
+3262:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFsReplicatedBlockStatsRequestProto$1
+3263:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetFsStatusRequestProto$1
+3264:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetLinkTargetRequestProto$1
+3265:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetListingRequestProto$1
+3266:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetLocatedFileInfoRequestProto$1
+3267:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetPreferredBlockSizeRequestProto$1
+3268:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetQuotaUsageRequestProto$1
+3269:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetServerDefaultsRequestProto$1
+3270:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetServerDefaultsResponseProto$1
+3271:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSlowDatanodeReportRequestProto$1
+3272:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshotDiffReportListingRequestProto$1
+3273:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshotDiffReportRequestProto$1
+3274:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshotListingRequestProto$1
+3275:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetSnapshottableDirListingRequestProto$1
+3276:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetStoragePoliciesRequestProto$1
+3277:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetStoragePolicyRequestProto$1
+3278:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$HAServiceStateRequestProto$1
+3279:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$IsFileClosedRequestProto$1
+3280:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListCacheDirectivesRequestProto$1
+3281:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListCachePoolsRequestProto$1
+3282:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListCorruptFileBlocksRequestProto$1
+3283:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListOpenFilesRequestProto$1
+3284:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ListOpenFilesRequestProto$2
+3285:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$MetaSaveRequestProto$1
+3286:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$MkdirsRequestProto$1
+3287:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ModifyCacheDirectiveRequestProto$1
+3288:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ModifyCachePoolRequestProto$1
+3289:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$MsyncRequestProto$1
+3290:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RecoverLeaseRequestProto$1
+3291:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RefreshNodesRequestProto$1
+3292:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RemoveCacheDirectiveRequestProto$1
+3293:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RemoveCachePoolRequestProto$1
+3294:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$Rename2RequestProto$1
+3295:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RenameRequestProto$1
+3296:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RenameSnapshotRequestProto$1
+3297:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RenewLeaseRequestProto$1
+3298:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ReportBadBlocksRequestProto$1
+3299:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RestoreFailedStorageRequestProto$1
+3300:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RollEditsRequestProto$1
+3301:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RollingUpgradeActionProto$1
+3302:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$RollingUpgradeRequestProto$1
+3303:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SafeModeActionProto$1
+3304:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SatisfyStoragePolicyRequestProto$1
+3305:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SaveNamespaceRequestProto$1
+3306:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetBalancerBandwidthRequestProto$1
+3307:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetOwnerRequestProto$1
+3308:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetPermissionRequestProto$1
+3309:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetQuotaRequestProto$1
+3310:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetReplicationRequestProto$1
+3311:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetSafeModeRequestProto$1
+3312:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetStoragePolicyRequestProto$1
+3313:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$SetTimesRequestProto$1
+3314:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$TruncateRequestProto$1
+3315:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UnsetStoragePolicyRequestProto$1
+3316:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UpdateBlockForPipelineRequestProto$1
+3317:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UpdatePipelineRequestProto$1
+3318:             1             16  org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$UpgradeStatusRequestProto$1
+3319:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$BaseHeaderProto$1
+3320:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$BlockOpResponseProto$1
+3321:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$CachingStrategyProto$1
+3322:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ChecksumProto$1
+3323:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$1
+3324:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientReadStatusProto$1
+3325:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1
+3326:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpWriteBlockProto$1
+3327:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpWriteBlockProto$2
+3328:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpWriteBlockProto$BlockConstructionStage$1
+3329:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$PacketHeaderProto$1
+3330:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$PipelineAckProto$1
+3331:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$PipelineAckProto$2
+3332:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ReadOpChecksumInfoProto$1
+3333:             1             16  org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$Status$1
+3334:             1             16  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$CreateEncryptionZoneRequestProto$1
+3335:             1             16  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$GetEZForPathRequestProto$1
+3336:             1             16  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ListEncryptionZonesRequestProto$1
+3337:             1             16  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ListReencryptionStatusRequestProto$1
+3338:             1             16  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptActionProto$1
+3339:             1             16  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptEncryptionZoneRequestProto$1
+3340:             1             16  org.apache.hadoop.hdfs.protocol.proto.EncryptionZonesProtos$ReencryptionStateProto$1
+3341:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$AddErasureCodingPoliciesRequestProto$1
+3342:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$DisableErasureCodingPolicyRequestProto$1
+3343:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$EnableErasureCodingPolicyRequestProto$1
+3344:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetECTopologyResultForPoliciesRequestProto$1
+3345:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetErasureCodingCodecsRequestProto$1
+3346:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetErasureCodingPoliciesRequestProto$1
+3347:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$GetErasureCodingPolicyRequestProto$1
+3348:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$RemoveErasureCodingPolicyRequestProto$1
+3349:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$SetErasureCodingPolicyRequestProto$1
+3350:             1             16  org.apache.hadoop.hdfs.protocol.proto.ErasureCodingProtos$UnsetErasureCodingPolicyRequestProto$1
+3351:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$AccessModeProto$1
+3352:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$BlockChecksumTypeProto$1
+3353:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$ChecksumTypeProto$1
+3354:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$CipherSuiteProto$1
+3355:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$CryptoProtocolVersionProto$1
+3356:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeIDProto$1
+3357:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeInfoProto$1
+3358:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeInfoProto$AdminState$1
+3359:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeStorageProto$StorageState$1
+3360:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$ExtendedBlockProto$1
+3361:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$FsServerDefaultsProto$1
+3362:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto$1
+3363:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto$FileType$1
+3364:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto$Flags$1
+3365:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$LocatedBlockProto$1
+3366:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$LocatedBlockProto$2
+3367:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$LocatedBlocksProto$1
+3368:             1             16  org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$StorageTypeProto$1
+3369:             1             16  org.apache.hadoop.hdfs.protocol.proto.InotifyProtos$EventType$1
+3370:             1             16  org.apache.hadoop.hdfs.protocol.proto.InotifyProtos$INodeType$1
+3371:             1             16  org.apache.hadoop.hdfs.protocol.proto.InotifyProtos$MetadataUpdateType$1
+3372:             1             16  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$GetXAttrsRequestProto$1
+3373:             1             16  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$ListXAttrsRequestProto$1
+3374:             1             16  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$RemoveXAttrRequestProto$1
+3375:             1             16  org.apache.hadoop.hdfs.protocol.proto.XAttrProtos$SetXAttrRequestProto$1
+3376:             1             16  org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolTranslatorPB
+3377:             1             16  org.apache.hadoop.hdfs.protocolPB.PBHelperClient$1
+3378:             1             16  org.apache.hadoop.hdfs.security.token.delegation.DelegationTokenSelector
+3379:             1             16  org.apache.hadoop.hdfs.util.ByteArrayManager$1
+3380:             1             16  org.apache.hadoop.hdfs.util.ByteArrayManager$NewByteArrayWithoutLimit
+3381:             1             16  org.apache.hadoop.http.NoCacheFilter
+3382:             1             16  org.apache.hadoop.io.EnumSetWritable$1
+3383:             1             16  org.apache.hadoop.io.Text$1
+3384:             1             16  org.apache.hadoop.io.Text$2
+3385:             1             16  org.apache.hadoop.io.retry.RetryInvocationHandler$$Lambda$10/1109113497
+3386:             1             16  org.apache.hadoop.io.retry.RetryPolicies$RetryForever
+3387:             1             16  org.apache.hadoop.io.retry.RetryPolicies$TryOnceThenFail
+3388:             1             16  org.apache.hadoop.ipc.Client$1
+3389:             1             16  org.apache.hadoop.ipc.Server$ExceptionsHandler$$Lambda$82/538618049
+3390:             1             16  org.apache.hadoop.ipc.WritableRpcEngine
+3391:             1             16  org.apache.hadoop.ipc.WritableRpcEngine$Server$WritableRpcInvoker
+3392:             1             16  org.apache.hadoop.ipc.protobuf.IpcConnectionContextProtos$IpcConnectionContextProto$1
+3393:             1             16  org.apache.hadoop.ipc.protobuf.IpcConnectionContextProtos$UserInformationProto$1
+3394:             1             16  org.apache.hadoop.ipc.protobuf.ProtobufRpcEngine2Protos$RequestHeaderProto$1
+3395:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RPCCallerContextProto$1
+3396:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcKindProto$1
+3397:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcRequestHeaderProto$1
+3398:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcRequestHeaderProto$OperationProto$1
+3399:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcResponseHeaderProto$1
+3400:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcResponseHeaderProto$RpcStatusProto$1
+3401:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcSaslProto$1
+3402:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcSaslProto$SaslAuth$1
+3403:             1             16  org.apache.hadoop.ipc.protobuf.RpcHeaderProtos$RpcSaslProto$SaslState$1
+3404:             1             16  org.apache.hadoop.mapred.TaskLog$1
+3405:             1             16  org.apache.hadoop.mapred.TaskLog$2
+3406:             1             16  org.apache.hadoop.mapred.TaskLog$3
+3407:             1             16  org.apache.hadoop.mapreduce.Counters$GroupFactory
+3408:             1             16  org.apache.hadoop.mapreduce.jobhistory.JobHistoryEventHandler$1
+3409:             1             16  org.apache.hadoop.mapreduce.lib.output.NullOutputFormat
+3410:             1             16  org.apache.hadoop.mapreduce.lib.output.NullOutputFormat$2
+3411:             1             16  org.apache.hadoop.mapreduce.v2.api.impl.pb.service.MRClientProtocolPBServiceImpl
+3412:             1             16  org.apache.hadoop.mapreduce.v2.api.records.JobId$1
+3413:             1             16  org.apache.hadoop.mapreduce.v2.api.records.TaskId$1
+3414:             1             16  org.apache.hadoop.mapreduce.v2.app.ClusterInfo
+3415:             1             16  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$JobEventDispatcher
+3416:             1             16  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$JobFinishEventHandler
+3417:             1             16  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$MRAppMasterShutdownHook
+3418:             1             16  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$TaskAttemptEventDispatcher
+3419:             1             16  org.apache.hadoop.mapreduce.v2.app.MRAppMaster$TaskEventDispatcher
+3420:             1             16  org.apache.hadoop.mapreduce.v2.app.MRClientSecurityInfo
+3421:             1             16  org.apache.hadoop.mapreduce.v2.app.TaskHeartbeatHandler$PingChecker
+3422:             1             16  org.apache.hadoop.mapreduce.v2.app.commit.CommitterEventHandler$2
+3423:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$CommitFailedTransition
+3424:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$CommitSucceededTransition
+3425:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$CounterUpdateTransition
+3426:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$DiagnosticsUpdateTransition
+3427:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$InitFailedTransition
+3428:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$InitTransition
+3429:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$JobFailWaitTimedOutTransition
+3430:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$JobFailWaitTransition
+3431:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$JobNoTasksCompletedTransition
+3432:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$KillInitedJobTransition
+3433:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$KillNewJobTransition
+3434:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$KillTasksTransition
+3435:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$KillWaitTaskCompletedTransition
+3436:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$KilledDuringCommitTransition
+3437:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$KilledDuringSetupTransition
+3438:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$MapTaskRescheduledTransition
+3439:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$SetupCompletedTransition
+3440:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$SetupFailedTransition
+3441:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$StartTransition
+3442:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$TaskAttemptCompletedEventTransition
+3443:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$TaskAttemptFetchFailureTransition
+3444:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$TaskCompletedTransition
+3445:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.JobImpl$UpdatedNodesTransition
+3446:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$CleanupContainerTransition
+3447:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$CommitPendingTransition
+3448:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$ContainerAssignedTransition
+3449:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$DiagnosticInformationUpdater
+3450:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$ExitFinishingOnTimeoutTransition
+3451:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$FinalizeFailedTransition
+3452:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$KilledAfterSucceededFinishingTransition
+3453:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$LaunchedContainerTransition
+3454:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$MoveContainerToFailedFinishingTransition
+3455:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$MoveContainerToSucceededFinishingTransition
+3456:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$PreemptedTransition
+3457:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskAttemptImpl$RecoverTransition
+3458:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$1
+3459:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$AttemptCommitPendingTransition
+3460:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$AttemptKilledTransition
+3461:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$AttemptSucceededAtSucceededTransition
+3462:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$AttemptSucceededTransition
+3463:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$InitialScheduleTransition
+3464:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$KillNewTransition
+3465:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$KillTransition
+3466:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$LaunchTransition
+3467:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$RecoverTransition
+3468:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$RedundantScheduleTransition
+3469:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$RetroactiveFailureTransition
+3470:             1             16  org.apache.hadoop.mapreduce.v2.app.job.impl.TaskImpl$RetroactiveKilledTransition
+3471:             1             16  org.apache.hadoop.mapreduce.v2.app.rm.RMCommunicator$AllocatorRunnable
+3472:             1             16  org.apache.hadoop.mapreduce.v2.app.rm.preemption.NoopAMPreemptionPolicy
+3473:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.AMWebServices$$FastClassByGuice$$85dcf865
+3474:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.App$$FastClassByGuice$$333a5d20
+3475:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.JAXBContextResolver$$FastClassByGuice$$d18e5b53
+3476:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AMAttemptInfo$JaxbAccessorF_id
+3477:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AMAttemptInfo$JaxbAccessorF_startTime
+3478:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AMAttemptsInfo$JaxbAccessorF_attempt
+3479:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AppInfo$JaxbAccessorF_elapsedTime
+3480:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.AppInfo$JaxbAccessorF_startedOn
+3481:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ConfEntryInfo$JaxbAccessorF_source
+3482:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ConfInfo$JaxbAccessorF_property
+3483:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.CounterGroupInfo$JaxbAccessorF_counter
+3484:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.CounterInfo$JaxbAccessorF_mapCounterValue
+3485:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.CounterInfo$JaxbAccessorF_reduceCounterValue
+3486:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.CounterInfo$JaxbAccessorF_totalCounterValue
+3487:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobCounterInfo$JaxbAccessorF_counterGroup
+3488:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_acls
+3489:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_elapsedTime
+3490:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_failedMapAttempts
+3491:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_failedReduceAttempts
+3492:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_finishTime
+3493:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_killedMapAttempts
+3494:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_killedReduceAttempts
+3495:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_mapProgress
+3496:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_mapsCompleted
+3497:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_mapsPending
+3498:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_mapsRunning
+3499:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_mapsTotal
+3500:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_newMapAttempts
+3501:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_newReduceAttempts
+3502:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_reduceProgress
+3503:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_reducesCompleted
+3504:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_reducesPending
+3505:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_reducesRunning
+3506:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_reducesTotal
+3507:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_runningMapAttempts
+3508:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_runningReduceAttempts
+3509:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_startTime
+3510:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_successfulMapAttempts
+3511:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_successfulReduceAttempts
+3512:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobInfo$JaxbAccessorF_uberized
+3513:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobTaskAttemptCounterInfo$JaxbAccessorF_taskAttemptCounterGroup
+3514:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobTaskCounterInfo$JaxbAccessorF_taskCounterGroup
+3515:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.JobsInfo$JaxbAccessorF_job
+3516:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ReduceTaskAttemptInfo$JaxbAccessorF_elapsedMergeTime
+3517:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ReduceTaskAttemptInfo$JaxbAccessorF_elapsedReduceTime
+3518:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ReduceTaskAttemptInfo$JaxbAccessorF_elapsedShuffleTime
+3519:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ReduceTaskAttemptInfo$JaxbAccessorF_mergeFinishTime
+3520:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.ReduceTaskAttemptInfo$JaxbAccessorF_shuffleFinishTime
+3521:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_elapsedTime
+3522:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_finishTime
+3523:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_progress
+3524:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskAttemptInfo$JaxbAccessorF_startTime
+3525:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskCounterGroupInfo$JaxbAccessorF_counter
+3526:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskCounterInfo$JaxbAccessorF_value
+3527:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_elapsedTime
+3528:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_finishTime
+3529:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_progress
+3530:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TaskInfo$JaxbAccessorF_startTime
+3531:             1             16  org.apache.hadoop.mapreduce.v2.app.webapp.dao.TasksInfo$JaxbAccessorF_task
+3532:             1             16  org.apache.hadoop.mapreduce.v2.jobhistory.JobHistoryUtils$1
+3533:             1             16  org.apache.hadoop.mapreduce.v2.jobhistory.JobHistoryUtils$2
+3534:             1             16  org.apache.hadoop.mapreduce.v2.proto.MRProtos$AMInfoProto$1
+3535:             1             16  org.apache.hadoop.mapreduce.v2.proto.MRProtos$JobIdProto$1
+3536:             1             16  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskAttemptIdProto$1
+3537:             1             16  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskIdProto$1
+3538:             1             16  org.apache.hadoop.mapreduce.v2.proto.MRProtos$TaskTypeProto$1
+3539:             1             16  org.apache.hadoop.mapreduce.v2.security.client.ClientHSSecurityInfo
+3540:             1             16  org.apache.hadoop.metrics2.lib.MutableMetricsFactory
+3541:             1             16  org.apache.hadoop.metrics2.util.MBeans$$Lambda$74/795590320
+3542:             1             16  org.apache.hadoop.net.DNSDomainNameResolver
+3543:             1             16  org.apache.hadoop.net.SocketIOWithTimeout$SelectorPool$$Lambda$18/1527152775
+3544:             1             16  org.apache.hadoop.security.AnnotatedSecurityInfo
+3545:             1             16  org.apache.hadoop.security.FastSaslClientFactory
+3546:             1             16  org.apache.hadoop.security.FastSaslServerFactory
+3547:             1             16  org.apache.hadoop.security.JniBasedUnixGroupsMappingWithFallback
+3548:             1             16  org.apache.hadoop.security.SaslPlainServer$SaslPlainServerFactory
+3549:             1             16  org.apache.hadoop.security.SecurityUtil$StandardHostResolver
+3550:             1             16  org.apache.hadoop.security.UserGroupInformation$HadoopLoginModule
+3551:             1             16  org.apache.hadoop.security.authentication.util.RolloverSignerSecretProvider$1
+3552:             1             16  org.apache.hadoop.security.authorize.AccessControlList$1
+3553:             1             16  org.apache.hadoop.security.proto.SecurityProtos$CancelDelegationTokenRequestProto$1
+3554:             1             16  org.apache.hadoop.security.proto.SecurityProtos$GetDelegationTokenRequestProto$1
+3555:             1             16  org.apache.hadoop.security.proto.SecurityProtos$RenewDelegationTokenRequestProto$1
+3556:             1             16  org.apache.hadoop.security.proto.SecurityProtos$TokenProto$1
+3557:             1             16  org.apache.hadoop.security.token.SecretManager$1
+3558:             1             16  org.apache.hadoop.security.token.Token$TrivialRenewer
+3559:             1             16  org.apache.hadoop.thirdparty.com.google.common.base.CharMatcher$None
+3560:             1             16  org.apache.hadoop.thirdparty.com.google.common.base.CharMatcher$Whitespace
+3561:             1             16  org.apache.hadoop.thirdparty.com.google.common.base.Equivalence$Equals
+3562:             1             16  org.apache.hadoop.thirdparty.com.google.common.base.Equivalence$Identity
+3563:             1             16  org.apache.hadoop.thirdparty.com.google.common.base.Platform$JdkPatternCompiler
+3564:             1             16  org.apache.hadoop.thirdparty.com.google.common.base.Suppliers$SupplierOfInstance
+3565:             1             16  org.apache.hadoop.thirdparty.com.google.common.base.Ticker$1
+3566:             1             16  org.apache.hadoop.thirdparty.com.google.common.cache.CacheBuilder$$Lambda$8/1336735375
+3567:             1             16  org.apache.hadoop.thirdparty.com.google.common.cache.CacheBuilder$1
+3568:             1             16  org.apache.hadoop.thirdparty.com.google.common.cache.CacheBuilder$2
+3569:             1             16  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$1
+3570:             1             16  org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$2
+3571:             1             16  org.apache.hadoop.thirdparty.com.google.common.collect.IndexedImmutableSet$1
+3572:             1             16  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$1
+3573:             1             16  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$StrongKeyDummyValueEntry$Helper
+3574:             1             16  org.apache.hadoop.thirdparty.com.google.common.collect.MapMakerInternalMap$WeakKeyDummyValueEntry$Helper
+3575:             1             16  org.apache.hadoop.thirdparty.protobuf.ByteString$2
+3576:             1             16  org.apache.hadoop.thirdparty.protobuf.ByteString$ArraysByteArrayCopier
+3577:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$DescriptorProto$1
+3578:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$EnumDescriptorProto$1
+3579:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$EnumValueDescriptorProto$1
+3580:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto$1
+3581:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto$Label$1
+3582:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldDescriptorProto$Type$1
+3583:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldOptions$1
+3584:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FieldOptions$2
+3585:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FileDescriptorProto$1
+3586:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$FileOptions$1
+3587:             1             16  org.apache.hadoop.thirdparty.protobuf.DescriptorProtos$MessageOptions$1
+3588:             1             16  org.apache.hadoop.thirdparty.protobuf.Descriptors$EnumValueDescriptor$1
+3589:             1             16  org.apache.hadoop.thirdparty.protobuf.Descriptors$EnumValueDescriptor$2
+3590:             1             16  org.apache.hadoop.thirdparty.protobuf.Descriptors$FieldDescriptor$1
+3591:             1             16  org.apache.hadoop.thirdparty.protobuf.ExtensionRegistryLite
+3592:             1             16  org.apache.hadoop.thirdparty.protobuf.SmallSortedMap$EmptySet$1
+3593:             1             16  org.apache.hadoop.thirdparty.protobuf.SmallSortedMap$EmptySet$2
+3594:             1             16  org.apache.hadoop.thirdparty.protobuf.SmallSortedMap$EntrySet
+3595:             1             16  org.apache.hadoop.thirdparty.protobuf.TypeRegistry
+3596:             1             16  org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet
+3597:             1             16  org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet$Parser
+3598:             1             16  org.apache.hadoop.thirdparty.protobuf.UnsafeUtil$JvmMemoryAccessor
+3599:             1             16  org.apache.hadoop.thirdparty.protobuf.Utf8$UnsafeProcessor
+3600:             1             16  org.apache.hadoop.tracing.NullTraceScope
+3601:             1             16  org.apache.hadoop.util.DirectBufferPool
+3602:             1             16  org.apache.hadoop.util.PureJavaCrc32C
+3603:             1             16  org.apache.hadoop.util.ReflectionUtils$1
+3604:             1             16  org.apache.hadoop.util.Time$1
+3605:             1             16  org.apache.hadoop.util.Timer
+3606:             1             16  org.apache.hadoop.yarn.YarnUncaughtExceptionHandler
+3607:             1             16  org.apache.hadoop.yarn.api.impl.pb.client.ApplicationMasterProtocolPBClientImpl
+3608:             1             16  org.apache.hadoop.yarn.api.records.ResourceRequest$ResourceRequestComparator
+3609:             1             16  org.apache.hadoop.yarn.client.api.NMTokenCache
+3610:             1             16  org.apache.hadoop.yarn.event.AsyncDispatcher$1
+3611:             1             16  org.apache.hadoop.yarn.event.AsyncDispatcher$GenericEventHandler
+3612:             1             16  org.apache.hadoop.yarn.factories.impl.pb.RpcClientFactoryPBImpl
+3613:             1             16  org.apache.hadoop.yarn.ipc.HadoopYarnProtoRPC
+3614:             1             16  org.apache.hadoop.yarn.proto.MRClientProtocol$MRClientProtocolService$2
+3615:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationACLMapProto$1
+3616:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationAccessTypeProto$1
+3617:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationAttemptIdProto$1
+3618:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationIdProto$1
+3619:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ContainerIdProto$1
+3620:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ExecutionTypeProto$1
+3621:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ExecutionTypeRequestProto$1
+3622:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$PriorityProto$1
+3623:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ResourceInformationProto$1
+3624:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ResourceProto$1
+3625:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ResourceRequestProto$1
+3626:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ResourceTypeInfoProto$1
+3627:             1             16  org.apache.hadoop.yarn.proto.YarnProtos$ResourceTypesProto$1
+3628:             1             16  org.apache.hadoop.yarn.proto.YarnSecurityTokenProtos$AMRMTokenIdentifierProto$1
+3629:             1             16  org.apache.hadoop.yarn.proto.YarnSecurityTokenProtos$YARNDelegationTokenIdentifierProto$1
+3630:             1             16  org.apache.hadoop.yarn.proto.YarnServiceProtos$AllocateRequestProto$1
+3631:             1             16  org.apache.hadoop.yarn.proto.YarnServiceProtos$FinishApplicationMasterRequestProto$1
+3632:             1             16  org.apache.hadoop.yarn.proto.YarnServiceProtos$RegisterApplicationMasterRequestProto$1
+3633:             1             16  org.apache.hadoop.yarn.proto.YarnServiceProtos$RegisterApplicationMasterResponseProto$1
+3634:             1             16  org.apache.hadoop.yarn.proto.YarnServiceProtos$RegisterApplicationMasterResponseProto$2
+3635:             1             16  org.apache.hadoop.yarn.proto.YarnServiceProtos$SchedulerResourceTypes$1
+3636:             1             16  org.apache.hadoop.yarn.security.ContainerManagerSecurityInfo
+3637:             1             16  org.apache.hadoop.yarn.security.SchedulerSecurityInfo
+3638:             1             16  org.apache.hadoop.yarn.security.admin.AdminSecurityInfo
+3639:             1             16  org.apache.hadoop.yarn.security.client.ClientRMSecurityInfo
+3640:             1             16  org.apache.hadoop.yarn.security.client.ClientTimelineSecurityInfo
+3641:             1             16  org.apache.hadoop.yarn.server.RMNMSecurityInfoClass
+3642:             1             16  org.apache.hadoop.yarn.server.nodemanager.containermanager.localizer.security.LocalizerSecurityInfo
+3643:             1             16  org.apache.hadoop.yarn.service.ClientAMSecurityInfo
+3644:             1             16  org.apache.hadoop.yarn.state.StateMachineFactory$NoopStateTransitionListener
+3645:             1             16  org.apache.hadoop.yarn.util.AbstractLivelinessMonitor$PingChecker
+3646:             1             16  org.apache.hadoop.yarn.util.MonotonicClock
+3647:             1             16  org.apache.hadoop.yarn.util.SystemClock
+3648:             1             16  org.apache.hadoop.yarn.webapp.DefaultWrapperServlet
+3649:             1             16  org.apache.hadoop.yarn.webapp.DefaultWrapperServlet$$FastClassByGuice$$461a4249
+3650:             1             16  org.apache.hadoop.yarn.webapp.Dispatcher$$FastClassByGuice$$fa7facf1
+3651:             1             16  org.apache.hadoop.yarn.webapp.GenericExceptionHandler
+3652:             1             16  org.apache.hadoop.yarn.webapp.GenericExceptionHandler$$FastClassByGuice$$eb2fade8
+3653:             1             16  org.apache.log4j.DefaultCategoryFactory
+3654:             1             16  org.apache.log4j.helpers.NullEnumeration
+3655:             1             16  org.apache.log4j.or.DefaultRenderer
+3656:             1             16  org.apache.log4j.or.RendererMap
+3657:             1             16  org.apache.log4j.spi.DefaultRepositorySelector
+3658:             1             16  org.eclipse.jetty.http.Http1FieldPreEncoder
+3659:             1             16  org.eclipse.jetty.http.MimeTypes$$Lambda$104/306889029
+3660:             1             16  org.eclipse.jetty.http.MimeTypes$$Lambda$106/721671471
+3661:             1             16  org.eclipse.jetty.http.pathmap.MatchedPath$1
+3662:             1             16  org.eclipse.jetty.http.pathmap.PathMappings$$Lambda$109/560858993
+3663:             1             16  org.eclipse.jetty.io.SelectorManager$$Lambda$98/1775675341
+3664:             1             16  org.eclipse.jetty.jndi.local.localContextRoot$LocalNameParser
+3665:             1             16  org.eclipse.jetty.security.DefaultAuthenticatorFactory
+3666:             1             16  org.eclipse.jetty.security.DefaultIdentityService
+3667:             1             16  org.eclipse.jetty.security.SecurityHandler$1
+3668:             1             16  org.eclipse.jetty.security.SecurityHandler$2
+3669:             1             16  org.eclipse.jetty.server.AbstractConnector$1
+3670:             1             16  org.eclipse.jetty.server.CustomRequestLog$$Lambda$95/1053856141
+3671:             1             16  org.eclipse.jetty.server.HttpChannel$1
+3672:             1             16  org.eclipse.jetty.server.ResourceService$$Lambda$134/1626478944
+3673:             1             16  org.eclipse.jetty.server.ResourceService$$Lambda$135/1111100957
+3674:             1             16  org.eclipse.jetty.server.handler.HandlerCollection$Handlers
+3675:             1             16  org.eclipse.jetty.server.handler.StatisticsHandler$2
+3676:             1             16  org.eclipse.jetty.server.session.HouseKeeper$Runner
+3677:             1             16  org.eclipse.jetty.server.session.SessionHandler$1
+3678:             1             16  org.eclipse.jetty.servlet.FilterHolder$$Lambda$114/780802740
+3679:             1             16  org.eclipse.jetty.servlet.ServletHandler$$Lambda$111/910260820
+3680:             1             16  org.eclipse.jetty.servlet.ServletHolder$$Lambda$133/963014210
+3681:             1             16  org.eclipse.jetty.util.IO$ClosedIS
+3682:             1             16  org.eclipse.jetty.util.IO$NullOS
+3683:             1             16  org.eclipse.jetty.util.TypeUtil$$Lambda$117/271502370
+3684:             1             16  org.eclipse.jetty.util.TypeUtil$$Lambda$118/623757508
+3685:             1             16  org.eclipse.jetty.util.TypeUtil$$Lambda$119/1124360095
+3686:             1             16  org.eclipse.jetty.util.Uptime
+3687:             1             16  org.eclipse.jetty.util.component.Graceful$Shutdown
+3688:             1             16  org.eclipse.jetty.util.resource.EmptyResource
+3689:             1             16  org.eclipse.jetty.util.statistic.CounterStatistic$$Lambda$94/1968298538
+3690:             1             16  org.eclipse.jetty.util.statistic.SampleStatistic$$Lambda$93/620412175
+3691:             1             16  org.eclipse.jetty.util.thread.QueuedThreadPool$$Lambda$86/1285072597
+3692:             1             16  org.eclipse.jetty.util.thread.QueuedThreadPool$Runner
+3693:             1             16  org.eclipse.jetty.util.thread.ReservedThreadExecutor$1
+3694:             1             16  org.eclipse.jetty.util.thread.ScheduledExecutorScheduler$ScheduledFutureTask
+3695:             1             16  org.eclipse.jetty.util.thread.SerializedExecutor
+3696:             1             16  org.eclipse.jetty.util.thread.ThreadPoolBudget$$Lambda$101/873769155
+3697:             1             16  org.eclipse.jetty.util.thread.ThreadPoolBudget$1
+3698:             1             16  org.eclipse.jetty.util.thread.TryExecutor$1
+3699:             1             16  org.eclipse.jetty.webapp.FragmentConfiguration
+3700:             1             16  org.eclipse.jetty.webapp.JettyWebXmlConfiguration
+3701:             1             16  org.eclipse.jetty.webapp.MetaInfConfiguration
+3702:             1             16  org.eclipse.jetty.webapp.WebInfConfiguration
+3703:             1             16  org.eclipse.jetty.webapp.WebXmlConfiguration
+3704:             1             16  org.slf4j.helpers.BasicMarkerFactory
+3705:             1             16  org.slf4j.helpers.NOPLoggerFactory
+3706:             1             16  org.slf4j.impl.Reload4jLoggerFactory
+3707:             1             16  org.slf4j.impl.StaticLoggerBinder
+3708:             1             16  org.slf4j.impl.StaticMarkerBinder
+3709:             1             16  sun.management.ClassLoadingImpl
+3710:             1             16  sun.management.HotSpotDiagnostic
+3711:             1             16  sun.management.ManagementFactoryHelper$PlatformLoggingImpl
+3712:             1             16  sun.misc.ASCIICaseInsensitiveComparator
+3713:             1             16  sun.misc.FloatingDecimal$1
+3714:             1             16  sun.misc.Launcher
+3715:             1             16  sun.misc.Launcher$Factory
+3716:             1             16  sun.misc.ObjectInputFilter$Config$$Lambda$124/909918801
+3717:             1             16  sun.misc.ObjectInputFilter$Config$Global$$Lambda$125/104367332
+3718:             1             16  sun.misc.ObjectInputFilter$Config$Global$$Lambda$130/951629504
+3719:             1             16  sun.misc.Perf
+3720:             1             16  sun.misc.Unsafe
+3721:             1             16  sun.net.DefaultProgressMeteringPolicy
+3722:             1             16  sun.net.ExtendedOptionsImpl$$Lambda$17/631673932
+3723:             1             16  sun.net.www.protocol.file.Handler
+3724:             1             16  sun.net.www.protocol.jar.JarFileFactory
+3725:             1             16  sun.nio.ch.EPollSelectorProvider
+3726:             1             16  sun.nio.ch.ExtendedSocketOption$1
+3727:             1             16  sun.nio.ch.FileChannelImpl$1
+3728:             1             16  sun.nio.ch.Net$1
+3729:             1             16  sun.nio.ch.Util$1
+3730:             1             16  sun.nio.fs.NativeBuffers$1
+3731:             1             16  sun.reflect.GeneratedConstructorAccessor1
+3732:             1             16  sun.reflect.GeneratedConstructorAccessor10
+3733:             1             16  sun.reflect.GeneratedConstructorAccessor11
+3734:             1             16  sun.reflect.GeneratedConstructorAccessor12
+3735:             1             16  sun.reflect.GeneratedConstructorAccessor13
+3736:             1             16  sun.reflect.GeneratedConstructorAccessor14
+3737:             1             16  sun.reflect.GeneratedConstructorAccessor15
+3738:             1             16  sun.reflect.GeneratedConstructorAccessor16
+3739:             1             16  sun.reflect.GeneratedConstructorAccessor17
+3740:             1             16  sun.reflect.GeneratedConstructorAccessor18
+3741:             1             16  sun.reflect.GeneratedConstructorAccessor19
+3742:             1             16  sun.reflect.GeneratedConstructorAccessor2
+3743:             1             16  sun.reflect.GeneratedConstructorAccessor20
+3744:             1             16  sun.reflect.GeneratedConstructorAccessor21
+3745:             1             16  sun.reflect.GeneratedConstructorAccessor22
+3746:             1             16  sun.reflect.GeneratedConstructorAccessor3
+3747:             1             16  sun.reflect.GeneratedConstructorAccessor4
+3748:             1             16  sun.reflect.GeneratedConstructorAccessor5
+3749:             1             16  sun.reflect.GeneratedConstructorAccessor6
+3750:             1             16  sun.reflect.GeneratedConstructorAccessor7
+3751:             1             16  sun.reflect.GeneratedConstructorAccessor8
+3752:             1             16  sun.reflect.GeneratedConstructorAccessor9
+3753:             1             16  sun.reflect.GeneratedMethodAccessor1
+3754:             1             16  sun.reflect.GeneratedMethodAccessor10
+3755:             1             16  sun.reflect.GeneratedMethodAccessor2
+3756:             1             16  sun.reflect.GeneratedMethodAccessor3
+3757:             1             16  sun.reflect.GeneratedMethodAccessor4
+3758:             1             16  sun.reflect.GeneratedMethodAccessor5
+3759:             1             16  sun.reflect.GeneratedMethodAccessor6
+3760:             1             16  sun.reflect.GeneratedMethodAccessor7
+3761:             1             16  sun.reflect.GeneratedMethodAccessor8
+3762:             1             16  sun.reflect.GeneratedMethodAccessor9
+3763:             1             16  sun.reflect.ReflectionFactory
+3764:             1             16  sun.reflect.generics.tree.BottomSignature
+3765:             1             16  sun.reflect.generics.tree.ByteSignature
+3766:             1             16  sun.reflect.generics.tree.LongSignature
+3767:             1             16  sun.reflect.generics.tree.VoidDescriptor
+3768:             1             16  sun.security.util.ByteArrayLexOrder
+3769:             1             16  sun.security.util.ByteArrayTagOrder
+3770:             1             16  sun.util.calendar.Gregorian
+3771:             1             16  sun.util.locale.provider.AuxLocaleProviderAdapter$NullProvider
+3772:             1             16  sun.util.locale.provider.CalendarDataUtility$CalendarWeekParameterGetter
+3773:             1             16  sun.util.locale.provider.SPILocaleProviderAdapter
+3774:             1             16  sun.util.locale.provider.TimeZoneNameUtility$TimeZoneNameGetter
+3775:             1             16  sun.util.resources.LocaleData
+3776:             1             16  sun.util.resources.LocaleData$LocaleDataResourceBundleControl
+Total        258386       15161528

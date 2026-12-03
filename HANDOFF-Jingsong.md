@@ -86,6 +86,13 @@ Cassandra material below this section is unchanged and still applies to the Cass
   positive. Over-cap values are dropped silently and c + 1 reads like a true count. Stage 5: 3 + 4 → `OC-205`–`OC-211`
   (the uncapped default; the map-side combiner over all spills; `ValueHistogram` never capped; the old-API reduce-side
   combiner runs before the cap is configured, `ReduceTask.java:377` vs `:411`).
+  **Order 53** `mapreduce.job.split.metainfo.maxsize` (`pc72`): unit Confirmed — caps only on some paths (the AM reads
+  ≈ 76 B per split; a 14-byte forged header claiming 50 M splits passes and allocates 200 MB); cluster Not confirmed (the
+  agent's own amendment compared a lifetime peak with one baseline reading; both rejected jobs held 0 split objects; with
+  the limit off a 512 MB AM OOMs at 419,827 tasks) → **weak true positive**. **Your call:** like for like → cluster
+  Confirmed, true positive. The default 10 MB admits ≈ 1.48 M maps ≈ 2.9 GB of AM heap vs a 1 GB default. Stage 5: 3 + 5
+  → `OC-212`–`OC-219` (default cap far above the default AM; unchecked header count; reduces uncapped; JHS whole-job
+  cache; AM REST task list).
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each

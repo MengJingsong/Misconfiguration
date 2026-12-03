@@ -1,0 +1,181 @@
+[2026-12-03 12:04:36 MST] cluster-run start on node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
+[2026-12-03 12:04:36 MST] ulimit -n 65536
+[2026-12-03 12:04:39 MST] + hdfs --daemon start namenode
+[2026-12-03 12:04:42 MST] rc=0
+[2026-12-03 12:04:42 MST] + hdfs --daemon start datanode
+[2026-12-03 12:04:44 MST] rc=0
+[2026-12-03 12:04:44 MST] + yarn --daemon start resourcemanager
+[2026-12-03 12:04:46 MST] rc=0
+[2026-12-03 12:04:46 MST] + yarn --daemon start nodemanager
+[2026-12-03 12:04:48 MST] rc=0
+3262531 org.apache.hadoop.yarn.server.nodemanager.NodeManager
+3262936 sun.tools.jps.Jps
+3262138 org.apache.hadoop.hdfs.server.namenode.NameNode
+3262365 org.apache.hadoop.yarn.server.resourcemanager.ResourceManager
+3262271 org.apache.hadoop.hdfs.server.datanode.DataNode
+[2026-12-03 12:04:53 MST] + timeout 120 hdfs dfsadmin -safemode wait
+2026-12-03 19:04:54,355 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+[2026-12-03 12:04:55 MST] rc=0
+Total Nodes:1
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+pc72.cloudlab.umass.edu:45825	        RUNNING	pc72.cloudlab.umass.edu:8042	                           0
+[2026-12-03 12:04:58 MST] + hdfs dfs -mkdir -p /user/jason92
+2026-12-03 19:04:59,761 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[2026-12-03 12:05:01 MST] rc=0
+[2026-12-03 12:05:01 MST] === arm B0 N=100 L=default Xmx=2048m timeout=300s
+[2026-12-03 12:05:01 MST] client pid 3263327: yarn jar $JT sleep  -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx2048m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 100 -r 0 -mt 1 -rt 1
+[2026-12-03 12:05:07 MST] app application_1796324689886_0001
+[2026-12-03 12:05:10 MST] AM pid 3264157
+[2026-12-03 12:05:14 MST] Number of splits seen (sample 14)
+[2026-12-03 12:05:17 MST] R sample 25: 1796324717 25 101 100 100 17187280
+[2026-12-03 12:05:17 MST] final sample taken; killing application_1796324689886_0001
+[2026-12-03 12:05:19 MST] sampler done after 26 samples (AM alive: yes)
+[2026-12-03 12:05:21 MST] client rc=1
+	State : KILLED
+	Final-State : KILLED
+--
+	Diagnostics : Application application_1796324689886_0001 was killed by user jason92 at 198.22.255.83
+metalen 2026-12-03 19:05:12,582 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+501
+splitlen 2026-12-03 19:05:14,877 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+4807
+jobxml 10000000
+[2026-12-03 12:05:23 MST] AM syslog: 1 x 'Number of splits', 0 x 'Split metadata size exceeded', 0 x OOM
+[2026-12-03 12:05:25 MST] === arm B0 done (24 s)
+[2026-12-03 12:05:25 MST] === arm A1M N=200000 L=1000000 Xmx=2048m timeout=300s
+[2026-12-03 12:05:25 MST] client pid 3266670: yarn jar $JT sleep -Dmapreduce.job.split.metainfo.maxsize=1000000 -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx2048m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 200000 -r 0 -mt 1 -rt 1
+[2026-12-03 12:05:30 MST] app application_1796324689886_0002
+[2026-12-03 12:05:31 MST] AM pid 3267074
+[2026-12-03 12:05:45 MST] sampler done after 47 samples (AM alive: no)
+[2026-12-03 12:06:11 MST] client rc=255
+	State : FINISHED
+	Final-State : FAILED
+--
+	Diagnostics : Job init failed : org.apache.hadoop.yarn.exceptions.YarnRuntimeException: java.io.IOException: Split metadata size exceeded 1000000. Aborting job job_1796324689886_0002
+metalen 2026-12-03 19:05:33,230 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+1198638
+splitlen 2026-12-03 19:05:35,531 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+9600007
+jobxml 1000000
+[2026-12-03 12:06:13 MST] AM syslog: 0 x 'Number of splits', 4 x 'Split metadata size exceeded', 0 x OOM
+[2026-12-03 12:06:15 MST] === arm A1M done (50 s)
+[2026-12-03 12:06:15 MST] === arm A10M N=200000 L=10000000 Xmx=2048m timeout=300s
+[2026-12-03 12:06:15 MST] client pid 3270839: yarn jar $JT sleep -Dmapreduce.job.split.metainfo.maxsize=10000000 -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx2048m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 200000 -r 0 -mt 1 -rt 1
+[2026-12-03 12:06:20 MST] app application_1796324689886_0003
+[2026-12-03 12:06:20 MST] AM pid 3271189
+[2026-12-03 12:06:27 MST] Number of splits seen (sample 19)
+[2026-12-03 12:06:53 MST] R sample 50: 1796324813 50 200001 200000 200000 408329784
+[2026-12-03 12:06:54 MST] final sample taken; killing application_1796324689886_0003
+[2026-12-03 12:06:55 MST] sampler done after 51 samples (AM alive: yes)
+[2026-12-03 12:06:56 MST] client rc=1
+	State : KILLED
+	Final-State : KILLED
+--
+	Diagnostics : Application application_1796324689886_0003 was killed by user jason92 at 198.22.255.83
+metalen 2026-12-03 19:06:22,837 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+1198638
+splitlen 2026-12-03 19:06:25,210 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+9600007
+jobxml 10000000
+[2026-12-03 12:06:59 MST] AM syslog: 1 x 'Number of splits', 0 x 'Split metadata size exceeded', 0 x OOM
+[2026-12-03 12:07:01 MST] === arm A10M done (46 s)
+[2026-12-03 12:07:01 MST] === arm AN1 N=200000 L=-1 Xmx=2048m timeout=300s
+[2026-12-03 12:07:01 MST] client pid 3275208: yarn jar $JT sleep -Dmapreduce.job.split.metainfo.maxsize=-1 -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx2048m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 200000 -r 0 -mt 1 -rt 1
+[2026-12-03 12:07:05 MST] app application_1796324689886_0004
+[2026-12-03 12:07:06 MST] AM pid 3275632
+[2026-12-03 12:07:14 MST] Number of splits seen (sample 21)
+[2026-12-03 12:07:41 MST] R sample 54: 1796324861 54 200001 200000 200000 405148808
+[2026-12-03 12:07:42 MST] final sample taken; killing application_1796324689886_0004
+[2026-12-03 12:07:44 MST] sampler done after 55 samples (AM alive: yes)
+[2026-12-03 12:07:45 MST] client rc=1
+	State : KILLED
+	Final-State : KILLED
+--
+	Diagnostics : Application application_1796324689886_0004 was killed by user jason92 at 198.22.255.83
+metalen 2026-12-03 19:07:08,579 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+1198638
+splitlen 2026-12-03 19:07:10,862 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+9600007
+jobxml -1
+[2026-12-03 12:07:47 MST] AM syslog: 1 x 'Number of splits', 0 x 'Split metadata size exceeded', 0 x OOM
+[2026-12-03 12:07:50 MST] === arm AN1 done (48 s)
+[2026-12-03 12:07:50 MST] === arm S50 N=50000 L=-1 Xmx=2048m timeout=300s
+[2026-12-03 12:07:50 MST] client pid 3279879: yarn jar $JT sleep -Dmapreduce.job.split.metainfo.maxsize=-1 -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx2048m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 50000 -r 0 -mt 1 -rt 1
+[2026-12-03 12:07:56 MST] app application_1796324689886_0005
+[2026-12-03 12:07:56 MST] AM pid 3280204
+[2026-12-03 12:08:00 MST] Number of splits seen (sample 16)
+[2026-12-03 12:08:07 MST] R sample 31: 1796324887 31 50001 50000 50000 112099952
+[2026-12-03 12:08:08 MST] final sample taken; killing application_1796324689886_0005
+[2026-12-03 12:08:10 MST] sampler done after 32 samples (AM alive: yes)
+[2026-12-03 12:08:11 MST] client rc=1
+	State : KILLED
+	Final-State : KILLED
+--
+	Diagnostics : Application application_1796324689886_0005 was killed by user jason92 at 198.22.255.83
+metalen 2026-12-03 19:07:58,203 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+298637
+splitlen 2026-12-03 19:08:00,552 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2400007
+jobxml -1
+[2026-12-03 12:08:13 MST] AM syslog: 1 x 'Number of splits', 0 x 'Split metadata size exceeded', 0 x OOM
+[2026-12-03 12:08:15 MST] === arm S50 done (25 s)
+[2026-12-03 12:08:15 MST] === arm S100 N=100000 L=-1 Xmx=2048m timeout=300s
+[2026-12-03 12:08:15 MST] client pid 3283013: yarn jar $JT sleep -Dmapreduce.job.split.metainfo.maxsize=-1 -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx2048m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 100000 -r 0 -mt 1 -rt 1
+[2026-12-03 12:08:20 MST] app application_1796324689886_0006
+[2026-12-03 12:08:20 MST] AM pid 3283312
+[2026-12-03 12:08:26 MST] Number of splits seen (sample 18)
+[2026-12-03 12:08:36 MST] R sample 38: 1796324916 38 100001 100000 100000 209587520
+[2026-12-03 12:08:37 MST] final sample taken; killing application_1796324689886_0006
+[2026-12-03 12:08:39 MST] sampler done after 39 samples (AM alive: yes)
+[2026-12-03 12:08:40 MST] client rc=1
+	State : KILLED
+	Final-State : KILLED
+--
+	Diagnostics : Application application_1796324689886_0006 was killed by user jason92 at 198.22.255.83
+metalen 2026-12-03 19:08:22,536 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+598638
+splitlen 2026-12-03 19:08:24,848 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+4800007
+jobxml -1
+[2026-12-03 12:08:42 MST] AM syslog: 1 x 'Number of splits', 0 x 'Split metadata size exceeded', 0 x OOM
+[2026-12-03 12:08:44 MST] === arm S100 done (29 s)
+[2026-12-03 12:08:44 MST] === arm PD N=2000000 L=default Xmx=512m timeout=900s
+[2026-12-03 12:08:44 MST] client pid 3286539: yarn jar $JT sleep  -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx512m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 2000000 -r 0 -mt 1 -rt 1
+[2026-12-03 12:08:51 MST] app application_1796324689886_0007
+[2026-12-03 12:08:52 MST] AM pid 3287084
+[2026-12-03 12:09:06 MST] sampler done after 48 samples (AM alive: no)
+[2026-12-03 12:09:32 MST] client rc=255
+	State : FINISHED
+	Final-State : FAILED
+--
+	Diagnostics : Job init failed : org.apache.hadoop.yarn.exceptions.YarnRuntimeException: java.io.IOException: Split metadata size exceeded 10000000. Aborting job job_1796324689886_0007
+metalen 2026-12-03 19:08:54,479 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+13649112
+splitlen 2026-12-03 19:08:56,726 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+96000007
+jobxml 10000000
+[2026-12-03 12:09:34 MST] AM syslog: 0 x 'Number of splits', 4 x 'Split metadata size exceeded', 0 x OOM
+[2026-12-03 12:09:36 MST] === arm PD done (52 s)
+[2026-12-03 12:09:36 MST] === arm PN1 N=2000000 L=-1 Xmx=512m timeout=900s
+[2026-12-03 12:09:36 MST] client pid 3290887: yarn jar $JT sleep -Dmapreduce.job.split.metainfo.maxsize=-1 -Dmapreduce.task.files.preserve.failedtasks=true -Dyarn.app.mapreduce.am.command-opts='-Xmx512m -verbose:gc ...' -Dyarn.app.mapreduce.am.resource.mb=3072 -m 2000000 -r 0 -mt 1 -rt 1
+[2026-12-03 12:09:42 MST] app application_1796324689886_0008
+[2026-12-03 12:09:43 MST] AM pid 3291325
+[2026-12-03 12:23:11 MST] sampler done after 214 samples (AM alive: no)
+[2026-12-03 12:23:11 MST] client rc=1
+	State : FAILED
+	Final-State : FAILED
+--
+	Diagnostics : Application application_1796324689886_0008 failed 1 times (global limit =2; local limit is =1) due to AM Container for appattempt_1796324689886_0008_000001 exited with  exitCode: 1
+Failing this attempt.Diagnostics: [2026-12-03 19:23:05.886]Exception from container-launch.
+metalen 2026-12-03 19:09:45,610 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+13649112
+splitlen 2026-12-03 19:09:47,957 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+96000007
+jobxml -1
+[2026-12-03 12:23:13 MST] AM syslog: 0 x 'Number of splits', 0 x 'Split metadata size exceeded', 2 x OOM
+[2026-12-03 12:23:15 MST] === arm PN1 done (819 s)
+[2026-12-03 12:23:15 MST] teardown
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+[2026-12-03 12:23:29 MST] teardown done
+[2026-12-03 12:23:29 MST] cluster-run end
