@@ -101,6 +101,11 @@ Cassandra material below this section is unchanged and still applies to the Cass
   reducer every 300 s. **Your calls:** (1) take the steady-state paced peaks as the paced reading; (2) which class an
   `undetermined` estimate takes once settled. Stage 5: 1 + 3 → `OC-220`–`OC-223` (shuffle buffers up to 0.875 of the
   reduce heap at defaults; leftover in-memory outputs kept through `reduce()`; opt-in mem-to-mem merger).
+  **Order 56** `mapreduce.jobhistory.joblist.cache.size` (`pc82`): unit and cluster Confirmed — caps only on some paths
+  (cache size = the cap exactly, oldest evicted; entries whose move to `done` is pending or failed stay past the cap —
+  5,000 kept at cap 2,000) → **true positive**. Each entry is ≈ 4.8 KB (stage 3 estimated 1–4 KB): ≈ 95 MB at the default
+  20,000, ≈ 950 MB at 200,000. Stage 5: 3 + 3 → `OC-224`–`OC-229` (move-pending entries unbounded; every jobs request
+  copies the whole cache; failed moves re-queued on every scan). Order 55 (datestring cache) is still in stage 4.
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each
