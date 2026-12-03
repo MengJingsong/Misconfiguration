@@ -57,6 +57,12 @@ Cassandra material below this section is unchanged and still applies to the Cass
   at 12.17 GB, 2.53× the unlimited control) → **weak true positive**. **Your call:** if C4 decides the cluster effect,
   `does not cap`. Stage 5: 0 + 1 → `OC-191` (the check's `FileUtil.getDU` walk loads whole directory listings; only
   when the limit is set).
+  **Order 48** `mapreduce.job.cache.limit.max-single-resource-mb` (`pc82`): unit and cluster Confirmed — caps only on
+  some paths (a file of exactly L accepted, L + 1 B refused with 0 B staged; directories and archives pass whatever their
+  total or unpacked size; `-D …=0` turns it off) → **true positive**. **Your call:** the unit tier was restarted once
+  after amendments A10 (a prediction mistake) and A11 (a harness defect); read strictly, attempt 1 fits no row
+  (undetermined). Stage 5: 0 + 2 → `OC-192`–`OC-193` (`FSDownload` loads whole directory listings for a localized
+  directory; NodeManager `LocalizedResource` entries never evicted for small files).
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each

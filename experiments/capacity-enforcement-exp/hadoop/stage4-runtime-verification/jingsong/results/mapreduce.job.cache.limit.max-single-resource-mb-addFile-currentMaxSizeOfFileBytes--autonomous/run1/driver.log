@@ -1,0 +1,148 @@
+== driver start 2026-12-03 11:02:53 MST pid 2140713
+== 2026-12-03 11:02:53 MST unit-run.sh 
+2646bbcd30683b0e3b5437647a7b2042  /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/test/java/org/apache/hadoop/mapreduce/TestSingleResourceLimitProbe.java
++ mvn -B test -Dtest=TestSingleResourceLimitProbe -Dmaven-surefire-plugin.argLine=-Xmx2048m
+mvn rc=0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.774 s - in org.apache.hadoop.mapreduce.TestSingleResourceLimitProbe
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+S4U-JVM,maxMemory=1908932608,java=1.8.0_514
+S4U-CONF,U1a,0,0,1
+S4U,U1a,1,1048575,true,1048575,1048575,0,1048575,1056774,
+S4U-CONF,U1b,0,0,1
+S4U,U1b,1,1048576,true,1048576,1048576,0,1048576,1056775,
+S4U-CONF,U1c,0,0,1
+S4U,U1c,1,1048577,false,1048577,1048577,0,0,0,This job has exceeded the maximum size of a single submitted resource (Max: 1MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/target/probe/u1c.bin).
+S4U-CONF,U2a,0,0,64
+S4U,U2a,64,67108863,true,67108863,67108863,0,67108863,67633158,
+S4U-CONF,U2b,0,0,64
+S4U,U2b,64,67108864,true,67108864,67108864,0,67108864,67633159,
+S4U-CONF,U2c,0,0,64
+S4U,U2c,64,67108865,false,67108865,67108865,0,0,0,This job has exceeded the maximum size of a single submitted resource (Max: 64MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/target/probe/u2c.bin).
+S4U-CONF,U2d,0,0,64
+S4U,U2d,64,268435456,false,268435456,268435456,0,0,0,This job has exceeded the maximum size of a single submitted resource (Max: 64MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/target/probe/big.bin).
+S4U-CONF,U3,0,0,0
+S4U,U3,0,268435456,true,0,,0,268435456,268419073,
+S4U-CONF,U4a,0,0,64
+S4U,U4a,64,68157440|1048576,false,68157440,68157440,0,0,0,This job has exceeded the maximum size of a single submitted resource (Max: 64MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/target/probe/m65.bin).
+S4U-CONF,U4b,0,0,64
+S4U,U4b,64,1048576|68157440,false,68157440,1048576|68157440,0,0,0,This job has exceeded the maximum size of a single submitted resource (Max: 64MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/src/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/target/probe/m65.bin).
+S4U-CONF,U5,0,0,64
+S4U,U5,64,4x50331648,true,50331648,50331648|50331648|50331648|50331648,1,201326592,202899484,
+S4U-U6PUT,len=268435456,dnUsed=879280197
+S4U-CONF,U6,0,0,64
+S4U,U6,64,hdfs:268435456,false,268435456,268435456,0,0,0,This job has exceeded the maximum size of a single submitted resource (Max: 64MB; Violating resource: hdfs://localhost:34901/res/big.bin).
+S4U-END
+== unit done 2026-12-03 11:03:13 MST
+unit rc=0
+== 2026-12-03 11:03:13 MST cluster-run.sh  (ulimit -n 65536)
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=0
+--- core-site
+<?xml version="1.0"?>
+<configuration>
+  <property><name>fs.defaultFS</name><value>hdfs://localhost:9000</value></property>
+  <property><name>hadoop.tmp.dir</name><value>/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/tmp</value></property>
+</configuration>
+--- hdfs-site
+<?xml version="1.0"?>
+<configuration>
+  <property><name>dfs.replication</name><value>1</value></property>
+  <property><name>dfs.namenode.name.dir</name><value>/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/nn</value></property>
+  <property><name>dfs.datanode.data.dir</name><value>/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/dn</value></property>
+</configuration>
+--- yarn-site
+<?xml version="1.0"?>
+<configuration>
+  <property><name>yarn.nodemanager.aux-services</name><value>mapreduce_shuffle</value></property>
+  <property><name>yarn.nodemanager.local-dirs</name><value>/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/nm-local</value></property>
+  <property><name>yarn.nodemanager.log-dirs</name><value>/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/nm-logs</value></property>
+  <property><name>yarn.nodemanager.resource.memory-mb</name><value>4096</value></property>
+  <property><name>yarn.scheduler.minimum-allocation-mb</name><value>512</value></property>
+  <property><name>yarn.nodemanager.vmem-check-enabled</name><value>false</value></property>
+  <property><name>yarn.nodemanager.localizer.cache.target-size-mb</name><value>10240</value></property>
+  <property><name>yarn.nodemanager.delete.debug-delay-sec</name><value>3600</value></property>
+</configuration>
+--- mapred-site
+<?xml version="1.0"?>
+<configuration>
+  <property><name>mapreduce.framework.name</name><value>yarn</value></property>
+  <property><name>yarn.app.mapreduce.am.resource.mb</name><value>1024</value></property>
+  <property><name>yarn.app.mapreduce.am.command-opts</name><value>-Xmx768m</value></property>
+  <property><name>mapreduce.map.memory.mb</name><value>512</value></property>
+  <property><name>mapreduce.reduce.memory.mb</name><value>512</value></property>
+  <property><name>mapreduce.client.submit.file.replication</name><value>1</value></property>
+  <property><name>yarn.app.mapreduce.am.env</name><value>HADOOP_MAPRED_HOME=/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/hadoop</value></property>
+  <property><name>mapreduce.map.env</name><value>HADOOP_MAPRED_HOME=/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/hadoop</value></property>
+  <property><name>mapreduce.reduce.env</name><value>HADOOP_MAPRED_HOME=/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/hadoop</value></property>
+  <property><name>mapreduce.job.cache.limit.max-single-resource-mb</name><value>0</value></property>
+</configuration>
++ hdfs namenode -format
+WARNING: YARN_LOG_DIR has been replaced by HADOOP_LOG_DIR. Using value of YARN_LOG_DIR.
+WARNING: YARN_PID_DIR has been replaced by HADOOP_PID_DIR. Using value of YARN_PID_DIR.
+WARNING: YARN_LOG_DIR has been replaced by HADOOP_LOG_DIR. Using value of YARN_LOG_DIR.
+WARNING: YARN_PID_DIR has been replaced by HADOOP_PID_DIR. Using value of YARN_PID_DIR.
+2026-12-03 18:03:25,014 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+2141504 DataNode
+2141649 ResourceManager
+2141828 NodeManager
+2141399 NameNode
+2026-12-03 18:03:29,157 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res:
+total 458248
+drwxr-xr-x 2 jason92 misconfiguration      4096 Dec  3 11:03 dir48
+-rw-r--r-- 1 jason92 misconfiguration 268435456 Dec  3 11:03 f256
+-rw-r--r-- 1 jason92 misconfiguration  66060288 Dec  3 11:03 f63
+-rw-r--r-- 1 jason92 misconfiguration  67108864 Dec  3 11:03 f64
+-rw-r--r-- 1 jason92 misconfiguration  67108865 Dec  3 11:03 f64p1
+-rw-r--r-- 1 jason92 misconfiguration    521934 Dec  3 11:03 zeros.zip
+
+/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/dir48:
+total 196608
+-rw-r--r-- 1 jason92 misconfiguration 50331648 Dec  3 11:03 f0
+-rw-r--r-- 1 jason92 misconfiguration 50331648 Dec  3 11:03 f1
+-rw-r--r-- 1 jason92 misconfiguration 50331648 Dec  3 11:03 f2
+-rw-r--r-- 1 jason92 misconfiguration 50331648 Dec  3 11:03 f3
+P(zeros.zip)=521934
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=0
++ [warmup 11:03:40] yarn jar tests.jar sleep  -m 1 -r 0 -mt 30000
+warmup,0,0,0,1,1,application_1796321005197_0001,FINISHED/SUCCEEDED,2253218,99,16384,2375028,2358644,;;4096;,4096;2321994;4096;,24576,2621658,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=64
++ [C1 11:04:37] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f63 -m 1 -r 0 -mt 30000
+C1,64,0,1,2,1,application_1796321005197_0002,FINISHED/SUCCEEDED,68315415,95,2375028,71288735,68913707,4096;2321994;4096;,66584584;4626422;4096;,350778,69527196,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=64
++ [C2 11:05:30] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f64 -m 1 -r 0 -mt 30000
+C2,64,0,2,3,1,application_1796321005197_0003,FINISHED/SUCCEEDED,69363991,99,71288735,141259040,69970305,66584584;4626422;4096;,134221840;6930680;4096;,69527196,70911190,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=64
++ [C3 11:06:26] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f64p1 -m 1 -r 0 -mt 30000
+C3,64,255,3,3,0,none,none,0,8,141259040,141242647,-16393,134221840;6930680;4096;,134221840;6914295;4096;,70911190,1005230,exceeded the maximum size of a single submitted resource (Max: 64MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f64p1)
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=64
++ [C4 11:06:34] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f256 -m 1 -r 0 -mt 30000
+C4,64,255,3,3,0,none,none,0,8,141242647,141242647,0,134221840;6914295;4096;,134221840;6914295;4096;,1005230,1005230,exceeded the maximum size of a single submitted resource (Max: 64MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f256)
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=0
++ [C5 11:06:42] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f256 -m 1 -r 0 -mt 30000
+C5,0,0,3,4,1,application_1796321005197_0006,FINISHED/SUCCEEDED,270690587,100,141242647,414128819,272886172,134221840;6914295;4096;,404758552;9234949;4096;,1005230,274137885,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=64
++ [C6 11:07:38] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/dir48 -m 1 -r 0 -mt 30000
+C6,64,0,4,5,1,application_1796321005197_0007,FINISHED/SUCCEEDED,203581711,99,414128819,619369561,205240742,404758552;9234949;4096;,607666232;11539209;4096;,274137885,206831956,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=64
++ [C7 11:08:34] yarn jar tests.jar sleep -D mapreduce.job.cache.limit.max-single-resource-mb=0 -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f256 -m 1 -r 0 -mt 30000
+C7,64,0,5,6,1,application_1796321005197_0008,FINISHED/SUCCEEDED,270690591,99,619369561,892239338,272869777,607666232;11539209;4096;,878202944;13843476;4096;,1659679,274792340,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=64
++ [C8 11:09:29] yarn jar tests.jar sleep -archives file:///mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/zeros.zip#z -m 1 -r 0 -mt 30000
+C8,64,0,6,7,1,application_1796321005197_0009,FINISHED/SUCCEEDED,2777130,102,892239338,1431451587,539212249,878202944;13843476;4096;,1415082048;16147819;4096;,274792340,5113060,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=256
++ [C9 11:10:26] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f256 -m 1 -r 0 -mt 30000
+C9,256,0,7,8,1,application_1796321005197_0010,FINISHED/SUCCEEDED,270690590,100,1431451587,1704321364,272869777,1415082048;16147819;4096;,1685618760;18452086;4096;,5113060,275446828,
+mapred-site: mapreduce.job.cache.limit.max-single-resource-mb=255
++ [C10 11:11:22] yarn jar tests.jar sleep -files /mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f256 -m 1 -r 0 -mt 30000
+C10,255,255,8,8,0,none,none,0,8,1704321364,1704304967,-16397,1685618760;18452086;4096;,1685618760;18435697;4096;,2641398,2641398,exceeded the maximum size of a single submitted resource (Max: 255MB; Violating resource: file:/mydata/jingsong-s4/mapreduce.job.cache.limit.max-single-resource-mb-addFile-currentMaxSizeOfFileBytes-run1/res/f256)
+== cluster done 2026-12-03 11:11:28 MST
+== stop daemons 11:11:28
+WARNING: YARN_LOG_DIR has been replaced by HADOOP_LOG_DIR. Using value of YARN_LOG_DIR.
+WARNING: YARN_PID_DIR has been replaced by HADOOP_PID_DIR. Using value of YARN_PID_DIR.
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+WARNING: YARN_LOG_DIR has been replaced by HADOOP_LOG_DIR. Using value of YARN_LOG_DIR.
+WARNING: YARN_PID_DIR has been replaced by HADOOP_PID_DIR. Using value of YARN_PID_DIR.
+cluster rc=0
+== driver end 2026-12-03 11:11:41 MST
