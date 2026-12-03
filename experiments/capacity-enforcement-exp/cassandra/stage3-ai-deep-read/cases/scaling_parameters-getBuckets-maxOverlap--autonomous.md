@@ -89,6 +89,12 @@ The per-level threshold t from `scaling_parameters`, enforced through `Level.max
 - Test source: create `test/unit/org/apache/cassandra/db/compaction/UcsMaxOverlapProbeTest.java` **in the copy** with the content below. It subclasses the existing test so that it reuses its mocked `ColumnFamilyStore`, its `Tracker`, `mockSSTable` and `mockNonOverlappingSSTables`. It is in the same package, so the package-private `Level.maxOverlap`, `threshold`, `fanout` and `getLevels()` are accessible.
 - JVM options: the ones `testsome` sets. No extra options.
 
+> **Amendment 2026-12-02 (stage 4, AM1, B2a and B3a paths and build).** On node `ms0611` (Utah m400, aarch64): `WORK=/mydata/jingsong-cass-s4/o236`; the
+> source is the node's pre-built `/mydata/s4/cassandra-base` (`cassandra-5.0.9`, md5 of `UnifiedCompactionStrategy.java`, `Controller.java`, `Overlaps.java`
+> and `UnifiedCompactionStrategyTest.java` equal to the repository's `systems/cassandra/source/`), copied with `cp -a` to `$WORK/cassandra`, which takes the
+> place of `$WORK/cassandra-5.0.9` in every command below (both tiers). `ant jar` is not re-run: the copy is already built, and `ant testsome` compiles the
+> new test class. `testsome` runs the test JVM with `-Xmx1024m` (`build.xml`); the probe's mocks fit in that.
+
 ```java
 package org.apache.cassandra.db.compaction;
 
@@ -216,6 +222,18 @@ public class UcsMaxOverlapProbeTest extends UnifiedCompactionStrategyTest
 3. Extract the lines: `grep -h -o 'PROBE .*' $WORK/unit.log build/test/output/TEST-*UcsMaxOverlapProbeTest*.xml | sort -u > $WORK/probe.txt`
 4. Check the arm-A decision is independent of size. This must print nothing: `grep 'arm=A' $WORK/probe.txt | sed 's/size=[0-9]* //;s/levelBytes=[0-9]* //' | sort | uniq -c | awk '$1!=2'`. It prints any (w, mtc, n) line whose two size variants differ.
 5. Inspect arms B and Q: `grep -E 'arm=(B|Q)' $WORK/probe.txt`.
+6. Instrument sanity (B2h): `ant testsome -Dtest.name=org.apache.cassandra.db.compaction.UnifiedCompactionStrategyTest -Dtest.methods=testGetBucketsSameWUniqueArena`.
+
+> **Amendment 2026-12-02 (stage 4, AM2, B2e collection).** In 5.0.9 test JVMs `System.out` goes through a logger that may write each `printf` fragment as its own log
+> line. Step 3 therefore also reassembles the `PROBE` rows from the fragments in `unit.log` (join the message parts, split at `PROBE `); a row counts once.
+> Collection only: the test body is unchanged. Expected row counts: arm A 5·2·2·40 = 800 (one level each), arm B 5·4 = 20, arm Q 14 strategy rows plus the
+> per-level rows. Step 6 was implied by B2h and is made an explicit step.
+>
+> **Amendment 2026-12-02 (stage 4, AM3, B2g verdict mapping).** The unit verdict is **Confirmed** (Effect `does not cap`) when B2g rows A-1 and B-1 both hold and
+> the positive control (A flips at n = t) holds; **Refuted** (Effect `caps` at mechanism level) on row A-2 or B-2; **Not confirmed** (Effect undetermined) on
+> row A-3 or a failed positive control or instrument-sanity test. Arm Q decides only the A3 bypass note, not the verdict. An arm-A `pickSize` that differs from
+> B2f's list but is the same for both sizes is recorded as a prediction miss on the late-branch arithmetic; it does not change the verdict, which rests on
+> size-independence.
 
 **B2f. Predictions.**
 - **Arm A, overlap:** `maxOverlap = n` for every w, s and mtc.
@@ -275,6 +293,9 @@ public class UcsMaxOverlapProbeTest extends UnifiedCompactionStrategyTest
   export CASSANDRA_LOG_DIR=$WORK/node/logs
   ```
 - **Start:** `cd $WORK/cassandra-5.0.9 && bin/cassandra -p $WORK/node/cassandra.pid`, then wait until `bin/nodetool status` shows `UN`.
+
+> **Amendment 2026-12-02 (stage 4, AM4, B3a start).** Run `ulimit -n 100000` before `bin/cassandra` (the node's soft limit is 1024). Wait for `UN` **and**
+> `nodetool statusbinary` = `running`, with a 5-min timeout and a check that the daemon is alive. The node is started once and kept for all arms.
 - **Logging:** `bin/nodetool setlogginglevel org.apache.cassandra.db.compaction.UnifiedCompactionStrategy DEBUG` makes the "Level … max overlap …" lines from lines 603-604 and 628-629 appear in `$WORK/node/logs/debug.log`.
 
 **B3b. Knobs.**
@@ -335,6 +356,26 @@ For each arm keyspace, one at a time:
 9. Run the read phase, then `tablehistograms`.
 10. Stop the sampler (`kill %1`), then record the max of the du column.
 11. `bin/cqlsh 127.0.0.1 -e "DROP KEYSPACE <ks>;"`, then confirm `du -sb $WORK/node/data/<ks>*` is gone or empty.
+
+> **Amendment 2026-12-02 (stage 4, AM5, B3e step 7 settling, B3b run order, PC volume).**
+> - **Step 7:** every `nodetool` call in a wait loop runs under `timeout 60`. Settled = `compactionstats` matches `pending tasks[: ]+0` (5.0.9 prints
+>   no colon) and lists no active compaction row, on 6 consecutive polls 10 s apart (60 s), then the readings are taken. The wait gives up after 25 min; an arm
+>   read after a give-up is flagged *not settled*, and its row cannot support Confirmed or Refuted.
+> - **`ks_t4x2` (positive control, data volume)** is realised as `ks_t4` continued: after `ks_t4`'s step 9 (reads), batches 40…79 (`-pop seq` as in step 5)
+>   are written into the same table, the table is settled (step 7) and step 8 is repeated; that reading is `live(ks_t4x2)`. Same key sequence, table and
+>   flush points as a separate keyspace; reads at RF 1 write nothing to the data directory. Reason: the 3-hour cap.
+> - **Run order and priority:** `ks_t4` (+ x2), `ks_t2`, `ks_t16`, `ks_bf`, then `ks_lag`, then `ks_ow2`, `ks_ow16`, then the arm-C variant. The arm-C variant
+>   (B3c, "the same t") is `ks_ow16v`: T16, overwrites, `size=FIXED(400)`, compared with `ks_ow16`. Arms L and C are informative (B3g rows L and C); they run only
+>   if time remains under the cap, and an arm not run is recorded as not run.
+> - **Disk check:** before each arm, at least 12 GB free on `/mydata`; the sampler also records `df` free bytes.
+>
+> **Amendment 2026-12-02 (stage 4, AM6, B3g rows and verdict mapping).**
+> - "SSTable count and SSTables/read follow t" means both are non-decreasing from T2 to T4 to T16, and T16 > T2.
+> - Added row: *A: live disk or BF/index off-heap differ by more than 10% across T2/T4/T16 but not in the order T2 < T4 < T16, PC as predicted* → the
+>   difference is not t capping bytes; **Not confirmed** (Effect undetermined), with the cause named if the readings show it (e.g. an unsettled arm).
+> - Added row: *an arm-A keyspace read after the settling give-up* → **Not confirmed** for the tier.
+> - Effect: the Confirmed row → `does not cap`; the Refuted rows → `caps`; Not confirmed → `undetermined`. Rows L, C and the peak-disk prediction are
+>   informative and do not decide the verdict; B3f's SSTable-count figures (≈ 8, 12, 16) are recorded against the readings but are not part of a verdict row.
 
 **B3f. Predictions.**
 These use φ ≈ 66 MiB and the defaults `min_sstable_size` 100 MiB, `base_shard_count` 4, `target_sstable_size` 1 GiB and `sstable_growth` 0.333, and are stated before any run.
@@ -426,4 +467,9 @@ Positive controls:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-02 (stage 4; unit tier and cluster attempt 1 on `ms0611`, cluster attempt 2 on `ms0617`, Utah m400; results: `~/writeup-ext/out/o236/results.md`, to be filed as `cassandra/stage4-runtime-verification/results/scaling_parameters-getBuckets-maxOverlap--autonomous.md`; frozen at sha256 `cf9cfd03…6151` after step-0 amendments AM1–AM6; uncommitted).** Unit tier **Confirmed**, effect **does not cap**; cluster tier **Confirmed**, effect **does not cap**; outcome class **true negative** (estimate `negative`).
+
+- Unit (mocked SSTables, w ∈ {0, 2, 6, 14, −8}, n = 1…40, 1 MiB vs 64 MiB): `maxOverlap = n`, the first pick at n = t for every w and both sizes, 0 of 400 groups size-dependent; 1,000 non-overlapping SSTables (62.5 GiB) never trigger; `max_sstables_to_compact` changes only the pick size; the cross-level quirk (Q) holds (level 0 at overlap 9 > 4 not picked while level 1 is below its own t).
+- Cluster (40 × 65,536 unique 1 KB rows, compression off, RF 1, one node; attempt 1 stopped after `ks_t4` and not used): live disk 2,845,948,611 / 2,841,858,254 / 2,841,493,848 B for T2 / T4 / T16 (0.16 % apart), BF off-heap 3,273,168 / 3,270,072 / 3,253,464 B (0.6 %), index summary 450.6–450.7 KB, while the SSTable count went 8 / 12 / 16 (exactly B3f), SSTables/read Max 1 / 2 / 2, L0 `max overlap` reached 2 / 4 / 16. Controls: BF at fp 0.1 / 0.01 = 0.500; 80 / 40 batches = 2.005 (live).
+- Informative: arm L (compaction at 1 MiB/s) overshot to L0 overlap 12 and 39 SSTables (the count is a trigger, not a cap), BF off-heap +20 % during the backlog; after catch-up bytes equalled T4's but the layout did not (4 SSTables, not 12). Arm C (overwrites): T16 held 10.0 copies of the dataset vs T2's 1.0 (709.6 vs 71.0 MB).
+- Findings for stage 3 (not applied): (1) B3f's peak-disk prediction (T2 ≈ 2 × live at the top merge, peak(T2) ≥ peak(T16)) missed: sampled peaks were 1.27 × live in both (UCS splits the top merge per shard and frees inputs early; a 2-s sampler may also miss short peaks). (2) Arm C's "live doubles with value size" cannot be read from one end state: under overwrites live is a phase of a 1…≈t-copy sawtooth, and 400 B values push flushes above `min_sstable_size` (sharded flushes, different level layout) — the 400 B arm held ≈ 3 copies vs 10 (ratio 0.58). A sound version samples live over the whole load (max and mean copies) or ends both arms at the same merge phase. (3) Arm L's "returns to the T4 values (count ±2)" should be about bytes only: the settled layout after a backlog depends on history. (4) "SSTables/read follow t" separates arms only at Max on unique keys (bloom filters make the 50–99th percentiles 1); SSTable count is the better count observable. (5) From the audit: B1's unit sentence is a mechanism claim (mocks have no bytes); cite `Controller.java:201-202` for mtc ≤ 0.

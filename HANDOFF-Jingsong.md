@@ -1099,3 +1099,21 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
   (uncapped UCS pick with whole-bucket branches; `new ArrayList<>(threshold)` per pick with no upper bound on W — one
   `ALTER TABLE ... T1000000000` OOMs every replica, non-default; `formLevels` loops without end when F·o ≤ 1 via
   `-Dunified_compaction.survival_factor`). Candidates `OC-728`–`OC-731`.
+| 236 | `scaling_parameters-getBuckets-maxOverlap` | unit `ms0611`, cluster `ms0617` (2026-12-02) | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **236:** unit (ms0611): the trigger fires exactly at n = t; picks unchanged between 1 MiB and 64 MiB sstables;
+  disjoint sstables never trigger (to 1000 sstables / 62.5 GiB); cross-level overlap quirk real. Cluster (rerun from the
+  start at the frozen `cf9cfd03…` on ms0617 after attempt 1 stopped at arm `ks_t4`; attempt 1 not used): live disk
+  T2/T4/T16 within 0.16 %, bloom filters within 0.6 %; t moves only the sstable count (8/12/16) and sstables per read;
+  both positive controls in band (fp 0.1 vs 0.01 → 0.500; double data → 2.005×). Informative arms L and C ran; arm C's
+  "live disk doubles with value size" cannot be read from one settled end state — section D proposes sampling across the
+  load (a stage-3 design point). Stage 5: 3 + 3 (uncapped UCS pick × 256 KiB direct read-ahead per input; range reads
+  over a backlog; `ThreadLocalReadAheadBuffer` per-thread map entries removed only on the tidier thread — a slow heap
+  leak per (thread, sstable file); bloom filters × overwritten copies). Candidates `OC-732`–`OC-737`.
+
+**Batch done (2026-12-02):** extension batch 2 of 2026-11-24 has no case waiting for stage 4 any more. All ten
+(181, 205, 207, 212, 219, 235–239) are filed with stage 5: true positive 2 (205, 207), true negative 7, weak true negative
+1 (235); candidates `OC-699`–`OC-737` (not yet checked for holders already in the list — 236–239 share the uncapped UCS
+pick and bloom-filter holders with each other and with 237/238). Cassandra phase 1 now: stage 4 run 301 of 344 (not run 43
+= 29 `none`-type + 14 with no run recorded); stage 5 read all 344. The four stale locks and the `pc91` JVM (above) are
+still there.

@@ -1760,3 +1760,63 @@ Full agent output: stage-5 guided draft of order 238 (stage 4/5 run of 2026-12-0
 Loop ends only when density < max, max = floor(min*F*o) (Controller.java:668-671); o = -Dunified_compaction.survival_factor (default 1, parsed with no range check, Controller.java:113-118, CassandraRelevantProperties.java:614, :831-837). With F*o <= 1 (o=0.5 with N/T2, o<=0.25 with default T4, o=0/negative/NaN) max never grows; the first SSTable above L0 max (~0.55 x flush size) makes the loop append empty Levels (~120 B each at T4, incl. Object[threshold]) without end inside synchronized getNextBackgroundTask (:220); MAX_LEVELS=32 (:70) is only an initial capacity. 2 GiB heap fills after ~17 M steps, 8 GiB after ~70 M. At the shipped default o=1 the loop always ends.
 
 Full agent output: stage-5 guided draft of order 238 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-732
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap--autonomous` (order 236) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** UCS compaction inputs: one 256 KiB unpooled direct read-ahead buffer (+16 KiB pool chunk) per input SSTableSimpleScanner, all open for the whole task
+
+max_sstables_to_compact defaults to 0 -> Integer.MAX_VALUE (javadoc says 32); constructPick returns the whole bucket, or f^k per overlap section bounded only by maxOverlap; t is a trigger, so overlap grows without bound under compaction lag (stage 4 arm L: overlap 12 > t=4, 39 SSTables) or after disableautocompaction; at T4, overlap 4096 -> 4096-input pick ~1.1 GiB direct per compaction, 2-4 concurrent exceed the default 1/4-RAM MaxDirectMemorySize (4 GiB on 16 GiB). Controller.java:202-203,414; UnifiedCompactionStrategy.java:759-826; CompactionTask.java:200-202; SSTableSimpleScanner.java:76; CompressedChunkReader.java:236-247; ThreadLocalReadAheadBuffer.java:79-88; Config.java:341
+
+Full agent output: stage-5 autonomous draft of order 236 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-733
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap--autonomous` (order 236) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Range reads: one 256 KiB unpooled direct read-ahead buffer (+16 KiB) per intersecting SSTable, all opened before the merge
+
+PartitionRangeReadCommand opens a BigTableScanner (openDataReaderForScan) on every intersecting SSTable; SSTables per read follow overlap, which t does not cap under compaction lag; 500 lagging SSTables x 32 concurrent_reads ~ 4.3 GiB direct, more than the 1/4-RAM default on a 16 GiB node; one full-range read over 4096 SSTables ~ 1.1 GiB. PartitionRangeReadCommand.java:331-341; BigTableReader.java:147-149; SSTableScanner.java:78; CompressedChunkReader.java:236-247; ThreadLocalReadAheadBuffer.java:79-88
+
+Full agent output: stage-5 autonomous draft of order 236 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-734
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap--autonomous` (order 236) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** ThreadLocalReadAheadBuffer per-thread HashMap<path, Block>: entries added by every scan, never removed on the scanning thread
+
+clear(true) frees the buffer but keeps the entry; the only remove is close(), which runs on the ScheduledExecutors.nonPeriodicTasks tidier thread and touches that thread's map; SEP read workers never exit and SSTable names are never reused, so entries grow with uptime: ~60-70 B per (thread, file) + ~150-200 B path per file; ~100 workers range-scanning ~10k new SSTables/day ~ 70 MB/day of heap, GBs after months. ThreadLocalReadAheadBuffer.java:41-48,90-93,132-156; CompressedChunkReader.java:241-254,311-316; FileHandle.java:237-256; SSTableReader.java:1540; SEPWorker.java:96-118
+
+Full agent output: stage-5 autonomous draft of order 236 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-735
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap--autonomous` (order 236) · **Agent:** guided · **Patterns:** ['CP-2', 'CP-6', 'CP-7', 'CP-8']
+
+**Summary:** UCS compaction task: per-input direct LZ4 read-ahead buffers (256 KiB each) of a pick whose width is unbounded because max_sstables_to_compact ships off (0 -> Integer.MAX_VALUE)
+
+Controller.java:414, :201-202 (javadoc :120-127 says 32); UnifiedCompactionStrategy.java:803-824 layout pick = largest 4^k <= overlap at T4, all for levelled; CompactionTask.java:201 -> AbstractCompactionStrategy.java:257-269 opens all scanners up front; CompressedChunkReader.java:241-245 -> ThreadLocalReadAheadBuffer.java:78-91 allocateDirect 256 KiB (Config.java:341). ~0.3 MiB/input: 256 inputs ~80 MiB, 4,096 inputs (backlog after disabled autocompaction / long lag) ~1.2 GiB per compaction x concurrent_compactors 2-8 vs MaxDirectMemorySize = 1/4 RAM. Stage 4 arm L compacted a 39-SSTable backlog as one bucket. Only stop: JVM direct-memory OOM.
+
+Full agent output: stage-5 guided draft of order 236 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-736
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap--autonomous` (order 236) · **Agent:** guided · **Patterns:** ['CP-11', 'CP-7', 'CP-6', 'CP-8']
+
+**Summary:** Partition-range reads over an L0 SSTable backlog: one 256 KiB direct read-ahead buffer per intersecting SSTable per read thread; t is only a compaction trigger, so the SSTable count is uncapped under compaction lag
+
+UnifiedCompactionStrategy.java:671 (trigger only, no writer back-pressure; stage 4 arm L overlap 12 vs t=4, 39 SSTables); PartitionRangeReadCommand.java:331-347 opens every intersecting SSTable at once; SSTableScanner.java:78 -> CompressedChunkReader.java:95, :241-245 -> ThreadLocalReadAheadBuffer.java:78-91. N=1,000 SSTables x ~0.27 MiB x concurrent_reads 32 ~ 8.5 GiB direct vs 1/4-RAM limit.
+
+Full agent output: stage-5 guided draft of order 236 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-737
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap--autonomous` (order 236) · **Agent:** guided · **Patterns:** ['CP-9', 'CP-8']
+
+**Summary:** Bloom filters (Native.malloc, outside -Xmx and MaxDirectMemorySize, no node-wide cap), multiplied by the superseded copies t keeps under overwrites
+
+OffHeapBitSet.java:48 -> Memory.java:65 -> MemoryUtil.java:81-84; stage 4 arm C: 10.0 copies and BF x10.0 at T16 vs T2; 1.25 B per partition copy at fp 0.01; 1e9 partitions -> 1.25 GB per copy, x up to ~t copies, on top of 1/2-RAM heap + 1/4-RAM direct -> kernel/container kill. Weaker: needs ~1e9 partitions and an overwrite-heavy table.
+
+Full agent output: stage-5 guided draft of order 236 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
