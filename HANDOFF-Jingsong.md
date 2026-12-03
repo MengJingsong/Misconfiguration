@@ -63,6 +63,10 @@ Cassandra material below this section is unchanged and still applies to the Cass
   after amendments A10 (a prediction mistake) and A11 (a harness defect); read strictly, attempt 1 fits no row
   (undetermined). Stage 5: 0 + 2 → `OC-192`–`OC-193` (`FSDownload` loads whole directory listings for a localized
   directory; NodeManager `LocalizedResource` entries never evicted for small files).
+  **Order 49** `mapreduce.job.cache.limit.max-resources-mb` (`pc75`): unit Confirmed — caps (exact-L sets staged, L + 1 B
+  refused with 0 B staged); cluster Confirmed — caps only on some paths (a 199 KiB archive unpacked to 200 MiB on the
+  NodeManager) → **true positive**. Stage 5: 1 + 2 → `OC-194`–`OC-196` (NodeManager per-user localization tracker never
+  evicts empty files — same holder as `OC-193`; the job's whole resource list in every launch context on the RM and NMs).
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each
