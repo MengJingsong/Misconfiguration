@@ -1,7 +1,10 @@
 # OOM-exp — Hadoop (scaffold)
 
-Empty placeholder for the **Hadoop** instance of `OOM-exp` (Target 3: resource exhaustion). No cases have
-been run yet.
+The **Hadoop** instance of `OOM-exp` (Target 3: resource exhaustion). No cases have been run yet.
+
+**Start here (2026-12-03):** [`node-requirements.md`](node-requirements.md) — nodes, the default deployment (shipped
+3.4.2 defaults with `simple` auth; heap set per arm), the stage 3-b privilege levels for Hadoop and the stage 3-a
+JIRA/git sources (owner rulings of 2026-12-03).
 
 The method is system-agnostic and documented once at the experiment root (redesigned 2026-11-17):
 

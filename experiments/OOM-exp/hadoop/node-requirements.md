@@ -1,0 +1,57 @@
+# Nodes and default deployment for Hadoop OOM-exp
+
+*Written 2026-12-03 (Jingsong, owner ruling of 2026-12-03).* The Hadoop counterpart of
+[`../cassandra/node-requirements.md`](../cassandra/node-requirements.md). The method is the shared one
+([`../oom-agent-playbook.md`](../oom-agent-playbook.md), [`../verification-protocol.md`](../verification-protocol.md));
+this page fixes only what is Hadoop-specific.
+
+## Nodes
+
+- **Use the phase-1 Hadoop stage-4 nodes:** the five x86 nodes `pc91`, `pc82`, `pc72`, `pc75`, `pc99` (32–40 cores,
+  125 GiB, ≈ 650–700 GiB free on `/mydata`), each with the built distribution `/mydata/jingsong-s4/hadoop-base`
+  (Hadoop 3.4.2, JDK 8 + Maven; [`environment.md`](../../capacity-enforcement-exp/hadoop/stage4-runtime-verification/jingsong/environment.md)).
+  The m400 (`ms*`) nodes are ARM with ≤ 35 GiB disk and no Hadoop build; do not use them for Hadoop.
+- **Layout:** the stage-4 pseudo-distributed cluster on one node (environment.md §4: `hdfs namenode -format`, daemons
+  started one by one with `hdfs --daemon` / `yarn --daemon`, never `start-dfs.sh`). A case that needs more DataNodes or
+  NodeManagers than one node gives runs extra daemons on a second node in the same experiment (same LAN); record the
+  topology. Run data under `/mydata/jingsong-oom/<case>/`, never on `/proj`.
+- **Locks and cleanup:** the node lock `/mydata/s4/NODE-LOCK` and the cleanup rules of
+  [`../../../HANDOFF.md`](../../../HANDOFF.md) "Latest state and next steps" apply unchanged (≤ 3–5 agents; record detached
+  driver PIDs; no Hadoop daemon or YARN container left after a run).
+
+## Default deployment (scope rule "default constraints only", applied to Hadoop)
+
+A case runs the shipped defaults of 3.4.2 (`*-default.xml`, `hadoop-env.sh` as shipped) except the settings needed to
+bring the cluster up on one node (addresses, directories, ports). In particular:
+
+| Setting | Shipped default | Consequence for a case |
+|---|---|---|
+| Daemon heap (`HADOOP_HEAPSIZE_MAX`, `hadoop-env.sh:79`, applied in `hadoop-functions.sh:1494-1498`) | unset → no `-Xmx`; the JVM default (¼ of physical RAM) | **The victim's heap is an experimental budget:** set it explicitly per arm (as Cassandra cases set theirs) and record it; the node's 125 GiB is not the budget. A case that only OOMs at the JVM default heap says so. |
+| MapReduce task container (`mapreduce.map.memory.mb` / `reduce` = -1) and heap ratio (`mapreduce.job.heap.memory-mb.ratio` = 0.8) | 1024 MiB container, heap 0.8 × container | Task-side OOMs are judged against this default. |
+| `yarn.nodemanager.resource.memory-mb` = -1 | 8192 MiB unless detection is on | Record the resolved value. |
+| `hadoop.security.authentication` = `simple` | no authentication: a client states any user name | **The default deployment is `simple` auth** (owner, 2026-12-03). Kerberos is a non-default security setting, as Cassandra's `PasswordAuthenticator` is. |
+| `dfs.permissions.enabled` = true; `yarn.acl.enable` = false | HDFS permission checks on, against the claimed user; YARN ACLs off | Under `simple`, permission checks stop only an honest client; a client that claims `hdfs` passes them. |
+
+A case that needs a non-default capacity setting is out of scope (false positive or skipped), as for Cassandra.
+
+## Stage 3-b privilege levels for Hadoop (owner, 2026-12-03)
+
+The question is unchanged: could an ordinary client trigger the OOM and affect other users? Hadoop's levels, lowest
+first (they replace Cassandra's pre-auth / login role / data role / DDL role / admin):
+
+| Level | Meaning under the default `simple` auth |
+|---|---|
+| **unauthenticated client** | reaches a daemon's RPC or HTTP port with no user claim, or before any permission check (connection setup, header parsing, a public web UI/REST endpoint) |
+| **any user name** | an RPC or REST call made as an arbitrary claimed non-superuser with no special grants: HDFS operations on paths it may write by default (its home directory, `/tmp`), reads of world-readable paths, job status queries |
+| **job submitter** | submits a YARN application or MapReduce job to the default queue (needs nothing beyond "any user name" while `yarn.acl.enable` is false); controls the job's input, configuration within the defaults and code |
+| **admin** | the HDFS superuser (`hdfs`), a YARN admin or anyone using admin protocols (`dfsadmin`, `rmadmin`) |
+
+Report the lowest level that triggers, as for Cassandra, and note where only `simple` auth makes it reachable: the same
+trigger under Kerberos needs a real principal with that role. "Admin only" includes claiming the superuser name under
+`simple` auth; record that it is reachable that way, but class it as admin.
+
+## Stage 3-a JIRA check for Hadoop
+
+JIRA projects `HADOOP`, `HDFS`, `YARN`, `MAPREDUCE` (playbook stage 3-a). Git history for "fixed after 3.4.2":
+`~/jira-s3/hadoop-history.git` on the local node (a `--filter=blob:none` bare clone of `apache/hadoop`, made 2026-12-03;
+tag `rel/release-3.4.2`). Docs for "documented": `*-default.xml`, `hadoop-env.sh`, `src/site/markdown`, release notes.
