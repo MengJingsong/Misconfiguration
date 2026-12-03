@@ -1,0 +1,66 @@
+2026-12-03T10:56:51-07:00
+authenticator: AllowAllAuthenticator
+memtable_allocation_type: heap_buffers
+memtable_heap_space: 1024MiB
+started pid 784149 after ~52 s
+-Xms3G
+-Xmx3G
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r7df6cf834843430baf70194bbd43ce27.scope
+swap.max=0
+sai_frozen_term_size_threshold               [8KiB, 1KiB] 
+sai_string_term_size_threshold               [8KiB, 1KiB] 
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+
+Warnings :
+SAI ANN indexes on vector columns are experimental and are not recommended for production use.
+They don't yet support SELECT queries with:
+ * Consistency level higher than ONE/LOCAL_ONE.
+ * Paging.
+ * No LIMIT clauses.
+ * PER PARTITION LIMIT clauses.
+ * GROUP BY clauses.
+ * Aggregation functions.
+ * Filters on columns without a SAI index.
+
+schema rc=0
+R C1r2-empty histo [B=16252560 [F=240 heap_info: garbage-first heap   total 3145728K, used 67181K [0x0000000740000000, 0x0000000800000000) 
+Using 7 child processes
+Starting copy of ks.t_small with columns [k, v].
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.566 seconds (0 skipped).
+load t_small s=5
+Using 7 child processes
+Starting copy of ks.t_big with columns [k, v].
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 2.525 seconds (0 skipped).
+load t_big s=4
+Using 7 child processes
+Starting copy of ks.t_frz with columns [k, v].
+2000 rows imported from 1 files in 0 day, 0 hour, 0 minute, and 3.297 seconds (0 skipped).
+load t_frz s=5
+count t_big 2000
+count t_small 2000
+count t_frz 2000
+R C1r2-load ndatadb=0 mib idx_big=0 idx_small=2509824 idx_frz=0
+R C1r2-load mtOnHeap t_big=25584000 t_frz=25616000 t_small=5565824
+R C1r2-load histo [B=74761912 [F=240 heap_info: garbage-first heap   total 3145728K, used 125535K [0x0000000740000000, 0x0000000800000000) 
+R C1r2-load probe_big=(0 rows) probe_frz=(0 rows) refusal_lines=4000
+R C1r2-flush du idx_big=24 idx_small=4465889 idx_frz=24
+R C1r2-flush Data.db t_big=24733102 t_small=2089607 t_frz=24763549
+V C1r2-flush   idx_small | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_small-1102a7b0ef4311f18f3451fb50b8bc63/nb-1-big-Data.db |              4465889
+V C1r2-flush (1 rows)
+R C1r2-flush probe_big=(0 rows) probe_frz=(0 rows) refusal_lines=4000
+sai_frozen_term_size_threshold               [16KiB, 1KiB]
+sai_string_term_size_threshold               [16KiB, 1KiB]
+rebuild big rc=0
+rebuild frz rc=0
+R C1r2-rebuild16KiB du idx_big=49251334 idx_small=4465889 idx_frz=49315694
+R C1r2-rebuild16KiB Data.db t_big=24733102 t_small=2089607 t_frz=24763549
+V C1r2-rebuild16KiB     idx_big |   /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_big-104990e0ef4311f18f3451fb50b8bc63/nb-1-big-Data.db |             49251334
+V C1r2-rebuild16KiB     idx_frz |   /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_frz-11cc8760ef4311f18f3451fb50b8bc63/nb-1-big-Data.db |             49315694
+V C1r2-rebuild16KiB   idx_small | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_small-1102a7b0ef4311f18f3451fb50b8bc63/nb-1-big-Data.db |              4465889
+V C1r2-rebuild16KiB (3 rows)
+R C1r2-rebuild16KiB probe_big=(1 rows) probe_frz=(1 rows) refusal_lines=4000
+no CassandraDaemon left
+150M	/mydata/jingsong-cass-s4/o205-run2/s4run
+/dev/mapper/emulab-node2--bs   39G  9.1G   28G  25% /mydata
+2026-12-03T11:00:30-07:00
+CL-C1r2-DONE

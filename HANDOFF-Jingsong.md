@@ -1154,3 +1154,8 @@ still there.
 Each ruling is recorded under the Outcome-class line of the case's results file; per-tier verdicts are unchanged except
 239's cluster tier (Partial). The 205 run 2 and 235 cluster rerun write outside the repo (`~/writeup-ext/out/o205/run2/`,
 `~/writeup-ext/out/o235/*-r2.md`) and are filed when they finish.
+
+**205 run 2 (filed 2026-12-03):** fresh session on `ms0604`, by hand, criteria and conclusion hashed before reading run 1;
+agrees with run 1 on every criterion → true positive stands. It also measured the vector bypass on real heap (4.73 MB of
+`float[]` at the 8 KiB threshold, gauge 0). Side finding for a possible upstream note: `MemtableIndexBytes` under-counts
+every vector overwrite. Results §6 and `results/<stem>/run2/`.

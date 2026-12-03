@@ -2,7 +2,7 @@
 
 > **Case:** `cassandra/stage3-ai-deep-read/cases/sai_string_term_size_fail_threshold+sai_frozen_term_size_fail_threshold+sai_vector_term_size_fail_threshold-validateTermSize-term_remaining--autonomous.md` (extension set order 205)
 >
-> **Status:** verdict filed (run 1 + self-check; outside the repo)
+> **Status:** verdict filed (run 1 + self-check; run 2 of 2026-12-03 agrees — §6)
 >
 > **Outcome class:** **true positive** — string TP, frozen TP, vector TP (caps with the recorded overwrite bypass); both tiers agree
 >
@@ -207,7 +207,31 @@ overwrite with a base-only control, or a `jmap -histo` of `float[]`). The verdic
 
 ## 6. Run 2
 
-Not done.
+**Done 2026-12-03 (owner ruling of 2026-12-03: a run 2, because run 1 confirmed a bypass on gauge-blind evidence).** A fresh
+AI session on `ms0604` (same node type and storage as run 1) followed sections A–C of the filed case by hand (sha256
+`034d4f91…f7b7` = run 1's frozen `5e3ca946…c3c2` plus its dated runbook fixes D1, D2) with the same probe
+(`TermSizeCapProbeTest.java` `a6294648…b9da`) and its own step scripts. Agreement criteria were written before any reading
+(sha256 `87b7b08f…11e2c3`) and its conclusion before it opened run 1's results (sha256 `537c98c9…a45031`). Files:
+[`run2/`](sai_string_term_size_fail_threshold+sai_frozen_term_size_fail_threshold+sai_vector_term_size_fail_threshold-validateTermSize-term_remaining--autonomous/run2/)
+(`agreement-criteria.md`, `run2-conclusion.md`, `comparison.md`, excerpts, step scripts).
+
+| Constraint | Unit (run 2) | Cluster (run 2) |
+|---|---|---|
+| string | Confirmed — caps (0.72 / 2.84 / 7.06 MB memory, 1.25 / 4.95 / 12.34 MB disk; 8192 admitted, 8193 refused) | Confirmed — caps (index 0 vs 28.2 MB, disk 24 B vs 49.3 MB, `[B` +66.6 MB; both run-time flips as predicted) |
+| frozen | Confirmed — caps | Confirmed — caps |
+| vector | Confirmed — caps only on some paths (overwrite bypass: ANN 5 rows, flushed index 3,309,218 B, 24 B after rebuild) | Confirmed — caps only on some paths (ANN 5 rows, flush 4,688,418 B, 24 B after rebuild) |
+
+**Real heap for the vector bypass (fills run 1's gap in §5):** at the 8 KiB threshold the overwrite put 4,729,416 B of `float[]`
+on heap (`jcmd GC.class_histogram`), equal to the admitted 32 KiB insert (4,732,000 B), while `MemtableIndexBytes` read 0.
+
+**Agreement:** every criterion agrees with run 1, almost all byte for byte; the two instrument misses repeat exactly (the
+gauge never counts `MemtableIndex.update`, `MemtableIndex.java:101-104`; `liveDiskSpaceUsed` includes the SAI files). C6 was
+re-run with the first vector load only to match run 1 (flush 4,688,418 B). **Verdict under "Compare and decide":** run 2
+matches run 1's rows within tolerance → those rows stand; outcome class unchanged, **true positive**.
+
+**Side findings:** the gauge under-counts every vector overwrite, not only the bypass (an admitted 32 KiB overwrite left it at
+4.99 MB while `float[]` doubled to 9.47 MB) — an observability gap; 4–7.7 MB of `float[]` stays on heap after a flush,
+unexplained and outside the claim.
 
 ## 8. Verdict — AI
 

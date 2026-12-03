@@ -1,0 +1,46 @@
+2026-12-03T10:39:01-07:00
+authenticator: AllowAllAuthenticator
+memtable_allocation_type: heap_buffers
+memtable_heap_space: 1024MiB
+started pid 775398 after ~52 s
+-Xms3G
+-Xmx3G
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-rb0668cddc0ab40919e842255f5259647.scope
+swap.max=0
+sai_frozen_term_size_threshold               [8KiB, 1KiB]
+sai_string_term_size_threshold               [8KiB, 1KiB]
+sai_vector_term_size_threshold               [8KiB, 1KiB]
+
+Warnings :
+SAI ANN indexes on vector columns are experimental and are not recommended for production use.
+They don't yet support SELECT queries with:
+ * Consistency level higher than ONE/LOCAL_ONE.
+ * Paging.
+ * No LIMIT clauses.
+ * PER PARTITION LIMIT clauses.
+ * GROUP BY clauses.
+ * Aggregation functions.
+ * Filters on columns without a SAI index.
+
+schema rc=0
+R C5-empty histo [B=16250024 [F=240 heap_info: garbage-first heap   total 3145728K, used 67115K [0x0000000740000000, 0x0000000800000000) 
+vec1 s=53 errlines=0
+count t_vec 500
+R C5-vec1 ndatadb=0 mib idx_vec=0 mtOnHeap t_vec=4860000 ann=(0 rows) refusal_lines=500
+R C5-vec1 histo [B=21827768 [F=240 heap_info: garbage-first heap   total 3145728K, used 74847K [0x0000000740000000, 0x0000000800000000) 
+vec2 s=57 errlines=0
+count t_vec 500
+R C5-vec2 ndatadb=0 mib idx_vec=0 mtOnHeap t_vec=14456500 ann=(5 rows) refusal_lines=500
+R C5-vec2 histo [B=26068936 [F=4729416 heap_info: garbage-first heap   total 3145728K, used 67745K [0x0000000740000000, 0x0000000800000000) 
+R C5-flush du idx_vec=4688418 Data.db t_vec=4555590 ann=(5 rows)
+V C5-flush     idx_vec | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_vec-946d6a20ef4011f18a768d865dadd409/nb-1-big-Data.db |              4688418
+V C5-flush (1 rows)
+R C5-flush histo [B=16692696 [F=3988608 heap_info: garbage-first heap   total 3145728K, used 57897K [0x0000000740000000, 0x0000000800000000) 
+rebuild rc=0
+R C5-rebuild du idx_vec=24 ann=(0 rows) refusal_lines=1000
+V C5-rebuild (0 rows)
+no CassandraDaemon left
+5.7M	/mydata/jingsong-cass-s4/o205-run2/s4run
+/dev/mapper/emulab-node2--bs   39G  8.9G   28G  25% /mydata
+2026-12-03T10:43:12-07:00
+CL-C5-DONE

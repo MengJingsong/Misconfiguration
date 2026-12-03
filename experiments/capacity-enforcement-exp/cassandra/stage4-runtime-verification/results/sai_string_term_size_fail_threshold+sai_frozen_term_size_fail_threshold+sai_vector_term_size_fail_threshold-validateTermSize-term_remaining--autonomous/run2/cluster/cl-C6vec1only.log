@@ -1,0 +1,43 @@
+2026-12-03T11:15:23-07:00
+authenticator: AllowAllAuthenticator
+memtable_allocation_type: heap_buffers
+memtable_heap_space: 1024MiB
+started pid 796313 after ~52 s
+-Xms3G
+-Xmx3G
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-rd79440df2fff4538841e3cb210e3adeb.scope
+swap.max=0
+sai_frozen_term_size_threshold               [8KiB, 1KiB] 
+sai_string_term_size_threshold               [8KiB, 1KiB] 
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+
+Warnings :
+SAI ANN indexes on vector columns are experimental and are not recommended for production use.
+They don't yet support SELECT queries with:
+ * Consistency level higher than ONE/LOCAL_ONE.
+ * Paging.
+ * No LIMIT clauses.
+ * PER PARTITION LIMIT clauses.
+ * GROUP BY clauses.
+ * Aggregation functions.
+ * Filters on columns without a SAI index.
+
+schema rc=0
+R C6vec1only-empty histo [B=16254968 [F=240 heap_info: garbage-first heap   total 3145728K, used 67026K [0x0000000740000000, 0x0000000800000000) 
+vec1 s=56 errlines=0
+count t_vec 500
+R C6vec1only-vec1 ndatadb=0 mib idx_vec=4988500 mtOnHeap t_vec=9848500 ann=(5 rows) refusal_lines=0
+R C6vec1only-vec1 histo [B=21789168 [F=4732000 heap_info: garbage-first heap   total 3145728K, used 79696K [0x0000000740000000, 0x0000000800000000) 
+R C6vec1only-flush du idx_vec=4688418 Data.db t_vec=4545191 ann=(5 rows)
+V C6vec1only-flush     idx_vec | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_vec-a980d2d0ef4511f199d1072667a81867/nb-1-big-Data.db |              4688418
+V C6vec1only-flush (1 rows)
+R C6vec1only-flush histo [B=16605072 [F=4182480 heap_info: garbage-first heap   total 3145728K, used 74137K [0x0000000740000000, 0x0000000800000000) 
+rebuild rc=0
+R C6vec1only-rebuild du idx_vec=4706842 ann=(5 rows) refusal_lines=0
+V C6vec1only-rebuild     idx_vec | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_vec-a980d2d0ef4511f199d1072667a81867/nb-1-big-Data.db |              4706842
+V C6vec1only-rebuild (1 rows)
+no CassandraDaemon left
+11M	/mydata/jingsong-cass-s4/o205-run2/s4run
+/dev/mapper/emulab-node2--bs   39G  8.5G   29G  23% /mydata
+2026-12-03T11:19:01-07:00
+CL-C6vec1only-DONE

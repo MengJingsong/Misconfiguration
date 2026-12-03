@@ -1,0 +1,47 @@
+2026-12-03T10:43:25-07:00
+authenticator: AllowAllAuthenticator
+memtable_allocation_type: heap_buffers
+memtable_heap_space: 1024MiB
+started pid 777494 after ~52 s
+-Xms3G
+-Xmx3G
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r82331ccf08c9477ca7b6348ad243b622.scope
+swap.max=0
+sai_frozen_term_size_threshold               [8KiB, 1KiB] 
+sai_string_term_size_threshold               [8KiB, 1KiB] 
+sai_vector_term_size_threshold               [32KiB, 1KiB]
+
+Warnings :
+SAI ANN indexes on vector columns are experimental and are not recommended for production use.
+They don't yet support SELECT queries with:
+ * Consistency level higher than ONE/LOCAL_ONE.
+ * Paging.
+ * No LIMIT clauses.
+ * PER PARTITION LIMIT clauses.
+ * GROUP BY clauses.
+ * Aggregation functions.
+ * Filters on columns without a SAI index.
+
+schema rc=0
+R C6-empty histo [B=16254240 [F=240 heap_info: garbage-first heap   total 3145728K, used 67120K [0x0000000740000000, 0x0000000800000000) 
+vec1 s=57 errlines=0
+count t_vec 500
+R C6-vec1 ndatadb=0 mib idx_vec=4988500 mtOnHeap t_vec=9848500 ann=(5 rows) refusal_lines=0
+R C6-vec1 histo [B=21788776 [F=4732000 heap_info: garbage-first heap   total 3145728K, used 79591K [0x0000000740000000, 0x0000000800000000) 
+vec2 s=56 errlines=0
+count t_vec 500
+R C6-vec2 ndatadb=0 mib idx_vec=4988500 mtOnHeap t_vec=19433000 ann=(5 rows) refusal_lines=0
+R C6-vec2 histo [B=26000192 [F=9467024 heap_info: garbage-first heap   total 3145728K, used 72279K [0x0000000740000000, 0x0000000800000000) 
+R C6-flush du idx_vec=9372418 Data.db t_vec=4555563 ann=(5 rows)
+V C6-flush     idx_vec | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_vec-32149b40ef4111f1beaea9e85f509de5/nb-1-big-Data.db |              9372418
+V C6-flush (1 rows)
+R C6-flush histo [B=16612576 [F=7653712 heap_info: garbage-first heap   total 3145728K, used 61454K [0x0000000740000000, 0x0000000800000000) 
+rebuild rc=0
+R C6-rebuild du idx_vec=4706842 ann=(5 rows) refusal_lines=0
+V C6-rebuild     idx_vec | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_vec-32149b40ef4111f1beaea9e85f509de5/nb-1-big-Data.db |              4706842
+V C6-rebuild (1 rows)
+no CassandraDaemon left
+11M	/mydata/jingsong-cass-s4/o205-run2/s4run
+/dev/mapper/emulab-node2--bs   39G  8.9G   28G  25% /mydata
+2026-12-03T10:48:13-07:00
+CL-C6-DONE

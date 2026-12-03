@@ -1,0 +1,46 @@
+2026-12-03T10:52:41-07:00
+authenticator: AllowAllAuthenticator
+memtable_allocation_type: heap_buffers
+memtable_heap_space: 1024MiB
+started pid 781917 after ~52 s
+-Xms3G
+-Xmx3G
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r4282b6bf9c4d4782b017e4b97f07a852.scope
+swap.max=0
+sai_frozen_term_size_threshold               [8KiB, 1KiB]
+sai_string_term_size_threshold               [8KiB, 1KiB]
+sai_vector_term_size_threshold               [8KiB, 1KiB]
+
+Warnings :
+SAI ANN indexes on vector columns are experimental and are not recommended for production use.
+They don't yet support SELECT queries with:
+ * Consistency level higher than ONE/LOCAL_ONE.
+ * Paging.
+ * No LIMIT clauses.
+ * PER PARTITION LIMIT clauses.
+ * GROUP BY clauses.
+ * Aggregation functions.
+ * Filters on columns without a SAI index.
+
+schema rc=0
+R C5r3-empty histo [B=16250872 [F=240 heap_info: garbage-first heap   total 3145728K, used 66967K [0x0000000740000000, 0x0000000800000000) 
+vec1 s=53 errlines=0
+count t_vec 500
+R C5r3-vec1 ndatadb=0 mib idx_vec=0 mtOnHeap t_vec=4860000 ann=(0 rows) refusal_lines=500
+R C5r3-vec1 histo [B=21829928 [F=240 heap_info: garbage-first heap   total 3145728K, used 58249K [0x0000000740000000, 0x0000000800000000) 
+vec2 s=56 errlines=0
+count t_vec 500
+R C5r3-vec2 ndatadb=0 mib idx_vec=0 mtOnHeap t_vec=14456500 ann=(5 rows) refusal_lines=500
+R C5r3-vec2 histo [B=26069912 [F=4729416 heap_info: garbage-first heap   total 3145728K, used 67439K [0x0000000740000000, 0x0000000800000000) 
+R C5r3-flush du idx_vec=4688418 Data.db t_vec=4555561 ann=(5 rows)
+V C5r3-flush     idx_vec | /mydata/jingsong-cass-s4/o205-run2/s4run/data/ks/t_vec-7d53cd00ef4211f19534759844923e34/nb-1-big-Data.db |              4688418
+V C5r3-flush (1 rows)
+R C5r3-flush histo [B=16697152 [F=3988608 heap_info: garbage-first heap   total 3145728K, used 57595K [0x0000000740000000, 0x0000000800000000) 
+rebuild rc=0
+R C5r3-rebuild du idx_vec=24 ann=(0 rows) refusal_lines=1000
+V C5r3-rebuild (0 rows)
+no CassandraDaemon left
+5.7M	/mydata/jingsong-cass-s4/o205-run2/s4run
+/dev/mapper/emulab-node2--bs   39G  8.9G   28G  25% /mydata
+2026-12-03T10:56:51-07:00
+CL-C5r3-DONE
