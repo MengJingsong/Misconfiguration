@@ -51,6 +51,12 @@ Cassandra material below this section is unchanged and still applies to the Cass
   **Order 46** `mapreduce.task.spill.files.count.limit` (`pc91`): unit and cluster Confirmed — caps (exactly L+1 spill
   files left, no `file.out`) → **true positive**; stage 5: 1 + 2 → `OC-188`–`OC-190` (the `mergeParts` reload of every
   spill index past the 1 MiB index-cache limit; `io.sort.mb` never checked against the heap).
+  **Order 47** `mapreduce.job.local-fs.single-disk-limit.bytes` (`pc72`): unit Confirmed — caps (per disk, exits just
+  past L); cluster Not confirmed — every failing task retried 4× (fast-fail dropped for running attempts,
+  `TaskAttemptImpl.java:2464`) and, at the default 5 s / 6 s intervals, short tasks finish before the kill (arm C4 peaked
+  at 12.17 GB, 2.53× the unlimited control) → **weak true positive**. **Your call:** if C4 decides the cluster effect,
+  `does not cap`. Stage 5: 0 + 1 → `OC-191` (the check's `FileUtil.getDU` walk loads whole directory listings; only
+  when the limit is set).
 - **2026-11-25 (stage 4/5 of the 48 waiting cases, chunk 1: orders 6, 14, 22, 26–31; filed 2026-11-25)** — `pc99`'s stale
   lock is gone; the 48 cases waiting for stage 4 (Hadoop 6, 14, 22, 26–45; Cassandra 57, 64, 70, 116, 125 and batch 2's 20)
   were started in one node session (one fresh agent per case, one case per node, node lock `/mydata/s4/NODE-LOCK`), each

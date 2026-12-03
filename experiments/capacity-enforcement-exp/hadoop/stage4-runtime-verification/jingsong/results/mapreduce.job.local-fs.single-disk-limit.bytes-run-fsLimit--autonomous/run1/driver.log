@@ -1,0 +1,63 @@
+[2026-12-03 10:48:14 MST] driver start pid 3172067
+[2026-12-03 10:48:15 MST] test-compile
+[2026-12-03 10:48:22 MST] test-compile rc=0 [INFO] BUILD SUCCESS
+[2026-12-03 10:48:22 MST] ARM U0: mvn -B -o test -Dtest=TestTaskProgressReporter#testScratchDirSize 
+[2026-12-03 10:49:01 MST] ARM U0 rc=0 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[2026-12-03 10:49:01 MST] ARM U1: mvn -B -o test -Dtest=TestTaskProgressReporter#testSingleDiskLimitBoundary -Ds4.limit=1048576 -Ds4.kill=true -Ds4.interval=100
+[2026-12-03 10:49:11 MST] ARM U1 rc=0 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+  U1: S4 cfg L=1048576 kill=true interval=100 stopmult=4
+  U1: S4 phase1 du1=786432 du2=786432 exited=false
+  U1: S4 phase2 L=1048576 kill=true du1_at_stop=1277952 exited=true lag_ms=147 du_cross=1064960 writes=30 phase2_ms=321
+[2026-12-03 10:49:11 MST] ARM U2: mvn -B -o test -Dtest=TestTaskProgressReporter#testSingleDiskLimitBoundary -Ds4.limit=4194304 -Ds4.kill=true -Ds4.interval=100
+[2026-12-03 10:49:22 MST] ARM U2 rc=0 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+  U2: S4 cfg L=4194304 kill=true interval=100 stopmult=4
+  U2: S4 phase1 du1=3145728 du2=3145728 exited=false
+  U2: S4 phase2 L=4194304 kill=true du1_at_stop=4407296 exited=true lag_ms=135 du_cross=4210688 writes=77 phase2_ms=824
+[2026-12-03 10:49:22 MST] ARM U3: mvn -B -o test -Dtest=TestTaskProgressReporter#testSingleDiskLimitBoundary -Ds4.limit=1048576 -Ds4.kill=true -Ds4.interval=1000 -Ds4.stopmult=8
+[2026-12-03 10:49:43 MST] ARM U3 rc=0 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+  U3: S4 cfg L=1048576 kill=true interval=1000 stopmult=8
+  U3: S4 phase1 du1=786432 du2=786432 exited=false
+  U3: S4 phase2 L=1048576 kill=true du1_at_stop=3948544 exited=true lag_ms=1854 du_cross=1064960 writes=193 phase2_ms=2028
+[2026-12-03 10:49:43 MST] ARM U4: mvn -B -o test -Dtest=TestTaskProgressReporter#testSingleDiskLimitBoundary -Ds4.limit=1048576 -Ds4.kill=false -Ds4.interval=100
+[2026-12-03 10:49:56 MST] ARM U4 rc=0 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+  U4: S4 cfg L=1048576 kill=false interval=100 stopmult=4
+  U4: S4 phase1 du1=786432 du2=786432 exited=false
+  U4: S4 phase2 L=1048576 kill=false du1_at_stop=4194304 exited=false lag_ms=-1 du_cross=1064960 writes=208 phase2_ms=2186
+[2026-12-03 10:49:56 MST] ARM U5: mvn -B -o test -Dtest=TestTaskProgressReporter#testSingleDiskLimitBoundary -Ds4.limit=-1 -Ds4.kill=true -Ds4.interval=100
+[2026-12-03 10:50:08 MST] ARM U5 rc=0 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+  U5: S4 cfg L=-1 kill=true interval=100 stopmult=4
+  U5: S4 phase1 du1=786432 du2=786432 exited=false
+  U5: S4 phase2 L=-1 kill=true du1_at_stop=4194304 exited=false lag_ms=-1 du_cross=-1 writes=208 phase2_ms=2183
+[2026-12-03 10:50:08 MST] unit tier done
+[2026-12-03 10:50:08 MST] cp -a distribution
+[2026-12-03 10:50:09 MST] ulimit -n 65536
+[2026-12-03 10:50:09 MST] format + start
+[2026-12-03 10:50:26 MST] daemons: DataNode JobHistoryServer Jps NameNode NodeManager ResourceManager 
+[2026-12-03 10:50:26 MST] teragen 20000000 /tg
+[2026-12-03 10:51:17 MST] teragen rc=0
+2026-12-03 17:51:18,622 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2000000000  2000000000  /tg
+[2026-12-03 10:51:34 MST] RUN C0: terasort L=-1 kill=true 1s-intervals-Dmapreduce.job.local-fs.single-disk-limit.check.interval-ms=1000 -Dmapreduce.task.progress-report.interval=1000
+[2026-12-03 10:54:42 MST] RUN C0 client rc=0; 2026-12-03 17:54:42,645 INFO mapreduce.Job: Job job_1796320223191_0002 completed successfully 
+[2026-12-03 10:54:54 MST] RUN C0 appDir gone? yes
+[2026-12-03 10:55:28 MST] RUN C0 peak=4805278010 scratch-lines=0
+[2026-12-03 10:55:31 MST] RUN C1: terasort L=1073741824 kill=true 1s-intervals-Dmapreduce.job.local-fs.single-disk-limit.check.interval-ms=1000 -Dmapreduce.task.progress-report.interval=1000
+[2026-12-03 10:56:54 MST] RUN C1 client rc=1; 2026-12-03 17:56:53,715 INFO mapreduce.Job: Job job_1796320223191_0003 failed with state FAILED due to: Task failed task_1796320223191_0003_m_000000 Job failed as tasks failed. failedMaps:1 failedReduces:0 killedMaps:0 killedReduces: 0 
+[2026-12-03 10:57:04 MST] RUN C1 appDir gone? yes
+[2026-12-03 10:57:28 MST] RUN C1 peak=1681380483 scratch-lines=142
+[2026-12-03 10:57:32 MST] RUN C2: terasort L=536870912 kill=true 1s-intervals-Dmapreduce.job.local-fs.single-disk-limit.check.interval-ms=1000 -Dmapreduce.task.progress-report.interval=1000
+[2026-12-03 10:58:32 MST] RUN C2 client rc=1; 2026-12-03 17:58:32,537 INFO mapreduce.Job: Job job_1796320223191_0004 failed with state FAILED due to: Task failed task_1796320223191_0004_m_000004 Job failed as tasks failed. failedMaps:1 failedReduces:0 killedMaps:0 killedReduces: 0 
+[2026-12-03 10:58:38 MST] RUN C2 appDir gone? yes
+[2026-12-03 10:59:03 MST] RUN C2 peak=929155689 scratch-lines=232
+[2026-12-03 10:59:06 MST] RUN C3: terasort L=536870912 kill=false 1s-intervals-Dmapreduce.job.local-fs.single-disk-limit.check.interval-ms=1000 -Dmapreduce.task.progress-report.interval=1000
+[2026-12-03 11:01:55 MST] RUN C3 client rc=0; 2026-12-03 18:01:55,270 INFO mapreduce.Job: Job job_1796320223191_0005 completed successfully 
+[2026-12-03 11:02:01 MST] RUN C3 appDir gone? yes
+[2026-12-03 11:02:34 MST] RUN C3 peak=4824260106 scratch-lines=17
+[2026-12-03 11:02:38 MST] RUN C4: terasort L=536870912 kill=true default-intervals
+[2026-12-03 11:05:05 MST] RUN C4 client rc=1; 2026-12-03 18:05:05,225 INFO mapreduce.Job: Job job_1796320223191_0006 failed with state FAILED due to: Task failed task_1796320223191_0006_r_000000 Job failed as tasks failed. failedMaps:0 failedReduces:1 killedMaps:0 killedReduces: 0 
+[2026-12-03 11:05:27 MST] RUN C4 appDir gone? yes
+[2026-12-03 11:05:53 MST] RUN C4 peak=12173866613 scratch-lines=36
+[2026-12-03 11:05:53 MST] cluster tier done
+[2026-12-03 11:05:53 MST] stopping daemons
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+[2026-12-03 11:06:07 MST] driver end
