@@ -1072,3 +1072,13 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
   referenced sstable index with the threshold off by default; NoSpamLogger map keyed by messages that contain the partition
   key — one entry per oversize row, never removed, at defaults; SAI mmapped files vs `vm.max_map_count`). Candidates
   `OC-713`–`OC-718`.
+| 239 | `scaling_parameters-getBuckets-maxOverlap-2` | `ms0611` (2026-12-02) | Confirmed — does not cap | Confirmed — does not cap | true negative |
+
+- **239:** unit: overlap = sstable count up to 64 for t = 2/4/16; the pick takes all n; no pick exactly when n < t.
+  Cluster: settled size 330.70/330.69/330.70 MiB for T4/T16/L4; volume control exactly 2.0000×; with compaction throttled,
+  15 (T4) and 25 (T16) overlapping sstables on disk with no refusals. Loads were shortened at the audit to fit the cap (no
+  control dropped). The node-wide `-Dunified_compaction.scaling_parameters` default was not run (same parser; inference
+  only). **Your call:** the readings table's logged overlap peak "> 2t" held only at equality (T4) / not (T16) because the
+  log misses checks while the compactor is busy — Confirmed as filed, Partial would give a weak true negative. Stage 5:
+  2 + 2 (UCS pick with unlimited `max_sstables_to_compact` opens a 256 KiB direct read-ahead buffer per input; range reads
+  open one per overlapping sstable; bloom-filter native memory and reader buffers × overlap). Candidates `OC-719`–`OC-722`.

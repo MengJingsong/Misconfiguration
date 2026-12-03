@@ -55,6 +55,8 @@ The claim is refuted by either of these:
 - `maxOverlap` or the on-disk sstable count is held at about t, with writes or flushes blocked or failed once t is reached.
 - Settled bytes for non-overwriting data are ordered by t and differ by more than 10%.
 
+> **Stage-4 amendment 2026-12-02 (audit, before any reading) — scope of the type `mixed ×2`.** The two constraint–capacity pairs are the per-table option `scaling_parameters` and the node-wide default `-Dunified_compaction.scaling_parameters` (`Controller.java:52-53`), which feeds the same parse (`Controller.fromOptions`, `:410`) when the table option is absent. This design sets W only through the table option (B3b) or the mocked `getScalingParameter` (B2b), so the verdicts below apply to the table option; the JVM-property pair is not run and inherits them by inference only (same `getThreshold`/`getBuckets` path). Left as a recommendation for stage 3.
+
 ### B2. Unit tier
 
 **B2a. Environment and build.**
@@ -191,6 +193,8 @@ The claim is refuted by either of these:
   ```
 - JVM options are the defaults of the `testsome` target (`build.xml:1382-1392`).
 
+> **Stage-4 amendment 2026-12-02 (audit, before any reading) — environment.** `RUN=/mydata/jingsong-cass-s4/o239` on the Utah m400 `ms0611` (aarch64). The source is a `cp -a` copy of the node's pre-built `/mydata/s4/cassandra-base` (5.0.9, `ant build-test` already done; `UnifiedCompactionStrategy.java` and `Controller.java` md5-identical to the repo source), not an rsync and full build. The test file is the class above with one change: each `RESULT` line is built with `String.format`, printed with `println`, and also appended whole to the file named by the environment variable `UCS_RESULTS` (the test JVM's logger can split printed output into fragments). The printed fields and values are unchanged. Harness: `~/writeup-ext/out/o239/harness/` (`UcsMaxOverlapOperandTest.java`, `unit.sh`, `cluster.sh`).
+
 **B2b. Knobs.**
 - `W` ∈ {2, 14, -2}, which is T4 (the default, t=4), T16 (t=16) and L4 (t=2, f=4). These are a tiered value, a large tiered value and a levelled value, so t takes three different values, and L4 shares f=4 with T4. That separates t from f.
 - The knob is set through the mocked `Controller.getScalingParameter`, which feeds the real `getThreshold` and `getFanout` (`Controller.java:238-246`).
@@ -215,6 +219,8 @@ The control series uses 64 disjoint sstables (1/64 of the range each), 1280 MiB 
    ```
 3. Run `grep RESULT build/test/output/TEST-org.apache.cassandra.db.compaction.UcsMaxOverlapOperandTest.xml > $RUN/unit-results.txt`.
 4. Compare with B2f. Check that `ps -ef | grep -c '[U]csMaxOverlapOperandTest'` is 0.
+
+> **Stage-4 amendment 2026-12-02 (audit, before any reading).** Step 3 reads `$RUN/unit-results.txt` (written by the test through `UCS_RESULTS`); the `grep RESULT` of the XML is kept as `$RUN/unit-results-xml.txt` for a cross-check. Driver: `harness/unit.sh`.
 
 **B2f. Predictions.** These are stated before any run. "MiB" means 1,048,576 B, so 20 MiB = 20,971,520 B. For every `overlap` row: `maxOverlap == n`, never clamped to t, and `levelBytes == n × 20 MiB`.
 
@@ -270,6 +276,8 @@ Relations: `maxOverlap` follows n, not t. Bytes follow n. t only moves the n at 
 - Ports: run `ss -ltn | grep -E ':(7000|7199|9042)\b'`. It must print nothing. Otherwise change `storage_port`, `native_transport_port` and `JMX_PORT` in `conf/cassandra-env.sh`, and pass `-p` to nodetool and `-port native=` to stress.
 - JVM: `export MAX_HEAP_SIZE=2G HEAP_NEWSIZE=400M`.
 
+> **Stage-4 amendment 2026-12-02 (audit, before any reading).** The node is started with `ulimit -n 100000` inside `systemd-run --user --scope -p MemorySwapMax=0` (no swap for the measured process). Start is checked by the native port 9042 listening plus `nodetool status` `UN`, bounded at 300 s, failing at once if the daemon dies. `ant jar stress-build` is not needed: the copied base already holds the jar and `build/classes/stress`.
+
 **B3b. Knobs.**
 - `scaling_parameters` ∈ {`T4`, `T16`, `L4`}, set per run on the table with `'base_shard_count':'1'`. The node-wide default property is left unset.
 - Second knob: `compaction_throughput`, set with `nodetool setcompactionthroughput 64` (unthrottled reference) or `1` (lagging compaction). It makes compaction slower than flushing so the trigger's lack of enforcement shows.
@@ -286,6 +294,8 @@ Relations: `maxOverlap` follows n, not t. Bytes follow n. t only moves the n at 
 | R6b | T16 | 64 | overwrite | 32 | keeping-up reference (indirect space-amp effect) |
 | R7 | T4 | 64 | insert | 64 | volume control (bytes ≈ 2 × R1) |
 
+> **Stage-4 amendment 2026-12-02 (audit, before any reading) — sizing for the 4 h cap on an m400 (8 slow aarch64 cores).** Loads are shortened, no control is dropped: R1, R2, R3 B=16; R7 B=32 (still 2 × R1, the volume control); R4 B=32 (unchanged, needed to pile ≥ 2t flushes behind 1 MiB/s compactions); R5 B=24; R6 B=16 (then `nodetool compact`, the positive control); R6b B=20 (still past t=16). Run order: R1, R2, R3, R4, R5, R6, R7, R6b (the secondary reading R6b last).
+
 **B3c. Workload.**
 - Each batch is one `cassandra-stress` write of 20,000 partitions × 5 columns × 200 B ≈ 1.0–1.1 KiB per row, about 21 MiB uncompressed per flush. It is followed by `nodetool flush`.
 - Keys come from `-pop seq`, hashed by Murmur3, so each flushed sstable covers essentially the whole token range. Every L0 sstable therefore overlaps every other, and the L0 overlap equals the number of non-compacting L0 sstables.
@@ -295,6 +305,8 @@ Relations: `maxOverlap` follows n, not t. Bytes follow n. t only moves the n at 
   - T4 compacts once 4 flushes overlap. At 1 MiB/s, one 4×21 MiB compaction takes about 84 s. One batch (stress JVM start, write, flush) takes about 5–10 s, so 8–16 more flushes pile up during the first compaction. That is 2t–4t for T4.
   - For T16, the first compaction (16×21 MiB) starts at flush 16 and takes about 336 s at 1 MiB/s, so flushes 17–32 pile up behind it.
 - Duration: about 5–8 min of feed per run, plus settling, so about 1.5–2 h for all runs.
+
+> **Stage-4 amendment 2026-12-02 (audit, before any reading).** With the batch counts above, `insert` live data is about 16 × 21 MiB ≈ 335 MiB for R1–R3 and ≈ 670 MiB for R7. 172 batches at about 15–25 s each on an m400 is about 45–70 min of feed plus settling.
 
 **B3d. Observables and instruments.**
 - **Operand (maxOverlap).** The UCS DEBUG lines `Level <i> sstables <n> max overlap <m> buckets with compactions <b> tasks <k>` (`UnifiedCompactionStrategy.java:603`, `:628`) in `logs/debug.log`. Enable them with `nodetool setlogginglevel org.apache.cassandra.db.compaction.UnifiedCompactionStrategy DEBUG`. Only `keyspace1.standard1` uses UCS (system tables keep their own strategy, and `default_compaction` is unset, `cassandra.yaml:1209`), so every such line belongs to the test table. The line is emitted only when a background check runs (after a flush, or after a compaction ends with a free slot, `CompactionManager.java:244-250`), so the operand is sampled rather than continuous.
@@ -307,6 +319,8 @@ Relations: `maxOverlap` follows n, not t. Bytes follow n. t only moves the n at 
   - After every batch, the full sample (du, count, tablestats, compactionstats).
   - Every 2 s in the background, du and count only, for the peak.
   - At settle (pending 0 and no active compaction for 3 consecutive 10 s polls).
+
+> **Stage-4 amendment 2026-12-02 (audit, before any reading).** Per-batch samples are `du -sb` and the `Data.db` count only (tag `batch<i>`, empty tablestats/pending fields); the full sample (with `tablestats` and `compactionstats`) is taken at `endfeed`, `settled` and, for R6, `aftercompact`. Reason: each `nodetool` call starts a JVM (≈ 3–5 s on an m400). The 2 s background sampler is unchanged. In 5.0.9 `compactionstats` prints a table row `pending tasks  0` without a colon (`CompactionStats.java:69`), so the settle test is `awk '/^pending tasks/{print $3}'` equal to 0 and no active `Compaction` row; the settle wait is bounded at 900 s (logged `settle-timeout`). The DEBUG `max overlap` lines are captured per run by `tail -n0 -F logs/debug.log | grep 'max overlap'` (robust to `debug.log` rolling) instead of `tail -n +$L0`. The table directory is located by the table id from `system_schema.tables`, since `DROP KEYSPACE` can leave earlier `standard1-*` directories. Each stress batch runs under `timeout 300`; `cqlsh` uses `--request-timeout=60`.
 - **Write health.** Stress output: `Total errors` must be 0 and `op rate` is recorded. `nodetool tpstats`: `MemtableFlushWriter` blocked and `MutationStage` dropped must be 0.
 - **Not directly observable.** `maxOverlap` between background checks, and the heap used by per-sstable structures. The heap is not part of the claim.
 
@@ -370,6 +384,8 @@ Then, per run:
 
 Finally, B4 cleanup.
 
+> **Stage-4 amendment 2026-12-02 (audit, before any reading).** Driver: `harness/cluster.sh`, run detached (PID in `/mydata/s4/DRIVER-jingsong-c239.pid`), log `$RUN/logs/cluster.log`. After `run R6`, the post-compaction sample is tagged `aftercompact` (not a second `settled`).
+
 **B3f. Predictions.** These are stated before any run. Live data per insert batch is about 21 MiB.
 - **R1/R2/R3 (insert).**
   - Settled `du` is about 650–720 MiB for each run.
@@ -377,6 +393,9 @@ Finally, B4 cleanup.
   - Settled sstable counts differ (T16 about 2, T4 about 2, L4 1–3), but bytes do not.
   - Peak operand: about ≤ t+2 in each, because compaction keeps up at 64 MiB/s.
   - Stress errors: 0.
+
+> **Stage-4 amendment 2026-12-02 (audit, before any reading) — rescaled for B=16.** Settled `du` for R1, R2, R3 is about 16 × 21 MiB ≈ 320–370 MiB each (was 650–720 MiB for B=32); the ±5% ratio, the not-ordered-by-t relation, the peak-operand and the stress-error predictions are unchanged. Settled sstable counts are recorded, not predicted (with B=16, T16 compacts at most once). R7 (B=32): settled `du` = 2 × R1 ± 5% (unchanged relation).
+
 - **R7 (64 insert batches).** Settled `du` = 2 × R1 ± 5%.
 - **R4 (T4, throttled overwrite).**
   - Peak logged L0 `max overlap` ≥ 8 (≥ 2t).
@@ -388,6 +407,9 @@ Finally, B4 cleanup.
   - Peak logged `max overlap` ≥ 16, with `endfeed` `Data.db` ≥ 17.
   - `du` at `endfeed` ≥ 17 × 21 MiB ≈ 360 MiB.
   - Writes unaffected.
+
+> **Stage-4 amendment 2026-12-02 (audit, before any reading).** R5 runs B=24: the first T16 compaction (16 × 21 MiB at 1 MiB/s, ≈ 336 s) starts at flush 16, so flushes 17–24 pile up behind it; the R5 predictions above are unchanged. R4 (B=32), R6 (B=16) and R6b (B=20, past t=16) predictions are unchanged.
+
 - **R6 (T4 overwrite, keeping up).**
   - Every sample ≤ about 5 × 21 MiB ≈ 105 MiB (plus a transient compaction output ≤ 21 MiB).
   - After `nodetool compact`: `du` about 21–23 MiB (positive control).
@@ -459,4 +481,11 @@ Finally, B4 cleanup.
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-02, stage 4 run 1 (node `ms0611`, Utah m400, aarch64; results `~/writeup-ext/out/o239/results.md`).** Unit **Confirmed — does not cap**; cluster **Confirmed — does not cap**; outcome class **true negative** (per-table option; the JVM-property pair of `mixed ×2` was not run).
+- Unit: every B2f cell matched, including `tasks` (`maxOverlap == n` up to 64 for t = 2, 4, 16; pick = n; pick null exactly below t; disjoint overlap 1).
+- Cluster: settled bytes 330.70 / 330.69 / 330.70 MiB for T4 / T16 / L4 (spread 0.003%), R7 = 2.0000 × R1. Under 1 MiB/s compaction, overlapping sstables on disk reached 15 (T4) and 25 (T16), bytes 234 MiB and 506 MiB at endfeed, 0 errors in 172 stress batches, 0 blocked flushes.
+- Design defects found at the audit and fixed by amendment: the settle test looked for `pending tasks: 0`, which 5.0.9 never prints (`CompactionStats.java:69` prints a table row), so the wait would hang; the `grep RESULT` of the JUnit XML finds nothing (stdout is not captured there).
+- B3g row 2's "> 2t" does not fit the logged operand: a check is skipped while the single compactor is busy and compacting inputs leave the count, so under lag the logged `max overlap` peaks near t–2t (R4 8 = 2t, R5 16 = t) while the on-disk overlap keeps growing. Use the on-disk `Data.db` count (all L0 sstables overlap here) as the overlap reading under lag.
+- R6's `nodetool compact` positive control is a no-op when background compaction keeps up (the table was already one sstable); compare endfeed with settled instead, or disable autocompaction before the major compaction.
+- Not counted by the operand: insert runs reached a transient 2× live data (660.6 MiB for 330.7 MiB live) during whole-table compaction, and T16 left 9 overlapping copies (185.8 MiB for 21 MiB live) after the lagging run, because 9 < t never triggers.
+

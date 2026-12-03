@@ -1630,3 +1630,43 @@ Full agent output: stage-5 guided draft of order 207 (stage 4/5 run of 2026-12-0
 4 (skinny) / 7 (wide) per-SSTable plus 2 per index, mmapped for the SSTable's life (SkinnyPrimaryKeyMap.java:79-82, WidePrimaryKeyMap.java:74-76, PerColumnIndexFiles.java:46-53, IndexDescriptor.java:274,296). No SSTable-count cap, and StartupChecks only warns on vm.max_map_count < 1048575. With the Linux default 65530 and a wide table with 5 SAI indexes, ~3000 SSTables exhaust the map count, after which mmap and native thread creation fail with OOM. Weaker: needs the OS default and a high SSTable count.
 
 Full agent output: stage-5 guided draft of order 207 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-719
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap-2--autonomous` (order 239) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** UCS compaction task: one 256 KiB direct read-ahead buffer (plus 16 KiB chunk buffer) per input sstable scanner; pick size not capped (max_sstables_to_compact default unlimited, pick up to f^k <= maxOverlap, levelled ~all)
+
+Overlap grows past t under compaction lag with no back-pressure; constructPick/selectPickSize (UnifiedCompactionStrategy.java:759-826) take 256-1024+ inputs; Controller.java:202-205 maps default 0 to Integer.MAX_VALUE; getScanners (AbstractCompactionStrategy.java:257-263) opens all, each SSTableScanner (SSTableScanner.java:78) -> CompressedChunkReader.Standard.forScan (CompressedChunkReader.java:230-246) -> ThreadLocalReadAheadBuffer.getBlock allocateDirect 256 KiB per file (ThreadLocalReadAheadBuffer.java:79-92; Config.java:341). ~68 MiB per 256-input compaction, ~272 MiB per 1024-input, x up to 8 concurrent_compactors (~2.2 GiB) vs MaxDirectMemorySize = 1/4 RAM (cassandra-env.sh:58-66) -> OutOfMemoryError: Direct buffer memory
+
+Full agent output: stage-5 autonomous draft of order 239 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-720
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap-2--autonomous` (order 239) · **Agent:** autonomous · **Patterns:** —
+
+**Summary:** Range read (PartitionRangeReadCommand): one SSTableScanner with a 256 KiB direct read-ahead buffer per intersecting live sstable, all opened at once; sstable count is the overlap that t does not bound
+
+queryStorage loops view.sstables and calls partitionIterator for each (PartitionRangeReadCommand.java:312-341; BigTableReader.java:147-149); SSTableScanner ctor openDataReaderForScan allocates 256 KiB direct read-ahead + 16 KiB pooled chunk buffer (SSTableScanner.java:78; CompressedChunkReader.java:230-246; ThreadLocalReadAheadBuffer.java:79-92; BufferManagingRebufferer.java:45). N overlapping sstables x 272 KiB x 32 concurrent_reads (cassandra.yaml:722): N=100 ~850 MiB, N=500 ~4.2 GiB = whole direct budget of a 16 GiB node (cassandra-env.sh:58-66); overlap grows past t when writes outpace compaction (stage 4: 25 at t=16, no back-pressure)
+
+Full agent output: stage-5 autonomous draft of order 239 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-721
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap-2--autonomous` (order 239) · **Agent:** guided · **Patterns:** ['CP-5', 'CP-7', 'CP-9', 'CP-15', 'CP-11', 'CP-14']
+
+**Summary:** per-sstable native memory (bloom filter OffHeapBitSet via Native.malloc, plus BIG index summary) multiplied by the number of overlapping L0 sstables
+
+UCS threshold t (scaling_parameters, default T4) is only a compaction trigger (UnifiedCompactionStrategy.java:671); flushes and writes are never refused, compaction is throttled (64 MiB/s) and skipped while busy (CompactionManager.java:244-250) or off when autocompaction is disabled (:232-236). Each sstable's bloom filter is malloc'd outside -Xmx and MaxDirectMemorySize (FilterFactory.java:70-74, OffHeapBitSet.java:48, MemoryUtil.java:81-84), ~1.2 B/key at fp 0.01; on overwrite workloads every overlapping sstable repeats the keys. Stage 4 measured overlap 25 at t=16 and 15 at t=4 with 0 refusals, and 9 copies retained below t. A few million keys per flush gives ~5-10 MiB per sstable; hundreds of piled sstables give GiBs of native memory.
+
+Full agent output: stage-5 guided draft of order 239 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
+
+## OC-722
+
+**Case file:** `scaling_parameters-getBuckets-maxOverlap-2--autonomous` (order 239) · **Agent:** guided · **Patterns:** ['CP-2', 'CP-6', 'CP-7']
+
+**Summary:** sstable reader buffers (chunk-cache BufferPool, direct) multiplied by the overlap count in reads and in an uncapped compaction pick
+
+Each open sstable reader takes a 16-64 KiB buffer from the chunk-cache buffer pool (BufferManagingRebufferer.java:45; pool min(512 MiB, heap/4), DatabaseDescriptor.java:576-577) and falls back to allocateDirect when exhausted (BufferPool.java:904-923). The reader count equals the overlap, which t does not bound: a read of an overwritten key opens every overlapping sstable, and the compaction pick is uncapped (max_sstables_to_compact default 0 -> Integer.MAX_VALUE, Controller.java:202-203,414; constructPick UnifiedCompactionStrategy.java:767-800). concurrent_reads 32 x 200 overlapping x 64 KiB ~ 400 MiB direct, plus N x 64 KiB per compaction.
+
+Full agent output: stage-5 guided draft of order 239 (stage 4/5 run of 2026-12-02, filed 2026-12-02).
