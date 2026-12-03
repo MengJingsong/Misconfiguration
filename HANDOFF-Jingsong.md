@@ -1117,3 +1117,20 @@ the permission check, so the 2026-12-02 runs use `pc72` and the m400s. To clear:
 pick and bloom-filter holders with each other and with 237/238). Cassandra phase 1 now: stage 4 run 301 of 344 (not run 43
 = 29 `none`-type + 14 with no run recorded); stage 5 read all 344. The four stale locks and the `pc91` JVM (above) are
 still there.
+
+## Owner rulings on the 2026-12-02 cases (2026-12-03)
+
+| Order | Ruling | Outcome class now |
+|---|---|---|
+| 219 | the effect is the `vector_dimensions` guardrail with a UDF bypass (`caps only on some paths`) | **false negative** (was TN) |
+| 205 | do a run 2 (a confirmed bypass on gauge-blind evidence) | true positive, run 2 running on `ms0604` |
+| 212 | the hints-file cache drop counts as `caps only on some paths` | **false negative** (was TN) |
+| 235 | amend the drain design (≥ 10 overwrite passes + a drain criterion) and rerun the cluster tier | weak true negative until the rerun on `ms0617` settles |
+| 207 | one outcome per case; no run 2 for P3's bypass | true positive |
+| 239 | cluster tier recorded as Partial | **weak true negative** (was TN) |
+| 237 | inferred control step and concurrent Phase C accepted | true negative |
+| 238 | the post-compaction `enableautocompaction` step is a general UCS lesson (now in `environment.md` §6) | true negative |
+
+Each ruling is recorded under the Outcome-class line of the case's results file; per-tier verdicts are unchanged except
+239's cluster tier (Partial). The 205 run 2 and 235 cluster rerun write outside the repo (`~/writeup-ext/out/o205/run2/`,
+`~/writeup-ext/out/o235/*-r2.md`) and are filed when they finish.

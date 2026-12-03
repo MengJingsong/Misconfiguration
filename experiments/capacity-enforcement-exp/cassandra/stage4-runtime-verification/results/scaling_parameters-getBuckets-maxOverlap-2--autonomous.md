@@ -6,6 +6,8 @@
 >
 > **Outcome class:** **true negative** (estimate `negative`; unit Confirmed — does not cap; cluster Confirmed — does not cap). Per constraint (`mixed ×2`): per-table option `scaling_parameters` — true negative; node-wide default `-Dunified_compaction.scaling_parameters` — not run, same code path by inference only.
 >
+> **Owner ruling (2026-12-03):** the cluster tier is recorded as **Partial** (the readings table's logged overlap peak "> 2t" held only at equality for T4 and not for T16), so the case is classed from the unit tier alone (Confirmed — does not cap) → **weak true negative**. As filed 2026-12-02: true negative (line above).
+>
 > **Agent:** autonomous. "§9a" = B2f/B2g (unit), B3f/B3g (cluster); feedback goes in section D.
 
 ## 1. Before run 1 — design audit and freeze

@@ -6,6 +6,8 @@
 >
 > **Outcome class:** **true negative** — unit Confirmed (does not cap, heap pair), cluster Confirmed (does not cap, disk pair)
 >
+> **Owner ruling (2026-12-03):** accepted — the cluster control counted as moved from T8/T16 (L4/T4 were already at 1 S), and Phase C's four keyspaces run concurrently (timing only).
+>
 > **Agent:** autonomous. "§9a" = B2f/B2g (unit), B3f/B3g (cluster); "§9b–§9e" = B2a–B2e / B3a–B3e; feedback goes to section D.
 
 **Per-constraint reading of `mixed ×2`.** The file's two constraint–capacity pairs are tested by its two tiers, as the

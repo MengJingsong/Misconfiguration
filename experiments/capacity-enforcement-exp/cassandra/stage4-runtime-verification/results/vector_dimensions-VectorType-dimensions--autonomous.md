@@ -4,7 +4,7 @@
 >
 > **Status:** verdict filed (run 1 done, self-checked; no run 2) — 2026-12-02
 >
-> **Outcome class:** **true negative** (estimate `negative`; both tiers Confirmed — does not cap)
+> **Outcome class:** **false negative** — owner ruling 2026-12-03: the effect is read as `caps only on some paths (bypass)` — the `vector_dimensions` guardrail with a UDF bypass (`CREATE FUNCTION` never checks it), so estimate `negative` vs effect `caps` (with a bypass). Per-tier verdicts unchanged (both Confirmed — does not cap at the UDF-side `VectorType`). As filed 2026-12-02: true negative.
 >
 > **Agent:** autonomous. "§9a" = B2f/B2g (unit) and B3f/B3g (cluster); "§9b–§9e" = B2a–B2e / B3a–B3e; feedback goes in section D.
 >

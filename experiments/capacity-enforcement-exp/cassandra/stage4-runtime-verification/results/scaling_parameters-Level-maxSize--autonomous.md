@@ -6,6 +6,8 @@
 >
 > **Outcome class:** **true negative** (estimate `negative`; unit and cluster tiers Confirmed, effect `does not cap`)
 >
+> **Owner ruling (2026-12-03):** the post-compaction `nodetool enableautocompaction` step (needed to log the final UCS level) is recorded as a general UCS lesson in `cassandra/stage4-runtime-verification/environment.md` §6.
+>
 > **Agent:** autonomous. "§9a" below means B2f/B2g (unit) and B3f/B3g (cluster); "§9b–§9e" means B2a–B2e / B3a–B3e; the
 > feedback section is section D.
 

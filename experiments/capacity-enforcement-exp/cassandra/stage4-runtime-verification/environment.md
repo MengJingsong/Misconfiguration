@@ -129,6 +129,11 @@ same `cluster_name`, the seed node's control address under `seeds`, and each nod
 - **`CQLSSTableWriter` output plus `nodetool import` on 5.0 needs `storage_compatibility_mode: NONE` on the node** (added
   2026-11-25, order 117): the writer always writes the 5.0 `oa` format, and a node left at the shipped `CASSANDRA_4` mode
   rejects it as an incompatible version and imports nothing, silently. Stop a script when an import brings in 0 SSTables.
+- **UCS: log the level after a major compaction** (added 2026-12-03, order 238, owner): after `nodetool compact` on a
+  `UnifiedCompactionStrategy` table, UCS may log no `Level:` line for the result until a background check runs; follow the
+  compaction with `nodetool enableautocompaction <ks> <table>` (it changes no data) to force the level trace before reading
+  the final level. Also for UCS runs: 5.0 prints `nodetool compactionstats` as a table (`pending tasks   0`), so use a
+  tolerant regex and a timeout on every settle wait; `max_sstables_to_compact` defaults to unlimited (`"0"`), not 32.
 
 ## 7. Nodes (checked 2026-10-07; updated 2026-10-13 and 2026-10-20)
 

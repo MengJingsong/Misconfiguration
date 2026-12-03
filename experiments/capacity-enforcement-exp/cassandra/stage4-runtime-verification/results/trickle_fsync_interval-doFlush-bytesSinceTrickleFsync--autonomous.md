@@ -6,6 +6,8 @@
 >
 > **Outcome class:** **true negative** — estimate `negative`; unit tier **Confirmed — does not cap**, cluster tier **Confirmed — does not cap**. Sub-claim H (hints cache drop follows the value, per file) **confirmed** on both tiers, as the estimate itself stated; the int overflow for values ≥ 2 GiB (fsync on every flush) confirmed on both tiers.
 >
+> **Owner ruling (2026-12-03):** the hints-file cache drop (sub-claim H) counts as `caps only on some paths` → effect `caps` with a bypass, estimate `negative` → **false negative**. Per-tier verdicts unchanged. As filed 2026-12-02: true negative (line above).
+>
 > **Agent:** autonomous. "§9a" = B2f/B2g (unit), B3f/B3g (cluster); runbook = B2a–B2e / B3a–B3e; feedback = section D.
 
 ## 1. Before run 1 — design audit and freeze

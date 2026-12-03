@@ -6,6 +6,8 @@
 >
 > **Outcome class:** per place — **P1 true positive** (estimate `positive`; unit and cluster **Confirmed — caps**); **P2 true negative** (estimate `negative`; unit and cluster **Confirmed — does not cap**); **P3 true positive** (estimate `positive`, conditional; unit and cluster **Confirmed — caps only on some paths (bypass)**: superuser and single-statement LWT writes pass the cap).
 >
+> **Owner ruling (2026-12-03):** one outcome per case — **true positive** (P1 and P3 cap; P2's true negative stays recorded per place above); no run 2 for P3's superuser/LWT bypass.
+>
 > **Agent:** autonomous. "§9a" = B2f/B2g (unit), B3f/B3g (cluster); runbook = B2a–B2e / B3a–B3e; amendments = B5 (S4-A1–A5); feedback = section D.
 
 ## 1. Before run 1 — design audit and freeze
