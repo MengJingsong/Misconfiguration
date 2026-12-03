@@ -34,6 +34,13 @@ bring the cluster up on one node (addresses, directories, ports). In particular:
 
 A case that needs a non-default capacity setting is out of scope (false positive or skipped), as for Cassandra.
 
+**Owner rulings of 2026-12-03 on the deployment:**
+- **Bring-up includes the MapReduce shuffle service:** `yarn.nodemanager.aux-services=mapreduce_shuffle` (and its class
+  setting) ships empty, but MapReduce cannot run without it, so it counts as a setting needed to bring the cluster up,
+  not as a non-default constraint.
+- **The NFS gateway (`hdfs nfs3`) is out of scope:** it is an optional daemon outside the default deployment. Its
+  candidates are `skipped: optional daemon` (44 rows, `hadoop:OC-52`–`OC-87` and `OC-103`–`OC-110`).
+
 ## Stage 3-b privilege levels for Hadoop (owner, 2026-12-03)
 
 The question is unchanged: could an ordinary client trigger the OOM and affect other users? Hadoop's levels, lowest

@@ -121,7 +121,7 @@ flowchart TD
   S5A -->|"candidates: 323/84"| CL
   S5G -->|"candidates: 350/103"| CL
 
-  CL -->|"candidates: 737/187, open 218/187, picked 0/–"| O1
+  CL -->|"candidates: 737/187, open 218/143, picked 0/–"| O1
   RL -->|"retry rows: 25/–, open 2/–, picked again 0/–"| O1
   O1 --> CASE
   CASE -->|"cases: 79/–"| O2
@@ -262,7 +262,7 @@ Hadoop: **46** case files = autonomous 46 = positive 36 + negative 10 (Yang 1 ne
   positive (B8; R23). Retry 3 = OC-2 (B7), OC-140 (U6), OC-578 (U16).
 - **Hadoop:** case files read 45 of 46 by each agent (Jingsong's orders 1–45; coverage.csv has 90 rows);
   not read 1 = Yang's 1 of 2026-11-06; files with at least one candidate: autonomous 39, guided 39.
-  **Candidates 187** (`hadoop:OC-1`–`OC-187`) = autonomous 84 + guided 103, all open.
+  **Candidates 187** (`hadoop:OC-1`–`OC-187`) = autonomous 84 + guided 103 = open 143 + skipped 44 (NFS gateway out of scope, owner 2026-12-03); triage of 2026-12-03 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, advisory): 116 duplicate rows, 92 more proposed skips, 28 distinct open holders before the NFS ruling.
 
 #### Phase 2 — `OOM-exp` (Cassandra; Hadoop not started)
 
@@ -329,7 +329,7 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
 | Stage 5 — clue find | case files not yet read **0/1** (C: none; H: Yang's 1 of 2026-11-06) | **queue** (after their stage 4) | `coverage.csv` |
-| Candidate list | open **218/187** (2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; H OC-124–187 from 32–45; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
+| Candidate list | open **218/143** (2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; H OC-124–187 from 32–45; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
 
 **Phase 2 — `OOM-exp`** (Cassandra; Hadoop not started)
 
@@ -359,3 +359,4 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | 2026-11-24 | Open work shown (owner): new §5.2 (what is left per step, waiting on owner / queue / node) and node markers in the chart (orange border = waits on an owner decision; dashed = not started for Hadoop) |
 | 2026-11-24 | Chart boxes show what is left (owner): step name plus a second line `left: …` (Cassandra/Hadoop) from the 5.1 "+ left" terms; `<br/>` is the only markup allowed in labels; §5.2 node and U4 rows brought up to date |
 | 2026-12-03 | Phase 2 for Hadoop prepared (owner): the default deployment is the shipped 3.4.2 defaults with `simple` auth (daemon heap set per arm as a recorded budget); stage 3-b privilege levels for Hadoop are unauthenticated client / any user name / job submitter / admin; stage 3-a uses JIRA HADOOP, HDFS, YARN, MAPREDUCE and a local git-history clone ([`OOM-exp/hadoop/node-requirements.md`](OOM-exp/hadoop/node-requirements.md)). No step or arrow changed |
+| 2026-12-03 | Hadoop default deployment (owner): the MapReduce shuffle service counts as cluster bring-up; the NFS gateway is an optional daemon, out of scope (its candidates `skipped: optional daemon`). No step or arrow changed |
