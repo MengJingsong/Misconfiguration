@@ -139,6 +139,14 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   copy per app, inferred, no dump); strictly → weak true positive. Stage 5: 2 + 2 → `OC-236`–`OC-239` (retained full
   unregister/kill messages for up to 1000 completed apps, bounded only by the 128 MB RPC cap; every app-list RPC/REST call
   copies all apps' diagnostics).
+  **Order 59** `yarn.ewma.maxUniqueMessages` (`pc91`; EWMA appender is off by default; A1–A8 before the freeze, A9 a
+  runbook-defect restart): cluster Confirmed — caps (K5: exactly 250 / 5000 kept of 200,000, oldest evicted; uncapped
+  200,002 = 131 MB); unit Not confirmed (U7: D(2000)/D(250) = 4.64 < frozen 5; flood peaks 6–12k ≫ 2N allowed by U5) →
+  **undetermined**. **Your call:** count the `warnings` HashMap table (sized to the overshoot peak, never shrunk) as part
+  of bypass (a) → ratio 7.70, unit U5 → true positive. Upstream/doc: `cleanupInterval=300` read as 300 ms; each new message
+  above 2N cancels and recreates a `Timer`; per-message timestamp maps never trimmed; the warnings page for 200,002
+  messages was 157 MB. Stage 5: 2 + 2 → `OC-240`–`OC-243` (per-message timestamp maps grow for the daemon's life; cleanup
+  starved by a flood, Timer thread per message).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
