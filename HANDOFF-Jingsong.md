@@ -41,6 +41,57 @@ Cassandra material below this section is unchanged and still applies to the Cass
   mostly flush-when-full buffers, uncapped buffer growth, YARN container memory, and app/entity
   counts with unclear per-object size.
 
+### Next session — start here (written 2026-12-05; state of the stopped 2026-12-02/03 session)
+
+The 2026-12-02/03 session stopped on 2026-12-03 ≈ 15:30 EST when the account hit its **5-hour usage limit** while 5
+agents ran (with 6 at once earlier the same day). **Run at most 3 agents at once.** Nothing is running on any node now
+(checked 2026-12-05: no Java, driver or Hadoop process of ours; every recorded driver PID is dead).
+
+**1. Clean up the nodes first** (all five Hadoop nodes still hold the stopped runs' locks; free space ≥ 650 GB each):
+
+| Node | Lock owner (stale) | Leftovers |
+|---|---|---|
+| `pc99` | `jingsong-oom-C1` (12-03 11:32 MST) | run data `/mydata/jingsong-oom/C1/` 4.1 GB (heap dumps of the OOM arms — keep the hprof/hs_err evidence until C1 is filed) |
+| `pc91` | `jingsong-oom-U2` (12-03 12:10 MST) | `/mydata/jingsong-oom/U2/` 7.8 GB |
+| `pc72` | `jingsong-h55-stage4` (12-03 12:35 MST) | `/mydata/s4/DRIVER-jingsong-h55.pid` (dead); `/mydata/jingsong-s4/mapreduce.jobhistory.datestring.cache.size-add-maxSize-run1/` 1.7 GB |
+| `pc75` | `jingsong-h57-stage4` (12-03 13:24 MST) | `DRIVER-jingsong-h57.pid` and the old `DRIVER-jingsong-c207.pid` (both dead); `/mydata/jingsong-s4/mapreduce.task.userlog.limit.kb-append-maxEvents-run1/` 1.5 GB |
+| `pc82` | `jingsong-h58-stage4` (12-03 13:29 MST) | nothing yet |
+
+Clear with `ssh <node> rm -rf /mydata/s4/NODE-LOCK` and remove the dead PID files (the permission check refused this
+on 2026-12-02 and allowed it on 2026-12-03 once the owner asked directly).
+
+**2. Interrupted runs** (outputs are outside the repo; the agents cannot be resumed from a new session — start a fresh
+agent that continues from the saved files, the way C236's cluster tier was rerun on 2026-12-02):
+
+| Run | Saved files | Where it stopped | How to continue |
+|---|---|---|---|
+| OOM-exp **hadoop:C1** stage 2 (`OC-25`, NameNode IPC reader buffers × stalled connections; frozen `1c97d912…`) | `~/writeup-hadoop/oom/OC-25/` (`case-stage2.md` §3–§4 still `pending`, `harness/`, `logs/R0`, `logs/T2G-1`); node data on `pc99` | main arms done: heap dumps give OOM at connection k = 15, 15, 15 at 2 GiB and k = 30 at 4 GiB (predicted 12–16 at 2 GiB); it was analysing the ResourceManager arm's dumps | fresh stage-2 agent: verify the freeze, read the saved logs/dumps, run only the arms not yet run (RM arm analysis, controls CA/CB, intervention I1, default-heap arm), then write §3–§4 |
+| OOM-exp **hadoop:U2** stage 2 (`OC-145`, per-handler audit builders; frozen `ad1fdc97…`) | `~/writeup-hadoop/oom/OC-145/` (`case-stage2.md`, `amendments.md`, `harness/`, `scripts/`); node data on `pc91` | R0 and control **CA 3/3** done (no OOM, heap pinned at B + R = 418 MiB, probe 100 %); CB, the main arms and the intervention not run | fresh stage-2 agent: read `amendments.md` first (dated amendments made during the run), continue from CB |
+| Hadoop order **55** stage 4 (`mapreduce.jobhistory.datestring.cache.size`) | `~/writeup-hadoop/out/o55/` (frozen `run1/case-amended.FROZEN.md`; `results.md` partial, outcome `@@CLASS@@`) | unit tier run; it was writing the evaluator | fresh stage-4 agent continuing at the frozen version (unit readings in `run1/`), then the cluster tier |
+| Hadoop order **57** stage 4 (`mapreduce.task.userlog.limit.kb`) | `~/writeup-hadoop/out/o57/` (frozen `run1/case.FROZEN.md`, harness) | about to launch its driver; no readings | fresh stage-4 agent from the frozen version |
+| Hadoop order **58** stage 4 (`yarn.app.attempt.diagnostics.limit.kc`) | `~/writeup-hadoop/out/o58/` (case file and `case-stage3.md` only) | before the freeze | fresh stage-4 agent from the start |
+
+Each Hadoop case then needs stage 5 (one autonomous and one guided agent) and filing.
+
+**3. Queue (not started):**
+- Hadoop batch of 2026-12-03: **stage 3 for orders 59–65** (targets in `~/writeup-hadoop/batch-2026-12-03.tsv`), then
+  stage 4 and 5. Next unwritten order after the batch: 66.
+- OOM-exp Hadoop wave 1: designs (stage 1) for **triage ranks 3–10** (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`;
+  case number = triage rank), each followed by its stage-2 run; stage 3-a/3-b for every true positive. Use the stage-1/2
+  prompts of C1/U2 (their case files are the model).
+
+**4. Tools of this session** (on the local node `node0.jason92-327358`, outside the repo): source copy `~/hadoop-3.4.2`,
+kit `~/writeup-hadoop/` (playbook + template), filing scripts `~/filing/file_h45.py` (Hadoop: case + results + harness +
+stage-5 rows, both `_INDEX.md` sha rows; usage `file_h45.py ORDER CLASS "STAGE4_CELL" "INDEX_LABEL"`) and
+`~/filing/file_s45.py` (Cassandra extension set). The stage-3 original of each case is hashed from `run1/case-as-filed.md`
+(or `case-stage3.md`). Hadoop git history for stage 3-a: `~/jira-s3/hadoop-history.git`. FLOWCHART numbers are refreshed
+by hand per filing (recompute open/total candidates and `coverage.csv` rows from the data files).
+
+**5. Owner calls waiting** (all in FLOWCHART §5.2 and in the batch log below): Hadoop orders 47, 48, 50, 51, 52, 53, 54
+(two parts: the paced reading, and which class an `undetermined` estimate takes once settled); whether U2's predicted OOM,
+which the IPC layer catches, is a strong enough endpoint; plus the older calls (H 10, 14, 37, 43, 45; C 115, 116, 145, 158,
+169, 172, 173, 202, 208; OOM-exp B19, B21, U13, U15, B15, R23 and the 3-a flags).
+
 ### Hadoop log (newest first)
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
