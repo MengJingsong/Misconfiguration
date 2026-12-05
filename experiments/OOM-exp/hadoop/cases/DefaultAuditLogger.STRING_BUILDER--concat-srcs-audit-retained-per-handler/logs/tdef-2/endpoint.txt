@@ -1,0 +1,61 @@
+victim=alive
+--- first OOM in log (with 30 lines)
+408:java.lang.OutOfMemoryError: Java heap space
+409-	at java.util.Arrays.copyOf(Arrays.java:3332)
+410-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+411-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+412-	at java.lang.StringBuilder.append(StringBuilder.java:141)
+413-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem$FSNamesystemAuditLogger.logAuditEvent(FSNamesystem.java:8900)
+414-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.logAuditEvent(FSNamesystem.java:448)
+415-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.logAuditEvent(FSNamesystem.java:413)
+416-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.concat(FSNamesystem.java:2311)
+417-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.concat(NameNodeRpcServer.java:1087)
+418-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.concat(ClientNamenodeProtocolServerSideTranslatorPB.java:676)
+419-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+420-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+421-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+422-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+423-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+424-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+425-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+426-	at java.security.AccessController.doPrivileged(Native Method)
+427-	at javax.security.auth.Subject.doAs(Subject.java:422)
+428-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+429-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+430-2026-12-03 21:39:33,939 INFO http.requests.namenode: - - - [03/Dec/2026:21:39:33 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+431-2026-12-03 21:39:33,939 INFO http.requests.namenode: - - - [03/Dec/2026:21:39:33 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1415 "-" "curl/7.81.0"
+432-2026-12-03 21:39:33,939 INFO http.requests.namenode: - - - [03/Dec/2026:21:39:33 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1415 "-" "curl/7.81.0"
+433-2026-12-03 21:39:34,326 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:39:34 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+434-2026-12-03 21:39:35,363 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:39:35 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+435-2026-12-03 21:39:36,395 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:39:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+436-2026-12-03 21:39:37,425 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:39:37 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+437-2026-12-03 21:39:38,454 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:39:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+438-2026-12-03 21:39:39,484 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:39:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+--- markers
+408:java.lang.OutOfMemoryError: Java heap space
+499:java.lang.OutOfMemoryError: Java heap space
+539:java.lang.OutOfMemoryError: Java heap space
+560:java.lang.OutOfMemoryError: Java heap space
+746:2026-12-03 21:44:21,144 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+748:SHUTDOWN_MSG: Shutting down NameNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- concat log lines (handler kind)
+IPC Server handler 1 Call#0 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:45978:
+IPC Server handler 3 Call#1 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:42778:
+IPC Server handler 3 Call#2 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:52446:
+IPC Server handler 6 Call#3 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:52356:
+IPC Server handler 1 Call#4 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:55368:
+IPC Server handler 9 Call#5 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:38440:
+IPC Server handler 4 Call#6 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:50824:
+IPC Server handler 5 Call#7 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:34920:
+IPC Server handler 3 Call#8 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:37260:
+IPC Server handler 0 Call#9 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:35330
+IPC Server handler 6 Call#10 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:45794:
+IPC Server handler 3 Call#11 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:46752:
+IPC Server handler 0 Call#12 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:44060
+IPC Server handler 7 Call#13 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:53462
+IPC Server handler 7 Call#14 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:40742
+--- .out
+--- NN log size
+155648	/mydata/jingsong-oom/U2/runs/tdef-2/logs/hadoop-jason92-namenode-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

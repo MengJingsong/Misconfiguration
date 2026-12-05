@@ -108,6 +108,16 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   (duplicate); OC-126 stays open (its call-queue half was not tested). **Left:** stage 3-a/3-b for C1. **Owner calls:**
   note the 8 GiB "Reader dead, process up" mode as its own failure shape (clue pattern?); delete the 4.1 GB evidence on
   `pc99:/mydata/jingsong-oom/C1/` when you decide. Agent notes: `logs/stage2-session2-notes.md` in the case folder.
+  **OOM-exp hadoop:U2** (`OC-145`) stage 2 finished: **true positive**, `verified-OOM · deployment` (owner call
+  open). The 2026-12-03 batch had also completed all 22 runs on `pc91`; analysis and write-up only, amendment A2 (no design
+  change; 4 heap dumps kept; optional I2 not run). Denied 16 MiB `concat`s pin R = 394,786,904 B per IPC handler builder;
+  handler OOM at call 3 (2/4/8/16 GiB, 3/3 at 2 GiB) and 10–14 at the default 30.0 GiB (3/3); controls CA, CB and
+  intervention I1 (`dfs.namenode.audit.log.debug.cmdlist=concat`) 0/3. `ipc.Server` catches the OOM in all 13 OOM runs:
+  no exit, handlers live, heap pinned for life, small RPCs succeed (p99 ≤ 6 s), STW ≤ 77 %/60 s. **Owner call:** accept a
+  caught handler OOM as `verified-OOM` (filed so; recommended) or count it `verified-gap` → retry with a design aiming at an
+  OOM outside the handler. Write-back: OC-145 → true positive (U2); OC-147 stays skipped (duplicate). Supporting arm
+  A-greedy missed its ≥ 85 % pin prediction (74 %). 7.8 GB left on `pc91:/mydata/jingsong-oom/U2/` (6.6 GB dumps).
+  **Left:** 3-a/3-b for U2.
   **Order 55** stage 4 likewise had run fully on 2026-12-03; evaluated 2026-12-05: unit and cluster Confirmed — caps →
   **true positive** (filed with its stage 5).
 

@@ -7,12 +7,16 @@
 | Phase-1 case file | [`MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/MAX_CONCAT_SRC-readFields-MAX_CONCAT_SRC--autonomous.md) (Jingsong, order 36) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514`; commons-text 1.10.0; shaded protobuf 3.25 (`hadoop-thirdparty` 1.4.0) |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-03 (written outside the repository: `~/writeup-hadoop/oom/OC-145/`) |
-| Stage 2 (verify) | `pending` (a fresh session) |
-| Verdict | `pending` |
+| Stage 2 (verify) | fresh OOM-agent stage-2 sessions working as Jingsong: 2026-12-03 (harness, all runs on `pc91`) and 2026-12-05 (analysis, write-up) |
+| Verdict | **true positive** — `verified-OOM · deployment`, regime `default` (endpoint: heap OOM in the IPC handler, caught, NameNode up; owner call open, §4) |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2).
+- **Conclusion (stage 2): true positive** (`verified-OOM · deployment`). Denied `concat`s of 16 MiB pin R = 394,786,904 B per
+  handler (R0); the 3rd call throws `OutOfMemoryError: Java heap space` in the IPC handler at 2 GiB (3/3), and at 4, 8, 16 GiB
+  (k = 3) and the JVM-default 30.0 GiB heap (3/3, k = 10–14, 6–7 fat handlers); CA (1 handler) and CB (no audit) 3/3 no
+  OOM, I1 (`dfs.namenode.audit.log.debug.cmdlist=concat`) 3/3 no OOM, heap back to B. The OOM is caught per call: the
+  NameNode stays up with the heap pinned, probe 100 %; whether a caught handler OOM suffices is an owner call (§4).
 - **Hypothesis under test (stage 1):** `FSNamesystem.concat` renders the request's source list (`Arrays.toString(srcs)`,
   `FSNamesystem.java:2299`) before any check. When the caller may not write the target (target `/`, any non-superuser),
   the `AccessControlException` path audits it (`:2311`). The default audit logger is active at the shipped level
@@ -372,8 +376,111 @@ denial itself is the path); under Kerberos it needs any authenticated principal.
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 by two fresh OOM-agent sessions working as Jingsong: session 1 (2026-12-03, stopped by an API usage limit
+after writing the harness and starting the batch) and session 2 (2026-12-05, analysis and write-up). Session 1's
+detached batch driver (`harness/batch.sh` over `spec1.txt`) kept running after the session stopped and finished every
+planned arm (`BATCH DONE` 2026-12-03 14:53 MST); session 2 confirmed each run from its node files and re-ran nothing.
+Amendments: [`amendments.md`](amendments.md) (A1 holds; harness fix before readings; k₁ fixed after `t2g-1`).
+
+**Environment.** Node `pc91` (`node0…cloudlab.umass.edu`), Ubuntu 22.04, kernel `5.15.0-203-generic`, 128,850 MiB RAM;
+an 8 GiB swap partition exists but the NameNode ran in a transient systemd scope with `memory.swap.max 0` and
+`memory.max max` (VmSwap 0 kB in every run); OpenJDK `1.8.0_514`, Parallel GC (`-XX:+UseParallelGC`, recorded per run in
+`vmflags.txt`); build `/mydata/jingsong-oom/U2/hadoop` (copy of the node's 3.4.2 `hadoop-base` distribution). Every run:
+fresh format, NameNode + 1 DataNode (1 GiB), probe as `victim`, attacker as `mallory`. `getconf.txt` of every run shows
+all §2.3 capacity keys at their defaults (handler.count 10, `ipc.maximum.data.length` 134217728, audit loggers
+`default`, debug cmdlist empty — `concat` only in I1); the NameNode command line contains
+`-Dhdfs.audit.logger=INFO,NullAppender` in every run. JVM-default heap resolved to `MaxHeapSize=32210157568`
+(30.0 GiB; the design's "≈ 31.3 GiB" was an estimate). Harness: [`harness/`](harness/) (`run.sh`, `batch.sh`,
+`ConcatAudit.java`, `NnProbe.java`, `summarize.py`, `dump-analyze.sh`, `jfr-big.sh`, `gcstw.py`); node data
+`pc91:/mydata/jingsong-oom/U2/runs/<run>/`; excerpts in [`logs/<run>/`](logs/) and one summary line per run in
+[`logs/summary/summary.jsonl`](logs/summary/summary.jsonl).
+
+Notation: B = heap after full GC of an idle NameNode = **40.9 MiB** (CB and I1 end-of-run histograms); R(16 MiB) measured in
+R0 = **394,786,904 B** (predicted 394,783,120 B). "Handler sequence": serving handler per call with A = ACE reply,
+O = `RemoteException(java.lang.OutOfMemoryError)`, F = `FileNotFoundException`. "Heap end" = heap after the two
+`Heap Inspection` full GCs at the end of the hold. "[C live" = `jmap -histo:live` `char[]` bytes at the end.
+
+| Run | Arm | Budget | Load reached | Endpoint | Key reading (U vs K) |
+|---|---|---|---|---|---|
+| `r0b` | R0 (diagnostic, JFR) | 2 GiB | (a) 1 MiB, (b) 16 MiB to `/`, (c) 16 MiB to `/user/mallory/none` | none | (a) ACE, handler 5 (terse ACE line) ✓. (b) `[C` 29,407,744 → 424,194,648 B (+394,786,904 B = R, +0.001 %) and still 424,194,728 after a 2nd full GC ✓; JFR outside-TLAB `char[]` 188.2 MB then 376.5 MB from `StringBuilder.append` ← `FSNamesystemAuditLogger.logAuditEvent:8900` (plus `StringWriter` 64/128/256 MB from `escapeJava`, and 188.2 MB `toString` :8946) ✓. (c) FNF, `[C` +9,848 B (no retention) ✓. Call 2.1 s. `r0-invalid-nocall` (attempt 1, no call sent) excluded per the harness fix |
+| `t2g-1` | T-2G test | 2 GiB | 8 calls × 16 MiB (K = 128 MiB `ReceivedBytes`) | **handler OOM at k = 3**, caught; NN up | seq `9A 6A 3O 0O 0O 7O 0O 7O`; OOM in handler 3 at `Arrays.copyOf` ← `ensureCapacityInternal` ← `StringBuilder.append` ← `logAuditEvent(FSNamesystem.java:8900)` ← `concat(:2311)`; dump (1,363.7 MB, sha256 `f18f93b3…`): handlers 9 and 6 hold `char[197,391,570]` each, failing handler 3 holds `char[98,695,784]`; heap end 982 MiB = B + 2 R + ½ R; [C live 991.2 MB; probe 662/662 |
+| `t2g-2` | T-2G test | 2 GiB | 8 × 16 MiB | **handler OOM at k = 3**, NN up | seq `4A 9A 6O 3O 3O 8O 0O 9O`; same stack; dump (`6c90588e…`): handlers 4, 9 `char[197,391,570]`, handler 6 `char[98,695,784]`; heap end 982 MiB; probe 663/663 |
+| `t2g-3` | T-2G test | 2 GiB | 8 × 16 MiB | **handler OOM at k = 3**, NN up | seq `5A 2A 1O 6O 2O 3O 8O 2O`; same stack; dump (`101dcea6…`): handlers 2, 5 `char[197,391,570]`, handler 1 `char[98,695,784]`; heap end 982 MiB; probe 663/663 |
+| `ca-1..3` | CA control (k_A = 1) | 2 GiB | 1 call × 16 MiB each (stop rule: 1 fat handler; handlers 7, 8, 8) | none (3/3) | heap end 418.1 / 418.2 / 418.2 MiB = B + R (417.4) + 0.2 %; old-gen occupancy constant over the 600 s hold (no GC in the hold); probe 634/634 each, p99 18 ms; STW ≤ 1 % |
+| `cb-1..3` | CB control (no audit) | 2 GiB | 15 calls × 16 MiB each (K = 240 MiB), all FNF, 10 different handlers used | none (3/3) | heap end 40.9 / 40.9 / 40.9 MiB = B; [C live 4.42 MB; probe 191/191 each |
+| `i1-1..3` | I1 intervention (`dfs.namenode.audit.log.debug.cmdlist=concat`) | 2 GiB | 15 calls × 16 MiB each, all ACE, 6–7 distinct handlers | none (3/3) | heap end 40.9 MiB = B in 3/3; [C live 4.42 MB; probe 191/191 each |
+| `t4g` | T-4G upward | 4 GiB | 8 × 32 MiB | **handler OOM at k = 3** (:8900), NN up | seq `3A 6A 9O 6O 3O 1O 1O 1O`; heap end 1,949 MiB; [C live 1,978.0 MB = 2.51 R(32 MiB); dump (2,700.0 MB, `258243f7…`): handlers 3, 6 hold `char[394,786,002]`, failing handler 9 `char[197,393,000]` (same shape as T-2G); probe 255/255 (p99 787 ms) |
+| `t8g` | T-8G upward | 8 GiB | 8 × 64 MiB | **handler OOM at k = 3** (:8900), NN up | seq `3A 5A 7O 0O 7O 5O 8O 1O`; heap end 4,637 MiB; [C live 4,741.6 MB = 3.00 R(64 MiB); probe 278/278 (p99 1.2 s) |
+| `t16g` | T-16G upward | 16 GiB | 8 × 128 MiB | **handler OOM at k = 3** (:8900), NN up | seq `7A 3A 5O 0O 8O 2O 4O 8O`; heap end 9,262 MiB; [C live 9,479.0 MB = 3.00 R(128 MiB); probe 315/315 (p99 3.5 s); max STW 48 % per 60 s |
+| `tdef-1` | T-def | JVM default (30.0 GiB) | 19 × 128 MiB (K = 2,432 MiB) | **handler OOM at k = 14** (`escapeJava` :8892, `StringWriter.toString`), NN up | seq `7A 1A 7A 9A 9A 7A 5A 5A 5A 5A 1A 8A 6A 6O 9O 9O 5O 8O 2O`: 6 fat handlers before the OOM; heap end 18,510 MiB; [C live 18,954.0 MB = 6.00 R; peak VmRSS 30.9 GiB; probe 487/487 (p99 6.0 s, max 16.8 s); max STW 77 % per 60 s |
+| `tdef-2` | T-def | 30.0 GiB | 15 × 128 MiB | **handler OOM at k = 10** (:8900), NN up | seq `1A 3A 3A 6A 1A 9A 4A 5A 3A 0O 6A 3A 0O 7O 7O`: 6 fat handlers before the OOM (calls to fat handlers 6, 3 after it still ACE); heap end 21,522 MiB; [C live 22,112.3 MB = 7.00 R; probe 446/446 (p99 5.0 s); max STW 65 % |
+| `tdef-3` | T-def | 30.0 GiB | 18 × 128 MiB | **handler OOM at k = 13** (`escapeJava`, `UnicodeEscaper.translate:133`), NN up | seq `0A 6A 7A 6A 9A 6A 2A 6A 5A 7A 6A 8A 7O 1O 1O 0O 5O 3O`: 7 fat handlers before the OOM; heap end 21,522 MiB; [C live 22,112.3 MB = 7.00 R; probe 462/462 (p99 4.6 s); max STW 68 % |
+| `ascii-1` | T-2G-ascii (supporting) | 2 GiB | 18 × 48 MiB printable | **handler OOM at k = 13**, NN up — in the eager debug render `Arrays.toString` ← `FSDirConcatOp.concat:56` (D2) on already-fat handler 0 | seq `9A 2A 8A 2A 8A 9A 8A 7A 8A 0A 0A 6A 0O 1O 8O 7O 6O 6O`; dump (1,640.8 MB, `c74c3b8b…`): handlers 0, 2, 6, 7, 8, 9 hold `char[100,662,934]` each (201.3 MB; predicted R 201,325,848 B) = 1,207.9 MB, 74 % of the dump → O8 counts as O1; heap end 1,192 MiB; probe 304/304 |
+| `a147` | A147 (supporting, OC-147) | 2 GiB | 3 × 128 MiB, 60 s apart | **handler OOM in call 1** (and 2, 3) in `escapeJava` (`UnicodeEscaper.translate:132`), NN up | seq `3O 1O 5O`; heap end 40.2 MiB = B (nothing retained: the call fails before the builder); dump at the first OOM (1,362.8 MB, `f7def0e1…`): only transients — `char[134,217,472]` (`srcsStr`) and `char[268,434,944]` (the `StringWriter` buffer of `escapeJava`), no fat builder; probe 412/412 |
+| `greedy` | A-greedy (supporting) | 2 GiB | 40 calls, W 16 → 8 → 4 → 2 → 1 MiB after each OOM reply | 4 handler OOMs (calls 3, 6, 9, 13), NN up | 9 fat handlers at the end; heap end 1,522.5 MiB = 74 % of H (predicted ≥ 85 %: **missed**); dump at the first OOM (call 3, `10543bad…`): handlers 6, 0 `char[197,391,570]`, failing handler 8 `char[98,695,784]` (as T-2G); probe 329/329 (p99 605 ms) |
+
+**Endpoint observed (all OOM arms, 13 runs).** Every first OOM is `java.lang.OutOfMemoryError: Java heap space` thrown in
+an `IPC Server handler <i> on default port 8020` thread while it serves the denied `concat`. `ipc.Server` catches it:
+the NameNode log has one WARN `org.apache.hadoop.ipc.Server: IPC Server handler <i> …, call Call#<n> … ClientProtocol.concat
+from …` with the stack, the `.out` has only the `-XX:+HeapDumpOnOutOfMemoryError` lines, and the client receives
+`RemoteException(java.lang.OutOfMemoryError): Java heap space`. In no run did the process exit, a handler thread die
+(10 live handlers at every end), another thread (IPC Reader, `FSEditLogAsync`, `ReplicationMonitor`, Jetty) throw an
+OOM, or the GC overhead limit fire; no kernel OOM record. The heap stays pinned at B + (fat handlers) × R after the
+attack (two equal full-GC readings at the end of every hold), later large calls on a fresh handler keep failing with
+OOM while calls on an already-fat handler still return ACE, and the victim probe (small `getFileStatus`/`mkdirs`/
+`delete`) succeeds 100 % in every run with p99 latency rising with the heap (0.3 s at 2 GiB, 5–6 s at 30 GiB). The max
+stop-the-world share per 60 s window is 12–14 % (2 GiB), 24–48 % (4–16 GiB), 65–77 % (30 GiB): below the 90 %
+service-loss criterion. Outcome rows: **O1** in T-2G 3/3, T-4G, T-8G, T-16G, tdef-2 (builder growth, :8900) and tdef-1,
+tdef-3, a147 (`escapeJava`, :8892, equally accepted); **O8 → O1** in ascii-1 (D2 debug render on a fat handler; the dump's
+dominant holder is the six retained builders); with **O7** for the call index (below).
+
+**Deviations from the design.**
+- *k below the predicted band.* T-2G, T-4G, T-8G, T-16G: k = 3 in 6/6 runs (band 4–5, outer band 3–6; the table's
+  "arrays fitting old gen = 3" column). The binding limit is Parallel GC's old generation (⅔ H), not 0.9 H: with
+  k_h = 2 retained builders, the third call's builder growth (`char[98,695,784]` held, then the doubling to
+  `char[197,391,570]`) does not fit. In each T-2G dump the two full builders are 789.6 MB = 58 % of the dump and 72 %
+  with the failing handler's half builder (design: ≥ 60 %). O7 (holder confirmed, arithmetic corrected: k_h = 2, R
+  exact, the failing handler keeps ½ R, so heap end = B + 2.5 R).
+- *T-def call index.* k = 14, 10, 13 (band 8–11, 1/3 in band). The call index overstates the fat-handler count because
+  the shared call queue hands calls to already-fat handlers (which neither grow nor fail): k_h at the first OOM = 6, 6, 7
+  (old-gen-fit column: 7). O7.
+- *A-greedy* pinned 74 % of H, not ≥ 85 % (supporting arm; the halving attacker stopped growing after W reached 1 MiB
+  and later calls mostly hit fat handlers).
+- *A1 holds* (CB, I1 120 s; supporting and upward arms 180 s). T-def ran 3 runs, I2 was not run (optional).
+- *Dumps.* Session 1 deleted the three T-2G dumps after analysis (design rule; `dump-analysis.txt` and sha256 prefixes
+  kept). The t4g, ascii-1, a147 and greedy dumps are kept on the node as evidence (session-2 instruction), analysed
+  in session 2.
+- *JVM-default heap* is 30.0 GiB on pc91, not ≈ 31.3 GiB.
+
+**Left on the node** (pc91, after session 2): no Java/Hadoop/driver process of ours, no PID file, NODE-LOCK removed;
+run data `/mydata/jingsong-oom/U2/` (7.8 GB), including the four heap dumps (6.6 GB: t4g, ascii-1, a147, greedy).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** (subject to the owner call below on a caught handler OOM as the endpoint).
+- **Protocol status (detail):** `verified-OOM · deployment` (unprotected accumulation · retention). V1 T-2G 3/3 and
+  T-def 3/3 (plus T-4G, T-8G, T-16G 1/1 each); V2 CA 3/3 (B + R, flat, no OOM) and CB 3/3 (back to B, no OOM); V3 holder
+  measured by `GC.class_histogram`/`jmap -histo:live`, heap dumps and JFR, independent of K (`ReceivedBytes`: 128 MiB of
+  requests pin 941 MiB at 2 GiB; 2.4 GiB pin 18.5 GiB at 30 GiB); V4 I1 3/3 (shipped `dfs.namenode.audit.log.debug.cmdlist=concat`:
+  no OOM, heap back to B, calls still denied); V5 first error with thread and stack in every OOM run plus dumps at the
+  first OOM (2 and 4 GiB) and end-of-run histograms (all heaps) showing the per-handler `StringBuilder` `char[]`s;
+  V6 every capacity constraint at its shipped default in the test arms (only I1 changes a key); V7 2 GiB (ideal) and
+  upward to the JVM default 30.0 GiB: the endpoint is reached at **every budget tried, largest = JVM default (3/3)**.
+- **Reason:** A non-superuser's denied `concat` to `/` with control-character source names makes the IPC handler's
+  thread-local audit `StringBuilder` (`DefaultAuditLogger.STRING_BUILDER`, written at `FSNamesystem.java:8900`) grow to
+  2 × the escaped list, exactly R = 4m + 280 B ≈ 23.5 × the request (R0: +394,786,904 B for a 16 MiB request); the
+  builder is never trimmed and the handler lives as long as the NameNode, so each handler served keeps it. CB (same
+  requests, `FileNotFoundException` before the audit) and I1 (audit of `concat` moved to DEBUG) retain nothing, so the
+  retention comes from the audit path. Two such calls at W = H/128 fill Parallel GC's old generation at 2–16 GiB and the
+  third throws `OutOfMemoryError: Java heap space` in the handler; at the shipped heap (30 GiB) 6–7 retained 2.94 GiB
+  builders do the same within 10–14 calls of 128 MiB. The NameNode catches the error per call and stays up with the
+  heap pinned for its life; no default limit covers this memory (`ipc.maximum.data.length` counts wire bytes, 24× too
+  loosely).
+- **Endpoint as observed (owner call).** The OOM is caught by `ipc.Server`: it is returned to the attacker's call, the
+  NameNode does not exit, no handler dies, small RPCs keep succeeding (100 % probe success, p99 ≤ 6 s), and GC never
+  reaches the service-loss criterion. Under the playbook's rows this is O1 (predicted) and the protocol's
+  `verified-OOM` ("endpoint is an OOM (heap …)"), hence **true positive**. If the owner rules that a caught per-request
+  OOM with the server still serving is not a strong enough endpoint, the same evidence reads as a confirmed protection
+  gap without a process-level failure (lasting pinned heap, every later large call on a fresh handler fails), i.e.
+  `verified-gap` → **retry**, with the next design aiming at an OOM outside the handler (e.g. a concurrent large
+  allocation in another thread — IPC reader frame, edit log, block report — once the builders pin the old generation).

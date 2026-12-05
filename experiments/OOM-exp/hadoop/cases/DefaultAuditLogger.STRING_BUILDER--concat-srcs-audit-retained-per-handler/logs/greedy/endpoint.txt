@@ -1,0 +1,90 @@
+victim=alive
+--- first OOM in log (with 30 lines)
+203:java.lang.OutOfMemoryError: Java heap space
+204-	at java.util.Arrays.copyOf(Arrays.java:3332)
+205-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+206-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+207-	at java.lang.StringBuilder.append(StringBuilder.java:141)
+208-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem$FSNamesystemAuditLogger.logAuditEvent(FSNamesystem.java:8900)
+209-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.logAuditEvent(FSNamesystem.java:448)
+210-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.logAuditEvent(FSNamesystem.java:413)
+211-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.concat(FSNamesystem.java:2311)
+212-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.concat(NameNodeRpcServer.java:1087)
+213-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.concat(ClientNamenodeProtocolServerSideTranslatorPB.java:676)
+214-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+215-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+216-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+217-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+218-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+219-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+220-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+221-	at java.security.AccessController.doPrivileged(Native Method)
+222-	at javax.security.auth.Subject.doAs(Subject.java:422)
+223-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+224-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+225-2026-12-03 21:30:27,682 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:30:27 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1397 "-" "curl/7.81.0"
+226-2026-12-03 21:30:27,687 INFO http.requests.namenode: - - - [03/Dec/2026:21:30:27 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1397 "-" "curl/7.81.0"
+227-2026-12-03 21:30:28,719 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:30:28 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1397 "-" "curl/7.81.0"
+228-2026-12-03 21:30:29,756 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:30:29 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1397 "-" "curl/7.81.0"
+229-2026-12-03 21:30:30,841 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:30:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1397 "-" "curl/7.81.0"
+230-2026-12-03 21:30:31,017 INFO org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#3 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172: org.apache.hadoop.security.AccessControlException: Permission denied: user=mallory, access=WRITE, inode="/":jason92:supergroup:drwxr-xr-x
+231-2026-12-03 21:30:31,870 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:30:31 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1397 "-" "curl/7.81.0"
+232-2026-12-03 21:30:32,904 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:30:32 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1397 "-" "curl/7.81.0"
+233-2026-12-03 21:30:33,941 INFO http.requests.namenode: 198.22.255.102 - - [03/Dec/2026:21:30:33 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1415 "-" "curl/7.81.0"
+--- markers
+203:java.lang.OutOfMemoryError: Java heap space
+239:java.lang.OutOfMemoryError: Java heap space
+274:java.lang.OutOfMemoryError: Java heap space
+290:java.lang.OutOfMemoryError: Java heap space
+568:2026-12-03 21:35:15,233 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+570:SHUTDOWN_MSG: Shutting down NameNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- concat log lines (handler kind)
+IPC Server handler 6 Call#0 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 0 Call#1 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 8 Call#2 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172
+IPC Server handler 7 Call#3 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 0 Call#4 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 1 Call#5 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172
+IPC Server handler 4 Call#6 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 9 Call#7 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 5 Call#8 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172
+IPC Server handler 1 Call#9 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 8 Call#10 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 5 Call#11 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 3 Call#12 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172
+IPC Server handler 5 Call#13 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 7 Call#14 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 5 Call#15 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 1 Call#16 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 5 Call#17 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 8 Call#18 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 4 Call#19 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 3 Call#20 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 4 Call#21 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 9 Call#22 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 8 Call#23 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 3 Call#24 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 8 Call#25 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 3 Call#26 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 4 Call#27 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 3 Call#28 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 0 Call#29 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 4 Call#30 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 5 Call#31 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 4 Call#32 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 8 Call#33 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 4 Call#34 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 5 Call#35 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 1 Call#36 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 5 Call#37 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 6 Call#38 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+IPC Server handler 1 Call#39 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.concat from 198.22.255.102:43172:
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/U2/runs/greedy/java_pid1853759.hprof ...
+Heap dump file created [1362452043 bytes in 3.142 secs]
+--- NN log size
+131696	/mydata/jingsong-oom/U2/runs/greedy/logs/hadoop-jason92-namenode-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1362452043 Dec  3 14:30 /mydata/jingsong-oom/U2/runs/greedy/java_pid1853759.hprof
+--- dmesg oom
