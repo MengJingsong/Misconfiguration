@@ -123,6 +123,14 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   leaves jobs `MOVE_FAILED` in the job-list cache; reachable only with a cap ≤ 0 or a lowered cap and an RM restart; same
   holder as `OC-224`'s move-pending entries — merge on triage). **Owner call:** file the self-eviction NPE upstream / as a doc
   candidate (a job whose serial is below every serial of a full index fails its move on every scan and loses its `.summary`).
+  **Order 57** `mapreduce.task.userlog.limit.kb` (`pc75`): the 2026-12-03 driver had finished the cluster tier (valid, frozen
+  harness); the unit tier had failed before any test (offline Maven) → A5 (Maven online) and A6 (frozen row U1 contradicted
+  B2f's own prediction for the 1 MiB row) with unit restarts. Unit Confirmed — caps (U3, all seven rows exact); cluster
+  Confirmed — caps, approximate: counts events (syslog 11 KB / 103 KB / 1.03 MB at 10/100/1000 KB vs 20 MB uncapped; 1000-B
+  lines give 10× L; events held in the task heap until JVM exit) → **true positive**. **Your call:** accept A6 (made after
+  attempt-2 readings existed, though visible in the frozen text alone; unamended → unit Refuted → undetermined). Stage 5:
+  3 + 2 → `OC-231`–`OC-235` (task, shuffle and MR AM `ContainerLogAppender` buffers count events, not bytes, and live in the
+  heap until exit; off at the default 0).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
