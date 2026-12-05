@@ -47,7 +47,11 @@ The 2026-12-02/03 session stopped on 2026-12-03 ≈ 15:30 EST when the account h
 agents ran (with 6 at once earlier the same day). **Run at most 3 agents at once.** Nothing is running on any node now
 (checked 2026-12-05: no Java, driver or Hadoop process of ours; every recorded driver PID is dead).
 
-**1. Clean up the nodes first** (all five Hadoop nodes still hold the stopped runs' locks; free space ≥ 650 GB each):
+**Update 2026-12-05 (owner approved):** the five stale locks below and the dead PID files on `pc72`/`pc75` were removed
+(PIDs checked dead first; run data kept). Restarted, at most 3 agents at once: C1 on `pc99`, U2 on `pc91`, order 55 on
+`pc72`; then 57, 58 and stage 3 for 59–65. Results are filed in the batch log as each finishes.
+
+**1. Clean up the nodes first** (done 2026-12-05; state as found):
 
 | Node | Lock owner (stale) | Leftovers |
 |---|---|---|
