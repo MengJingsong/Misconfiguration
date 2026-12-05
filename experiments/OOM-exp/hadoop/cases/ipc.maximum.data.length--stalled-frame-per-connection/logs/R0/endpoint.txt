@@ -1,0 +1,16 @@
+victim=alive
+--- first OOM in log (with 25 lines)
+--- markers
+199:2026-12-03 18:36:45,070 WARN org.apache.hadoop.ipc.Server: Requested data length 134217729 is longer than maximum configured RPC length 134217728.  RPC came from 198.22.255.110
+200:2026-12-03 18:36:45,072 INFO org.apache.hadoop.ipc.Server: Socket Reader #1 for port 8020: readAndProcess from client 198.22.255.110:36732 threw exception [java.io.IOException: Requested data length 134217729 is longer than maximum configured RPC length 134217728.  RPC came from 198.22.255.110]
+201:java.io.IOException: Requested data length 134217729 is longer than maximum configured RPC length 134217728.  RPC came from 198.22.255.110
+293:2026-12-03 18:38:13,266 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+295:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+--- dumps
+--- dmesg oom
+[Tue Nov 24 19:50:55 2026] C1 CompilerThre invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+[Tue Nov 24 19:50:55 2026]  oom_kill_process.cold+0xb/0x10
+[Tue Nov 24 19:50:55 2026] [  pid  ]   uid  tgid total_vm      rss pgtables_bytes swapents oom_score_adj name
+[Tue Nov 24 19:50:55 2026] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0-1,oom_memcg=/user.slice/user-20001.slice/user@20001.service/app.slice/3bc4-RS2-1795575054.scope,task_memcg=/user.slice/user-20001.slice/user@20001.service/app.slice/3bc4-RS2-1795575054.scope,task=java,pid=2035976,uid=20001
+[Tue Nov 24 19:50:55 2026] Memory cgroup out of memory: Killed process 2035976 (java) total-vm:4351472kB, anon-rss:2076376kB, file-rss:179500kB, shmem-rss:0kB, UID:20001 pgtables:4600kB oom_score_adj:0

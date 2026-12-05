@@ -1,0 +1,29 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+192:java.lang.OutOfMemoryError: Java heap space
+193-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+194-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+195-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+196-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+197-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+198-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+199-2026-12-03 18:43:35,712 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:18:43:35 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+200-2026-12-03 18:43:35,713 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+201-2026-12-03 18:43:36,178 INFO http.requests.namenode: - - - [03/Dec/2026:18:43:35 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+202-2026-12-03 18:43:36,178 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+203-/************************************************************
+204-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+205-************************************************************/
+--- markers
+191:2026-12-03 18:43:35,710 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+192:java.lang.OutOfMemoryError: Java heap space
+200:2026-12-03 18:43:35,713 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+202:2026-12-03 18:43:36,178 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+204:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/C1/runs/T2G-3/java_pid2178382.hprof ...
+Heap dump file created [1964072038 bytes in 1.491 secs]
+--- dumps
+-rw------- 1 jason92 misconfiguration 1964072038 Dec  3 11:43 /mydata/jingsong-oom/C1/runs/T2G-3/java_pid2178382.hprof
+--- dmesg oom

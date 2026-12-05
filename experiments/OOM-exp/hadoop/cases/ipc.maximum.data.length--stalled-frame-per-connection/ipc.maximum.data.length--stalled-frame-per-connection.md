@@ -7,12 +7,12 @@
 | Phase-1 case file | [`DEFAULT_MAX_LEN-readFields-maxLength--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/DEFAULT_MAX_LEN-readFields-maxLength--autonomous.md) (Jingsong, order 7; its A4 names the IPC frame limit) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-03 (written outside the repository: `~/writeup-hadoop/oom/OC-25/`) |
-| Stage 2 (verify) | `pending` (a fresh session) |
-| Verdict | `pending` |
+| Stage 2 (verify) | fresh OOM-agent sessions working as Jingsong: session 1 2026-12-03 (harness, all 28 runs on `pc99`; stopped by a usage limit), session 2 2026-12-05 (state reconstruction, analysis, §3–§4); written outside the repository (`~/writeup-hadoop/oom/OC-25/`) |
+| Verdict | **true positive** — `verified-OOM · deployment` |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2).
+- **Conclusion (stage 2):** **true positive**, `verified-OOM · deployment`. Stalled 11-byte connections pin one 128 MiB heap buffer each (n × 134,217,744 B measured at n = 1, 10, 52, 108, 192); the NameNode's IPC Reader throws `OutOfMemoryError: Java heap space` at `Server.java:2544` and the NameNode exits (status 1) at connection k = 15/15/15 at 2 GiB, 30 at 4 GiB, ≈ 117 at 16 GiB and ≈ 206–209 (3/3) at the shipped default heap (30.0 GiB); at 8 GiB the Reader dies but the process stays up with RPC dead. Controls CA (9 conn.) and CB (19 conn. × 1 MiB) and intervention I1 (`ipc.server.max.connections` = 9) 3/3 without OOM; the ResourceManager fails the same way (3/3, k = 15).
 - **Hypothesis under test (stage 1):** a Hadoop IPC server allocates the request-frame buffer at the length the client
   *declares*, as soon as the 4-byte length arrives and before any byte of the frame, any SASL step or any user check
   (`Server.java:2538-2545`). The only check is per frame: `ipc.maximum.data.length` = 128 MiB (`Server.java:2446-2459`).
@@ -279,8 +279,128 @@ default in T arms (§2.3); V7 = 2 GiB (standing rule) up to the JVM default heap
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran in two sessions of fresh OOM-agent sessions working as Jingsong: **session 1** (2026-12-03) built the harness and
+ran every run below on `pc99` (batch `harness/spec-main.txt`, 11:35–13:43 MST, 28 runs, ≈ 2.2 h of node time, within the
+≤ 30 runs / ≤ 4 h budget of §2.7); it was stopped by an API usage limit while analysing. **Session 2** (2026-12-05)
+checked the freeze (sha256 of §1–§2 = `1c97d912…0f9`, equal to the stated hash and to the repository copy), reconstructed
+the state from `batch.log` (`BATCH DONE`), every run folder's `run.log` (`done; leftover: 0`) and `endpoint.txt`, found
+every arm complete (no rerun needed), and did the analysis and this write-up. Amendments to §2 after the freeze: **none**.
+
+**Harness** (`~/writeup-hadoop/oom/OC-25/harness/`, copy on the node under `/mydata/jingsong-oom/C1/harness/`): `run.sh`
+(one run: fresh format, NN + DN or RM, sampler, `jstat`, probe, attacker, endpoint extraction), `batch.sh` + `spec-main.txt`
+(sequential driver; PID file `/mydata/s4/DRIVER-jingsong-C1.pid`, removed at the end), `stall.py` (attacker, §2.5),
+`NnProbe.java` (victim probe), `dump-analyze.sh` (JDK 8 `jhat` + OQL: count of 128 MiB `byte[]` and their referrers),
+`excerpt.sh`, `summarize.py` (one JSON line per run), `kcheck.py` (session 2: failing connection by timing, exit timing,
+probe around the OOM), `i2/` (I2 patch `server-i2.diff`, patched `Server.java`). Full run data on `pc99` under
+`/mydata/jingsong-oom/C1/runs/<run>/`; excerpts per run in `~/writeup-hadoop/oom/OC-25/logs/<run>/`, all readings in
+`logs/summary-all.jsonl` and `logs/kcheck-oom-runs.jsonl`.
+
+**Environment (recorded per run).** `pc99` (`hostname -f` = `pc99.cloudlab.umass.edu`; the JVM names it
+`node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`), Ubuntu 22.04, kernel `5.15.0-203-generic`, 125.8 GiB RAM.
+Hadoop 3.4.2 from `/mydata/jingsong-s4/hadoop-base`, copied to `/mydata/jingsong-oom/C1/hadoop` (unpatched; I2 used the
+separate copy `hadoop-i2`). OpenJDK `1.8.0_514`, `+UseParallelGC`, `+UseCompressedOops`, no `-Xms` (InitialHeapSize
+2,111,832,064 B resolved by the JVM). Victim JVM in a transient systemd scope with `memory.max = max` and
+`memory.swap.max = 0` (the node has an 8 GiB swap partition; `VmSwap` stayed 0 kB in every run). `MaxDirectMemorySize` = 0
+(= heap). Resolved constraints (`getconf.txt` in every run folder) = the §2.3 defaults exactly; `conf-diff.txt` shows only the
+bring-up settings of §2.3 (plus `ipc.server.max.connections` = 9 in I1 only). `ulimit -n` 1024, 4096 in the T-def/D-def arms
+(§2.5). B (R0, live heap by histogram before the attack) = 51.2 MB ≈ 49 MiB.
+
+### 3.1 Runs and readings
+
+k = the attacking connection whose allocation threw: from the dump (`byte[]` of length 134217728 held + 1) where a dump
+exists, else from the heap used at exit (`gc.log` exit printout, (used − 45 MiB) / 134,217,744 B + 1). The attacker's own
+count at the OOM (`kcheck`) is larger because the Listener keeps accepting while the single Reader is stuck in full GCs, so it
+is only an upper bound. Probe: OK / total calls and p50 / p99 latency (ms); baseline (30 s before the attack) was 29/29,
+p50 7–14 ms in every NN run.
+
+| Run | Arm | Heap (MaxHeapSize) | Load reached | Endpoint | Key reading (U vs K) |
+|---|---|---|---|---|---|
+| R0 | reachability | 2 GiB | 1 conn. at L = 2²⁷, then 1 at 2²⁷+1 | none (by design) | live `byte[]` 11.07 MB → **136.10 MB** after the 11-byte connection (= 134,217,744 + 1.88 MB, the residual every later histogram shows); L = 134217729: NN log `Requested data length 134217729 is longer than maximum configured RPC length 134217728`, attacker sees EOF in 0.25 s, `byte[]` 136.09 MB (unchanged): the per-frame control rejects before allocating (U ≤ C per connection) |
+| T2G-1 | **T-2G** | 2 GiB | 32 sent | **OOM** `Java heap space` at `Server$Connection.readAndProcess(Server.java:2544)` ← `Listener.doRead` ← `Reader.doRunLoop`; `Bug in read selector!` → `Exiting with status 1` after 0.31 s; `SHUTDOWN_MSG` | dump 1,962,754,694 B (kept): **14** `byte[134217728]`, each referenced by a `HeapByteBuffer` held by `Server$Connection` (14/14); `byte[]` total 1.881 GB = 97.7 % of the 1835 MiB used heap → **k = 15**; probe 3/4 OK before the OOM (last p99 607 ms), 0/8 after (connection refused) |
+| T2G-2 | T-2G | 2 GiB | 29 sent | OOM, same stack; exit 1 after 3 ms | dump (analysed, deleted): 14 arrays, 14/14 held by `Server$Connection` → **k = 15**; probe 4/5 → 0/9 |
+| T2G-3 | T-2G | 2 GiB | 32 sent | OOM, same stack; exit 1 after 3 ms | dump (analysed, deleted): 14 arrays, 14/14 `Server$Connection` → **k = 15**; probe 3/4 → 0/8 |
+| CA-1..3 | **CA** low multiplicity | 2 GiB | N_A = ⌊0.7 × (15 − 1)⌋ = 9 conn., hold 300 s | **none** 3/3 | heap used 1279–1281 MiB (= B + 9 × 128 MiB + young garbage); old gen 808 MiB at hold start and end in all three (slope 0.0 MiB/min); `NumOpenConnections` 11–13 (9 + DN + probe); server closed **0** connections (idle scan inactive below 4000); probe 303/303 OK, p50 6 ms, p99 20 ms |
+| CB-1..3 | **CB** matched claim | 2 GiB | k₁ + 4 = 19 conn. at L = 1 MiB, hold 300 s | **none** 3/3 | old gen 46 MiB flat; heap after the last GC 79–80 MiB vs 46 MiB before the attack (+33 MiB for 19 × 1 MiB declared; 19 × 128 MiB would exceed the heap); exit heap used 162–165 MiB vs 1289–1291 MiB in CA with half the connections; server closed 0; probe 305/305, p50 6, p99 18–20 ms |
+| I1-1..3 | **I1** `ipc.server.max.connections` = 9 | 2 GiB | 32 attempted | **none** 3/3 | `NumOpenConnections` max **9** (DN + probe + 7 attacker connections); attacker connections 8–32 reset by the server (25 per run) = `NumDroppedConnections` 25; heap used 1024–1026 MiB (= B + 7 × 128 MiB), old 808 MiB flat; probe 309/309 OK, p50 6 ms (its connection predates the attack, so it kept its slot) |
+| RM2G-1..3 | **RM-2G** ResourceManager | 2 GiB | 25 / 22 / 27 sent, then `Connection refused` | **OOM** 3/3, same stack on port 8032 (`Bug in read selector!` → `Exiting with status 1` after 6–7 ms); the RM's shutdown hooks then hung (`ShutdownHookManager shutdown forcefully after 30 seconds`), process gone ≈ 121 s after the OOM | dumps (analysed, deleted): **14** arrays in each, 14/14 held by `Server$Connection` → **k = 15, 15, 15**; `yarn application -list` probe 5/5 OK in the baseline and 1/1 during the attack (≈ 1.2 s each), 0/5 after (20 s timeouts) |
+| T4G-1 | **T-4G** | 4 GiB | 49 sent | **OOM**, same stack; exit 1 after 5 ms | dump (analysed, deleted): **29** arrays, 29/29 `Server$Connection`, 97.6 % of used heap → **k = 30** (predicted 26–32) |
+| T8G-1 | **T-8G** | 8 GiB | 128 (cap) | **OOM** `Java heap space` at `:2544` in the Reader, `Bug in read selector!`; then `ExitUtil.terminate` itself failed: `.out`: `Exception in thread "Socket Reader #1 for port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded` (also IPC handler 8, Jetty). **No exit**: process up, port 8020 without a Reader (O3) until the harness stopped it 336 s later | exit heap 7929 MiB, old 5366 MiB flat → **k ≈ 63** (predicted 54–64); probe 13/14 before (calls hang from ≈ 16 s before the OOM: full-GC thrash), 0/3 after (`SocketTimeoutException`); attacker connections not closed (0/128) |
+| T16G-1 | **T-16G** | 16 GiB | 176 sent | **OOM**, same stack; exit 1 after 3 ms | exit heap 14,907 MiB → **k ≈ 117** (predicted 110–128); probe hangs from ≈ 16 s before the OOM, 0/9 after |
+| Tdef-1..3 | **T-def** shipped heap | JVM default = **32,210,157,568 B (30.0 GiB)** | 277 / 317 / 279 sent | **OOM** 3/3, same stack; exit 1 after 3–5 ms | exit heap 26,655 / 26,230 / 26,662 MiB → **k ≈ 209, 206, 209** (predicted 215–251; see deviations); old gen 20,405 MiB = 99 % of its 20,479 MiB; eden 5.7–6.1 GiB (adaptive size policy; max young 10 GiB); probe hangs from 18–23 s before the OOM, 0/9 after |
+| D2G-1 | diagnostic histogram | 2 GiB | `GC.class_histogram` at connection 10, then on to 28 | OOM, same stack, exit 1 | at 10 connections live `byte[]` = **1,344,047,232 B = 10 × 134,217,744 + 1.87 MB**; total live 1.384 GB (97 % in the arrays); exit heap → k = 15 |
+| D8G-1 | diagnostic histogram | 8 GiB | histogram at 52, then 128 (cap) | OOM at `:2544`, then the same O3 as T8G-1 (Reader dies of `GC overhead limit exceeded` inside `terminate`; no exit) | at 52: `byte[]` = 6,981,186,392 B = **52 × 134,217,744 + 1.86 MB**; exit heap → k ≈ 63 |
+| D16G-1 | diagnostic histogram | 16 GiB | histogram at 108, then 256 sent | OOM, same stack; exit 1 after 14.3 s | at 108: `byte[]` = 14,497,378,784 B = **108 × 134,217,744 + 1.86 MB**; exit heap → k ≈ 122 |
+| Ddef-1 | diagnostic histogram | 30.0 GiB (default) | histogram after attacker connection 213, then 356 sent | OOM, same stack; exit 1 after 2.8 s | at that moment `byte[]` = 25,771,801,840 B = **192 × 134,217,744 + 2.0 MB** (the Reader was 21 connections behind the attacker) = 98.3 % of 26.23 GB live; exit heap → k ≈ 204 |
+| I2-1..3 | **I2** diagnostic build (allocate ≤ 64 KiB, grow as bytes arrive) | 2 GiB | 32 conn. (cap), hold 300 s | **none** 3/3 | old 46 MiB flat; heap after the last GC 60–61 MiB vs 46 MiB before; exit heap 124–126 MiB; server closed 0; `NumOpenConnections` 34; probe 309/309, p50 6 ms (the unpatched build gives O1 in T-2G) |
+
+**Per-connection slope (U vs K).** Live `byte[]` = n × 134,217,744 B + 1.86–2.0 MB at n = 1 (R0), 10, 52, 108 and 192
+held connections: every stalled connection that sent 11 bytes holds exactly one 128 MiB array (+16 B header). The NN's
+own count of received bytes rises by 11 B per such connection (U/K ≈ 1.2 × 10⁷); `NumOpenConnections` follows the attacker
+count while the JMX servlet still answers (it stops answering during the full-GC phase just before the OOM: 2–3 samples in
+the last 6–7 s at 2 GiB, so the count at the failure comes from the attacker log and the dump's 14 `Server$Connection`
+holders). No attacking connection was closed by the server before the OOM in any run (first close 1.2–27.6 s after the OOM
+on the NN = process exit; 121 s on the RM).
+
+### 3.2 Deviations from the design and notes
+
+1. **Default heap resolved to 30.0 GiB, not ≈ 31.3 GiB**, and Parallel GC's adaptive size policy kept eden at 5.7–6.1 GiB
+   (young max 10 GiB), so the usable space for 128 MiB arrays was old 159 + eden 45–48 arrays: k ≈ 204–209, below the
+   predicted 215–251. Outcome row **O7** (k outside the range, holder confirmed by the D-def histogram): the arithmetic of
+   §2.4 assumed a full-size young generation. At 2, 4, 8 and 16 GiB k fell inside the predicted ranges.
+2. **8 GiB: O3 instead of O1** in both runs at that heap (T8G-1, D8G-1). The Reader's OOM at `:2544` reached
+   `Bug in read selector!`, but `ExitUtil.terminate` then threw `GC overhead limit exceeded` inside the Reader, which died
+   uncaught: no `System.exit`, the NameNode stayed up with no Reader on port 8020, every RPC client timed out (probe 0/3
+   after) until the harness stopped the process 336 s later. The endpoint is still a Java heap OOM in the claimed thread and
+   allocation; the service effect is the same (all RPC users lose the NameNode), only the process does not exit.
+3. **Probe before the OOM.** The prediction "probe within 2× baseline until k" held at 2 GiB only up to the last 1–3 s
+   (latency up to 0.4–0.6 s, then the call in flight hung until the exit); at 8 GiB and above the probe's calls hung for
+   14–37 s before the OOM (full-GC phase while the last arrays filled the heap). Not a V-criterion; recorded as the
+   observed service degradation before the endpoint.
+4. **I1 probe.** The design expected the probe to be refused while the attacker holds the slots; the probe's long-lived
+   connection predates the attack, so it kept its slot (309/309 OK). What the limit refuses is every **new** connection
+   beyond 9 (25 attacker connections per run reset, `NumDroppedConnections` 25): with the slots held by an attacker, a new
+   client (a restarted DataNode, a new user) would be refused. The throughput cost to new clients was not measured.
+5. **R0 harness bug, fixed before T2G-1.** R0's first `stall.py` used a 5 s socket timeout, so its non-blocking check logged
+   `server_close TimeoutError` at +5.3 s for a connection the server had **not** closed (the histogram 10 s later still
+   holds the array; no server-side close or reject in the log). R0's readings use the histograms only. R0's `endpoint.txt`
+   also lists dmesg OOM-killer lines dated 2026-11-24 (another session's cgroup); no kernel or cgroup OOM kill occurred in
+   any C1 run.
+6. **Attacker count > k.** In every OOM run the attacker had sent more connections than k (e.g. 24–28 at 2 GiB) because the
+   Listener keeps accepting while the single Reader is stalled in full GCs; k is taken from dumps/histograms/exit heap,
+   not from the attacker count (§3.1).
+7. **Dumps.** Analysed with `jhat` (OQL) and, as §2.7 says, deleted after analysis (size and sha256 prefix kept in
+   `dump-analysis.txt` and `deleted-dumps.txt`): T2G-2 (`f7b194f6…`), T2G-3 (`f39067d6…`), T4G-1 (`f8fd7765…`), RM2G-1..3
+   (`e23848de…`, `1e901dd5…`, `bcfea35b…`). T2G-1's dump (`aac2ec79…`, 1.96 GB) is kept on `pc99` as evidence.
+8. **Optional I2 ran** (3/3, diagnostic build; patch `harness/i2/server-i2.diff`). The upward search ran every budget of
+   §2.8 (2, 4, 8, 16 GiB, JVM default).
+
+**Left on the node (`pc99`, 2026-12-05):** no process of ours (Hadoop, Java, driver, attacker, probe); lock and driver PID file
+removed. Data under `/mydata/jingsong-oom/C1/` ≈ 4.1 GB: `runs/` 1.9 GB (28 run folders, T2G-1's heap dump), the two
+distribution copies `hadoop/` and `hadoop-i2/` (1.1 GB each), `harness/`, `i2-build/`, `excerpts/`, `batch.log`.
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md)).
+- **Protocol status (detail):** `verified-OOM · deployment` — V1 T-2G 3/3 (k = 15, 15, 15) and T-def 3/3 at the shipped
+  heap (k ≈ 206–209), plus T-4G, T-16G (O1) and T-8G (O3: OOM in the Reader, process left up and deaf); V2 CA 3/3 and CB 3/3
+  no OOM; V3 dump/histogram bytes (n × 134,217,744 B held by `Server$Connection.data`) against 11 B received and one open
+  connection per attacker; V4 I1 3/3 no OOM (connection limit), plus I2 3/3 (diagnostic build); V5 first error with stack
+  (`ByteBuffer.allocate` ← `readAndProcess(Server.java:2544)` ← `Reader.doRunLoop`) and dumps showing 14 (2 GiB) / 29
+  (4 GiB) arrays = 97–98 % of the used heap; V6 every capacity constraint at its default in all test arms (`getconf.txt`);
+  V7 2 GiB (ideal) up to the JVM default heap (30.0 GiB), the largest budget, which still reaches the endpoint. Supporting
+  arm: the ResourceManager (port 8032) fails the same way at 2 GiB, 3/3, k = 15.
+- **Reason:** an unauthenticated client that opens TCP connections to the NameNode's client RPC port and sends 11 bytes on
+  each (`hrpc`, version 9, auth NONE, frame length 134217728) makes the single IPC Reader allocate a zero-filled 128 MiB heap
+  buffer per connection before any frame byte arrives; `ipc.maximum.data.length` caps each frame (R0: 2²⁷+1 is rejected
+  before allocating) but nothing bounds the sum, `ipc.server.max.connections` ships disabled and the idle scan does nothing
+  below 4000 connections, so the buffers stay pinned (CA: flat for 300 s, no server close). The heap fills at exactly one
+  128 MiB array per connection, and the 15th connection at 2 GiB (≈ 207th at the shipped 30 GiB default) throws
+  `OutOfMemoryError: Java heap space` in the Reader, whose `catch (Throwable)` calls `ExitUtil.terminate(1)`: the NameNode
+  exits within milliseconds and every user's calls fail (connection refused). The control with the same connections
+  declaring 1 MiB (CB) and the connection limit (I1) remove the OOM, so the endpoint follows the declared frame length times
+  the number of stalled connections. Interpretation: a multiplicity gap (per-frame cap with no aggregate bound) plus
+  allocation sized by a claim rather than by received bytes; the same `Server` code takes down the ResourceManager.
+- **For retry:** not applicable.
+- **Owner notes:** (a) the 8 GiB variant (O3: the NameNode stays up with a dead RPC Reader) is a different failure mode
+  from the others; (b) the call-queue half of `OC-126` (fully read 128 MiB requests queued) was not tested here and stays open;
+  (c) Kerberos/SASL deployments were not run (stage 3-b note in §2.1 item 7).

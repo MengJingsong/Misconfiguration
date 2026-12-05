@@ -1,0 +1,40 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+237:java.lang.OutOfMemoryError: Java heap space
+238-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+239-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+240-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+241-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+242-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+243-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+244-2026-12-03 20:20:11,884 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+245-2026-12-03 20:20:12,249 INFO http.requests.namenode: - - - [03/Dec/2026:20:19:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+246-2026-12-03 20:20:11,884 INFO http.requests.namenode: - - - [03/Dec/2026:20:19:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+247-2026-12-03 20:20:12,250 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+248-2026-12-03 20:20:11,884 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+249-2026-12-03 20:20:08,838 INFO http.requests.namenode: - - - [03/Dec/2026:20:19:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+250-2026-12-03 20:20:08,838 INFO http.requests.namenode: - - - [03/Dec/2026:20:19:55 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+251-2026-12-03 20:20:06,193 INFO http.requests.namenode: - - - [03/Dec/2026:20:19:53 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+252-2026-12-03 20:20:05,680 INFO http.requests.namenode: - - - [03/Dec/2026:20:19:53 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+253-2026-12-03 20:20:00,008 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1293ms
+254-GC pool 'PS MarkSweep' had collection(s): count=4 time=5118ms
+255-2026-12-03 20:20:12,250 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+256-2026-12-03 20:20:12,249 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+257-2026-12-03 20:20:13,809 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1058ms
+258-GC pool 'PS MarkSweep' had collection(s): count=13 time=13781ms
+259-2026-12-03 20:20:13,809 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:12 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+260-2026-12-03 20:20:13,809 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:10 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+261-2026-12-03 20:20:14,327 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:12 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+262-2026-12-03 20:20:14,327 INFO http.requests.namenode: - - - [03/Dec/2026:20:20:12 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+--- markers
+236:2026-12-03 20:20:00,008 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+237:java.lang.OutOfMemoryError: Java heap space
+263:2026-12-03 20:20:14,327 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+275:2026-12-03 20:20:21,125 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+277:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+log4j:WARN No appenders could be found for logger (org.apache.hadoop.util.JvmPauseMonitor).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- dumps
+--- dmesg oom

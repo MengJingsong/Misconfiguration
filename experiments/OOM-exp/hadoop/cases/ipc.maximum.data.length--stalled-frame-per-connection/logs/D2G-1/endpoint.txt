@@ -1,0 +1,27 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+195:java.lang.OutOfMemoryError: Java heap space
+196-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+197-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+198-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+199-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+200-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+201-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+202-2026-12-03 20:10:36,335 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:10:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1382 "-" "curl/7.81.0"
+203-2026-12-03 20:10:36,559 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+204-2026-12-03 20:10:36,846 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+205-/************************************************************
+206-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+207-************************************************************/
+--- markers
+194:2026-12-03 20:10:36,334 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+195:java.lang.OutOfMemoryError: Java heap space
+203:2026-12-03 20:10:36,559 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+204:2026-12-03 20:10:36,846 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+206:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+log4j:WARN No appenders could be found for logger (http.requests.namenode).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- dumps
+--- dmesg oom

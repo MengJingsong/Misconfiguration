@@ -1,0 +1,53 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+198:java.lang.OutOfMemoryError: Java heap space
+199-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+200-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+201-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+202-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+203-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+204-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+205-2026-12-03 19:44:06,838 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+206-2026-12-03 19:44:06,840 INFO http.requests.resourcemanager: - - - [03/Dec/2026:19:44:06 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1341 "-" "curl/7.81.0"
+207-2026-12-03 19:44:07,341 ERROR org.apache.hadoop.security.token.delegation.AbstractDelegationTokenSecretManager: ExpiredTokenRemover received java.lang.InterruptedException: sleep interrupted
+208-2026-12-03 19:44:07,342 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.w.WebAppContext@1fdca564{cluster,/,null,STOPPED}{jar:file:/mydata/jingsong-oom/C1/hadoop/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/cluster}
+209-2026-12-03 19:44:07,348 INFO org.eclipse.jetty.server.AbstractConnector: Stopped ServerConnector@4f2c9ba6{HTTP/1.1, (http/1.1)}{pc99.cloudlab.umass.edu:8088}
+210-2026-12-03 19:44:07,348 INFO org.eclipse.jetty.server.session: node0 Stopped scavenging
+211-2026-12-03 19:44:07,349 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@75e91545{static,/static,jar:file:/mydata/jingsong-oom/C1/hadoop/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/static,STOPPED}
+212-2026-12-03 19:44:07,349 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@18230356{logs,/logs,file:///mydata/jingsong-oom/C1/runs/RM2G-1/logs/,STOPPED}
+213-2026-12-03 19:44:07,353 INFO org.apache.hadoop.ipc.Server: Stopping server on 8032
+214-2026-12-03 19:44:36,841 WARN org.apache.hadoop.util.ShutdownHookManager: ShutdownHook 'CompositeServiceShutdownHook' timeout, java.util.concurrent.TimeoutException
+215-java.util.concurrent.TimeoutException
+216-	at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+217-	at org.apache.hadoop.util.ShutdownHookManager.executeShutdown(ShutdownHookManager.java:124)
+218-	at org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:95)
+219-2026-12-03 19:45:06,843 WARN org.apache.hadoop.util.ShutdownHookManager: ShutdownHook 'ClientFinalizer' timeout, java.util.concurrent.TimeoutException
+220-java.util.concurrent.TimeoutException
+221-	at java.util.concurrent.FutureTask.get(FutureTask.java:205)
+222-	at org.apache.hadoop.util.ShutdownHookManager.executeShutdown(ShutdownHookManager.java:124)
+223-	at org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:95)
+--- markers
+197:2026-12-03 19:44:06,831 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+198:java.lang.OutOfMemoryError: Java heap space
+205:2026-12-03 19:44:06,838 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+--- .out
+Dec 03, 2026 7:43:19 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver as a provider class
+Dec 03, 2026 7:43:19 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices as a root resource class
+Dec 03, 2026 7:43:19 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 03, 2026 7:43:19 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 03, 2026 7:43:19 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 03, 2026 7:43:19 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 03, 2026 7:43:20 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/C1/runs/RM2G-1/java_pid2263965.hprof ...
+Heap dump file created [1918474165 bytes in 1.522 secs]
+--- dumps
+-rw------- 1 jason92 misconfiguration 1918474165 Dec  3 12:44 /mydata/jingsong-oom/C1/runs/RM2G-1/java_pid2263965.hprof
+--- dmesg oom

@@ -1,0 +1,26 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+252:java.lang.OutOfMemoryError: Java heap space
+253-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+254-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+255-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+256-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+257-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+258-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+259-2026-12-03 20:09:20,982 INFO http.requests.namenode: - - - [03/Dec/2026:20:09:20 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1384 "-" "curl/7.81.0"
+260-2026-12-03 20:09:20,983 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+261-2026-12-03 20:09:20,983 INFO http.requests.namenode: - - - [03/Dec/2026:20:09:20 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1384 "-" "curl/7.81.0"
+262-2026-12-03 20:09:20,984 INFO http.requests.namenode: - - - [03/Dec/2026:20:09:20 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1384 "-" "curl/7.81.0"
+263-2026-12-03 20:09:20,985 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+264-/************************************************************
+265-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+266-************************************************************/
+--- markers
+251:2026-12-03 20:09:20,980 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+252:java.lang.OutOfMemoryError: Java heap space
+260:2026-12-03 20:09:20,983 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+263:2026-12-03 20:09:20,985 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+265:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+--- dumps
+--- dmesg oom

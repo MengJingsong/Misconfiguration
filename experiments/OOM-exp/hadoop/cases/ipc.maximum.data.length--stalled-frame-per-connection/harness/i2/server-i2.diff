@@ -1,0 +1,23 @@
+--- Server.java.orig	2026-12-03 13:41:52.579998979 -0500
++++ Server.java	2026-12-03 13:41:52.595998941 -0500
+@@ -2541,12 +2541,18 @@
+           dataLength = dataLengthBuffer.getInt();
+           checkDataLength(dataLength);
+           // Set buffer for reading EXACTLY the RPC-packet length and no more.
+-          data = ByteBuffer.allocate(dataLength);
++          data = ByteBuffer.allocate(Math.min(dataLength, 65536)); // C1-I2: allocate at most 64 KiB up front
++        }
++        if (data.remaining() == 0 && data.capacity() < dataLength) { // C1-I2: grow only as bytes arrive
++          ByteBuffer grown = ByteBuffer.allocate((int) Math.min((long) dataLength, 2L * data.capacity()));
++          data.flip();
++          grown.put(data);
++          data = grown;
+         }
+         // Now read the RPC packet
+         count = channelRead(channel, data);
+         
+-        if (data.remaining() == 0) {
++        if (data.remaining() == 0 && data.capacity() == dataLength) { // C1-I2: frame complete
+           dataLengthBuffer.clear(); // to read length of future rpc packets
+           data.flip();
+           ByteBuffer requestData = data;

@@ -1,0 +1,30 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+193:java.lang.OutOfMemoryError: Java heap space
+194-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+195-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+196-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+197-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+198-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+199-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+200-2026-12-03 18:40:00,310 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+201-2026-12-03 18:40:00,310 INFO http.requests.namenode: - - - [03/Dec/2026:18:40:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+202-2026-12-03 18:40:00,310 INFO http.requests.namenode: - - - [03/Dec/2026:18:40:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+203-2026-12-03 18:40:00,772 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+204-/************************************************************
+205-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+206-************************************************************/
+207-2026-12-03 18:40:00,773 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:18:40:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+--- markers
+192:2026-12-03 18:40:00,002 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+193:java.lang.OutOfMemoryError: Java heap space
+200:2026-12-03 18:40:00,310 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+203:2026-12-03 18:40:00,772 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+205:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/C1/runs/T2G-1/java_pid2172908.hprof ...
+Heap dump file created [1962754694 bytes in 1.582 secs]
+--- dumps
+-rw------- 1 jason92 misconfiguration 1962754694 Dec  3 11:39 /mydata/jingsong-oom/C1/runs/T2G-1/java_pid2172908.hprof
+--- dmesg oom

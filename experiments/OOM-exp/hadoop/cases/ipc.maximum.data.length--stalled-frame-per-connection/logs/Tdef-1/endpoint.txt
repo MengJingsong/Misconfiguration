@@ -1,0 +1,25 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+258:java.lang.OutOfMemoryError: Java heap space
+259-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+260-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+261-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+262-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+263-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+264-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+265-2026-12-03 20:04:38,690 INFO http.requests.namenode: - - - [03/Dec/2026:20:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+266-2026-12-03 20:04:38,690 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1385 "-" "curl/7.81.0"
+267-2026-12-03 20:04:38,694 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+268-2026-12-03 20:04:38,697 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+269-/************************************************************
+270-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+271-************************************************************/
+--- markers
+257:2026-12-03 20:04:38,689 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+258:java.lang.OutOfMemoryError: Java heap space
+267:2026-12-03 20:04:38,694 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+268:2026-12-03 20:04:38,697 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+270:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+--- dumps
+--- dmesg oom

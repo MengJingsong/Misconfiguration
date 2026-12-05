@@ -1,0 +1,39 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+269:java.lang.OutOfMemoryError: Java heap space
+270-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+271-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+272-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+273-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+274-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+275-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+276-2026-12-03 20:23:01,649 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+277-2026-12-03 20:23:01,649 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1369 "-" "curl/7.81.0"
+278-2026-12-03 20:23:01,649 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1369 "-" "curl/7.81.0"
+279-2026-12-03 20:23:01,649 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+280-2026-12-03 20:23:01,649 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+281-2026-12-03 20:23:01,649 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+282-2026-12-03 20:23:01,648 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+283-2026-12-03 20:23:01,648 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+284-2026-12-03 20:23:01,648 INFO http.requests.namenode: - - - [03/Dec/2026:20:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1383 "-" "curl/7.81.0"
+285-2026-12-03 20:23:01,648 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 2674ms
+286-GC pool 'PS MarkSweep' had collection(s): count=2 time=3168ms
+287-2026-12-03 20:23:01,655 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:23:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1369 "-" "curl/7.81.0"
+288-2026-12-03 20:23:01,655 INFO http.requests.namenode: - - - [03/Dec/2026:20:23:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1369 "-" "curl/7.81.0"
+289-2026-12-03 20:23:01,656 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+290-2026-12-03 20:23:01,658 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+291-/************************************************************
+292-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+293-************************************************************/
+--- markers
+268:2026-12-03 20:22:58,853 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+269:java.lang.OutOfMemoryError: Java heap space
+289:2026-12-03 20:23:01,656 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+290:2026-12-03 20:23:01,658 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+292:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+log4j:WARN No appenders could be found for logger (org.apache.hadoop.util.JvmPauseMonitor).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- dumps
+--- dmesg oom

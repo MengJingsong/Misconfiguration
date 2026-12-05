@@ -1,0 +1,41 @@
+victim=alive
+--- first OOM in log (with 25 lines)
+213:java.lang.OutOfMemoryError: Java heap space
+214-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+215-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+216-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+217-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+218-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+219-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+220-2026-12-03 20:12:21,381 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1966ms
+221-GC pool 'PS MarkSweep' had collection(s): count=6 time=2462ms
+222-2026-12-03 20:12:38,756 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+223-java.lang.OutOfMemoryError: GC overhead limit exceeded
+224-2026-12-03 20:12:41,830 INFO http.requests.namenode: - - - [03/Dec/2026:20:12:25 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+225-2026-12-03 20:12:41,930 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:12:13 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+226-2026-12-03 20:12:41,930 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:12:08 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+227-2026-12-03 20:12:41,930 INFO http.requests.namenode: - - - [03/Dec/2026:20:12:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 0 "-" "curl/7.81.0"
+228-2026-12-03 20:12:43,019 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:12:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1375 "-" "curl/7.81.0"
+229-2026-12-03 20:12:43,019 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:12:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1375 "-" "curl/7.81.0"
+230-2026-12-03 20:12:43,019 INFO http.requests.namenode: - - - [03/Dec/2026:20:12:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+231-2026-12-03 20:12:44,153 WARN org.eclipse.jetty.server.CustomRequestLog: 
+232-java.lang.OutOfMemoryError: GC overhead limit exceeded
+233-2026-12-03 20:12:44,153 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+234-java.lang.OutOfMemoryError: GC overhead limit exceeded
+235-2026-12-03 20:12:44,153 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:12:13 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1381 "-" "curl/7.81.0"
+236-2026-12-03 20:12:44,661 INFO http.requests.namenode: - - - [03/Dec/2026:20:12:25 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 587 "-" "curl/7.81.0"
+237-2026-12-03 20:12:44,404 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+238-java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- markers
+212:2026-12-03 20:12:17,972 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+213:java.lang.OutOfMemoryError: Java heap space
+223:java.lang.OutOfMemoryError: GC overhead limit exceeded
+232:java.lang.OutOfMemoryError: GC overhead limit exceeded
+234:java.lang.OutOfMemoryError: GC overhead limit exceeded
+238:java.lang.OutOfMemoryError: GC overhead limit exceeded
+548:2026-12-03 20:17:55,251 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+550:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+Exception in thread "Socket Reader #1 for port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- dumps
+--- dmesg oom

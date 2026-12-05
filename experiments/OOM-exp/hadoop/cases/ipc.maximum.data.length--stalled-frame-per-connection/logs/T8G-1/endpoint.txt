@@ -1,0 +1,46 @@
+victim=alive
+--- first OOM in log (with 25 lines)
+214:java.lang.OutOfMemoryError: Java heap space
+215-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+216-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+217-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+218-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+219-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+220-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+221-2026-12-03 19:55:11,081 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1222ms
+222-GC pool 'PS MarkSweep' had collection(s): count=7 time=2740ms
+223-2026-12-03 19:55:11,081 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+224-2026-12-03 19:55:20,838 WARN org.eclipse.jetty.util.SharedBlockingCallback: Blocker not complete Blocker@3e8b2ee6{null}
+225-2026-12-03 19:55:23,566 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1352ms
+226-GC pool 'PS MarkSweep' had collection(s): count=4 time=1849ms
+227-2026-12-03 19:55:23,566 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+228-2026-12-03 19:55:25,465 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+229-java.lang.OutOfMemoryError: GC overhead limit exceeded
+230-2026-12-03 19:55:25,779 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+231-java.lang.OutOfMemoryError: GC overhead limit exceeded
+232-2026-12-03 19:55:26,434 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+233-java.lang.OutOfMemoryError: GC overhead limit exceeded
+234-2026-12-03 19:55:27,723 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:19:54:55 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1382 "-" "curl/7.81.0"
+235-2026-12-03 19:55:27,723 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:19:55:06 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1382 "-" "curl/7.81.0"
+236-2026-12-03 19:55:27,723 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:19:54:59 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1382 "-" "curl/7.81.0"
+237-2026-12-03 19:55:28,545 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:19:55:07 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1382 "-" "curl/7.81.0"
+238-2026-12-03 19:55:28,746 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+239-2026-12-03 19:55:28,545 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:19:55:06 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 19 "-" "curl/7.81.0"
+--- markers
+213:2026-12-03 19:55:03,761 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+214:java.lang.OutOfMemoryError: Java heap space
+223:2026-12-03 19:55:11,081 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+227:2026-12-03 19:55:23,566 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+229:java.lang.OutOfMemoryError: GC overhead limit exceeded
+231:java.lang.OutOfMemoryError: GC overhead limit exceeded
+233:java.lang.OutOfMemoryError: GC overhead limit exceeded
+238:2026-12-03 19:55:28,746 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+249:java.lang.OutOfMemoryError: GC overhead limit exceeded
+257:java.lang.OutOfMemoryError: GC overhead limit exceeded
+552:2026-12-03 20:00:39,524 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+554:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+Exception in thread "Socket Reader #1 for port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 8 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- dumps
+--- dmesg oom

@@ -98,6 +98,19 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
 
 ### Hadoop log (newest first)
 
+- **2026-12-05 (restart of the stopped 2026-12-03 runs; ≤ 3 agents)** — **OOM-exp hadoop:C1** (`OC-25`) stage 2
+  finished: **true positive**, `verified-OOM · deployment`. The 2026-12-03 batch had in fact completed all 28 runs on
+  `pc99`; the fresh agent reconstructed state, analysed and wrote §3–§4 (no runs, no amendments). Each stalled
+  11-byte connection pins one 128 MiB buffer (n × 134,217,744 B); NameNode IPC Reader OOM at `Server.java:2544`, exit at
+  k = 15/15/15 (2 GiB), 30 (4 GiB), ≈ 117 (16 GiB), ≈ 206–209 3/3 at the shipped default heap 30.0 GiB (predicted
+  215–251; row O7); 8 GiB: Reader dies, process up with RPC dead (O3); controls CA, CB and intervention I1
+  (`ipc.server.max.connections` = 9) 0/3; RM same 3/3. Write-back: OC-25 → true positive (C1); OC-27 stays skipped
+  (duplicate); OC-126 stays open (its call-queue half was not tested). **Left:** stage 3-a/3-b for C1. **Owner calls:**
+  note the 8 GiB "Reader dead, process up" mode as its own failure shape (clue pattern?); delete the 4.1 GB evidence on
+  `pc99:/mydata/jingsong-oom/C1/` when you decide. Agent notes: `logs/stage2-session2-notes.md` in the case folder.
+  **Order 55** stage 4 likewise had run fully on 2026-12-03; evaluated 2026-12-05: unit and cluster Confirmed — caps →
+  **true positive** (filed with its stage 5).
+
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
   nodes are in use again. Stage 3 for 46–51 written (one fresh agent per unit, source copy `~/hadoop-3.4.2`, kit

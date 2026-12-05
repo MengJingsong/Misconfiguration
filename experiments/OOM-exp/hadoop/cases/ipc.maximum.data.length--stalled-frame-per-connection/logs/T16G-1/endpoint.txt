@@ -1,0 +1,28 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+227:java.lang.OutOfMemoryError: Java heap space
+228-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+229-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+230-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+231-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+232-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+233-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+234-2026-12-03 20:02:19,807 INFO http.requests.namenode: - - - [03/Dec/2026:20:02:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1369 "-" "curl/7.81.0"
+235-2026-12-03 20:02:19,807 INFO http.requests.namenode: 198.22.255.110 - - [03/Dec/2026:20:02:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1369 "-" "curl/7.81.0"
+236-2026-12-03 20:02:19,809 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+237-2026-12-03 20:02:19,812 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+238-/************************************************************
+239-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+240-************************************************************/
+--- markers
+226:2026-12-03 20:02:19,806 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+227:java.lang.OutOfMemoryError: Java heap space
+236:2026-12-03 20:02:19,809 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+237:2026-12-03 20:02:19,812 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+239:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+log4j:WARN No appenders could be found for logger (org.apache.hadoop.util.JvmPauseMonitor).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- dumps
+--- dmesg oom
