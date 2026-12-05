@@ -147,6 +147,13 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   above 2N cancels and recreates a `Timer`; per-message timestamp maps never trimmed; the warnings page for 200,002
   messages was 157 MB. Stage 5: 2 + 2 → `OC-240`–`OC-243` (per-message timestamp maps grow for the daemon's life; cleanup
   starved by a flood, Timer thread per message).
+  **Order 61** `yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb` (helper `DirectoryCollection:577`, `pc72`,
+  2 GiB ext2 loop volume, check every 5 s; A1–A8 before the freeze, A5 raised the fill to 2,200 MiB): unit Confirmed — caps
+  (12/12 readings, strict `<`, hysteresis as traced); cluster Confirmed — caps (min free 0 / 485 / 941 MiB at N = 0 / 512 /
+  1024, overshoot ≤ 83 MiB vs 200 allowed; node UNHEALTHY, RM kills all its containers incl. the AM, node back ≈ 5 s later)
+  → **true positive**. Not run: the multi-dir bypass (A3). Doc candidate: the NM health report blames the utilization
+  percentage even with that check off. Stage 5: 0 + 1 → `OC-244` (default NM dirs under `/tmp`; on a tmpfs host the
+  data is RAM outside every JVM limit).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop

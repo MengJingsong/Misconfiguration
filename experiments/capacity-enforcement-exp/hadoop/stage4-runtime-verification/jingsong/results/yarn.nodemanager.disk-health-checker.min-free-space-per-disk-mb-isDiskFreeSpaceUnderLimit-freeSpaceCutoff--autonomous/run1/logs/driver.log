@@ -1,0 +1,162 @@
+[2026-12-05 15:22:33 MST] driver start pid 3346687
+[2026-12-05 15:22:34 MST / 22:22:34 UTC] unit-run start; host node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu; openjdk version "1.8.0_514"; [1mApache Maven 3.6.3[m
+'/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/harness/TestFreeSpaceCutoffVerify.java' -> '/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/src/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/test/java/org/apache/hadoop/yarn/server/nodemanager/TestFreeSpaceCutoffVerify.java'
+e8b462b396883396e97799c6edce2c64  /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/harness/TestFreeSpaceCutoffVerify.java
+[2026-12-05 15:22:34 MST / 22:22:34 UTC] truncate -s 2G /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/u.img; mkfs.ext2 -F -q -m 0 /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/u.img; sudo mount -o loop /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/u.img /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/umnt
+/dev/loop0: []: (/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/u.img)
+/dev/loop0 ext2   rw,relatime
+ 1B-blocks  Used      Avail
+2110627840 24576 2110603264
+statfs: bsize=4096 blocks=515290 bfree=515284 bavail=515284
+[2026-12-05 15:22:34 MST / 22:22:34 UTC] mvn -B test -Dtest=TestFreeSpaceCutoffVerify argLine='-Xmx1g -Dverify.dir=/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/umnt/t'
+[2026-12-05 15:23:20 MST / 22:23:20 UTC] mvn rc=0 (surefire counts decide)
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.059 s - in org.apache.hadoop.yarn.server.nodemanager.TestFreeSpaceCutoffVerify
+FSV-ENV,java=1.8.0_514,maxMemory=1029177344,dir=/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/umnt/t/dc,totalBytes=2110627840,usableBytes=2110595072,F0=2012
+FSV-DC,step2,low=0,high=0,cutoffLow=0,cutoffHigh=0,diskFreeSpaceThresholdEnabled=true,diskUtilizationThresholdEnabled=true
+FSV,2a-pre,low=0,high=0,wasGood=true,cutoffInEffect=0,operand=2012,usableBytes=2110595072,operandAfter=2012,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV,2b-written,low=0,high=0,wasGood=true,cutoffInEffect=0,operand=1500,usableBytes=1573195776,operandAfter=1500,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV,2c-deleted,low=0,high=0,wasGood=true,cutoffInEffect=0,operand=2012,usableBytes=2110595072,operandAfter=2012,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV-DC,step3,Fs=2012,low=1756,high=1756,cutoffLow=1756,cutoffHigh=1756,diskFreeSpaceThresholdEnabled=true,diskUtilizationThresholdEnabled=true
+FSV,3a-pre,low=1756,high=1756,wasGood=true,cutoffInEffect=1756,operand=2012,usableBytes=2110595072,operandAfter=2012,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV,3b-written,low=1756,high=1756,wasGood=true,cutoffInEffect=1756,operand=1500,usableBytes=1573195776,operandAfter=1500,good=0,full=1,failed=1,cause=DISK_FULL,msg=free space below limit of 1756MB,opLtCutoff=true
+FSV,3c-deleted,low=1756,high=1756,wasGood=false,cutoffInEffect=1756,operand=2012,usableBytes=2110595072,operandAfter=2012,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV-DC,step4,Fs=2012,low=2013,high=2013,cutoffLow=2013,cutoffHigh=2013,diskFreeSpaceThresholdEnabled=true,diskUtilizationThresholdEnabled=true
+FSV,4a-Fs+1,low=2013,high=2013,wasGood=true,cutoffInEffect=2013,operand=2012,usableBytes=2110595072,operandAfter=2012,good=0,full=1,failed=1,cause=DISK_FULL,msg=free space below limit of 2013MB,opLtCutoff=true
+FSV-DC,step4b,Fs=2012,low=2012,high=2012,cutoffLow=2012,cutoffHigh=2012,diskFreeSpaceThresholdEnabled=true,diskUtilizationThresholdEnabled=true
+FSV,4b-Fs,low=2012,high=2012,wasGood=true,cutoffInEffect=2012,operand=2012,usableBytes=2110595072,operandAfter=2012,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV-DC,step5,Fs=2012,low=1756,high=1884,cutoffLow=1756,cutoffHigh=1884,diskFreeSpaceThresholdEnabled=true,diskUtilizationThresholdEnabled=true
+FSV,5a-pre,low=1756,high=1884,wasGood=true,cutoffInEffect=1756,operand=2012,usableBytes=2110595072,operandAfter=2012,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV,5b-written,low=1756,high=1884,wasGood=true,cutoffInEffect=1756,operand=1500,usableBytes=1573195776,operandAfter=1500,good=0,full=1,failed=1,cause=DISK_FULL,msg=free space below limit of 1756MB,opLtCutoff=true
+FSV,5c-truncated200,low=1756,high=1884,wasGood=false,cutoffInEffect=1884,operand=1812,usableBytes=1900670976,operandAfter=1812,good=0,full=1,failed=1,cause=DISK_FULL,msg=free space below limit of 1884MB,opLtCutoff=true
+FSV,5d-deleted,low=1756,high=1884,wasGood=false,cutoffInEffect=1884,operand=2012,usableBytes=2110595072,operandAfter=2012,good=1,full=0,failed=0,cause=-,msg=-,opLtCutoff=false
+FSV-SVC,6a-init,L=1756,operandNow=2012,localDirs=1,logDirs=1,areDisksHealthy=true,getLocalPathForWrite=ok:/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/umnt/t/local/fsv-probe,report=
+FSV-SVC,6b-written,operandBefore=1500,L=1756,operandNow=1500,localDirs=0,logDirs=0,areDisksHealthy=false,getLocalPathForWrite=IOException:No space available in any of the local directories on hostnode2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83,report=1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/umnt/t/local : free space below limit of 1756MB ] ; 1/1 log-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/umnt/t/logs : free space below limit of 1756MB ] 
+FSV-SVC,6c-deleted,operandBefore=2012,L=1756,operandNow=2012,localDirs=1,logDirs=1,areDisksHealthy=true,getLocalPathForWrite=ok:/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/umnt/t/local/fsv-probe,report=
+FSV-END
+ 1B-blocks  Used      Avail
+2110627840 40960 2110586880
+total 20
+drwxr-xr-x 5 jason92 misconfiguration 4096 Dec  5 15:23 .
+drwxr-xr-x 4 jason92 misconfiguration 4096 Dec  5 15:22 ..
+drwxr-xr-x 2 jason92 misconfiguration 4096 Dec  5 15:22 dc
+drwxr-xr-x 2 jason92 misconfiguration 4096 Dec  5 15:23 local
+drwxr-xr-x 2 jason92 misconfiguration 4096 Dec  5 15:23 logs
+[2026-12-05 15:23:20 MST / 22:23:20 UTC] unmount and detach
+surefire JVMs left: 0
+2a-pre           cutoff=0      operand=2012   op<cut=False good=1 full=0 expect_full=0 msg=-
+2b-written       cutoff=0      operand=1500   op<cut=False good=1 full=0 expect_full=0 msg=-
+2c-deleted       cutoff=0      operand=2012   op<cut=False good=1 full=0 expect_full=0 msg=-
+3a-pre           cutoff=1756   operand=2012   op<cut=False good=1 full=0 expect_full=0 msg=-
+3b-written       cutoff=1756   operand=1500   op<cut=True  good=0 full=1 expect_full=1 msg=free space below limit of 1756MB
+3c-deleted       cutoff=1756   operand=2012   op<cut=False good=1 full=0 expect_full=0 msg=-
+4a-Fs+1          cutoff=2013   operand=2012   op<cut=True  good=0 full=1 expect_full=1 msg=free space below limit of 2013MB
+4b-Fs            cutoff=2012   operand=2012   op<cut=False good=1 full=0 expect_full=0 msg=-
+5a-pre           cutoff=1756   operand=2012   op<cut=False good=1 full=0 expect_full=0 msg=-
+5b-written       cutoff=1756   operand=1500   op<cut=True  good=0 full=1 expect_full=1 msg=free space below limit of 1756MB
+5c-truncated200  cutoff=1884   operand=1812   op<cut=True  good=0 full=1 expect_full=1 msg=free space below limit of 1884MB
+5d-deleted       cutoff=1884   operand=2012   op<cut=False good=1 full=0 expect_full=0 msg=-
+6a-init          L=1756 operandNow=2012 localDirs=1 logDirs=1 healthy=true alloc=ok:/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.
+6b-written       L=1756 operandNow=1500 localDirs=0 logDirs=0 healthy=false alloc=IOException:No space available in any of the local directori
+6c-deleted       L=1756 operandNow=2012 localDirs=1 logDirs=1 healthy=true alloc=ok:/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.
+ROW: U2 Confirmed - caps
+[2026-12-05 15:23:20 MST / 22:23:20 UTC] unit-run end
+[2026-12-05 15:23:20 MST] unit-run rc=0
+[2026-12-05 15:23:20 MST / 22:23:20 UTC] cluster-run start; host node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu; openjdk version "1.8.0_514"
+[2026-12-05 15:23:20 MST / 22:23:20 UTC] cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/hadoop
+Hadoop 3.4.2
+/dev/loop0: []: (/mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nm.img)
+/dev/loop0 ext2   rw,relatime
+statfs: bsize=4096 blocks=515290 bfree=515284 bavail=515284
+[2026-12-05 15:23:22 MST / 22:23:22 UTC] ===== arm N0 =====
+[2026-12-05 15:23:47 MST / 22:23:47 UTC] yarn-site: N=0 utilization.enabled=false percentage=90
+[2026-12-05 15:23:56 MST / 22:23:56 UTC] N0: node state RUNNING after ~6 s
+[2026-12-05 15:23:59 MST / 22:23:59 UTC] N0: start distributed shell; arm=N0 N=0 util=false pct=90 start=1796509439.074 statfs=515279,4096,515290,515279
+[2026-12-05 15:26:00 MST / 22:26:00 UTC] N0: DS client exited
+[2026-12-05 15:26:00 MST / 22:26:00 UTC] N0: DS client rc=2
+[2026-12-05 15:26:10 MST / 22:26:10 UTC] N0: apps: "id":"application_1796509432191_0001" "state":"FINISHED" "finalStatus":"FAILED" "runningContainers":-1 
+[2026-12-05 15:26:10 MST / 22:26:10 UTC] N0: node state at end RUNNING
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+[2026-12-05 15:26:20 MST / 22:26:20 UTC] N0: min statfs avail (MiB): 0; samples 266
+2026-12-05 22:23:54,250 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:44771 Node Transitioned from NEW to RUNNING
+2026-12-05 22:26:10,470 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:44771 Node Transitioned from RUNNING to SHUTDOWN
+Exception message: /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk/local/usercache/jason92/appcache/application_1796509432191_0001/container_1796509432191_0001_01_000002/default_container_executor.sh: line 4: echo: write error: No space left on device
+[2026-12-05 15:26:20 MST / 22:26:20 UTC] ===== arm N512 =====
+[2026-12-05 15:26:20 MST / 22:26:20 UTC] yarn-site: N=512 utilization.enabled=false percentage=90
+[2026-12-05 15:26:29 MST / 22:26:29 UTC] N512: node state RUNNING after ~6 s
+[2026-12-05 15:26:32 MST / 22:26:32 UTC] N512: start distributed shell; arm=N512 N=512 util=false pct=90 start=1796509592.490 statfs=515279,4096,515290,515279
+[2026-12-05 15:28:05 MST / 22:28:05 UTC] N512: node UNHEALTHY
+[2026-12-05 15:28:07 MST / 22:28:07 UTC] N512: DS client exited
+[2026-12-05 15:28:07 MST / 22:28:07 UTC] N512: DS client rc=2
+[2026-12-05 15:28:17 MST / 22:28:17 UTC] N512: apps: "id":"application_1796509585617_0001" "state":"FAILED" "finalStatus":"FAILED" "runningContainers":-1 
+[2026-12-05 15:28:17 MST / 22:28:17 UTC] N512: node state at end RUNNING
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+[2026-12-05 15:28:27 MST / 22:28:27 UTC] N512: min statfs avail (MiB): 485; samples 214
+2026-12-05 22:28:04,987 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk/local error, free sp
+2026-12-05 22:28:04,988 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk/logs error, free spa
+2026-12-05 22:28:04,989 INFO org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Disk(s) failed: 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-health-check
+2026-12-05 22:28:04,989 ERROR org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Most of the disks failed. 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-h
+2026-12-05 22:28:09,989 INFO org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Disk(s) turned good: 1/1 local-dirs are good: /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpac
+2026-12-05 22:26:27,786 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:44563 Node Transitioned from NEW to RUNNING
+2026-12-05 22:28:05,362 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: Node pc72.cloudlab.umass.edu:44563 reported UNHEALTHY with details: 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /myd
+2026-12-05 22:28:05,368 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:44563 Node Transitioned from RUNNING to UNHEALTHY
+Failing this attempt.Diagnostics: Container released on a *lost* nodeFor more detailed output, check the application tracking page: http://pc72.cloudlab.umass.edu:8088/cluster/app/application_1796509585617_0001 Then click on links to logs of each attempt.
+2026-12-05 22:28:05,442 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager$ApplicationSummary: appId=application_1796509585617_0001,name=DistributedShell,user=jason92,queue=root.default,state=FAILED,trackingUrl=http://pc72.cloudlab.umass.edu:8088/
+2026-12-05 22:28:10,517 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:44563 Node Transitioned from UNHEALTHY to RUNNING
+[2026-12-05 15:28:27 MST / 22:28:27 UTC] ===== arm N1024 =====
+[2026-12-05 15:28:27 MST / 22:28:27 UTC] yarn-site: N=1024 utilization.enabled=false percentage=90
+[2026-12-05 15:28:36 MST / 22:28:36 UTC] N1024: node state RUNNING after ~6 s
+[2026-12-05 15:28:39 MST / 22:28:39 UTC] N1024: start distributed shell; arm=N1024 N=1024 util=false pct=90 start=1796509719.610 statfs=515279,4096,515290,515279
+[2026-12-05 15:29:48 MST / 22:29:48 UTC] N1024: DS client exited
+[2026-12-05 15:29:48 MST / 22:29:48 UTC] N1024: DS client rc=2
+[2026-12-05 15:29:58 MST / 22:29:58 UTC] N1024: apps: "id":"application_1796509712739_0001" "state":"FAILED" "finalStatus":"FAILED" "runningContainers":-1 
+[2026-12-05 15:29:58 MST / 22:29:58 UTC] N1024: node state at end RUNNING
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+[2026-12-05 15:30:08 MST / 22:30:08 UTC] N1024: min statfs avail (MiB): 941; samples 162
+2026-12-05 22:29:47,161 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk/local error, free sp
+2026-12-05 22:29:47,161 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk/logs error, free spa
+2026-12-05 22:29:47,162 INFO org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Disk(s) failed: 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-health-check
+2026-12-05 22:29:47,162 ERROR org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Most of the disks failed. 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-h
+2026-12-05 22:29:52,166 INFO org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Disk(s) turned good: 1/1 local-dirs are good: /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpac
+2026-12-05 22:28:34,876 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:38243 Node Transitioned from NEW to RUNNING
+2026-12-05 22:29:47,329 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: Node pc72.cloudlab.umass.edu:38243 reported UNHEALTHY with details: 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /myd
+2026-12-05 22:29:47,333 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:38243 Node Transitioned from RUNNING to UNHEALTHY
+Failing this attempt.Diagnostics: Container released on a *lost* nodeFor more detailed output, check the application tracking page: http://pc72.cloudlab.umass.edu:8088/cluster/app/application_1796509712739_0001 Then click on links to logs of each attempt.
+2026-12-05 22:29:47,387 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager$ApplicationSummary: appId=application_1796509712739_0001,name=DistributedShell,user=jason92,queue=root.default,state=FAILED,trackingUrl=http://pc72.cloudlab.umass.edu:8088/
+2026-12-05 22:29:52,487 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:38243 Node Transitioned from UNHEALTHY to RUNNING
+[2026-12-05 15:30:08 MST / 22:30:08 UTC] ===== arm PC =====
+[2026-12-05 15:30:08 MST / 22:30:08 UTC] yarn-site: N=0 utilization.enabled=true percentage=50
+[2026-12-05 15:30:17 MST / 22:30:17 UTC] PC: node state RUNNING after ~6 s
+[2026-12-05 15:30:20 MST / 22:30:20 UTC] PC: start distributed shell; arm=PC N=0 util=true pct=50 start=1796509820.588 statfs=515279,4096,515290,515279
+[2026-12-05 15:31:29 MST / 22:31:29 UTC] PC: DS client exited
+[2026-12-05 15:31:29 MST / 22:31:29 UTC] PC: DS client rc=2
+[2026-12-05 15:31:39 MST / 22:31:39 UTC] PC: apps: "id":"application_1796509813732_0001" "state":"FAILED" "finalStatus":"FAILED" "runningContainers":-1 
+[2026-12-05 15:31:39 MST / 22:31:39 UTC] PC: node state at end RUNNING
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+[2026-12-05 15:31:49 MST / 22:31:49 UTC] PC: min statfs avail (MiB): 946; samples 163
+2026-12-05 22:31:28,239 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk/local error, used sp
+2026-12-05 22:31:28,240 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk/logs error, used spa
+2026-12-05 22:31:28,240 INFO org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Disk(s) failed: 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-health-check
+2026-12-05 22:31:28,240 ERROR org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Most of the disks failed. 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /mydata/jingsong-s4/yarn.nodemanager.disk-h
+2026-12-05 22:31:33,247 INFO org.apache.hadoop.yarn.server.nodemanager.LocalDirsHandlerService: Disk(s) turned good: 1/1 local-dirs are good: /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpac
+2026-12-05 22:30:15,928 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:33247 Node Transitioned from NEW to RUNNING
+2026-12-05 22:31:28,383 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: Node pc72.cloudlab.umass.edu:33247 reported UNHEALTHY with details: 1/1 local-dirs usable space is below configured utilization percentage/no more usable space [ /myd
+2026-12-05 22:31:28,391 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:33247 Node Transitioned from RUNNING to UNHEALTHY
+Failing this attempt.Diagnostics: Container released on a *lost* nodeFor more detailed output, check the application tracking page: http://pc72.cloudlab.umass.edu:8088/cluster/app/application_1796509813732_0001 Then click on links to logs of each attempt.
+2026-12-05 22:31:28,468 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager$ApplicationSummary: appId=application_1796509813732_0001,name=DistributedShell,user=jason92,queue=root.default,state=FAILED,trackingUrl=http://pc72.cloudlab.umass.edu:8088/
+2026-12-05 22:31:33,542 INFO org.apache.hadoop.yarn.server.resourcemanager.rmnode.RMNodeImpl: pc72.cloudlab.umass.edu:33247 Node Transitioned from UNHEALTHY to RUNNING
+statfs end: bsize=4096 blocks=515290 bfree=515263 bavail=515263
+N0     U0=2012 T=2012 thr=0.0 min=0 D=2012 final=2012 rate=17.9 MiB/s cross=None lag_line=None lag_unh=None lag_min=None fsl=0 usl=0 unhealthy=False end=RUNNING recovered=False exitStatus=[3] rmUnhealthy=0 rmKilled=0 logoff=+0h
+       ENOSPC: AppMaster.stderr: Exception message: /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUn
+N512   U0=2012 T=2012 thr=512.0 min=485 D=1527 final=2012 rate=18.2 MiB/s cross=92.0 lag_line=0.5 lag_unh=1.0 lag_min=1.0 fsl=4 usl=0 unhealthy=True end=RUNNING recovered=True exitStatus=[] rmUnhealthy=1 rmKilled=4 logoff=+0h
+       first free-space line: 2026-12-05 22:28:04,987 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpac
+N1024  U0=2012 T=2012 thr=1024.0 min=941 D=1071 final=2012 rate=18.2 MiB/s cross=63.1 lag_line=4.4 lag_unh=4.8 lag_min=4.5 fsl=4 usl=0 unhealthy=True end=RUNNING recovered=True exitStatus=[] rmUnhealthy=1 rmKilled=4 logoff=+0h
+       first free-space line: 2026-12-05 22:29:47,161 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpac
+PC     U0=2012 T=2012 thr=1006.0 min=946 D=1066 final=2012 rate=18.1 MiB/s cross=64.7 lag_line=2.9 lag_unh=3.7 lag_min=3.0 fsl=0 usl=4 unhealthy=True end=RUNNING recovered=True exitStatus=[] rmUnhealthy=1 rmKilled=4 logoff=+0h
+       first utilization line: 2026-12-05 22:31:28,239 WARN org.apache.hadoop.yarn.server.nodemanager.DirectoryCollection: Directory /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpac
+relation D(512) - D(1024) = 456 MiB (band [312, 712])
+ROW: K4 Confirmed - caps
+[2026-12-05 15:31:49 MST / 22:31:49 UTC] cluster-run end
+[2026-12-05 15:31:52 MST / 22:31:52 UTC] umount /mydata/jingsong-s4/yarn.nodemanager.disk-health-checker.min-free-space-per-disk-mb-isDiskFreeSpaceUnderLimit-freeSpaceCutoff-run1/nmdisk
+[2026-12-05 15:31:53 MST / 22:31:53 UTC] cleanup done; processes with run folder in args: 0
+[2026-12-05 15:31:53 MST] cluster-run rc=0
+[2026-12-05 15:31:53 MST] driver end
