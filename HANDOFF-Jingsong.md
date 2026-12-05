@@ -154,6 +154,13 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   → **true positive**. Not run: the multi-dir bypass (A3). Doc candidate: the NM health report blames the utilization
   percentage even with that check off. Stage 5: 0 + 1 → `OC-244` (default NM dirs under `/tmp`; on a tmpfs host the
   data is RAM outside every JVM limit).
+  **Order 63** `yarn.nodemanager.container-log-monitor.dir-size-limit-bytes` (`pc72`; monitor off by default; A1–A9
+  before the freeze): unit Confirmed — caps (1/4/16 MiB × 3: −109 kill, dir ≤ L + 128 KiB; exactly L not killed, L + 1
+  killed); cluster Confirmed — caps (dir L + 1.4–1.7 MB at 50 MB / 100 MB / default 1 GB at a 2 s interval; monitor off →
+  314.6 MB) → **true positive**, no owner call. Notes: the kill frees no bytes; with log aggregation off an NM restart
+  deletes earlier apps' container logs. Stage 5: 1 + 1 → `OC-245`–`OC-246` (the cap counts bytes, not files: millions of
+  empty log files make `getDU`/`listFiles` and the NM REST container listing hold the whole listing in heap; an OOM in the
+  monitor thread halts the NM).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
