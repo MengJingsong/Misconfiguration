@@ -131,6 +131,14 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   attempt-2 readings existed, though visible in the frozen text alone; unamended → unit Refuted → undetermined). Stage 5:
   3 + 2 → `OC-231`–`OC-235` (task, shuffle and MR AM `ContainerLogAppender` buffers count events, not bytes, and live in the
   heap until exit; off at the default 0).
+  **Order 58** `yarn.app.attempt.diagnostics.limit.kc` (`pc82`; restarted from the audit, A1–A9 before any reading): unit
+  and cluster Confirmed — caps only on some paths (bypass) → **true positive**. The stored attempt record follows L to the
+  byte (8 MB message: 1,099 B at L = 1, 65,613 B at 64, 1,048,655 B at 1024; 8,388,611 B at 16384), but RM heap follows the
+  message (≈ 4.2 MB per 1 M-character attempt at any L: unshrunk `BoundedAppender` builder + never-cleared
+  `eventCausingFinalSaving`). **Your call:** cluster K4's heap-ratio band missed (B/A = 1.99 vs frozen 1.3–1.7, a fourth
+  copy per app, inferred, no dump); strictly → weak true positive. Stage 5: 2 + 2 → `OC-236`–`OC-239` (retained full
+  unregister/kill messages for up to 1000 completed apps, bounded only by the 128 MB RPC cap; every app-list RPC/REST call
+  copies all apps' diagnostics).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
