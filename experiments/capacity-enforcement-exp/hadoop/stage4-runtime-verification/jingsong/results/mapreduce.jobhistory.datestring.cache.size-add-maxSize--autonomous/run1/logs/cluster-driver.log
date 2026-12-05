@@ -1,0 +1,200 @@
+[2026-12-03 12:44:05 MST] cluster-run start on node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
+[2026-12-03 12:44:05 MST] ulimit -n 65536
+[2026-12-03 12:44:05 MST] + cp -a /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-s4/mapreduce.jobhistory.datestring.cache.size-add-maxSize-run1/hadoop
+[2026-12-03 12:44:06 MST] rc=0
+[2026-12-03 12:44:08 MST] + hdfs --daemon start namenode
+[2026-12-03 12:44:11 MST] rc=0
+[2026-12-03 12:44:11 MST] + hdfs --daemon start datanode
+[2026-12-03 12:44:13 MST] rc=0
+3313059 org.apache.hadoop.hdfs.server.namenode.NameNode
+3313166 org.apache.hadoop.hdfs.server.datanode.DataNode
+3313308 sun.tools.jps.Jps
+[2026-12-03 12:44:18 MST] + timeout 120 hdfs dfsadmin -safemode wait
+2026-12-03 19:44:19,408 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Safe mode is OFF
+[2026-12-03 12:44:22 MST] rc=0
+[2026-12-03 12:44:22 MST] + hdfs dfs -mkdir -p /o55/done /o55/inter /user/jason92
+2026-12-03 19:44:22,910 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+[2026-12-03 12:44:25 MST] rc=0
+[2026-12-03 12:44:25 MST] === heap arm B0 cap=200000
+[2026-12-03 12:44:26 MST] arm B0: conf cap = 200000
+[2026-12-03 12:44:26 MST] + mapred --daemon start historyserver
+[2026-12-03 12:44:30 MST] rc=0
+[2026-12-03 12:44:30 MST] JHS pid 3313626
+[2026-12-03 12:44:30 MST] arm B0: JHS ready after 0 s
+  2026-12-03 19:44:28,317 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Initializing Existing Jobs...
+  2026-12-03 19:44:28,339 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Found 0 directories to load
+  2026-12-03 19:44:28,339 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Existing job initialization finished. 0.0% of cache is occupied.
+SAMPLE B0 1 1796327130 HashSet=130 TreeMapEntry=206 Total=13021944 OU_KB=12716.7
+SAMPLE B0 2 1796327161 HashSet=130 TreeMapEntry=206 Total=12160688 OU_KB=11875.7
+SAMPLE B0 3 1796327191 HashSet=130 TreeMapEntry=206 Total=12108160 OU_KB=11824.4
+COUNTS B0 cap=200000 evictions=0 found="Found 0 directories to load" occupied="0.0% of cache is occupied"
+[2026-12-03 12:46:31 MST] + mapred --daemon stop historyserver
+[2026-12-03 12:46:33 MST] rc=0
+[2026-12-03 12:46:33 MST] arm B0: JHS log -> logs/jhs-B0.log (74 lines)
+[2026-12-03 12:46:33 MST] === creating 250000 serial directories
+[2026-12-03 12:46:33 MST] + seq -f '/o55/done/2026/12/03/%06g' 1 250000 | xargs -n 2000 hdfs dfs -mkdir -p
+[2026-12-03 13:01:21 MST] rc=0 after 888 s
+2026-12-03 20:01:22,668 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+      250001            0                  0 /o55/done/2026/12/03
+/o55/done/2026/12/03/000001
+/o55/done/2026/12/03/250000
+[2026-12-03 13:01:34 MST] === heap arm C1M cap=1000000
+[2026-12-03 13:01:35 MST] arm C1M: conf cap = 1000000
+[2026-12-03 13:01:35 MST] + mapred --daemon start historyserver
+[2026-12-03 13:01:37 MST] rc=0
+[2026-12-03 13:01:37 MST] JHS pid 3324721
+[2026-12-03 13:05:38 MST] arm C1M: JHS ready after 241 s
+  2026-12-03 20:01:38,033 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Initializing Existing Jobs...
+  2026-12-03 20:01:40,851 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Found 250000 directories to load
+  2026-12-03 20:05:37,582 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Existing job initialization finished. 0.0% of cache is occupied.
+SAMPLE C1M 1 1796328398 HashSet=250130 TreeMapEntry=250206 Total=82321776 OU_KB=80392.4
+SAMPLE C1M 2 1796328429 HashSet=250130 TreeMapEntry=250206 Total=80266752 OU_KB=78385.5
+SAMPLE C1M 3 1796328460 HashSet=250130 TreeMapEntry=250206 Total=80151760 OU_KB=78273.2
+COUNTS C1M cap=1000000 evictions=0 found="Found 250000 directories to load" occupied="0.0% of cache is occupied"
+[2026-12-03 13:07:40 MST] + mapred --daemon stop historyserver
+[2026-12-03 13:07:41 MST] rc=0
+[2026-12-03 13:07:41 MST] arm C1M: JHS log -> logs/jhs-C1M.log (74 lines)
+[2026-12-03 13:07:41 MST] === heap arm C200K cap=200000
+[2026-12-03 13:07:42 MST] arm C200K: conf cap = 200000
+[2026-12-03 13:07:42 MST] + mapred --daemon start historyserver
+[2026-12-03 13:07:44 MST] rc=0
+[2026-12-03 13:07:44 MST] JHS pid 3325879
+[2026-12-03 13:12:15 MST] arm C200K: JHS ready after 271 s
+  2026-12-03 20:07:44,912 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Initializing Existing Jobs...
+  2026-12-03 20:07:47,714 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Found 250000 directories to load
+  2026-12-03 20:12:11,427 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Existing job initialization finished. 0.0% of cache is occupied.
+SAMPLE C200K 1 1796328796 HashSet=200130 TreeMapEntry=200206 Total=66981792 OU_KB=65411.9
+SAMPLE C200K 2 1796328827 HashSet=200130 TreeMapEntry=200206 Total=66554216 OU_KB=64994.4
+SAMPLE C200K 3 1796328857 HashSet=200130 TreeMapEntry=200206 Total=66552312 OU_KB=64992.5
+COUNTS C200K cap=200000 evictions=50000 found="Found 250000 directories to load" occupied="0.0% of cache is occupied"
+[2026-12-03 13:14:17 MST] + mapred --daemon stop historyserver
+[2026-12-03 13:14:19 MST] rc=0
+[2026-12-03 13:14:19 MST] arm C200K: JHS log -> logs/jhs-C200K.log (50074 lines)
+[2026-12-03 13:14:19 MST] === heap arm C100K cap=100000
+[2026-12-03 13:14:20 MST] arm C100K: conf cap = 100000
+[2026-12-03 13:14:20 MST] + mapred --daemon start historyserver
+[2026-12-03 13:14:22 MST] rc=0
+[2026-12-03 13:14:22 MST] JHS pid 3327082
+[2026-12-03 13:19:03 MST] arm C100K: JHS ready after 281 s
+  2026-12-03 20:14:22,400 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Initializing Existing Jobs...
+  2026-12-03 20:14:25,267 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Found 250000 directories to load
+  2026-12-03 20:19:01,604 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Existing job initialization finished. 0.0% of cache is occupied.
+SAMPLE C100K 1 1796329204 HashSet=100130 TreeMapEntry=100206 Total=40437184 OU_KB=39489.4
+SAMPLE C100K 2 1796329235 HashSet=100130 TreeMapEntry=100206 Total=39367440 OU_KB=38444.8
+SAMPLE C100K 3 1796329265 HashSet=100130 TreeMapEntry=100206 Total=39364976 OU_KB=38442.4
+COUNTS C100K cap=100000 evictions=150000 found="Found 250000 directories to load" occupied="0.0% of cache is occupied"
+[2026-12-03 13:21:06 MST] + mapred --daemon stop historyserver
+[2026-12-03 13:21:07 MST] rc=0
+[2026-12-03 13:21:07 MST] arm C100K: JHS log -> logs/jhs-C100K.log (150074 lines)
+[2026-12-03 13:21:07 MST] === heap arm C25K cap=25000
+[2026-12-03 13:21:08 MST] arm C25K: conf cap = 25000
+[2026-12-03 13:21:08 MST] + mapred --daemon start historyserver
+[2026-12-03 13:21:10 MST] rc=0
+[2026-12-03 13:21:10 MST] JHS pid 3328355
+[2026-12-03 13:25:07 MST] arm C25K: JHS ready after 237 s
+  2026-12-03 20:21:10,515 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Initializing Existing Jobs...
+  2026-12-03 20:21:13,144 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Found 250000 directories to load
+  2026-12-03 20:25:06,702 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Existing job initialization finished. 0.0% of cache is occupied.
+SAMPLE C25K 1 1796329567 HashSet=25130 TreeMapEntry=25206 Total=19913416 OU_KB=19446.7
+SAMPLE C25K 2 1796329598 HashSet=25130 TreeMapEntry=25206 Total=18937144 OU_KB=18493.3
+SAMPLE C25K 3 1796329628 HashSet=25130 TreeMapEntry=25206 Total=18934456 OU_KB=18490.7
+COUNTS C25K cap=25000 evictions=225000 found="Found 250000 directories to load" occupied="0.0% of cache is occupied"
+[2026-12-03 13:27:09 MST] + mapred --daemon stop historyserver
+[2026-12-03 13:27:10 MST] rc=0
+[2026-12-03 13:27:10 MST] arm C25K: JHS log -> logs/jhs-C25K.log (225074 lines)
+[2026-12-03 13:27:10 MST] === step 9: starting YARN
+[2026-12-03 13:27:10 MST] + yarn --daemon start resourcemanager
+[2026-12-03 13:27:12 MST] rc=0
+[2026-12-03 13:27:12 MST] + yarn --daemon start nodemanager
+[2026-12-03 13:27:14 MST] rc=0
+Total Nodes:1
+         Node-Id	     Node-State	Node-Http-Address	Number-of-Running-Containers
+pc72.cloudlab.umass.edu:38173	        RUNNING	pc72.cloudlab.umass.edu:8042	                           0
+[2026-12-03 13:27:24 MST] === step-9 arm S9-C25K cap=25000
+[2026-12-03 13:27:25 MST] arm S9-C25K: conf cap = 25000
+[2026-12-03 13:27:25 MST] + mapred --daemon start historyserver
+[2026-12-03 13:27:27 MST] rc=0
+[2026-12-03 13:27:27 MST] JHS pid 3330238
+[2026-12-03 13:32:04 MST] arm S9-C25K: JHS ready after 277 s
+  2026-12-03 20:27:27,589 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Initializing Existing Jobs...
+  2026-12-03 20:27:30,505 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Found 250000 directories to load
+  2026-12-03 20:32:04,448 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Existing job initialization finished. 0.0% of cache is occupied.
+[2026-12-03 13:32:04 MST] + yarn jar $EX pi 2 10
+[2026-12-03 13:32:33 MST] pi rc=0
+  2026-12-03 20:32:09,857 INFO mapreduce.Job: Running job: job_1796329635678_0001
+  2026-12-03 20:32:33,401 INFO mapreduce.Job: Job job_1796329635678_0001 completed successfully
+  Estimated value of Pi is 3.80000000000000000000
+[2026-12-03 13:32:33 MST] job job_1796329635678_0001; date 2026/12/03; waiting 240 s
+# S9-C25K cap=25000 job=job_1796329635678_0001 ready-line-count=225022
+dropping-after-ready: 1
+      1 2026-12-03 20:35:05,055 ERROR org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Dropping 000000 from the SerialNumberIndex. We will no longer be able to see jobs that are in that serial index for []
+move-errors: 1
+2026-12-03 20:35:05,055 ERROR org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Error while trying to move a job to done
+java.lang.NullPointerException
+	at org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager$SerialNumberIndex.add(HistoryFileManager.java:127)
+	at org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager.addDirectoryToSerialNumberIndex(HistoryFileManager.java:847)
+	at org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager.access$700(HistoryFileManager.java:87)
+--- /o55/inter
+2026-12-03 20:36:34,773 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+drwxrwx---   - jason92 supergroup          0 2026-12-03 20:35 /o55/inter/jason92
+-rwxrwx---   1 jason92 supergroup      26425 2026-12-03 20:32 /o55/inter/jason92/job_1796329635678_0001-1796329929240-jason92-QuasiMonteCarlo-1796329950799-2-1-SUCCEEDED-root.default-1796329938480.jhist
+-rwxrwx---   1 jason92 supergroup     307047 2026-12-03 20:32 /o55/inter/jason92/job_1796329635678_0001_conf.xml
+--- /o55/done/2026/12/03/000000
+2026-12-03 20:36:36,946 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+ls: `/o55/done/2026/12/03/000000': No such file or directory
+--- /o55/done (other dates)
+2026-12-03 20:36:39,072 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+drwxr-xr-x   - jason92 supergroup          0 2026-12-03 19:46 /o55/done/2026
+2026-12-03 20:36:41,252 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+drwxr-xr-x   - jason92 supergroup          0 2026-12-03 20:01 /o55/done/2026/12/03
+COUNTS S9-C25K cap=25000 evictions=225002
+[2026-12-03 13:39:58 MST] + mapred --daemon stop historyserver
+[2026-12-03 13:39:59 MST] rc=0
+[2026-12-03 13:39:59 MST] arm S9-C25K: JHS log -> logs/jhs-S9-C25K.log (225101 lines)
+[2026-12-03 13:39:59 MST] === step-9 arm S9-C1M cap=1000000
+[2026-12-03 13:40:00 MST] arm S9-C1M: conf cap = 1000000
+[2026-12-03 13:40:00 MST] + mapred --daemon start historyserver
+[2026-12-03 13:40:02 MST] rc=0
+[2026-12-03 13:40:02 MST] JHS pid 3332373
+[2026-12-03 13:44:33 MST] arm S9-C1M: JHS ready after 271 s
+  2026-12-03 20:40:02,920 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Initializing Existing Jobs...
+  2026-12-03 20:40:05,637 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Found 250000 directories to load
+  2026-12-03 20:44:31,568 INFO org.apache.hadoop.mapreduce.v2.hs.HistoryFileManager: Existing job initialization finished. 0.0% of cache is occupied.
+[2026-12-03 13:44:33 MST] + yarn jar $EX pi 2 10
+[2026-12-03 13:44:58 MST] pi rc=0
+  2026-12-03 20:44:38,089 INFO mapreduce.Job: Running job: job_1796329635678_0002
+  2026-12-03 20:44:57,663 INFO mapreduce.Job: Job job_1796329635678_0002 completed successfully
+  Estimated value of Pi is 3.80000000000000000000
+[2026-12-03 13:44:58 MST] job job_1796329635678_0002; date 2026/12/03; waiting 240 s
+# S9-C1M cap=1000000 job=job_1796329635678_0002 ready-line-count=41
+dropping-after-ready: 0
+move-errors: 0
+--- /o55/inter
+2026-12-03 20:48:58,915 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+drwxrwx---   - jason92 supergroup          0 2026-12-03 20:47 /o55/inter/jason92
+--- /o55/done/2026/12/03/000000
+2026-12-03 20:49:01,107 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+-rwxrwx---   1 jason92 supergroup      26425 2026-12-03 20:32 /o55/done/2026/12/03/000000/job_1796329635678_0001-1796329929240-jason92-QuasiMonteCarlo-1796329950799-2-1-SUCCEEDED-root.default-1796329938480.jhist
+-rwxrwx---   1 jason92 supergroup     307047 2026-12-03 20:32 /o55/done/2026/12/03/000000/job_1796329635678_0001_conf.xml
+-rwxrwx---   1 jason92 supergroup      26415 2026-12-03 20:44 /o55/done/2026/12/03/000000/job_1796329635678_0002-1796330677914-jason92-QuasiMonteCarlo-1796330695885-2-1-SUCCEEDED-root.default-1796330684280.jhist
+-rwxrwx---   1 jason92 supergroup     307049 2026-12-03 20:44 /o55/done/2026/12/03/000000/job_1796329635678_0002_conf.xml
+--- /o55/done (other dates)
+2026-12-03 20:49:03,301 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+drwxr-xr-x   - jason92 supergroup          0 2026-12-03 19:46 /o55/done/2026
+2026-12-03 20:49:05,444 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+drwxr-xr-x   - jason92 supergroup          0 2026-12-03 20:47 /o55/done/2026/12/03
+-rwxrwx---   1 jason92 supergroup      26425 2026-12-03 20:32 /o55/done/2026/12/03/000000/job_1796329635678_0001-1796329929240-jason92-QuasiMonteCarlo-1796329950799-2-1-SUCCEEDED-root.default-1796329938480.jhist
+-rwxrwx---   1 jason92 supergroup     307047 2026-12-03 20:32 /o55/done/2026/12/03/000000/job_1796329635678_0001_conf.xml
+-rwxrwx---   1 jason92 supergroup      26415 2026-12-03 20:44 /o55/done/2026/12/03/000000/job_1796329635678_0002-1796330677914-jason92-QuasiMonteCarlo-1796330695885-2-1-SUCCEEDED-root.default-1796330684280.jhist
+-rwxrwx---   1 jason92 supergroup     307049 2026-12-03 20:44 /o55/done/2026/12/03/000000/job_1796329635678_0002_conf.xml
+COUNTS S9-C1M cap=1000000 evictions=0
+[2026-12-03 13:52:12 MST] + mapred --daemon stop historyserver
+[2026-12-03 13:52:13 MST] rc=0
+[2026-12-03 13:52:13 MST] arm S9-C1M: JHS log -> logs/jhs-S9-C1M.log (84 lines)
+[2026-12-03 13:52:13 MST] teardown
+WARNING: nodemanager did not stop gracefully after 5 seconds: Trying to kill with kill -9
+[2026-12-03 13:52:29 MST] teardown done
+[2026-12-03 13:52:29 MST] cluster-run end

@@ -119,7 +119,10 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   A-greedy missed its ≥ 85 % pin prediction (74 %). 7.8 GB left on `pc91:/mydata/jingsong-oom/U2/` (6.6 GB dumps).
   **Left:** 3-a/3-b for U2.
   **Order 55** stage 4 likewise had run fully on 2026-12-03; evaluated 2026-12-05: unit and cluster Confirmed — caps →
-  **true positive** (filed with its stage 5).
+  **true positive**; filed 2026-12-05. Stage 5: 0 + 1 → `OC-230` (the cap's self-eviction NPE at `HistoryFileManager.java:127`
+  leaves jobs `MOVE_FAILED` in the job-list cache; reachable only with a cap ≤ 0 or a lowered cap and an RM restart; same
+  holder as `OC-224`'s move-pending entries — merge on triage). **Owner call:** file the self-eviction NPE upstream / as a doc
+  candidate (a job whose serial is below every serial of a full index fails its move on every scan and loses its `.summary`).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
