@@ -108,20 +108,20 @@ flowchart TD
   end
 
   S1 -->|"11,228/19,674 units"| S2
-  S2 -->|"units read: 2,860/67"| S3A
+  S2 -->|"units read: 2,860/68"| S3A
   S2 -->|"targets: 29/–"| S3G
-  S3A -->|"case files: 315/63"| CF
+  S3A -->|"case files: 315/64"| CF
   S3G -->|"case files: 29/–"| CF
-  CF -->|"run: 301/63 (of 344/63)"| S4
+  CF -->|"run: 301/64 (of 344/64)"| S4
   S4 -.->|"TP 138/41, TN 111/10, FN 9/0"| CF
   JR -->|"issues kept: 246/368; 16 patterns"| CPAT
-  CF -->|"files read: 344/62"| S5A
-  CF -->|"files read: 344/62"| S5G
+  CF -->|"files read: 344/63"| S5A
+  CF -->|"files read: 344/63"| S5G
   CPAT --> S5G
-  S5A -->|"candidates: 323/110"| CL
-  S5G -->|"candidates: 350/139"| CL
+  S5A -->|"candidates: 323/112"| CL
+  S5G -->|"candidates: 350/141"| CL
 
-  CL -->|"candidates: 737/249, open 218/201, picked 0/0, true positive 99/2"| O1
+  CL -->|"candidates: 737/253, open 218/205, picked 0/0, true positive 99/2"| O1
   RL -->|"retry rows: 25/–, open 2/–, picked again 0/–"| O1
   O1 --> CASE
   CASE -->|"cases: 79/2"| O2
@@ -147,8 +147,8 @@ Notes on the chart:
 
 - **Stage 5 never chases a clue** and phase-1 agents never read phase-2 results; the only phase-2 signal
   that reaches phase 1 is a new clue pattern, which only the guided agent reads.
-- **Hadoop** has run phase 1 stages 1–3 (Jingsong's queue orders 1–61 and 63, Yang's first 5 rechecks), stage 4 on all 63 of its
-  case files, its JIRA OOM report and stage 5 on 62 case files (Jingsong's orders 1–61 and 63; 249
+- **Hadoop** has run phase 1 stages 1–3 (Jingsong's queue orders 1–63, Yang's first 5 rechecks), stage 4 on all 64 of its
+  case files, its JIRA OOM report and stage 5 on 63 case files (Jingsong's orders 1–63; 253
   candidates);
   its guided stage-3 agent is not started; phase 2 started on 2026-12-03 (wave 1 from the triage of 2026-12-03: 2 cases at stage 1).
 
@@ -196,8 +196,8 @@ rows are one unit each.
     75: 20 written up + 60 covered) + batch 2 of 2026-11-24 (orders 135–239 less 149, 153, 190: 20 written up + 82 covered);
   - not re-read 13 = 6 extension anchors (not in `writeup-set-ext.csv`) + 7 extension rows already a case target;
   - queued, not read 2,437 = band-D set A 2,164 + extension band C 273 (orders 240 on); not queued = extension band D 5,918.
-- **Hadoop: 19,674 = read 67 + queued, not read 10,614 (Yang 8,930, Jingsong 1,684) + not queued 8,993** (extension band D).
-  Read 67 = became a case 63 (Yang 1, Jingsong 62: queue orders 1–61 and 63) + not a case 4 (Yang's rechecks that stayed in band D).
+- **Hadoop: 19,674 = read 68 + queued, not read 10,613 (Yang 8,930, Jingsong 1,683) + not queued 8,993** (extension band D).
+  Read 68 = became a case 64 (Yang 1, Jingsong 63: queue orders 1–63) + not a case 4 (Yang's rechecks that stayed in band D).
 
 **Stage 3 — case files** (`<sys>/stage3-ai-deep-read/_INDEX.md` §1; §2's "58" is stale).
 
@@ -213,8 +213,8 @@ rows are one unit each.
 | Extension, batch 2 of 2026-11-24 (orders 135–239) | 20 | 0 | 9 / 11 / 0 |
 | **Total** | **344** (autonomous 315 + guided 29) | **29** | **159 / 178 / 7** |
 
-Hadoop: **63** case files = autonomous 63 = positive 51 + negative 11 + undetermined 1 (Yang 1 negative; Jingsong 62 = batch of 2026-11-06
-3 + 2, batch 1 of 2026-11-24 (orders 6–25) 15 + 5, batch 2 of 2026-11-24 (orders 26–45) 18 + 2, batch of 2026-12-03 (orders 46–65, filed so far: 46–61, 63) 15 + 1 + undetermined 1).
+Hadoop: **64** case files = autonomous 64 = positive 52 + negative 11 + undetermined 1 (Yang 1 negative; Jingsong 63 = batch of 2026-11-06
+3 + 2, batch 1 of 2026-11-24 (orders 6–25) 15 + 5, batch 2 of 2026-11-24 (orders 26–45) 18 + 2, batch of 2026-12-03 (orders 46–65, filed so far: 46–63) 16 + 1 + undetermined 1).
 
 **Stage 4, runtime verification** (`_INDEX.md` outcome column, `stage4-runtime-verification/results/`).
 
@@ -225,9 +225,9 @@ Hadoop: **63** case files = autonomous 63 = positive 51 + negative 11 + undeterm
   - not run 43 = `none`-type cases awaiting the owner's decision 29 + cases with a constraint type but no stage-4 run
     recorded 14; extension batch 2 of 2026-11-24 is complete (the 2026-11-29 session stopped at the usage limit before
     finishing 205, 207, 212, 219; they were rerun fresh on 2026-12-02 with 235–239).
-- **Hadoop: 63 = run 63 + waiting 0**; run 63 = TP 41 + TN 10 + undetermined 6 + weak 6 (TP 5, TN 1). Orders 32–44 ran in the
+- **Hadoop: 64 = run 64 + waiting 0**; run 64 = TP 41 + TN 10 + undetermined 6 + weak 7 (TP 6, TN 1). Orders 32–44 ran in the
   2026-11-25 node session and were filed 2026-11-29: true positive 10, weak true positive 2 (37, 43), true negative 1 (39);
-  order 45 ran 2026-11-29 on `pc82`: true negative (owner call on the effect wording); order 46 ran 2026-12-03 on `pc91`: true positive; order 47 on `pc72`: weak true positive (cluster Not confirmed: failing tasks retried 4× and short tasks escape the kill at default intervals); order 48 on `pc82`: true positive (directory/archive bypass); order 49 on `pc75`: true positive (archives counted compressed); order 50 on `pc72`: weak true negative (cluster missed one band by the NodeManager `.crc` files); order 51 on `pc91`: undetermined (the cap held at both tiers; a heap-ratio band and the g−1 group count missed); order 52 on `pc82`: undetermined (cluster Confirmed — caps; unit repetition check missed in a shared JVM); order 53 on `pc72`: weak true positive (cluster did not settle: lifetime peak vs one baseline reading); order 54 on `pc75`: undetermined (estimate `undetermined`; unit caps only while merging keeps pace, cluster paced band missed); order 56 on `pc82`: true positive (move-pending entries bypass the cap); order 55 on `pc72` (run 2026-12-03, evaluated 2026-12-05): true positive; order 57 on `pc75` (cluster 2026-12-03, unit 2026-12-05 after amendments A5/A6): true positive (counts events, not bytes); order 58 on `pc82` (2026-12-05): true positive (stored record capped, RM heap follows the message; cluster heap-ratio band missed — owner call); order 59 on `pc91` (2026-12-05): undetermined (cluster Confirmed — caps; unit heap ratio 4.64 below the frozen 5–13 band — owner call); order 61 on `pc72` (2026-12-05): true positive (free-space floor held within 83 MiB; enforced by node UNHEALTHY and container kill); order 63 on `pc72` (2026-12-05): true positive (log dir stops at L + one check interval; −109 kill); order 60 on `pc75` (2026-12-05): undetermined (cluster Confirmed — caps; unit per-entry size 96.3 B just past the frozen 96 B band edge — owner call).
+  order 45 ran 2026-11-29 on `pc82`: true negative (owner call on the effect wording); order 46 ran 2026-12-03 on `pc91`: true positive; order 47 on `pc72`: weak true positive (cluster Not confirmed: failing tasks retried 4× and short tasks escape the kill at default intervals); order 48 on `pc82`: true positive (directory/archive bypass); order 49 on `pc75`: true positive (archives counted compressed); order 50 on `pc72`: weak true negative (cluster missed one band by the NodeManager `.crc` files); order 51 on `pc91`: undetermined (the cap held at both tiers; a heap-ratio band and the g−1 group count missed); order 52 on `pc82`: undetermined (cluster Confirmed — caps; unit repetition check missed in a shared JVM); order 53 on `pc72`: weak true positive (cluster did not settle: lifetime peak vs one baseline reading); order 54 on `pc75`: undetermined (estimate `undetermined`; unit caps only while merging keeps pace, cluster paced band missed); order 56 on `pc82`: true positive (move-pending entries bypass the cap); order 55 on `pc72` (run 2026-12-03, evaluated 2026-12-05): true positive; order 57 on `pc75` (cluster 2026-12-03, unit 2026-12-05 after amendments A5/A6): true positive (counts events, not bytes); order 58 on `pc82` (2026-12-05): true positive (stored record capped, RM heap follows the message; cluster heap-ratio band missed — owner call); order 59 on `pc91` (2026-12-05): undetermined (cluster Confirmed — caps; unit heap ratio 4.64 below the frozen 5–13 band — owner call); order 61 on `pc72` (2026-12-05): true positive (free-space floor held within 83 MiB; enforced by node UNHEALTHY and container kill); order 63 on `pc72` (2026-12-05): true positive (log dir stops at L + one check interval; −109 kill); order 60 on `pc75` (2026-12-05): undetermined (cluster Confirmed — caps; unit per-entry size 96.3 B just past the frozen 96 B band edge — owner call); order 62 on `pc82` (2026-12-05/06): weak true positive (unit Confirmed — caps; cluster NM heap bands missed by a retained heartbeat copy — owner call).
 
 **JIRA OOM report** (`<sys>/stage5-oom-clue-find/jira-oom-survey.csv`).
 
@@ -260,9 +260,9 @@ Hadoop: **63** case files = autonomous 63 = positive 51 + negative 11 + undeterm
   caveat, not a memory mechanism 2. Wave 7 wrote back the 23 picked rows: true positive 22 (B27 12, B25 2, B26 2, B29 2,
   R24 2, B28 1, U17 1) + retry 1 (U16, OC-578); OC-479 moved from retry (B22) to true positive (R24); OC-5 stays true
   positive (B8; R23). Retry 3 = OC-2 (B7), OC-140 (U6), OC-578 (U16).
-- **Hadoop:** case files read 62 of 63 by each agent (Jingsong's orders 1–61 and 63; coverage.csv has 124 rows);
-  not read 1 = Yang's 1 of 2026-11-06; files with at least one candidate: autonomous 52, guided 56.
-  **Candidates 249** (`hadoop:OC-1`–`OC-249`) = autonomous 110 + guided 139 = open 201 + true positive 2 (OC-25 → C1, OC-145 → U2, 2026-12-05) + skipped 46 (NFS gateway 44, owner 2026-12-03; OC-27 duplicate of C1, OC-147 of U2) (NFS gateway out of scope, owner 2026-12-03); triage of 2026-12-03 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, advisory): 116 duplicate rows, 92 more proposed skips, 28 distinct open holders before the NFS ruling.
+- **Hadoop:** case files read 63 of 64 by each agent (Jingsong's orders 1–63; coverage.csv has 126 rows);
+  not read 1 = Yang's 1 of 2026-11-06; files with at least one candidate: autonomous 53, guided 57.
+  **Candidates 253** (`hadoop:OC-1`–`OC-253`) = autonomous 112 + guided 141 = open 205 + true positive 2 (OC-25 → C1, OC-145 → U2, 2026-12-05) + skipped 46 (NFS gateway 44, owner 2026-12-03; OC-27 duplicate of C1, OC-147 of U2) (NFS gateway out of scope, owner 2026-12-03); triage of 2026-12-03 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, advisory): 116 duplicate rows, 92 more proposed skips, 28 distinct open holders before the NFS ruling.
 
 #### Phase 2 — `OOM-exp` (Cassandra; Hadoop started 2026-12-03)
 
@@ -330,12 +330,12 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 |---|---|---|---|
 | Stage 1 — CodeQL | nothing; optional: numeric `switch` case labels are not matched | — | `stage1-codeql-preprocessing/README.md` |
 | Stage 2 — banding | nothing | — | `bands.csv` |
-| Stage 3 — deep read | queued, not read **2,437/10,614** (C: band-D set A 2,164, extension band C 273 from order 240; H: Yang 8,930, Jingsong 1,684: from order 62, with 62, 64 and 65 in progress); not queued **5,918/8,993** (extension band D); judged but not written up 169/– (set B); unresolved unit 1/–; notes backlog (stage-3 notes not applied to filed cases, `undetermined.md` §2 re-audit, `predicted-negative.md` §10 band-D lines); filer's calls of 2026-11-24 open to overrule (Cassandra extension: orders 100, 125 counted new, 70 and 122 typed `not-a-case`, builder/JMX arguments typed `query parameter`; batch 2: 207 (one verdict per place, P2 negative) counted positive, 145 typed `not-a-case`, 236–239 `scaling_parameters` typed `mixed ×2`) | **queue** (Jingsong: band-D set A, extension, Hadoop queue; Yang: set B write-ups, Hadoop queue); **owner**: whether to queue extension band D; the 2026-11-24 filer's calls | set CSVs, `hadoop/<name>/queue.csv`, `HANDOFF.md` "Open follow-ups", `HANDOFF-Jingsong.md` 2026-11-24 |
+| Stage 3 — deep read | queued, not read **2,437/10,613** (C: band-D set A 2,164, extension band C 273 from order 240; H: Yang 8,930, Jingsong 1,683: from order 64, with 64 and 65 in progress); not queued **5,918/8,993** (extension band D); judged but not written up 169/– (set B); unresolved unit 1/–; notes backlog (stage-3 notes not applied to filed cases, `undetermined.md` §2 re-audit, `predicted-negative.md` §10 band-D lines); filer's calls of 2026-11-24 open to overrule (Cassandra extension: orders 100, 125 counted new, 70 and 122 typed `not-a-case`, builder/JMX arguments typed `query parameter`; batch 2: 207 (one verdict per place, P2 negative) counted positive, 145 typed `not-a-case`, 236–239 `scaling_parameters` typed `mixed ×2`) | **queue** (Jingsong: band-D set A, extension, Hadoop queue; Yang: set B write-ups, Hadoop queue); **owner**: whether to queue extension band D; the 2026-11-24 filer's calls | set CSVs, `hadoop/<name>/queue.csv`, `HANDOFF.md` "Open follow-ups", `HANDOFF-Jingsong.md` 2026-11-24 |
 | Stage 4 — runtime verification | not run **43/0**: C 29 `none`-type + 14 with no run recorded, **0 waiting** (filed 2026-12-02: 181, 236, 237, 238 true negative, 205 and 207 true positive, 235 true negative (cluster attempt 2, amended drain design, owner), 239 weak true negative, 212 and 219 false negative (owner rulings 2026-12-03); C 205 run 2 done 2026-12-03 (agrees with run 1; the vector bypass also seen on real heap), H 0 waiting (order 45 ran 2026-11-29: true negative); 2026-11-29: the stopped session's finished runs filed (C 57, 64; H 32–44), its 4 stale node locks cleared; undetermined **18/6** (H 3, 51, 52, 54, 59, 60; rerun list in the handoff; C 133: each tier missed one frozen control threshold; C 116: unit Partly confirmed — caps, cluster Not confirmed); owner's calls: H 10's effect (filed `does not cap`, could read `caps only on some paths`, which would make it a false negative); H 14 (filed true positive under B3f's noise allowance; strict reading weak true positive); **H 37** (weak true positive; cluster Confirmed — caps, so true positive, if OU or the live histogram total is accepted as the heap measure); **H 43** (weak true positive; true positive if C4's maxSize miss is accepted as instrument timing); **C 70** (filed false negative under "a bypass counts as caps"; `does not cap` would make it true negative); **C 145** (true negative of a `not-a-case` file: count it in the TN tally or report separately); **C 158** (unit tier restarted after defect D1 — incremental-backup hard links counted twice — rather than filed Not confirmed); **C 169** (the audit moved the memory-bound refutation line from 3.7e9 to 4.0e9 B from source arithmetic before any reading); **C 173** (true positive on the constant, though the targeted guard at line 131 is redundant and never fires; the cap is the clamp at 124 and the throw at 152–153); **H 54** ((1) accept the steady-state paced peaks, which equal the trigger batches, as the paced reading → cluster Confirmed — caps only on some paths, agreeing with the unit tier; (2) the README does not say which class an `undetermined` estimate takes once the effect is settled — read as positive → true positive, as negative → false negative); **H 53** (cluster Not confirmed only through the agent's own audit amendment comparing a lifetime peak with one baseline reading; like for like it is K5 Confirmed — caps → true positive; taken literally, weak true positive (cluster disagrees)); **H 52** (undetermined: cluster Confirmed — caps; the unit repetition check (< 1 MB) missed by 10–13 MB because all arms ran in one surefire JVM; if accepted as a shared-JVM artefact → true positive; one boundary OOM attempt is inferred from `ExitUtil.halt`, not logged); **H 51** (undetermined: the cap held, but the unit heap ratio R1 = 11.96 missed its frozen band 7–11 (instrument offsets of several MB) and maps could create g−1 groups, not g (the input-format counter group counts against the limit); if both are accepted → true positive); **H 50** (cluster missed one frozen band by 4.87 MB: the NodeManager `.crc` file per localized file was not allowed for; if accepted as an audit error → cluster Confirmed, true negative); **H 48** (unit tier restarted once after a prediction mistake and a harness defect, both amended; read strictly attempt 1 fits no row → undetermined; filed true positive); **H 47** (cluster Not confirmed — weak true positive; if the default-interval arm C4 (peak 12.17 GB, 2.53× the unlimited control) decides the cluster effect, `does not cap` → weak TP (cluster disagrees) or false positive); **C 202** (cluster Partial only from the 4 KiB disk block per `_cdc.idx` file in B3f's "D ≤ A after flush"; an override to Confirmed keeps the class TP); **C 208** (whether the tombstone arm added at the audit counts toward the `config ×4` tally); **C 172** (cluster verdict from attempt 2, after a client-heartbeat fix made once attempt-1 readings existed; otherwise weak true positive); **H 45** (filed true negative, `does not cap` fixed before any reading in A4; reading the merge-phase reload as a bypass gives `caps only on some paths` and a false negative); C 116 (weak true positive if the unit tier's Partly confirmed settles the effect, true positive if the 0.16 MiB heap miss is also accepted); C 115's cluster band miss | **owner**: the `none`-type design (29 cases); the H 10, H 14, H 37, H 43, H 45, C 70, C 115, C 116, C 145, C 158, C 169, C 172, C 173, C 202, C 208 calls; **queue**: reruns | `_INDEX.md` §1 (both systems), `hadoop/stage4-runtime-verification/jingsong/case-notes.md`, `HANDOFF-Jingsong.md` 2026-11-29, `HANDOFF.md` |
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
 | Stage 5 — clue find | case files not yet read **0/1** (C: none; H: Yang's 1 of 2026-11-06) | **queue** (after their stage 4) | `coverage.csv` |
-| Candidate list | open **218/201** (2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; H OC-124–249 from 32–61, 63; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
+| Candidate list | open **218/205** (2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; H OC-124–253 from 32–63; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
 
 **Phase 2 — `OOM-exp`** (Cassandra; Hadoop started 2026-12-03)
 

@@ -53,7 +53,7 @@ agents ran (with 6 at once earlier the same day). **Run at most 3 agents at once
 
 **State at 2026-12-06 (after a usage-limit stop on 2026-12-05 ≈ 18:30 EST, agents resumed):** filed since: C1, U2 (both
 true positive), orders 55, 57, 58, 61, 63 (true positive), 59 (undetermined). **In flight** (outputs in
-`~/writeup-hadoop/out/o<order>/`): order 60 filed 2026-12-06 (undetermined); order 62 stage 4 on `pc82` (cluster attempt after A10; lock held);
+`~/writeup-hadoop/out/o<order>/`): order 60 filed 2026-12-06 (undetermined); order 62 filed 2026-12-06 (weak TP);
 order 64 stage 4 on `pc72` (audit; lock held). order 65 (`ZKRMStateStore.java:853`) stage 3 running. **Not started:** stage
 3-a/3-b for C1 and U2. If this session stops too: resume from these folders; clear `pc72`/`pc82` locks only after checking
 no process of ours runs there.
@@ -176,6 +176,15 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   a Router started within 30 s of SC registration caches an empty active list for 300 s (doc/upstream candidates). Stage 5:
   2 + 1 → `OC-247`–`OC-249` (per-sub-cluster heartbeat request queue unbounded when a UAM registration fails; relayer
   `askTimeStamp`/`pendingCountForMetrics` never cleaned per request id — custom AMs only).
+  **Order 62** `yarn.nodemanager.container-diagnostics-maximum-size` (`pc82`; A9 unit restart (surefire stdout disturbed
+  the heap reading), A10 cluster restart (`-shell_script` breaks with > 1 container on a local FS); the cluster attempt had
+  finished before the usage-limit stop and was evaluated 2026-12-06): unit Confirmed — caps (U4: L = min(M, 586·n) exactly;
+  builder capacities as predicted by JDK 8 growth); cluster Not confirmed (K6: L ≤ M held, capacities in band, but NM heap
+  47.42 MB vs [10.6, 36.9] at 1 M and 427.67 MB vs [150.6, 328.9] at 10 M) → **weak true positive**. Cause: the NM keeps its
+  last `NodeHeartbeatRequest` with one M-char copy per running container (8 Strings in each dump; explains both misses to
+  0.06 MB). **Your call:** count that copy → cluster K4, true positive. Stage 5: 2 + 2 → `OC-250`–`OC-253` (retry-forever
+  restart-time list unbounded; the "Error files" list in the exit message unbounded and the builder never shrinks; stderr
+  tail byte[] sized by an unchecked key; M unchecked against the NM heap and the RPC limit).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop

@@ -1,0 +1,191 @@
+  // ---- stage-4 harness, order 62 (2026-12-05): yarn.nodemanager.container-diagnostics-maximum-size ----
+  // Inserted by unit-run.sh into the run copy of TestContainer.java, before "private class WrappedContainer".
+  private static final int DIAG_N = 2000;
+
+  private static String diagP(int n) {
+    StringBuilder b = new StringBuilder(String.format("%06d", n));
+    while (b.length() < 500) {
+      b.append('x');
+    }
+    return b.toString();
+  }
+
+  private static StringBuilder diagField(Container c) throws Exception {
+    java.lang.reflect.Field f = ContainerImpl.class.getDeclaredField("diagnostics");
+    f.setAccessible(true);
+    return (StringBuilder) f.get(c);
+  }
+
+  private static int diagMaxField(Container c) throws Exception {
+    java.lang.reflect.Field f = ContainerImpl.class.getDeclaredField("diagnosticsMaxSize");
+    f.setAccessible(true);
+    return f.getInt(c);
+  }
+
+  private static void diagSettle() {
+    for (int i = 0; i < 3; i++) {
+      System.gc();
+      System.runFinalization();
+    }
+  }
+
+  /** Returns {live [C bytes, live [C instances, Total bytes} from jcmd GC.class_histogram on this JVM. */
+  private static long[] diagHisto() throws Exception {
+    diagSettle();
+    String pid = java.lang.management.ManagementFactory.getRuntimeMXBean().getName().split("@")[0];
+    String jcmd = new java.io.File(System.getProperty("java.home")).getParent() + "/bin/jcmd";
+    Process p = new ProcessBuilder(jcmd, pid, "GC.class_histogram").redirectErrorStream(true).start();
+    long cBytes = -1, cCount = -1, total = -1;
+    try (java.io.BufferedReader r = new java.io.BufferedReader(
+        new java.io.InputStreamReader(p.getInputStream()))) {
+      String line;
+      while ((line = r.readLine()) != null) {
+        String[] t = line.trim().split("\\s+");
+        if (t.length == 4 && t[3].equals("[C")) {
+          cCount = Long.parseLong(t[1]);
+          cBytes = Long.parseLong(t[2]);
+        } else if (t.length == 3 && t[0].equals("Total")) {
+          total = Long.parseLong(t[2]);
+        }
+      }
+    }
+    p.waitFor();
+    return new long[] {cBytes, cCount, total};
+  }
+
+  private void diagArm(String arm, Integer maxSize, ContainerRetryPolicy policy, int attempts)
+      throws Exception {
+    java.lang.management.RuntimeMXBean rt = java.lang.management.ManagementFactory.getRuntimeMXBean();
+    StringBuilder gcs = new StringBuilder();
+    for (java.lang.management.GarbageCollectorMXBean g
+        : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+      gcs.append(g.getName()).append('+');
+    }
+    System.out.println("DIAG-JVM," + arm + ",maxMemory=" + Runtime.getRuntime().maxMemory()
+        + ",gc=" + gcs + ",java=" + System.getProperty("java.version")
+        + ",args=" + rt.getInputArguments());
+    if (maxSize != null) {
+      conf.setInt(YarnConfiguration.NM_CONTAINER_DIAGNOSTICS_MAXIMUM_SIZE, maxSize);
+    } else {
+      conf.unset(YarnConfiguration.NM_CONTAINER_DIAGNOSTICS_MAXIMUM_SIZE);
+    }
+    diagHisto(); // discarded: loads the attach path
+    WrappedContainer wc = null;
+    try {
+      wc = new WrappedContainer(24, 314159265358979L, 4344, "yak",
+          ContainerRetryContext.newInstance(policy, null,
+              ContainerRetryContext.RETRY_FOREVER, 0));
+      int m = diagMaxField(wc.c);
+      System.out.println("DIAG-BEGIN," + arm + ",confValue="
+          + conf.get(YarnConfiguration.NM_CONTAINER_DIAGNOSTICS_MAXIMUM_SIZE)
+          + ",diagnosticsMaxSize=" + m + ",policy=" + policy + ",attempts=" + attempts);
+      wc.initContainer();
+      wc.localizeResources();
+      wc.launchContainer();
+      StringBuilder sb = diagField(wc.c);
+      int maxL = 0, firstAtM = -1, lastCapGrowth = 0, overM = 0, done = 0;
+      int prevCap = sb.capacity();
+      int[] rl = new int[attempts + 1];
+      int[] rc = new int[attempts + 1];
+      String[] rs = new String[attempts + 1];
+      long t0 = System.currentTimeMillis();
+      for (int n = 1; n <= attempts; n++) {
+        wc.c.handle(new ContainerExitEvent(wc.cId,
+            ContainerEventType.CONTAINER_EXITED_WITH_FAILURE, 1, diagP(n)));
+        wc.drainDispatcherEvents();
+        ContainerState st = wc.c.getContainerState();
+        if (st == ContainerState.RELAUNCHING) {
+          wc.launchContainer();
+          st = wc.c.getContainerState();
+        }
+        int len = wc.c.cloneAndGetContainerStatus().getDiagnostics().length();
+        int cap = sb.capacity();
+        if (cap != prevCap) {
+          lastCapGrowth = n;
+          prevCap = cap;
+        }
+        if (len > maxL) {
+          maxL = len;
+        }
+        if (len > m) {
+          overM++;
+        }
+        if (len == m && firstAtM < 0) {
+          firstAtM = n;
+        }
+        rl[n] = len;
+        rc[n] = cap;
+        rs[n] = st.toString();
+        done = n;
+        if (st != ContainerState.RUNNING) {
+          break;
+        }
+      }
+      long ms = System.currentTimeMillis() - t0;
+      String s = sb.toString();
+      String tail = "]" + diagP(done) + "\n";
+      boolean suffixOk = s.endsWith(tail);
+      boolean firstGone = s.indexOf("]" + diagP(1)) < 0;
+      int attemptLines = 0;
+      for (int i = s.indexOf("Diagnostic message from attempt"); i >= 0;
+           i = s.indexOf("Diagnostic message from attempt", i + 1)) {
+        attemptLines++;
+      }
+      s = null;
+      // A9 (runbook defect 1): no output between the loop and the readings; let surefire's stdout pump drain first;
+      // two histograms before the trim (their difference is the instrument's null reading), one after.
+      System.out.flush();
+      Thread.sleep(3000);
+      long[] before0 = diagHisto();
+      long[] before = diagHisto();
+      int capBefore = sb.capacity();
+      int lenBefore = sb.length();
+      sb.setLength(0);
+      sb.trimToSize();
+      long[] after = diagHisto();
+      for (int n = 1; n <= done; n++) {
+        System.out.println("DIAG," + arm + "," + n + "," + rl[n] + "," + rc[n] + "," + rs[n]);
+      }
+      System.out.println("DIAGSUM," + arm + ",M=" + m + ",attempts=" + done + ",finalL=" + lenBefore
+          + ",maxL=" + maxL + ",overM=" + overM + ",firstAtM=" + firstAtM
+          + ",finalCap=" + capBefore + ",lastCapGrowth=" + lastCapGrowth
+          + ",finalState=" + wc.c.getContainerState() + ",suffixOk=" + suffixOk
+          + ",firstGone=" + firstGone + ",attemptLinesKept=" + attemptLines
+          + ",Cnull0=" + before0[0] + ",Dnull=" + (before0[0] - before[0])
+          + ",C0=" + before[0] + ",C1=" + after[0] + ",DC=" + (before[0] - after[0])
+          + ",Cn0=" + before[1] + ",Cn1=" + after[1]
+          + ",T0=" + before[2] + ",T1=" + after[2] + ",DT=" + (before[2] - after[2])
+          + ",capAfterTrim=" + sb.capacity() + ",loopMs=" + ms);
+    } finally {
+      if (wc != null) {
+        wc.finished();
+      }
+    }
+  }
+
+  @Test
+  public void testDiagMax1000() throws Exception {
+    diagArm("M1000", 1000, ContainerRetryPolicy.RETRY_ON_ALL_ERRORS, DIAG_N);
+  }
+
+  @Test
+  public void testDiagMax10000() throws Exception {
+    diagArm("M10000", 10000, ContainerRetryPolicy.RETRY_ON_ALL_ERRORS, DIAG_N);
+  }
+
+  @Test
+  public void testDiagMaxDefault() throws Exception {
+    diagArm("Mdefault", null, ContainerRetryPolicy.RETRY_ON_ALL_ERRORS, DIAG_N);
+  }
+
+  @Test
+  public void testDiagMax1000000() throws Exception {
+    diagArm("M1000000", 1000000, ContainerRetryPolicy.RETRY_ON_ALL_ERRORS, DIAG_N);
+  }
+
+  @Test
+  public void testDiagNeverRetry() throws Exception {
+    diagArm("NeverRetry", 1000000, ContainerRetryPolicy.NEVER_RETRY, DIAG_N);
+  }
+  // ---- end of stage-4 harness ----
+
