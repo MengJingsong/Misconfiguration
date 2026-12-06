@@ -41,6 +41,24 @@ A case that needs a non-default capacity setting is out of scope (false positive
 - **The NFS gateway (`hdfs nfs3`) is out of scope:** it is an optional daemon outside the default deployment. Its
   candidates are `skipped: optional daemon` (44 rows, `hadoop:OC-52`–`OC-87` and `OC-103`–`OC-110`).
 
+**Owner rulings of 2026-12-06** (wave-1 stage-1 designs; apply to every Hadoop case):
+- **A caught OOM counts as a true positive.** An `OutOfMemoryError` caught by the daemon (an IPC handler, a netty worker,
+  an xceiver) while the process stays up with its heap pinned is an OOM endpoint; the Result line says the daemon stayed
+  up and whether other users lost service. A process exit, where it happens, is reported as the stronger endpoint.
+  This settles U2's open call.
+- **A single allocation the JVM refuses counts as an OOM endpoint** (U3): both flavours, labelled — `Requested array size
+  exceeds VM limit` (any heap) and `Java heap space` for one oversized request.
+- **Crafted client input is in scope:** a job submitter's own tokens blob (U3) and index files a job's own task writes
+  into its own appcache (B10, also OC-184's planted file) are job-submitter capabilities, not corrupt or hostile input.
+- **A heap boundary below the JVM default still counts** (B8, B9): a result at 2 GiB is a deployment result under V7;
+  the Result line names the heap boundary above which no OOM occurs.
+- **Design calls accepted as designed:** C7 stays C (inode count as multiplier), B9 stays B; B9 restores one saved name
+  directory per run as its clean start; U6's 1,000-entry directory is made by the superuser (existing shared data).
+- **The JobHistory server is in scope:** it runs whenever MapReduce is used (`ClusterSetup.md:65`), so it is part of the
+  default deployment like the shuffle aux service. Its candidates (OC-224, OC-202, OC-226, OC-225) stay open.
+- **Wave 1 is extended** with the 2026-12-06 triage's top two: rank 11 = `OC-238`, rank 12 = `OC-198`; the other new
+  holders form wave 2.
+
 ## Stage 3-b privilege levels for Hadoop (owner, 2026-12-03)
 
 The question is unchanged: could an ordinary client trigger the OOM and affect other users? Hadoop's levels, lowest

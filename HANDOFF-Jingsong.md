@@ -60,15 +60,18 @@ completed, stage 3–5, all filed (summary at the top of the log below).
   DataNode packet buffer per trickling write, ≈ 6 h, ≥ 200 GiB free), U6 (OC-28, non-reading client's response queue,
   ≈ 5 h), C7 (OC-151, user xattrs per file, 6–9 h), B8 (OC-183, variant map-ID keys in the NM index cache, ≈ 8 h), B9
   (OC-141, concat-built file's located blocks, 6–7 h), B10 (OC-184, index loaded before the cap check + int counter
-  wrap, ≤ 10 h; needs a 40-core node). One case per node, ≤ 3 agents; then 3-a/3-b for each true positive. Owner calls
-  per case are in each case file's §2 and in FLOWCHART §5.2; the shared one: is a caught handler/worker OOM enough
-  (U2, U4, C5, U6, C7, B8, B9, B10).
+  wrap, ≤ 10 h; needs a 40-core node). One case per node, ≤ 3 agents; then 3-a/3-b for each true positive. Owner rulings
+  of 2026-12-06 settle the design calls (`OOM-exp/hadoop/node-requirements.md`): a caught OOM counts (also U2); a refused
+  single allocation counts; crafted tokens and planted index files are in scope; a heap boundary is named, not
+  disqualifying; C7, B9, U6 as designed. Then stage 1 for wave-1 ranks 11–12 (OC-238, OC-198).
 - Candidate list: both triages applied 2026-12-06 (owner) — **26 open rows, one per distinct holder**; the 2026-12-06
-  triage (`runs/triage-2026-12-06.md`) ranks the 14 new holders of OC-188–262 (OC-238, OC-198 first). Open owner calls:
-  JobHistory server scope (OC-224, 202, 226, 225; recommended in scope); OC-238/OC-198 as wave-1 ranks 11–12 or wave 2.
-  Possible new rows from the designs (not added): oversized `OP_SET_ACL` that cannot be replayed and long claimed user
-  names (U4), long xattr names in `SerialNumberManager.XATTR` (C7), B10's int-counter wrap; B8 noted a possible
-  cross-application map-output read via unvalidated `map=` (confidentiality, outside OOM-exp).
+  triage (`runs/triage-2026-12-06.md`) ranks the 14 new holders of OC-188–262 (OC-238, OC-198 first). Owner 2026-12-06:
+  the JobHistory server is in scope (OC-224, 202, 226, 225 stay open); OC-238/OC-198 are wave-1 ranks 11–12; the rest of
+  the new holders are wave 2. New phase-2 rows added: OC-263 (oversized `OP_SET_ACL` that cannot be replayed) and OC-264
+  (long claimed user names) from U4, OC-265 (long xattr names in `SerialNumberManager.XATTR`) from C7; B10's int-counter
+  wrap stays in B10. **Noted, outside OOM-exp:** B8 found that the unvalidated shuffle `map=` value resolves `..`, so
+  under `simple` auth a job's signed URL may read another application's map output on the same node (confidentiality;
+  not checked).
 
 **Tools (local node, outside the repo):** source copy `~/hadoop-3.4.2`; kit `~/writeup-hadoop/` (playbook, template,
 `out/o<order>/`, OOM-exp work in `oom/OC-<n>/`); filing `~/filing/file_h45.py ORDER CLASS "STAGE4_CELL" "INDEX_LABEL"` (set
@@ -78,7 +81,7 @@ missed a frozen size band only because the audit left out a copy or write visibl
 retained heartbeat, a third state-store write) — tell stage-4 agents to count every retained copy before freezing.
 
 **Owner calls waiting** (all also in FLOWCHART §5.2):
-1. U2: is a handler OOM caught by `ipc.Server` (NameNode up, heap pinned) a strong enough endpoint? (recommended: yes)
+1. ~~U2: is a caught handler OOM a strong enough endpoint?~~ Yes (owner, 2026-12-06; applies to every Hadoop case).
 2. C1 3-a label `known-fixed (incomplete)` vs `known-open (partial: HADOOP-9441)`; HADOOP-9441 exact or partial; approve a
    Kerberos confirm arm (SASL auth byte with no ticket, code reading only); does stage 2 count as 3-b confirmed?
 3. C1's 8 GiB mode (Reader dead, NameNode up with RPC dead) as its own clue pattern?
