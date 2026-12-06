@@ -41,70 +41,50 @@ Cassandra material below this section is unchanged and still applies to the Cass
   mostly flush-when-full buffers, uncapped buffer growth, YARN container memory, and app/entity
   counts with unclear per-object size.
 
-### Next session — start here (written 2026-12-05; state of the stopped 2026-12-02/03 session)
+### Next session — start here (written 2026-12-06; the 2026-12-05/06 session finished its work)
 
-The 2026-12-02/03 session stopped on 2026-12-03 ≈ 15:30 EST when the account hit its **5-hour usage limit** while 5
-agents ran (with 6 at once earlier the same day). **Run at most 3 agents at once.** Nothing is running on any node now
-(checked 2026-12-05: no Java, driver or Hadoop process of ours; every recorded driver PID is dead).
+**State.** Nothing is running and no lock is held on any Hadoop node (`pc72`, `pc75`, `pc82`, `pc91`, `pc99`; checked
+2026-12-06). The previous version of this section (the stopped 2026-12-03 session and its restarts) is in git history.
+**Run at most 3 agents at once** — the 5-hour usage limit stopped this session once too (2026-12-05 ≈ 18:30 EST, with 3
+agents; resumed by messaging the stopped agents after the reset; their saved state was enough).
 
-**Update 2026-12-05 (owner approved):** the five stale locks below and the dead PID files on `pc72`/`pc75` were removed
-(PIDs checked dead first; run data kept). Restarted, at most 3 agents at once: C1 on `pc99`, U2 on `pc91`, order 55 on
-`pc72`; then 57, 58 and stage 3 for 59–65. Results are filed in the batch log as each finishes.
+**Done in this session:** OOM-exp Hadoop C1 and U2 stage 2 (both true positive) and their stage 3-a/3-b analysis (new
+folders `OOM-exp/hadoop/stage3-jira-check/`, `stage3b-client-trigger/`); the Hadoop batch of 2026-12-03 (orders 46–65)
+completed, stage 3–5, all filed (summary at the top of the log below).
 
-**State at 2026-12-06 (after a usage-limit stop on 2026-12-05 ≈ 18:30 EST, agents resumed):** filed since: C1, U2 (both
-true positive), orders 55, 57, 58, 61, 63 (true positive), 59 (undetermined). **In flight** (outputs in
-`~/writeup-hadoop/out/o<order>/`): order 60 filed 2026-12-06 (undetermined); order 62 filed 2026-12-06 (weak TP);
-order 64 filed 2026-12-06 (TP); order 65 stage 4 on `pc82`; order 65 (`ZKRMStateStore.java:853`) stage 3 running. **Not started:** stage
-3-a/3-b for C1 and U2. If this session stops too: resume from these folders; clear `pc72`/`pc82` locks only after checking
-no process of ours runs there.
+**Queue (not started):**
+- Hadoop stage 3 from **order 66** (band A has 135 units left before B), then stage 4 and 5 per case. The 2026-12-03 batch
+  list `~/writeup-hadoop/batch-2026-12-03.tsv` ends at 65; make a new list from `queue.csv`.
+- OOM-exp Hadoop wave 1: stage-1 designs for **triage ranks 3–10** (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`;
+  case number = triage rank; C1 and U2 are the models), each followed by stage 2, then 3-a/3-b for each true positive.
+- The new candidates `OC-188`–`OC-262` are not yet checked for duplicates or holders already in the list (several overlap:
+  `OC-230`/`OC-224`, `OC-245`/`OC-246`/`OC-254`–`OC-256` (empty log files), `OC-236`–`OC-239`).
 
-**1. Clean up the nodes first** (done 2026-12-05; state as found):
+**Tools (local node, outside the repo):** source copy `~/hadoop-3.4.2`; kit `~/writeup-hadoop/` (playbook, template,
+`out/o<order>/`, OOM-exp work in `oom/OC-<n>/`); filing `~/filing/file_h45.py ORDER CLASS "STAGE4_CELL" "INDEX_LABEL"` (set
+its `TODAY`); git history `~/jira-s3/hadoop-history.git`. Stage-4 agents: one case per node, node lock, Maven online (offline
+`mvn -o` lacks surefire's JUnit Platform provider), trim the run folder at the end. Lesson of this batch: 5 of 20 cases
+missed a frozen size band only because the audit left out a copy or write visible in source (a never-shrunk table, a
+retained heartbeat, a third state-store write) — tell stage-4 agents to count every retained copy before freezing.
 
-| Node | Lock owner (stale) | Leftovers |
-|---|---|---|
-| `pc99` | `jingsong-oom-C1` (12-03 11:32 MST) | run data `/mydata/jingsong-oom/C1/` 4.1 GB (heap dumps of the OOM arms — keep the hprof/hs_err evidence until C1 is filed) |
-| `pc91` | `jingsong-oom-U2` (12-03 12:10 MST) | `/mydata/jingsong-oom/U2/` 7.8 GB |
-| `pc72` | `jingsong-h55-stage4` (12-03 12:35 MST) | `/mydata/s4/DRIVER-jingsong-h55.pid` (dead); `/mydata/jingsong-s4/mapreduce.jobhistory.datestring.cache.size-add-maxSize-run1/` 1.7 GB |
-| `pc75` | `jingsong-h57-stage4` (12-03 13:24 MST) | `DRIVER-jingsong-h57.pid` and the old `DRIVER-jingsong-c207.pid` (both dead); `/mydata/jingsong-s4/mapreduce.task.userlog.limit.kb-append-maxEvents-run1/` 1.5 GB |
-| `pc82` | `jingsong-h58-stage4` (12-03 13:29 MST) | nothing yet |
-
-Clear with `ssh <node> rm -rf /mydata/s4/NODE-LOCK` and remove the dead PID files (the permission check refused this
-on 2026-12-02 and allowed it on 2026-12-03 once the owner asked directly).
-
-**2. Interrupted runs** (outputs are outside the repo; the agents cannot be resumed from a new session — start a fresh
-agent that continues from the saved files, the way C236's cluster tier was rerun on 2026-12-02):
-
-| Run | Saved files | Where it stopped | How to continue |
-|---|---|---|---|
-| OOM-exp **hadoop:C1** stage 2 (`OC-25`, NameNode IPC reader buffers × stalled connections; frozen `1c97d912…`) | `~/writeup-hadoop/oom/OC-25/` (`case-stage2.md` §3–§4 still `pending`, `harness/`, `logs/R0`, `logs/T2G-1`); node data on `pc99` | main arms done: heap dumps give OOM at connection k = 15, 15, 15 at 2 GiB and k = 30 at 4 GiB (predicted 12–16 at 2 GiB); it was analysing the ResourceManager arm's dumps | fresh stage-2 agent: verify the freeze, read the saved logs/dumps, run only the arms not yet run (RM arm analysis, controls CA/CB, intervention I1, default-heap arm), then write §3–§4 |
-| OOM-exp **hadoop:U2** stage 2 (`OC-145`, per-handler audit builders; frozen `ad1fdc97…`) | `~/writeup-hadoop/oom/OC-145/` (`case-stage2.md`, `amendments.md`, `harness/`, `scripts/`); node data on `pc91` | R0 and control **CA 3/3** done (no OOM, heap pinned at B + R = 418 MiB, probe 100 %); CB, the main arms and the intervention not run | fresh stage-2 agent: read `amendments.md` first (dated amendments made during the run), continue from CB |
-| Hadoop order **55** stage 4 (`mapreduce.jobhistory.datestring.cache.size`) | `~/writeup-hadoop/out/o55/` (frozen `run1/case-amended.FROZEN.md`; `results.md` partial, outcome `@@CLASS@@`) | unit tier run; it was writing the evaluator | fresh stage-4 agent continuing at the frozen version (unit readings in `run1/`), then the cluster tier |
-| Hadoop order **57** stage 4 (`mapreduce.task.userlog.limit.kb`) | `~/writeup-hadoop/out/o57/` (frozen `run1/case.FROZEN.md`, harness) | about to launch its driver; no readings | fresh stage-4 agent from the frozen version |
-| Hadoop order **58** stage 4 (`yarn.app.attempt.diagnostics.limit.kc`) | `~/writeup-hadoop/out/o58/` (case file and `case-stage3.md` only) | before the freeze | fresh stage-4 agent from the start |
-
-Each Hadoop case then needs stage 5 (one autonomous and one guided agent) and filing.
-
-**3. Queue (not started):**
-- Hadoop batch of 2026-12-03: **stage 3 for orders 59–65** (targets in `~/writeup-hadoop/batch-2026-12-03.tsv`), then
-  stage 4 and 5. Next unwritten order after the batch: 66.
-- OOM-exp Hadoop wave 1: designs (stage 1) for **triage ranks 3–10** (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`;
-  case number = triage rank), each followed by its stage-2 run; stage 3-a/3-b for every true positive. Use the stage-1/2
-  prompts of C1/U2 (their case files are the model).
-
-**4. Tools of this session** (on the local node `node0.jason92-327358`, outside the repo): source copy `~/hadoop-3.4.2`,
-kit `~/writeup-hadoop/` (playbook + template), filing scripts `~/filing/file_h45.py` (Hadoop: case + results + harness +
-stage-5 rows, both `_INDEX.md` sha rows; usage `file_h45.py ORDER CLASS "STAGE4_CELL" "INDEX_LABEL"`) and
-`~/filing/file_s45.py` (Cassandra extension set). The stage-3 original of each case is hashed from `run1/case-as-filed.md`
-(or `case-stage3.md`). Hadoop git history for stage 3-a: `~/jira-s3/hadoop-history.git`. FLOWCHART numbers are refreshed
-by hand per filing (recompute open/total candidates and `coverage.csv` rows from the data files).
-
-**5. Owner calls waiting** (all in FLOWCHART §5.2 and in the batch log below): Hadoop orders 47, 48, 50, 51, 52, 53, 54
-(two parts: the paced reading, and which class an `undetermined` estimate takes once settled); whether U2's predicted OOM,
-which the IPC layer catches, is a strong enough endpoint; plus the older calls (H 10, 14, 37, 43, 45; C 115, 116, 145, 158,
-169, 172, 173, 202, 208; OOM-exp B19, B21, U13, U15, B15, R23 and the 3-a flags).
+**Owner calls waiting** (all also in FLOWCHART §5.2):
+1. U2: is a handler OOM caught by `ipc.Server` (NameNode up, heap pinned) a strong enough endpoint? (recommended: yes)
+2. C1 3-a label `known-fixed (incomplete)` vs `known-open (partial: HADOOP-9441)`; HADOOP-9441 exact or partial; approve a
+   Kerberos confirm arm (SASL auth byte with no ticket, code reading only); does stage 2 count as 3-b confirmed?
+3. C1's 8 GiB mode (Reader dead, NameNode up with RPC dead) as its own clue pattern?
+4. Upgrades to true positive (recommended yes for each): H 57 (accept A6), H 58 (keep TP despite the heap-ratio band), H 59
+   (never-shrunk table), H 60 (96 B band edge), H 62 (retained heartbeat copy), H 65 (three writes per app).
+5. Upstream/doc candidates to file: H 55 self-eviction NPE; H 59 `cleanupInterval` read as ms; H 60 Router needed for
+   AMRMProxy, SC_NEW race; H 61 misleading NM health message; H 64 effective total cap = min(total, dirs × dir limit);
+   H 65 default limit above ZK's `jute.maxbuffer`.
+6. Delete the OOM-exp evidence: `pc99:/mydata/jingsong-oom/C1/` (4.1 GB) and `pc91:/mydata/jingsong-oom/U2/` (7.8 GB).
+7. The older calls: H 10, 14, 37, 43, 45, 47, 48, 50–54; C 115, 116, 145, 158, 169, 172, 173, 202, 208; OOM-exp B19, B21,
+   U13, U15, B15, R23 and the 3-a flags.
 
 ### Hadoop log (newest first)
 
+- **2026-12-06: batch of 2026-12-03 complete (orders 46–65)** — all 20 written up, stage 4 and 5 done and filed (from
+  `queue.csv`): true positive 10 (46, 48, 49, 55, 56, 57, 58, 61, 63, 64); undetermined 5 (51, 52, 54, 59, 60); weak true positive 4 (47, 53, 62, 65); weak true negative 1 (50). Stage-5 candidates `OC-188`–`OC-262`. Per-order details and owner calls in the entries below (2026-12-05 and 2026-12-03).
 - **2026-12-05 (restart of the stopped 2026-12-03 runs; ≤ 3 agents)** — **OOM-exp hadoop:C1** (`OC-25`) stage 2
   finished: **true positive**, `verified-OOM · deployment`. The 2026-12-03 batch had in fact completed all 28 runs on
   `pc99`; the fresh agent reconstructed state, analysed and wrote §3–§4 (no runs, no amendments). Each stalled
@@ -192,7 +172,17 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   (1 GB per dir, 10 GB total) the total limit fires only with ≥ 11 log dirs; effective cap = min(total, dirs × dir limit).
   Stage 5: 2 + 1 → `OC-254`–`OC-256` (empty log files bypass the byte caps; the monitor scan, NM REST/web log listings and
   log deletion each hold the whole listing in heap).
-
+  **Order 65** `yarn.resourcemanager.zk-max-znode-size.bytes` (`pc82`; A9: znode size at creation read from the ZK
+  transaction log, cluster restarted): unit Confirmed — caps only on some paths (bypass) (U3: S = L stored, L + 1 refused
+  to the byte at 64 / 256 KiB; the update path writes > L unchecked); cluster Not confirmed (C4: boundary exact, refusals
+  leave ZK unchanged, but the frozen bands counted 2 writes per app and the RM makes 3 — an unchecked full rewrite S + 224 B
+  at AM launch) → **weak true positive**. **Your call:** read the bands with 3 writes → cluster C5, true positive.
+  Upstream/doc: the default 1048576 sits ≈ 320 B above what ZK's default `jute.maxbuffer` accepts with request overhead
+  (those states fail as a connection loss, not `StoreLimitException`). Stage 5: 3 + 3 → `OC-257`–`OC-262` (ZK data tree
+  of unfinished apps at full size, only the scheduler's 10,000-app cap, checked after the write; ZK committed-proposal log
+  ≈ 6 × S per app, inferred; RM keeps rejected apps' submission contexts — the guided agent rules this out (AM spec nulled
+  at the final transition), check on triage; a ZK refusal near the default limit stalls the store ≈ 17 min per operation
+  while NEW_SAVING apps pile up).
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
   nodes are in use again. Stage 3 for 46–51 written (one fresh agent per unit, source copy `~/hadoop-3.4.2`, kit

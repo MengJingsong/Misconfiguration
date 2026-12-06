@@ -1,0 +1,200 @@
+  // ---- stage-4 order 65 harness (2026-12-06; B2 + A1-A4): inserted before the last '}' of TestZKRMStateStore ----
+  // One line per arm: ZNL,<L>,<label>,<seq>,<N>,<S>,<threw>,<dataLength|null>,<dApprox>,<dZnodes>,<pathLen>
+
+  private long znlMntr(String key) throws Exception {
+    try (java.net.Socket s = new java.net.Socket("127.0.0.1",
+        curatorTestingServer.getPort())) {
+      s.getOutputStream().write("mntr".getBytes("UTF-8"));
+      s.getOutputStream().flush();
+      java.io.BufferedReader r = new java.io.BufferedReader(
+          new java.io.InputStreamReader(s.getInputStream(), "UTF-8"));
+      String line;
+      while ((line = r.readLine()) != null) {
+        String[] f = line.split("\t");
+        if (f.length == 2 && f[0].trim().equals(key)) {
+          return Long.parseLong(f[1].trim());
+        }
+      }
+    }
+    return Long.MIN_VALUE;
+  }
+
+  private static ApplicationStateData znlState(ApplicationId appId, int n) {
+    ApplicationSubmissionContext ctx = new ApplicationSubmissionContextPBImpl();
+    ctx.setApplicationId(appId);
+    ContainerLaunchContext clc = new ContainerLaunchContextPBImpl();
+    Map<String, String> env = new HashMap<>();
+    if (n > 0) {
+      char[] c = new char[n];
+      java.util.Arrays.fill(c, 'a');
+      env.put("PAD", new String(c));
+    }
+    clc.setEnvironment(env);
+    ctx.setAMContainerSpec(clc);
+    return ApplicationStateData.newInstance(1352994193343L, 1352994194577L,
+        ctx, "user");
+  }
+
+  private static int znlSize(ApplicationStateData st) {
+    return st.getProto().toByteArray().length;
+  }
+
+  /** Smallest search: N such that S(N) == target (target <= 0 means S0, no env). */
+  private static int znlFindN(ApplicationId id, int target) {
+    if (target <= 0) {
+      return 0;
+    }
+    int n = Math.max(1, target - znlSize(znlState(id, 0)) - 16);
+    for (int i = 0; i < 30; i++) {
+      int s = znlSize(znlState(id, n));
+      if (s == target) {
+        return n;
+      }
+      n += target - s;
+      if (n < 1) {
+        n = 1;
+      }
+    }
+    throw new AssertionError("ZNL search failed for target " + target);
+  }
+
+  private String znlArm(TestZKRMStateStoreTester t, ZKRMStateStore store, int limit,
+      String label, int seq, int target, long timeoutSec) throws Exception {
+    final ApplicationId id = ApplicationId.newInstance(1352994193343L, seq);
+    int n = znlFindN(id, target);
+    final ApplicationStateData st = znlState(id, n);
+    int s = znlSize(st);
+    String path = t.store.getAppNode(id.toString());
+    long a0 = znlMntr("zk_approximate_data_size");
+    long c0 = znlMntr("zk_znode_count");
+    String threw = "-";
+    java.util.concurrent.ExecutorService ex =
+        java.util.concurrent.Executors.newSingleThreadExecutor();
+    java.util.concurrent.Future<?> f = ex.submit(() -> {
+      store.storeApplicationStateInternal(id, st);
+      return null;
+    });
+    long t0 = System.currentTimeMillis();
+    try {
+      f.get(timeoutSec, java.util.concurrent.TimeUnit.SECONDS);
+    } catch (java.util.concurrent.ExecutionException e) {
+      threw = e.getCause().getClass().getName();
+      System.out.println("ZNL-EXC," + label + "," + e.getCause());
+    } catch (java.util.concurrent.TimeoutException e) {
+      threw = "TIMEOUT";
+    }
+    ex.shutdownNow();
+    long ms = System.currentTimeMillis() - t0;
+    org.apache.zookeeper.data.Stat stat =
+        curatorFramework.checkExists().forPath(path);
+    long a1 = znlMntr("zk_approximate_data_size");
+    long c1 = znlMntr("zk_znode_count");
+    String line = "ZNL," + limit + "," + label + "," + seq + "," + n + "," + s
+        + "," + threw + "," + (stat == null ? "null" : stat.getDataLength())
+        + "," + (a1 - a0) + "," + (c1 - c0) + "," + path.length();
+    System.out.println(line + ",ms=" + ms);
+    return line;
+  }
+
+  private String znlUpdate(TestZKRMStateStoreTester t, ZKRMStateStore store,
+      int limit, String label, int seq, int target) throws Exception {
+    ApplicationId id = ApplicationId.newInstance(1352994193343L, seq);
+    int n = znlFindN(id, target);
+    ApplicationStateData st = znlState(id, n);
+    int s = znlSize(st);
+    String path = t.store.getAppNode(id.toString());
+    long a0 = znlMntr("zk_approximate_data_size");
+    long c0 = znlMntr("zk_znode_count");
+    String threw = "-";
+    try {
+      store.updateApplicationStateInternal(id, st);
+    } catch (Exception e) {
+      threw = e.getClass().getName();
+      System.out.println("ZNL-EXC," + label + "," + e);
+    }
+    org.apache.zookeeper.data.Stat stat =
+        curatorFramework.checkExists().forPath(path);
+    long a1 = znlMntr("zk_approximate_data_size");
+    long c1 = znlMntr("zk_znode_count");
+    String line = "ZNL," + limit + "," + label + "," + seq + "," + n + "," + s
+        + "," + threw + "," + (stat == null ? "null" : stat.getDataLength())
+        + "," + (a1 - a0) + "," + (c1 - c0) + "," + path.length();
+    System.out.println(line);
+    return line;
+  }
+
+  private void znlJvmLine() throws Exception {
+    System.out.println("ZNL-JVM,maxMemory=" + Runtime.getRuntime().maxMemory()
+        + ",java=" + System.getProperty("java.version")
+        + ",4lw=" + System.getProperty("zookeeper.4lw.commands.whitelist")
+        + ",jute.maxbuffer=" + System.getProperty("jute.maxbuffer")
+        + ",mntrApprox=" + znlMntr("zk_approximate_data_size")
+        + ",zkVersion=" + znlMntrString("zk_version"));
+  }
+
+  private String znlMntrString(String key) throws Exception {
+    try (java.net.Socket s = new java.net.Socket("127.0.0.1",
+        curatorTestingServer.getPort())) {
+      s.getOutputStream().write("mntr".getBytes("UTF-8"));
+      s.getOutputStream().flush();
+      java.io.BufferedReader r = new java.io.BufferedReader(
+          new java.io.InputStreamReader(s.getInputStream(), "UTF-8"));
+      String line;
+      while ((line = r.readLine()) != null) {
+        String[] f = line.split("\t");
+        if (f.length == 2 && f[0].trim().equals(key)) {
+          return f[1].trim();
+        }
+      }
+    }
+    return "none";
+  }
+
+  @Test(timeout = 600000)
+  public void testZnodeLimitBoundary() throws Exception {
+    znlJvmLine();
+    int seq = 100;
+    for (int limit : new int[] {65536, 262144}) {
+      TestZKRMStateStoreTester zkTester = new TestZKRMStateStoreTester();
+      Configuration conf = new YarnConfiguration();
+      conf.setInt(YarnConfiguration.RM_ZK_ZNODE_SIZE_LIMIT_BYTES, limit);
+      ZKRMStateStore store = (ZKRMStateStore) zkTester.getRMStateStore(conf);
+      System.out.println("ZNL-BEGIN,L=" + limit);
+      znlArm(zkTester, store, limit, "S0", ++seq, 0, 60);
+      int seqLm1 = ++seq;
+      znlArm(zkTester, store, limit, "Lm1", seqLm1, limit - 1, 60);
+      znlArm(zkTester, store, limit, "L", ++seq, limit, 60);
+      znlArm(zkTester, store, limit, "Lp1", ++seq, limit + 1, 60);
+      znlArm(zkTester, store, limit, "Lp50000", ++seq, limit + 50000, 60);
+      if (limit == 262144) {
+        znlArm(zkTester, store, limit, "cross115536", ++seq, 65536 + 50000, 60);
+      }
+      znlUpdate(zkTester, store, limit, "updLm1toLp50000", seqLm1, limit + 50000);
+      System.out.println("ZNL-END,L=" + limit);
+      store.close();
+      seq = 200;
+    }
+  }
+
+  @Test(timeout = 600000)
+  public void testZnodeLimitDefault() throws Exception {
+    znlJvmLine();
+    int limit = YarnConfiguration.DEFAULT_RM_ZK_ZNODE_SIZE_LIMIT_BYTES;
+    TestZKRMStateStoreTester zkTester = new TestZKRMStateStoreTester();
+    Configuration conf = new YarnConfiguration();
+    conf.setInt(CommonConfigurationKeys.ZK_NUM_RETRIES, 3);
+    conf.setInt(CommonConfigurationKeys.ZK_RETRY_INTERVAL_MS, 200);
+    ZKRMStateStore store = (ZKRMStateStore) zkTester.getRMStateStore(conf);
+    System.out.println("ZNL-BEGIN,L=" + limit + ",conf="
+        + conf.get(YarnConfiguration.RM_ZK_ZNODE_SIZE_LIMIT_BYTES));
+    znlArm(zkTester, store, limit, "S0", 301, 0, 60);
+    znlArm(zkTester, store, limit, "Lm16384", 302, limit - 16384, 120);
+    znlArm(zkTester, store, limit, "Lp1", 303, limit + 1, 120);
+    znlArm(zkTester, store, limit, "Lm1", 304, limit - 1, 180);
+    System.out.println("ZNL-END,L=" + limit);
+    try {
+      store.close();
+    } catch (Exception e) {
+      System.out.println("ZNL-CLOSE," + e);
+    }
+  }
