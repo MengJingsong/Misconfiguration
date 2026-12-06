@@ -1,0 +1,16 @@
+a1|text ~ "DefaultAuditLogger"
+a2|text ~ "FSNamesystemAuditLogger"
+a3|text ~ "audit" AND text ~ "StringBuilder"
+a4|text ~ "audit" AND text ~ "ThreadLocal"
+a5|text ~ "audit" AND (text ~ "OutOfMemoryError" OR text ~ "OOM") AND project = HDFS
+a6|summary ~ "audit" AND (summary ~ "memory" OR summary ~ "heap" OR summary ~ "OOM" OR summary ~ "leak" OR summary ~ "large" OR summary ~ "long" OR summary ~ "size" OR summary ~ "truncate")
+a7|text ~ "concat" AND (text ~ "OutOfMemoryError" OR text ~ "OOM") AND project = HDFS
+a8|text ~ "srcsStr" OR text ~ "\"Arrays.toString(srcs)\""
+a9|text ~ "escapeJava"
+a10|text ~ "audit" AND text ~ "\"control characters\""
+a11|summary ~ "concat" AND project = HDFS AND created >= 2015-01-01
+a12|text ~ "logAuditEvent" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "large")
+a13|text ~ "StringBuilder" AND (text ~ "trimToSize" OR text ~ "setLength") 
+a14|text ~ "NameNode" AND (text ~ "\"long path\"" OR text ~ "\"path length\"" OR text ~ "\"long file name\"") AND (text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "memory")
+a15|project = HDFS AND text ~ "audit" AND text ~ "denied" AND (text ~ "memory" OR text ~ "heap" OR text ~ "large" OR text ~ "size")
+a16|text ~ "\"IPC Server handler\"" AND text ~ "OutOfMemoryError" AND project in (HDFS, HADOOP)
