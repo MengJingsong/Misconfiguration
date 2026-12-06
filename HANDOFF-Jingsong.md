@@ -54,7 +54,7 @@ agents ran (with 6 at once earlier the same day). **Run at most 3 agents at once
 **State at 2026-12-06 (after a usage-limit stop on 2026-12-05 ≈ 18:30 EST, agents resumed):** filed since: C1, U2 (both
 true positive), orders 55, 57, 58, 61, 63 (true positive), 59 (undetermined). **In flight** (outputs in
 `~/writeup-hadoop/out/o<order>/`): order 60 filed 2026-12-06 (undetermined); order 62 filed 2026-12-06 (weak TP);
-order 64 stage 4 on `pc72` (audit; lock held). order 65 (`ZKRMStateStore.java:853`) stage 3 running. **Not started:** stage
+order 64 filed 2026-12-06 (TP); order 65 stage 4 on `pc82`; order 65 (`ZKRMStateStore.java:853`) stage 3 running. **Not started:** stage
 3-a/3-b for C1 and U2. If this session stops too: resume from these folders; clear `pc72`/`pc82` locks only after checking
 no process of ours runs there.
 
@@ -185,6 +185,13 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   0.06 MB). **Your call:** count that copy → cluster K4, true positive. Stage 5: 2 + 2 → `OC-250`–`OC-253` (retry-forever
   restart-time list unbounded; the "Error files" list in the exit message unbounded and the builder never shrinks; stderr
   tail byte[] sized by an unchecked key; M unchecked against the NM heap and the RPC limit).
+  **Order 64** `yarn.nodemanager.container-log-monitor.total-size-limit-bytes` (`pc72`; resumed after the usage-limit stop,
+  A1–A8 before the freeze, no runbook defect): unit Confirmed — caps (one −109 total-limit kill per arm; controls held);
+  cluster Confirmed — caps (two log dirs, 1 s interval, 4 MiB/s: final 50.3 / 100.7 / 203.4 MB at L = 50 / 100 / 200 MB,
+  allowance 10 MiB; monitor off 314.6 MB) → **true positive**, no owner call. Doc/upstream (check JIRA): at the defaults
+  (1 GB per dir, 10 GB total) the total limit fires only with ≥ 11 log dirs; effective cap = min(total, dirs × dir limit).
+  Stage 5: 2 + 1 → `OC-254`–`OC-256` (empty log files bypass the byte caps; the monitor scan, NM REST/web log listings and
+  log deletion each hold the whole listing in heap).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
