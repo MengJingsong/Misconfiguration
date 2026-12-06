@@ -95,7 +95,7 @@ flowchart TD
 
   subgraph P2["Phase 2: OOM-exp"]
     RL[("Phase 2 retry list")]
-    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 218/95, open retries 2/0"]
+    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 218/34, open retries 2/0"]
     CASE[("Phase-2 case files")]
     O2["Stage 2: OOM agent, verify"]
     TP["True positive"]
@@ -121,7 +121,7 @@ flowchart TD
   S5A -->|"candidates: 323/117"| CL
   S5G -->|"candidates: 350/145"| CL
 
-  CL -->|"candidates: 737/262, open 218/95, picked 0/0, true positive 99/2"| O1
+  CL -->|"candidates: 737/262, open 218/34, picked 0/0, true positive 99/2"| O1
   RL -->|"retry rows: 25/0, open 2/0, picked again 0/0"| O1
   O1 --> CASE
   CASE -->|"cases: 79/2"| O2
@@ -262,7 +262,7 @@ Hadoop: **66** case files = autonomous 66 = positive 54 + negative 11 + undeterm
   positive (B8; R23). Retry 3 = OC-2 (B7), OC-140 (U6), OC-578 (U16).
 - **Hadoop:** case files read 65 of 66 by each agent (Jingsong's orders 1–65; coverage.csv has 130 rows);
   not read 1 = Yang's 1 of 2026-11-06; files with at least one candidate: autonomous 55, guided 59.
-  **Candidates 262** (`hadoop:OC-1`–`OC-262`) = autonomous 117 + guided 145 = open 95 + true positive 2 (OC-25 → C1, OC-145 → U2, 2026-12-05) + skipped 138 + duplicate 26 + closed (covered by C1) 1. Skipped 138 = NFS gateway out of scope 44 (owner 2026-12-03) + duplicate of C1 or U2 2 (OC-27, OC-147) + the triage of 2026-12-03's proposed skips 92 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, applied 2026-12-06, owner: feature off or non-default constraint 61, corrupt input 4, too slow 13, overshoot of one capped item 2, small 9, by design 3); duplicate 26 = rows of an open holder group (that triage's §1); closed 1 = OC-126 (covered by C1). Open 95 = OC-1–187 20 distinct holders (the triage's open groups less NFS, C1 and U2) + OC-188–262 75 (not triaged yet).
+  **Candidates 262** (`hadoop:OC-1`–`OC-262`) = autonomous 117 + guided 145 = open 34 + true positive 2 (OC-25 → C1, OC-145 → U2, 2026-12-05) + skipped 176 + duplicate 49 + closed (covered by C1) 1. Skipped 176 = NFS gateway out of scope 44 (owner 2026-12-03) + duplicate of C1 or U2 2 (OC-27, OC-147) + the triage of 2026-12-03's proposed skips 92 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, applied 2026-12-06, owner: feature off or non-default constraint 61, corrupt input 4, too slow 13, overshoot of one capped item 2, small 9, by design 3) + the triage of 2026-12-06's proposed skips 38 (`runs/triage-2026-12-06.md`, OC-188–262, applied 2026-12-06, owner: feature off or non-default constraint 21, corrupt input 2, disk-only or too slow 2, overshoot of one capped item 2, small or self-limited 11); duplicate 49 = rows of an open holder group (26 from the 2026-12-03 triage's §1, 23 from the 2026-12-06 triage's §1, OC-188/189 of OC-185 among them); closed 1 = OC-126 (covered by C1). Open 34 = one row per distinct holder: OC-1–187 20 (wave 1 = the 2026-12-03 ranks 3–10) + OC-188–262 14 (ranked in the 2026-12-06 triage; 4 of them, OC-224, OC-202, OC-226, OC-225, on the JobHistory server, scope not yet ruled).
 
 #### Phase 2 — `OOM-exp` (Cassandra; Hadoop started 2026-12-03)
 
@@ -338,7 +338,7 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
 | Stage 5 — clue find | case files not yet read **0/1** (C: none; H: Yang's 1 of 2026-11-06) | **queue** (after their stage 4) | `coverage.csv` |
-| Candidate list | open **218/95** (H: 20 triaged holders of OC-1–187, of which wave 1 = ranks 3–10, + OC-188–262 75 not triaged; 2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; H OC-124–262 from 32–65; not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md` |
+| Candidate list | open **218/34** (H: one row per distinct holder after the triages of 2026-12-03 and 2026-12-06, both applied 2026-12-06: 20 of OC-1–187, of which wave 1 = ranks 3–10, + 14 of OC-188–262; 2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; C rows not yet checked for holders already in the list); picked, at phase-2 stage 1 0/– (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks); **owner**: is the JobHistory server in scope (4 Hadoop holders; triage recommends yes) | `phase1-oom-candidates.md`, `hadoop/stage5-oom-clue-find/runs/triage-2026-12-06.md` |
 
 **Phase 2 — `OOM-exp`** (Cassandra; Hadoop started 2026-12-03)
 
