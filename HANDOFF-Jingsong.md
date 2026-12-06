@@ -53,9 +53,8 @@ agents ran (with 6 at once earlier the same day). **Run at most 3 agents at once
 
 **State at 2026-12-06 (after a usage-limit stop on 2026-12-05 ≈ 18:30 EST, agents resumed):** filed since: C1, U2 (both
 true positive), orders 55, 57, 58, 61, 63 (true positive), 59 (undetermined). **In flight** (outputs in
-`~/writeup-hadoop/out/o<order>/`): order 60 stage 4 done (undetermined; owner call → TP), its stage-5 autonomous done,
-guided running → then file with `~/filing/file_h45.py`; order 62 stage 4 on `pc82` (cluster attempt after A10; lock held);
-order 64 stage 4 on `pc72` (audit; lock held). **Not started:** order 65 (`ZKRMStateStore.java:853`) stage 3–5; stage
+`~/writeup-hadoop/out/o<order>/`): order 60 filed 2026-12-06 (undetermined); order 62 stage 4 on `pc82` (cluster attempt after A10; lock held);
+order 64 stage 4 on `pc72` (audit; lock held). order 65 (`ZKRMStateStore.java:853`) stage 3 running. **Not started:** stage
 3-a/3-b for C1 and U2. If this session stops too: resume from these folders; clear `pc72`/`pc82` locks only after checking
 no process of ours runs there.
 
@@ -169,6 +168,14 @@ which the IPC layer catches, is a strong enough endpoint; plus the older calls (
   deletes earlier apps' container logs. Stage 5: 1 + 1 → `OC-245`–`OC-246` (the cap counts bytes, not files: millions of
   empty log files make `getDU`/`listFiles` and the NM REST container listing hold the whole listing in heap; an OOM in the
   monitor thread halts the NM).
+  **Order 60** `yarn.federation.amrmproxy.allocation.history.max.entry` (`pc75`, filed 2026-12-06): cluster Confirmed —
+  caps (K4: jhat queue sizes 100 / 1000 / 2002 at 100 / 1000 / 100000; AMRMProxy-off control 0); unit Not confirmed (U5: queue
+  = min(N, max) exactly, but 96.308 B per entry vs frozen band 64–96 B; stage 3 counted a `Long` as 16 B, it is 24 B) →
+  **undetermined**. **Your call:** accept the band edge as an artefact → true positive. Runbook fixes A9–A11: with
+  federation on, the AMRMProxy only intercepts apps submitted through a Router (direct RM submission silently bypasses it);
+  a Router started within 30 s of SC registration caches an empty active list for 300 s (doc/upstream candidates). Stage 5:
+  2 + 1 → `OC-247`–`OC-249` (per-sub-cluster heartbeat request queue unbounded when a UAM registration fails; relayer
+  `askTimeStamp`/`pendingCountForMetrics` never cleaned per request id — custom AMs only).
 
 - **2026-12-03 (batch of orders 46–65, started; filed as each case finishes)** — the four stale locks of 2026-11-29
   (`pc91`, `pc82`, `pc75`, `pc99`) and the leftover `pc91` JVM were cleared at the owner's request, so all five Hadoop
