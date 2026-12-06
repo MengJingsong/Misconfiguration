@@ -1,0 +1,46 @@
+victim(rm1)=exited
+rm1.exit: exit=255 1796592195635
+--- FATAL / first OOM in RM log (with 20 lines)
+270-2026-12-06 21:23:15,211 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[ApplicationMasterLauncher #0,5,main] threw an Error.  Shutting down now...
+271:java.lang.OutOfMemoryError: Java heap space
+272-	at org.apache.hadoop.security.token.Token.readFields(Token.java:311)
+273-	at org.apache.hadoop.security.Credentials.readFields(Credentials.java:430)
+274-	at org.apache.hadoop.security.Credentials.readTokenStorageStream(Credentials.java:287)
+275-	at org.apache.hadoop.yarn.server.resourcemanager.amlauncher.AMLauncher.setupTokens(AMLauncher.java:234)
+276-	at org.apache.hadoop.yarn.server.resourcemanager.amlauncher.AMLauncher.createAMContainerLaunchContext(AMLauncher.java:204)
+277-	at org.apache.hadoop.yarn.server.resourcemanager.amlauncher.AMLauncher.launch(AMLauncher.java:119)
+278-	at org.apache.hadoop.yarn.server.resourcemanager.amlauncher.AMLauncher.run(AMLauncher.java:341)
+279-	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+280-	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+281-	at java.lang.Thread.run(Thread.java:750)
+282-2026-12-06 21:23:15,212 INFO http.requests.resourcemanager: 198.22.255.83 - - [06/Dec/2026:21:23:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1377 "-" "curl/7.81.0"
+283-2026-12-06 21:23:15,216 INFO org.apache.hadoop.util.ExitUtil: Halt with status -1: HaltException
+284--1: HaltException
+285-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:400)
+286-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:390)
+287-	at org.apache.hadoop.yarn.YarnUncaughtExceptionHandler.uncaughtException(YarnUncaughtExceptionHandler.java:69)
+288-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1057)
+289-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1052)
+290-	at java.lang.Thread.dispatchUncaughtException(Thread.java:1964)
+--- markers
+268:2026-12-06 21:23:14,825 INFO org.apache.hadoop.yarn.server.resourcemanager.amlauncher.AMLauncher: Launching masterappattempt_1796592155116_0001_000001
+271:java.lang.OutOfMemoryError: Java heap space
+--- rm1.out (non-ulimit lines)
+Dec 06, 2026 9:22:33 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver as a provider class
+Dec 06, 2026 9:22:33 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices as a root resource class
+Dec 06, 2026 9:22:33 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 06, 2026 9:22:33 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 06, 2026 9:22:33 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 06, 2026 9:22:34 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 06, 2026 9:22:34 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+Halting due to Out Of Memory Error...
+rm2.exit: exit=143 1796592297704
+--- dumps
+--- dmesg oom

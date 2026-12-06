@@ -1,0 +1,52 @@
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/Credentials.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/Credentials.java
+index bbbcc952..73afc7b8 100644
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/Credentials.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/Credentials.java
+@@ -425,7 +425,7 @@ public void readFields(DataInput in) throws IOException {
+     int size = WritableUtils.readVInt(in);
+     for(int i=0; i<size; i++) {
+       Text alias = new Text();
+-      alias.readFields(in);
++      alias.readFields(in, Text.DEFAULT_MAX_LEN); // U3 I1 (diagnostic)
+       Token<? extends TokenIdentifier> t = new Token<TokenIdentifier>();
+       t.readFields(in);
+       tokenMap.put(alias, t);
+@@ -434,8 +434,8 @@ public void readFields(DataInput in) throws IOException {
+     size = WritableUtils.readVInt(in);
+     for(int i=0; i<size; i++) {
+       Text alias = new Text();
+-      alias.readFields(in);
+-      int len = WritableUtils.readVInt(in);
++      alias.readFields(in, Text.DEFAULT_MAX_LEN); // U3 I1 (diagnostic)
++      int len = WritableUtils.readVIntInRange(in, 0, Text.DEFAULT_MAX_LEN);
+       byte[] value = new byte[len];
+       in.readFully(value);
+       secretKeysMap.put(alias, value);
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/token/Token.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/token/Token.java
+index 3ea32bc4..e7fca2e5 100644
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/token/Token.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/security/token/Token.java
+@@ -306,18 +306,19 @@ public int hashCode() {
+ 
+   @Override
+   public void readFields(DataInput in) throws IOException {
+-    int len = WritableUtils.readVInt(in);
++    // U3 I1 (diagnostic): bound every claimed length by Text.DEFAULT_MAX_LEN
++    int len = WritableUtils.readVIntInRange(in, 0, Text.DEFAULT_MAX_LEN);
+     if (identifier == null || identifier.length != len) {
+       identifier = new byte[len];
+     }
+     in.readFully(identifier);
+-    len = WritableUtils.readVInt(in);
++    len = WritableUtils.readVIntInRange(in, 0, Text.DEFAULT_MAX_LEN);
+     if (password == null || password.length != len) {
+       password = new byte[len];
+     }
+     in.readFully(password);
+-    kind.readFields(in);
+-    service.readFields(in);
++    kind.readFields(in, Text.DEFAULT_MAX_LEN);
++    service.readFields(in, Text.DEFAULT_MAX_LEN);
+   }
+ 
+   @Override
