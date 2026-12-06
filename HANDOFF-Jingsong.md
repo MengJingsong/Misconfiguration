@@ -55,10 +55,20 @@ completed, stage 3–5, all filed (summary at the top of the log below).
 **Queue (not started):**
 - Hadoop stage 3 from **order 66** (band A has 135 units left before B), then stage 4 and 5 per case. The 2026-12-03 batch
   list `~/writeup-hadoop/batch-2026-12-03.tsv` ends at 65; make a new list from `queue.csv`.
-- OOM-exp Hadoop wave 1: stage-1 designs for **triage ranks 3–10** (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`;
-  case number = triage rank; C1 and U2 are the models), each followed by stage 2, then 3-a/3-b for each true positive.
-- The new candidates `OC-188`–`OC-262` are not yet checked for duplicates or holders already in the list (several overlap:
-  `OC-230`/`OC-224`, `OC-245`/`OC-246`/`OC-254`–`OC-256` (empty log files), `OC-236`–`OC-239`).
+- OOM-exp Hadoop wave 1: **stage 2 for the 8 frozen designs** (2026-12-06; `OOM-exp/hadoop/cases/_INDEX.md`, verdict
+  `stage 1`): U3 (OC-24, RM halt on a claimed token length, ≈ 3 h), U4 (OC-124, setAcl names interned, ≤ 10 h), C5 (OC-33,
+  DataNode packet buffer per trickling write, ≈ 6 h, ≥ 200 GiB free), U6 (OC-28, non-reading client's response queue,
+  ≈ 5 h), C7 (OC-151, user xattrs per file, 6–9 h), B8 (OC-183, variant map-ID keys in the NM index cache, ≈ 8 h), B9
+  (OC-141, concat-built file's located blocks, 6–7 h), B10 (OC-184, index loaded before the cap check + int counter
+  wrap, ≤ 10 h; needs a 40-core node). One case per node, ≤ 3 agents; then 3-a/3-b for each true positive. Owner calls
+  per case are in each case file's §2 and in FLOWCHART §5.2; the shared one: is a caught handler/worker OOM enough
+  (U2, U4, C5, U6, C7, B8, B9, B10).
+- Candidate list: both triages applied 2026-12-06 (owner) — **26 open rows, one per distinct holder**; the 2026-12-06
+  triage (`runs/triage-2026-12-06.md`) ranks the 14 new holders of OC-188–262 (OC-238, OC-198 first). Open owner calls:
+  JobHistory server scope (OC-224, 202, 226, 225; recommended in scope); OC-238/OC-198 as wave-1 ranks 11–12 or wave 2.
+  Possible new rows from the designs (not added): oversized `OP_SET_ACL` that cannot be replayed and long claimed user
+  names (U4), long xattr names in `SerialNumberManager.XATTR` (C7), B10's int-counter wrap; B8 noted a possible
+  cross-application map-output read via unvalidated `map=` (confidentiality, outside OOM-exp).
 
 **Tools (local node, outside the repo):** source copy `~/hadoop-3.4.2`; kit `~/writeup-hadoop/` (playbook, template,
 `out/o<order>/`, OOM-exp work in `oom/OC-<n>/`); filing `~/filing/file_h45.py ORDER CLASS "STAGE4_CELL" "INDEX_LABEL"` (set
