@@ -51,6 +51,14 @@ agents ran (with 6 at once earlier the same day). **Run at most 3 agents at once
 (PIDs checked dead first; run data kept). Restarted, at most 3 agents at once: C1 on `pc99`, U2 on `pc91`, order 55 on
 `pc72`; then 57, 58 and stage 3 for 59–65. Results are filed in the batch log as each finishes.
 
+**State at 2026-12-06 (after a usage-limit stop on 2026-12-05 ≈ 18:30 EST, agents resumed):** filed since: C1, U2 (both
+true positive), orders 55, 57, 58, 61, 63 (true positive), 59 (undetermined). **In flight** (outputs in
+`~/writeup-hadoop/out/o<order>/`): order 60 stage 4 done (undetermined; owner call → TP), its stage-5 autonomous done,
+guided running → then file with `~/filing/file_h45.py`; order 62 stage 4 on `pc82` (cluster attempt after A10; lock held);
+order 64 stage 4 on `pc72` (audit; lock held). **Not started:** order 65 (`ZKRMStateStore.java:853`) stage 3–5; stage
+3-a/3-b for C1 and U2. If this session stops too: resume from these folders; clear `pc72`/`pc82` locks only after checking
+no process of ours runs there.
+
 **1. Clean up the nodes first** (done 2026-12-05; state as found):
 
 | Node | Lock owner (stale) | Leftovers |
