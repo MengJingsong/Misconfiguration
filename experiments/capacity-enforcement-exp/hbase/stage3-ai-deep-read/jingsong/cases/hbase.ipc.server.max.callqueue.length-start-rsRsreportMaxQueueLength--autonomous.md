@@ -1,0 +1,344 @@
+# hbase.ipc.server.max.callqueue.length — verification solution  <!-- file: cases/hbase.ipc.server.max.callqueue.length-start-rsRsreportMaxQueueLength--autonomous.md -->
+
+| Field | Value |
+|---|---|
+| Entry pointer | [`MasterFifoRpcScheduler.java:79`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/MasterFifoRpcScheduler.java#L79) in `MasterFifoRpcScheduler.start()`: `new ArrayBlockingQueue<>(rsRsreportMaxQueueLength)`, the work queue of the RegionServerReport executor. This line is a capacity bound, not an `if`. The admission `if` that goes with it is [`FifoRpcScheduler.java:103`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/FifoRpcScheduler.java#L103) in `executeRpcCall` (inherited), `if (maxQueueLength > 0 && queued >= maxQueueLength)`. Name parts: function = `start` (the method enclosing the given line), operand = `rsRsreportMaxQueueLength`. |
+| Pinned source | `rel/2.6.7` |
+| Session / date | autonomous agent, 2026-12-07 |
+| Estimate | `positive`. When the master uses `MasterFifoRpcSchedulerFactory`, the key caps how many RegionServerReport calls the master can hold queued. It does this through the queue capacity at line 79, or through the count check at `FifoRpcScheduler.java:103`, whichever binds first. Each queued call pins its whole request frame until it runs, so the queue's retained heap is about (cap × request size), and it stops growing at the cap. The cap counts calls, not bytes; bytes are capped separately by `hbase.ipc.server.max.callqueue.size`. |
+| Ground | — |
+
+## A. Constraint trace
+
+**A1. The constraint.**
+- Name: `hbase.ipc.server.max.callqueue.length` (configuration key).
+- Declared as `RpcScheduler.IPC_SERVER_MAX_CALLQUEUE_LENGTH` at [`RpcScheduler.java:32-33`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcScheduler.java#L32-L33). It has **no entry** in `hbase-common/src/main/resources/hbase-default.xml`; grep for `max.callqueue` finds 0 matches. So the Java fallback always applies when the key is unset.
+- Unit: number of calls (a count).
+- Read at `MasterFifoRpcScheduler.java:62-63` into `rsRsreportMaxQueueLength`, the RSReport queue capacity. The fallback is `rsReportHandlerCount * RpcServer.DEFAULT_MAX_CALLQUEUE_LENGTH_PER_HANDLER`, with `DEFAULT_MAX_CALLQUEUE_LENGTH_PER_HANDLER = 10` at `RpcServer.java:114`.
+- The same key is also read at `FifoRpcScheduler.java:49-50` into `maxQueueLength`, with fallback `callHandlerCount * 10`. That field is the general queue's capacity (`MasterFifoRpcScheduler.java:74`) **and** the limit used by the admission check for *both* executors (`FifoRpcScheduler.java:103`).
+- Other sources that set the default: handler counts from `MasterFifoRpcSchedulerFactory.java:37-42`:
+  - total = `hbase.regionserver.handler.count`, default 30 (`HConstants.java:1153-1154`; `hbase-default.xml:199-200`, same value);
+  - `rsReportHandlerCount = max(1, hbase.master.server.report.handler.count (default total/2))`;
+  - `callHandlerCount = max(1, total − rsReportHandlerCount)`.
+  - Defaults: 15/15, so both fallbacks are 150.
+- Where it is set: `hbase-site.xml` of the HMaster. Read once, in the scheduler constructor, into `final` fields. `FifoRpcScheduler` is not a `ConfigurationObserver` (`RpcServer.java:321-325` only forwards to schedulers that are one), so `update_config` has no effect. **A master restart is needed.**
+- Reader: HMaster only. And only when `hbase.master.rpc.scheduler.factory.class` (`RSRpcServices.java:302-303`, read at `MasterRpcServices.java:429-436`) is `org.apache.hadoop.hbase.regionserver.MasterFifoRpcSchedulerFactory`. The master's default is `SimpleRpcSchedulerFactory`, where the same key feeds `RpcExecutor` instead; that is out of scope here.
+
+**A2. What it caps.**
+- The number of RegionServerReport RPC calls that the HMaster holds admitted but not finished.
+- Each one is a `CallRunner` → `ServerCall` holding:
+  - the request frame `ByteBuf` (released only at `call.cleanup()`; `NettyServerRpcConnection.java:86`, `CallRunner.java:154`);
+  - the parsed `RegionServerReportRequest`. Its bytes and strings alias the frame, because `ServerRpcConnection.java:412` enables aliasing.
+- Resource: HMaster heap, or netty direct memory with the default pooled allocator (`NettyRpcServer.java:290-316`). It is heap when `hbase.netty.rpcserver.allocator=heap`.
+- Quantities compared:
+  - at line 79: `ArrayBlockingQueue.count` (waiting tasks) against capacity `rsRsreportMaxQueueLength`;
+  - at `FifoRpcScheduler.java:103`: `rsReportQueueSize`, an AtomicInteger of admitted-not-finished RSReport tasks (waiting + running + caller-run), against `maxQueueLength`.
+
+**A3. Mechanism.**
+1. Netty event-loop thread: `NettyRpcServerRequestDecoder.channelRead0` → `NettyServerRpcConnection.process` → `ServerRpcConnection.processRequest`.
+   - The byte check at `ServerRpcConnection.java:581-591` (`hbase.ipc.server.max.callqueue.size`, default 1 GiB, `RpcServer.java:152-153, 285-286`) runs first.
+   - The param is parsed, a `ServerCall` is created, and `new CallRunner(...)` adds `call.getSize()` to `callQueueSizeInBytes` (`CallRunner.java:63-71`).
+   - Then `scheduler.dispatch(...)` is called (`ServerRpcConnection.java:656`).
+2. `MasterFifoRpcScheduler.dispatch` (`MasterFifoRpcScheduler.java:92-99`): if the method name equals `"RegionServerReport"`, it calls `executeRpcCall(rsReportExecutor, rsReportQueueSize, task)`.
+3. `FifoRpcScheduler.executeRpcCall` (`FifoRpcScheduler.java:99-118`): `queued = queueSize.getAndIncrement()`. **The if statement:** [`FifoRpcScheduler.java:103`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/FifoRpcScheduler.java#L103).
+   - If `queued >= maxQueueLength`: the counter is decremented and `false` is returned. The caller subtracts the bytes, sets `CallQueueTooBigException` "too many items queued ?" and sends it (`ServerRpcConnection.java:659-666`). The frame is released when the response is sent. Nothing is retained.
+   - Else: `executor.execute(wrapper)`. The wrapper decrements the counter after `task.run()` (`:108-115`).
+   - Note: `maxQueueLength` is the **general** queue's value. `rsRsreportMaxQueueLength` is never used in this check.
+4. `ThreadPoolExecutor.execute` on `rsReportExecutor`, built at [`MasterFifoRpcScheduler.java:78-82`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/MasterFifoRpcScheduler.java#L78-L82): core = max = `rsReportHandlerCount`, with [`ArrayBlockingQueue<>(rsRsreportMaxQueueLength)`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/MasterFifoRpcScheduler.java#L79) and `CallerRunsPolicy`.
+   - While pool size < core, a new handler thread starts and runs the task.
+   - Otherwise the task is offered to the queue.
+   - If the queue is full (count == `rsRsreportMaxQueueLength`), `CallerRunsPolicy` runs the task **inline on the netty event-loop thread**. The call is not dropped and not retained; it is executed synchronously. Its wrapper then decrements the counter. That event loop stops reading sockets meanwhile, which is back-pressure through TCP, not heap.
+5. So the number of RSReport calls retained in the master is at most `min(maxQueueLength, H_rs + rsRsreportMaxQueueLength)` (+ ≤1 per event-loop thread running inline):
+   - **Key set to L:** both limits are L. The check at :103 binds at L admitted. The queue (capacity L) never overflows, so retained = L.
+   - **Key unset, H_rs = H_call (default 15/15):** both limits are 150. Same as above with L = 150.
+   - **Key unset, H_rs < H_call:** line 79 binds. Retained = H_rs + 10·H_rs. Overflow runs inline and is never rejected, because the counter sticks at H_rs+10·H_rs < 10·H_call.
+   - **Key unset, H_rs > H_call:** :103 binds at 10·H_call, below the RSReport queue's own capacity.
+6. Bypasses and overshoot:
+   - The count cap is not a byte cap. Per-call size is bounded only by `hbase.ipc.max.request.size` (default 256 MB), and the total by `hbase.ipc.server.max.callqueue.size` (1 GiB, over all queues).
+   - A queued call whose client has timed out stays queued until a handler picks it up. A deadline check exists only at run (`CallRunner.java:98-104`).
+   - Before dispatch, every frame is already fully read into memory (comment at `ServerRpcConnection.java:579-580`).
+   - In the real cluster, an RS sends one blocking report at a time (`HRegionServer.tryRegionServerReport`), so normally retained ≤ number of RSs plus timed-out leftovers.
+
+**A4. Other consumers.**
+- The general executor of the same scheduler (all other master RPCs, same key).
+- Netty cumulation buffers in `NettyRpcFrameDecoder` (`readRetainedSlice` at `NettyRpcFrameDecoder.java:103`, which can pin a cumulation buffer shared by several frames).
+- Response buffers.
+- `ServerManager` state of real RSs (`onlineServers` `ServerMetrics`).
+- All other master heap: procedures, meta cache, the `AssignmentManager`.
+- None of these is controlled by this key.
+
+**A5. Evidence beyond the source.**
+- HBASE-20965 introduced `MasterFifoRpcScheduler` (separate RSReport handlers); HBASE-21019 is a follow-up (job stealing): https://issues.apache.org/jira/browse/HBASE-21019 (found via web search; the search summary named HBASE-20965 as the origin).
+- Javadoc: https://hbase.apache.org/devapidocs/org/apache/hadoop/hbase/ipc/MasterFifoRpcScheduler.html.
+- Existing test `hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestMasterFifoRpcScheduler.java:81-121`. It uses `(conf, 2, 1)`, i.e. `maxQueueLength=20` and RSReport queue capacity 10, and only checks the bookkeeping identity, not the cap.
+- Note: the class javadoc (`MasterFifoRpcScheduler.java:37-38`) tells users to set the factory key to the *scheduler* class. `RSRpcServices.java:1262` calls `asSubclass(RpcSchedulerFactory.class)`, so that value fails at master start. Use `org.apache.hadoop.hbase.regionserver.MasterFifoRpcSchedulerFactory`, as the test does (`TestMasterFifoRpcScheduler.java:61-62`).
+
+## B. Verification solution
+
+**B1. Claim under test.**
+- With `MasterFifoRpcSchedulerFactory`, the number of RegionServerReport calls the HMaster holds queued (and their payload heap) rises with offered load only up to `min(maxQueueLength, H_rs + rsRsreportMaxQueueLength)`, then stays flat. Both limits come from `hbase.ipc.server.max.callqueue.length` when it is set (equal to L), and from 10 × handler counts when it is unset.
+- Beyond the cap, calls are rejected with `CallQueueTooBigException` (the :103 limit binds) or run inline (the line-79 limit binds).
+- The claim is wrong if:
+  - the retained count or heap keeps growing with offered calls past that value; or
+  - it is fixed at a value that does not follow L.
+
+### B2. Unit tier
+
+**B2a. Environment and build.**
+- JDK 8, Maven ≥ 3.5, on a local copy of the tag (`rsync -a ~/hbase-2.6.7/ /local/o47-src/`; never build in the shared tree).
+- Build: `cd /local/o47-src && mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0`.
+- New test file `hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestMasterFifoRsReportQueueCap.java`:
+  - package `org.apache.hadoop.hbase.ipc`, so it can use the package-private `CallRunner(RpcServerInterface, RpcCall)` constructor and the protected `RpcServer.getStatus()`;
+  - JUnit 5, `@Tag(RPCTests.TAG) @Tag(SmallTests.TAG)`, the same as `TestFifoRpcScheduler`.
+- Run: `mvn -pl hbase-server test -Dtest=TestMasterFifoRsReportQueueCap -Dhadoop.profile=3.0`.
+- JVM: surefire's default `-Xms1000m -Xmx2200m` (root `pom.xml:728-729, 739-743`) is enough; the largest case retains 100 MiB.
+
+**B2b. Knobs.**
+- Constructor arguments `(conf, callHandlerCount, rsReportHandlerCount)` and `conf.setInt("hbase.ipc.server.max.callqueue.length", L)` on a fresh `HBaseConfiguration.create()` per case.
+- Cases (N = 100 dispatched RSReport tasks each):
+
+| Case | key | H_call | H_rs | maxQueueLength | rsRsreportMaxQueueLength | Purpose |
+|---|---|---|---|---|---|---|
+| U0 | unset | 3 | 1 | 30 | 10 | line-79 operand binds (overflow inline) |
+| U1 | 20 | 3 | 1 | 20 | 20 | key binds via :103 |
+| U2 | 50 | 3 | 1 | 50 | 50 | slope |
+| U3 | 80 | 3 | 1 | 80 | 80 | slope |
+| U4 | 200 | 3 | 1 | 200 | 200 | control: cap above load, all N retained |
+| U5 | unset | 1 | 3 | 10 | 30 | :103 binds with the general limit, not the RSReport operand |
+
+**B2c. Workload.**
+- `PayloadTask extends CallRunner`, built with `super(null, null)`. A null server skips `addCallSize`.
+- Fields: `byte[] payload = new byte[1 << 20]` (1 MiB, filled with `Arrays.fill` so it is not lazily zeroed), a shared `CountDownLatch gate`, and a shared `AtomicInteger inlineRuns`.
+- `run()`:
+  - if the current thread name starts with `MasterFifoRpcScheduler.RSReport.handler-pool`, it calls `gate.await()` (handler stalled);
+  - else it does `inlineRuns.incrementAndGet()` and returns (caller-run).
+- Scheduler subclass `TestSched extends MasterFifoRpcScheduler` overrides `getCallMethod` to return `"RegionServerReport"`, the same technique as `TestMasterFifoRpcScheduler.java:143-161`.
+- Loop i = 1..N:
+  1. create the task;
+  2. register a `WeakReference` to its payload in a list;
+  3. `boolean ok = sched.dispatch(task)`; count `accepted` and `rejected`;
+  4. drop the task reference.
+- Arithmetic: N = 100 ≥ every cap except U4 (200), so every case except U4 passes its cap; U4 retains all 100 (100 MiB).
+
+**B2d. Observables and instruments.**
+- `dispatch` return values: accepted and rejected counts.
+- `rsReportQueueSize`: private, read by reflection (`MasterFifoRpcScheduler.class.getDeclaredField("rsReportQueueSize")`). This is the :103 operand.
+- `rsReportExecutor.getQueue().size()` by reflection. This is the line-79 occupancy.
+- `inlineRuns`.
+- **Retained payload count:** run `System.gc()` three times with 200 ms sleeps, then count the `WeakReference`s not cleared.
+- **Retained heap:** `MemoryMXBean.getHeapMemoryUsage().getUsed()` after the same GC, minus a baseline taken the same way before the loop.
+- Log one line per case: `case, accepted, rejected, counter, abqSize, inlineRuns, retainedPayloads, heapDeltaMiB`.
+- Cannot observe directly: anything from the real RPC server (frames, netty); that is covered in B3.
+
+**B2e. Procedure.** For each case, in its own `@Test`:
+1. Create a conf and set the key if needed; `sched = new TestSched(conf, Hc, Hr)`; `sched.start()`.
+2. Baseline GC and heap.
+3. Dispatch the loop; then sleep 500 ms.
+4. GC; read all observables; log.
+5. `gate.countDown()`; wait until `rsReportQueueSize` is 0 (poll up to 10 s); GC; record `retainedAfterRelease` (expect 0).
+6. `sched.stop()`.
+- Assert the predictions in B2f, so the test fails loudly on a mismatch, and also print them.
+
+**B2f. Predictions.** "retained" = handler-held + queued.
+
+| Case | accepted | rejected | counter | abqSize | inlineRuns | retained payloads | heap Δ |
+|---|---|---|---|---|---|---|---|
+| U0 | 100 | 0 | 11 | 10 | 89 | 11 | ≈ 11 MiB (±3) |
+| U1 | 20 | 80 | 20 | 19 | 0 | 20 | ≈ 20 MiB |
+| U2 | 50 | 50 | 50 | 49 | 0 | 50 | ≈ 50 MiB |
+| U3 | 80 | 20 | 80 | 79 | 0 | 80 | ≈ 80 MiB |
+| U4 | 100 | 0 | 100 | 99 | 0 | 100 | ≈ 100 MiB |
+| U5 | 10 | 90 | 10 | 7 | 0 | 10 | ≈ 10 MiB |
+
+- U5: three handler threads hold three tasks.
+- Across U1–U3, retained = L exactly (slope 1 call / unit of L, about 1 MiB per unit of heap).
+- After release, retained = 0 in every case.
+
+**B2g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| U1–U3 retained = L, rejected = N − L, heap Δ ≈ L MiB | claim confirmed: the key caps retained RSReport calls and their heap |
+| U0 retained 11 with 89 inline, 0 rejected | line-79 capacity (`rsRsreportMaxQueueLength`) is the binding cap when the key is unset and H_rs < H_call; overflow is executed, not held |
+| U5 retained 10 (not 33) | the reject check uses the general `maxQueueLength` for the RSReport executor; the RSReport operand is not what binds |
+| Retained > cap in any case (e.g. U1 retained 100) | claim wrong: no cap on retention |
+| U1–U3 retained equal to each other regardless of L | the key does not set the cap (claim wrong) |
+| U4 retained < 100 | some other limit binds; instrument or setup problem; not confirmed |
+| Heap Δ ≪ retained × 1 MiB while weak-ref count matches | heap instrument broken (GC not run); use the weak-ref count |
+
+**B2h. Controls.**
+- U4: the same workload with the cap above the load, so the instrument can see 100 retained payloads.
+- `retainedAfterRelease = 0` shows retention was the queue's, not a leak in the test.
+- Thread-name check in `run()` separates handler runs from caller-runs.
+- Fresh scheduler per case.
+- The baseline taken after GC removes the test's own allocations.
+
+### B3. Cluster tier
+
+**B3a. Environment and build.**
+- One Linux host, ≥ 6 GB free RAM, ≥ 10 GB free local disk. JDK 8 to build and run.
+- Build in the local copy:
+  1. `mvn clean install -DskipTests -Dhadoop.profile=3.0`
+  2. `mvn package assembly:single -DskipTests -Dhadoop.profile=3.0`
+  3. Unpack `hbase-assembly/target/hbase-2.6.7-bin.tar.gz` to `$RUN/hbase` (`RUN=/local/o47-run` on local disk).
+- Pseudo-distributed on the local filesystem: HMaster, one HRegionServer, and HBase-managed ZooKeeper, as separate JVMs.
+- `conf/hbase-env.sh`:
+  ```
+  export HBASE_MANAGES_ZK=true
+  export HBASE_LOG_DIR=$RUN/logs
+  export HBASE_PID_DIR=$RUN/pids
+  export HBASE_MASTER_OPTS="-Xms2g -Xmx2g -XX:+UseG1GC -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005"
+  export HBASE_REGIONSERVER_OPTS="-Xms1g -Xmx1g"
+  ```
+- `conf/hbase-site.xml` (all cases):
+  - `hbase.cluster.distributed=true`
+  - `hbase.rootdir=file://$RUN/root`
+  - `hbase.wal.dir=file://$RUN/wal`
+  - `hbase.tmp.dir=$RUN/tmp`
+  - `hbase.zookeeper.property.dataDir=$RUN/zk`
+  - `hbase.unsafe.stream.capability.enforce=false`
+  - `hbase.master.rpc.scheduler.factory.class=org.apache.hadoop.hbase.regionserver.MasterFifoRpcSchedulerFactory`
+  - `hbase.regionserver.handler.count=4`
+  - `hbase.master.server.report.handler.count=1` (so H_rs=1, H_call=3)
+  - `hbase.netty.rpcserver.allocator=heap` (request frames on heap, so heap measures them)
+  - `hbase.regionserver.msginterval=600000`: the real RS reports about once per 10 min, so it contributes ≤ 1 call to the queue during a window.
+  - plus the per-case key in B3b.
+- Flood client `RsReportFlood.java`:
+  - Compile with `javac -cp "$($RUN/hbase/bin/hbase classpath)" -d $RUN/client RsReportFlood.java`.
+  - Run with `HBASE_CLASSPATH=$RUN/client $RUN/hbase/bin/hbase RsReportFlood <N> <S> <timeoutMs>`.
+  - Logic:
+    - `ConnectionFactory.createConnection(conf)`; `admin.getClusterMetrics()` gives the master `ServerName`, the clusterId, and the one live RS `ServerName`.
+    - Build one shared `RegionServerReportRequest`:
+      - `server` = the RS's host and port with **startCode 1**. `ServerManager.checkAndRecordNewServer` (`ServerManager.java:363-371`) then rejects it with `YouAreDeadException` (`:310-314`), with no master state change.
+      - `load` = `ServerLoad` with one `Coprocessor{name = S × 'x'}`.
+    - `RpcClientFactory.createClient(conf, clusterId).createBlockingRpcChannel(master, User.getCurrent(), timeoutMs)`, then `RegionServerStatusProtos.RegionServerStatusService.newBlockingStub(ch)`.
+    - N threads each call `stub.regionServerReport(new HBaseRpcControllerImpl(), req)` once.
+    - Classify each outcome by the exception text: `CallQueueTooBigException` → rejected; `YouAreDeadException` → answered; anything else → other. Calls still blocked count as pending.
+    - Print `t, rejected, answered, other, pending` every second.
+
+**B3b. Knobs.** Set in `hbase-site.xml`; a master restart is needed for every change (`bin/stop-hbase.sh && bin/start-hbase.sh`).
+
+| Case | `hbase.ipc.server.max.callqueue.length` | other | maxQueueLength | rsRsreportMaxQueueLength |
+|---|---|---|---|---|
+| C0 | unset | — | 30 | 10 |
+| C1 | 20 | — | 20 | 20 |
+| C2 | 80 | — | 80 | 80 |
+| C3 | 160 | — | 160 | 160 |
+| P1 | 1000 | — | 1000 | 1000 |
+| P2 | 1000 | `hbase.ipc.server.max.callqueue.size=67108864` | 1000 | 1000 |
+
+- C1–C3 give the slope.
+- C0 shows the line-79 operand binding.
+- P1 is the positive control: the cap is above the load, so heap moves to N·S.
+- P2 is a known byte cap binding.
+
+**B3c. Workload.**
+- N = 300 concurrent RegionServerReport calls, S = 1,048,576 bytes each (frame ≈ 1 MiB + < 200 B).
+- Arithmetic: 300 > 160, so every case except P1 reaches its cap. P1 holds 300 MiB, under the 1 GiB byte cap and the 2 GiB heap. P2's byte cap of 64 MiB is reached at ≈ 63 calls.
+- The handler is stalled by JDWP-suspending the single `MasterFifoRpcScheduler.RSReport.handler-pool-0` thread while it is idle (parked in `ArrayBlockingQueue.take`, holding no lock).
+- Client timeout: 300,000 ms. Each window lasts < 3 min.
+
+**B3d. Observables and instruments.**
+- Master JMX: `curl -s 'http://localhost:16010/jmx?qry=Hadoop:service=HBase,name=Master,sub=IPC'`
+  - `numCallsInGeneralQueue` = general queue + RSReport queue (`MasterFifoRpcScheduler.java:102-104`);
+  - `queueSize` = `callQueueSizeInBytes`;
+  - `exceptions.callQueueTooBig`.
+- Master live heap: `jcmd $MPID GC.class_histogram | tail -1`. This forces a full GC; the total is live bytes. Also read the `[B` row.
+- `jstat -gc $MPID 1000` for context.
+- Client counters.
+- Sampling: three samples 5 s apart at each phase; use the median.
+- Master log line `Using MasterFifoRpcScheduler ... maxQueueLength=..., rsReportMaxQueueLength=...` (`MasterFifoRpcScheduler.java:68-72`) confirms the operands.
+- Cannot observe directly: per-call retained bytes. They are inferred as Δheap / retained count.
+
+**B3e. Procedure.** Per case:
+1. Check that ports 2181, 16000, 16010, 16020, 16030 and 5005 are free (`ss -ltn`). Write the configuration; `rm -rf $RUN/{root,wal,tmp,zk}`; `bin/start-hbase.sh`.
+2. Wait for the master to be initialized: `echo status | bin/hbase shell -n` shows 1 live server.
+3. Get the PID: `MPID=$(jps | awk '/HMaster/{print $1}')`. Grep the master log for the "Using MasterFifoRpcScheduler" line and record both operands.
+4. `jstack $MPID | grep -A3 RSReport.handler-pool-0` must show WAITING in `ArrayBlockingQueue.take`.
+   - If the thread is absent, run `RsReportFlood 1 1024 60000` once to create it (expect 1 answered).
+5. In a separate terminal: `jdb -connect com.sun.jdi.SocketAttach:hostname=127.0.0.1,port=5005`, then `threads`, then `suspend <id of RSReport.handler-pool-0>`. Keep jdb attached; detaching resumes threads.
+6. Baseline: JMX and `GC.class_histogram`, ×3.
+7. Start `RsReportFlood 300 1048576 300000` in the background. Wait until `pending` is unchanged for 10 s.
+8. Loaded sample: JMX, histogram ×3, and the client counters.
+9. In jdb: `resume <id>`. Wait for the client to finish (pending = 0); then the after-sample ×3.
+10. `bin/stop-hbase.sh`. Check that `jps` shows no HMaster, HRegionServer or HQuorumPeer. Quit jdb.
+
+**B3f. Predictions.** Each value allows +1 for a possible real-RS report.
+
+| Case | queued (`numCallsInGeneralQueue`) | rejected | answered while stalled | `queueSize` | Δ live heap (loaded − baseline) |
+|---|---|---|---|---|---|
+| C0 | 10 | 0 | 290 | ≈ 10 MiB | 10–25 MiB |
+| C1 | 20 | 280 | 0 | ≈ 20 MiB | 20–45 MiB |
+| C2 | 80 | 220 | 0 | ≈ 80 MiB | 80–180 MiB |
+| C3 | 160 | 140 | 0 | ≈ 160 MiB | 160–360 MiB |
+| P1 | 300 | 0 | 0 | ≈ 300 MiB | 300–660 MiB |
+| P2 | ≈ 63 | ≈ 237 (message "…max.callqueue.size too small?") | 0 | ≤ 64 MiB | 63–140 MiB |
+
+- The Δ range is 1–2.2 × S per call, because of netty cumulation slices.
+- Across C1–C3 the queued count equals L, and Δheap is linear in L with the same per-call slope as P1.
+- After resume, every remaining call is answered (`YouAreDeadException`), queued = 0, `queueSize` ≈ 0, and heap returns to the baseline within ±15 MiB.
+
+**B3g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| C1–C3 queued = L, rejected = 300 − L, Δheap ∝ L, P1 = 300 | confirmed: the key caps retained RSReport calls and their heap |
+| C0 queued 10, 290 answered inline, 0 rejected | the line-79 capacity binds at defaults with uneven handler split; overflow is run on the event loop, not held |
+| Queued or Δheap in C1–C3 ≈ the P1 value (300) | claim wrong: the key does not cap retention |
+| Queued the same for C1, C2 and C3 | claim wrong: the cap does not follow L |
+| P1 queued < 300 or Δheap flat | positive control failed (stall not effective, client not concurrent); not confirmed |
+| Answered > 0 in C1–C3 while stalled | handler not actually suspended; repeat |
+| P2 not ≈ 63 | byte instrument doubtful; recheck `queueSize` |
+
+**B3h. Controls.**
+- P1 (no binding count cap) shows the same workload does move heap.
+- P2 shows another, known cap binding with the same instrument.
+- The after-resume sample shows the heap was held by the queue.
+- The spoofed ServerName prevents master state changes (rejected in `ServerManager.regionServerReport`, `ServerManager.java:296-315`).
+- `msginterval` keeps the real RS out of the window.
+- The heap allocator keeps frames out of direct memory, where they would be invisible to the histogram.
+- The log line confirms which operand values were in effect.
+
+**B4. Risks and cleanup.**
+- Unit tier: build only in the local copy. The test stops its scheduler; its handler threads are daemon threads.
+- Cluster tier: all data and logs go under `$RUN` on local disk (< 1 GB used).
+- The master heap is 2 GiB and the RS heap 1 GiB.
+- The JDWP port is bound to 127.0.0.1 only. Never leave a thread suspended: always `resume` before quitting jdb. If jdb dies, the JVM resumes the threads on disconnect.
+- Stop with `bin/stop-hbase.sh`. If any process remains, `bin/hbase-daemon.sh stop master|regionserver|zookeeper`, then check `jps`.
+- Kill any leftover `RsReportFlood` JVM.
+- `rm -rf $RUN` when done.
+- Do not use the class name from the javadoc as the factory value; the master would fail to start (A5).
+
+## C. Sources read
+
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/MasterFifoRpcScheduler.java
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/FifoRpcScheduler.java
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcScheduler.java (lines 30-40)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java (105-160, 275-295, 321-325, 645-660, 857-867)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/ServerRpcConnection.java (405-415, 520-680)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java (55-240)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyServerRpcConnection.java (78-110)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcServer.java (grep: allocator)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java (grep)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServerFactory.java (grep)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MasterFifoRpcSchedulerFactory.java
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/FifoRpcSchedulerFactory.java
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java (290-330, 1258-1268)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/master/MasterRpcServices.java (415-451, 557-585)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/master/ServerManager.java (287-318, 363-390, 444-464)
+- hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestMasterFifoRpcScheduler.java
+- hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestFifoRpcScheduler.java (imports, tags)
+- hbase-common/src/main/java/org/apache/hadoop/hbase/HConstants.java (grep)
+- hbase-common/src/main/resources/hbase-default.xml (grep: handler.count, callqueue, msginterval)
+- hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java (grep)
+- hbase-hadoop-compat/src/main/java/org/apache/hadoop/hbase/ipc/MetricsHBaseServerSource.java (grep)
+- hbase-hadoop-compat/src/main/java/org/apache/hadoop/hbase/metrics/ExceptionTrackingSource.java (grep)
+- hbase-protocol-shaded/src/main/protobuf/RegionServerStatus.proto, ClusterStatus.proto, HBase.proto (grep)
+- hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/{RpcClientFactory,RpcClient,HBaseRpcControllerImpl}.java, ClusterMetrics.java, client/Connection.java (grep)
+- conf/hbase-env.sh (grep); pom.xml (grep: surefire)
+- https://issues.apache.org/jira/browse/HBASE-21019 (via web search summary)
+- https://hbase.apache.org/devapidocs/org/apache/hadoop/hbase/ipc/MasterFifoRpcScheduler.html (via web search summary)
+
+## D. Stage-4 feedback
+
+none yet
