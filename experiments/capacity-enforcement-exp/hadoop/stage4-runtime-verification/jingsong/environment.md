@@ -2,8 +2,9 @@
 
 Set up 2026-11-06 on three nodes Jingsong named for this work (`pc41`, `pc39`, `pc29`), following
 Yang's [`../yang/environment.md`](../yang/environment.md) (same build, different paths and nodes).
-**Current nodes (2026-11-24):** `pc91`, `pc82`, `pc72`, `pc75`, `pc99`, each set up with [`setup-node.sh`](setup-node.sh);
-the 2026-11-06 nodes are gone (see "Nodes").
+**Current nodes (2026-12-06):** `pc91`, `pc82`, `pc72`, `pc75`, `pc99` (built, 2026-11-24) and `pc63` (session node),
+`pc85`, `pc89` (added 2026-12-06, **not built yet**: no JDK, no `/mydata/jingsong-s4`; run [`setup-node.sh`](setup-node.sh)
+before using them for Hadoop); the 2026-11-06 nodes are gone (see "Nodes").
 Safety rules: [`../../../stage4-runtime-verification/README.md`](../../../stage4-runtime-verification/README.md#running-safely-on-shared-infrastructure)
 (read "Cassandra" there as "Hadoop"). Scripts here: [`setup-node.sh`](setup-node.sh) (§1–3 on one node) and
 [`copy-source.sh`](copy-source.sh) (same as Yang's).
@@ -33,9 +34,20 @@ up on 2026-11-24 with `setup-node.sh` (JDK 8 + Maven installed, source copied, f
 
 Free space as checked after the 2026-11-24 runs (run folders included).
 
+**Added 2026-12-06** — CloudLab experiment `jason92-330682`, 125 GiB RAM each, reached with `ssh pcNN` (checked 2026-12-06):
+
+| Node | Experiment name | Cores | Local disk for runs | Built |
+|---|---|---|---|---|
+| `pc63` | `node0` (the session node; `/mydata` root-owned) | 40 | `/mydata` (753 GB, empty) | no (no JDK/Maven) |
+| `pc85` | `node1` | 32 | `/mydata` (753 GB, ~715 GB free) | no (no JDK/Maven) |
+| `pc89` | `node2` | 32 | `/mydata` (753 GB, ~715 GB free) | no (no JDK/Maven) |
+
+The session node changed from `node0.jason92-327358` to `pc63` (`node0.jason92-330682`); the tools the handoff keeps outside
+the repo on the old session node (`~/hadoop-3.4.2`, `~/writeup-hadoop/`, `~/filing/`, `~/jira-s3/`) are not on `pc63`.
+
 - **The 2026-11-06 nodes `pc41`, `pc39`, `pc29` (experiment `jason92-323989`) are gone**, with their run folders. They
   had built in 25:29, 30:21 and 30:31 min. `pc41` was shared with Yang; none of the current nodes is.
-- The session node (`node0.jason92-327358`, not in the table) reaches all five with `ssh pcNN`. SSH to `localhost` on a
+- The session node (`node0.jason92-327358` until 2026-12-06, now `pc63`) reaches all of them with `ssh pcNN`. SSH to `localhost` on a
   node does **not** work: start daemons with `hdfs --daemon start …` / `yarn --daemon start …`, not
   `start-dfs.sh`/`start-yarn.sh`.
 - `/proj/misconfiguration-PG0` (NFS) is mounted on the nodes: the repository and its scripts are reachable from each.
