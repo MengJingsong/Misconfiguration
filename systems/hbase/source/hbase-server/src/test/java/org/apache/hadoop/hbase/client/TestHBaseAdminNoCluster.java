@@ -1,0 +1,309 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.hadoop.hbase.client;
+
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.atLeast;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import com.google.protobuf.ServiceException;
+import java.io.IOException;
+import java.util.ArrayList;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.hbase.HBaseConfiguration;
+import org.apache.hadoop.hbase.HBaseTestingUtility;
+import org.apache.hadoop.hbase.HConstants;
+import org.apache.hadoop.hbase.HTableDescriptor;
+import org.apache.hadoop.hbase.MasterNotRunningException;
+import org.apache.hadoop.hbase.PleaseHoldException;
+import org.apache.hadoop.hbase.TableNameTestExtension;
+import org.apache.hadoop.hbase.ZooKeeperConnectionException;
+import org.apache.hadoop.hbase.ipc.HBaseRpcController;
+import org.apache.hadoop.hbase.ipc.RpcControllerFactory;
+import org.apache.hadoop.hbase.testclassification.ClientTests;
+import org.apache.hadoop.hbase.testclassification.SmallTests;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.mockito.Mockito;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+@Tag(SmallTests.TAG)
+@Tag(ClientTests.TAG)
+public class TestHBaseAdminNoCluster {
+
+  private static final Logger LOG = LoggerFactory.getLogger(TestHBaseAdminNoCluster.class);
+
+  @RegisterExtension
+  private final TableNameTestExtension tableNameExt = new TableNameTestExtension();
+
+  /**
+   * Verify that PleaseHoldException gets retried. HBASE-8764
+   */
+  // TODO: Clean up, with Procedure V2 and nonce to prevent the same procedure to call mulitple
+  // time, this test is invalid anymore. Just keep the test around for some time before
+  // fully removing it.
+  @Disabled
+  @Test
+  public void testMasterMonitorCallableRetries()
+    throws MasterNotRunningException, ZooKeeperConnectionException, IOException,
+    org.apache.hbase.thirdparty.com.google.protobuf.ServiceException {
+    Configuration configuration = HBaseConfiguration.create();
+    // Set the pause and retry count way down.
+    configuration.setLong(HConstants.HBASE_CLIENT_PAUSE, 1);
+    final int count = 10;
+    configuration.setInt(HConstants.HBASE_CLIENT_RETRIES_NUMBER, count);
+    // Get mocked connection. Getting the connection will register it so when HBaseAdmin is
+    // constructed with same configuration, it will find this mocked connection.
+    ClusterConnection connection = HConnectionTestingUtility.getMockedConnection(configuration);
+    // Mock so we get back the master interface. Make it so when createTable is called, we throw
+    // the PleaseHoldException.
+    MasterKeepAliveConnection masterAdmin = mock(MasterKeepAliveConnection.class);
+    when(masterAdmin.createTable(any(), any()))
+      .thenThrow(new ServiceException("Test fail").initCause(new PleaseHoldException("test")));
+    when(connection.getMaster()).thenReturn(masterAdmin);
+    Admin admin = new HBaseAdmin(connection);
+    try {
+      HTableDescriptor htd = new HTableDescriptor(tableNameExt.getTableName());
+      // Pass any old htable descriptor; not important
+      try {
+        admin.createTable(htd, HBaseTestingUtility.KEYS_FOR_HBA_CREATE_TABLE);
+        fail();
+      } catch (RetriesExhaustedException e) {
+        LOG.info("Expected fail", e);
+      }
+      // Assert we were called 'count' times.
+      verify(masterAdmin, atLeast(count)).createTable(any(), any());
+    } finally {
+      admin.close();
+      if (connection != null) connection.close();
+    }
+  }
+
+  @Test
+  public void testMasterOperationsRetries() throws Exception {
+    // Admin.listTables()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.listTables();
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).getTableDescriptors(any(), any());
+      }
+    });
+
+    // Admin.listTableNames()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.listTableNames();
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).getTableNames(any(), any());
+      }
+    });
+
+    // Admin.getTableDescriptor()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.getTableDescriptor(tableNameExt.getTableName());
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).getTableDescriptors(any(), any());
+      }
+    });
+
+    // Admin.getTableDescriptorsByTableName()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.getTableDescriptorsByTableName(new ArrayList<>());
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).getTableDescriptors(any(), any());
+      }
+    });
+
+    // Admin.move()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.move(new byte[0]);
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).moveRegion(any(), any());
+      }
+    });
+
+    // Admin.offline()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.offline(new byte[0]);
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).offlineRegion(any(), any());
+      }
+    });
+
+    // Admin.setBalancerRunning()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.setBalancerRunning(true, true);
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).setBalancerRunning(any(), any());
+      }
+    });
+
+    // Admin.balancer()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.balancer();
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).balance(any(), any());
+      }
+    });
+
+    // Admin.enabledCatalogJanitor()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.enableCatalogJanitor(true);
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).enableCatalogJanitor(any(), any());
+      }
+    });
+
+    // Admin.runCatalogScan()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.runCatalogScan();
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).runCatalogScan(any(), any());
+      }
+    });
+
+    // Admin.isCatalogJanitorEnabled()
+    testMasterOperationIsRetried(new MethodCaller() {
+      @Override
+      public void call(Admin admin) throws Exception {
+        admin.isCatalogJanitorEnabled();
+      }
+
+      @Override
+      public void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception {
+        Mockito.verify(masterAdmin, atLeast(count)).isCatalogJanitorEnabled(any(), any());
+      }
+    });
+  }
+
+  private static interface MethodCaller {
+    void call(Admin admin) throws Exception;
+
+    void verify(MasterKeepAliveConnection masterAdmin, int count) throws Exception;
+  }
+
+  private void testMasterOperationIsRetried(MethodCaller caller) throws Exception {
+    Configuration configuration = HBaseConfiguration.create();
+    // Set the pause and retry count way down.
+    configuration.setLong(HConstants.HBASE_CLIENT_PAUSE, 1);
+    final int count = 10;
+    configuration.setInt(HConstants.HBASE_CLIENT_RETRIES_NUMBER, count);
+
+    ClusterConnection connection = mock(ClusterConnection.class);
+    when(connection.getConfiguration()).thenReturn(configuration);
+    ConnectionConfiguration connectionConfig = new ConnectionConfiguration(configuration);
+    when(connection.getConnectionConfiguration()).thenReturn(connectionConfig);
+    MasterKeepAliveConnection masterAdmin = mock(MasterKeepAliveConnection.class, new Answer() {
+      @Override
+      public Object answer(InvocationOnMock invocation) throws Throwable {
+        if (invocation.getMethod().getName().equals("close")) {
+          return null;
+        }
+        throw new MasterNotRunningException(); // all methods will throw an exception
+      }
+    });
+    when(connection.getMaster()).thenReturn(masterAdmin);
+    RpcControllerFactory rpcControllerFactory = mock(RpcControllerFactory.class);
+    when(connection.getRpcControllerFactory()).thenReturn(rpcControllerFactory);
+    when(rpcControllerFactory.newController()).thenReturn(mock(HBaseRpcController.class));
+
+    // we need a real retrying caller
+    RpcRetryingCallerFactory callerFactory =
+      new RpcRetryingCallerFactory(configuration, connectionConfig);
+    when(connection.getRpcRetryingCallerFactory()).thenReturn(callerFactory);
+
+    Admin admin = null;
+    try {
+      admin = spy(new HBaseAdmin(connection));
+      // mock the call to getRegion since in the absence of a cluster (which means the meta
+      // is not assigned), getRegion can't function
+      doReturn(null).when(((HBaseAdmin) admin)).getRegion(any());
+      try {
+        caller.call(admin); // invoke the HBaseAdmin method
+        fail();
+      } catch (RetriesExhaustedException e) {
+        LOG.info("Expected fail", e);
+      }
+      // Assert we were called 'count' times.
+      caller.verify(masterAdmin, count);
+    } finally {
+      if (admin != null) {
+        admin.close();
+      }
+    }
+  }
+}
