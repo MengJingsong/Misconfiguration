@@ -1,0 +1,33 @@
+	Total suppressed write-lock held time: 0.0
+2026-12-07 23:47:14,970 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.96:42206
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at java.util.concurrent.ConcurrentLinkedQueue.offer(ConcurrentLinkedQueue.java:328)
+	at java.util.concurrent.ConcurrentLinkedQueue.add(ConcurrentLinkedQueue.java:297)
+	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Segment.recordRead(LocalCache.java:2545)
+	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Segment.get(LocalCache.java:2067)
+	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache.get(LocalCache.java:4011)
+	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache.getOrLoad(LocalCache.java:4034)
+	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$LocalLoadingCache.get(LocalCache.java:5010)
+	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$LocalLoadingCache.getUnchecked(LocalCache.java:5017)
+	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convert(PBHelperClient.java:383)
+	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convertLocatedBlock(PBHelperClient.java:1021)
+	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convertLocatedBlocks2(PBHelperClient.java:1008)
+	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convert(PBHelperClient.java:2287)
+	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convert(PBHelperClient.java:2394)
+	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBatchedListing(ClientNamenodeProtocolServerSideTranslatorPB.java:802)
+	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at javax.security.auth.Subject.doAs(Subject.java:422)
+	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+2026-12-07 23:47:14,971 DEBUG org.apache.hadoop.ipc.Server: Successfully authorized userInfo {
+  effectiveUser: "jason92"
+}
+protocol: "org.apache.hadoop.hdfs.server.protocol.DatanodeProtocol"
+.

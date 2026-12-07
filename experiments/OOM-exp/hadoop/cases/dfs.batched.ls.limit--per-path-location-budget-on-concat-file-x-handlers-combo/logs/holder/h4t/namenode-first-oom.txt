@@ -1,0 +1,33 @@
+2026-12-07 23:32:26,199 DEBUG org.apache.hadoop.ipc.Server: Socket Reader #1 for port 8020: disconnecting client 198.22.255.96:47798. Number of active connections: 11.
+2026-12-07 23:32:26,200 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.96:53202
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at org.apache.hadoop.hdfs.util.EnumCounters.<init>(EnumCounters.java:51)
+	at org.apache.hadoop.hdfs.server.blockmanagement.NumberReplicas.<init>(NumberReplicas.java:66)
+	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.countNodes(BlockManager.java:4695)
+	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.countNodes(BlockManager.java:4691)
+	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1508)
+	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1479)
+	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlockList(BlockManager.java:1450)
+	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlocks(BlockManager.java:1601)
+	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.createFileStatus(FSDirStatAndListingOp.java:452)
+	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getListing(FSDirStatAndListingOp.java:240)
+	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getListingInt(FSDirStatAndListingOp.java:81)
+	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getBatchedListing(FSNamesystem.java:4283)
+	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getBatchedListing(NameNodeRpcServer.java:1211)
+	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBatchedListing(ClientNamenodeProtocolServerSideTranslatorPB.java:781)
+	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at javax.security.auth.Subject.doAs(Subject.java:422)
+	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+2026-12-07 23:32:26,201 DEBUG org.apache.hadoop.ipc.Server: Server connection from 198.22.255.96:53352; # active connections: 12; # queued calls: 0.
+2026-12-07 23:32:26,202 DEBUG org.apache.hadoop.ipc.Server:  got #-3
+2026-12-07 23:32:26,203 DEBUG org.apache.hadoop.ipc.Server: Successfully authorized userInfo {
+  effectiveUser: "jason92"
+}

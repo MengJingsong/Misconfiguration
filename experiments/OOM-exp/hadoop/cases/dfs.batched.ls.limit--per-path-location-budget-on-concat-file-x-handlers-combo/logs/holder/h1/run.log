@@ -1,0 +1,24 @@
+1796684362.448 15:59:22 RUN=h1 HEAP=4g STEPS=/mydata/jingsong-oom/S1-holder/harness/holder/steps-h1.txt EXTRA_HDFS= EXTRA_CORE= DEBUGIPC=1
+1796684401.577 16:00:01 victim pid 1662058; Safe mode is OFF
+1796684429.756 16:00:29 H base: Connection=2 RpcCall=2 GBLResp=2 SelKey=2 liveMB=81.0 
+1796684430.170 16:00:30 C open 0 -> {"t":1796684430004,"ev":"cmd","n":0,"cmd":"open 0","conn":0,"lport":59762}
+1796684431.187 16:00:31 C batch 0 2 /user/attacker/b/big -> {"t":1796684431028,"ev":"cmd","n":1,"cmd":"batch 0 2 /user/attacker/b/big","conn":0,"lport":59762,"method":"getBatchedListing","callId":0,"first_byte_ms":742,"ms":780,"len":28838399,"status":"SUCCESS","m":2}
+1796684434.448 16:00:34 H a1-after-batch-m2: Connection=2 RpcCall=2 SelKey=3 GBLResp=2 LBP=1 liveMB=73.4 
+1796684434.658 16:00:34 C small 0 /user/attacker/b/big -> {"t":1796684434537,"ev":"cmd","n":2,"cmd":"small 0 /user/attacker/b/big","conn":0,"lport":59762,"method":"getFileInfo","callId":1,"first_byte_ms":15,"ms":16,"len":102,"status":"SUCCESS"}
+1796684434.915 16:00:34 H a2-after-small-same-conn: Connection=2 RpcCall=2 SelKey=3 GBLResp=2 LBP=1 liveMB=72.7 
+1796684435.066 16:00:35 T a2
+1796684435.606 16:00:35 D d1: Heap dump file created size 149030834 in 0 s
+1796684441.462 16:00:41 D d1 analysed in 6 s: SUMMARY dump d1.hprof: 347537 objects, 7328 classes, 3183 roots; targets 4, reachable 4, reachable ONLY through SelectionKey.attachment 0; LocatedBlockProto live 1 (0.00 x 49152); RpcCall 2
+1796684442.595 16:00:42 C gbl 0 /user/attacker/b/big -> {"t":1796684442550,"ev":"cmd","n":3,"cmd":"gbl 0 /user/attacker/b/big","conn":0,"lport":59762,"method":"getBlockLocations","callId":2,"first_byte_ms":301,"ms":313,"len":14419135,"status":"SUCCESS"}
+1796684442.827 16:00:42 H a3-after-gbl-same-conn: Connection=2 RpcCall=2 SelKey=3 GBLResp=2 LBP=1 GBlkLocResp=1 liveMB=72.7 
+1796684443.037 16:00:43 C close 0 -> {"t":1796684442871,"ev":"cmd","n":4,"cmd":"close 0","conn":0}
+1796684463.312 16:01:03 H a4-after-close: Connection=2 RpcCall=2 GBLResp=2 LBP=1 SelKey=2 GBlkLocResp=1 liveMB=72.6 
+1796684463.523 16:01:03 C open 1 -> {"t":1796684463350,"ev":"cmd","n":5,"cmd":"open 1","conn":1,"lport":33706}
+1796684463.734 16:01:03 C small 1 /user/attacker/b/big -> {"t":1796684463588,"ev":"cmd","n":6,"cmd":"small 1 /user/attacker/b/big","conn":1,"lport":33706,"method":"getFileInfo","callId":0,"first_byte_ms":16,"ms":17,"len":102,"status":"SUCCESS"}
+1796684463.995 16:01:03 H a5-newconn-small: Connection=2 RpcCall=2 SelKey=3 GBLResp=2 LBP=1 GBlkLocResp=1 liveMB=72.6 
+1796684464.811 16:01:04 C batch 1 3 /user/attacker/b/big -> {"t":1796684464768,"ev":"cmd","n":7,"cmd":"batch 1 3 /user/attacker/b/big","conn":1,"lport":33706,"method":"getBatchedListing","callId":1,"first_byte_ms":670,"ms":708,"len":43257579,"status":"SUCCESS","m":3}
+1796684465.104 16:01:05 H a6-newconn-batch-m3: Connection=2 RpcCall=2 SelKey=3 GBLResp=2 LBP=1 GBlkLocResp=1 liveMB=72.6 
+1796684465.316 16:01:05 C close 1 -> {"t":1796684465140,"ev":"cmd","n":8,"cmd":"close 1","conn":1}
+1796684475.625 16:01:15 H a7-end: Connection=2 RpcCall=2 GBLResp=2 LBP=1 SelKey=2 GBlkLocResp=1 liveMB=72.6 
+1796684476.066 16:01:16 H end: Connection=2 RpcCall=2 GBLResp=2 LBP=1 SelKey=2 GBlkLocResp=1 liveMB=72.6 
+1796684483.418 16:01:23 done; leftover: 0

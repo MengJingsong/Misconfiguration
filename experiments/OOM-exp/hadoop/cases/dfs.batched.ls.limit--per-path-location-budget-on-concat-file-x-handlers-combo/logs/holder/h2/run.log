@@ -1,0 +1,27 @@
+1796684507.900 16:01:47 RUN=h2 HEAP=4g STEPS=/mydata/jingsong-oom/S1-holder/harness/holder/steps-h2.txt EXTRA_HDFS= EXTRA_CORE= DEBUGIPC=1
+1796684547.196 16:02:27 victim pid 1664310; Safe mode is OFF
+1796684575.311 16:02:55 H base: Connection=2 RpcCall=2 GBLResp=2 SelKey=2 liveMB=81.0 
+1796684575.721 16:02:55 C open 0 -> {"t":1796684575552,"ev":"cmd","n":0,"cmd":"open 0","conn":0,"lport":40918}
+1796684577.948 16:02:57 C batch 0 2 /user/attacker/b/big 2000 -> {"t":1796684577888,"ev":"cmd","n":1,"cmd":"batch 0 2 /user/attacker/b/big 2000","conn":0,"lport":40918,"method":"getBatchedListing","callId":0,"first_byte_ms":2003,"ms":2083,"len":28838399,"status":"SUCCESS","m":2}
+1796684581.284 16:03:01 H a1-after-batch-m2-slow: LBP=98307 RpcCall=3 Connection=2 SelKey=4 GBLResp=3 liveMB=144.9 
+1796684581.495 16:03:01 C small 0 /user/attacker/b/big -> {"t":1796684581352,"ev":"cmd","n":2,"cmd":"small 0 /user/attacker/b/big","conn":0,"lport":40918,"method":"getFileInfo","callId":1,"first_byte_ms":21,"ms":22,"len":102,"status":"SUCCESS"}
+1796684581.824 16:03:01 H a2-after-small-same-conn: LBP=98307 RpcCall=3 Connection=2 SelKey=4 GBLResp=3 liveMB=144.3 
+1796684583.251 16:03:03 D d1: Heap dump file created size 251813312 in 2 s
+1796684609.371 16:03:29 D d1 analysed in 26 s: SUMMARY dump d1.hprof: 2116357 objects, 7328 classes, 3183 roots; targets 6, reachable 6, reachable ONLY through SelectionKey.attachment 2; LocatedBlockProto live 98307 (2.00 x 49152); RpcCall 3
+1796684610.964 16:03:30 C gbl 0 /user/attacker/b/big -> {"t":1796684610929,"ev":"cmd","n":3,"cmd":"gbl 0 /user/attacker/b/big","conn":0,"lport":40918,"method":"getBlockLocations","callId":2,"first_byte_ms":299,"ms":315,"len":14419135,"status":"SUCCESS"}
+1796684611.280 16:03:31 H a3-after-gbl-fast-same-conn: LBP=98307 RpcCall=3 Connection=2 SelKey=4 GBLResp=3 GBlkLocResp=1 liveMB=144.3 
+1796684613.506 16:03:33 C gbl 0 /user/attacker/b/big 2000 -> {"t":1796684613366,"ev":"cmd","n":4,"cmd":"gbl 0 /user/attacker/b/big 2000","conn":0,"lport":40918,"method":"getBlockLocations","callId":3,"first_byte_ms":2000,"ms":2015,"len":14419135,"status":"SUCCESS"}
+1796684613.811 16:03:33 H a3b-after-gbl-slow-same-conn: LBP=49154 RpcCall=3 Connection=2 SelKey=4 GBLResp=2 GBlkLocResp=2 liveMB=108.4 
+1796684614.022 16:03:34 C close 0 -> {"t":1796684613838,"ev":"cmd","n":5,"cmd":"close 0","conn":0}
+1796684634.409 16:03:54 H a4-after-close: LBP=49154 RpcCall=3 Connection=2 SelKey=3 GBLResp=2 GBlkLocResp=2 liveMB=108.4 
+1796684634.621 16:03:54 C open 1 -> {"t":1796684634467,"ev":"cmd","n":6,"cmd":"open 1","conn":1,"lport":36302}
+1796684634.833 16:03:54 C small 1 /user/attacker/b/big -> {"t":1796684634693,"ev":"cmd","n":7,"cmd":"small 1 /user/attacker/b/big","conn":1,"lport":36302,"method":"getFileInfo","callId":0,"first_byte_ms":3,"ms":5,"len":102,"status":"SUCCESS"}
+1796684635.212 16:03:55 H a5-newconn-small: LBP=49154 RpcCall=4 Connection=3 SelKey=4 GBLResp=2 GBlkLocResp=2 liveMB=108.4 
+1796684636.028 16:03:56 C batch 1 3 /user/attacker/b/big -> {"t":1796684635868,"ev":"cmd","n":8,"cmd":"batch 1 3 /user/attacker/b/big","conn":1,"lport":36302,"method":"getBatchedListing","callId":1,"first_byte_ms":571,"ms":603,"len":43257579,"status":"SUCCESS","m":3}
+1796684636.321 16:03:56 H a6-newconn-batch-m3-fast: LBP=49154 RpcCall=4 Connection=3 SelKey=4 GBLResp=2 GBlkLocResp=2 liveMB=108.4 
+1796684638.546 16:03:58 C batch 1 3 /user/attacker/b/big 2000 -> {"t":1796684638461,"ev":"cmd","n":9,"cmd":"batch 1 3 /user/attacker/b/big 2000","conn":1,"lport":36302,"method":"getBatchedListing","callId":2,"first_byte_ms":2001,"ms":2070,"len":43257579,"status":"SUCCESS","m":3}
+1796684638.915 16:03:58 H a7-newconn-batch-m3-slow: LBP=147460 RpcCall=3 Connection=2 SelKey=4 GBLResp=3 GBlkLocResp=1 liveMB=180.0 
+1796684639.127 16:03:59 C close 1 -> {"t":1796684638984,"ev":"cmd","n":10,"cmd":"close 1","conn":1}
+1796684649.698 16:04:09 H a8-end: LBP=147460 RpcCall=3 Connection=2 GBLResp=3 SelKey=3 GBlkLocResp=1 liveMB=180.0 
+1796684650.176 16:04:10 H end: LBP=147460 RpcCall=3 Connection=2 GBLResp=3 SelKey=3 GBlkLocResp=1 liveMB=180.0 
+1796684657.562 16:04:17 done; leftover: 1

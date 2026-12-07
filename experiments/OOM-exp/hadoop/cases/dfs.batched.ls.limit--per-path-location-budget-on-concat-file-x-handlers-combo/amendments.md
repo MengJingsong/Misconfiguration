@@ -101,3 +101,90 @@ set in **T-def run 3, T-2G, T-16G and ST** (the arms predicted to OOM), so that 
 (V5); the dump runs after the first OOM is thrown (≈ 3 min at 30 GiB) and changes nothing before the endpoint. T-def runs 1–2
 keep their readings (an OOM reported by the JVM at 557 s and 453 s; thread not named). No change to loads, budgets or
 predictions.
+
+**A4 (post-verdict diagnostic, owner 2026-12-07; node clock 2026-12-07 15:55:36 – 16:50:01 MST, `pc85`): the holder of the
+retained protobuf trees of answered calls (§3.3 side reading, §3.11 item 4, §4 owner call 2 / ruling 2).** Not part of the
+verdict; S1's §1–§4 and its verdict are unchanged. Lock `/mydata/s4/NODE-LOCK` taken 15:55:36, removed 16:50:01 MST; work
+directory `/mydata/jingsong-oom/S1-holder/` (fresh copy of `/mydata/jingsong-s4/hadoop-base/.../hadoop-3.4.2`, hdfs jar
+`87f1a7ae…` = S1's base, not modified; JDK 1.8.0_514 as S1). Golden state rebuilt with S1's `golden.sh` (only `BASE`
+changed, 15:56:38–15:57:36: `big` 49,152 one-byte blocks by concat, `legal` 10,000 blocks, `MissingBlocks` 0). Harness:
+[`harness/holder/`](harness/holder/) — `HolderClient.java` (one command at a time over plain sockets: open / close a
+connection, `getBatchedListing` ×m, `getBlockLocations`, `getFileInfo`; every call answered and its whole response read
+before the next command; optional slow read: `d` = wait before reading, `p<ms>` = read the 4-byte length prefix, i.e. wait
+until the server starts writing, then pause), `hrun.sh` (one run: NameNode + DataNode as S1's `run.sh`, stock settings,
+plus `log4j.logger.org.apache.hadoop.ipc.Server=DEBUG` so the log shows the handler of each call and whether its response
+was written whole by the handler or handed to the Responder — "Wrote partial"; a step file drives the client, full-GC
+class histograms, `jmap -dump:live`), `hprof-paths.py` (an HPROF reader: strong object graph, BFS from the GC roots,
+shortest root path of every response proto and `Server$RpcCall` with field names and referrers, the `LocatedBlockProto`s
+reachable from each response, and a **dominance test**: is it still reachable when the edges `SelectionKey.attachment`
+are removed), `steps-h*.txt`. Logs: [`logs/holder/`](logs/holder/) (per run: run log, client log, histogram summary,
+filtered IPC debug lines, root-path reports, getconf; 72 files, < 0.6 MB). Three dumps written, analysed and deleted
+(`logs/holder/deleted-dumps.txt`: h1 149,030,834 B `90f8ef3f…`, h2 251,813,312 B `250f2fa1…`, h3 509,028,033 B
+`5c8aa7c3…`).
+
+**Holder.** The `RpcCall` of the last response on a connection that the handler could not write in one non-blocking pass
+stays the **attachment of that connection's key in the Responder's write selector**, and its `rv` (never cleared) keeps the
+whole response message. Root path (h2 and h3 dumps, identical for every retained tree; thread named from the dump):
+
+`"IPC Server Responder"` (Java-frame root; the same object is `Server.responder.writeSelector`, `Server.java:1701`, `:1707`)
+→ `sun.nio.ch.EPollSelectorImpl.fdToKey` (`HashMap`) → `HashMap$Node.value` → `sun.nio.ch.SelectionKeyImpl`
+→ `SelectionKey.attachment` → `org.apache.hadoop.ipc.Server$RpcCall` → `Server$RpcCall.rv` → `RpcWritable$ProtobufWrapper.message`
+→ `GetBatchedListingResponseProto` / `GetBlockLocationsResponseProto` → the whole `LocatedBlockProto` tree.
+
+Every hop has exactly one referrer (besides the `RpcCall`'s own `ResponseParams.this$1`), and every large response tree in
+both dumps is **unreachable once the `SelectionKey.attachment` edges are removed** (h2: 1 of 1; h3: 7 of 7 response trees
++ their 7 `RpcCall`s — the 14 "only through the attachment" in `paths-d3.txt`); the other `RpcCall`s in the dumps are
+`Connection.authFailedCall` placeholders with `rv = null`. Source (3.4.2): `processResponse(…, inHandler=true)` writes
+what the socket takes (`channelWrite`, 8 KiB chunks, `:3911`, `:3923`); if bytes remain it re-queues the call and
+registers the channel with **the call as attachment**, `channel.register(writeSelector, OP_WRITE, call)` (`:1900-1901`,
+after `writeSelector.wakeup()`); the Responder finishes the write, nulls only `rpcResponse` (`:1876`) and sets
+`key.interestOps(0)` (`:1810`) — the key stays registered with its attachment for the life of the connection; `rv` is
+set at `:1210` (`:1262`) and never cleared (`:1175`). After the channel is closed the key is cancelled but stays in the
+selector (with its attachment) until the Responder's **next** `select`, which only returns on another connection's
+partial write (`wakeup`, `:1900`) or on its timeout, `ipc.server.purge.interval` = 15 min (`:1733-1734`, `:3383-3384`).
+It is not U6's A1 path (the Listener's accept key → last accepted connection, `:1636`): a `Connection` holds no written
+call, and accepting a new connection released nothing (h2 a5, h3 b3).
+
+**Runs (all stock settings except bring-up and the IPC debug log; heap 4 GiB unless stated; 1 block = one
+`LocatedBlockProto`, `big` = 49,152):**
+
+| Run | What | Readings (full-GC histograms: `LocatedBlockProto` count, live heap) |
+|---|---|---|
+| h1 (15:59) | 1 connection, calls read at once (no pause): batch m=2, small call, `getBlockLocations`, close, new connection, batch m=3 | **nothing retained** (LBP 1 at every step, 73 MB): every response (14–43 MB) "Wrote N bytes" whole by the handler on loopback — never reached the Responder |
+| h2 (16:01) | as h1, client waits 2 s before reading | batch m=2 (partial write) → **98,307 retained** (145 MB); small call on the same connection → still 98,307; dump d1 → root path above; fast `getBlockLocations` (written whole) → still the batch tree; **slow** `getBlockLocations` → batch tree gone, 49,154 (attachment replaced); close + 20 s → 49,154; new connection + small call → 49,154; new connection fast batch m=3 (whole) → 49,154; new connection slow batch m=3 → **147,460** (the closed connection's key dropped at this wakeup, the new call attached); close + 10 s → 147,460 |
+| h3 (16:05) | 12 connections (> 10 handlers), one slow batch m=1 each, kept open | **589,837 = 12 × 49,152** (502 MB); the 12 retained calls ran on 7 handlers (handlers 4 and 8 three each, handler 3 two), one reader thread (default) → per connection, not per handler or reader; close 6 + 20 s → still 12; new connection small call → 12; slow `getBlockLocations` on it → **344,072 = 7 trees** (6 open + the new one); dump d3: 7 trees, all dominated by the attachment; all 13 closed 16:08:39 → still 7 at 16:10:45 … 16:20:47; **released between 16:20:47 and 16:22:48** (last Responder write 16:07:12 + 15 min = 16:22:12: the select timeout), 73 MB after |
+| h4t-v1 (16:27) | 2 GiB; per step a new connection, one batch m=4 (196,608 blocks, 58.5 MB response), client waits 2 s before reading, kept open; 20 steps | grows 1 tree per connection to 9 trees (1,335 MB), then flat: from call 9 the build took longer than the 2 s wait (first byte 2.8–4.8 s), the client was already reading and the responses were written whole — a client-timing artifact, so the client got `p<ms>` (pause after the first response bytes) and the run was repeated as h4t |
+| **h4t** (16:30) | as h4t-v1 with `p2000` | 1 tree per answered call, linearly: c10 = **1,966,121 LBP, 1,478.7 MiB live** (≈ 142 MiB = 759 B/block per tree); the **11th call** (only one call in flight, all 10 earlier calls answered) took **`OutOfMemoryError: GC overhead limit exceeded`** in handler 0 (`createLocatedBlock`), returned to the client as a `RemoteException` after 24.8 s; `GcTimeMonitor` died of an uncaught OOM (`.out`) |
+| h4c1 (16:32) | as h4t but each connection closed after its answer | **at most 1 tree** (196,613 LBP, 189 MiB) for all 20 calls — each new partial write drops the previous closed key; no OOM |
+| h4c2 (16:35) | as h4t but the client reads at once | calls 1–13 written whole → 0 trees; call 14 had a partial write → 1 tree kept (its connection open) to the end; no OOM: retention depends on whether the client drains slower than the handler writes |
+| **h5** (16:37) | **JVM-default heap (30.0 GiB, `MaxHeapSize` 32,210,157,568), `legal` file (10,000 blocks, no concat), m = 100** → 1,000,000 located blocks, 297,026,040 B per response; one call at a time, new connection per call, `p2000`, kept open | linear: c10 7,730.8 MiB, c20 15,018.1, c30 **22,305.3 MiB** (30 trees; 728 MiB = 764 B/block per tree, 2.57 × the serialized size); call 31 answered (15 s); **call 32 took `OutOfMemoryError: GC overhead limit exceeded`** (handler 0 in `PBHelperClient.convertLocatedBlock` under `ClientNamenodeProtocolServerSideTranslatorPB.getBatchedListing`) after 281 s of GC thrash, 16:47:41; end histogram 31,003,101 LBP = 31 trees, 23,033.7 MiB live |
+
+**How many, what releases them, bound.** One retained response per connection — the last response on it that went through
+the Responder — whatever the handler count (h3: 12 > 10 handlers, 7 handlers; h5: 31) and reader count. Released when (1) a
+later response **on the same connection** goes through the Responder (replaced, h2), or (2) the connection is closed **and**
+the Responder selects again: at the next partial write of any connection (h2, h3, h4c1) or after `ipc.server.purge.interval`
+= 15 min (h3). Not released by small calls (h2, h3), by large calls written whole by the handler (h2), by closing alone (h2,
+h3), by a new accepted connection (h2, h3), or by any time < 15 min. Whether a response reaches the Responder depends on the
+client draining the socket more slowly than the handler writes it (h1 vs h2, h4c2): on a real network a response of tens of
+MB is normally written in part; on loopback it is a race — which explains S1's "released only sometimes" (CC-3, CA-8G:
+consistent, not checked). At defaults the count is bounded only by open connections: `ipc.server.max.connections` = 0 (no
+limit, `:4020-4022`, `:4089-4090`); idle connections are closed only when there are ≥ `ipc.client.idlethreshold` = 4,000
+(`:4138`) and only after 2 × 10 s idle (`:4014`), and a periodic small call keeps a connection busy without releasing its tree.
+**Bound ≈ (open connections + connections closed since the Responder's last select) × the largest response tree**, the tree
+≈ 2.6 × the serialized response (≈ 760 B per located block, replication 1). At the 30 GiB default heap: ≈ 30 trees of a
+legal 1,000,000-block batched response (measured: OOM at the 32nd sequential call, h5); ≈ 8 trees of S1's 4,915,200-block
+response; `getBlockLocations` of a legal 10,000-block file ≈ 7.6 MB per tree → ≈ 4,000 connections (at the idle-scan
+threshold, which a busy connection escapes).
+
+**Is it an OOM path by itself?** Yes, on this evidence: h5 reaches `OutOfMemoryError` at the JVM-default heap with every
+setting at its default, legal data (no `concat` bypass, no file over `max-blocks-per-file`), and **no concurrency** — one call
+in flight at a time, each answered and read whole, 31 kept-open connections of a slow-reading client. In S1 it is an
+amplifier: it adds the trees of the last answered calls (one per attacker connection) to the concurrent builds (CC's near
+miss, I3's thrash, the plateau after the attack). The per-call size comes from OC-266's per-path location budget (or any
+large located response); the multiplicity comes from connections, not handlers. A one-line release (`call.rv = null`
+next to `call.rpcResponse = null` at `:1876`, or `key.attach(null)` after `interestOps(0)` at `:1810`) would be the
+natural intervention for a design (not tried here).
+
+**Cleanup.** No process left (`ps -u jason92`: only the login session); no `.hprof` on `/mydata`; distribution copy and golden
+block data deleted. Left on `pc85`: `/mydata/jingsong-oom/S1-holder/` ≈ 140 MB (`runs/` 37 MB, `golden/` 103 MB = name
+directory + logs, `harness/`, run outputs, `deleted-dumps.txt`); `/mydata/jingsong-oom/S1/` untouched; `/mydata/s4/` empty.

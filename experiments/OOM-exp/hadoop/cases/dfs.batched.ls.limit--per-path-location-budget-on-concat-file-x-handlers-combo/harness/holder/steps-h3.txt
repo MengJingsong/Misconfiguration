@@ -1,0 +1,72 @@
+# H3: 12 connections (> 10 handlers), one slow-read batch m=1 each; close 6; wake the Responder with a new slow call;
+# dump; close all; then histograms every 120 s until the 15-min select timeout (ipc.server.purge.interval) passes
+H base
+C open 0
+C batch 0 1 /user/attacker/b/big 2000
+C open 1
+C batch 1 1 /user/attacker/b/big 2000
+C open 2
+C batch 2 1 /user/attacker/b/big 2000
+C open 3
+C batch 3 1 /user/attacker/b/big 2000
+C open 4
+C batch 4 1 /user/attacker/b/big 2000
+C open 5
+C batch 5 1 /user/attacker/b/big 2000
+C open 6
+C batch 6 1 /user/attacker/b/big 2000
+C open 7
+C batch 7 1 /user/attacker/b/big 2000
+C open 8
+C batch 8 1 /user/attacker/b/big 2000
+C open 9
+C batch 9 1 /user/attacker/b/big 2000
+C open 10
+C batch 10 1 /user/attacker/b/big 2000
+C open 11
+C batch 11 1 /user/attacker/b/big 2000
+S 2
+H b1-12conn-open
+C close 0
+C close 1
+C close 2
+C close 3
+C close 4
+C close 5
+S 20
+H b2-6closed
+C open 12
+C small 12 /user/attacker/b/big
+H b3-newconn-small
+C gbl 12 /user/attacker/b/big 2000
+S 2
+H b4-after-slow-gbl-on-new-conn
+T b4
+D d3
+C close 6
+C close 7
+C close 8
+C close 9
+C close 10
+C close 11
+C close 12
+S 5
+H b5-all-closed
+S 120
+H w1
+S 120
+H w2
+S 120
+H w3
+S 120
+H w4
+S 120
+H w5
+S 120
+H w6
+S 120
+H w7
+S 120
+H w8
+S 120
+H w9

@@ -100,7 +100,7 @@ flowchart TD
 
   subgraph P2["Phase 2: OOM-exp"]
     RL[("Phase 2 retry list")]
-    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 218/29, open retries 2/0"]
+    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 218/30, open retries 2/0"]
     CASE[("Phase-2 case files")]
     O2["Stage 2: OOM agent, verify"]
     TP["True positive"]
@@ -129,7 +129,7 @@ flowchart TD
   S5A -->|"candidates: 323/117"| CL
   S5G -->|"candidates: 350/145"| CL
 
-  CL -->|"candidates: 737/266, open 218/29, picked 0/0, true positive 99/11"| O1
+  CL -->|"candidates: 737/267, open 218/30, picked 0/0, true positive 99/11"| O1
   RL -->|"retry rows: 25/0, open 2/0, picked again 0/0"| O1
   O1 --> CASE
   CASE -->|"cases: 79/12"| O2
@@ -289,7 +289,7 @@ HBase: **112** case files = autonomous 112 = positive 103 + negative 9 (Jingsong
   positive (B8; R23). Retry 3 = OC-2 (B7), OC-140 (U6), OC-578 (U16).
 - **Hadoop:** case files read 65 of 66 by each agent (Jingsong's orders 1–65; coverage.csv has 130 rows);
   not read 1 = Yang's 1 of 2026-11-06; files with at least one candidate: autonomous 55, guided 59.
-  **Candidates 266** (`hadoop:OC-1`–`OC-266`) = autonomous 117 + guided 145 + phase-2 4 (OC-263–265, from the U4 and C7 designs, 2026-12-06; OC-266, from the S1 design, 2026-12-07) = open 29 + picked 0 + true positive 11 (OC-266, S1's, is also picked again as B30 at stage 1, owner 2026-12-07; OC-25 → C1, OC-145 → U2, 2026-12-05; OC-24 → U3, OC-33 → C5, OC-28 → U6, 2026-12-06; OC-124 → U4, OC-183 → B8, OC-151 → C7, OC-141 → B9, OC-184 → B10, OC-266 → S1 (which also stacks OC-141), 2026-12-07) + skipped 176 + duplicate 49 + closed (covered by C1) 1. Skipped 176 = NFS gateway out of scope 44 (owner 2026-12-03) + duplicate of C1 or U2 2 (OC-27, OC-147) + the triage of 2026-12-03's proposed skips 92 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, applied 2026-12-06, owner: feature off or non-default constraint 61, corrupt input 4, too slow 13, overshoot of one capped item 2, small 9, by design 3) + the triage of 2026-12-06's proposed skips 38 (`runs/triage-2026-12-06.md`, OC-188–262, applied 2026-12-06, owner: feature off or non-default constraint 21, corrupt input 2, disk-only or too slow 2, overshoot of one capped item 2, small or self-limited 11); duplicate 49 = rows of an open holder group (26 from the 2026-12-03 triage's §1, 23 from the 2026-12-06 triage's §1, OC-188/189 of OC-185 among them); closed 1 = OC-126 (covered by C1). Open 29 = one row per distinct holder: OC-1–187 12 + OC-188–262 14 (ranked in the 2026-12-06 triage; ranks 1–2, OC-238 and OC-198, are wave-1 ranks 11–12; the 4 JobHistory-server holders OC-224, OC-202, OC-226, OC-225 are in scope, owner 2026-12-06) + OC-263–265 3 (phase-2 rows, not triaged).
+  **Candidates 267** (`hadoop:OC-1`–`OC-267`) = autonomous 117 + guided 145 + phase-2 5 (OC-263–265, from the U4 and C7 designs, 2026-12-06; OC-266, from the S1 design, 2026-12-07; OC-267, the IPC Responder's retained response trees, from S1's post-verdict diagnostic A4, 2026-12-07) = open 30 + picked 0 + true positive 11 (OC-266, S1's, is also picked again as B30 at stage 1, owner 2026-12-07; OC-25 → C1, OC-145 → U2, 2026-12-05; OC-24 → U3, OC-33 → C5, OC-28 → U6, 2026-12-06; OC-124 → U4, OC-183 → B8, OC-151 → C7, OC-141 → B9, OC-184 → B10, OC-266 → S1 (which also stacks OC-141), 2026-12-07) + skipped 176 + duplicate 49 + closed (covered by C1) 1. Skipped 176 = NFS gateway out of scope 44 (owner 2026-12-03) + duplicate of C1 or U2 2 (OC-27, OC-147) + the triage of 2026-12-03's proposed skips 92 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, applied 2026-12-06, owner: feature off or non-default constraint 61, corrupt input 4, too slow 13, overshoot of one capped item 2, small 9, by design 3) + the triage of 2026-12-06's proposed skips 38 (`runs/triage-2026-12-06.md`, OC-188–262, applied 2026-12-06, owner: feature off or non-default constraint 21, corrupt input 2, disk-only or too slow 2, overshoot of one capped item 2, small or self-limited 11); duplicate 49 = rows of an open holder group (26 from the 2026-12-03 triage's §1, 23 from the 2026-12-06 triage's §1, OC-188/189 of OC-185 among them); closed 1 = OC-126 (covered by C1). Open 30 = one row per distinct holder: OC-1–187 12 + OC-188–262 14 (ranked in the 2026-12-06 triage; ranks 1–2, OC-238 and OC-198, are wave-1 ranks 11–12; the 4 JobHistory-server holders OC-224, OC-202, OC-226, OC-225 are in scope, owner 2026-12-06) + OC-263–265 3 and OC-267 1 (phase-2 rows, not triaged).
 
 #### Phase 2 — `OOM-exp` (Cassandra; Hadoop started 2026-12-03)
 
