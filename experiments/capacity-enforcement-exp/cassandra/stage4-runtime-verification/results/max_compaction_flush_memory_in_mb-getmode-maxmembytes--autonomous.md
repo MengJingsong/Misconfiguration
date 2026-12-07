@@ -6,6 +6,8 @@
 >
 > **Outcome class:** true positive (estimate positive; effect `caps only on some paths (bypass)`, which the README counts as `caps`). The cluster tier refuted the "live heap stays near M" part of B1 at M = 1 (unbounded flush queue), see section 8.
 >
+> **Reclassified 2026-12-07 (tier rule, Jingsong):** weak true positive. A tier settles the effect only with a Confirmed or Refuted verdict; this case's tiers are not both settled and in agreement, so the class is weak (unit tier alone). The verdicts and Effect fields above are unchanged.
+>
 > **Agent:** autonomous. "§9a" below means B2f/B2g (unit) and B3f/B3g (cluster); the feedback section of the case file is its section D.
 
 ## 1. Before run 1 — design audit and freeze

@@ -29,6 +29,9 @@ system-specific parts rewritten for HBase 2.6.7).
    [`stage4-runtime-verification/jingsong/environment.md`](stage4-runtime-verification/jingsong/environment.md) (nodes
    `pc75`, `pc99`, set up 2026-12-07; run data on `/mydata/jingsong-s4-hbase/`). **Stage 5** (OOM clue find) follows stage 4 as for Hadoop,
    once an HBase candidate list exists.
+   A case left undetermined or weak, or whose verdict hinged on a design defect, goes on an HBase retry list
+   (`stage4-runtime-verification/retry-list.md`, created with its first row) per
+   [`../stage4-runtime-verification/redesign-playbook.md`](../stage4-runtime-verification/redesign-playbook.md) (added 2026-12-07).
 6. Report: units processed, case files created, estimates, what is next. Then **commit and push to `main`** (only this
    work's files; `git pull --rebase --autostash origin main` first) and report the commit hash. The same commit refreshes
    the HBase numbers in `experiments/FLOWCHART.md` (rule in `experiments/CLAUDE.md`), and adds a line to

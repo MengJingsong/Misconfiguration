@@ -51,6 +51,11 @@ Maven build, daemons, naming of keys with hyphens/placeholders) rewritten for Ha
    person's `stage4-runtime-verification/environment-<name>.md`; it writes only that case's files in the merged folders,
    keeps run data on local disk and leaves no Hadoop process running. **Needs that person's
    environment** (see below): if it is not there, stop after stage 3 and say stage 4 is waiting.
+5a. **Retry list** (added 2026-12-07). A case whose class ends undetermined or weak, or whose verdict hinged on a
+   design defect, gets a row in [`stage4-runtime-verification/retry-list.md`](stage4-runtime-verification/retry-list.md)
+   (entry rule and process: [`../stage4-runtime-verification/redesign-playbook.md`](../stage4-runtime-verification/redesign-playbook.md)).
+   When asked to run retries, pick that person's `open` rows in table order: one fresh **stage 4-R** agent writes
+   `results/<stem>--attempt-N-design.md`, then a fresh stage-4 agent runs it as in step 5. Attempt 3+ needs the owner.
 5b. **Stage 5 — OOM clue find** (added 2026-11-17) for each case file written in this batch, after its
    stage 4 (or on the case file alone if stage 4 is waiting), per
    [`../stage5-oom-clue-find/README.md`](../stage5-oom-clue-find/README.md): one fresh **autonomous** agent

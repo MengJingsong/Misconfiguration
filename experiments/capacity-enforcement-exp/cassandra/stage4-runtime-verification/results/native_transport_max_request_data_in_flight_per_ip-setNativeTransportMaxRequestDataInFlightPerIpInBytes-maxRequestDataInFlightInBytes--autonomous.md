@@ -7,6 +7,8 @@
 >
 > **Outcome class:** true positive — stage-3 estimate `positive` vs the stage-4 effect `caps` (V5 strict; V4 soft, bypass recorded). The cluster tier's formal verdict is *Not confirmed (no matching row)* because one frozen clause (`PausedConnections` max ≥ 1) cannot be met: the gauge goes negative on V5 (see §4.2, §8). Open point for the user.
 >
+> **Reclassified 2026-12-07 (tier rule, Jingsong):** weak true positive. A tier settles the effect only with a Confirmed or Refuted verdict; this case's tiers are not both settled and in agreement, so the class is weak (unit tier alone). The verdicts and Effect fields above are unchanged.
+>
 > **Agent:** autonomous. "§9a" below means B2f/B2g (unit) and B3f/B3g (cluster), "§9b–§9e" means B2a–B2e or B3a–B3e, and the
 > case file's feedback section is its section D. Set A batch 8, tag `pi`, node `pc12`, port slot 4.
 

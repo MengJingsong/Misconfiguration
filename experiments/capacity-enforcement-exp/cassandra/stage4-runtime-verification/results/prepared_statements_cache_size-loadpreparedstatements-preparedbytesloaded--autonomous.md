@@ -6,6 +6,8 @@
 >
 > **Outcome class:** false negative (stage-3 estimate `negative`; stage-4 effect `caps only on some paths (bypass)`, which the protocol counts as `caps`) — read the caveat in §8: what the check bounds is a system-table memtable, not the prepared-statement cache
 >
+> **Reclassified 2026-12-07 (tier rule, Jingsong):** undetermined. A tier settles the effect only with a Confirmed or Refuted verdict; this case's tiers are not both settled and in agreement, so the class is undetermined. The verdicts and Effect fields above are unchanged.
+>
 > **Agent:** autonomous (the suffix of the case-file stem). "§9a" below means B2f/B2g (unit) and B3f/B3g (cluster); "§9b–§9e" means B2a–B2e or B3a–B3e; the case file's feedback section is its section D.
 
 ## 1. Before run 1 — design audit and freeze

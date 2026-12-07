@@ -142,6 +142,13 @@ Once stage 4 has run, a case is classed by comparing its stage-3 estimate with t
 - Where the cluster tier contradicts the unit effect (cluster Refuted, or a cluster Confirmed that disagrees with a unit Refuted), the index cell says `(cluster disagrees)`.
 - The per-tier verdicts and the Effect field in the results file are not edited. If a later run settles the cluster tier, the weak class is replaced by the strong class.
 
+**Which tier settles (tier rule, user decision 2026-12-07).** A tier **settles** the effect only with a **Confirmed** or
+**Refuted** verdict; **Partial** and **Not confirmed** never settle, whatever the readings suggest. So: both tiers settle
+and agree → strong class; the unit tier settles but the cluster is Partial or Not confirmed, or the cluster disagrees →
+weak class (unit tier alone); the unit tier does not settle → **undetermined**. Cases filed before that date under another
+mapping (for example "U Confirmed · C Partial" read as TP) were reclassified on 2026-12-07, with a dated note under their
+`Outcome class:` line.
+
 The results file records it on the line after Status (`Outcome class:`) and §8 gives the one-line reason; the stage-3 index carries it in the Outcome class column.
 
 **Output, in results §1:** the ratings, a list of recommendations, what was done
@@ -284,6 +291,17 @@ Every case file carries a **Stage-4 feedback** field (§10 of a guided file, sec
 until a run reports. That field is the index of this relationship; keep it
 current, because a case whose §8 claim has been refuted at runtime but still
 reads as settled prose is the worst outcome this pipeline can produce.
+
+## Retry list and attempts (stage 4-R)
+
+A case whose doubt stays unresolved after its verdict (an undetermined class, a weak class a better design could settle,
+or a verdict that hinged on a design defect) goes on its system's **retry list**,
+`<system>/stage4-runtime-verification/retry-list.md` ([Cassandra](../cassandra/stage4-runtime-verification/retry-list.md),
+[Hadoop](../hadoop/stage4-runtime-verification/retry-list.md)). A **fresh stage 4-R agent** (never a stage-3 agent) writes
+`results/<stem>--attempt-N-design.md` (N = 2, 3, …); stage 4 runs it by the protocol above into
+`results/<stem>--attempt-N.md`, and the latest attempt's class becomes the case's class (history kept in the index cell).
+The stage-3 estimate is never changed; attempt 3 or later needs the owner's approval. Full process:
+[`redesign-playbook.md`](redesign-playbook.md).
 
 ## Where to start
 
