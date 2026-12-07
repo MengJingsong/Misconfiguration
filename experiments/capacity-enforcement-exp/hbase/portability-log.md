@@ -22,12 +22,6 @@ where known. Times are EST. Started 2026-12-07 (Jingsong; owner decisions in the
 | 09:58–10:05 | stage-2 batch builder | `make-stage2-batches.py`: anchors reader generalised (`md_anchors`), `hbase` entry in `SYSTEMS` (≈ 25 lines); recorder unchanged | ≈ 5 min |
 | 09:58–10:05 | stage-3 playbook + template | copied from Hadoop's; **only the system-specific passages rewritten**: playbook 14 passages (version/tag, daemons and resources, unit/cluster test infrastructure, config classes and files, build commands, data dirs and stop commands, naming examples, gateways out of scope), template 6 lines (permalinks, tag, test utilities, heap variables). Method text unchanged | ≈ 15 min |
 | 10:05–10:20 | stage-1 queries | all six run unchanged: 4,861 narrowed + 1,671 helper rows, 3,635 enforcement + 2,652 capacity-set rows → 10,441 stage-2 units; checks (completeness, rows resolve, known checks present) as for Hadoop | ≈ 14 min wall (queries) + ≈ 10 min checks/README |
-
-## For comparison: Cassandra → Hadoop (reconstructed from git history, 2026-12-07)
-
-Not recorded live; dates from commits. Source vendored 2026-11-04 00:33, stage 1 committed 01:22 (same night),
-stage 2 banded and recorded 2026-11-04 (49 batches, 7 + 1 agents); extension queries and their banding
-2026-11-11 (17 agents). Code change for stage 1: 11 files, +666/−24 lines in `codeql-queries/` (pack scaffold of
-2026-09-17 through stage 1), of which the shared comparison logic moved to `common/lib/IfCheckCore.qll` — the
-Hadoop queries were "the Cassandra chain, unchanged in logic". Stage-3 playbook and template were rewritten for
-Hadoop on 2026-11-06 (tag, permalinks, config keys, build, daemons). Token counts were not kept.
+| 10:20–10:30 | stage-2 anchors | 18 `if` anchors picked and source-read for HBase (Hadoop: 18, picked by hand); `anchors.md` in Hadoop's format; no HBase extension anchor (Cassandra's 6 carried as text, as for Hadoop) | 1 agent, 8.4 min, 0.23 M tokens |
+| 10:30–11:00 | stage-2 banding | **brief: Hadoop's method docs unchanged**; a 1-page HBase brief adds only HBase holder names as reading hints; 53 batches, gate passed on all 53 first time (Hadoop: 7 batches re-run, 1 anchor retired) | 6 agents (≤ 2 at a time), 4–6 min each, 1.16 M tokens |
+| 11:00–11:15 | stage-3 setup | queue builder `make-queue.py` (one script for `if` + extension, ≈ 70 lines, from Hadoop's two), `PROCEDURE.md` (Hadoop's, paths changed), `status.py` (Hadoop's, 2 lines), `_INDEX.md` skeleton | ≈ 15 min |

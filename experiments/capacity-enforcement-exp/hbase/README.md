@@ -5,9 +5,9 @@ The **HBase** instance of `capacity-enforcement-exp`, the third system (after Ca
 
 | Stage | Status |
 |---|---|
-| 1 — structural (CodeQL) | [`stage1-codeql-preprocessing/README.md`](stage1-codeql-preprocessing/README.md) |
-| 2 — lexical banding | [`stage2-ai-preprocessing/README.md`](stage2-ai-preprocessing/README.md) |
-| 3 — deep read | Jingsong: [`stage3-ai-deep-read/jingsong/`](stage3-ai-deep-read/jingsong/) (bands A, B, C) |
+| 1 — structural (CodeQL) | **done 2026-12-07**: [`stage1-codeql-preprocessing/README.md`](stage1-codeql-preprocessing/README.md) — 12,819 rows → 10,441 units |
+| 2 — lexical banding | **done 2026-12-07**: [`stage2-ai-preprocessing/README.md`](stage2-ai-preprocessing/README.md) — A 130 / B 207 / C 549 / D 9,555 |
+| 3 — deep read | started 2026-12-07; Jingsong: [`stage3-ai-deep-read/jingsong/`](stage3-ai-deep-read/jingsong/) (bands A, B, C, 886 units); procedure [`PROCEDURE.md`](PROCEDURE.md) |
 | 4 — runtime verification | not started (no HBase stage-4 environment yet) |
 | 5 — OOM clue find | not started |
 

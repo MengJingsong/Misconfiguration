@@ -83,7 +83,7 @@ flowchart TD
   subgraph P1["Phase 1: capacity-enforcement-exp"]
     S1["Stage 1: CodeQL"]
     S2["Stage 2: AI banding"]
-    S3A["Stage 3: autonomous agent<br/>left: 8,355/19,604"]
+    S3A["Stage 3: autonomous agent<br/>left: 8,355/19,604/10,441"]
     S3G["Stage 3: guided agent"]
     CF[("Phase-1 case files")]
     S4["Stage 4: runtime verification<br/>left: not run 43/0"]
@@ -109,7 +109,7 @@ flowchart TD
   end
 
   S1 -->|"11,228/19,674/10,441 units"| S2
-  S2 -->|"units read: 2,860/70"| S3A
+  S2 -->|"units read: 2,860/70/0"| S3A
   S2 -->|"targets: 29/–"| S3G
   S3A -->|"case files: 315/66"| CF
   S3G -->|"case files: 29/–"| CF
@@ -154,7 +154,9 @@ Notes on the chart:
   its guided stage-3 agent is not started; phase 2 started on 2026-12-03 (wave 1 from the triage of 2026-12-03: C1 and U2 true positive, stage 3-a/3-b done; stage 2 of 2026-12-06/07: U3, C5, U6, U4, B8, C7, B9 and B10 true positive; at stage 1: S1 (OC-266); ranks 3–10 all designed).
 
 - **HBase** (started 2026-12-07, `capacity-enforcement-exp/hbase/`): phase 1 stage 1 done (HBase 2.6.7, 16 in-scope
-  modules; REST/Thrift gateways out of scope, owner 2026-12-07); stage 2 and later not started. Portability cost is
+  modules; REST/Thrift gateways out of scope, owner 2026-12-07) and stage 2 done (10,441 units banded, A 130 / B 207 /
+  C 549 / D 9,555; Jingsong's stage-3 queue = the 886 A–C units); stage 3 started 2026-12-07; stage 4 waits for an HBase
+  environment. Portability cost is
   logged as the work happens in `capacity-enforcement-exp/hbase/portability-log.md`.
 
 ### 5.1 Results snapshot (as of 2026-12-06)
@@ -188,6 +190,8 @@ rows are one unit each.
 | **Cassandra** | 224 | 298 | 401 | 10,305 | **11,228** |
 | Hadoop `if` corpus / extension | 90 / 110 | 170 / 272 | 489 / 615 | 8,935 / 8,993 | 9,684 / 9,990 |
 | **Hadoop** | 200 | 442 | 1,104 | 17,928 | **19,674** |
+| HBase `if` corpus / extension (2026-12-07) | 57 / 73 | 90 / 117 | 213 / 336 | 4,827 / 4,728 | 5,187 / 5,254 |
+| **HBase** | 130 | 207 | 549 | 9,555 | **10,441** |
 
 **Stage 3, deep read — units** (Cassandra: `cassandra/stage3-ai-deep-read/` set CSVs, band-D progress CSVs,
 `band-d-noncfg-processed.md`; Hadoop: `hadoop/status.py`, the two `queue.csv`).
@@ -203,6 +207,8 @@ rows are one unit each.
   - queued, not read 2,437 = band-D set A 2,164 + extension band C 273 (orders 240 on); not queued = extension band D 5,918.
 - **Hadoop: 19,674 = read 70 + queued, not read 10,611 (Yang 8,930, Jingsong 1,681) + not queued 8,993** (extension band D).
   Read 70 = became a case 66 (Yang 1, Jingsong 65: queue orders 1–65) + not a case 4 (Yang's rechecks that stayed in band D).
+- **HBase: 10,441 = read 0 + queued, not read 886 (Jingsong, bands A–C incl. 18 anchors) + not queued 9,555** (band D;
+  `hbase/status.py`, `hbase/stage3-ai-deep-read/jingsong/queue.csv`, 2026-12-07).
 
 **Stage 3 — case files** (`<sys>/stage3-ai-deep-read/_INDEX.md` §1; §2's "58" is stale).
 
@@ -338,7 +344,7 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 |---|---|---|---|
 | Stage 1 — CodeQL | nothing; optional: numeric `switch` case labels are not matched | — | `stage1-codeql-preprocessing/README.md` |
 | Stage 2 — banding | nothing | — | `bands.csv` |
-| Stage 3 — deep read | queued, not read **2,437/10,611** (C: band-D set A 2,164, extension band C 273 from order 240; H: Yang 8,930, Jingsong 1,681: from order 66); not queued **5,918/8,993** (extension band D); judged but not written up 169/– (set B); unresolved unit 1/–; notes backlog (stage-3 notes not applied to filed cases, `undetermined.md` §2 re-audit, `predicted-negative.md` §10 band-D lines); filer's calls of 2026-11-24 open to overrule (Cassandra extension: orders 100, 125 counted new, 70 and 122 typed `not-a-case`, builder/JMX arguments typed `query parameter`; batch 2: 207 (one verdict per place, P2 negative) counted positive, 145 typed `not-a-case`, 236–239 `scaling_parameters` typed `mixed ×2`) | **queue** (Jingsong: band-D set A, extension, Hadoop queue; Yang: set B write-ups, Hadoop queue); **owner**: whether to queue extension band D; the 2026-11-24 filer's calls | set CSVs, `hadoop/<name>/queue.csv`, `HANDOFF.md` "Open follow-ups", `HANDOFF-Jingsong.md` 2026-11-24 |
+| Stage 3 — deep read | queued, not read **2,437/10,611/886** (C: band-D set A 2,164, extension band C 273 from order 240; H: Yang 8,930, Jingsong 1,681: from order 66; HBase: Jingsong's A–C queue, started 2026-12-07); not queued **5,918/8,993/9,555** (extension band D; HBase band D); judged but not written up 169/– (set B); unresolved unit 1/–; notes backlog (stage-3 notes not applied to filed cases, `undetermined.md` §2 re-audit, `predicted-negative.md` §10 band-D lines); filer's calls of 2026-11-24 open to overrule (Cassandra extension: orders 100, 125 counted new, 70 and 122 typed `not-a-case`, builder/JMX arguments typed `query parameter`; batch 2: 207 (one verdict per place, P2 negative) counted positive, 145 typed `not-a-case`, 236–239 `scaling_parameters` typed `mixed ×2`) | **queue** (Jingsong: band-D set A, extension, Hadoop queue; Yang: set B write-ups, Hadoop queue); **owner**: whether to queue extension band D; the 2026-11-24 filer's calls | set CSVs, `hadoop/<name>/queue.csv`, `HANDOFF.md` "Open follow-ups", `HANDOFF-Jingsong.md` 2026-11-24 |
 | Stage 4 — runtime verification | not run **43/0**: C 29 `none`-type + 14 with no run recorded, **0 waiting** (filed 2026-12-02: 181, 236, 237, 238 true negative, 205 and 207 true positive, 235 true negative (cluster attempt 2, amended drain design, owner), 239 weak true negative, 212 and 219 false negative (owner rulings 2026-12-03); C 205 run 2 done 2026-12-03 (agrees with run 1; the vector bypass also seen on real heap), H 0 waiting (order 45 ran 2026-11-29: true negative); 2026-11-29: the stopped session's finished runs filed (C 57, 64; H 32–44), its 4 stale node locks cleared; undetermined **18/6** (H 3, 51, 52, 54, 59, 60; rerun list in the handoff; C 133: each tier missed one frozen control threshold; C 116: unit Partly confirmed — caps, cluster Not confirmed); owner's calls: H 10's effect (filed `does not cap`, could read `caps only on some paths`, which would make it a false negative); H 14 (filed true positive under B3f's noise allowance; strict reading weak true positive); **H 37** (weak true positive; cluster Confirmed — caps, so true positive, if OU or the live histogram total is accepted as the heap measure); **H 43** (weak true positive; true positive if C4's maxSize miss is accepted as instrument timing); **C 70** (filed false negative under "a bypass counts as caps"; `does not cap` would make it true negative); **C 145** (true negative of a `not-a-case` file: count it in the TN tally or report separately); **C 158** (unit tier restarted after defect D1 — incremental-backup hard links counted twice — rather than filed Not confirmed); **C 169** (the audit moved the memory-bound refutation line from 3.7e9 to 4.0e9 B from source arithmetic before any reading); **C 173** (true positive on the constant, though the targeted guard at line 131 is redundant and never fires; the cap is the clamp at 124 and the throw at 152–153); **H 54** ((1) accept the steady-state paced peaks, which equal the trigger batches, as the paced reading → cluster Confirmed — caps only on some paths, agreeing with the unit tier; (2) the README does not say which class an `undetermined` estimate takes once the effect is settled — read as positive → true positive, as negative → false negative); **H 53** (cluster Not confirmed only through the agent's own audit amendment comparing a lifetime peak with one baseline reading; like for like it is K5 Confirmed — caps → true positive; taken literally, weak true positive (cluster disagrees)); **H 52** (undetermined: cluster Confirmed — caps; the unit repetition check (< 1 MB) missed by 10–13 MB because all arms ran in one surefire JVM; if accepted as a shared-JVM artefact → true positive; one boundary OOM attempt is inferred from `ExitUtil.halt`, not logged); **H 51** (undetermined: the cap held, but the unit heap ratio R1 = 11.96 missed its frozen band 7–11 (instrument offsets of several MB) and maps could create g−1 groups, not g (the input-format counter group counts against the limit); if both are accepted → true positive); **H 50** (cluster missed one frozen band by 4.87 MB: the NodeManager `.crc` file per localized file was not allowed for; if accepted as an audit error → cluster Confirmed, true negative); **H 48** (unit tier restarted once after a prediction mistake and a harness defect, both amended; read strictly attempt 1 fits no row → undetermined; filed true positive); **H 47** (cluster Not confirmed — weak true positive; if the default-interval arm C4 (peak 12.17 GB, 2.53× the unlimited control) decides the cluster effect, `does not cap` → weak TP (cluster disagrees) or false positive); **C 202** (cluster Partial only from the 4 KiB disk block per `_cdc.idx` file in B3f's "D ≤ A after flush"; an override to Confirmed keeps the class TP); **C 208** (whether the tombstone arm added at the audit counts toward the `config ×4` tally); **C 172** (cluster verdict from attempt 2, after a client-heartbeat fix made once attempt-1 readings existed; otherwise weak true positive); **H 45** (filed true negative, `does not cap` fixed before any reading in A4; reading the merge-phase reload as a bypass gives `caps only on some paths` and a false negative); C 116 (weak true positive if the unit tier's Partly confirmed settles the effect, true positive if the 0.16 MiB heap miss is also accepted); C 115's cluster band miss | **owner**: the `none`-type design (29 cases); the H 10, H 14, H 37, H 43, H 45, H 47, H 48, H 50–54, H 57–60, H 62, H 65, C 70, C 115, C 116, C 145, C 158, C 169, C 172, C 173, C 202, C 208 calls (H 57: accept A6, made after attempt-2 readings; H 58: cluster heap-ratio band missed by a fourth copy → strictly weak TP; H 59: count the never-shrunk `warnings` table → TP; H 60: 96.3 B vs the 96 B band edge → TP; H 62: count the NM's retained heartbeat copy → TP; H 65: count the RM's third (launch-time) write → TP); **queue**: reruns | `_INDEX.md` §1 (both systems), `hadoop/stage4-runtime-verification/jingsong/case-notes.md`, `HANDOFF-Jingsong.md` 2026-11-29, `HANDOFF.md` |
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
