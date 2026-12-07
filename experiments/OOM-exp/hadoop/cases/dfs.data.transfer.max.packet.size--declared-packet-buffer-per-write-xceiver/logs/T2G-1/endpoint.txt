@@ -1,0 +1,78 @@
+victim=alive
+--- first OOM in DN log (with 30 lines)
+700-2026-12-06 20:17:30,697 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-101861576-198.22.255.93-1796588153337 blk_1073741966_1142 URI file:/mydata/jingsong-oom/C5/runs/T2G-1/data/current/BP-101861576-198.22.255.93-1796588153337/current/finalized/subdir0/subdir0/blk_1073741966
+701-2026-12-06 20:17:30,699 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:52542 dst: /198.22.255.93:9866
+702:java.lang.OutOfMemoryError: Java heap space
+703-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+704-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+705-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+706-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+707-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+708-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+709-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+710-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+711-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+712-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+713-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+714-	at java.lang.Thread.run(Thread.java:750)
+715-2026-12-06 20:17:31,719 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.93:52562, dest: /198.22.255.93:9866, volume: /mydata/jingsong-oom/C5/runs/T2G-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-933269726_1, offset: 0, srvID: d0506ae9-e052-4898-abad-1302d6a1c7ed, blockid: BP-101861576-198.22.255.93-1796588153337:blk_1073741973_1149, duration(ns): 1023066000
+716-2026-12-06 20:17:30,699 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:20:17:30 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1523 "-" "curl/7.81.0"
+717-2026-12-06 20:17:30,699 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:20:17:30 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4622 "-" "curl/7.81.0"
+718-2026-12-06 20:17:31,720 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-101861576-198.22.255.93-1796588153337:blk_1073741973_1149, type=LAST_IN_PIPELINE terminating
+719-2026-12-06 20:17:30,699 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:52552 dst: /198.22.255.93:9866
+720-java.lang.OutOfMemoryError: Java heap space
+721-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+722-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+723-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+724-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+725-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+726-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+727-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+728-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+729-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+730-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+731-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+732-	at java.lang.Thread.run(Thread.java:750)
+--- marker counts
+OutOfMemoryError: 61
+DataXceiver error processing WRITE_BLOCK: 176
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Incorrect value for packet payload size: 0
+SocketTimeoutException: 0
+exceeds the limit of concurrent xceivers: 0
+GC overhead limit exceeded: 0
+Java heap space: 61
+--- marker lines (first 25)
+702:java.lang.OutOfMemoryError: Java heap space
+720:java.lang.OutOfMemoryError: Java heap space
+774:java.lang.OutOfMemoryError: Java heap space
+812:java.lang.OutOfMemoryError: Java heap space
+852:java.lang.OutOfMemoryError: Java heap space
+905:java.lang.OutOfMemoryError: Java heap space
+938:java.lang.OutOfMemoryError: Java heap space
+1000:java.lang.OutOfMemoryError: Java heap space
+1045:java.lang.OutOfMemoryError: Java heap space
+1077:java.lang.OutOfMemoryError: Java heap space
+1124:java.lang.OutOfMemoryError: Java heap space
+1168:java.lang.OutOfMemoryError: Java heap space
+1213:java.lang.OutOfMemoryError: Java heap space
+1264:java.lang.OutOfMemoryError: Java heap space
+1295:java.lang.OutOfMemoryError: Java heap space
+1343:java.lang.OutOfMemoryError: Java heap space
+1388:java.lang.OutOfMemoryError: Java heap space
+1429:java.lang.OutOfMemoryError: Java heap space
+1477:java.lang.OutOfMemoryError: Java heap space
+1528:java.lang.OutOfMemoryError: Java heap space
+1560:java.lang.OutOfMemoryError: Java heap space
+1610:java.lang.OutOfMemoryError: Java heap space
+1656:java.lang.OutOfMemoryError: Java heap space
+1699:java.lang.OutOfMemoryError: Java heap space
+1744:java.lang.OutOfMemoryError: Java heap space
+--- OOM thread lines (Exception in thread) in .out
+--- dumps
+-rw------- 1 jason92 misconfiguration 1983301496 Dec  6 13:17 /mydata/jingsong-oom/C5/runs/T2G-1/java_pid3223307.hprof
+--- dmesg oom

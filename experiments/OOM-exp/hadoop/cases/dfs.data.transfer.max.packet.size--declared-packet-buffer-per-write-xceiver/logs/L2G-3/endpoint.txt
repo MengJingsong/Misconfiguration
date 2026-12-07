@@ -1,0 +1,79 @@
+victim=alive
+--- first OOM in DN log (with 30 lines)
+824-2026-12-06 23:27:15,944 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block 1073741980 has not released the reserved bytes. Releasing 33554432 bytes as part of close.
+825-2026-12-06 23:27:15,947 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:39152 dst: /198.22.255.93:9866
+826:java.lang.OutOfMemoryError: Java heap space
+827-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+828-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+829-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+830-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+831-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+832-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+833-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+834-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+835-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+836-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+837-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+838-	at java.lang.Thread.run(Thread.java:750)
+839-2026-12-06 23:27:15,947 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741968_1144 replica FinalizedReplica, blk_1073741968_1144, FINALIZED
+840-  getNumBytes()     = 65536
+841-  getBytesOnDisk()  = 65536
+842-  getVisibleLength()= 65536
+843-  getVolume()       = /mydata/jingsong-oom/C5/runs/L2G-3/data
+844-  getBlockURI()     = file:/mydata/jingsong-oom/C5/runs/L2G-3/data/current/BP-327732078-198.22.255.93-1796599519951/current/finalized/subdir0/subdir0/blk_1073741968 on volume /mydata/jingsong-oom/C5/runs/L2G-3/data for deletion
+845-2026-12-06 23:27:15,950 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741974_1150 replica FinalizedReplica, blk_1073741974_1150, FINALIZED
+846-  getNumBytes()     = 65536
+847-  getBytesOnDisk()  = 65536
+848-  getVisibleLength()= 65536
+849-  getVolume()       = /mydata/jingsong-oom/C5/runs/L2G-3/data
+850-  getBlockURI()     = file:/mydata/jingsong-oom/C5/runs/L2G-3/data/current/BP-327732078-198.22.255.93-1796599519951/current/finalized/subdir0/subdir0/blk_1073741974 on volume /mydata/jingsong-oom/C5/runs/L2G-3/data for deletion
+851-2026-12-06 23:27:15,951 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-327732078-198.22.255.93-1796599519951 blk_1073741968_1144 URI file:/mydata/jingsong-oom/C5/runs/L2G-3/data/current/BP-327732078-198.22.255.93-1796599519951/current/finalized/subdir0/subdir0/blk_1073741968
+852-2026-12-06 23:27:15,951 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:23:27:15 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1525 "-" "curl/7.81.0"
+853-2026-12-06 23:27:15,951 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:23:27:15 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4641 "-" "curl/7.81.0"
+854-2026-12-06 23:27:15,953 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-327732078-198.22.255.93-1796599519951 blk_1073741974_1150 URI file:/mydata/jingsong-oom/C5/runs/L2G-3/data/current/BP-327732078-198.22.255.93-1796599519951/current/finalized/subdir0/subdir0/blk_1073741974
+855-2026-12-06 23:27:15,954 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:23:27:15 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=FSDatasetState* HTTP/1.1" 200 1453 "-" "curl/7.81.0"
+856-2026-12-06 23:27:15,955 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-327732078-198.22.255.93-1796599519951:blk_1073741981_1157 src: /198.22.255.93:39168 dest: /198.22.255.93:9866
+--- marker counts
+OutOfMemoryError: 60
+DataXceiver error processing WRITE_BLOCK: 60
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Incorrect value for packet payload size: 0
+SocketTimeoutException: 0
+exceeds the limit of concurrent xceivers: 0
+GC overhead limit exceeded: 0
+Java heap space: 60
+--- marker lines (first 25)
+826:java.lang.OutOfMemoryError: Java heap space
+903:java.lang.OutOfMemoryError: Java heap space
+957:java.lang.OutOfMemoryError: Java heap space
+995:java.lang.OutOfMemoryError: Java heap space
+1046:java.lang.OutOfMemoryError: Java heap space
+1092:java.lang.OutOfMemoryError: Java heap space
+1128:java.lang.OutOfMemoryError: Java heap space
+1173:java.lang.OutOfMemoryError: Java heap space
+1221:java.lang.OutOfMemoryError: Java heap space
+1259:java.lang.OutOfMemoryError: Java heap space
+1310:java.lang.OutOfMemoryError: Java heap space
+1355:java.lang.OutOfMemoryError: Java heap space
+1392:java.lang.OutOfMemoryError: Java heap space
+1440:java.lang.OutOfMemoryError: Java heap space
+1488:java.lang.OutOfMemoryError: Java heap space
+1529:java.lang.OutOfMemoryError: Java heap space
+1577:java.lang.OutOfMemoryError: Java heap space
+1625:java.lang.OutOfMemoryError: Java heap space
+1659:java.lang.OutOfMemoryError: Java heap space
+1707:java.lang.OutOfMemoryError: Java heap space
+1755:java.lang.OutOfMemoryError: Java heap space
+1796:java.lang.OutOfMemoryError: Java heap space
+1847:java.lang.OutOfMemoryError: Java heap space
+1892:java.lang.OutOfMemoryError: Java heap space
+1929:java.lang.OutOfMemoryError: Java heap space
+--- OOM thread lines (Exception in thread) in .out
+--- dumps
+-rw------- 1 jason92 misconfiguration 1966755439 Dec  6 16:27 /mydata/jingsong-oom/C5/runs/L2G-3/java_pid3783296.hprof
+-rw------- 1 jason92 misconfiguration   48953359 Dec  6 16:33 /mydata/jingsong-oom/C5/runs/L2G-3/r-end.hprof
+--- dmesg oom

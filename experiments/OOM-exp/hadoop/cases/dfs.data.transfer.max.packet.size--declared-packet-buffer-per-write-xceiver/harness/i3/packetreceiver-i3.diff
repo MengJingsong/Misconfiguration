@@ -1,0 +1,31 @@
+--- PacketReceiver.java.orig	2026-12-06 15:31:08.191012621 -0500
++++ PacketReceiver.java	2026-12-06 15:31:08.207012570 -0500
+@@ -170,13 +170,23 @@
+ 
+     // Make sure we have space for the whole packet, and
+     // read it.
+-    reallocPacketBuf(PacketHeader.PKT_LENGTHS_LEN +
+-        dataPlusChecksumLen + headerLen);
++    // C5 I3 (diagnostic build): allocate at most 64 KiB before any packet
++    // byte has arrived; grow (doubling, up to the declared length) only as
++    // bytes arrive.
++    final int needed = PacketHeader.PKT_LENGTHS_LEN +
++        dataPlusChecksumLen + headerLen;
++    reallocPacketBuf(Math.min(needed, 65536));
+     curPacketBuf.clear();
+     curPacketBuf.position(PacketHeader.PKT_LENGTHS_LEN);
+-    curPacketBuf.limit(PacketHeader.PKT_LENGTHS_LEN +
+-        dataPlusChecksumLen + headerLen);
+-    doReadFully(ch, in, curPacketBuf);
++    while (true) {
++      curPacketBuf.limit(Math.min(needed, curPacketBuf.capacity()));
++      doReadFully(ch, in, curPacketBuf);
++      if (curPacketBuf.position() >= needed) {
++        break;
++      }
++      reallocPacketBuf((int) Math.min((long) needed,
++          2L * curPacketBuf.capacity()));
++    }
+     curPacketBuf.flip();
+     curPacketBuf.position(PacketHeader.PKT_LENGTHS_LEN);
+ 

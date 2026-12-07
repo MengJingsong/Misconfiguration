@@ -1,0 +1,64 @@
+dump /mydata/jingsong-oom/C5/runs/R0b/r0-after-b.hprof size 66372489 sha256 963d93cc6d77837f
+--- histogram (top by size)
+ Heap Histogram 
+Heap Histogram 
+ Class 
+ Instance Count 
+ Total Size 
+ class [B 
+5691
+20383561
+ class [Ljava.lang.Object; 
+14830
+16901696
+ class [C 
+35047
+3378578
+ class [Ljava.nio.channels.SelectionKey; 
+167
+1313560
+ class [Ljava.nio.ByteBuffer; 
+96
+722536
+ class java.lang.Class 
+7355
+676660
+ class java.util.concurrent.ConcurrentHashMap$Node 
+17328
+485184
+ class io.netty.buffer.PoolSubpage 
+6205
+477785
+ class [Ljava.util.HashMap$Node; 
+2394
+469664
+ class java.lang.reflect.Method 
+3185
+414050
+ class java.lang.String 
+34283
+411396
+ class [I 
+--- byte[] length >= 1 MiB (count by length)
+      1 1048576
+      1 16777218
+--- referrer classes of byte[] >= 16000000
+      1 a.length
+      2 java.nio.HeapByteBuffer,
+--- referrer classes of HeapByteBuffers with capacity >= 16000000
+      1 b.capacity
+      1 java.nio.HeapByteBuffer
+      1 org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver,
+--- referrer classes of PacketReceivers holding such a buffer
+      1 java.lang.ref.Finalizer,
+      1 org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver
+      1 org.apache.hadoop.hdfs.server.datanode.BlockReceiver,
+      1 p.curPacketBuf
+      1 p.curPacketBuf.capacity
+--- count of BlockReceiver, PacketResponder, DataXceiver objects
+select count(heap.objects(&#039;org.apache.hadoop.hdfs.server.datanode.BlockReceiver&#039;, false))
+1.0
+select count(heap.objects(&#039;org.apache.hadoop.hdfs.server.datanode.BlockReceiver$PacketResponder&#039;, false))
+1.0
+select count(heap.objects(&#039;org.apache.hadoop.hdfs.server.datanode.DataXceiver&#039;, false))
+3.0

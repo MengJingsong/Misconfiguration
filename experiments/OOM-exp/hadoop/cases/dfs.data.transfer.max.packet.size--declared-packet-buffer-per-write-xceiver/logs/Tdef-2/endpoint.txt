@@ -1,0 +1,77 @@
+victim=alive
+--- first OOM in DN log (with 30 lines)
+4294-2026-12-06 22:18:11,740 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block 1073743308 has not released the reserved bytes. Releasing 33554432 bytes as part of close.
+4295-2026-12-06 22:18:11,741 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:45214 dst: /198.22.255.93:9866
+4296:java.lang.OutOfMemoryError: Java heap space
+4297-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+4298-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+4299-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+4300-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+4301-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+4302-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+4303-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+4304-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+4305-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+4306-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+4307-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+4308-	at java.lang.Thread.run(Thread.java:750)
+4309-2026-12-06 22:18:11,742 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:18:11 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4632 "-" "curl/7.81.0"
+4310-2026-12-06 22:18:11,742 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:18:11 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1533 "-" "curl/7.81.0"
+4311-2026-12-06 22:18:11,741 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:45240 dst: /198.22.255.93:9866
+4312-java.lang.OutOfMemoryError: Java heap space
+4313-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+4314-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+4315-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+4316-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+4317-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+4318-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+4319-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+4320-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+4321-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+4322-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+4323-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+4324-	at java.lang.Thread.run(Thread.java:750)
+4325-2026-12-06 22:18:11,746 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:18:11 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4632 "-" "curl/7.81.0"
+4326-2026-12-06 22:18:11,747 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:18:11 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4632 "-" "curl/7.81.0"
+--- marker counts
+OutOfMemoryError: 61
+DataXceiver error processing WRITE_BLOCK: 1357
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Incorrect value for packet payload size: 0
+SocketTimeoutException: 0
+exceeds the limit of concurrent xceivers: 0
+GC overhead limit exceeded: 0
+Java heap space: 61
+--- marker lines (first 25)
+4296:java.lang.OutOfMemoryError: Java heap space
+4312:java.lang.OutOfMemoryError: Java heap space
+4360:java.lang.OutOfMemoryError: Java heap space
+4369:java.lang.OutOfMemoryError: Java heap space
+4399:java.lang.OutOfMemoryError: Java heap space
+4415:java.lang.OutOfMemoryError: Java heap space
+4443:java.lang.OutOfMemoryError: Java heap space
+4452:java.lang.OutOfMemoryError: Java heap space
+4479:java.lang.OutOfMemoryError: Java heap space
+4488:java.lang.OutOfMemoryError: Java heap space
+4507:java.lang.OutOfMemoryError: Java heap space
+4539:java.lang.OutOfMemoryError: Java heap space
+4586:java.lang.OutOfMemoryError: Java heap space
+4637:java.lang.OutOfMemoryError: Java heap space
+4668:java.lang.OutOfMemoryError: Java heap space
+4716:java.lang.OutOfMemoryError: Java heap space
+4740:java.lang.OutOfMemoryError: Java heap space
+4788:java.lang.OutOfMemoryError: Java heap space
+4833:java.lang.OutOfMemoryError: Java heap space
+4870:java.lang.OutOfMemoryError: Java heap space
+4912:java.lang.OutOfMemoryError: Java heap space
+4959:java.lang.OutOfMemoryError: Java heap space
+5007:java.lang.OutOfMemoryError: Java heap space
+5051:java.lang.OutOfMemoryError: Java heap space
+5082:java.lang.OutOfMemoryError: Java heap space
+--- OOM thread lines (Exception in thread) in .out
+--- dumps
+--- dmesg oom

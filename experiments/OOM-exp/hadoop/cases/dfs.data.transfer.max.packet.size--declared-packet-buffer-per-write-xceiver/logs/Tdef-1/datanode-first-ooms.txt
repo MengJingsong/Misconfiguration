@@ -1,0 +1,62 @@
+4211-2026-12-06 22:00:22,928 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:06 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1533 "-" "curl/7.81.0"
+4212-2026-12-06 22:00:22,928 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:22 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=FSDatasetState* HTTP/1.1" 200 1457 "-" "curl/7.81.0"
+4213-2026-12-06 22:00:29,431 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:52088 dst: /198.22.255.93:9866
+4214:java.lang.OutOfMemoryError: Java heap space
+4215-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+4216-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+4217-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+4218-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+4219-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+4220-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+4221-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+4222-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+4223-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+4224-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+4225-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+4226-	at java.lang.Thread.run(Thread.java:750)
+4227-2026-12-06 22:00:30,024 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:22 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=FSDatasetState* HTTP/1.1" 200 1458 "-" "curl/7.81.0"
+4228-2026-12-06 22:00:30,024 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:22 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=FSDatasetState* HTTP/1.1" 200 1457 "-" "curl/7.81.0"
+4229-2026-12-06 22:00:30,024 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1317758491-198.22.255.93-1796593983475:blk_1073743287_2463 src: /198.22.255.93:37246 dest: /198.22.255.93:9866
+4230-2026-12-06 22:00:30,024 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1317758491-198.22.255.93-1796593983475:blk_1073743285_2461, type=LAST_IN_PIPELINE: Thread is interrupted.
+--
+4235-2026-12-06 22:00:29,440 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.93:35488, dest: /198.22.255.93:9866, volume: /mydata/jingsong-oom/C5/runs/Tdef-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-2004150279_1, offset: 0, srvID: 7d4117a9
+4236-2026-12-06 22:00:30,027 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block 1073743285 has not released the reserved bytes. Releasing 33554432 bytes as part of close.
+4237-2026-12-06 22:00:30,027 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:38010 dst: /198.22.255.93:9866
+4238:java.lang.OutOfMemoryError: Java heap space
+4239-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+4240-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+4241-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+4242-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+4243-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+4244-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+4245-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+4246-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+4247-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+4248-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+4249-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+4250-	at java.lang.Thread.run(Thread.java:750)
+4251-2026-12-06 22:00:29,431 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.93:52094, dest: /198.22.255.93:9866, volume: /mydata/jingsong-oom/C5/runs/Tdef-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-2004150279_1, offset: 0, srvID: 7d4117a9
+4252-2026-12-06 22:00:30,027 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1317758491-198.22.255.93-1796593983475:blk_1073743286_2462, type=LAST_IN_PIPELINE terminating
+4253-2026-12-06 22:00:30,027 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1317758491-198.22.255.93-1796593983475:blk_1073743284_2460, type=LAST_IN_PIPELINE terminating
+4254-2026-12-06 22:00:33,803 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:30 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4680 "-" "curl/7.81.0"
+--
+4256-2026-12-06 22:00:33,803 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1317758491-198.22.255.93-1796593983475:blk_1073743287_2463, type=LAST_IN_PIPELINE terminating
+4257-2026-12-06 22:00:33,803 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block 1073743287 has not released the reserved bytes. Releasing 33554432 bytes as part of close.
+4258-2026-12-06 22:00:33,810 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc82.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.93:37246 dst: /198.22.255.93:9866
+4259:java.lang.OutOfMemoryError: Java heap space
+4260-2026-12-06 22:00:33,810 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3275ms
+4261-GC pool 'PS MarkSweep' had collection(s): count=2 time=3724ms
+4262-GC pool 'PS Scavenge' had collection(s): count=2 time=38ms
+4263-2026-12-06 22:00:33,810 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4680 "-" "curl/7.81.0"
+4264-2026-12-06 22:00:33,811 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=FSDatasetState* HTTP/1.1" 200 1459 "-" "curl/7.81.0"
+4265-2026-12-06 22:00:33,812 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1532 "-" "curl/7.81.0"
+4266-2026-12-06 22:00:33,813 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4680 "-" "curl/7.81.0"
+4267-2026-12-06 22:00:33,814 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4680 "-" "curl/7.81.0"
+4268-2026-12-06 22:00:33,814 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=FSDatasetState* HTTP/1.1" 200 1459 "-" "curl/7.81.0"
+4269-2026-12-06 22:00:33,815 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1532 "-" "curl/7.81.0"
+4270-2026-12-06 22:00:33,816 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1532 "-" "curl/7.81.0"
+4271-2026-12-06 22:00:33,857 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4680 "-" "curl/7.81.0"
+4272-2026-12-06 22:00:33,858 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1317758491-198.22.255.93-1796593983475:blk_1073743288_2464 src: /198.22.255.93:37274 dest: /198.22.255.93:9866
+4273-2026-12-06 22:00:33,858 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=FSDatasetState* HTTP/1.1" 200 1459 "-" "curl/7.81.0"
+4274-2026-12-06 22:00:33,859 INFO http.requests.datanode: 127.0.0.1 - - [06/Dec/2026:22:00:33 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1532 "-" "curl/7.81.0"
+4275-2026-12-06 22:00:33,913 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.93:37274, dest: /198.22.255.93:9866, volume: /mydata/jingsong-oom/C5/runs/Tdef-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-2004150279_1, offset: 0, srvID: 7d4117a9

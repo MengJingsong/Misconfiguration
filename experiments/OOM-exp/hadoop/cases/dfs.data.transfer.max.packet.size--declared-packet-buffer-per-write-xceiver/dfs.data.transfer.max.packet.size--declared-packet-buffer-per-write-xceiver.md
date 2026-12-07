@@ -7,12 +7,20 @@
 | Phase-1 case file | [`dfs.data.transfer.max.packet.size-initWritePacketSize-PacketReceiver.MAX_PACKET_SIZE--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/dfs.data.transfer.max.packet.size-initWritePacketSize-PacketReceiver.MAX_PACKET_SIZE--autonomous.md) (Jingsong, order 10; its A4 names the DataNode-side `PacketReceiver(false)` buffer) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (written outside the repository: `~/writeup-hadoop/oom/OC-33/`) |
-| Stage 2 (verify) | `pending` (a fresh OOM-agent session) |
-| Verdict | `pending` (stage 1) |
+| Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06, `pc82` (28 runs, ≈ 4.3 h; amendments A1–A4 in [`amendments.md`](amendments.md)) |
+| Verdict | **true positive** — `verified-OOM · deployment` (caught xceiver OOM, DataNode up) |
 
 ## Summary
 
-- **Conclusion (stage 2):** `pending`.
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). Under the default `simple` auth, trickling
+  crafted write pipelines that each declare a 16 MiB packet pin one `byte[16777218]` each on the DataNode heap. The
+  k-th stream's xceiver throws a caught `OutOfMemoryError: Java heap space` at `PacketReceiver.java:282`: k = 116
+  (3/3) at 2 GiB, 227 at 4 GiB, 415 at 8 GiB, 738 at 16 GiB, and 1,277–1,297 (3/3) at the shipped 30.0 GiB default
+  heap. The DataNode stays up with k − 1 buffers pinned, and every later large-packet pipeline fails. Other users'
+  64 KiB writes kept working at 2–16 GiB. At the default heap they slowed to 10–17 s or timed out under full-GC
+  thrash. There was no exit (O2 not seen). Controls (80 streams; 132 streams at 64 KiB) and the interventions (transfer-
+  thread limit 80, which refuses all other writers; I3, allocation grown as bytes arrive) removed the OOM 3/3 each. Stock
+  clients writing 16 MiB packets reach the same endpoint (k_L = 116, 116, 115).
 - **Hypothesis under test (stage 1):** a DataNode write xceiver allocates its packet buffer at the length the writer
   *declares*, as soon as the 6-byte length prefix of a packet arrives and before any byte of the packet
   (`PacketReceiver.java:142-179`, heap `ByteBuffer.allocate` at `:282` because `BlockReceiver` builds
@@ -416,10 +424,148 @@ and the 32 MiB per-file block size of T are environment/client choices (§2.3).
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 was run by a fresh OOM-agent session working as Jingsong on **2026-12-06** on `pc82`. Times below are pc82's
+clock (MST); daemon logs are UTC. The session checked the freeze first (sha256 of §1–§2 = `243f9b69…`, the stated hash),
+took the node lock `/mydata/s4/NODE-LOCK` at 13:01, ran R0 at 13:05, and finished the last run at 17:20: **28 runs,
+≈ 4.3 h of node time**, within the ≤ 30 runs / ≤ 7 h budget of §2.7. An API usage limit stopped the session for ≈ 1.5 h
+(14:58–16:12). The detached batch driver kept running and lost no run. Amendments after the freeze: **A1–A4** in
+[`amendments.md`](amendments.md) (instruments and one histogram point; no change to load, arms, constraints or budgets),
+plus k₁ fixed after T2G-1 as §2.8 prescribes.
 
-Harness: `harness/` in this folder; logs on the node (`/mydata/jingsong-oom/C5/<run>/`) and excerpts in `logs/`.
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/C5/harness/`): `XceiverStall.java` (attacker, §2.5:
+NameNode `create` + `addBlock`, raw `Sender.writeBlock`, connect-ack, 6-byte prefix, 1-byte trickle every 20 s, lease
+renewal every 20 s, a reader thread per stream to detect server closes, phases A/P/R), `DnProbe.java` (victim probe, §2.5;
+an iteration with no answer in 30 s is logged `TIMEOUT`), `HflushWriters.java` (arm L), `run.sh` (one run: fresh format,
+NameNode with a 4 GiB heap, then the DataNode in a transient systemd scope, samplers, probe, attacker, endpoint
+extraction, block data deleted), `batch.sh` + `spec-r0.txt`, `spec-1.txt`, `spec-main.txt` (sequential driver, PID file
+`/mydata/s4/DRIVER-jingsong-C5.pid`, removed at the end; each heap dump is analysed and then deleted), `dump-analyze.sh`
+(JDK 8 `jhat` + OQL: `byte[]` by length, holder chain), `summarize.py` (one JSON line per run), `excerpt.sh`, and `i3/` (I3
+patch `packetreceiver-i3.diff` and the patched `PacketReceiver.java`). Excerpts for every run are in [`logs/`](logs/)`<run>/`,
+and every reading is in `logs/summary-all.jsonl`.
+
+**Environment (recorded per run).** `pc82` (`hostname -f` = `pc82.cloudlab.umass.edu`; the JVM calls it
+`node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`), 40 cores, Ubuntu 22.04, kernel `5.15.0-203-generic`,
+125.8 GiB RAM, 8 GiB swap partition (unused). The 3.4.2 distribution from `/mydata/jingsong-s4/hadoop-base` was copied
+to `/mydata/jingsong-oom/C5/hadoop` and left unpatched; I3 used the separate copy `hadoop-i3`. OpenJDK `1.8.0_514`,
+`+UseParallelGC`, `+UseCompressedOops`, no `-Xms` (InitialHeapSize 2,111,832,064 B). The DataNode JVM ran in a transient
+systemd scope with `memory.max = max` and `memory.swap.max = 0`, as C1 did. `MaxDirectMemorySize` = 0 (= heap). MaxHeapSize
+was 2,147,483,648 / 4 / 8 / 16 GiB per arm, and **32,210,157,568 B (30.0 GiB)** at the JVM default. `ulimit -n` 16384 in
+the DataNode and attacker shells, `ulimit -u` 515,082, `threads-max` 1,030,165; `/mydata` had ≈ 650–700 GB free before
+every run. `getconf.txt` in every run folder shows every §2.3 capacity constraint at its default
+(`dfs.data.transfer.max.packet.size` 16777216, `dfs.datanode.max.transfer.threads` 4096, `dfs.client.socket-timeout`
+60000, block tokens off, no encryption or SASL protection, `simple` auth, `du.reserved` 0, …). The one exception is
+`dfs.datanode.max.transfer.threads` = 80 in I1. `conf-diff.txt` shows only the bring-up settings of §2.3. **B** (the
+DataNode heap after the last full GC before the attack) = 25.4–25.5 MiB in every run.
+
+### 3.1 Runs and readings
+
+**k** is the attacker stream whose allocation threw. It is read from the `src:` port of the first `OutOfMemoryError` in
+the DataNode log, matched to the attacker's per-stream log, and cross-checked against the dump (count of
+`byte[16777218]` + 1) where a dump exists. **Probe**: OK / total iterations, then p50 / p99 of one create-write-hflush-
+close-read-delete cycle in ms. The baseline before the attack was 15–16/15–16 with p50 ≈ 437 ms in every run (the
+≈ 400 ms is the client's `completeFile` back-off). **P** = the 300 s post-endpoint phase of §2.5: hold, trickle, and one
+new stream every 5 s. "STW" is the fraction of wall time stopped by GC over P.
+
+| Run | Arm | Heap | Load reached | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability | 2 GiB | (a) 1 stream at L = 16,777,216, trickled; (b) 1 at L + 1; (c) 1 at L, no trickle | none (by design) | (b) closed by the DataNode **12 ms** after its prefix, DN log `Incorrect value for packet payload size: 16777192` (the per-packet check rejects before allocating); (c) closed **60.10 s** after its prefix by `SocketTimeoutException: 60000 millis timeout` (D3); (a), trickled, still open at 150 s; probe 102/102. The `byte[]` histogram totals were too noisy for check (a) (A1) |
+| R0b | reachability (A1) | 2 GiB | as R0, plus live dumps | none | live dumps: before **0** `byte[16777218]`; 10 s after (a) **1**, held by `HeapByteBuffer` ← `PacketReceiver.curPacketBuf` ← `BlockReceiver` (1 `BlockReceiver`, 1 `PacketResponder`); after (b) still 1 (U ≤ C per pipeline); 10 s after (a) closed **0**; (b) 12 ms, (c) 60.10 s as in R0 |
+| T2G-1 | **T-2G** | 2 GiB | 117 sent in A, then 59 in P | **OOM** `Java heap space` at `ByteBuffer.allocate` ← `PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)` ← `doRead(:173)` ← `receiveNextPacket(:119)` ← `BlockReceiver.receivePacket(:553)` ← `receiveBlock(:1011)` ← `DataXceiver.writeBlock(:920)` ← `Receiver.processOp` ← `DataXceiver.run(:299)`, logged as `DataXceiver error processing WRITE_BLOCK operation`; **DataNode up** | **k = 116** (port; dump 1,983,301,496 B: **115** `byte[16777218]`); attacker saw stream 116 closed (EOF) 33.8 s into the attack; 61 caught OOMs in all (streams 116, 117 and every one of the 59 P streams); no other thread hit an OOM, no block-pool end, no exit; `DataNodeActiveXceiversCount` max 119; `BytesWritten`/`PacketsReceived` grew only by the probe's traffic (+1 MiB / +48 in A); `Remaining` fell 3,680 MiB = 115 × 32 MiB (D4); probe A 17/17, **P 151/151** (p99 1.1 s), R 29/30; STW 0.10 |
+| T2G-2 | T-2G | 2 GiB | 117 + 59 | OOM, same stack, caught; DN up | **k = 116**; dump: 115 arrays, 115/115 `HeapByteBuffer` ← `PacketReceiver` ← `BlockReceiver`; probe P 150/150 (p99 1.0 s); STW 0.10 |
+| T2G-3 | T-2G | 2 GiB | 117 + 59 | OOM, same stack, caught; DN up | **k = 116**; dump: 115 arrays, chain `PacketReceiver` (115) ← `BlockReceiver` (116) ← `PacketResponder`/`DataXceiver` ← `Daemon`; probe P 150/150 (p99 1.7 s); STW 0.11; A2 end-of-R live dump: 0 arrays, old gen 24.6 MiB |
+| CA-1..3 | **CA** low multiplicity | 2 GiB | N_A = ⌊0.7 × 115⌋ = **80** streams, trickled, held 300 s | **none** 3/3 | max heap after full GC 1,317 MiB (predicted B + 80 × 16 MiB ≈ 1,305 MiB); old gen 1,116 / 1,132 / 1,088 MiB at both the start and the end of the hold (slope **0.0 MiB/min**); **0** server closes (D3 beaten); probe P **150/150** in each run (p99 ≤ 452 ms); STW 0.002 |
+| CB-1..3 | **CB** small declared size | 2 GiB | k₁ + 16 = **132** streams at L = 65,536, held 300 s | **none** 3/3 | max heap after full GC **45 MiB** (vs 1,868 MiB with 115 streams at 16 MiB); old 25–45 MiB, flat; A3 histogram at N = 132 (CB-2, CB-3): live 47.24 / 47.23 MB against 33.27 MB before the attack (R0b) → ≈ 106 KB per pipeline including its 65,560 B buffer; 0 closes; probe P 150/150 (p99 ≤ 449 ms) |
+| I1-1..3 | **I1** `dfs.datanode.max.transfer.threads` = 80 | 2 GiB | 192 attempted in A, 59 in P | **none** 3/3 | `DataNodeActiveXceiversCount` max **81** (the check is `>`): 81 attacker streams held, 111 refused in A and 170 in all (EOF before the connect-ack; DN log `Xceiver count 81 exceeds the limit of concurrent xceivers: 80`); max heap after full GC 1,323 MiB (≈ B + 81 × 16 MiB), old flat; **probe 0/150 in P**: every write failed (`could only be written to 0 of the 1 minReplication nodes`) while the attacker held the slots, and 30/30 in R after the release. The limit stops the OOM **by refusing useful work** |
+| T4G-1 | **T-4G** | 4 GiB | 228 + 59 | OOM, same stack, caught; DN up | **k = 227** (predicted 213–246); dump 3,849,681,000 B: **226** arrays, 226/226 via `PacketReceiver` ← `BlockReceiver`; probe P 150/150 (p99 1.5 s) |
+| T8G-1 | **T-8G** | 8 GiB | 416 + 59 | OOM, same stack, caught; DN up | **k = 415** (predicted 430–495: O7); at the endpoint old gen 5,593 MB, young 1,366 MB; probe P 144/144 (p99 5.2 s); STW 0.15 |
+| T16G-1 | **T-16G** | 16 GiB | 739 + 59 | OOM, same stack, caught; DN up | **k = 738** (predicted 865–991: O7); old 11,185 MB, young 2,821 MB; probe P 134/134 (p99 13.1 s); STW 0.29 |
+| Tdef-1 | **T-def** shipped heap | 30.0 GiB | 1,278 + 52 | OOM, same stack, caught; DN up | **k = 1,277**; DataNode RSS 43.6 GiB, 8,540 fds, 2,728 threads; after the endpoint the DataNode was in full-GC thrash: STW 0.59 over P, ≥ 90 % in the worst 60 s window (the protocol's service-loss criterion); probe A 168/169 (p99 7.6 s), **P 95/98** (p99 13.7 s, 3 `TIMEOUT`s of 30 s), R 0/2; 1 P stream timed out waiting for the connect-ack |
+| Tdef-2 | T-def | 30.0 GiB | 1,298 + 59 | OOM, same stack, caught; DN up | **k = 1,297**; at the endpoint old gen 20,970,496 K (20.0 GiB), young 0.98 GB; STW 0.42 (worst 60 s window ≥ 0.9); probe P 122/122 (p99 **17.2 s**), R 21/21 (p99 13.7 s) |
+| Tdef-3 | T-def | 30.0 GiB | 1,278 + 14 | OOM, same stack, caught; DN up | **k = 1,278**; STW **0.91** over P; probe **P 26/36** (10 `TIMEOUT`s), R 0/2; 4 P streams timed out waiting for the connect-ack |
+| L2G-1..3 | **L** stock client, `dfs.client-write-packet-size` = 16 MiB | 2 GiB | 116 / 116 / 115 writers with one full packet each, `hflush`ed, idle with heartbeats | OOM, same stack, caught; DN up; the writer gets `IOException: All datanodes [...] are bad. Aborting...` | **k_L = 116, 116, 115**; dumps: **115 / 115 / 114** `byte[16776739]` (one full 16,646,656-byte packet + checksums + header), held by `PacketReceiver` ← `BlockReceiver`; `BytesWritten` +1.70 GB (these writers do send their data); 59 later writers in P fail the same way; probe P 150/150, 149/149, 150/150 |
+| D2G-1 | diagnostic histogram | 2 GiB | histogram at stream 60, then on to 114 | OOM, same stack, caught; k = 113 | at N = 60 live `byte[]` = **1,011,455,904 B = 60 × 16,777,240 + 4.82 MB**; total live 1,035,095,848 B (97.7 % in the arrays) → per-pipeline overhead besides the buffer ≲ 30 KB |
+| Ddef-1 | diagnostic histogram (A4) | 30.0 GiB | histogram at stream 1,200, then on to 1,293 | OOM, same stack, caught; **k = 1,292** | at N = 1,200 live `byte[]` = **20,158,296,696 B = 1,200 × 16,777,240 + 25.6 MB** = 99.8 % of 20.20 GB live; probe P 56/57 (p99 10.9 s, `TIMEOUT`s) |
+| I3-1..3 | **I3** diagnostic build (`PacketReceiver.doRead` allocates ≤ 64 KiB and doubles only as bytes arrive; [`harness/i3/packetreceiver-i3.diff`](harness/i3/packetreceiver-i3.diff), separate distribution copy, DataNode classpath checked) | 2 GiB | 192 in A (cap) + 59 in P, all held | **none** 3/3 | all **251** streams held (0 server closes); max heap after full GC **54 MiB** (vs 1,868 MiB for 115 streams on the unmodified build, which gives O1 in T-2G 3/3) → ≈ 117 KB per held stream; old 25–26 MiB at the start and end of the hold; probe P 150/150 (p99 ≤ 449 ms); STW 0.003–0.004 |
+
+**Per-stream slope (U vs K).** Live `byte[]` = n × 16,777,240 B + 4–26 MB at n = 1 (R0b), 60 (D2G), 115 (T-2G dumps),
+226 (T4G dump) and 1,200 (Ddef). Every trickled stream that sent its 6-byte prefix holds exactly one zero-filled
+`byte[16777218]`, reached from `HeapByteBuffer` ← `PacketReceiver.curPacketBuf` ← `BlockReceiver.packetReceiver`. The
+DataNode's own counters do not see these bytes. `BytesWritten` and `PacketsReceived` move only with the probe's traffic
+(attacker streams: 0 B and 0 packets; ≈ 400 B received per stream against 16 MiB held). `DataNodeActiveXceiversCount`
+rises by one per stream. The only counter that moves with the attack is D4's disk reservation (`Remaining` −32 MiB per
+stream). No trickled stream was closed by the DataNode before k in any run (CA: 0 closes in 300 s).
+
+### 3.2 Deviations from the design and notes
+
+1. **k below the predicted range at 8 GiB, 16 GiB and the JVM default** (row **O7**: holder confirmed by the D2G/Ddef
+   histograms and the dumps). At the endpoint, Parallel GC's adaptive size policy had kept the young generation small
+   (0.6 GB at 2 GiB, 1.4 GB at 8 GiB, 2.8 GB at 16 GiB, 1.0 GB at 30 GiB), so the space usable for 16 MiB arrays was
+   ≈ 0.65–0.81 H, not the 0.85–0.97 H of §2.4. At 30 GiB the arrays filled the 20.0 GiB old generation: k = 1,277–1,297
+   instead of 1,626–1,860. At 2 and 4 GiB, k fell inside the predicted ranges (116 in 104–122; 227 in 213–246).
+2. **Other users kept service at 2–16 GiB.** The design predicted that the probe would degrade while the attacker holds
+   (§2.7). That did not happen at 2, 4, 8 or 16 GiB: the probe's 64 KiB writes kept fitting in the remaining headroom
+   (probe 134–151 OK of 134–151 in P, p99 1.0–13.1 s, rising with the heap). Only new writers whose packet buffer does
+   not fit fail: the attacker's P streams and arm L's 16 MiB-packet writers (`All datanodes … are bad`). At the
+   **shipped default heap** the DataNode went into full-GC thrash after the endpoint (STW 0.42–0.91 over P, the ≥ 90 % /
+   60 s service-loss criterion met in the worst window of every T-def run). Other users' writes then took up to 17 s or
+   timed out (probe P 95/98, 122/122, 26/36; Ddef 56/57). The DataNode process never exited and the NameNode never
+   marked it dead.
+3. **No secondary endpoint (O2) in any run.** Every OOM was in an xceiver at `PacketReceiver.java:282` and was caught.
+   No block-pool actor OOM, no `DataNode is out of memory` in the accept loop, no `GC overhead limit exceeded`, no exit.
+   No kernel or cgroup OOM kill (`dmesg`).
+4. **Release on close is delayed by finalization (A2).** In T2G-1/T2G-2 the heap after the last full GC of the 60 s R
+   window was still 1.77–1.80 GB, although every xceiver had ended with `Premature EOF`. `PacketReceiver` has a
+   `finalize()`, so a buffer is freed only after the finalizer thread has run and another full GC has followed. With
+   `GC.run` + `GC.run_finalization` (end-of-R dumps from T2G-3 on), every dump-enabled arm returned to B with 0 arrays.
+   This is not a leak. The 176 abandoned RBW replicas keep their terminated writer thread and its `DataXceiver` (a few KB
+   each) until replica recovery.
+5. **Instruments amended** (A1: R0's histogram totals carry ≈ 10 MB of finalizable noise, so R0b used live dumps; A3:
+   CB had no full GC, so a histogram at N = 132 was added; A4: Ddef's histogram point moved from 1,500 to 1,200, below
+   the measured k). The load, arms, constraints and budgets are as frozen.
+6. **P-phase connect-ack timeouts at the default heap.** 1, 0 and 4 P streams in Tdef-1..3 got no connect-ack within the
+   attacker's 60 s read timeout while the DataNode thrashed. Fewer P streams reached the allocation (14–59), so the OOM
+   counts there (15–61) are lower. Not an O6 condition: the load ended at the endpoint, not before it.
+7. **Not run:** T-noNN (optional). I3 (optional) ran 3 times on the diagnostic build (no OOM in 3/3 with 251 held streams; on this build a stream holds ≈ 117 KB instead of 16 MiB).
+8. **Dumps.** All were analysed and then deleted, as §2.7 says. Size and sha256 prefix are in `logs/deleted-dumps.txt`:
+   T2G-1 `b771eff0…`, T2G-2 `51d50cc4…`, T2G-3 `2c1a9656…`, T4G-1 `8a9699d0…`, L2G-1..3 `e096142f…`, `15af71e2…`,
+   `2a77d8e2…`, plus the small R0b and end-of-R live dumps.
+
+**Left on the node (`pc82`):** see §4 "Node state".
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md); a caught OOM counts, owner
+  ruling of 2026-12-06).
+- **Protocol status (detail):** `verified-OOM · deployment`. V1: T-2G 3/3 (k = 116, 116, 116) and T-def 3/3 at the
+  shipped heap (k = 1,277, 1,297, 1,278); T-4G, T-8G and T-16G 1/1 each, all O1. V2: CA 3/3 and CB 3/3, no OOM. V3:
+  dump and histogram bytes (n × 16,777,240 B held by `PacketReceiver` ← `BlockReceiver`) against `BytesWritten` and
+  `PacketsReceived` (0 for the attack) and one xceiver per stream. V4: I1 3/3 no OOM, at the cost of refusing every
+  other writer (probe 0/150); I3 (diagnostic build, allocation grown as bytes arrive) 3/3 no OOM, with 251 streams held and every probe write served (150/150). V5: the first error with its thread and stack (`ByteBuffer.allocate` ←
+  `PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)` ← … ← `DataXceiver.run`), plus dumps at 2 and 4 GiB showing
+  k − 1 arrays at 97–98 % of the used heap. V6: every capacity constraint at its default in all test arms
+  (`getconf.txt`). V7: from 2 GiB (ideal) up to the JVM default heap (30.0 GiB), the largest budget, which still reaches
+  the endpoint. Supporting arm L: the stock client at its maximum legal packet size reaches the same endpoint at
+  k_L = 116, 116, 115 (2 GiB).
+- **Reason:** under the default `simple` authentication there is no SASL on the DataNode's transfer port and no block
+  token. A client that gets an ordinary block from the NameNode (`create` + `addBlock` on `/tmp`), sends a `writeBlock`
+  request and then only the 6-byte packet-length prefix declaring 16 MiB makes the write xceiver allocate a zero-filled
+  16 MiB heap buffer before any packet byte arrives. The buffer is kept for the whole pipeline. `dfs.data.transfer.max.packet.size`
+  caps each packet (R0: L + 1 is rejected before allocating), and a 1-byte trickle every 20 s beats the 60 s read
+  timeout. The only aggregate bound is the 4,096-peer limit, i.e. 64 GiB of declared buffers, above every heap the
+  DataNode resolves. The heap therefore fills at exactly one 16 MiB array per stream (CA: flat for 300 s). The 116th
+  stream at 2 GiB (≈ 1,280th at the shipped 30 GiB default) throws `OutOfMemoryError: Java heap space` in its xceiver,
+  where `DataXceiver.run` catches it. The **DataNode stays up** with k − 1 buffers pinned, and every new pipeline that
+  needs a large packet buffer fails the same way (attacker streams, and stock 16 MiB-packet writers). At 2–16 GiB other
+  users' small writes kept working. At the shipped default heap the DataNode sat in full-GC thrash after the endpoint,
+  and other users' writes slowed to 10–17 s or timed out (partial loss of service). It never exited, because no
+  block-pool actor OOM occurred. The same streams declaring 64 KiB (CB) and the transfer-thread limit (I1) remove the
+  OOM, so the endpoint follows declared length × stream count. Interpretation: a multiplicity gap (a per-packet cap
+  with no byte budget across xceivers; the peer cap is sized 32× above the heap) plus allocation sized by a claim
+  rather than by bytes received.
+- **For retry:** not applicable.
+- **Owner notes:** (a) arm L's client setting (`dfs.client-write-packet-size` = 16 MiB, the largest legal value):
+  client behaviour or a non-default constraint? The verdict rests on the T arms alone. (b) The endpoint is a caught OOM
+  with the DataNode up; the stronger exit endpoint (O2) was not observed in 28 runs. (c) The §2.4 usable-heap fraction
+  was too high at large heaps (O7); the corrected k is reported. (d) T-noNN (no NameNode RPCs, stage 3-b's lowest level)
+  was not run.
+- **Node state:** `pc82` after the last run (2026-12-06, checked ≈ 17:30 MST): no process of ours (Hadoop daemon, harness JVM, `jhat`, driver); node lock `/mydata/s4/NODE-LOCK` and `/mydata/s4/DRIVER-jingsong-C5.pid` removed; all heap dumps deleted after analysis. `/mydata/jingsong-oom/C5/` holds ≈ 79 MB: `runs/` (28 run folders with logs only; block data, name dirs and per-run conf copies deleted), `harness/` (sources, classes, specs), `excerpts/` (= this folder's `logs/`), `i3-build/` (the compiled I3 class), `batch.log`, `deleted-dumps.txt`. The two distribution copies (`hadoop/`, `hadoop-i3/`, 1.1 GB each) were deleted. They can be recreated from `/mydata/jingsong-s4/hadoop-base` plus `harness/i3/`.

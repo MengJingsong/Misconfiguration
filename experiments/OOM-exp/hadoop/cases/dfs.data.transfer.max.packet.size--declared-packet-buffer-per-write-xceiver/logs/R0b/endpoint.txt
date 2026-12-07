@@ -1,0 +1,28 @@
+victim=alive
+--- first OOM in DN log (with 30 lines)
+--- marker counts
+OutOfMemoryError: 0
+DataXceiver error processing WRITE_BLOCK: 3
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Incorrect value for packet payload size: 3
+SocketTimeoutException: 3
+exceeds the limit of concurrent xceivers: 0
+GC overhead limit exceeded: 0
+Java heap space: 0
+--- marker lines (first 25)
+410:java.io.IOException: Incorrect value for packet payload size: 16777192
+422:2026-12-06 20:12:20,966 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: opWriteBlock BP-1394645804-198.22.255.93-1796587865802:blk_1073741847_1023 received exception java.io.IOException: Incorrect value for packet payload size: 16777192
+424:java.io.IOException: Incorrect value for packet payload size: 16777192
+1850:2026-12-06 20:15:12,666 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+1852:SHUTDOWN_MSG: Shutting down DataNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- OOM thread lines (Exception in thread) in .out
+--- dumps
+-rw------- 1 jason92 misconfiguration 66410836 Dec  6 13:12 /mydata/jingsong-oom/C5/runs/R0b/r0-after-a.hprof
+-rw------- 1 jason92 misconfiguration 66372489 Dec  6 13:12 /mydata/jingsong-oom/C5/runs/R0b/r0-after-b.hprof
+-rw------- 1 jason92 misconfiguration 49707008 Dec  6 13:12 /mydata/jingsong-oom/C5/runs/R0b/r0-before.hprof
+-rw------- 1 jason92 misconfiguration 49549659 Dec  6 13:14 /mydata/jingsong-oom/C5/runs/R0b/r0-end.hprof
+--- dmesg oom
