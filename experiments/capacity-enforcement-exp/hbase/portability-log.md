@@ -1,0 +1,33 @@
+# Portability cost log — Cassandra/Hadoop method → HBase
+
+Recorded **as the work happens** (PAPER-PLAN §3, "Portability cost, recorded as it happens"). One line per step:
+what had to change for HBase (prompts, playbooks, CodeQL queries, scripts), wall-clock time, agents and tokens
+where known. Times are EST. Started 2026-12-07 (Jingsong; owner decisions in the table below).
+
+## Owner decisions (2026-12-07)
+
+| Decision | Choice | Why |
+|---|---|---|
+| Pinned version | **HBase 2.6.7** (`apache/hbase` @ `rel/2.6.7`, commit `a1fad67`, tagged 2026-08-14) | latest 2.x release; JDK 8 build like Hadoop; pairs with Hadoop 3.4 (`-Dhadoop.profile=3.0`). Not 2.5.16 (Apache's `stable` pointer, older line) or 3.0.0 (needs JDK 17, few deployments yet) |
+| Optional gateways | **REST and Thrift out of scope** | optional daemons, as Hadoop's NFS gateway (owner, 2026-12-03) |
+
+## Log
+
+| When (2026-12-07) | Step | What changed for HBase | Effort |
+|---|---|---|---|
+| 09:53 | start | — | — |
+| 09:53–09:55 | source | cloned `rel/2.6.7`, vendored unmodified at `systems/hbase/source/` (121 MB) | ≈ 2 min |
+| 09:55 | CodeQL pack `codeql-queries/hbase/` | **query logic: 0 lines changed** (the 6 `.ql` files are the Hadoop ones with `@id` and one comment word changed); **scope library** `hbase/ifcheck/IfCheck.qll` rewritten (≈ 70 lines: module list, `pkgDir` under `org/apache/hadoop/hbase`); `run-query.sh` +1 target; new `build-hbase-db.sh` (the Hadoop script with the Node fix dropped and `-Dhadoop.profile=3.0` added) | ≈ 10 min, by hand in the session |
+| 09:55–10:05 | CodeQL database | traced Maven build, **BUILD SUCCESS first try** (Hadoop needed a Node/Yarn fix); 53 modules; 258 MB | ≈ 10.5 min wall |
+| 09:58–10:05 | stage-2 batch builder | `make-stage2-batches.py`: anchors reader generalised (`md_anchors`), `hbase` entry in `SYSTEMS` (≈ 25 lines); recorder unchanged | ≈ 5 min |
+| 09:58–10:05 | stage-3 playbook + template | copied from Hadoop's; **only the system-specific passages rewritten**: playbook 14 passages (version/tag, daemons and resources, unit/cluster test infrastructure, config classes and files, build commands, data dirs and stop commands, naming examples, gateways out of scope), template 6 lines (permalinks, tag, test utilities, heap variables). Method text unchanged | ≈ 15 min |
+| 10:05–10:20 | stage-1 queries | all six run unchanged: 4,861 narrowed + 1,671 helper rows, 3,635 enforcement + 2,652 capacity-set rows → 10,441 stage-2 units; checks (completeness, rows resolve, known checks present) as for Hadoop | ≈ 14 min wall (queries) + ≈ 10 min checks/README |
+
+## For comparison: Cassandra → Hadoop (reconstructed from git history, 2026-12-07)
+
+Not recorded live; dates from commits. Source vendored 2026-11-04 00:33, stage 1 committed 01:22 (same night),
+stage 2 banded and recorded 2026-11-04 (49 batches, 7 + 1 agents); extension queries and their banding
+2026-11-11 (17 agents). Code change for stage 1: 11 files, +666/−24 lines in `codeql-queries/` (pack scaffold of
+2026-09-17 through stage 1), of which the shared comparison logic moved to `common/lib/IfCheckCore.qll` — the
+Hadoop queries were "the Cassandra chain, unchanged in logic". Stage-3 playbook and template were rewritten for
+Hadoop on 2026-11-06 (tag, permalinks, config keys, build, daemons). Token counts were not kept.

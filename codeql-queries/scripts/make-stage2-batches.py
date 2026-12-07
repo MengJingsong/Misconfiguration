@@ -56,19 +56,31 @@ HADOOP_ANCHORS_MD = os.path.join(
     REPO, 'experiments', 'capacity-enforcement-exp', 'hadoop', 'stage2-ai-preprocessing', 'anchors.md')
 
 
-def hadoop_anchors():
-    """Read the anchor table in anchors.md, the single source of truth.
+def md_anchors(md, pkg_root):
+    """Read the anchor table in a system's anchors.md, the single source of truth.
 
-    Rows look like  | 7 | `<moduleDir>` :: `<path under org/apache/hadoop/>:<line>#<n>` | ...
+    Rows look like  | 7 | `<moduleDir>` :: `<path under pkg_root/>:<line>#<n>` | ...
     """
     row = re.compile(r'^\|\s*(\d+)\s*\|\s*`([^`]+)`\s*::\s*`([^`]+)`')
     out = []
-    for line in open(HADOOP_ANCHORS_MD):
+    for line in open(md):
         m = row.match(line)
         if m:
             module, rel = m.group(2), m.group(3)
-            out.append('%s/src/main/java/org/apache/hadoop/%s' % (module, rel))
+            out.append('%s/src/main/java/%s/%s' % (module, pkg_root, rel))
     return out
+
+
+def hadoop_anchors():
+    return md_anchors(HADOOP_ANCHORS_MD, 'org/apache/hadoop')
+
+
+HBASE_ANCHORS_MD = os.path.join(
+    REPO, 'experiments', 'capacity-enforcement-exp', 'hbase', 'stage2-ai-preprocessing', 'anchors.md')
+
+
+def hbase_anchors():
+    return md_anchors(HBASE_ANCHORS_MD, 'org/apache/hadoop/hbase')
 
 
 SYSTEMS = {
@@ -81,6 +93,12 @@ SYSTEMS = {
     'hadoop': {'anchors': hadoop_anchors, 'done': (), 'size': 200,
                'ext_anchors': lambda: HADOOP_EXT_ANCHORS,
                'foreign_anchors': lambda: CASSANDRA_EXT_ANCHOR_ROWS},
+    # HBase (2026-12-07): `if` anchors read from the source (anchors.md); no HBase
+    # extension anchor is verified yet, so extension batches carry the Cassandra
+    # extension anchors as text, as Hadoop's did.
+    'hbase': {'anchors': hbase_anchors, 'done': (), 'size': 200,
+              'ext_anchors': lambda: [],
+              'foreign_anchors': lambda: CASSANDRA_EXT_ANCHOR_ROWS},
 }
 
 
@@ -93,7 +111,7 @@ def short(fqn):
 
 
 def where(r):
-    """Location prefix of a unit's text. Hadoop's pkg (e.g. hdfs/server/...)
+    """Location prefix of a unit's text. Hadoop's and HBase's pkg (e.g. hdfs/server/...)
     recurs across Maven modules, so it is prefixed with moduleDir when the
     CSV has that column."""
     return "%s | %s" % (r['moduleDir'], r['pkg']) if r.get('moduleDir') else r['pkg']

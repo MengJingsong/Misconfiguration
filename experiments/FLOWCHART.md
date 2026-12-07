@@ -11,7 +11,7 @@ stays in the file each row points to; this page is the map. In prose: [`README.m
 ## 1. The two experiments
 
 **Phase 1, [`capacity-enforcement-exp/`](capacity-enforcement-exp/README.md)** (Targets 1 + 2; Cassandra
-5.0.9, Hadoop 3.4.2). It finds the **resource constraints** that are supposed to cap a node's memory or
+5.0.9, Hadoop 3.4.2, and HBase 2.6.7 since 2026-12-07). It finds the **resource constraints** that are supposed to cap a node's memory or
 disk and checks whether usage follows each one (stages 1–4), then reads every filed case for **clues that
 could lead to OOM** and writes them as **OOM candidates** (stage 5).
 [`entry-restriction-exp/`](entry-restriction-exp/README.md) is a paused phase-1 supplement.
@@ -66,7 +66,8 @@ Only default constraints are considered (rule 2026-11-23).
 ## 5. Flowchart
 
 Each box holds the step name and, where work is left, a second line **left: …** (from the "+ left" terms of 5.1; never in-progress counts); what each step does is in sections 2–4. Arrow labels carry the **current numbers** as
-**Cassandra/Hadoop** (for example `295/26`), as of 2026-12-06; **–** = not started for that system. The full breakdown
+**Cassandra/Hadoop** (for example `295/26`), as of 2026-12-06, with a third number for **HBase** (`…/…/HBase`) only on
+the arrows HBase has reached (started 2026-12-07; an arrow with two numbers has no HBase work yet); **–** = not started for that system. The full breakdown
 with sources is in 5.1. **Node markers** (open work, details in 5.2): **orange border** = work at this step waits on an
 owner decision; **dashed border** = not started for Hadoop. Solid arrows: the main path. Dotted arrows:
 write-back and feedback. Cylinders: lists and files that one step writes and another reads.
@@ -107,7 +108,7 @@ flowchart TD
     CT[("Stage 3-b client trigger files")]
   end
 
-  S1 -->|"11,228/19,674 units"| S2
+  S1 -->|"11,228/19,674/10,441 units"| S2
   S2 -->|"units read: 2,860/70"| S3A
   S2 -->|"targets: 29/–"| S3G
   S3A -->|"case files: 315/66"| CF
@@ -152,6 +153,10 @@ Notes on the chart:
   candidates);
   its guided stage-3 agent is not started; phase 2 started on 2026-12-03 (wave 1 from the triage of 2026-12-03: C1 and U2 true positive, stage 3-a/3-b done; stage 2 of 2026-12-06/07: U3, C5, U6, U4, B8, C7, B9 and B10 true positive; at stage 1: S1 (OC-266); ranks 3–10 all designed).
 
+- **HBase** (started 2026-12-07, `capacity-enforcement-exp/hbase/`): phase 1 stage 1 done (HBase 2.6.7, 16 in-scope
+  modules; REST/Thrift gateways out of scope, owner 2026-12-07); stage 2 and later not started. Portability cost is
+  logged as the work happens in `capacity-enforcement-exp/hbase/portability-log.md`.
+
 ### 5.1 Results snapshot (as of 2026-12-06)
 
 Each step is written as **in = out + … + left**, Cassandra and Hadoop separately, and every sum closes. Counts are
@@ -166,14 +171,14 @@ in the same commit as any result change (rule in [`CLAUDE.md`](CLAUDE.md)). Path
 unit per helper; enforcement rows to one per comparison/call key, verdict rows to one per verdict method; capacity-set
 rows are one unit each.
 
-| Query | Cassandra rows → units | Hadoop rows → units |
-|---|---|---|
-| NarrowedIfStatements | 4,489 → 4,489 | 9,269 → 9,269 |
-| HelperGuardedIfStatements | 1,099 → 300 | 1,573 → 415 |
-| EnforcementPlaces, comparison or call | 4,212 → 3,482 | 4,481 → 3,677 |
-| EnforcementPlaces, verdict | 1,340 → 465 | 2,251 → 1,194 |
-| CapacitySetPlaces | 2,492 → 2,492 | 5,119 → 5,119 |
-| **Total** (`if` corpus + extension) | **13,632 → 11,228** (4,789 + 6,439) | **22,693 → 19,674** (9,684 + 9,990) |
+| Query | Cassandra rows → units | Hadoop rows → units | HBase rows → units (2026-12-07) |
+|---|---|---|---|
+| NarrowedIfStatements | 4,489 → 4,489 | 9,269 → 9,269 | 4,861 → 4,861 |
+| HelperGuardedIfStatements | 1,099 → 300 | 1,573 → 415 | 1,671 → 326 |
+| EnforcementPlaces, comparison or call | 4,212 → 3,482 | 4,481 → 3,677 | 2,546 → 2,129 |
+| EnforcementPlaces, verdict | 1,340 → 465 | 2,251 → 1,194 | 1,089 → 473 |
+| CapacitySetPlaces | 2,492 → 2,492 | 5,119 → 5,119 | 2,652 → 2,652 |
+| **Total** (`if` corpus + extension) | **13,632 → 11,228** (4,789 + 6,439) | **22,693 → 19,674** (9,684 + 9,990) | **12,819 → 10,441** (5,187 + 5,254) |
 
 **Stage 2, banding** (`<sys>/stage2-ai-preprocessing/bands.csv`): units = A + B + C + D.
 
@@ -370,3 +375,4 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | 2026-12-03 | Phase 2 for Hadoop prepared (owner): the default deployment is the shipped 3.4.2 defaults with `simple` auth (daemon heap set per arm as a recorded budget); stage 3-b privilege levels for Hadoop are unauthenticated client / any user name / job submitter / admin; stage 3-a uses JIRA HADOOP, HDFS, YARN, MAPREDUCE and a local git-history clone ([`OOM-exp/hadoop/node-requirements.md`](OOM-exp/hadoop/node-requirements.md)). No step or arrow changed |
 | 2026-12-03 | Hadoop default deployment (owner): the MapReduce shuffle service counts as cluster bring-up; the NFS gateway is an optional daemon, out of scope (its candidates `skipped: optional daemon`). No step or arrow changed |
 | 2026-12-07 | Paper numbers (owner): `paper/results.py` computes the paper's result tables from the `OOM-exp` `_INDEX.md` files; a commit that changes a phase-2 result number also refreshes PAPER-PLAN §3/§4/§7 from it (rule in [`CLAUDE.md`](CLAUDE.md)); no step or arrow changed |
+| 2026-12-07 | **HBase added as the third system** (owner): phase 1 for HBase 2.6.7 (`capacity-enforcement-exp/hbase/`, CodeQL pack `codeql-queries/hbase/`, scope = 16 modules of the default deployment; REST and Thrift gateways out of scope as optional daemons); arrow labels gain a third number (HBase) where HBase has started; same steps and arrows, no method change |

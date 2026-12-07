@@ -2,7 +2,7 @@
 # Run one or more CodeQL queries against a target database.
 #
 # Usage:
-#   ./run-query.sh <cassandra|hadoop> <query-or-dir-path> [output-name]
+#   ./run-query.sh <cassandra|hadoop|hbase> <query-or-dir-path> [output-name]
 #
 # Examples:
 #   ./run-query.sh cassandra cassandra/queries/capacity-enforcement-exp/NarrowedIfStatements.ql
@@ -15,14 +15,15 @@ QUERIES_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CODEQL_BIN="${CODEQL_BIN:-codeql}"
 DB_ROOT="${CODEQL_DB_ROOT:-/proj/misconfiguration-PG0/codeql-dbs}"
 
-target="${1:?usage: run-query.sh <cassandra|hadoop> <query-path> [output-name]}"
-query_path="${2:?usage: run-query.sh <cassandra|hadoop> <query-path> [output-name]}"
+target="${1:?usage: run-query.sh <cassandra|hadoop|hbase> <query-path> [output-name]}"
+query_path="${2:?usage: run-query.sh <cassandra|hadoop|hbase> <query-path> [output-name]}"
 out_name="${3:-$(basename "$query_path" .ql)}"
 
 case "$target" in
   cassandra) db="$DB_ROOT/cassandra-db" ;;
   hadoop)    db="$DB_ROOT/hadoop-db" ;;
-  *) echo "unknown target: $target (expected cassandra|hadoop)" >&2; exit 1 ;;
+  hbase)     db="$DB_ROOT/hbase-db" ;;
+  *) echo "unknown target: $target (expected cassandra|hadoop|hbase)" >&2; exit 1 ;;
 esac
 
 if [[ ! -d "$db" ]]; then
