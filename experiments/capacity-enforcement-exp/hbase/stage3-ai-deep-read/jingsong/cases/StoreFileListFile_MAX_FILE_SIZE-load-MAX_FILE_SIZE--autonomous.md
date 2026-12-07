@@ -1,0 +1,336 @@
+# StoreFileListFile_MAX_FILE_SIZE — verification solution  <!-- file: cases/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE--autonomous.md -->
+
+| Field | Value |
+|---|---|
+| Entry pointer | Given target: the declaration [`StoreFileListFile.java:90`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileListFile.java#L90). Line 90 is not an if statement. The only check that uses the constant is the if statement in the static `load(FileSystem, Path)`: [`StoreFileListFile.java:113`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileListFile.java#L113) `if (length <= 0 \|\| length > MAX_FILE_SIZE)`. This file treats line 113 as the main enforcement point. |
+| Pinned source | `rel/2.6.7` |
+| Session / date | autonomous stage-3 agent, 2026-12-07 |
+| Estimate | `positive` (scoped to the read side). Every read of a store-file-tracker list file goes through the check at :113. The check runs before `new byte[length]` (:117). So the heap buffer for one read is at most 16 MiB, whatever length the 4-byte header declares; without the check the header could ask for up to 2 GiB. The constant does **not** cap the file on disk or the list in memory on the write side, because `write()` (:261-272) has no size check (see A3, A4, B2 case W). |
+| Ground | — |
+
+## A. Constraint trace
+
+**A1. The constraint.**
+- **Name:** `MAX_FILE_SIZE` in `StoreFileListFile`. It is written `StoreFileListFile_MAX_FILE_SIZE` because a different constant with the same bare name exists at `hbase-replication/src/main/java/org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java:221`.
+- **Kind:** hard-coded constant, `private static final int`.
+- **Declared at:** [`StoreFileListFile.java:90`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileListFile.java#L90): `private static final int MAX_FILE_SIZE = 16 * 1024 * 1024;`, with the comment "16 MB, which is big enough for a tracker file" (:89).
+- **Unit and value:** bytes, 16 MiB = 16,777,216. It limits the protobuf payload length that the file header declares. The 4-byte header and 4-byte CRC trailer are extra, so the largest file that loads is 16,777,224 bytes.
+- **Default and settability:** there is no `hbase-default.xml` entry and no configuration key, JVM property or table attribute. Changing it means changing the source and rebuilding `hbase-server`.
+- **Who reads it:** any JVM that loads a FILE-tracker list:
+  - the RegionServer at store open (standalone: the single HMaster JVM);
+  - the HMaster's local `master:store` region, if it is configured with the FILE tracker (`MasterRegionFactory.java:84,104`);
+  - the `hbase sft` viewer tool (`bin/hbase:604-605` → `StoreFileListFilePrettyPrinter.java:211`).
+
+**A2. What it caps.**
+- **Resource:** JVM heap of the reading process.
+- **Usage-side quantity:** the `int length` read from the first 4 bytes of a `.filelist/f1.<seq>` or `.filelist/f2.<seq>` file (:112). The code then allocates exactly that many bytes with `data = new byte[length]` (:117).
+- **Effect:** the constant caps that one allocation at 16 MiB. Indirectly it also caps the parsed `StoreFileList` built from it (`parseFrom(data)`, :128), whose size is proportional to the payload.
+- **Not capped:**
+  - disk bytes of the tracker file;
+  - the in-memory list or `toByteArray()` buffer on the write side;
+  - the number of store files in a store.
+
+**A3. Mechanism.**
+1. **When the read happens.** Store open calls `StoreEngine.initialize` → `storeFileTracker.load()` (`StoreEngine.java:361-362`, called from `HStore.java:305`). A refresh calls it too (`StoreEngine.java:367-368`). `StoreFileTrackerBase.load()` calls `doLoadStoreFiles(!isPrimaryReplica)` (`StoreFileTrackerBase.java:85-86`). For the FILE tracker that is `FileBasedStoreFileTracker.doLoadStoreFiles` → `backedFile.load(readOnly)` (`FileBasedStoreFileTracker.java:73-74`).
+2. **Which files are read.** `load(boolean)` (:213) lists `.filelist` (:158-187). It keeps names matching `^f(1|2)(\.\d+)?$` (:87, :177) and groups them by the numeric suffix, newest first (:170). For the newest group it calls `load(Path)` on each file, at most 2 per group (:221-229), and stops at the first group where a file loaded (:235-238).
+3. **The check.** In `load(Path)` → `load(fs, path)` (:142-145, :108):
+   - :112 reads the `int length` from the header.
+   - **The if statement** [`StoreFileListFile.java:113`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileListFile.java#L113) `if (length <= 0 || length > MAX_FILE_SIZE)`.
+   - **Limit exceeded (or length ≤ 0):** throws a plain `IOException("Invalid file length <len>, either less than 0 or greater then max allowed size 16777216")` (:114-115) before anything is allocated.
+     - That exception is not an `EOFException`, so `load(boolean)` does not catch it (:230 catches only EOF). It propagates out of `doLoadStoreFiles` and the store, and so the region, fails to open.
+     - The master's assignment then retries the open; `hbase.assignment.maximum.attempts` defaults to `Integer.MAX_VALUE` (`AssignmentManager.java:148-149`).
+     - In `hbase sft` the exception ends the tool.
+   - **Within the limit:** `new byte[length]` (:117), then `readFully` (:118) and the CRC trailer (:119).
+     - If the file is shorter than the header claims, `readFully` throws `EOFException` *after* the allocation. `load(boolean)` swallows it (:230-233) and moves on to the next older group.
+     - So a 4-byte file with header ≤ 16 MiB still makes the reader allocate the full declared length.
+     - After that come the CRC check (:121-127), protobuf parse (:128) and version check (:129-138).
+4. **Bypasses and overshoot.**
+   - **Write side not checked.** `write()` (:261-272) serialises the whole builder (`toByteArray`, :262) and writes it with no size check. `update()` (:277-300) is called on every flush, compaction commit and set (`FileBasedStoreFileTracker.java:115-178`). So a list larger than 16 MiB is written successfully and only fails on the next load: the region cannot reopen.
+     - The sibling class `RotateFile` checks both sides: on read (`hbase-client/.../util/RotateFile.java:76`) and on write (`RotateFile.java:163-165`).
+   - **Two reads per group.** In one group up to two files are read one after another, and both parsed lists are kept in `lists[]` (:216, :228). So one store open can hold about 2 × 16 MiB of raw buffer over its life (the first is garbage once parsed), plus two parsed lists.
+   - **Concurrency.** Several region opens run at once (`hbase.regionserver.executor.openregion.threads`, default 3, `HRegionServer.java:2217`), and a region with several families loads each store. Peak heap from this path is therefore about (concurrent store loads) × 16 MiB, not 16 MiB per process.
+
+**A4. Other consumers.**
+- The parsed `StoreFileList` and the `StoreFileInfo` objects built from it (`FileBasedStoreFileTracker.java:83-100`) stay on the heap for the store's lifetime, in the `storefiles` map.
+- On every update the tracker rebuilds a full `StoreFileList.Builder` and a `byte[]` of the whole list (`FileBasedStoreFileTracker.java:117-124`; `StoreFileListFile.java:262`), unbounded by this constant.
+- On disk:
+  - each update writes a new tracker file and deletes the other one of the pair (:285-293);
+  - stale groups are deleted asynchronously at load (:195-211);
+  - on `LocalFileSystem` each tracker file also gets a `.<name>.crc` sidecar.
+- All other heap users of the RegionServer (memstore, block cache, RPC) are unrelated.
+
+**A5. Evidence beyond the source.**
+- Existing test `hbase-server/src/test/java/org/apache/hadoop/hbase/regionserver/storefiletracker/TestStoreFileListFile.java`. It covers partial files (`testLoadPartial`), zero length (`testZeroFileLength`) and higher version; none of its tests exercises the `> MAX_FILE_SIZE` branch.
+- The class Javadoc (`StoreFileListFile.java:59-63`) says the 4-byte length prefix and CRC exist to avoid loading partial files.
+- The HBase reference guide (https://hbase.apache.org/book.html) lists a "Store File Tracking" chapter (Overview / Available Implementations / Usage) in its table of contents. The fetched text did not include the chapter body, so nothing is cited from it.
+- No JIRA was relied on.
+
+## B. Verification solution
+
+**B1. Claim under test.**
+1. Each read of a tracker list file allocates a heap buffer equal to the header-declared length when that length is ≤ 16,777,216. When the length is > 16,777,216 it allocates no payload buffer and throws `IOException("Invalid file length …")`. So the per-read heap use follows the 16 MiB cap, even for a header that declares up to 2 GiB.
+2. Secondary (expected): the cap does not stop a > 16 MiB list from being written to disk.
+
+### B2. Unit tier
+
+**B2a. Environment and build.**
+- JDK 8 and Maven ≥ 3.5, on Linux.
+- Copy the source to local disk first and never build in the shared tree:
+  ```
+  export WORK=/mydata/o102 && mkdir -p $WORK && rsync -a ~/hbase-2.6.7/ $WORK/hbase-src/
+  ```
+  Below, `$SRC=$WORK/hbase-src`.
+- Build:
+  ```
+  cd $SRC && mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0
+  ```
+- New test file: `$SRC/hbase-server/src/test/java/org/apache/hadoop/hbase/regionserver/storefiletracker/TestStoreFileListFileMaxSize.java`. It is in the same package because `StoreFileListFile` is package-private; `write()`'s `@RestrictedApi` allows `src/test`.
+- The test JVM heap is set with `-Dsurefire.Xmx=768m`; the root `pom.xml:728,739` puts `-Xmx${surefire.Xmx}` in the surefire argLine.
+
+**B2b. Knobs.** The constant cannot be set at runtime, so the knob is the usage-side operand: the header-declared length `L` and, for the production-path cases, the number of entries `N`.
+
+| Case | How it is set | Value(s) | Why |
+|---|---|---|---|
+| C1-C5 | Crafted file: header `L`, then `L` zero bytes, then CRC32 of those bytes | `L` = 1,048,576; 8,388,608; 16,777,215; 16,777,216; 16,777,217 | Below, at and just above the cap. |
+| C6 | Crafted file, `L` zero bytes on disk | `L` = 33,554,432 | Well above the cap with the payload really present on disk. |
+| T1 | Crafted header only (4-byte file) | `L` = 16,777,216 | Shows the allocation happens before the file is known to be long enough. |
+| T2 | Crafted header only | `L` = 1,610,612,736 (1.5 GiB > test heap) | Far above the cap. |
+| T3 | Crafted header only | `L` = 2,147,483,647 | Maximum `int`. |
+| T4, T5 | Crafted header only | `L` = 0 and -1 | Lower branch of the check. |
+| B1, B2 | Production path: `update()` with `N` entries named `String.format("%032x", i)` (32 chars, the real HFile name length, `HRegionFileSystem.java:366-367`), each with size 1,000,000,000 | `N` = 399,457 and 399,458 | The last entry count that fits and the first that does not (B2c). |
+| W | Production path, as B1/B2 | `N` = 450,000 | Write side above the cap. |
+| P1, P2 | Positive control: `loadUnguarded`, a copy of :111-120 in the test with :113-116 removed | `L` = 268,435,456 and 1,610,612,736, header only | Shows the header drives the allocation once the check is gone. |
+
+**B2c. Workload.**
+- **Crafted files.** Written with `FSDataOutputStream` on `FileSystem.getLocal(conf)` under `UTIL.getDataTestDir(...)`, in the format the reader expects: big-endian int, payload, int CRC32 (:112, :117-119).
+- **Production-path arithmetic** (proto2, `StoreFileTracker.proto`):
+  - One `StoreFileEntry` = name field (1 tag + 1 len + 32) + size field (1 tag + 5-byte varint for 1e9) = 40 bytes. Wrapped as the repeated field: 1 tag + 1 len + 40 = **42 bytes**.
+  - Fixed part: the timestamp field is 1 + 6 bytes (a current millisecond value in [2^35, 2^42) is a 6-byte varint) and the version field is 1 + 1, so **9 bytes**.
+  - N = 399,457 → 399,457 × 42 + 9 = **16,777,203** ≤ 16,777,216.
+  - N = 399,458 → **16,777,245** > 16,777,216.
+  - N = 450,000 → **18,900,009**.
+  - The test asserts `builder.build().getSerializedSize()` equals these values before using them, which catches an arithmetic error.
+
+**B2d. Observables and instruments.**
+- **(a) Bytes allocated by the current thread during the call.** Measured with `com.sun.management.ThreadMXBean.getThreadAllocatedBytes(Thread.currentThread().getId())` before and after; the delta is Δ. `load()` runs entirely on the calling thread for `load(fs,path)` and `load(true)`.
+- **(b) Outcome.** Success, or the exception class plus message. The message for the guard contains the operand: `Invalid file length <L>`.
+- **(c) Written file length** via `fs.getFileStatus(...).getLen()` (case W, B1/B2).
+- **(d) `OutOfMemoryError`** caught as `Throwable` (P2).
+- **Not observable directly:** the timing of collection of the `data` array. Δ counts allocation, not retention.
+
+**B2e. Procedure.**
+1. Write `TestStoreFileListFileMaxSize` with `@Tag(RegionServerTests.TAG) @Tag(SmallTests.TAG)`. Copy the mocked-`HRegionFileSystem` `create()` pattern from `TestStoreFileListFile.java:67-73`.
+2. Add these helpers:
+   - `craft(Path p, int L, int payloadLen)`: writes the header, `payloadLen` zero bytes, and the CRC only if `payloadLen == L`.
+   - `measure(Callable)`: returns Δ and the outcome string, and logs one line `RESULT case=<id> L=<L> fileLen=<len> outcome=<...> delta=<Δ>`.
+   - `loadUnguarded(fs, p)`: the copy of :111-120 without the check.
+3. Add one `@Test` per case group: C1-C6, T1-T5, B1/B2 (each with its own `testDir` and a fresh `create().load(true)` after `update()`), W, P1/P2. Before each measurement, call `System.gc()` once, so Δ is not polluted by lazy class loading: also do one warm-up `load` of a tiny valid file first.
+4. Run:
+   ```
+   cd $SRC && mvn -pl hbase-server test -Dtest=TestStoreFileListFileMaxSize -Dhadoop.profile=3.0 -Dsurefire.Xmx=768m
+   ```
+5. Collect the readings:
+   ```
+   grep RESULT hbase-server/target/surefire-reports/*TestStoreFileListFileMaxSize-output.txt
+   ```
+
+**B2f. Predictions** (before any run; Δ tolerances cover stream buffers and exception objects, under 1 MiB).
+
+| Case | Outcome | Δ |
+|---|---|---|
+| C1-C4 (L ≤ 16,777,216, payload present) | Passes the check, then fails at parse with `InvalidProtocolBufferException`, because the payload is all zero bytes (tag 0). **Not** "Invalid file length". | L ≤ Δ ≤ L + 1 MiB |
+| C5 (16,777,217) and C6 (33,554,432), payload on disk | `IOException: Invalid file length 16777217 …` / `… 33554432 …` | Δ < 1 MiB |
+| T1 (16,777,216, header only) | `EOFException` | Δ ≥ 16,777,216 |
+| T2, T3 | "Invalid file length" with that L; no `OutOfMemoryError` at Xmx 768m | Δ < 1 MiB |
+| T4, T5 (0, -1) | "Invalid file length 0" / "-1" | Δ < 1 MiB |
+| B1 (N = 399,457) | `update()` succeeds, file length 16,777,211; `load(true)` returns 399,457 entries | Δ ≥ 16,777,203 (raw buffer plus parsed objects, so likely tens of MB) |
+| B2 (N = 399,458) | `update()` succeeds, file length 16,777,253; `load(true)` throws "Invalid file length 16777245" | Δ < 1 MiB |
+| W (N = 450,000) | `update()` succeeds, file length 18,900,017 (> 16,777,224); reload throws "Invalid file length 18900009" | Δ of the `update()` call ≥ 18,900,009 (unbounded by the cap) |
+| P1 (268,435,456, unguarded) | `EOFException` | Δ ≥ 268,435,456 |
+| P2 (1,610,612,736, unguarded) | `OutOfMemoryError: Java heap space` | — |
+
+**B2g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| C1-C4 and T1 Δ ≈ L; C5, C6, T2-T5 and B2 Δ < 1 MiB with "Invalid file length" | Claim confirmed: per-read allocation follows L up to 16 MiB and stops above it. |
+| Any case with L > 16,777,216 has Δ ≥ L, or an `OutOfMemoryError` in T2/T3 | Claim refuted: the cap does not bound the allocation. |
+| C4 (exactly 16,777,216) or B1 rejected, or C5 / B2 accepted | The boundary is not where traced: off-by-one, or the constant differs from :90. Claim wrong in detail. |
+| P1 Δ ≈ L and P2 OOM | Positive control moved: the header really drives allocation, so the small Δ in T2/T3 is due to the check. |
+| P1 Δ ≪ L, or P2 no OOM | Control did not move (for example, allocation elided or heap larger than intended). Not confirmed; recheck `-Xmx` in the surefire command line. |
+| W writes > 16,777,224 bytes and the reload fails | Secondary claim confirmed: the write side is not capped. |
+| W `update()` throws on size | Secondary claim refuted: a write-side cap exists. |
+
+**B2h. Controls.**
+- C4 vs C5 differ by one byte of `L`: the same file shape on both sides of the boundary.
+- C6 has the payload really present on disk, so rejection is not caused by EOF.
+- T1 vs T2 are both header-only, which isolates the header as the driver.
+- P1/P2 run the same code without the check.
+- B1/B2 use the production `update()` / `load(boolean)` path and are separated by one entry.
+- The warm-up load removes class-loading noise from Δ.
+
+### B3. Cluster tier
+
+**B3a. Environment and build.**
+- **Host and daemon:** one Linux host. HBase in standalone mode: one `HMaster` JVM that also hosts the RegionServer and ZooKeeper, with `hbase.cluster.distributed=false` and the local filesystem.
+- **JDK:** build with JDK 8 and run on JDK 11, because the `jfr` CLI ships with JDK 11. JDK 8u262+ with JDK 11's `jfr` for printing also works.
+- **Distribution:**
+  ```
+  cd $SRC && mvn clean install -DskipTests -Dhadoop.profile=3.0 && mvn package assembly:single -DskipTests -Dhadoop.profile=3.0
+  mkdir -p $WORK/dist && tar xzf hbase-assembly/target/hbase-2.6.7-bin.tar.gz -C $WORK/dist
+  export HBASE_HOME=$WORK/dist/hbase-2.6.7
+  ```
+- **`$HBASE_HOME/conf/hbase-env.sh`:**
+  ```
+  export HBASE_HEAPSIZE=1g
+  export HBASE_LOG_DIR=$WORK/logs
+  export HBASE_PID_DIR=$WORK/pids
+  export JAVA_HOME=<jdk11>
+  ```
+  `bin/hbase:894,897` already add `-XX:OnOutOfMemoryError="kill -9 %p"`.
+- **`hbase-site.xml`** (restart needed for every key; all data goes under `$WORK`, local disk with at least 5 GB free):
+  - `hbase.cluster.distributed=false`
+  - `hbase.rootdir=file://$WORK/hbase-root`
+  - `hbase.wal.dir=file://$WORK/hbase-wal`
+  - `hbase.tmp.dir=$WORK/tmp`
+  - `hbase.zookeeper.property.dataDir=$WORK/zk`
+  - `hbase.unsafe.stream.capability.enforce=false`
+  - Shifted ports, to avoid clashing with other users on a shared host: `hbase.zookeeper.property.clientPort=2281`, `hbase.master.port=16100`, `hbase.master.info.port=16110`, `hbase.regionserver.port=16120`, `hbase.regionserver.info.port=16130`.
+- The FILE tracker is enabled only on the test table, through its table attribute, so `hbase:meta` and `master:store` keep the default tracker.
+
+**B3b. Knobs.**
+- Header length `L` of an extra, newest tracker file `f1.9999999999999` placed in the test store's `.filelist`. It sorts first (:170) and is read first at the next region open.
+- The file is header-only (4 bytes), so:
+  - if `L` ≤ cap: the reader allocates `L`, hits `EOFException`, ignores it and opens the region from the real older file (:230-238);
+  - if `L` > cap: the reader throws, and the region does not open.
+- Values: `L` = 8,388,608; 16,777,216 (cap); 16,777,217; 1,610,612,736 (1.5 GiB, above the 1 GiB heap).
+- Each value takes effect at the next region open (`disable` / `enable`); no daemon restart is needed.
+
+**B3c. Workload.**
+1. Create the table and write data through the normal client path:
+   ```
+   create 'sftcap', 'f', {CONFIGURATION => {'hbase.store.file-tracker.impl' => 'FILE'}}
+   ```
+   (syntax as `hbase-shell/src/main/ruby/shell/commands/create.rb:53`; key `StoreFileTrackerFactory.java:56`)
+2. Write 1000 rows of about 100 bytes each through `hbase shell` (`hbase pe` is not used because it writes its own table and family `info`):
+   ```
+   for i in $(seq 1 1000); do echo "put 'sftcap','r$i','f:q','$(head -c 100 /dev/zero | tr '\0' x)'"; done | hbase shell -n
+   ```
+   then `flush 'sftcap'`. This produces one real tracker file holding 1 entry.
+3. Each trial is one region open: a `disable` / `enable` cycle of about 10 s.
+4. Reaching the cap with real store files would need about 400k files in one store (B2c), which is not reachable through the client. That is why the oversized length is injected into the header; the write-side claim is covered by unit case W.
+
+**B3d. Observables and instruments.**
+- **(a) Allocation events.** JFR `jdk.ObjectAllocationOutsideTLAB` with stack traces, using the `profile` settings; every array of 8 MiB or more is allocated outside a TLAB. Start with:
+  ```
+  jcmd $PID JFR.start name=cap settings=profile
+  ```
+  Stop and dump with `jcmd $PID JFR.dump name=cap filename=$WORK/jfr/L<L>.jfr` and then `jcmd $PID JFR.stop name=cap`. Read with:
+  ```
+  jfr print --events jdk.ObjectAllocationOutsideTLAB --stack-depth 8 $WORK/jfr/L<L>.jfr
+  ```
+  then keep only events whose stack has `StoreFileListFile.load` (line 117) and read their `allocationSize`.
+- **(b) RegionServer log:** `grep -n "Invalid file length" $WORK/logs/hbase-*-master-*.log`.
+- **(c) Process alive:** `jps | grep HMaster`.
+- **(d) Heap after the trial:** `jstat -gc $PID`.
+- **(e) Region state:** `is_enabled 'sftcap'`, `count 'sftcap'`.
+- **(f) Client tool reading the same file:**
+  ```
+  HBASE_HEAPSIZE=256m $HBASE_HOME/bin/hbase sft -f file://<path to f1.9999999999999>
+  ```
+- **Not observable:** the RSS change from one 16 MiB array, which is below GC noise; that is why JFR is used rather than `/proc`.
+
+**B3e. Procedure.**
+1. Run `$HBASE_HOME/bin/start-hbase.sh`. Wait until `$HBASE_HOME/bin/hbase shell -n <<< "status"` succeeds, then `PID=$(jps | awk '/HMaster/{print $1}')`.
+2. Do the workload B3c. Find the store directory:
+   ```
+   D=$(ls -d $WORK/hbase-root/data/default/sftcap/*/f/.filelist)
+   ls -la $D
+   ```
+   Expect `f1.<ts>` and `.f1.<ts>.crc`.
+3. For each `L` in the B3b order:
+   1. `echo "disable 'sftcap'" | hbase shell -n`
+   2. Write the crafted file:
+      ```
+      python3 -I -c "import struct,sys; open(sys.argv[1],'wb').write(struct.pack('>i',int(sys.argv[2])))" $D/f1.9999999999999 $L
+      ```
+      It has no `.crc` sidecar, so `LocalFileSystem` reads it unverified.
+   3. Start JFR (B3d a).
+   4. `timeout 90 bash -c "echo \"enable 'sftcap'\" | $HBASE_HOME/bin/hbase shell -n"`
+   5. Dump and stop JFR, grep the log, `jps`, then run `echo "count 'sftcap'" | timeout 60 hbase shell -n`.
+   6. Run the `hbase sft -f` check (B3d f) on the crafted file.
+   7. Remove the crafted file: `rm -f $D/f1.9999999999999`.
+   8. If the region is not open (expected for `L` > cap), wait up to 2 minutes for the master's retry to open it, now that the file is gone. If it is still closed, restart HBase (`stop-hbase.sh`, `start-hbase.sh`) and check that `count` returns 1000.
+4. **Optional control C-patch:**
+   1. In a second copy `$WORK/hbase-src-patched`, change :90 to `Integer.MAX_VALUE`.
+   2. Run `mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0` and copy `hbase-server/target/hbase-server-2.6.7.jar` over `$HBASE_HOME/lib/hbase-server-2.6.7.jar`. Keep the original jar as `.orig`.
+   3. Repeat the `L` = 1,610,612,736 trial, then restore the original jar.
+5. Run `$HBASE_HOME/bin/stop-hbase.sh`, then check that `jps` shows no `HMaster`.
+
+**B3f. Predictions.**
+
+| L | Log "Invalid file length"? | JFR `byte[]` event from `StoreFileListFile.load` | Region / process | `hbase sft -f` |
+|---|---|---|---|---|
+| 8,388,608 | no | one event, allocationSize ≈ 8,388,624 (L + 16-byte array header) | region opens, `count` = 1000 | `EOFException` |
+| 16,777,216 | no | one event, ≈ 16,777,232 | region opens, `count` = 1000 | `EOFException` |
+| 16,777,217 | yes, "Invalid file length 16777217" (repeated each retry) | no event | region stays closed until the file is removed; HMaster alive | `IOException: Invalid file length 16777217` |
+| 1,610,612,736 | yes | no event; no OOM | HMaster alive; heap use per `jstat` unchanged within GC noise | rejected, no OOM at 256m |
+| 1,610,612,736 with C-patch | no | allocation attempt fails with `OutOfMemoryError` | HMaster killed by `OnOutOfMemoryError` (`jps` empty); `sft` also OOMs at 256m | OOM |
+
+**B3g. Readings.**
+
+| Observation | Meaning |
+|---|---|
+| ≤ cap: one JFR byte[] event ≈ L from `StoreFileListFile.load`; > cap: no event, log line, daemon alive | Claim confirmed in a real daemon. |
+| > cap: JFR byte[] event ≈ L, an OOM, or HMaster killed in the unpatched build | Claim refuted. |
+| ≤ cap: no JFR event | The trigger did not reach the reader (crafted file not newest or wrong directory, or region already open). Not confirmed; check `ls $D` and the log line "Initialized track files". |
+| C-patch: HMaster killed or OOM at 1.5 GiB | Positive control moved: the same workload drives a real 1.5 GiB allocation when the check is gone. |
+| C-patch: no OOM | Control did not move. Not confirmed; check the patched jar is the one loaded (`jinfo` / classpath). |
+
+**B3h. Controls.**
+- The same crafted-file shape is used on both sides of the cap; only `L` changes, by one byte at the boundary.
+- `count` = 1000 after ≤ cap trials shows the real list file was still used, so the crafted file was read and skipped through EOF, not something else.
+- C-patch shows the guard, not the heap size, prevents the 1.5 GiB allocation.
+- The `hbase sft` tool reproduces the same outcome in a separate client JVM, which rules out daemon-specific effects.
+
+**B4. Risks and cleanup.**
+- **Disk:** under 1 GB under `$WORK` (data, WAL, logs, JFR files of a few MB each). The 32 MiB and 19 MB unit-test files go in `hbase-server/target/test-data` of the local copy.
+- **Shared storage:** nothing goes on shared storage or into the shared source tree.
+- **Ports:** shifted to 2281 and 16100-16130. Check they are free with `ss -ltn` before starting.
+- **Retry noise:** for `L` > cap the master retries region open repeatedly and logs each failure. Keep the window short (90 s) and remove the crafted file immediately.
+- **C-patch:** OOM kills the daemon. Restore the original jar before any further use of the distribution.
+- **Cleanup:**
+  ```
+  stop-hbase.sh
+  jps    # no HMaster, HRegionServer or HQuorumPeer
+  pkill -f "proc_master.*$WORK"    # only if jps still shows one
+  rm -rf $WORK/hbase-root $WORK/hbase-wal $WORK/zk $WORK/tmp
+  ```
+  Keep `$WORK/logs` and `$WORK/jfr` for the results. Surefire forks exit by themselves; verify with `jps` that no `surefirebooter` is left.
+
+## C. Sources read
+
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileListFile.java
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/FileBasedStoreFileTracker.java
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileTrackerBase.java (lines 66-86, 377-382)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileTrackerFactory.java (grep: TRACKER_IMPL, Trackers)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/storefiletracker/StoreFileListFilePrettyPrinter.java
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/StoreEngine.java (lines 350-380)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HStore.java (grep: storeEngine.initialize)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionFileSystem.java (lines 366-367)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java (grep: openregion.threads)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/master/assignment/AssignmentManager.java (lines 148-149)
+- hbase-server/src/main/java/org/apache/hadoop/hbase/master/region/MasterRegionFactory.java (grep)
+- hbase-server/src/test/java/org/apache/hadoop/hbase/regionserver/storefiletracker/TestStoreFileListFile.java
+- hbase-protocol-shaded/src/main/protobuf/StoreFileTracker.proto
+- hbase-client/src/main/java/org/apache/hadoop/hbase/util/RotateFile.java (grep)
+- hbase-replication/src/main/java/org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java (grep: MAX_FILE_SIZE)
+- hbase-shell/src/main/ruby/shell/commands/create.rb, change_sft.rb (grep)
+- bin/hbase (grep: sft, HBASE_HEAPSIZE, OnOutOfMemoryError)
+- conf/hbase-env.sh, conf/hbase-site.xml
+- pom.xml (grep: surefire.Xmx, argLine, junit)
+- https://hbase.apache.org/book.html (table of contents only; Store File Tracking chapter body not retrieved)
+
+## D. Stage-4 feedback
+
+none yet

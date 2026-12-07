@@ -111,6 +111,18 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | [`hbase.server.scanner.max.result.size` (`ScannerContext.checkSizeLimit`, `ScannerContext.java:401`, data-size operand; heap-size line 402 decides first)](cases/hbase.server.scanner.max.result.size-checkSizeLimit-limits.getDataSize--autonomous.md) | A | 98 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.server.scanner.max.result.size` (`ScannerContext.checkSizeLimit`, `ScannerContext.java:402`, heap-size operand)](cases/hbase.server.scanner.max.result.size-checkSizeLimit-limits.getHeapSize--autonomous.md) | A | 99 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.table.max.rowsize` (capacity-set `StoreScanner.java:194`; check `StoreScanner.next`, `:682`)](cases/hbase.table.max.rowsize-next-maxRowSize--autonomous.md) | A | 100 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.table.max.rowsize` (`StoreScanner.seekScanners`, `StoreScanner.java:428`)](cases/hbase.table.max.rowsize-seekScanners-maxRowSize--autonomous.md) | A | 101 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`StoreFileListFile.MAX_FILE_SIZE` (hard-coded 16 MiB, `StoreFileListFile.java:90`; check `load`, `:113`)](cases/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE--autonomous.md) | A | 102 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`replication.total.buffer.quota` (capacity-set `ReplicationSourceManager.java:224`; check `checkBufferQuota`, `:1027`)](cases/replication.total.buffer.quota-checkBufferQuota-totalBufferLimit--autonomous.md) | A | 103 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`replication.total.buffer.quota` (`ReplicationSourceManager.acquireBufferQuota`, `ReplicationSourceManager.java:995`)](cases/replication.total.buffer.quota-acquireBufferQuota-totalBufferLimit--autonomous.md) | A | 104 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`replication.source.nb.batches` (queue capacity, `ReplicationSourceWALReader.java:110`)](cases/replication.source.nb.batches-ReplicationSourceWALReader-batchCount--autonomous.md) | A | 105 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`replication.total.buffer.quota` (verdict `ReplicationSourceWALReader.checkBufferQuota()`, `ReplicationSourceWALReader.java:279`)](cases/replication.total.buffer.quota-checkBufferQuota-totalBufferLimit-2--autonomous.md) | A | 106 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`replication.source.size.capacity` (`ReplicationSourceWALReader.addEntryToBatch`, `ReplicationSourceWALReader.java:226`)](cases/replication.source.size.capacity-addEntryToBatch-replicationBatchSizeCapacity--autonomous.md) | A | 107 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`replication.source.size.capacity` (helper `ReplicationSourceWALReader.addEntryToBatch`, `ReplicationSourceWALReader.java:226`)](cases/replication.source.size.capacity-addEntryToBatch-replicationBatchSizeCapacity-2--autonomous.md) | A | 108 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`replication.total.buffer.quota` (helper `ReplicationSourceManager.checkBufferQuota`, `ReplicationSourceManager.java:1027`)](cases/replication.total.buffer.quota-checkBufferQuota-totalBufferLimit-3--autonomous.md) | A | 109 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.regionserver.hlog.splitlog.buffersize` (`BoundedEntryBuffers.getChunkToWrite`, `BoundedEntryBuffers.java:38`, bounded mode)](cases/hbase.regionserver.hlog.splitlog.buffersize-getChunkToWrite-maxHeapUsage--autonomous.md) | A | 110 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.regionserver.hlog.splitlog.buffersize` (capacity-set `EntryBuffers.java:60`; check `appendEntry`, `:83`)](cases/hbase.regionserver.hlog.splitlog.buffersize-appendEntry-maxHeapUsage--autonomous.md) | A | 111 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.regionserver.hlog.splitlog.buffersize` (`EntryBuffers.appendEntry`, `EntryBuffers.java:83`)](cases/hbase.regionserver.hlog.splitlog.buffersize-appendEntry-maxHeapUsage-2--autonomous.md) | A | 112 | A | positive | waiting (no HBase stage-4 environment) | — |
 
 ## 2. Autonomous files — sha256 at filing
 
@@ -216,3 +228,15 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | `hbase.server.scanner.max.result.size-checkSizeLimit-limits.getDataSize--autonomous.md` | `935a1be215313c1a64bb9dac7d9670648439643497fb5766f1d48f2313cc924c` | 2026-12-07 |
 | `hbase.server.scanner.max.result.size-checkSizeLimit-limits.getHeapSize--autonomous.md` | `2c8ceb0ba5e46ddac6d7433d02237960d5b1289627eedfaba94b13019f445e09` | 2026-12-07 |
 | `hbase.table.max.rowsize-next-maxRowSize--autonomous.md` | `7f6fddb074c0318f6d7710a67da7952cd0fba14e1f48ddfb8a54e786456377d3` | 2026-12-07 |
+| `hbase.table.max.rowsize-seekScanners-maxRowSize--autonomous.md` | `693a925c58498f1198350a06058d8c9beba2ddc103a41d93fea65fb3fb791680` | 2026-12-07 |
+| `StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE--autonomous.md` | `3f9f9898507c8dabe4c81cc1e62179d026fcf48ad86ade14d772799f59bd5d30` | 2026-12-07 |
+| `replication.total.buffer.quota-checkBufferQuota-totalBufferLimit--autonomous.md` | `e3bd675c191620e4f22ee1b933617b80e111f8ae227032aab4ed3ba71afe1692` | 2026-12-07 |
+| `replication.total.buffer.quota-acquireBufferQuota-totalBufferLimit--autonomous.md` | `7d119900b789947c9a3a10b45e965be93c2e2bead0892b4b29e801c1eeee70cd` | 2026-12-07 |
+| `replication.source.nb.batches-ReplicationSourceWALReader-batchCount--autonomous.md` | `b5b3c08c592cf3b40971c15af518c80da3193fb4f55cf5880d513adeee62a2fd` | 2026-12-07 |
+| `replication.total.buffer.quota-checkBufferQuota-totalBufferLimit-2--autonomous.md` | `fbadefb97651ef9999c16607d83262d2f46e1e2191918752250ba5aa5986f4d5` | 2026-12-07 |
+| `replication.source.size.capacity-addEntryToBatch-replicationBatchSizeCapacity--autonomous.md` | `0f7549a256eb4737dd829006b3c1ff6a3b16c04faf99605f9aeef9572e235a9d` | 2026-12-07 |
+| `replication.source.size.capacity-addEntryToBatch-replicationBatchSizeCapacity-2--autonomous.md` | `2d59b87944dd9645495d8610d7681e84f38220e68ab450b35b4d6a0405668f19` | 2026-12-07 |
+| `replication.total.buffer.quota-checkBufferQuota-totalBufferLimit-3--autonomous.md` | `66a8e0a5be8e9dfe52fbe48c624360a1724fc74bb48765adc90d47af6ab61b73` | 2026-12-07 |
+| `hbase.regionserver.hlog.splitlog.buffersize-getChunkToWrite-maxHeapUsage--autonomous.md` | `21b8152244345120f425dd9f9ea5662efbc19692a0ffcf6522e363b706a078a3` | 2026-12-07 |
+| `hbase.regionserver.hlog.splitlog.buffersize-appendEntry-maxHeapUsage--autonomous.md` | `1925061af393daceec2dd55d05ebcc44b936c2e4505639d9b8df0d15ea5002ea` | 2026-12-07 |
+| `hbase.regionserver.hlog.splitlog.buffersize-appendEntry-maxHeapUsage-2--autonomous.md` | `d7f5c5b168a6249b423cf4274970c92e5b3e5dc7edefccae2406bd46f353a288` | 2026-12-07 |
