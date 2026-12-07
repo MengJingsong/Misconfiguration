@@ -41,6 +41,16 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | [`hfile.block.cache.size` (`LruAdaptiveBlockCache.cacheBlock`, `LruAdaptiveBlockCache.java:550`)](cases/hfile.block.cache.size-cacheBlock-currentAcceptableSize--autonomous.md) | A | 28 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.lru.max.block.size` (capacity-set `LruBlockCache.java:300`; check `LruBlockCache.cacheBlock`, `:396`)](cases/hbase.lru.max.block.size-cacheBlock-maxBlockSize-3--autonomous.md) | A | 29 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hfile.block.cache.size` (`LruBlockCache.setMaxSize`, `LruBlockCache.java:352`)](cases/hfile.block.cache.size-setMaxSize-acceptableSize-2--autonomous.md) | A | 30 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hfile.block.cache.size` (`LruBlockCache.cacheBlock`, `LruBlockCache.java:445`)](cases/hfile.block.cache.size-cacheBlock-currentAcceptableSize-2--autonomous.md) | A | 31 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hfile.block.cache.size` (capacity-set `TinyLfuBlockCache` constructor, Caffeine `maximumWeight`, `TinyLfuBlockCache.java:93`)](cases/hfile.block.cache.size-TinyLfuBlockCache-maximumSizeInBytes--autonomous.md) | A | 32 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.tinylfu.max.block.size` (capacity-set `TinyLfuBlockCache.java:98`; check `cacheBlock`, `:187`)](cases/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize--autonomous.md) | A | 33 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.tinylfu.max.block.size` (`TinyLfuBlockCache.cacheBlock`, `TinyLfuBlockCache.java:187`)](cases/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-2--autonomous.md) | A | 34 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.bucketcache.size` (helper `BucketAllocator$Bucket.hasFreeSpace`, `BucketAllocator.java:88`)](cases/hbase.bucketcache.size-hasFreeSpace-freeCount--autonomous.md) | A | 35 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.bucketcache.writer.queuelength` (capacity-set `BucketCache.java:364`; check `cacheBlockWithWaitInternal`, `:614-629`)](cases/hbase.bucketcache.writer.queuelength-BucketCache-writerQLen--autonomous.md) | A | 36 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.bucketcache.writer.queuelength` (enforcement `BucketCache.cacheBlockWithWaitInternal` → `bq.offer`, `BucketCache.java:617`)](cases/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq--autonomous.md) | A | 37 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.bucketcache.writer.queuelength` (enforcement `BucketCache.cacheBlockWithWaitInternal` → `bq.offer`, `BucketCache.java:623`)](cases/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-2--autonomous.md) | A | 38 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.bucketcache.acceptfactor` (`BucketCache.doDrain`, `BucketCache.java:1551`)](cases/hbase.bucketcache.acceptfactor-doDrain-acceptableSize()--autonomous.md) | A | 39 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.bucketcache.size` (`BucketCache.blockFitsIntoTheCache`, `BucketCache.java:2562`)](cases/hbase.bucketcache.size-blockFitsIntoTheCache-acceptableSize--autonomous.md) | A | 40 | A | positive | waiting (no HBase stage-4 environment) | — |
 
 ## 2. Autonomous files — sha256 at filing
 
@@ -76,3 +86,13 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | `hfile.block.cache.size-cacheBlock-currentAcceptableSize--autonomous.md` | `c9706e5e55f4d8c1c71753a89cae6029b1617d4d078bc23ecac51d5483c0c62c` | 2026-12-07 |
 | `hbase.lru.max.block.size-cacheBlock-maxBlockSize-3--autonomous.md` | `4fe166075ef1a8aba582218b63772a56fcf4a65df245c9e0c4332c9e55cc7ed5` | 2026-12-07 |
 | `hfile.block.cache.size-setMaxSize-acceptableSize-2--autonomous.md` | `d9228684e595c8318020906b08cf078c4d94f0b8ba1653383fc4c2c4843d4854` | 2026-12-07 |
+| `hfile.block.cache.size-cacheBlock-currentAcceptableSize-2--autonomous.md` | `2720236f3d93331aece8b80e669ddd069f7859e50de9f37edf4b66ccfc5ec45b` | 2026-12-07 |
+| `hfile.block.cache.size-TinyLfuBlockCache-maximumSizeInBytes--autonomous.md` | `3da50783134f582df17b90d3b0de068677cf84bc247c2608203176376a8cb8b4` | 2026-12-07 |
+| `hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize--autonomous.md` | `931a6c618af48d89e0f06e96f69cb0d95f2d794b600e6767a8112ba3a19425f5` | 2026-12-07 |
+| `hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-2--autonomous.md` | `3799fbc5bd15938a4e4320bb2928a32bee07a77ccc4cd9e0b57d8deb66ac7ea2` | 2026-12-07 |
+| `hbase.bucketcache.size-hasFreeSpace-freeCount--autonomous.md` | `9d9987054358bd72efd3880a9a216eea85c8d85c29e9a8a1eaaf6964a118ba90` | 2026-12-07 |
+| `hbase.bucketcache.writer.queuelength-BucketCache-writerQLen--autonomous.md` | `271d9ca35bb7f37db8c7a7545a85dcdf6f51f817cf8be196436f095474673313` | 2026-12-07 |
+| `hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq--autonomous.md` | `dfea1cd0480475a5a0a4f94608dfed82f6a301f16c5b4eb46e00f92180f1193d` | 2026-12-07 |
+| `hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-2--autonomous.md` | `960835e3697f9f451d54fab78c00b0bf52f84b3607521128279f4c6514a41e11` | 2026-12-07 |
+| `hbase.bucketcache.acceptfactor-doDrain-acceptableSize()--autonomous.md` | `a63355361505e56ab2c088327cb2e02e6fd6b3daf48d941a4be3cac90d10a4de` | 2026-12-07 |
+| `hbase.bucketcache.size-blockFitsIntoTheCache-acceptableSize--autonomous.md` | `b6842d7e880507ee69bf05966da2c25ccc004bb832d4be1b221ef8c74b85ae03` | 2026-12-07 |
