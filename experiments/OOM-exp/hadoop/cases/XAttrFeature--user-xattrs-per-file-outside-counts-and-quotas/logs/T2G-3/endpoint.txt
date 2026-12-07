@@ -1,0 +1,82 @@
+victim=alive
+--- first OOM in log (with 30 lines)
+3708-2026-12-07 03:13:52,358 INFO http.requests.namenode: - - - [07/Dec/2026:03:13:43 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1470 "-" "curl/7.81.0"
+3709-2026-12-07 03:13:54,543 INFO org.apache.hadoop.hdfs.StateChange: DIR* completeFile: /user/mallory/x/d003/f0003437 is closed by DFSClient_NONMAPREDUCE_863356811_1
+3710:2026-12-07 03:14:15,840 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: Java heap space
+3711-2026-12-07 03:14:16,691 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: Java heap space
+3712-2026-12-07 03:14:45,151 ERROR org.apache.hadoop.metrics2.lib.MethodMetric: Error invoking method getNumDecomLiveDataNodes
+3713-2026-12-07 03:14:50,209 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+3714-2026-12-07 03:14:46,061 ERROR org.apache.hadoop.metrics2.lib.MethodMetric: Error invoking method numOpenConnectionsPerUser
+3715-2026-12-07 03:14:45,390 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+3716-2026-12-07 03:14:45,151 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+3717-2026-12-07 03:14:45,466 WARN org.eclipse.jetty.server.AbstractConnector: 
+3718-java.lang.OutOfMemoryError: Java heap space
+3719-2026-12-07 03:14:45,304 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+3720-java.lang.OutOfMemoryError: Java heap space
+3721-2026-12-07 03:14:45,390 WARN org.eclipse.jetty.server.AbstractConnector: 
+3722-java.lang.OutOfMemoryError: Java heap space
+3723-2026-12-07 03:15:28,754 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: Java heap space
+3724-2026-12-07 03:15:28,672 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: Java heap space
+3725-2026-12-07 03:15:28,672 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: Java heap space
+3726-2026-12-07 03:15:26,360 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+3727-java.lang.OutOfMemoryError: Java heap space
+3728-2026-12-07 03:15:24,340 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+3729-java.lang.OutOfMemoryError: Java heap space
+3730-2026-12-07 03:15:23,508 WARN org.eclipse.jetty.util.thread.ReservedThreadExecutor: Unable to run task
+3731-java.lang.OutOfMemoryError: Java heap space
+3732-2026-12-07 03:15:16,090 ERROR org.apache.hadoop.jmx.JMXJsonServlet: getting attribute RpcEnQueueTimeAvgTime of Hadoop:service=NameNode,name=RpcActivityForPort8020 threw an exception
+3733-2026-12-07 03:15:15,157 WARN org.eclipse.jetty.util.SharedBlockingCallback: Blocker not complete Blocker@24413c1c{null}
+3734-2026-12-07 03:15:12,025 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+3735-2026-12-07 03:15:10,566 WARN org.eclipse.jetty.server.AbstractConnector: 
+3736-2026-12-07 03:15:09,357 WARN org.eclipse.jetty.server.AbstractConnector: 
+3737-2026-12-07 03:14:57,881 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+3738-2026-12-07 03:14:57,805 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+3739-2026-12-07 03:15:51,711 WARN org.eclipse.jetty.util.thread.ReservedThreadExecutor: Unable to run task
+3740-2026-12-07 03:14:57,437 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+--- OOM count in log: 21
+--- markers
+3:STARTUP_MSG: Starting NameNode
+65:2026-12-07 03:11:45,571 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+86:2026-12-07 03:11:45,665 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+97:2026-12-07 03:11:45,683 INFO org.apache.hadoop.util.GSet: capacity      = 2^19 = 524288 entries
+103:2026-12-07 03:11:45,705 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+106:2026-12-07 03:11:45,705 INFO org.apache.hadoop.util.GSet: capacity      = 2^16 = 65536 entries
+115:2026-12-07 03:11:45,920 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/T2G-3/name/current/fsimage_0000000000000000000
+131:2026-12-07 03:11:46,577 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+3789:2026-12-07 03:55:06,136 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+3791:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- threads in OOM log lines
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/C7/runs/T2G-3/java_pid4000808.hprof ...
+Heap dump file created [1903163683 bytes in 3.654 secs]
+Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10feca44" 
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10feca44"
+Exception in thread "IPC Server handler 0 on default port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "Socket Reader #1 for port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.LeaseManager$Monitor@1517f633" 
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "org.apache.hadoop.hdfs.server.namenode.FSNamesystem$NameNodeResourceMonitor@6f6962ba"
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "org.apache.hadoop.hdfs.server.namenode.LeaseManager$Monitor@1517f633"
+Exception in thread "qtp1371957475-101" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "IPC Server handler 8 on default port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "FSEditLogAsync" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "IPC Server idle connection scanner for port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-105" java.lang.OutOfMemoryError: Java heap space
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "GcTimeMonitor obsWindow = 60000, sleepInterval = 5000, maxGcTimePerc = 100"
+Exception in thread "qtp1371957475-104" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-31" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-33" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "Hadoop-Metrics-Updater-0" Exception in thread "qtp1371957475-94" java.lang.OutOfMemoryError: Java heap space
+java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-44" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-97" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-45" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "IPC Server listener on 8020" 
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "IPC Server listener on 8020"
+--- NN log size
+634932	/mydata/jingsong-oom/C7/runs/T2G-3/logs/hadoop-jason92-namenode-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1903163683 Dec  6 20:13 /mydata/jingsong-oom/C7/runs/T2G-3/java_pid4000808.hprof
+--- dmesg oom

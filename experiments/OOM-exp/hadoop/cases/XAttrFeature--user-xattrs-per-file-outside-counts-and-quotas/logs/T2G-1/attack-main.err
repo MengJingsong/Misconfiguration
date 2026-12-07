@@ -1,0 +1,21 @@
+Mon Dec 07 00:40:33 UTC 2026 files_created=2565 files_full=2550 set_calls=81815 rate=8181/s
+Mon Dec 07 00:41:33 UTC 2026 files_created=3424 files_full=3409 set_calls=109291 rate=0/s
+Mon Dec 07 00:42:33 UTC 2026 files_created=3424 files_full=3409 set_calls=109291 rate=0/s
+Mon Dec 07 00:43:00 UTC 2026 FIRST BAD {"thread":6,"file":3423,"x":0,"cls":"OOM","reply_ms":1796604180672,"msg":"Java heap space "}
+org.apache.hadoop.ipc.RemoteException(java.lang.OutOfMemoryError): Java heap space
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker.invoke(ProtobufRpcEngine2.java:139)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at org.apache.hadoop.io.retry.RetryInvocationHandler$Call.invokeOnce(RetryInvocationHandler.java:100)
+	at org.apache.hadoop.hdfs.client.impl.LeaseRenewer.access$800(LeaseRenewer.java:77)
+Mon Dec 07 00:43:43 UTC 2026 files_created=3424 files_full=3409 set_calls=109295 rate=0/s FIRSTBAD
+Mon Dec 07 00:44:43 UTC 2026 files_created=3424 files_full=3409 set_calls=109295 rate=0/s FIRSTBAD
+java.io.IOException: DestHost:destPort pc82.cloudlab.umass.edu:8020 , LocalHost:localPort node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93:0. Failed on local exception: java.io.IOException: Connection reset by peer
+	at org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:936)
+	at com.sun.proxy.$Proxy9.renewLease(Unknown Source)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at org.apache.hadoop.io.retry.RetryInvocationHandler.invoke(RetryInvocationHandler.java:366)
+	at org.apache.hadoop.hdfs.client.impl.LeaseRenewer$1.run(LeaseRenewer.java:336)
+Caused by: java.io.IOException: Connection reset by peer
+	at sun.nio.ch.IOUtil.read(IOUtil.java:197)
+	at java.io.FilterInputStream.read(FilterInputStream.java:133)
+	at java.io.DataInputStream.readInt(DataInputStream.java:387)

@@ -1,0 +1,90 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+3713-2026-12-07 00:42:18,032 INFO org.apache.hadoop.hdfs.StateChange: DIR* completeFile: /user/mallory/x/d003/f0003424 is closed by DFSClient_NONMAPREDUCE_378849076_1
+3714-2026-12-07 00:42:47,440 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+3715:java.lang.OutOfMemoryError: Java heap space
+3716-2026-12-07 00:42:54,910 INFO http.requests.namenode: - - - [07/Dec/2026:00:42:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2798 "-" "curl/7.81.0"
+3717-2026-12-07 00:42:54,766 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+3718-java.lang.OutOfMemoryError: Java heap space
+3719-2026-12-07 00:42:54,835 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+3720-2026-12-07 00:42:54,766 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+3721-java.lang.OutOfMemoryError: Java heap space
+3722-2026-12-07 00:42:54,765 WARN org.apache.hadoop.hdfs.server.namenode.LeaseManager: Unexpected throwable: 
+3723-java.lang.OutOfMemoryError: Java heap space
+3724-2026-12-07 00:42:54,765 ERROR org.apache.hadoop.hdfs.server.namenode.FSEditLog: Exception while edit logging: Java heap space
+3725-java.lang.OutOfMemoryError: Java heap space
+3726-2026-12-07 00:42:54,765 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#116151 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:49432
+3727-java.lang.OutOfMemoryError: Java heap space
+3728-2026-12-07 00:42:54,765 WARN org.apache.hadoop.ipc.Server: IPC Server handler 3 on default port 8020, call Call#116153 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:49432
+3729-java.lang.OutOfMemoryError: Java heap space
+3730-2026-12-07 00:42:54,765 WARN org.apache.hadoop.ipc.Server: IPC Server handler 9 on default port 8020, call Call#38 Retry#0 org.apache.hadoop.hdfs.server.protocol.DatanodeProtocol.sendHeartbeat from 198.22.255.93:52748
+3731-java.lang.OutOfMemoryError: Java heap space
+3732-2026-12-07 00:42:54,765 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+3733-java.lang.OutOfMemoryError: Java heap space
+3734-2026-12-07 00:42:54,765 WARN org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8020, call Call#116150 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:49432
+3735-org.apache.hadoop.thirdparty.com.google.common.util.concurrent.ExecutionError: java.lang.OutOfMemoryError: Java heap space
+3736-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Segment.get(LocalCache.java:2083)
+3737-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache.get(LocalCache.java:4011)
+3738-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache.getOrLoad(LocalCache.java:4034)
+3739-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$LocalLoadingCache.get(LocalCache.java:5010)
+3740-	at org.apache.hadoop.security.Groups.getGroupInternal(Groups.java:260)
+3741-	at org.apache.hadoop.security.Groups.getGroupsSet(Groups.java:232)
+3742-	at org.apache.hadoop.security.UserGroupInformation.getGroupsSet(UserGroupInformation.java:1809)
+3743-	at org.apache.hadoop.hdfs.server.namenode.FSPermissionChecker.<init>(FSPermissionChecker.java:111)
+3744-	at org.apache.hadoop.hdfs.server.namenode.FSDirectory.getPermissionChecker(FSDirectory.java:1879)
+3745-	at org.apache.hadoop.hdfs.server.namenode.FSDirectory.getPermissionChecker(FSDirectory.java:1868)
+--- OOM count in log: 50
+--- markers
+3:STARTUP_MSG: Starting NameNode
+65:2026-12-07 00:39:02,102 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+86:2026-12-07 00:39:02,197 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+97:2026-12-07 00:39:02,215 INFO org.apache.hadoop.util.GSet: capacity      = 2^19 = 524288 entries
+103:2026-12-07 00:39:02,238 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+106:2026-12-07 00:39:02,238 INFO org.apache.hadoop.util.GSet: capacity      = 2^16 = 65536 entries
+115:2026-12-07 00:39:02,453 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/T2G-1/name/current/fsimage_0000000000000000000
+131:2026-12-07 00:39:03,090 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+3724:2026-12-07 00:42:54,765 ERROR org.apache.hadoop.hdfs.server.namenode.FSEditLog: Exception while edit logging: Java heap space
+3808:2026-12-07 00:43:02,684 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: java.lang.OutOfMemoryError: Java heap space
+3809:2026-12-07 00:43:02,402 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Exception while edit logging: Java heap space
+3815:2026-12-07 00:43:42,997 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+3817:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+3844:2026-12-07 00:44:51,401 ERROR org.apache.hadoop.hdfs.server.blockmanagement.BlockManager: RedundancyMonitor thread received Runtime exception. 
+--- threads in OOM log lines
+      1 CacheReplicationMonitor:
+      1 IPC Server handler 2
+      1 IPC Server handler 3
+      1 IPC Server handler 4
+      1 IPC Server handler 5
+      1 IPC Server handler 6
+      1 IPC Server handler 7
+      1 IPC Server handler 9
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/C7/runs/T2G-1/java_pid3974623.hprof ...
+Heap dump file created [1896415914 bytes in 3.696 secs]
+Exception in thread "IPC Server handler 1 on default port 8020" Exception in thread "Socket Reader #1 for port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "Socket Reader #1 for port 8020"
+
+java.lang.OutOfMemoryError: Java heap space
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.FSNamesystem$NameNodeResourceMonitor@6f6962ba" java.lang.OutOfMemoryError: Java heap space
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "IPC Server idle connection scanner for port 8020"
+Exception in thread "IPC Server handler 0 on default port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10feca44" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "IPC Server handler 8 on default port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "IPC Server handler 6 on default port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-32" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.LeaseManager$Monitor@1517f633" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-96" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-92" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "IPC Server handler 4 on default port 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-107" java.lang.OutOfMemoryError: Java heap space
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "GcTimeMonitor obsWindow = 60000, sleepInterval = 5000, maxGcTimePerc = 100"
+Exception in thread "RedundancyMonitor" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "Thread-2" java.lang.OutOfMemoryError: Java heap space
+--- NN log size
+641109	/mydata/jingsong-oom/C7/runs/T2G-1/logs/hadoop-jason92-namenode-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1896415914 Dec  6 17:41 /mydata/jingsong-oom/C7/runs/T2G-1/java_pid3974623.hprof
+--- dmesg oom

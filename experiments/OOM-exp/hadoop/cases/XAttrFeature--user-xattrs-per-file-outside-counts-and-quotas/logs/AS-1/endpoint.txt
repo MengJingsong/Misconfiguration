@@ -1,0 +1,70 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+794-2026-12-07 08:50:02,196 WARN org.eclipse.jetty.util.SharedBlockingCallback: Blocker not complete Blocker@442a8152{null}
+795-2026-12-07 08:50:02,197 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#104436 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:51450
+796:java.lang.OutOfMemoryError: GC overhead limit exceeded
+797-	at java.lang.String.toLowerCase(String.java:2590)
+798-	at org.apache.hadoop.util.StringUtils.toLowerCase(StringUtils.java:1238)
+799-	at org.apache.hadoop.hdfs.XAttrHelper.getPrefixedName(XAttrHelper.java:155)
+800-	at org.apache.hadoop.hdfs.XAttrHelper.getPrefixedName(XAttrHelper.java:151)
+801-	at org.apache.hadoop.hdfs.server.namenode.FSDirXAttrOp.unprotectedSetXAttrs(FSDirXAttrOp.java:278)
+802-	at org.apache.hadoop.hdfs.server.namenode.FSDirXAttrOp.setXAttr(FSDirXAttrOp.java:89)
+803-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.setXAttr(FSNamesystem.java:8620)
+804-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.setXAttr(NameNodeRpcServer.java:2320)
+805-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.setXAttr(ClientNamenodeProtocolServerSideTranslatorPB.java:1737)
+806-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+807-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+808-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+809-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+810-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+811-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+812-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+813-	at java.security.AccessController.doPrivileged(Native Method)
+814-	at javax.security.auth.Subject.doAs(Subject.java:422)
+815-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+816-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+817-2026-12-07 08:50:04,627 INFO http.requests.namenode: 198.22.255.93 - - [07/Dec/2026:08:50:04 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1472 "-" "curl/7.81.0"
+818-2026-12-07 08:50:04,350 INFO http.requests.namenode: - - - [07/Dec/2026:08:50:02 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2798 "-" "curl/7.81.0"
+819-2026-12-07 08:50:04,350 INFO http.requests.namenode: - - - [07/Dec/2026:08:50:03 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2798 "-" "curl/7.81.0"
+820-2026-12-07 08:50:04,349 INFO http.requests.namenode: - - - [07/Dec/2026:08:50:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2798 "-" "curl/7.81.0"
+821-2026-12-07 08:50:03,911 WARN org.eclipse.jetty.util.thread.strategy.EatWhatYouKill: 
+822-java.lang.OutOfMemoryError: GC overhead limit exceeded
+823-2026-12-07 08:50:03,627 INFO http.requests.namenode: - - - [07/Dec/2026:08:50:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1472 "-" "curl/7.81.0"
+824-2026-12-07 08:50:03,627 INFO http.requests.namenode: - - - [07/Dec/2026:08:50:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1472 "-" "curl/7.81.0"
+825-2026-12-07 08:50:03,627 INFO http.requests.namenode: - - - [07/Dec/2026:08:49:55 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1472 "-" "curl/7.81.0"
+826-2026-12-07 08:50:02,498 INFO org.apache.hadoop.hdfs.server.namenode.FSEditLog: Number of transactions: 104622 Total time for transactions(ms): 8431 Number of transactions batched in Syncs: 77922 Number of syncs: 26700 SyncTimes(ms): 13344 
+--- OOM count in log: 5
+--- markers
+3:STARTUP_MSG: Starting NameNode
+65:2026-12-07 08:48:02,103 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+86:2026-12-07 08:48:02,198 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+97:2026-12-07 08:48:02,216 INFO org.apache.hadoop.util.GSet: capacity      = 2^19 = 524288 entries
+103:2026-12-07 08:48:02,238 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+106:2026-12-07 08:48:02,239 INFO org.apache.hadoop.util.GSet: capacity      = 2^16 = 65536 entries
+115:2026-12-07 08:48:02,451 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/AS-1/name/current/fsimage_0000000000000000000
+131:2026-12-07 08:48:03,082 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+796:java.lang.OutOfMemoryError: GC overhead limit exceeded
+822:java.lang.OutOfMemoryError: GC overhead limit exceeded
+828:java.lang.OutOfMemoryError: GC overhead limit exceeded
+863:java.lang.OutOfMemoryError: GC overhead limit exceeded
+865:2026-12-07 08:50:06,967 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+866:java.lang.OutOfMemoryError: GC overhead limit exceeded
+868:2026-12-07 08:50:07,254 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+869:2026-12-07 08:50:07,620 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+871:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- threads in OOM log lines
+      1 IPC Server handler 3
+      1 IPC Server handler 4
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/C7/runs/AS-1/java_pid504793.hprof ...
+Heap dump file created [1798583588 bytes in 1.957 secs]
+log4j:WARN No appenders could be found for logger (http.requests.namenode).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+Exception in thread "Thread-2" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN log size
+163344	/mydata/jingsong-oom/C7/runs/AS-1/logs/hadoop-jason92-namenode-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1798583588 Dec  7 01:49 /mydata/jingsong-oom/C7/runs/AS-1/java_pid504793.hprof
+--- dmesg oom

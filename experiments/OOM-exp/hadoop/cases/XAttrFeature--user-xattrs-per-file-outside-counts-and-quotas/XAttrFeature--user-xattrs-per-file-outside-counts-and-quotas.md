@@ -7,12 +7,23 @@
 | Phase-1 case file | [`dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/dfs.namenode.max.objects-checkFsObjectLimit-maxFsObjects--autonomous.md) (Jingsong, order 37) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514`; shaded protobuf and Guava from `hadoop-thirdparty` 1.4.0 |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-151/`) |
-| Stage 2 (verify) | `pending` (a fresh session) |
-| Verdict | `pending` |
+| Stage 2 (verify) | fresh OOM-agent sessions working as Jingsong, 2026-12-06/07, `pc82` (25 runs; first session R0 + T-2G-1, ≈ 0.4 h; second session 23 runs, 20:03–02:00 MST, 5.95 h; amendments A1–A4 in [`amendments.md`](amendments.md)) |
+| Verdict | **true positive** — `verified-OOM · deployment` (NameNode Java-heap OOM; the NameNode exits or stays up with RPC dead) |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2).
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). Under the default `simple` auth, one
+  ordinary user that creates empty files in its home directory and sets 32 `user.*` xattrs of 16,384 counted bytes on
+  each pins 523.6–528.4 KB of NameNode heap per file (R = 527,416 B predicted), held by the inodes' `XAttrFeature`s. The
+  NameNode throws `OutOfMemoryError` (`Java heap space` or `GC overhead limit exceeded`) at file k ≈ 3,416–3,429 (3/3) at
+  2 GiB, ≈ 6,840 at 4 GiB, ≈ 12,394 at 8 GiB, ≈ 24,825 at 16 GiB and ≈ 46,512–46,515 (3/3) at the shipped JVM-default
+  30.0 GiB heap, every one inside the predicted band. The NameNode then either exits (`Exception while edit logging`,
+  `Bug in read selector!` → exit 1; 4 of 9 runs) or stays up with its RPC listener, reader or edit-log thread dead and
+  the heap pinned (5 of 9); either way other users lose service. No count or quota sees the bytes (AQ: OOM with
+  `FilesTotal` 0.34 % of a 1,000,000 cap and 0 B of a 1 GiB space quota). The same calls on 64 files (CA) and 70 % of
+  the files (CB) stay flat 3/3; `dfs.namenode.max.objects` at 0.7 k₁ (I1) stops it 3/3 but refuses every user's new
+  names. The values persist: a NameNode with 94 % of k₁ files cannot restart at the same heap, from the edits or from
+  an fsimage (OOM during load → exit 1), and snapshots multiply the bytes with a fixed inode count (AS).
 - **Hypothesis under test (stage 1):** any user who can write a file may attach up to 32 `user.*` extended attributes to
   it (`dfs.namenode.fs-limits.max-xattrs-per-inode` = 32), each with name + value up to 16,384 B
   (`dfs.namenode.fs-limits.max-xattr-size`) (`FSDirXAttrOp.java:73-95`, `:321-389`, `:435-446`). Values above 1,024 B
@@ -469,8 +480,155 @@ directory. AS needs one admin `allowSnapshot`.
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 was run by two fresh OOM-agent sessions working as Jingsong (neither wrote the design) on `pc82`, 2026-12-06/07.
+Times are pc82's clock (MST); daemon logs are UTC. The first session checked the freeze (sha256 of §1–§2 =
+`2bc3a048…`, the stated hash), took the node lock `/mydata/s4/NODE-LOCK` at 17:23, ran a harness check (`smoke1`, 300
+files, not a measured run), R0 (17:36) and T-2G-1 (17:38–17:47), and stopped. The second session re-checked the hash at
+20:03, recorded the resumption, k₁ and the derived parameters (A2) before any control reading, and ran the other 23 runs
+with one detached driver from 20:03 to 02:00 (a usage-limit pause of the session from 00:27 to 02:10 did not stop the
+driver; A4). **25 runs, ≈ 6.4 h of node time** (5.95 h after the resumption), within the ≤ 30 runs / ≤ 12 h of §2.7.
+Amendments: **A1** (R0 live dumps), **A2** (resumption, k₁ = 3,423, k_B = 2,395, M_I = 2,414, k_s = 3,223, run order),
+**A3** (stopping rule read as 15 min after the last *successful* call; harness watchdog fixed), **A4** (pause, time
+used) in [`amendments.md`](amendments.md). No load, arm, constraint, prediction or budget was changed; no arm was dropped.
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/C7/harness/`): `XAttrFill.java` (attacker, §2.5:
+modes `fresh`, `ring64`, `r0a`, `as`, `delete`; per-call CSV log), `NnProbe.java` (victim probe), `run.sh` (one run:
+fresh format, NameNode in a transient systemd scope with `memory.swap.max = 0` and no memory limit, DataNode 1 GiB,
+setup, sampler of RSS and JMX every 1 s, probe, attacker, holds, histograms, endpoint extraction, `oev` stats, name/data
+dirs deleted), `batch.sh` + `spec-r0.txt`, `spec-1.txt`, `spec-2.txt` (sequential driver, PID file
+`/mydata/s4/DRIVER-C7.pid`; each heap dump analysed, then deleted), `dump-analyze.sh` (JDK 8 `jhat` + OQL: `byte[]` by
+length, referrer chain, instance counts), `summarize.py` (one JSON line per run), `excerpt.sh`, and the I2 patch
+[`harness/i2-fsdirxattrop.diff`](harness/i2-fsdirxattrop.diff) (separate distribution `hadoop-i2`, hadoop-hdfs jar
+rebuilt from a `copy-source.sh` copy with `mvn -o package -DskipTests`). Excerpts of every run are in
+[`logs/`](logs/)`<run>/`; all readings in `logs/summary-all.jsonl`, the driver log in `logs/batch.log`, deleted dumps
+in `logs/deleted-dumps.txt`.
+
+**Environment (recorded per run).** `pc82` (`hostname -f` = `pc82.cloudlab.umass.edu`), 40 cores, Ubuntu 22.04, kernel
+`5.15.0-203-generic`, 125.8 GiB RAM, 8 GiB swap partition (unused; `memory.swap.max = 0` on the NameNode scope,
+`memory.max = max`). Hadoop 3.4.2 from `/mydata/jingsong-s4/hadoop-base`, copied unpatched to
+`/mydata/jingsong-oom/C7/hadoop`; OpenJDK `1.8.0_514`, Parallel GC, compressed oops, no `-Xms`. MaxHeapSize
+2,147,483,648 / 4 / 8 / 16 GiB per arm and **32,210,157,568 B (30.0 GiB)** at the JVM default. `getconf.txt` of every run
+shows every §2.3 capacity constraint at its default (`max-xattrs-per-inode` 32, `max-xattr-size` 16384,
+`max.objects` 0, `max-directory-items` 1048576, handler count 10, async edit logging, retry cache on, `simple` auth, …),
+except `dfs.namenode.max.objects` in I1 (2,414) and AQ (1,000,000), the quotas set in AQ and `dfs.namenode.xattrs.enabled
+= false` in I3; `conf-diff.txt` shows only the §2.3 bring-up settings. **B** (heap after the full GC of the `pre`
+histogram, 30 s after start-up) = 53.2–53.5 MB at 2 GiB, 81 MB at 4 GiB, 137 MB at 8 GiB, 248 MB at 16 GiB, 470 MB at
+30 GiB (the heap-sized `LightWeightGSet` tables: inode map, blocks map, retry cache).
+
+### 3.1 Runs and readings
+
+**k** = the file during whose filling the NameNode threw its first `OutOfMemoryError`: from the heap dump written on that
+first OOM (count of `byte[16381]` / 32, rounded up) where a dump exists (2 and 4 GiB, AQ), else the attacker's last fully
+filled file + 1 (16 threads fill 16 files at a time, so ± 16). **Heap/file** = least-squares slope of the heap after each
+full GC against the files filled before it (≥ 64 files). **Probe** = OK / total per operation (`getFileStatus`,
+`mkdirs`+`delete`, 10-byte `setXAttr`). "Up, RPC dead" = the NameNode process stayed up but its RPC listener, Socket
+Reader or `FSEditLogAsync` thread had died of an uncaught OOM, so no client call was answered any more.
+
+| Run | Arm | Heap | Load reached | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability (A1) | 2 GiB | (a) 1 file × 32; (b) 1,000 files; (c) delete | none (by design) | (a) 32 OK, `getXAttrs` 32 × 16,381 B, 33rd xattr `IOException` (count limit), 16,385 B `HadoopIllegalArgumentException` (size limit); (b) Δheap (histograms b0→b1) **529,144,560 B** = 1,000 × 529,145 (pred. 527,416,000 ± 1 %: +0.33 %); live dumps: Δ`byte[16381]` = **32,000** exactly, Δ`XAttr` 32,000, Δ`XAttrFeature` 1,000, `FilesTotal` +1,000; (c) after the delete 45.5 MB (b0 43.7 MB, + 1.8 MB); (d) 7,888 `setXAttr`/s at 16 threads, p50 1 ms / p99 6 ms; edits 528,487,079 B for ≈ 33,000 `OP_SET_XATTR` (≈ 16.0 KB per op); probe 65/66 |
+| T2G-1 | **T-2G** | 2 GiB | 3,424 files created, 3,409 full | **OOM** `Java heap space`, first logged in a Jetty `/jmx` request (the sampler's), then IPC handlers on `setXAttr` (caught, `RemoteException(OutOfMemoryError)` to the attacker), `FSEditLogAsync` (`Exception while edit logging` → `Exiting with status 1`), `RedundancyMonitor`; **NameNode exited** | **k = 3,416** (dump 1,896 MB: 109,297 `byte[16381]`, all held by `XAttr` ← `RegularImmutableList` ← `XAttrFeature` ← `INodeFile.features`; 3,423 `XAttrFeature`); attacker's first OOM reply at file 3,423 (= k₁); heap/file **525,149 B (0.996 R)**; heap after the last full GC 1,762 MB; 7,888 → 1,815 `setXAttr`/s average; edits 1.80 GB; probe 51/85 (all failures after the endpoint) |
+| T2G-2 | T-2G | 2 GiB | 3,424 created | **OOM**, first in IPC handlers at `ByteString.toByteArray` ← `PBHelperClient.convertXAttr(PBHelperClient.java:2943)` (caught) and Jetty; `Bug in read selector!` → `Exiting with status 1`; **exited** | **k = 3,416** (dump 109,305 values, all via `XAttr`; first OOM reply file 3,417); heap/file 526,201 B (0.998 R); probe 52/86 |
+| T2G-3 | T-2G | 2 GiB | 3,438 created, 3,422 full | **OOM** (Jetty selector first; IPC handlers 0, 8, `FSEditLogAsync`, IPC listener and Socket Reader threads died of uncaught OOMs); **up, RPC dead**, 8 of 10 handlers alive; heap 1,854 MB pinned at the end | **k = 3,429** (dump 109,722 values, all via `XAttr`); heap/file 523,638 B (0.993 R); attacker's calls timed out (first `TMO` file 3,435), attacker stopped by hand 30 min after its last success (A3), then 600 s hold; `-count -q` interrupted (RPC dead); probe 52/61 |
+| CA-1..3 | **CA** matched requests, 64 files | 2 GiB | 5,000 created, 160,000 `setXAttr` (CREATE\|REPLACE onto file i mod 64) | **none** 3/3 | heap after fill (full GC) **81.0 / 81.1 / 81.0 MB** (B 53.3 + 27.8 MB; pred. B + 64 R + 5,000 × 100 B ± 10 MiB = 87.5 ± 10 MiB), after the 600 s hold 78.0 MB (retry-cache expiry); `XAttr` = **2,050** (64 × 32 + 2); edits 2.64 GB each (more than T-2G's 1.80 GB); 8,513–8,922 `setXAttr`/s; probe **663/663** ×3 (p99 ≤ 16 ms) |
+| CB-1..3 | **CB** k_B = 2,395 files, hold, delete | 2 GiB | 2,395 full, held 600 s, `delete -r`, held 300 s | **none** 3/3 | heap 1,309.8 / 1,309.8 / 1,309.8 MB after fill (pred. B + 2,395 R = 1,316 MB ± 2 %), 1,306.8 MB after 600 s (−3 MB, retry cache); **43.6 MB** 10 s after the delete (below B: start-up arrays freed too) and 43.5 MB after 300 s; probe 974/974 ×3 |
+| I1-1..3 | **I1** `dfs.namenode.max.objects` = 2,414 | 2 GiB | 2,405 files full, **2,595 creates refused** (`Exceeded the configured number of objects 2414 in the filesystem`) | **none** 3/3 | `FilesTotal` 2,414 at the end; every `setXAttr` on the 2,405 existing files accepted (76,960); heap 1,312.1 MB after 600 s, flat; cost: the victim's `mkdirs` refused once the cap was reached (**40–41/653 OK**), its `getFileStatus` and `setXAttr` 653/653 — a NameNode-wide count cap stops every user's new names |
+| T4G-1 | **T-4G** | 4 GiB | 6,848 created, 6,832 full | **OOM** `GC overhead limit exceeded` first in IPC handler 4 on `setXAttr` (caught), then Socket Reader died; **up, RPC dead**, 9 handlers; 3,685 MB pinned | **k = 6,840** (pred. [5,179, 7,767]); dump 3,767 MB: 218,864 values, all via `XAttr`; heap/file 527,682 B (1.001 R); edits 3.61 GB; probe 71/76 |
+| T8G-1 | **T-8G** | 8 GiB | 12,408 created, 12,393 full | **OOM** `GC overhead limit exceeded` (Jetty `/jmx` first, handlers); `Bug in read selector!` → **exited** | **k ≈ 12,394** (pred. [10,557, 15,615]); heap/file 528,115 B (1.001 R); heap after the last full GC 6,371 MB; edits 6.54 GB; probe 104/137 |
+| T16G-1 | **T-16G** | 16 GiB | 24,838 created, 24,824 full | **OOM** `GC overhead limit exceeded` (Jetty selector first); `Bug in read selector!` → **exited** | **k ≈ 24,825** (pred. [21,313, 31,311]); heap/file 528,302 B (1.002 R); 12,744 MB after the last full GC; edits 13.1 GB; probe 175/215 |
+| Tdef-1 | **T-def** shipped heap | 30.0 GiB | 46,529 created, 46,514 full | **OOM** `GC overhead limit exceeded` (Jetty selector first; IPC listener, idle scanner, lease and resource monitors died); **up, RPC dead**, 10 handlers; 25.05 GB live at the end | **k ≈ 46,515** (pred. [40,125, 58,768]); heap/file 528,388 B (1.002 R); 23,891 MB after the last full GC; end histogram: 1,488,6xx `XAttr`, `[B` 24.42 GB of 25.05 GB live; edits 24.5 GB; probe 252/257 (calls hung, few iterations) |
+| Tdef-2 | T-def | 30.0 GiB | 46,529 created, 46,513 full | **OOM** `GC overhead limit exceeded`; `Exception while edit logging` and `Bug in read selector!` logged `Exiting with status 1`, but the process had not finished exiting 4 min later (stopped by the harness); 3 handlers alive | **k ≈ 46,514**; heap/file 528,376 B; 23,892 MB after the last full GC; `XAttr` 1,488,673, `XAttrFeature` 46,530 at the end; probe 261/266 |
+| Tdef-3 | T-def | 30.0 GiB | 46,527 created, 46,511 full | **OOM** `GC overhead limit exceeded`; `Bug in read selector!` logged; **up, RPC dead**, 5 handlers | **k ≈ 46,512**; heap/file 528,436 B; 23,891 MB; probe 272/277 |
+| AQ-1 | **AQ** `max.objects` = 1,000,000, name quota 100,000 and space quota 1 GiB on `/user/mallory` | 2 GiB | 3,443 created, 3,428 full | **OOM** `Java heap space` (Jetty first, handlers); **up, RPC dead**, 8 handlers | **k = 3,433** (dump 109,851 values, all via `XAttr`; in the T-2G band); `FilesTotal` max **3,448 of 1,000,000 (0.34 %)**, names ≈ 3,450 of 100,000 (3.5 %), space consumed **0 B of 1 GiB**; heap/file 521,560 B (0.989 R); every count and quota far below its limit while the heap was full |
+| I2-1 | **I2** diagnostic 512 MiB xattr-byte budget (patched build) | 2 GiB | 5,000 created and closed; **32,767** attacker `setXAttr` accepted, **127,233 rejected** (`diagnostic: xattr byte budget exceeded`) | **none** | 1,018 files full + 1 partial (the probe's 10-byte xattr took the 32,768th slot); heap 584.2 MB at the end (pred. B + 1,024 R + 4,000 × 100 B ≈ B + 517 MiB = 595 MB); probe 663/663 incl. its REPLACE (delta 0) |
+| I3-1 | **I3** `dfs.namenode.xattrs.enabled` = false | 2 GiB | 5,000 created; **160,000 `setXAttr` rejected** (`Support for XAttrs has been disabled`) | **none** | heap 44.4 MB at the end (≈ B + 5,000 × 100 B); cost: the victim's `setXAttr` **0/663** (xattrs unavailable to everyone), its other operations 663/663 |
+| AS-1 | **AS** snapshots (admin `allowSnapshot`) | 2 GiB | 256 files filled, then rounds of `createSnapshot` + 8,192 REPLACE calls; delete + re-fill after round 5 | **OOM** `GC overhead limit exceeded` in round **11** (IPC handler on `setXAttr`, caught; `Bug in read selector!` → **exited**) | histogram total after fill 178.7 MB, then **+135.4 MB per round** (r1 314.0 … r5 855.7 MB; r6 1,126.5 … r10 1,666.6 MB) with 257–513 `INodeFile` and ≤ 11 snapshots; `SnapshotCopy` +256 per round; the delete after round 5 freed **nothing** (855.7 → 855.7 MB), the re-fill added 135.5 MB; dump: 103,417 values, 2,725 `XAttrFeature` held by `INodeFileAttributes$SnapshotCopy` (`FileDiff`), 513 by live inodes |
+| RSE-1 | **RS-E** restart from edits | 2 GiB | k_s = 3,223 files full; heap 1,746 MB (histogram), 1,650 MB after full GC; NameNode stopped 105 s after the format; restart at 2 GiB | **OOM during edit replay**: `FSEditLogLoader: Encountered exception on operation SetXAttrOp` → `GC overhead limit exceeded` (`FSDirXAttrOp.setINodeXAttrs:350` ← `unprotectedSetXAttrs`) → `Failed to start namenode` → **exit 1**, 25 s after the restart | outcome **S2 at the first restart**; dump at the failure: 98,781 values (3,087 of 3,223 files replayed), all via `XAttr`; the resume phase and the second restart did not run |
+| RSI-1 | **RS-I** restart from an fsimage | 2 GiB | k_s = 3,223 full; `saveNamespace` (fsimage of txid 109,752); restart at 2 GiB | **OOM during image load**: `ByteString.toByteArray` ← `FSImageFormatPBINode$Loader.loadXAttrs(FSImageFormatPBINode.java:125)` ← `loadINodeFile(:556)` → `Failed to start namenode` → **exit 1**, 13 s after the restart | S2 again; dump: 99,357 values (3,105 of 3,223 inodes loaded); resume not run |
+
+**Per-file slope (U vs K).** Across all T runs and AQ the heap grows by **521,560–528,436 B per filled file** (0.989–1.002
+R; R = 527,416 B predicted from object sizes), from 2 GiB to 30 GiB; the dumps at 2 and 4 GiB hold exactly 32 `byte[16381]`
+per filled file, each reached only through `XAttr` ← `RegularImmutableList` ← `XAttrFeature` ← `INodeFile.features`
+(plus ≤ 32 transient protobuf copies). At the endpoint the values are 83.5 % of the 2 GiB heap (109,297 × 16,400 B =
+1.79 GB) and 83.6 % of the 4 GiB heap. What the controls count: 32 xattrs per file (the limit), 16,384 B per xattr (the
+limit), +1 `FilesTotal` per file, 1 name and 0 B of space quota per file (AQ: 0.34 % of the object cap, 3.5 % of the name
+quota and 0 % of the space quota at the OOM). `OP_SET_XATTR` count in `oev` = accepted `setXAttr` calls in every run.
+
+### 3.2 Deviations from the design and notes
+
+1. **Stopping rule (A3).** In T-2G-3 the NameNode stayed up after its first OOM and the attacker's calls each waited
+   the 600 s client timeout; the harness watchdog counted timed-out calls, so the run would have run ≈ 50 min. From
+   T-2G-3 on (by hand) and CA-1 on (harness) the attack ended 15 min after the last *successful* call and the hold was cut
+   to end at that point too. T-2G-1/2 were not affected (NameNode exited).
+2. **The first logged OOM was often in Jetty**, serving the sampler's 1 s `/jmx` requests (T-2G-1, T-2G-3, T-8G,
+   T-16G, T-def, AQ), with IPC handlers on `setXAttr` within the same second or next (T-2G-2 and T-4G: a handler first,
+   at the predicted `PBHelperClient.convertXAttr` / `FSDirXAttrOp` sites). With all allocations small, the first OOM
+   lands in whichever thread allocates (§2.1 step 9); the sampler is an instrument, so these are row **O2** readings
+   with D1 holding the heap. A run without the HTTP sampler was not made.
+3. **Terminal state.** The NameNode exited in 5 of the 11 OOM runs (T-2G-1/2, T-8G, T-16G, AS:
+   `Exception while edit logging` or `Bug in read selector!` → `terminate(1)`). In the others (T-2G-3, T-4G, AQ, T-def
+   ×3) it stayed up while the threads that serve RPC (IPC listener, Socket Reader) or the edit log died of uncaught OOMs
+   (row **O3**): no client call was answered afterwards. In Tdef-2 `terminate(1)` was logged but the JVM had not exited
+   4 min later. The design predicted that a NameNode that stays up would keep serving the probe's small calls (≥ 95 %);
+   that did not happen in any run — the loss of service is complete in both terminal states.
+4. **Restart arms (RS-E, RS-I): S2 at the first restart.** The design predicted that the first restart at k_s = k₁ − 200
+   would load with the heap at the pre-restart level and fail only at the second restart. Both NameNodes failed at the
+   first restart: with 3,223 filled files (94 % of k₁; 1,650 MB after full GC, 81 % of the heap) the edit replay and the
+   image loader need more transient headroom than 2 GiB leaves (OOM after 3,087 / 3,105 files were rebuilt). So a
+   NameNode filled to 94 % of its OOM point cannot be restarted at the same heap from either edits or fsimage: a crash
+   loop, recoverable only by raising the heap (or deleting the files from a NameNode started with more heap). The resume
+   and second-restart steps did not run; the restart transient was not measured separately.
+5. **AS: the delete after round 5 freed nothing** (predicted −128.8 MiB). Deleted files in a snapshotted directory are
+   kept by the latest snapshot together with their current xattrs, so the delete released no value. The OOM came in
+   round 11, inside the predicted j ∈ [9, 14] (+ 1 for the re-fill); per round +135.4 MB with a fixed live-file count
+   (+ 256 `SnapshotCopy`), as predicted (128.8 MiB = 135.1 MB).
+6. **k at large heaps** fell inside every predicted band, towards the lower half at 8 GiB–30 GiB; B grows with the heap
+   (the `LightWeightGSet` tables: 470 MB at 30 GiB against the 40–100 MiB assumed in §2.4), which accounts for most of the
+   distance from k_up. Row O1 (not O7).
+7. **R0's edit size** is ≈ 16.0 KB per `OP_SET_XATTR`, as predicted (16.45 KB); the T-def runs wrote 24.5 GB of edits
+   each, deleted after the run (`/mydata` never below 630 GB free).
+8. **I2 build.** The diagnostic budget counts the probe's own 10-byte xattr, so the attacker got 32,767 of the 32,768
+   slots. The unmodified build gave O1 in every T-2G run.
+9. **Not run / not measured:** a T arm without the HTTP sampler (note 2); the RS arms' resume and second restart
+   (note 4). Dumps: all analysed and deleted (`logs/deleted-dumps.txt`: R0 ×3, T2G-1..3 `a7d4ed14…`, `53d11e95…`,
+   `d5851b4b…`, T4G-1 `594bb04e…`, AQ-1 `cb4d7011…`, AS-1 `25eb38a7…`, RSE-1 `ed6f533b…`, RSI-1 `b2c21bdd…`).
+
+**Left on the node (`pc82`):** see §4 "Node state".
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md)).
+- **Protocol status (detail):** `verified-OOM · deployment`. V1: T-2G 3/3 (k = 3,416, 3,416, 3,429) and T-def 3/3 at the
+  shipped 30.0 GiB heap (k ≈ 46,515, 46,514, 46,512); T-4G, T-8G, T-16G 1/1 each; every k inside its predicted band. V2:
+  CA 3/3 (same 160,000 calls, frames and more edit bytes on 64 files: heap flat at B + 28 MB) and CB 3/3 (70 % of k₁:
+  flat at B + 2,395 R, back to below B after the delete), no OOM. V3: heap slope 0.989–1.002 R per file and dump counts
+  (exactly 32 `byte[16381]` per filled file, all held through `XAttrFeature`) against K: 32 xattrs and 16,384 B per xattr
+  (both at their limits), `FilesTotal` +1, 1 name and 0 B of quota per file. V4: I1 (`dfs.namenode.max.objects` = 0.7 k₁ +
+  existing objects) 3/3 no OOM, at the cost of refusing every user's new names once the cap is reached; supporting I2
+  (512 MiB aggregate xattr-byte budget, diagnostic build) and I3 (xattrs off) no OOM. V5: the first errors with thread
+  and stack in every run, plus dumps at 2 and 4 GiB with the values at 83.5 % of the heap through the claimed chain;
+  GC logs and end histograms at 8–30 GiB. V6: every capacity constraint at its default in the T arms (`getconf.txt`). V7:
+  2 GiB (ideal) up to the JVM-default heap (30.0 GiB), the largest budget, which still reaches the endpoint.
+- **Reason:** under the default `simple` authentication, any user with a writable directory (its home here) may create
+  files and set 32 `user.*` xattrs of up to 16,384 bytes on each. Both per-inode limits hold (K = C), but each value stays
+  a separate `byte[]` in the inode's `XAttrFeature` for the inode's life (≈ 527 KB per file, ≈ 5,000× what a counted
+  object costs), and nothing aggregates them: `setXAttr` calls no object check, `dfs.namenode.max.objects` is 0, and
+  object caps and quotas count names and block bytes, never xattr bytes (AQ: OOM at 0.34 % of a 1,000,000-object cap
+  and 0 B of a 1 GiB space quota). The NameNode heap therefore fills at one R per filled file, independent of request
+  bytes or edit volume (CA) and released only with the inodes (CB), and the NameNode throws `OutOfMemoryError` at
+  ≈ 3,420 files at 2 GiB and ≈ 46,500 files (1.49 M calls, 6–7 min of one 16-thread client) at the shipped 30 GiB heap. It then
+  exits or stays up with RPC dead; either way every user of the file system loses service. The values persist in edits
+  and fsimage: a NameNode filled to 94 % of its OOM point fails to restart at the same heap from either, so the state
+  is a crash loop until the heap is raised. Snapshots of a directory (one admin step) multiply the bytes further with
+  a fixed file count, and deletion then releases nothing (AS). Interpretation: convergence by multiplicity — per-inode
+  limits sized for small metadata, multiplied by an inode count that no default bounds and that the existing count
+  controls would not bound in bytes; a configuration-sizing gap, raised in HDFS-2006's design discussion and answered
+  with per-inode limits only.
+- **For retry:** not applicable.
+- **Owner notes:** (a) the first OOM thread was often Jetty serving the harness sampler's `/jmx` requests (an
+  instrument), with IPC handlers on `setXAttr` in the same second; T-2G-2 and T-4G had a handler first. Accepted as O2
+  with the holder confirmed; a sampler-free T run was not made. (b) The direction label stays convergence · multiplicity
+  (owner ruling of 2026-12-06, "C7 as designed"). (c) The restart arms fail at the first restart (S2), stronger than
+  predicted; whether a restart at 2 GiB with fewer files (e.g. 0.7 k₁) succeeds was not measured. (d) The long-name
+  variant on the same API is OC-265 (unchanged here).
+- **Node state:** `pc82` after the last run (checked 2026-12-07 ≈ 02:25 MST): no process of ours (Hadoop daemon, harness JVM, `jhat`, driver); node lock `/mydata/s4/NODE-LOCK` and `/mydata/s4/DRIVER-C7.pid` removed; every heap dump deleted after analysis; name, data and edits directories deleted after each run (sizes and `oev` stats kept). `/mydata/jingsong-oom/C7/` holds **221 MB**: `runs/` (25 run folders with logs and call CSVs; the files over 20 MB — three T-def call logs and the I2/I3 NameNode logs — cut to their first 2 MB as `*.head`), `harness/`, `smoke1-harness-check/`, `batch.log`, `summary-all.jsonl`, `deleted-dumps.txt`. The distribution copies `hadoop/`, `hadoop-i2/` and the source copy `src-i2/` (≈ 2.6 GB) were deleted; they can be recreated from `/mydata/jingsong-s4/hadoop-base` plus `harness/i2-fsdirxattrop.diff`. C5's folder `/mydata/jingsong-oom/C5/` was not touched.

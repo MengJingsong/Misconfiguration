@@ -1,0 +1,65 @@
+victim=alive
+--- first OOM in log (with 30 lines)
+7148-No GCs detected
+7149-2026-12-07 06:03:56,180 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#232550 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:46220
+7150:java.lang.OutOfMemoryError: GC overhead limit exceeded
+7151-	at java.util.jar.Manifest$FastInputStream.<init>(Manifest.java:367)
+7152-	at java.util.jar.Manifest$FastInputStream.<init>(Manifest.java:362)
+7153-	at java.util.jar.Manifest.read(Manifest.java:230)
+7154-	at java.util.jar.Manifest.<init>(Manifest.java:81)
+7155-	at java.util.jar.Manifest.<init>(Manifest.java:73)
+7156-	at java.util.jar.JarFile.getManifestFromReference(JarFile.java:209)
+7157-	at java.util.jar.JarFile.getManifest(JarFile.java:183)
+7158-	at sun.misc.URLClassPath$JarLoader$2.getManifest(URLClassPath.java:994)
+7159-	at java.net.URLClassLoader.defineClass(URLClassLoader.java:456)
+7160-	at java.net.URLClassLoader.access$100(URLClassLoader.java:74)
+7161-	at java.net.URLClassLoader$1.run(URLClassLoader.java:369)
+7162-	at java.net.URLClassLoader$1.run(URLClassLoader.java:363)
+7163-	at java.security.AccessController.doPrivileged(Native Method)
+7164-	at java.net.URLClassLoader.findClass(URLClassLoader.java:362)
+7165-	at java.lang.ClassLoader.loadClass(ClassLoader.java:418)
+7166-	at sun.misc.Launcher$AppClassLoader.loadClass(Launcher.java:352)
+7167-	at java.lang.ClassLoader.loadClass(ClassLoader.java:351)
+7168-	at org.apache.hadoop.log.LogThrottlingHelper.record(LogThrottlingHelper.java:254)
+7169-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystemLock.writeUnlock(FSNamesystemLock.java:324)
+7170-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystemLock.writeUnlock(FSNamesystemLock.java:277)
+7171-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.writeUnlock(FSNamesystem.java:1840)
+7172-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.setXAttr(FSNamesystem.java:8623)
+7173-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.setXAttr(NameNodeRpcServer.java:2320)
+7174-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.setXAttr(ClientNamenodeProtocolServerSideTranslatorPB.java:1737)
+7175-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+7176-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+7177-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+7178-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+7179-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+7180-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+--- OOM count in log: 4
+--- markers
+3:STARTUP_MSG: Starting NameNode
+65:2026-12-07 06:01:38,914 INFO org.apache.hadoop.util.GSet: capacity      = 2^23 = 8388608 entries
+86:2026-12-07 06:01:39,018 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+97:2026-12-07 06:01:39,044 INFO org.apache.hadoop.util.GSet: capacity      = 2^20 = 1048576 entries
+103:2026-12-07 06:01:39,068 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+106:2026-12-07 06:01:39,068 INFO org.apache.hadoop.util.GSet: capacity      = 2^17 = 131072 entries
+115:2026-12-07 06:01:39,284 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/T4G-1/name/current/fsimage_0000000000000000000
+131:2026-12-07 06:01:40,126 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+7150:java.lang.OutOfMemoryError: GC overhead limit exceeded
+7184:2026-12-07 06:03:56,180 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+7191:java.lang.OutOfMemoryError: GC overhead limit exceeded
+7193:java.lang.OutOfMemoryError: GC overhead limit exceeded
+7203:2026-12-07 06:04:03,871 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+8991:2026-12-07 06:20:21,500 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+8993:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- threads in OOM log lines
+      1 IPC Server handler 4
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/C7/runs/T4G-1/java_pid118472.hprof ...
+Heap dump file created [3767104279 bytes in 4.066 secs]
+Exception in thread "IPC Server handler 4 on default port 8020" Exception in thread "Socket Reader #1 for port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN log size
+1544841	/mydata/jingsong-oom/C7/runs/T4G-1/logs/hadoop-jason92-namenode-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 3767104279 Dec  6 23:03 /mydata/jingsong-oom/C7/runs/T4G-1/java_pid118472.hprof
+--- dmesg oom

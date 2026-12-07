@@ -1,0 +1,77 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+12777-2026-12-07 06:27:50,344 WARN org.apache.hadoop.security.Groups: Potential performance problem: getGroups(user=mallory) took 17227 milliseconds.
+12778-2026-12-07 06:27:50,344 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+12779:java.lang.OutOfMemoryError: GC overhead limit exceeded
+12780-2026-12-07 06:27:58,008 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:56 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1408 "-" "curl/7.81.0"
+12781-2026-12-07 06:27:58,008 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+12782-java.lang.OutOfMemoryError: GC overhead limit exceeded
+12783-2026-12-07 06:27:58,008 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:52 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2801 "-" "curl/7.81.0"
+12784-2026-12-07 06:27:59,192 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:57 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1408 "-" "curl/7.81.0"
+12785-2026-12-07 06:27:57,841 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:49 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2801 "-" "curl/7.81.0"
+12786-2026-12-07 06:27:57,518 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+12787-2026-12-07 06:27:57,518 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:53 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2801 "-" "curl/7.81.0"
+12788-2026-12-07 06:27:59,192 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:54 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1408 "-" "curl/7.81.0"
+12789-2026-12-07 06:27:56,439 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:51 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1408 "-" "curl/7.81.0"
+12790-2026-12-07 06:27:55,469 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:46 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1408 "-" "curl/7.81.0"
+12791-2026-12-07 06:27:55,136 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:49 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2801 "-" "curl/7.81.0"
+12792-2026-12-07 06:27:55,136 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:41 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1422 "-" "curl/7.81.0"
+12793-2026-12-07 06:27:53,338 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2801 "-" "curl/7.81.0"
+12794-2026-12-07 06:27:53,338 INFO http.requests.namenode: 198.22.255.93 - - [07/Dec/2026:06:27:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1432 "-" "curl/7.81.0"
+12795-2026-12-07 06:27:53,337 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+12796-java.lang.OutOfMemoryError: GC overhead limit exceeded
+12797-2026-12-07 06:27:52,362 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1422 "-" "curl/7.81.0"
+12798-2026-12-07 06:27:52,360 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:37 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2801 "-" "curl/7.81.0"
+12799-2026-12-07 06:27:51,391 INFO http.requests.namenode: - - - [07/Dec/2026:06:27:34 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 2801 "-" "curl/7.81.0"
+12800-2026-12-07 06:27:50,344 WARN org.eclipse.jetty.server.AbstractConnector: 
+12801-java.lang.OutOfMemoryError: GC overhead limit exceeded
+12802-	at sun.nio.ch.ServerSocketChannelImpl.accept(ServerSocketChannelImpl.java:241)
+12803-	at org.eclipse.jetty.server.ServerConnector.accept(ServerConnector.java:388)
+12804-	at org.eclipse.jetty.server.AbstractConnector$Acceptor.run(AbstractConnector.java:704)
+12805-	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:883)
+12806-	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1034)
+12807-	at java.lang.Thread.run(Thread.java:750)
+12808-2026-12-07 06:27:50,344 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#421634 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.renewLease from 198.22.255.93:54638
+12809-java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM count in log: 6
+--- markers
+3:STARTUP_MSG: Starting NameNode
+65:2026-12-07 06:24:39,103 INFO org.apache.hadoop.util.GSet: capacity      = 2^24 = 16777216 entries
+86:2026-12-07 06:24:39,230 INFO org.apache.hadoop.util.GSet: capacity      = 2^23 = 8388608 entries
+97:2026-12-07 06:24:39,266 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+103:2026-12-07 06:24:39,293 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+106:2026-12-07 06:24:39,294 INFO org.apache.hadoop.util.GSet: capacity      = 2^18 = 262144 entries
+115:2026-12-07 06:24:39,515 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/T8G-1/name/current/fsimage_0000000000000000000
+131:2026-12-07 06:24:40,517 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+12779:java.lang.OutOfMemoryError: GC overhead limit exceeded
+12782:java.lang.OutOfMemoryError: GC overhead limit exceeded
+12786:2026-12-07 06:27:57,518 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+12795:2026-12-07 06:27:53,337 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+12796:java.lang.OutOfMemoryError: GC overhead limit exceeded
+12801:java.lang.OutOfMemoryError: GC overhead limit exceeded
+12809:java.lang.OutOfMemoryError: GC overhead limit exceeded
+12818:2026-12-07 06:27:59,354 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+12819:2026-12-07 06:28:01,483 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+12821:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- threads in OOM log lines
+      1 IPC Server handler 0
+--- .out
+Exception in thread "Hadoop-Metrics-Updater-0" java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.addConditionWaiter(AbstractQueuedSynchronizer.java:1855)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2068)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1093)
+	at java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:809)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1074)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1134)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+Exception in thread "Thread-74" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "MarkedDeleteBlockScrubberThread" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 0 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+log4j:WARN No appenders could be found for logger (org.eclipse.jetty.io.ManagedSelector).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- NN log size
+2117755	/mydata/jingsong-oom/C7/runs/T8G-1/logs/hadoop-jason92-namenode-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

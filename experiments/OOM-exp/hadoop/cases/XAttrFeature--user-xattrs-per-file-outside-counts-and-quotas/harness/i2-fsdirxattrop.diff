@@ -1,0 +1,37 @@
+diff --git a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java
+index a190e746..fdb026dd 100644
+--- a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java
++++ b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java
+@@ -86,7 +86,17 @@ static FileStatus setXAttr(
+       iip = fsd.resolvePath(pc, src, DirOp.WRITE);
+       src = iip.getPath();
+       checkXAttrChangeAccess(fsd, iip, xAttr, pc);
++      // C7 I2 (diagnostic only): aggregate budget of counted xattr bytes (name UTF-8 + value), RPC path only,
++      // under the FSDirectory write lock; no credit on remove or delete.
++      long i2Delta = i2Counted(xAttr);
++      for (XAttr e : XAttrStorage.readINodeXAttrs(FSDirectory.resolveLastINode(iip))) {
++        if (e.equalsIgnoreValue(xAttr)) { i2Delta -= i2Counted(e); break; }
++      }
++      if (i2Total + i2Delta > I2_BUDGET) {
++        throw new IOException("diagnostic: xattr byte budget exceeded");
++      }
+       unprotectedSetXAttrs(fsd, iip, xAttrs, flag);
++      i2Total += i2Delta;
+     } finally {
+       fsd.writeUnlock();
+     }
+@@ -432,6 +442,14 @@ private static void checkXAttrChangeAccess(
+    * Verifies that the combined size of the name and value of an xattr is within
+    * the configured limit. Setting a limit of zero disables this check.
+    */
++  // C7 I2 diagnostic state (guarded by the FSDirectory write lock)
++  private static final long I2_BUDGET = 536870912L;
++  private static long i2Total = 0;
++  private static long i2Counted(XAttr a) {
++    return DFSUtil.string2Bytes(a.getName()).length
++        + (a.getValue() == null ? 0 : a.getValue().length);
++  }
++
+   private static void checkXAttrSize(FSDirectory fsd, XAttr xAttr) {
+     int size = DFSUtil.string2Bytes(xAttr.getName()).length;
+     if (xAttr.getValue() != null) {

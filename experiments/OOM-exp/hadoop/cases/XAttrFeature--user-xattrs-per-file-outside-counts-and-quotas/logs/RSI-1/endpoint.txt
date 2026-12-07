@@ -1,0 +1,84 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+3700-GC pool 'PS MarkSweep' had collection(s): count=6 time=265ms
+3701-2026-12-07 08:58:34,491 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+3702:java.lang.OutOfMemoryError: GC overhead limit exceeded
+3703-2026-12-07 08:58:34,578 INFO http.requests.namenode: 198.22.255.93 - - [07/Dec/2026:08:58:34 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 19 "-" "curl/7.81.0"
+3704-2026-12-07 08:58:34,493 ERROR org.apache.hadoop.hdfs.server.namenode.NameNode: Failed to start namenode.
+3705-java.lang.OutOfMemoryError: Java heap space
+3706-	at org.apache.hadoop.thirdparty.protobuf.ByteString.toByteArray(ByteString.java:749)
+3707-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatPBINode$Loader.loadXAttrs(FSImageFormatPBINode.java:125)
+3708-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatPBINode$Loader.loadINodeFile(FSImageFormatPBINode.java:556)
+3709-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatPBINode$Loader.loadINode(FSImageFormatPBINode.java:501)
+3710-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatPBINode$Loader.loadINodesInSection(FSImageFormatPBINode.java:388)
+3711-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatPBINode$Loader.loadINodeSection(FSImageFormatPBINode.java:368)
+3712-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.loadInternal(FSImageFormatProtobuf.java:442)
+3713-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.load(FSImageFormatProtobuf.java:247)
+3714-	at org.apache.hadoop.hdfs.server.namenode.FSImageFormat$LoaderDelegator.load(FSImageFormat.java:228)
+3715-	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:967)
+3716-	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:951)
+3717-	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImageFile(FSImage.java:810)
+3718-	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:741)
+3719-	at org.apache.hadoop.hdfs.server.namenode.FSImage.recoverTransitionRead(FSImage.java:339)
+3720-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.loadFSImage(FSNamesystem.java:1275)
+3721-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.loadFromDisk(FSNamesystem.java:834)
+3722-	at org.apache.hadoop.hdfs.server.namenode.NameNode.loadNamesystem(NameNode.java:817)
+3723-	at org.apache.hadoop.hdfs.server.namenode.NameNode.initialize(NameNode.java:904)
+3724-	at org.apache.hadoop.hdfs.server.namenode.NameNode.<init>(NameNode.java:1158)
+3725-	at org.apache.hadoop.hdfs.server.namenode.NameNode.<init>(NameNode.java:1133)
+3726-	at org.apache.hadoop.hdfs.server.namenode.NameNode.createNameNode(NameNode.java:1906)
+3727-	at org.apache.hadoop.hdfs.server.namenode.NameNode.main(NameNode.java:1971)
+3728-2026-12-07 08:58:34,491 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+3729-java.lang.OutOfMemoryError: Java heap space
+3730-	at com.fasterxml.jackson.core.util.BufferRecycler.calloc(BufferRecycler.java:191)
+3731-	at com.fasterxml.jackson.core.util.BufferRecycler.allocCharBuffer(BufferRecycler.java:161)
+3732-	at com.fasterxml.jackson.core.util.BufferRecycler.allocCharBuffer(BufferRecycler.java:151)
+--- OOM count in log: 4
+--- markers
+3:STARTUP_MSG: Starting NameNode
+65:2026-12-07 08:56:22,212 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+86:2026-12-07 08:56:22,303 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+97:2026-12-07 08:56:22,321 INFO org.apache.hadoop.util.GSet: capacity      = 2^19 = 524288 entries
+103:2026-12-07 08:56:22,342 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+106:2026-12-07 08:56:22,343 INFO org.apache.hadoop.util.GSet: capacity      = 2^16 = 65536 entries
+115:2026-12-07 08:56:22,556 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/RSI-1/name/current/fsimage_0000000000000000000
+131:2026-12-07 08:56:23,225 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+3490:2026-12-07 08:58:05,136 INFO org.apache.hadoop.ipc.Server: IPC Server handler 9 on default port 8020, call Call#209 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.mkdirs from 198.22.255.93:59146: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot create directory /user/vic
+3492:2026-12-07 08:58:05,161 INFO org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8020, call Call#210 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:59146: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot set XAttr on /user/victi
+3496:2026-12-07 08:58:06,135 INFO org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#212 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.mkdirs from 198.22.255.93:59146: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot create directory /user/vic
+3498:2026-12-07 08:58:06,137 INFO org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#213 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:59146: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot set XAttr on /user/victi
+3500:2026-12-07 08:58:06,611 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Save namespace ...
+3528:2026-12-07 08:58:17,188 INFO org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#215 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.mkdirs from 198.22.255.93:59146: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot create directory /user/vic
+3551:2026-12-07 08:58:17,204 INFO org.apache.hadoop.ipc.Server: IPC Server handler 6 on default port 8020, call Call#216 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:37154: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot set XAttr on /user/victi
+3553:2026-12-07 08:58:17,208 INFO org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#218 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.mkdirs from 198.22.255.93:37154: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot create directory /user/vic
+3555:2026-12-07 08:58:17,210 INFO org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#219 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:37154: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot set XAttr on /user/victi
+3559:2026-12-07 08:58:18,208 INFO org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#221 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.mkdirs from 198.22.255.93:37154: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot create directory /user/vic
+3561:2026-12-07 08:58:18,211 INFO org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#222 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:37154: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot set XAttr on /user/victi
+3565:2026-12-07 08:58:19,208 INFO org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#224 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.mkdirs from 198.22.255.93:37154: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot create directory /user/vic
+3567:2026-12-07 08:58:19,210 INFO org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#225 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setXAttr from 198.22.255.93:37154: org.apache.hadoop.hdfs.server.namenode.SafeModeException: Cannot set XAttr on /user/victi
+3569:2026-12-07 08:58:19,253 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 116 secs
+3574:2026-12-07 08:58:19,426 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+3576:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+3580:STARTUP_MSG: Starting NameNode
+3644:2026-12-07 08:58:22,782 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+3665:2026-12-07 08:58:22,879 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+3676:2026-12-07 08:58:22,898 INFO org.apache.hadoop.util.GSet: capacity      = 2^19 = 524288 entries
+3682:2026-12-07 08:58:22,919 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+3685:2026-12-07 08:58:22,920 INFO org.apache.hadoop.util.GSet: capacity      = 2^16 = 65536 entries
+3702:java.lang.OutOfMemoryError: GC overhead limit exceeded
+3765:2026-12-07 08:58:34,584 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: java.lang.OutOfMemoryError: Java heap space
+3766:2026-12-07 08:58:34,586 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+3768:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- threads in OOM log lines
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/C7/runs/RSI-1/java_pid532527.hprof ...
+Heap dump file created [1711386009 bytes in 1.822 secs]
+log4j:WARN No appenders could be found for logger (http.requests.namenode).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- NN log size
+663143	/mydata/jingsong-oom/C7/runs/RSI-1/logs/hadoop-jason92-namenode-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1711386009 Dec  7 01:58 /mydata/jingsong-oom/C7/runs/RSI-1/java_pid532527.hprof
+--- dmesg oom

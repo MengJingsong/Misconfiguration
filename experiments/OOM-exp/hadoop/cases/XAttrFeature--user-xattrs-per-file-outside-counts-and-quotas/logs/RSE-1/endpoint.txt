@@ -1,0 +1,72 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+3645-No GCs detected
+3646-2026-12-07 08:54:26,839 ERROR org.apache.hadoop.hdfs.server.namenode.FSEditLogLoader: Encountered exception on operation org.apache.hadoop.hdfs.server.namenode.FSEditLogOp$SetXAttrOp@c20be82
+3647:java.lang.OutOfMemoryError: GC overhead limit exceeded
+3648-	at java.util.ArrayList.<init>(ArrayList.java:153)
+3649-	at org.apache.commons.lang3.builder.EqualsBuilder.<init>(EqualsBuilder.java:378)
+3650-	at org.apache.hadoop.fs.XAttr.equalsIgnoreValue(XAttr.java:152)
+3651-	at org.apache.hadoop.hdfs.server.namenode.FSDirXAttrOp.setINodeXAttrs(FSDirXAttrOp.java:350)
+3652-	at org.apache.hadoop.hdfs.server.namenode.FSDirXAttrOp.unprotectedSetXAttrs(FSDirXAttrOp.java:274)
+3653-2026-12-07 08:54:28,320 INFO http.requests.namenode: - - - [07/Dec/2026:08:54:26 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 19 "-" "curl/7.81.0"
+3654-2026-12-07 08:54:28,268 INFO http.requests.namenode: - - - [07/Dec/2026:08:54:23 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 19 "-" "curl/7.81.0"
+3655-2026-12-07 08:54:28,267 INFO http.requests.namenode: - - - [07/Dec/2026:08:54:23 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 19 "-" "curl/7.81.0"
+3656-2026-12-07 08:54:28,267 INFO http.requests.namenode: - - - [07/Dec/2026:08:54:26 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 19 "-" "curl/7.81.0"
+3657-2026-12-07 08:54:26,840 INFO http.requests.namenode: 198.22.255.93 - - [07/Dec/2026:08:54:26 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=FSNamesystem HTTP/1.1" 200 19 "-" "curl/7.81.0"
+3658-2026-12-07 08:54:28,992 INFO http.requests.namenode: - - - [07/Dec/2026:08:54:28 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 19 "-" "curl/7.81.0"
+3659-2026-12-07 08:54:29,285 ERROR org.apache.hadoop.hdfs.server.namenode.NameNode: Failed to start namenode.
+3660-java.lang.OutOfMemoryError: GC overhead limit exceeded
+3661-	at java.nio.CharBuffer.wrap(CharBuffer.java:373)
+3662-	at sun.nio.cs.StreamEncoder.implWrite(StreamEncoder.java:265)
+3663-	at sun.nio.cs.StreamEncoder.write(StreamEncoder.java:125)
+3664-	at sun.nio.cs.StreamEncoder.write(StreamEncoder.java:135)
+3665-	at java.io.OutputStreamWriter.write(OutputStreamWriter.java:220)
+3666-	at java.io.Writer.write(Writer.java:157)
+3667-	at org.apache.log4j.helpers.CountingQuietWriter.write(CountingQuietWriter.java:43)
+3668-	at org.apache.log4j.WriterAppender.subAppend(WriterAppender.java:310)
+3669-	at org.apache.log4j.RollingFileAppender.subAppend(RollingFileAppender.java:261)
+3670-	at org.apache.log4j.WriterAppender.append(WriterAppender.java:156)
+3671-	at org.apache.log4j.AppenderSkeleton.doAppend(AppenderSkeleton.java:232)
+3672-	at org.apache.log4j.helpers.AppenderAttachableImpl.appendLoopOnAppenders(AppenderAttachableImpl.java:57)
+3673-	at org.apache.log4j.Category.callAppenders(Category.java:206)
+3674-	at org.apache.log4j.Category.forcedLog(Category.java:384)
+3675-	at org.apache.log4j.Category.log(Category.java:810)
+3676-	at org.slf4j.impl.Reload4jLoggerAdapter.error(Reload4jLoggerAdapter.java:555)
+3677-	at org.apache.hadoop.hdfs.server.namenode.FSEditLogLoader.loadEditRecords(FSEditLogLoader.java:296)
+--- OOM count in log: 3
+--- markers
+3:STARTUP_MSG: Starting NameNode
+65:2026-12-07 08:52:22,233 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+86:2026-12-07 08:52:22,326 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+97:2026-12-07 08:52:22,344 INFO org.apache.hadoop.util.GSet: capacity      = 2^19 = 524288 entries
+103:2026-12-07 08:52:22,366 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+106:2026-12-07 08:52:22,367 INFO org.apache.hadoop.util.GSet: capacity      = 2^16 = 65536 entries
+115:2026-12-07 08:52:22,579 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/RSE-1/name/current/fsimage_0000000000000000000
+131:2026-12-07 08:52:23,203 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+3485:2026-12-07 08:54:02,973 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+3487:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+3491:STARTUP_MSG: Starting NameNode
+3555:2026-12-07 08:54:06,431 INFO org.apache.hadoop.util.GSet: capacity      = 2^22 = 4194304 entries
+3576:2026-12-07 08:54:06,528 INFO org.apache.hadoop.util.GSet: capacity      = 2^21 = 2097152 entries
+3587:2026-12-07 08:54:06,547 INFO org.apache.hadoop.util.GSet: capacity      = 2^19 = 524288 entries
+3593:2026-12-07 08:54:06,570 INFO org.apache.hadoop.util.GSet: Computing capacity for map NameNodeRetryCache
+3596:2026-12-07 08:54:06,570 INFO org.apache.hadoop.util.GSet: capacity      = 2^16 = 65536 entries
+3609:2026-12-07 08:54:08,493 INFO org.apache.hadoop.hdfs.server.namenode.FSImage: Loaded image for txid 0 from /mydata/jingsong-oom/C7/runs/RSE-1/name/current/fsimage_0000000000000000000
+3647:java.lang.OutOfMemoryError: GC overhead limit exceeded
+3660:java.lang.OutOfMemoryError: GC overhead limit exceeded
+3691:2026-12-07 08:54:29,367 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: java.lang.OutOfMemoryError: GC overhead limit exceeded
+3692:2026-12-07 08:54:29,369 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+3694:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- threads in OOM log lines
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/C7/runs/RSE-1/java_pid521191.hprof ...
+Heap dump file created [1712883485 bytes in 1.830 secs]
+log4j:WARN No appenders could be found for logger (http.requests.namenode).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- NN log size
+648740	/mydata/jingsong-oom/C7/runs/RSE-1/logs/hadoop-jason92-namenode-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1712883485 Dec  7 01:54 /mydata/jingsong-oom/C7/runs/RSE-1/java_pid521191.hprof
+--- dmesg oom
