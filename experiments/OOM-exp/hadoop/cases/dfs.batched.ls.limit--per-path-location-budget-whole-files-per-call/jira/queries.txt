@@ -1,0 +1,16 @@
+B30 stage-1 prior-art queries (read only; nothing posted). Snapshot 2026-12-07.
+Endpoint: https://issues.apache.org/jira/rest/api/2/search, fields=summary,status,resolution, maxResults=50, requests >= 3 s apart.
+Scope P = project in (HADOOP, HDFS, YARN, MAPREDUCE). Raw JSON: b<N>.json; issues read in full: <KEY>.json
+(/rest/api/2/issue/<KEY>?fields=summary,description,status,resolution,fixVersions,created,comment).
+S1's q1-q13 (../../dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo/jira/) are not repeated.
+
+b1  P AND text ~ "getBatchedListing" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM")        0
+b2  P AND text ~ "batched listing" AND text ~ "locations"                                         29
+b3  P AND text ~ "batchedListLocatedStatusIterator"                                                0
+b4  P AND text ~ "getBatchedListing" AND created >= "2025-01-01"                                   2  (HDFS-17768, HDFS-17800)
+b5  P AND (text ~ "location budget" OR text ~ "locationBudget")                                    5  (first issued without the parentheses; re-run as written)
+b6  P AND text ~ "batched" AND text ~ "duplicate" AND text ~ "paths" AND project = HDFS            30
+b7  P AND text ~ "needLocation" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "large response")  5
+b8  P AND summary ~ "listing" AND summary ~ "batch" AND project = HDFS                             5
+
+Read in full: HDFS-202, HDFS-16044, HDFS-8598.
