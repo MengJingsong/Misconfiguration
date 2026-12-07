@@ -1,21 +1,5 @@
 # Repo instructions for Claude Code
 
-## Agent limits for Jingsong's sessions (2026-12-06)
-
-Applies when the user is Jingsong (Jingsong Meng: says "this is Jingsong", or works from `HANDOFF-Jingsong.md`);
-**not** to Yang's sessions.
-
-- At most **4 agents** at once (subagents doing node, stage or case work), counted across all of Jingsong's running
-  sessions (the usage limit is per account): before starting agents, check `list_sessions` for another running session
-  with agents and leave room for them.
-- The session that starts an agent watches usage until its agents finish: as soon as it starts the first one, it
-  schedules a self-reminder (`send_later`, every 20–30 min, re-armed while its agents run) that reads this session's
-  latest `rate_limit_event` (`list_events` on its own session id; `five_hour` utilization).
-- **5-hour ≥ 85%:** message each of its running agents to save its state (runs done, next step, draft amendments,
-  detached driver PIDs) to its case's `logs/stage2-session-notes.md` (or the batch's notes file) and end its turn.
-  Detached node drivers keep running. Schedule a check just after `resetsAt`; then resume the same agents by message
-  and start queued work. Brief every new agent on this pause step.
-
 ## Hadoop capacity-enforcement-exp stage 3 and 4 (two people)
 
 `capacity-enforcement-exp` was named `if-check-exp` until 2026-11-11; a request that uses the old
