@@ -36,7 +36,10 @@ OOM cases**.
 | **SOSP 2027** | **Not yet announced** (historically ~April) | Top systems venue; best overall fit | ~3 extra months would let Hadoop + HBase be done solidly. Strong candidate for the *primary* target once the date posts — watch sigops.org/s/conferences/sosp/2027. |
 | **CCS 2027 — Cycle 2** | **Not yet announced** (CFP still in draft) | Security route, alternative to USENIX Security | Confirm dates when the CFP posts; a later security option if the January USENIX window is too tight. |
 
-**Reading of the field:** the January dates (ISSTA, ATC, USENIX Security) are
+**Decision (owner, 2026-12-07): target ATC '27 (paper due Jan 19, 2027) for now**, as the best fit for this
+research. SOSP 2027 stays the fallback if ATC slips.
+
+**Reading of the field (before the decision):** the January dates (ISSTA, ATC, USENIX Security) are
 ~6 weeks out with Hadoop at 10 true positives (8 still without the 3-a/3-b checks, no combo yet) and HBase
 not started — a hard sprint.
 **SOSP 2027 (≈April) is the more realistic primary target**: best venue fit, and
