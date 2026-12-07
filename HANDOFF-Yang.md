@@ -20,9 +20,10 @@
 Select by the `band` column of `bands.csv`; every unit is in exactly one person's share. The
 Cassandra material below this section is unchanged and still applies to the Cassandra work.
 
-- **Stage 3 not started.** Your folders (do not write to the other person's):
-  stage 3 → `experiments/capacity-enforcement-exp/hadoop/stage3-ai-deep-read/yang/`, stage 4 →
-  `experiments/capacity-enforcement-exp/hadoop/stage4-runtime-verification/yang/`. Each has a README listing the
+- **Stage 3 not started.** Folders (shared with Jingsong since the merge of 2026-12-07; your queue is
+  `stage3-ai-deep-read/queue-d.csv`, do not write to the A–C queue `queue-abc.csv`):
+  stage 3 → `experiments/capacity-enforcement-exp/hadoop/stage3-ai-deep-read/`, stage 4 →
+  `experiments/capacity-enforcement-exp/hadoop/stage4-runtime-verification/`. Each has a README listing the
   expected contents (`cases/`, `_INDEX.md`, `writeup.csv`, `predicted-*.md`; `results/`, `harness/`, `case-notes.md`).
 - **Procedure, queue and status:** [`experiments/capacity-enforcement-exp/hadoop/PROCEDURE.md`](experiments/capacity-enforcement-exp/hadoop/PROCEDURE.md)
   (what "this is Yang, start the next batch of N" and "summarize the result status" do),
@@ -171,7 +172,7 @@ If Yang's nodes are elsewhere, set them up from `environment.md` and record them
 Dated notes from Yang's sessions go here, newest first.
 
 - **2026-11-06 (Hadoop batch 1, stage 4)** — First Hadoop stage-4 environment set up on the local node
-  (`node0.jason92-323989`) at Yang's request: `hadoop/stage4-runtime-verification/yang/environment.md` and
+  (`node0.jason92-323989`) at Yang's request: `hadoop/stage4-runtime-verification/environment-yang.md` and
   `copy-source.sh`; build in `/mydata/yang-s4/hadoop-base` (JDK 8, needs `YARN_IGNORE_ENGINES=true`). Order 2's case
   run per the stage-4 protocol by a fresh agent: audit Ready after amendments (A1–A8), frozen sha256 `660ebeee…`,
   two runbook defects fixed (A9 unit AM heartbeat, A10 `cp -r`), unit **Confirmed** (u3 41984 MB in all three arms;

@@ -49,8 +49,8 @@ into this `bands.csv` with uids `E:` / `C:` (how to read them: `../../stage2-ai-
   recorded). **All 26 came back A in all 50 batches.**
 - **Repeated reasons:** batches 19–24 are almost all method-verdict rows of protobuf `has*()`
   field-presence methods, so one D reason repeats there.
-- **Stage 3:** the 997 A–C units were appended to the end of Jingsong's `queue.csv` (orders 750–1746,
-  `../stage3-ai-deep-read/jingsong/append-ext-to-queue.py`). The D units stay here unread; Yang's
+- **Stage 3:** the 997 A–C units were appended to the end of the A–C queue (`queue-abc.csv`, Jingsong; was `jingsong/queue.csv`) (orders 750–1746,
+  `../stage3-ai-deep-read/append-ext-to-queue.py`). The D units stay here unread; Yang's
   queue is unchanged.
 
 ## Run

@@ -22,11 +22,12 @@ Cassandra material below this section is unchanged and still applies to the Cass
 
 - **Progress (2026-11-25, chunk 1 filed):** orders 1–45 written up; orders 1–31 closed at stage 4 (31 cases) and stage 5
   done for all 31; orders 32–45 (14) are running stage 4 in the 2026-11-25 node session (see the Hadoop log below). Next stage-3 unit: order 46. Stage-4 environment: `pc91`, `pc82`, `pc72`, `pc75`, `pc99`
-  ([`environment.md`](experiments/capacity-enforcement-exp/hadoop/stage4-runtime-verification/jingsong/environment.md);
+  ([`environment.md`](experiments/capacity-enforcement-exp/hadoop/stage4-runtime-verification/environment-jingsong.md);
   the 2026-11-06 nodes `pc41`, `pc39`, `pc29` are gone).
-  Your folders (do not write to the other person's):
-  stage 3 → `experiments/capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/`, stage 4 →
-  `experiments/capacity-enforcement-exp/hadoop/stage4-runtime-verification/jingsong/`. Each has a README listing the
+  Folders (shared with Yang since the merge of 2026-12-07; your queue is `stage3-ai-deep-read/queue-abc.csv`,
+  do not write to Yang's band-D queue `queue-d.csv`):
+  stage 3 → `experiments/capacity-enforcement-exp/hadoop/stage3-ai-deep-read/`, stage 4 →
+  `experiments/capacity-enforcement-exp/hadoop/stage4-runtime-verification/`. Each has a README listing the
   expected contents (`cases/`, `_INDEX.md`, `writeup.csv`, `predicted-*.md`; `results/`, `harness/`, `case-notes.md`).
 - **Procedure, queue and status:** [`experiments/capacity-enforcement-exp/hadoop/PROCEDURE.md`](experiments/capacity-enforcement-exp/hadoop/PROCEDURE.md)
   (what "this is Jingsong, start the next batch of N" and "summarize the result status" do),
@@ -416,7 +417,7 @@ retained heartbeat, a third state-store write) — tell stage-4 agents to count 
   order 26.
 
 - **2026-11-06 (Hadoop batch 1, orders 1–5, band A)** — Stage-4 environment set up on `pc41`, `pc39`, `pc29`
-  (`hadoop/stage4-runtime-verification/jingsong/environment.md`, `setup-node.sh`; full builds 25–31 min, JDK 8,
+  (`hadoop/stage4-runtime-verification/environment-jingsong.md`, `setup-node.sh`; full builds 25–31 min, JDK 8,
   `YARN_IGNORE_ENGINES=true`). Stage 3: 5 fresh autonomous agents (Hadoop playbook/template, target `file:line` only,
   source copy `~/hadoop-3.4.2/` on pc41) → 5 case files, estimates 3 positive / 2 negative. Stage 4: one fresh agent per
   case, run 1 only. Outcomes: **2 true positive** (`RawPathHandle_MAX_SIZE` — cluster tier as the case's no-daemon
@@ -1106,7 +1107,7 @@ new `_INDEX.md` §4 sha256 row, `_INDEX.md` §1 and the queue/set CSV `stage4` =
 Candidate details are in `runs/p1-hadoop-2026-11-24.md` and `runs/p1-cassandra-2026-11-24.md` (summary from each agent's
 JSON; full agent drafts stay in the `out/` folders). The new rows are **not yet checked for holders already in the list**
 (the "likely same holder as OC-n" notes). Your calls on 37 and 43 are in
-`hadoop/stage4-runtime-verification/jingsong/case-notes.md`.
+`hadoop/stage4-runtime-verification/case-notes.md`.
 
 **Nodes:** the four stale locks (`pc72` c145, `pc82` h45, `pc91` c137, `ms0640` c70; drivers dead, no processes) were
 removed on 2026-11-29. Run data stays under `/mydata/jingsong-s4/` and `/mydata/jingsong-cass-s4/` (7–13 GB per pc node).

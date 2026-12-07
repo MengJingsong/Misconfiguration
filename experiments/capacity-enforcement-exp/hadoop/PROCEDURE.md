@@ -1,13 +1,16 @@
-# Hadoop capacity-enforcement-exp — stage 3 and 4 procedure (per person)
+# Hadoop capacity-enforcement-exp — stage 3 and 4 procedure
 
 Two people, two disjoint queues, one method. Created 2026-11-06.
 
 | | Queue | Units |
 |---|---|---|
-| **Jingsong** | [`stage3-ai-deep-read/jingsong/queue.csv`](stage3-ai-deep-read/jingsong/queue.csv), bands A, B, C in that order | 749 |
-| **Yang** | [`stage3-ai-deep-read/yang/queue.csv`](stage3-ai-deep-read/yang/queue.csv), band D, ordered by the triage rule below | 8,935 |
+| **Jingsong** | [`stage3-ai-deep-read/queue-abc.csv`](stage3-ai-deep-read/queue-abc.csv), bands A, B, C in that order | 749 |
+| **Yang** | [`stage3-ai-deep-read/queue-d.csv`](stage3-ai-deep-read/queue-d.csv), band D, ordered by the triage rule below | 8,935 |
 
-Each person writes only in their own `stage3-ai-deep-read/<name>/` and `stage4-runtime-verification/<name>/`.
+**One folder per stage (merged 2026-12-07):** both queues, all case files and one `_INDEX.md` are in
+`stage3-ai-deep-read/`; all results and harnesses in `stage4-runtime-verification/`. The old
+`<stage>/jingsong/` and `<stage>/yang/` paths are links to the merged folder. Each person takes rows only from
+their own queue file and runs stage 4 on their own nodes (`environment-<name>.md`, run data in `/mydata/<name>-s4/`).
 Source: `systems/hadoop/source/` (`rel/release-3.4.2`). Method docs: `../stage3-ai-deep-read/`,
 `../stage4-runtime-verification/`. Cassandra paths in older handoff text do not apply here.
 **Stage 3 autonomous agent (Hadoop, shared by both people, 2026-11-06):**
@@ -18,7 +21,7 @@ Maven build, daemons, naming of keys with hyphens/placeholders) rewritten for Ha
 
 ## "Start the next batch of N" (what the AI does)
 
-1. Read `queue.csv`; take the next **N** units with the first status column empty (Jingsong: `case_file`,
+1. Read that person's queue file (Jingsong: `queue-abc.csv`; Yang: `queue-d.csv`); take the next **N** units with the first status column empty (Jingsong: `case_file`,
    skipping `anchor=yes` rows; Yang: `recheck`, tiers 1, 2, then 3-sample, in `order`). If the next
    rows are not N, say so. Never skip or reorder rows.
 2. **Source copy outside the repo** (so agents cannot read other cases):
@@ -45,7 +48,7 @@ Maven build, daemons, naming of keys with hyphens/placeholders) rewritten for Ha
 5. **Stage 4** for each case file written in this batch, per
    `../stage4-runtime-verification/README.md` ("The run protocol"): audit, frozen predictions,
    harness, run 1 at both tiers, results file, outcome class. One fresh agent per case, using that
-   person's `stage4-runtime-verification/<name>/environment.md`; it writes only that person's folders,
+   person's `stage4-runtime-verification/environment-<name>.md`; it writes only that case's files in the merged folders,
    keeps run data on local disk and leaves no Hadoop process running. **Needs that person's
    environment** (see below): if it is not there, stop after stage 3 and say stage 4 is waiting.
 5b. **Stage 5 — OOM clue find** (added 2026-11-17) for each case file written in this batch, after its
@@ -56,7 +59,7 @@ Maven build, daemons, naming of keys with hyphens/placeholders) rewritten for Ha
    Their candidates go to the shared [`stage5-oom-clue-find/phase1-oom-candidates.md`](stage5-oom-clue-find/phase1-oom-candidates.md)
    with the next `OC-<n>` (append only; `git pull --rebase` first, since both people append), and one
    line per case and agent to `stage5-oom-clue-find/coverage.csv`. These two shared files are the only
-   files outside your own folders you write.
+   files outside this case's own files you write.
 6. Report: units processed, case files created, promotions (Yang), stage 4 status, stage-5 candidates, what is next.
    Then **commit and push to `main` automatically** (only this work's files; `git pull --rebase
    --autostash origin main` first) and report the commit hash. The same commit refreshes the Hadoop numbers in
@@ -108,8 +111,8 @@ Per person, written by an AI session **with a human supplying the nodes**.
 
 | Person | Environment | State |
 |---|---|---|
-| **Yang** | [`stage4-runtime-verification/yang/environment.md`](stage4-runtime-verification/yang/environment.md), [`copy-source.sh`](stage4-runtime-verification/yang/copy-source.sh), [`case-notes.md`](stage4-runtime-verification/yang/case-notes.md) | **Ready** (2026-11-06): local node `node0.jason92-323989`, JDK 8 + Maven, built distribution in `/mydata/yang-s4/hadoop-base`. First case closed (true negative). |
-| **Jingsong** | [`stage4-runtime-verification/jingsong/environment.md`](stage4-runtime-verification/jingsong/environment.md), [`setup-node.sh`](stage4-runtime-verification/jingsong/setup-node.sh), [`copy-source.sh`](stage4-runtime-verification/jingsong/copy-source.sh), [`case-notes.md`](stage4-runtime-verification/jingsong/case-notes.md) | **Ready** (2026-11-06): nodes `pc41` (shared with Yang), `pc39`, `pc29`; JDK 8 + Maven, built distribution in `/mydata/jingsong-s4/hadoop-base` on each. Batch 1 (orders 1–5) closed. |
+| **Yang** | [`stage4-runtime-verification/environment-yang.md`](stage4-runtime-verification/environment-yang.md), [`copy-source.sh`](stage4-runtime-verification/copy-source.sh), [`case-notes.md`](stage4-runtime-verification/case-notes.md) | **Ready** (2026-11-06): local node `node0.jason92-323989`, JDK 8 + Maven, built distribution in `/mydata/yang-s4/hadoop-base`. First case closed (true negative). |
+| **Jingsong** | [`stage4-runtime-verification/environment-jingsong.md`](stage4-runtime-verification/environment-jingsong.md), [`setup-node.sh`](stage4-runtime-verification/setup-node.sh), [`copy-source.sh`](stage4-runtime-verification/copy-source.sh), [`case-notes.md`](stage4-runtime-verification/case-notes.md) | **Ready** (2026-11-06): nodes `pc41` (shared with Yang), `pc39`, `pc29`; JDK 8 + Maven, built distribution in `/mydata/jingsong-s4/hadoop-base` on each. Batch 1 (orders 1–5) closed. |
 
-A per-case harness goes in `stage4-runtime-verification/<name>/harness/<stem>/`; the stage-4 protocol is
+A per-case harness goes in `stage4-runtime-verification/harness/<stem>/`; the stage-4 protocol is
 [`../stage4-runtime-verification/README.md`](../stage4-runtime-verification/README.md), results from its `_TEMPLATE.md`.

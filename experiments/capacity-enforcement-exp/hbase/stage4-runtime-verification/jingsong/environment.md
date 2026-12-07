@@ -1,7 +1,7 @@
 # Stage 4 — HBase environment (Jingsong's share)
 
 Set up 2026-12-07 on two nodes, `pc75` and `pc99`, following the Hadoop one
-([`../../../hadoop/stage4-runtime-verification/jingsong/environment.md`](../../../hadoop/stage4-runtime-verification/jingsong/environment.md)):
+([`../../../hadoop/stage4-runtime-verification/environment-jingsong.md`](../../../hadoop/stage4-runtime-verification/environment-jingsong.md)):
 same nodes, JDK and Maven, with different paths. Safety rules: [`../../../stage4-runtime-verification/README.md`](../../../stage4-runtime-verification/README.md#running-safely-on-shared-infrastructure)
 (read "Cassandra" there as "HBase"). Scripts here:
 
