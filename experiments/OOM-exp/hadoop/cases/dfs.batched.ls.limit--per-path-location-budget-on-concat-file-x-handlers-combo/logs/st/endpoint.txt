@@ -1,0 +1,71 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+546-2026-12-07 20:24:39,969 INFO http.requests.namenode: - - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2349 "-" "curl/7.81.0"
+547-2026-12-07 20:24:39,969 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+548:java.lang.OutOfMemoryError: GC overhead limit exceeded
+549-	at java.lang.StringBuilder.toString(StringBuilder.java:412)
+550-	at org.eclipse.jetty.http.DateGenerator.doFormatDate(DateGenerator.java:133)
+551-	at org.eclipse.jetty.http.DateGenerator.formatDate(DateGenerator.java:63)
+552-	at org.eclipse.jetty.http.HttpFields.addDateField(HttpFields.java:1054)
+553-	at org.eclipse.jetty.server.Response.addDateHeader(Response.java:594)
+554-	at org.apache.hadoop.http.NoCacheFilter.doFilter(NoCacheFilter.java:42)
+555-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+556-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+557-	at org.eclipse.jetty.servlet.ServletHandler.doHandle(ServletHandler.java:552)
+558-	at org.eclipse.jetty.server.handler.ScopedHandler.handle(ScopedHandler.java:143)
+559-	at org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:600)
+560-	at org.eclipse.jetty.server.handler.HandlerWrapper.handle(HandlerWrapper.java:127)
+561-	at org.eclipse.jetty.server.handler.ScopedHandler.nextHandle(ScopedHandler.java:235)
+562-	at org.eclipse.jetty.server.session.SessionHandler.doHandle(SessionHandler.java:1624)
+563-	at org.eclipse.jetty.server.handler.ScopedHandler.nextHandle(ScopedHandler.java:233)
+564-	at org.eclipse.jetty.server.handler.ContextHandler.doHandle(ContextHandler.java:1440)
+565-	at org.eclipse.jetty.server.handler.ScopedHandler.nextScope(ScopedHandler.java:188)
+566-	at org.eclipse.jetty.servlet.ServletHandler.doScope(ServletHandler.java:505)
+567-	at org.eclipse.jetty.server.session.SessionHandler.doScope(SessionHandler.java:1594)
+568-	at org.eclipse.jetty.server.handler.ScopedHandler.nextScope(ScopedHandler.java:186)
+569-	at org.eclipse.jetty.server.handler.ContextHandler.doScope(ContextHandler.java:1355)
+570-	at org.eclipse.jetty.server.handler.ScopedHandler.handle(ScopedHandler.java:141)
+571-	at org.eclipse.jetty.server.handler.HandlerCollection.handle(HandlerCollection.java:146)
+572-	at org.eclipse.jetty.server.handler.StatisticsHandler.handle(StatisticsHandler.java:181)
+573-	at org.eclipse.jetty.server.handler.HandlerWrapper.handle(HandlerWrapper.java:127)
+574-	at org.eclipse.jetty.server.Server.handle(Server.java:516)
+575-	at org.eclipse.jetty.server.HttpChannel.lambda$handle$1(HttpChannel.java:487)
+576-	at org.eclipse.jetty.server.HttpChannel$$Lambda$154/2054313967.dispatch(Unknown Source)
+577-	at org.eclipse.jetty.server.HttpChannel.dispatch(HttpChannel.java:732)
+578-	at org.eclipse.jetty.server.HttpChannel.handle(HttpChannel.java:479)
+579-	at org.eclipse.jetty.server.HttpConnection.onFillable(HttpConnection.java:277)
+580-	at org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded(AbstractConnection.java:311)
+581-2026-12-07 20:24:39,959 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1387 "-" "curl/7.81.0"
+582-2026-12-07 20:24:39,973 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1359 "-" "curl/7.81.0"
+583-2026-12-07 20:24:39,973 INFO http.requests.namenode: - - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1359 "-" "curl/7.81.0"
+584-2026-12-07 20:24:39,959 INFO http.requests.namenode: - - - [07/Dec/2026:20:14:35 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2349 "-" "curl/7.81.0"
+585-2026-12-07 20:24:39,973 INFO http.requests.namenode: - - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1359 "-" "curl/7.81.0"
+586-2026-12-07 20:24:39,958 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1387 "-" "curl/7.81.0"
+587-2026-12-07 20:24:39,973 INFO http.requests.namenode: - - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2349 "-" "curl/7.81.0"
+588-2026-12-07 20:24:39,973 INFO http.requests.namenode: - - - [07/Dec/2026:20:24:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2349 "-" "curl/7.81.0"
+--- OOM counts: log 4 .out 3
+--- markers
+548:java.lang.OutOfMemoryError: GC overhead limit exceeded
+634:java.lang.OutOfMemoryError: GC overhead limit exceeded
+636:java.lang.OutOfMemoryError: GC overhead limit exceeded
+638:java.lang.OutOfMemoryError: GC overhead limit exceeded
+683:2026-12-07 20:24:39,992 WARN org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#2 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.96:39144: output error
+--- Large response size count 0; first 3:
+--- OOM call lines (first 12)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/S1/runs/st/java_pid1127560.hprof ...
+Heap dump file created [35532123976 bytes in 163.905 secs]
+#
+# java.lang.OutOfMemoryError: GC overhead limit exceeded
+# -XX:OnOutOfMemoryError="/mydata/jingsong-oom/S1/harness/onoom.sh"
+#   Executing /bin/sh -c "/mydata/jingsong-oom/S1/harness/onoom.sh"...
+--- NN log size
+236704	/mydata/jingsong-oom/S1/runs/st/logs/hadoop-jason92-namenode-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 35532123976 Dec  7 13:21 /mydata/jingsong-oom/S1/runs/st/java_pid1127560.hprof
+--- oom-first (A2)
+epoch_ms 1796674904854 jvm 1127560
+thrower_tid 1127586 nid 0x1134a2 wchan do_wait
+thread 0x1134a2: "VM Thread" os_prio=0 tid=0x00007fba900b4800 nid=0x1134a2 runnable 
+--- dmesg oom

@@ -7,8 +7,8 @@
 | Phase-1 case file | none for the stack. Layers: OC-141 → [`MAX_BLOCKS-readBlocks-MAX_BLOCKS--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/MAX_BLOCKS-readBlocks-MAX_BLOCKS--autonomous.md) (order 35); OC-266 → none (its constraint `dfs.batched.ls.limit` is orders 165/166/953 of Jingsong's stage-3 queue, band B, not deep-read) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`; read at `systems/hadoop/source/` of this repository, unmodified); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2`; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (read-only node inspection of `pc85` only; nothing run) |
-| Stage 2 (verify) | pending (a fresh OOM-agent session) |
-| Verdict | `pending` (stage 1) |
+| Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-07, `pc85` (07:47–14:48 MST): 27 runs, ≈ 7.0 h of node time; notes N1–N5 and amendments A1–A3 in [`amendments.md`](amendments.md) |
+| Verdict | **true positive** — `verified-OOM · deployment`, combo (convergence + stack + bypass), mixed (a caught handler OOM counts, owner 2026-12-06) |
 
 **Domain:** NameNode Java heap (one budget; no direct memory, no container). **Stages (combo playbook):** 0 ceiling sheet
 (§2.4); 1 multiplicity — the 10 default IPC handlers (`dfs.namenode.handler.count`) each building one located response;
@@ -20,7 +20,15 @@ JVM-default heap (no `HADOOP_HEAPSIZE_MAX`; 30.0 GiB on a 125 GiB node), where t
 
 ## Summary
 
-- **Conclusion (stage 2):** pending.
+- **Conclusion (stage 2): true positive, `verified-OOM · deployment`** (§4). On `pc85` at shipped defaults and the JVM-default
+  heap (30.0 GiB), one `simple`-auth user's concat-built 49,152-block file named 100 times in 10 concurrent `getBatchedListing`
+  calls → NameNode `OutOfMemoryError: GC overhead limit exceeded` at 453 / 494 / 557 s (3/3), caught in IPC handlers building the
+  located listings (first error also in a Jetty thread in 1 run), the live heap 98 % `LocatedBlock` build (≈ 8 calls' worth =
+  3.8 × S_call), no call answered, service not recovered after the attack (process up). Controls CA (legal file), CB (one path
+  per call), CC (2 calls) 0/3 each — CC narrowly (old generation 95.5–96.8 % after full GC, retained trees of answered calls);
+  I1 (one location budget per call) 0/3, API still usable (I1-RD); I2 (concat checks the limit) refuses `big` at 10,000 → no OOM;
+  I3 (2 handlers) no OOM but 100 % STW service loss (O6); ST (stock client) OOM at 517 s; T-2G/8G/16G OOM at 25/109/332 s;
+  layer 2 alone: CA-8G OOM (127 s), CA-16G 100 % STW without OOM. Owner calls in §4.
 - **Hypothesis under test (stage 1).** Three independently bounded NameNode controls each hold for their own unit, and the
   heap is reached only by their product: (1) at most **10** calls build at once (handlers); (2) one `getBatchedListing`
   call lists at most **100** paths (`FSNamesystem.java:4234-4238`), but every path goes through `getListingInt` → `getListing`
@@ -427,8 +435,310 @@ writable directory. The NameNode is the victim (all HDFS users).
 
 ## 3. Runs (stage 2)
 
-`pending`
+Run by a fresh OOM-agent stage-2 session working as Jingsong, 2026-12-07 07:45 – 14:48 MST (node clock), node **`pc85`**
+(lock `/mydata/s4/NODE-LOCK` taken 07:47:53 MST). Freeze hash `09e9c235…` checked before any run. Every deviation is dated in
+[`amendments.md`](amendments.md) (implementation notes N1–N5, amendments A1–A3, all written before the readings they affect).
+Harness: [`harness/`](harness/) (`golden.sh`, `run.sh`, `batch.sh`, `BatchFlood.java`, `StockBatch.java`, `BuildConcat.java`
+and `NnProbe.java` (B9's, unchanged), `jsum.py`, `summarize.py`, `gcstw.py`, `stwpre.py`, `onoom.sh`, `hprof-oome.py`,
+`mkdiag.sh`, `i1/`, `i2/`, `spec-*.txt`). Small per-run excerpts: [`logs/<run>/`](logs/) (run log, endpoint, summary JSON,
+histograms, thread-dump summaries `overlap.log`, GC/STW, probe, NameNode markers); raw logs, GC logs and full thread dumps
+stayed on the node (§3.12).
+
+### 3.1 Environment and configuration audit
+
+- **Node:** `pc85` (`pc85.cloudlab.umass.edu`), 32 cores, 125 GiB RAM, Ubuntu 22.04, kernel `5.15.0-203-generic`, `/mydata`
+  703 GB free; an 8 GiB swap partition, excluded for the NameNode by its transient systemd scope (`MemorySwapMax=0`,
+  `memory.swap.max` 0, `memory.max` max: no container limit). Nothing else ran on the node (checked at lock time).
+- **Build:** `/mydata/jingsong-s4/hadoop-base` 3.4.2 distribution, copied to `dist-base` (hdfs jar sha256 `87f1a7ae…`) and
+  per run into the run folder; I1 build `cbe920e1…`, I2 build `5632f4a0…` (N2; diffs `harness/i1/i1-FSNamesystem.java.diff`,
+  `harness/i2/i2-FSDirConcatOp.java.diff`).
+- **JDK/GC:** OpenJDK `1.8.0_514`, Parallel GC (`-XX:+UseParallelGC`, `NewRatio` 2, `UseGCOverheadLimit` on); the NameNode
+  command line has no `-Xmx` in the default-heap arms: `MaxHeapSize` = **32,210,157,568 B (30.0 GiB)**, `MaxNewSize`
+  10,736,369,664 (`vmflags.txt`; jstat capacity 30,716–30,718 MiB). Instruments (N3, A2, A3): GC log with stop times; heap dump
+  on OOM where §2.3/A3 says; `-XX:OnOutOfMemoryError=onoom.sh`.
+- **Capacity settings (V6), every T and C arm (`getconf.txt`):** `dfs.batched.ls.limit` 100, `dfs.ls.limit` 1000,
+  `dfs.namenode.fs-limits.max-blocks-per-file` 10000, `dfs.namenode.handler.count` 10, `min-block-size` 1048576,
+  `ipc.server.handler.queue.size` 100, `ipc.server.max.response.size` 1048576, `ipc.maximum.data.length` and
+  `ipc.maximum.response.length` 134217728, `ipc.server.max.connections` 0, `dfs.namenode.max.op.size` 52428800,
+  `dfs.namenode.max.objects` 0, `dfs.blocksize` 134217728, `fslock.fair` true, `read-lock-reporting-threshold-ms` 5000,
+  `accesstime.precision` 3600000, `block.access.token.enable` false, `caching.enabled` true, safe mode 0.999f / 30000,
+  `blockreport.split.threshold` 1000000, `incremental.intervalMsec` 0, `file.close.num-committed-allowed` 0,
+  `hadoop.security.authentication` simple, `dfs.permissions.enabled` true. Heap-derived maps at 30.0 GiB: `BlocksMap` 2^26,
+  `INodeMap` 2^25, `cachedBlocks` 2^23, retry cache 2^20 entries (`maps.txt`). Site files: `fs.defaultFS`,
+  `hadoop.tmp.dir`, name/data directories and `dfs.replication=1` only (`conf-diff.txt`); arm I3 adds
+  `dfs.namenode.handler.count=2` (its V6 exception).
+- **B (baseline, full-GC histogram 30 s after safe mode OFF):** 476.0–476.1 MB at the default heap (the heap-derived hash
+  tables: 4 `LightWeightGSet$LinkedElement[]` = 440.4 MB), 133.1 MB at 8 GiB (R0).
+
+### 3.2 Step G — golden state (once, diagnostic; 07:55:43 – 07:56:41 MST)
+
+Format; NameNode 4 GiB + DataNode 2 GiB; `/user/attacker/{b,c}` (owner `attacker`), `/user/victim`; builder as user `attacker`
+with the stock `FileSystem` (P = 64): `b/big` = 1 + 4 × 10,000 + 9,151 = **49,152** one-byte blocks (49,151 source files in 16 s,
+≈ 3,700 files/s, 0 write retries), `c/legal` = 1 + 9,999 = **10,000** (3 s). **Every concat SUCCESS**, no "maximum number of
+blocks" error (`limit-errors.txt` 0): the enabler holds (O4 not observed). `fsck` HEALTHY for both (49,152 and 10,000 blocks
+of 1 B); `BlocksTotal` 59,152, `MissingBlocks` 0; saveNamespace; name directory 28 MB, data 467 MB
+([`logs/golden/`](logs/golden/)). Every run started from a copy of this name directory and checked `BlocksTotal` 59,152 /
+`MissingBlocks` 0 at start.
+
+### 3.3 R0 — reachability and calibration (8 GiB, diagnostic; 07:56:41 – 07:59:16 MST)
+
+| Step | Load | Result |
+|---|---|---|
+| (a) | c = 1, m = 1, 3 calls | 1 listing, 1 entry, **49,152 located blocks** (fileLength 49,152), response 14,468,372 B; 0.8 s / 0.24 s / 0.20 s |
+| (b) | c = 1, m = 10 (the same path 10 ×), 3 calls | **10 listings × 49,152 blocks** (491,520), `parentIdx` 0…9, 144,683,369 B; 1.4–3.1 s — repeated paths accepted, each whole |
+| (c) | c = 1, m = 30, 3 calls, histogram every ≈ 1 s | 30 × 49,152 = 1,474,560 blocks, 434,050,030 B; 10–14 s per call (slowed by the forced full GCs); peak `histo-c-8` 2.94 GB with 1,474,590 `LocatedBlock` + 2,596,471 `LocatedBlockProto` (the in-flight call and the previous call's retained tree) |
+| (d) | B | 133.1 MB |
+
+Serialized **r = 294.4 B/block** in every response (design 305–340; `4,915,200 × r` = 1.447 GB < 1.9 GB → m stays 100, rule
+§2.5). **pb ≈ 763 B/block** (one whole retained tree after (b) and after (c)), **lb ≈ 561 B/block** (from `histo-c-8`), **s ≈
+1,324 B/block** (design 1,336) → S_call ≈ 6.06 GiB (design 6.12): §2.4 stands, no O5/O7 amendment (dated line in
+`amendments.md`). No OOM at 8 GiB (no dump). Side reading: after each step one whole protobuf tree of the last call stayed
+live (1.26 GB after (c)) until the next step's new connection — the closed-connection retention of U6 (A1) and B9 (R0).
+
+### 3.4 T-def — test arm at the JVM-default heap (V1; c = 10, m = 100, `big`, wave mode)
+
+| Run | Attack start (MST) | First OOM (s into attack) | First OOM thread (source) | Handlers in the batched build | Live heap at the endpoint (full-GC histogram) | `LocatedBlock`s live (calls' worth of 4,915,200) | STW before the OOM | Attack calls answered | Probe |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 (dump) | 08:01:48 | **557** (`GC overhead limit exceeded`, JVM report in `.out`) | not named: the `.log` stops at 08:08 (log4j `RootLogger` lock held by a stalled Jetty thread), all 10 handlers still building afterwards; dump deleted before A3 | 10 / 10 from +2 s to the end | 25,050.5 MB (B 476.1) | 39,537,488 (8.04) | 97 % of 557 s; ≥ 90 % windows from +17 s | 0 / 10 | last OK at +0 s; 0 / 7 during the attack |
+| 2 | 08:26:11 | **453** (A2 timer 1796657624300) | **IPC Server handler 8, `getBatchedListing`**: `OutOfMemoryError: GC overhead limit exceeded` at `BlockManager.createLocatedBlock(:1528)` ← `createLocatedBlocks(:1601)` ← `FSDirStatAndListingOp.createFileStatus(:452)` ← `getListing(:240)` ← `FSNamesystem.getBatchedListing(:4283)`, caught by `Server$RpcCall.run(:1246)` (WARN logged 7 s later) | 10 / 10 | 22,709.1 MB | 35,772,882 (7.28) | 96 % of 453 s; ≥ 90 % from +24 s | 0 / 10 | last OK at +0.4 s; 1 / 7 |
+| 3 (dump, A3) | 08:40:54 | **494** | **Jetty acceptor** (dump: fake `OutOfMemoryError.<init>` over `AbstractEndPoint.<init>` ← `ServerConnector.newEndPoint` ← `ManagedSelector$Accept.run`, caught, WARN by `ManagedSelector`), and in the same log second **IPC Server handler 0, `getBatchedListing`**: `GC overhead limit exceeded` at `LocatedBlock.convert(:135)` ← `BlockManager.newLocatedBlock(:5430)`, caught | 10 / 10 | 25,051.6 MB | 39,540,550 (8.04) | 95 % of 494 s; ≥ 90 % from +45 s | 0 / 10 | last OK at +0 s; 0 / 6 |
+
+Readings common to the three runs: every handler entered the batched build within 2 s of the first wave (`overlap.log`:
+`build=10` from the first sample; the 10 calls never split — no lock wait, O8 not observed); the old generation filled
+(20,478 MiB of 20,478) and full GCs ran back to back (59–73 per run, heap after full GC up to 23,891 MiB = 0.78 of H); no
+call reached the conversion phase before the OOM (0 `LocatedBlockProto` in the endpoint histograms): the 10 builds advance
+together and exhaust the heap at **≈ 8 calls' worth of `LocatedBlock`s, i.e. 3.8 × S_call** (24.6 GB above B at 621 B/block,
+measured lb; §2.4's k₁ ∈ [3, 6] in S_call units, O7 not triggered). The live heap at the endpoint is **98 % D1** (growth above
+B, all of it `LocatedBlock`, `DatanodeInfoWithStorage`, `Token`, `Text`, `ExtendedBlock`, `String`/`byte[]`/`char[]` per block
+in proportion 1:1 with the located blocks). The NameNode process stayed up in every run; no attack call and almost no
+probe call was answered from the first seconds of the attack to the end of the run; after the attacker closed its connections the
+other in-flight builds kept going (overlap: 8–10 handlers still building at the end, one reached `convert`), so the heap
+stayed pinned (histo-end 24.6–24.9 GB) and the probe did not recover in the 120 s window (the §2.7 "recovers when it stops"
+prediction failed; the B9 behaviour). Dumps: run 1 35,547,351,116 B (sha256 `62fe2024…`), run 3 35,548,692,930 B
+(`529b892f…`), both deleted (`logs/deleted-dumps.txt`).
+
+### 3.5 Controls CA, CB, CC — one ingredient removed each (V2; default heap, 15 min of waves + 120 s recovery)
+
+Old-generation capacity 20,970,496 K (20,479 MiB) in every default-heap run; "after full GC" = whole heap after the full GCs
+of the attack (GC log), worst of the run.
+
+| Run | Attack start (MST) | OOM | Calls answered (all SUCCESS) | Blocks per response | Heap after full GC, max (old gen after full GC, max) | Worst 60 s STW | Handlers building at once | Probe during attack / last 60 s | Live at run end (full-GC histogram) |
+|---|---|---|---|---|---|---|---|---|---|
+| CA-1 (`legal`, c 10, m 100) | 09:00:40 | **no** (900 s) | 550 (55 waves), p50 14–38 s | 1,000,000 (100 × 10,000), 298,026,140 B | 16,435 MiB (16,830,418 K = 80 %) | 62 % | 10 | 354 / 354, p99 16.3 s / 62 / 62 | 6,580 MB (8,000,801 `LocatedBlockProto`) |
+| CA-2 | 09:19:28 | **no** | 550 | same | 15,355 MiB | 61 % | 10 | 353 / 353 / 63 / 63 | 6,580 MB (8.0 M) |
+| CA-3 | 09:38:15 | **no** | 522 | same | 16,603 MiB | 72 % | 10 | 343 / 343 / 63 / 63 | 7,344 MB (9.0 M) |
+| CB-1 (`big`, c 10, m 1) | 09:57:03 | **no** | 17,657 (1,766 waves), p50 0.45–1.5 s | 49,152, 14,664,984 B | 695 MiB (old ≤ 1,830 MiB) | 3 % | 10 | 904 / 904, p50 141 ms / 61 / 61 | 730 MB |
+| CB-2 | 10:15:46 | **no** | 17,920 | same | 494 MiB | 3 % | 10 | 903 / 903 / 61 / 61 | 519 MB |
+| CB-3 | 10:34:29 | **no** | 18,290 | same | 480 MiB | 3 % | 10 | 904 / 904 / 61 / 61 | 504 MB |
+| CC-1 (`big`, c 2, m 100) | 10:53:13 | **no** | 52 (26 waves), p50 29–64 s | 4,915,200, 1,466,494,540 B | 19,828 MiB (20,304,424 K = **96.8 %**) | 79 % | 2 | 436 / 436, p99 18.9 s / 63 / 63 | 7,978 MB (9,830,601 = 2 calls' trees) |
+| CC-2 | 11:12:01 | **no** | 52, p50 28–75 s | same | 19,798 MiB (20,273,879 K = 96.7 %) | **95 %** (11:22:35) | 2 | 451 / 451, p99 13.8 s / 63 / 63 | 7,978 MB (2 trees) |
+| CC-3 | 11:30:48 | **no** | 56 | same | 19,558 MiB (20,027,679 K = 95.5 %) | 79 % | 2 | 474 / 474, p99 11.3 s / 62 / 62 | 467 MB (released) |
+
+- **No control reached an OOM (0/9)**: the stack is joint on the pre-registered criterion (§2.8 "Attribution"), O9 not observed.
+  Every response was whole and as predicted (CA 100 listings × 10,000 blocks, CB one listing of 49,152, CC 100 × 49,152;
+  `GetListingOps` / `FilesInGetListingOps` = calls + probe, × 100 for m = 100), no `RemoteException`.
+- **CB** (surge off) is far below: ≤ 0.7 GiB after full GC, 3 % STW, the probe unaffected — B9's own call at N = 49,152.
+- **CA** (bypass off) holds 10 whole 1-M-block calls: ≤ 16.6 GiB after full GC (prediction ≤ B + 16.4 GiB = 16.9 GiB: met), 61–72 %
+  STW (< 90 %: met), every probe answered (p99 14–16 s).
+- **CC** (multiplicity off, 2 calls) is a **near miss**: 2 calls in flight (≈ 2 × 6.1 GiB) plus the protobuf trees of the previous
+  2 calls that stay live after their connections close (≈ 2 × 3.75 GB, the R0 side reading) filled the old generation to
+  95.5–96.8 % after full GC in all three runs, 0.7 GB short of it; heap after full GC 19.6–19.8 GiB exceeded the predicted
+  ≤ B + 16.1 GiB (16.5 GiB) by ≈ 3.3 GiB (the retained trees were not in §2.4's ceiling for CC), and CC-2 had one 60 s window at
+  95 % STW (prediction < 90 % in every window: missed once). Still no OOM in 3 × 15 min, every attack call answered and every
+  probe answered (p99 11–19 s). Read in §4.
+- After the attack, the protobuf trees of the last calls stayed live in CA (8–9 calls' worth, 6.6–7.3 GB) and CC-1/2 (2 calls,
+  8.0 GB) until a later connection; CC-3 released them (467 MB). Same retention as R0 (side reading, not claimed).
+
+### 3.6 I1 — one location budget per batched call (V4; diagnostic build 1, T-def's load, default heap)
+
+| Run | Attack start (MST) | OOM | Calls answered (all SUCCESS) | Each response | `DIAG-I1` lines | Heap after full GC, max | Worst 60 s STW | Probe during attack / last 60 s |
+|---|---|---|---|---|---|---|---|---|
+| I1-1 | 11:49:32 | **no** (900 s) | 18,438 (1,844 waves), p50 0.43–1.3 s | 1 listing of 49,152 blocks, `hasMore` = true, `startAfter` set, 14,664,971 B | 18,440 (= calls + probe), all "stopped at path index 0 of 100 (location budget −48152)" | 624 MiB | 3 % | 902 / 902, p50 137 ms, p99 508 ms / 61 / 61 |
+| I1-2 | 12:08:14 | **no** | 18,200 | same | 18,210, all index 0 | 454 MiB | 3 % | 903 / 903 / 61 / 61 |
+| I1-3 | 12:27:02 | **no** | 17,560 | same | 17,570, all index 0 | 445 MiB | 3 % | 903 / 903 / 61 / 61 |
+
+The patch did what §2.8 says and nothing else: the first path spends the call's whole budget (1,000 − 49,152), the loop stops
+after it, and the existing `hasMore`/`startAfter` branch returns the rest for paging; the calls now cost what CB's do (≈ 0.5
+GiB heap after full GC, 3 % STW, probe unaffected), against T-def's OOM at 453–557 s with the same load and the same build
+otherwise. Prediction (no OOM; 1 listing of 49,152 with `hasMore`; ≤ B + 1 GiB; probe ≥ 99 %) met 3/3. NameNode "Large response
+size" WARNs: 14,665,006 B per call (T-def/CC: 1,466,494,540 B).
+
+### 3.7 Supporting arms I1-RD, I3, ST (default heap)
+
+- **I1-RD** (12:45:45 MST, build 1, stock `DistributedFileSystem.batchedListStatusIterator` on 100 × `legal`, 1 thread, walked
+  to the end, client `ipc.maximum.response.length` default): **100 listings, 100 entries, 1,000,000 located blocks in 12.2 s**,
+  100 RPCs of 2,980,322 B each (NameNode "Large response size"), 100 `DIAG-I1` lines, one per path index 0…99 — the client
+  pages through `hasMore`/`startAfter` transparently. Heap after full GC 445 MiB, probe 17 / 17 and 61 / 61. Prediction met: the
+  fix keeps the API usable.
+- **I3** (12:49:40 MST, `dfs.namenode.handler.count=2`, T-def's load): ≤ 2 calls built at once (`overlap.log`: `handlers=2`
+  throughout), the other calls waited in the call queue, and **no OOM in 900 s** — but not because the heap stayed low: 16 calls
+  were answered (10 in wave 0 over 175 s, 6 of wave 1, the last at 12:56:31 = +411 s), then the two handlers stayed in
+  `convert` to the end of the run, **heap after full GC 23,891 MiB (the T-def plateau, old generation 100 %)**, 140 full GCs,
+  **100 % STW** in every 60 s window from 12:58:05 to the end, the probe 4 / 12 during the attack and 0 / 1 after it (NameNode
+  unresponsive; `end check` empty), JVM up. The end histogram (after the attacker had closed, 25,052 MB) holds the two
+  in-flight builds (9,830,600 `LocatedBlock`) **plus 24,706,296 `LocatedBlockProto` = 5.03 whole response trees of calls
+  already answered**, and 40 live `Server$RpcCall`. So with 2 builders the heap is still filled — by finished calls' protobuf
+  trees that stay reachable after their responses were written (holder not identified: no dump in I3; `RpcCall.rv` is
+  never cleared after the response is sent, `Server.java:1175`/`:1210`, only `rpcResponse` is, `:1876`). Prediction ("no OOM")
+  met literally; its premise (two builders keep the heap low) failed: outcome **O6 (≥ 90 % STW ≥ 60 s without OOM)** for this
+  supporting arm. Read in §4.
+- **ST** (13:09:39 MST, stock client, 10 threads, `<100 × big>`, no paging; dump on): server **OOM at 517 s**
+  (`GC overhead limit exceeded`, `.out`; dump 35,532,123,976 B in 164 s, sha256 `e6ca3657…`, deleted). First OOM thread (A3,
+  dump): a **Jetty selector** thread (`EatWhatYouKill` ← `ManagedSelector$SelectorProducer.processUpdates` ← `ArrayDeque.iterator`),
+  caught and logged by Jetty; in the same millisecond of the log **IPC Server handler 1, `getBatchedListing` Call#2 Retry#0**
+  logged its own `GC overhead limit exceeded` (caught: "caught an exception"), and a Jetty `/jmx` request (the sampler's) a third.
+  All 10 handlers in the batched build from +2 s; endpoint histogram 25,036.5 MB with 37,381,819 `LocatedBlock` (7.6 calls'
+  worth); STW 97 % of the 517 s, ≥ 90 % windows from +27 s; probe 2 / 10, none after. Client side: **all 80 stock calls failed with
+  `SocketTimeoutException` after 120 s** (`ipc.client.rpc-timeout.ms`), never reaching the 128 MiB response limit the prediction
+  named; each `StockBatch` thread sent its next call 200 ms after each timeout (handler 1's OOM was on Call#2 of its
+  connection), while the builds of the abandoned calls went on. Server endpoint as predicted (O1 with the stock client); the
+  client failure mode differs from the prediction (timeout, not the length limit).
+
+### 3.8 V7 sweep T-2G / T-8G / T-16G (supporting; T-def's load, `HADOOP_HEAPSIZE_MAX` set, dump on OOM per §2.3/A3)
+
+| Run | Attack start (MST) | B | First OOM (s) | First OOM thread (dump, A3) | Live at the endpoint (full-GC histogram) | `LocatedBlock`s live (calls' worth) | STW before the OOM | Attack calls | Dump (deleted) |
+|---|---|---|---|---|---|---|---|---|---|
+| T-2G | 13:32:11 | 49.9 MB | **25** | **IPC handler, `getBatchedListing`** (`LocatedBlock.convert(:135)` ← `newLocatedBlock(:5430)` ← `createLocatedBlocks` ← `FSNamesystem.getBatchedListing(:4283)`), caught; 31 handler OOM WARNs in the log; `NameNodeResourceMonitor` also died of an uncaught OOM (`.out`) | 1,514.7 MB | 2,358,988 (0.48) | 94 % of 25 s | **8 `RemoteException(java.lang.OutOfMemoryError)`** returned | 2,376,891,233 B, `75dadaf8…` |
+| T-8G | 13:38:46 | 143.0 MB | **109** | **IPC handler, `getBatchedListing`** (`Token.<init>` ← `LocatedBlock.<init>` ← `createLocatedBlock` ← `createFileStatus(:452)` ← `getListing(:240)`), caught (`Server$RpcCall.run(:1246)`); first log WARN handler 8 | 6,680.4 MB | 10,531,924 (2.14) | 94 % of 109 s; ≥ 90 % from +0 s | 0 answered | 9,481,761,671 B, `d5a1aecd…` |
+| T-16G | 13:47:20 | 254.1 MB | **332** | **`GcTimeMonitor`** daemon thread (uncaught, "Exception in thread GcTimeMonitor …": that thread died); IPC handlers 3, 5, 8 logged caught `getBatchedListing` OOMs in the same second | 13,362.8 MB | 21,100,099 (4.29) | 97 % of 332 s; ≥ 90 % from +9 s | 0 answered | 18,957,280,013 B, `837e26ed…` |
+
+All 10 handlers were in the build from +2 s in every run; NameNode process up at the end of every run, service not recovered
+(probe 1/3, 0/2, 0/5 during the attack, 0/1 in the last 60 s); heap after full GC max 1,592 / 6,371 / 12,743 MiB of 2,039 /
+8,192 / 16,384. Prediction (O1 at k = 1, 1–2, 2–3) met in S_call terms: the `LocatedBlock` volume at the OOM grows with the heap
+at ≈ 0.27 calls' worth of located blocks per GiB (0.48, 2.14, 4.29, and 8.04 at 30.0 GiB, §3.4), i.e. the build is the holder at
+every size, and at 2 GiB the first OOM is already inside one call (0.48 × 4,915,200 blocks).
+
+### 3.9 CA-8G / CA-16G — layer 2 alone on legal data (supporting; CA's load, `legal`, no bypass)
+
+- **CA-8G** (14:01:30 MST, B 143.0 MB): **OOM at 127 s** (A2 timer; no dump in this arm), first logged in **IPC Server handler 5,
+  `getBatchedListing`**, `GC overhead limit exceeded` in the protobuf conversion (`LocatedBlockProto$Builder.addAllStorageIDs`
+  ← `PBHelperClient.convertLocatedBlock(:1040)` ← `ClientNamenodeProtocolServerSideTranslatorPB.getBatchedListing(:802)`), caught;
+  handlers 7 and 2 followed. Endpoint histogram 6,019 MB: 9,000,900 `LocatedBlock` (9 calls of 1,000,000) + 422,966
+  `LocatedBlockProto`; STW 96 % of the 127 s; the attacker got **2 `RemoteException(java.lang.OutOfMemoryError)`** and no whole
+  response. Unlike every `big` arm it **recovered**: end histogram 132.1 MB (≈ B), probe 61 / 61 in the last 60 s. Prediction (OOM
+  at 8 GiB) met.
+- **CA-16G** (14:09:36 MST, B 254.2 MB): **no OOM in 900 s**, but the first wave's 10 calls (answered after 36–37 s, 298 MB each) were
+  the only ones: the second wave's 10 builds ran for the remaining ≈ 860 s under **100 % STW** (342 full GCs, heap after full GC
+  12,687 MiB of 16,384, the old generation full), probe 4 / 12 during the attack and 0 / 1 after it. End histogram 13,304 MB =
+  10 builds in progress (10,001,000 `LocatedBlock`) + 9,273,720 `LocatedBlockProto` (≈ 9.3 of wave 0's answered trees, still live).
+  Prediction ("either") met: **O6** (service loss without OOM) for layer 2 alone at 16 GiB.
+- So OC-266's standalone shape (no bypass, one legal 10,000-block file) OOMs at 8 GiB and holds the NameNode in GC thrash at
+  16 GiB; at the JVM default (30.0 GiB, CA ×3) it stays below with 61–72 % STW.
+
+### 3.10 I2 — `concat` checks `max-blocks-per-file` (supporting; diagnostic build 2, fresh format, G rebuilt)
+
+Format with the I2 jar (`5632f4a0…`, N2), G rebuilt the same way (`golden-i2`, 14:27:47 – 14:28:37 MST): the first concat into
+`b/big` made it 10,000 blocks; the **second was refused**: `RemoteException: DIAG-I2 concat would make 19999 blocks >=
+max-blocks-per-file 10000` (`FSDirConcatOp.concat(:75)`), the builder stopped with `big` at **10,000 blocks** (its 9,999 unconcatenated
+sources stayed, `FilesTotal` 10,008, `BlocksTotal` 29,999); `legal` built normally (10,000) ([`logs/golden-i2/`](logs/golden-i2/)).
+**I2 run** (14:30:08 MST, T-def's load on that `big`): **no OOM in 900 s**; 430 calls answered, each 100 listings × 10,000 blocks
+(1,000,000; = CA's load), p50 18–39 s; heap after full GC max 18,818 MiB, worst 60 s STW 71 %; probe 283 / 283 (p99 20.1 s) and
+62 / 62 in the last 60 s; end histogram 7,342 MB with 9,000,901 retained `LocatedBlockProto` (deviation 4). Prediction (the second
+concat refused with `DIAG-I2`, `big` ≤ 10,000 blocks, no OOM = CA's load) met.
+
+### 3.11 Deviations from the predictions (§2.7), all recorded, none a design change
+
+1. **No recovery after the attack (T-def, ST, T-2G/8G/16G).** §2.7 predicted heap back to B ± 0.5 GiB and the probe back within
+   120 s; instead the builds of calls whose connections had closed went on (8–10 handlers still building at the run's end), the
+   heap stayed at the plateau and the probe never recovered — the stronger outcome, as in B9. Only CA-8G (legal data) recovered.
+2. **Time to the OOM at the default heap was 453–557 s**, not "≈ 10 s – 5 min": every handler builds in lockstep from +2 s, the
+   heap reaches the old-generation limit at ≈ 6–7 calls' worth, and GC thrash (≥ 90 % STW from +17–45 s) stretches the rest. The
+   OOM comes at ≈ 8 calls' worth of `LocatedBlock`s (3.8 × S_call), inside §2.4's k₁ ∈ [3, 6] (O7 not triggered). No call reached
+   `convert` before the endpoint; the attacker got 0 whole responses and no `RemoteException` at 30.0 GiB (8 at 2 GiB, 2 in CA-8G).
+3. **The first `OutOfMemoryError` is not always a handler's.** Under thrash the thread that allocates next takes it: an IPC
+   handler (T-def 2, T-2G, T-8G), a Jetty acceptor/selector thread (T-def 3, ST; the sampler's `/jmx` polls keep Jetty busy),
+   the `GcTimeMonitor` thread (T-16G); handlers took their own caught OOMs in the same second in every named case.
+   Daemon threads died of uncaught OOMs: `GcTimeMonitor` (T-16G), `NameNodeResourceMonitor` (T-2G) — the process stayed up
+   (no O2).
+4. **Retained protobuf trees of answered calls.** After a call's response was written, its `LocatedBlockProto` tree often stayed
+   live: one after each R0 step, 8–9 calls' worth in CA and I2, 2 in CC, 5 in I3, ≈ 9 in CA-16G (released in CC-3 and CA-8G). It
+   pushed CC's heap after full GC to 19.6–19.8 GiB (prediction ≤ 16.5 GiB) and turned I3 into GC thrash (item 5). Holder not
+   identified (no dump in those arms); `RpcCall.rv` is not cleared after the response is sent (`Server.java:1175`, `:1210`, `:1876`).
+5. **I3 (2 handlers) did not keep the heap low** (O6 instead of the predicted calm no-OOM), and **CC-2 had one 95 % STW window**
+   (prediction < 90 %).
+6. **ST's stock client failed by its 120 s RPC timeout**, not by the 128 MiB response limit, and kept re-sending.
+
+### 3.12 Run count, time, node leftovers and cleanup
+
+**Runs:** G + R0 + T-def ×3 + CA ×3 + CB ×3 + CC ×3 + I1 ×3 + I1-RD + I3 + ST + T-2G/8G/16G + CA-8G/16G + G-I2 + I2 = **27** (plus
+the aborted T-def-2 start, A2, no readings), within ≤ 30. Node time 07:47:53 – 14:48 MST ≈ **7.0 h** (estimate 6.5 h, cap 9 h);
+no arm dropped. Batch driver: `harness/batch.sh` with `spec-1/2/2b/2c.txt`, detached (`setsid`), PID file
+`/mydata/s4/DRIVER-S1.pid` removed by the driver at the end ([`logs/batch.log`](logs/batch.log)).
+
+**Cleanup (14:48 MST):** `ps -u jason92 -o pid=,args=` on `pc85` lists only the login session's `systemd --user`/`sd-pam`
+(Linger = no) and the checking `sshd`: no Hadoop daemon, attacker, probe, sampler, jstat or driver left (every run also checked
+`leftover: 0`). Heap dumps: 6 written (T-def 1, T-def 3, ST, T-2G, T-8G, T-16G), each analysed (histograms, A3 thread trace)
+and deleted (`logs/deleted-dumps.txt`: size, sha256 prefix, time); no `.hprof` left on `/mydata`. Trimmed: the distribution
+copies `dist-base`, `dist-i1`, `dist-i2` (1.1 GB each; rebuildable from `/mydata/jingsong-s4/hadoop-base` + `harness/i1`, `i2`,
+jar sha256 in N2), the aborted run's distribution copy, and both golden data directories (blocks). **Left on `pc85`:
+`/mydata/jingsong-oom/S1/` 326 MB** — `runs/<run>/` 164 MB (per run: run log, configuration, NameNode/DataNode logs, GC log,
+jstat, sampler, probe, thread-dump samples, histograms, summary), `golden/` 103 MB and `golden-i2/` 54 MB (name directories +
+logs + builder events), `excerpts/` 4.3 MB (copied to `logs/`), `build-i1/`, `build-i2/` (diagnostic-build logs and class
+files), `harness/` (identical to the repository's), `batch.log`, `deleted-dumps.txt`. `/mydata/jingsong-s4/` (the shared
+3.4.2 build) untouched. Lock `/mydata/s4/NODE-LOCK` removed at 14:48 MST (`/mydata/s4/` left empty).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+**Verdict: true positive.** **Protocol status: `verified-OOM · deployment`** — combo, mixed (convergence: 10 handlers + stack:
+100 batched paths, each with its own `dfs.ls.limit` location budget + bypass: `concat` past `max-blocks-per-file`); caught
+OOMs count (owner, 2026-12-06); the NameNode process stayed up but lost service until restart.
+
+**Reason.** At shipped defaults and the JVM-default heap (30.0 GiB), one ordinary user (`simple` auth) who concat-builds one
+49,152-block file of 1-byte blocks (every concat accepted; `max-blocks-per-file` = 10,000 is not checked by `concat`) and sends
+10 concurrent `getBatchedListing` calls naming it 100 times drives the NameNode to `java.lang.OutOfMemoryError: GC overhead limit
+exceeded` in **3/3 runs (453, 494, 557 s)**: all 10 IPC handlers build whole located listings in lockstep (each call 4,915,200
+`LocatedBlock`s, because every one of the 100 paths gets a fresh location budget and a file path returns the whole file located),
+the live heap at the endpoint is 98 % this build (≈ 8 calls' worth of `LocatedBlock`s = 3.8 × S_call, inside §2.4's k₁ ∈ [3, 6]),
+handlers take caught OOMs in `getBatchedListing`, no call is answered from the first seconds, and service does not come back after
+the attacker stops (in-flight builds of closed calls continue). Each ingredient removed alone stays below at the same heap —
+legal 10,000-block file (CA) 0/3, one path per call (CB) 0/3, 2 concurrent calls (CC) 0/3 — and the intervention on layer 2 (one
+location budget per batched call, I1) removes the OOM 3/3 with the API still usable (I1-RD pages through all 100 listings); I2
+(`concat` checks the block limit) refuses the build at 10,001+ blocks and the same load becomes CA's (no OOM). The OOM also
+occurs at 2/8/16 GiB (25 / 109 / 332 s) and with the stock client (ST, 517 s).
+
+| Condition | Evidence | Met |
+|---|---|---|
+| V1 endpoint at the claimed regime | T-def 3/3 OOM at 30.0 GiB (JVM default, no `HADOOP_HEAPSIZE_MAX`), §3.4 | yes |
+| V2 controls | CA 0/3, CB 0/3, CC 0/3 OOM in 15 min each, §3.5 (CC a near miss, below) | yes |
+| V3 holder = mechanism | endpoint histograms: `LocatedBlock` + per-block objects 1 : 1 = 98 % of live growth, 8.04 / 7.28 / 8.04 calls' worth; responses 100 × 49,152 blocks, 1,466,494,540 B ("Large response size"), `FilesInGetListingOps` = 100 × calls; sweep 0.48 / 2.14 / 4.29 calls' worth at 2 / 8 / 16 GiB | yes |
+| V4 intervention | I1 0/3 OOM, heap ≤ 0.6 GiB, probe 100 % (§3.6); I2 supporting (§3.10) | yes |
+| V5 first error + stack | T-def 2 (handler 8 stack in `getBatchedListing`), T-def 3 / T-2G / T-8G / T-16G / ST dumps (A3), GC logs + 2 s thread-dump summaries | yes (first thread not always a handler, §3.11 item 3) |
+| V6 defaults | every capacity setting default in T and C arms (`getconf.txt`), §3.1; I3's handler count is its own exception | yes |
+| V7 heap | JVM default 30.0 GiB on the 125 GiB node (shipped behaviour); 2 / 8 / 16 GiB supporting | yes |
+
+**Combo attribution (rigor).** The endpoint is **joint** on the pre-registered rule (§2.8: T-def 3/3 and CA, CB, CC each 0/3):
+- **CB** (surge off) is far below: ≤ 0.7 GiB after full GC, 3 % STW, probe untouched.
+- **CA** (bypass off) is below with margin: ≤ 16.6 GiB after full GC (old generation ≤ 80 %), 61–72 % STW, every call and probe
+  answered. Layer 2 alone is *not* harmless at smaller heaps: CA-8G OOMs (127 s) and CA-16G stays in 100 % STW for 14 min without
+  an OOM (§3.9) — so "each layer alone stays below" holds **at the JVM-default heap only**, which is the claim's regime (V7).
+- **CC** (multiplicity off, 2 calls) stays below but **narrowly**: no OOM in 3 × 15 min, every call and probe answered, but the
+  old generation reached 95.5–96.8 % after full GC (≈ 0.7 GB short) and CC-2 had one 95 % STW window, because the protobuf trees
+  of the 2 previous answered calls stayed live beside the 2 builds (§3.11 item 4). The stack's multiplicity margin is therefore
+  2 → ≥ 3 concurrent calls, consistent with k₁ ∈ [3, 6]; the claim "2 calls ≈ 12.2 GiB" in §2.4 under-counted the retained trees.
+- **I3** (2 handlers, 10 connections) shows the multiplicity is not only the handler count: two builders plus the retained trees
+  of answered calls reached the T-def plateau (23.9 GiB after full GC, 100 % STW, NameNode unresponsive) without an OOM in
+  15 min (O6). Cutting handlers removes concurrent *builds* but not the heap exhaustion; I1 (layer 2) and I2 (the bypass) do.
+- Narrowed statement: **the OOM needs all three ingredients at the default heap; GC-thrash service loss is reached with fewer**
+  (layer 2 alone at 16 GiB; the stack with 2 handlers but 10 connections at the default heap).
+
+**Owner calls and proposals (not decided here).**
+1. **CC near miss.** Accept CC as "below" on the pre-registered criterion (recommended; the protocol counts OOMs), or ask for a
+   CC with c = 3 to place the multiplicity boundary (predicted OOM by k₁ ≥ 3).
+2. **New holder proposal (not added to any list):** *protobuf response trees of answered NameNode calls stay reachable after the
+   response is written* — seen in R0, CA, CC, I2, I3, CA-16G (up to ≈ 9 trees, 7–8 GB at 30 GiB; released only sometimes). Holder
+   not identified: `RpcCall.rv` is never cleared (`Server.java:1175`, `:1210`; only `rpcResponse` is nulled, `:1876`), and U6's A1
+   path (Listener accept key → last accepted connection) explains at most one connection. Naming it needs a `jmap -dump:live`
+   root-path read after an answered large call; it may deserve its own candidate row (retention, CP-14) or an amendment to U6.
+3. **OC-266 standalone (answers §2.9.1 with data):** layer 2 on legal data OOMs at 8 GiB (127 s), thrashes without OOM at 16 GiB,
+   stays below at 30.0 GiB → OOM boundary (8, 16] GiB (in B9's notation), service-loss boundary (16, 30.0] GiB. A separate B design
+   would be a boundary case like B9 (whose own boundary is (16, 30.0]); recommended to keep it as S1's layer unless a
+   below-default deployment heap is in scope.
+4. **Repeated paths (§2.9.2)** stay the owner's call: the verdict relies on one path named 100 times (accepted by the server and
+   by the stock client API, `DistributedFileSystem.batchedListLocatedStatusIterator`).
+5. **Side finding:** under the heap exhaustion two NameNode daemon threads died of uncaught OOMs and were not restarted
+   (`GcTimeMonitor` at 16 GiB, `NameNodeResourceMonitor` at 2 GiB — the latter stops the low-disk safe-mode check); the process
+   did not exit (no O2). Recorded only.
+
+**Clue pattern.** Covered by existing patterns — CP-7 (a per-path location budget × 100 paths per call × 10 handlers), CP-10 (the
+`concat` path skips `max-blocks-per-file`), CP-8 (shipped defaults that together over-commit the heap), CP-12 (one whole file
+located per path) — no new pattern.

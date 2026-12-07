@@ -1,0 +1,44 @@
+2026-12-07 20:42:36,376 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1854ms
+GC pool 'PS MarkSweep' had collection(s): count=29 time=106688ms
+2026-12-07 20:42:36,378 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.addConditionWaiter(AbstractQueuedSynchronizer.java:1855)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2068)
+	at org.eclipse.jetty.util.BlockingArrayQueue.poll(BlockingArrayQueue.java:382)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.idleJobPoll(QueuedThreadPool.java:974)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1018)
+	at java.lang.Thread.run(Thread.java:750)
+2026-12-07 20:42:36,381 INFO http.requests.namenode: - - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"
+2026-12-07 20:42:36,381 INFO http.requests.namenode: - - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2358 "-" "curl/7.81.0"
+2026-12-07 20:42:36,381 INFO org.apache.hadoop.hdfs.server.namenode.FSNamesystem: 	Number of suppressed read-lock reports: 0
+	Longest read-lock held at 2026-12-07 20:42:36,376+0000 for 229421ms by listStatus (ugi=attacker (auth:SIMPLE),ip=/198.22.255.96,src=[/user/attacker/b/big, /user/attacker/b/big, /user/attacker/b/big, /user/attacker/b/big, /user/attacker/b/big, /user/attacker/b
+org.apache.hadoop.util.StringUtils.getStackTrace(StringUtils.java:1143)
+org.apache.hadoop.hdfs.server.namenode.FSNamesystemLock.readUnlock(FSNamesystemLock.java:208)
+org.apache.hadoop.hdfs.server.namenode.FSNamesystem.readUnlock(FSNamesystem.java:1811)
+org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getBatchedListing(FSNamesystem.java:4368)
+org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getBatchedListing(NameNodeRpcServer.java:1211)
+org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBatchedListing(ClientNamenodeProtocolServerSideTranslatorPB.java:781)
+org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+java.security.AccessController.doPrivileged(Native Method)
+javax.security.auth.Subject.doAs(Subject.java:422)
+org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+
+2026-12-07 20:42:36,381 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2358 "-" "curl/7.81.0"
+2026-12-07 20:42:36,381 INFO http.requests.namenode: - - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2358 "-" "curl/7.81.0"
+2026-12-07 20:42:36,380 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:40:14 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"
+2026-12-07 20:42:36,380 INFO http.requests.namenode: - - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2358 "-" "curl/7.81.0"
+2026-12-07 20:42:36,388 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"
+2026-12-07 20:42:36,387 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2358 "-" "curl/7.81.0"
+2026-12-07 20:42:36,387 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2358 "-" "curl/7.81.0"
+2026-12-07 20:42:36,386 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"
+2026-12-07 20:42:36,386 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"
+2026-12-07 20:42:36,386 INFO http.requests.namenode: - - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"
+2026-12-07 20:42:36,386 INFO http.requests.namenode: - - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"
+2026-12-07 20:42:36,386 INFO http.requests.namenode: 198.22.255.96 - - [07/Dec/2026:20:42:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1373 "-" "curl/7.81.0"

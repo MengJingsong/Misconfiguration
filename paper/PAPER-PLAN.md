@@ -54,7 +54,7 @@ solidly beats three done thinly.
 | System | Status | Target for submission |
 |---|---|---|
 | **Cassandra** | **52 true positives** (Phase 2 stage 2, V1–V7), broad subsystem coverage | Done; this is the anchor. |
-| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 10 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10), 1 combo design frozen (S1) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 11 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 | **HBase** | **Not started** (no repo presence yet) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
@@ -70,8 +70,8 @@ solidly beats three done thinly.
 
 ## 4. What's still missing before the paper is complete
 
-- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 10 true positives (as of 2026-12-07),
-      S1 (combo) designed; mechanism gaps: **no combo true positive yet**; stage 3-a/3-b done for C1 and U2 only.
+- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 11 true positives (as of 2026-12-07),
+      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for C1 and U2 only.
 - [ ] **HBase** — entire pipeline from scratch (Phase 1 + Phase 2); biggest risk.
 - [ ] **Portability-cost data** — captured during the Hadoop/HBase runs, not after.
 - [ ] **CodeQL-preprocessing ablation** — show accuracy/cost with vs. without the
@@ -146,7 +146,7 @@ result refreshes these sections from its output (rule in `experiments/CLAUDE.md`
 | System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
 |---|---|---|---|---|---|---|---|---|---|
 | Cassandra | 52 | 10 | 22 | 13 | 2 | 5 | 53 | 24 | 36 |
-| Hadoop | 10 | 3 | 3 | 4 | 0 | 0 | 2 | 1 | 2 |
+| Hadoop | 11 | 3 | 3 | 4 | 1 | 0 | 2 | 1 | 2 |
 | HBase | – | – | – | – | – | – | – | – | – |
 
 Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
@@ -166,7 +166,7 @@ From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
 
 From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
 
-- **10 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
+- **11 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
   - **C1** (convergence) — NameNode IPC reader buffers × stalled connections: NameNode exits (k = 15 at 2 GiB, ≈ 206–209 at the default 30 GiB heap); unauthenticated client.
   - **U2** (unprotected accumulation) — per-handler audit `StringBuilder` after denied `concat`s: caught handler OOM, heap pinned for the NameNode's life; any user name.
   - **U3** (unprotected accumulation) — crafted AM token blob claiming a 2³¹−1-byte identifier: ResourceManager halts on the first submission at every heap.
@@ -177,7 +177,7 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **C7** (convergence) — user xattrs outside every count and quota (≈ 527 KB per file): NameNode OOM at ≈ 3,420 files (2 GiB) … ≈ 46,514 (default heap); quotas and snapshots do not stop it.
   - **B9** (bypass) — a concat-built file of 2^20 blocks bypasses `max-blocks-per-file`; 10 whole-file callers ≈ 1.40 GB each: caught handler OOM at 2–16 GiB (NameNode exit in 1 of 3 2-GiB runs); no OOM at the default heap, boundary (16, 30] GiB.
   - **B10** (bypass) — shuffle index read into the heap before the cache-cap check, plus an `int` counter that wraps: caught OOM per fetch from 2 GiB to the default heap; one 2 GiB entry wraps the counter, eviction stops and the NodeManager exits at 4 GiB (3/3) and 8 GiB.
-- **Frozen design waiting:** S1 (combo: `getBatchedListing` per-path location budget × concat-built file × handlers).
-- **Mechanism coverage so far:** convergence 3, unprotected accumulation 4, bypass 3, **combo 0**.
-- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7, B9, B10 not yet.
+  - **S1** (combo: convergence + stack + bypass) — 10 handlers × `getBatchedListing` of 100 paths, each with its own `dfs.ls.limit` location budget, × a concat-built 49,152-block file: NameNode OOM (`GC overhead limit exceeded`, caught in handlers) at 453–557 s at the default 30 GiB heap (3/3), no call answered, no recovery; each layer removed (legal file, 1 path per call, 2 calls) gives no OOM (0/9; 2 calls narrowly, old generation 95–97 % after full GC); one location budget per call (I1) fixes it; any user name.
+- **Mechanism coverage so far:** convergence 3, unprotected accumulation 4, bypass 3, combo 1.
+- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7, B9, B10, S1 not yet.
 
