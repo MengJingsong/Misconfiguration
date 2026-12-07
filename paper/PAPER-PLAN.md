@@ -30,19 +30,18 @@ OOM cases**.
 
 | Venue | Deadline | Fit | Notes |
 |---|---|---|---|
-| **USENIX Security '27 — Cycle 2** | **Jan 26, 2027** (paper); mandatory registration Jan 19 | Strong for the pre-auth / low-privilege attacker cases | **Requires responsible-disclosure handling** → the upstream-report decision (§5) must be settled first. Security venue; frame the client-triggerable cases around the threat model. |
-| **ISSTA 2027** | **Jan 11, 2027** (full paper); **mandatory abstract Jan 8** | Program-analysis audience | Tightest timeline; the abstract is a hard gate three days before the paper. |
+| **ISSTA 2027** | **Jan 11, 2027** (full paper); **mandatory abstract Jan 8** | Program-analysis audience | Tightest overall; the abstract is a hard gate three days before the paper. |
+| **ATC '27 (ACM SIGOPS Annual Technical Conference)** | **Jan 19, 2027** (paper; no extensions) | Strong systems fit — real-systems empirical findings | Now run by **ACM SIGOPS** (atc.sigops.org/2027), not USENIX. Conf June 28–Jul 1 2027, Rennes, France. Tightest *systems* target at ~6 weeks out. |
+| **USENIX Security '27 — Cycle 2** | **Jan 26, 2027** (paper); mandatory registration Jan 19 | Pre-auth / low-privilege attacker cases | **Requires responsible-disclosure handling** → the upstream-report decision (§5) must be settled first. Frame the client-triggerable cases around the threat model. |
+| **SOSP 2027** | **Not yet announced** (historically ~April) | Top systems venue; best overall fit | ~3 extra months would let Hadoop + HBase be done solidly. Strong candidate for the *primary* target once the date posts — watch sigops.org/s/conferences/sosp/2027. |
+| **CCS 2027 — Cycle 2** | **Not yet announced** (CFP still in draft) | Security route, alternative to USENIX Security | Confirm dates when the CFP posts; a later security option if the January USENIX window is too tight. |
 
-**ATC note:** a standalone USENIX ATC 2027 CFP could not be found on 2026-12-07
-(USENIX ATC was discontinued / merged in recent years). Do **not** rely on an
-"ATC Jan 19" deadline — that was a mistaken earlier note. If a systems venue is
-preferred over a security one, pick a target whose window is actually open
-(e.g. an OSDI / NSDI / EuroSys cycle) and add it here once confirmed; several
-systems-venue January windows for 2027 have already passed.
-
-**Reality check:** with ~6 weeks to the earliest realistic date and the
-Hadoop/HBase OOM results not yet produced, the timeline is tight. Two systems
-done solidly beats three done thinly.
+**Reading of the field:** the January dates (ISSTA, ATC, USENIX Security) are
+~6 weeks out with the Hadoop/HBase OOM results not yet produced — a hard sprint.
+**SOSP 2027 (≈April) is the more realistic primary target**: best venue fit, and
+it buys the ~3 months needed to do the other two systems properly. Treat a
+January submission as a stretch goal, not the plan. Either way, two systems done
+solidly beats three done thinly.
 
 ---
 
