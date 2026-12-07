@@ -6,7 +6,7 @@ complete, and the framing decisions reached so far, so that experiments can be
 designed against a clear target. Dates and counts here are a snapshot — update
 them as the work moves.
 
-**Last updated:** 2026-12-07 (Hadoop status refreshed) · **Owner:** Jingsong Meng (OSU)
+**Last updated:** 2026-12-07 (Hadoop status refreshed; result numbers now from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
 
 ---
 
@@ -37,7 +37,8 @@ OOM cases**.
 | **CCS 2027 — Cycle 2** | **Not yet announced** (CFP still in draft) | Security route, alternative to USENIX Security | Confirm dates when the CFP posts; a later security option if the January USENIX window is too tight. |
 
 **Reading of the field:** the January dates (ISSTA, ATC, USENIX Security) are
-~6 weeks out with the Hadoop/HBase OOM results not yet produced — a hard sprint.
+~6 weeks out with Hadoop at 10 true positives (8 still without the 3-a/3-b checks, no combo yet) and HBase
+not started — a hard sprint.
 **SOSP 2027 (≈April) is the more realistic primary target**: best venue fit, and
 it buys the ~3 months needed to do the other two systems properly. Treat a
 January submission as a stretch goal, not the plan. Either way, two systems done
@@ -135,9 +136,22 @@ they keep the paper's claims defensible.
 
 ## 7. Snapshot of current results (Cassandra, as of 2026-12-07)
 
+**Source of the numbers in §3, §4, §7 and §7b:** run `paper/results.py` (add `--check` to list rows it cannot
+classify). It computes them from `experiments/OOM-exp/<system>/cases/_INDEX.md`; any commit that changes a phase-2
+result refreshes these sections from its output (rule in `experiments/CLAUDE.md`). Across systems, as of 2026-12-07:
+
+| System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
+|---|---|---|---|---|---|---|---|---|---|
+| Cassandra | 52 | 10 | 22 | 13 | 2 | 5 | 53 | 24 | 36 |
+| Hadoop | 10 | 3 | 3 | 4 | 0 | 0 | 2 | 1 | 2 |
+| HBase | – | – | – | – | – | – | – | – | – |
+
+Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
+case counts once, under its leading class.
+
 From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
 
-- **52 true positives** (Phase 2 stage 2, V1–V7).
+- **52 true positives** (Phase 2 stage 2, V1–V7): 49 OOM · deployment, 2 OOM · diagnostic (C1, B8), 1 service-loss gap · deployment; 4 false positives, 23 retries.
 - **JIRA check (stage 3-a):** 53 checked (52 + R15-B). 24 **new** (no issue, no
   fix, no doc warning); 23 mentioned in JIRA (11 exact, 12 partial); 7
   fixed-but-incomplete in 5.0.9; 5 fixed-upstream-not-in-5.0.9; 5 documented-only.

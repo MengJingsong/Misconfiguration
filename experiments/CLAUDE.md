@@ -28,3 +28,12 @@ with the "as of" date. No change-log line is needed.
 
 If nothing in the page needs to change, say so in the commit message. After editing the chart, check that it still
 parses (every node ID defined once, labels quoted, no `<`/`>` in labels except the `<br/>` before a box's `left:` line, arrows use `-->`, `-.->` or `-->|label|`).
+
+## Keep `paper/PAPER-PLAN.md` result numbers current (rule, owner; 2026-12-07)
+
+When a commit changes a **phase-2 (`OOM-exp`) result number** (a verdict, a stage 3-a label, a stage 3-b level, a new
+`_INDEX.md` row), also run [`paper/results.py`](../paper/results.py) and refresh the numbers in PAPER-PLAN §3 (status
+column), §4 (Hadoop/HBase progress lines) and §7/§7b in the same commit, with the "as of" date. The script computes
+the paper's tables from the `_INDEX.md` files, so the numbers are never typed from memory or a README; it exits non-zero
+and lists any row it cannot classify (fix the row's wording to the index vocabulary, not the script). Phase-1-only
+changes (Yang/Jingsong stage 3/4 batches) do not touch PAPER-PLAN.
