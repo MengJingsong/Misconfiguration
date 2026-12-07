@@ -61,6 +61,16 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | [`hbase.ipc.max.request.size` (capacity-set `NettyRpcFrameDecoder.java:53`; check `decode`, `:78`)](cases/hbase.ipc.max.request.size-decode-maxFrameLength--autonomous.md) | A | 48 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.server.netty.writable.watermark.fatal` (capacity-set `NettyRpcServer.java:262`; check `NettyRpcServerChannelWritabilityHandler.handleFatalThreshold`, `:95`)](cases/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold--autonomous.md) | A | 49 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.server.netty.writable.watermark.fatal` (helper `NettyRpcServerChannelWritabilityHandler.handleFatalThreshold`, `:95`)](cases/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-2--autonomous.md) | A | 50 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`RpcExecutor.DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT` (capacity-set `RpcExecutor.java:59`; check `resizeQueues`, `:463`)](cases/DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT-resizeQueues-queueHardLimit--autonomous.md) | A | 51 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.ipc.server.max.callqueue.length` (capacity-set `RpcExecutor.java:168`; check `BalancedQueueRpcExecutor.dispatch`, `:59`)](cases/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit--autonomous.md) | A | 52 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.ipc.server.max.callqueue.length` (capacity-set `RpcExecutor.java:169`, hard limit; check `BalancedQueueRpcExecutor.dispatch`, `:59`)](cases/hbase.ipc.server.max.callqueue.length-RpcExecutor-maxQueueLength--autonomous.md) | A | 53 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.ipc.server.max.callqueue.length` (capacity-set `RpcExecutor.resizeQueues`, `RpcExecutor.java:470`; check `BalancedQueueRpcExecutor.dispatch`, `:59`)](cases/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-2--autonomous.md) | A | 54 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.ipc.server.max.callqueue.size` (capacity-set `RpcServer.java:285`; check `ServerRpcConnection.processRequest`, `:581-584`)](cases/hbase.ipc.server.max.callqueue.size-processRequest-maxQueueSizeInBytes--autonomous.md) | A | 55 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.ipc.max.request.size` (capacity-set `RpcServer.java:294`; check `NettyRpcFrameDecoder.decode`, `:78`)](cases/hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md) | A | 56 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.master.store.region.flush.size` (enforcement `MasterRegionFlusherAndCompactor.shouldFlush`, `MasterRegionFlusherAndCompactor.java:245`)](cases/hbase.master.store.region.flush.size-shouldFlush-flushSize--autonomous.md) | A | 57 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.mob.file.cache.size` (capacity-set `MobFileCache.java:104`; check `openFile`, `:219`)](cases/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous.md) | A | 58 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.mob.file.cache.size` (`MobFileCache.openFile`, `MobFileCache.java:219`)](cases/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous.md) | A | 59 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.master.buffer.for.rs.fatals` (capacity-set `MemoryBoundedLogMessageBuffer.java:44`; check `add`, `:57`)](cases/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous.md) | A | 60 | A | positive | waiting (no HBase stage-4 environment) | — |
 
 ## 2. Autonomous files — sha256 at filing
 
@@ -116,3 +126,13 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | `hbase.ipc.max.request.size-decode-maxFrameLength--autonomous.md` | `c8594dd1d7a3f5233e380dcfa01c0de8880501560dc7a2f2340150b91608378c` | 2026-12-07 |
 | `hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold--autonomous.md` | `f17cb5f1b2296051805f0aaf92f9741a0c9f043345785cbba1fdfe20fc560d04` | 2026-12-07 |
 | `hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-2--autonomous.md` | `46fb98accb5831aef6bc147926e62496f11e8e8cb252e9dc21bd846aca19f1d7` | 2026-12-07 |
+| `DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT-resizeQueues-queueHardLimit--autonomous.md` | `4681def8bea62386f85b0ada81d3f830830b9d5ae4514b3725483cf4566e1e00` | 2026-12-07 |
+| `hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit--autonomous.md` | `329c3d83d64fbdb415215c216638274e8dbb5f403f1a43d7695d1accd1a82cd8` | 2026-12-07 |
+| `hbase.ipc.server.max.callqueue.length-RpcExecutor-maxQueueLength--autonomous.md` | `71b3e1374a36b264735bdf33c5e408e4804c0c47626232bd753614b43266248d` | 2026-12-07 |
+| `hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-2--autonomous.md` | `2249135e7ea2d0f558c5329db000d456bae0e27cd72c36715be3bba4776d0fc3` | 2026-12-07 |
+| `hbase.ipc.server.max.callqueue.size-processRequest-maxQueueSizeInBytes--autonomous.md` | `1397a62f7bbb0cefe953474eb6e2d6daaf7a5958a9e67f9c3cf7cd7f37b10f10` | 2026-12-07 |
+| `hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md` | `cd54f15710780818aa604b53ea519582e78cb6ad0fdff2f75a65e3dc7a17e4ca` | 2026-12-07 |
+| `hbase.master.store.region.flush.size-shouldFlush-flushSize--autonomous.md` | `e4920d4e320736bc75b11622d13805ef319684e03578dd2157eb926eaf98f277` | 2026-12-07 |
+| `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous.md` | `78bec2ee289996ef05e35fbbe4931ce5aa0d64a59a6ef010ec7cfbfd3e591a68` | 2026-12-07 |
+| `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous.md` | `fc9a88d27ba09908a62de541824200d068e4b1857ad2e8751439bb761c2b90c9` | 2026-12-07 |
+| `hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous.md` | `c5faee29362106fa0a901b5ff7103210bfa514f5643c608aa8ef8e1ec7490a75` | 2026-12-07 |
