@@ -1,0 +1,111 @@
+victim=exited
+--- first OOM in log (with 40 lines)
+279-2026-12-06 21:23:09,884 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1275ms
+280-GC pool 'PS MarkSweep' had collection(s): count=2 time=1774ms
+281:2026-12-06 21:23:09,886 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+282-2026-12-06 21:23:13,772 WARN org.eclipse.jetty.io.ManagedSelector: 
+283-2026-12-06 21:23:16,010 WARN org.apache.hadoop.security.Groups: Potential performance problem: getGroups(user=attacker) took 8748 milliseconds.
+284-2026-12-06 21:23:15,885 INFO http.requests.namenode: - - - [06/Dec/2026:21:23:06 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1439 "-" "curl/7.81.0"
+285-2026-12-06 21:23:15,762 INFO http.requests.namenode: - - - [06/Dec/2026:21:23:06 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2386 "-" "curl/7.81.0"
+286-2026-12-06 21:23:15,264 INFO http.requests.namenode: - - - [06/Dec/2026:21:22:57 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2386 "-" "curl/7.81.0"
+287-2026-12-06 21:23:15,264 INFO http.requests.namenode: - - - [06/Dec/2026:21:22:58 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1439 "-" "curl/7.81.0"
+288-2026-12-06 21:23:15,264 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+289-java.lang.OutOfMemoryError: GC overhead limit exceeded
+290-2026-12-06 21:23:14,208 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#2087 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getListing from 198.22.255.86:47698
+291-java.lang.OutOfMemoryError: GC overhead limit exceeded
+292-2026-12-06 21:23:14,085 INFO org.apache.hadoop.hdfs.server.namenode.FSNamesystem: 	Number of suppressed read-lock reports: 0
+293-	Longest read-lock held at 2026-12-06 21:23:03,698+0000 for 6814ms by listStatus (ugi=attacker (auth:SIMPLE),ip=/198.22.255.86,src=/oc28/d,dst=null,perm=null) via java.lang.Thread.getStackTrace(Thread.java:1564)
+294-org.apache.hadoop.util.StringUtils.getStackTrace(StringUtils.java:1143)
+295-org.apache.hadoop.hdfs.server.namenode.FSNamesystemLock.readUnlock(FSNamesystemLock.java:208)
+296-org.apache.hadoop.hdfs.server.namenode.FSNamesystem.readUnlock(FSNamesystem.java:1811)
+297-org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getListing(FSNamesystem.java:4202)
+298-org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getListing(NameNodeRpcServer.java:1195)
+299-org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getListing(ClientNamenodeProtocolServerSideTranslatorPB.java:762)
+300-org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+301-org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+302-org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+303-org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+304-org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+305-org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+306-org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+307-java.security.AccessController.doPrivileged(Native Method)
+308-javax.security.auth.Subject.doAs(Subject.java:422)
+309-org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+310-org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+311-
+312-2026-12-06 21:23:21,865 INFO http.requests.namenode: - - - [06/Dec/2026:21:23:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2353 "-" "curl/7.81.0"
+313-2026-12-06 21:23:13,772 WARN org.apache.hadoop.ipc.Server: Error serializing call response for call Call#2076 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getListing from 198.22.255.86:47698
+314-java.lang.OutOfMemoryError: Java heap space
+315-	at org.apache.hadoop.ipc.Server.setupResponseForProtobuf(Server.java:3593)
+316-	at org.apache.hadoop.ipc.Server.setupResponse(Server.java:3553)
+317-	at org.apache.hadoop.ipc.Server.setupResponse(Server.java:3529)
+318-	at org.apache.hadoop.ipc.Server.access$300(Server.java:150)
+319-	at org.apache.hadoop.ipc.Server$RpcCall.doResponse(Server.java:1322)
+320-	at org.apache.hadoop.ipc.Server$Call.doResponse(Server.java:1106)
+321-	at org.apache.hadoop.ipc.Server$Call.sendResponse(Server.java:1092)
+--- OOM counts: log 153 .out 12
+--- markers
+281:2026-12-06 21:23:09,886 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+289:java.lang.OutOfMemoryError: GC overhead limit exceeded
+291:java.lang.OutOfMemoryError: GC overhead limit exceeded
+313:2026-12-06 21:23:13,772 WARN org.apache.hadoop.ipc.Server: Error serializing call response for call Call#2076 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getListing from 198.22.255.86:47698
+329:java.lang.OutOfMemoryError: GC overhead limit exceeded
+331:java.lang.OutOfMemoryError: GC overhead limit exceeded
+333:java.lang.OutOfMemoryError: GC overhead limit exceeded
+335:java.lang.OutOfMemoryError: GC overhead limit exceeded
+337:java.lang.OutOfMemoryError: GC overhead limit exceeded
+339:java.lang.OutOfMemoryError: GC overhead limit exceeded
+341:java.lang.OutOfMemoryError: GC overhead limit exceeded
+346:java.lang.OutOfMemoryError: GC overhead limit exceeded
+349:java.lang.OutOfMemoryError: GC overhead limit exceeded
+391:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+396:java.lang.OutOfMemoryError: GC overhead limit exceeded
+397:2026-12-06 21:23:17,960 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+399:java.lang.OutOfMemoryError: GC overhead limit exceeded
+405:java.lang.OutOfMemoryError: GC overhead limit exceeded
+408:java.lang.OutOfMemoryError: GC overhead limit exceeded
+411:java.lang.OutOfMemoryError: GC overhead limit exceeded
+413:java.lang.OutOfMemoryError: GC overhead limit exceeded
+415:java.lang.OutOfMemoryError: GC overhead limit exceeded
+417:java.lang.OutOfMemoryError: GC overhead limit exceeded
+419:java.lang.OutOfMemoryError: GC overhead limit exceeded
+426:java.lang.OutOfMemoryError: GC overhead limit exceeded
+429:java.lang.OutOfMemoryError: GC overhead limit exceeded
+431:java.lang.OutOfMemoryError: GC overhead limit exceeded
+433:java.lang.OutOfMemoryError: GC overhead limit exceeded
+435:java.lang.OutOfMemoryError: GC overhead limit exceeded
+437:java.lang.OutOfMemoryError: GC overhead limit exceeded
+441:java.lang.OutOfMemoryError: GC overhead limit exceeded
+444:java.lang.OutOfMemoryError: GC overhead limit exceeded
+446:java.lang.OutOfMemoryError: GC overhead limit exceeded
+448:java.lang.OutOfMemoryError: GC overhead limit exceeded
+450:java.lang.OutOfMemoryError: GC overhead limit exceeded
+452:java.lang.OutOfMemoryError: GC overhead limit exceeded
+454:java.lang.OutOfMemoryError: GC overhead limit exceeded
+456:java.lang.OutOfMemoryError: GC overhead limit exceeded
+458:java.lang.OutOfMemoryError: GC overhead limit exceeded
+460:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM call lines (first 10)
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/U6/runs/dhist/java_pid2685780.hprof ...
+Heap dump file created [1876177721 bytes in 8.654 secs]
+Exception in thread "IPC Server handler 6 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 9 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 5 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 2 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 0 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10feca44" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 7 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 1 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 4 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 8 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+log4j:WARN No appenders could be found for logger (org.apache.hadoop.ipc.Server).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+Exception in thread "Thread-2" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN log size
+143982	/mydata/jingsong-oom/U6/runs/dhist/logs/hadoop-jason92-namenode-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1876177721 Dec  6 14:22 /mydata/jingsong-oom/U6/runs/dhist/java_pid2685780.hprof
+--- dmesg oom

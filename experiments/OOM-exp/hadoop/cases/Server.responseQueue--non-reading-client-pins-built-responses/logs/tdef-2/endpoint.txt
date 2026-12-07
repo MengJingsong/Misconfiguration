@@ -1,0 +1,27 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+--- OOM counts: log 0 .out 6
+--- markers
+--- OOM call lines (first 10)
+--- .out
+Exception in thread "IPC Server idle connection scanner for port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 7 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at java.lang.Class.toString(Class.java:155)
+	at org.apache.hadoop.ipc.Server$ExceptionsHandler.isSuppressedLog(Server.java:236)
+	at org.apache.hadoop.ipc.Server.logException(Server.java:3246)
+	at org.apache.hadoop.ipc.Server$RpcCall.populateResponseParamsOnError(Server.java:1284)
+	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1249)
+	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at javax.security.auth.Subject.doAs(Subject.java:422)
+	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+Exception in thread "process reaper" java.lang.OutOfMemoryError: GC overhead limit exceeded
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "IPC Server handler 3 on default port 8020"
+Exception in thread "IPC Server handler 3 on default port 8020" Exception in thread "GcTimeMonitor obsWindow = 60000, sleepInterval = 5000, maxGcTimePerc = 100" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.FSNamesystem$NameNodeResourceMonitor@6f6962ba" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN log size
+94767	/mydata/jingsong-oom/U6/runs/tdef-2/logs/hadoop-jason92-namenode-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

@@ -1,0 +1,127 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+236-2026-12-06 21:40:00,386 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 6826ms
+237-GC pool 'PS MarkSweep' had collection(s): count=6 time=7528ms
+238:2026-12-06 21:40:02,402 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+239-2026-12-06 21:40:09,226 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1087ms
+240-GC pool 'PS MarkSweep' had collection(s): count=9 time=2645ms
+241-2026-12-06 21:40:13,741 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1114ms
+242-GC pool 'PS MarkSweep' had collection(s): count=3 time=1612ms
+243-2026-12-06 21:40:24,868 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3891ms
+244-GC pool 'PS MarkSweep' had collection(s): count=14 time=7305ms
+245-2026-12-06 21:40:25,849 WARN org.apache.hadoop.security.Groups: Potential performance problem: getGroups(user=attacker) took 39739 milliseconds.
+246-2026-12-06 21:40:29,274 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1816ms
+247-GC pool 'PS MarkSweep' had collection(s): count=8 time=2310ms
+248-2026-12-06 21:40:55,342 INFO http.requests.namenode: - - - [06/Dec/2026:21:39:49 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2366 "-" "curl/7.81.0"
+249-2026-12-06 21:41:06,532 INFO http.requests.namenode: 198.22.255.86 - - [06/Dec/2026:21:39:54 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2366 "-" "curl/7.81.0"
+250-2026-12-06 21:41:06,965 INFO org.apache.hadoop.hdfs.server.namenode.FSNamesystem: 	Number of suppressed read-lock reports: 0
+251-	Longest read-lock held at 2026-12-06 21:39:37,026+0000 for 22725ms by listStatus (ugi=attacker (auth:SIMPLE),ip=/198.22.255.86,src=/oc28/d,dst=null,perm=null) via [FAILED toString()]
+252-2026-12-06 21:41:15,003 INFO http.requests.namenode: 198.22.255.86 - - [06/Dec/2026:21:40:02 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1476 "-" "curl/7.81.0"
+253-2026-12-06 21:41:18,509 INFO http.requests.namenode: 198.22.255.86 - - [06/Dec/2026:21:40:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2351 "-" "curl/7.81.0"
+254-2026-12-06 21:41:18,885 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+255-2026-12-06 21:41:24,351 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+256-java.lang.OutOfMemoryError: GC overhead limit exceeded
+257-2026-12-06 21:41:24,351 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#4176 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getListing from 198.22.255.86:35942
+258-java.lang.OutOfMemoryError: GC overhead limit exceeded
+259-2026-12-06 21:41:24,131 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+260-java.lang.OutOfMemoryError: GC overhead limit exceeded
+261-2026-12-06 21:41:24,131 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+262-java.lang.OutOfMemoryError: GC overhead limit exceeded
+263-2026-12-06 21:41:24,131 ERROR org.apache.hadoop.hdfs.server.blockmanagement.BlockManager: RedundancyMonitor thread received Runtime exception. 
+264-java.lang.OutOfMemoryError: GC overhead limit exceeded
+265-2026-12-06 21:41:24,131 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+266-java.lang.OutOfMemoryError: GC overhead limit exceeded
+267-2026-12-06 21:41:24,130 WARN org.eclipse.jetty.server.AbstractConnector: 
+268-java.lang.OutOfMemoryError: GC overhead limit exceeded
+269-2026-12-06 21:41:24,130 WARN org.eclipse.jetty.server.AbstractConnector: 
+270-java.lang.OutOfMemoryError: GC overhead limit exceeded
+271-2026-12-06 21:41:24,130 WARN org.eclipse.jetty.util.thread.QueuedThreadPool: 
+272-java.lang.OutOfMemoryError: GC overhead limit exceeded
+273-2026-12-06 21:41:20,650 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+274-java.lang.OutOfMemoryError: GC overhead limit exceeded
+275-2026-12-06 21:41:18,885 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+276-java.lang.OutOfMemoryError: GC overhead limit exceeded
+277-2026-12-06 21:41:18,885 WARN org.eclipse.jetty.io.ManagedSelector: 
+278-java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM counts: log 154 .out 28
+--- markers
+238:2026-12-06 21:40:02,402 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+256:java.lang.OutOfMemoryError: GC overhead limit exceeded
+258:java.lang.OutOfMemoryError: GC overhead limit exceeded
+260:java.lang.OutOfMemoryError: GC overhead limit exceeded
+262:java.lang.OutOfMemoryError: GC overhead limit exceeded
+264:java.lang.OutOfMemoryError: GC overhead limit exceeded
+266:java.lang.OutOfMemoryError: GC overhead limit exceeded
+268:java.lang.OutOfMemoryError: GC overhead limit exceeded
+270:java.lang.OutOfMemoryError: GC overhead limit exceeded
+272:java.lang.OutOfMemoryError: GC overhead limit exceeded
+274:java.lang.OutOfMemoryError: GC overhead limit exceeded
+276:java.lang.OutOfMemoryError: GC overhead limit exceeded
+278:java.lang.OutOfMemoryError: GC overhead limit exceeded
+280:java.lang.OutOfMemoryError: GC overhead limit exceeded
+282:java.lang.OutOfMemoryError: GC overhead limit exceeded
+284:java.lang.OutOfMemoryError: GC overhead limit exceeded
+286:java.lang.OutOfMemoryError: GC overhead limit exceeded
+288:java.lang.OutOfMemoryError: GC overhead limit exceeded
+292:2026-12-06 21:41:26,199 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+293:2026-12-06 21:41:26,199 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+295:java.lang.OutOfMemoryError: GC overhead limit exceeded
+298:java.lang.OutOfMemoryError: GC overhead limit exceeded
+300:java.lang.OutOfMemoryError: GC overhead limit exceeded
+302:javax.management.RuntimeErrorException: java.lang.OutOfMemoryError: GC overhead limit exceeded
+357:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+359:java.lang.OutOfMemoryError: GC overhead limit exceeded
+361:java.lang.OutOfMemoryError: GC overhead limit exceeded
+366:java.lang.OutOfMemoryError: GC overhead limit exceeded
+369:java.lang.OutOfMemoryError: GC overhead limit exceeded
+371:java.lang.OutOfMemoryError: GC overhead limit exceeded
+376:java.lang.OutOfMemoryError: GC overhead limit exceeded
+377:2026-12-06 21:42:58,778 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+380:java.lang.OutOfMemoryError: GC overhead limit exceeded
+383:2026-12-06 21:41:47,386 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+391:java.lang.OutOfMemoryError: GC overhead limit exceeded
+397:2026-12-06 21:41:34,392 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+398:java.lang.OutOfMemoryError: GC overhead limit exceeded
+404:java.lang.OutOfMemoryError: GC overhead limit exceeded
+406:java.lang.OutOfMemoryError: GC overhead limit exceeded
+407:2026-12-06 21:43:28,674 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM call lines (first 10)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/U6/runs/t4g/java_pid2696160.hprof ...
+Heap dump file created [3737227155 bytes in 15.598 secs]
+Exception in thread "IPC Server handler 3 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.FSNamesystem$NameNodeResourceMonitor@6f6962ba" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 8 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 9 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 0 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+SLF4J: Failed toString() invocation on an object of type [java.lang.String]
+Exception in thread "IPC Server handler 2 on default port 8020" Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10feca44" Reported exception:
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server handler 1 on default port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-113" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "RedundancyMonitor" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-122" java.lang.OutOfMemoryError: GC overhead limit exceeded
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "IPC Server idle connection scanner for port 8020"
+Exception in thread "Hadoop-Metrics-Updater-0" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-127" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-123" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "Socket Reader #1 for port 8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-41" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-46" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "IPC Server listener on 8020" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "qtp1371957475-45" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.LeaseManager$Monitor@1517f633" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-136" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-134" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-139" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "qtp1371957475-120" java.lang.OutOfMemoryError: Java heap space
+Exception in thread "GcTimeMonitor obsWindow = 60000, sleepInterval = 5000, maxGcTimePerc = 100" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN log size
+118374	/mydata/jingsong-oom/U6/runs/t4g/logs/hadoop-jason92-namenode-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 3737227155 Dec  6 14:39 /mydata/jingsong-oom/U6/runs/t4g/java_pid2696160.hprof
+--- dmesg oom

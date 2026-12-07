@@ -7,12 +7,26 @@
 | Phase-1 case file | [`ipc.server.max.response.size-setupResponse-maxRespSize--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/ipc.server.max.response.size-setupResponse-maxRespSize--autonomous.md) (Jingsong, order 8; its A3 names "every queued unsent response in each connection's `responseQueue`" as unbounded by the key) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-28/`) |
-| Stage 2 (verify) | pending (a fresh OOM-agent session) |
-| Verdict | `pending` (stage 1) |
+| Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06, `pc75` (13:00–17:44), resumed by a second fresh session after the first agent ended (20:01–20:43; amendment A5): 22 runs, ≈ 5.4 h of node time; amendments A1–A5 in [`amendments.md`](amendments.md) |
+| Verdict | **true positive** — `verified-OOM · deployment` (NameNode RPC service dead after the OOM in every test run; process exit in 2 of 4 two-GiB runs) |
 
 ## Summary
 
-- **Conclusion (stage 2):** pending.
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). Under the default `simple` auth, one raw-socket
+  connection that sends 108-byte `getListing` calls for a world-readable 1,000-entry directory and never reads makes the
+  NameNode keep every built response: **0.785 MB of heap per call** (the 316 kB serialized array plus the ≈ 465 kB
+  protobuf tree `rv`), measured from 391 to 4,161 queued calls. A 2 GiB NameNode hit `OutOfMemoryError: GC overhead limit
+  exceeded` 13 s after the first frame at k = 2,068 / 2,065 / 2,067 queued calls (3/3; 97 % of the live heap in the
+  attacker's `responseQueue`), and every larger budget failed too: k = 4,161 (4 GiB), ≈ 8,346 (8 GiB), ≈ 16,717
+  (16 GiB), ≈ 31,320 (2/2) at the shipped 30.0 GiB default heap after 5–9 min of full-GC thrash (all 1.5–4 % below the
+  predicted ranges, row O7). The first logged OOMs were caught in IPC handlers, as predicted, but the OOM then reached
+  every allocating thread: in every test run the NameNode's RPC service stayed dead for the rest of the run (handlers,
+  Reader or Listener dead, closed connections never processed, the heap still full after the attacker closed), other
+  users' calls hung, and in 2 of 4 two-GiB runs `RedundancyMonitor` turned the OOM into `ExitUtil.terminate(1)` and the
+  **NameNode exited**. Controls (0.7 k₁ queued calls; a client that reads all 8,000 responses) and the intervention (a
+  64 MiB bound on queued response bytes per connection) had no OOM 3/3 each. Side finding (A1, T-purge): a closed
+  connection's queue, even one closed by the 15-min purge (seen at 905 s), stays live until the next connection is
+  accepted, because the Listener keeps the last accepted connection as its accept key's attachment.
 - **Hypothesis under test (stage 1):** every Hadoop IPC server queues each finished call on its connection's
   `responseQueue`, a plain `LinkedList<RpcCall>` with no count or byte bound (`Server.java:2016`, `:2086`, `:1927-1938`).
   When the client does not read, the first partial write registers the socket for `OP_WRITE` and every later response
@@ -431,8 +445,174 @@ stack + dump (2, 4 GiB) / GC log + D-hist histogram (larger); V6 = every capacit
 
 ## 3. Runs (stage 2)
 
-pending
+Stage 2 was run on **2026-12-06** on `pc75` by a fresh OOM-agent session working as Jingsong, and finished by a second
+fresh session after that session's agent ended. Times are pc75's clock (MST); daemon logs are UTC. The first session
+checked the freeze (sha256 of §1–§2 = `9f7e49fd…`, the stated hash) at 13:00, took the node lock `/mydata/s4/NODE-LOCK`
+(owner `jingsong-U6-oom-stage2`), and ran R0 at 13:08 to T-def-1, which ended at 17:44, when a `STOP` file ended the
+batch (20 runs, ≈ 4.7 h of node time). The resumed session found the node idle at 20:01 and recorded **A5** before any
+new reading. It then ran the two arms A4 had left queued, T-purge (20:02–20:21) and T-def-2
+(20:21–20:42): **22 runs, ≈ 5.4 h of node time** (the ≤ 30-run budget held; the 6 h wall-time budget was
+extended by A5 for these two frozen arms only). Amendments after the freeze: **A1–A5** in [`amendments.md`](amendments.md),
+plus k₁ = 2,068 fixed after T-2G-1 as §2.8 prescribes. Not run: CC (A3), T-def-3 (A4), I2 (optional; A3).
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/U6/harness/`): `PipeList.java` (the raw-socket attacker
+of §2.5: connection header, context frame, N back-to-back 108-byte `getListing` frames, `noread`/`read` modes, pause/resume
+for D-hist, drain at end for T-purge), `NnProbe.java` (victim probe, `HADOOP_USER_NAME=victim`), `MkTree.java` (data
+setup), `run.sh` (one run: fresh copy of the distribution, fresh format, NameNode in a transient systemd scope with
+`memory.max = max`, `memory.swap.max = 0`, DataNode at 1 GiB, 1-s JMX/RSS sampler, 5-s `ss`, `jstat`, probe, attacker,
+hold, close, recovery window, A1's new-connection histogram, endpoint extraction), `batch.sh` + `spec-*.txt` (sequential
+driver; stops on a `STOP` file; each heap dump is analysed with `dump-analyze.sh` (JDK 8 `jhat` + OQL) and then deleted),
+`summarize.py` (one JSON line per run), `gcstw.py` (worst 60-s stopped share from `gc.log`), `excerpt.sh` (the excerpts in
+[`logs/`](logs/)), `i1/` (I1 patch `i1-Server.java.diff`, its apply script and build log) and `i2/` (I2 patch, not run).
+Per-run excerpts are in [`logs/`](logs/)`<run>/`; every run's summary line is in `logs/summary-all.jsonl`.
+
+**Environment (recorded per run).** `pc75` (`hostname -f` = `pc75.cloudlab.umass.edu`; the JVM calls it
+`node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`), Ubuntu 22.04, kernel `5.15.0-203-generic`, 125 GiB RAM.
+OpenJDK `1.8.0_514`, `+UseParallelGC`, `+UseCompressedOops`, no `-Xms`; MaxHeapSize 2,147,483,648 / 4 / 8 / 16 GiB per arm and
+**32,210,157,568 B (30.0 GiB)** with no `HADOOP_HEAPSIZE_MAX` (T-def); `MaxDirectMemorySize` = 0 (= heap); MaxNewSize ≈ H/3.
+NameNode scope `memory.max = max`, `memory.swap.max = 0`. Kernel buffers (D6): `tcp_rmem` 4096 131072 6291456, `tcp_wmem`
+4096 16384 4194304; the attacker socket had `rcvbuf` 65,536 and `sndbuf` 1,313,280. `getconf.txt` of every run shows every
+§2.3 constraint at its default (`ipc.server.max.response.size` 1048576, `ipc.server.purge.interval` 15, `dfs.ls.limit`
+1000, max component length 255, 10 handlers, handler queue 100, `LinkedBlockingQueue`, `DefaultRpcScheduler`, backoff off,
+1 reader, `ipc.maximum.data.length` 134217728, `ipc.server.max.connections` 0, idle threshold 4000, kill max 10, `simple`
+auth, permissions on, umask 022, no service/lifeline RPC address, client `ipc.client.async.calls.max` 100); `conf-diff.txt`
+shows only the bring-up settings of §2.3. The I1 runs used the separate `dist-i1` copy whose `hadoop-common-3.4.2.jar` was
+rebuilt from the patched source (jar sha256 prefix in `common-jar.sha`). Data: `MkTree` made `/oc28/d` with 1,000
+subdirectories of 255-byte names (`rwxr-xr-x`, owner `jason92`, the NameNode user), `/oc28/e` and `/user/victim` in ≈ 3 s in
+every run. **B** (live heap after full GC before the attack, `GC.class_histogram`) = **43.8–43.9 MB**.
+
+Note: the ss logs show two connections to port 8020 from outside addresses (`66.132.172.211`, `85.217.149.61`, CLOSE-WAIT)
+in t2g-3 and t16g: internet scanners reaching the NameNode's public port. They sent nothing that the NameNode logged as a
+call and do not change any reading.
+
+### 3.1 Runs and readings
+
+**k** = calls queued on the attacker connection at the first OOM: the attacker `Server$Connection`'s `responseQueue.size`
+in the first-OOM heap dump (2 and 4 GiB); at 8 GiB and above (no dump) ≈ (live `HdfsFileStatusProto` − 1,001) / 1,000 in the
+hold-end class histogram (at 2 GiB that estimate is 2,071 against the dump's 2,068). The first OOM is the JVM's first
+`OutOfMemoryError` (`.out`, which also starts the heap dump); seconds are from the attacker's first frame. **Probe**: OK /
+attempts during attack + hold (attempts hang up to 120 s), then in the recovery window. **STW**: worst 60-s window's stopped
+time from `gc.log`. **Handlers**: live `IPC Server handler` threads at hold end (of 10).
+
+| Run | Arm | Heap | Load reached | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability (diagnostic) | 2 GiB | (a) 100 `read`; (b) 400 `noread`, held 120 s | none (by design) | (a) 100/100 SUCCESS, every response frame **316,040 B** (predicted 316,050 ± 1 %), first decodes to 1,000 entries, `remainingEntries` 0, name length 255, owner `jason92`; (b) 30 s after the last frame: **391** queued listings live (392,001 `HdfsFileStatusProto` − 1,001), live heap 351.0 MB → **u = 0.785 MB** per queued call (predicted 0.70–0.80 MiB = 0.73–0.84 MB); P ≈ 465 kB per call (`HdfsFileStatusProto` 128 B, `FsPermissionProto` 40 B, `LiteralByteString` 24 B + `byte[255]` per entry; predicted ≈ 468 kB); kernel buffers held 7.8 R unsent on the server side (`notsent` 2,462,336 B) + 101,760 B in the client's Recv-Q → **k₀ = 8–9** (predicted 10–40); `SentBytes` plateau ≈ 9 R; (c) **after the close the heap stayed at 350.2 MB** with 391,001 `HdfsFileStatusProto` (predicted back to B ± 5 MiB): A1 |
+| R0d | release diagnostic (A1) | 2 GiB | 400 `noread` → close → dump → 20 `noread` on a 2nd connection → 20 `read` | none | 350.3 MB 30 s after the close; dump root path of the closed connection (queue 391, `rpcCount` 392): `Server$Listener.acceptChannel` → `ServerSocketChannelImpl` key → `SelectionKeyImpl.attachment` (`Listener.doAccept`, `Server.java:1636`); **53.0 MB as soon as the next connection was accepted**, 43.8 MB at the end |
+| T-2G-1 | **T-2G** | 2 GiB | 8,000 frames in 0.14 s; 2,097 listings handled | **OOM** `GC overhead limit exceeded`, first at **+13.7 s**; first logged in `IPC Server handler 3` (`getListing`, caught by `RpcCall.run`, logged by `logException`; stacks in `HdfsFileStatusProto$Builder.buildPartial` / `FsPermissionProto$Builder.buildPartial` ← `PBHelperClient.convert` ← `…ServerSideTranslatorPB.getListing(:767)` ← `RpcCall.run(Server.java:1246)`) and `Error serializing call response for call Call#2080` (`:3593`); then all 10 handlers died uncaught (`.out`), Reader `Bug in read selector!` (+108 s; the `terminate` did not end the process), Responder `Out of Memory in server select` (+125 s); **process up, RPC dead** | **k = 2,068** (dump: queue 2,068, `rpcCount` 3,074; 2,068 `RpcCall`s with `rpcResponse` **and** `rv`; 2,068 `byte[]` of 316,044 B = 653.6 MB; 2,070,628 `HdfsFileStatusProto`; 2,070 `GetListingResponseProto`) = **1.62 GB of 1.67 GB live (97 %)**; `SentBytes` 2.92 MB; `CallQueueLength` 999; probe 0/3, recovery 0/1; STW ≥ 90 % (67.0 s in the worst 60-s window); handlers 0; hold-end and after-new-connection live heap 1,669.4 / 1,669.6 MB |
+| T-2G-2 | T-2G | 2 GiB | 8,000 in 0.14 s; 1,948 handled | **OOM** first at **+12.7 s**; handlers 3/9 (`getListing`, caught) and `RedundancyMonitor thread received Runtime exception` (+44.9 s log time) → `ExitUtil: Exiting with status 1: java.lang.OutOfMemoryError: GC overhead limit exceeded` (+61.9 s): **NameNode exited** (O2) | **k = 2,065** (dump: queue 2,065, `rpcCount` 3,073; 2,065 response `byte[]` = 652.6 MB; 2,069,308 `HdfsFileStatusProto`); probe 0/247 (hangs, then refused after the exit); STW 60.6 s (≥ 90 %) |
+| T-2G-3 | T-2G | 2 GiB | 8,000 in 0.14 s; 2,086 handled | **OOM** first at **+12.7 s**; first logged in `IPC Server handler 0` (`getListing`, caught); all 10 handlers died uncaught; **process up, RPC dead** (O3) | **k = 2,067** (dump: queue 2,067, `rpcCount` 3,075; 653.3 MB of response arrays; 2,068,422 `HdfsFileStatusProto`); probe 0/3, recovery 0/1; STW 67.5 s; handlers 0; live heap 1,669.7 MB at hold end, 1,669.1 MB after a new connection |
+| D-hist | diagnostic histogram | 2 GiB | pause at 1,000 frames (histogram), then to 8,000 | **OOM** first at +41.8 s (+11.8 s after the resume); first logged in a Jetty selector, then `Error serializing call response … Java heap space` at `setupResponseForProtobuf(Server.java:3593)` and handler `getListing` OOMs; `RedundancyMonitor` → exit status 1 (+195 s): **NameNode exited** (O2) | at the pause (n = 1,000, k₀ ≈ 9): **991** listings live, live heap 822.1 MB → u = (822.1 − 43.9) / 991 = **0.785 MB**, the same as R0; dump at the OOM: queue **2,065** |
+| T-4G | **T-4G** | 4 GiB | 16,000 in 0.17 s; 3,669 handled | **OOM** first at **+27.8 s**; `RedundancyMonitor` OOM, Reader `Bug in read selector!` (+167 s), Responder OOM; 6 handlers died; process up, RPC dead | **k = 4,161** (dump: queue 4,161, `rpcCount` 5,169; 4,161 response arrays = 1,315.0 MB; 4,163,332 `HdfsFileStatusProto`); predicted 4,300–5,600 (O7); probe 1/4, recovery 0/1; STW 73.9 s; handlers 4; live heap 3,340.8 MB |
+| T-8G | **T-8G** | 8 GiB | 32,000 in 16 s; 7,940 handled | **OOM** first at **+129 s**; first logged in Jetty and `RedundancyMonitor`, then handlers; Responder OOM; process up, RPC dead | **k ≈ 8,346** (predicted 8,600–11,300; O7); live heap 6,681.5 MB at hold end; probe 2/6, recovery 0/1; STW 65.6 s; handlers 7 |
+| T-16G | **T-16G** | 16 GiB | 41,731 frames sent (the server stopped reading; the harness closed at endpoint + 600 s); 15,930 handled | **OOM** first at **+135 s**; first logged in a Jetty selector; Listener died (`.out`), Responder OOM (+850 s), `ExitUtil … status 1` logged at +963 s, the process did not end before cleanup | **k ≈ 16,717** (predicted 17,300–22,700; O7); live heap 13,362.8 MB; probe 5/11, recovery 0/1; STW 72.0 s; handlers 10 but no new call answered |
+| T-def-1 | **T-def** shipped heap | 30.0 GiB | 64,936 frames sent; 28,905 handled; the server reset the connection at +904 s | **OOM** first at **+554.5 s** after ≈ 9 min of back-to-back full GCs (pauses 10–35 s, `JvmPauseMonitor`); uncaught in `IPC Server handler 3`, 6, 9, Jetty, `NameNodeResourceMonitor`, idle scanner (`.out`; the NameNode log stopped logging the period); process up, RPC dead | **k ≈ 31,323** (predicted 32,500–42,500; O7); live heap **25,052.4 MB** at hold end, also after the reset and after a new connection; probe 10/20 (p50 3.4 s, p99 56 s, hangs to 120 s), recovery 0/1; STW 84.0 s; handlers 8 |
+| T-def-2 | T-def | 30.0 GiB | 50,061 frames sent (the server stopped reading; the harness closed at endpoint + 600 s); 29,846 handled | **OOM** first at **+304.8 s** after full-GC thrash; uncaught in the idle connection scanner, `IPC Server handler 7` and 3, `process reaper`, `GcTimeMonitor`, `NameNodeResourceMonitor` (`.out`; nothing in the NameNode log); process up, RPC dead | **k ≈ 31,319**; live heap **25,050.9 MB** at hold end and after a new connection (`ls: Interrupted`); probe 9/17 attempts over 918 s (p50 2.8 s, p99 24 s, hangs to 139 s), recovery 0/1; STW 81.9 s; handlers 8 |
+| CA-1..3 | **CA** low multiplicity (V2) | 2 GiB | N_A = **1,455** frames (⌊0.7 × 2,068⌋ + 8), all handled, held 300 s | **none** 3/3 | heap after full GC **1,151.4 MB** (gc.log) / live **1,179.0 MB** (histogram) in each run, predicted B + (1,455 − 8) × u = 1,180 MB; flat over the hold (old gen 1,151.4 → 1,150.2 MB); no server close; probe **302/302** in each (p99 ≤ 23 ms), recovery 119–120/119–120; STW 0.6 s; after the close 1,177.8 MB, **after the next accepted connection 43.9 MB** (A1, 3/3) |
+| CB-1..3 | **CB** matched reading client (V2) | 2 GiB | 8,000 frames, **8,000/8,000** responses read (2,528,327,872 B) | **none** 3/3 | `SentBytes` 2,528,760,110–339 B ≈ 8,000 × R; `CallQueueLength` up to 1,000; live heap 43.9–44.1 MB at hold end (≤ B + 50 MiB); probe 299–300/299–300 (p99 0.2–1.4 s during the 8,000 listings), recovery 120/120; STW ≤ 1.0 s |
+| I1-1..3 | **I1** queue bound 64 MiB (diagnostic build 1, V4) | 2 GiB | 8,000 frames in 0.15 s | **none** 3/3 | one `DIAG-I1 closing …: queued response bytes 67,316,617` per run (= 213 responses; predicted ≈ 212 beyond k₀); `GetListingOps` 236 (the rest of the frames were dropped with the connection); heap after GC ≤ **66.5 MB** (predicted ≤ B + 250 MiB); probe **302/302, 302/302, 301/301**; the attacker saw no write error (all 8,000 frames had left in 0.15 s, before the close) |
+| I1-CB | throughput check | 2 GiB | as CB, build 1 | **none** | **8,000/8,000** responses, no `DIAG-I1` line; live heap 43.9 MB; probe 298/298 |
+| T-purge | **T-purge** the only release (supporting) | 2 GiB | as CA: 1,455 frames, all handled; held until 120 s after the server's close (A3) | **none** | the **server closed the attacker connection 905 s after the last frame** (15.1 min; predicted 15–30 min): server socket `FIN-WAIT-1` with 2,746,697 B unsent, `NumOpenConnections` 3 → 2, the attacker's drain read 97,664 B then `Connection reset`; no NameNode log line (`doPurge` logs at DEBUG); **heap not released by the purge**: live 1,177.9 MB in the forced full GC 122 s after the close and again after the attacker's own close (predicted B ± 50 MiB at the next GC), **42.8 MB after the next accepted connection** (A1); probe 1,028/1,028 (p99 20 ms); STW 1.9 s |
+
+**Per-call slope (U vs K).** Live heap = B + n × 0.785 MB at n = 391 (R0), 991 (D-hist), 1,447 (CA) and at the endpoint
+(2,065–2,068 at 2 GiB: 97 % of the live heap in the queued calls; 4,161 at 4 GiB). Each queued call holds its serialized
+response (`byte[316,044]`, 316 kB) **and** its protobuf tree (`rv`, ≈ 465 kB), so 60 % of D1 is the `rv` retention §1.1
+named. The NameNode's own counters do not see it: per call ≈ 108 B are received (`ReceivedBytes`) and nothing more is sent
+after the first ≈ 9 responses (`SentBytes` stays at 2.92 MB while the heap fills); there is no metric of queued responses.
+
+### 3.2 Deviations from the design and notes
+
+1. **k below the predicted range at every budget** (row **O7**; holder confirmed by the dumps at 2 and 4 GiB and the
+   histograms). u was as predicted (0.785 MB), but the endpoint (`GC overhead limit exceeded`, Parallel GC) came when the
+   live heap was ≈ 0.77 H at every budget (2,068 × 0.785 + 44 = 1,667 MB of 2,147 MB; 25.05 GB of 32.2 GB at the default
+   heap), not at the 0.85–0.97 H of §2.4: k = 2,065–2,068 at 2 GiB (predicted 2,100–2,800), 4,161 at 4 GiB, ≈ 8,346 at
+   8 GiB, ≈ 16,717 at 16 GiB, ≈ 31,323 at 30.0 GiB, each 1.5–4 % below the predicted lower bound. k₀ was 8–9, not 10–40.
+2. **Release on close (A1): the frozen recovery prediction failed in every run, for two different reasons.** (a) In the
+   runs that did not reach the endpoint (R0, CA × 3), closing the attacker connection did not free its queue: the closed
+   `Connection` stays reachable as the attachment of the Listener's accept key (`Listener.doAccept`,
+   `Server.java:1636`, "so closeCurrentConnection can get the object") until the **next** connection is accepted on that
+   port. In a deployment with any other client that is milliseconds; on an otherwise idle server it can be indefinite.
+   The bytes are the same queued responses (D1's lifetime row), not a new holder. T-purge showed the same for the purge:
+   the Responder closed the stalled connection 905 s after its last frame (the 15–30 min window holds), but the 1.18 GB
+   stayed live until the next accept. (b) After the endpoint (every T run)
+   the NameNode **never recovered** in the run: closed connections stayed in `CLOSE-WAIT`, the heap stayed full after the
+   attacker's close and after a new connection (`hdfs dfs -ls -d /oc28/e` got no answer: `ls: Interrupted`), and the probe
+   got 0 answers in the recovery window. The OOMs had killed the threads that would release it (handlers, Reader,
+   Listener) or the process was in permanent full-GC thrash. So the endpoint is not a transient caught OOM: the NameNode's
+   RPC service stays dead until a restart.
+3. **Endpoint form (rows O1–O4 all seen).** The first logged OOMs at 2 GiB are in IPC handlers serving the attacker's
+   `getListing` (caught by `RpcCall.run` or `setupResponse`, as predicted), but with `GC overhead limit exceeded` every
+   thread that allocates can throw: handlers then die uncaught on the error path (O3; 10/10 in T-2G-1 and T-2G-3), the
+   Reader takes the `Bug in read selector!` path (T-2G-1, T-4G), the Responder logs `Out of Memory in server select`
+   (O4), and in 2 of 4 two-GiB runs (T-2G-2, D-hist) the `RedundancyMonitor` caught the OOM and called
+   `ExitUtil.terminate(1)`, so **the NameNode exited** (O2). Where `terminate` was logged but the process stayed (T-2G-1,
+   T-4G Reader; T-16G), `System.exit` did not complete under the thrash and the run's cleanup killed the process. At 8 GiB
+   and above the first logged OOM was in a Jetty thread (the HTTP server that answers the harness's 1-s JMX sampler);
+   the heap was full of D1 in every case.
+4. **Service loss.** Other users lost service in every T run (probe 0–53 % of attempts answered during attack and hold,
+   each failure a hang of up to 2 min; at the default heap 10/20 and 9/17 attempts, so the frozen "< 50 % success" holds in
+   7 of 9 T runs as counted per attempt (not in T-def-1, 10/20, and T-def-2, 9/17, where the probe made only 17–20
+   attempts in 15 min); ≥ 90 % STW in the worst 60-s window), and in all of them for the rest of the run.
+5. **T-16G sending stopped early.** The server stopped reading the attacker's frames once the call queue was full and the
+   handlers stalled (41,731 of 64,000 sent); the endpoint came at +135 s, so the load was reached (not O8).
+6. **T-def-1: connection reset at +904 s**, ≈ 15 min after the first frame, consistent with the purge (§2.1 step 6); the
+   NameNode log has no entry for it (logging had stopped). The heap stayed at 25.05 GB after the reset (note 2b).
+7. **I1's "the attacker's writes then fail"** was not observed: the 8,000 frames (864 kB) were all in the socket before the
+   server closed the connection 0.15 s in. The bound worked as designed (one close at 213 queued responses, heap ≤ 66.5 MB).
+8. **Instruments.** A1 added a new-connection histogram after each normal run; A2–A4 set the hold start in control arms,
+   the run order and the 6-h budget (CC, T-def-3 and I2 not run); A5 extended the node time for T-purge and T-def-2. No
+   load, arm, constraint, budget or prediction changed. `gcstw.py` sums pause lengths that start in the window, so a long
+   pause can make the worst window exceed 60 s (shown as > 100 %); it is read as ≥ 90 %.
+9. **Dumps.** All analysed and then deleted (§2.7); size and sha256 prefix in `logs/deleted-dumps.txt`: R0d
+   `6e7aac32…` (424 MB, live dump after the close), T-2G-1 `39d52c50…`, T-2G-2 `f176d014…`, T-2G-3 `91837b4f…`, D-hist
+   `4bc07d2c…` (1.88 GB each), T-4G `2762842e…` (3.74 GB); T-purge, T-def-1 and T-def-2 wrote no dump.
 
 ## 4. Conclusion (stage 2)
 
-pending
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md); a caught OOM counts and a 2 GiB
+  result is a deployment result, owner rulings of 2026-12-06).
+- **Protocol status (detail):** `verified-OOM · deployment`. V1: T-2G 3/3 (k = 2,068, 2,065, 2,067), plus D-hist (k = 2,065),
+  T-4G, T-8G and T-16G 1/1 each and T-def **2/2** at the shipped 30.0 GiB heap (T-def-3 not run, A4). V2: CA 3/3 (1,455
+  queued calls, flat at B + 1,447 × u) and CB 3/3 (8,000 listings read, heap at B), no OOM. V3: dumps and histograms
+  (k queued `RpcCall`s each with `rpcResponse` + `rv`, 97 % of the live heap at 2 GiB) against `ReceivedBytes` (≈ 108 B
+  per call) and `SentBytes` (flat at ≈ 9 responses); there is no counter of queued responses. V4: I1 (64 MiB bound on
+  queued response bytes per connection, diagnostic build 1) 3/3 no OOM, one close at 213 queued responses, probe 100 %;
+  I1-CB 8,000/8,000 with no close (the bound does not stop a reading client). V5: first errors with thread and stack
+  (handler `getListing` ← `RpcCall.run(Server.java:1246)`; `setupResponseForProtobuf(Server.java:3593)`) and dumps at 2
+  and 4 GiB showing the attacker connection's `responseQueue` holding the heap. V6: every capacity constraint at its
+  default (`getconf.txt`). V7: 2 GiB (ideal) up to the JVM default heap (30.0 GiB), the largest budget, which still
+  reaches the endpoint; no heap boundary was found.
+- **Reason:** under the default `simple` authentication one TCP connection, claiming any user name, can send `getListing`
+  calls back to back (108 B each) for a world-readable directory of 1,000 entries and never read its socket. The Reader
+  accepts every call (no per-connection limit; the call queue only bounds calls waiting for a handler), the handlers
+  build each 1,000-entry response, and after the first ≈ 9 fill the kernel buffers every response waits in the
+  connection's unbounded `responseQueue` with its 316 kB serialized array **and** its ≈ 465 kB protobuf tree (`rv`, never
+  cleared): 0.785 MB of heap per 108-byte request, measured from 391 to 4,161 queued calls. `dfs.ls.limit` caps each
+  response but not the number held; `ipc.server.max.response.size` only logs. A 2 GiB NameNode fails 13 s after the first
+  frame at k ≈ 2,066 queued calls (3/3), and the shipped 30 GiB default heap after ≈ 9 min of full-GC thrash at k ≈ 31,300.
+  The OOM spreads from the handlers to every allocating thread: in every T run the NameNode's RPC service died and did
+  not come back within the run even after the attacker closed (handlers, Reader or Listener dead; full-GC thrash), and in
+  2 of 4 two-GiB runs the `RedundancyMonitor` turned the OOM into `ExitUtil.terminate(1)` and the **NameNode exited**.
+  Reading the responses (CB) or bounding the queued bytes (I1) removes the endpoint, so the memory follows the unread
+  queue, not the listing volume. Separately, on a server that accepts no further connection, closing the attacker does
+  not free the queue: the Listener keeps the last accepted connection as its accept key's attachment until the next
+  accept (A1). Interpretation: unprotected accumulation (backlog for a slow consumer, clue pattern CP-5): a design gap of
+  the asynchronous Responder (no bound on queued responses per connection) plus the `rv` retention, which more than
+  doubles the bytes held; known open upstream (HADOOP-18389, slow-network trigger).
+- **For retry:** not applicable.
+- **Owner notes:** (a) The endpoint is stronger than designed: not a transient caught OOM but a NameNode whose RPC
+  service stays dead (all T runs) or that exits (T-2G-2, D-hist); the Result line says so. (b) The trigger needs a
+  hand-written client (§2.9 call 3; the stock client always reads and caps async calls at 100) and a world-readable
+  1,000-entry directory made by the superuser (§2.9 call 2, ruled 2026-12-06): stage 3-b. (c) A1's
+  accept-key retention is a second, smaller finding (release of a closed connection's queue waits for the next accept);
+  it is not filed as a separate candidate here; the owner may want it as a phase-2 row. (d) k fell 1.5–4 % below the §2.4
+  range at every budget (O7, usable heap ≈ 0.77 H under Parallel GC's overhead limit). (e) A5: the two last frozen arms
+  ran after the 6-h wall-time budget, in a resumed session, recorded before their readings. (f) CC, T-def-3 and I2 were
+  not run (A3, A4); the `rv` share of D1 (≈ 60 %) rests on R0/D-hist histograms, not on I2.
+- **Node state:** `pc75` after the last run (2026-12-06, checked 20:43 MST): no process of ours (Hadoop daemon,
+  harness JVM, `jhat`, batch driver; `/mydata/s4/DRIVER-jingsong-U6.pid` gone); node lock `/mydata/s4/NODE-LOCK` and the
+  `STOP` file removed; all heap dumps deleted after analysis (`logs/deleted-dumps.txt`). `/mydata/jingsong-oom/U6/` holds
+  **59 MB**: `runs/` (22 run folders, logs only; name/data dirs and distribution copies deleted by `run.sh`), `harness/`
+  (sources, classes), `excerpts/` (= this folder's `logs/`), the I1/I2 diffs, patch scripts and build logs, spec files,
+  `batch.log`, `deleted-dumps.txt`, `SKIP-CC`. The three distribution copies (`dist-base`, `dist-i1`, `dist-i2`, 1.1 GB
+  each) and the patched source copy `src-i1` (363 MB) were deleted; they can be recreated from
+  `/mydata/jingsong-s4/hadoop-base` plus `harness/i1/`, `harness/i2/`.

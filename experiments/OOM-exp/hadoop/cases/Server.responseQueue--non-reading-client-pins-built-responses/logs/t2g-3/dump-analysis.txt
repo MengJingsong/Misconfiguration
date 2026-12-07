@@ -1,0 +1,37 @@
+dump /mydata/jingsong-oom/U6/runs/t2g-3/java_pid2666090.hprof size 1875893786 sha256 91837b4f6c197aee
+jhat ready after 153 s
+--- histogram (top 25 by size; class count bytes)
+--- used heap in dump (sum of histogram bytes): 
+### select { q: c.responseQueue.size, rpc: c.rpcCount.value, user: (c.user != null ? c.user.toString() : null), proto: (c.protocolName != null ? c.protocolName.toString() : null) } from org.apache.hadoop.ipc.Server$Connection c
+select { q: c.responseQueue.size, rpc: c.rpcCount.value, user: (c.user != null ? c.user.toString() : null), proto: (c.protocolName != null ? c.protocolName.toString() : null) } from org.apache.hadoop.ipc.Server$Connection c
+{ q:0, rpc:1, user:org.apache.hadoop.security.UserGroupInformation@0xadb6e9d0, proto:org.apache.hadoop.hdfs.protocol.ClientProtocol, }
+{ q:0, rpc:1, user:org.apache.hadoop.security.UserGroupInformation@0xadb6f310, proto:org.apache.hadoop.hdfs.server.protocol.DatanodeProtocol, }
+{ q:2067, rpc:3075, user:org.apache.hadoop.security.UserGroupInformation@0xae26d790, proto:org.apache.hadoop.hdfs.protocol.ClientProtocol, }
+### select count(heap.objects('org.apache.hadoop.ipc.Server$RpcCall', false))
+select count(heap.objects(&#039;org.apache.hadoop.ipc.Server$RpcCall&#039;, false))
+3081.0
+### select count(heap.objects('org.apache.hadoop.ipc.Server$RpcCall', false, 'it.rpcResponse != null'))
+select count(heap.objects(&#039;org.apache.hadoop.ipc.Server$RpcCall&#039;, false, &#039;it.rpcResponse != null&#039;))
+2067.0
+### select count(heap.objects('org.apache.hadoop.ipc.Server$RpcCall', false, 'it.rpcResponse != null && it.rv != null'))
+select count(heap.objects(&#039;org.apache.hadoop.ipc.Server$RpcCall&#039;, false, &#039;it.rpcResponse != null &amp;&amp; it.rv != null&#039;))
+2067.0
+### select count(heap.objects('[B', false, 'it.length > 300000 && it.length < 340000'))
+select count(heap.objects(&#039;[B&#039;, false, &#039;it.length > 300000 &amp;&amp; it.length < 340000&#039;))
+2067.0
+### select sum(heap.objects('[B', false, 'it.length > 300000 && it.length < 340000'), 'it.length')
+select sum(heap.objects(&#039;[B&#039;, false, &#039;it.length > 300000 &amp;&amp; it.length < 340000&#039;), &#039;it.length&#039;)
+6.53256627E8
+### select unique(map(heap.objects('[B', false, 'it.length > 300000 && it.length < 340000'), 'it.length'))
+select unique(map(heap.objects(&#039;[B&#039;, false, &#039;it.length > 300000 &amp;&amp; it.length < 340000&#039;), &#039;it.length&#039;))
+[ 316041 ]
+### select count(heap.objects('[B', false, 'it.length == 255'))
+select count(heap.objects(&#039;[B&#039;, false, &#039;it.length == 255&#039;))
+2077164.0
+### select count(heap.objects('org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto', false))
+select count(heap.objects(&#039;org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$HdfsFileStatusProto&#039;, false))
+2068422.0
+### select count(heap.objects('org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetListingResponseProto', false))
+select count(heap.objects(&#039;org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$GetListingResponseProto&#039;, false))
+2069.0
+analysis done after 539 s

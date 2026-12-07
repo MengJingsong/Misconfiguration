@@ -1,0 +1,13 @@
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
+index 8025f53c..58542839 100644
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
+@@ -1323,6 +1323,8 @@ void doResponse(Throwable t, RpcStatusProto status) throws IOException {
+             call.responseParams.detailedErr, call.rv,
+             call.responseParams.errorClass,
+             call.responseParams.error);
++        // DIAG-I2 (OOM-exp U6 diagnostic build 2): drop the response proto once serialized
++        call.rv = null;
+       }
+       connection.sendResponse(call);
+     }
