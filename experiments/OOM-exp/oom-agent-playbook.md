@@ -36,7 +36,8 @@ on 2026-11-17; JIRA now feeds phase 1's clue patterns).
    names a concrete holder, and whose rough size can reach a deployment budget; prefer a retry whose
    "what to change" is concrete. Before picking, check JIRA for prior art (read only; nothing is posted
    to JIRA or reported upstream): a known-fixed bug is picked only as a positive control. For each row
-   you pass over on purpose, write `skipped: <reason>` in its Status (disk-only, needs corrupt input,
+   you pass over on purpose, write `skipped: <reason>` in its Status (disk-only, needs corrupt input (operator-, disk- or
+   peer-side only: a malicious user's malformed request is in scope, README rule 2026-12-07),
    needs non-default constraint (rule 2026-11-23),
    overshoot of one item already capped, small heap-derived cap, duplicate). Rows you simply did not get
    to stay `open`.

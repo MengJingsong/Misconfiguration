@@ -742,3 +742,16 @@ occurs at 2/8/16 GiB (25 / 109 / 332 s) and with the stock client (ST, 517 s).
 **Clue pattern.** Covered by existing patterns — CP-7 (a per-path location budget × 100 paths per call × 10 handlers), CP-10 (the
 `concat` path skips `max-blocks-per-file`), CP-8 (shipped defaults that together over-commit the heap), CP-12 (one whole file
 located per path) — no new pattern.
+
+**Owner rulings on the calls above (2026-12-07).**
+1. **CC near miss:** accepted as "below" on the pre-registered criterion; no c = 3 run.
+2. **New holder (retained protobuf trees of answered calls):** to be located with a live dump after an answered large call
+   (post-verdict diagnostic on `pc85`, recorded in [`amendments.md`](amendments.md) as A4), then proposed as a candidate row with
+   Agent `phase-2 (S1)`, designed by a fresh stage-1 session and verified by a fresh stage-2 session. S1's verdict does not change.
+3. **OC-266 standalone counts as an OOM** (the ruling of 2026-12-06, "a heap boundary below the JVM default still counts", as
+   B8 and B9): it gets its own case (reserved ID `hadoop:B30`), designed and verified like any other case; CA-8G / CA-16G above
+   are its first evidence, not its verdict.
+4. **Repeated paths are compliant.** New scope rule: malicious users are in scope, and a malformed or abnormal request through
+   any interface the user's role reaches is a valid trigger ([`../../../README.md`](../../../README.md), "Scope rule (owner,
+   2026-12-07)"); S1's verdict stands without qualification.
+5. **Side finding:** recorded; the owner asked for the process state (answered in the session of 2026-12-07 from §3.4, §3.8, §3.11).

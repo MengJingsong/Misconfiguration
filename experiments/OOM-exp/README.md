@@ -74,6 +74,13 @@ from its default are not considered: stage 1 skips them, and an OOM reached only
 budgets (heap, direct limit, container) still follow V7; control and intervention arms may change a constraint. See
 [`verification-protocol.md`](verification-protocol.md), "Default constraints only".
 
+**Scope rule (owner, 2026-12-07): malicious users are in scope.** A user may be malicious and send malformed or
+abnormal requests on purpose: requests the stock client would not send or that look pointless (the same path named
+100 times in one call, a declared length far above the data, a hand-written file in the user's own directories, a
+hand-crafted protocol frame), through any interface the user's role can reach. Such a request is a valid trigger, not
+"corrupt input"; the case states the role it needs (stage 3-b). Still out of scope: input that only an operator, a
+disk fault or another node's corruption can produce (edit logs, fsimage, sstables, commit logs, configuration files).
+
 Every picked candidate counts as estimated positive after stage 1, so the verdicts give each phase-1
 agent's true-positive rate. JIRA is read in stage 1 for prior art and in stage 3-a to check every true positive (2026-11-23); nothing is posted. The verdicts
 of cases filed before 2026-11-17 were mapped from their protocol status
