@@ -5,6 +5,10 @@
 > [`HANDOFF-Yang.md`](HANDOFF-Yang.md). Common notes go in `HANDOFF.md`; personal handoff
 > instructions go in your own file.
 
+> **Paper planning:** see [`paper/PAPER-PLAN.md`](paper/PAPER-PLAN.md) for the target venues,
+> case-count goals, what is still missing before submission, open decisions, and the
+> evidence-framing decisions.
+
 Research repo for the **misconfiguration** project: Cassandra/Hadoop
 memory-throttling misconfiguration experiments (CloudLab-based).
 
