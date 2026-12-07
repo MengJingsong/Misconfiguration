@@ -6,7 +6,7 @@ complete, and the framing decisions reached so far, so that experiments can be
 designed against a clear target. Dates and counts here are a snapshot — update
 them as the work moves.
 
-**Last updated:** 2026-12-07 · **Owner:** Jingsong Meng (OSU)
+**Last updated:** 2026-12-07 (Hadoop status refreshed) · **Owner:** Jingsong Meng (OSU)
 
 ---
 
@@ -50,7 +50,7 @@ solidly beats three done thinly.
 | System | Status | Target for submission |
 |---|---|---|
 | **Cassandra** | **52 true positives** (Phase 2 stage 2, V1–V7), broad subsystem coverage | Done; this is the anchor. |
-| **Hadoop** | Phase 1 stages 1–2 complete; **OOM experiments not started** | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 5 true positives** (C1, U2, U3, C5, U6), 3 at stage 2 (U4, C7, B8), 2 frozen designs waiting (B9, B10) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 | **HBase** | **Not started** (no repo presence yet) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
@@ -66,7 +66,9 @@ solidly beats three done thinly.
 
 ## 4. What's still missing before the paper is complete
 
-- [ ] **Hadoop OOM experiments** (Phase 2) — none yet.
+- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 5 true positives (as of 2026-12-07), 3 running, 2 designed;
+      mechanism gaps: **no bypass and no combo true positive yet** (B8/B9/B10 are bypass; no combo designed); stage
+      3-a/3-b done for C1 and U2 only.
 - [ ] **HBase** — entire pipeline from scratch (Phase 1 + Phase 2); biggest risk.
 - [ ] **Portability-cost data** — captured during the Hadoop/HBase runs, not after.
 - [ ] **CodeQL-preprocessing ablation** — show accuracy/cost with vs. without the
@@ -143,3 +145,19 @@ From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
 - **Client-trigger check (stage 3-b):** 36/53 client-triggerable alone — 4
   pre-auth, 6 login-no-grants, 19 data-role, 7 DDL-role; 16 given an outside
   condition; 1 not client-triggerable.
+
+## 7b. Snapshot of current results (Hadoop, as of 2026-12-07)
+
+From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
+
+- **5 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
+  - **C1** (convergence) — NameNode IPC reader buffers × stalled connections: NameNode exits (k = 15 at 2 GiB, ≈ 206–209 at the default 30 GiB heap); unauthenticated client.
+  - **U2** (unprotected accumulation) — per-handler audit `StringBuilder` after denied `concat`s: caught handler OOM, heap pinned for the NameNode's life; any user name.
+  - **U3** (unprotected accumulation) — crafted AM token blob claiming a 2³¹−1-byte identifier: ResourceManager halts on the first submission at every heap.
+  - **C5** (convergence) — DataNode `PacketReceiver` buffer per trickling write: caught xceiver OOM, DataNode up with buffers pinned.
+  - **U6** (unprotected accumulation) — NameNode `responseQueue` × a client that never reads: OOM at ≈ 2,068 queued calls (2 GiB) … ≈ 31,320 (default heap); RPC service dead afterwards, NameNode exit in 2 of 4 2-GiB runs.
+- **At stage 2 (running 2026-12-07):** U4 (`setAcl` names interned forever), C7 (user xattrs outside counts and quotas), B8 (shuffle `IndexCache` variant map-ID keys, bypass).
+- **Frozen designs waiting:** B9 (concat-built file bypasses the per-file block limit), B10 (shuffle index loaded before the cap check + `int` counter wrap).
+- **Mechanism coverage so far:** convergence 2, unprotected accumulation 3, **bypass 0, combo 0**.
+- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6 not yet.
+
