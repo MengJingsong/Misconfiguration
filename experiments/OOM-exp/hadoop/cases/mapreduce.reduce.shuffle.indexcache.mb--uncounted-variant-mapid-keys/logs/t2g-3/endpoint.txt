@@ -1,0 +1,70 @@
+victim NM=exited
+nm.exit: exit=255 1796615073578
+--- first OutOfMemoryError in NM log (with 30 lines)
+205-2026-12-07 03:44:30,352 INFO http.requests.nodemanager: 198.22.255.102 - - [07/Dec/2026:03:44:29 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+206-2026-12-07 03:44:30,352 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[Container Monitor,5,main] threw an Error.  Shutting down now...
+207:java.lang.OutOfMemoryError: GC overhead limit exceeded
+208-2026-12-07 03:44:31,361 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error. Channel id: a71bb3e1
+209-org.apache.hadoop.thirdparty.com.google.common.util.concurrent.ExecutionError: java.lang.OutOfMemoryError: GC overhead limit exceeded
+210-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$Segment.get(LocalCache.java:2083)
+211-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache.get(LocalCache.java:4011)
+212-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache.getOrLoad(LocalCache.java:4034)
+213-	at org.apache.hadoop.thirdparty.com.google.common.cache.LocalCache$LocalLoadingCache.get(LocalCache.java:5010)
+214-	at org.apache.hadoop.mapred.ShuffleChannelHandler.getMapOutputInfo(ShuffleChannelHandler.java:345)
+215-	at org.apache.hadoop.mapred.ShuffleChannelHandler.populateHeaders(ShuffleChannelHandler.java:381)
+216-	at org.apache.hadoop.mapred.ShuffleChannelHandler.channelRead0(ShuffleChannelHandler.java:275)
+217-	at org.apache.hadoop.mapred.ShuffleChannelHandler.channelRead0(ShuffleChannelHandler.java:130)
+218-	at io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)
+219-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+220-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+221-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+222-	at io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)
+223-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+224-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+225-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+226-	at io.netty.channel.CombinedChannelDuplexHandler$DelegatingChannelHandlerContext.fireChannelRead(CombinedChannelDuplexHandler.java:436)
+227-	at io.netty.handler.codec.ByteToMessageDecoder.fireChannelRead(ByteToMessageDecoder.java:346)
+228-	at io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:318)
+229-	at io.netty.channel.CombinedChannelDuplexHandler.channelRead(CombinedChannelDuplexHandler.java:251)
+230-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:442)
+231-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+232-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+233-	at io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1357)
+234-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440)
+235-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+236-	at io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:868)
+237-	at io.netty.channel.nio.AbstractNioByteChannel$NioByteUnsafe.read(AbstractNioByteChannel.java:166)
+--- markers
+68:2026-12-07 03:41:38,616 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+207:java.lang.OutOfMemoryError: GC overhead limit exceeded
+208:2026-12-07 03:44:31,361 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error. Channel id: a71bb3e1
+209:org.apache.hadoop.thirdparty.com.google.common.util.concurrent.ExecutionError: java.lang.OutOfMemoryError: GC overhead limit exceeded
+245:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+278:2026-12-07 03:44:31,361 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error. Channel id: 3849f2ba
+279:java.lang.OutOfMemoryError: GC overhead limit exceeded
+312:2026-12-07 03:44:31,935 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error. Channel id: c5e03dd3
+313:org.apache.hadoop.thirdparty.com.google.common.util.concurrent.ExecutionError: java.lang.OutOfMemoryError: GC overhead limit exceeded
+349:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM count by thread
+--- nm.out (non-ulimit lines)
+Dec 07, 2026 3:41:39 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 07, 2026 3:41:39 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 07, 2026 3:41:39 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 07, 2026 3:41:39 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 07, 2026 3:41:39 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 3:41:39 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 3:41:40 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B8/runs/t2g-3/java_pid2154883.hprof ...
+Heap dump file created [2165143573 bytes in 6.471 secs]
+Halting due to Out Of Memory Error...
+--- dumps
+-rw------- 1 jason92 misconfiguration 2165143573 Dec  6 20:44 /mydata/jingsong-oom/B8/runs/t2g-3/java_pid2154883.hprof
+--- dmesg oom

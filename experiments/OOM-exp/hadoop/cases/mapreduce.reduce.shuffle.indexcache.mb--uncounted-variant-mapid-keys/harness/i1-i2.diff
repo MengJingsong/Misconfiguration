@@ -1,0 +1,85 @@
+diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+index 70328ea0..41e04a4e 100644
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+@@ -45,6 +45,7 @@ public IndexCache(JobConf conf) {
+     totalMemoryAllowed =
+       conf.getInt(MRJobConfig.SHUFFLE_INDEX_CACHE, 10) * 1024 * 1024;
+     LOG.info("IndexCache created with max memory = " + totalMemoryAllowed);
++    LOG.info("IndexCache (B8-I1) created: charging 24 P + 2 x mapId.length() + 288 B per entry");
+   }
+ 
+   /**
+@@ -129,7 +130,7 @@ private IndexInformation readIndexFileToCache(Path indexFileName,
+     } 
+     queue.add(mapId);
+     
+-    if (totalMemoryUsed.addAndGet(newInd.getSize()) > totalMemoryAllowed) {
++    if (totalMemoryUsed.addAndGet(b8Charge(mapId, newInd)) > totalMemoryAllowed) {
+       freeIndexInformation();
+     }
+     return newInd;
+@@ -150,7 +151,7 @@ public void removeMap(String mapId) {
+     }
+     info = cache.remove(mapId);
+     if (info != null) {
+-      totalMemoryUsed.addAndGet(-info.getSize());
++      totalMemoryUsed.addAndGet(-b8Charge(mapId, info));
+       if (!queue.remove(mapId)) {
+         LOG.warn("Map ID" + mapId + " not found in queue!!");
+       }
+@@ -180,11 +181,17 @@ private synchronized void freeIndexInformation() {
+       String s = queue.remove();
+       IndexInformation info = cache.remove(s);
+       if (info != null) {
+-        totalMemoryUsed.addAndGet(-info.getSize());
++        totalMemoryUsed.addAndGet(-b8Charge(s, info));
+       }
+     }
+   }
+ 
++  // B8-I1 (diagnostic): charge the whole entry -- key char[] (2 B/char) + String/CHM/LBQ/IndexInformation/
++  // SpillRecord/buffer objects (288 B) -- not only the 24-B index records.
++  private static int b8Charge(String mapId, IndexInformation info) {
++    return info.getSize() + 2 * mapId.length() + 288;
++  }
++
+   private static class IndexInformation {
+     SpillRecord mapSpillRecord;
+ 
+diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java
+index d0d0e74c..d9257cad 100644
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java
+@@ -130,6 +130,10 @@
+ public class ShuffleChannelHandler extends SimpleChannelInboundHandler<FullHttpRequest> {
+   private final ShuffleChannelHandlerContext handlerCtx;
+ 
++  static {
++    LOG.info("ShuffleChannelHandler (B8-I2) loaded: map IDs validated");
++  }
++
+   ShuffleChannelHandler(ShuffleChannelHandlerContext ctx) {
+     handlerCtx = ctx;
+   }
+@@ -248,6 +252,20 @@ public void channelRead0(ChannelHandlerContext ctx, FullHttpRequest request) {
+       sendError(ctx, "Bad job parameter", BAD_REQUEST);
+       return;
+     }
++    // B8-I2 (diagnostic): every map ID must be a well-formed attempt ID of this job
++    for (String m : mapIds) {
++      boolean valid;
++      try {
++        org.apache.hadoop.mapreduce.TaskAttemptID a = org.apache.hadoop.mapreduce.TaskAttemptID.forName(m);
++        valid = a != null && a.toString().equals(m) && a.getJobID().toString().equals(jobId);
++      } catch (IllegalArgumentException e) {
++        valid = false;
++      }
++      if (!valid) {
++        sendError(ctx, "B8-I2: invalid map id", BAD_REQUEST);
++        return;
++      }
++    }
+     final String reqUri = request.uri();
+     if (null == reqUri) {
+       // TODO? add upstream?

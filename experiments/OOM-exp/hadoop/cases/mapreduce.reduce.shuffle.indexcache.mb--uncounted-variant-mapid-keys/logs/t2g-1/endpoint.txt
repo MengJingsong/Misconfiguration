@@ -1,0 +1,50 @@
+victim NM=exited
+nm.exit: exit=255 1796614181266
+--- first OutOfMemoryError in NM log (with 30 lines)
+202-2026-12-07 03:29:31,687 INFO http.requests.nodemanager: 198.22.255.102 - - [07/Dec/2026:03:29:30 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+203-2026-12-07 03:29:38,408 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[Container Monitor,5,main] threw an Error.  Shutting down now...
+204:java.lang.OutOfMemoryError: GC overhead limit exceeded
+205-	at java.util.stream.StreamSupport.stream(StreamSupport.java:69)
+206-	at java.util.Collection.stream(Collection.java:581)
+207-	at org.apache.commons.io.filefilter.AndFileFilter.accept(AndFileFilter.java:118)
+208-	at java.io.File.listFiles(File.java:1330)
+209-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.getProcessList(ProcfsBasedProcessTree.java:490)
+210-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.updateProcessTree(ProcfsBasedProcessTree.java:198)
+211-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl$MonitoringThread.run(ContainersMonitorImpl.java:539)
+212-2026-12-07 03:29:39,228 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 5089ms
+213-No GCs detected
+214-2026-12-07 03:29:40,782 INFO http.requests.nodemanager: 198.22.255.102 - - [07/Dec/2026:03:29:37 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+215-2026-12-07 03:29:40,782 INFO org.apache.hadoop.util.ExitUtil: Halt with status -1: HaltException
+216--1: HaltException
+217-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:400)
+218-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:390)
+219-	at org.apache.hadoop.yarn.YarnUncaughtExceptionHandler.uncaughtException(YarnUncaughtExceptionHandler.java:69)
+220-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1057)
+221-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1052)
+222-	at java.lang.Thread.dispatchUncaughtException(Thread.java:1964)
+--- markers
+68:2026-12-07 03:26:49,867 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+204:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM count by thread
+--- nm.out (non-ulimit lines)
+Dec 07, 2026 3:26:50 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 07, 2026 3:26:50 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 07, 2026 3:26:50 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 07, 2026 3:26:50 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 07, 2026 3:26:51 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 3:26:51 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 3:26:51 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B8/runs/t2g-1/java_pid2145120.hprof ...
+Heap dump file created [2166556448 bytes in 5.587 secs]
+Halting due to Out Of Memory Error...
+--- dumps
+-rw------- 1 jason92 misconfiguration 2166556448 Dec  6 20:29 /mydata/jingsong-oom/B8/runs/t2g-1/java_pid2145120.hprof
+--- dmesg oom

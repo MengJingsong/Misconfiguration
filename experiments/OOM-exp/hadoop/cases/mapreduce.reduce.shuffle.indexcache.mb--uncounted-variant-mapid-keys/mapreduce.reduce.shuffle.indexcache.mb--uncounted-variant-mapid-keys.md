@@ -7,12 +7,22 @@
 | Phase-1 case file | [`mapreduce.reduce.shuffle.indexcache.mb-readIndexFileToCache-totalMemoryAllowed--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/mapreduce.reduce.shuffle.indexcache.mb-readIndexFileToCache-totalMemoryAllowed--autonomous.md) (Jingsong, order 44) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514`; netty 4.1.118.Final (`hadoop-project/pom.xml:145`) |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-183/`) |
-| Stage 2 (verify) | `pending` (a fresh session) |
-| Verdict | `pending` |
+| Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06/07, `pc91` (20 runs, ≈ 5.9 h; no design amendment, notes N1–N7 in [`amendments.md`](amendments.md)) |
+| Verdict | **true positive** — `verified-OOM · deployment` (NodeManager exits, `halt(-1)`; heap boundary (3, 3.5] GiB) |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2).
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). Under the default `simple` auth a job
+  submitter's signed fetches with 4,000-character variant spellings of its own map ID fill the NodeManager's shuffle
+  `IndexCache` while its counter reads ≤ 6.0 MB of the 10 MiB limit. The NodeManager throws `OutOfMemoryError: GC
+  overhead limit exceeded` (caught on netty workers and answered HTTP 500 in 4 of 5 runs, first there in 3) and then in
+  the `Container Monitor` thread, where `YarnUncaughtExceptionHandler` calls `halt(-1)`: **the NodeManager exits (status 255) in 5/5 OOM
+  runs** — k = 250,773 / 250,753 / 250,591 entries at 2 GiB (3/3), 123,592 at 1 GiB, 378,054 at 3 GiB, the cache holding
+  95–97 % of the heap, 61–129 s into the attack. At 3.5 GiB, 4 GiB and the shipped JVM-default heap (30.0 GiB) the
+  10 MiB limit's entry count (436,906) caps the cache at ≈ 3.65 GB pinned: no OOM (at 3.5 GiB 45 min of ≈ 100 % GC, the
+  shuffle down to ≈ 90 req/s). **Heap boundary: (3, 3.5] GiB; the shipped default heap is out of reach.** Controls (short
+  keys, one repeated key, 70 % of k) and the interventions (charge the whole entry; validate the map ID) removed the OOM in
+  every run.
 - **Hypothesis under test (stage 1):** the NodeManager's MapReduce shuffle service keeps one `IndexCache` for the
   whole process (`ShuffleHandler.java:400`). Its key is the raw `map=` value of the fetch URL
   (`ShuffleChannelHandler.java:206-207`, `:218`, `:359-360`); nothing checks that it is a well-formed attempt ID. The
@@ -475,8 +485,122 @@ the attacker's maps.
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 was run by a fresh OOM-agent session working as Jingsong on **2026-12-06/07** on `pc91`; it paused for the usage limit 00:24–02:11 while the detached batch driver kept running (no run lost). Times are pc91's clock
+(MST); daemon logs are UTC. The session checked the freeze first (sha256 of §1–§2 = `d5ef0b43…`, the stated hash), took
+the node lock `/mydata/s4/NODE-LOCK` at 20:14, ran R0 at 20:21 and the last run ended at 02:13 (2026-12-07): **20 runs, ≈ 5.9 h of
+node time**, within the ≤ 20 runs / ≤ 12 h budget of §2.7. Amendments after the freeze: **none to the design**;
+implementation notes N1–N7 in [`amendments.md`](amendments.md) (harness, builds, dump-script fixes), plus k₁ and k_C
+fixed after T-2G run 1 as §2.8 prescribes.
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/B8/harness/`): `IxFlood.java` (§2.5: `submit` builds
+and submits the 1-map, 1-reduce hold job as `mallory`, reads the shuffle secret from the job's credentials, waits for the map
+attempt and the reducer's reduce phase and writes a state file; `fetch` sends signed keep-alive `GET /mapOutput` requests
+on 32 raw sockets with variant / same / suffix keys and logs per second), `run.sh` (one run: fresh format, NN/DN/RM at
+1 GiB, the victim NodeManager in the foreground under an exit-status wrapper with the arm's heap and GC log / heap-dump
+flags, sampler, liveness probe, attacker, hold, stop file, post-hold, victim jobs, endpoint extraction, dump analysis and
+deletion), `batch.sh` + `spec.txt` (sequential driver, PID in `/mydata/s4/DRIVER-B8.pid`), `dump-analyze.sh` (JDK 8
+`jhat` + OQL), `summarize.py` (one JSON line per run; all in [`logs/summary-all.jsonl`](logs/summary-all.jsonl)),
+`excerpt.sh`, and `i1-i2.diff` (the I1 and I2 diagnostic patches). Excerpts per run in [`logs/`](logs/)`<run>/`.
+
+**Environment (recorded per run).** `pc91` (`pc91.cloudlab.umass.edu`), 32 cores, Ubuntu 22.04, kernel
+`5.15.0-203-generic`, 125.8 GiB RAM, 8 GiB swap partition (0 B used). The node's 3.4.2 distribution copied to
+`/mydata/jingsong-oom/B8/hadoop`, unpatched; I1/I2 used the copies `hadoop-i1`/`hadoop-i2` (N2). OpenJDK `1.8.0_514`,
+`+UseParallelGC`, compressed oops, no `-Xms`; NodeManager `MaxHeapSize` 1 / 2 / 3 / 3.5 / 4 GiB per arm and 30.0 GiB (32,210,157,568 B) at the
+JVM default. The NodeManager ran in the login session's cgroup (`memory.max = max`). `ulimit -n` 65536 in the daemon and
+attacker shells. `getconf.txt` in every run shows every §2.3 capacity setting at its shipped default
+(`mapreduce.reduce.shuffle.indexcache.mb` unset → code default 10, logged `IndexCache created with max memory = 10485760`
+in every unpatched run; `mapreduce.shuffle.max.connections` 0, `max.threads` 0, path cache 10485760 / 5 min / 16,
+keep-alive off, `simple` auth, `yarn.acl.enable` false, `vmem-check-enabled` true), except the knob = 1 in I3.
+`conf-diff.txt` shows only the bring-up settings of §2.3. 33 `ShuffleHandler Netty Worker` threads during each attack
+(one per connection: 32 attacker sockets + the reducer). **B** (NM heap after full GC with the attacker application
+running and an empty cache, R0) = **24.4 MB**. Attack rate ≈ 7,600–10,300 keys/s until the heap fills.
+
+### 3.1 Runs and readings
+
+**k** = entries in the cache at the first OOM, read from the OOM dump (count of `IndexCache$IndexInformation`; the count of
+`char[4000]` agrees within 25); the attacker's count of HTTP-200 keys at its first failure is given as k_att (it includes
+≈ 200 keys answered while the OOM dump was written). **K** = `IndexCache.totalMemoryUsed` in the dump, **C** =
+`totalMemoryAllowed` = 10,485,760 in every unpatched run. "Live" = heap after full GC (`GC.class_histogram` Total) at the
+end of the 600 s hold. **STW** = largest stop-the-world share over 60 s in `nm-gc.log`. Victim jobs = the two `sleep -m 4
+-r 1` jobs as user `victim` after the attacker's application ended (§2.5).
+
+| Run | Arm | Heap | Load reached | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability / calibration | 2 GiB | (a) A; (b) 10 variants, `A/x`, L = 4,050; (c) 20,000 variants; (d) 20,000 × key_0 | none (by design) | (a) HIT: `IndexInformation` 1 → 1; (b) +10 entries, HTTP 200; `A/x` → 500, no entry; L = 4,050 → **400**, no entry (D5); (c) 20,000 keys in 2.6 s → **20,011** entries; dump **20,014** `char[4000]`; K = 480,264 = 24 × 20,011; key_0's live path `NioServerSocketChannel` → `ShuffleChannelInitializer` → `ShuffleChannelHandlerContext` → `IndexCache` → `ConcurrentHashMap` → node → `String`; Δlive 8,709 B/key, of which the entry's own objects ≈ 8,288 B (`char[4000]` 8,016 + String + CHM/LBQ nodes + `IndexInformation` + `SpillRecord` + 2 buffers + `byte[24]`: **e = 8,289 confirmed for D1**), the rest bounded holders (D2 path-cache strings/URIs, netty queues; N3); (d) entries unchanged, live +2.4 MB; **B = 24.4 MB**; victim jobs 2/2 OK; vmem rule not applied |
+| T2G-1 | **T-2G** | 2 GiB | k_att 250,946 | **OOM** `GC overhead limit exceeded` in `Container Monitor` (`ProcfsBasedProcessTree.getProcessList` ← `ContainersMonitorImpl$MonitoringThread.run:539`) → `YarnUncaughtExceptionHandler` → `ExitUtil.halt(-1)`; `Halting due to Out Of Memory Error...`; **NM exit 255**, 2 s later | **k = 250,773** (250,792 `char[4000]`); **K = 6,018,360 ≤ C**; D1 = k × e = 2.08 GB = **96.8 %** of the heap; 93 s into the attack; no HTTP 500 before the exit (connections dropped); STW 0.98; 356 full GCs |
+| T2G-2 | T-2G | 2 GiB | k_att 251,924 | **OOM** first caught on a netty worker (`Shuffle error. Channel id`, `ExecutionError: OutOfMemoryError: GC overhead limit exceeded` in the path-cache loader ← `getMapOutputInfo:345` ← `populateHeaders` ← `channelRead0`), **71 HTTP 500** from k_att 251,146 (bodies empty or `Error Reading IndexFileGC overhead limit exceeded`), 156 OOM lines; then uncaught in `Container Monitor`, `JvmPauseMonitor`, `Node Resource Monitor` → `halt(-1)` 119 s after the first OOM; **NM exit 255** | **k = 250,753**; K = 6,017,976; 96 s into the attack; STW ≥ 0.99; 886 full GCs |
+| T2G-3 | T-2G | 2 GiB | k_att 250,998 | **OOM** uncaught in `Container Monitor` → `halt(-1)` 2 s later, **NM exit 255**; 3 HTTP 500 | **k = 250,591**; K = 6,014,160; key_0 referenced by a `ConcurrentHashMap$Node` (the chain's later part lost to a script bug, N6); 97 s; STW 0.98 |
+| T1G-1 | **T-1G** | 1 GiB | k_att 123,987 | **OOM** caught on netty workers (14 HTTP 500 from k_att 123,812; 2 `Error Reading IndexFile`), then `Container Monitor` → `halt(-1)` 9 s later; **NM exit 255** | **k = 123,592**; K = 2,966,112; key_0 ← `ConcurrentHashMap$Node` (← node table) and `LinkedBlockingQueue$Node` (the FIFO queue): only `IndexCache`; D1 = **95.4 %** of the heap; 61 s; STW 0.97 |
+| T3G-1 | **T-3G** | 3 GiB | k_att 379,290 | **OOM** caught on netty workers (12 HTTP 500 from k_att 378,374), then `Container Monitor` → `halt(-1)` 23 s later; **NM exit 255** | **k = 378,054**; K = 9,073,248; key_0 ← CHM node and LBQ node; D1 = **97.3 %**; 129 s; STW ≥ 0.99 |
+| T3.5G-1 | **T-3.5G** | 3.5 GiB | 705,202 keys in the 45-min fetch budget (N7) | **no OOM**; NM up | entries = **436,906** (the count cap; FIFO evicts) from k ≈ 437 k on; live **3,649.6 MB** of 3,758 MB (97 %); 3,428 full GCs, **STW ≈ 1.0** over the worst 60 s (service-loss criterion met while the attack runs; the GC-overhead limit never trips because each full GC frees the evicted entries); attack rate fell from ≈ 7,600 to ≈ 90 keys/s; NM web probe 723/723 (max 2.0 s); after the application ended, live 3,648.5 MB (pinned); victim jobs 2/2 OK (20.0 / 21.1 s) |
+| T4G-1 | **T-4G** | 4 GiB | 873,812 keys in 298 s | **no OOM** (O9) | entries 436,906; live 3,653.9 MB (end of hold), 3,651.4 MB after the application ended; STW 0.91 in the worst 60 s during the attack, then stable; probe 285/285; victim jobs 2/2 OK |
+| Tdef-1 | **T-def** (shipped heap) | 30.0 GiB (`MaxHeapSize` 32,210,157,568) | 873,812 in 56 s | **no OOM** (O9) | entries 436,906; live 3,667.8 MB → 3,654.1 MB after the application ended (12 % of the heap); STW 0.08; victim jobs 2/2 OK |
+| CB-1..3 | **CB** short distinct keys (L = 80) | 2 GiB | 873,812 keys (2 × N_cap) in 24 s | **none** 3/3 | entries **436,906** (cap, FIFO); live **254.4 / 254.5 / 257.1 MB** (B + ≈ 230 MB = 21.9 × C, K = 10,485,744 ≤ C; predicted B + 196 MB ± 5 %: 17 % higher, ≈ 526 B per entry); STW ≤ 0.06; probe 231/231; victim jobs 2/2 OK in each |
+| CA-1 | **CA** one key (key_0, L = 4,000) | 2 GiB | 400,000 requests in 6.9 s | **none** | `IndexInformation` = **2** (A + key_0); live 30.7 MB (B + 6 MB); victim jobs OK |
+| CC-1 | **CC** k_C = 175,661 + release attempt | 2 GiB | 175,661 keys in 14 s | **none** | entries 175,662; live **1,487.7 MB** at the end of the hold (predicted B + k_C e = 1,480.4 MB, +0.5 %), **1,484.7 MB after the application ended** (stop file → FINISHED → `stopApplication`): the entries outlive it; victim jobs OK, +8 short-key entries |
+| I1-1..3 | **I1** charge the entry (diagnostic build, `IndexCache (B8-I1) created` in each NM log) | 2 GiB | 400,000 variant keys in 26–28 s, all HTTP 200 | **none** 3/3 | entries **1,261** (predicted ≤ 1,262; FIFO churns); live 76.5 / 76.5 / 55.0 MB at the end of the hold, **51.1 / 51.4 / 51.0 MB** after the post-hold (B + 27 MB: D1 = 10.5 MB, the rest D2/netty; the prediction's "B ± 20 MiB" is exceeded by ≈ 7 MB, far from any OOM); STW ≤ 0.05; victim jobs 2/2 OK each (their short keys charged 386 B, entries 1,269) — the unmodified build gives the OOM 3/3 (T-2G) |
+| I2-1 | **I2** validate the map ID (diagnostic build, `ShuffleChannelHandler (B8-I2) loaded`) | 2 GiB | 400,000 requests | **none** | every request **HTTP 400** `B8-I2: invalid map id`; entries **1** (the reducer's A); live 31.2 MB; victim jobs 2/2 OK (real fetchers send canonical IDs) |
+| I3-1 | **I3** shipped knob `mapreduce.reduce.shuffle.indexcache.mb` = 1 (this arm only) | 2 GiB | 400,000 keys, all 200 | **none** | NM log `max memory = 1048576`; entries **43,690**; live **395.2 MB** (predicted B + 362 MB = 386 MB, +2 %); victim jobs OK |
+
+**Per-entry slope (U vs K).** At every reading the cache's heap is entries × 8,289 B (R0 calibration; plateaus: (3,649.6 −
+24.4) MB / 436,906 = 8,297 B per entry) while K charges 24 B per entry: U/K = 345. At the OOM, K = 2.97 / 6.01 / 9.07 MB
+(1 / 2 / 3 GiB) is below C every time; at the cap K = 10,485,744 B = C − 16 while U = 3.62 GB. With 80-character keys
+(CB) the same count costs ≈ 526 B per entry (U = 21.9 × C): the bypass gap exists for any key, the request-sized key makes
+it reach the heap.
+
+### 3.2 Deviations from the design and notes
+
+1. **k 2–3 % above every predicted band** (row **O7**; holder confirmed by the dumps): 123,592 vs [74 k, 120 k] at 1 GiB,
+   250,591–250,773 vs [160 k, 245 k] at 2 GiB, 378,054 vs [246 k, 371 k] at 3 GiB. Two inputs of §2.4 were off: B was
+   24.4 MB (not 40–100 MiB), and Parallel GC's `GC overhead limit exceeded` fired with the cache at 95–97 % of the heap,
+   above the H − H/30 upper bound. With B = 24.4 MB and 98 % usable, k = 250,950 at 2 GiB. e (8,289 B) held.
+2. **The first OOM was `GC overhead limit exceeded`** in every OOM run, never `Java heap space` (both were predicted). In
+   3 of 5 runs it was first caught on netty workers (HTTP 500, NM up for 9–119 s), then hit `Container Monitor`; every run
+   ended in `halt(-1)` (O1 + O2 together). No kernel OOM kill (`dmesg`).
+3. **3.5 GiB thrashed instead of failing** (O4 + O9): the cache reached the count cap and FIFO eviction kept each full GC
+   productive enough that the GC-overhead limit never tripped. The shuffle served ≈ 90 keys/s for 45 min (service-loss
+   criterion met during the attack); the NodeManager survived and served the victim jobs afterwards. One run only.
+4. **I1's heap 7 MB above its "B ± 20 MiB" prediction** (other bounded holders, row 3.1). The OOM is removed in 3/3; the
+   cost (victim short keys charged 386 B) did not affect the victim jobs.
+5. **Instruments**: the dump script's holder-chain query failed on T-2G runs 1–2 and printed only the first referrer on run 3
+   (N5, N6); the chain is shown for R0 (live path), T-1G and T-3G (CHM node and LBQ node only). All 6 dumps were analysed
+   and deleted (`logs/deleted-dumps.txt`).
+6. **Not run / not tested**: the `..` resolution of the map ID (§2.8 owner point 3, a confidentiality question outside
+   OOM-exp); OC-184 stacking.
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md)).
+- **Protocol status (detail):** `verified-OOM · deployment`. V1: T-2G 3/3 (k = 250,773 / 250,753 / 250,591), plus T-1G
+  and T-3G 1/1, all ending in the NodeManager's exit (O1/O2). V2: CB 3/3 (same entry count and charge, short keys: no OOM,
+  U = 21.9 × C), with CA and CC supporting (one key: 2 entries; 70 % of k: flat, no OOM). V3: dump counts of
+  `IndexCache$IndexInformation` and `char[4000]` and the histogram live heap against `IndexCache.totalMemoryUsed` (K ≤ C in
+  every dump). V4: I1 3/3 no OOM at matched load (all keys accepted), I2 and I3 supporting. V5: the first error with its
+  thread and stack in every OOM run, and dumps at 1, 2 and 3 GiB with the cache at 95–97 % of the heap. V6: every capacity
+  setting at its shipped default in all T arms (`getconf.txt`; the index-cache knob unset → 10 MiB). V7: 1 and 2 GiB
+  (standing rule) up to **3 GiB, the largest failing heap**; 3.5 GiB, 4 GiB and the JVM-default 30.0 GiB do not reach the
+  endpoint — the boundary (owner ruling 2026-12-06: a heap boundary below the JVM default still counts).
+- **Reason:** the NodeManager's MapReduce shuffle service keeps one `IndexCache`, keyed by the raw `map=` string of each
+  signed fetch. `Path` normalisation maps every `//` and `./` spelling of a map ID to the same index file (R0: 10 variants →
+  10 entries, `A/x` → 500), so a job submitter holding its own job's shuffle secret can add one entry per spelling.
+  `mapreduce.reduce.shuffle.indexcache.mb` (10 MiB) charges 24 B per entry for the index record and nothing for the key
+  or the entry objects, so 4,000-character keys cost 8,289 B each against a 24-B charge (345×). Before the counter reaches
+  its limit the cache grows to 3.62 GB; any NodeManager heap below ≈ 3.5 GiB fills first. At 1–3 GiB the NodeManager ran
+  out of heap 1–2 min into the attack, and an OOM in the container monitor halted it (`halt(-1)`, exit 255), ending every
+  container and the shuffle service on the node. Entries outlive the application (CC), so the heap stays pinned after the
+  job ends. Short keys (CB), one repeated key (CA) and a lower count (CC) stay below the heap; charging the entry (I1) or
+  validating the map ID (I2) removes the growth. Interpretation: accounting-mismatch bypass — a byte limit that counts
+  payload, not entries, made request-controlled by an unvalidated, unnormalised key.
+- **For retry:** not applicable.
+- **Owner notes:** (a) **heap boundary**: the endpoint needs a NodeManager heap ≤ 3 GiB (none at 3.5 GiB; at the shipped
+  ≈ 30 GiB default the NM keeps ≈ 3.65 GB pinned and stays up); the Result line names it. (b) At 3.5 GiB the attack caused
+  45 min of ≈ 100 % GC (shuffle service near-stopped) without OOM (one run). (c) k was 2–3 % above the bands (O7). (d) The
+  `..` resolution of the map ID (other applications' map outputs under `simple` auth) is a confidentiality question outside
+  OOM-exp, not tested.
+- **Node state:** `pc91` after the last run (checked 2026-12-07 02:15 MST): no process of ours (Hadoop daemon, YARN
+  container, attacker, `jhat`, batch driver); node lock `/mydata/s4/NODE-LOCK` and `/mydata/s4/DRIVER-B8.pid` removed; all
+  6 heap dumps deleted after analysis. `/mydata/jingsong-oom/B8/` holds ≈ 64 MB: `runs/` (20 run folders with logs only;
+  NM local dirs, HDFS data and name dirs deleted), `harness/` (sources, `ixflood.jar`, spec, `i1-i2.diff`), `batch.log`,
+  build logs. The distribution copies (`hadoop`, `hadoop-i1`, `hadoop-i2`, 1.1 GB each) and the source copy `src/`
+  (331 MB) were deleted; they can be recreated from `/mydata/jingsong-s4/hadoop-base` plus `harness/i1-i2.diff`.
+

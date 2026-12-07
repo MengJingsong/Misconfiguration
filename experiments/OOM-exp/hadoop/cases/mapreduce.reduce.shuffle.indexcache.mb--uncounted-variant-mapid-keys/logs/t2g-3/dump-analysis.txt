@@ -1,0 +1,23 @@
+dump java_pid2154883.hprof size 2165143573 sha256 da9fd54537b026a6
+--- histogram: 10381 classes, 2586169 objects, 2100276463 bytes in dump
+  [C                                                                         300150   2014563766
+  [B                                                                         253431     16256700
+  java.nio.ByteBufferAsLongBufferB                                           250590     12278910
+  java.nio.HeapByteBuffer                                                    250771      9780069
+  java.util.concurrent.ConcurrentHashMap$Node                                288374      8074472
+  [Ljava.lang.Object;                                                         11593      7648800
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                                177      4974328
+  [Ljava.util.concurrent.ForkJoinTask;                                           63      4129776
+  java.util.concurrent.LinkedBlockingQueue$Node                              250604      4009664
+  org.apache.hadoop.mapred.SpillRecord                                       250591      4009456
+  java.lang.String                                                           297190      3566280
+  org.apache.hadoop.mapred.IndexCache$IndexInformation                       250591      2004728
+--- OQL count char[] length == 4000:
+select count(heap.objects('[C', false, 'it.length == 4000')) 250613.0
+--- OQL count IndexCache$IndexInformation / SpillRecord:
+select count(heap.objects('org.apache.hadoop.mapred.IndexCache$IndexInformation', false)) 250591.0
+select count(heap.objects('org.apache.hadoop.mapred.SpillRecord', false)) 250591.0
+--- OQL IndexCache [totalMemoryUsed (K), totalMemoryAllowed (C), cache.baseCount, queue.count]:
+select [x.totalMemoryUsed.value, x.totalMemoryAllowed, x.cache.baseCount, x.queue.count.value] from org.apache.hadoop.mapred.IndexCache x [ 6014160, 10485760, 559, 250590 ]
+--- OQL referrers of key_0 (L = 4000) and their referrers (live paths fail on large dumps, amendments N5):
+select map(referrers(s), function(r) { return classof(r).name + ' <- ' + toArray(map(referrers(r), 'classof(it).name')).join(','); }) from java.lang.String s where s.value != null && s.value.length == 4000 && s.toString().substring(38, 78) == '////////////////////////////////////////' [ java.util.concurrent.ConcurrentHashMap$Node
