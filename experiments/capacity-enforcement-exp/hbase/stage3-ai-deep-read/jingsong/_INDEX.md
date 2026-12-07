@@ -31,6 +31,16 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | [`FSReplicationPeerStorage.MAX_FILE_SIZE` (`RotateFile.read`, `RotateFile.java:76`)](cases/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize--autonomous.md) | A | 18 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`FSReplicationPeerStorage.MAX_FILE_SIZE` (`RotateFile.write`, `RotateFile.java:163`)](cases/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2--autonomous.md) | A | 19 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.server.allocator.max.buffer.count` (capacity-set `ByteBuffAllocator.java:211`; check `ByteBuffAllocator.getBuffer`, `:386`)](cases/hbase.server.allocator.max.buffer.count-getBuffer-this.maxBufCount--autonomous.md) | A | 20 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.io.compress.dictionary.max.size` (`DictionaryCache.loadFromResource`, `DictionaryCache.java:118`)](cases/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize--autonomous.md) | A | 21 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.io.compress.dictionary.max.size` (`DictionaryCache.loadFromHadoopFs`, `DictionaryCache.java:144`)](cases/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize--autonomous.md) | A | 22 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.master.procedure.threads` (enforcement `WALProcedureStore.releaseSlot` → `slotsCache.offer`, `WALProcedureStore.java:701`)](cases/hbase.master.procedure.threads-releaseSlot-slotsCache--autonomous.md) | A | 23 | A | negative | waiting (no HBase stage-4 environment) | — |
+| [`hbase.lru.max.block.size` (capacity-set `LruAdaptiveBlockCache.java:380`; check `cacheBlock`, `:505`)](cases/hbase.lru.max.block.size-cacheBlock-maxBlockSize--autonomous.md) | A | 24 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hfile.block.cache.size` (`LruAdaptiveBlockCache.setMaxSize`, `LruAdaptiveBlockCache.java:443`)](cases/hfile.block.cache.size-setMaxSize-acceptableSize--autonomous.md) | A | 25 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.lru.max.block.size` (`LruAdaptiveBlockCache.cacheBlock`, `LruAdaptiveBlockCache.java:505`)](cases/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2--autonomous.md) | A | 26 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.lru.blockcache.hard.capacity.limit.factor` (`LruAdaptiveBlockCache.cacheBlock`, `LruAdaptiveBlockCache.java:524`)](cases/hbase.lru.blockcache.hard.capacity.limit.factor-cacheBlock-hardLimitSize--autonomous.md) | A | 27 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hfile.block.cache.size` (`LruAdaptiveBlockCache.cacheBlock`, `LruAdaptiveBlockCache.java:550`)](cases/hfile.block.cache.size-cacheBlock-currentAcceptableSize--autonomous.md) | A | 28 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.lru.max.block.size` (capacity-set `LruBlockCache.java:300`; check `LruBlockCache.cacheBlock`, `:396`)](cases/hbase.lru.max.block.size-cacheBlock-maxBlockSize-3--autonomous.md) | A | 29 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hfile.block.cache.size` (`LruBlockCache.setMaxSize`, `LruBlockCache.java:352`)](cases/hfile.block.cache.size-setMaxSize-acceptableSize-2--autonomous.md) | A | 30 | A | positive | waiting (no HBase stage-4 environment) | — |
 
 ## 2. Autonomous files — sha256 at filing
 
@@ -56,3 +66,13 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | `FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize--autonomous.md` | `da51ce0cc35b2c53a2d6659aa2005cd76ebfaf8b6d6631b2c5ba3c0d9f77269f` | 2026-12-07 |
 | `FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2--autonomous.md` | `46344d9be306404b17de9a5eb723f8a768f4ef96ec1bb4a3b3cd160b82641e42` | 2026-12-07 |
 | `hbase.server.allocator.max.buffer.count-getBuffer-this.maxBufCount--autonomous.md` | `0abd9f4b522ad8b7fce99f9cf508fe3a8aeff6c75ea42ba2c98bd27e2f749e6a` | 2026-12-07 |
+| `hbase.io.compress.dictionary.max.size-loadFromResource-maxSize--autonomous.md` | `759e7742b38e82c8b97dae56a249c424e0b5524e01cfcd75c8bc1e9546e1ad62` | 2026-12-07 |
+| `hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize--autonomous.md` | `9a3e0a599a684d493daf1ee60d08fdff52efecff8b7c6864c73845c1c62a4df4` | 2026-12-07 |
+| `hbase.master.procedure.threads-releaseSlot-slotsCache--autonomous.md` | `ea93074d16b4e5e6a704d60affe5fc095574d1ef73fa5e40f8eaa21c1da78268` | 2026-12-07 |
+| `hbase.lru.max.block.size-cacheBlock-maxBlockSize--autonomous.md` | `8cd8f4beb0f231cd45329f07fbe886af727f8ca15416e7585ea25e47532c984e` | 2026-12-07 |
+| `hfile.block.cache.size-setMaxSize-acceptableSize--autonomous.md` | `9be9f8a2bd995f52cba59c63276ed05dfaef296f6f7cd10f197eaf66379486e7` | 2026-12-07 |
+| `hbase.lru.max.block.size-cacheBlock-maxBlockSize-2--autonomous.md` | `d4bbdcb28f8078476bfccb18423eb648269f0ee13a66fe9bdb86d1cd517a7f16` | 2026-12-07 |
+| `hbase.lru.blockcache.hard.capacity.limit.factor-cacheBlock-hardLimitSize--autonomous.md` | `5d3b6a591dcc58c6553bbc7b028c57d833203d394bc9d7ffa22886e53df291cd` | 2026-12-07 |
+| `hfile.block.cache.size-cacheBlock-currentAcceptableSize--autonomous.md` | `c9706e5e55f4d8c1c71753a89cae6029b1617d4d078bc23ecac51d5483c0c62c` | 2026-12-07 |
+| `hbase.lru.max.block.size-cacheBlock-maxBlockSize-3--autonomous.md` | `4fe166075ef1a8aba582218b63772a56fcf4a65df245c9e0c4332c9e55cc7ed5` | 2026-12-07 |
+| `hfile.block.cache.size-setMaxSize-acceptableSize-2--autonomous.md` | `d9228684e595c8318020906b08cf078c4d94f0b8ba1653383fc4c2c4843d4854` | 2026-12-07 |
