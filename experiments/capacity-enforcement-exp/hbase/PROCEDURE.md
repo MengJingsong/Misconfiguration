@@ -25,8 +25,9 @@ system-specific parts rewritten for HBase 2.6.7).
    Output `cases/<stem>--autonomous.md`; stem `<constraint>-<method>-<operand>`, `-2` if taken. Add the `_INDEX.md`
    row and its sha256 (§2), fill `case_file` and `estimate` in the queue.
 4. Stage 3 never changes `bands.csv` (stage 2's record).
-5. **Stage 4** needs an HBase stage-4 environment (`stage4-runtime-verification/jingsong/environment.md`), which does not
-   exist yet: stop after stage 3 and say stage 4 is waiting. **Stage 5** (OOM clue find) follows stage 4 as for Hadoop,
+5. **Stage 4** needs an HBase stage-4 environment: it now exists,
+   [`stage4-runtime-verification/jingsong/environment.md`](stage4-runtime-verification/jingsong/environment.md) (nodes
+   `pc75`, `pc99`, set up 2026-12-07; run data on `/mydata/jingsong-s4-hbase/`). **Stage 5** (OOM clue find) follows stage 4 as for Hadoop,
    once an HBase candidate list exists.
 6. Report: units processed, case files created, estimates, what is next. Then **commit and push to `main`** (only this
    work's files; `git pull --rebase --autostash origin main` first) and report the commit hash. The same commit refreshes
