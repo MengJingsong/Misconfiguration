@@ -107,6 +107,34 @@ solidly beats three done thinly.
 These came out of review of the verification protocol and the candidate list;
 they keep the paper's claims defensible.
 
+### 6.0 Innovation split — what to lead with (for an ATC-style empirical paper)
+
+For an empirical systems paper, reviewers judge **what new, verified facts about
+real systems you found**, not which tool found them. Budget the novelty
+accordingly, and write the intro in this order:
+
+- **Core contribution (~70%) = the findings + the taxonomy.** The general
+  phenomenon — "documented capacity limits do not actually bound memory under
+  shipped defaults" — plus the run-confirmed OOMs (Cassandra 52, Hadoop growing;
+  24 new and 4 pre-auth-triggerable on Cassandra), **and** the convergence /
+  bypass / unprotected-accumulation / combo **mechanism taxonomy** if it holds
+  across all three systems. This is the headline and the reason to accept.
+- **Supporting contribution (~30%) = the AI pipeline, only when made
+  measurable.** "We used AI agents" is not novel on its own by 2027. The pipeline
+  earns credit through three *measured* claims: (1) **portability** — one agent
+  design carried across three systems, proven with migration-cost numbers
+  (§3); (2) **CodeQL preprocessing + banding** — token/search-space reduction,
+  proven by ablation (§4); (3) **the V1–V7 verification protocol** — the
+  methodological rigor that makes the findings trustworthy.
+- **Do not lead with the pipeline.** Framing the AI workflow as the first
+  selling point risks rejection ("methods contribution too thin for a systems
+  paper, and the empirical findings are buried"). The pipeline is the
+  **enabler and the credibility**, not the headline: it convinces reviewers the
+  cases are real and were obtained at scale; acceptance rests on what the cases
+  reveal.
+
+### 6.1 Evidence and claims
+
 - **Evidence weight sits on Phase 2 stage 2 (V1–V7).** This is the one bar all
   52 Cassandra true positives actually cleared, and it is strong (≥3 failing runs
   per condition, ≥3 matched controls, U measured independently of K, intervention
@@ -180,4 +208,3 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **S1** (combo: convergence + stack + bypass) — 10 handlers × `getBatchedListing` of 100 paths, each with its own `dfs.ls.limit` location budget, × a concat-built 49,152-block file: NameNode OOM (`GC overhead limit exceeded`, caught in handlers) at 453–557 s at the default 30 GiB heap (3/3), no call answered, no recovery; each layer removed (legal file, 1 path per call, 2 calls) gives no OOM (0/9; 2 calls narrowly, old generation 95–97 % after full GC); one location budget per call (I1) fixes it; any user name.
 - **Mechanism coverage so far:** convergence 3, unprotected accumulation 4, bypass 3, combo 1.
 - **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7, B9, B10, S1 not yet.
-
