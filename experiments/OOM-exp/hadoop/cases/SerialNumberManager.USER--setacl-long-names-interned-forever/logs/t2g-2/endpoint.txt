@@ -1,0 +1,68 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+224-GC pool 'PS MarkSweep' had collection(s): count=4 time=529ms
+225-2026-12-06 23:43:11,906 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#18 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setAcl from 198.22.255.83:55318
+226:java.lang.OutOfMemoryError: Java heap space
+227-	at java.util.Arrays.copyOfRange(Arrays.java:3520)
+228-	at org.apache.hadoop.thirdparty.protobuf.ByteString$ArraysByteArrayCopier.copyFrom(ByteString.java:105)
+229-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFrom(ByteString.java:399)
+230-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readBytes(CodedInputStream.java:887)
+231-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$Builder.mergeFrom(AclProtos.java:1568)
+232-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$1.parsePartialFrom(AclProtos.java:1829)
+233-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$1.parsePartialFrom(AclProtos.java:1821)
+234-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:868)
+235-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto$Builder.mergeFrom(AclProtos.java:8643)
+236-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto$1.parsePartialFrom(AclProtos.java:9025)
+237-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto$1.parsePartialFrom(AclProtos.java:9017)
+238-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:63)
+239-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:68)
+240-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+241-	at org.apache.hadoop.ipc.RpcWritable$ProtobufWrapper.readFrom(RpcWritable.java:129)
+242-	at org.apache.hadoop.ipc.RpcWritable$Buffer.getValue(RpcWritable.java:191)
+243-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:613)
+244-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+245-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+246-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+247-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+248-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+249-	at java.security.AccessController.doPrivileged(Native Method)
+250-	at javax.security.auth.Subject.doAs(Subject.java:422)
+251-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+252-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+253-2026-12-06 23:43:11,908 INFO http.requests.namenode: 198.22.255.83 - - [06/Dec/2026:23:43:11 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+254-2026-12-06 23:43:11,909 INFO http.requests.namenode: - - - [06/Dec/2026:23:43:11 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+255-2026-12-06 23:43:11,909 INFO http.requests.namenode: - - - [06/Dec/2026:23:43:11 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+256-2026-12-06 23:43:11,909 INFO http.requests.namenode: - - - [06/Dec/2026:23:43:11 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+257-2026-12-06 23:43:12,947 INFO http.requests.namenode: 198.22.255.83 - - [06/Dec/2026:23:43:12 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+258-2026-12-06 23:43:13,877 WARN org.apache.hadoop.ipc.Server: IPC Server handler 8 on default port 8020, call Call#19 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setAcl from 198.22.255.83:55318
+259-java.lang.OutOfMemoryError: Java heap space
+260-	at java.util.Arrays.copyOfRange(Arrays.java:3520)
+261-	at org.apache.hadoop.thirdparty.protobuf.ByteString$ArraysByteArrayCopier.copyFrom(ByteString.java:105)
+262-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFrom(ByteString.java:399)
+263-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readBytes(CodedInputStream.java:887)
+264-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$Builder.mergeFrom(AclProtos.java:1568)
+265-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$1.parsePartialFrom(AclProtos.java:1829)
+266-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$1.parsePartialFrom(AclProtos.java:1821)
+--- markers
+3:STARTUP_MSG: Starting NameNode
+131:2026-12-06 23:41:30,014 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+226:java.lang.OutOfMemoryError: Java heap space
+259:java.lang.OutOfMemoryError: Java heap space
+289:java.lang.OutOfMemoryError: Java heap space
+293:java.lang.OutOfMemoryError: Java heap space
+296:java.lang.OutOfMemoryError: Java heap space
+300:java.lang.OutOfMemoryError: Java heap space
+888:2026-12-06 23:53:25,941 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+890:SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+--- OOM lines count
+6
+--- .out files
+## /mydata/jingsong-oom/U4/runs/t2g-2/logs/hadoop-jason92-namenode-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/U4/runs/t2g-2/java_pid3632964.hprof ...
+Heap dump file created [1712954795 bytes in 5.603 secs]
+--- NN log size
+189790	/mydata/jingsong-oom/U4/runs/t2g-2/logs/hadoop-jason92-namenode-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 1712954795 Dec  6 16:43 /mydata/jingsong-oom/U4/runs/t2g-2/java_pid3632964.hprof
+--- dmesg oom

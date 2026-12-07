@@ -1,0 +1,17 @@
+diff --git a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/AclTransformation.java b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/AclTransformation.java
+index 83ca54e0..442425a4 100644
+--- a/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/AclTransformation.java
++++ b/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/AclTransformation.java
+@@ -462,6 +462,12 @@ private static final class ValidatedAclSpec implements Iterable<AclEntry> {
+     public ValidatedAclSpec(List<AclEntry> aclSpec) throws AclException {
+       Collections.sort(aclSpec, ACL_ENTRY_COMPARATOR);
+       checkMaxEntries(new ScopedAclEntries(aclSpec));
++      // U4 I1 (diagnostic): bound the length of an ACL entry name.
++      for (AclEntry e : aclSpec) {
++        if (e.getName() != null && e.getName().length() > 255) {
++          throw new AclException("Invalid ACL: entry name longer than 255");
++        }
++      }
+       this.aclSpec = aclSpec;
+     }
+ 

@@ -1,0 +1,65 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+826-GC pool 'PS MarkSweep' had collection(s): count=1 time=3608ms
+827-2026-12-07 03:57:45,870 WARN org.apache.hadoop.ipc.Server: IPC Server handler 6 on default port 8020, call Call#279 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setAcl from 198.22.255.83:34154
+828:java.lang.OutOfMemoryError: Java heap space
+829-	at java.util.Arrays.copyOfRange(Arrays.java:3520)
+830-	at org.apache.hadoop.thirdparty.protobuf.ByteString$ArraysByteArrayCopier.copyFrom(ByteString.java:105)
+831-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFrom(ByteString.java:399)
+832-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readBytes(CodedInputStream.java:887)
+833-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$Builder.mergeFrom(AclProtos.java:1568)
+834-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$1.parsePartialFrom(AclProtos.java:1829)
+835-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto$1.parsePartialFrom(AclProtos.java:1821)
+836-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:868)
+837-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto$Builder.mergeFrom(AclProtos.java:8643)
+838-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto$1.parsePartialFrom(AclProtos.java:9025)
+839-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$SetAclRequestProto$1.parsePartialFrom(AclProtos.java:9017)
+840-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:63)
+841-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:68)
+842-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+843-	at org.apache.hadoop.ipc.RpcWritable$ProtobufWrapper.readFrom(RpcWritable.java:129)
+844-	at org.apache.hadoop.ipc.RpcWritable$Buffer.getValue(RpcWritable.java:191)
+845-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:613)
+846-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+847-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+848-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+849-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+850-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+851-	at java.security.AccessController.doPrivileged(Native Method)
+852-	at javax.security.auth.Subject.doAs(Subject.java:422)
+853-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+854-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+855-2026-12-07 03:57:57,011 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:57 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+856-2026-12-07 03:57:57,011 INFO http.requests.namenode: 198.22.255.83 - - [07/Dec/2026:03:57:57 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+857-2026-12-07 03:57:57,010 INFO org.apache.hadoop.hdfs.server.namenode.FSEditLog: Number of transactions: 1945 Total time for transactions(ms): 83965 Number of transactions batched in Syncs: 0 Number of syncs: 1945 SyncTimes(ms): 150584 
+858-2026-12-07 03:57:53,316 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:45 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1411 "-" "curl/7.81.0"
+859-2026-12-07 03:57:53,316 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:45 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1411 "-" "curl/7.81.0"
+860-2026-12-07 03:57:49,981 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:45 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1411 "-" "curl/7.81.0"
+861-2026-12-07 03:57:49,974 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3604ms
+862-GC pool 'PS MarkSweep' had collection(s): count=1 time=4100ms
+863-2026-12-07 03:57:49,973 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:45 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+864-2026-12-07 03:57:49,972 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:45 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1411 "-" "curl/7.81.0"
+865-2026-12-07 03:57:45,871 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:45 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1411 "-" "curl/7.81.0"
+866-2026-12-07 03:58:00,486 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:57 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+867-2026-12-07 03:58:00,486 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:53 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+868-2026-12-07 03:57:57,012 INFO http.requests.namenode: - - - [07/Dec/2026:03:57:57 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1401 "-" "curl/7.81.0"
+--- markers
+3:STARTUP_MSG: Starting NameNode
+135:2026-12-07 03:45:44,064 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+828:java.lang.OutOfMemoryError: Java heap space
+884:java.lang.OutOfMemoryError: GC overhead limit exceeded
+923:java.lang.OutOfMemoryError: Java heap space
+926:java.lang.OutOfMemoryError: GC overhead limit exceeded
+929:java.lang.OutOfMemoryError: Java heap space
+941:java.lang.OutOfMemoryError: Java heap space
+953:java.lang.OutOfMemoryError: Java heap space
+1553:2026-12-07 04:08:59,511 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+1555:SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+--- OOM lines count
+7
+--- .out files
+## /mydata/jingsong-oom/U4/runs/tdef-2/logs/hadoop-jason92-namenode-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+--- NN log size
+314463	/mydata/jingsong-oom/U4/runs/tdef-2/logs/hadoop-jason92-namenode-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

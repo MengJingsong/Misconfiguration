@@ -1,0 +1,64 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+898-2026-12-07 04:23:30,028 INFO http.requests.namenode: 198.22.255.83 - - [07/Dec/2026:04:23:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+899-2026-12-07 04:23:30,029 WARN org.apache.hadoop.ipc.Server: IPC Server handler 6 on default port 8020, call Call#308 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setAcl from 198.22.255.83:50190
+900:java.lang.OutOfMemoryError: Java heap space
+901-	at java.lang.StringCoding.decode(StringCoding.java:215)
+902-	at java.lang.String.<init>(String.java:463)
+903-	at org.apache.hadoop.thirdparty.protobuf.ByteString$LiteralByteString.toStringInternal(ByteString.java:1450)
+904-	at org.apache.hadoop.thirdparty.protobuf.ByteString.toString(ByteString.java:855)
+905-	at org.apache.hadoop.thirdparty.protobuf.ByteString.toStringUtf8(ByteString.java:875)
+906-	at org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto.getName(AclProtos.java:1103)
+907-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convertAclEntry(PBHelperClient.java:1224)
+908-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.setAcl(ClientNamenodeProtocolServerSideTranslatorPB.java:1593)
+909-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+910-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+911-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+912-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+913-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+914-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+915-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+916-	at java.security.AccessController.doPrivileged(Native Method)
+917-	at javax.security.auth.Subject.doAs(Subject.java:422)
+918-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+919-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+920-2026-12-07 04:23:30,124 INFO http.requests.namenode: 198.22.255.83 - - [07/Dec/2026:04:23:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+921-2026-12-07 04:23:31,162 INFO http.requests.namenode: 198.22.255.83 - - [07/Dec/2026:04:23:31 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+922-2026-12-07 04:23:34,909 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3382ms
+923-GC pool 'PS MarkSweep' had collection(s): count=1 time=3590ms
+924-2026-12-07 04:23:34,911 INFO http.requests.namenode: - - - [07/Dec/2026:04:23:34 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1402 "-" "curl/7.81.0"
+925-2026-12-07 04:23:34,911 INFO http.requests.namenode: 198.22.255.83 - - [07/Dec/2026:04:23:34 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+926-2026-12-07 04:23:38,344 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 2934ms
+927-GC pool 'PS MarkSweep' had collection(s): count=1 time=3366ms
+928-2026-12-07 04:23:38,345 INFO http.requests.namenode: 198.22.255.83 - - [07/Dec/2026:04:23:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+929-2026-12-07 04:23:38,345 INFO http.requests.namenode: - - - [07/Dec/2026:04:23:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+930-2026-12-07 04:23:42,576 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3731ms
+931-GC pool 'PS MarkSweep' had collection(s): count=1 time=4226ms
+932-2026-12-07 04:23:42,577 INFO http.requests.namenode: - - - [07/Dec/2026:04:23:42 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+933-2026-12-07 04:23:42,577 INFO http.requests.namenode: - - - [07/Dec/2026:04:23:42 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+934-2026-12-07 04:23:46,396 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3320ms
+935-GC pool 'PS MarkSweep' had collection(s): count=1 time=3816ms
+936-2026-12-07 04:23:46,398 INFO http.requests.namenode: - - - [07/Dec/2026:04:23:46 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1427 "-" "curl/7.81.0"
+937-2026-12-07 04:23:46,774 INFO http.requests.namenode: 198.22.255.83 - - [07/Dec/2026:04:23:46 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1413 "-" "curl/7.81.0"
+938-2026-12-07 04:23:49,305 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 2408ms
+939-GC pool 'PS MarkSweep' had collection(s): count=2 time=2902ms
+940-2026-12-07 04:23:51,381 WARN org.apache.hadoop.ipc.Server: IPC Server handler 9 on default port 8020, call Call#309 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.setAcl from 198.22.255.83:43006
+--- markers
+3:STARTUP_MSG: Starting NameNode
+132:2026-12-07 04:09:52,021 INFO org.apache.hadoop.hdfs.StateChange: STATE* Leaving safe mode after 0 secs
+900:java.lang.OutOfMemoryError: Java heap space
+941:java.lang.OutOfMemoryError: Java heap space
+979:java.lang.OutOfMemoryError: Java heap space
+987:java.lang.OutOfMemoryError: Java heap space
+1004:java.lang.OutOfMemoryError: Java heap space
+1023:java.lang.OutOfMemoryError: Java heap space
+1621:2026-12-07 04:34:48,856 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+1623:SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+--- OOM lines count
+6
+--- .out files
+## /mydata/jingsong-oom/U4/runs/tdef-3/logs/hadoop-jason92-namenode-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+--- NN log size
+330219	/mydata/jingsong-oom/U4/runs/tdef-3/logs/hadoop-jason92-namenode-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

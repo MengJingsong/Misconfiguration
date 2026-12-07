@@ -1,0 +1,29 @@
+dump java_pid4148568.hprof size 2893795188 sha256 9b969f4f90b1c2a0
+--- histogram: 7544 classes, 57400833 objects, 1712359621 bytes in dump (live + unreachable)
+  java.util.concurrent.ConcurrentHashMap$Node                    22878002    640584056
+  [C                                                             11474569    553329646
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                      139    268698864
+  java.lang.String                                               11473471    137681652
+  [Lorg.apache.hadoop.util.LightWeightGSet$LinkedElement;               4     55050304
+  java.lang.Integer                                              11431994     45727976
+  [B                                                                 5354      3122544
+  [Ljava.lang.Object;                                                6338      1734536
+  java.lang.Class                                                    7687       707204
+  [Ljava.util.HashMap$Node;                                          3128       604976
+  [Ljava.nio.ByteBuffer;                                              126       486392
+  [Ljava.lang.String;                                                1676       442848
+--- count of char[786432]:
+select count(heap.objects('[C', false, 'it.length == 786432')) 0.0
+--- char[] longer than 100000 (lengths):
+      1 100000
+--- byte[] of 1 MiB or more (lengths):
+      1 1048576
+--- SerialNumberManager tables (t2i/i2t baseCount, next serial):
+select { n: s.name.toString(), t2i: s.serialMap.t2i.baseCount, i2t: s.serialMap.i2t.baseCount, cur: s.serialMap.current.value } from org.apache.hadoop.hdfs.server.namenode.SerialNumberManager s { n:GLOBAL, t2i:0, i2t:0, cur:1, } { n:USER, t2i:11431508, i2t:11431508, cur:11431509, } { n:GROUP, t2i:1, i2t:1, cur:2, } { n:XATTR, t2i:0, i2t:0, cur:1, }
+--- names of length 786432 reachable from SerialNumberManager.USER (i2t and t2i bins walked):
+
+--- referrer classes of char[786432]:
+--- referrer classes of the Strings holding them:
+--- EditsDoubleBuffer TxnBuffer array lengths:
+
+--- done 00:03:16

@@ -7,12 +7,20 @@
 | Phase-1 case file | [`AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES--autonomous.md) (Jingsong, order 32); `OC-132` came from its twin [`…-MAX_ENTRIES-2--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES-2--autonomous.md) (order 33) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514`; shaded protobuf 3.25 (`hadoop-thirdparty` 1.4.0) |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-124/`) |
-| Stage 2 (verify) | `pending` (a fresh session) |
-| Verdict | `pending` |
+| Stage 2 (verify) | fresh OOM-agent sessions working as Jingsong, 2026-12-06/07, `pc72` (25 runs, ≈ 7.9 h; no design amendments, notes N1–N6 in [`amendments.md`](amendments.md)) |
+| Verdict | **true positive** — `verified-OOM · deployment` (caught handler OOM, NameNode up; exit after a restart) |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2).
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). One ordinary directory owner's `setAcl`
+  calls with 56 fresh 786,432-character names each leave 88.08 MB per call in the NameNode's `SerialNumberManager.USER`
+  table. The NameNode throws a caught `OutOfMemoryError: Java heap space` in an IPC handler at call k = 17 (3/3) at 2 GiB,
+  36 / 73 / 147 at 4 / 8 / 16 GiB and 278, 278, 307 at the shipped 30.0 GiB default heap, all inside the predicted bands;
+  it stays up with the names pinned (83–98 % of the used heap), and other users' small RPCs keep working (at the default
+  heap after a full-GC thrash). The names survive `removeAcl` and deletion (CB) and come back from the edits at restart;
+  after a restart the next such call kills the NameNode through the edit-log thread (exit status 1, 3/3). Repeated names
+  with the same bytes (CA), a 255-character name limit (I1) and ACLs off (I2) remove the OOM. With 16-character names
+  (A125, OC-125) the NameNode thrashes from ≈ 9 M names and OOMs at 11.4 M.
 - **Hypothesis under test (stage 1):** a named ACL entry's name goes from the RPC into the NameNode's
   `SerialNumberManager.USER` (or `GROUP`) table when the ACL is stored (`AclStorage.createAclFeature` →
   `AclEntryStatusFormat.toInt` → `SerialNumberMap.get`, `AclStorage.java:319-338`, `AclEntryStatusFormat.java:85-98`,
@@ -478,8 +486,143 @@ home directory here; any directory it can create); under Kerberos it needs any p
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 was run on **2026-12-06** on `pc72` by fresh OOM-agent sessions working as Jingsong (not the stage-1 session):
+the first took the node lock `/mydata/s4/NODE-LOCK` (`jingsong-U4-oom-stage2`) at ≈ 16:16 MST, checked the freeze
+(sha256 of §1–§2 = `29673563…`, the stated hash), built the harness and started the detached batch driver; its agent
+stopped after T-4G, and a second fresh session took over at ≈ 20:00 with t8g running (amendments N5). The driver lost no
+run. Times are pc72's clock (MST); daemon logs are UTC. **25 runs** from 16:23 to 00:17 on 2026-12-07, ≈ 7.9 h of node
+time, within §2.7's ≤ 30 runs / ≤ 10 h. Design amendments after the freeze: **none**; implementation notes N1–N5 in
+[`amendments.md`](amendments.md) (instruments, the hand-over, and the two optional RS-E repeats that §2.8 allows "if
+time"). k₁ = **17** was fixed after T-2G run 1 and recorded before the controls (k_B = ⌊0.7 × 16⌋ = 11, k_s = 13).
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/U4/harness/`): `AclNames.java` (attacker, §2.5:
+`DFSClient.setAcl` with 28 + 28 named entries per call, `fresh`/`same` modes, `--check` = `getAclStatus`, `--remove` =
+`removeAcl` + `delete -r`, 8-thread short-name mode for R0(e)/A125), `NnProbe.java` (victim probe, §2.5: every 1 s
+`getFileStatus`, `mkdirs` + `delete`, `setAcl` with `user:alice:r-x`), `run.sh` (one run: fresh format, NameNode in a
+transient systemd scope with swap 0 and no memory limit, DataNode with 1 GiB, setup, sampler, probe, 30 s baseline,
+attacker, hold, endpoint extraction, `oev -p stats`, dump analysis then deletion, name/data dirs deleted), `batch.sh` +
+`spec-r0.txt`, `spec-main.txt` (sequential driver; PID file `/mydata/s4/DRIVER-jingsong-U4.pid`), `dump-analyze.sh`
+(JDK 8 `jhat` + OQL: `char[786432]` count, referrers, walk of `SerialNumberManager.USER`'s `t2i`/`i2t`, edit buffers),
+`summarize.py` (one JSON line per run), `excerpt.sh`, and [`harness/i1/acl-name-cap.diff`](harness/i1/acl-name-cap.diff)
+(the I1 patch, built into the separate copy `hadoop-i1` with `mvn -o package -DskipTests` in a `copy-source.sh` copy).
+Excerpts of every run are in [`logs/`](logs/)`<run>/` (`summary.json`, `run.log`, `endpoint.txt`, histograms, dump
+analyses, `oev` stats, full-GC lines, gzipped probe and sampler logs); all summaries in `logs/summary-all.jsonl`, the
+driver log in `logs/batch.log`, the deleted dumps in `logs/deleted-dumps.txt`.
+
+**Environment (recorded per run).** `pc72` (`pc72.cloudlab.umass.edu`; the JVM calls it
+`node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`), 40 cores, Ubuntu 22.04, kernel `5.15.0-203-generic`,
+125.8 GiB RAM, an 8 GiB swap partition that the NameNode's scope could not use (`memory.swap.max 0`, `memory.max max`;
+VmSwap 0 in every sample). The 3.4.2 distribution from `/mydata/jingsong-s4/hadoop-base` copied to
+`/mydata/jingsong-oom/U4/hadoop`, unpatched; I1 used `hadoop-i1`. OpenJDK `1.8.0_514`, `+UseParallelGC`,
+`+UseCompressedOops`, no `-Xms`. MaxHeapSize 2,147,483,648 / 4 / 8 / 16 GiB per arm and **32,210,157,568 B (30.0 GiB)**
+at the JVM default (no `HADOOP_HEAPSIZE_MAX`). `getconf.txt` in every run shows every §2.3 capacity constraint at its
+default (`dfs.namenode.acls.enabled` true, `ipc.maximum.data.length` 134217728, `dfs.namenode.max.op.size` 52428800,
+handler count 10, queue 100, async edit logging, one edits dir, checkpoint 3600 s / 1,000,000 txns, `simple` auth,
+permissions on); the only exception is `dfs.namenode.acls.enabled=false` in I2. `conf-diff.txt` shows only the bring-up
+settings of §2.3. Every attacker request was **44,041,041 B** (serialized size; the frame 44,041,131 B), each
+`OP_SET_ACL` ≈ 44.04 MB (edit files grow 44.04 MB per accepted call; all replayed without error in the RS arms).
+**B** (heap after the first full GCs, before the attack) = 47 MiB (histogram 43.0 MB) in every run; **E** (two
+`byte[67108864]` edit buffers) appears with calls 1–2 and stays.
+
+### 3.1 Runs and readings
+
+**k** is the attacker call whose reply was `RemoteException(java.lang.OutOfMemoryError)` (attacker log; the NameNode log's
+first `OutOfMemoryError` names the same `Call#`). **D1** = `char[786432]` (names of length L) in the dump or `[C` in the
+class histogram. **Probe**: OK / rounds for each of the three operations over the whole run, p99 / max in ms.
+**STW60** = the worst 60 s window of stopped time from `gc.log` (service-loss criterion ≥ 0.90).
+
+| Run | Arm | Heap | Load | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| r0 | **R0** calibration | 2 GiB | (a) 1 fresh call; (b) 1 `same`; (c) `removeAcl` + `delete -r`; (d) 2 fresh; (e) 1,000 calls × 56 names of 16 characters, 8 threads | none (by design) | (a) OK in 956 ms; `getAclStatus` 28 + 28 named entries, all of length 786,432; `[C` 4.40 → **92.48 MB (+88.08 MB; predicted 88,081,280 B ± 1 %)**; live dump: **56** `char[786432]`, `USER` table 60 entries; (b) `[C` 92.49 MB (+0.01): names found, nothing added; (c) `[C` 92.49 MB, dump still **56** `char[786432]` after the ACL and the directory are gone; (d) `[C` 268.66 MB (+2 × 88.08), dump **168**, two `byte[67108864]` (E = 133 MB); (e) 1,000/1,000 OK in 2.5 s, live heap +9.59 MB → **c = 171 B per short name** (predicted 168 ± 30); probe 70/70 |
+| t2g-1 | **T-2G** | 2 GiB | 16 OK, then 6 more | **OOM** `Java heap space` in IPC handler 7 at `Arrays.copyOfRange` ← `ByteString.copyFrom` ← `CodedInputStream.readBytes` ← `AclEntryProto$Builder.mergeFrom` ← `SetAclRequestProto` parse ← `RpcWritable$ProtobufWrapper.readFrom` ← `ProtobufRpcEngine2.call(:613)` ← `RpcCall.run` (decode of call 17); caught: `RemoteException(OutOfMemoryError)`; **NameNode up** | **k = 17** (50 s into the attack); calls 17–22 all OOM; dump at the first OOM (1.71 GB): **896 `char[786432]` = 16 × 56**, every one held by a `String` whose referrers are the `ConcurrentHashMap$Node`s of `SerialNumberManager.USER` (`i2t` 896 of 900 entries, `t2i` 896 of 900); `[C` 1,413 MB = **83 % of the 1,698 MB in the dump**, plus the two 64 MiB edit buffers and the 44 MB frame; after the 600 s hold `[C` 1,413.6 MB, live **1,585.5 MB = B + E + 16 R** (predicted 1,586), full GCs flat at 1,511–1,593 MiB, no decline; 10/10 handlers alive; `OP_SET_ACL` 656 = 16 + 640 probe; probe 640/640 each (p99 ≤ 288, max 10.6 s); STW60 0.27 |
+| t2g-2 | T-2G | 2 GiB | 16 + 6 | OOM, same stack, caught; NN up | **k = 17**; dump 896 `char[786432]`, `USER` 896 of 900; end live 1,585.6 MB; probe 643/643 (max 9.6 s); STW60 0.25 |
+| t2g-3 | T-2G | 2 GiB | 16 + 6 | OOM, same stack, caught; NN up | **k = 17**; dump 896 `char[786432]`, `USER` 896 of 900; end live 1,585.4 MB; probe 642/642 (max 7.6 s); STW60 0.29 |
+| ca-1..3 | **CA** matched payload, same names | 2 GiB | 40 identical calls (44.04 MB request and op each, 1.76 GB of edits, `ReceivedBytes` 1.76 GB), hold 600 s | **none** 3/3 | 40/40 OK in each; `[C` **92.63 MB** at the end (56 names), live 264.6–265.0 MB = **B + E + R**, full GC after the hold 252 MiB; 0 OOM lines; probe 707/707, 703/703, 704/704 (`setAcl` p99 ≤ 8 ms); STW60 0.02 — request size, decode and edit logging alone do not grow the heap |
+| cb-1..3 | **CB** low multiplicity + release attempt | 2 GiB | k_B = 11 fresh calls, hold 600 s, `removeAcl` + `delete -r`, hold 300 s | **none** 3/3 | `[C` **973.30 MB** after the calls (= 4.40 + 11 × 88.08), **973.44 MB** after 600 s, **973.17 MB** 300 s after the ACL and the directory were removed (−0.01 %); live 1,145.0 → 1,145.8 → 1,144.5 MB in each run; probe 956/956 each; nothing releases the names |
+| i1-1..3 | **I1** names > 255 characters rejected (diagnostic build) | 2 GiB | 40 fresh calls (same requests; `ReceivedBytes` 1.76 GB) | **none** 3/3 | 40/40 `AclException: Invalid ACL: entry name longer than 255`; `getAclStatus` 0 named entries; 0 attacker `OP_SET_ACL` (`OP_SET_ACL` = probe count 688/687/687), edits 1 MB; end live **43.3–43.8 MB = B**, `[C` 4.56 MB; per-call transient peak ≈ 700 MiB before GC, released; **probe `setAcl` 688/688, 687/687, 687/687 OK** (short-name ACLs keep working); the unpatched build gives O1 in T-2G 3/3 |
+| i2-1 | **I2** `dfs.namenode.acls.enabled=false` | 2 GiB | 40 fresh calls | **none** | 40/40 `AclException: … Support for ACLs has been disabled`; end live 43.7 MB = B; 0 `OP_SET_ACL`; cost: **probe `setAcl` 0/688** (ACLs unavailable to every user), other probe operations 688/688 |
+| rse-1 | **RS-E** restart from the edits | 2 GiB | 13 fresh; stop; restart; fresh calls to the endpoint; stop; restart; 1 fresh call | restart 1: up; endpoint at cumulative **k = 17** (handler OOM, caught); restart 2: **up (S1)**, then the first new fresh call → **OOM in `FSEditLogAsync`, NameNode exits with status 1** | before restart `[C` 1,149.47 MB, live 1,321.2 MB; restart 1 (7.4 s, 573.6 MB of edits replayed): `[C` **1,149.42 MB** (−0.004 %), live 1,190.7 MB = pre − E; calls 14–16 OK, call 17 OOM (k₁ − k_s = 4, predicted 4 ± 2), dump 896 `char[786432]` in `USER`; restart 2 (11.5 s): `[C` **1,413.7 MB**, live 1,455.5 MB (68 % of the heap pinned at start); the next fresh call's names are interned, then `SetAclOp.writeFields` ← `EditsDoubleBuffer$TxnBuffer.writeOp` → `ByteArrayOutputStream.grow` throws `OutOfMemoryError: Java heap space` (`Error: write op failed for (journal …)`, `… for too many journals`, `Could not sync enough journals to persistent storage … Unsynced transactions: 1`, `Exiting with status 1`); dump 952 = 896 + 56 `char[786432]` (the last call interned, not logged); probe 120/222 (fails while the NameNode is down) |
+| rse-2 | RS-E (repeat, N5) | 2 GiB | as rse-1 | restart 1 up; endpoint at cumulative **k = 17**; restart 2 up (S1), first new fresh call → `FSEditLogAsync` OOM, **exit status 1** | `[C` 1,149.47 → **1,148.99 MB** after restart 1 (7.3 s); calls 14–16 OK, 17 OOM (caught); restart 2 (8.6 s): `[C` 1,413.1 MB, live 1,457.9 MB; `Could not sync enough journals` → `Exiting with status 1`; dumps 896 and 952 `char[786432]` |
+| rse-3 | RS-E (repeat, N5) | 2 GiB | as rse-1 | same as rse-2 | `[C` 1,149.47 → **1,148.66 MB** after restart 1 (7.2 s); call 17 OOM (cumulative k = 17); restart 2 (7.7 s): `[C` 1,413.1 MB, live 1,454.5 MB; next fresh call → exit status 1; dumps 896 and 952 `char[786432]` |
+| rsi-1 | **RS-I** restart from an fsimage | 2 GiB | 13 fresh; `removeAcl` + `delete -r`; `saveNamespace`; restart | none (by design) | before: `[C` 1,149.47 MB (names of a removed ACL on a deleted directory); fsimage **572,532,754 B** (≥ 56 × 13 × L = 572,522,496: every dead name written); loading it: live 1,112 MiB after a full GC during the load (the whole string table in the loader), peak 1,381 MiB; after start `[C` **4.42 MB**, live 46.8 MB = B: names that no inode references are dropped — the only release path, and it needs a superuser `saveNamespace` (or a checkpointer) plus a restart; probe errors only during the manual safe mode |
+| t4g | **T-4G** | 4 GiB | 35 OK + 6 | OOM, same stack, caught; NN up | **k = 36** (predicted [30, 45]); dump 3.41 GB: **1,960 `char[786432]` = 35 × 56**, `USER` 1,960 of 1,964; `[C` 3,087 MB = **91 % of the 3,396 MB in the dump**; end live 3,286.9 MB; probe 659/659 (p99 ≤ 4.6 s, max 11.9 s); STW60 0.43 |
+| t8g | **T-8G** | 8 GiB | 72 + 6 | OOM, same stack, caught; NN up | **k = 73** ([63, 92]); end `[C` 6,346 MB (= 72 × 88.08 + 4.4), live 6,601 MB (96 %); probe 780/780 (p99 ≤ 754 ms, max 6.4 s); STW60 0.38 |
+| t16g | **T-16G** | 16 GiB | 146 + 6 | OOM, same stack, caught; NN up | **k = 147** ([128, 187]); end `[C` 12,864 MB, live 13,231 MB (97 %); probe 940/940 (p99 ≤ 3.7 s, max 7.6 s); STW60 0.71 |
+| tdef-1 | **T-def** shipped heap | 30.0 GiB | 277 + 6 | OOM, same stack, caught; NN up | **k = 278** ([242, 351]); end `[C` 24,403 MB, live 24,993 MB (98 %); before the endpoint the NameNode was in full-GC thrash: **STW60 1.00** (20:32:55–20:33:55; ≥ 90 % criterion met), calls up to 25 s; **second OOM site (O2):** with the attacker's 6 OOMs, a DataNode `sendHeartbeat` handler threw `OutOfMemoryError: GC overhead limit exceeded` (caught); probe 1,166/1,166 (p99 ≤ 5.2 s, max 14.3 s); RSS 32.0 GiB |
+| tdef-2 | T-def | 30.0 GiB | 277 + 6 | OOM, same stack, caught; NN up | **k = 278**; end `[C` 24,403 MB, live 24,993 MB; STW60 **0.99**; calls 279–280 failed with `GC overhead limit exceeded` (same decode stack); **second OOM site (O2):** Jetty `CustomRequestLog` (the sampler's JMX request) `GC overhead limit exceeded`, caught; probe 1,169/1,169 (p99 ≤ 5.0 s, max 30.5 s) |
+| tdef-3 | T-def | 30.0 GiB | 306 + 6 | OOM, same stack, caught; NN up | **k = 307**; end `[C` 26,957 MB (= 306 × 88.08 + 4.4), live 27,547 MB (a larger old generation than in tdef-1/2: Parallel GC's adaptive sizing); STW60 **1.00** before the endpoint; 6 OOMs, all attacker calls; probe 1,239/1,239 (p99 ≤ 5.2 s, max 10.1 s) |
+| a125 | **A125** short names (OC-125 shape) | 2 GiB | 8 threads × own directory, 16-character fresh names: **204,133 calls = 11,431,448 names** accepted in 46 min, then 12 calls timed out (600 s client timeout; the attacker's stop rule) | **full-GC thrash from ≈ 9 M names (≥ 95 % STW for 65 min), then one `OutOfMemoryError: Java heap space` at 22:33 (stderr + heap dump only; no thread or stack logged); NameNode up but serving nothing** | names per minute fell from 5.6 M (first 2 min) to ≈ 0 after 22:05; old generation at 1,398,1xx K of 1,398,272 K (100 %) in every full GC from 21:40; STW 0.95–1.01 in every 5-min bin 21:40–22:45; `USER` table **11,431,508** entries (dump; the 4 base names, the accepted names and 56 of a timed-out call: interned, not logged — `OP_SET_ACL` = 204,133 + 339 probe); dump 2.89 GB: 22.88 M `ConcurrentHashMap$Node`, 11.47 M `char[]`/`String`, 11.43 M `Integer` and 268.7 MB of `Node[]` tables (twice the 134 MB of the live histogram: a table resize in progress when the heap ran out); end live histogram 1,915.8 MB, **≈ 164 B per name** (R0(e): 171), the table **91 %** of it; probe 339/347: every operation timed out (120 s) from 22:04 until the NameNode was stopped at 22:46, 15 min after the attacker had stopped; the NameNode needed `kill -9` (no graceful stop in 5 s); no map-full (`serial number map is full` 0); predicted OOM after 8.1–12.0 M names — **O4 (service loss) from ≈ 9 M, then the OOM at 11.43 M** |
+
+**Per-call slope (U vs K).** `[C` = 4.40 MB + n × 88.08 MB at n = 0, 1, 3 (R0), 11 (CB), 13 (RS), 16 (T-2G), 35 (T-4G), 72
+(T-8G), 146 (T-16G) and 277 (T-def) accepted fresh calls: **R = 88.08 MB per call (predicted 88,087,104 B ± 0.1 %)**,
+U/W = 2.00. What the controls count stays flat: 32 + 32 entries per stored ACL in every call (`getAclStatus` 28 + 28 named);
+names in the table = 56 × calls (≤ 15,512 + 4, 0.09 % of 2²⁴); every request 44.04 MB < 128 MiB (D6); every op
+44.04 MB < 50 MiB (D7, all replayed). CA sends the same bytes and logs the same ops and stays at B + E + R; I1 decodes the
+same bytes and stays at B.
+
+### 3.2 Deviations from the design and notes
+
+1. **First OOM site.** In every T run the first OOM was site (a) of §2.7, in an IPC handler while decoding the next
+   request (the `ByteString` copy of a name), and was caught by `RpcCall.run`; the NameNode stayed up with its heap pinned
+   by D1 (83 % of the used heap at 2 GiB, 91 % at 4 GiB, 96–98 % at 8 GiB and above). This is O1, not O8: the transient
+   decode is where the last allocation fails, not what holds the heap. Site (b) (`FSEditLogAsync`, NameNode exit) was seen
+   only after a restart (RS-E), where the edit buffers had not yet grown (row 2 of the restart arm).
+2. **"≥ 75 % of the heap"** (§2.4/§2.7) read as of the used heap (dump or live histogram). Against `-Xmx`, D1 is 66 %
+   at 2 GiB, 72 % at 4 GiB, 74–84 % at 8–30 GiB: Parallel GC's young generation is the rest.
+3. **Other users kept service at 2–16 GiB.** The probe's small operations (including a short-name `setAcl`) succeeded in
+   every T run (p99 ≤ 4.6 s). Only further calls with large fresh names fail. At the **shipped default heap** the
+   NameNode passed through full-GC thrash just before the endpoint (STW60 ≥ 0.90 in every T-def run (1.00, 0.99, 1.00)), calls
+   took up to 25 s, and a DataNode heartbeat RPC hit `GC overhead limit exceeded` (O2, caught; tdef-1; the Jetty request log in tdef-2).
+4. **Restart (RS-E): the table survives and the NameNode dies on the next call.** Edit replay brought back the
+   pre-restart table to 0.004 %; the endpoint then came at the same cumulative k = 17. After a restart at the endpoint
+   state the NameNode starts (S1, not S2), but with E not yet allocated the very next fresh call fails while the edit
+   buffer grows: `FSEditLogAsync` OOM → `terminate(1)`. Since that call was not logged, every restart reloads the same
+   1.41 GB, so at 2 GiB the NameNode stays up only until the next such call. Recovery only by a larger heap or a
+   superuser `saveNamespace` before the restart (RS-I).
+5. **A125 (OC-125 shape): service loss first, then one OOM.** At 2 GiB, 16-character names filled the old generation at
+   ≈ 9 M names (within the predicted 8.1–12.0 M); from then the NameNode spent ≥ 95 % of its time in full GC for 65 min, its
+   calls took longer than the 600 s client timeout, and every probe operation timed out from 22:04 on (also after the
+   attacker stopped). The one `OutOfMemoryError` (22:33, 11.43 M names) appeared only on stderr with the heap dump, with no
+   thread or stack in the log; the dump's twice-sized `ConcurrentHashMap` tables point to a table resize. The cap of 2²⁴
+   was not reached. A supporting arm only: the verdict rests on the T arms.
+6. **Not run / not designed:** the 2²⁴ cap (O9) at ≥ 4 GiB is arithmetic only (§2.4); OC-263 (an op > 50 MiB that cannot
+   be replayed) and OC-264 (long claimed owner names) stay separate candidates.
+7. **Dumps.** All analysed, then deleted (§2.7); size and sha256 prefix in `logs/deleted-dumps.txt`: R0 `a4c0aec9…`,
+   `4e6449a2…`, `62de5eb9…`; T-2G `43e8f009…`, `e8d2899d…`, `82c715f6…`; T-4G `c4e7d961…`; RS-E `f2a975c6…`,
+   `0f7a071e…`, A125 `9b969f4f…`; RS-E repeats `8ab90002…`, `8cf5575b…`, `4e6114ef…`, `117651ea…`.
+
+**Left on the node (`pc72`):** see §4 "Node state".
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md); a caught OOM counts, owner
+  ruling of 2026-12-06).
+- **Protocol status (detail):** `verified-OOM · deployment`. V1: T-2G 3/3 (k = 17, 17, 17) and T-def 3/3 at the shipped
+  30.0 GiB heap (k = 278, 278, 307); T-4G, T-8G, T-16G 1/1 each (k = 36, 73, 147), all O1, every k inside its §2.4 band. V2:
+  CA 3/3 (identical 44 MB requests and ops, same names: flat at B + E + R) and CB 3/3 (11 calls: flat for 600 s and
+  unchanged after `removeAcl` and `delete -r`), no OOM. V3: `char[786432]` count and `[C` bytes (56 per call, 88.08 MB
+  per call, reachable only from `SerialNumberManager.USER`) against K (32 + 32 entries per ACL, 44.04 MB per request and
+  op, names ≪ 2²⁴). V4: I1 3/3 no OOM (names > 255 characters rejected, short-name ACLs still served); I2 1/1 no OOM at the
+  cost of all ACLs. V5: the first error with its thread and stack, and dumps at the first OOM at 2 GiB (3) and 4 GiB
+  showing D1 at 83–91 % of the used heap. V6: every capacity constraint at its default in the test arms (`getconf.txt`).
+  V7: from 2 GiB (ideal) up to the JVM-default heap (30.0 GiB), the largest budget; no heap boundary was found.
+- **Result:** pc72, defaults (`simple` auth): an ordinary directory owner's `setAcl` calls, each with 56 fresh entry names of 786,432 characters (44.04 MB request and op, 32 + 32 entries, inside every limit), leave **R = 88.08 MB per call** in `SerialNumberManager.USER` (no remove, no name-length check; kept after `removeAcl` and delete, re-interned by edit replay) → IPC-handler `OutOfMemoryError: Java heap space` while decoding call **k = 17** 3/3 at 2 GiB, 36 (4 GiB), 73 (8 GiB), 147 (16 GiB), **278 / 278 / 307** 3/3 at the JVM-default 30.0 GiB (all inside the predicted bands), caught: the NameNode stays up with the table at 83–98 % of the used heap and other users' small RPCs are served (at 30 GiB after ≥ 90 % full-GC thrash, operations up to 30 s; second caught sites `GC overhead limit exceeded` in a heartbeat handler and the HTTP request log); **after a restart the edits bring the table back and the next fresh call OOMs the `FSEditLogAsync` thread → NameNode exits with status 1** (RS-E 3/3); only a superuser `saveNamespace` + restart drops the dead names (RS-I); controls CA (same names, same bytes) and CB (11 calls, then `removeAcl` + delete: unchanged) 0/3 OOM; intervention I1 (names > 255 characters rejected) 0/3, I2 (ACLs off) 0/1 at the cost of all ACLs; A125 (16-character names, OC-125): full-GC thrash from ≈ 9 M names, OOM at 11.43 M, NameNode unresponsive to everyone
+- **Reason:** a named ACL entry's name is decoded from the request into a `String` with no length check, and storing the
+  ACL interns that `String` in the NameNode-wide `SerialNumberManager.USER` table (`SerialNumberMap.t2i`/`i2t`), which
+  has no remove. Replacing or removing the ACL or deleting the directory frees the packed ints but never the name
+  (CB, R0(c)); edit replay interns every logged name again (RS-E). The only applicable limits count entries per ACL (32 +
+  32), bytes per frame (128 MiB) and per op (50 MiB), so one ordinary directory owner can add 88 MB of permanent heap per
+  44 MB `setAcl` while every counter stays within its limit. The heap fills linearly (R = 88.08 MB per call, 2 B per
+  character on JDK 8) to a caught `OutOfMemoryError` in an IPC handler once (k − 1) R ≈ 0.66–0.84 H (the old generation is full), leaving the NameNode up with
+  its heap pinned for its life; at the shipped heap it thrashes in full GC first. After a restart the same table comes
+  back, and the next call kills the NameNode through the edit-log thread. The same bytes with repeated names (CA) and a
+  255-character name limit (I1) remove the growth, so the endpoint follows fresh names × length. Interpretation:
+  unprotected accumulation (retention) — an intern table built for owner/group names (never shrunk) was reused for ACL
+  names (HDFS-7454), and nothing bounds a name's length (HDFS-4236).
+- **For retry:** not applicable.
+- **Owner notes:** (a) the endpoint at every budget is a caught handler OOM with the NameNode up (owner ruling of
+  2026-12-06); the exit endpoint was seen only after a restart (RS-E). (b) "≥ 75 % of the heap" was read against the used
+  heap (§3.2 note 2). (c) The tdef-1 heartbeat OOM (`GC overhead limit exceeded`) is a second caught site, not a new
+  holder. (d) OC-263 and OC-264 (found in stage 1) stay open; OC-265 (C7) is the same holder class on `XATTR`. No new
+  holder for the candidate list.
+- **Node state:** `pc72` after the last run (2026-12-07 00:17 MST, checked ≈ 00:25): no process of ours (no Hadoop daemon, harness JVM, `jhat`, `jstat` or driver; the driver ended with `BATCH DONE` and removed `/mydata/s4/DRIVER-jingsong-U4.pid`); all 14 heap dumps deleted after analysis; name, data and edit directories of every run deleted. `/mydata/jingsong-oom/U4/` holds ≈ 2.6 GB: `runs/` (25 run folders, logs only, 39 MB), `harness/` (sources, classes, specs), `batch.log`, `summary-all.jsonl`, `deleted-dumps.txt`, `acl-name-cap.diff`, `i1-build.log`, and the copies `hadoop/` (1.1 GB), `hadoop-i1/` (1.1 GB) and `i1-src/` (385 MB), which can be recreated from `/mydata/jingsong-s4/hadoop-base` and `harness/i1/acl-name-cap.diff`. **Pending at filing:** deleting those three copies (leaving ≈ 39 MB) and removing the node lock `/mydata/s4/NODE-LOCK` (owner `jingsong-U4-oom-stage2`); the filing session's commands were blocked by its tool permission check, not by the node.

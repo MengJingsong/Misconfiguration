@@ -1,0 +1,39 @@
+dump java_pid3632964.hprof size 1712954795 sha256 e8d2899d2710f2ea
+--- histogram: 7392 classes, 226837 objects, 1698096544 bytes in dump (live + unreachable)
+  [C                                                                40580   1413170382
+  [B                                                                 5195    221681340
+  [Lorg.apache.hadoop.util.LightWeightGSet$LinkedElement;               4     55050304
+  [Ljava.lang.Object;                                                5866      1400848
+  java.lang.Class                                                    7529       692668
+  [Ljava.util.HashMap$Node;                                          3070       586096
+  java.lang.String                                                  39789       477468
+  java.util.concurrent.ConcurrentHashMap$Node                       16526       462728
+  [I                                                                 4025       431308
+  java.util.LinkedHashMap$Entry                                      6632       291808
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                      141       291344
+  java.util.HashMap$Node                                             9335       261380
+--- count of char[786432]:
+select count(heap.objects('[C', false, 'it.length == 786432')) 896.0
+--- char[] longer than 100000 (lengths):
+      1 100000
+    896 786432
+--- byte[] of 1 MiB or more (lengths):
+      1 1048576
+      1 44041131
+      2 67108864
+--- SerialNumberManager tables (t2i/i2t baseCount, next serial):
+select { n: s.name.toString(), t2i: s.serialMap.t2i.baseCount, i2t: s.serialMap.i2t.baseCount, cur: s.serialMap.current.value } from org.apache.hadoop.hdfs.server.namenode.SerialNumberManager s { n:GLOBAL, t2i:0, i2t:0, cur:1, } { n:USER, t2i:900, i2t:900, cur:901, } { n:GROUP, t2i:1, i2t:1, cur:2, } { n:XATTR, t2i:0, i2t:0, cur:1, }
+--- names of length 786432 reachable from SerialNumberManager.USER (i2t and t2i bins walked):
+select (function(s){ var r=''; var tabs=[['i2t', s.serialMap.i2t.table, 'val'], ['t2i', s.serialMap.t2i.table, 'key']]; for (var k=0;k<2;k++){ var t=tabs[k][1]; var c=0, all=0; for (var i=0;i<t.length;i++){ var n=t[i]; while (n!=null){ all++; var v=n[tabs[k][2]]; if (v!=null && v.value!=null && v.value.length==786432) c++; n=n.next; } } r+=tabs[k][0]+': '+c+' of '+all+' entries; '; } return r; })(s) from org.apache.hadoop.hdfs.server.namenode.SerialNumberManager s where s.name.toString() == 'USER' i2t: 896 of 900 entries; t2i: 896 of 900 entries;
+--- referrer classes of char[786432]:
+      1 c.length
+    896 java.lang.String
+--- referrer classes of the Strings holding them:
+      1 java.lang.String
+   1792 java.util.concurrent.ConcurrentHashMap$Node
+     56 org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto
+      1 s.value
+      1 s.value.length
+--- EditsDoubleBuffer TxnBuffer array lengths:
+select { cur: e.bufCurrent.buffer.buf.length, ready: e.bufReady.buffer.buf.length } from org.apache.hadoop.hdfs.server.namenode.EditsDoubleBuffer e { cur:67108864, ready:67108864, }
+--- done 16:54:20

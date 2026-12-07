@@ -1,0 +1,40 @@
+dump java_pid3609997.hprof size 1713009707 sha256 43e8f00907f450b9
+--- histogram: 7390 classes, 227052 objects, 1698146987 bytes in dump (live + unreachable)
+  [C                                                                40560   1413168772
+  [B                                                                 5238    221718412
+  [Lorg.apache.hadoop.util.LightWeightGSet$LinkedElement;               4     55050304
+  [Ljava.lang.Object;                                                5866      1400960
+  java.lang.Class                                                    7527       692484
+  [Ljava.util.HashMap$Node;                                          3070       586096
+  java.lang.String                                                  39769       477228
+  java.util.concurrent.ConcurrentHashMap$Node                       16546       463288
+  [I                                                                 4027       430632
+  java.util.LinkedHashMap$Entry                                      6632       291808
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                      141       291344
+  java.util.HashMap$Node                                             9335       261380
+--- count of char[786432]:
+select count(heap.objects('[C', false, 'it.length == 786432')) 896.0
+--- char[] longer than 100000 (lengths):
+      1 100000
+    896 786432
+--- byte[] of 1 MiB or more (lengths):
+      1 1048576
+      1 44041131
+      2 67108864
+--- SerialNumberManager tables (t2i/i2t baseCount, next serial):
+select { n: s.name.toString(), t2i: s.serialMap.t2i.baseCount, i2t: s.serialMap.i2t.baseCount, cur: s.serialMap.current.value } from org.apache.hadoop.hdfs.server.namenode.SerialNumberManager s { n:GLOBAL, t2i:0, i2t:0, cur:1, } { n:GROUP, t2i:1, i2t:1, cur:2, } { n:XATTR, t2i:0, i2t:0, cur:1, } { n:USER, t2i:900, i2t:900, cur:901, }
+--- names of length 786432 reachable from SerialNumberManager.USER (i2t and t2i bins walked):
+(function(){ var s=null; heap.forEachObject(function(o){ if (o.name.toString()=='USER') s=o; }, 'org.apache.hadoop.hdfs.server.namenode.SerialNumberManager'); var r=''; var tabs=[['i2t', s.serialMap.i2t.table, 'val'], ['t2i', s.serialMap.t2i.table, 'key']]; for (var k=0;k<2;k++){ var t=tabs[k][1]; var c=0, all=0; for (var i=0;i<t.length;i++){ var n=t[i]; while (n!=null){ all++; var v=n[tabs[k][2]]; if (v!=null && v.value!=null && v.value.length==786432) c++; n=n.next; } } r+=tabs[k][0]+': '+c+' of '+all+' entries; '; } return r; })() java.lang.reflect.InvocationTargetException com.sun.tools.hat.internal.oql.OQLException: java.lang.reflect.InvocationTargetException at com.sun.tools.hat.internal.oql.OQLEngine.executeQuery(OQLEngine.java:95) at com.sun.tools.hat.internal.server.OQLQuery.executeQuery(OQLQuery.java:85) at com.sun.tools.hat.internal.server.OQLQuery.run(OQLQuery.java:77) at com.sun.tools.hat.internal.server.HttpReader.run(HttpReader.java:190) at java.lang.Thread.run(Thread.java:750) Caused by: java.lang.reflect.InvocationTargetException at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) at java.lang.reflect.Method.invoke(Method.java:498) at com.sun.tools.hat.internal.oql.OQLEngine.evalScript(OQLEngine.java:240) at com.sun.tools.hat.internal.oql.OQLEngine.executeQuery(OQLEngine.java:92) ... 4 more Caused by: javax.script.ScriptException: TypeError: instances.hasNextElements is not a function in <eval> at line number 557 at jdk.nashorn.api.scripting.NashornScriptEngine.throwAsScriptException(NashornScriptEngine.java:470) at jdk.nashorn.api.scripting.NashornScriptEngine.evalImpl(NashornScriptEngine.java:454) at jdk.nashorn.api.scripting.NashornScriptEngine.evalImpl(NashornScriptEngine.java:406) at jdk.nashorn.api.scripting.NashornScriptEngine.evalImpl(NashornScriptEngine.java:402) at jdk.nashorn.api.scripting.NashornScriptEngine.eval(NashornScriptEngine.java:155) at javax.script.AbstractScriptEngine.eval(AbstractScriptEngine.java:264) ... 10 more Caused by: <eval>:557 TypeError: instances.hasNextElements is not a function at jdk.nashorn.internal.runtime.ECMAErrors.error(ECMAErrors.java:57) at jdk.nashorn.internal.runtime.ECMAErrors.typeError(ECMAErrors.java:213) at jdk.nashorn.internal.runtime.ECMAErrors.typeError(ECMAErrors.java:185) at jdk.nashorn.internal.runtime.ECMAErrors.typeError(ECMAErrors.java:172) at jdk.nashorn.internal.runtime.Undefined.lookup(Undefined.java:102) at jdk.nashorn.internal.runtime.linker.NashornLinker.getGuardedInvocation(NashornLinker.java:106) at jdk.nashorn.internal.runtime.linker.NashornLinker.getGuardedInvocation(NashornLinker.java:98) at jdk.internal.dynalink.support.CompositeTypeBasedGuardingDynamicLinker.getGuardedInvocation(CompositeTypeBasedGuardingDynamicLinker.java:176) at jdk.internal.dynalink.support.CompositeGuardingDyna
+--- referrer classes of char[786432]:
+      1 c.length
+    896 java.lang.String
+--- referrer classes of the Strings holding them:
+      1 java.lang.String
+   1792 java.util.concurrent.ConcurrentHashMap$Node
+     56 org.apache.hadoop.hdfs.protocol.proto.AclProtos$AclEntryProto
+      1 s.value
+      1 s.value.length
+--- EditsDoubleBuffer TxnBuffer array lengths:
+select { cur: e.bufCurrent.buffer.buf.length, ready: e.bufReady.buffer.buf.length } from org.apache.hadoop.hdfs.server.namenode.EditsDoubleBuffer e { cur:67108864, ready:67108864, }
+--- done 16:41:22
+--- (re-run 16:50 with the fixed walk query) names of length 786432 reachable from SerialNumberManager.USER: i2t: 896 of 900 entries; t2i: 896 of 900 entries;
