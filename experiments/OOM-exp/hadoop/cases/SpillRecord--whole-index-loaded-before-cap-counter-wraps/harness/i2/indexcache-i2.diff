@@ -1,0 +1,43 @@
+diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+index 70328ea0..8541ab53 100644
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+@@ -21,6 +21,7 @@
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.LinkedBlockingQueue;
+ import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicLong;
+ 
+ import org.apache.hadoop.fs.Path;
+ import org.apache.hadoop.mapreduce.MRJobConfig;
+@@ -31,7 +32,7 @@ class IndexCache {
+ 
+   private final JobConf conf;
+   private final int totalMemoryAllowed;
+-  private AtomicInteger totalMemoryUsed = new AtomicInteger();
++  private AtomicLong totalMemoryUsed = new AtomicLong();
+   private static final Logger LOG = LoggerFactory.getLogger(IndexCache.class);
+ 
+   private final ConcurrentHashMap<String,IndexInformation> cache =
+@@ -165,7 +166,7 @@ public void removeMap(String mapId) {
+    * @return True if cache and totolMemoryUsed is consistent
+    */
+   boolean checkTotalMemoryUsed() {
+-    int totalSize = 0;
++    long totalSize = 0;
+     for (IndexInformation info : cache.values()) {
+       totalSize += info.getSize();
+     }
+@@ -188,10 +189,10 @@ private synchronized void freeIndexInformation() {
+   private static class IndexInformation {
+     SpillRecord mapSpillRecord;
+ 
+-    int getSize() {
++    long getSize() {
+       return mapSpillRecord == null
+         ? 0
+-        : mapSpillRecord.size() * MapTask.MAP_OUTPUT_INDEX_RECORD_LENGTH;
++        : (long) mapSpillRecord.size() * MapTask.MAP_OUTPUT_INDEX_RECORD_LENGTH;
+     }
+   }
+ }

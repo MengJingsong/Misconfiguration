@@ -1,0 +1,76 @@
+victim NM=exited
+nm.exit: exit=255 1796633498254
+--- first OutOfMemoryError in NM log (with 30 lines)
+384-	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+385-	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+386-	at java.lang.Thread.run(Thread.java:750)
+387:Caused by: java.lang.OutOfMemoryError: Java heap space
+388-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+389-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+390-	at org.apache.hadoop.mapred.SpillRecord.<init>(SpillRecord.java:77)
+391-	at org.apache.hadoop.mapred.SpillRecord.<init>(SpillRecord.java:62)
+392-	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:119)
+393-	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:68)
+394-	at org.apache.hadoop.mapred.ShuffleChannelHandler.getMapOutputInfo(ShuffleChannelHandler.java:360)
+395-	at org.apache.hadoop.mapred.ShuffleChannelHandler.populateHeaders(ShuffleChannelHandler.java:381)
+396-	at org.apache.hadoop.mapred.ShuffleChannelHandler.channelRead0(ShuffleChannelHandler.java:275)
+397-	at org.apache.hadoop.mapred.ShuffleChannelHandler.channelRead0(ShuffleChannelHandler.java:130)
+398-	at io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)
+399-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+400-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+401-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+402-	at io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)
+403-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+404-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+405-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+406-	at io.netty.channel.CombinedChannelDuplexHandler$DelegatingChannelHandlerContext.fireChannelRead(CombinedChannelDuplexHandler.java:436)
+407-	at io.netty.handler.codec.ByteToMessageDecoder.fireChannelRead(ByteToMessageDecoder.java:346)
+408-	at io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:318)
+409-	at io.netty.channel.CombinedChannelDuplexHandler.channelRead(CombinedChannelDuplexHandler.java:251)
+410-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:442)
+411-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+412-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+413-	at io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1357)
+414-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440)
+415-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+416-	at io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:868)
+417-	at io.netty.channel.nio.AbstractNioByteChannel$NioByteUnsafe.read(AbstractNioByteChannel.java:166)
+--- markers
+68:2026-12-07 08:49:59,766 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+352:2026-12-07 08:51:17,180 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 81d40be0
+387:Caused by: java.lang.OutOfMemoryError: Java heap space
+432:2026-12-07 08:51:24,306 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: db351f93
+467:Caused by: java.lang.OutOfMemoryError: Java heap space
+509:2026-12-07 08:51:26,997 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 799dc4ab
+544:Caused by: java.lang.OutOfMemoryError: Java heap space
+548:2026-12-07 08:51:27,620 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: f1b7bfea
+583:Caused by: java.lang.OutOfMemoryError: Java heap space
+591:2026-12-07 08:51:31,252 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: ebda2a49
+626:Caused by: java.lang.OutOfMemoryError: Java heap space
+630:java.lang.OutOfMemoryError: GC overhead limit exceeded
+632:2026-12-07 08:51:37,596 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM count by thread
+--- MISS lines
+25
+--- nm.out (tail)
+Dec 07, 2026 8:50:01 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 07, 2026 8:50:01 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 07, 2026 8:50:01 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 07, 2026 8:50:01 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 07, 2026 8:50:01 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 8:50:01 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 8:50:01 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/B10/runs/W-4G-3/java_pid3453660.hprof ...
+Heap dump file created [2197862019 bytes in 2.131 secs]
+Halting due to Out Of Memory Error...
+--- dumps
+-rw------- 1 jason92 misconfiguration 2197862019 Dec  7 01:51 /mydata/jingsong-oom/B10/runs/W-4G-3/java_pid3453660.hprof
+--- dmesg oom

@@ -1,0 +1,20 @@
+=== dump RW.hprof size 47480951 sha256 29e4fccd6e384477
+--- histogram: 10344 classes, 307404 objects, 27978568 bytes in dump
+  [B                                                                           3347      8367196
+  [C                                                                          44098      4665816
+  [Ljava.lang.Object;                                                          8120      2464096
+  [I                                                                           4658      1466592
+  java.util.concurrent.ConcurrentHashMap$Node                                 39379      1102612
+  java.lang.Class                                                             10472       963424
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                                196       814696
+  [Ljava.util.concurrent.ForkJoinTask;                                           11       721072
+  [Ljava.nio.channels.SelectionKey;                                              88       665128
+  java.lang.String                                                            43447       521364
+--- byte[] longer than 1,000,000 (lengths):
+select a.length from [B a where a.length > 1000000
+--- IndexCache [totalMemoryUsed (K), totalMemoryAllowed (C), cache.baseCount, queue.count]:
+select [x.totalMemoryUsed.value, x.totalMemoryAllowed, x.cache.baseCount, x.queue.count.value] from org.apache.hadoop.mapred.IndexCache x [ 0, 10485760, 1, 0 ]
+--- holders of large buffers: referrers of each HeapByteBuffer whose array > 100 MB, and of their SpillRecords:
+select toArray(map(referrers(b), 'classof(it).name')).join(',') from java.nio.HeapByteBuffer b where b.hb != null && b.hb.length > 100000000
+select toArray(map(referrers(s), 'classof(it).name')).join(',') from org.apache.hadoop.mapred.SpillRecord s where s.buf != null && s.buf.hb.length > 100000000
+select toArray(map(referrers(i), 'classof(it).name')).join(',') from org.apache.hadoop.mapred.IndexCache$IndexInformation i where i.mapSpillRecord != null && i.mapSpillRecord.buf.hb.length > 100000000

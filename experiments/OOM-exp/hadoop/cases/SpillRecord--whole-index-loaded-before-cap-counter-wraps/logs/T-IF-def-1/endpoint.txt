@@ -1,0 +1,90 @@
+victim NM=alive
+nm.exit: 
+--- first OutOfMemoryError in NM log (with 30 lines)
+473-	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+474-	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+475-	at java.lang.Thread.run(Thread.java:750)
+476:Caused by: java.lang.OutOfMemoryError: Java heap space
+477-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+478-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+479-	at org.apache.hadoop.mapred.SpillRecord.<init>(SpillRecord.java:77)
+480-	at org.apache.hadoop.mapred.SpillRecord.<init>(SpillRecord.java:62)
+481-	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:119)
+482-	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:68)
+483-	at org.apache.hadoop.mapred.ShuffleChannelHandler.getMapOutputInfo(ShuffleChannelHandler.java:360)
+484-	at org.apache.hadoop.mapred.ShuffleChannelHandler.populateHeaders(ShuffleChannelHandler.java:381)
+485-	at org.apache.hadoop.mapred.ShuffleChannelHandler.channelRead0(ShuffleChannelHandler.java:275)
+486-	at org.apache.hadoop.mapred.ShuffleChannelHandler.channelRead0(ShuffleChannelHandler.java:130)
+487-	at io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)
+488-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+489-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+490-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+491-	at io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:107)
+492-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+493-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+494-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+495-	at io.netty.channel.CombinedChannelDuplexHandler$DelegatingChannelHandlerContext.fireChannelRead(CombinedChannelDuplexHandler.java:436)
+496-	at io.netty.handler.codec.ByteToMessageDecoder.fireChannelRead(ByteToMessageDecoder.java:346)
+497-	at io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:318)
+498-	at io.netty.channel.CombinedChannelDuplexHandler.channelRead(CombinedChannelDuplexHandler.java:251)
+499-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:442)
+500-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+501-	at io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+502-	at io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1357)
+503-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440)
+504-	at io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+505-	at io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:868)
+506-	at io.netty.channel.nio.AbstractNioByteChannel$NioByteUnsafe.read(AbstractNioByteChannel.java:166)
+--- markers
+68:2026-12-07 08:14:56,261 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+441:2026-12-07 08:17:55,150 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: aa65aa50
+476:Caused by: java.lang.OutOfMemoryError: Java heap space
+509:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 3217a861
+544:Caused by: java.lang.OutOfMemoryError: Java heap space
+545:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: e03b50b8
+580:Caused by: java.lang.OutOfMemoryError: Java heap space
+613:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: f2028e9e
+648:Caused by: java.lang.OutOfMemoryError: Java heap space
+649:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 9a0a12ba
+684:Caused by: java.lang.OutOfMemoryError: Java heap space
+685:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 0b286c97
+720:Caused by: java.lang.OutOfMemoryError: Java heap space
+721:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 7ff09ee4
+756:Caused by: java.lang.OutOfMemoryError: Java heap space
+757:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: e6a0d408
+792:Caused by: java.lang.OutOfMemoryError: Java heap space
+793:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 96944d60
+828:Caused by: java.lang.OutOfMemoryError: Java heap space
+829:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: c2292b18
+864:Caused by: java.lang.OutOfMemoryError: Java heap space
+865:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: f9b556eb
+900:Caused by: java.lang.OutOfMemoryError: Java heap space
+901:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 4b950c75
+936:Caused by: java.lang.OutOfMemoryError: Java heap space
+937:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 181fd954
+972:Caused by: java.lang.OutOfMemoryError: Java heap space
+973:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 69184024
+1008:Caused by: java.lang.OutOfMemoryError: Java heap space
+1009:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 8c20bba2
+1044:Caused by: java.lang.OutOfMemoryError: Java heap space
+1045:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 5c000834
+1080:Caused by: java.lang.OutOfMemoryError: Java heap space
+1081:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: c37212bf
+1116:Caused by: java.lang.OutOfMemoryError: Java heap space
+1117:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 7b23c651
+1152:Caused by: java.lang.OutOfMemoryError: Java heap space
+1153:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 56f37add
+1188:Caused by: java.lang.OutOfMemoryError: Java heap space
+1189:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: ef99fa50
+1224:Caused by: java.lang.OutOfMemoryError: Java heap space
+1225:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: b0be73b8
+1260:Caused by: java.lang.OutOfMemoryError: Java heap space
+1261:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 8d77c0a2
+1296:Caused by: java.lang.OutOfMemoryError: Java heap space
+1297:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 05396532
+1332:Caused by: java.lang.OutOfMemoryError: Java heap space
+1333:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 86342591
+1368:Caused by: java.lang.OutOfMemoryError: Java heap space
+1369:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: a232ac9b
+1404:Caused by: java.lang.OutOfMemoryError: Java heap space
+1405:2026-12-07 08:17:55,151 ERROR org.apache.hadoop.mapred.ShuffleHandler: Shuffle error while populating headers. Channel id: 30e48a32

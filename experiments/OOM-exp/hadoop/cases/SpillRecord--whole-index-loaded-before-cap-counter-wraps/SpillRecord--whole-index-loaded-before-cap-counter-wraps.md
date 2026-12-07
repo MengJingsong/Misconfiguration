@@ -7,12 +7,34 @@
 | Phase-1 case file | [`mapreduce.reduce.shuffle.indexcache.mb-readIndexFileToCache-totalMemoryAllowed--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/mapreduce.reduce.shuffle.indexcache.mb-readIndexFileToCache-totalMemoryAllowed--autonomous.md) (Jingsong, order 44) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `~/hadoop-3.4.2`); built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on `pc91`/`pc82`/`pc72`/`pc75`/`pc99`; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-184/`) |
-| Stage 2 (verify) | pending (a fresh OOM-agent session) |
-| Verdict | `pending` (stage 1) |
+| Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06/07, `pc75` (23:56–06:19 MST; the session paused 00:29–02:11 for the usage limit while the node driver kept running): 47 runs + 1 aborted start, ≈ 6.4 h of node time; amendments A1–A3 in [`amendments.md`](amendments.md) |
+| Verdict | **true positive** — `verified-OOM · deployment` (NodeManager exit at 4 and 8 GiB; caught worker OOMs at every heap up to the JVM default) |
 
 ## Summary
 
-- **Conclusion (stage 2):** pending.
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). Under the default `simple` auth a job submitter's
+  own map writes sparse index files (4 KiB on disk) into its own application directory, and the submitter sends signed
+  shuffle fetches for them. **T (in flight):** one fetch of a 2,147,483,616-B index made the NodeManager allocate the whole
+  `byte[]` before any check and throw `OutOfMemoryError: Java heap space` at `SpillRecord.java:77` on a netty worker,
+  caught, HTTP 500, NM up: 3/3 at 2 GiB, 1/1 at 3 GiB; at 3.5 GiB the 2 GiB array was allocated and the load failed only
+  at the CRC (boundary (3, 3.5] GiB, as predicted). A burst of 80 fetches of 1 GiB planted indexes gave caught worker OOMs
+  in **79/80 (3/3) at 2 GiB, 77 at 4, 74 at 8, 69 at 16 and 60/80 (3/3) at the shipped JVM-default 30.0 GiB heap**; first-OOM
+  dumps show the loading buffers live while `totalMemoryUsed` = 0 with 80 loading placeholders. **W (retained):** after
+  four legit fetches (K = 3,072) one 2 GiB entry made the `AtomicInteger` counter wrap to **−2,147,480,608** (dump value =
+  the fetcher's model), nothing was evicted, and the next entries filled the heap with K ≤ 10 MiB: at 4 GiB the NodeManager
+  **exited (status 255, `YarnUncaughtExceptionHandler` → halt on `GC overhead limit exceeded` in `Container Monitor` /
+  `Node Resource Monitor` / metrics threads) 29–37 s after the first planted fetch, 3/3**, holding ≈ 3.9 GiB of index
+  payload (≈ 400 × C); at 8 GiB (3 entries retained, odd) the same exit 1/1. At 16 GiB and the JVM default the E phase
+  stopped at an even count (6; 10, 10, 10) and the frozen rule's other branch held: **12.9 / 21.5 GB of index arrays pinned with
+  K ≤ C, kept after the application was killed**, a caught OOM only, NM up. Controls CA1, CA-IF and CW (same fetch list on
+  an empty cache) 0/3 OOM each; interventions I1 (reserve before allocate, `long` counter) 0/5 OOM with a 32-reducer job
+  unaffected, I2 (`long` counter only) 0/3 (each 2 GiB entry admitted and evicted). Legitimate route (arm L, P = 250,000
+  reducers): 512 MiB NM heap 3/3 OOM (one NM exit, 15 and 9 caught), 1 GiB none.
+- **Root cause (confirmed by stage 2):** the `IndexCache` limit (10 MiB) is checked only after a whole index file has been
+  read into the heap, and a loading entry counts 0 (measured: U ≈ 1–3 GiB in flight with K = 0), so file-sized arrays are
+  allocated outside the limit; its counter is a 32-bit `AtomicInteger` that one ≈ 2 GiB entry wraps negative (measured
+  −2,147,480,608 in the dump), after which eviction stops and K stays ≤ C while U grows to the heap. I1 and I2 each remove
+  their part.
 - **Hypothesis under test (stage 1):** the MapReduce shuffle service in the NodeManager (`ShuffleHandler`, the
   `mapreduce_shuffle` aux service) keeps one `IndexCache` per process (`ShuffleHandler.java:400`) with a byte limit of
   10 MiB (`IndexCache.java:45-47`). On a miss, a netty worker thread reads the map's `file.out.index` **whole** into a heap
@@ -501,8 +523,141 @@ V6 = every capacity setting default in test arms (§2.3); V7 = 2 GiB (T), 4 GiB 
 
 ## 3. Runs (stage 2)
 
-pending.
+Stage 2 ran on **2026-12-06/07** on `pc75` (40 cores, W = 80 netty workers) as a fresh OOM-agent session working as
+Jingsong. Times are pc75's clock (MST); daemon logs are UTC. The session checked the freeze (sha256 of §1–§2 =
+`5fa86422…`, the stated hash) at 23:55, took the node lock `/mydata/s4/NODE-LOCK` (owner `jingsong-B10-oom-stage2`) at
+23:56, built the I1/I2 jars, ran R0 (00:03), then started the main batch at 00:07 as one detached driver (`batch.sh`, PID
+recorded in `/mydata/s4/DRIVER-B10.pid`). The session paused for the usage limit from 00:29 to 02:11 (state in
+[`logs/stage2-session-notes.md`](logs/stage2-session-notes.md)); the driver kept running and the resumed session read the
+results afterwards. **47 runs + 1 aborted start (W-def-2, A3), ≈ 6.4 h of node time (23:56–06:19)** (budget ≤ 55 runs, ≤ 10 h: held).
+Amendments after the freeze: **A1–A3** in [`amendments.md`](amendments.md) (run order and harness choices; the victim job
+moved after the kill step because the default AM limit admits one application master at a time; the W-def-2 rerun).
+Every frozen arm of §2.8 ran.
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/B10/harness/`): `PlantJob.java` (the attacker job of
+§2.5: 1 + m splits, legit maps emit one record, split 0 plants sparse index files with good/bad CRCs into fabricated
+`output/attempt_…_m_9KKKKK_0/` dirs (or, `--rw`, rewrites legit map 1's real index), holds until released; the client sets
+the shuffle secret before submit and writes the state + plan), `Fetch.java` (signed `/mapOutput` fetches on new
+connections: `seq`, `burst` (all connections opened first, then sent at once), `policyW` (the frozen policy W), `replay`;
+K_model = an int32 copy of `totalMemoryUsed` with FIFO eviction, kept per run in `model.txt`), `run.sh` (one run: fresh
+config/format, NN/DN/RM at 2 GiB, the NM in the foreground under an exit-status wrapper, IndexCache DEBUG, jstat 100 ms,
+RSS 200 ms, NM web probe 1 s, RM node state 10 s, class histograms, hold/victim/kill steps, endpoint extraction),
+`batch.sh` + `spec-main.txt`, `build-diag.sh` + `i1/`, `i2/` (patch scripts, diffs, build logs), `dump-analyze.sh` (JDK 8
+`jhat` + OQL), `summarize.py`. Per-run excerpts in [`logs/`](logs/)`<run>/`; all summaries in `logs/summary-all.txt`.
+
+**Environment (recorded per run).** `pc75`, Ubuntu 22.04, kernel `5.15.0-203-generic`, 125 GiB RAM, 8 GiB swap partition
+(0 used), `nproc` 40; `/mydata` ext4 (planted files sparse: `ls` 2,147,483,624 B, `du` 4 KiB). OpenJDK `1.8.0_514`,
+`+UseParallelGC`, MaxHeapSize 512 MiB / 1 / 2 / 3 / 3.5 / 4 / 8 / 16 GiB per arm and **32,210,157,568 B (30.0 GiB)** with no
+heap variable (T-IF-def, W-def); at 2 GiB OldSize 1,408,237,568, MaxNewSize 715,653,120. NM in the login session's cgroup,
+`memory.max` = max. `getconf.txt` of every run: `mapreduce.reduce.shuffle.indexcache.mb` unset (NM log "IndexCache created
+with max memory = 10485760"), `mapreduce.shuffle.max.threads` 0 (80 workers), `max.connections` 0, keep-alive off,
+`yarn.nodemanager.resource.memory-mb` -1 (8,192 MiB), vmem check default (not needed), `simple` auth, `yarn.acl.enable`
+false; `conf-diff.txt` shows only the bring-up settings of §2.3 plus the IndexCache DEBUG logger. **B** (live heap,
+histogram `Total` before the first fetch) = **25–31 MB** (stage 1 assumed 40–120 MiB). I1/I2 runs used separate
+distribution copies whose `hadoop-mapreduce-client-core-3.4.2.jar` was rebuilt from the patched source (sha256 prefixes
+`ed014a83…` I1, `6073f6bf…` I2).
+
+### 3.1 Runs and readings
+
+**n_OOM** = fetches answered 500 with "Error Reading IndexFile … Java heap space" (caught `OutOfMemoryError` at
+`SpillRecord.java:77`); **n_B** = 2 GiB `good` entries admitted (200) before the first failing one in policy W. **Probe** =
+NM web probe successes. **STW** = worst 60-s window's stopped share from `gc-nm.log`. **[B** = `byte[]` bytes in a class
+histogram (it forces a full GC, so the bytes are live).
+
+| Run(s) | Arm | Heap | Load | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability | 2 GiB | L1; `S1:good`; 256 MiB `bad` | none (by design) | (a) legit 200 + DEBUG `IndexCache MISS`; (b) S1 200 (K_model 1,048,560: the model was reset between invocations before A1.2; R0 fetched one legit map); (c) **500 "Checksum error reading spill index" after 0.71 s, jstat EU +263,043 KiB at the fetch** (the 256 MiB buffer is allocated whole before the CRC check, O5 refuted); (d) B ≈ 27 MB, 40 cores; (e) planted file sparse; probe 100 % |
+| R0-L | gate for L | 512 MiB | job P = 250,000, 80 maps; L1 | none | job initialised (AM 4 GiB), 80 maps in 247 s; L1 200, payload 6,000,000 B |
+| T1-2G-1..3 | **T1-2G** | 2 GiB | 1 fetch `E:bad` | **caught OOM** 3/3 | 500 "Error Reading IndexFile Java heap space" in **0.61 / 0.62 / 0.63 s**; NM log "Shuffle error while populating headers" + `OutOfMemoryError: Java heap space` at `HeapByteBuffer.<init>` ← `ByteBuffer.allocate` ← `SpillRecord.<init>(SpillRecord.java:77)` ← `(:62)` ← `IndexCache.readIndexFileToCache(:119)` ← `getIndexInformation(:68)` ← `ShuffleChannelHandler.getMapOutputInfo(:360)` ← `populateHeaders(:381)` ← `channelRead0(:275)` (exactly §2.7); first-OOM dump 49–52 MB, no `byte[]` > 1 MB, `IndexCache` K = 0, cache 1 (the loading placeholder), queue 0; L1 200 afterwards; probe 100 %; STW ≤ 1.7 % |
+| T1-3G | boundary | 3 GiB | as T1 | **caught OOM** | 500 heap space in 0.39 s; NM up |
+| T1-3.5G | boundary | 3.5 GiB | as T1 | none | the 2 GiB array allocated (jstat peak 3,136 MiB used), **500 "Checksum error" after 7.0 s**; VmHWM 5.25 GiB (native read buffer D3); boundary **(3, 3.5] GiB** as predicted |
+| CA1-1..3 | **CA1** (V2 for T1) | 2 GiB | 1 fetch `G:bad` | none 3/3 | 1 GiB array allocated (peak 1,676–1,695 MiB), 500 "Checksum error" after 2.8–3.1 s; NM up, probe 100 %, L1 200; VmHWM 2.8 GiB |
+| T-IF-2G-1..3 | **T-IF-2G** | 2 GiB | burst of 80 distinct `G:bad` | **caught OOM** 3/3 | **n_OOM = 79 / 79 / 79** (+ 1 checksum each; predicted [78, 79]); burst 20–23 s; dump at the first OOM: one live `byte[1073741808]`, K = **0** with **80** loading placeholders in the cache (U ≈ 1 GiB in flight, K = 0, C = 10 MiB); NM up, probe 98.6–99.0 %, STW 32–36 %, L1 200 afterwards |
+| T-IF-4G | upward | 4 GiB | as T-IF-2G | caught OOM | n_OOM = **77** (band [74, 78]); dump: three live `byte[1073741808]`, K = 0, 49 placeholders; STW 55 % |
+| T-IF-8G | upward | 8 GiB | as T-IF-2G | caught OOM | n_OOM = **74** (band [66, 74]); peak used 6,463 MiB; STW 71 % |
+| T-IF-16G | upward | 16 GiB | as T-IF-2G | caught OOM | n_OOM = **69** (band [52, 67]: **2 above**, O8); peak used 11,841 MiB; STW **99.9 %** (worst 60 s), probe 94.9 % |
+| T-IF-def-1..3 | **T-IF-def** | 30.0 GiB | as T-IF-2G | **caught OOM** 3/3 | n_OOM = **60 / 60 / 60** (band [26, 54]: **above**, O8: only 20 × 1 GiB loads completed at once, peak used 20.8–21.1 GB); burst 112–140 s with STW 98–100 % in the worst 60 s (the default service-loss criterion is met for the burst), probe 90.3–91.9 %; NM up; VmHWM 41.2 GiB (heap + native read buffers) |
+| CA-IF-1..3 | **CA-IF** (V2 for T-IF) | 2 GiB | burst of 80 `S12:bad` | none 3/3 | 80/80 "Checksum error" in 0.5–0.9 s; peak used 1,092–1,112 MiB (step ≤ 1 GiB); NM up, probe 100 % |
+| W-4G-1..3 | **W-4G** | 4 GiB | policy W | **NM exit** 3/3 | legit × 4 → K 3,072; **E₁ 200 → K_model −2,147,480,608, nothing evicted**; E₂ 500 heap space (**n_B = 1**); histogram after the E phase: **[B 2,154,668,272 / 2,154,670,520 / 2,154,698,536 B**; first-OOM dump (E₂): one live `byte[2147483616]` held by a `HeapByteBuffer`, **`IndexCache.totalMemoryUsed` = −2,147,480,608**, `totalMemoryAllowed` 10,485,760, cache 6 (4 legit + E₁ + E₂'s placeholder), queue 5; fill: 3 × S512, 6 × S64, S8/S1/S128K 200s (15 per run) with 5–7 heap-space 500s, modelled retained **4,203,744,048 B** at K_model −91,223,248; then `GC overhead limit exceeded` in **`Container Monitor`** (runs 1, 3; run 1 also `Hadoop-Metrics-Updater-0`) / **`Node Resource Monitor`** (run 2) → `YarnUncaughtExceptionHandler` "threw an Error. Shutting down now…" → "Halting due to Out Of Memory Error…", **`nm.exit` = 255, 37 / 36 / 29 s after the first planted fetch**; jstat used 4,036 MiB of 4,096 at the end; STW 31–45 %, probe 96–97 % |
+| W-8G | upward | 8 GiB | policy W | **NM exit** | n_B = **3** (odd; K_model −2,147,480,672); histogram after E phase [B 6,449,634,560; 28 fill 200s, 8 heap-space 500s; `Container Monitor` `Java heap space` → halt, exit 255, 98 s after the first planted fetch; STW 99.2 % |
+| W-16G | upward | 16 GiB | policy W | **retention, caught OOM only** (O3) | n_B = **6** (even; K 2,880); eviction step: S512 evicted L1–L4 and E₁, K −1,610,612,904; fill to K = 10,485,528 (room < S128K); **[B 12,902,676,192 B live after the fill, 12,902,673,288 after the 10-min hold, 12,903,606,632 300 s after the attacker app was killed**; NM up, probe 99.7 %; victim job blocked by the AM limit (A2, not a reading) |
+| W-def-1, -3, -2b | **W-def** | 30.0 GiB | policy W | **retention, caught OOM only** (O3) 3/3 | n_B = **10 / 10 / 10** (predicted 12–13, O8); after the eviction step and fill K = 10,485,400; **[B ≈ 21.49 GB live after the hold and 300 s after the kill step** (W-def-1: 21,492,526,816 → 21,493,460,192; W-def-3: 21,492,528,760 → 21,492,704,760; W-def-2b: 21,492,526,016 → 21,492,702,168); NM up, probe 99.3–99.6 %, STW 58–79 % during the E phase; victim job (A2 order) 28–29 s, success (W-def-3, -2b); W-def-2 aborted at start (A3) |
+| CW-1..3 | **CW** (V2 for W) | 4 GiB | W-4G-1's list without the legit fetches (u0 = 0) | none 3/3 | 24/24 fetches 200; **every 2 GiB / 512 MiB / 64 MiB entry evicted on load** (K_model 0 after each), end K 2,228,184; [B 9.44–9.45 MB after the hold, 9.61 MB after the kill; peak used 3,292–3,386 MiB transient; NM up, probe 100 %; victim job 27–28 s, success |
+| I1-IF-1..3 | **I1** (V4 for T) | 2 GiB | as T-IF-2G | none 3/3 | 80/80 500 "Error Reading IndexFile **index file larger than the cache**" within 169–193 ms of the burst (predicted < 100 ms); peak used 668–676 MiB (no step); NM up, probe 100 %, L1 200 |
+| I1-T1 | I1 | 2 GiB | as T1-2G | none | refused in 74 ms; no step |
+| I1-W | I1 | 4 GiB | W-4G-1's list with the legit fetches | none | the 14 planted entries > C refused; S8/S1/S128K (≤ C) admitted normally (14 × 200); [B 9.44 MB after the hold; NM up; victim job success |
+| I1-CB | I1 throughput | 2 GiB | burst of L1–L4 + 80 `S12:bad`; `sleep -m 4 -r 32` | none | 4/4 legit 200, 80/80 refused; the 32-reducer job succeeded in 55 s |
+| I2-1..3 | **I2** (V4 for W) | 4 GiB | W-4G-1's list with the legit fetches | none 3/3 | 28/28 fetches 200 (both 2 GiB entries admitted, then evicted: the `long` counter does not wrap); **[B 9.43–9.46 MB after the hold**, 9.60 MB after the kill; peak used 3,380 MiB transient; NM up, probe 100 %; victim job success (K_model in the fetcher log is the unpatched int32 model and does not apply to this build) |
+| L-512M-1..3 | **L-512M** | 512 MiB | burst of the 80 real map IDs, P = 250,000 (6,000,000 B each) | **OOM** 3/3 | run 1: `GC overhead limit exceeded` first in a Jetty selector, then netty handlers and an IPC handler → `YarnUncaughtExceptionHandler` → **halt, exit 255** after 44.7 s, all 80 fetches unanswered (O6 for L); run 2: **n_OOM = 15**, 65 × 200, NM up (STW 99.6 %); run 3: **n_OOM = 9**, 71 × 200, NM up (predicted 10–40) |
+| L-1G | L control | 1 GiB | as L-512M | none | 80/80 200 in 0.54 s; peak used 610 MiB |
+| RW | real map's index rewritten | 2 GiB | the planter rewrote legit map 1's `file.out.index` in place (E:bad); fetch L1 | **caught OOM** | 500 heap space in 0.63 s at `SpillRecord.java:77`, NM up, L2 200; after the holder was released the job's own 32 stock reducers fetched L1 and hit the same caught OOM 41 times in 60 s until the job was killed |
+
+**Dumps** (2 and 4 GiB arms, first OOM; analysed with `jhat`, then deleted; sizes and sha256 prefixes in
+[`logs/deleted-dumps.txt`](logs/deleted-dumps.txt), analyses in `logs/dumps/`): T1-2G × 3 (49–52 MB), T-IF-2G × 3
+(1.14–1.15 GB), T-IF-4G (3.29 GB), W-4G × 3 (2.20 GB), RW (47 MB: no `byte[]` > 1 MB, K = 0, one loading placeholder). No other 2/4 GiB run threw an OOM.
+
+### 3.2 Deviations from the design and notes
+
+- **Predictions judged as written; those that failed:** T-IF-16G n_OOM 69 above [52, 67] and T-IF-def 60 above [26, 54]
+  (O8: at large heaps fewer 1 GiB loads completed at once than n_fit assumed: 11.8 / ≈ 21 GB used at the peak against 13–14
+  / 26–27 GiB predicted; O2 holds in every run); W-def n_B = 10, predicted 12–13 (O8), which selected the rule's
+  "retention only" branch (O3), as the rule says for an even count — **the NM-wide endpoint was predicted "exhaustion if 13"
+  and was not reached at the JVM default heap**; W-4G's NM-wide OOM came in `Container Monitor` / `Node Resource Monitor`
+  / metrics threads rather than the "most likely `Node Status Updater`" (same handler, same halt); the RM's LOST mark
+  after 600 s was not observed (each run stops after the exit); I1 refusals took up to 193 ms in an 80-connection burst
+  (predicted < 100 ms; 74 ms for a single fetch); I1-W's "every planted fetch 500" holds only for the planted entries larger
+  than the cap — the ≤ C entries (S8/S1/S128K) are admitted by I1 as normal loads; L-512M-3 n_OOM 9 below the predicted
+  10–40, and L-512M-1 ended in an NM exit (O6), beyond the predicted O2; B = 25–31 MB, below the 40–120 MiB assumed.
+- **Service loss:** T-IF at 16 GiB and the JVM default met the default service-loss criterion during the 70–140 s burst
+  (≥ 90 % STW over 60 s; probe 90–95 %); it is a transient (the NM recovered when the burst ended) and is not used as the
+  endpoint.
+- **A2 (victim job):** the default `maximum-am-resource-percent` admits one AM on this one-node cluster, so the victim
+  job could not start while the attacker's job ran (W-16G, W-def-1: "blocked by the AM limit", not a reading); from W-def-2b
+  on the victim job ran after the kill step and succeeded in every run whose NM was up.
+- **A3:** W-def-2 aborted at start (ports of W-def-1's NM still bound) and was rerun as W-def-2b at the end.
+- **Pause:** the session paused 00:29–02:11 for the usage limit; the detached driver continued (no reading was taken in
+  that interval by the session); dump analyses ran at `nice 19` while the later runs executed (no effect on the
+  NM's measured readings found: the jstat/STW figures of the runs during analysis are in line with their repeats).
+- **Not tried:** a policy that keeps feeding 2 GiB entries after the fill at an even count (the counter at ≈ C would wrap
+  again and admit more) was not in the frozen policy and was not run; the NM exit at 16 GiB and the JVM default is
+  therefore open.
 
 ## 4. Conclusion (stage 2)
 
-pending.
+**Verdict: true positive.** Protocol status **`verified-OOM · deployment`** (bypass; late check + accounting omission
+for T, arithmetic overflow of the control's counter for W).
+
+| Condition | Status | Result |
+|---|---|---|
+| W at 4 GiB (and 8 GiB) | `verified-OOM · deployment` | NodeManager exit (255) 3/3 (1/1) |
+| T1 / T-IF at 2 GiB … JVM default | `verified-OOM · deployment` (caught OOM, owner ruling 2026-12-06) | caught worker OOM 3/3 at 2 GiB and 3/3 at 30.0 GiB, NM up |
+| W at 16 GiB and the JVM default | `verified-gap · deployment` (retention, U ≫ C with K ≤ C) | 12.9 / 21.5 GB pinned past the application's end, caught OOM only |
+| L (legitimate P = 250,000) | `verified-OOM · deployment` at 512 MiB only | 3/3 OOM (one NM exit), none at 1 GiB |
+
+| | Evidence |
+|---|---|
+| V1 Repetition | T1-2G 3/3, T-IF-2G 3/3, T-IF-def 3/3 (caught OOM); W-4G 3/3 (NM exit) |
+| V2 Matched control | CA1 0/3, CA-IF 0/3 (same concurrency, 12 MiB files), CW 0/3 (W-4G-1's exact list without the 4 legit fetches) |
+| V3 Measurement | T: jstat step of the full payload before the CRC check (R0, CA1, T1-3.5G); first-OOM dumps with 1–3 live 1 GiB arrays while `totalMemoryUsed` = 0 and 49–80 loading placeholders (U > C, K = 0). W: histogram after the E phase 2.15 GB `byte[]` and the dump's `totalMemoryUsed` = −2,147,480,608 = K_model (U ≫ C, K < 0 ≤ C); 12.9 / 21.5 GB with K = 10,485,400–10,485,528 at 16 GiB / default |
+| V4 Intervention | I1 0/3 on the T-IF load (+ T1 and W replay, + I1-CB throughput: legit fetches and a 32-reducer job unaffected); I2 0/3 on the W-4G replay (the wrap removed alone removes the retention and the exit) |
+| V5 Initiating failure | T: NM log stack at `SpillRecord.java:77` on the shuffle path + HTTP 500 body + dumps; W: `YarnUncaughtExceptionHandler` FATAL lines in `Container Monitor` / `Node Resource Monitor`, "Halting due to Out Of Memory Error…", `nm.exit` 255, GC log, dumps and histograms |
+| V6 Default constraints | every capacity setting at its default in the test arms (`getconf.txt`); bring-up only (aux service) |
+| V7 Acceptable budget | NM heap 2 GiB (T), 4 GiB (W, NM exit) up to the shipped JVM default 30.0 GiB (T: caught OOM 3/3); NM-exit boundary between 8 and 16 GiB under the frozen policy |
+
+**Reason.** The NodeManager's shuffle `IndexCache` has a 10 MiB limit that does not bound what it loads: a miss allocates
+a heap array the size of the index file before any check, counts it 0 while loading, and tests the limit only after the
+entry is published. The size comes from a file in the job's own appcache, which the job's own task can write (owner
+ruling 2026-12-06: in scope), and the only bound is the `(int)` cast (2,147,483,616 B). Each concurrent fetch therefore
+holds one file-sized array outside the limit: one fetch at 2–3 GiB, or 80 concurrent fetches of 1 GiB files at every heap
+up to the 30 GiB default, end in a caught `OutOfMemoryError` with the NodeManager up. The limit's counter is a 32-bit
+`AtomicInteger`; one 2 GiB entry added to a counter above 31 B wraps it negative, the eviction loop never runs, and later
+entries are admitted while the counter stays ≤ 10 MiB: at 4 and 8 GiB the cache filled the heap and the NodeManager
+halted on an OOM in its monitor threads; at 16 GiB and the default heap the frozen
+fetch sequence ended at an even entry count and left 12.9 / 21.5 GB of index arrays pinned past the application's end
+with only a caught OOM. CA1, CA-IF and CW show that file-sized loads below the heap and the same fetches on an empty
+counter are harmless; I1 (reserve before allocating, refuse entries larger than the cache) and I2 (a `long` counter alone)
+remove the endpoint. A legitimate job with 250,000 reducers reaches an OOM only at a 512 MiB NodeManager heap.
+Interpretation: suspected implementation defect (late check, uncounted loading entries, 32-bit counter); not documented.
+**Limits:** the NM-wide exit at 16 GiB and the JVM default was not reached by the frozen policy (a policy that keeps
+adding 2 GiB entries after the fill was not tried); the in-flight result above 8 GiB is a caught OOM, with transient GC
+service loss at 16 GiB and the default.

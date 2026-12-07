@@ -1,0 +1,98 @@
+diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+index 70328ea0..3b81e53d 100644
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+@@ -21,6 +21,8 @@
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.LinkedBlockingQueue;
+ import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicLong;
++import org.apache.hadoop.fs.FileSystem;
+ 
+ import org.apache.hadoop.fs.Path;
+ import org.apache.hadoop.mapreduce.MRJobConfig;
+@@ -31,7 +33,8 @@ class IndexCache {
+ 
+   private final JobConf conf;
+   private final int totalMemoryAllowed;
+-  private AtomicInteger totalMemoryUsed = new AtomicInteger();
++  private AtomicLong totalMemoryUsed = new AtomicLong();
++  private final AtomicLong loadingReserved = new AtomicLong(); // I1
+   private static final Logger LOG = LoggerFactory.getLogger(IndexCache.class);
+ 
+   private final ConcurrentHashMap<String,IndexInformation> cache =
+@@ -115,13 +118,34 @@ private IndexInformation readIndexFileToCache(Path indexFileName,
+     }
+     LOG.debug("IndexCache MISS: MapId " + mapId + " not found") ;
+     SpillRecord tmp = null;
++    long reserved = 0; // I1
+     try { 
++      // I1: reserve before allocate
++      long len = FileSystem.getLocal(conf).getRaw().getFileStatus(indexFileName).getLen();
++      long payload = (len / MapTask.MAP_OUTPUT_INDEX_RECORD_LENGTH) * MapTask.MAP_OUTPUT_INDEX_RECORD_LENGTH;
++      if (payload > totalMemoryAllowed) {
++        throw new IOException("index file larger than the cache");
++      }
++      if (loadingReserved.addAndGet(payload) > totalMemoryAllowed) {
++        loadingReserved.addAndGet(-payload);
++        throw new IOException("index loads in flight exceed the cache");
++      }
++      reserved = payload;
++      if (totalMemoryUsed.addAndGet(payload) > totalMemoryAllowed) {
++        freeIndexInformation();
++      }
+       tmp = new SpillRecord(indexFileName, conf, expectedIndexOwner);
+     } catch (Throwable e) { 
+       tmp = new SpillRecord(0);
+       cache.remove(mapId);
++      if (reserved > 0) {
++        totalMemoryUsed.addAndGet(-reserved); // I1: refund
++      }
+       throw new IOException("Error Reading IndexFile", e);
+     } finally { 
++      if (reserved > 0) {
++        loadingReserved.addAndGet(-reserved);
++      }
+       synchronized (newInd) { 
+         newInd.mapSpillRecord = tmp;
+         newInd.notifyAll();
+@@ -129,7 +153,7 @@ private IndexInformation readIndexFileToCache(Path indexFileName,
+     } 
+     queue.add(mapId);
+     
+-    if (totalMemoryUsed.addAndGet(newInd.getSize()) > totalMemoryAllowed) {
++    if (totalMemoryUsed.addAndGet(newInd.getSize() - reserved) > totalMemoryAllowed) { // I1: charge already made
+       freeIndexInformation();
+     }
+     return newInd;
+@@ -165,7 +189,7 @@ public void removeMap(String mapId) {
+    * @return True if cache and totolMemoryUsed is consistent
+    */
+   boolean checkTotalMemoryUsed() {
+-    int totalSize = 0;
++    long totalSize = 0;
+     for (IndexInformation info : cache.values()) {
+       totalSize += info.getSize();
+     }
+@@ -176,7 +200,7 @@ boolean checkTotalMemoryUsed() {
+    * Bring memory usage below totalMemoryAllowed.
+    */
+   private synchronized void freeIndexInformation() {
+-    while (totalMemoryUsed.get() > totalMemoryAllowed) {
++    while (totalMemoryUsed.get() > totalMemoryAllowed && !queue.isEmpty()) { // I1: loading reservations stay charged
+       String s = queue.remove();
+       IndexInformation info = cache.remove(s);
+       if (info != null) {
+@@ -188,10 +212,10 @@ private synchronized void freeIndexInformation() {
+   private static class IndexInformation {
+     SpillRecord mapSpillRecord;
+ 
+-    int getSize() {
++    long getSize() {
+       return mapSpillRecord == null
+         ? 0
+-        : mapSpillRecord.size() * MapTask.MAP_OUTPUT_INDEX_RECORD_LENGTH;
++        : (long) mapSpillRecord.size() * MapTask.MAP_OUTPUT_INDEX_RECORD_LENGTH;
+     }
+   }
+ }

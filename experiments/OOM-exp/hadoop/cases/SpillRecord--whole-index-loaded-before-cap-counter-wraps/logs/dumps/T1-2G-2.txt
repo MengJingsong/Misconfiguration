@@ -1,0 +1,18 @@
+=== dump T1-2G-2.hprof size 50509259 sha256 efad5b8479b30574
+--- histogram: 10345 classes, 299254 objects, 31180067 bytes in dump
+  [B                                                                           3394      8394331
+  [I                                                                           4666      4836712
+  [C                                                                          42688      4603070
+  [Ljava.lang.Object;                                                          8121      2464336
+  java.util.concurrent.ConcurrentHashMap$Node                                 39381      1102668
+  java.lang.Class                                                             10473       963516
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                                198       814984
+  [Ljava.util.concurrent.ForkJoinTask;                                           11       721072
+  [Ljava.nio.channels.SelectionKey;                                              88       665128
+  java.util.Hashtable$Entry                                                   18467       517076
+--- byte[] longer than 1,000,000 (lengths):
+select a.length from [B a where a.length > 1000000
+--- IndexCache [totalMemoryUsed (K), totalMemoryAllowed (C), cache.baseCount, queue.count]:
+select [x.totalMemoryUsed.value, x.totalMemoryAllowed, x.cache.baseCount, x.queue.count.value] from org.apache.hadoop.mapred.IndexCache x [ 0, 10485760, 1, 0 ]
+--- referrer chains of byte[] > 100 MB (byte[] <- r1 <- r2 <- r3):
+select map(referrers(a), function(r1) { return classof(r1).name + ' <- ' + toArray(map(referrers(r1), function(r2) { return classof(r2).name + ' <- ' + toArray(map(referrers(r2), function(r3) { return classof(r3).name + ' <- ' + toArray(map(referrers(r3), 'classof(it).name')).join('|'); })).join(';'); })).join(' / '); }) from [B a where a.length > 100000000
