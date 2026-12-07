@@ -71,6 +71,16 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | [`hbase.mob.file.cache.size` (capacity-set `MobFileCache.java:104`; check `openFile`, `:219`)](cases/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous.md) | A | 58 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.mob.file.cache.size` (`MobFileCache.openFile`, `MobFileCache.java:219`)](cases/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous.md) | A | 59 | A | positive | waiting (no HBase stage-4 environment) | — |
 | [`hbase.master.buffer.for.rs.fatals` (capacity-set `MemoryBoundedLogMessageBuffer.java:44`; check `add`, `:57`)](cases/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous.md) | A | 60 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.master.buffer.for.rs.fatals` (`MemoryBoundedLogMessageBuffer.add`, `MemoryBoundedLogMessageBuffer.java:57`)](cases/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous.md) | A | 61 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`SpaceQuota.soft_limit` (namespace space quota; enforcement `NamespaceQuotaSnapshotStore.getTargetState`, `NamespaceQuotaSnapshotStore.java:92`)](cases/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes--autonomous.md) | A | 62 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`SpaceQuota.soft_limit` (table space quota; enforcement `TableQuotaSnapshotStore.getTargetState`, `TableQuotaSnapshotStore.java:105`)](cases/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes--autonomous.md) | A | 63 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.hregion.memstore.mslab.chunksize` (`Chunk.alloc`, `Chunk.java:160`)](cases/hbase.hregion.memstore.mslab.chunksize-alloc-data.capacity()--autonomous.md) | A | 64 | A | negative | waiting (no HBase stage-4 environment) | — |
+| [`hbase.hregion.memstore.chunkpool.maxsize` (capacity-set `ChunkCreator.java:335`; check `MemStoreChunkPool.getChunk`, `:369`)](cases/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount--autonomous.md) | A | 65 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.hregion.memstore.chunkpool.maxsize` (`MemStoreChunkPool.getChunk`, `ChunkCreator.java:369`)](cases/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount--autonomous.md) | A | 66 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.hregion.memstore.chunkpool.maxsize` (enforcement `MemStoreChunkPool.putbackChunks`, `ChunkCreator.java:393`; check `:392`)](cases/hbase.hregion.memstore.chunkpool.maxsize-putbackChunks-toAdd--autonomous.md) | A | 67 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.hregion.memstore.chunkpool.maxsize` (capacity-set `MemStoreChunkPool.onHeapMemoryTune`, `ChunkCreator.java:444`; check `getChunk`, `:369`)](cases/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-this.maxCount--autonomous.md) | A | 68 | A | positive | waiting (no HBase stage-4 environment) | — |
+| [`hbase.hregion.memstore.chunkpool.maxsize` (capacity-set `MemStoreChunkPool.onHeapMemoryTune`, `ChunkCreator.java:451`; check `:452`)](cases/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount--autonomous.md) | A | 69 | A | negative | waiting (no HBase stage-4 environment) | — |
+| [`hbase.hregion.memstore.chunkpool.maxsize` (enforcement `MemStoreChunkPool.onHeapMemoryTune` trim loop, `ChunkCreator.java:454`)](cases/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-2--autonomous.md) | A | 70 | A | negative | waiting (no HBase stage-4 environment) | — |
 
 ## 2. Autonomous files — sha256 at filing
 
@@ -136,3 +146,13 @@ Case files written from Jingsong's band A/B/C queue ([`queue.csv`](queue.csv)), 
 | `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous.md` | `78bec2ee289996ef05e35fbbe4931ce5aa0d64a59a6ef010ec7cfbfd3e591a68` | 2026-12-07 |
 | `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous.md` | `fc9a88d27ba09908a62de541824200d068e4b1857ad2e8751439bb761c2b90c9` | 2026-12-07 |
 | `hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous.md` | `c5faee29362106fa0a901b5ff7103210bfa514f5643c608aa8ef8e1ec7490a75` | 2026-12-07 |
+| `hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous.md` | `fdb780e6989a94197d81b1b4d12d16096d9634ee3495768f1705aecf65d8c551` | 2026-12-07 |
+| `SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes--autonomous.md` | `bb31d23b05aa4f748d112fb4fe2fe46a47676f72cc493c7ef9e44b42aa3be1db` | 2026-12-07 |
+| `SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes--autonomous.md` | `29ac8a692b14497a545acc5f2d5c23439f91b9bc8ad528f2a4ac195c7775d8da` | 2026-12-07 |
+| `hbase.hregion.memstore.mslab.chunksize-alloc-data.capacity()--autonomous.md` | `62126e126bd8fc1bfbfe1051548bade019dd9b741ef8419da0927accd01545fa` | 2026-12-07 |
+| `hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount--autonomous.md` | `9c07725bfcd047819a389abfb9aceb282fe2ed84b1bd22ea8e22880b10180c5f` | 2026-12-07 |
+| `hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount--autonomous.md` | `caabd6bc21fb55ded2ac6ff86b5e89c1bff92adf24408ed9beb3204791c49504` | 2026-12-07 |
+| `hbase.hregion.memstore.chunkpool.maxsize-putbackChunks-toAdd--autonomous.md` | `8d49d5799b304e3fa7ecf02a3ceabab9b01eb53aa7468250c81da2b63bd8e0d7` | 2026-12-07 |
+| `hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-this.maxCount--autonomous.md` | `813a6cbced620a4b59c1930081d6eaa0b97986b8116699ce5e008cfd5df73af9` | 2026-12-07 |
+| `hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount--autonomous.md` | `550cdbe2b17b261fe52f2584a592451f4ce02dcbe4df08ad057fea5b0be289e6` | 2026-12-07 |
+| `hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-2--autonomous.md` | `663c4e95115897fd2c40b8f2cc691c2fc21f05ae6d4fd3345348aac435de6b62` | 2026-12-07 |
