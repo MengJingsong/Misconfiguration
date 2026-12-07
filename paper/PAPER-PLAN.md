@@ -50,7 +50,7 @@ solidly beats three done thinly.
 | System | Status | Target for submission |
 |---|---|---|
 | **Cassandra** | **52 true positives** (Phase 2 stage 2, V1–V7), broad subsystem coverage | Done; this is the anchor. |
-| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 8 true positives** (C1, U2, U3, C5, U6, U4, B8, C7), 2 at stage 2 (B9, B10), 1 combo design frozen (S1) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 9 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9), 1 at stage 2 (B10), 1 combo design frozen (S1) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 | **HBase** | **Not started** (no repo presence yet) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
@@ -66,7 +66,7 @@ solidly beats three done thinly.
 
 ## 4. What's still missing before the paper is complete
 
-- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 8 true positives (as of 2026-12-07), B9/B10 (bypass) running,
+- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 9 true positives (as of 2026-12-07), B10 (bypass) running,
       S1 (combo) designed; mechanism gaps: **no combo true positive yet**; stage 3-a/3-b done for C1 and U2 only.
 - [ ] **HBase** — entire pipeline from scratch (Phase 1 + Phase 2); biggest risk.
 - [ ] **Portability-cost data** — captured during the Hadoop/HBase runs, not after.
@@ -149,7 +149,7 @@ From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
 
 From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
 
-- **8 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
+- **9 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
   - **C1** (convergence) — NameNode IPC reader buffers × stalled connections: NameNode exits (k = 15 at 2 GiB, ≈ 206–209 at the default 30 GiB heap); unauthenticated client.
   - **U2** (unprotected accumulation) — per-handler audit `StringBuilder` after denied `concat`s: caught handler OOM, heap pinned for the NameNode's life; any user name.
   - **U3** (unprotected accumulation) — crafted AM token blob claiming a 2³¹−1-byte identifier: ResourceManager halts on the first submission at every heap.
@@ -158,8 +158,9 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **U4** (unprotected accumulation) — `setAcl` entry names interned forever: caught handler OOM at 17 calls (2 GiB) … 278–307 (default heap); after a restart, edit replay restores the table and the next call kills the NameNode.
   - **B8** (bypass) — NodeManager shuffle `IndexCache` variant map-ID keys charged 24 B, holding 8,289 B: NodeManager exits at 1–3 GiB; boundary (3, 3.5] GiB, ≈ 3.65 GB pinned at larger heaps.
   - **C7** (convergence) — user xattrs outside every count and quota (≈ 527 KB per file): NameNode OOM at ≈ 3,420 files (2 GiB) … ≈ 46,514 (default heap); quotas and snapshots do not stop it.
-- **At stage 2 (running 2026-12-07):** B9 (concat-built file bypasses the per-file block limit), B10 (shuffle index loaded before the cap check + `int` counter wrap).
+  - **B9** (bypass) — a concat-built file of 2^20 blocks bypasses `max-blocks-per-file`; 10 whole-file callers ≈ 1.40 GB each: caught handler OOM at 2–16 GiB (NameNode exit in 1 of 3 2-GiB runs); no OOM at the default heap, boundary (16, 30] GiB.
+- **At stage 2 (running 2026-12-07):** B10 (shuffle index loaded before the cap check + `int` counter wrap).
 - **Frozen design waiting:** S1 (combo: `getBatchedListing` per-path location budget × concat-built file × handlers).
-- **Mechanism coverage so far:** convergence 3, unprotected accumulation 4, bypass 1, **combo 0**.
-- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7 not yet.
+- **Mechanism coverage so far:** convergence 3, unprotected accumulation 4, bypass 2, **combo 0**.
+- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7, B9 not yet.
 

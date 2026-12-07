@@ -1,0 +1,19 @@
+--- /mydata/jingsong-s4/hadoop-base/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java	2026-11-23 23:08:19.331702926 -0700
++++ /mydata/jingsong-oom/B9/build-i2/src/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java	2026-12-07 00:04:28.440292174 -0700
+@@ -65,6 +65,16 @@
+     verifyTargetFile(fsd, target, targetIIP);
+     // check the srcs
+     INodeFile[] srcFiles = verifySrcFiles(fsd, srcs, targetIIP, pc);
++    // DIAG-I2 (OOM-exp B9 diagnostic build 2): the per-file block limit, applied to concat
++    long diagTotal = targetIIP.getLastINode().asFile().numBlocks();
++    for (INodeFile f : srcFiles) {
++      diagTotal += f.numBlocks();
++    }
++    final long diagMax = fsd.getFSNamesystem().maxBlocksPerFile;
++    if (diagTotal > diagMax) {
++      throw new IOException("DIAG-I2 concat would make " + diagTotal
++          + " blocks >= max-blocks-per-file " + diagMax);
++    }
+ 
+     long timestamp = now();
+     fsd.writeLock();

@@ -1,0 +1,79 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+406-2026-12-07 09:53:36,684 INFO http.requests.namenode: 198.22.255.110 - - [07/Dec/2026:09:53:36 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2349 "-" "curl/7.81.0"
+407-2026-12-07 09:53:36,683 WARN org.apache.hadoop.ipc.Server: IPC Server handler 8 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:43490
+408:java.lang.OutOfMemoryError: GC overhead limit exceeded
+409-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.<init>(LocatedBlock.java:80)
+410-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.<init>(LocatedBlock.java:108)
+411-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.newLocatedBlock(BlockManager.java:5430)
+412-	at org.apache.hadoop.hdfs.server.blockmanagement.LocatedBlockBuilder.newLocatedBlock(LocatedBlockBuilder.java:71)
+413-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1569)
+414-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1479)
+415-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlockList(BlockManager.java:1450)
+416-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlocks(BlockManager.java:1601)
+417-	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getBlockLocations(FSDirStatAndListingOp.java:182)
+418-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getBlockLocations(FSNamesystem.java:2198)
+419-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getBlockLocations(NameNodeRpcServer.java:795)
+420-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBlockLocations(ClientNamenodeProtocolServerSideTranslatorPB.java:468)
+421-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+422-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+423-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+424-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+425-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+426-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+427-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+428-	at java.security.AccessController.doPrivileged(Native Method)
+429-	at javax.security.auth.Subject.doAs(Subject.java:422)
+430-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+431-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+432-2026-12-07 09:53:36,683 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:43444
+433-java.lang.OutOfMemoryError: GC overhead limit exceeded
+434-2026-12-07 09:53:36,683 WARN org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:43452
+435-java.lang.OutOfMemoryError: GC overhead limit exceeded
+436-	at java.lang.Class.getEnumConstants(Class.java:3298)
+437-	at org.apache.hadoop.hdfs.util.EnumCounters.<init>(EnumCounters.java:48)
+438-	at org.apache.hadoop.hdfs.server.blockmanagement.NumberReplicas.<init>(NumberReplicas.java:66)
+439-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.countNodes(BlockManager.java:4695)
+440-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.countNodes(BlockManager.java:4691)
+441-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1508)
+442-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1479)
+443-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlockList(BlockManager.java:1450)
+444-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlocks(BlockManager.java:1601)
+445-	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getBlockLocations(FSDirStatAndListingOp.java:182)
+446-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getBlockLocations(FSNamesystem.java:2198)
+447-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getBlockLocations(NameNodeRpcServer.java:795)
+448-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBlockLocations(ClientNamenodeProtocolServerSideTranslatorPB.java:468)
+--- OOM counts: log 13 .out 1
+--- markers
+408:java.lang.OutOfMemoryError: GC overhead limit exceeded
+433:java.lang.OutOfMemoryError: GC overhead limit exceeded
+435:java.lang.OutOfMemoryError: GC overhead limit exceeded
+461:java.lang.OutOfMemoryError: GC overhead limit exceeded
+560:java.lang.OutOfMemoryError: GC overhead limit exceeded
+562:java.lang.OutOfMemoryError: GC overhead limit exceeded
+584:java.lang.OutOfMemoryError: GC overhead limit exceeded
+586:java.lang.OutOfMemoryError: GC overhead limit exceeded
+620:2026-12-07 09:54:59,705 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#31 Retry#0 org.apache.hadoop.hdfs.server.protocol.DatanodeProtocol.sendHeartbeat from 198.22.255.110:40884: output error
+642:2026-12-07 09:54:59,706 WARN org.apache.hadoop.ipc.Server: IPC Server handler 5 on default port 8020, call Call#90 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.getFileInfo from 198.22.255.110:55086: output error
+713:java.lang.OutOfMemoryError: GC overhead limit exceeded
+735:java.lang.OutOfMemoryError: GC overhead limit exceeded
+737:java.lang.OutOfMemoryError: GC overhead limit exceeded
+738:2026-12-07 09:56:56,197 WARN org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:43444: output error
+759:java.lang.OutOfMemoryError: GC overhead limit exceeded
+761:java.lang.OutOfMemoryError: GC overhead limit exceeded
+762:2026-12-07 09:56:56,200 WARN org.apache.hadoop.ipc.Server: IPC Server handler 8 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:43490: output error
+763:2026-12-07 09:56:56,200 WARN org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:43408: output error
+784:2026-12-07 09:56:56,201 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:43452: output error
+896:2026-12-07 09:57:07,325 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+898:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- Large response size count 0; first 3:
+--- OOM call lines (first 12)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B9/runs/t4g/java_pid2600672.hprof ...
+Heap dump file created [4751889695 bytes in 38.693 secs]
+--- NN log size
+161735	/mydata/jingsong-oom/B9/runs/t4g/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 4751889695 Dec  7 02:53 /mydata/jingsong-oom/B9/runs/t4g/java_pid2600672.hprof
+--- dmesg oom

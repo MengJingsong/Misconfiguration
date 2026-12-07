@@ -1,0 +1,22 @@
+--- /mydata/jingsong-s4/hadoop-base/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/blockmanagement/BlockManager.java	2026-11-23 23:08:19.203700048 -0700
++++ /mydata/jingsong-oom/B9/build-i1/src/org/apache/hadoop/hdfs/server/blockmanagement/BlockManager.java	2026-12-07 00:04:24.476203165 -0700
+@@ -1591,14 +1591,18 @@
+ 
+       final AccessMode mode = needBlockToken? BlockTokenIdentifier.AccessMode.READ: null;
+ 
++      // DIAG-I1 (OOM-exp B9 diagnostic build 1): bound the per-call build to the max-blocks-per-file default
+       LocatedBlockBuilder locatedBlocks = providedStorageMap
+-          .newLocatedBlocks(Integer.MAX_VALUE)
++          .newLocatedBlocks(10000)
+           .fileLength(fileSizeExcludeBlocksUnderConstruction)
+           .lastUC(isFileUnderConstruction)
+           .encryption(feInfo)
+           .erasureCoding(ecPolicy);
+ 
+       createLocatedBlockList(locatedBlocks, blocks, offset, length, mode);
++      if (locatedBlocks.isBlockMax()) {
++        LOG.warn("DIAG-I1 truncated located blocks of a " + blocks.length + "-block file to 10000");
++      }
+       if (!inSnapshot) {
+         final BlockInfo last = blocks[blocks.length - 1];
+         final long lastPos = last.isComplete()?

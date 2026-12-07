@@ -1,0 +1,81 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+403-2026-12-07 09:40:43,963 INFO http.requests.namenode: - - - [07/Dec/2026:09:40:43 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+404-2026-12-07 09:40:43,963 WARN org.apache.hadoop.ipc.Server: IPC Server handler 8 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:46326
+405:java.lang.OutOfMemoryError: GC overhead limit exceeded
+406-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.convert(LocatedBlock.java:135)
+407-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.<init>(LocatedBlock.java:108)
+408-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.newLocatedBlock(BlockManager.java:5430)
+409-	at org.apache.hadoop.hdfs.server.blockmanagement.LocatedBlockBuilder.newLocatedBlock(LocatedBlockBuilder.java:71)
+410-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1569)
+411-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1479)
+412-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlockList(BlockManager.java:1450)
+413-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlocks(BlockManager.java:1601)
+414-	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getBlockLocations(FSDirStatAndListingOp.java:182)
+415-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getBlockLocations(FSNamesystem.java:2198)
+416-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getBlockLocations(NameNodeRpcServer.java:795)
+417-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBlockLocations(ClientNamenodeProtocolServerSideTranslatorPB.java:468)
+418-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+419-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+420-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+421-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+422-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+423-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+424-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+425-	at java.security.AccessController.doPrivileged(Native Method)
+426-	at javax.security.auth.Subject.doAs(Subject.java:422)
+427-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+428-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+429-2026-12-07 09:40:43,964 INFO http.requests.namenode: - - - [07/Dec/2026:09:40:43 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+430-2026-12-07 09:40:43,964 INFO http.requests.namenode: - - - [07/Dec/2026:09:40:43 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+431-2026-12-07 09:40:48,566 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 4113ms
+432-GC pool 'PS MarkSweep' had collection(s): count=1 time=4550ms
+433-2026-12-07 09:40:48,571 INFO http.requests.namenode: - - - [07/Dec/2026:09:40:48 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2360 "-" "curl/7.81.0"
+434-2026-12-07 09:40:48,571 INFO http.requests.namenode: - - - [07/Dec/2026:09:40:48 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+435-2026-12-07 09:40:48,571 INFO http.requests.namenode: 198.22.255.110 - - [07/Dec/2026:09:40:48 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+436-2026-12-07 09:40:48,581 INFO http.requests.namenode: 198.22.255.110 - - [07/Dec/2026:09:40:48 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2360 "-" "curl/7.81.0"
+437-2026-12-07 09:40:50,409 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1342ms
+438-GC pool 'PS MarkSweep' had collection(s): count=1 time=1820ms
+439-2026-12-07 09:40:50,412 INFO http.requests.namenode: 198.22.255.110 - - [07/Dec/2026:09:40:50 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+440-2026-12-07 09:40:52,510 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1600ms
+441-GC pool 'PS MarkSweep' had collection(s): count=1 time=2089ms
+442-2026-12-07 09:40:52,512 INFO http.requests.namenode: - - - [07/Dec/2026:09:40:50 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2360 "-" "curl/7.81.0"
+443-2026-12-07 09:40:52,512 INFO http.requests.namenode: 198.22.255.110 - - [07/Dec/2026:09:40:52 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+444-2026-12-07 09:40:56,976 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3966ms
+445-GC pool 'PS MarkSweep' had collection(s): count=1 time=4459ms
+--- OOM counts: log 14 .out 1
+--- markers
+405:java.lang.OutOfMemoryError: GC overhead limit exceeded
+529:java.lang.OutOfMemoryError: GC overhead limit exceeded
+543:java.lang.OutOfMemoryError: GC overhead limit exceeded
+547:java.lang.OutOfMemoryError: GC overhead limit exceeded
+569:java.lang.OutOfMemoryError: GC overhead limit exceeded
+589:java.lang.OutOfMemoryError: GC overhead limit exceeded
+611:java.lang.OutOfMemoryError: GC overhead limit exceeded
+684:2026-12-07 09:42:23,750 WARN org.apache.hadoop.ipc.Server: IPC Server handler 6 on default port 8020, call Call#31 Retry#0 org.apache.hadoop.hdfs.server.protocol.DatanodeProtocol.sendHeartbeat from 198.22.255.110:48662: output error
+685:2026-12-07 09:42:23,750 WARN org.apache.hadoop.ipc.Server: IPC Server handler 8 on default port 8020, call Call#90 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.getFileInfo from 198.22.255.110:37356: output error
+770:java.lang.OutOfMemoryError: GC overhead limit exceeded
+774:2026-12-07 09:43:28,379 WARN org.apache.hadoop.ipc.Server: IPC Server handler 9 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:46342: output error
+849:java.lang.OutOfMemoryError: GC overhead limit exceeded
+853:2026-12-07 09:44:14,640 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:46304: output error
+894:java.lang.OutOfMemoryError: GC overhead limit exceeded
+897:2026-12-07 09:44:14,641 WARN org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:46326: output error
+943:java.lang.OutOfMemoryError: GC overhead limit exceeded
+967:java.lang.OutOfMemoryError: GC overhead limit exceeded
+969:2026-12-07 09:44:51,290 WARN org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8020, call Call#1 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:46344: output error
+1018:2026-12-07 09:44:57,071 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+1020:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- Large response size count 0; first 3:
+--- OOM call lines (first 12)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B9/runs/t2g-2/java_pid2584422.hprof ...
+Heap dump file created [2378395731 bytes in 10.659 secs]
+log4j:WARN No appenders could be found for logger (org.apache.hadoop.util.JvmPauseMonitor).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- NN log size
+172354	/mydata/jingsong-oom/B9/runs/t2g-2/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 2378395731 Dec  7 02:40 /mydata/jingsong-oom/B9/runs/t2g-2/java_pid2584422.hprof
+--- dmesg oom

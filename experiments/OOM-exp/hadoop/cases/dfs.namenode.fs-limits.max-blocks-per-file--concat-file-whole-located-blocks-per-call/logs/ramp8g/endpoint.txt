@@ -1,0 +1,69 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+1084-2026-12-07 07:41:30,904 INFO http.requests.namenode: - - - [07/Dec/2026:07:41:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+1085-2026-12-07 07:41:30,904 WARN org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8020, call Call#34 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51080
+1086:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1087-	at org.apache.hadoop.security.token.Token.<init>(Token.java:100)
+1088-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.<init>(LocatedBlock.java:80)
+1089-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.<init>(LocatedBlock.java:108)
+1090-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.newLocatedBlock(BlockManager.java:5430)
+1091-	at org.apache.hadoop.hdfs.server.blockmanagement.LocatedBlockBuilder.newLocatedBlock(LocatedBlockBuilder.java:71)
+1092-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1569)
+1093-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1479)
+1094-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlockList(BlockManager.java:1450)
+1095-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlocks(BlockManager.java:1601)
+1096-	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getBlockLocations(FSDirStatAndListingOp.java:182)
+1097-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getBlockLocations(FSNamesystem.java:2198)
+1098-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getBlockLocations(NameNodeRpcServer.java:795)
+1099-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBlockLocations(ClientNamenodeProtocolServerSideTranslatorPB.java:468)
+1100-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+1101-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+1102-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+1103-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+1104-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+1105-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+1106-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+1107-	at java.security.AccessController.doPrivileged(Native Method)
+1108-	at javax.security.auth.Subject.doAs(Subject.java:422)
+1109-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+1110-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+1111-2026-12-07 07:41:30,917 INFO org.apache.hadoop.hdfs.server.namenode.FSEditLog: Number of transactions: 192 Total time for transactions(ms): 75 Number of transactions batched in Syncs: 5445708 Number of syncs: 192 SyncTimes(ms): 70 
+1112-2026-12-07 07:41:33,201 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1811ms
+1113-GC pool 'PS MarkSweep' had collection(s): count=26 time=43393ms
+1114-2026-12-07 07:41:33,203 INFO http.requests.namenode: 198.22.255.110 - - [07/Dec/2026:07:41:33 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+1115-2026-12-07 07:41:33,203 INFO http.requests.namenode: 198.22.255.110 - - [07/Dec/2026:07:41:33 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1395 "-" "curl/7.81.0"
+1116-2026-12-07 07:41:40,130 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 6428ms
+1117-GC pool 'PS MarkSweep' had collection(s): count=1 time=6745ms
+1118-2026-12-07 07:41:40,132 INFO http.requests.namenode: - - - [07/Dec/2026:07:41:40 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+1119-2026-12-07 07:41:40,132 INFO http.requests.namenode: - - - [07/Dec/2026:07:41:40 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1395 "-" "curl/7.81.0"
+1120-2026-12-07 07:41:40,132 INFO http.requests.namenode: - - - [07/Dec/2026:07:41:40 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1395 "-" "curl/7.81.0"
+1121-2026-12-07 07:41:40,132 INFO http.requests.namenode: - - - [07/Dec/2026:07:41:40 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+1122-2026-12-07 07:41:40,148 WARN org.apache.hadoop.ipc.Server: Large response size 193888456 for call Call#37 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51110
+1123-2026-12-07 07:41:40,149 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#37 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51110: output error
+1124-2026-12-07 07:41:40,149 INFO org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020 caught an exception
+1125-java.nio.channels.ClosedChannelException
+1126-	at sun.nio.ch.SocketChannelImpl.ensureWriteOpen(SocketChannelImpl.java:269)
+--- OOM counts: log 1 .out 0
+--- markers
+1086:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1123:2026-12-07 07:41:40,149 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#37 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51110: output error
+1146:2026-12-07 07:41:40,165 WARN org.apache.hadoop.ipc.Server: IPC Server handler 6 on default port 8020, call Call#35 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51124: output error
+1216:2026-12-07 07:42:01,004 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#37 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51146: output error
+1242:2026-12-07 07:42:03,450 WARN org.apache.hadoop.ipc.Server: IPC Server handler 5 on default port 8020, call Call#37 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51044: output error
+1264:2026-12-07 07:42:03,475 WARN org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#36 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51094: output error
+1286:2026-12-07 07:42:03,497 WARN org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#36 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51070: output error
+1312:2026-12-07 07:42:05,939 WARN org.apache.hadoop.ipc.Server: IPC Server handler 3 on default port 8020, call Call#33 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51046: output error
+1334:2026-12-07 07:42:06,578 WARN org.apache.hadoop.ipc.Server: IPC Server handler 9 on default port 8020, call Call#38 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51132: output error
+1358:2026-12-07 07:42:07,156 WARN org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8020, call Call#35 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51080: output error
+1558:2026-12-07 07:43:40,902 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+1560:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- Large response size count 370; first 3:
+2026-12-07 07:37:59,633 WARN org.apache.hadoop.ipc.Server: Large response size 48448456 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51146
+2026-12-07 07:37:59,634 WARN org.apache.hadoop.ipc.Server: Large response size 48448456 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51110
+2026-12-07 07:37:59,634 WARN org.apache.hadoop.ipc.Server: Large response size 48448456 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.110:51124
+--- OOM call lines (first 12)
+--- .out
+--- NN log size
+287945	/mydata/jingsong-oom/B9/runs/ramp8g/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom
