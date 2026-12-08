@@ -33,6 +33,10 @@ The running plan and findings live in two Google Docs —
 [*Meeting Summary*](https://docs.google.com/document/d/1tldFFEk28qtQD0QdsnC2Br-BisTyOUp8OCwG1SZ_6Jk/edit)
 and [*Progress Report*](https://docs.google.com/document/d/1gMRFwaTvgahSiRi10ad_Y3CLDkxyF1QTYkAhZ4be4x8/edit).
 
+> **2026-12-08:** Jingsong's current state and the decisions waiting on the owner (HBase stage 4 orders 42–112,
+> HBase phase 2, Cassandra and Hadoop confirm runs, open rulings) are in [`HANDOFF-Jingsong.md`](HANDOFF-Jingsong.md),
+> "Next session — start here (written 2026-12-08)".
+
 ## Latest state and next steps (2026-11-25 ≈ 09:30 EST) — start here
 
 **Numbers.** [`experiments/FLOWCHART.md`](experiments/FLOWCHART.md) §5 is current (as of 2026-11-25): the chart's arrow labels

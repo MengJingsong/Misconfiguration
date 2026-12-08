@@ -42,7 +42,58 @@ Cassandra material below this section is unchanged and still applies to the Cass
   mostly flush-when-full buffers, uncapped buffer growth, YARN container memory, and app/entity
   counts with unclear per-object size.
 
-### Next session — start here (written 2026-12-06; the 2026-12-05/06 session finished its work)
+### Next session — start here (written 2026-12-08 ≈ 17:30 EST; the 2026-12-08 session finished its work)
+
+**State.** Nothing is running. No node holds a lock or a Java process (`pc72`, `pc75`, `pc82`, `pc85`, `pc89`, `pc91`,
+`pc99`; checked 2026-12-08 17:31 EST). Run at most 3 agents at once (5-hour usage limit). Commit through a temporary git
+worktree, path-limited; the shared tree holds another session's uncommitted row-order change in
+`experiments/OOM-exp/hadoop/cases/_INDEX.md` (the U12 row moved after B13): keep it, do not commit it for them.
+Numbers: `experiments/FLOWCHART.md` §5 and `paper/results.py --check` are current.
+
+**Done on 2026-12-08** (commits on `main`):
+- `5b41039ee` owner rulings: U19, U20 (Cassandra) and U32, U33 (Hadoop) renamed **B30, B31, B32, B33** (bypass);
+  CASSANDRA-3017, HDFS-10312, HDFS-3346 rated partial (B30, B32 `known-fixed (incomplete)`, U34 `known-open`); B31 on
+  the Cassandra retry list as `deferred` (larger heaps, only if more instances are needed).
+- `843bfb09b` owner rule **malicious / careless client**: README scope rule, playbook, template; a `Client type` row in
+  all 106 case files (Cassandra TPs 29 malicious / 27 careless; Hadoop 19 malicious); U18, B30, B31 explain how an
+  attacker reaches storage_port 7000.
+- `b66b063ef` HBase stage-5 triage applied after the 8 owner rulings: 256 open (30 holders), 203 skipped (52 holders).
+- `814366b48` HBase stage 4 **orders 1–41** filed (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; retry list 7
+  open); `pc72` set up as a third HBase stage-4 node.
+- `56edc4859` Hadoop 3-b confirm runs U34 N-net, B32-net, B32-sec: both labels confirmed.
+
+**Decisions waiting on the owner (go / no-go):**
+1. **HBase stage 4, orders 42–112** (71 left) on `pc75`, `pc99`, `pc72` — about 16–24 h at 3 nodes. Procedure
+   `experiments/capacity-enforcement-exp/hbase/PROCEDURE.md`; kit and worker outputs `~/writeup-hbase/s4/`; run data
+   `/mydata/jingsong-s4-hbase/`; filing `stage4-runtime-verification/jingsong/file-stage4.py`; progress notes
+   `stage4-runtime-verification/jingsong/progress-2026-12-08.md`.
+2. **HBase phase 2 (OOM-exp) wave 1**: top 10 unchanged by the rulings — OC-288, 232, 219, 196, 181, 314, 411, 243, 309,
+   176 (`hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` §3). Needs an `OOM-exp/hbase/` folder and index first.
+3. **Cassandra 3-b confirm runs for U18, B30, B31** (forged internode peer: attacker on another host, a tenant under auth,
+   optional 2-node arm); `pc82`, `pc89` are idle with Cassandra builds at `/mydata/s4/cassandra-base`.
+4. **Hadoop remaining recommended confirm runs** (10, listed in `OOM-exp/hadoop/stage3b-client-trigger/README.md`
+   "Confirm runs": C1 Kerberos arm, C5 T-noNN, U4 WebHDFS as `dr.who`, B8/B10 victim jobs, U11 A-REST-full, U12
+   T-self-def, B13 T1-2G with a victim, U31 ST-net, B33 T-self-def and A-REST-ENV); `pc85`, `pc91` are idle with Hadoop
+   builds at `/mydata/jingsong-s4/hadoop-base`.
+
+**Owner calls still open (rulings, not runs):**
+- HBase triage: the FIFO-scheduler call (§4.1 call 7); reopen the OC-418 and OC-422 replication-quota groups with OC-419?;
+  confirm OC-369/382/384/388 merged into OC-243 (open; the triage had proposed skipping them); add the ZK-storage
+  `AddPeerProcedure` lead (§4.6) as a candidate row?
+- HBase stage 4 (orders 1–41): about 20 calls and the upstream/doc candidates in `progress-2026-12-08.md` and
+  `case-notes.md` (which quantity counts for 1/2; amendments made after a reading on 7, 15, 18, 41; artefact readings 3,
+  14, 16, 26, 30; 33 band defect?; 39 soft-cap overshoot; 40 prefetch writes vs peak).
+- OOM-exp 3-a: U18 — CASSANDRA-14433 exact rather than partial?; B31 — opt-in internode authenticators mean by design?
+- OOM-exp 3-b: U34 — is a NameNode restart a condition (`given`) or routine (`alone`)?; B32 — accept the weaker LAN
+  readings (block pool kept at 2 GiB over the LAN; the unknown-field variant wedged the DataNode at 30 GiB instead of an
+  OOM) as worded in `B32.md`.
+- Client type: the 22 older Cassandra case files got a minimal 3-line table holding only the `Client type` row — keep
+  that form?; borderline labels: C4, R18, R10 (operator `nodetool import`, careless), B18, R16, R21, C9, U12 (careless,
+  could be aimed), U11, R17, R22 (malicious, a queue-style app could also hit them).
+- Older calls listed in FLOWCHART §5.2 and in the 2026-12-06 section below.
+- About 424 older repo files still contain an assistant model name (new files are scrubbed); clean them up or leave them?
+
+### Earlier next-session notes (written 2026-12-06; superseded where the section above differs)
 
 **State.** Nothing is running and no lock is held on any Hadoop node (`pc72`, `pc75`, `pc82`, `pc91`, `pc99`; checked
 2026-12-06). The previous version of this section (the stopped 2026-12-03 session and its restarts) is in git history.
