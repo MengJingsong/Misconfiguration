@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent, stage 1 (batch 2026-11-24 workflow subagent), 2026-11-24 05:30–06:10 EST |
 | Stage 2 (verify) | fresh OOM-agent session (batch 2026-11-24 workflow subagent, attempt 3), 2026-11-24 20:10–21:30 EST, node `pc91`; attempts 1–2 earlier that day were interrupted (§3.0) |
 | Verdict | **true positive** — `verified-OOM · deployment` (convergence by multiplicity, unprotected configuration: connection limits −1) |
+| Client type | malicious — 3,500 v5 connections each holding 7 slow ALLOW FILTERING reads with a never-matching 125,000-byte value; deliberate connection flood (owner rule 2026-12-08) |
 
 **Summary:**
 - **Conclusion:** heap OOM (`java.lang.OutOfMemoryError: Java heap space`) **3/3 at 2 GiB** (46–94 s) with every constraint at

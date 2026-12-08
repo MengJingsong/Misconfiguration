@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5), 2026-11-24 05:40–06:30 EST, owner-approved batch of 2026-11-24; nothing run (pc72, pc82, pc91, pc75, pc99 checked read-only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, a fresh session), 2026-11-24 20:11–21:45 EST on **pc72** (node lock 20:11–21:36); earlier attempts the same day on pc99 (stopped by the owner ≈ 16:25) and an API usage limit (≈ 18:03) are recorded in §3.4 |
 | Verdict | **true positive** — `verified-OOM · deployment` (bypass · accounting omission × multiplicity; fault F1 external, in setup only) |
+| Client type | careless — 8 concurrent QUORUM ALLOW FILTERING reads with a static-column predicate, coordinated by a replica that missed a partition delete; ordinary reads after an outage (owner rule 2026-12-08) |
 
 ## Summary
 

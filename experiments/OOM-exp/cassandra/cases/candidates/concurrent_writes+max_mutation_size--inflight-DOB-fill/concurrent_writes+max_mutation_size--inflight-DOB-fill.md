@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** retry. **Phase-1 case file:** [`DOB_MAX_RECYCLE_BYTES-close-MAX_RECYCLE_BUFFER_SIZE--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/DOB_MAX_RECYCLE_BYTES-close-MAX_RECYCLE_BUFFER_SIZE--guided.md), [`max_mutation_size-validateSize-MAX_MUTATION_SIZE--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/max_mutation_size-validateSize-MAX_MUTATION_SIZE--guided.md).
 
+| Field | Value |
+|---|---|
+| Client type | malicious — prepared INSERTs of 16 MiB - 1 KiB blobs (sized to max_mutation_size) from many concurrent writers onto one replica; values sized to the limit (owner rule 2026-12-08) |
+
 **Campaign row:** U1 (U = unprotected-accumulation lead: memory with no applicable control). **Lead source:** side
 finding of R6-V (R = recheck of a pre-protocol convergence OOM; -V = re-test at defaults and an acceptable budget),
 corroborated by C3 run 1 (C = convergence investigation) and stage 3 of S1 (S = stacked combo case), where U1 was the

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (source reading, read-only JIRA queries and a read-only look at `pc72`; nothing run against any Hadoop daemon) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session working as Jingsong, 2026-12-07/08, on `pc72` only (lock 21:51–01:47 MST; 21 runs; no design amendment, notes N1–N12; §3–§4) |
 | Verdict | **true positive** — `verified-OOM · deployment` (§4) |
+| Client type | malicious — repeated submit+complete of apps whose AM launch context holds 699,050 bogus local resources or 986,894 env entries (16 MiB each); pathological requests sized to the limit (owner rule 2026-12-08) |
 
 **Domain:** ResourceManager Java heap (one budget; no direct memory, no container). **Direction:** unprotected accumulation
 · retention (count-only retention of a residue that YARN-65's release step was meant to drop; §2.1). **Regime:** default

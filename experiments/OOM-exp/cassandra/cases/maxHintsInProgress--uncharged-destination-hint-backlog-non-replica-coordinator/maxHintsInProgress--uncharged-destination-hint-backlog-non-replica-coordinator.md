@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-21 ≈ 08:00–09:00 America/New_York, repository HEAD `08f0194a3` |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (fresh session, Claude Opus 5.5): runs 2026-11-21 08:16–10:30 America/New_York on `pc75` (session cut off before the write-up); §3–§4 written 2026-11-23 by a second stage-2 session (Claude Opus 5.5) from the node's logs, nothing re-run; harness `harness/`, excerpts `logs/`, raw data `pc75:/mydata/s4/b23/` |
 | Verdict | **true positive** (`verified-OOM · deployment`, bypass · enforcement failure; deployment label and B4G confirmed by the owner 2026-11-23) |
+| Client type | careless — unthrottled CL ONE 64,000-byte writes (200 threads) through a non-replica coordinator while one replica is down; routine outage plus ordinary heavy writes (owner rule 2026-12-08) |
 
 ## Summary
 

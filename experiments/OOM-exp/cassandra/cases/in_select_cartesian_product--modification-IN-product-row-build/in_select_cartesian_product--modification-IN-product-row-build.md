@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow, wave 4), 2026-11-18 13:40–14:20 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent session 2026-11-18 13:49 EST until the wave was suspended; resumed by a second fresh session 18:21–19:55 EST (§3.2 item 6) |
 | Verdict | **true positive** — `verified-OOM · deployment` (2 GiB; largest OOM budget 4 GiB 3/3; 8 and 16 GiB: GC service loss without OOM within the caps) |
+| Client type | malicious — one prepared UPDATE/DELETE with k IN 2,000 x c IN 20,000 (40M rows from a 176 KB request); an IN product far beyond any real write (owner rule 2026-12-08) |
 
 ## Summary
 

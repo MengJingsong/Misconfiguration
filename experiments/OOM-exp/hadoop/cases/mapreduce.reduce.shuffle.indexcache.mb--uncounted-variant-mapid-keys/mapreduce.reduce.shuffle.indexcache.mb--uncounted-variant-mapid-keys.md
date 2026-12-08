@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-183/`) |
 | Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06/07, `pc91` (20 runs, ≈ 5.9 h; no design amendment, notes N1–N7 in [`amendments.md`](amendments.md)) |
 | Verdict | **true positive** — `verified-OOM · deployment` (NodeManager exits, `halt(-1)`; heap boundary (3, 3.5] GiB) |
+| Client type | malicious — signed shuffle fetches whose map= ID is padded with // and ./ to 4,000 chars, each spelling a new cache entry; crafted padded IDs (owner rule 2026-12-08) |
 
 ## Summary
 

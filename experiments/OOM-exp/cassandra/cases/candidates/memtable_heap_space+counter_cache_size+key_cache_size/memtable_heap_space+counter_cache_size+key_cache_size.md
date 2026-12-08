@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** retry. **Phase-1 case file:** [`memtable_heap_space-tryAllocate-limit--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/memtable_heap_space-tryAllocate-limit--guided.md), [`counter_cache_size-iscountercacheenabled-capacity--autonomous`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/counter_cache_size-iscountercacheenabled-capacity--autonomous.md), [`key_cache_size-create-size--autonomous`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/key_cache_size-create-size--autonomous.md).
 
+| Field | Value |
+|---|---|
+| Client type | careless — concurrent cassandra-stress writes, counter writes and reads over 500k partitions on a 1 GiB heap; ordinary mixed workload (owner rule 2026-12-08) |
+
 **Direction:** mixed — convergence of three on-heap pools, with an accounting-omission excess (U > C, K ≤ C) in the counter and key caches that the OOM needs. **Regime:** custom capacities. **Source:** Cassandra 5.0.9 (git tree `b796bcfd…`), single node. **Runs:** run 2 of the 2026-11-02 custom-convergence batch (pc41, 1 failing run; [`history.md`](history.md#run-1)) and the R4 recheck (2026-11-11, apt179, this file §2–§3). **Consolidated:** 2026-11-11.
 
 | Condition | Status (protocol *Verification status*) |

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-124/`) |
 | Stage 2 (verify) | fresh OOM-agent sessions working as Jingsong, 2026-12-06/07, `pc72` (25 runs, ≈ 7.9 h; no design amendments, notes N1–N6 in [`amendments.md`](amendments.md)) |
 | Verdict | **true positive** — `verified-OOM · deployment` (caught handler OOM, NameNode up; exit after a restart) |
+| Client type | malicious — setAcl with 56 fresh 786,432-character entry names per 44 MB request, repeated; pathological names sized to the frame limit (owner rule 2026-12-08) |
 
 ## Summary
 

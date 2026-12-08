@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (written outside the repository: `~/writeup-hadoop/oom/OC-33/`) |
 | Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06, `pc82` (28 runs, ≈ 4.3 h; amendments A1–A4 in [`amendments.md`](amendments.md)) |
 | Verdict | **true positive** — `verified-OOM · deployment` (caught xceiver OOM, DataNode up) |
+| Client type | malicious — raw Sender.writeBlock streams each declaring a 16 MiB packet then trickling 1 byte every 20 s, ~116-1,297 held at once; declared length far above the data (owner rule 2026-12-08) |
 
 ## Summary
 

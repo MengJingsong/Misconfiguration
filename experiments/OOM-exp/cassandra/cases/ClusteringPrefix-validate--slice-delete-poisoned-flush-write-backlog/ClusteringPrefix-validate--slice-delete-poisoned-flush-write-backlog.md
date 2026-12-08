@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-21 ≈ 08:02–08:55 America/New_York, repository HEAD `08f0194a3` |
 | Stage 2 (verify) | fresh OOM-agent session on `pc72`, 2026-11-21 08:16–10:10 America/New_York; 19 runs (shakedown + 18) |
 | Verdict | **true positive** · `verified-OOM · deployment` (unprotected accumulation; stall from a validation bypass + failed-flush release defect) · largest budget with OOM 15,872 MiB, 3/3 |
+| Client type | malicious — two slice DELETEs with a 70,000-byte clustering bound (over the 65,535 limit, crafted to poison flushes) plus a stream of 1 MiB writes (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-21 ≈ 01:50–02:50 America/New_York, repository HEAD `26a8ebe4` |
 | Stage 2 (verify) | fresh OOM-agent session on `pc72`, 2026-11-21 02:04–05:16 America/New_York (runs 02:08–05:13) |
 | Verdict | **true positive** — `verified-OOM · deployment` (main condition, 15,872 MiB, defaults): Java heap OOM 3/3; C 0/3, I 0/3 |
+| Client type | malicious — range tombstones filled to just below the flush trigger, two bursts of 64 hot deletes to force the thrash, then 12 MiB blob writes from 3 source addresses (owner rule 2026-12-08) |
 
 ## Summary
 

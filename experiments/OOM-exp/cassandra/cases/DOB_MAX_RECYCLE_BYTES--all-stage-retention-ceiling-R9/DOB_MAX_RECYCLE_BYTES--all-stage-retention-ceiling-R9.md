@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent stage 1, 2026-11-20 ≈ 10:30–11:15 EST |
 | Stage 2 (verify) | **not run**: the ceiling screen (§2.4) fails, `ready_for_stage2 = false`; owner closed C3 without a run (2026-11-20) |
 | Verdict | **false positive** (owner ruling 2026-11-20, from the ceiling arithmetic of §2.4–§2.6 and C3's measured 0/7 at 512 MiB; not run) |
+| Client type | careless — designed arm (not run) adds counter/view writes and more workers to C3's >=512 KiB writes; big but legal writes at high concurrency (owner rule 2026-12-08) |
 
 ## Summary
 

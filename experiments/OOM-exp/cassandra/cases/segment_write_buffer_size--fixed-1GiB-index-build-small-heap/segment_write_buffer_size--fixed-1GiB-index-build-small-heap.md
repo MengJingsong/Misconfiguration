@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow), 2026-11-18 ≈ 08:00–08:45 America/New_York; nothing run on a node (read-only checks of pc96: `free`, `df`, `ps`, `ss`; one 1-second Lucene probe in the scratchpad, §2.1) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session (workflow), 2026-11-18 08:10–10:15 America/New_York, pc96 (local); 16 runs, §3 |
 | Verdict | **`true positive`** — `verified-OOM · deployment` (heap OOM 3/3 at a 1.5 GiB heap, all capacities at defaults; §4) |
+| Client type | careless — CREATE INDEX (SAI) over 2M existing rows while an ordinary cassandra-stress write load runs on a 1.5 GiB-heap node; routine DDL plus ordinary writes (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-184/`) |
 | Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06/07, `pc75` (23:56–06:19 MST; the session paused 00:29–02:11 for the usage limit while the node driver kept running): 47 runs + 1 aborted start, ≈ 6.4 h of node time; amendments A1–A3 in [`amendments.md`](amendments.md) |
 | Verdict | **true positive** — `verified-OOM · deployment` (NodeManager exit at 4 and 8 GiB; caught worker OOMs at every heap up to the JVM default) |
+| Client type | malicious — job sets its own shuffle secret and plants sparse ~2 GiB index files, then fetches them repeatedly/concurrently; planted files (a legit 250k-reducer job hits it only at 512 MiB) (owner rule 2026-12-08) |
 
 ## Summary
 

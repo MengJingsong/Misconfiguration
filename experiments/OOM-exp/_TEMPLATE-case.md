@@ -9,6 +9,7 @@
 | Stage 1 (design) | agent session, date |
 | Stage 2 (verify) | agent session (a fresh one), date |
 | Verdict | `pending` → `true positive` / `false positive` / `retry` |
+| Client type | `malicious` / `careless` — <one-line reason: the trigger as run in stage 2; if both apply, the one the verdict relied on, and the other noted> (README scope rule, owner 2026-12-08) |
 
 ## 1. Candidate
 

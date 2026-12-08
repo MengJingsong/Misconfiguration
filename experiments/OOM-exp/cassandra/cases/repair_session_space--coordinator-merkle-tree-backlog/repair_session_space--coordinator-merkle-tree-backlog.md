@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow), 2026-11-18 ~07:50–08:30 America/New_York; nothing run (read-only checks of ms0625 / ms0640 and read-only JIRA REST searches only) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session (workflow), 2026-11-18 08:13–10:40 America/New_York on ms0625 + ms0640 (aarch64); freeze hash checked (matches); 9 counted runs (C ×3, T ×3, I ×3), all processes stopped 10:30 |
 | Verdict | **true positive** — `verified-OOM · deployment` (convergence under an unprotected default: `concurrent_merkle_tree_requests` 0) |
+| Client type | careless — a schema of ~100+ tables with ~1M partitions each, then the operator's routine nodetool repair of the keyspace; ordinary large schema plus a routine operator event (owner rule 2026-12-08) |
 
 ## Summary
 

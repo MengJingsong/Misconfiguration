@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (owner-approved batch of 2026-11-24), 2026-11-24 05:50 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent session (owner-approved batch of 2026-11-24), 2026-11-24 09:16–12:16 America/New_York (series), finished by a resumed session of the same task 15:01–15:15 (T31-2/3 excerpts, cleanup), node **pc72** (deviation from pc91, §3.2) |
 | Verdict | **retry** (`candidate`: V1, V3–V7 met; V2 not met — frozen outcome row O4) |
+| Client type | malicious — 32 connections looping ALLOW FILTERING reads with an identical 16 MB blob filter value on a partition that always passes the 5 s deadline (owner rule 2026-12-08) |
 
 ## Summary
 

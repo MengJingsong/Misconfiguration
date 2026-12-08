@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-24/`) |
 | Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06, 33 runs on `pc72` (interrupted once by a usage limit after the last run; resumed the same day); notes outside the repository: `~/writeup-hadoop/oom/OC-24/stage2-notes.md` |
 | Verdict | **true positive** — `verified-OOM · deployment` |
+| Client type | malicious — submitApplication carrying a hand-made 21-byte AM tokens blob that claims a 2^31-1-byte token; a crafted declared length no stock client produces (owner rule 2026-12-08) |
 
 ## Summary
 

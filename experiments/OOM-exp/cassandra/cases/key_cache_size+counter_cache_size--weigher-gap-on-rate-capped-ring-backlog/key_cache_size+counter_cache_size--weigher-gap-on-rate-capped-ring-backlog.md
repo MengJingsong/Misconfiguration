@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, subagent), 2026-11-21 01:50–02:50 EST |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, fresh subagent), 2026-11-21 02:00–03:30 EST; ring `ms0611` V, `ms0625`, `ms0617`, client `ms0604` |
 | Verdict | **retry** (`candidate`: calibration stop §2.6 step 4, E survived at r = 4,700 up to N = 200 k; no counted arm) |
+| Client type | careless — rate-capped CL=ONE write inflow (~4.7k/s) on an RF=3 ring with caches filled by ordinary reads/counter updates; ordinary bulk ingest (owner rule 2026-12-08) |
 
 ## Summary
 

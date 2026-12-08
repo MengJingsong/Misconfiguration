@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, workflow subagent), 2026-11-18 ≈ 08:00–08:40 America/New_York |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, fresh workflow subagent), 2026-11-18 08:09–09:45 America/New_York, `ms0611` |
 | Verdict | **true positive** — `verified-OOM · deployment` (proposed; `diagnostic` if the researcher does not accept §2.3 (a)/(b)) |
+| Client type | careless — ordinary inserts of ~64 KiB collection maps at 64 in flight, then a crash, restart at a smaller heap and a disk stall during replay; the client part is a normal write load (owner rule 2026-12-08) |
 
 IDs used here: **B15** = this case; **B8** = bypass case 8 (same replay bound, verified at diagnostic conditions:
 restore emulation + injected flush stall); **B6** = bypass case 6 (internode queues; its condition A used a

@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** false positive (as R6, via its re-test at defaults [R6-V](../negatives/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7.md); this pre-protocol run is superseded). **Phase-1 case file:** [`DOB_MAX_RECYCLE_BYTES-close-MAX_RECYCLE_BUFFER_SIZE--guided`](../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/DOB_MAX_RECYCLE_BYTES-close-MAX_RECYCLE_BUFFER_SIZE--guided.md), [`MAX_HINT_BUFFERS-switchCurrentBuffer-MAX_ALLOCATED_BUFFERS--guided`](../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/MAX_HINT_BUFFERS-switchCurrentBuffer-MAX_ALLOCATED_BUFFERS--guided.md).
 
+| Field | Value |
+|---|---|
+| Client type | careless — run 1 at a tightened direct budget: large-value write burst from many client threads plus hints for a down replica; big but legal writes, superseded by R6-V (owner rule 2026-12-08) |
+
 > **Update (2026-11-12, R6-V):** at the acceptable budget (512 MiB direct, 2 GiB heap, both settings at defaults) the pair does **not** OOM (0/3; peak ≈ 260 MiB, demand ceiling ≈ 398 MiB) → [`negative`](../negatives/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7.md). The OOM below reproduces only under ≈ 255–265 MiB (250 MiB: 3/3), i.e. at tightened budgets. This file stays as the pre-protocol diagnostic record.
 >
 > **Status (2026-11-11): `candidate (pre-protocol)`.** Moved from `convergence/` to `candidates/`: filed before the 2026-11-06 protocol and does not meet the V1–V5 promotion rule ([protocol](../../../verification-protocol.md#verification-status-amended-2026-11-11)). Evidence held: design B converge 1 run; each alone 1 run; no valid intervention (design A's no-hints control also died); first-error stack and heap dump kept. The OOM recorded below stands; rerun ×3 with matched controls and an intervention ×3 to return it to `convergence/`.

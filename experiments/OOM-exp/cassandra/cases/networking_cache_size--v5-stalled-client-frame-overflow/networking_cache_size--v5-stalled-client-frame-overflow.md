@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent stage 1 (Claude Opus 5.5, workflow subagent), 2026-11-18 07:55–08:45 EST |
 | Stage 2 (verify) | fresh OOM-agent session (Claude Opus 5.5, workflow subagent), 2026-11-18 08:11–09:10 EST, ms0617 (aarch64); 16 lifetimes 08:19–09:01 |
 | Verdict | **true positive** — `verified-OOM · deployment` (bypass, accounting omission) |
+| Client type | malicious — 16 v5 connections that never read responses (64 KiB SO_RCVBUF) while issuing 1 SELECT/s of 3.67 MB partitions; a deliberately stalled reader (C2 is the careless slow-drain twin) (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent, phase 2 stage 1, Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-21 08:02–08:12 EST (frozen 08:12) |
 | Stage 2 (verify) | OOM agent, phase 2 stage 2 (fresh session), Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-21 08:12–09:40 EST on `ms0611` (runs 08:41–09:14) |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected accumulation) |
+| Client type | careless — 700 appends of 1 MiB entries to one non-frozen map row (600 MiB) then natural compaction; collection misuse an ordinary app can make (owner rule 2026-12-08) |
 
 ## Summary
 

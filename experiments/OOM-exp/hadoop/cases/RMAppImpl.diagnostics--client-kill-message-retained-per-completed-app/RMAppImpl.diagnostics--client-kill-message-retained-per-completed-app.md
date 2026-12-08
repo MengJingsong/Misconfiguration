@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (source reading and read-only JIRA queries only; no node touched, nothing run) |
 | Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-07, on `pc91` (34 runs incl. 1 aborted and rerun, 13:41–17:19 MST; §3) |
 | Verdict | **true positive** — `verified-OOM · deployment` (§4) |
+| Client type | malicious — killApplication with a 16 Mi-character diagnostic message per kill, repeated over many own apps; pathological value sized to the frame limit (owner rule 2026-12-08) |
 
 **Domain:** ResourceManager Java heap (one budget; no direct memory, no container). **Regime:** default (shipped
 `*-default.xml`, `capacity-scheduler.xml` as shipped, `simple` auth, recovery off; bring-up settings only). **Main

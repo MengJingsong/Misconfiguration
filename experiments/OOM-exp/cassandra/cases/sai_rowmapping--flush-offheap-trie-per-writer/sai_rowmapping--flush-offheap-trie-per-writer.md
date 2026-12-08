@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 subagent (Claude Code), 2026-11-21 |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (a fresh Claude Code session), 2026-11-21 08:13–09:55 EST on ms0617 (aarch64); all runs ended 09:52 EST |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected accumulation); the direct limit of every failing condition is explicit and below what `cassandra-env.sh` resolves (§4, for the owner to weigh) |
+| Client type | careless — ordinary write load into an SAI-indexed table with 1,000-character clustering keys on a node with an explicit low MaxDirectMemorySize (owner rule 2026-12-08) |
 
 **Summary** (stage 2 conclusion)
 

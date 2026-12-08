@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session, wave 4, 2026-11-18 13:40–14:20 EST; nothing run (node checked read-only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2, fresh session, wave 4: runs 2026-11-18 13:54–15:39 EST on `ms0640` (aarch64), §3–§4 written 15:42 EST |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected), Java heap OOM at heap 2 GiB, N = 2, 3/3 |
+| Client type | malicious — two concurrent SELECT JSON of one vector<boolean, 16,000,000> cell (16 MB); a vector sized to the mutation/frame limit, far past the documented dimension range (owner rule 2026-12-08) |
 
 ## Summary
 

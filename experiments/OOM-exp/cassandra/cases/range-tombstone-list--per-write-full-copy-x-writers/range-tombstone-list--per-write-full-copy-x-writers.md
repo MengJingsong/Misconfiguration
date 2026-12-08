@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow wave 4), 2026-11-18 ≈ 13:40–14:20 America/New_York, repository HEAD `411b6a8f` |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session (workflow wave 4), 2026-11-18 13:52–15:50 America/New_York, on `pc96`; freeze hash checked (match) |
 | Verdict | **`retry`** (detail: `candidate` — GC service loss 1/1 at a 512 MiB heap, not repeated; no OOM 0/6 at 512 MiB, 2 GiB, 8 GiB) |
+| Client type | malicious — one partition filled with range tombstones to 0.85 x the flush threshold, then 64 concurrent range deletes on it; also reachable by a careless queue-style range-delete app (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow wave 1), 2026-11-17 ~22:45–23:20 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session (workflow wave 1), 2026-11-17 22:55 – 2026-11-18 ~00:05 America/New_York, node `ms0611` (aarch64) |
 | Verdict | **`retry`** (protocol status `candidate` · mixed: heap OOM at defaults and 2 GiB 3/3, control 0/3, intervention 0/3, but the largest holder at failure is the slow-query monitor's queue, not the render; design row O3) |
+| Client type | malicious — traced EXECUTEs each binding a 16 MB blob (sized to the frame limit) on 13 connections; crafted request shape no ordinary client sends (owner rule 2026-12-08) |
 
 ## Summary
 

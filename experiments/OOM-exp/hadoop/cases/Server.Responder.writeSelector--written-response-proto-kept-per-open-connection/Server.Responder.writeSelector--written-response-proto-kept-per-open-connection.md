@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (read-only inspection of `pc85`; nothing run) |
 | Stage 2 (verify) | OOM-agent stage-2 session working as Jingsong (fresh), 2026-12-07 17:15–22:47 MST, node `pc85`; 20 node runs (§3) |
 | Verdict | **true positive** — `verified-OOM · deployment` (§4) |
+| Client type | malicious — ~3,210 kept-open raw-socket connections each sending pipelined getBlockLocations for a 10,000-block file and reading slowly; a careless stock client over a real network may also hit it (not run) (owner rule 2026-12-08) |
 
 **Domain:** NameNode Java heap (one budget; no direct memory, no container). **Direction:** unprotected accumulation ·
 retention (no capacity control covers the memory; the multiplier, open connections, ships unlimited). **Interpretation:**

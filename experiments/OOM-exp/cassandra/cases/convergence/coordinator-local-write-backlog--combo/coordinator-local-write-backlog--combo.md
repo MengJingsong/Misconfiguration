@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** true positive. **Phase-1 case file:** [`concurrent_writes-takeWorkPermit-workPermits--autonomous`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/concurrent_writes-takeWorkPermit-workPermits--autonomous.md), [`maxTasksQueued-takeTaskPermit-taskPermits--autonomous`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/maxTasksQueued-takeTaskPermit-taskPermits--autonomous.md).
 
+| Field | Value |
+|---|---|
+| Client type | careless — uncapped CL=ONE writes of 11 KB blobs (8 sessions x 256 in flight) to a coordinator-replica on RF=3 2 GiB nodes; ordinary bulk ingest with a token-aware driver (owner rule 2026-12-08) |
+
 **Campaign row:** S2 (S = combo: convergence multiplicity → stacked layers → bypass accounting gap, per
 [`combo-playbook.md`](../../../../combo-playbook.md)). **Sources:** B6 (B = bypass: internode queue on-wire vs heap
 mismatch), B7 (bypass: cache weigher overhead), C2 (C = convergence: concurrent reads), R3/R4 (R = recheck of

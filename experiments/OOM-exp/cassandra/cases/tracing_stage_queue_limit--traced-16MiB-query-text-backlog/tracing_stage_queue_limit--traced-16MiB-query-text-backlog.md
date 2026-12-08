@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, owner-approved batch of 2026-11-24, 2026-11-24 ≈ 05:00–06:10 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session, 2026-11-24 ≈ 20:10–21:50 America/New_York (node runs 18:12–19:35 MST) on **`pc82`** (same node class as the design's `pc72`; §3.1). Two earlier attempts the same day were interrupted (§3.5) |
 | Verdict | **`true positive`** — `verified-OOM · deployment` (bypass, accounting omission) |
+| Client type | malicious — two connections looping traced (flag 0x02) 16 MB USE queries padded with a comment; padded text sized to the frame limit (owner rule 2026-12-08) |
 
 ## Summary
 

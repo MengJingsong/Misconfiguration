@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent stage 1 (Claude Opus 5.5, subagent), 2026-11-21 08:02–08:17 EST |
 | Stage 2 (verify) | fresh OOM-agent session (Claude Opus 5.5, subagent), 2026-11-21 08:17–09:35 EST on `ms0625` (aarch64); 21 arms + calibration; amendments A1–A3 |
 | Verdict | **true positive** — T2 `verified-OOM · deployment`; T: V1–V3, V5–V7 met, V4 partial (strictly `candidate`) |
+| Client type | malicious — one 22-byte frame on an unauthenticated v4 LZ4 connection declaring a 1.9 GiB uncompressed length; a forged length (pre-auth) (owner rule 2026-12-08) |
 
 ## Summary
 

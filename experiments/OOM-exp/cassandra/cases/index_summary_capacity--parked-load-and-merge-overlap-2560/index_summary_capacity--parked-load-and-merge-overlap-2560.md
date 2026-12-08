@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent, phase-2 stage 1 session (Claude Opus 5.5), 2026-11-21 01:50–02:50 EST |
 | Stage 2 (verify) | OOM agent, phase-2 stage 2 session (Claude Opus 5.5, fresh), 2026-11-21 02:01–05:48 EST runs on pc99; §3–§4 written by 05:50 EST |
 | Verdict | **true positive** (A: `verified-OOM · deployment`, mixed; B: `verified-OOM · deployment`, unprotected accumulation) |
+| Client type | careless — operator nodetool import of 4 x 7M-partition sstables with 1-KB path/URL-like keys then a default STCS merge; no client request in the arm, ordinary-shaped data (3-b: not client-triggerable) (owner rule 2026-12-08) |
 | Ready for stage 2 | **yes**: the only budget used is the owner-approved heap 1,280 / direct 640 / container 2,560 MiB (ruling 2026-11-20, §2.3) |
 
 ## Summary

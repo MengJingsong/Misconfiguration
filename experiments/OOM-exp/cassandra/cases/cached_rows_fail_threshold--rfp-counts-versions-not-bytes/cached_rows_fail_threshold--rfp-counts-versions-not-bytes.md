@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5), 2026-11-21 08:03–08:50 EST; nothing run (pc82 checked read-only) |
 | Stage 2 (verify) | fresh phase-2 OOM agent, stage 2 (Claude Opus 5.5), 2026-11-21 08:14–10:20 EST on `pc82`; 20 measured lifetimes + LOAD + DIAG, 08:19–10:12 EST |
 | Verdict | **`retry`** (protocol status `candidate`: heap OOM 2/5 at 2 GiB / 1,024 MiB direct, 0/6 at the frozen 2 GiB / 15,872 MiB) |
+| Client type | careless — 6 concurrent QUORUM ALLOW FILTERING reads of 20 KiB rows with the default 5,000-row page on RF 2; ordinary filtering reads (owner rule 2026-12-08) |
 
 ## Summary
 

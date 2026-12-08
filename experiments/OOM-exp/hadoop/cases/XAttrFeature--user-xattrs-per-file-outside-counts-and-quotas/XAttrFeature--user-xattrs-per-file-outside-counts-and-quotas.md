@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-151/`) |
 | Stage 2 (verify) | fresh OOM-agent sessions working as Jingsong, 2026-12-06/07, `pc82` (25 runs; first session R0 + T-2G-1, ≈ 0.4 h; second session 23 runs, 20:03–02:00 MST, 5.95 h; amendments A1–A4 in [`amendments.md`](amendments.md)) |
 | Verdict | **true positive** — `verified-OOM · deployment` (NameNode Java-heap OOM; the NameNode exits or stays up with RPC dead) |
+| Client type | malicious — ~3.4k-46.5k self-created files each filled with 32 user xattrs of ~16 KB via create+setXAttr (~1.5 M RPCs); legal calls but deliberate volume sized to the per-inode limits (owner rule 2026-12-08) |
 
 ## Summary
 

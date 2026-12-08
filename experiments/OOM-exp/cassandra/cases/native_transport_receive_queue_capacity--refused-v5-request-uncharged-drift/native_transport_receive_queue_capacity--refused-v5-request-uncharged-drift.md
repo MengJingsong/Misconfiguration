@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent, stage 1 (wave-1 workflow subagent), 2026-11-17 22:40–23:20 EST |
 | Stage 2 (verify) | fresh OOM-agent session 2026-11-17 22:51 – 2026-11-18 00:06 EST (cut off by an API usage limit), resumed by a fresh session 2026-11-18 02:54 – 03:25 EST (§3.1) |
 | Verdict | **true positive** — `verified-OOM · deployment` (bypass, accounting omission); 2 GiB 3/3, largest failing heap 8 GiB 3/3 |
+| Client type | malicious — slow ALLOW FILTERING reads binding a pointless 125 KB filter value on a 16-byte blob column, 20 v5 conns x 1,024 in flight without THROW_ON_OVERLOAD; crafted value size (3-b: data role) (owner rule 2026-12-08) |
 
 **Summary:**
 - **Conclusion:** heap OOM (`java.lang.OutOfMemoryError: Java heap space`) at shipped defaults, 3/3 at a 2 GiB heap

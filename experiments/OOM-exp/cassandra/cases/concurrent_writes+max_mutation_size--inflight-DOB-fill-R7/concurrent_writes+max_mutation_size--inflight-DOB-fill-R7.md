@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent stage 1 (wave 1 workflow), 2026-11-17 ≈ 22:40–23:20 EST |
 | Stage 2 (verify) | session 1 2026-11-17 22:53 – 11-18 01:08 EST (all queued arms; cut off by an API usage limit before §3/§4); session 2 (resumed) 2026-11-18 02:54–03:20 EST: E6, E7, analysis, §3/§4 |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected accumulation; validity-window caveat in §4) |
+| Client type | malicious — prepared INSERTs of 16 MiB - 1 KiB blobs (sized to max_mutation_size) via 8 coordinators onto a small replica; values sized to the limit (3-b: data role, small node) (owner rule 2026-12-08) |
 
 ## Summary
 

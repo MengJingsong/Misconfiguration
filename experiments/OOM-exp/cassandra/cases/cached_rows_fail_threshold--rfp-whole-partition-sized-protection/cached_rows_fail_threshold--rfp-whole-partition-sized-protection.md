@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5), 2026-11-24 (owner-approved batch of 2026-11-24); nothing run (pc72, pc75, pc82, pc91, pc99 checked read-only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (fresh session, Claude Opus 5.5), 2026-11-24 09:16–10:50 EST on **pc82** (dated deviation: the design named pc72, with pc82 as an equivalent fallback) |
 | Verdict | **true positive** — `verified-OOM · deployment` (bypass · accounting omission × multiplicity) |
+| Client type | careless — 7 concurrent QUORUM ALLOW FILTERING range reads (fetch size 128) of one 2,048-row partition of 64 KiB values; ordinary filtering reads on an otherwise idle coordinator (owner rule 2026-12-08) |
 
 ## Summary
 

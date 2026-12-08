@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow), 2026-11-20 10:30–11:50 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent session (workflow), 2026-11-20 10:39–12:55 America/New_York (runs 10:43–12:51), `ms0604` (aarch64); freeze hash matched; no amendment |
 | Verdict | **`true positive`** (status `verified-OOM · deployment`; bypass, accounting mismatch; frozen row O1) |
+| Client type | malicious — 16 connections (one source IP each) looping 15.8 MB v5 batches of 2.86M one-byte values that the batch check rejects; crafted decode-expansion load (pre-auth possible) (owner rule 2026-12-08) |
 
 ## Summary
 

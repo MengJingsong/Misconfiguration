@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session, 2026-11-18 13:38–13:50 EST; nothing run (read-only checks of pc72 only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 session (fresh), 2026-11-18 13:49–15:31 EST on `pc72`; freeze hash checked (match) |
 | Verdict | **true positive** — `verified-OOM · deployment`, bypass (exempt path) on an unprotected configuration |
+| Client type | careless — one unpaged SELECT * WHERE pk IN (4 keys) ORDER BY ck LIMIT 10 over 256 MiB partitions; ordinary query, server refuses paging (owner rule 2026-12-08) |
 
 ## Summary
 

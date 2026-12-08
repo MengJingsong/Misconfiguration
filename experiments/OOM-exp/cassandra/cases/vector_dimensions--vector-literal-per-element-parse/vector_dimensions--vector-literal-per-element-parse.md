@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow, owner-approved batch of 2026-11-24), 2026-11-24 05:00–06:10 America/New_York; nothing run (nodes checked read-only over ssh) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session (workflow, owner-approved batch of 2026-11-24), 2026-11-24 09:16–11:26 America/New_York on **pc75** (x86_64; dated deviation, §2 A1); freeze hash checked (match) |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected accumulation + unprotected configuration) |
+| Client type | malicious — two concurrent unprepared INSERTs of a vector<tinyint, 6,500,000> literal (13 MB); a vector sized to the frame limit, far past the documented 8K dimensions (owner rule 2026-12-08) |
 
 ## Summary
 

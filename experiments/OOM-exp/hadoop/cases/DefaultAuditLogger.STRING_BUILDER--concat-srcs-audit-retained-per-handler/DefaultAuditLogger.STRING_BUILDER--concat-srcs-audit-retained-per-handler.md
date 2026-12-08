@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-03 (written outside the repository: `~/writeup-hadoop/oom/OC-145/`) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 sessions working as Jingsong: 2026-12-03 (harness, all runs on `pc91`) and 2026-12-05 (analysis, write-up) |
 | Verdict | **true positive** — `verified-OOM · deployment`, regime `default` (endpoint: heap OOM in the IPC handler, caught, NameNode up; owner call open, §4) |
+| Client type | malicious — denied concat to / with a 16-128 MiB list of control-character source names sent via raw DFSClient; pathological request sized to the frame limit (owner rule 2026-12-08) |
 
 ## Summary
 

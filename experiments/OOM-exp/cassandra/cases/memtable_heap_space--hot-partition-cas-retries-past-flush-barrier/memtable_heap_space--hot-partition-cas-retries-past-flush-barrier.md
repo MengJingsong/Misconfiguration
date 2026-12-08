@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow, wave 4), 2026-11-18 13:38–13:55 America/New_York; nothing run (read-only check of pc75 and read-only JIRA REST searches only) |
 | Stage 2 (verify) | OOM-agent stage-2 session (workflow, wave 4, fresh), 2026-11-18 13:54–15:12 America/New_York, pc75, run directory `/mydata/s4/b18-w4`; 25 lifetimes (9 planned at 2 GiB, 3 Crm fallback, 6 budget search, 7 optional) |
 | Verdict | **retry** — detail `candidate` (V1, V3, V5–V7 met; V2 only via the fallback control; V4 not met); bypass, enforcement failure, overshoot confirmed; T reaches heap OOM 3/3 at 2, 4 and 8 GiB, but the matched control C and the intervention I also reached OOM at the designed load |
+| Client type | careless — 36 client threads (4 addresses) writing 5 MiB single-partition batches into one hot partition; an ordinary hot-partition write load (an attacker could aim it on purpose) (owner rule 2026-12-08) |
 
 ## Summary
 

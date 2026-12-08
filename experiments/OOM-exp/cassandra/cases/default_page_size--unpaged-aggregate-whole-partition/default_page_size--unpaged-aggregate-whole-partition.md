@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1, 2026-11-18 13:40–14:30 EST; nothing run (pc82 checked read-only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (fresh session), 2026-11-18 13:53–15:35 EST on `pc82`; freeze hash checked (match) |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected configuration + bypass of the internal row bound) |
+| Client type | careless — one unpaged SELECT count(v) over a ~1 GiB partition of 16 KiB rows; an ordinary aggregate with paging turned off, a big but legal request (owner rule 2026-12-08) |
 
 ## Summary
 

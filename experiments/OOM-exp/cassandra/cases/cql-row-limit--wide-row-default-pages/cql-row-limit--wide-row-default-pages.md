@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session (Claude Opus 5.5), 2026-11-17 22:40–23:30 EST; nothing run |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5): runs 2026-11-17 22:56 – 2026-11-18 00:19 EST (first session, cut off by an API usage limit before §3–§4); resumed 2026-11-18 02:54 EST in a fresh session that reused every lifetime and wrote §3–§4 (nothing re-run) |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected configuration), Java heap OOM at heap 2 GiB, 4/5 |
+| Client type | careless — ordinary wide-partition reads (48 KiB rows) at the driver's default 5,000-row page, 3 concurrent; a big but legal request (3-b: data role) (owner rule 2026-12-08) |
 
 ## Summary
 

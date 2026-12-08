@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent stage 1 (Claude Opus 5.5, workflow subagent), 2026-11-17 22:45–23:30 EST |
 | Stage 2 (verify) | fresh OOM-agent sessions (Claude Opus 5.5, workflow subagents): runs 2026-11-17 23:02–23:48 EST; interrupted by an API usage limit; resumed 2026-11-18 02:54 EST (no new arms, §3.1) |
 | Verdict | **`true positive`** — `verified-OOM · deployment` (bypass, accounting omission × unlimited connections) |
+| Client type | malicious — burst of 128 connections each sending one 15 MiB INSERT frame (just under the 16 MiB frame limit) at once; values sized to the limit (3-b: pre-auth by code reading) (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent, phase-2 stage 1 session (Claude Opus 5.5), 2026-11-20 10:30–11:30 EST |
 | Stage 2 (verify) | OOM agent, fresh phase-2 stage 2 session (Claude Opus 5.5), 2026-11-20 10:54–13:45 EST (runs), interrupted by a usage limit ≈ 13:00, resumed and written up 21:30 EST |
 | Verdict | **retry** (`candidate`; T 3/3 killed before the compaction, but K_Q 3/3 and I 3/3 killed too) |
+| Client type | careless — operator nodetool import of large offline-written datasets (1-KB path/URL-like keys) then default compaction; no client request, routine bulk load of ordinary-shaped data (owner rule 2026-12-08) |
 | Ready for stage 2 | was no (V7 owner review); owner approved the container budget and choices (a)–(f) on 2026-11-20 before any run (§3) |
 
 ## Summary

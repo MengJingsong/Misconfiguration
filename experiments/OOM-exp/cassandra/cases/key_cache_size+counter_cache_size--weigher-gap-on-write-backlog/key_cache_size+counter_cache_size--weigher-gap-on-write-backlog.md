@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, workflow subagent), 2026-11-17 22:40–23:10 EST |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, fresh workflow subagent), 2026-11-17 22:52–23:20 EST, pc91 |
 | Verdict | **retry** (`candidate`: the backlog holder did not form on pc91; stopped by §2.6 step 1 after 2 calibration arms) |
+| Client type | careless — uncapped CL=ONE writes building a coordinator local-write backlog with key/counter caches filled by ordinary reads and counter updates; ordinary bulk ingest (S2's holder) (owner rule 2026-12-08) |
 
 ## Summary
 

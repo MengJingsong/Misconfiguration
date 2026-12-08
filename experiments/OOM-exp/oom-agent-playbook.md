@@ -58,6 +58,7 @@ on 2026-11-17; JIRA now feeds phase 1's clue patterns).
      in §2's last line. Stage 2 runs this design; a change after the freeze is a dated amendment with
      its reason.
    - **§3 Runs** and **§4 Conclusion:** `pending`.
+   - **Client type** header row (owner rule 2026-12-08, below): the kind of client the designed trigger assumes.
 5. Stage 1 ends there. It does not run anything.
 
 ## Stage 2 — verify
@@ -72,7 +73,8 @@ fit the readings.
    execution rules (repetitions, matched controls, intervention, initiating failure, budgets).
 3. Fill **§3 Runs**: environment, every run with its readings, deviations from the design.
 4. Fill **§4 Conclusion**: the verdict, the protocol status as detail, the one-paragraph reason, and for
-   `retry` what a better design should change.
+   `retry` what a better design should change. Check the **Client type** header row against the trigger as actually run
+   and correct it (dated) if the runs needed a different kind of client.
 5. **Write back:**
    - the candidate list row (or the retry row): `true positive (<ID>)`, `false positive (<ID>)` or
      `retry (<ID>)`;
@@ -182,6 +184,23 @@ upstream (README).
 7. **Write back:** `<system>/stage3b-client-trigger/<case ID>.md` (threat-model walk of every step, label, privilege,
    condition, blast radius, the code lines that decide, confirm-run evidence if any); the case's `_INDEX.md` **Client
    (stage 3-b)** cell; counts in `<system>/stage3b-client-trigger/README.md` (by privilege and reach; blast radius).
+
+## Client type (owner rule 2026-12-08)
+
+OOM-exp considers two kinds of client (README scope rule of 2026-12-08):
+
+- **malicious client** — a malicious user who deliberately tries to break the system so that other users' service is
+  affected. Use it when the trigger needs input no ordinary user would send: forged or crafted protocol frames, declared
+  counts or lengths, raw sockets, deliberate volume or repetition aimed at the server, planted files.
+- **careless client** — an ordinary user who may trigger a corner case. Use it when a legitimate workload or an ordinary
+  mistake could plausibly hit the trigger: normal API use, a big but legal request, a common config.
+
+Every case file states which kind it was judged under, in a required header row right after **Verdict**:
+`| Client type | malicious / careless — <one-line reason> |` ([`_TEMPLATE-case.md`](_TEMPLATE-case.md)). Judge from the
+trigger as run in stage 2 (stage 1 fills it from the design; stage 2 corrects it, dated, if the runs needed the other
+kind). If both apply, name the one the verdict relied on and note the other. The client type is not the stage-3b privilege
+level: a stage-3b walk that finds the case also reachable by the other kind of client notes it in its file and, dated, in
+the row's reason.
 
 ## False positive or retry
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session (Claude Opus 5.5), 2026-11-21 08:02–08:55 EST; nothing run (pc91 checked read-only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 session (Claude Opus 5.5), 2026-11-21 08:15–10:15 EST on pc91; harness `harness/`, excerpts `logs/`, raw data `pc91:/mydata/s4/c10/runs/` |
 | Verdict | **true positive** (`verified-OOM · deployment`, convergence (multiplicity)) |
+| Client type | careless — three concurrent paged ALLOW FILTERING range reads whose first sub-ranges have no match; ordinary filtering queries (owner rule 2026-12-08) |
 
 ## Summary
 

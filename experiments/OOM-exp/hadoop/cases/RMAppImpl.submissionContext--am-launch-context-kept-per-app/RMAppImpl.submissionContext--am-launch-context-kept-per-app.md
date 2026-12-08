@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (nothing run on any node; JIRA read-only) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session working as Jingsong, 2026-12-07, on `pc82` (13:42–19:46 MST; 27 runs; one amendment A1; §3–§4) |
 | Verdict | **true positive** — `verified-OOM · deployment` (§4) |
+| Client type | malicious — submitApplication with an AM launch context of 699,050 bogus local-resource entries (16 MiB) per app, repeated; pathological request sized to the frame limit (owner rule 2026-12-08) |
 
 **Domain:** ResourceManager Java heap (one budget; no direct memory, no container). **Direction:** unprotected accumulation
 · retention, with a wire-to-heap amplification (§2.1). **Regime:** default (shipped `*-default.xml` and

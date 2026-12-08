@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-141/`) |
 | Stage 2 (verify) | OOM-agent stage-2 session working as Jingsong, 2026-12-06 23:56 – 2026-12-07 06:16 MST, node `pc99` (§3) |
 | Verdict | **true positive** (`verified-OOM · deployment`; heap boundary (16, 30.0] GiB for N = 2^20) |
+| Client type | malicious — 2^20 one-byte files concatenated into one file, then getBlockLocations in a closed loop on 10 raw sockets; also honest readers of such a file trigger it, but the build is deliberate (owner rule 2026-12-08) |
 
 ## Summary
 

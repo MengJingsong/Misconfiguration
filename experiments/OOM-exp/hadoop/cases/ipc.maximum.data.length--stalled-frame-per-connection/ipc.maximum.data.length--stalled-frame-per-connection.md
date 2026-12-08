@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-03 (written outside the repository: `~/writeup-hadoop/oom/OC-25/`) |
 | Stage 2 (verify) | fresh OOM-agent sessions working as Jingsong: session 1 2026-12-03 (harness, all 28 runs on `pc99`; stopped by a usage limit), session 2 2026-12-05 (state reconstruction, analysis, §3–§4); written outside the repository (`~/writeup-hadoop/oom/OC-25/`) |
 | Verdict | **true positive** — `verified-OOM · deployment` |
+| Client type | malicious — raw TCP connections that send an 11-byte header declaring a 128 MiB frame and then stall; no stock client sends a declared length with no data (owner rule 2026-12-08) |
 
 ## Summary
 

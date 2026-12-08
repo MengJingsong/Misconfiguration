@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (subagent), 2026-11-21 08:02–≈ 08:50 America/New_York; nothing run (read-only check of pc99 only) |
 | Stage 2 (verify) | runs: stage-2 OOM-agent session, 2026-11-21 08:18–11:18 EST on pc99 (12 lifetimes; the session was cut off before the write-up); analysis and write-up: a fresh stage-2 session (Claude Opus 5.5, `claude-opus-5-5`), 2026-11-23, from the node logs, no new runs; owner-approved follow-up (4 GiB ×3, `H4-T-2..4`): a stage-2 session (Claude Opus 5.5, `claude-opus-5-5`), 2026-11-23 11:45–15:07 EST on pc99 (§3.5) |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected: configuration, `tables_fail_threshold` −1; accumulation, no byte bound); largest failing heap **4 GiB (3/3**, follow-up 2026-11-23; 2 GiB 3/3; 8 GiB not run) (§4) |
+| Client type | malicious — creating ~4,000 empty tables with 222-character names in a 48-character keyspace; pathological names at the limit repeated thousands of times (owner rule 2026-12-08) |
 
 ## Summary
 

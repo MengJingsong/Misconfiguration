@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (read-only inspection of `pc89`; nothing run) |
 | Stage 2 (verify) | OOM-agent stage-2 session working as Jingsong (fresh; did not write the design), 2026-12-07 16:05 – 21:15 MST on `pc89`; 27 runs; amendments in [`amendments.md`](amendments.md) |
 | Verdict | **true positive** — `verified-OOM · deployment` (bypass · accounting mismatch · multiplicity; main 8 GiB 3/3; boundary §4) |
+| Client type | malicious — getBatchedListing naming one legal 10,000-block file 100 times per call on 10 connections; the repeated path has no honest caller (API unused inside Hadoop) (owner rule 2026-12-08) |
 
 **Domain:** NameNode Java heap (one budget; no direct memory, no container). **Direction:** bypass · accounting mismatch
 (the location budget meant to bound a located response is counted per path and reset for each of the 100 paths of one

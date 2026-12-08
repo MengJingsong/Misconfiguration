@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-06 (work notes outside the repository: `~/writeup-hadoop/oom/OC-28/`) |
 | Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-06, `pc75` (13:00–17:44), resumed by a second fresh session after the first agent ended (20:01–20:43; amendment A5): 22 runs, ≈ 5.4 h of node time; amendments A1–A5 in [`amendments.md`](amendments.md) |
 | Verdict | **true positive** — `verified-OOM · deployment` (NameNode RPC service dead after the OOM in every test run; process exit in 2 of 4 two-GiB runs) |
+| Client type | malicious — thousands of pipelined getListing calls on one raw-socket connection that never reads its responses (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session, 2026-11-24 ≈ 05:30–05:54 America/New_York (frozen 05:54); nothing run (read-only checks of the five x86 nodes over ssh, JIRA read via REST) |
 | Stage 2 (verify) | fresh OOM-agent sessions on `pc91`, 2026-11-24: attempt 1 ≈ 11:51–12:55 EST ran the lifetimes but ended before §3–§4; attempt 2 (this write-up, T0 15:01:46 EST) re-analysed the T dumps, fixed and reran the two all-tables arms, ran the CAL-4G/CAL-8G REPs, wrote §3–§4 |
 | Verdict | **true positive** · `verified-OOM · deployment` |
+| Client type | malicious — 4 concurrent reads with a clustering IN of 2,000 x 4,000-byte blobs (8 MB) during an operator-run profileload; a crafted IN list, operator condition (owner rule 2026-12-08) |
 
 ## Summary
 

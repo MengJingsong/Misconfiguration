@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session, 2026-11-18 13:38–14:20 EST; nothing run (node checked read-only) |
 | Stage 2 (verify) | fresh phase-2 OOM agent session, 2026-11-18 13:50–14:50 EST on `pc91`; 24 counted lifetimes + 1 shake-down |
 | Verdict | **true positive** · `verified-OOM · deployment` (unprotected accumulation; convergence of 2 compaction writers in arm M) |
+| Client type | malicious — a 15,000-row partition with 65,535-byte clustering keys (keys sized to the limit) then compaction; pathological key size, no ordinary data model (owner rule 2026-12-08) |
 
 ## Summary
 

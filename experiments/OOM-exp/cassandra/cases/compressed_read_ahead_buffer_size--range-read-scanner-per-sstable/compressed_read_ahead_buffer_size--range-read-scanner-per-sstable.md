@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1, wave 4, 2026-11-18 (13:38–14:30 ET) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (fresh session), wave 4, 2026-11-18 13:52–14:50 ET, pc99 |
 | Verdict | **true positive** — `verified-OOM` · convergence by multiplicity · `deployment` (owner ruling 2026-11-18; stage 2 filed `diagnostic`, §4) |
+| Client type | careless — 40 concurrent paged full-table scans of a table with 2,000 sstables (compaction disabled, per-round flushes); ordinary scans, the sstable count could also be manufactured (owner rule 2026-12-08) |
 
 **Summary:**
 - **Conclusion:** at every shipped capacity default and a 4 GiB heap / 2 GiB direct budget, 40 concurrent

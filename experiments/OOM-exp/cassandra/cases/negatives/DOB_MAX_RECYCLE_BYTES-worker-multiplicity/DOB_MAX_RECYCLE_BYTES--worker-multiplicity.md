@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** retry. **Phase-1 case file:** [`DOB_MAX_RECYCLE_BYTES-close-MAX_RECYCLE_BUFFER_SIZE--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/DOB_MAX_RECYCLE_BYTES-close-MAX_RECYCLE_BUFFER_SIZE--guided.md).
 
+| Field | Value |
+|---|---|
+| Client type | careless — writes of >=512 KiB mutations from many concurrent client threads (4 IPs x 128) to fill per-thread DOB buffers; big but legal requests at high concurrency (owner rule 2026-12-08) |
+
 > **Filed 2026-11-12 in `negatives/`** as `negative · deployment` (defaults; 512 MiB direct / 2 GiB heap). The tightened 160 MiB result stays recorded here as `reproduced-OOM · diagnostic`.
 
 **Direction:** convergence · multiplicity (one per-thread retention cap × the threads that hold a buffer).

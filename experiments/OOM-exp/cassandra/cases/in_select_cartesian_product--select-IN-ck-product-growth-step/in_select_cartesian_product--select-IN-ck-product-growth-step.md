@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage-1 session, 2026-11-20 10:30–11:50 America/New_York; nothing run (pc91 checked read-only) |
 | Stage 2 (verify) | fresh phase-2 OOM-agent session on `pc91`, 2026-11-20 10:42–12:30 EST (lifetimes 10:45–11:47; parsers to 12:22); freeze hash matched; no amendment |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected configuration); CK at 8192M: OOM 3/3 counted, **strict request-thread 3/3**; control 0/3; intervention 3/3; largest failing heap tested 28672M (3/3) |
+| Client type | malicious — one prepared SELECT with c1 IN 160 x c2 IN 1,600,000 bound values (12.8 MB) asking for 256M combinations; a crafted IN product (owner rule 2026-12-08) |
 
 ## Summary
 

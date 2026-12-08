@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session, 2026-11-21 08:04–08:14 EST; nothing run (read-only checks of `ms0604`, JIRA read via REST) |
 | Stage 2 (verify) | fresh phase-2 OOM agent session, 2026-11-21 08:14–09:36 EST on `ms0604` (aarch64); 21 lifetimes (incl. LOAD and IC-OVER) |
 | Verdict | **true positive** — `verified-OOM · deployment` (V4 via the dose arm IL; the named intervention I failed — owner check requested, §4) |
+| Client type | careless — 12 concurrent ANN vector queries LIMIT 1000 over 120 KiB text rows; ordinary vector search at the max top-k, server runs it unpaged (owner rule 2026-12-08) |
 
 ## Summary
 

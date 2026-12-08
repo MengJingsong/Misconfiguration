@@ -9,6 +9,7 @@
 | Stage 1 (design) | fresh OOM-agent stage-1 session, 2026-11-24 05:40–06:40 America/New_York; nothing run (read-only check of the five x86 nodes, read-only source reads in the repository and on GitHub raw, read-only JIRA REST searches) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session, 2026-11-24 09:15–12:41 America/New_York (all runs), on **pc99** instead of pc82 (dated deviation, §3.1); the write-up, excerpts and node cleanup were finished 15:00–15:10 by a second stage-2 session started after the first ended (no new lifetime: the 14:17 cut-off had passed). Freeze hash checked by both: `895b55b0…7beb7` matches. 19 lifetimes + Step A (3 shakedowns, reach check); no amendment |
 | Verdict | **true positive**: `verified-OOM · deployment`, **bypass (accounting omission)**, outcome row 1 |
+| Client type | careless — client writes ~1 MiB partitions and reads each back while an operator runs nodetool profileload on table after table; ordinary reads/writes, operator-side trigger (owner rule 2026-12-08) |
 
 ## Summary
 

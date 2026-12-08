@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, workflow subagent), 2026-11-18 03:00–03:40 America/New_York |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, fresh workflow subagent), 2026-11-18 03:15–05:30 America/New_York, `ms0611` (aarch64) |
 | Verdict | **true positive** · `verified-OOM · deployment` (bypass, accounting omission) |
+| Client type | malicious — SERIAL reads of distinct absent 60 KiB partition keys (near the 64 KiB key limit), ~26k keys over 32 connections; pathological keys sized to the limit (owner rule 2026-12-08) |
 
 ## Summary
 

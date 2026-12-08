@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-21 01:50–02:50 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent session, 2026-11-21 01:59–≈ 04:15 ET on `pc82` (runs 02:02–03:59 ET) |
 | Verdict | **`true positive`** — `verified-OOM · deployment` (4 GiB V-set; largest failing budget 16 GiB 1/1, 8 GiB 3/3) |
+| Client type | malicious — three 16 MiB QUERYs of # characters plus three 16 MiB ordinary QUERYs from one client during the GC thrash; crafted garbage sized to the frame limit (owner rule 2026-12-08) |
 
 ## Summary
 

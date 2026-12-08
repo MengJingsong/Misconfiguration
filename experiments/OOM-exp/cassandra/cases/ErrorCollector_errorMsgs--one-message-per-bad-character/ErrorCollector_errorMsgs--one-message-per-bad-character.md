@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow, wave 4), 2026-11-18 13:40–14:20 America/New_York |
 | Stage 2 (verify) | OOM-agent stage-2 session (wave 4), runs 2026-11-18 13:55–16:07 ET on `ms0604`; suspended before §3/§4; resumed by a fresh stage-2 session 18:21 ET (no runs repeated, §3.0) |
 | Verdict | **retry** — protocol status `verified-gap · service-loss · deployment` (no OOM in the main arm) |
+| Client type | malicious — two 16 MiB QUERYs consisting only of # characters (unlexable garbage sized to the frame limit) (owner rule 2026-12-08) |
 
 ## Summary
 

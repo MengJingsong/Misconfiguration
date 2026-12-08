@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, workflow subagent), owner-approved batch of 2026-11-24, ≈ 05:30–06:15 America/New_York |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, fresh workflow subagent), 2026-11-24 09:16–10:30 America/New_York on `pc91` (lock held 09:16:32–10:03:47) |
 | Verdict | **true positive** — `verified-OOM · deployment` (proposed; pending the researcher's review of the archive restore as a deployment event and the 100 ms dm-delay data volume as an external fault, else `diagnostic`) |
+| Client type | careless — ordinary INSERTs of dense 5,900-entry int maps (63.7 KiB) at 50/s, then an operator point-in-time restore onto a slow data volume; legal writes plus rare operator events (owner rule 2026-12-08) |
 
 IDs used here: **R23** = this case; **B8** = bypass case 8 (same replay bound; `verified-OOM · diagnostic` with restore
 emulation by deleting sstables (X) and a Byteman flush stall (S)); **B15** = bypass case 15 (same bound; `verified-OOM ·

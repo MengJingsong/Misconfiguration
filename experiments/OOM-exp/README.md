@@ -94,6 +94,17 @@ abusing it can OOM a node other than the attacker's own, the case counts as posi
 the network position it needs (stage 3-b records it). Data written only by the daemon itself (edit logs, fsimage on disk,
 sstables, commit logs) stays out unless the interface lets the attacker supply it.
 
+**Scope rule (owner, 2026-12-08): malicious and careless clients.** OOM-exp considers two kinds of client: a
+**malicious client** (a malicious user who deliberately tries to break the system so that other users' service is affected)
+and a **careless client** (an ordinary user who may trigger a corner case). Each case file states which kind of client it
+was judged under, in the header row `| Client type | malicious / careless — <one-line reason> |`
+([`_TEMPLATE-case.md`](_TEMPLATE-case.md)). **Malicious** when the trigger needs input no ordinary user would send: forged
+or crafted protocol frames, declared counts or lengths, raw sockets, deliberate volume or repetition aimed at the server,
+planted files. **Careless** when a legitimate workload or an ordinary mistake could plausibly hit it: normal API use, a big
+but legal request, a common config. If both apply, the row names the one the verdict relied on (the trigger as run in
+stage 2) and notes the other. The client type is separate from the stage-3b privilege level: a data role reading a wide
+partition with the stock driver is careless; a pre-auth crafted frame is malicious.
+
 Every picked candidate counts as estimated positive after stage 1, so the verdicts give each phase-1
 agent's true-positive rate. JIRA is read in stage 1 for prior art and in stage 3-a to check every true positive (2026-11-23); nothing is posted. The verdicts
 of cases filed before 2026-11-17 were mapped from their protocol status

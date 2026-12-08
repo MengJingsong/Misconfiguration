@@ -9,6 +9,7 @@
 | Stage 1 (design) | stage-1 agent (fresh), 2026-12-07 |
 | Stage 2 (verify) | fresh stage-2 OOM-agent session (did not write the design), 2026-12-07 21:24 – 2026-12-08 01:45 MST on `pc91`: 27 runs, ≈ 4.4 h of node time; amendments D1–D3, A1–A3 in [`amendments.md`](amendments.md) |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected accumulation; O2 at 2 GiB 3/3: block-pool service lost; OOM up to the JVM-default 30.0 GiB, no boundary below it; §4) |
+| Client type | malicious — raw DataTransferProtocol preamble declaring a 2^31-1-byte op header and ~2 GiB clientName, trickled 1 byte per 20 s; hand-crafted frame with declared lengths (owner rule 2026-12-08) |
 
 ## Summary
 

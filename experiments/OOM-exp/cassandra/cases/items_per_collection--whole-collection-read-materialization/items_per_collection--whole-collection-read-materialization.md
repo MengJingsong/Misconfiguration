@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent, phase 2 stage 1, Claude Opus 5.5 (`claude-opus-5-5`), 2026-11-17 (22:40–22:50 EST; frozen 22:50) |
 | Stage 2 (verify) | OOM agent, phase 2 stage 2, Claude Opus 5.5 (`claude-opus-5-5`), fresh sessions: 2026-11-17 22:50 – 2026-11-18 ≈ 00:05 EST (cut off by an API usage limit), resumed 2026-11-18 02:54–03:45 EST |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected configuration + unprotected accumulation); largest failing heap 8 GiB (3/3) |
+| Client type | careless — sets grown to 10^6 items by ordinary appends, then 16 concurrent whole-collection reads with retry on timeout; an anti-pattern-sized collection read by normal SELECTs (3-b: data role) (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow), 2026-11-18 ~03:00–03:40 America/New_York; nothing run (read-only node check of pc91 only) |
 | Stage 2 (verify) | OOM-agent stage-2 session (workflow, fresh), 2026-11-18 03:13–05:00 America/New_York, pc91, run directory `/mydata/s4/c6-w2` |
 | Verdict | **true positive** — `verified-OOM · deployment` (mechanism **mixed**: bypass by accounting omission in D1 + unprotected D2) |
+| Client type | malicious — a DDL role creates 2,500 tables and writes one 1 KiB row into each; schema repetition for no purpose (a large multi-tenant schema written by ordinary users is the rare careless variant) (owner rule 2026-12-08) |
 
 ## Summary
 

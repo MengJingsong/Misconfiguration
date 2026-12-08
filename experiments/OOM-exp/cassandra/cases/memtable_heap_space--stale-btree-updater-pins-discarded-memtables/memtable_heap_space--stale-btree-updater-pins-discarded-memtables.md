@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-21 01:50–02:50 America/New_York; nothing run (read-only check of pc75, read-only GitHub source reads, read-only JIRA REST searches) |
 | Stage 2 (verify) | fresh OOM-agent stage-2 session, 2026-11-21 02:01–04:40 America/New_York, pc75 (freeze hash checked: `4efd3a2d…6688` matches); 24 lifetimes + Step A (3 shakedowns); no amendment |
 | Verdict | **true positive** — `verified-OOM · deployment`, **bypass (release defect)**, outcome row 1 |
+| Client type | careless — 36 writer threads (4 addresses) sending 1.25 MiB single-partition batches to one hot partition; ordinary high-rate writes (also 4 hot partitions); an attacker could do it on purpose (owner rule 2026-12-08) |
 
 ## Summary
 

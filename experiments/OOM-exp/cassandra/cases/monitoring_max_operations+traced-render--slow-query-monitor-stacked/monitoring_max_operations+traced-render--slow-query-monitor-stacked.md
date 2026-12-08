@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (phase-2 wave 5), 2026-11-20 10:30–11:45 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent session, 2026-11-20 10:44–13:05 America/New_York, node `ms0640` (aarch64) |
 | Verdict | **true positive** — condition B `verified-OOM · deployment` (unprotected accumulation, largest failing heap 8 GiB); condition A `verified-OOM · deployment` (mixed) under the frozen fallback F, 2 GiB |
+| Client type | malicious — ALLOW FILTERING reads each binding a distinct 16 MB filter value (sized to the frame limit) on 13 connections, optionally traced; pathological values aimed at the slow-query monitor (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** true positive. **Phase-1 case file:** [`coordinator_read_size_fail_threshold-shouldReject-thresholdBytes--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/coordinator_read_size_fail_threshold-shouldReject-thresholdBytes--guided.md), [`local_read_size_fail_threshold-addSize-failBytes--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/local_read_size_fail_threshold-addSize-failBytes--guided.md), [`networking_cache_size-allocateMoreChunks-memoryUsageThreshold--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/networking_cache_size-allocateMoreChunks-memoryUsageThreshold--guided.md).
 
+| Field | Value |
+|---|---|
+| Client type | careless — ordinary concurrent single-partition reads of 3.5 MiB pages (64 conns x 16 outstanding) by a client host draining at ~1 GbE; a deliberately stalled reader is B13's malicious twin (owner rule 2026-12-08) |
+
 **Direction:** convergence · concurrency/surge (campaign row C2). **Lead source:** if-check inventory
 (capacity-enforcement-exp stage 4: `coordinator_read_size_fail_threshold`, `local_read_size_fail_threshold`).
 **Regime:** default capacities; read thresholds either at their shipped default (disabled, arm A = **unprotected

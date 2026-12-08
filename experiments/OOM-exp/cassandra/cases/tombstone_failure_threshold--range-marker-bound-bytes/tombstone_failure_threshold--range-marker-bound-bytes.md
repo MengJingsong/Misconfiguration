@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 session, wave 4, 2026-11-18 13:40–14:20 EST; nothing run (read-only node checks only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 session (fresh session), wave 4, 2026-11-18 13:57–15:35 EST, ms0611 (aarch64); 23 lifetimes plus LOAD |
 | Verdict | **`true positive`** — `verified-OOM · deployment`, bypass, attributed (§4) |
+| Client type | malicious — one SELECT of a partition holding 99,998 range-tombstone markers with 12,000-byte bounds, sized just under the 100,000 tombstone threshold (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | Stage-1 OOM-agent session (fresh), working as Jingsong, 2026-12-08. Read-only `ssh pc85` (paths, JDK, default heap); nothing run against any Hadoop daemon. |
 | Stage 2 (verify) | Stage-2 OOM-agent session (fresh; did not write the design), working as Jingsong, 2026-12-07 23:17 – 2026-12-08 01:01 MST on `pc85` only (lock held 23:18–01:00); 28 runs, node time 1 h 42 min; amendments A1–A3 in [`amendments.md`](amendments.md) |
 | Verdict | **true positive** — `verified-OOM · deployment` (owner rule "every restart fails, 3/3" met: 9/9 starts at 2 GiB and 9/9 at the JVM-default 30.0 GiB) |
+| Client type | malicious — anonymous HTTP PUT to /imagetransfer of a crafted 127-byte fsimage declaring numKeys 2^31-1, which fails the next NameNode start; crafted file with a forged count (owner rule 2026-12-08) |
 
 **Domain:** NameNode Java heap (one budget; no direct memory, no container). **Direction:** unprotected accumulation ·
 amplification of one declared count (U/K: 2³¹ − 1 declared elements, ≈ 8 GiB requested, from a 96-byte file; no counter).

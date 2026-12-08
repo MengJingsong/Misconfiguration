@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, fresh subagent), 2026-11-24 05:40–06:40 EST |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, fresh session), attempt 3, 2026-11-24 18:01 – 2026-11-25 ≈ 00:00 EST (paused 18:10–20:10 by the API usage limit); ring V `ms0611`, R1 **`ms0640`** (for `ms0625`, dated deviation), R2 `ms0617`, client `ms0604` |
 | Verdict | **retry** (`candidate`; frozen §2.6 A stop: no rate SMOOTH → `retry (inflow)`) |
+| Client type | careless — smooth-rate CL=ONE writes (16 x 256 in flight, ~5.2k/s) on an RF=3 ring with caches filled by ordinary use; ordinary bulk ingest (owner rule 2026-12-08) |
 
 ## Summary
 

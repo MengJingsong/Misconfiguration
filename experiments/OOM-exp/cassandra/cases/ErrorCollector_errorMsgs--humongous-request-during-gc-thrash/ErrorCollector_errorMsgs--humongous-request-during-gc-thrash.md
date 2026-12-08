@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-20 10:30–11:30 America/New_York |
 | Stage 2 (verify) | fresh session, 2026-11-20 10:41–13:20 ET on `pc82` (all runs done by 13:17 ET); interrupted by the usage limit, resumed 21:26 ET for §3–§4 |
 | Verdict | **retry** (condition A: `verified-gap · service-loss · deployment` at 2 GiB, heap OOM 3/3 only at 4 GiB without control/intervention there); **true positive** (condition B: `verified-OOM · deployment`) |
+| Client type | malicious — condition B (TP): three PREPAREs of 8.39M bind markers each; condition A (retry): 16 MiB # QUERYs plus a 16 MiB trigger; both crafted garbage sized to the frame limit (owner rule 2026-12-08) |
 
 ## Summary
 

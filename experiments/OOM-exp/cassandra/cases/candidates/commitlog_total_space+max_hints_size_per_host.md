@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** retry. **Phase-1 case file:** [`commitlog-total-space-calculateDefaultSpaceInMiB-minSizeInMiB--autonomous`](../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/commitlog-total-space-calculateDefaultSpaceInMiB-minSizeInMiB--autonomous.md), [`max_hints_size_per_host-shouldHint-maxHintsSize--guided`](../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/max_hints_size_per_host-shouldHint-maxHintsSize--guided.md).
 
+| Field | Value |
+|---|---|
+| Client type | careless — sustained ordinary writes with one replica down so hints accumulate (custom-convergence run 3, no campaign ID); blocked by a full disk before any arm ran (owner rule 2026-12-08) |
+
 > **Playbook:** [`../../../custom-convergence-playbook.md`](../../../custom-convergence-playbook.md)
 >
 > **Run:** 2026-11-02, node `node0.jason92-323989.misconfiguration-pg0.cloudlab.umass.edu` (40 cores, 251 GiB, local disk `/dev/sda3` 63 GB), Ubuntu 22.04.2, kernel `5.15.0-198-generic`, OpenJDK 11.0.32.1, Ant 1.10.12.

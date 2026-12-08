@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage-1 session (workflow, wave 4), 2026-11-18 13:40–14:15 America/New_York; nothing run (node checked read-only) |
 | Stage 2 (verify) | phase-2 OOM agent, stage-2 session (fresh, not the designer), 2026-11-18 13:55–16:08 America/New_York (suspended with the wave; every lifetime had ended); resumed in a fresh session 18:20–18:50 the same day (§3 "Resumed session"): no new lifetimes, P4 write-up, re-reading of existing logs and dumps |
 | Verdict | `retry` (CK decides; §4; confirmed by the owner 2026-11-18) |
+| Client type | malicious — one ~8 MB SELECT with c1 IN (64) x c2 IN (1,000,000) (and pk IN 16 x 500,000); a million-value IN list no ordinary user sends (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent session (Claude Opus 5.5, workflow subagent), 2026-11-17 22:44–23:30 EST |
 | Stage 2 (verify) | OOM-agent sessions (Claude Opus 5.5, workflow subagents): runs 2026-11-17 23:01 – 2026-11-18 00:12 EST; interrupted by an API usage limit; resumed 2026-11-18 02:54 EST by a fresh session (analysis, §3–§4, cleanup) |
 | Verdict | **true positive** (`verified-OOM · deployment`, convergence · multiplicity; claim limited to deployments that enable `hints_compression`) |
+| Client type | malicious — 62 INSERTs of 15 MiB blobs sized just under the 16 MiB limit, keys picked one per down remote-DC range; a careless large-blob writer during a DC outage would need many more down nodes (owner rule 2026-12-08) |
 
 **Summary**
 

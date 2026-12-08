@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-20 ≈ 10:30–11:50 America/New_York, repository HEAD `581de552` |
 | Stage 2 (verify) | fresh OOM-agent session on `pc96`, 2026-11-20 10:54–13:13 (all 22 runs) and 21:27–≈ 22:30 America/New_York (write-up after an API usage-limit interruption, §3.0) |
 | Verdict | **`retry`** (detail `candidate`; no OOM in 13 main-design runs; GC service loss 3/3 at 512 MiB with short controls) |
+| Client type | malicious — hot partition filled with range tombstones to 0.45 x the flush threshold plus 48/s range deletes and 4 MiB blob inserts; a careless range-delete queue could hit it by accident (owner rule 2026-12-08) |
 
 ## Summary (stage 1)
 

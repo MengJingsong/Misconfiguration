@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (nothing run on any node; JIRA JSON in `jira/`, arithmetic in `scripts/arith.py`) |
 | Stage 2 (verify) | OOM-agent stage-2 session working as Jingsong, 2026-12-07, `pc72` (13:42–21:31 MST): R0 + 22 arm runs; amendment A1 and notes N1–N6 in [`amendments.md`](amendments.md); §3–§4 |
 | Verdict | **true positive** — `verified-OOM · deployment` on T1 (one failing container's `*stderr*` files listed and joined: OOM 3/3 at 2 GiB, control 0/3, intervention I3 0/3); the retained-capacity bypass (T7S) is measured but stays `candidate` (I2 removed the OOM in 2/3) |
+| Client type | malicious — container creates 800k empty 255-char stderr-matching files in its log dir and exits 1; deliberate volume with no ordinary purpose (owner rule 2026-12-08) |
 
 ## Summary
 

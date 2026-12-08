@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session working as Jingsong, 2026-12-07 (read-only node inspection of `pc85` only; nothing run) |
 | Stage 2 (verify) | fresh OOM-agent session working as Jingsong, 2026-12-07, `pc85` (07:47–14:48 MST): 27 runs, ≈ 7.0 h of node time; notes N1–N5 and amendments A1–A3 in [`amendments.md`](amendments.md) |
 | Verdict | **true positive** — `verified-OOM · deployment`, combo (convergence + stack + bypass), mixed (a caught handler OOM counts, owner 2026-12-06) |
+| Client type | malicious — 49,152-block file built from one-byte files + concat, then getBatchedListing naming it 100 times per call on 10 connections; deliberate repetition (stock client arm ST also OOMed) (owner rule 2026-12-08) |
 
 **Domain:** NameNode Java heap (one budget; no direct memory, no container). **Stages (combo playbook):** 0 ceiling sheet
 (§2.4); 1 multiplicity — the 10 default IPC handlers (`dfs.namenode.handler.count`) each building one located response;

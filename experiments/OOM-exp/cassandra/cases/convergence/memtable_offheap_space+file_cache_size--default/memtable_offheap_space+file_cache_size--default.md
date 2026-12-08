@@ -2,6 +2,10 @@
 
 > **Verdict (2026-11-17 mapping):** true positive. **Phase-1 case file:** [`memtable_offheap_space-tryAllocate-limit--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/memtable_offheap_space-tryAllocate-limit--guided.md), [`file_cache_size-allocateMoreChunks-memoryUsageThreshold--guided`](../../../../../capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/file_cache_size-allocateMoreChunks-memoryUsageThreshold--guided.md).
 
+| Field | Value |
+|---|---|
+| Client type | careless — ordinary cassandra-stress bulk write load (32 threads) on a small node with offheap_objects and chunk cache enabled; legitimate bulk loads trigger it too (owner rule 2026-12-08) |
+
 **Direction:** convergence · standing-pool. **Lead source:** if-check-exp (two true positives; predecessor R1,
 [`../memtable_offheap_space+file_cache_size/`](../../candidates/memtable_offheap_space+file_cache_size/memtable_offheap_space+file_cache_size.md)).
 **Regime:** **default capacities** (both constraints unset, heap-derived). **Source:** Cassandra 5.0.9 (tree

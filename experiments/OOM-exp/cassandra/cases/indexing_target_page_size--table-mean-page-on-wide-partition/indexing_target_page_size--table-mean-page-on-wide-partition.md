@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, `claude-opus-5-5`), 2026-11-21 08:00–08:55 EST |
 | Stage 2 (verify) | a fresh OOM-agent session (Claude Opus 5.5, `claude-opus-5-5`), 2026-11-21 08:15–09:50 EST on `ms0640` |
 | Verdict | **true positive** (`verified-OOM · deployment`; bypass, accounting mismatch) |
+| Client type | careless — one CREATE INDEX on a table of 1M small partitions plus one 4,000 x 1 MiB wide partition; routine DDL on skewed but legal data (owner rule 2026-12-08) |
 
 ## Summary
 

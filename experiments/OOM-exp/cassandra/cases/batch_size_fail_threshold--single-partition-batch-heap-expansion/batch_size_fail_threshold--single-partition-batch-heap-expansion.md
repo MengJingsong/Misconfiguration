@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow), 2026-11-18 ~08:00–08:45 America/New_York |
 | Stage 2 (verify) | fresh OOM-agent session (workflow), 2026-11-18 08:14–09:40 America/New_York, `ms0604` (aarch64) |
 | Verdict | **`retry`** (status `candidate`; frozen row O6: the matched control also reached OOM) |
+| Client type | malicious — closed-loop 15.8 MB v5 batches of ~2.75M one-byte values from many connections/source IPs; shape chosen to maximise decode expansion, not a real write (owner rule 2026-12-08) |
 
 ## Summary
 

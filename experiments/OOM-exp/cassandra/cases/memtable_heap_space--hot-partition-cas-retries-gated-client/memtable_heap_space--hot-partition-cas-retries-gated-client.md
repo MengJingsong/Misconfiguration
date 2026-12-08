@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session, 2026-11-20 10:30–11:50 America/New_York; nothing run (read-only check of pc75, read-only JIRA REST searches) |
 | Stage 2 (verify) | fresh OOM-agent session, 2026-11-20 10:39–12:10 America/New_York, pc75 (lifetimes 10:45–11:52); offline dump diagnostics on pc96 |
 | Verdict | **`retry`** (protocol status `candidate`: V1–V3, V5–V7 met for T at 2 GiB, V4 not met; §2.7 outcome row 3) |
+| Client type | careless — 36 gated writer threads (4 addresses) sending 1.25 MiB single-partition batches into one hot partition; ordinary hot-partition write load (owner rule 2026-12-08) |
 
 ## Summary
 

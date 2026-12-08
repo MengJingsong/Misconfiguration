@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM agent, phase-2 stage 1 session (Claude Opus 5.5), 2026-11-17 22:40–23:20 EST |
 | Stage 2 (verify) | fresh OOM-agent sessions (Claude Opus 5.5): runs 2026-11-17 23:05 – 2026-11-18 00:21 EST, cut off by an API usage limit; resumed 2026-11-18 02:55–03:10 EST (refinement run, §3–§4) |
 | Verdict | **true positive** (`verified-OOM · deployment`, kernel memcg OOM-kill; unprotected accumulation in the documented periodic window) |
+| Client type | careless — operator nodetool import of 90M partitions with 1-KB path/URL-like keys (full-sampling summaries); no client request as run; the 3-b CQL substitute with min_index_interval=1 would be malicious (owner rule 2026-12-08) |
 
 ## Summary
 

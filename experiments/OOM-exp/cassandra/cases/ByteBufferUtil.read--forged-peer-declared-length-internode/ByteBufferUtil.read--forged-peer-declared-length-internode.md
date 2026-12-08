@@ -10,6 +10,7 @@
 | Stage 1 (design) | OOM-agent stage-1 subagent (Claude Opus 5.5), 2026-12-07 22:50–23:25 EST; nothing run on any node |
 | Stage 2 (verify) | fresh OOM-agent session (Claude Opus 5.5, subagent), 2026-12-07 23:23 – 2026-12-08 01:00 EST on `pc82` (x86_64); 33 runs, 0 reruns; amendment A1 (T-heap ladder run downward) |
 | Verdict | **true positive** — VM-limit flavour `verified-OOM · deployment` (2026-12-06 ruling; 3/3 at 2,048 MiB, 3/3 at the shipped 31,744 MiB); heap-space flavour OOM 3/3 at 2,032 MiB, alive 3/3 at 2,048 MiB (owner call) |
+| Client type | malicious — one 26-byte internode frame from a forged unauthenticated peer declaring a ~2 GiB value length; forged peer and length (owner rule 2026-12-08) |
 
 ## Summary
 
@@ -810,3 +811,63 @@ U, amplification (chosen; no control claims the allocation) vs B, ordering gap (
 designed: **network peer (no credentials)**, alone, one 45-byte connection. (5) O-multi suggests a heap-space endpoint at
 the shipped default heap with k = 17 frames: a possible follow-up case (k connections × L) if the owner wants a
 heap-space reading at the deployment heap.
+
+## How an attacker reaches storage_port 7000 (owner 2026-12-08)
+
+*Added 2026-12-08 at the owner's request.* The owner ruled that TCP reach to the storage port is the **network position of
+the level `network peer (no credentials)`, not a condition**, and asked how a malicious client gets that position. Line
+numbers below are in the stage-2 source copy `systems/cassandra/source` (Cassandra 5.0.9, `build.xml:36`) and were checked
+there on 2026-12-08. Items marked *(not checked here)* are general deployment knowledge, not verified in this repository.
+
+**What the shipped configuration leaves open.**
+
+- **No internode authentication.** `internode_authenticator` is commented out in the shipped yaml, which names
+  `AllowAllInternodeAuthenticator` (`conf/cassandra.yaml:1005-1008`). The code default is the same class
+  (`config/DatabaseDescriptor.java:179`), and it returns `true` for every peer (`auth/AllowAllInternodeAuthenticator.java:30-33`).
+- **No internode encryption.** `server_encryption_options.internode_encryption: none` (`conf/cassandra.yaml:1648`) and
+  `require_client_auth: false` (`:1671`). The yaml itself calls this default "an insecure configuration" (`:1631`).
+- **Only a comment guards the port.** The yaml says of `storage_port: 7000` (`:960`): "you should not expose this port to the
+  internet. Firewall it if needed" (`:959`). The shipped security page warns that "an out-of-the-box Cassandra installation
+  presents a large attack surface" and that "Malicious users able to access internode communication and JMX ports" can craft
+  internode messages (`doc/modules/cassandra/pages/managing/operating/security.adoc:10-20`).
+- **The port must be routable in any real cluster.** `listen_address` ships as `localhost` (`conf/cassandra.yaml:981`), but the
+  yaml says "You _must_ change this if you want multiple nodes to be able to communicate!" (`:969`). Every multi-node
+  cluster therefore binds 7000 to an address that its peers, and anything else that can route to that address, can reach.
+
+**Realistic ways a malicious client gets TCP reach to 7000.**
+
+1. **Flat network or VPC.** Application hosts and the nodes share one subnet, LAN or VPC with no port filtering between
+   them; 7000 is then as reachable as the native port 9042. How common this is was not surveyed (deployment-dependent).
+2. **Kubernetes with no NetworkPolicy.** Without a NetworkPolicy, any pod in the cluster can open TCP to any other pod, so any
+   tenant or application pod reaches the Cassandra pod's 7000 *(Kubernetes default behaviour; not checked here)*.
+3. **A compromised or shared application host in the same network.** Whoever controls one application server, or shares a
+   multi-tenant host with it, inherits its network position *(not checked here)*.
+4. **Hosts that legitimately speak the internode protocol.** `sstableloader` streams to every node's storage port
+   (`--storage-port`, "port used for internode communication (default 7000)",
+   `doc/modules/cassandra/pages/managing/tools/sstable/sstableloader.adoc:40-41`;
+   `doc/modules/cassandra/pages/managing/operating/bulk_loading.adoc:115-116`, sample output to `…:7000` at `:234-241`).
+   Bulk-loading and ETL hosts are therefore routinely given 7000, and a user with a shell on such a host has the position.
+5. **Cloud security groups that open the cluster's ports to the app tier.** A rule that admits a port range, or all
+   traffic from the application security group, includes 7000 alongside 9042 *(not checked here)*. With
+   `Ec2MultiRegionSnitch` the yaml tells the operator to "open the storage_port or ssl_storage_port on the public IP
+   firewall" (`conf/cassandra.yaml:1535-1540`).
+
+**What blocks it** (none is on by default):
+
+- **Firewall or security-group rules** that admit only the member nodes' addresses to 7000 (and to 7001 where
+  `legacy_ssl_storage_port_enabled` is on). The connection never opens.
+- **Internode mTLS:** `internode_encryption: all` with `require_client_auth: true` and a truststore holding only the
+  cluster's certificates. The server SSL context then requires a client certificate
+  (`security/AbstractSslContextFactory.java:187-188`). Encryption with `require_client_auth: false` does not block (any TLS
+  client completes the handshake), and `dc`/`rack` encryption is not a reliable block because it trusts the claimed `from`
+  (stage-3b B30 and B31, mitigation tables).
+- **A non-default internode authenticator:** `MutualTlsInternodeAuthenticator` (ships, opt-in; it requires the mTLS
+  settings above, `auth/MutualTlsInternodeAuthenticator.java:216-222`) or a site-written `IInternodeAuthenticator` with an
+  address allow-list. The authenticator is asked with the real socket address before the handshake is decoded
+  (`net/InboundConnectionInitiator.java:230-262`), so a forged `from` does not help.
+- **Not a block:** native-protocol `PasswordAuthenticator` and the authorizers; the internode path never consults them.
+
+**This case (U18).** One connection is enough: a 19-byte handshake, then one 26-byte frame declaring the length. A single
+short connection from any of the positions above kills the node, and it repeats on every node whose 7000 the attacker
+reaches. Stage 2 ran the forged peer on the victim host against its LAN address (`10.10.1.2:7000`, not loopback); a run from
+a separate non-member host was not made, but nothing in the admission path looks at the source host (above).

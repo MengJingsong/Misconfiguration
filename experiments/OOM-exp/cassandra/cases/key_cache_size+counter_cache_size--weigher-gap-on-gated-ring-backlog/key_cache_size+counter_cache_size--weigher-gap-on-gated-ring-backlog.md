@@ -9,6 +9,7 @@
 | Stage 1 (design) | phase-2 OOM agent, stage 1 (Claude Opus 5.5, subagent), 2026-11-20 10:30–11:40 EST |
 | Stage 2 (verify) | phase-2 OOM agent, stage 2 (Claude Opus 5.5, fresh subagent), 2026-11-20 10:40–12:25 EST; V `ms0611`, R1 `ms0625`, R2 + client `ms0617`, controller `pc96` |
 | Verdict | **retry** (`candidate`: holder and cache gap both reproduced, heap OOM at defaults in 3/5 calibration arms, but the gated T/P bracket found no G\* within 5 calibration arms — T survived at 56 k and 58 k while P died at 56 k; no counted arm) |
+| Client type | careless — uncapped CL=ONE writes on an RF=3 ring building a local-write backlog, caches filled by ordinary reads/counter updates; ordinary bulk ingest (S2's holder) (owner rule 2026-12-08) |
 
 ## Summary
 

@@ -9,6 +9,7 @@
 | Stage 1 (design) | OOM-agent stage-1 session (workflow wave 1), 2026-11-17 ~22:45 America/New_York |
 | Stage 2 (verify) | OOM-agent stage-2 session, runs 2026-11-17 22:53 – 2026-11-18 00:04 America/New_York on pc84; cut off by an API usage limit before writing §3–§4; resumed by a fresh stage-2 session 2026-11-18 02:54 (§3 "Resume note") |
 | Verdict | **true positive** — `verified-OOM · deployment` (unprotected configuration) |
+| Client type | malicious — pre-auth raw TCP connections sending a v4 header declaring a 16 MiB body and all but its last byte, ~927 connections; crafted stalled frames, no STARTUP (owner rule 2026-12-08) |
 
 ## Summary
 
