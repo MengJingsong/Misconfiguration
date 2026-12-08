@@ -1,0 +1,25 @@
+1796715597294 00:39:57 RUN=i2-3 ARM=I2 HEAP=2g DIST=i2 PAY=T NSTARTS=3 RECOV=0 DNSTOP=0 BADSI=0 golden G=11 keep=f98b038adeef
+1796715597335 00:39:57 hdfs jar c93e172d4889a858
+1796715602671 00:40:02 s0 baseline: ready after 5324 ms; Loaded image for txid 11; MaxHeapSize=2147483648; nofile 65536/65536
+1796715606837 00:40:06 1 live DN
+1796715666850 00:41:06 baseline probe 6/6 OK
+1796715666894 00:41:06 L1: 1 image(s), 1 in-progress segment(s), seen_txid=13
+1796715666928 00:41:06 P1: HTTP/1.1 403 This namenode has storage info -67:1896661454:1796711093395:CID-u34 but the secondary expected -1:0:0:x -> SI=-67:1896661454:1796711093395:CID-u34 (phrase)
+1796715666955 00:41:06 P2: HTTP/1.1 409 Rejecting a fsimage due to small time delta and txnid delta. Time since previous checkpoint is 69 expecting at least 2700 txnid delta since previous checkpoint is -10 expecting at least 1 -> G=11 (golden G=11) T=1000011
+1796715666999 00:41:07 GET: HTTP/1.1 200 OK 650 B; = fsimage_0000000000000000011 byte-identical
+1796715667546 00:41:07 payload T 127 B sha256 005971b7d3bc0d8c; ImgCheck: SECRET_MANAGER off 51 len 13: currentId: 0 tokenSequenceNumber: 0 numKeys: 2147483647 numTokens: 0 
+1796715667549 00:41:07 purge pre-registration: retained {T=1000011, G=11}; purgeLogsFrom=max(0,11+1-1000000)=0; predicted deleted: nothing
+1796715667576 00:41:07 P3 (SI): HTTP/1.1 410 PutImage failed. java.io.IOException: Uploaded image fsimage.ckpt_0000000000001000011 rejected: SECRET_MANAGER declares 2147483647 entries in 13 bytes?	at org.apache.hadoop.hdfs.server.namenode.ImageServlet.
+1796715669631 00:41:09 L2 vs L1: added [ ;] removed/changed [;]
+1796715669639 00:41:09 NN log: 2026-12-08 07:41:06,944 INFO namenode.ImageServlet: Rejecting a fsimage due to small time delta and txnid delta. Time since previous checkpoint is 69 expecting at least 2700 txnid delta since previous checkpoint is -10 expecting at least 1000000|2026-12-08 07:41:07,565 INFO namenode.TransferFsImage: Downloaded file fsimage.ckpt_0000000000001000011 size 127 bytes.|2026-12-08 07:41:07,567 WARN server.HttpChannel: handleException /imagetransfer java.io.IOException: PutImage failed. java.io.IOException: Uploaded image fsimage.ckpt_0000000000001000011 rejected: SECRET_MANAGER declares 2147483647 entries in 13 byte|java.io.IOException: PutImage failed. java.io.IOException: Uploaded image fsimage.ckpt_0000000000001000011 rejected: SECRET_MANAGER declares 2147483647 entries in 13 bytes|
+1796715669644 00:41:09 not installed (fsimage_0000000000001000011 absent); ckpt files: 0
+1796715729654 00:42:09 hold 60 s: NN alive yes, probe 6/6 OK
+1796715730164 00:42:10 s0 stopped: exit=143 1796715730064
+1796715749225 00:42:29 s1 READY after 5226 ms; keep.bin match; fsck Status: HEALTHY Total blocks (validated):	1 (avg. block size 1048576 B) 
+1796715749753 00:42:29 s1: ready, exit exit=143 1796715749615; MaxHeapSize=2147483648; planning: fsimage_0000000000000000011 ; loaded: Loaded image for txid 11; failed-load lines 0; first error: ; exiting: 
+1796715768741 00:42:48 s2 READY after 5158 ms; keep.bin match; fsck Status: HEALTHY Total blocks (validated):	1 (avg. block size 1048576 B) 
+1796715769268 00:42:49 s2: ready, exit exit=143 1796715769138; MaxHeapSize=2147483648; planning: fsimage_0000000000000000011 ; loaded: Loaded image for txid 11; failed-load lines 0; first error: ; exiting: 
+1796715788334 00:43:08 s3 READY after 5262 ms; keep.bin match; fsck Status: HEALTHY Total blocks (validated):	1 (avg. block size 1048576 B) 
+1796715788857 00:43:08 s3: ready, exit exit=143 1796715788718; MaxHeapSize=2147483648; planning: fsimage_0000000000000000011 ; loaded: Loaded image for txid 11; failed-load lines 0; first error: ; exiting: 
+1796715800036 00:43:20 probe overall 15/19 OK; leftover Hadoop JVMs: 0
+1796715800042 00:43:20 run done

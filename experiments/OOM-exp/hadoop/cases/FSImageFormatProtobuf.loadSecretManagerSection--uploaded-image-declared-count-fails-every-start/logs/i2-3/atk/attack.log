@@ -1,0 +1,12 @@
+1796715666897 P1 PUT http://pc85.cloudlab.umass.edu:9870/imagetransfer?txid=1&storageInfo=-1:0:0:x&File-Length=1 (empty body)
+1796715666920 P1 status: HTTP/1.1 403 This namenode has storage info -67:1896661454:1796711093395:CID-u34 but the secondary expected -1:0:0:x
+1796715666924 SI=-67:1896661454:1796711093395:CID-u34 (from phrase)
+1796715666930 P2 PUT http://pc85.cloudlab.umass.edu:9870/imagetransfer?txid=1&storageInfo=-67:1896661454:1796711093395:CID-u34&File-Length=1 (empty body)
+1796715666948 P2 status: HTTP/1.1 409 Rejecting a fsimage due to small time delta and txnid delta. Time since previous checkpoint is 69 expecting at least 2700 txnid delta since previous checkpoint is -10 expecting at least 1000000
+1796715666952 delta=-10 -> G=11 T=1000011
+1796715666957 GET http://pc85.cloudlab.umass.edu:9870/imagetransfer?getimage=1&txid=latest
+1796715666994 GET status: HTTP/1.1 200 OK; real.img 650 B sha256 3652b90e024e429889651995c42dffd2dfc908fd1d057dbfbf9ac97357a9f1e8; name dir fsimage_0000000000000000011 sha256 3652b90e024e429889651995c42dffd2dfc908fd1d057dbfbf9ac97357a9f1e8
+pay.img 127 bytes
+1796715667542 payload T: 127 B md5 da7516be334838ca4945b074df3a6788 sha256 005971b7d3bc0d8c4798283e36896cbc65aa805ca48115ccdbc79196fed6d2ea
+1796715667552 P3 PUT http://pc85.cloudlab.umass.edu:9870/imagetransfer?txid=1000011&storageInfo=-67:1896661454:1796711093395:CID-u34&File-Length=127&imageFile=IMAGE X-MD5-Digest: da7516be334838ca4945b074df3a6788 body pay.img
+1796715667572 P3 status: HTTP/1.1 410 PutImage failed. java.io.IOException: Uploaded image fsimage.ckpt_0000000000001000011 rejected: SECRET_MANAGER declares 2147483647 entries in 13 bytes?	at org.apache.hadoop.hdfs.server.namenode.ImageServlet.validateUploadedImage(ImageServlet.java:718)?	at org.apache.hadoop.hdfs.server.namenode.ImageServlet.access$500(ImageServlet.java:77)?	at org.apache.hadoop.hdfs.server.namenode.ImageServlet$2.run(ImageServlet.java:673)?	at org.apache.hadoop.hdfs.server.namenode.ImageServlet$2.run(ImageServlet.java:569)?	at java.security.AccessController.doPrivileged(Native Method)?	at javax.security.auth.Subject.doAs(Subject.java:422)?	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)?	at org.apache.hadoop.hdfs.server.namenode.ImageServlet.doPut(ImageServlet.java:568)?	at javax.servlet.http.HttpServlet.service(HttpServlet.java:710)?	at javax.servlet.http.HttpServlet.service(HttpServlet.java:790)?	at org.eclipse.jetty.servlet.ServletHolder.handle(ServletHolder.java:799)?	at org.eclipse.; body 0 B

@@ -1,0 +1,32 @@
+-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom/U34/runs/t2g-1/s1/ -XX:+IgnoreUnrecognizedVMOptions -XX:InitialHeapSize=2111093184 -XX:MaxHeapSize=2147483648 -XX:+PrintCommandLineFlags -XX:+PrintGC -XX:+PrintGCDateStamps -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseParallelGC 
+2026-12-08 06:30:01,735 INFO namenode.FileJournalManager: Recovering unfinalized segments in /mydata/jingsong-oom/U34/runs/t2g-1/name/current
+2026-12-08 06:30:01,764 INFO namenode.FSImage: Planning to load image: FSImageFile(file=/mydata/jingsong-oom/U34/runs/t2g-1/name/current/fsimage_0000000000001000011, cpktTxId=0000000000001000011)
+Dumping heap to /mydata/jingsong-oom/U34/runs/t2g-1/s1/java_pid2493960.hprof ...
+Heap dump file created [445415603 bytes in 0.833 secs]
+2026-12-08 06:30:02,665 INFO util.ExitUtil: Exiting with status 1: java.lang.OutOfMemoryError: Requested array size exceeds VM limit
+2026-12-08 06:30:02,666 INFO namenode.NameNode: SHUTDOWN_MSG: 
+SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.96
+--- first exception with 22 lines below
+java.lang.OutOfMemoryError: Requested array size exceeds VM limit
+Dumping heap to /mydata/jingsong-oom/U34/runs/t2g-1/s1/java_pid2493960.hprof ...
+Heap dump file created [445415603 bytes in 0.833 secs]
+2026-12-08 06:30:02,662 ERROR namenode.NameNode: Failed to start namenode.
+java.lang.OutOfMemoryError: Requested array size exceeds VM limit
+	at java.util.ArrayList.<init>(ArrayList.java:153)
+	at org.apache.hadoop.util.Lists.newArrayListWithCapacity(Lists.java:131)
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.loadSecretManagerSection(FSImageFormatProtobuf.java:536)
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.loadInternal(FSImageFormatProtobuf.java:473)
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.load(FSImageFormatProtobuf.java:247)
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormat$LoaderDelegator.load(FSImageFormat.java:228)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:967)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:951)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImageFile(FSImage.java:810)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:741)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.recoverTransitionRead(FSImage.java:339)
+	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.loadFSImage(FSNamesystem.java:1275)
+	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.loadFromDisk(FSNamesystem.java:834)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.loadNamesystem(NameNode.java:817)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.initialize(NameNode.java:904)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.<init>(NameNode.java:1158)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.<init>(NameNode.java:1133)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.createNameNode(NameNode.java:1906)

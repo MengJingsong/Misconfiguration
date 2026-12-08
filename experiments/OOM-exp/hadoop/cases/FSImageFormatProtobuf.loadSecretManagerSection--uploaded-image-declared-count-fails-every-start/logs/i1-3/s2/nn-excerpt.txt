@@ -1,0 +1,33 @@
+-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom/U34/runs/i1-3/s2/ -XX:+IgnoreUnrecognizedVMOptions -XX:InitialHeapSize=2111093184 -XX:MaxHeapSize=2147483648 -XX:+PrintCommandLineFlags -XX:+PrintGC -XX:+PrintGCDateStamps -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseParallelGC 
+2026-12-08 07:29:13,487 INFO namenode.FileJournalManager: Recovering unfinalized segments in /mydata/jingsong-oom/U34/runs/i1-3/name/current
+2026-12-08 07:29:13,488 INFO namenode.FSImage: Planning to load image: FSImageFile(file=/mydata/jingsong-oom/U34/runs/i1-3/name/current/fsimage_0000000000001000011, cpktTxId=0000000000001000011)
+2026-12-08 07:29:13,550 ERROR namenode.FSImage: Failed to load image from FSImageFile(file=/mydata/jingsong-oom/U34/runs/i1-3/name/current/fsimage_0000000000001000011, cpktTxId=0000000000001000011)
+java.io.IOException: Failed to load FSImage file, see error(s) above for more info.
+java.io.IOException: Failed to load FSImage file, see error(s) above for more info.
+2026-12-08 07:29:13,599 INFO util.ExitUtil: Exiting with status 1: java.io.IOException: Failed to load FSImage file, see error(s) above for more info.
+2026-12-08 07:29:13,600 INFO namenode.NameNode: SHUTDOWN_MSG: 
+SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.96
+--- first exception with 22 lines below
+java.io.IOException: SECRET_MANAGER section truncated: 0 of 2147483647 entries
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.loadSecretManagerSection(FSImageFormatProtobuf.java:544)
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.loadInternal(FSImageFormatProtobuf.java:473)
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormatProtobuf$Loader.load(FSImageFormatProtobuf.java:247)
+	at org.apache.hadoop.hdfs.server.namenode.FSImageFormat$LoaderDelegator.load(FSImageFormat.java:228)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:967)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:951)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImageFile(FSImage.java:810)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:741)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.recoverTransitionRead(FSImage.java:339)
+	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.loadFSImage(FSNamesystem.java:1275)
+	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.loadFromDisk(FSNamesystem.java:834)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.loadNamesystem(NameNode.java:817)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.initialize(NameNode.java:904)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.<init>(NameNode.java:1158)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.<init>(NameNode.java:1133)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.createNameNode(NameNode.java:1906)
+	at org.apache.hadoop.hdfs.server.namenode.NameNode.main(NameNode.java:1971)
+2026-12-08 07:29:13,579 WARN namenode.FSNamesystem: Encountered exception loading fsimage
+java.io.IOException: Failed to load FSImage file, see error(s) above for more info.
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.loadFSImage(FSImage.java:755)
+	at org.apache.hadoop.hdfs.server.namenode.FSImage.recoverTransitionRead(FSImage.java:339)
+	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.loadFSImage(FSNamesystem.java:1275)

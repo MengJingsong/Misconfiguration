@@ -1,0 +1,12 @@
+1796716072873 P1 PUT http://pc85.cloudlab.umass.edu:9870/imagetransfer?txid=1&storageInfo=-1:0:0:x&File-Length=1 (empty body)
+1796716072897 P1 status: HTTP/1.1 403 This namenode has storage info -67:1896661454:1796711093395:CID-u34 but the secondary expected -1:0:0:x
+1796716072901 SI=-67:1896661454:1796711093395:CID-u34 (from phrase)
+1796716072907 P2 PUT http://pc85.cloudlab.umass.edu:9870/imagetransfer?txid=1&storageInfo=-67:1896661454:1796711093395:CID-u34&File-Length=1 (empty body)
+1796716072923 P2 status: HTTP/1.1 409 Rejecting a fsimage due to small time delta and txnid delta. Time since previous checkpoint is 69 expecting at least 2700 txnid delta since previous checkpoint is -10 expecting at least 1000000
+1796716072927 delta=-10 -> G=11 T=1000011
+1796716072933 GET http://pc85.cloudlab.umass.edu:9870/imagetransfer?getimage=1&txid=latest
+1796716072971 GET status: HTTP/1.1 200 OK; real.img 650 B sha256 3652b90e024e429889651995c42dffd2dfc908fd1d057dbfbf9ac97357a9f1e8; name dir fsimage_0000000000000000011 sha256 3652b90e024e429889651995c42dffd2dfc908fd1d057dbfbf9ac97357a9f1e8
+pay.img 107 bytes
+1796716073504 payload NPE: 107 B md5 d5f89d70d3753beaac350626135ee79f sha256 73eb7c5e9fa3047de81e3d97e1c2a5e1983307066f6bc9ea05c2ba3a75d48ca1
+1796716073512 P3 PUT http://pc85.cloudlab.umass.edu:9870/imagetransfer?txid=1000011&storageInfo=-67:1896661454:1796711093395:CID-u34&File-Length=107&imageFile=IMAGE X-MD5-Digest: d5f89d70d3753beaac350626135ee79f body pay.img
+1796716073535 P3 status: HTTP/1.1 200 OK; body 0 B

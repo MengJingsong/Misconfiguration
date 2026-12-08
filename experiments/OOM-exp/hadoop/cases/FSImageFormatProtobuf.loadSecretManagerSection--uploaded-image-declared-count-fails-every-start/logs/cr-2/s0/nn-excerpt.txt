@@ -1,0 +1,31 @@
+-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom/U34/runs/cr-2/s0/ -XX:+IgnoreUnrecognizedVMOptions -XX:InitialHeapSize=2111093184 -XX:MaxHeapSize=2147483648 -XX:+PrintCommandLineFlags -XX:+PrintGC -XX:+PrintGCDateStamps -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseParallelGC 
+2026-12-08 06:53:24,654 INFO namenode.FileJournalManager: Recovering unfinalized segments in /mydata/jingsong-oom/U34/runs/cr-2/name/current
+2026-12-08 06:53:24,686 INFO namenode.FSImage: Planning to load image: FSImageFile(file=/mydata/jingsong-oom/U34/runs/cr-2/name/current/fsimage_0000000000000000011, cpktTxId=0000000000000000011)
+2026-12-08 06:53:24,835 INFO namenode.FSImageFormatProtobuf: Loaded FSImage in 0 seconds.
+2026-12-08 06:53:24,835 INFO namenode.FSImage: Loaded image for txid 11 from /mydata/jingsong-oom/U34/runs/cr-2/name/current/fsimage_0000000000000000011
+2026-12-08 06:55:34,998 INFO namenode.NameNode: SHUTDOWN_MSG: 
+SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.96
+--- first exception with 22 lines below
+java.io.IOException: PutImage failed. java.io.IOException: This namenode has storage info -67:1896661454:1796711093395:CID-u34 but the secondary expected -1:0:0:x
+	at org.apache.hadoop.hdfs.server.namenode.ImageServlet.validateRequest(ImageServlet.java:254)
+	at org.apache.hadoop.hdfs.server.namenode.ImageServlet.doPut(ImageServlet.java:565)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:710)
+	at javax.servlet.http.HttpServlet.service(HttpServlet.java:790)
+	at org.eclipse.jetty.servlet.ServletHolder.handle(ServletHolder.java:799)
+	at org.eclipse.jetty.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1656)
+	at org.apache.hadoop.security.authentication.server.AuthenticationFilter.doFilter(AuthenticationFilter.java:652)
+	at org.apache.hadoop.security.authentication.server.ProxyUserAuthenticationFilter.doFilter(ProxyUserAuthenticationFilter.java:104)
+	at org.apache.hadoop.security.authentication.server.AuthenticationFilter.doFilter(AuthenticationFilter.java:592)
+	at org.apache.hadoop.hdfs.web.AuthFilter.doFilter(AuthFilter.java:51)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.apache.hadoop.http.lib.StaticUserWebFilter$StaticUserFilter.doFilter(StaticUserWebFilter.java:110)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.apache.hadoop.http.HttpServer2$QuotingInputFilter.doFilter(HttpServer2.java:1906)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.apache.hadoop.http.NoCacheFilter.doFilter(NoCacheFilter.java:45)
+	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+	at org.eclipse.jetty.servlet.ServletHandler.doHandle(ServletHandler.java:552)
