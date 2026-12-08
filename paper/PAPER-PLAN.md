@@ -89,6 +89,14 @@ solidly beats three done thinly.
       and Phase 2; decide how the paper reports Hadoop's missing token figure.
 - [ ] **CodeQL-preprocessing ablation** — show accuracy/cost with vs. without the
       CodeQL + preprocessing stage, so the method is more than "we used an AI."
+      **Design frozen and pilot run 2026-12-08** (`paper/ablation-codeql/`): pilot on
+      Hadoop nfs3 — a plain source-reading discovery agent (condition b) found 8/8
+      capacity checks, the existing pipeline 3/8 (≤ 5/8 once completed); tokens per
+      check found: b 266 k, discovery alone 26 k, pipeline ≥ 713 k (completed). One
+      scope only, so rough; **risk to the "CodeQL saves cost" claim at subsystem
+      scale**. Found a stage-1 blind spot: relocated Guava cache limits (Hadoop, HBase)
+      are never matched. Full run ≈ 95 agents, 14 M tokens, 1.5–2 days. **Open: owner
+      decisions D1–D8** (DESIGN.md §11), incl. framing if (b) wins.
 - [ ] **A local recall / ground-truth check** — pick one subsystem (e.g.
       memtable), enumerate its capacity checks by hand, and report a local recall
       so the paper can speak honestly about false negatives. (Full-codebase
