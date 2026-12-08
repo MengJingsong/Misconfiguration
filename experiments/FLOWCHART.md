@@ -93,14 +93,14 @@ flowchart TD
     S4R["Stage 4-R: redesign agent<br/>left: open 25/3"]
     JR[("JIRA OOM reports")]
     CPAT[("OOM clue patterns")]
-    S5A["Stage 5: autonomous agent<br/>left: 0/1"]
-    S5G["Stage 5: guided agent<br/>left: 0/1"]
+    S5A["Stage 5: autonomous agent<br/>left: 0/1/0"]
+    S5G["Stage 5: guided agent<br/>left: 0/1/0"]
     CL[("Phase 1 OOM candidate list")]
   end
 
   subgraph P2["Phase 2: OOM-exp"]
     RL[("Phase 2 retry list")]
-    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 221/29, open retries 2/0"]
+    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 221/29/459, open retries 2/0"]
     CASE[("Phase-2 case files")]
     O2["Stage 2: OOM agent, verify"]
     TP["True positive"]
@@ -123,13 +123,13 @@ flowchart TD
   P1RL -->|"open 25/3, picked 0/0"| S4R
   S4R -->|"attempt-N designs: 0/0"| S4
   JR -->|"issues kept: 246/368; 16 patterns"| CPAT
-  CF -->|"files read: 344/65"| S5A
-  CF -->|"files read: 344/65"| S5G
+  CF -->|"files read: 344/65/112"| S5A
+  CF -->|"files read: 344/65/112"| S5G
   CPAT --> S5G
-  S5A -->|"candidates: 323/117"| CL
-  S5G -->|"candidates: 350/145"| CL
+  S5A -->|"candidates: 323/117/174"| CL
+  S5G -->|"candidates: 350/145/285"| CL
 
-  CL -->|"candidates: 740/270, open 221/29, picked 1/0, true positive 100/16"| O1
+  CL -->|"candidates: 740/270/459, open 221/29/459, picked 1/0/0, true positive 100/16/0"| O1
   RL -->|"retry rows: 25/0, open 2/0, picked again 0/0"| O1
   O1 --> CASE
   CASE -->|"cases: 81/16"| O2
@@ -163,7 +163,7 @@ Notes on the chart:
 - **HBase** (started 2026-12-07, `capacity-enforcement-exp/hbase/`): phase 1 stage 1 done (HBase 2.6.7, 16 in-scope
   modules; REST/Thrift gateways out of scope, owner 2026-12-07) and stage 2 done (10,441 units banded, A 130 / B 207 /
   C 549 / D 9,555; Jingsong's stage-3 queue = the 886 A–C units); stage 3 orders 1–112 written 2026-12-07:
-  112 case files, 103 positive, 9 negative; stage-4 environment ready on pc75 and pc99 (2026-12-07), no stage-4 run yet. Portability cost is
+  112 case files, 103 positive, 9 negative; stage-4 environment ready on pc75 and pc99 (2026-12-07), stage 4 running since 2026-12-07 23:08; stage 5 done 2026-12-08 on the 112 files (before stage 4, owner decision 2026-12-07): 459 candidates `hbase:OC-1..459`, all open, triage proposals not yet applied; phase 2 not started. Portability cost is
   logged as the work happens in `capacity-enforcement-exp/hbase/portability-log.md`.
 
 ### 5.1 Results snapshot (as of 2026-12-08)
@@ -294,6 +294,11 @@ HBase: **112** case files = autonomous 112 = positive 103 + negative 9 (Jingsong
 - **Hadoop:** case files read 65 of 66 by each agent (Jingsong's orders 1–65; coverage.csv has 130 rows);
   not read 1 = Yang's 1 of 2026-11-06; files with at least one candidate: autonomous 55, guided 59.
   **Candidates 270** (`hadoop:OC-1`–`OC-270`) = autonomous 117 + guided 145 + phase-2 8 (OC-263–265, from the U4 and C7 designs, 2026-12-06; OC-266, from the S1 design, 2026-12-07; OC-267, the IPC Responder's retained response trees, from S1's post-verdict diagnostic A4, 2026-12-07; OC-268 forged fsimage loaded at the next NameNode start (counts only with stable reproduction) and OC-269 DataNode op header with no size cap, from the interface analysis of 2026-12-07 (`*/stage5-oom-clue-find/runs/interfaces-2026-12-07.md`, owner rule "reachable interfaces"); OC-270 completed applications keep the AM launch context, from U12's §4, owner-approved) = open 29 + picked 1 (stage 1: U31 (OC-267), 2026-12-07) + true positive 15 (OC-266, S1's, is also picked again as B30 at stage 1, owner 2026-12-07; OC-25 → C1, OC-145 → U2, 2026-12-05; OC-24 → U3, OC-33 → C5, OC-28 → U6, 2026-12-06; OC-124 → U4, OC-183 → B8, OC-151 → C7, OC-141 → B9, OC-184 → B10, OC-266 → S1 (which also stacks OC-141), OC-238 and OC-237 → U11, OC-198 → U12, 2026-12-07; OC-251 → B13, 2026-12-08) + skipped 173 + duplicate 51 + closed (covered by C1) 1. Skipped 173 = NFS gateway out of scope 44 (owner 2026-12-03) + duplicate of C1 or U2 2 (OC-27, OC-147) + the triage of 2026-12-03's proposed skips 92 (`hadoop/stage5-oom-clue-find/runs/triage-2026-12-03.md`, applied 2026-12-06, owner: feature off or non-default constraint 59 (OC-22 re-opened and OC-100 its duplicate by the re-triage of 2026-12-07 under the malicious-user rule (`*/stage5-oom-clue-find/runs/retriage-2026-12-07-malicious-user.md`, applied 2026-12-07, owner)), corrupt input 4, too slow 13, overshoot of one capped item 2, small 9, by design 3) + the triage of 2026-12-06's proposed skips 37 (`runs/triage-2026-12-06.md`, OC-188–262, applied 2026-12-06, owner: feature off or non-default constraint 21, disk-only or too slow 2, overshoot of one capped item 2, small or self-limited 12 (OC-213 moved here from corrupt input by the re-triage: only the submitter's own AM, owner rule 2026-12-07; OC-216 its duplicate)); duplicate 51 = rows of an open holder group (26 from the 2026-12-03 triage's §1, 23 from the 2026-12-06 triage's §1, OC-188/189 of OC-185 among them) + 2 from the re-triage of 2026-12-07 (OC-100 → OC-22, OC-216 → OC-213); closed 1 = OC-126 (covered by C1). Open 33 = one row per distinct holder: OC-1–187 13 (incl. OC-22, re-opened 2026-12-07) + OC-188–262 14 (ranked in the 2026-12-06 triage; ranks 1–2, OC-238 and OC-198, are wave-1 ranks 11–12; the 4 JobHistory-server holders OC-224, OC-202, OC-226, OC-225 are in scope, owner 2026-12-06) + OC-263–265 3 and OC-268–270 3 (phase-2 rows, not triaged).
+- **HBase** (2026-12-08, before stage 4 by owner decision 2026-12-07; `hbase/stage5-oom-clue-find/`): case files read 112 of 112 by
+  each agent (coverage.csv has 224 rows); files with at least one candidate: autonomous 100, guided 111.
+  **Candidates 459** (`hbase:OC-1`–`OC-459`) = autonomous 174 + guided 285 = open 459. The triage of 2026-12-08
+  (`hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md`, proposals only, not applied) groups them into 84 holders and proposes
+  skipping 207 rows (54 holders) and keeping 252 open (30 holders, 9 of them only if the owner rules them in), with a wave-1 top 10.
 
 #### Phase 2 — `OOM-exp` (Cassandra; Hadoop started 2026-12-03)
 
@@ -375,8 +380,8 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | Stage 4-R — retry list | open **25/3** (picked 0/0); waiting for an owner ruling **15/11** (a rejected ruling moves the row to open); owner ruling only 8/6 (listed with the stage-4 owner calls above) | **queue** (open rows, by the person running that system's stage 4); **owner** (waiting rows; attempt 3+) | `<system>/stage4-runtime-verification/retry-list.md` |
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
-| Stage 5 — clue find | case files not yet read **0/1** (C: none; H: Yang's 1 of 2026-11-06) | **queue** (after their stage 4) | `coverage.csv` |
-| Candidate list | open **223/30** (C: OC-417 and OC-86 re-opened, OC-738–740 added 2026-12-07; H: OC-22 re-opened, OC-268–270 added, OC-267 picked as U31, OC-238/OC-237 and OC-198 closed as true positives U11 and U12, 2026-12-07; OC-251 as B13, 2026-12-08; earlier: one row per distinct holder after the triages of 2026-12-03 and 2026-12-06, both applied 2026-12-06: 20 of OC-1–187, of which wave 1 = ranks 3–10, + 14 of OC-188–262 (JobHistory server in scope, owner 2026-12-06) + 3 phase-2 rows OC-263–265; 2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; C rows not yet checked for holders already in the list); picked, at phase-2 stage 1 0/8 (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks) | `phase1-oom-candidates.md`, `hadoop/stage5-oom-clue-find/runs/triage-2026-12-06.md` |
+| Stage 5 — clue find | case files not yet read **0/1/0** (C: none; H: Yang's 1 of 2026-11-06; HBase: all 112 read 2026-12-08) | **queue** (after their stage 4) | `coverage.csv` |
+| Candidate list | open **223/30/459** (HBase: all 459 rows open; the 2026-12-08 triage proposes 207 skipped and 252 open in 30 holders, not applied, with 9 owner calls (§4 of `hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md`); C: OC-417 and OC-86 re-opened, OC-738–740 added 2026-12-07; H: OC-22 re-opened, OC-268–270 added, OC-267 picked as U31, OC-238/OC-237 and OC-198 closed as true positives U11 and U12, 2026-12-07; OC-251 as B13, 2026-12-08; earlier: one row per distinct holder after the triages of 2026-12-03 and 2026-12-06, both applied 2026-12-06: 20 of OC-1–187, of which wave 1 = ranks 3–10, + 14 of OC-188–262 (JobHistory server in scope, owner 2026-12-06) + 3 phase-2 rows OC-263–265; 2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; C rows not yet checked for holders already in the list); picked, at phase-2 stage 1 0/8 (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks); **owner** (HBase triage) | `phase1-oom-candidates.md`, `hadoop/stage5-oom-clue-find/runs/triage-2026-12-06.md`, `hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` |
 
 **Phase 2 — `OOM-exp`** (Cassandra; Hadoop started 2026-12-03)
 
