@@ -54,7 +54,7 @@ solidly beats three done thinly.
 | System | Status | Target for submission |
 |---|---|---|
 | **Cassandra** | **52 true positives** (Phase 2 stage 2, V1–V7), broad subsystem coverage | Done; this is the anchor. |
-| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 13 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12), 2 designs frozen (B30, U31), B13 in stage 2 — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 14 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30), U31 in stage 2, B13 in stage 2 — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 | **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 running on `pc75`, `pc99` since 2026-12-07 23:08 EST (none filed yet); stage 5 (clue find over the 112 files) running since 2026-12-07; Phase 2 not started | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
@@ -76,7 +76,7 @@ solidly beats three done thinly.
 
 ## 4. What's still missing before the paper is complete
 
-- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 13 true positives (as of 2026-12-07),
+- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 14 true positives (as of 2026-12-07),
       all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for C1 and U2 only.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
       (112 case files, 103 positive / 9 negative); stage 4 running on `pc75`, `pc99`
@@ -200,7 +200,7 @@ result refreshes these sections from its output (rule in `experiments/CLAUDE.md`
 | System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
 |---|---|---|---|---|---|---|---|---|---|
 | Cassandra | 52 | 10 | 22 | 13 | 2 | 5 | 53 | 24 | 36 |
-| Hadoop | 13 | 3 | 3 | 6 | 1 | 0 | 2 | 1 | 2 |
+| Hadoop | 14 | 3 | 4 | 6 | 1 | 0 | 2 | 1 | 2 |
 | HBase | – | – | – | – | – | – | – | – | – |
 
 Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
@@ -220,7 +220,7 @@ From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
 
 From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
 
-- **13 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
+- **14 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
   - **C1** (convergence) — NameNode IPC reader buffers × stalled connections: NameNode exits (k = 15 at 2 GiB, ≈ 206–209 at the default 30 GiB heap); unauthenticated client.
   - **U2** (unprotected accumulation) — per-handler audit `StringBuilder` after denied `concat`s: caught handler OOM, heap pinned for the NameNode's life; any user name.
   - **U3** (unprotected accumulation) — crafted AM token blob claiming a 2³¹−1-byte identifier: ResourceManager halts on the first submission at every heap.
@@ -234,5 +234,6 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **S1** (combo: convergence + stack + bypass) — 10 handlers × `getBatchedListing` of 100 paths, each with its own `dfs.ls.limit` location budget, × a concat-built 49,152-block file: NameNode OOM (`GC overhead limit exceeded`, caught in handlers) at 453–557 s at the default 30 GiB heap (3/3), no call answered, no recovery; each layer removed (legal file, 1 path per call, 2 calls) gives no OOM (0/9; 2 calls narrowly, old generation 95–97 % after full GC); one location budget per call (I1) fixes it; any user name.
   - **U11** (unprotected accumulation) — a job submitter's kill messages of any length, kept twice per killed app (`RMAppImpl.diagnostics`, the final-saving event) until 1,000 newer apps complete: ResourceManager OOM on the dispatcher → exit 255 at k = 28 kills (2 GiB, 3/3) … 371–446 (default 30 GiB heap, 3/3); also via REST as the unauthenticated `dr.who` (22), the AM unregister path (OC-236) and 16 concurrent app-list calls over 1,000 kept apps (OC-237, halt 3/3); a 64 Ki-character cap (I1) fixes it.
   - **U12** (unprotected accumulation) — each queued app's whole AM launch context kept in `RMAppImpl.submissionContext` (16 MiB of local-resource entries on the wire ≈ 181.5 MB of heap): ResourceManager OOM at k = 8 queued apps (2 GiB, 3/3, caught) … 136–137 (default heap, 3/3; exit or wedged shutdown in 2 of 3); killed apps keep the payload too (YARN-65 incomplete, 3/3 at 2 GiB); the Router's 1 MB context check run in the RM (I1) fixes it.
-- **Mechanism coverage so far:** convergence 3, unprotected accumulation 6, bypass 3, combo 1.
-- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7, B9, B10, S1, U11, U12 not yet.
+  - **B30** (bypass) — S1's batched-listing layer alone, no concat: 10 `getBatchedListing` calls × 100 legal 10,000-block files, each path with its own `dfs.ls.limit` location budget (1,000,000 `LocatedBlock`s ≈ 1.37 GB per call): NameNode caught handler OOM at 8 GiB 3/3 (130–160 s, no call answered), also at 2/4/12/16 GiB (one exit at 16 GiB); no OOM at the default 30 GiB heap — boundary (12, 16] GiB for its own holder; one location budget per call fixes it; any user name.
+- **Mechanism coverage so far:** convergence 3, unprotected accumulation 6, bypass 4, combo 1.
+- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7, B9, B10, S1, U11, U12, B30 not yet.

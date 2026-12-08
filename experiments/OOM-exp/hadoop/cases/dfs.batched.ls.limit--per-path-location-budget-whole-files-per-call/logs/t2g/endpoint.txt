@@ -1,0 +1,86 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+400-2026-12-08 02:57:14,104 INFO http.requests.namenode: - - - [08/Dec/2026:02:57:14 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2345 "-" "curl/7.81.0"
+401-2026-12-08 02:57:14,107 WARN org.apache.hadoop.ipc.Server: IPC Server handler 5 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:51380
+402:java.lang.OutOfMemoryError: GC overhead limit exceeded
+403-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFromUtf8(ByteString.java:502)
+404-	at org.apache.hadoop.hdfs.protocol.DatanodeID.getByteString(DatanodeID.java:122)
+405-	at org.apache.hadoop.hdfs.protocol.DatanodeID.<init>(DatanodeID.java:78)
+406-	at org.apache.hadoop.hdfs.protocol.DatanodeID.<init>(DatanodeID.java:68)
+407-	at org.apache.hadoop.hdfs.protocol.DatanodeInfo.<init>(DatanodeInfo.java:94)
+408-	at org.apache.hadoop.hdfs.protocol.DatanodeInfoWithStorage.<init>(DatanodeInfoWithStorage.java:32)
+409-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.convert(LocatedBlock.java:135)
+410-	at org.apache.hadoop.hdfs.protocol.LocatedBlock.<init>(LocatedBlock.java:108)
+411-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.newLocatedBlock(BlockManager.java:5430)
+412-	at org.apache.hadoop.hdfs.server.blockmanagement.LocatedBlockBuilder.newLocatedBlock(LocatedBlockBuilder.java:71)
+413-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1569)
+414-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlock(BlockManager.java:1479)
+415-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlockList(BlockManager.java:1450)
+416-	at org.apache.hadoop.hdfs.server.blockmanagement.BlockManager.createLocatedBlocks(BlockManager.java:1601)
+417-	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.createFileStatus(FSDirStatAndListingOp.java:452)
+418-	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getListing(FSDirStatAndListingOp.java:240)
+419-	at org.apache.hadoop.hdfs.server.namenode.FSDirStatAndListingOp.getListingInt(FSDirStatAndListingOp.java:81)
+420-	at org.apache.hadoop.hdfs.server.namenode.FSNamesystem.getBatchedListing(FSNamesystem.java:4283)
+421-	at org.apache.hadoop.hdfs.server.namenode.NameNodeRpcServer.getBatchedListing(NameNodeRpcServer.java:1211)
+422-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBatchedListing(ClientNamenodeProtocolServerSideTranslatorPB.java:781)
+423-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+424-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+425-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+426-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+427-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+428-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+429-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+430-	at java.security.AccessController.doPrivileged(Native Method)
+431-	at javax.security.auth.Subject.doAs(Subject.java:422)
+432-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+433-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+434-2026-12-08 02:57:19,504 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 4913ms
+435-GC pool 'PS MarkSweep' had collection(s): count=3 time=6270ms
+436-2026-12-08 02:57:19,510 INFO http.requests.namenode: - - - [08/Dec/2026:02:57:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+437-2026-12-08 02:57:19,510 INFO http.requests.namenode: 198.22.255.100 - - [08/Dec/2026:02:57:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2345 "-" "curl/7.81.0"
+438-2026-12-08 02:57:19,510 INFO http.requests.namenode: - - - [08/Dec/2026:02:57:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+439-2026-12-08 02:57:19,510 INFO http.requests.namenode: - - - [08/Dec/2026:02:57:19 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2345 "-" "curl/7.81.0"
+440-2026-12-08 02:57:21,636 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1631ms
+441-GC pool 'PS MarkSweep' had collection(s): count=1 time=2109ms
+442-2026-12-08 02:57:21,638 INFO http.requests.namenode: - - - [08/Dec/2026:02:57:21 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1388 "-" "curl/7.81.0"
+--- OOM counts: log 11 .out 5
+--- markers
+402:java.lang.OutOfMemoryError: GC overhead limit exceeded
+449:java.lang.OutOfMemoryError: GC overhead limit exceeded
+471:java.lang.OutOfMemoryError: GC overhead limit exceeded
+532:java.lang.OutOfMemoryError: GC overhead limit exceeded
+550:java.lang.OutOfMemoryError: GC overhead limit exceeded
+572:java.lang.OutOfMemoryError: GC overhead limit exceeded
+606:java.lang.OutOfMemoryError: GC overhead limit exceeded
+643:java.lang.OutOfMemoryError: GC overhead limit exceeded
+675:java.lang.OutOfMemoryError: GC overhead limit exceeded
+682:2026-12-08 02:58:59,739 WARN org.apache.hadoop.ipc.Server: IPC Server handler 5 on default port 8020, call Call#90 Retry#0 org.apache.hadoop.hdfs.protocol.ClientProtocol.getFileInfo from 198.22.255.100:40848: output error
+683:2026-12-08 02:58:59,739 WARN org.apache.hadoop.ipc.Server: IPC Server handler 3 on default port 8020, call Call#32 Retry#0 org.apache.hadoop.hdfs.server.protocol.DatanodeProtocol.sendHeartbeat from 198.22.255.100:41338: output error
+731:java.lang.OutOfMemoryError: GC overhead limit exceeded
+733:java.lang.OutOfMemoryError: GC overhead limit exceeded
+734:2026-12-08 02:59:19,577 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:51306: output error
+787:2026-12-08 02:59:23,470 WARN org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:51338: output error
+964:2026-12-08 03:01:04,725 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+966:SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.100
+--- Large response size count 1; first 3:
+2026-12-08 02:59:23,470 WARN org.apache.hadoop.ipc.Server: Large response size 299026240 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:51338
+--- OOM call lines (first 12)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B30/runs/t2g/java_pid474367.hprof ...
+Heap dump file created [2380978703 bytes in 10.036 secs]
+#
+# java.lang.OutOfMemoryError: GC overhead limit exceeded
+# -XX:OnOutOfMemoryError="/mydata/jingsong-oom/B30/harness/onoom.sh"
+#   Executing /bin/sh -c "/mydata/jingsong-oom/B30/harness/onoom.sh"...
+Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10feca44" java.lang.OutOfMemoryError: GC overhead limit exceeded
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.FSNamesystem$NameNodeResourceMonitor@6edc4161" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN log size
+189192	/mydata/jingsong-oom/B30/runs/t2g/logs/hadoop-jason92-namenode-node2.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 2380978703 Dec  7 19:57 /mydata/jingsong-oom/B30/runs/t2g/java_pid474367.hprof
+--- oom-first (A2)
+epoch_ms 1796698632458 jvm 474367
+thrower_tid 474393 nid 0x73d19 wchan do_wait
+thread 0x73d19: "VM Thread" os_prio=0 tid=0x00007fdda00b5000 nid=0x73d19 runnable 
+--- dmesg oom

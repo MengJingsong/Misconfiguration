@@ -1,0 +1,83 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+483-2026-12-07 23:45:01,418 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+484-2026-12-07 23:45:01,419 WARN org.apache.hadoop.ipc.Server: IPC Server handler 7 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44228
+485:java.lang.OutOfMemoryError: GC overhead limit exceeded
+486-	at org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$LocatedBlockProto.toBuilder(HdfsProtos.java:20907)
+487-	at org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$LocatedBlockProto.newBuilder(HdfsProtos.java:20900)
+488-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convertLocatedBlock(PBHelperClient.java:1015)
+489-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convertLocatedBlocks2(PBHelperClient.java:1008)
+490-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convert(PBHelperClient.java:2287)
+491-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convert(PBHelperClient.java:2394)
+492-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBatchedListing(ClientNamenodeProtocolServerSideTranslatorPB.java:802)
+493-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+494-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+495-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+496-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+497-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+498-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+499-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+500-	at java.security.AccessController.doPrivileged(Native Method)
+501-	at javax.security.auth.Subject.doAs(Subject.java:422)
+502-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+503-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+504-2026-12-07 23:45:01,418 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+505-2026-12-07 23:45:01,418 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+506-2026-12-07 23:45:01,418 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+507-2026-12-07 23:45:01,433 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+508-2026-12-07 23:45:01,432 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+509-2026-12-07 23:45:01,432 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+510-2026-12-07 23:45:01,431 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+511-2026-12-07 23:45:01,429 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+512-2026-12-07 23:45:01,427 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+513-2026-12-07 23:45:01,426 INFO http.requests.namenode: - - - [07/Dec/2026:23:42:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+514-2026-12-07 23:45:01,426 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+515-2026-12-07 23:45:01,425 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+516-2026-12-07 23:45:01,425 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+517-2026-12-07 23:45:01,421 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+518-2026-12-07 23:45:01,421 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+519-2026-12-07 23:45:01,434 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+520-2026-12-07 23:45:01,434 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+521-2026-12-07 23:45:01,434 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+522-2026-12-07 23:45:01,434 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+523-2026-12-07 23:45:01,434 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+524-2026-12-07 23:45:01,434 INFO http.requests.namenode: 198.22.255.100 - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1361 "-" "curl/7.81.0"
+525-2026-12-07 23:45:01,435 INFO http.requests.namenode: - - - [07/Dec/2026:23:45:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2352 "-" "curl/7.81.0"
+--- OOM counts: log 7 .out 2
+--- markers
+485:java.lang.OutOfMemoryError: GC overhead limit exceeded
+643:java.lang.OutOfMemoryError: GC overhead limit exceeded
+645:java.lang.OutOfMemoryError: GC overhead limit exceeded
+646:2026-12-07 23:46:22,407 WARN org.apache.hadoop.ipc.Server: IPC Server handler 3 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44192: output error
+649:java.lang.OutOfMemoryError: GC overhead limit exceeded
+672:2026-12-07 23:46:22,407 WARN org.apache.hadoop.ipc.Server: IPC Server handler 9 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44140: output error
+702:2026-12-07 23:46:22,407 WARN org.apache.hadoop.ipc.Server: IPC Server handler 5 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44212: output error
+729:2026-12-07 23:46:22,408 WARN org.eclipse.jetty.io.ManagedSelector: java.lang.OutOfMemoryError: GC overhead limit exceeded
+793:java.lang.OutOfMemoryError: GC overhead limit exceeded
+796:2026-12-07 23:47:51,239 WARN org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44186: output error
+819:java.lang.OutOfMemoryError: GC overhead limit exceeded
+822:2026-12-07 23:47:51,247 WARN org.apache.hadoop.ipc.Server: IPC Server handler 8 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44146: output error
+902:2026-12-07 23:47:55,423 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44170: output error
+924:2026-12-07 23:47:55,459 WARN org.apache.hadoop.ipc.Server: IPC Server handler 4 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44202: output error
+946:2026-12-07 23:47:55,480 WARN org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44244: output error
+969:2026-12-07 23:47:55,672 WARN org.apache.hadoop.ipc.Server: IPC Server handler 6 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44142: output error
+1047:2026-12-07 23:48:25,897 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+1049:SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.100
+--- Large response size count 4; first 3:
+2026-12-07 23:47:55,423 WARN org.apache.hadoop.ipc.Server: Large response size 299026240 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44170
+2026-12-07 23:47:55,459 WARN org.apache.hadoop.ipc.Server: Large response size 299026240 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44202
+2026-12-07 23:47:55,479 WARN org.apache.hadoop.ipc.Server: Large response size 299026240 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.100:44244
+--- OOM call lines (first 12)
+--- .out
+#
+# java.lang.OutOfMemoryError: GC overhead limit exceeded
+# -XX:OnOutOfMemoryError="/mydata/jingsong-oom/B30/harness/onoom.sh"
+#   Executing /bin/sh -c "/mydata/jingsong-oom/B30/harness/onoom.sh"...
+--- NN log size
+192145	/mydata/jingsong-oom/B30/runs/t8g-2/logs/hadoop-jason92-namenode-node2.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- oom-first (A2)
+epoch_ms 1796687054899 jvm 4089217
+thrower_tid 4089243 nid 0x3e659b wchan do_wait
+thread 0x3e659b: "VM Thread" os_prio=0 tid=0x00007f92bc0b5800 nid=0x3e659b runnable 
+--- dmesg oom

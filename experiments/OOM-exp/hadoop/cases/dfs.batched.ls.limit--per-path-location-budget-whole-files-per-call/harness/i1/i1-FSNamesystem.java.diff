@@ -1,0 +1,49 @@
+--- /mydata/jingsong-s4/hadoop-base/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java	2026-12-06 20:13:02.773894145 -0700
++++ /mydata/jingsong-oom/B30/build-i1/src/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java	2026-12-07 16:10:00.203214766 -0700
+@@ -4275,6 +4275,8 @@
+           Maps.newLinkedHashMap();
+       DirectoryListing lastListing = null;
+       int numEntries = 0;
++      // DIAG-I1 (OOM-exp S1 diagnostic build 1): one location budget per batched call
++      int diagLocationBudget = dir.getLsLimit();
+       for (; srcsIndex < srcs.length; srcsIndex++) {
+         String src = srcs[srcsIndex];
+         HdfsPartialListing listing;
+@@ -4295,6 +4297,24 @@
+           listing = new HdfsPartialListing(
+               srcsIndex, Lists.newArrayList(dirListing.getPartialListing()));
+           numEntries += listing.getPartialListing().size();
++          if (needLocation) {
++            for (HdfsFileStatus diagFs : listing.getPartialListing()) {
++              if (diagFs instanceof HdfsLocatedFileStatus) {
++                LocatedBlocks diagLbs =
++                    ((HdfsLocatedFileStatus) diagFs).getLocatedBlocks();
++                if (diagLbs != null) {
++                  ErasureCodingPolicy diagEc = diagFs.getErasureCodingPolicy();
++                  if (diagEc != null && !diagEc.isReplicationPolicy()) {
++                    diagLocationBudget -= diagLbs.locatedBlockCount() *
++                        (diagEc.getNumDataUnits() + diagEc.getNumParityUnits());
++                  } else {
++                    diagLocationBudget -=
++                        diagLbs.locatedBlockCount() * diagFs.getReplication();
++                  }
++                }
++              }
++            }
++          }
+           lastListing = dirListing;
+         } catch (Exception e) {
+           if (e instanceof ObserverRetryOnActiveException) {
+@@ -4323,6 +4343,12 @@
+         if (numEntries >= dir.getListLimit()) {
+           break;
+         }
++        if (needLocation && diagLocationBudget <= 0) {
++          LOG.warn("DIAG-I1 batched listing stopped at path index {} of {}"
++              + " (location budget {})", srcsIndex, srcs.length,
++              diagLocationBudget);
++          break;
++        }
+       }
+ 
+       HdfsPartialListing[] partialListingArray =
