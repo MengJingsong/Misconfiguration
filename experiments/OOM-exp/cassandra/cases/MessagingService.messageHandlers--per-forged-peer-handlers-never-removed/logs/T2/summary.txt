@@ -1,0 +1,22 @@
+== .
+  run=T2 build=base heap=2048 fmode=mixed count=367000 hold=300 cap=1800 mode=
+  S1=1/1 S2=recv3,proc3,err0,corrupt0 M_pre=12011 connbeans_pre=QUERY-END 0
+  t_flood=1796714541300 t_death=1796715222077 dt_ms=680777
+  flood done=145637 ok=144597 refused=800 timeout=224 error=16 badaccept=0 wstop=16
+  probe all 1107/1173 ok; after t_flood 1061/1127 ok; first_fail_after_flood=534888
+  banner_heap=2 banner_other=0 exit=137 kill9=1 dump=1 connlines=144566
+  class=OOM-heap
+  DONE
+  flood duration 680.7 s, ok=144597, rate 212/s
+  JMX: samples 279; MBEANCOUNT last 2035593 (peers held (M-M0)/14 = 144541.6), max 2035593 (144541.6); heap used max 2012.4 MiB; G1 Old count last 109 time 70819 ms
+  JMX at t_flood: MBEANCOUNT 12011 heap 848.0 MiB
+  gc.log: pauses 494, Full 285; last after-GC 2012M of 2048M; max after-GC 2028M; last Full: 2012->2012M 690.800ms
+  gcshare: longest run of whole minutes >= 90 % STW: 1 min, 02:31:00-02:32:00
+  dump: live (shallow) 1978.4 MiB; design per-peer classes 1735.2 MiB (87.7%); with R0b top-15 1805.3 MiB (91.3%); InboundMessageHandlers 144568, InternodeInboundMetrics 144567, ObjectName 2035928, MetricName 2023925
+  OOM thread: OOME-initiating thread: trace serial 76, thread serial 75 / at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48) / at org.apache.cassandra.net.FrameDecoderCrc.create(FrameDecoderCrc.java:65) / at org.apache.cassandra.net.InboundConnectionInitiator$Handler.setupMessagingPipeline(InboundConnectionInitiator.java:493)
+  post: dump cassandra-1796714456-pid758356.hprof size=2837133667 sha256=04d147fee44eda47; POST_DONE
+  sampler: daemon RSS max 2869 MiB; attacker procs max 17, CPU max 40%, RSS max 180 MiB; timewait max 25367; SYN-SENT testnet max 0; estab :7000 max 19
+  iptables delta pkts: dns tcp 0; dns udp 7; testnet 203.0.113.0/24 0; testnet 198.51.100.0/24 0; testnet 192.0.2.0/24 0
+  dns queries to the local resolver during the run: 28; naming a TEST-NET address: 0
+  outbound type=Connection beans pre/post: QUERY-END 0 / -
+  system.log: connlines 144566 (all rolled files); u20diag_debug 0 (all rolled files); warn_error 5;       1 WARN  [main] 2026-12-08T07:21:01,621 SystemKeyspace.java:1265 - No host ID found, created 2f8d5e37-85cf-40b2-a8f3-3f3cdacaa40f (Note: This should happen exactly once per node).

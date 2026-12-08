@@ -53,7 +53,7 @@ solidly beats three done thinly.
 
 | System | Status | Target for submission |
 |---|---|---|
-| **Cassandra** | **54 true positives** (Phase 2 stage 2, V1–V7; U18 and U19 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
+| **Cassandra** | **55 true positives** (Phase 2 stage 2, V1–V7; U18, U19 and U20 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
 | **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 19 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34, U32, U33) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 | **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 running on `pc75`, `pc99` since 2026-12-07 23:08 EST (none filed yet); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage proposals (84 holders, 252 rows proposed open) waiting on the owner; Phase 2 not started | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
@@ -207,7 +207,7 @@ result refreshes these sections from its output (rule in `experiments/CLAUDE.md`
 
 | System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
 |---|---|---|---|---|---|---|---|---|---|
-| Cassandra | 54 | 10 | 22 | 15 | 2 | 5 | 53 | 24 | 36 |
+| Cassandra | 55 | 10 | 22 | 16 | 2 | 5 | 53 | 24 | 36 |
 | Hadoop | 19 | 3 | 4 | 11 | 1 | 0 | 16 | 4 | 12 |
 | HBase | – | – | – | – | – | – | – | – | – |
 
@@ -216,7 +216,7 @@ case counts once, under its leading class.
 
 From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
 
-- **54 true positives** (Phase 2 stage 2, V1–V7): 51 OOM · deployment (incl. U18 and U19, 2026-12-08, 3-a/3-b pending), 2 OOM · diagnostic (C1, B8), 1 service-loss gap · deployment; 4 false positives, 23 retries.
+- **55 true positives** (Phase 2 stage 2, V1–V7): 52 OOM · deployment (incl. U18, U19 and U20, 2026-12-08, 3-a/3-b pending), 2 OOM · diagnostic (C1, B8), 1 service-loss gap · deployment; 4 false positives, 23 retries.
 - **JIRA check (stage 3-a):** 53 checked (52 + R15-B). 24 **new** (no issue, no
   fix, no doc warning); 23 mentioned in JIRA (11 exact, 12 partial); 7
   fixed-but-incomplete in 5.0.9; 5 fixed-upstream-not-in-5.0.9; 5 documented-only.

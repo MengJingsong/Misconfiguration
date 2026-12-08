@@ -1,0 +1,44 @@
+diff --git a/src/java/org/apache/cassandra/net/InboundMessageHandlers.java b/src/java/org/apache/cassandra/net/InboundMessageHandlers.java
+index c7b9463..e348fde 100644
+--- a/src/java/org/apache/cassandra/net/InboundMessageHandlers.java
++++ b/src/java/org/apache/cassandra/net/InboundMessageHandlers.java
+@@ -162,11 +162,17 @@ public final class InboundMessageHandlers
+         metrics.release();
+     }
+ 
++    // U20 diagnostic (intervention I, OC-739): once the last inbound connection of a peer that gossip does not know closes,
++    // drop its handlers, its 14 metrics and its messaging version, as Gossiper.removeEndpoint does for a removed member
++    static final boolean U20_RELEASE = Boolean.getBoolean("cassandra.u20.release_unknown_peer");
++
+     private void onHandlerClosed(AbstractMessageHandler handler)
+     {
+         assert handler instanceof InboundMessageHandler;
+         handlers.remove(handler);
+         absorbCounters((InboundMessageHandler)handler);
++        if (U20_RELEASE && handlers.isEmpty() && !org.apache.cassandra.gms.Gossiper.instance.isKnownEndpoint(peer))
++            MessagingService.instance().u20RemoveUnknownInbound(peer, this);
+     }
+ 
+     @VisibleForTesting
+diff --git a/src/java/org/apache/cassandra/net/MessagingService.java b/src/java/org/apache/cassandra/net/MessagingService.java
+index 94586b4..e9430d9 100644
+--- a/src/java/org/apache/cassandra/net/MessagingService.java
++++ b/src/java/org/apache/cassandra/net/MessagingService.java
+@@ -524,6 +524,17 @@ public class MessagingService extends MessagingServiceMBeanImpl implements Messa
+             handlers.releaseMetrics();
+     }
+ 
++    // U20 diagnostic (intervention I, OC-739): remove this exact handlers object only (a newer one for the same peer stays)
++    void u20RemoveUnknownInbound(InetAddressAndPort from, InboundMessageHandlers handlers)
++    {
++        if (messageHandlers.remove(from, handlers))
++        {
++            handlers.releaseMetrics();
++            versions.reset(from);
++            logger.debug("U20 diagnostic: released inbound handlers of {} (not a gossip member, no open connection)", from);
++        }
++    }
++
+     /**
+      * Closes any current open channel/connection to the endpoint, but does not cause any message loss, and we will
+      * try to re-establish connections immediately

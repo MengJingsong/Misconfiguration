@@ -1,0 +1,32 @@
+totals (bytes): step0 N=0 72048968, step1 N=1000 86054584, step2 N=4995 148642792, step3 N=19975 355274712, step4 N=19976 355289552, step5 N=19976 355307096
+B (step 0 histogram total) = 72048968 B = 68.7 MiB
+u = slope(total, N) over steps 0-3 = 14149 B per forged peer
+  point estimate step 1: (T1 - T0)/N = 14006
+  point estimate step 2: (T2 - T0)/N = 15334
+  point estimate step 3: (T3 - T0)/N = 14179
+MBEANCOUNT: step0 12011, step1 26011, step2 81941, step3 291661, step4 291675, step5 291675
+MBeans per peer = slope 14.000; step1 delta 14000 (S3 expects 14000 +- 5)
+fixed step 4: total delta 14840 B (0.01 MiB), MBean delta 14
+idle step 5: total delta 17544 B (0.02 MiB), MBean delta 0
+per-class slopes (top 15): bytes/peer, instances/peer, share of u
+     5972.4   61.951   42.2%  [B
+     1462.8   60.952   10.3%  java.lang.String
+     1008.0   42.000    7.1%  javax.management.ObjectName$Property
+      896.0   28.000    6.3%  [Ljavax.management.ObjectName$Property;
+      510.8   15.963    3.6%  java.util.HashMap$Node
+      448.0   14.001    3.2%  java.util.concurrent.ConcurrentHashMap$Node
+      448.0   14.000    3.2%  org.apache.cassandra.metrics.CassandraMetricsRegistry$MetricName
+      448.0   14.000    3.2%  javax.management.ObjectName
+      392.0    1.000    2.8%  org.apache.cassandra.net.ManyToOneConcurrentLinkedQueue
+      336.0   14.000    2.4%  org.apache.cassandra.metrics.CassandraMetricsRegistry$JmxGauge
+      336.0   14.000    2.4%  com.sun.jmx.mbeanserver.StandardMBeanSupport
+      336.0   14.000    2.4%  com.sun.jmx.mbeanserver.NamedObject
+      320.0    4.000    2.3%  org.apache.cassandra.net.InboundCounters
+      152.3    0.655    1.1%  [Ljava.util.HashMap$Node;
+      136.0    1.000    1.0%  org.apache.cassandra.net.InboundMessageHandlers
+  top-15 sum 13202 B/peer (93.3% of u)
+InboundMessageHandlers instances per step: [1, 1001, 4996, 19976, 19977, 19977] (expect N+1, +1 after step 4)
+GATE u >= 2048: PASS
+N*(2048) = 146684; window [0.85, 1.05] = [124681, 154018]
+N*(8192) = 602012; window [0.85, 1.05] = [511711, 632113]
+N*(31744) = 2347438; window [0.85, 1.05] = [1995322, 2464810]
