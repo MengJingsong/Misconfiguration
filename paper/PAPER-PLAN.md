@@ -76,8 +76,8 @@ solidly beats three done thinly.
 
 ## 4. What's still missing before the paper is complete
 
-- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 14 true positives (as of 2026-12-07),
-      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for C1 and U2 only.
+- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 14 true positives (as of 2026-12-08),
+      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for 11 of 14 (U11, U12, B30 not yet; as of 2026-12-08): 3-a new 4, known-open 3, known-fixed (incomplete) 4; 3-b alone 9, given a condition 2.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
       (112 case files, 103 positive / 9 negative); stage 4 running on `pc75`, `pc99`
       and stage 5 running (both since 2026-12-07 night); then Phase 2. Still the biggest risk.
@@ -195,12 +195,12 @@ accordingly, and write the intro in this order:
 
 **Source of the numbers in §3, §4, §7 and §7b:** run `paper/results.py` (add `--check` to list rows it cannot
 classify). It computes them from `experiments/OOM-exp/<system>/cases/_INDEX.md`; any commit that changes a phase-2
-result refreshes these sections from its output (rule in `experiments/CLAUDE.md`). Across systems, as of 2026-12-07:
+result refreshes these sections from its output (rule in `experiments/CLAUDE.md`). Across systems, as of 2026-12-08:
 
 | System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
 |---|---|---|---|---|---|---|---|---|---|
 | Cassandra | 52 | 10 | 22 | 13 | 2 | 5 | 53 | 24 | 36 |
-| Hadoop | 14 | 3 | 4 | 6 | 1 | 0 | 2 | 1 | 2 |
+| Hadoop | 14 | 3 | 4 | 6 | 1 | 0 | 11 | 4 | 9 |
 | HBase | – | – | – | – | – | – | – | – | – |
 
 Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
@@ -216,7 +216,7 @@ From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
   pre-auth, 6 login-no-grants, 19 data-role, 7 DDL-role; 16 given an outside
   condition; 1 not client-triggerable.
 
-## 7b. Snapshot of current results (Hadoop, as of 2026-12-07)
+## 7b. Snapshot of current results (Hadoop, as of 2026-12-08)
 
 From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
 
@@ -236,4 +236,4 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **U12** (unprotected accumulation) — each queued app's whole AM launch context kept in `RMAppImpl.submissionContext` (16 MiB of local-resource entries on the wire ≈ 181.5 MB of heap): ResourceManager OOM at k = 8 queued apps (2 GiB, 3/3, caught) … 136–137 (default heap, 3/3; exit or wedged shutdown in 2 of 3); killed apps keep the payload too (YARN-65 incomplete, 3/3 at 2 GiB); the Router's 1 MB context check run in the RM (I1) fixes it.
   - **B30** (bypass) — S1's batched-listing layer alone, no concat: 10 `getBatchedListing` calls × 100 legal 10,000-block files, each path with its own `dfs.ls.limit` location budget (1,000,000 `LocatedBlock`s ≈ 1.37 GB per call): NameNode caught handler OOM at 8 GiB 3/3 (130–160 s, no call answered), also at 2/4/12/16 GiB (one exit at 16 GiB); no OOM at the default 30 GiB heap — boundary (12, 16] GiB for its own holder; one location budget per call fixes it; any user name.
 - **Mechanism coverage so far:** convergence 3, unprotected accumulation 6, bypass 4, combo 1.
-- **Stage 3-a / 3-b:** C1 (`known-fixed (incomplete)`; unauthenticated client) and U2 (`new`; any user name); U3, C5, U6, U4, B8, C7, B9, B10, S1, U11, U12, B30 not yet.
+- **Stage 3-a / 3-b** (11 of 14, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 3 (U6, B8, B10), known-fixed (incomplete) 4 (C1, C7, B9, S1); 3-b alone 9 (unauthenticated client 2: C1, C5; any user name 5: U2, U4, U6, C7, S1; job submitter 2: U3, B10), given a condition 2 (B8, B9: heap boundary); U11, U12, B30 not yet. Owner flags on 7 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.

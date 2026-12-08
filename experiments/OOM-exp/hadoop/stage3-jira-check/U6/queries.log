@@ -1,0 +1,27 @@
+q1|text ~ "responseQueue"
+q2|text ~ "\"ipc.server.purge.interval\""
+q3|text ~ "doPurge" OR text ~ "\"Checking for old call responses\"" OR text ~ "\"Discarding call\""
+q4|text ~ "PURGE_INTERVAL_NANOS" OR (summary ~ "purge" AND (summary ~ "RPC" OR summary ~ "IPC" OR summary ~ "Server"))
+q5|summary ~ "\"stacked call\"" OR summary ~ "\"stacked calls\"" OR summary ~ "\"pending responses\"" OR summary ~ "\"outstanding calls\"" OR summary ~ "\"outstanding requests\"" OR summary ~ "\"in-flight calls\""
+q6|(text ~ "\"slow client\"" OR text ~ "\"slow reader\"" OR text ~ "\"slow consumer\"" OR text ~ "\"does not read\"" OR text ~ "\"not reading\"" OR text ~ "\"never reads\"") AND (text ~ "RPC" OR text ~ "IPC") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q7|(summary ~ "RPC" OR summary ~ "IPC" OR summary ~ "Responder") AND summary ~ "response" AND (summary ~ "memory" OR summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "heap" OR summary ~ "queue" OR summary ~ "large" OR summary ~ "bound" OR summary ~ "limit")
+q8|(summary ~ "JournalNode" OR summary ~ "NameNode" OR summary ~ "Namenode" OR summary ~ "ResourceManager" OR summary ~ "DataNode") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"") AND (text ~ "RPC" OR text ~ "IPC") AND (text ~ "response" OR text ~ "Responder" OR text ~ "connection")
+q9|(text ~ "\"Server$Connection\"" OR text ~ "\"Server#Connection\"" OR text ~ "\"Server.Connection\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "\"memory leak\"")
+q10|text ~ "rpcResponse" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q11|(summary ~ "getListing" OR summary ~ "listStatus") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "memory" OR summary ~ "heap")
+q12|(summary ~ "\"denial of service\"" OR summary ~ "DoS" OR text ~ "\"denial of service\"") AND (text ~ "RPC" OR text ~ "IPC")
+q13|(summary ~ "limit" OR summary ~ "bound" OR summary ~ "cap" OR summary ~ "throttle") AND (summary ~ "response" OR summary ~ "responses" OR summary ~ "calls" OR summary ~ "call") AND (summary ~ "RPC" OR summary ~ "IPC" OR summary ~ "server" OR summary ~ "connection")
+q14|(text ~ "\"malicious client\"" OR text ~ "\"rogue client\"" OR text ~ "\"misbehaving client\"" OR text ~ "\"bad client\"") AND (text ~ "RPC" OR text ~ "IPC") AND (text ~ "response" OR text ~ "Responder")
+q15|(text ~ "doRespond" OR text ~ "processResponse" OR text ~ "OP_WRITE") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q16|summary ~ "Responder" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory" OR text ~ "queue")
+q17|(summary ~ "JournalNode" OR summary ~ "JN") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "memory" OR summary ~ "heap")
+q18|(text ~ "ipc" OR text ~ "rpc") AND (text ~ "response" OR text ~ "connection") AND created >= "2026-11-01"
+q19|text ~ "\"Error serializing call response\"" OR text ~ "setupResponseForProtobuf"
+q20|text ~ "\"ipc.server.max.response.size\"" OR text ~ "\"ipc.client.async.calls.max\""
+q21|(summary ~ "backpressure" OR summary ~ "\"back pressure\"" OR summary ~ "\"back-pressure\"" OR summary ~ "pipelining" OR summary ~ "pipelined") AND (text ~ "RPC" OR text ~ "IPC")
+q22|(text ~ "\"network jitter\"" OR text ~ "\"packet loss\"" OR text ~ "\"slow network\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q23|(text ~ "\"response queue\"" OR text ~ "\"responses queue\"" OR text ~ "\"queued responses\"") AND (text ~ "RPC" OR text ~ "IPC" OR text ~ "Server")
+q24|(text ~ "\"flow control\"" OR summary ~ "\"flow control\"") AND (text ~ "RPC" OR text ~ "IPC") AND (text ~ "response" OR text ~ "Responder")
+q25|text ~ "\"thundering herd\"" AND (text ~ "RPC" OR text ~ "IPC")
+q26|(text ~ "\"large responses\"" OR text ~ "\"large response\"" OR summary ~ "\"response size\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "GC")
+q27|(text ~ "acceptChannel" OR text ~ "\"closeCurrentConnection\"") AND (text ~ "memory" OR text ~ "leak" OR text ~ "heap" OR text ~ "retain")

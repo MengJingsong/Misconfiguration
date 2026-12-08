@@ -1,0 +1,23 @@
+q1	text ~ "IndexCache" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q2	text ~ "readIndexFileToCache"
+q3	text ~ "totalMemoryUsed"
+q4	text ~ "SpillRecord" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q5	text ~ "IndexCache"
+q6	text ~ "IndexCache" AND (text ~ "overflow" OR text ~ "AtomicInteger" OR text ~ "negative" OR text ~ "wrap")
+q7	text ~ "\"mapreduce.reduce.shuffle.indexcache.mb\"" OR text ~ "\"mapreduce.tasktracker.indexcache.mb\"" OR text ~ "\"mapred.tasktracker.indexcache.mb\""
+q8	text ~ "ShuffleHandler" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"Java heap space\"" OR text ~ "\"GC overhead\"")
+q9	text ~ "\"Error Reading IndexFile\""
+q10	text ~ "\"file.out.index\"" AND (text ~ "heap" OR text ~ "memory" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "large")
+q11	project in (YARN, MAPREDUCE) AND (summary ~ "NodeManager" OR summary ~ "NM") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"" OR summary ~ "heap") AND text ~ "shuffle"
+q12	text ~ "ShuffleHandler" AND (text ~ "malicious" OR text ~ "\"denial of service\"" OR summary ~ "DoS" OR text ~ "attacker")
+q13	project = MAPREDUCE AND (text ~ "\"integer overflow\"" OR text ~ "\"int overflow\"" OR text ~ "AtomicInteger") AND (text ~ "cache" OR text ~ "shuffle")
+q14	text ~ "SpillRecord" AND (text ~ "corrupt" OR text ~ "checksum" OR text ~ "large" OR text ~ "size")
+q15	(text ~ "shuffle" OR text ~ "IndexCache" OR text ~ "SpillRecord") AND project in (MAPREDUCE, YARN) AND created >= "2026-11-01"
+q16	(text ~ "\"mapreduce.job.reduces\"" OR text ~ "\"number of reducers\"" OR text ~ "\"reduce tasks\"") AND (text ~ "ShuffleHandler" OR text ~ "NodeManager") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q17	text ~ "IndexInformation" OR text ~ "getIndexInformation"
+q18	project = MAPREDUCE AND (summary ~ "\"index file\"" OR summary ~ "\"spill index\"" OR summary ~ "\"index cache\"" OR summary ~ "indexcache")
+q19	project in (YARN, MAPREDUCE) AND text ~ "NodeManager" AND text ~ "\"mapreduce_shuffle\"" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"heap dump\"")
+q20	text ~ "SpillRecord" AND (text ~ "overflow" OR text ~ "\"integer overflow\"" OR text ~ "negative")
+q21	project in (YARN, MAPREDUCE) AND (text ~ "\"aux service\"" OR text ~ "\"auxiliary service\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM") AND text ~ "NodeManager"
+q22	project = MAPREDUCE AND text ~ "shuffle" AND text ~ "\"index\"" AND (text ~ "\"Java heap space\"" OR text ~ "\"GC overhead limit\"") AND (text ~ "NodeManager" OR text ~ "ShuffleHandler" OR text ~ "TaskTracker")
+q23	(text ~ "ShuffleHandler" OR text ~ "IndexCache") AND (text ~ "unbounded" OR text ~ "\"no limit\"" OR text ~ "\"memory limit\"")

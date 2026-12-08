@@ -1,0 +1,22 @@
+q1|text ~ "SerialNumberManager"
+q2|text ~ "SerialNumberMap"
+q3|text ~ "\"serial number map is full\""
+q4|text ~ "AclEntryStatusFormat"
+q5|summary ~ "ACL" AND (summary ~ "memory" OR summary ~ "OOM" OR summary ~ "heap" OR summary ~ "OutOfMemory" OR summary ~ "leak" OR text ~ "OutOfMemoryError")
+q6|(text ~ "setAcl" OR text ~ "modifyAclEntries") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "\"memory leak\"")
+q7|text ~ "ACL" AND (text ~ "\"name length\"" OR text ~ "\"long name\"" OR text ~ "\"long names\"" OR text ~ "\"length of the name\"")
+q8|(summary ~ "\"user name\"" OR summary ~ "username" OR summary ~ "\"group name\"" OR summary ~ "\"user names\"" OR summary ~ "\"group names\"") AND (summary ~ "length" OR summary ~ "long" OR summary ~ "limit" OR summary ~ "memory" OR summary ~ "leak" OR summary ~ "validate")
+q9|project = HDFS AND (summary ~ "\"string table\"" OR summary ~ "StringTable" OR summary ~ "\"string map\"")
+q10|project = HDFS AND text ~ "NameNode" AND (text ~ "\"user names\"" OR text ~ "\"group names\"" OR text ~ "\"distinct users\"") AND (text ~ "\"never removed\"" OR text ~ "\"never freed\"" OR text ~ "\"never cleaned\"" OR text ~ "leak" OR text ~ "\"grows forever\"" OR text ~ "unbounded")
+q11|project = HDFS AND text ~ "ACL" AND (text ~ "OutOfMemoryError" OR summary ~ "OOM" OR summary ~ "OutOfMemory") AND text ~ "NameNode"
+q12|text ~ "AclFeature" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "leak")
+q13|text ~ "OP_SET_ACL" OR text ~ "SetAclOp"
+q14|project = HDFS AND (text ~ "ACL" OR text ~ "SerialNumber" OR text ~ "StringTable") AND created >= "2026-11-01"
+q15|summary ~ "ACL" AND (summary ~ "validate" OR summary ~ "validation" OR summary ~ "sanitize" OR summary ~ "\"name\"" OR summary ~ "length")
+q16|text ~ "\"dfs.webhdfs.acl.provider.permission.pattern\""
+q17|(text ~ "\"malicious user\"" OR text ~ "\"denial of service\"" OR text ~ "DoS" OR text ~ "malicious") AND text ~ "ACL" AND project = HDFS
+q18|(text ~ "\"user name\"" OR text ~ "username" OR text ~ "\"group name\"") AND (text ~ "\"too long\"" OR text ~ "\"very long\"" OR text ~ "\"arbitrarily long\"") AND project in (HDFS, HADOOP)
+q19|text ~ "\"HDFS-7454\""
+q20|project = HDFS AND (summary ~ "intern" OR summary ~ "interning" OR summary ~ "interned")
+q21|text ~ "PermissionStatusFormat" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "leak" OR text ~ "unbounded")
+q22|project = HDFS AND text ~ "NameNode" AND (text ~ "OutOfMemoryError" OR text ~ "OOM") AND (text ~ "\"char[]\"" OR text ~ "\"java.lang.String\"") AND (text ~ "ACL" OR text ~ "owner" OR text ~ "\"user name\"")

@@ -1,0 +1,29 @@
+q1|text ~ "PacketReceiver" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q2|text ~ "\"dfs.data.transfer.max.packet.size\""
+q3|text ~ "MAX_PACKET_SIZE"
+q4|text ~ "\"Incorrect value for packet payload size\""
+q5|summary ~ "DataNode" AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"" OR summary ~ "heap")
+q6|text ~ "\"dfs.datanode.max.transfer.threads\"" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q7|text ~ "BlockReceiver" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR summary ~ "memory" OR summary ~ "heap")
+q8|(summary ~ "\"denial of service\"" OR summary ~ "DoS" OR text ~ "\"denial of service\"") AND (text ~ "DataNode" OR text ~ "xceiver" OR text ~ "DataTransferProtocol")
+q9|(text ~ "slowloris" OR text ~ "\"slow writer\"" OR text ~ "\"slow writers\"" OR text ~ "\"slow client\"") AND (text ~ "DataNode" OR text ~ "xceiver")
+q10|text ~ "\"DataXceiver error processing WRITE_BLOCK\"" AND (text ~ "OutOfMemoryError" OR text ~ "\"Java heap space\"")
+q11|text ~ "xceiver" AND (text ~ "OutOfMemoryError" OR text ~ "OOM") AND (text ~ "heap" OR text ~ "buffer")
+q12|(text ~ "\"DataNode is out of memory\"" OR text ~ "\"Will retry in 30 seconds\"")
+q13|project = HDFS AND (summary ~ "packet" OR summary ~ "PacketReceiver") AND (summary ~ "memory" OR summary ~ "heap" OR summary ~ "buffer" OR summary ~ "allocate" OR summary ~ "size")
+q14|project = HDFS AND (text ~ "\"block token\"" OR text ~ "\"block access token\"") AND (text ~ "OutOfMemoryError" OR text ~ "denial" OR text ~ "malicious" OR text ~ "unauthenticated")
+q15|project = HDFS AND (summary ~ "DataXceiver" OR summary ~ "xceiver" OR summary ~ "xceivers") AND (summary ~ "limit" OR summary ~ "buffer" OR summary ~ "memory" OR summary ~ "heap")
+q16|text ~ "curPacketBuf" OR text ~ "reallocPacketBuf" OR text ~ "receiveNextPacket"
+q17|(text ~ "DataNode" OR text ~ "datanode") AND (text ~ "\"memory budget\"" OR text ~ "\"memory limit\"" OR text ~ "\"buffer limit\"") AND (text ~ "write" OR text ~ "packet")
+q18|project = HDFS AND text ~ "\"Java heap space\"" AND (text ~ "DataXceiver" OR text ~ "BlockReceiver" OR text ~ "PacketReceiver")
+q19|(text ~ "datanode" OR text ~ "DataNode") AND (text ~ "packet" OR text ~ "xceiver") AND created >= "2026-10-01"
+q20|(text ~ "\"dfs.client-write-packet-size\"" OR text ~ "\"write packet size\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q21|(text ~ "DataTransferProtocol" OR text ~ "writeBlock") AND (text ~ "OutOfMemoryError" OR text ~ "OOM") AND (text ~ "heap" OR text ~ "malicious" OR text ~ "attack")
+q22|(text ~ "\"dfs.datanode.max.xcievers\"" OR text ~ "\"max.xcievers\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q23|project = HDFS AND (text ~ "malicious" OR text ~ "attacker" OR text ~ "rogue") AND (text ~ "datanode" OR text ~ "DataNode") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "\"out of memory\"")
+q24|project = HDFS AND text ~ "\"packet buffer\"" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM")
+q25|project = HDFS AND (text ~ "\"concurrent writers\"" OR text ~ "\"many writers\"" OR text ~ "\"open pipelines\"" OR text ~ "\"concurrent writes\"") AND (text ~ "heap" OR text ~ "OutOfMemoryError" OR text ~ "OOM") AND (text ~ "datanode" OR text ~ "DataNode")
+q26|project = HDFS AND summary ~ "xceivers" AND (summary ~ "default" OR summary ~ "increase" OR summary ~ "max")
+q27|project = HDFS AND (text ~ "preallocate" OR text ~ "pre-allocate" OR text ~ "\"allocates a buffer\"" OR text ~ "\"allocate the buffer\"") AND (text ~ "packet" OR text ~ "xceiver" OR text ~ "BlockReceiver")
+q28|project = HDFS AND (text ~ "\"write pipeline\"" OR text ~ "\"write pipelines\"") AND (text ~ "OutOfMemoryError" OR text ~ "\"Java heap space\"") AND (text ~ "datanode" OR text ~ "DataNode")
+q29|text ~ "\"ByteBuffer.allocate\"" AND (text ~ "packet" OR text ~ "PacketReceiver" OR text ~ "BlockReceiver") AND (text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError")

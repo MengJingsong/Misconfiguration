@@ -1,0 +1,25 @@
+# stage 3-a C7, 2026-12-07: <file>|<total>|<JQL inside 'project in (HADOOP, HDFS, YARN, MAPREDUCE) AND (...)'>; total None = rejected by JIRA (reserved word), re-run as the later q6
+q1|22|text ~ "XAttrFeature"
+q2|4|text ~ "\"dfs.namenode.fs-limits.max-xattr-size\"" OR text ~ "\"max-xattr-size\""
+q3|2|text ~ "\"dfs.namenode.fs-limits.max-xattrs-per-inode\"" OR text ~ "\"max-xattrs-per-inode\""
+q4|44|text ~ "FSDirXAttrOp"
+q5|16|text ~ "XAttrStorage" OR text ~ "XAttrFormat"
+q6|None|(summary ~ xattr OR summary ~ xattrs OR summary ~ "\"extended attribute\"" OR summary ~ "\"extended attributes\"") AND (summary ~ memory OR summary ~ heap OR summary ~ OOM OR summary ~ OutOfMemory OR summary ~ footprint OR summary ~ quota OR summary ~ limit OR summary ~ size)
+q7|10|(text ~ xattr OR text ~ xattrs OR text ~ "\"extended attributes\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"out of memory\"")
+q6|None|(summary ~ xattr OR summary ~ xattrs OR summary ~ "\"extended attribute\"" OR summary ~ "\"extended attributes\"") AND (summary ~ memory OR summary ~ heap OR summary ~ OOM OR summary ~ OutOfMemory OR summary ~ footprint OR summary ~ quota OR summary ~ "\"limit\"" OR summary ~ "\"limits\"" OR summary ~ size)
+q8|31|(text ~ xattr OR text ~ xattrs OR text ~ "\"extended attributes\"") AND text ~ NameNode AND (text ~ heap OR text ~ "\"memory footprint\"" OR text ~ "\"memory usage\"")
+q9|20|(text ~ xattr OR text ~ xattrs) AND (text ~ quota OR text ~ quotas) AND (text ~ memory OR text ~ heap OR text ~ bytes)
+q6|7|(summary ~ xattr OR summary ~ xattrs OR summary ~ "\"extended attribute\"" OR summary ~ "\"extended attributes\"") AND (summary ~ memory OR summary ~ heap OR summary ~ OOM OR summary ~ OutOfMemory OR summary ~ footprint OR summary ~ quota OR summary ~ "\"limit\"" OR summary ~ "\"limits\"" OR summary ~ "\"size\"" OR summary ~ large OR summary ~ maximum)
+q10|16|(text ~ xattr OR text ~ xattrs OR text ~ "\"extended attributes\"") AND (text ~ "\"denial of service\"" OR text ~ DoS OR text ~ malicious OR text ~ abuse OR text ~ bloat OR text ~ bloating)
+q11|0|project = HDFS AND (summary ~ NameNode OR summary ~ NN) AND (summary ~ OOM OR summary ~ OutOfMemory OR summary ~ "\"out of memory\"") AND (text ~ xattr OR text ~ xattrs OR text ~ "\"extended attribute\"")
+q12|9|text ~ setXAttr AND (text ~ memory OR text ~ heap OR text ~ OOM OR text ~ "OutOfMemoryError" OR text ~ "\"GC overhead\"")
+q13|6|text ~ "\"dfs.namenode.max.objects\"" OR text ~ "\"dfs.max.objects\"" OR text ~ checkFsObjectLimit OR text ~ maxFsObjects
+q14|0|(summary ~ "\"metadata quota\"" OR summary ~ "\"namespace memory\"" OR summary ~ "\"memory quota\"" OR summary ~ "\"heap quota\"" OR summary ~ "\"metadata size\"") AND project in (HDFS, HADOOP)
+q15|9|(text ~ xattr OR text ~ xattrs) AND (text ~ "\"large value\"" OR text ~ "\"large values\"" OR text ~ "\"large xattr\"" OR text ~ "\"large xattrs\"" OR text ~ "\"big xattr\"" OR text ~ "\"xattr value\"")
+q16|21|(text ~ xattr OR text ~ xattrs) AND (text ~ fsimage OR text ~ "\"edit log\"" OR text ~ editlog) AND (text ~ OOM OR text ~ "OutOfMemoryError" OR text ~ heap)
+q17|44|(text ~ xattr OR text ~ xattrs) AND text ~ snapshot AND (text ~ memory OR text ~ heap OR text ~ OOM)
+q18|5|(text ~ xattr OR text ~ xattrs OR text ~ "\"extended attribute\"") AND created >= "2025-01-01"
+q19|1|project = HDFS AND (summary ~ "\"per inode\"" OR summary ~ "\"per-inode\"" OR summary ~ "\"inode memory\"" OR summary ~ "\"memory per inode\"" OR summary ~ "\"inode size\"")
+q20|10|project = HDFS AND (text ~ "\"malicious user\"" OR text ~ "\"malicious client\"" OR text ~ "\"rogue client\"" OR text ~ "\"denial of service\"") AND text ~ NameNode AND (text ~ heap OR text ~ "\"memory\"" OR text ~ OOM OR text ~ "OutOfMemoryError")
+q21|0|project = HDFS AND (text ~ "\"namespace quota\"" OR text ~ "\"name quota\"") AND (text ~ heap OR text ~ "\"NameNode memory\"" OR text ~ "\"NN memory\"") AND (text ~ xattr OR text ~ acl OR text ~ metadata)
+q22|11|(text ~ "XAttr" OR text ~ "xattr") AND (text ~ "\"16384\"" OR text ~ "\"16 KB\"" OR text ~ "\"16KB\"" OR text ~ "\"32768\"" OR text ~ "\"32KB\"")

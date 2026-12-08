@@ -106,9 +106,9 @@ flowchart TD
     TP["True positive"]
     FP["False positive"]
     RT["Retry"]
-    O3["Stage 3-a: JIRA check<br/>left: 0/12"]
+    O3["Stage 3-a: JIRA check<br/>left: 0/3"]
     JC[("Stage 3-a JIRA check files")]
-    O3B["Stage 3-b: client trigger check<br/>left: confirm runs 1/1, checks 0/12"]
+    O3B["Stage 3-b: client trigger check<br/>left: confirm runs 1/5, checks 0/3"]
     CT[("Stage 3-b client trigger files")]
   end
 
@@ -140,10 +140,10 @@ flowchart TD
   O2 -.->|verdict| CL
   O2 -.->|new holder| CL
   TP -.->|new pattern| CPAT
-  TP -->|"checked: 53/2 (52 + R15-B; C1, U2)"| O3
-  O3 -->|"known 23/1, fixed upstream 1/0, documented 5/0, new 24/1"| JC
-  TP -->|"checked: 53/2 (52 + R15-B; C1, U2)"| O3B
-  O3B -->|"alone 36/2, conditional 16/0, admin 1/0; confirmed 35/0"| CT
+  TP -->|"checked: 53/11 (52 + R15-B)"| O3
+  O3 -->|"known 23/7, fixed upstream 1/0, documented 5/0, new 24/4"| JC
+  TP -->|"checked: 53/11 (52 + R15-B)"| O3B
+  O3B -->|"alone 36/9, conditional 16/2, admin 1/0; confirmed 35/0"| CT
 
   class CF,JR,CPAT,CL,RL,P1RL,CASE,JC,CT store
   class S4,O2,O3,O3B owner
@@ -166,7 +166,7 @@ Notes on the chart:
   112 case files, 103 positive, 9 negative; stage-4 environment ready on pc75 and pc99 (2026-12-07), no stage-4 run yet. Portability cost is
   logged as the work happens in `capacity-enforcement-exp/hbase/portability-log.md`.
 
-### 5.1 Results snapshot (as of 2026-12-07)
+### 5.1 Results snapshot (as of 2026-12-08)
 
 Each step is written as **in = out + … + left**, Cassandra and Hadoop separately, and every sum closes. Counts are
 recomputed from the data files named (where a README or handoff states an older count, the data file wins); refreshed
@@ -310,8 +310,12 @@ R24) + a true positive re-opened → true positive 1 (B8 → R23) + re-tried →
   audit builders retained after denied concats: handler OOM at call 3 at 2 GiB, 10–14 at the default heap; caught by
   `ipc.Server`, NameNode stays up with the heap pinned — a caught OOM counts, owner 2026-12-06).
   **Hadoop stage 3-a / 3-b** (`OOM-exp/hadoop/stage3-jira-check/`, `stage3b-client-trigger/`, started 2026-12-06): checked
-  2 of 11: 3-a known 1 (C1 `known-fixed (incomplete)`, partial HADOOP-9676 / HADOOP-9441 / HDFS-4940) + new 1 (U2); 3-b
-  alone 2 = unauthenticated client 1 (C1) + any user name 1 (U2); confirm runs 0 (C1 Kerberos arm recommended). Retry list: 0 rows.
+  11 of 14 (C1, U2 2026-12-06; U3, U4, C5, U6, C7, B8, B9, B10, S1 2026-12-08; U11, U12, B30 not yet): 3-a new 4 (U2, U3, U4,
+  C5) + known-open 3 (U6 exact HADOOP-18389; B8, B10 partial MAPREDUCE-7277) + known-fixed (incomplete) 4 (C1; C7 partial
+  HDFS-2006/HDFS-8900; B9 and S1 partial HDFS-5788); mentioned 7 = exact 1 + partial 6; documented 0; 3-b alone 9 =
+  unauthenticated client 2 (C1, C5) + any user name 5 (U2, U4, U6, C7, S1) + job submitter 2 (U3, B10); given a condition 2
+  (B8 NodeManager heap ≤ 3 GiB, B9 NameNode heap ≤ 16 GiB); confirm runs 0 (recommended: C1 Kerberos arm, C5 T-noNN, U4
+  WebHDFS as `dr.who`, B8 victim job, B10 victim job). Retry list: 0 rows.
 
 - **Case files 79 = verified 79 + at stage 1 0.** Wave 7 (the owner-approved batch of 2026-11-24, filed 2026-11-25) gave
   all 10 a verdict: from the candidate list 7 (B25, B26, B27, B28, B29, U17 true positive; U16 retry) + from the retry
@@ -351,7 +355,7 @@ R24) + a true positive re-opened → true positive 1 (B8 → R23) + re-tried →
   2026-11-23 + 16 on 2026-11-24 (B9, B10, B12, B13, C4, C6, C8, U2, U3, U4, R15-B; R24, U17, B27, B28, B29); not run 14 =
   judged low value on 2026-11-23 7 + not worthwhile 6 (B15, C5, C7, R7, R23, B25) + recommended, not run 1 (B26).
 
-### 5.2 Open work (as of 2026-12-07)
+### 5.2 Open work (as of 2026-12-08)
 
 What is left at each step, from the "+ left" terms of 5.1 and the open items in the handoffs. Numbers are
 **Cassandra/Hadoop** where both apply. **Waiting on**: **owner** = a decision only the owner can make (orange border in
@@ -377,8 +381,8 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | Step | What is left | Waiting on | Tracked in |
 |---|---|---|---|
 | Stages 1–2 — design, verify | **Hadoop (2026-12-03):** wave 1 = triage ranks 1–10 of 2026-12-03 + ranks 11–12 (OC-238, OC-198; top two of the 2026-12-06 triage, owner 2026-12-06); C1 (OC-25) and U2 (OC-145) **true positive** (2026-12-05); stage 2 of 2026-12-06: U3 (OC-24, RM halt on a claimed token length) **true positive**; C5 (OC-33, DataNode declared-size packet buffer per trickling write) **true positive**; U6 (OC-28, NameNode `responseQueue` × a non-reading client) **true positive**; U4 (OC-124, `setAcl` names interned forever) **true positive** (2026-12-07); B8 (OC-183, shuffle `IndexCache` variant keys, bypass) **true positive** (2026-12-07); C7 (OC-151, user xattrs outside counts and quotas) **true positive** (2026-12-07); B9 (OC-141, concat-built file × whole located-block responses, bypass) **true positive** (2026-12-07); B10 (OC-184, index loaded before the cap check + counter wrap, bypass) **true positive** (2026-12-07); S1 (OC-266, `getBatchedListing` per-path location budget × concat-built file × handlers, stacked combo) **true positive** (2026-12-07; owner calls answered 2026-12-07); U11 (OC-238 + OC-237 as an arm, RM keeps kill messages) **true positive** (2026-12-07); U12 (OC-198, RM keeps queued AM launch contexts) **true positive** (2026-12-07); B30 (OC-266 standalone, legal files, heap boundary (12, 16] GiB) **true positive** (2026-12-07); at stage 1 (frozen, waiting for stage 2): U31 (OC-267, Responder-retained response trees, from S1's A4); the owner rulings of 2026-12-06 apply to all of them (a caught OOM counts; a refused single allocation counts; a job submitter's crafted tokens and planted index files are in scope; a heap boundary below the JVM default is named, not disqualifying; C7, B9 and U6 as designed; `hadoop/node-requirements.md`); ranks 11–12 designed and verified as U11 and U12; B13 (OC-251, NodeManager stderr-glob diagnostics) in stage 2 on `pc72`. **Cassandra:** cases at stage 1 or 2 **0** (wave 7 filed 2026-11-25: 8 true positive, 2 retry); open retries **2** (U16: a control that stays abort-free, or an owner ruling that the intervention arm serves as the matched control; R25: fixed rate and total from its diagnostics, smoothness judged on sends); owner rulings **6** (B19 T2's form, B21 failed I-2G intervention, U13 deployment vs diagnostic, U15 "not corrupt input", B15 proposed status, R23 proposed `deployment` with the archive restore and the slow data volume as an external fault); optional follow-ups 4 (R21 unclaimed lead, R22 512 MiB service-loss arm, R20 2 GiB matched set, B6 status caveat) | **owner**: the 6 rulings, U16's control ruling, a new batch (Cassandra); **queue**: the 2 retries, follow-ups (Cassandra); Hadoop: stage 2 for U31 (frozen 2026-12-07), B30's boundary call, stage 2 for B13 (running) | `cassandra/phase2-retry-list.md`, `cases/_INDEX.md`, `HANDOFF.md` waves |
-| Stage 3-a — JIRA check | true positives not checked **0/12** (H: U3, C5, U6, U4, B8, C7, B9, B10, S1, U11, U12, B30 not yet; C1 `known-fixed (incomplete)`, owner flag on the label; U2 `new`; both 2026-12-06); not ruled: C9, R1-V labels (as filed); flagged for the owner on 2026-11-24: B10 (`new` if CASSANDRA-20052 is rated related), C7 (by design or known-open), C8 (CASSANDRA-20752 borderline partial); flagged from wave 7: R24 (`new` if CASSANDRA-15907 is rated related), B27 (known-open via 21091), B28 (known-open via 13157), B29 (by design via 19018, or known-fixed (incomplete) via 15907); U4 and R14 ruled 2026-11-24 (an opt-in fix counts) | **owner**: the 7 flags; **queue** | `stage3-jira-check/README.md` |
-| Stage 3-b — client trigger | true positives not analysed **0/12** (H, 2026-12-06/07: U3, C5, U6, U4, B8, C7, B9, B10, S1, U11, U12, B30 not yet; C1 alone · unauthenticated client — owner: approve a Kerberos confirm arm; U2 alone · any user name, confirm not worthwhile); confirm runs not run: B26 (recommended, cheap: its login-role path is code reading only); confirm: U14 one more run (OOM 1 of 2), R24's victim effect (why 20 ops/s of other traffic prevents the OOM), repetition across nodes (all cases), B21 ring-wide fan-out, B20/U14 cluster-wide reach, B28 multi-node `system_traces` path, B27 `system_traces` no-grants path, B29 rolling restart; 7 cases of 2026-11-23 and 6 others not confirm-run (low value or outside condition decides) | **owner**: approve B26's confirm run; **queue** | `stage3b-client-trigger/README.md` |
+| Stage 3-a — JIRA check | true positives not checked **0/3** (H: U11, U12, B30 not yet; 11 checked, 9 of them 2026-12-08; owner flags on 2026-12-08 labels: U3 (HADOOP-8507 partial → known-fixed (incomplete)), C5 (HDFS-47 partial → by design), C7 (by design), B8/B10 (MAPREDUCE-7277 related → new), B9 (HDFS-5788 related → known-open), S1 (HDFS-5788 related → new); C1 `known-fixed (incomplete)`, owner flag on the label; U2 `new`); not ruled: C9, R1-V labels (as filed); flagged for the owner on 2026-11-24: B10 (`new` if CASSANDRA-20052 is rated related), C7 (by design or known-open), C8 (CASSANDRA-20752 borderline partial); flagged from wave 7: R24 (`new` if CASSANDRA-15907 is rated related), B27 (known-open via 21091), B28 (known-open via 13157), B29 (by design via 19018, or known-fixed (incomplete) via 15907); U4 and R14 ruled 2026-11-24 (an opt-in fix counts) | **owner**: the 7 flags; **queue** | `stage3-jira-check/README.md` |
+| Stage 3-b — client trigger | true positives not analysed **0/3** (H: U11, U12, B30 not yet; 11 analysed, 9 of them 2026-12-08; owner: approve confirm runs C1 Kerberos arm, C5 T-noNN, U4 WebHDFS as `dr.who`, B8 and B10 victim jobs; rule whether a world-writable home or `/tmp` belongs to "any user name" (U4, C7, S1, B9), whether a heap boundary is a 3-b condition (B8, B9), and the `simple`-auth superuser fallback with no user name (U6, code only)); confirm runs not run: B26 (recommended, cheap: its login-role path is code reading only); confirm: U14 one more run (OOM 1 of 2), R24's victim effect (why 20 ops/s of other traffic prevents the OOM), repetition across nodes (all cases), B21 ring-wide fan-out, B20/U14 cluster-wide reach, B28 multi-node `system_traces` path, B27 `system_traces` no-grants path, B29 rolling restart; 7 cases of 2026-11-23 and 6 others not confirm-run (low value or outside condition decides) | **owner**: approve B26's confirm run; **queue** | `stage3b-client-trigger/README.md` |
 | Nodes (both experiments) | stale locks and orphaned runs from the 02:30 interrupt were cleared on 2026-11-24 at 09:15 (owner); stale locks from the 15:00 stop were cleared at 15:00; wave 7 left every node unlocked with no processes, small logs under `/mydata/s4/<case>` and `/mydata/s4/3b-<ID>`; larger leftovers: pc82 `/mydata/s4/b27` (≈ 49 GB, 10 hprofs, B27 attempt 1, deletable), pc91 `/mydata/s4/b26` 1.3 GB, pc82 `/mydata/s4/r24` ≈ 0.9 GB, pc72 `/mydata/s4/3b-R24` 693 MB, pc91 `/mydata/s4/b27` 508 MB; **2026-11-25:** `pc99`'s stale lock (`jingsong-o70-stage4`) is gone; the phase-1 stage-4 runs (deferred run and chunk 1) left small logs in `/mydata/jingsong-cass-s4/o<order>` and `/mydata/jingsong-s4/<stem>-run1` on `pc72`, `pc75`, `pc82`, `pc91`, `ms0625`, `ms0640`; the 2026-11-25 node session runs the remaining phase-1 stage-4 cases; **2026-12-02:** the 2026-11-29 session (stopped by the usage limit) left stale locks on `pc91` (c212), `pc82` (c205), `pc75` (c207), `pc99` (c219) and the o212 Cassandra JVM running on `pc91`; these four nodes are left for the owner to clear (killing and unlocking was refused by the permission check), and the 2026-12-02 runs use `pc72` and the m400s; the 2026-11-29 locks and the `pc91` JVM were cleared on 2026-12-03 (owner); **2026-12-05:** the 2026-12-03 session stopped at the usage limit and left stale locks on all five Hadoop nodes (`pc99` C1, `pc91` U2, `pc72` H55, `pc75` H57, `pc82` H58), dead driver PID files on `pc72`/`pc75` and ≈ 15 GB of run data (no processes); C1, U2, H55, H57, H58 are interrupted (`HANDOFF-Jingsong.md` "Next session"); the locks and dead PID files were cleared on 2026-12-05 (owner) and the runs restarted; **2026-12-06:** all 5 restarted runs finished and were filed; nothing is running and no lock is held on any Hadoop node (`pc72`, `pc75`, `pc82`, `pc91`, `pc99`); OOM-exp evidence left: `pc99:/mydata/jingsong-oom/C1/` 4.1 GB, `pc91:/mydata/jingsong-oom/U2/` 7.8 GB | **owner**: delete wave-7 node data and the C1/U2 evidence | `HANDOFF.md`, `HANDOFF-Jingsong.md` 2026-11-25 and "Next session" (2026-12-06) |
 
 ## 6. Change log of this page

@@ -1,0 +1,25 @@
+q1|text ~ "IndexCache"
+q2|text ~ "\"mapreduce.reduce.shuffle.indexcache.mb\"" OR text ~ "\"mapred.tasktracker.indexcache.mb\""
+q3|text ~ "totalMemoryUsed" OR text ~ "totalMemoryAllowed"
+q4|(text ~ "IndexInformation" OR text ~ "SpillRecord") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q5|text ~ "ShuffleHandler" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "\"GC overhead\"")
+q6|text ~ "ShuffleChannelHandler"
+q7|project in (MAPREDUCE, YARN) AND text ~ "ShuffleHandler" AND (text ~ "mapId" OR text ~ "\"map id\"" OR text ~ "\"attempt id\"") AND (text ~ "validate" OR text ~ "validation" OR text ~ "invalid" OR text ~ "sanitize" OR text ~ "normalize" OR text ~ "traversal" OR text ~ "malformed")
+q8|project in (MAPREDUCE, YARN) AND text ~ "shuffle" AND text ~ "NodeManager" AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"" OR summary ~ "heap" OR summary ~ "\"memory leak\"")
+q9|project in (MAPREDUCE, YARN) AND text ~ "\"GC overhead limit exceeded\"" AND text ~ "NodeManager"
+q10|text ~ "pathCache" OR text ~ "AttemptPathIdentifier" OR text ~ "AttemptPathInfo"
+q11|project in (MAPREDUCE, YARN) AND text ~ "shuffle" AND (text ~ "malicious" OR text ~ "\"denial of service\"" OR text ~ "DoS" OR text ~ "attacker")
+q12|text ~ "ShuffleHandler" AND (text ~ "TooLongFrameException" OR text ~ "\"request line\"" OR text ~ "\"url length\"" OR text ~ "\"URL too long\"" OR text ~ "\"long URL\"")
+q13|text ~ "\"file.out.index\"" AND (text ~ "heap" OR text ~ "memory" OR text ~ "OOM" OR text ~ "OutOfMemoryError")
+q14|summary ~ "\"index cache\"" OR summary ~ "indexcache" OR summary ~ "IndexCache"
+q15|(text ~ "ShuffleHandler" OR text ~ "IndexCache" OR text ~ "shuffle") AND project in (MAPREDUCE, YARN) AND created >= "2026-11-01"
+q16|text ~ "removeMap"
+q17|project in (MAPREDUCE, YARN) AND (text ~ "\"Container Monitor\"" OR text ~ "YarnUncaughtExceptionHandler") AND (text ~ "OutOfMemoryError" OR text ~ "\"GC overhead\"") AND text ~ "shuffle"
+q18|project in (MAPREDUCE, YARN) AND text ~ "ShuffleHandler" AND (text ~ "cache" AND (text ~ "memory" OR text ~ "heap" OR text ~ "unbounded" OR text ~ "overhead"))
+q19|project in (MAPREDUCE, YARN) AND text ~ "shuffle" AND (summary ~ "\"map id\"" OR summary ~ "mapId" OR summary ~ "\"attempt id\"" OR summary ~ "attemptId" OR summary ~ "\"map=\"" OR summary ~ "\"query string\"")
+q20|project = MAPREDUCE AND summary ~ "shuffle" AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "memory" OR summary ~ "heap") AND created >= "2011-01-01"
+q21|text ~ "UrlHash" OR (text ~ "SecureShuffleUtils" AND (text ~ "forge" OR text ~ "malicious" OR text ~ "attacker" OR text ~ "spoof"))
+q22|text ~ "ShuffleHandler" AND (text ~ "traversal" OR text ~ "\"../\"" OR text ~ "normalize" OR text ~ "normalization")
+q23|project in (MAPREDUCE, YARN) AND (summary ~ "\"aux service\"" OR summary ~ "\"auxiliary service\"" OR summary ~ "auxservice" OR summary ~ "auxservices") AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "\"memory leak\"")
+q24|text ~ "SpillRecord" AND (text ~ "NodeManager" OR text ~ "\"node manager\"" OR text ~ "nodemanager")
+q25|project in (MAPREDUCE, YARN) AND (text ~ "shuffle" OR text ~ "IndexCache") AND (text ~ "\"key length\"" OR text ~ "\"key size\"" OR text ~ "\"per-entry\"" OR text ~ "\"per entry overhead\"" OR text ~ "\"object overhead\"")

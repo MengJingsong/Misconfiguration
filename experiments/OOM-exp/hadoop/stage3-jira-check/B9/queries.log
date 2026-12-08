@@ -1,0 +1,28 @@
+q1|text ~ "\"max-blocks-per-file\""
+q2|text ~ "maxBlocksPerFile"
+q3|text ~ "\"reached the limit on maximum number of blocks\""
+q4|summary ~ concat AND (text ~ "\"blocks per file\"" OR text ~ "\"number of blocks\"" OR text ~ "\"block count\"" OR text ~ "\"many blocks\"")
+q5|text ~ concat AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"out of memory\"")
+q6|summary ~ getBlockLocations AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q7|text ~ "createLocatedBlocks" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory" OR text ~ "large")
+q8|text ~ "LocatedBlocks" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q9|text ~ "\"dfs.ls.limit\""
+q10|summary ~ "\"large number of blocks\"" OR summary ~ "\"too many blocks\"" OR summary ~ "\"many blocks\"" OR summary ~ "\"millions of blocks\"" OR summary ~ "\"number of blocks per file\""
+q11|project = HDFS AND summary ~ concat AND created >= "2019-01-01"
+q12|summary ~ concat AND (summary ~ "DoS" OR summary ~ "\"denial of service\"" OR summary ~ "abuse" OR summary ~ "malicious" OR summary ~ "small" OR summary ~ "limit")
+q13|text ~ "getBlockLocations" AND (text ~ "\"denial of service\"" OR text ~ "DoS" OR text ~ "malicious")
+q14|text ~ "\"ipc.maximum.response.length\""
+q15|text ~ "newLocatedBlocks" OR text ~ "LocatedBlockBuilder"
+q16|project = HDFS AND text ~ "OutOfMemoryError" AND (text ~ "getBlockLocations" OR text ~ "\"block locations\"" OR text ~ "LocatedBlock")
+q17|(text ~ concat OR text ~ "\"blocks per file\"" OR text ~ "getBlockLocations" OR text ~ "LocatedBlocks") AND created >= "2026-11-01"
+q18|text ~ "\"blocks per file\"" AND (text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "memory")
+q19|text ~ "\"Large response size\"" OR text ~ "\"ipc.server.max.response.size\""
+q20|summary ~ getBlockLocations AND (summary ~ "large" OR summary ~ "limit" OR summary ~ "\"size\"" OR summary ~ "whole" OR summary ~ "huge" OR summary ~ "slow")
+q21|summary ~ listLocatedStatus OR summary ~ "\"located status\""
+q22|text ~ "\"HDFS-15392\"" OR text ~ "\"HDFS-15401\"" OR text ~ "\"HDFS-15400\"" OR text ~ "\"HDFS-5788\"" OR text ~ "\"HDFS-5517\""
+q23|text ~ "\"dfs.client.read.prefetch.size\"" OR text ~ "prefetchSize"
+q24|project = HDFS AND text ~ "NameNode" AND (text ~ "\"small blocks\"" OR text ~ "\"tiny blocks\"" OR text ~ "\"one byte\"") AND (text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "memory")
+q25|(summary ~ "NameNode" OR summary ~ "NN") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"") AND project = HDFS
+q26|text ~ "FSDirConcatOp" OR text ~ "verifySrcFiles" OR text ~ "concatBlocks" OR text ~ "unprotectedConcat"
+q27|text ~ "concat" AND (text ~ "heap" OR text ~ "memory") AND (text ~ "blocks" OR text ~ "getBlockLocations") AND project = HDFS
+q28|(text ~ "\"IPC Server handler\"" OR text ~ "handler") AND text ~ "OutOfMemoryError" AND (text ~ "getBlockLocations" OR text ~ "getListing" OR text ~ "PBHelperClient" OR text ~ "convertLocatedBlock")

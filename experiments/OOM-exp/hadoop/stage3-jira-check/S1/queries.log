@@ -1,0 +1,27 @@
+q1|text ~ "getBatchedListing"
+q2|text ~ "\"dfs.batched.ls.limit\""
+q3|text ~ "batchedListingLimit" OR text ~ "BatchedDirectoryListing" OR text ~ "HdfsPartialListing"
+q4|text ~ "\"batched listing\"" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q5|text ~ "locationBudget" OR text ~ "\"location budget\""
+q6|text ~ "\"dfs.ls.limit\"" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory" OR text ~ "locations" OR text ~ "blocks")
+q7|text ~ "getListingInt"
+q8|(summary ~ "listing" OR summary ~ "listStatus" OR summary ~ "listLocatedStatus" OR summary ~ "getListing") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "memory" OR summary ~ "heap" OR summary ~ "large" OR summary ~ "response")
+q9|text ~ "\"Large response size\""
+q10|text ~ "batchedListLocatedStatusIterator" OR text ~ "batchedListStatusIterator" OR text ~ "BatchListingOperations" OR text ~ "batchedListPaths"
+q11|text ~ "LocatedBlock" AND text ~ "NameNode" AND (text ~ "OutOfMemoryError" OR text ~ "\"GC overhead\"") AND project = HDFS
+q12|text ~ "\"IPC Server handler\"" AND (text ~ "\"GC overhead limit exceeded\"" OR text ~ "\"Java heap space\"") AND project = HDFS
+q13|(text ~ "listLocatedStatus" OR text ~ "getListing" OR text ~ "listStatus") AND (text ~ "\"many blocks\"" OR text ~ "\"large number of blocks\"" OR text ~ "\"number of blocks\"") AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "\"response size\"")
+q14|text ~ "\"ipc.server.max.response.size\""
+q15|(text ~ "batched" OR text ~ "batch") AND (text ~ "listing" OR text ~ "listStatus") AND (text ~ "DoS" OR text ~ "\"denial of service\"" OR text ~ "DDoS" OR text ~ "malicious" OR text ~ "abuse")
+q16|text ~ "lsLimit" AND (text ~ "response" OR text ~ "locations" OR text ~ "memory" OR text ~ "heap")
+q17|(text ~ "listing" OR text ~ "getListing" OR text ~ "listLocatedStatus" OR text ~ "batched" OR text ~ "LocatedBlocks") AND project = HDFS AND created >= "2026-11-01"
+q18|text ~ "createLocatedBlocks" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "memory" OR text ~ "large")
+q19|text ~ "getBlockLocations" AND (text ~ "OOM" OR text ~ "OutOfMemoryError") AND project = HDFS
+q20|text ~ "concat" AND (text ~ "listLocatedStatus" OR text ~ "getBatchedListing" OR text ~ "getListing" OR text ~ "LocatedBlocks")
+q21|text ~ "\"located blocks\"" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap") AND project = HDFS
+q22|(text ~ "\"batch listing\"" OR text ~ "\"batched listing\"" OR text ~ "getBatchedListing") AND (text ~ "duplicate" OR text ~ "repeated" OR text ~ "\"same path\"")
+q23|text ~ "HdfsLocatedFileStatus" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "memory" OR text ~ "large")
+q24|(summary ~ "NameNode" OR summary ~ "namenode" OR summary ~ "NN") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"") AND (text ~ "listing" OR text ~ "listStatus" OR text ~ "listLocatedStatus" OR text ~ "getListing")
+q25|text ~ "listLocatedStatus" AND (text ~ "GC" OR text ~ "\"full GC\"" OR text ~ "\"garbage collection\"" OR text ~ "heap") AND project = HDFS
+q26|(text ~ "\"response size\"" OR text ~ "\"large response\"" OR text ~ "\"large responses\"") AND (text ~ "NameNode" OR text ~ "namenode") AND (text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "GC")
+q27|text ~ "\"max-blocks-per-file\"" AND (text ~ "listing" OR text ~ "listLocatedStatus" OR text ~ "getBlockLocations" OR text ~ "locations")
