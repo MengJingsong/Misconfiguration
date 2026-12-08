@@ -100,15 +100,15 @@ flowchart TD
 
   subgraph P2["Phase 2: OOM-exp"]
     RL[("Phase 2 retry list")]
-    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 223/29, open retries 2/0"]
+    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 221/29, open retries 2/0"]
     CASE[("Phase-2 case files")]
     O2["Stage 2: OOM agent, verify"]
     TP["True positive"]
     FP["False positive"]
     RT["Retry"]
-    O3["Stage 3-a: JIRA check<br/>left: 0/1"]
+    O3["Stage 3-a: JIRA check<br/>left: 1/1"]
     JC[("Stage 3-a JIRA check files")]
-    O3B["Stage 3-b: client trigger check<br/>left: confirm runs 1/9, checks 0/1"]
+    O3B["Stage 3-b: client trigger check<br/>left: confirm runs 1/9, checks 1/1"]
     CT[("Stage 3-b client trigger files")]
   end
 
@@ -129,11 +129,11 @@ flowchart TD
   S5A -->|"candidates: 323/117"| CL
   S5G -->|"candidates: 350/145"| CL
 
-  CL -->|"candidates: 740/270, open 223/29, picked 0/0, true positive 99/16"| O1
+  CL -->|"candidates: 740/270, open 221/29, picked 1/0, true positive 100/16"| O1
   RL -->|"retry rows: 25/0, open 2/0, picked again 0/0"| O1
   O1 --> CASE
-  CASE -->|"cases: 79/16"| O2
-  O2 -->|"52/16"| TP
+  CASE -->|"cases: 81/16"| O2
+  O2 -->|"53/16"| TP
   O2 -->|"4/0"| FP
   O2 -->|"23/0"| RT
   RT --> RL
@@ -278,11 +278,11 @@ HBase: **112** case files = autonomous 112 = positive 103 + negative 9 (Jingsong
 
 | Agent \ Status | Open | Picked (phase-2 stage 1) | True positive | Covered | Retry | Skipped | Total |
 |---|---|---|---|---|---|---|---|
-| Autonomous | 88 | 0 | 42 | 124 | 0 | 69 | 323 |
+| Autonomous | 87 | 0 | 43 | 124 | 0 | 69 | 323 |
 | Guided | 115 | 0 | 29 | 121 | 1 | 84 | 350 |
 | Legacy (migrated lists) | 17 | 0 | 27 | 5 | 1 | 12 | 62 |
-| Phase-2 | 3 | 0 | 1 | 0 | 1 | 0 | 5 |
-| **Total** | **223** | **0** | **99** | **250** | **3** | **165** | **740** |
+| Phase-2 | 2 | 1 | 1 | 0 | 1 | 0 | 5 |
+| **Total** | **221** | **1** | **100** | **250** | **3** | **165** | **740** |
 
   Covered 250 = by a true positive 216 + by a retry later re-tested as a true positive 16 (B14 → R13 7, B18 → R21 4,
   B11 → R12 2, U6 → R15 2, U5 → R14 1) + by a retry still retry 9 (B7 6, R8 3) + by a false positive 9 (B1 6, C3 3).
@@ -319,7 +319,7 @@ R24) + a true positive re-opened → true positive 1 (B8 → R23) + re-tried →
   `dr.who`, B8 and B10 victim jobs, U11 A-REST-full, U12 T-self-def, B13 T1-2G with a victim job, B30 R3-def optional).
   Retry list: 0 rows.
 
-- **Case files 79 = verified 79 + at stage 1 0.** Wave 7 (the owner-approved batch of 2026-11-24, filed 2026-11-25) gave
+- **Case files 81 = verified 80 + at stage 2 1** (2026-12-08, the reachable-interface cases, owner rule 2026-12-07: **U18** (OC-86, duplicates OC-93/OC-512) **true positive** — a forged internode peer with no credentials sends one 26 B `READ_RSP` frame declaring a digest length and `ByteBufferUtil.read` runs `new byte[L]` before reading: "Requested array size exceeds VM limit" then the shipped kill -9, 3/3 at 2 GiB and at the shipped 31,744 MiB heap, 1/1 at 8 GiB; the 1.9 GiB heap-space form fails at 2,032 MiB and survives at 2,048 MiB (owner call); controls and the length-check fix 0/3; 3-a/3-b pending; **U19** (OC-738, declared counts in message-header parameters before the size check) at stage 2 on `pc82`). Earlier: **Case files 79 = verified 79 + at stage 1 0.** Wave 7 (the owner-approved batch of 2026-11-24, filed 2026-11-25) gave
   all 10 a verdict: from the candidate list 7 (B25, B26, B27, B28, B29, U17 true positive; U16 retry) + from the retry
   list 3 (R23, R24 true positive; R25 retry).
 - **Index rows 84 = history rows 5 + cases 79.** History → successor: R1 → R1-V, R6 → R6-V, C1 run 3 / reopen /
