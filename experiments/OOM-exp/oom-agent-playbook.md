@@ -36,7 +36,8 @@ on 2026-11-17; JIRA now feeds phase 1's clue patterns).
    names a concrete holder, and whose rough size can reach a deployment budget; prefer a retry whose
    "what to change" is concrete. Before picking, check JIRA for prior art (read only; nothing is posted
    to JIRA or reported upstream): a known-fixed bug is picked only as a positive control. For each row
-   you pass over on purpose, write `skipped: <reason>` in its Status (disk-only, needs corrupt input (operator-, disk- or
+   you pass over on purpose, write `skipped: <reason>` in its Status (disk-only, self-limited (only the attacker's own
+   resources, README rule 2026-12-07), needs corrupt input (operator-, disk- or
    peer-side only: a malicious user's malformed request is in scope, README rule 2026-12-07),
    needs non-default constraint (rule 2026-11-23),
    overshoot of one item already capped, small heap-derived cap, duplicate). Rows you simply did not get
@@ -150,6 +151,9 @@ upstream (README).
    - **Interface:** the native CQL protocol only, through any client: drivers, cqlsh, or hand-crafted protocol frames.
      Any number of connections and any request rate (connection limits and rate limiting ship off). **Not** a client:
      internode ports, JMX/nodetool, sstableloader, the config or data files.
+     *Widened 2026-12-07 (owner, README "reachable interfaces"):* an interface reachable without credentials at shipped
+     defaults (e.g. the internode port, internode auth off by default) is in scope when it lets a malicious user OOM another
+     node; record it as its own level, **network peer (no credentials)**, with the network position it needs.
    - **Privilege levels** (lowest that triggers counts):
      - **pre-auth** — network access to the native port only; the OOM is reached before or during authentication;
      - **login role, no grants** — any authenticated role, no permission at all (added 2026-11-23 from R13/R20's confirm runs);

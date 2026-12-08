@@ -52,7 +52,11 @@ A case that needs a non-default capacity setting is out of scope (false positive
   into its own appcache (B10, also OC-184's planted file) are job-submitter capabilities, not corrupt or hostile input.
   **Widened 2026-12-07 (owner): malicious users are in scope** (README scope rule): a malformed or abnormal request
   through any interface the user's role reaches is a valid trigger, e.g. S1's one path named 100 times in a
-  `getBatchedListing` call, or a job submitter's hand-written `job.splitmetainfo`. Edit logs and fsimage stay out.
+  `getBatchedListing` call. Edit logs stay out.
+  **Harm to others only (owner 2026-12-07):** an OOM of the attacker's own AM, task or container is not a positive (so
+  OC-213's hand-written `job.splitmetainfo`, which kills only the submitter's own AM, stays skipped as self-limited).
+  **Reachable interfaces (owner 2026-12-07):** an interface reachable without credentials under `simple` auth (e.g. the
+  NameNode image-transfer servlet) is in scope if abusing it can OOM a shared daemon (README).
 - **A heap boundary below the JVM default still counts** (B8, B9): a result at 2 GiB is a deployment result under V7;
   the Result line names the heap boundary above which no OOM occurs.
 - **Design calls accepted as designed:** C7 stays C (inode count as multiplier), B9 stays B; B9 restores one saved name

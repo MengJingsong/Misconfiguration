@@ -81,6 +81,19 @@ hand-crafted protocol frame), through any interface the user's role can reach. S
 "corrupt input"; the case states the role it needs (stage 3-b). Still out of scope: input that only an operator, a
 disk fault or another node's corruption can produce (edit logs, fsimage, sstables, commit logs, configuration files).
 
+**Scope rule (owner, 2026-12-07): harm to others only.** An OOM that takes down only the attacker's own resources (its own
+MapReduce AM or task, its own container, its own client or session) is not a positive: the endpoint must be a shared daemon
+or node (NameNode, DataNode, ResourceManager, NodeManager, JobHistory server, a Cassandra node, …) or other users' work.
+Stage 1 skips such rows as `skipped: small (self-limited: …)`; a run whose only OOM is in the attacker's own process is a
+false positive.
+
+**Scope rule (owner, 2026-12-07): reachable interfaces.** A network interface that a daemon exposes at shipped defaults and
+that a malicious user can reach without credentials the default deployment enforces (e.g. Cassandra's internode port with
+internode authentication off by default; Hadoop's NameNode image-transfer servlet under `simple` auth) is in scope: if
+abusing it can OOM a node other than the attacker's own, the case counts as positive. The case states the interface and
+the network position it needs (stage 3-b records it). Data written only by the daemon itself (edit logs, fsimage on disk,
+sstables, commit logs) stays out unless the interface lets the attacker supply it.
+
 Every picked candidate counts as estimated positive after stage 1, so the verdicts give each phase-1
 agent's true-positive rate. JIRA is read in stage 1 for prior art and in stage 3-a to check every true positive (2026-11-23); nothing is posted. The verdicts
 of cases filed before 2026-11-17 were mapped from their protocol status
