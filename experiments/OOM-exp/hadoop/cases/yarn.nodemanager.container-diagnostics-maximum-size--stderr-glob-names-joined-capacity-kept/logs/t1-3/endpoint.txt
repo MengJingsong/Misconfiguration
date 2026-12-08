@@ -1,0 +1,48 @@
+victim NM=exited
+nm.exit: exit=255 1796679574191
+--- first OutOfMemoryError in NM log (with 40 lines)
+397-2026-12-07 21:39:27,312 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 9483ms
+398-GC pool 'PS MarkSweep' had collection(s): count=1 time=1352ms
+399-2026-12-07 21:39:27,315 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[Container Monitor,5,main] threw an Error.  Shutting down now...
+400:java.lang.OutOfMemoryError: GC overhead limit exceeded
+401-	at java.io.BufferedReader.<init>(BufferedReader.java:105)
+402-	at java.io.BufferedReader.<init>(BufferedReader.java:116)
+403-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.constructProcessInfo(ProcfsBasedProcessTree.java:523)
+404-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.updateProcessTree(ProcfsBasedProcessTree.java:211)
+405-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl$MonitoringThread.run(ContainersMonitorImpl.java:539)
+406-2026-12-07 21:39:29,995 INFO org.apache.hadoop.util.ExitUtil: Halt with status -1: HaltException
+407--1: HaltException
+408-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:400)
+409-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:390)
+410-	at org.apache.hadoop.yarn.YarnUncaughtExceptionHandler.uncaughtException(YarnUncaughtExceptionHandler.java:69)
+411-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1057)
+412-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1052)
+413-	at java.lang.Thread.dispatchUncaughtException(Thread.java:1964)
+414-2026-12-07 21:39:33,672 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3177ms
+415-GC pool 'PS MarkSweep' had collection(s): count=1 time=1434ms
+--- markers
+252:2026-12-07 21:37:00,080 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+400:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM count by thread
+--- nm.out (non-ulimit lines)
+Dec 07, 2026 9:34:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 07, 2026 9:34:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 07, 2026 9:34:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 07, 2026 9:34:26 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 07, 2026 9:34:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 9:34:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 9:34:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B13/runs/t1-3/java_pid80613.hprof ...
+Heap dump file created [2166710556 bytes in 8.629 secs]
+Halting due to Out Of Memory Error...
+--- dumps
+-rw------- 1 jason92 misconfiguration 2166710556 Dec  7 14:39 /mydata/jingsong-oom/B13/runs/t1-3/java_pid80613.hprof
+--- dmesg oom

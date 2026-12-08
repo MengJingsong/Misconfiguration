@@ -1,0 +1,12 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java
+index cdd9fc9..4113c0d 100644
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java
+@@ -1100,6 +1100,7 @@ private void addDiagnostics(String... diags) {
+     }
+     if (diagnostics.length() > diagnosticsMaxSize) {
+       diagnostics.delete(0, diagnostics.length() - diagnosticsMaxSize);
++      if (diagnostics.capacity() > 2 * diagnosticsMaxSize + 1024) diagnostics.trimToSize();
+     }
+     try {
+       stateStore.storeContainerDiagnostics(containerId, diagnostics);

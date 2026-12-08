@@ -1,0 +1,109 @@
+victim NM=exited
+nm.exit: exit=255 1796700220065
+--- first OutOfMemoryError in NM log (with 40 lines)
+3952-2026-12-08 03:22:32,119 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:19:16 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3953-2026-12-08 03:22:21,799 INFO org.apache.hadoop.yarn.server.nodemanager.DefaultContainerExecutor: Deleting absolute path : /mydata/jingsong-oom/B13/runs/t7s4g-1/nm-local/usercache/mallory/appcache/application_1796696722134_0001/container_1796696722134_0001_01_000002/launch_container.sh
+3954-2026-12-08 03:23:39,301 WARN org.apache.hadoop.ipc.Client: Unexpected error reading responses on connection Thread[IPC Client (1709225221) connection to pc72.cloudlab.umass.edu/198.22.255.83:8031 from jason92,5,main]
+3955:java.lang.OutOfMemoryError: Java heap space
+3956-	at sun.nio.ch.Util$BufferCache.<init>(Util.java:133)
+3957-	at sun.nio.ch.Util$1.initialValue(Util.java:58)
+3958-	at sun.nio.ch.Util$1.initialValue(Util.java:55)
+3959-	at java.lang.ThreadLocal.setInitialValue(ThreadLocal.java:195)
+3960-	at java.lang.ThreadLocal.get(ThreadLocal.java:172)
+3961-	at sun.nio.ch.Util.getTemporaryDirectBuffer(Util.java:235)
+3962-	at sun.nio.ch.IOUtil.read(IOUtil.java:195)
+3963-	at sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)
+3964-	at org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)
+3965-	at org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:141)
+3966-	at org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)
+3967-	at org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)
+3968-	at java.io.FilterInputStream.read(FilterInputStream.java:133)
+3969-	at java.io.BufferedInputStream.fill(BufferedInputStream.java:246)
+3970-	at java.io.BufferedInputStream.read(BufferedInputStream.java:265)
+3971-	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+3972-	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+3973-	at org.apache.hadoop.ipc.Client$Connection$PingInputStream.read(Client.java:518)
+3974-	at java.io.DataInputStream.readInt(DataInputStream.java:387)
+3975-	at org.apache.hadoop.ipc.Client$IpcStreams.readResponse(Client.java:1923)
+3976-	at org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1203)
+3977-	at org.apache.hadoop.ipc.Client$Connection.run(Client.java:1094)
+3978-2026-12-08 03:23:39,308 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:23:39 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3979-2026-12-08 03:23:39,308 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:22:18 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3980-2026-12-08 03:23:39,308 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:21:10 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3981-2026-12-08 03:23:39,308 INFO http.requests.nodemanager: 198.22.255.83 - - [08/Dec/2026:03:23:39 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3982-2026-12-08 03:23:39,308 INFO http.requests.nodemanager: 198.22.255.83 - - [08/Dec/2026:03:20:45 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3983-2026-12-08 03:23:39,308 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:23:39 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3984-2026-12-08 03:23:39,308 INFO org.apache.hadoop.yarn.server.nodemanager.DefaultContainerExecutor: Deleting absolute path : /mydata/jingsong-oom/B13/runs/t7s4g-1/nm-local/usercache/mallory/appcache/application_1796696722134_0001/container_1796696722134_0001_01_000002/container_tokens
+3985-2026-12-08 03:23:39,307 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:22:21 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3986-2026-12-08 03:23:39,307 WARN org.eclipse.jetty.server.HttpChannel: /ws/v1/node/info
+3987-java.lang.OutOfMemoryError: Java heap space
+3988-2026-12-08 03:23:39,307 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:23:39 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3989-2026-12-08 03:23:39,307 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:21:46 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3990-2026-12-08 03:23:39,307 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:20:32 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3991-2026-12-08 03:23:39,307 INFO http.requests.nodemanager: 198.22.255.83 - - [08/Dec/2026:03:23:39 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3992-2026-12-08 03:23:39,302 WARN org.apache.hadoop.util.concurrent.ExecutorHelper: Caught exception in thread ContainersLauncher #6  + : 
+3993-java.lang.OutOfMemoryError: Java heap space
+3994-2026-12-08 03:23:39,315 INFO http.requests.nodemanager: 198.22.255.83 - - [08/Dec/2026:03:23:39 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+3995-2026-12-08 03:23:39,314 INFO http.requests.nodemanager: - - - [08/Dec/2026:03:23:39 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+--- markers
+1613:2026-12-08 02:54:52,012 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1735:2026-12-08 02:56:51,680 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796696722134_0001_01_000002. retry interval 630000 ms
+1736:2026-12-08 02:56:51,682 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796696722134_0001_01_000002 transitioned from RUNNING to RELAUNCHING
+1989:2026-12-08 03:00:02,558 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2139:2026-12-08 03:01:32,794 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796696722134_0001_01_000003. retry interval 630000 ms
+2140:2026-12-08 03:01:32,795 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796696722134_0001_01_000003 transitioned from RUNNING to RELAUNCHING
+2274:2026-12-08 03:04:04,083 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2457:2026-12-08 03:05:35,748 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796696722134_0001_01_000004. retry interval 630000 ms
+2458:2026-12-08 03:05:35,748 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796696722134_0001_01_000004 transitioned from RUNNING to RELAUNCHING
+2646:2026-12-08 03:07:29,891 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2813:2026-12-08 03:09:10,591 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796696722134_0001_01_000002. retry interval 630000 ms
+2814:2026-12-08 03:09:10,591 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796696722134_0001_01_000002 transitioned from RUNNING to RELAUNCHING
+2954:2026-12-08 03:10:13,953 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+3157:2026-12-08 03:11:44,549 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796696722134_0001_01_000005. retry interval 630000 ms
+3158:2026-12-08 03:11:44,549 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796696722134_0001_01_000005 transitioned from RUNNING to RELAUNCHING
+3229:2026-12-08 03:12:02,877 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+3408:2026-12-08 03:13:33,902 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796696722134_0001_01_000003. retry interval 630000 ms
+3409:2026-12-08 03:13:33,903 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796696722134_0001_01_000003 transitioned from RUNNING to RELAUNCHING
+3647:2026-12-08 03:15:23,091 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+3771:2026-12-08 03:16:06,487 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+3791:2026-12-08 03:16:08,257 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+3915:2026-12-08 03:18:35,812 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+3955:java.lang.OutOfMemoryError: Java heap space
+3987:java.lang.OutOfMemoryError: Java heap space
+3992:2026-12-08 03:23:39,302 WARN org.apache.hadoop.util.concurrent.ExecutorHelper: Caught exception in thread ContainersLauncher #6  + : 
+3993:java.lang.OutOfMemoryError: Java heap space
+--- OOM count by thread
+--- nm.out (non-ulimit lines)
+Dec 08, 2026 2:25:23 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 08, 2026 2:25:23 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 08, 2026 2:25:23 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 08, 2026 2:25:23 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 08, 2026 2:25:23 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 2:25:23 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 2:25:24 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/B13/runs/t7s4g-1/java_pid401284.hprof ...
+Heap dump file created [3481467459 bytes in 14.694 secs]
+Halting due to Out Of Memory Error...
+Dec 08, 2026 3:23:39 AM com.sun.jersey.json.impl.writer.Stax2JacksonWriter flush
+SEVERE: null
+java.io.IOException: java.util.concurrent.TimeoutException: Idle timeout expired: 84011/60000 ms
+	at org.eclipse.jetty.util.SharedBlockingCallback$Blocker.block(SharedBlockingCallback.java:257)
+	at org.eclipse.jetty.server.HttpOutput.channelWrite(HttpOutput.java:270)
+	at org.eclipse.jetty.server.HttpOutput.flush(HttpOutput.java:751)
+	at com.sun.jersey.spi.container.servlet.WebComponent$Writer.flush(WebComponent.java:308)
+	at com.sun.jersey.spi.container.ContainerResponse$CommittingOutputStream.flush(ContainerResponse.java:146)
+	at sun.nio.cs.StreamEncoder.implFlush(StreamEncoder.java:297)
+	at sun.nio.cs.StreamEncoder.flush(StreamEncoder.java:141)
+	at java.io.OutputStreamWriter.flush(OutputStreamWriter.java:229)
+	at com.fasterxml.jackson.core.json.WriterBasedJsonGenerator.flush(WriterBasedJsonGenerator.java:971)
+--- dumps
+-rw------- 1 jason92 misconfiguration 3481467459 Dec  7 20:22 /mydata/jingsong-oom/B13/runs/t7s4g-1/java_pid401284.hprof
+--- dmesg oom

@@ -1,0 +1,39 @@
+victim NM=alive
+nm.exit: 
+--- first OutOfMemoryError in NM log (with 40 lines)
+--- markers
+210:2026-12-08 00:07:25,682 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+270:2026-12-08 00:08:07,501 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796688382784_0001_01_000002. retry interval 140000 ms
+271:2026-12-08 00:08:07,504 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796688382784_0001_01_000002 transitioned from RUNNING to RELAUNCHING
+495:2026-12-08 00:10:27,594 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+554:2026-12-08 00:11:08,854 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796688382784_0001_01_000002. retry interval 140000 ms
+555:2026-12-08 00:11:08,854 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796688382784_0001_01_000002 transitioned from RUNNING to RELAUNCHING
+778:2026-12-08 00:13:28,945 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+825:2026-12-08 00:14:11,230 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796688382784_0001_01_000002. retry interval 140000 ms
+826:2026-12-08 00:14:11,230 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796688382784_0001_01_000002 transitioned from RUNNING to RELAUNCHING
+1003:2026-12-08 00:16:31,320 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1051:2026-12-08 00:17:13,864 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796688382784_0001_01_000002. retry interval 140000 ms
+1052:2026-12-08 00:17:13,864 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796688382784_0001_01_000002 transitioned from RUNNING to RELAUNCHING
+1060:2026-12-08 00:17:17,263 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796688382784_0001_01_000001 transitioned from RUNNING to KILLING
+1072:2026-12-08 00:17:17,298 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.application.ApplicationImpl: Application application_1796688382784_0001 transitioned from RUNNING to FINISHING_CONTAINERS_WAIT
+1191:2026-12-08 00:18:25,453 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796688382784_0002_01_000002 transitioned from RUNNING to EXITED_WITH_SUCCESS
+1209:2026-12-08 00:18:27,280 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796688382784_0002_01_000001 transitioned from RUNNING to EXITED_WITH_SUCCESS
+--- OOM count by thread
+--- nm.out (non-ulimit lines)
+Dec 08, 2026 12:06:24 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 08, 2026 12:06:24 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 08, 2026 12:06:24 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 08, 2026 12:06:24 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 08, 2026 12:06:24 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 12:06:24 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 12:06:24 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+-rw------- 1 jason92 misconfiguration 292692279 Dec  7 17:17 /mydata/jingsong-oom/B13/runs/cb-3/end.hprof
+--- dmesg oom

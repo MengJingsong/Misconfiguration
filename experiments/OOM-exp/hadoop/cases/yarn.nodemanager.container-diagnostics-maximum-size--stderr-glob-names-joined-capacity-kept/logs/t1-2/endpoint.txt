@@ -1,0 +1,52 @@
+victim NM=exited
+nm.exit: exit=255 1796678427970
+--- first OutOfMemoryError in NM log (with 40 lines)
+366-2026-12-07 21:20:25,861 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 7760ms
+367-No GCs detected
+368-2026-12-07 21:20:25,861 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[Container Monitor,5,main] threw an Error.  Shutting down now...
+369:java.lang.OutOfMemoryError: GC overhead limit exceeded
+370-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+371-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+372-	at sun.nio.cs.StreamDecoder.<init>(StreamDecoder.java:251)
+373-	at sun.nio.cs.StreamDecoder.<init>(StreamDecoder.java:231)
+374-	at sun.nio.cs.StreamDecoder.forInputStreamReader(StreamDecoder.java:78)
+375-	at java.io.InputStreamReader.<init>(InputStreamReader.java:116)
+376-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.constructProcessInfo(ProcfsBasedProcessTree.java:520)
+377-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.updateProcessTree(ProcfsBasedProcessTree.java:211)
+378-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl$MonitoringThread.run(ContainersMonitorImpl.java:539)
+379-2026-12-07 21:20:27,455 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1093ms
+380-GC pool 'PS MarkSweep' had collection(s): count=1 time=1588ms
+381-2026-12-07 21:20:27,457 INFO org.apache.hadoop.util.ExitUtil: Halt with status -1: HaltException
+382--1: HaltException
+383-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:400)
+384-	at org.apache.hadoop.util.ExitUtil.halt(ExitUtil.java:390)
+385-	at org.apache.hadoop.yarn.YarnUncaughtExceptionHandler.uncaughtException(YarnUncaughtExceptionHandler.java:69)
+386-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1057)
+387-	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1052)
+388-	at java.lang.Thread.dispatchUncaughtException(Thread.java:1964)
+--- markers
+234:2026-12-07 21:18:17,971 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+369:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- OOM count by thread
+--- nm.out (non-ulimit lines)
+Dec 07, 2026 9:16:36 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 07, 2026 9:16:36 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 07, 2026 9:16:36 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 07, 2026 9:16:36 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 07, 2026 9:16:37 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 9:16:37 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 9:16:37 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B13/runs/t1-2/java_pid72181.hprof ...
+Heap dump file created [2165226581 bytes in 8.258 secs]
+Halting due to Out Of Memory Error...
+--- dumps
+-rw------- 1 jason92 misconfiguration 2165226581 Dec  7 14:20 /mydata/jingsong-oom/B13/runs/t1-2/java_pid72181.hprof
+--- dmesg oom

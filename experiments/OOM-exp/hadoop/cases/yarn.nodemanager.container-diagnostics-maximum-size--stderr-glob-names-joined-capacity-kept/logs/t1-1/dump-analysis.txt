@@ -1,0 +1,24 @@
+dump java_pid61848.hprof size 2164458728 sha256 ed62e0230d08e01b
+--- histogram: 10107 classes, 8959854 objects, 2001457393 bytes in dump
+  [C                                                                             3198598   1778933594
+  java.net.URI                                                                    589127     75408256
+  org.apache.hadoop.fs.RawLocalFileSystem$DeprecatedRawLocalFileStatus            589063     53015670
+  java.lang.String                                                               3197944     38375328
+  org.apache.hadoop.fs.permission.FsPermission                                    589080     18850560
+  [B                                                                                2353      7071985
+  [Ljava.lang.String;                                                               1596      6570832
+  [Lorg.apache.hadoop.fs.FileStatus;                                                   1      6400072
+  org.apache.hadoop.fs.Path                                                       589108      4712864
+  [Ljava.lang.Object;                                                               7839      2281736
+  java.util.concurrent.ConcurrentHashMap$Node                                      36499      1021972
+  java.lang.Class                                                                  10236       941712
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                                     170       778376
+  [Ljava.nio.channels.SelectionKey;                                                   87       665088
+--- OQL ContainerImpl [diagnostics.count (K), diagnostics.value.length (capacity, chars), exitCode]:
+select [x.diagnostics.count, x.diagnostics.value.length, x.exitCode] from org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl x [ 0, 16, -1000 ] [ 125, 125, -1000 ]
+--- OQL char[] >= 1,000,000 characters: length <- referrer classes:
+select map(heap.objects('[C', false, 'it.length >= 1000000'), function(a) { return a.length + ' <- ' + toArray(map(referrers(a), 'classof(it).name')).join(','); }) [ ]
+--- OQL counts: RawLocalFileSystem$DeprecatedRawLocalFileStatus, fs.Path, FileStatus[] >= 1000:
+select count(heap.objects('org.apache.hadoop.fs.RawLocalFileSystem$DeprecatedRawLocalFileStatus', false)) 589063.0
+select count(heap.objects('org.apache.hadoop.fs.Path', false)) 589108.0
+select map(heap.objects('[Lorg.apache.hadoop.fs.FileStatus;', false, 'it.length >= 1000'), 'it.length') [ 800007, ]

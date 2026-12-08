@@ -1,0 +1,96 @@
+victim NM=alive
+nm.exit: 
+--- first OutOfMemoryError in NM log (with 40 lines)
+1579-2026-12-07 23:34:50,906 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 7145ms
+1580-GC pool 'PS MarkSweep' had collection(s): count=2 time=1260ms
+1581-2026-12-07 23:34:50,906 WARN org.apache.hadoop.util.concurrent.ExecutorHelper: Caught exception in thread ContainersLauncher #6  + : 
+1582:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1583-	at java.lang.StringCoding$StringEncoder.encode(StringCoding.java:300)
+1584-	at java.lang.StringCoding.encode(StringCoding.java:344)
+1585-	at java.lang.String.getBytes(String.java:918)
+1586-	at java.io.UnixFileSystem.getBooleanAttributes0(Native Method)
+1587-	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:247)
+1588-	at java.io.File.exists(File.java:830)
+1589-	at org.apache.hadoop.fs.RawLocalFileSystem.deprecatedGetFileStatus(RawLocalFileSystem.java:976)
+1590-	at org.apache.hadoop.fs.RawLocalFileSystem.getFileLinkStatusInternal(RawLocalFileSystem.java:1301)
+1591-	at org.apache.hadoop.fs.RawLocalFileSystem.getFileStatus(RawLocalFileSystem.java:970)
+1592-	at org.apache.hadoop.fs.RawLocalFileSystem.listStatus(RawLocalFileSystem.java:809)
+1593-	at org.apache.hadoop.fs.Globber.listStatus(Globber.java:128)
+1594-	at org.apache.hadoop.fs.Globber.doGlob(Globber.java:291)
+1595-	at org.apache.hadoop.fs.Globber.glob(Globber.java:202)
+1596-	at org.apache.hadoop.fs.FileSystem.globStatus(FileSystem.java:2225)
+1597-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.handleContainerExitWithFailure(ContainerLaunch.java:759)
+1598-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.handleContainerExitCode(ContainerLaunch.java:699)
+1599-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.call(ContainerLaunch.java:425)
+1600-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.call(ContainerLaunch.java:105)
+1601-	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+1602-	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+1603-	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+1604-	at java.lang.Thread.run(Thread.java:750)
+1605-2026-12-07 23:34:51,590 INFO http.requests.nodemanager: 198.22.255.83 - - [07/Dec/2026:23:34:50 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+1606-2026-12-07 23:34:51,590 INFO http.requests.nodemanager: - - - [07/Dec/2026:23:34:50 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+1607-2026-12-07 23:34:51,595 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000002 because memory usage is not available.
+1608-2026-12-07 23:34:51,630 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000003 because memory usage is not available.
+1609-2026-12-07 23:34:51,663 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000004 because memory usage is not available.
+1610-2026-12-07 23:34:51,696 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000005 because memory usage is not available.
+1611-2026-12-07 23:34:51,729 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000006 because memory usage is not available.
+1612-2026-12-07 23:34:51,762 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000007 because memory usage is not available.
+1613-2026-12-07 23:34:51,796 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000008 because memory usage is not available.
+1614-2026-12-07 23:34:52,611 INFO http.requests.nodemanager: 198.22.255.83 - - [07/Dec/2026:23:34:52 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+1615-2026-12-07 23:34:53,628 INFO http.requests.nodemanager: 198.22.255.83 - - [07/Dec/2026:23:34:53 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+1616-2026-12-07 23:34:54,647 INFO http.requests.nodemanager: 198.22.255.83 - - [07/Dec/2026:23:34:54 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+1617-2026-12-07 23:34:54,865 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000002 because memory usage is not available.
+1618-2026-12-07 23:34:54,899 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000003 because memory usage is not available.
+1619-2026-12-07 23:34:54,933 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000004 because memory usage is not available.
+1620-2026-12-07 23:34:54,982 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000005 because memory usage is not available.
+1621-2026-12-07 23:34:55,015 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000006 because memory usage is not available.
+1622-2026-12-07 23:34:55,048 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1796685599331_0001_01_000007 because memory usage is not available.
+--- markers
+333:2026-12-07 23:24:19,964 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+412:2026-12-07 23:26:12,158 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+419:2026-12-07 23:26:15,584 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796685599331_0001_01_000002. retry interval 630000 ms
+420:2026-12-07 23:26:15,586 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000002 transitioned from RUNNING to RELAUNCHING
+491:2026-12-07 23:26:57,155 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796685599331_0001_01_000003. retry interval 630000 ms
+492:2026-12-07 23:26:57,155 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000003 transitioned from RUNNING to RELAUNCHING
+688:2026-12-07 23:28:43,891 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+776:2026-12-07 23:29:28,369 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796685599331_0001_01_000004. retry interval 630000 ms
+777:2026-12-07 23:29:28,369 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000004 transitioned from RUNNING to RELAUNCHING
+886:2026-12-07 23:30:13,775 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+984:2026-12-07 23:30:56,898 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796685599331_0001_01_000005. retry interval 630000 ms
+985:2026-12-07 23:30:56,899 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000005 transitioned from RUNNING to RELAUNCHING
+1114:2026-12-07 23:31:44,041 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1227:2026-12-07 23:32:27,626 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796685599331_0001_01_000006. retry interval 630000 ms
+1228:2026-12-07 23:32:27,627 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000006 transitioned from RUNNING to RELAUNCHING
+1382:2026-12-07 23:33:20,080 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1485:2026-12-07 23:33:48,378 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1581:2026-12-07 23:34:50,906 WARN org.apache.hadoop.util.concurrent.ExecutorHelper: Caught exception in thread ContainersLauncher #6  + : 
+1582:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1647:2026-12-07 23:35:04,266 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Relaunching Container container_1796685599331_0001_01_000008. retry interval 630000 ms
+1648:2026-12-07 23:35:04,266 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000008 transitioned from RUNNING to RELAUNCHING
+1766:2026-12-07 23:35:47,283 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000001 transitioned from RUNNING to KILLING
+1781:2026-12-07 23:35:47,318 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0001_01_000007 transitioned from RUNNING to KILLING
+1790:2026-12-07 23:35:47,320 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.application.ApplicationImpl: Application application_1796685599331_0001 transitioned from RUNNING to FINISHING_CONTAINERS_WAIT
+2083:2026-12-07 23:36:55,606 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0002_01_000002 transitioned from RUNNING to EXITED_WITH_SUCCESS
+2107:2026-12-07 23:36:57,922 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1796685599331_0002_01_000001 transitioned from RUNNING to EXITED_WITH_SUCCESS
+--- OOM count by thread
+--- nm.out (non-ulimit lines)
+Dec 07, 2026 11:20:00 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 07, 2026 11:20:00 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 07, 2026 11:20:00 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 07, 2026 11:20:00 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 07, 2026 11:20:00 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 11:20:01 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 11:20:01 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/B13/runs/t7s-3/java_pid193002.hprof ...
+Heap dump file created [1762495663 bytes in 6.378 secs]
+--- dumps
+-rw------- 1 jason92 misconfiguration 1762495663 Dec  7 16:34 /mydata/jingsong-oom/B13/runs/t7s-3/java_pid193002.hprof
+--- dmesg oom

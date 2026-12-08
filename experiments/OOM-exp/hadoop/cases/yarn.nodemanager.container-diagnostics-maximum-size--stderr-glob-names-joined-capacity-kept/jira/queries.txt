@@ -1,0 +1,14 @@
+q1|text ~ "container-diagnostics-maximum-size"
+q2|text ~ "diagnosticsMaxSize"
+q3|text ~ "stderr.pattern"
+q4|text ~ "Error files" AND project = YARN
+q5|text ~ "handleContainerExitWithFailure"
+q6|project = YARN AND text ~ "diagnostics" AND (text ~ OutOfMemoryError OR text ~ OOM) AND text ~ NodeManager
+q7|project = YARN AND text ~ "StringBuilder" AND text ~ diagnostics
+q8|project = YARN AND text ~ "container log" AND text ~ "number of files" AND (text ~ OOM OR text ~ OutOfMemoryError OR text ~ memory)
+q9|project = YARN AND text ~ "globStatus" AND text ~ NodeManager
+q10|project = YARN AND text ~ "ContainerRetryContext" AND (text ~ memory OR text ~ OOM OR text ~ leak)
+q11|project = YARN AND text ~ "diagnostics" AND (summary ~ "too large" OR summary ~ "huge" OR summary ~ "limit" OR summary ~ "size") 
+q12|project = YARN AND text ~ "stderr" AND (text ~ OutOfMemoryError OR text ~ OOM) AND text ~ NodeManager
+q13|project = YARN AND text ~ "ws/v1/node/containers" AND (text ~ OOM OR text ~ OutOfMemoryError OR text ~ slow OR text ~ "many files")
+q14|project = YARN AND text ~ "getContainerLogFiles"
