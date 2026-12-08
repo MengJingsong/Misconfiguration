@@ -1,0 +1,77 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+795-2026-12-08 05:41:33,466 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:05:31:04 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1377 "-" "curl/7.81.0"
+796-2026-12-08 05:41:33,466 WARN org.apache.hadoop.ipc.Server: IPC Server handler 0 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.96:45358
+797:java.lang.OutOfMemoryError: GC overhead limit exceeded
+798-2026-12-08 05:41:33,466 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:05:30:17 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2369 "-" "curl/7.81.0"
+799-2026-12-08 05:41:33,466 WARN org.eclipse.jetty.server.CustomRequestLog: 
+800-java.lang.OutOfMemoryError: GC overhead limit exceeded
+801-2026-12-08 05:41:33,466 ERROR org.apache.hadoop.jmx.JMXJsonServlet: getting attribute tag.Context of Hadoop:service=NameNode,name=NameNodeActivity threw an exception
+802-javax.management.RuntimeErrorException: java.lang.OutOfMemoryError: GC overhead limit exceeded
+803-	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.rethrow(DefaultMBeanServerInterceptor.java:841)
+804-	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.rethrowMaybeMBeanException(DefaultMBeanServerInterceptor.java:852)
+805-	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.getAttribute(DefaultMBeanServerInterceptor.java:651)
+806-	at com.sun.jmx.mbeanserver.JmxMBeanServer.getAttribute(JmxMBeanServer.java:678)
+807-	at org.apache.hadoop.jmx.JMXJsonServlet.writeAttribute(JMXJsonServlet.java:344)
+808-	at org.apache.hadoop.jmx.JMXJsonServlet.listBeans(JMXJsonServlet.java:322)
+809-	at org.apache.hadoop.jmx.JMXJsonServlet.doGet(JMXJsonServlet.java:216)
+810-	at javax.servlet.http.HttpServlet.service(HttpServlet.java:687)
+811-	at javax.servlet.http.HttpServlet.service(HttpServlet.java:790)
+812-	at org.eclipse.jetty.servlet.ServletHolder.handle(ServletHolder.java:799)
+813-	at org.eclipse.jetty.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1656)
+814-	at org.apache.hadoop.security.authentication.server.AuthenticationFilter.doFilter(AuthenticationFilter.java:652)
+815-	at org.apache.hadoop.security.authentication.server.ProxyUserAuthenticationFilter.doFilter(ProxyUserAuthenticationFilter.java:104)
+816-	at org.apache.hadoop.security.authentication.server.AuthenticationFilter.doFilter(AuthenticationFilter.java:592)
+817-	at org.apache.hadoop.hdfs.web.AuthFilter.doFilter(AuthFilter.java:51)
+818-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+819-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+820-	at org.apache.hadoop.http.lib.StaticUserWebFilter$StaticUserFilter.doFilter(StaticUserWebFilter.java:110)
+821-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+822-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+823-	at org.apache.hadoop.http.HttpServer2$QuotingInputFilter.doFilter(HttpServer2.java:1906)
+824-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+825-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+826-	at org.apache.hadoop.http.NoCacheFilter.doFilter(NoCacheFilter.java:45)
+827-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+828-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+829-	at org.eclipse.jetty.servlet.ServletHandler.doHandle(ServletHandler.java:552)
+830-	at org.eclipse.jetty.server.handler.ScopedHandler.handle(ScopedHandler.java:143)
+831-	at org.eclipse.jetty.security.SecurityHandler.handle(SecurityHandler.java:600)
+832-	at org.eclipse.jetty.server.handler.HandlerWrapper.handle(HandlerWrapper.java:127)
+833-	at org.eclipse.jetty.server.handler.ScopedHandler.nextHandle(ScopedHandler.java:235)
+834-	at org.eclipse.jetty.server.session.SessionHandler.doHandle(SessionHandler.java:1624)
+835-	at org.eclipse.jetty.server.handler.ScopedHandler.nextHandle(ScopedHandler.java:233)
+836-	at org.eclipse.jetty.server.handler.ContextHandler.doHandle(ContextHandler.java:1440)
+837-	at org.eclipse.jetty.server.handler.ScopedHandler.nextScope(ScopedHandler.java:188)
+--- OOM counts: log 6 .out 4
+--- markers
+797:java.lang.OutOfMemoryError: GC overhead limit exceeded
+800:java.lang.OutOfMemoryError: GC overhead limit exceeded
+802:javax.management.RuntimeErrorException: java.lang.OutOfMemoryError: GC overhead limit exceeded
+862:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+896:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1337:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1763:2026-12-08 05:43:41,342 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+1765:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.96
+--- Large response size count 33; first 2:
+2026-12-08 05:23:18,991 WARN org.apache.hadoop.ipc.Server: Large response size 296025940 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.96:40116
+2026-12-08 05:23:24,064 WARN org.apache.hadoop.ipc.Server: Large response size 296025940 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBatchedListing from 198.22.255.96:57580
+--- OOM call lines (first 12)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/U31/runs/tb/java_pid2450563.hprof ...
+Heap dump file created [34620602789 bytes in 220.633 secs]
+#
+# java.lang.OutOfMemoryError: GC overhead limit exceeded
+# -XX:OnOutOfMemoryError="/mydata/jingsong-oom/U31/harness/onoom.sh"
+#   Executing /bin/sh -c "/mydata/jingsong-oom/U31/harness/onoom.sh"...
+Exception in thread "org.apache.hadoop.hdfs.server.namenode.FSNamesystem$NameNodeResourceMonitor@21fff664" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN log size
+315700	/mydata/jingsong-oom/U31/runs/tb/logs/hadoop-jason92-namenode-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 34620602789 Dec  7 22:38 /mydata/jingsong-oom/U31/runs/tb/java_pid2450563.hprof
+--- oom-first (A2)
+epoch_ms 1796708293170 jvm 2450563
+thrower_tid 2450589 nid 0x25649d wchan do_wait
+thread 0x25649d: "VM Thread" os_prio=0 tid=0x00007f57780b4800 nid=0x25649d runnable 
+--- dmesg oom

@@ -1,0 +1,19 @@
+== histograms (trees = (LBP - base LBP) / 10,001)
+  base         LBP          0 trees     0.00 live      43.6 MiB RpcCall 2 Connection 2
+  c100         LBP    1000101 trees   100.00 live     772.3 MiB RpcCall 202 Connection 102
+  endpoint     LBP    2100211 trees   210.00 live    1580.6 MiB RpcCall 427 Connection 213
+  afterclose   LBP    2100211 trees   210.00 live    1573.5 MiB RpcCall 422 Connection 212
+  afterkick    LBP    2100211 trees   210.00 live    1573.5 MiB RpcCall 423 Connection 213
+OOM heap dump: 2313208781 bytes in 15.184 s
+first OOM epoch ms (onoom.sh): 1796704420279 -> minus the dump time: 1796704405095
+== kick.jsonl: 1 connections answered (all calls read), 0 errors, first open 1796704829342; response lengths {1828: 1, 2960215: 1}; statuses {'ERROR': 1, 'SUCCESS': 1}; ok-all 0
+   first byte ms p50 10767 p99 10767 max 10767; open->end ms p50 12776 max 12776; last end 1796704842118 (13 s after first open)
+== main.jsonl: 211 connections answered (all calls read), 0 errors, first open 1796704116410; response lengths {2960215: 421, 1858: 1}; statuses {'SUCCESS': 421, 'ERROR': 1}; ok-all 210
+   first byte ms p50 80 p99 4368 max 44041; open->end ms p50 2090 max 47674; last end 1796704443933 (328 s after first open)
+   k (both responses SUCCESS and read before the first OOM) = 209 (all answered before: 209); opened before the OOM 211 -> in flight 2; answered after the OOM 2 (OOM error responses 1); errors 0; OOM 289 s after first open
+== sampler: 667 samples; max NumOpenConnections 213 at 1796704440778; max RSS 2.3 GiB; SentBytes last 1.249e+09; NumDroppedConnections max 0; GetBlockLocations last 424
+   at the first OOM: NumOpenConnections 211 SentBytes 1.2333e+09 GetBlockLocations 418 RSS 2.3 GiB
+== probe
+   probe before attacker          30/  30 OK (100 %), latency p50 9 ms p99 330 ms
+   probe attacker -> first OOM   277/ 277 OK (100 %), latency p50 7 ms p99 1335 ms
+   probe first OOM -> end        420/ 420 OK (100 %), latency p50 5 ms p99 2572 ms

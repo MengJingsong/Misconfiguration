@@ -1,0 +1,75 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+7996-2026-12-08 02:01:17,632 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:01:59:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1441 "-" "curl/7.81.0"
+7997-2026-12-08 02:02:03,545 WARN org.apache.hadoop.ipc.Server: IPC Server handler 1 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.96:52630
+7998:java.lang.OutOfMemoryError: GC overhead limit exceeded
+7999-	at java.util.Arrays$ArrayList.toArray(Arrays.java:3823)
+8000-	at java.util.LinkedList.addAll(LinkedList.java:408)
+8001-	at java.util.LinkedList.addAll(LinkedList.java:387)
+8002-	at org.apache.hadoop.util.Lists.addAll(Lists.java:252)
+8003-	at org.apache.hadoop.util.Lists.newLinkedList(Lists.java:188)
+8004-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convertLocatedBlock(PBHelperClient.java:1018)
+8005-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convertLocatedBlocks2(PBHelperClient.java:1008)
+8006-	at org.apache.hadoop.hdfs.protocolPB.PBHelperClient.convert(PBHelperClient.java:2287)
+8007-	at org.apache.hadoop.hdfs.protocolPB.ClientNamenodeProtocolServerSideTranslatorPB.getBlockLocations(ClientNamenodeProtocolServerSideTranslatorPB.java:473)
+8008-	at org.apache.hadoop.hdfs.protocol.proto.ClientNamenodeProtocolProtos$ClientNamenodeProtocol$2.callBlockingMethod(ClientNamenodeProtocolProtos.java)
+8009-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+8010-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+8011-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+8012-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+8013-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+8014-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+8015-	at java.security.AccessController.doPrivileged(Native Method)
+8016-	at javax.security.auth.Subject.doAs(Subject.java:422)
+8017-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+8018-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+8019-2026-12-08 02:01:17,632 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:01:59:40 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8020-2026-12-08 02:01:17,632 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:01:59:40 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8021-2026-12-08 02:01:17,632 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:01:59:30 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1441 "-" "curl/7.81.0"
+8022-2026-12-08 02:05:00,072 INFO http.requests.namenode: - - - [08/Dec/2026:02:02:45 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1394 "-" "curl/7.81.0"
+8023-2026-12-08 02:05:27,855 INFO http.requests.namenode: - - - [08/Dec/2026:02:04:16 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8024-2026-12-08 02:05:00,072 WARN org.apache.hadoop.security.Groups: Potential performance problem: getGroups(user=jason92) took 43238 milliseconds.
+8025-2026-12-08 02:05:27,855 INFO http.requests.namenode: - - - [08/Dec/2026:02:03:09 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8026-2026-12-08 02:05:00,071 INFO http.requests.namenode: - - - [08/Dec/2026:02:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8027-2026-12-08 02:05:00,067 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:05:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1394 "-" "curl/7.81.0"
+8028-2026-12-08 02:05:00,063 INFO http.requests.namenode: - - - [08/Dec/2026:02:02:03 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1441 "-" "curl/7.81.0"
+8029-2026-12-08 02:04:38,800 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1394 "-" "curl/7.81.0"
+8030-2026-12-08 02:04:38,800 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 0 "-" "curl/7.81.0"
+8031-2026-12-08 02:05:27,855 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1394 "-" "curl/7.81.0"
+8032-2026-12-08 02:05:27,855 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:04:16 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8033-2026-12-08 02:05:27,855 INFO http.requests.namenode: - - - [08/Dec/2026:02:05:27 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1394 "-" "curl/7.81.0"
+8034-2026-12-08 02:05:27,855 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:05:00 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1394 "-" "curl/7.81.0"
+8035-2026-12-08 02:05:27,855 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:05:27 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1394 "-" "curl/7.81.0"
+8036-2026-12-08 02:04:38,800 INFO http.requests.namenode: 198.22.255.96 - - [08/Dec/2026:02:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8037-2026-12-08 02:04:38,800 INFO http.requests.namenode: - - - [08/Dec/2026:02:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+8038-2026-12-08 02:04:38,800 INFO http.requests.namenode: - - - [08/Dec/2026:02:04:38 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2355 "-" "curl/7.81.0"
+--- OOM counts: log 5 .out 3
+--- markers
+7998:java.lang.OutOfMemoryError: GC overhead limit exceeded
+8082:java.lang.OutOfMemoryError: GC overhead limit exceeded
+8126:java.lang.OutOfMemoryError: GC overhead limit exceeded
+8328:java.lang.OutOfMemoryError: GC overhead limit exceeded
+8513:java.lang.OutOfMemoryError: GC overhead limit exceeded
+9082:2026-12-08 02:08:50,406 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+9084:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.96
+--- Large response size count 6426; first 2:
+2026-12-08 01:39:12,998 WARN org.apache.hadoop.ipc.Server: Large response size 2960215 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.96:58034
+2026-12-08 01:39:13,000 WARN org.apache.hadoop.ipc.Server: Large response size 2960215 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.96:58022
+--- OOM call lines (first 12)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/U31/runs/tdef-3/java_pid1888886.hprof ...
+Heap dump file created [34591829587 bytes in 232.632 secs]
+#
+# java.lang.OutOfMemoryError: GC overhead limit exceeded
+# -XX:OnOutOfMemoryError="/mydata/jingsong-oom/U31/harness/onoom.sh"
+#   Executing /bin/sh -c "/mydata/jingsong-oom/U31/harness/onoom.sh"...
+--- NN log size
+1742664	/mydata/jingsong-oom/U31/runs/tdef-3/logs/hadoop-jason92-namenode-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 34591829587 Dec  7 18:57 /mydata/jingsong-oom/U31/runs/tdef-3/java_pid1888886.hprof
+--- oom-first (A2)
+epoch_ms 1796695118227 jvm 1888886
+thrower_tid 1888912 nid 0x1cd290 wchan do_wait
+thread 0x1cd290: "VM Thread" os_prio=0 tid=0x00007ff5e40b5000 nid=0x1cd290 runnable 
+--- dmesg oom

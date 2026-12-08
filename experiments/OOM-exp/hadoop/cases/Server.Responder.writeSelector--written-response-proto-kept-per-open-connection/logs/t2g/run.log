@@ -1,0 +1,24 @@
+1796704024.752 21:27:04 RUN=t2g ARM=T-2G HEAP=2g RUNMODE=normal DIST=base MODE=slow CONNS=600 PAR=2 PAUSEAT=100 CLOSEAFTER=0 CALLS=2 METHOD=gbl M=100 TPATH=/user/attacker/c/legal NOFILE=65536 DUMP=1 DEBUGIPC=0 EAUTO=0 EXT=0 WAITCAP=600 HOLD=300 RECOV=120 KICK=1
+1796704064.039 21:27:44 victim pid 2323810; safe mode: Safe mode is OFF after 40 s
+1796704069.147 21:27:49 start check:  "MissingBlocks" : 0, "BlocksTotal" : 20000, "FilesTotal" : 9, "CorruptBlocks" : 0, 
+1796704069.629 21:27:49 NN MaxHeapSize=2147483648 Max open files 65536 65536 files 
+1796704085.837 21:28:05 sampler 2326226 jstat 2326227 probe 2326284; baseline 30 s
+1796704116.231 21:28:36 H base (1 s): Connection=2 RpcCall=2 SelKey=3 GBatchResp=2 liveMB=43.6 
+1796704116.240 21:28:36 attacker start
+1796704238.392 21:30:38 H c100 (1 s): LBP=1000101 RpcCall=202 Connection=102 SelKey=203 GBLResp=101 GBatchResp=2 liveMB=772.3 
+1796704405.949 21:33:25 endpoint seen after 289 s (oom-first ; attacker oom file no; NN alive)
+1796704405.956 21:33:25 attacker at endpoint: 209 answered, 0 errors
+1796704425.391 21:33:45 H endpoint (5 s): LBP=2100211 RpcCall=427 Connection=213 SelKey=427 GBLResp=210 GBatchResp=2 liveMB=1580.6 
+1796704705.198 21:38:25 hold 300 s done
+1796704705.349 21:38:25 live handlers at attack end: 10; Responder 1 Reader 1 Listener 1
+1796704705.560 21:38:25 attacker closed: {"t":1796704705505,"ev":"closed","sockets":211} {"t":1796704705506,"ev":"end","tickets":211,"done":211,"answered":211,"errors":0,"kept":211,"open_sockets":211,"oom_responses":1,"ka_calls":0,"ka_errors":0} 
+1796704825.742 21:40:25 recovery window end (probe 119/119 OK in the window)
+1796704829.173 21:40:29 H afterclose (4 s): LBP=2100211 RpcCall=422 Connection=212 SelKey=213 GBLResp=211 GBatchResp=2 liveMB=1573.5 
+1796704842.215 21:40:42 kick: {"t":1796704842118,"ev":"conn","i":0,"lport":44322,"open":1796704829342,"fb":1796704840109,"end":1796704842118,"ok":false,"a":1,"r":[{"len":1828,"st":"ERROR","cid":1,"exc":"java.lang.OutOfMemoryError","msg":"GC overhead limit exceeded 	at org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeIDPr
+1796704874.817 21:41:14 H afterkick (2 s): LBP=2100211 RpcCall=423 Connection=213 SelKey=214 GBLResp=211 GBatchResp=2 liveMB=1573.5 
+1796704875.171 21:41:15 live handlers at end: 10; Responder 1
+1796704875.339 21:41:15 end check:  "MissingBlocks" : 0, "BlocksTotal" : 20000, "FilesTotal" : 9, "CorruptBlocks" : 0, 
+1796704875.348 21:41:15 victim alive; probe 698/698 OK since attacker start
+1796704880.802 21:41:20 hprof-oome java_pid2323810.hprof in 0 s: OOME thread (trace 20, thread serial 19), 20 frames:    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)    at java.util.AbstractList.iterator(AbstractList.java:288) 
+1796705271.761 21:47:51 hprof-paths on the OOM dump (391 s, exit 0): SUMMARY dump java_pid2323810.hprof: 38547091 objects, 7636 classes, 3410 roots; targets 12, reachable 12, reachable ONLY through SelectionKey.attachment 7; LocatedBlockProto live 2108487 (210.83 x 10001); RpcCall 427 | RPCCALLS (all 427): rv set 209; attached to a SelectionKey 209; attached with rv set 209; attached, rv set, rpcResponse null, queue 0, rpcCount 0, channel open 209
+1796705282.669 21:48:02 done; leftover: 0

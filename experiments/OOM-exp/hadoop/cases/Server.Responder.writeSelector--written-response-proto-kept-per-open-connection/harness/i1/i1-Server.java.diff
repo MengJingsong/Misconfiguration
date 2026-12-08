@@ -1,0 +1,11 @@
+--- /mydata/jingsong-s4/hadoop-base/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java	2026-12-06 20:11:14.032322304 -0700
++++ /mydata/jingsong-oom/U31/build-i1/src/org/apache/hadoop/ipc/Server.java	2026-12-07 17:18:49.892335252 -0700
+@@ -1874,6 +1874,8 @@
+           if (!call.rpcResponse.hasRemaining()) {
+             //Clear out the response buffer so it can be collected
+             call.rpcResponse = null;
++            // DIAG-I1 (OOM-exp U31): drop the response object too once its last byte is written
++            call.rv = null;
+             call.connection.decRpcCount();
+             if (numElements == 1) {    // last call fully processes.
+               done = true;             // no more data for this channel.

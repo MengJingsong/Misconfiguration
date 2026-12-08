@@ -1,0 +1,30 @@
+victim=alive
+--- first OOM in log (with 40 lines)
+8148-2026-12-08 00:59:51,815 INFO http.requests.namenode: - - - [08/Dec/2026:00:53:01 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=NameNodeActivity HTTP/1.1" 200 2358 "-" "curl/7.81.0"
+8149-2026-12-08 00:59:51,815 WARN org.apache.hadoop.ipc.Server: IPC Server handler 5 on default port 8020, call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.96:46924
+8150:java.lang.OutOfMemoryError: GC overhead limit exceeded
+8151-2026-12-08 01:00:48,943 INFO http.requests.namenode: - - - [08/Dec/2026:00:59:51 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1408 "-" "curl/7.81.0"
+--- OOM counts: log 1 .out 3
+--- markers
+8150:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- Large response size count 6419; first 2:
+2026-12-08 00:31:24,336 WARN org.apache.hadoop.ipc.Server: Large response size 2960215 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.96:57878
+2026-12-08 00:31:24,338 WARN org.apache.hadoop.ipc.Server: Large response size 2960215 for call Call#0 Retry#-1 org.apache.hadoop.hdfs.protocol.ClientProtocol.getBlockLocations from 198.22.255.96:57606
+--- OOM call lines (first 12)
+--- .out
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/U31/runs/tdef-1/java_pid1782221.hprof ...
+Heap dump file created [34586787464 bytes in 221.347 secs]
+#
+# java.lang.OutOfMemoryError: GC overhead limit exceeded
+# -XX:OnOutOfMemoryError="/mydata/jingsong-oom/U31/harness/onoom.sh"
+#   Executing /bin/sh -c "/mydata/jingsong-oom/U31/harness/onoom.sh"...
+--- NN log size
+1598199	/mydata/jingsong-oom/U31/runs/tdef-1/logs/hadoop-jason92-namenode-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 34586787464 Dec  7 17:49 /mydata/jingsong-oom/U31/runs/tdef-1/java_pid1782221.hprof
+--- oom-first (A2)
+epoch_ms 1796690994614 jvm 1782221
+thrower_tid 1782247 nid 0x1b31e7 wchan do_wait
+thread 0x1b31e7: "VM Thread" os_prio=0 tid=0x00007f91d80b4000 nid=0x1b31e7 runnable 
+--- dmesg oom

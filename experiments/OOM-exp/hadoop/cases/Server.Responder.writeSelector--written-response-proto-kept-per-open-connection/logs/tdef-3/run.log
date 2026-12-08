@@ -1,0 +1,24 @@
+1796693860.325 18:37:40 RUN=tdef-3 ARM=T-def HEAP=def RUNMODE=normal DIST=base MODE=slow CONNS=3950 PAR=32 PAUSEAT=1000,2000 CLOSEAFTER=0 CALLS=2 METHOD=gbl M=100 TPATH=/user/attacker/c/legal NOFILE=65536 DUMP=1 DEBUGIPC=0 EAUTO=1 EXT=0 WAITCAP=300 HOLD=300 RECOV=120 KICK=1
+1796693899.522 18:38:19 victim pid 1888886; safe mode: Safe mode is OFF after 39 s
+1796693904.630 18:38:24 start check:  "MissingBlocks" : 0, "BlocksTotal" : 20000, "FilesTotal" : 9, "CorruptBlocks" : 0, 
+1796693905.120 18:38:25 NN MaxHeapSize=32210157568 Max open files 65536 65536 files 
+1796693921.358 18:38:41 sampler 1891108 jstat 1891109 probe 1891180; baseline 30 s
+1796693951.918 18:39:11 H base (0 s): Connection=2 RpcCall=2 SelKey=3 GBatchResp=2 liveMB=450.6 
+1796693951.928 18:39:11 attacker start
+1796694045.537 18:40:45 H c1000 (5 s): LBP=10001001 RpcCall=2002 Connection=1002 SelKey=2003 GBLResp=1001 GBatchResp=2 liveMB=7730.6 
+1796694177.933 18:42:57 H c2000 (8 s): LBP=20002001 RpcCall=4002 Connection=2002 SelKey=4003 GBLResp=2001 GBatchResp=2 liveMB=15020.6 
+1796694830.092 18:53:50 endpoint seen after 879 s (oom-first ; attacker oom file no; NN alive)
+1796694830.099 18:53:50 attacker at endpoint: 3209 answered, 0 errors
+1796695153.712 18:59:13 H endpoint (263 s): LBP=32098332 RpcCall=6522 Connection=3248 SelKey=6472 GBLResp=3207 GBatchResp=2 liveMB=23880.4 
+1796695153.718 18:59:13 hold 300 s done
+1796695170.714 18:59:30 live handlers at attack end: 10; Responder 1 Reader 1 Listener 1
+1796695171.125 18:59:31 attacker closed: {"t":1796695170888,"ev":"closed","sockets":3241} {"t":1796695170895,"ev":"end","tickets":3241,"done":3241,"answered":3209,"errors":32,"kept":3209,"open_sockets":3209,"oom_responses":0,"ka_calls":0,"ka_errors":0} 
+1796695291.272 19:01:31 recovery window end (probe 0/1 OK in the window)
+1796695365.623 19:02:45 H afterclose (74 s): LBP=32095479 RpcCall=6525 Connection=3251 SelKey=6529 GBLResp=3207 GBatchResp=2 liveMB=23875.9 
+1796695670.491 19:07:50 kick: 
+1796695724.058 19:08:44 H afterkick (24 s): LBP=32078744 RpcCall=6530 Connection=3259 SelKey=6859 GBLResp=3206 GBatchResp=2 liveMB=23851.8 
+1796695729.116 19:08:49 live handlers at end: 10; Responder 1
+1796695729.291 19:08:49 end check:  "MissingBlocks" : 20000, "BlocksTotal" : 20000, "FilesTotal" : 9, "CorruptBlocks" : 0, 
+1796695729.298 19:08:49 victim alive; probe 289/297 OK since attacker start
+1796695736.760 19:08:56 hprof-oome java_pid1888886.hprof in 0 s: OOME thread (trace 58, thread serial 57), 19 frames:    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)    at org.apache.hadoop.hdfs.protocol.proto.HdfsProtos$DatanodeInfoProto$Builder.buildPartial(HdfsProtos.java:8765) 
+1796695886.073 19:11:26 done; leftover: 0
