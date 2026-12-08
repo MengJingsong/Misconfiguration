@@ -6,6 +6,8 @@
 >
 > **Outcome class:** **undetermined** — the stage-3 estimate is `undetermined`, so no TP/FP/TN/FN class (strong or weak) compares it with an effect ([definition](../../../stage4-runtime-verification/README.md#outcome-class); A8). Independently of the estimate, the cluster tier did not settle (Not confirmed). See §8 for the owner call.
 >
+> **Reclassified 2026-12-07 (undetermined-estimate rule, Jingsong):** weak false negative. An `undetermined` stage-3 estimate counts as `negative` once stage 4 settles the effect (stage 4 is the truth; stage 3 did not flag the case). Unit tier Confirmed (caps only on some paths); cluster tier Not confirmed, so the class is weak (unit tier alone). If the owner accepts ruling (1) (steady-state paced peaks), the cluster agrees and the class becomes false negative. The verdicts and Effect fields above are unchanged.
+>
 > **Agent:** autonomous. "§9a" below means B2f/B2g (unit) and B3f/B3g (cluster), as amended by A3/A4 and A7/A8; "§9b–§9e" means B2a–B2e / B3a–B3e; the feedback field is section D.
 
 Written outside the repository by a stage-4 worker for Jingsong (2026-12-03). Paths below are relative to

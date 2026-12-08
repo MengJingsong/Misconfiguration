@@ -253,7 +253,8 @@ retained heartbeat, a third state-store write) — tell stage-4 agents to count 
   band because the reducer fetched 11–13 waiting outputs in one burst; afterwards the paced peaks were exactly the trigger
   batches) → **undetermined**. Runbook fix A9: `running.map.limit` plus default unconditional reducer preemption kills the
   reducer every 300 s. **Your calls:** (1) take the steady-state paced peaks as the paced reading; (2) which class an
-  `undetermined` estimate takes once settled. Stage 5: 1 + 3 → `OC-220`–`OC-223` (shuffle buffers up to 0.875 of the
+  `undetermined` estimate takes once settled (ruled 2026-12-07: counted as negative → **weak false negative**; false
+  negative if (1) is accepted). Stage 5: 1 + 3 → `OC-220`–`OC-223` (shuffle buffers up to 0.875 of the
   reduce heap at defaults; leftover in-memory outputs kept through `reduce()`; opt-in mem-to-mem merger).
   **Order 56** `mapreduce.jobhistory.joblist.cache.size` (`pc82`): unit and cluster Confirmed — caps only on some paths
   (cache size = the cap exactly, oldest evicted; entries whose move to `done` is pending or failed stay past the cap —

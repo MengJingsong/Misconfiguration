@@ -149,6 +149,13 @@ weak class (unit tier alone); the unit tier does not settle → **undetermined**
 mapping (for example "U Confirmed · C Partial" read as TP) were reclassified on 2026-12-07, with a dated note under their
 `Outcome class:` line.
 
+**An `undetermined` estimate counts as `negative` (user decision 2026-12-07).** Stage 4 is the truth: a case whose effect is
+`caps` is a positive whatever stage 3 said, and stage 3's job is to flag it. An `undetermined` estimate flags nothing, so
+once the tiers settle the effect it is classed as a `negative` estimate: `caps` → **false negative** (weak false negative
+when only the unit tier settles), `does not cap` → **true negative** (weak true negative). If the unit tier does not settle,
+the case stays **undetermined**. The estimate itself is left as filed (`undetermined`), and the index cell says
+`(undetermined estimate counted as negative, …)`, so reports can give how many FN and TN came from an undetermined estimate.
+
 The results file records it on the line after Status (`Outcome class:`) and §8 gives the one-line reason; the stage-3 index carries it in the Outcome class column.
 
 **Output, in results §1:** the ratings, a list of recommendations, what was done

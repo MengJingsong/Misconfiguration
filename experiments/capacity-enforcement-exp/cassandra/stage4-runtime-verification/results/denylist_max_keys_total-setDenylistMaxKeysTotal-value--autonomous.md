@@ -6,6 +6,8 @@
 >
 > **Outcome class:** undetermined — the stage-3 estimate (`undetermined`) against the effect found in §8 ([definition](../../../stage4-runtime-verification/README.md#outcome-class)); filed 2026-11-03 when the advisor's results were merged, from the final tier verdicts in §8.
 >
+> **Reclassified 2026-12-07 (undetermined-estimate rule, Jingsong):** false negative. An `undetermined` stage-3 estimate counts as `negative` once stage 4 settles the effect (stage 4 is the truth; stage 3 did not flag the case). Both tiers Confirmed, effect caps only on some paths (bypass). The verdicts and Effect fields above are unchanged.
+>
 > **Provenance:** advisor-run (the advisor's machine, [`environment-advisor.md`](../environment-advisor.md)); merged into this repository on 2026-11-03. The raw run folders cited as evidence (`run1/`, `run2/`: logs, samples, leak dumps) are held by the advisor and are not part of this repository; the harness is under [`harness/denylist_max_keys_total-setDenylistMaxKeysTotal-value--autonomous/`](../harness/denylist_max_keys_total-setDenylistMaxKeysTotal-value--autonomous/).
 >
 > **Agent:** autonomous. "§9a" below means each tier's predictions and conclusions table: B2f and B2g (unit), B3f and B3g
