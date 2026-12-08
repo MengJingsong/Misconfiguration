@@ -1,0 +1,33 @@
+CHECK C-V1 PASS RS HeapMemoryUsage.max=2147483648 (expect 2147483648, G1 -Xmx2g)
+INFO H=2147483648 M={0.4: 858993472, 0.3: 644245120, 0.2: 429496736, 0.1: 214748368} minS={0.4: 816043776, 0.3: 612032832, 0.2: 408021888, 0.1: 204010944} acc={0.4: 850403520, 0.3: 637802688, 0.2: 425201760, 0.1: 212600880}
+CHECK C-V2 PASS Allocating BlockCache size=['819.20 MB'] (expect 819.20 MB), tuneOn=true True, size+free=858993472 (M0.4=858993472)
+CHECK C-V3 PASS fill: max sample during fill 844800704 >= minS(0.4)=816043776; blocks evicted by P0.4 (JMX) 11659
+CHECK C-NC PASS NC window: resize lines=0, positive eviction starts=0, no-change tunes=3; P0.4 size=816023192 in [815973776, 817092352], size+free=858993472
+CHECK C-NC-heap REC P0.4 heap used after GC B0=1072658432, live LruCachedBlock=12175, blockCacheCount=12175
+CHECK C-S0.3-resize PASS resize to 644245120 (expect 644245120 = (long)(H*0.3f))
+CHECK C-S0.3-timing PASS eviction start 1 ms after the resize line; 3780.0 ms after the previous eviction-start line (not aligned); Attempting to free 203989975 of total=816022815 (total-minS=203989982)
+CHECK C-S0.3-plateau PASS JMX size=611978720 <= minS+OV=613081408 (minS=612032832); size+free=644245120 (M=644245120); completed total=611980410.88
+CHECK C-S0.3-heap PASS heap after GC 869021696; drop B0-Bt=203636736 vs predicted 0.95*(M0.4-M)=204010934 ratio 0.998 (band 0.85-1.15)
+CHECK C-S0.3-live PASS live LruCachedBlock=9127 (P0.4 12175), JMX count=9127; (Lt/L0)/(minS_t/minS_0.4)=1.000 (band 0.95-1.05)
+CHECK C-S0.3-periodic REC periodic "BlockCache evicted (MB)" lines in the step window: [194, 0]
+CHECK C-S0.2-resize PASS resize to 429496736 (expect 429496736 = (long)(H*0.2f))
+CHECK C-S0.2-timing PASS eviction start 0 ms after the resize line; 4992.0 ms after the previous eviction-start line (not aligned); Attempting to free 203958518 of total=611980411 (total-minS=203958522)
+CHECK C-S0.2-plateau PASS JMX size=407970472 <= minS+OV=409070464 (minS=408021888); size+free=429496736 (M=429496736); completed total=407969464.32
+CHECK C-S0.2-heap PASS heap after GC 668826624; drop B0-Bt=403831808 vs predicted 0.95*(M0.4-M)=408021899 ratio 0.990 (band 0.85-1.15)
+CHECK C-S0.2-live PASS live LruCachedBlock=6082 (P0.4 12175), JMX count=6082; (Lt/L0)/(minS_t/minS_0.4)=0.999 (band 0.95-1.05)
+CHECK C-S0.2-periodic REC periodic "BlockCache evicted (MB)" lines in the step window: [194, 0]
+CHECK C-S0.1-resize PASS resize to 214748368 (expect 214748368 = (long)(H*0.1f))
+CHECK C-S0.1-timing PASS eviction start 0 ms after the resize line; 4900.0 ms after the previous eviction-start line (not aligned); Attempting to free 203958518 of total=407969464 (total-minS=203958520)
+CHECK C-S0.1-plateau PASS JMX size=204003528 <= minS+OV=205059520 (minS=204010944); size+free=214748368 (M=214748368); completed total=204000460.8
+CHECK C-S0.1-heap PASS heap after GC 461917184; drop B0-Bt=610741248 vs predicted 0.95*(M0.4-M)=612032849 ratio 0.998 (band 0.85-1.15)
+CHECK C-S0.1-live PASS live LruCachedBlock=3036 (P0.4 12175), JMX count=3036; (Lt/L0)/(minS_t/minS_0.4)=0.997 (band 0.95-1.05)
+CHECK C-S0.1-periodic REC periodic "BlockCache evicted (MB)" lines in the step window: [194, 0]
+CHECK C-timing-count PASS unambiguous steps 3, of which <= 1 s: 3
+CHECK C-P-hard PASS scan at 0.1: max(samples 89, eviction-start totals 187) = 212724613.12 <= 1.2*acc=255121056; positive evictions 185; refusals 0
+CHECK C-P-acc REC max eviction-start total 212724613.12 vs acc(0.1)+16 blocks 213720880; max sample 209773424
+CHECK C-P-plateau PASS after scan + 25 s: size=204003528 <= minS+OV=205059520; size+free=214748368
+CHECK C-G PASS growth: resize [858993472] (expect 858993472); positive evictions 0; size 204003528 vs before 204003528; size+free=858993472
+CHECK C-PC PASS PC: Allocating ['204.80 MB'] (expect 204.80 MB); resize lines 0; plateau 203943976 <= 205059520; |PC - step-0.1 after scan 204003528| = 59552 <= 1118576; size+free=214748368
+CHECK C-PC-heap REC PC heap after GC 237310976 (main B0 - 0.95*(M0.4-M0.1) = 460625583); live LruCachedBlock 3047
+CHECK C-alarm REC heap occupancy alarm lines in main run: 0
+ROW B3g "Each step: resize line, eviction start within 1 s, plateau <= 0.95 M' + ov" + "Heap-after-GC and live LruCachedBlock fall" + controls -> VERDICT cluster: Confirmed — caps

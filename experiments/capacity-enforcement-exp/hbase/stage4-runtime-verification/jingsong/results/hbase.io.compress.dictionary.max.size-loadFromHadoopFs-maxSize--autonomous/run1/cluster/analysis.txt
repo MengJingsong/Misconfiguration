@@ -1,0 +1,57 @@
+RUN W (accept, M=134217728): a={'Loaded_size_67108864': 1, 'Loaded_size_112640': 0, 'too_large_limit_134217728': 0, 'too_large_limit_67108864': 0, 'too_large_limit_67108863': 0, 'too_large_limit_10485760': 0, 'ABORTING': 0, 'DroppedSnapshot': 0} | e=LOAD_EXIT 0 ROWS 5000 row(s) 2 2 | b=[(67108864, 'org.apache.hbase.thirdparty.com.google.common.cache.LocalCache$StrongValueReference')] | [B=76249192 | RS_ALIVE yes pid=3330153 RS_ALIVE_AFTER yes 
+PASS W RS alive: RS_ALIVE yes pid=3330153 RS_ALIVE_AFTER yes 
+PASS W heap dump read: jhat OQL output present
+PASS W (a) Loaded size 67108864: count 1
+PASS W (a) no refusal: too_large_limit_134217728 = 0
+PASS W (e) count 5000: rows 5000 exit 0
+PASS W (b) one cache-held byte[67108864]: held [(67108864, 'org.apache.hbase.thirdparty.com.google.common.cache.LocalCache$StrongValueReference')]
+RUN K1 (accept, M=134217728): a={'Loaded_size_67108864': 1, 'Loaded_size_112640': 0, 'too_large_limit_134217728': 0, 'too_large_limit_67108864': 0, 'too_large_limit_67108863': 0, 'too_large_limit_10485760': 0, 'ABORTING': 0, 'DroppedSnapshot': 0} | e=COUNT_EXIT 0 ROWS 5000 row(s) | b=[(67108864, 'org.apache.hbase.thirdparty.com.google.common.cache.LocalCache$StrongValueReference')] | [B=70001032 | RS_ALIVE yes pid=3332356 RS_ALIVE_AFTER yes 
+PASS K1 RS alive: RS_ALIVE yes pid=3332356 RS_ALIVE_AFTER yes 
+PASS K1 heap dump read: jhat OQL output present
+PASS K1 (a) Loaded size 67108864: count 1
+PASS K1 (a) no refusal: too_large_limit_134217728 = 0
+PASS K1 (e) count 5000: rows 5000 exit 0
+PASS K1 (b) one cache-held byte[67108864]: held [(67108864, 'org.apache.hbase.thirdparty.com.google.common.cache.LocalCache$StrongValueReference')]
+RUN K2 (accept, M=67108864): a={'Loaded_size_67108864': 1, 'Loaded_size_112640': 0, 'too_large_limit_134217728': 0, 'too_large_limit_67108864': 0, 'too_large_limit_67108863': 0, 'too_large_limit_10485760': 0, 'ABORTING': 0, 'DroppedSnapshot': 0} | e=COUNT_EXIT 0 ROWS 5000 row(s) | b=[(67108864, 'org.apache.hbase.thirdparty.com.google.common.cache.LocalCache$StrongValueReference')] | [B=69985096 | RS_ALIVE yes pid=3334401 RS_ALIVE_AFTER yes 
+PASS K2 RS alive: RS_ALIVE yes pid=3334401 RS_ALIVE_AFTER yes 
+PASS K2 heap dump read: jhat OQL output present
+PASS K2 (a) Loaded size 67108864: count 1
+PASS K2 (a) no refusal: too_large_limit_67108864 = 0
+PASS K2 (e) count 5000: rows 5000 exit 0
+PASS K2 (b) one cache-held byte[67108864]: held [(67108864, 'org.apache.hbase.thirdparty.com.google.common.cache.LocalCache$StrongValueReference')]
+RUN K3 (refuse, M=67108863): a={'Loaded_size_67108864': 0, 'Loaded_size_112640': 0, 'too_large_limit_134217728': 0, 'too_large_limit_67108864': 0, 'too_large_limit_67108863': 40, 'too_large_limit_10485760': 0, 'ABORTING': 0, 'DroppedSnapshot': 0} | e=COUNT_EXIT 1 ROWS | b=[] | [B=2943656 | RS_ALIVE yes pid=3336417 RS_ALIVE_AFTER yes 
+PASS K3 RS alive: RS_ALIVE yes pid=3336417 RS_ALIVE_AFTER yes 
+PASS K3 heap dump read: jhat OQL output present
+PASS K3 (a) "is too large, limit=67108863": too_large_limit_67108863 = 40
+PASS K3 (a) no Loaded 67108864: count 0
+PASS K3 (e) count fails: rows None exit 1
+PASS K3 (b) no cache-held dictionary: held []
+RUN K4 (refuse, M=10485760): a={'Loaded_size_67108864': 0, 'Loaded_size_112640': 0, 'too_large_limit_134217728': 0, 'too_large_limit_67108864': 0, 'too_large_limit_67108863': 0, 'too_large_limit_10485760': 36, 'ABORTING': 0, 'DroppedSnapshot': 0} | e=COUNT_EXIT 1 ROWS | b=[] | [B=2914696 | RS_ALIVE yes pid=3338570 RS_ALIVE_AFTER yes 
+PASS K4 RS alive: RS_ALIVE yes pid=3338570 RS_ALIVE_AFTER yes 
+PASS K4 heap dump read: jhat OQL output present
+PASS K4 (a) "is too large, limit=10485760": too_large_limit_10485760 = 36
+PASS K4 (a) no Loaded 67108864: count 0
+PASS K4 (e) count fails: rows None exit 1
+PASS K4 (b) no cache-held dictionary: held []
+RUN C (control, M=10485760): a={'Loaded_size_67108864': 0, 'Loaded_size_112640': 1, 'too_large_limit_134217728': 0, 'too_large_limit_67108864': 0, 'too_large_limit_67108863': 0, 'too_large_limit_10485760': 0, 'ABORTING': 0, 'DroppedSnapshot': 0} | e=LOAD_EXIT 0 ROWS 5000 row(s) 2 2 | b=[] | [B=9262400 | RS_ALIVE yes pid=3340622 RS_ALIVE_AFTER yes 
+PASS C RS alive: RS_ALIVE yes pid=3340622 RS_ALIVE_AFTER yes 
+PASS C heap dump read: jhat OQL output present
+PASS C (a) Loaded size 112640: count 1
+PASS C (a) no refusal: {'Loaded_size_67108864': 0, 'Loaded_size_112640': 1, 'too_large_limit_134217728': 0, 'too_large_limit_67108864': 0, 'too_large_limit_67108863': 0, 'too_large_limit_10485760': 0, 'ABORTING': 0, 'DroppedSnapshot': 0}
+PASS C (e) count 5000: rows 5000 exit 0
+PASS C (b) no cache-held array >= 8 MiB: held []
+RECORDED (c) W [B 76249192, minus C +66986792 (63.9 MiB); filed band 64 MiB +-10 MiB: True
+RECORDED (c) K1 [B 70001032, minus C +60738632 (57.9 MiB); filed band 64 MiB +-10 MiB: True
+RECORDED (c) K2 [B 69985096, minus C +60722696 (57.9 MiB); filed band 64 MiB +-10 MiB: True
+RECORDED (c) K3 [B 2943656, minus C -6318744 (-6.0 MiB); filed band 0 +-10 MiB: True
+PASS K3 (c) not >= C + 48 MiB: delta -6318744
+RECORDED (c) K4 [B 2914696, minus C -6347704 (-6.1 MiB); filed band 0 +-10 MiB: True
+PASS K4 (c) not >= C + 48 MiB: delta -6347704
+RECORDED K5 {'too_large_limit_10485760': 4, 'ABORTING': 1, 'DroppedSnapshot': 2} RS_ALIVE no
+RECORDED (d) W VmHWM:	  831676 kB VmRSS:	  831676 kB
+RECORDED (d) K1 VmHWM:	  672340 kB VmRSS:	  672340 kB
+RECORDED (d) K2 VmHWM:	  666580 kB VmRSS:	  666580 kB
+RECORDED (d) K3 VmHWM:	  625768 kB VmRSS:	  625768 kB
+RECORDED (d) K4 VmHWM:	  542192 kB VmRSS:	  542192 kB
+RECORDED (d) C VmHWM:	  546572 kB VmRSS:	  546572 kB
+VERDICT Confirmed - caps

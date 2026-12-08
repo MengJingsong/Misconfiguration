@@ -1,0 +1,169 @@
+[01:46:47] == cluster-run c16 start 2026-12-08 01:46:47 MST on node3; H=/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/hbase
+jingsong-hbase-s4 o17 FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize Tue Dec  8 03:33:41 AM EST 2026
+c5e9e25aadab1a78801cfa942060a312  /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/hbase/lib/hbase-replication-2.6.7.jar
+      3        7: ldc2_w        #64                 // long 16777216l
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!-- Stage-4 order 17, B3a site file (A6); /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16 is replaced by the arm folder by cluster-run.sh -->
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16/data/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16/data/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.replication.peer.storage.impl</name><value>filesystem</value></property>
+  <!-- shorter retry back-off so the rejected write is re-attempted visibly within a minute -->
+  <property><name>hbase.procedure.retry.max.sleep.time.ms</name><value>10000</value></property>
+</configuration>
+# export HBASE_JSHELL_ARGS="--startup DEFAULT --startup PRINTING --startup hbase_startup.jsh"
+
+# ---- stage-4 order 17 (B3a as amended, A6)
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+export HBASE_HEAPSIZE=4G
+export HBASE_MANAGES_ZK=true
+PeerPad.class
+PeerPad.java
+running master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[01:47:09] initialized after 18s
+[01:47:09] master pid 73514
+HMASTER-FLAGS -Xmx4G -XX:+UseConcMarkSweepGC 
+  listen *:16010
+  listen *:16030
+  listen [::ffff:127.0.0.1]:2181
+  listen [::ffff:198.22.255.86]:16020
+  listen [::ffff:198.22.255.86]:16000
+  LISTPEER-COUNT	0
+SNAP	base	01:47:12	peersNoCrc=absent	peersCrc=absent	maxRotate=none	nonPeerRoot=35522	MasterData=31316	oldWALs=0	archive=0	masterLog=83376	files=absent
+SNAP	p1-pre	01:47:12	peersNoCrc=absent	peersCrc=absent	maxRotate=none	nonPeerRoot=35522	MasterData=31316	oldWALs=0	archive=0	masterLog=83376	files=absent
+[01:47:12] PeerPad add p1 8388608 60 2181
+PAD	peer=p1	n=8388553	L=8388608	target=8388608	predProtoLen=8388620	predFile=8388628	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p1	L=8388608	ms=2046	OK
+SNAP	p1-post	01:47:16	peersNoCrc=8388628	peersCrc=0	maxRotate=8388628	nonPeerRoot=67149603	MasterData=67145397	oldWALs=0	archive=0	masterLog=93586	files=p1/disabled=0,p1/peer_config-0=8388628,
+GREP	p1	01:47:16
+        1 p1 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER-COUNT	1
+SNAP	p2-pre	01:47:19	peersNoCrc=8388628	peersCrc=0	maxRotate=8388628	nonPeerRoot=67149603	MasterData=67145397	oldWALs=0	archive=0	masterLog=93586	files=p1/disabled=0,p1/peer_config-0=8388628,
+[01:47:19] PeerPad add p2 16777204 60 2181
+PAD	peer=p2	n=16777149	L=16777204	target=16777204	predProtoLen=16777216	predFile=16777224	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p2	L=16777204	ms=3494	OK
+SNAP	p2-post	01:47:25	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=226563362	MasterData=226559156	oldWALs=0	archive=0	masterLog=106689	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,
+GREP	p2	01:47:25
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER-COUNT	2
+SNAP	p4-pre	01:47:29	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=226564301	MasterData=226560095	oldWALs=0	archive=0	masterLog=106689	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,
+[01:47:29] PeerPad add p4 16777217 60 2181
+PAD	peer=p4	n=16777162	L=16777217	target=16777217	predProtoLen=16777229	predFile=16777237	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p4	L=16777217	ms=69334	java.util.concurrent.TimeoutException: The procedure 13 is still running <- 
+SNAP	p4-post	01:48:41	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=276897134	MasterData=276892928	oldWALs=0	archive=0	masterLog=133555	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+SNAP	p4-post60	01:49:41	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=276897134	MasterData=276892928	oldWALs=0	archive=0	masterLog=147873	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+GREP	p4	01:49:41
+       16 Data size 16777217 is greater than max allowed size 16777216
+       12 sleep=10 p4
+        1 sleep=1 p4
+        1 sleep=2 p4
+        1 sleep=4 p4
+        1 sleep=8 p4
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER-COUNT	2
+SNAP	p5-pre	01:49:44	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=276897134	MasterData=276892928	oldWALs=0	archive=0	masterLog=147873	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+[01:49:44] PeerPad add p5 33554432 60 2181
+PAD	peer=p5	n=33554377	L=33554432	target=33554432	predProtoLen=33554444	predFile=33554452	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p5	L=33554432	ms=69752	java.util.concurrent.TimeoutException: The procedure 14 is still running <- 
+SNAP	p5-post	01:50:57	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=444693884	MasterData=310434961	oldWALs=134254717	archive=0	masterLog=193632	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+SNAP	p5-post60	01:51:57	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=444693884	MasterData=310434961	oldWALs=134254717	archive=0	masterLog=222552	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+GREP	p5	01:51:57
+       29 Data size 16777217 is greater than max allowed size 16777216
+       16 Data size 33554432 is greater than max allowed size 16777216
+       25 sleep=10 p4
+       12 sleep=10 p5
+        1 sleep=1 p4
+        1 sleep=1 p5
+        1 sleep=2 p4
+        1 sleep=2 p5
+        1 sleep=4 p4
+        1 sleep=4 p5
+        1 sleep=8 p4
+        1 sleep=8 p5
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER-COUNT	2
+SNAP	p3-pre	01:52:00	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=444693884	MasterData=310434961	oldWALs=134254717	archive=0	masterLog=222858	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+[01:52:00] PeerPad add p3 16777216 60 2181
+PAD	peer=p3	n=16777161	L=16777216	target=16777216	predProtoLen=16777228	predFile=16777236	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p3	L=16777216	ms=69359	java.util.concurrent.TimeoutException: The procedure 15 is still running <- 
+SNAP	p3-post	01:53:12	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=581265045	MasterData=295998698	oldWALs=285256580	archive=0	masterLog=2281567	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,
+GREP	p3	01:53:12
+       36 Data size 16777217 is greater than max allowed size 16777216
+       23 Data size 33554432 is greater than max allowed size 16777216
+       32 sleep=10 p4
+       19 sleep=10 p5
+        1 sleep=1 p4
+        1 sleep=1 p5
+        1 sleep=2 p4
+        1 sleep=2 p5
+        1 sleep=4 p4
+        1 sleep=4 p5
+        1 sleep=8 p4
+        1 sleep=8 p5
+      429 Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+      429 p3 ADD failed
+     1720 Error getting configuration for peer with id=p3
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER	p3	enabled=false	padLen=16777161
+  LISTPEER-COUNT	3
+SNAP	p3-post20	01:53:36	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=582094611	MasterData=296828264	oldWALs=285256580	archive=0	masterLog=3013427	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,
+GREP	p3-post20	01:53:36
+       39 Data size 16777217 is greater than max allowed size 16777216
+       25 Data size 33554432 is greater than max allowed size 16777216
+       35 sleep=10 p4
+       21 sleep=10 p5
+        1 sleep=1 p4
+        1 sleep=1 p5
+        1 sleep=2 p4
+        1 sleep=2 p5
+        1 sleep=4 p4
+        1 sleep=4 p5
+        1 sleep=8 p4
+        1 sleep=8 p5
+      583 Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+      583 p3 ADD failed
+     2332 Error getting configuration for peer with id=p3
+[01:53:36] stopping, master pid 73514
+stopping hbase
+[01:53:51] JVM gone after 15s
+SNAP	restart-pre	01:53:52	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=599017028	MasterData=313737825	oldWALs=285260540	archive=0	masterLog=3139434	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,
+[01:53:52] restart
+running master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[01:55:54] after 120 s: master pid 78419, alive=yes
+RESTART	initialized=0	abort=2
+GREP	restart	01:55:54
+        2 Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+        2 Cannot get the list of peers
+258:2026-12-08T08:54:01,821 ERROR [master/pc75:16000:becomeActiveMaster] master.HMaster: Failed to become active master
+259:org.apache.hadoop.hbase.replication.ReplicationException: Cannot get the list of peers
+276:2026-12-08T08:54:01,822 ERROR [master/pc75:16000:becomeActiveMaster] master.HMaster: ***** ABORTING master pc75.cloudlab.umass.edu,16000,1796720035472: Unhandled exception. Starting shutdown. *****
+277:org.apache.hadoop.hbase.replication.ReplicationException: Cannot get the list of peers
+SNAP	restart-post	01:55:54	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=444740731	MasterData=159461528	oldWALs=285260540	archive=0	masterLog=117995	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,
+[01:55:54] stopping, master pid 78419
+stopping hbase
+[01:57:56] JVM 78419 still alive -> hbase-daemon.sh stop master, then kill
+stopping master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+no master to stop because no pid file /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/c16/pids/hbase-jason92-master.pid
+[01:58:08] killed 78419
+[01:58:08] == java left:
+[01:58:08] no HBase port listening
+[01:58:08] == cluster-run c16 end 2026-12-08 01:58:08 MST

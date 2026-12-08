@@ -78,6 +78,16 @@ Memory of batches already sent is explicitly not claimed to be capped (A3 c). It
 ### B2. Unit tier
 
 **B2a. Environment and build.**
+
+> **A1 (stage-4 audit, 2026-12-07; runbook, B2a/B2e).** The filed paths (`~/hbase-2.6.7` rsync to `/mydata/$USER-s4/hbase-src`) and the
+> `install -am` build are replaced. Node `pc75`; run folder `R=/mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1`. Source copy: `copy-source.sh pc75:$R/src`
+> (repository `systems/hbase/source/`, `rel/2.6.7`, git baseline). No install build: every `2.6.7` module is already in `~/.m2` from the
+> node's base build, and nothing from this copy is installed. `export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`; Maven online
+> (no `-o`). Command (replaces B2e step 2): `cd $R/src && mvn -B -pl hbase-client test -Dtest=TestAsyncBufferedMutatorWriteBufferCap
+> -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`, logged with `tee`. The run is read from the surefire
+> counts (`Tests run: 12, Failures: 0, Errors: 0`: 8 parameterized + 4), not Maven's exit code. Surefire JVM arguments come from the root
+> pom's `argLine` = `${hbase-surefire.argLine}` (`pom.xml:739-743,785`: `-enableassertions -Xmx2200m -Xms1000m`, JDK 8 profile); they are
+> confirmed from inside the test by the `ENV` line of A2.
 - JDK 8 and Maven ≥ 3.5, on a copy of the tree on local disk, never the shared copy:
   `rsync -a ~/hbase-2.6.7/ /mydata/$USER-s4/hbase-src/ && cd /mydata/$USER-s4/hbase-src`.
 - Build: `mvn -pl hbase-client -am install -DskipTests -Dhadoop.profile=3.0`.
@@ -106,6 +116,12 @@ Memory of batches already sent is explicitly not claimed to be capped (A3 c). It
   - the uncapped control.
 
 **B2d. Observables and instruments.**
+
+> **A2 (stage-4 audit, 2026-12-07; instrument only, no assertion changed).** The test class below is run with three additions, all print-only:
+> (1) `@BeforeAll` prints `ENV java=<java.version> maxHeap=<Runtime.maxMemory()> gc=<GC bean names> assertions=<on/off>`;
+> (2) the `RESULT cap` line also prints `calls` (number of `mutate()` calls made), `callsPerBatch` = ⌈W/Hcall⌉ and
+> `predBatches` = ⌊calls/callsPerBatch⌋ (A3), plus `maxBatchCount`;
+> (3) the `RESULT stalled` line also prints `calls`. The harness copy is `harness/TestAsyncBufferedMutatorWriteBufferCap.java`.
 - `bufferedSize`, the check's own operand, read by reflection under `mutator.lock` after every `mutate()` return. The maximum is recorded.
 - Each batch's estimated heap and mutation count, computed inside the mocked `AsyncTable.batch` as the sum of `heapSize()`. The final batch from `close()` is recorded separately.
 - Count of size-triggered batches.
@@ -316,6 +332,18 @@ public class TestAsyncBufferedMutatorWriteBufferCap {
 
 **B2f. Predictions** (before any run; h ≈ 1.3–1.4 KB, read from the `RESULT` lines).
 
+> **A3 (stage-4 audit, 2026-12-07; prediction made exact before any reading).** The estimate arithmetic is deterministic: every put has the
+> same `heapSize()` h (fixed 16-byte row, same family/qualifier/value), so with Hcall = k·h, n = ⌈W/Hcall⌉ calls fill a batch (the buffer
+> restarts at 0 after each drain, `AsyncBufferedMutatorImpl.java:136`), and with C = ⌈T/Hcall⌉ calls (the loop stops once pushed ≥ T):
+> **maxBuffered = (n−1)·Hcall** exactly; **every size-triggered batch = n·Hcall** exactly (so in [W, W+Hcall)); **size-triggered batches =
+> ⌊C/n⌋** exactly. The "≈ T/W (32, 8, 8)" in the table is replaced by this formula (it is T/W or T/W − 1). W=16 KiB, k=64: n = 1,
+> maxBuffered = 0, batches = C. Stalled: batches = ⌊C/n⌋, inFlightHeap = batches·n·h, pendingFutures = batches·n, maxBuffered = (n−1)·h,
+> and "not blocked" means loopMs < 30 000. Control: maxBuffered = C·h ≥ T, 0 batches before `flush()`, flush batch = C·h. Bigcall: one
+> batch = k·h. **Noise allowance: none.** The unit tier reads HBase's own estimate (`heapSize()` sums), not JVM heap, so there is no GC or
+> instrument noise; a mismatch with these exact values is a real difference in the mechanism. Retained copies: none matter here, because the
+> operand is the estimate itself (real retained heap is the cluster tier's Pmax). The scaling relation across W follows from the bands
+> (each maxBuffered lies in [W − Hcall, W) and each batch in [W, W + Hcall), so both rise with W at fixed k).
+
 | Case | maxBuffered | size-triggered batch heap | batches |
 |---|---|---|---|
 | W=16 KiB, k=1 | in [W−h, W) | every batch in [W, W+h) | ≈ T/W ≈ 2048 |
@@ -330,6 +358,22 @@ public class TestAsyncBufferedMutatorWriteBufferCap {
 Across W, maxBuffered and maxBatch scale linearly with W (ratio between consecutive W values ≈ 64, 8, 8 at k=1).
 
 **B2g. Readings.**
+
+> **A4 (stage-4 audit, 2026-12-07; verdict words and missing rows, before any reading).** Unit verdict:
+> - **Confirmed — caps** if all 12 tests run and pass (surefire counts), every `cap` line matches A3's three exact values (maxBuffered,
+>   batch heap = minBatch = maxBatch, batch count), `control` and `conf` hold as in B2f, and `bigcall` gives one batch of k·h. The
+>   disallow-branch evidence is the size-triggered batches themselves (periodic flush and maxMutations are off, so every batch sent
+>   before `close()`/`flush()` came from line 207–210). Effect: `caps` (a soft cap: buffer < W, batch < W + Hcall; in-flight memory is
+>   outside the claim, A3 c).
+> - **Refuted — does not cap** if any maxBuffered ≥ W, any size-triggered batch ≥ W + Hcall, maxBuffered or maxBatch flat across W at
+>   a fixed k (they do not rise with W), or `conf` shows the key does not reach the mutator (set ≠ 3145728).
+> - **Not confirmed** if a `cap` case has 0 size-triggered batches (limit never reached), a batch < W (another trigger leaked in), the
+>   control shows batches before `flush()` (setup invalid), or a `cap` value misses A3's exact value while staying inside B2f's bands
+>   (mechanism differs from the trace without breaking the cap; recorded as feedback).
+> - **Invalid run** if the class does not compile or surefire runs fewer than 12 tests.
+> - The `stalled` rows are informative and do not change the verdict: buffer < W with inFlightHeap ≈ T and no blocking confirms A3 c
+>   (finding: no backpressure); blocking would be a finding against A3 c, not against B1.
+> - Gap (named): the unit tier does not measure real heap ("counter capped but real resource grows" is the cluster tier's Pmax row).
 
 | Observation | Meaning |
 |---|---|
@@ -353,6 +397,15 @@ Across W, maxBuffered and maxBatch scale linearly with W (ratio between consecut
 ### B3. Cluster tier
 
 **B3a. Environment and build.**
+
+> **A5 (stage-4 audit, 2026-12-07; runbook, B3a/B3e).** No build: `DIST=$R/hbase` is a copy of the node's built distribution
+> (`cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 $R/hbase`, environment.md §4; same `rel/2.6.7` source, `-Dhadoop.profile=3.0`), and
+> `RUN=$R/cluster` (so every path in B3 is under `R=/mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1`). `CONF=$RUN/conf` copied from `$DIST/conf`; the `hbase-env.sh` lines are
+> appended as written with `JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`, `HBASE_HEAPSIZE=2g` (applies to ZooKeeper, master and
+> RegionServer alike; confirmed with `ps`). `hadoop` stays off `PATH`, `HADOOP_HOME` unset. The client is run with
+> `$JAVA_HOME/bin/java -Xmx1g` (JDK 8; GC = JDK 8 default ParallelGC, recorded) and compiled with `$JAVA_HOME/bin/javac`. The JDK 8
+> `jcmd` is `$JAVA_HOME/bin/jcmd`: the `jcmd` on `PATH` is JDK 11 and is not used. Ports 22181/26000/26010/26020/26030 are checked free
+> before start; daemons are started per B3e with `hbase-daemon.sh --config $CONF`.
 - **Host:** one Linux host with JDK 8 (or 11), Maven ≥ 3.5, ≥ 8 GB RAM free, and ≥ 25 GB free local disk under `RUN=/mydata/$USER-s4/abm-wb`. Use local disk, never NFS or shared storage.
 - **Build** in a local copy, not the shared tree:
   - `rsync -a ~/hbase-2.6.7/ $RUN/src/ && cd $RUN/src`
@@ -508,6 +561,28 @@ public class AbmLoad {
 - Disk per 1 GiB run: about 0.9 GB WAL + about 0.9 GB HFiles. Truncate the table between runs; old WALs are archived and cleaned, and the total stays under 15 GB.
 
 **B3d. Observables and instruments.**
+
+> **A6 (stage-4 audit, 2026-12-07; instrument defects, predictions unchanged).** The filed sampler has three defects: `$RUN` is not set
+> inside the script; one loop pass takes ≥ 1 s plus the `jcmd` time, so the `date +%s % 5 == 0` gate can skip JMX samples for long
+> stretches; and `jcmd` on `PATH` is JDK 11. Fix: `sample.sh` takes `RUN` from its environment, uses `$JAVA_HOME/bin/jcmd`, and runs
+> **two loops**: the class-histogram loop as filed (≈ 1 s), and a JMX loop every 2 s that records `requestSize_max`,
+> `requestSize_num_ops`, `receivedBytes`, and also `ProcessCallTime_max` and `QueueCallTime_max` (RS latency, for B3g row 4 and A9).
+> Because each JMX read can snapshot-and-reset the histogram (`HistogramImpl.java:80-81`), a window can be lost; in every P/BIG/CTRL run all
+> size-triggered batches have the same size (A8), so the maximum over the captured windows is the batch size whenever at least one window
+> holds a batch. `AbmLoad` additionally prints a `STAT` line per second (elapsed ms, puts issued, outstanding futures); print only.
+> Harness copies: `harness/AbmLoad.java`, `harness/sample.sh`, `harness/log4j2-client.properties`, `harness/cluster-run.sh`.
+> **A10 (stage 4, 2026-12-07 23:14 EST, after the freeze and the unit tier, before any cluster reading; runbook defect, predictions and
+> conclusions unchanged).** The RS latency attributes are `processCallTime_max` and `queueCallTime_max` (lower case,
+> `MetricsHBaseServerSource.java:43,45`); A6 and A9 wrote them with a capital letter. `sample.sh` reads the lower-case names. No tier restarts:
+> the cluster tier had not started.
+> **A11 (stage 4, 2026-12-07 23:18 EST; runbook defects found by the first cluster attempt, predictions and conclusions unchanged;
+> the cluster tier restarts from B3e step 1).** (1) The RegionServer's `/jmx` IPC bean names the histogram attributes with a capital
+> letter: `RequestSize_max`, `RequestSize_num_ops`, `ProcessCallTime_max`, `QueueCallTime_max` (and `receivedBytes`); B3d's
+> `requestSize_max` raised `KeyError`, so the first attempt has no JMX samples. A10 is withdrawn: A6's capitalised call-time names were
+> right. `sample.sh` reads these names, and `cluster-run.sh` checks the bean before the first run. (2) `hbase classpath` (B3a "Compile and
+> run the client") resolves to the shaded client and leaves out the log4j jars (`bin/hbase:313-319`), so SLF4J fell back to NOP and no
+> TRACE line was written; the client classpath now has `lib/client-facing-thirdparty/log4j*.jar` prepended, as `bin/hbase:873-877` does
+> for every command it runs. The first attempt's files are kept as `cluster-attempt0/` and not used for the verdict.
 1. **RegionServer request size** (actual bytes the RS must read and hold per call):
    - Source: `http://localhost:26030/jmx?qry=Hadoop:service=HBase,name=RegionServer,sub=IPC`, attributes `requestSize_max`, `requestSize_num_ops`, `requestSize_99th_percentile`, `receivedBytes`.
    - The histogram resets on each metrics snapshot (`HistogramImpl.snapshot()` → `snapshotAndReset`, period 10 s per `conf/hadoop-metrics2-hbase.properties`). Sample every 5 s and take the maximum over the run.
@@ -536,6 +611,11 @@ done
 ```
 
 **B3e. Procedure.**
+
+> **A7 (stage-4 audit, 2026-12-07; runbook).** After step 3, `describe 'abm'` must show `SPLIT_ENABLED => 'false'` and the table one
+> region. Each client run has a timeout (P/BIG/CTRL 600 s, U8 900 s); a run past it is killed and recorded. After each run the RS log is
+> grepped for `RegionTooBusy`, `CallQueueTooBig`, `responseTooSlow` and `Large batch operation`. All steps are in `cluster-run.sh`, which
+> tees a command log and stops every daemon on exit (also on error). Node clock MST; client and HBase logs in the node's local time.
 1. Build, unpack and configure per B3a.
    `mkdir -p $RUN/{root,wal,tmp,zk,logs,pids,out,client}`
 2. Start the daemons:
@@ -561,6 +641,19 @@ done
    - `jps -l` must show no `HRegionServer`, `HMaster`, `HQuorumPeer` or `AbmLoad` of this run. `kill` any leftover by pid.
 
 **B3f. Predictions** (before any run).
+
+> **A8 (stage-4 audit, 2026-12-07; exact counts and bands, before any reading; counts every retained copy).** With h and Hcall from
+> `CONFIG`: size-triggered flushes (trace count) in a P run = **⌊⌈T/h⌉/⌈W/h⌉⌋** exactly (P64 gives 15 or 16, not "16"; the ±2% of P1/P8
+> stays); BIG = **⌈T/Hcall⌉** (16 or 17; the number of calls); U8 = ⌊⌈2 GiB/h⌉/⌈W/h⌉⌋. `requestSize_max` bands: P runs [0.6·W, W+h]
+> as filed; BIG [0.6·Hcall, Hcall]; CTRL [0.6·F, F+h] with F = ⌈128 MiB/h⌉·h, and < 256 MiB. Noise allowance for `requestSize`: none
+> beyond the band; it is an exact byte count per call, and the band's 0.6–1.0 range already covers per-action protobuf and RPC header bytes
+> (r = 0.75–0.85 expected). **Pmax copies (from source):** live `Put` instances = the buffer (≤ (n−1) puts after a `mutate()` returns,
+> up to n at the drain) + every drained batch whose RPC has not completed (n puts each, held by `AsyncBatchRpcRetryingCaller`'s action
+> list) + the program's current `call` list (k puts: 1 in P runs, 25 000 = Hcall in BIG) + the probe Put (1). `Action` objects wrap
+> the same Put; the serialized cell block holds bytes, not Puts; completed batches are unreferenced. So P bands [0.5W, 2(W+h)] assume at
+> most one batch in flight; P1's "≤ 4 MiB" allows ≈ 2 extra batches; BIG ≤ 3·Hcall. Noise allowance for Pmax: none for the count (each
+> histogram is taken after a full GC, so it counts live objects only); the 1 s sampling can only lower the observed peak, which the 0.5·W
+> lower bound allows (P8 fills in 0.5 s, P64 in 4 s).
 - r = (serializedCell + ~40 B protobuf per action) / heapPerPut ≈ 0.75–0.85, computed from `CONFIG`.
 - Pmax = max over 1 s samples of live Put instances × heapPerPut.
 
@@ -580,6 +673,20 @@ Relations:
 - `requestSize_num_ops` delta ≥ the trace count (other small RPCs add to it).
 
 **B3g. Readings.**
+
+> **A9 (stage-4 audit, 2026-12-07; verdict words, before any reading).** Cluster verdict:
+> - **Confirmed — caps** if `CONFIG wb=` equals W in every run; `DONE failed=0` in P1/P8/P64/BIG/CTRL; row 1 holds for P1/P8/P64
+>   (`requestSize_max` in [0.6W, W+h], P8/P1 and P64/P8 ratios 8 ± 20%, trace counts per A8); row 2 holds (Pmax P8 and P64 in band and
+>   rising with W; P1 ≤ 4 MiB); and the CTRL positive-control row holds (`requestSize_max` ≥ 0.6·F and Pmax ≥ 64 MiB). BIG and U8 are
+>   expected-behaviour rows (one-call overshoot; no backpressure) and do not change the verdict; a BIG request ≤ W would be a finding.
+>   Effect: `caps` (soft: per batch W + Hcall; in-flight memory outside, A3 c).
+> - **Refuted — does not cap** if in a P run `requestSize_max` ≥ W + Hcall, or the P1/P8/P64 maxima are flat (P64/P1 < 4), or trace
+>   counts are 0 while batches are sent; or Pmax(P64) > 2(W+h) while the RS's `ProcessCallTime_max` + `QueueCallTime_max` stay below the
+>   fill time W/rate (4 s) in every sample (the client holds more than the buffer + one in-flight batch with no server stall).
+> - **Not confirmed** if CTRL does not move above the P runs (row "CTRL stays as small"), `failed > 0` or `RegionTooBusy` remains after
+>   one re-run at 8 MiB/s, a ratio misses 8 ± 20% while the bands hold, or a Pmax band is missed while the RS call times reach the fill time
+>   (in-flight work dominates; B3g row 4's "lower the rate and repeat" is done once at 8 MiB/s if time allows).
+> - **Invalid run** if the daemons do not come up, `CONFIG wb=` ≠ W, or the JMX bean cannot be read.
 
 | Observation | Meaning |
 |---|---|
@@ -651,4 +758,19 @@ Relations:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-07 (stage 4, run 1, node `pc75`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.client.write.buffer-mutate-writeBufferSize-2--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.client.write.buffer-mutate-writeBufferSize-2--autonomous.md).
+- **Amendments:** A1–A9 by the audit (frozen sha256 `db024e907f540e110f7afbb93c27e40941af74f43813a672f3e76427c3013f72`, 2026-12-07
+  23:12 EST); A10 (withdrawn) and A11 are runbook-defect notes (JMX attribute capitalisation; log4j jars missing from `hbase classpath`).
+  Neither changes the predictions; the cluster tier restarted after A11.
+- **Unit (B2): Confirmed — caps.** All 12 tests pass. Every maxBuffered, batch heap and batch count equals A3's exact value (h = 1352 B),
+  for example W = 64 MiB, k = 1: maxBuffered 67,107,872, batch 67,109,224, 7 batches. Control, conf and bigcall are as predicted.
+- **Cluster (B3): Not confirmed.** `RequestSize_max` = 0.80·W in P1/P8/P64 (ratios 7.996, 8.005), trace counts exact (1023/127/15), CTRL
+  107.6 MB requests, `failed=0` everywhere. But the P8 client Pmax was 17,680,104 B against the frozen 2(W+h) = 16,779,920 B, in one
+  start-up sample: two batches were outstanding before the first RPC completed, and RS call times were ≤ 132 ms. No frozen row fits
+  exactly, so the tier is downgraded.
+- **Effect:** caps (unit). **Outcome class: weak true positive.** Owner call: accept the start-up sample as in-flight memory (outside B1),
+  which makes the class **true positive**.
+- **For stage 3 / 4-R:** a Pmax band for a freshly connected client must allow the first batch's RPC set-up time (or warm the connection up
+  first). Measured beyond the claim: no backpressure (U8 held 12·W of live Puts while each request stayed 0.80·W), and one `mutate(list)` is
+  never split (BIG: 27.1 MB request at W = 8 MiB). Every batch of ≥ 5000 rows logs an RS `Large batch operation` WARN.

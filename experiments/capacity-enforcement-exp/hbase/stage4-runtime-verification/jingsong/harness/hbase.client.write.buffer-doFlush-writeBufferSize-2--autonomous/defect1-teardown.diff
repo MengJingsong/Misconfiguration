@@ -1,0 +1,8 @@
+22,23c22,25
+<   for i in $(seq 1 60); do p=$(cat $RUN/pids/hbase-$USER-master.pid 2>/dev/null); { [ -n "$p" ] && kill -0 $p 2>/dev/null; } || break; sleep 1; done
+<   p=$(cat $RUN/pids/hbase-$USER-master.pid 2>/dev/null); [ -n "$p" ] && kill -0 $p 2>/dev/null && { log "killing leftover master $p"; kill $p; sleep 10; kill -9 $p 2>/dev/null; }
+---
+>   # defect 1 fix (2026-12-08): wait for the JVM itself (the pid file goes before the JVM exits), by its run-folder args
+>   rj() { ps -eo pid,args | awk -v r="$RUN/" '$2 ~ /java$/ && index($0, r) {print $1}'; }
+>   for i in $(seq 1 120); do [ -z "$(rj)" ] && break; sleep 1; done
+>   for p in $(rj); do log "killing leftover $p"; kill $p; sleep 10; kill -9 $p 2>/dev/null; done

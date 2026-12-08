@@ -1,0 +1,58 @@
+VALID PASS load: one HFile: 1 files
+VALID PASS load: data-block headers == dataIndexCount (one-level index): 49 headers, dataIndexCount=49
+VALID PASS load: N_total in [47, 51]: 49
+VALID PASS load: D = sum(U+33) in [190, 205] MiB: 204863241 (195.37 MiB)
+VALID PASS load: R2 knob above every block (hi count 0): 0/0
+SEC   ---- load: blocks: N=49 lo/hi rejected at 4 MiB = 48/48; U min 3277792 max 4199671 tail 3277792
+VALID PASS R1: /conf knob 4194304, policy LRU, cache size 0.4, no bucketcache: CONF hfile.block.cache.policy = LRU | source hbase-site.xml / CONF hfile.block.cache.size = 0.4 | source hbase-site.xml / CONF hbase.lru.max.block.size = 4194304 | source hbase-site.xml / CONF hbase.bucketcache.ioengine = (absent) | source - / CONF hbase.wal.provider = filesystem | source hbase-site.xml / 
+VALID PASS R1: 1 LruBlockCache.EvictionThread, 0 adaptive/bucket threads: LruBlockCache.EvictionThread threads: 1; Adaptive / BucketCache threads: 0
+VALID PASS R1: both scans returned 2000 rows: ['2000', '2000']
+VALID PASS R1: S0 failed inserts 0: 0
+VALID PASS R1: histograms have Total and [B: [(25120816, 2999808), (28641008, 6309952), (28917280, 6303680)]
+VALID PASS R1: cache capacity = 0.4 x 1 GiB (+-2%): 429496736 (409.60 MiB)
+SEC   ---- R1: deltas S1,S2: size 3279176,3279176 (3.13,3.13 MiB); data 1,1; failed 49,98; live [B 3310144,3303872 (3.16,3.15 MiB); Total 3.36,3.62 MiB; evictions 0; hits S2-S1 4; misses S1-S0 50, S2-S1 49; WARN 1
+VALID PASS R1: no evictions S0..S2: 0
+CLAIM PASS R1: dData(S1) in [1, 2]: 1
+CLAIM PASS R1: dSize(S1), dSize(S2) in [0, 4.2 MiB]: [3279176, 3279176]
+CLAIM PASS R1: dFailed(S1) in [48, 50], dFailed(S2) in [96, 100]: [49, 98]
+CLAIM PASS R1: WARN lines == floor(F/50) = 1 and >= 1, naming K 4194304: 1 lines, F=98
+CLAIM PASS R1: d live [B (S1, S2) < 30 MiB: ['3.16 MiB', '3.15 MiB']
+VALID PASS R2: /conf knob 4718592, policy LRU, cache size 0.4, no bucketcache: CONF hfile.block.cache.policy = LRU | source hbase-site.xml / CONF hfile.block.cache.size = 0.4 | source hbase-site.xml / CONF hbase.lru.max.block.size = 4718592 | source hbase-site.xml / CONF hbase.bucketcache.ioengine = (absent) | source - / CONF hbase.wal.provider = filesystem | source hbase-site.xml / 
+VALID PASS R2: 1 LruBlockCache.EvictionThread, 0 adaptive/bucket threads: LruBlockCache.EvictionThread threads: 1; Adaptive / BucketCache threads: 0
+VALID PASS R2: both scans returned 2000 rows: ['2000', '2000']
+VALID PASS R2: S0 failed inserts 0: 0
+VALID PASS R2: histograms have Total and [B: [(25364056, 3009048), (230854456, 208255512), (230630720, 207919080)]
+VALID PASS R2: cache capacity = 0.4 x 1 GiB (+-2%): 429496736 (409.60 MiB)
+SEC   ---- R2: deltas S1,S2: size 204940248,204940248 (195.45,195.45 MiB); data 49,49; failed 0,0; live [B 205246464,204910032 (195.74,195.42 MiB); Total 195.97,195.76 MiB; evictions 0; hits S2-S1 53; misses S1-S0 49, S2-S1 0; WARN 0
+VALID PASS R2: no evictions S0..S2: 0
+CLAIM PASS R2: dData(S1) in [49, 50]: 49
+CLAIM PASS R2: dSize(S1), dSize(S2) in [190, 205] MiB: ['195.45', '195.45']
+CLAIM PASS R2: dFailed(S1) = dFailed(S2) = 0: [0, 0]
+CLAIM PASS R2: d live [B (S2) in [0.85 D, 1.15 D] = [166.1, 224.7] MiB: 195.42 MiB
+VALID PASS R3: /conf knob (absent), policy LRU, cache size 0.4, no bucketcache: CONF hfile.block.cache.policy = LRU | source hbase-site.xml / CONF hfile.block.cache.size = 0.4 | source hbase-site.xml / CONF hbase.lru.max.block.size = (absent) | source - / CONF hbase.bucketcache.ioengine = (absent) | source - / CONF hbase.wal.provider = filesystem | source hbase-site.xml / 
+VALID PASS R3: 1 LruBlockCache.EvictionThread, 0 adaptive/bucket threads: LruBlockCache.EvictionThread threads: 1; Adaptive / BucketCache threads: 0
+VALID PASS R3: both scans returned 2000 rows: ['2000', '2000']
+VALID PASS R3: S0 failed inserts 0: 0
+VALID PASS R3: histograms have Total and [B: [(25113752, 2998144), (230284632, 207945528), (230394288, 207930736)]
+VALID PASS R3: cache capacity = 0.4 x 1 GiB (+-2%): 429496736 (409.60 MiB)
+SEC   ---- R3: deltas S1,S2: size 204940248,204940248 (195.45,195.45 MiB); data 49,49; failed 0,0; live [B 204947384,204932592 (195.45,195.44 MiB); Total 195.67,195.77 MiB; evictions 0; hits S2-S1 56; misses S1-S0 49, S2-S1 0; WARN 0
+VALID PASS R3: no evictions S0..S2: 0
+CLAIM PASS R3: dData(S1) in [49, 50]: 49
+CLAIM PASS R3: dSize(S1), dSize(S2) in [190, 205] MiB: ['195.45', '195.45']
+CLAIM PASS R3: dFailed(S1) = dFailed(S2) = 0: [0, 0]
+CLAIM PASS R3: d live [B (S2) in [0.85 D, 1.15 D] = [166.1, 224.7] MiB: 195.44 MiB
+VALID PASS PC: /conf knob (absent), policy LRU, cache size 0.1, no bucketcache: CONF hfile.block.cache.policy = LRU | source hbase-site.xml / CONF hfile.block.cache.size = 0.1 | source hbase-site.xml / CONF hbase.lru.max.block.size = (absent) | source - / CONF hbase.bucketcache.ioengine = (absent) | source - / CONF hbase.wal.provider = filesystem | source hbase-site.xml / 
+VALID PASS PC: 1 LruBlockCache.EvictionThread, 0 adaptive/bucket threads: LruBlockCache.EvictionThread threads: 1; Adaptive / BucketCache threads: 0
+VALID PASS PC: both scans returned 2000 rows: ['2000', '2000']
+VALID PASS PC: S0 failed inserts 0: 0
+VALID PASS PC: histograms have Total and [B: [(25560056, 3043560), (126031496, 103270544), (126127528, 103096512)]
+VALID PASS PC: cache capacity = 0.1 x 1 GiB (+-2%): 107374184 (102.40 MiB)
+SEC   ---- PC: deltas S1,S2: size 99908536,99908536 (95.28,95.28 MiB); data 24,24; failed 0,0; live [B 100226984,100052952 (95.58,95.42 MiB); Total 95.82,95.91 MiB; evictions 73; hits S2-S1 5; misses S1-S0 49, S2-S1 48; WARN 0
+CLAIM PASS PC: blockCacheSize S1, S2 <= hard limit 121.7 MiB: ['95.36', '95.36']
+CLAIM PASS PC: dSize(S1), dSize(S2) >= 0.75 cap = 76.8 MiB: ['95.28', '95.28']
+CLAIM PASS PC: dData(S1) < N_total 49: 24
+CLAIM PASS PC: evictions S0..S2 > 0: 73
+CLAIM PASS PC: d live [B (S2) within dSize(S2) +- 16 MiB: 95.42 vs 95.28 MiB
+CLAIM PASS R2 - R1 d live [B (S2) >= 150 MiB: 192.27 MiB
+SUMMARY 51 PASS, 0 FAIL
+VERDICT B3g row 1 "R1 near baseline with failed insertions ~N per scan, R2/R3 grow by ~D, PC bounded" -> Confirmed (caps)

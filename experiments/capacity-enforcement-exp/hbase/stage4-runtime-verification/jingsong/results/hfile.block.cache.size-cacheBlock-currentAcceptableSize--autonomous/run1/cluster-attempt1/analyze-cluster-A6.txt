@@ -1,0 +1,30 @@
+PASS C-V0       [V] load: one HFile per region after major compaction: ['TOTAL', '4', '2113831480']
+PASS C-V1       [V] F010 heapMax 2147483648 M 214748368 (code 214748368) AdaptiveLRU True rows (2000000, 2000000) regions 6 storefiles same True
+PASS C-V1       [V] F020 heapMax 2147483648 M 429496736 (code 429496736) AdaptiveLRU True rows (2000000, 2000000) regions 6 storefiles same True
+PASS C-V1       [V] F040 heapMax 2147483648 M 858993472 (code 858993472) AdaptiveLRU True rows (2000000, 2000000) regions 6 storefiles same True
+PASS C-V1       [V] C1 heapMax 2147483648 M 858993472 (code 858993472) AdaptiveLRU True rows (2000000, 2000000) regions 6 storefiles same True
+PASS C-V1       [V] C2 heapMax 2147483648 M 858993472 (code 858993472) AdaptiveLRU True rows (300000, 300000) regions 6 storefiles same True
+PASS C-1        [R] F010 max(sampled, TRACE eviction totals) 212672184 <= hard + 2BC 255261072 (hard 255121072, acc 212600880; max/M 0.9903; 253 samples, 226+247 evictions)
+PASS C-2        [B] F010 B1 at rest 203989744 in [min - BC, acc] = [203940944, 212600880] (0.9499 M)
+PASS C-2        [B] F010 B2 at rest 203989744 in [min - BC, acc] = [203940944, 212600880] (0.9499 M)
+PASS C-3        [B] F010 evicted blocks 0 < 28751 < 60511; eviction runs started above acc: pass1 217 of 226, pass2 235 of 247
+PASS C-4        [B] F010 H1-H0 204232184 vs B1-B0 203821120: ratio 1.0020 (band 0.85-1.15); jstat diff 208381952
+PASS C-4        [B] F010 H2-H0 204514152 vs B2-B0 203821120: ratio 1.0034 (band 0.85-1.15); jstat diff 207615386
+PASS C-1        [R] F020 max(sampled, TRACE eviction totals) 425333882 <= hard + 2BC 510382144 (hard 510242144, acc 425201760; max/M 0.9903; 251 samples, 104+125 evictions)
+PASS C-2        [B] F020 B1 at rest 407975224 in [min - BC, acc] = [407951888, 425201760] (0.9499 M)
+PASS C-2        [B] F020 B2 at rest 407975224 in [min - BC, acc] = [407951888, 425201760] (0.9499 M)
+PASS C-3        [B] F020 evicted blocks 0 < 25709 < 57469; eviction runs started above acc: pass1 99 of 104, pass2 120 of 125
+PASS C-4        [B] F020 H1-H0 407626968 vs B1-B0 407643136: ratio 1.0000 (band 0.85-1.15); jstat diff 409698611
+PASS C-4        [B] F020 H2-H0 407897456 vs B2-B0 407643136: ratio 1.0006 (band 0.85-1.15); jstat diff 409968026
+PASS C-1        [R] F040 max(sampled, TRACE eviction totals) 850468536 <= hard + 2BC 1020624288 (hard 1020484288, acc 850403520; max/M 0.9901; 241 samples, 44+63 evictions)
+PASS C-2        [B] F040 B1 at rest 815978760 in [min - BC, acc] = [815973776, 850403520] (0.9499 M)
+PASS C-2        [B] F040 B2 at rest 815978760 in [min - BC, acc] = [815973776, 850403520] (0.9499 M)
+PASS C-3        [B] F040 evicted blocks 0 < 19627 < 51387; eviction runs started above acc: pass1 38 of 44, pass2 61 of 63
+PASS C-4        [B] F040 H1-H0 814484816 vs B1-B0 815325928: ratio 0.9990 (band 0.85-1.15); jstat diff 818653184
+PASS C-4        [B] F040 H2-H0 814754136 vs B2-B0 815325928: ratio 0.9993 (band 0.85-1.15); jstat diff 818924339
+PASS C-5        [B] B1 plateau ratio 1 : 2.0000 : 4.0001 (band +-5 %)
+PASS C-5        [B] B2 plateau ratio 1 : 2.0000 : 4.0001 (band +-5 %)
+PASS C-C1       [C] C1 (cacheBlocks=false) B1-B0 1720800 <= 8 MiB, H1-H0 2525256 within +-50 MiB, evicted blocks 0 = 0
+PASS C-C1       [C] C1 (cacheBlocks=false) B2-B0 1720800 <= 8 MiB, H2-H0 2804896 within +-50 MiB, evicted blocks 0 = 0
+PASS C-C2       [C] C2 (300,000 rows) B1-B0 319417744 in [0.85, 1.15] x 0.15 x S_disk 2113831480 = [269513513, 364635930]; B2 320082944 < acc 850403520; evicted blocks 0 = 0
+VERDICT cluster: Confirmed — caps (29 checks, 0 failed: -)

@@ -1,0 +1,31 @@
+CHECK C-V1 start                   PASS  heapMax=4116185088 alloc=['2026-12-08T12:49:32,135 INFO  [main] hfile.BlockCacheFactory: Allocating BlockCache size=1.53 GB, blockSize=64 KB'] tuneOn=True
+CHECK C-V2 filled before shrink    PASS  size=1564138592 in [min(M0)-BC, acc(M0)] = [1564080400, 1630009344]; size+free=1646474112 M0=1646474112
+CHECK C-N1 control 0.40 no eviction PASS  evicted 24346->24346 size 1564138592->1564138592 positive-evictions=0 resize=[1646474112]
+CHECK C-A0 resize 0.30             PASS  resize=[1234855552] expected (long)(H*0.30f)=1234855552 (+-0.1%)
+CHECK C-A1 trigger 0.30            PASS  resize 1796734408.954 -> first positive eviction-start dt=0.0 s (toFree=391024476.16 total=1567663063.04); gap from previous start=5.878 s ambiguous=False
+CHECK C-A2 plateau 0.30            PASS  size=1173077352 <= min+64K=1173178240 (min 1173112704, acc 1222507008); size+free=1234855552 Mf=1234855552
+CHECK C-A3 evictions rose 0.30     PASS  evicted 24346->30184
+CHECK C-H1 [B drop 0.30            PASS  [B 1821880024 -> 1433714408 drop 388165616; D=size_before-size_after=391061240; ratio 0.9926 band [0.90,1.10]
+CHECK C-H2 HFileBlock count 0.30   PASS  HFileBlock-family 17594 / blockCacheCount 17482 = 1.0064 band [0.95,1.10]; LruCachedBlock 17482
+CHECK C-A0 resize 0.20             PASS  resize=[823237056] expected (long)(H*0.20f)=823237056 (+-0.1%)
+CHECK C-A1 trigger 0.20            PASS  resize 1796734438.813 -> first positive eviction-start dt=0.001 s (toFree=391003504.64 total=1170378588.16); gap from previous start=9.836 s ambiguous=True
+CHECK C-A2 plateau 0.20            PASS  size=782037040 <= min+64K=782140736 (min 782075200, acc 815004672); size+free=823237056 Mf=823237056
+CHECK C-A3 evictions rose 0.20     PASS  evicted 30184->36016
+CHECK C-H1 [B drop 0.20            PASS  [B 1433714408 -> 1045566792 drop 388147616; D=size_before-size_after=391040312; ratio 0.9926 band [0.90,1.10]
+CHECK C-H2 HFileBlock count 0.20   PASS  HFileBlock-family 11762 / blockCacheCount 11650 = 1.0096 band [0.95,1.10]; LruCachedBlock 11650
+CHECK C-A0 resize 0.10             PASS  resize=[411618528] expected (long)(H*0.10f)=411618528 (+-0.1%)
+CHECK C-A1 trigger 0.10            PASS  resize 1796734468.648 -> first positive eviction-start dt=0.0 s (toFree=391003504.64 total=782038466.56); gap from previous start=9.814 s ambiguous=True
+CHECK C-A2 plateau 0.10            PASS  size=391028152 <= min+64K=391103136 (min 391037600, acc 407502336); size+free=411618528 Mf=411618528
+CHECK C-A3 evictions rose 0.10     PASS  evicted 36016->41853
+CHECK C-H1 [B drop 0.10            PASS  [B 1045566792 -> 657477800 drop 388088992; D=size_before-size_after=391008888; ratio 0.9925 band [0.90,1.10]
+CHECK C-H2 HFileBlock count 0.10   PASS  HFileBlock-family 5925 / blockCacheCount 5813 = 1.0193 band [0.95,1.10]; LruCachedBlock 5813
+CHECK C-B1 Phase B samples         PASS  n=488 max(size-acc(Mcur))=44920 B allowance 1120000; over-allowance=[] over-hard=[] transition=[]
+INFO log clock offset vs epoch: 0 s
+CHECK C-B2 Phase B eviction-start totals FAIL  n=1073 max(total-acc)=2078228.480000019 allowance 1120000 (+5243 B log resolution); over=[(1796734517.921, 1632087572.48, 1646474112), (1796734519.013, 1632087572.48, 1646474112), (1796734519.834, 1632087572.48, 1646474112)]
+CHECK C-B3 hard-limit refusals     FAIL  refusals=50
+CHECK C-PC0 start                  PASS  size+free=411618528 expected (long)(H*0.1f)=411618528; resize lines=0
+CHECK C-PC1 samples <= acc+FEW     PASS  n=299 max=404315520 acc=407502336 acc+FEW=408622336
+CHECK C-PC2 cache reached the cap  PASS  max=404315520 >= min-BC=390967600
+CHECK C-PC3 idle plateau           PASS  size=391005832 <= min+64K=391103136
+SUMMARY cluster refuted=[] partial=['Phase B eviction totals', 'refusals'] notconf=[]
+VERDICT cluster PARTIAL (caps; Phase B eviction totals; refusals)

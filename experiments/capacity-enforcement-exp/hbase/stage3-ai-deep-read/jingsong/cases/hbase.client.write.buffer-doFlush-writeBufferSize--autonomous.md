@@ -141,6 +141,15 @@ Test source: `$WORK/hbase-src/hbase-server/src/test/java/org/apache/hadoop/hbase
 `HBaseTestingUtility` mini cluster (1 RS) inside the surefire JVM; default surefire heap is enough
 (~20 MiB data per case).
 
+> **A1 (2026-12-07, stage-4 audit; runbook, B2a).** No `mvn install` (stage-4 rule: never install from a case copy into
+> the shared `~/.m2`; the node's `~/.m2` already holds every `2.6.7` module and test-jar from the base build,
+> environment.md §3). The tree is the per-case copy made by `copy-source.sh pc75:$R/src` with
+> `R=/mydata/jingsong-s4-hbase/hbase.client.write.buffer-doFlush-writeBufferSize-run1` (local disk), JDK 8
+> (`JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`), Maven 3.6.3 online, `hadoop` off `PATH`. Surefire JVM options
+> come from the root pom's `hbase-surefire.argLine` (`-Xmx${surefire.Xmx}` = 2200m, `-Xms1000m`, no GC flag, so
+> Parallel GC on JDK 8); the test prints them (A2). The class is `MediumTests`, so it runs in surefire's
+> `secondPartTestsExecution`; the run reads surefire's `Tests run / Failures / Errors` counts, not Maven's exit code.
+
 **B2b. Knobs.** Five cases, each a fresh `Connection` (the key is read at connection creation):
 | Case | `hbase.client.write.buffer` (set on a `Configuration` copy) | `BufferedMutatorParams.writeBufferSize` | Why |
 |---|---|---|---|
@@ -271,6 +280,15 @@ public class TestWriteBufferCapProbe {
    (or the console). Fill the readings table from the six lines. Run the whole class 3 times to check the
    sampler numbers are stable.
 
+> **A2 (2026-12-07, stage-4 audit; runbook, B2e).** (a) The test file is the text above plus one line in `up()` that prints
+> `WBCAP-JVM maxMemory=… gc=… args=…` (max heap, GC names, JVM input arguments); nothing else changes
+> (harness `TestWriteBufferCapProbe.java`, diff against the filed text in `TestWriteBufferCapProbe.diff`).
+> (b) Step 2 is run as `cd $R/src && mvn -B -pl hbase-server test -Dtest=TestWriteBufferCapProbe -Dhadoop.profile=3.0
+> -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`, three times (step 3's "3 times"), by
+> `harness/unit-run.sh`; after each run the `-output.txt` and the surefire XML/TXT reports are copied to
+> `$R/unit/run<i>/` before the next run overwrites them. (c) Every one of the three runs is read against B2f/B2g
+> (A3, A4); a run whose surefire counts are not `Tests run: 6, Failures: 0, Errors: 0` is invalid.
+
 **B2f. Predictions.** Let `rpf = floor(L/h) + 1` (puts per fill) and `C = min(2048, ceil(4194304/h))*h`.
 | Case | `L` printed | `maxAfter` | `minAfterFill` | `flushes` | `sampledPeak` | rows |
 |---|---|---|---|---|---|---|
@@ -281,6 +299,31 @@ public class TestWriteBufferCapProbe {
 | U5 | 65536 | as U1 | as U1 | as U1 | as U1 | 20000 |
 | U6 | 65536 | `<= L` | n/a | n/a | `>= 4096*h - C` (≈ 2.8 MiB, ≥ 40×L) | 4096 |
 `maxAfter` and `sampledPeak` scale with `L` across U1–U4 (each ratio within the `h` slack).
+
+> **A3 (2026-12-07, stage-4 audit; B2f made exact, before any reading).** `h` for the B2c put (11-byte row, family `f`,
+> qualifier `q`, 1024-byte value) is **1376 B** (instrument check `harness/HeapSizeCheck.java` on pc75, JDK 8,
+> compressed oops: a deterministic function of the put's shape, `Mutation.java:443-467`, `KeyValue.java:2235-2247`).
+> **Correction:** the per-request row count from the heap checker is `floor(4194304/h)`, not `ceil`
+> (`SimpleRequestController.java:514`: include while `current + h <= 4194304`); at `h` = 1376 the 2048-row cap
+> (`:470-477`) binds either way, so `C = 2048·h = 2,818,048 B` (2.69 MiB). The submit-size checker (`:327-331`)
+> never ENDs a pass at this `C` (< 4 MiB); skipped rows are polled and put back (`BufferedMutatorImpl.java:439-446`).
+> Exact values (`harness/predict.py`, output `run1/predictions.txt`):
+>
+> | Case | `L` | `maxAfter` (= floor(L/h)·h) | `minAfterFill` | `flushes` (±1) | `sampledPeak` | rows |
+> |---|---|---|---|---|---|---|
+> | U1 | 65,536 | 64,672 | 0 | 416 | ≤ 66,912 | 20,000 |
+> | U2 | 524,288 | 524,256 | 0 | 52 | ≤ 525,664 | 20,000 |
+> | U3 | 2,097,152 | 2,097,024 | 0 | 13 | ≤ 2,098,528 | 20,000 |
+> | U4 | 8,388,608 | 8,388,096 | 5,571,424 (= 4049·h) | 7 | ≤ 8,389,984 and > 5,570,560 | 20,000 |
+> | U5 | 65,536 | 64,672 | 0 | 416 | ≤ 66,912 | 20,000 |
+> | U6 | 65,536 | ≤ 65,536 (expected 0) | n/a | n/a | ≥ 2,818,048 (2048·h: the second half waits during the first RPC) and ≤ 5,636,096 | 4,096 |
+>
+> **Every retained copy on the unit path, counted:** the operand counts each buffered `Put`'s `heapSize()` once
+> on add (`:197,204`), subtracts it once per poll (`:477`) and re-adds it once per put-back (`:443`); no other
+> path changes it (periodic flush off, `maxmutations` -1, `ConnectionConfiguration.java:45,52`). The sampler reads
+> the same `AtomicLong`, so the only slack is the one `h` added before the check (`L + h`). **Noise allowance:** none
+> needed for the operand (an exact counter); the sampler is a lower bound of the true peak, so only its upper
+> bound (and U4's lower bound, which the buffer holds for the whole RPC) decides.
 
 **B2g. Readings.**
 | Observation | Meaning |
@@ -293,6 +336,19 @@ public class TestWriteBufferCapProbe {
 | U6 `sampledPeak <= L + h` | Either the sampler missed the peak (rerun) or the overshoot analysis is wrong |
 | rows ≠ n | Mutations lost/failed; reading invalid |
 | `flushes = 0` in U1–U4 | The limit was never reached; not confirmed |
+
+> **A4 (2026-12-07, stage-4 audit; B2g verdict rows and effect fixed before any reading).** The unit tier's claim is
+> B1 at the operand level (the real heap is B3's).
+>
+> | Row | Readings (all three runs) | Verdict | Effect |
+> |---|---|---|---|
+> | W1 | Surefire 6/0/0; U1–U5: `L` as B2b (U3 2,097,152; U5 65,536), `maxAfter`, `minAfterFill` exactly as A3, `flushes` within ±1 of A3, `sampledPeak ≤ L + h` (U4 also `> L − C`), rows = n; U6: `maxAfter ≤ L`, `sampledPeak ≥ 2,818,048`, rows 4,096 | **Confirmed — caps** | `caps` (single-writer `mutate(Put)`; U6's admission overshoot is A3.5's recorded caveat and does not change the at-return bound) |
+> | W2 | Any U1–U5 reading with `maxAfter > L` or `sampledPeak > L + h`, or `maxAfter` not changing with `L` across U1–U4 | **Refuted — does not cap** | `does not cap` |
+> | W3 | No W2 reading, but `flushes = 0`, or a `flushes`/`minAfterFill` reading off A3 (mechanism differs from the trace), or U6 `sampledPeak < 2,818,048` (the sampler control failed) | **Not confirmed** | `undetermined` |
+> | W4 | rows ≠ n, surefire errors, or a case not run | **Invalid** (rerun once; then Not confirmed) | `undetermined` |
+>
+> A U3 or U5 `L` reading other than B2b is recorded as the matching row above (A1 default / line-114 override wrong)
+> and the bounds are then read against the printed `L`.
 
 **B2h. Controls.** U3 vs U1/U2/U4 (only the knob changes); U5 isolates the params-vs-key path; U6 is the
 known-overshoot positive control showing the sampler can see a buffer well above `L`; periodic flush and
@@ -329,6 +385,16 @@ Daemons: HBase standalone mode (HMaster + RegionServer + ZooKeeper in one JVM, l
 `hbase.regionserver.port`, `hbase.regionserver.info.port` to free ports. The client reads the same
 `conf/` through `bin/hbase classpath`; `hbase.client.write.buffer` is **not** put in this file (it is
 passed per client run, see B3b).
+
+> **A5 (2026-12-07, stage-4 audit; runbook, B3a).** No build and no `mvn install`: the distribution is the node's built
+> `/mydata/jingsong-s4-hbase/hbase-2.6.7` (environment.md §3, same source, `-Dhadoop.profile=3.0`), copied to
+> `$R/hbase` (`$RUN` = `$R` = `/mydata/jingsong-s4-hbase/hbase.client.write.buffer-doFlush-writeBufferSize-run1`). The
+> conf is `$R/conf` (a copy of the shipped `conf/`, `HBASE_CONF_DIR=$R/conf`); `hbase-site.xml` is replaced by the
+> six properties above with `$R` expanded, except `hbase.rootdir` = `file://$R/hbase-root` (here `$R/hbase` is the
+> distribution copy). `HBASE_HEAPSIZE=2G`, `HBASE_LOG_DIR=$R/logs/hbase`, `HBASE_PID_DIR=$R/pids`,
+> `HBASE_MANAGES_ZK=true` are exported in the run shell instead of edited into `hbase-env.sh` (same effect; the shipped
+> `hbase-env.sh` is all comments). `JAVA_HOME` = JDK 8; `hadoop` off `PATH`, `HADOOP_HOME` unset. Standalone
+> `start-hbase.sh`/`stop-hbase.sh` need no ssh (environment.md §4). Default ports are used if free (checked).
 
 Client: probe program `org.apache.hadoop.hbase.client.WriteBufferProbe` (package chosen to read the
 package-private operand), compiled outside the source tree:
@@ -391,6 +457,14 @@ public class WriteBufferProbe extends Configured implements Tool {
 Client JVM options: `-Xms3g -Xmx3g -XX:+UseParallelGC` (explicit `System.gc()` is a full collection
 with ParallelGC; do not pass `-XX:+DisableExplicitGC`).
 
+> **A6 (2026-12-07, stage-4 audit; probe, B3a).** Three additions, none changing a measured quantity
+> (harness `WriteBufferProbe.java`, diff `WriteBufferProbe.diff`): (a) `Thread.sleep(5000)` after the warm-up
+> `m.flush()` and before `b0` (order-2 lesson: a fresh client's heap right after set-up carries ~18 MB that a later
+> GC frees; the settle reduces it, A10 still allows for it); (b) a `JVM` line (max heap, GC names, input arguments);
+> (c) after `m.close()`, `END bEnd=<used after GC> deltaEnd=<bEnd − b0>` (diagnostic only: the empty-buffer floor).
+> Compiled with JDK 8 `javac` against `$R/hbase/bin/hbase classpath` (shaded client, `lib/shaded-clients/
+> hbase-shaded-client-2.6.7.jar`).
+
 **B3b. Knobs.** `hbase.client.write.buffer` passed as a client `-D` generic option (no daemon restart;
 each run is a new client JVM and connection):
 | Run | `L` | Role |
@@ -409,6 +483,13 @@ Server configuration is constant across runs.
 Duration per run: write time (seconds to a minute) + 16 × ~9 s pauses ≈ 3–4 min. Disk: ≈ 0.5 GiB HFiles
 + 0.5 GiB WAL per run; drop the table between runs.
 
+> **A7 (2026-12-07, stage-4 audit; workload hold-fixed, B3c).** The table is created with
+> `SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'` so it stays one region (as
+> B2c's): with the default `SteppingSplitPolicy` the single region would split at 2 × 128 MiB flush size, inside
+> every 512 MiB run, and the client would retry `NotServingRegionException`s mid-run. The chunk `C` is per server
+> and unchanged by this; the run checks the policy with `describe` and the region count from the probe's table
+> (one). Delivery (B3e step 6) is mandatory: `count` must give `n + 100` = 50,786 rows.
+
 **B3d. Observables and instruments.**
 - Actual resource: client live heap after full GC, `delta = used - b0` from the probe's `CP` lines
   (`MemoryMXBean` after two `System.gc()`), per checkpoint.
@@ -422,6 +503,12 @@ Duration per run: write time (seconds to a minute) + 16 × ~9 s pauses ≈ 3–4
   live heap of the in-flight chunk while `mutate` is blocked (checkpoints are taken after `mutate`
   returns).
 
+
+> **A8 (2026-12-07, stage-4 audit; instruments, B3d).** `jcmd`/`jps` are the JDK 8 ones
+> (`/usr/lib/jvm/java-8-openjdk-amd64/bin/`; the `jcmd` on `PATH` is JDK 11). The census loop is a poll of the
+> probe log for new `PAUSE` lines while the probe lives (no `tail -F`, which would outlive the probe); each
+> histogram is written whole to `$R/cluster/histo-<R>-k<k>.txt` and its `Put`/`KeyValue` lines to
+> `histo-<R>.log`. The optional `jstat` is not run.
 **B3e. Procedure.**
 1. `mkdir -p $RUN/{hbase,wal,tmp,zk,logs,pids,probe}`; configure as B3a; `ss -ltn` for port conflicts.
 2. `$RUN/hbase-2.6.7/bin/start-hbase.sh`; wait until `echo status | $RUN/hbase-2.6.7/bin/hbase shell -n`
@@ -449,6 +536,14 @@ Duration per run: write time (seconds to a minute) + 16 × ~9 s pauses ≈ 3–4
 7. After all runs: `$H/bin/stop-hbase.sh`; `jps` must show no `HMaster`, `HRegionServer`,
    `HQuorumPeer`, or `WriteBufferProbe`.
 
+> **A9 (2026-12-07, stage-4 audit; runbook, B3e).** Steps 1–7 are scripted in `harness/cluster-run.sh` (log
+> `$R/logs/cluster-run.log`): precheck (lock owner, ports, `hadoop` off PATH), conf (A5), start (`start-hbase.sh`,
+> wait for `Master has completed initialization` and `1 servers`), compile (A6), then per run C0…C4:
+> `disable/drop`, `create 'wbcap', {NAME => 'f'}, {SPLIT_POLICY => '…DisabledRegionSplitPolicy'}` (A7),
+> `describe`, probe with the census loop (A8), `count` (A7), then the next run; at the end `stop-hbase.sh`,
+> a check that no java process or HBase port is left, and a kill of any leftover. A teardown trap does the
+> same on any exit.
+
 **B3f. Predictions.** `h ≈ 10.3 KiB` (probe prints it); `C = min(2048, ceil(4194304/h))*h ≈ 4 MiB`
 (≈ 408 puts); `r` = actual retained / estimated heap per buffered put, expected 0.8–1.25; noise `ε` =
 16 MiB.
@@ -464,6 +559,42 @@ written; `KeyValue` count equals `Put` count (one cell per put). The claim is wr
 `delta` exceeds `r_max*(L + h) + ε` (with `r_max` = 1.25), or keeps growing with k after the cap is
 reached, or if the live `Put` count exceeds `L/h + 1`.
 
+
+> **A10 (2026-12-07, stage-4 audit; B3f made exact and banded before any reading).**
+> `h` = **10,592 B** (instrument check `HeapSizeCheck.java`; warm-up put 10,576 B). Per-request rows
+> `floor(4194304/h)` = 395 (correction: floor, A3), so `C = 395·h = 4,183,840 B`; `n = 50,686`, `perCp = 3,167`,
+> K = 16 checkpoints; puts per fill `rpf = floor(L/h)+1` = 198 / 1,584 / 6,336 / 25,344 / 101,373 for C0–C4.
+> Exact operand `cur/h` per checkpoint (`harness/predict.py`, `run1/predictions.txt`): C0 197→182 (one less per k);
+> C1 1,192→1,297 (+7 per k); C2 3,167, 6,334, then 5,946→6,037; C3 3,167·k for k ≤ 8, 25,343 at k = 9, then
+> 24,955→24,997; C4 3,167·k. First checkpoint after fill (`fill_k`): C0 1, C1 1, C2 3, C3 9, C4 none.
+>
+> **Every retained copy, counted (lesson of the Hadoop batch).** Per buffered put, live after `mutate` returns:
+> the `Put` and its row copy (`Put(byte[])` copies the row), its family map (`TreeMap`, entry, `ArrayList`, `Object[]`),
+> the `KeyValue` and its backing array (a copy of row, family, qualifier and the 10 KiB value; the probe's `v` is
+> shared and not retained per put) — all inside `h`, with the family key counted per put but shared (small
+> over-estimate); plus one `ConcurrentLinkedQueue` node (24 B, not in `h`). So `r` ≈ 1.0; the frozen range stays
+> 0.8–1.25. Not live at a checkpoint: the in-flight chunk (`Action`s, `MultiAction`, the protobuf request,
+> `retainedActions` sized to the whole undealt count, `AsyncProcess.java:232`) exists only while `mutate` blocks; the
+> cell block goes into Netty pooled **direct** buffers (off the measured heap). Constant and inside `b0`: the
+> connection, region-location cache, `htable-pool` thread(s), ZooKeeper client. A failed action would be held in
+> `RetriesExhaustedWithDetailsException` (`BufferedMutatorImpl.java:310-322`) — the run is then invalid (A11).
+> **Census allowance:** up to one last chunk (395 `Put`s) still reachable at a census if anything held the last
+> request; the source shows no such reference, so this is an allowance, not a prediction.
+>
+> **Noise allowance (stated before any reading):** ε_hi = 16 MiB above (as filed: young/old residue, JIT/class
+> metadata is off-heap, a Netty heap arena chunk), ε_lo = 24 MiB below (the ~18 MB start-up heap a later GC frees,
+> order-2 lesson, + 6 MiB).
+>
+> Checks per run R and checkpoint k (MiB = 1,048,576 B; `cur_k` and `delta_k` from the `CP` lines, `Put_k` from the census):
+> - **P1** `cur_k ≤ L`; for k ≥ `fill_k`, `cur_k ∈ (L − C, L]`. (A mismatch with the exact values above while P1 holds is recorded as a deviation, not a verdict change.)
+> - **P2** (C0–C3) `delta_k ≤ 1.25·(L + h) + 16 MiB` (C0 18.5, C1 36.0, C2 96.0, C3 336.0 MiB).
+> - **P3** (all) `delta_k ≥ 0.8·cur_k − 24 MiB`.
+> - **P4** (C4) `delta_k ≤ 1.25·cur_k + 16 MiB`.
+> - **P5** (all) `cur_k/h ≤ Put_k ≤ cur_k/h + 395`.
+> - **P6** (C0–C3, k ≥ `fill_k`) flat: `max delta − min delta ≤ 1.25·C + 40 MiB` (45.0 MiB) and `Put_k ≤ floor(L/h) + 1 + 395`.
+> - **P7** the median `delta` over k ≥ `fill_k` ranks C1 < C2 < C3.
+> - **P8** (C4 control) `delta_16 − delta_1 ≥ 0.8·(cur_16 − cur_1) − 40 MiB` (≥ 343.9 MiB) and `Put_16 ≥ 50,672`.
+> - **Validity** `START L` = `L_R` (C0: 2,097,152); probe prints `DONE`, exit 0; `count` = 50,786; split policy as A7.
 **B3g. Readings.**
 | Observation | Meaning |
 |---|---|
@@ -474,6 +605,16 @@ reached, or if the live `Put` count exceeds `L/h + 1`.
 | C4 does not grow (`delta` flat, `Put` count ~0) | Instrument cannot see buffered data, or the probe flushed; no conclusion from C1–C3 |
 | `START L` ≠ `L_R` | Knob not applied (wrong conf path); rerun |
 | C0..C3 indistinguishable from each other and from C4 | Limit does not govern usage (claim refuted) |
+
+> **A11 (2026-12-07, stage-4 audit; B3g verdict rows and effect fixed before any reading).** Rows read in this order:
+>
+> | Row | Readings | Verdict | Effect |
+> |---|---|---|---|
+> | V5 | Validity fails in a run (L not applied, rows lost, probe error, region split) | **Invalid** for that run (rerun once; then Not confirmed) | `undetermined` |
+> | V2 | In a capped run: `cur_k > L` at any k; or `Put_k > floor(L/h) + 1 + 395`; or `delta_k` above P2 **and** growing (`delta_16 − delta_fill > 45 MiB`); or every capped run's `delta_16 ≥ 0.8·cur(C4)_16 − 40 MiB` (indistinguishable from C4) | **Refuted — does not cap** | `does not cap` |
+> | V3 | P1, P5, P6's `Put` bound hold, but some `delta_k` above P2 while flat (P6's delta part holds) | **Refuted** (B1's heap-ratio clause wrong; the cap binds the buffered puts) | `caps` |
+> | V1 | Validity and P1–P8 all hold | **Confirmed — caps** | `caps` |
+> | V4 | Anything else (e.g. C4 control fails P3/P4/P8; P3 fails in a capped run while P5 holds; P7 ranking fails with the bands holding; `Put_k < cur_k/h`) | **Not confirmed** | `undetermined` |
 
 **B3h. Controls.** C4 (same workload, cap not binding) shows the instrument registers buffered heap; C0
 shows the default; the warm-up flush and baseline after GC remove connection/location-cache heap from
@@ -522,4 +663,16 @@ conf/hbase-env.sh
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4, run 1 (node `pc75`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.client.write.buffer-doFlush-writeBufferSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.client.write.buffer-doFlush-writeBufferSize--autonomous.md).
+- Audit: Ready after amendments A1–A11 (dated 2026-12-07, above, all before any reading); frozen sha256
+  `dfe7331b9eeb671ae1b6d311af907b9912718ab9aa2f8de8384ddb4ce67f2515` (as filed `cfe93fcd6f3340620767bf760b8a19d0cd9c694434d1a2cb83d8040e469e787e`).
+- Unit tier (B2): **Confirmed — caps** (A4 row W1). All six cases matched the exact A3 values in three class runs
+  (e.g. U4: maxAfter 8,388,096, minAfterFill 5,571,424, 7 flushes; U5 = U1, so the params override wins); U6's
+  `mutate(List)` admitted 5,636,096 B (86× L) before draining.
+- Cluster tier (B3): **Confirmed — caps** (A11 row V1). The operand matched A10 exactly at all 80 checkpoints, the live `Put`
+  count equalled cur/h at every census, and the live heap plateaued with L (median delta −2.8 / 45.3 / 237.7 MiB at
+  16 / 64 / 256 MiB, flat within 4 MiB) while the 1 GiB control grew to 498 MiB (r = 1.003). All deltas carry a −16 MB
+  start-up offset in `b0`, inside the frozen ε_lo.
+- Effect on the constraint: `caps`. Outcome class: **true positive** (estimate positive). No section of this file is
+  refuted; the `ceil` in B2f/B3f's chunk formula should read `floor` (A3; no effect at the unit tier's h).

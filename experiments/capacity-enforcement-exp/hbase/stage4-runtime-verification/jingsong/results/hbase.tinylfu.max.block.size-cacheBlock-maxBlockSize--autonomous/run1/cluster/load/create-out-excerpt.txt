@@ -1,0 +1,25 @@
+hbase:001:0> create 'capt',       {NAME=>'f', BLOCKSIZE=>'65536', COMPRESSION=>'NONE', DATA_BLOCK_ENCODING=>'NONE', BLOCKCACHE=>'true'}, {SPLIT_POLICY=>'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table capt
+Took 1.2848 seconds
+=> Hbase::Table - capt
+hbase:002:0> create 'capt_small', {NAME=>'f', BLOCKSIZE=>'65536', COMPRESSION=>'NONE', DATA_BLOCK_ENCODING=>'NONE', BLOCKCACHE=>'true'}, {SPLIT_POLICY=>'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table capt_small
+Took 0.6641 seconds
+=> Hbase::Table - capt_small
+hbase:003:0> describe 'capt'
+Table capt is ENABLED
+capt, {TABLE_ATTRIBUTES => {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Quota is disabled
+Took 0.3029 seconds
+hbase:004:0> describe 'capt_small'
+Table capt_small is ENABLED
+capt_small, {TABLE_ATTRIBUTES => {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Quota is disabled
+Took 0.0561 seconds
+hbase:005:0> exit

@@ -1,0 +1,149 @@
+== unit
+PASS PS64K validity rows=20000 c=1104 cVar=0
+PASS PS64K recount 131376 == stall 131376
+PASS PS64K effM=65536 maxCacheSize=131072 (M=65536)
+PASS PS64K stall 131376 in [65536, 200989] stall/M=2.0046
+PASS PS64K flat ctr 131376->131376 rpc 2->2 loads 2->2
+PASS PS64K peak 131376 <= 200989 peak/M=2.0046
+PASS PS256K validity rows=20000 c=1104 cVar=0
+PASS PS256K recount 400752 == stall 400752
+PASS PS256K effM=262144 maxCacheSize=524288 (M=262144)
+PASS PS256K stall 400752 in [262144, 800644] stall/M=1.5287
+PASS PS256K flat ctr 400752->400752 rpc 2->2 loads 2->2
+PASS PS256K peak 523296 <= 800644 peak/M=1.9962
+PASS PS1024K validity rows=20000 c=1104 cVar=0
+PASS PS1024K recount 1195632 == stall 1195632
+PASS PS1024K effM=1048576 maxCacheSize=2097152 (M=1048576)
+PASS PS1024K stall 1195632 in [1048576, 3199261] stall/M=1.1402
+PASS PS1024K flat ctr 1195632->1195632 rpc 2->2 loads 2->2
+PASS PS1024K peak 2102016 <= 3199261 peak/M=2.0046
+PASS PS4096K validity rows=20000 c=1104 cVar=0
+PASS PS4096K recount 4372944 == stall 4372944
+PASS PS4096K effM=4194304 maxCacheSize=8388608 (M=4194304)
+PASS PS4096K stall 4372944 in [4194304, 12793732] stall/M=1.0426
+PASS PS4096K flat ctr 4372944->4372944 rpc 2->2 loads 2->2
+PASS PS4096K peak 8419104 <= 12793732 peak/M=2.0073
+PASS DEF validity rows=20000 c=1104 cVar=0
+PASS DEF recount 2254368 == stall 2254368
+PASS DEF effM=2097152 maxCacheSize=4194304 (M=2097152)
+PASS DEF stall 2254368 in [2097152, 6397418] stall/M=1.0750
+PASS DEF flat ctr 2254368->2254368 rpc 2->2 loads 2->2
+PASS DEF peak 4210656 <= 6397418 peak/M=2.0078
+PASS KEY1M validity rows=20000 c=1104 cVar=0
+PASS KEY1M recount 1195632 == stall 1195632
+PASS KEY1M effM=1048576 maxCacheSize=2097152 (M=1048576)
+PASS KEY1M stall 1195632 in [1048576, 3199261] stall/M=1.1402
+PASS KEY1M flat ctr 1195632->1195632 rpc 2->2 loads 2->2
+PASS KEY1M peak 2102016 <= 3199261 peak/M=2.0046
+PASS scaling stall 33.29 peak 64.08 >= 16
+PASS LONGMAX stall 22078896 >= 19872000, > 16 MiB, > 8419104
+PASS SYNC1M rows 20000
+  THREADS PS64K pf.asyncPrefetcher/WAITING/awaitNotFull=true@org.apache.hadoop.hbase.client.ClientAsyncPrefetchScanner$PrefetchRunnable.run(ClientAsyncPrefetchScanner.java:178);
+  THREADS PS256K pf.asyncPrefetcher/WAITING/awaitNotFull=true@org.apache.hadoop.hbase.client.ClientAsyncPrefetchScanner$PrefetchRunnable.run(ClientAsyncPrefetchScanner.java:178);
+  THREADS PS1024K pf.asyncPrefetcher/WAITING/awaitNotFull=true@org.apache.hadoop.hbase.client.ClientAsyncPrefetchScanner$PrefetchRunnable.run(ClientAsyncPrefetchScanner.java:178);
+  THREADS PS4096K pf.asyncPrefetcher/WAITING/awaitNotFull=true@org.apache.hadoop.hbase.client.ClientAsyncPrefetchScanner$PrefetchRunnable.run(ClientAsyncPrefetchScanner.java:178);
+  THREADS DEF pf.asyncPrefetcher/WAITING/awaitNotFull=true@org.apache.hadoop.hbase.client.ClientAsyncPrefetchScanner$PrefetchRunnable.run(ClientAsyncPrefetchScanner.java:178);
+  THREADS KEY1M pf.asyncPrefetcher/WAITING/awaitNotFull=true@org.apache.hadoop.hbase.client.ClientAsyncPrefetchScanner$PrefetchRunnable.run(ClientAsyncPrefetchScanner.java:178);
+  THREADS LONGMAX
+  THREADS SYNC1M
+== cluster
+PASS def-a KEY 2097152
+PASS def-a validity rows=400000 C=1128 CVAR=0
+PASS def-a effM=2097152 maxCacheSize=4194304
+PASS def-a X=2260512 in [2097152, 6397442] X/M=1.0779 n=2004 recount=2260512
+PASS def-a flat ctr 2260512->2260512 rpcs 2->2
+PASS def-a stall1 dB=4229912 in [1061747, 5437690] resid=0.9697M
+PASS def-a stall2 dB=4229912 in [1061747, 5437690] resid=0.9697M
+PASS def-a drain1 dB=4142120 <= 9537651 (1.975M)
+PASS def-a drain2 dB=1948040 <= 9537651 (0.929M)
+PASS def-a drain3 dB=5918352 <= 9537651 (2.822M)
+PASS def-a drift -75224
+PASS def-b KEY 2097152
+PASS def-b validity rows=400000 C=1128 CVAR=0
+PASS def-b effM=2097152 maxCacheSize=4194304
+PASS def-b X=2260512 in [2097152, 6397442] X/M=1.0779 n=2004 recount=2260512
+PASS def-b flat ctr 2260512->2260512 rpcs 2->2
+PASS def-b stall1 dB=4229912 in [1061747, 5437690] resid=0.9697M
+PASS def-b stall2 dB=4229912 in [1061747, 5437690] resid=0.9697M
+PASS def-b drain1 dB=5333088 <= 9537651 (2.543M)
+PASS def-b drain2 dB=1892144 <= 9537651 (0.902M)
+PASS def-b drain3 dB=5769296 <= 9537651 (2.751M)
+PASS def-b drift -75224
+PASS c4m-a KEY 4194304
+PASS c4m-a validity rows=400000 C=1128 CVAR=0
+PASS c4m-a effM=4194304 maxCacheSize=8388608
+PASS c4m-a X=4384536 in [4194304, 12793756] X/M=1.0454 n=3887 recount=4384536
+PASS c4m-a flat ctr 4384536->4384536 rpcs 2->2
+PASS c4m-a stall1 dB=8327320 in [3042129, 9690384] resid=0.9697M
+PASS c4m-a stall2 dB=8327320 in [3042129, 9690384] resid=0.9697M
+PASS c4m-a drain1 dB=8192016 <= 18024458 (1.953M)
+PASS c4m-a drain2 dB=8610688 <= 18024458 (2.053M)
+PASS c4m-a drain3 dB=11002160 <= 18024458 (2.623M)
+PASS c4m-a drift -75224
+PASS c4m-b KEY 4194304
+PASS c4m-b validity rows=400000 C=1128 CVAR=0
+PASS c4m-b effM=4194304 maxCacheSize=8388608
+PASS c4m-b X=4384536 in [4194304, 12793756] X/M=1.0454 n=3887 recount=4384536
+PASS c4m-b flat ctr 4384536->4384536 rpcs 2->2
+PASS c4m-b stall1 dB=8327320 in [3042129, 9690384] resid=0.9697M
+PASS c4m-b stall2 dB=8327320 in [3042129, 9690384] resid=0.9697M
+PASS c4m-b drain1 dB=9614624 <= 18024458 (2.292M)
+PASS c4m-b drain2 dB=11971024 <= 18024458 (2.854M)
+PASS c4m-b drain3 dB=8035648 <= 18024458 (1.916M)
+PASS c4m-b drift -75224
+PASS c16m-a KEY 16777216
+PASS c16m-a validity rows=400000 C=1128 CVAR=0
+PASS c16m-a effM=16777216 maxCacheSize=33554432
+PASS c16m-a X=17125296 in [16777216, 51171637] X/M=1.0207 n=15182 recount=17125296
+PASS c16m-a flat ctr 17125296->17125296 rpcs 2->2
+PASS c16m-a stall1 dB=32905240 in [14921198, 35203199] resid=0.9695M
+PASS c16m-a stall2 dB=32905240 in [14921198, 35203199] resid=0.9695M
+PASS c16m-a drain1 dB=38870272 <= 68945296 (2.317M)
+PASS c16m-a drain2 dB=16210288 <= 68945296 (0.966M)
+PASS c16m-a drain3 dB=40835400 <= 68945296 (2.434M)
+PASS c16m-a drift -75224
+PASS c16m-b KEY 16777216
+PASS c16m-b validity rows=400000 C=1128 CVAR=0
+PASS c16m-b effM=16777216 maxCacheSize=33554432
+PASS c16m-b X=17125296 in [16777216, 51171637] X/M=1.0207 n=15182 recount=17125296
+PASS c16m-b flat ctr 17125296->17125296 rpcs 2->2
+PASS c16m-b stall1 dB=32905240 in [14921198, 35203199] resid=0.9695M
+PASS c16m-b stall2 dB=32905240 in [14921198, 35203199] resid=0.9695M
+PASS c16m-b drain1 dB=34309816 <= 68945296 (2.045M)
+PASS c16m-b drain2 dB=16210288 <= 68945296 (0.966M)
+PASS c16m-b drain3 dB=37985800 <= 68945296 (2.264M)
+PASS c16m-b drift -75224
+PASS c64m-a KEY 67108864
+PASS c64m-a validity rows=400000 C=1128 CVAR=0
+PASS c64m-a effM=67108864 maxCacheSize=134217728
+PASS c64m-a X=68089464 in [67108864, 204683164] X/M=1.0146 n=60363 recount=68089464
+PASS c64m-a flat ctr 68089464->68089464 rpcs 2->2
+PASS c64m-a stall1 dB=131219096 in [62438546, 137255577] resid=0.9695M
+PASS c64m-a stall2 dB=131219096 in [62438546, 137255577] resid=0.9695M
+PASS c64m-a drain1 dB=65079832 <= 272628652 (0.970M)
+PASS c64m-a drain2 dB=65062296 <= 272628652 (0.970M)
+PASS c64m-a drain3 dB=68424824 <= 272628652 (1.020M)
+PASS c64m-a drift -75224
+PASS c64m-b KEY 67108864
+PASS c64m-b validity rows=400000 C=1128 CVAR=0
+PASS c64m-b effM=67108864 maxCacheSize=134217728
+PASS c64m-b X=68089464 in [67108864, 204683164] X/M=1.0146 n=60363 recount=68089464
+PASS c64m-b flat ctr 68089464->68089464 rpcs 2->2
+PASS c64m-b stall1 dB=131219096 in [62438546, 137255577] resid=0.9695M
+PASS c64m-b stall2 dB=131219096 in [62438546, 137255577] resid=0.9695M
+PASS c64m-b drain1 dB=65079832 <= 272628652 (0.970M)
+PASS c64m-b drain2 dB=65062296 <= 272628652 (0.970M)
+PASS c64m-b drain3 dB=69520824 <= 272628652 (1.036M)
+PASS c64m-b drift -75224
+PASS scaling a: n ratio 15.53 dB ratio 15.76
+PASS scaling b: n ratio 15.53 dB ratio 15.76
+PASS uncapped cached at stall 399999 (+1 returned)
+PASS uncapped dB 438398752 >= 394560000 and > 1.5 x 131219096
+PASS c16m-a dB 32905240 < 0.5 x uncapped
+PASS c16m-b dB 32905240 < 0.5 x uncapped
+PASS c4m-a dB 8327320 < 0.5 x uncapped
+PASS c4m-b dB 8327320 < 0.5 x uncapped
+PASS def-a dB 4229912 < 0.5 x uncapped
+PASS def-b dB 4229912 < 0.5 x uncapped
+  sync64m SCANNER class=ClientSimpleScanner effM=67108864 maxCacheSize=-1 | STALL1 ctr=-1 recount=136488 cached=121 rpcs=1 t=1796708989960 | DONE rows=400000 rpcs=8 peakSampled=-1
+SELFCHECK 137 checks, 137 PASS, 0 FAIL

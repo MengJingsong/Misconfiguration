@@ -1,0 +1,83 @@
+=== cluster-run.sh run R4p start 2026-12-08 04:41:41 MST epoch 1796730101 (11:41:41 UTC) host node3
+lock: jingsong-hbase-s4 o26 hbase.lru.max.block.size-cacheBlock-maxBlockSize-2 Tue Dec  8 06:11:01 AM EST 2026
+--- hbase-site.xml:
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.quorum</name><value>localhost</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hfile.block.cache.policy</name><value>AdaptiveLRU</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.4</value></property>
+  <property><name>hbase.lru.max.block.size</name><value>4259840</value></property>
+</configuration>
++ /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/out/R4p/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/out/R4p/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/out/R4p/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
+master initialised after 10 s
+rs jmx up after 10 s; pids: zk 179423 master 179642 rs 179832
+179642 org.apache.hadoop.hbase.master.HMaster
+179832 org.apache.hadoop.hbase.regionserver.HRegionServer
+179423 org.apache.hadoop.hbase.zookeeper.HQuorumPeer
+regions open: 4/4 after 3 s; idle 20 s
+POLICY StatsExecutor (grep -c LruAdaptiveBlockCacheStatsExecutor): 1
+POLICY thread headers: adaptive-eviction 1 lru-eviction 0
+POLICY log: 2026-12-08T11:41:50,260 INFO  [main] hfile.BlockCacheFactory: Allocating BlockCache size=819.20 MB, blockSize=64 KB
+CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml
+CONF hfile.block.cache.size = 0.4 | source hbase-site.xml
+CONF hbase.lru.max.block.size = 4259840 | source hbase-site.xml
+CONF hbase.bucketcache.ioengine = (absent) | source -
+CONF hbase.lru.cache.heavy.eviction.count.limit = (absent) | source -
+VMFLAGS InitialHeapSize=2147483648 MaxHeapSize=2147483648 UseG1GC 
+--- sample M0 2026-12-08 04:42:24 MST epoch 1796730144 (11:42:24 UTC)
+JMX M0.json: {"regionCount": 4, "blockCacheSize": 639984, "blockCacheCount": 7, "blockCacheDataBlockCount": 4, "blockCacheFailedInsertionCount": 0, "blockCacheHitCount": 19, "blockCacheMissCount": 10, "blockCacheEvictionCount": 0, "blockCacheFreeSize": 858353488, "memStoreSize": 2664}
+HIST M0: Total        418596       26845216 |    3:          3767        3089416  [B
+--- PE scan T4M start 2026-12-08 04:42:25 MST epoch 1796730145 (11:42:25 UTC)
+rc=0 PE scan T4M end 2026-12-08 04:42:40 MST epoch 1796730160 (11:42:40 UTC)
+2026-12-08T11:42:28,813 INFO  [TestClient-0] hbase.PerformanceEvaluation: Start class org.apache.hadoop.hbase.PerformanceEvaluation$ScanTest at offset 0 for 300000 rows
+2026-12-08T11:42:28,817 INFO  [TestClient-0] hbase.PerformanceEvaluation: Sampling 1 every 1 out of 300000 total rows.
+2026-12-08T11:42:39,580 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$ScanTest in 10663ms at offset 0 for 300000 rows (27.69 MB/s)
+2026-12-08T11:42:39,580 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 10663ms over 300000 rows
+--- sample M1 2026-12-08 04:43:15 MST epoch 1796730195 (11:43:15 UTC)
+JMX M1.json: {"regionCount": 4, "blockCacheSize": 316778072, "blockCacheCount": 83, "blockCacheDataBlockCount": 80, "blockCacheFailedInsertionCount": 0, "blockCacheHitCount": 29, "blockCacheMissCount": 86, "blockCacheEvictionCount": 0, "blockCacheFreeSize": 542215400, "memStoreSize": 2664}
+HIST M1: Total        422682      343479600 |    1:          3850      319319176  [B
+--- PE scan T4M start 2026-12-08 04:43:15 MST epoch 1796730195 (11:43:15 UTC)
+rc=0 PE scan T4M end 2026-12-08 04:43:27 MST epoch 1796730207 (11:43:27 UTC)
+2026-12-08T11:43:19,255 INFO  [TestClient-0] hbase.PerformanceEvaluation: Start class org.apache.hadoop.hbase.PerformanceEvaluation$ScanTest at offset 0 for 300000 rows
+2026-12-08T11:43:19,258 INFO  [TestClient-0] hbase.PerformanceEvaluation: Sampling 1 every 1 out of 300000 total rows.
+2026-12-08T11:43:27,311 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$ScanTest in 7955ms at offset 0 for 300000 rows (37.12 MB/s)
+2026-12-08T11:43:27,311 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 7955ms over 300000 rows
+--- sample M2 2026-12-08 04:44:02 MST epoch 1796730242 (11:44:02 UTC)
+JMX M2.json: {"regionCount": 4, "blockCacheSize": 316778072, "blockCacheCount": 83, "blockCacheDataBlockCount": 80, "blockCacheFailedInsertionCount": 0, "blockCacheHitCount": 115, "blockCacheMissCount": 86, "blockCacheEvictionCount": 0, "blockCacheFreeSize": 542215400, "memStoreSize": 2664}
+HIST M2: Total        427859      344313088 |    1:          3875      319690792  [B
+--- sample Mlast 2026-12-08 04:45:03 MST epoch 1796730303 (11:45:03 UTC)
+JMX Mlast.json: {"regionCount": 4, "blockCacheSize": 316778072, "blockCacheCount": 83, "blockCacheDataBlockCount": 80, "blockCacheFailedInsertionCount": 0, "blockCacheHitCount": 115, "blockCacheMissCount": 86, "blockCacheEvictionCount": 0, "blockCacheFreeSize": 542215400, "memStoreSize": 2664}
+HIST Mlast: Total        427194      343788240 |    1:          3671      319184288  [B
+WARN 'Trying to cache too large a block' lines: 0
+2026-12-08T11:41:50,260 INFO  [main] hfile.BlockCacheFactory: Allocating BlockCache size=819.20 MB, blockSize=64 KB
+2026-12-08T11:42:00,266 INFO  [main.LruAdaptiveBlockCache.EvictionThread] hfile.LruAdaptiveBlockCache: BlockCache evicted (MB): 0, overhead (%): -100, heavy eviction counter: 0, current caching DataBlock (%): 100
+2026-12-08T11:42:10,268 INFO  [main.LruAdaptiveBlockCache.EvictionThread] hfile.LruAdaptiveBlockCache: BlockCache evicted (MB): 0, overhead (%): -100, heavy eviction counter: 0, current caching DataBlock (%): 100
+2026-12-08T11:42:20,269 INFO  [main.LruAdaptiveBlockCache.EvictionThread] hfile.LruAdaptiveBlockCache: BlockCache evicted (MB): 0, overhead (%): -100, heavy eviction counter: 0, current caching DataBlock (%): 100
+2026-12-08T11:42:30,269 INFO  [main.LruAdaptiveBlockCache.EvictionThread] hfile.LruAdaptiveBlockCache: BlockCache evicted (MB): 0, overhead (%): -100, heavy eviction counter: 0, current caching DataBlock (%): 100
+2026-12-08T11:42:40,271 INFO  [main.LruAdaptiveBlockCache.EvictionThread] hfile.LruAdaptiveBlockCache: BlockCache evicted (MB): 0, overhead (%): -100, heavy eviction counter: 0, current caching DataBlock (%): 100
+2026-12-08T11:42:50,273 INFO  [main.LruAdaptiveBlockCache.EvictionThread] hfile.LruAdaptiveBlockCache: BlockCache evicted (MB): 0, overhead (%): -100, heavy eviction counter: 0, current caching DataBlock (%): 100
+2026-12-08T11:43:00,273 INFO  [main.LruAdaptiveBlockCache.EvictionThread] hfile.LruAdaptiveBlockCache: BlockCache evicted (MB): 0, overhead (%): -100, heavy eviction counter: 0, current caching DataBlock (%): 100
+pe-scan-T4M-1.txt: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$ScanTest in 10663ms at offset 0 for 300000 rows
+pe-scan-T4M-2.txt: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$ScanTest in 7955ms at offset 0 for 300000 rows
+--- stop: zk=179423 master=179642 rs=179832 2026-12-08 04:45:04 MST epoch 1796730304 (11:45:04 UTC)
++ /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/out/R4p/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+rc=0
+--- after stop: jps: [] java procs: 0; ports: 0 2026-12-08 04:45:17 MST epoch 1796730317 (11:45:17 UTC)
+=== cluster-run.sh run R4p end 2026-12-08 04:45:17 MST epoch 1796730317 (11:45:17 UTC)

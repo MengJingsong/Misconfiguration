@@ -1,0 +1,57 @@
+UNIT input lines-TestLruSetMaxSizeCap.txt: 9 ROW, 2 POST, 10 TB, PCTRL=True
+CHECK U-V0 all-methods-done        PASS  DONE=['asyncThread', 'boundary', 'fullCacheShrink', 'insertControl']
+CHECK U-V1 all-readings-present    PASS  rows=['B0.705', 'B0.71', 'F0.10', 'F0.25', 'F0.50', 'F0.75', 'F0.98', 'F1.00', 'W1'] tbs=10
+CHECK U-V2 fill-no-evict F1.00     PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-full F1.00         PASS  S0=103796600 in (acc0-b, acc0] = (103743296, 103809024]
+CHECK U-V2 fill-no-evict F0.98     PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-full F0.98         PASS  S0=103796600 in (acc0-b, acc0] = (103743296, 103809024]
+CHECK U-V2 fill-no-evict F0.75     PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-full F0.75         PASS  S0=103796600 in (acc0-b, acc0] = (103743296, 103809024]
+CHECK U-V2 fill-no-evict F0.50     PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-full F0.50         PASS  S0=103796600 in (acc0-b, acc0] = (103743296, 103809024]
+CHECK U-V2 fill-no-evict F0.25     PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-full F0.25         PASS  S0=103796600 in (acc0-b, acc0] = (103743296, 103809024]
+CHECK U-V2 fill-no-evict F0.10     PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-full F0.10         PASS  S0=103796600 in (acc0-b, acc0] = (103743296, 103809024]
+CHECK U-V2 fill-no-evict B0.71     PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-70 B0.71           PASS  S0=73430264 in [73400320, 73466048)
+CHECK U-V2 fill-no-evict B0.705    PASS  fillRuns=0 fillEvicted=0 fillFail=0
+CHECK U-V3 fill-70 B0.705          PASS  S0=73430264 in [73400320, 73466048)
+CHECK U-V4 async-fill-no-evict T1  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict T2  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict T3  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict T4  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict T5  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict C1  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict C2  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict C3  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict C4  PASS  evictedFill=0
+CHECK U-V4 async-fill-no-evict C5  PASS  evictedFill=0
+CHECK U-PC insertControl           PASS  finalS=51241528 maxS=51898808 acc=51904512 runs=37 failIns=0
+CHECK U-G1 r=1.00 no evict         PASS  runsDelta=0 evicted=0 S1=103796600 S0=103796600
+CHECK U-G2 r=0.71 no evict         PASS  fire=false runsDelta=0 S0=73430264 S1=73430264 S1later=73430264 runsLater=0
+CHECK U-S1 shrink F0.98            PASS  fire=true runsDelta=1 S1=97618168 in (min-b, min] = (97556696, 97622424]; acc=101732848
+CHECK U-S2 evicted F0.98           PASS  evicted=94 pred ceil((S0-min)/b)=94 (+-1)
+CHECK U-S1 shrink F0.75            PASS  fire=true runsDelta=1 S1=74679096 in (min-b, min] = (74645312, 74711040]; acc=77856768
+CHECK U-S2 evicted F0.75           PASS  evicted=443 pred ceil((S0-min)/b)=443 (+-1)
+CHECK U-S1 shrink F0.50            PASS  fire=true runsDelta=1 S1=49768184 in (min-b, min] = (49741632, 49807360]; acc=51904512
+CHECK U-S2 evicted F0.50           PASS  evicted=822 pred ceil((S0-min)/b)=822 (+-1)
+CHECK U-S1 shrink F0.25            PASS  fire=true runsDelta=1 S1=24857272 in (min-b, min] = (24837952, 24903680]; acc=25952256
+CHECK U-S2 evicted F0.25           PASS  evicted=1201 pred ceil((S0-min)/b)=1201 (+-1)
+CHECK U-S1 shrink F0.10            PASS  fire=true runsDelta=1 S1=9937016 in (min-b, min] = (9895744, 9961472]; acc=10380902
+CHECK U-S2 evicted F0.10           PASS  evicted=1428 pred ceil((S0-min)/b)=1428 (+-1)
+CHECK U-S1 shrink B0.705           PASS  fire=true runsDelta=1 S1=70209592 in (min-b, min] = (70162648, 70228376]; acc=73185360
+CHECK U-H1 heap drop/freed F0.50   PASS  heapDrop=54034944 freed=54028416 ratio=1.0001 band [0.85,1.15]
+CHECK U-P1 post-shrink max<=acc    PASS  maxS=51871480 acc=51904512 failIns=0 evictInserts=96 maxAfterEvict=49768184 min=49807360 hard=62285416
+CHECK U-A1 treatment T1            PASS  fire=true reached=true delayMs=10.2 phaseMs=500
+CHECK U-A1 treatment T2            PASS  fire=true reached=true delayMs=10.1 phaseMs=2500
+CHECK U-A1 treatment T3            PASS  fire=true reached=true delayMs=10.1 phaseMs=4500
+CHECK U-A1 treatment T4            PASS  fire=true reached=true delayMs=10.1 phaseMs=6500
+CHECK U-A1 treatment T5            PASS  fire=true reached=true delayMs=10.2 phaseMs=8500
+CHECK U-A2 control C1              PASS  fire=false reached=true delayMs=9506.4 phaseMs=501
+CHECK U-A2 control C2              PASS  fire=false reached=true delayMs=7505.6 phaseMs=2500
+CHECK U-A2 control C3              PASS  fire=false reached=true delayMs=5505.3 phaseMs=4500
+CHECK U-A2 control C4              PASS  fire=false reached=true delayMs=3505.2 phaseMs=6500
+CHECK U-A2 control C5              PASS  fire=false reached=true delayMs=1505.1 phaseMs=8500
+SUMMARY unit refuted=[] partial=[] notconf=[]
+VERDICT unit CONFIRMED (B2g rows 1, 2; async row: check's notify; positive control holds)

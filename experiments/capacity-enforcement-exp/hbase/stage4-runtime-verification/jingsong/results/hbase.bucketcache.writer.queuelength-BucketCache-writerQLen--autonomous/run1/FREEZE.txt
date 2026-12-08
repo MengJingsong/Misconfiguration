@@ -1,0 +1,15 @@
+freeze: 2026-12-08 10:32:59 EST epoch=1796743979
+case-as-filed sha256: 271d9ca35bb7f37db8c7a7545a85dcdf6f51f817cf8be196436f095474673313
+case-amended (FROZEN) sha256: db5cd33d6d075c498a95a34e7b8070476474fd23c3eb857ade00e4f57c4616e5
+repo HEAD: 83b1e202d
+harness md5:
+eaaaac644022e0956e8e51f4eb09d838  amend.py
+a4c272b8474f8a9c974f561e7bc984d0  analyze.py
+ff0cd07a8f6a8da7dab6fe0aaba774cc  analyze-selftest.py
+69d6433b8421832d80fd9cf12bff2d27  cluster-run.sh
+7b7c7aa5cee0d9613f79024a5b9e552f  slow-writer.btm
+2f9f181bb7098e0a54060157a3a6d26e  TestBucketWriterQueueLengthCap.java
+332386c8edf194f09890ddeadccd92b5  unit-run.sh
+before the freeze only these ran: unit precheck (test-compile, no test), cluster precheck (distribution copy, Byteman download, TestScript parse/type check), cluster instcheck (Q=8 agent on, no table, one histogram/JMX sample), analyze self-test on synthetic inputs
+post-freeze addition (before any cluster reading, 2026-12-08 10:34:06 EST): cluster-all.sh 30893832af1b7d0640c2b0490d785bb1 - sequencer of the eight A6 runs; cluster-run.sh unchanged
+runbook-defect fixes (before any cluster reading, 2026-12-08 10:49:12 EST): cluster-run.sh 6da9fa05bfc2e4f85129cc130b80385a - D1 load wait looked for HFiles under family 'info' (PE's family is 'info0'); D2 'stopall' mode did not set HBASE_PID_DIR. Load restarted from empty data.

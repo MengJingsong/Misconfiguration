@@ -1,0 +1,57 @@
+VALID PASS surefire counts: Tests run: 1, Failures: 0, Errors: 0
+VALID PASS ENV line: ['O29-ENV maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; java=1.8.0_514 allocEnabled=true']
+VALID PASS warm-up arm ran first: warmup before unset
+VALID PASS unset: 16 inserts and summary: 16 inserts
+VALID PASS unset: h - P in [33,1024]: [288]
+CLAIM PASS unset: accepted == (h <= K) for every insert: all 16
+CLAIM PASS unset: size delta = e (h+[100,500]) if accepted, 0 if rejected: all 16
+CLAIM PASS unset: failedInserts == #(h > K) == 4: failed=4 #(h>K)=4
+CLAIM PASS unset: accepted blocks == 12 (= blockCount): accepted=12 blockCount=12
+CLAIM PASS unset: largest retained entry <= K and == max accepted h: maxEntry=15728928 K=16777216 maxAcceptedH=15728928
+CLAIM PASS unset: size - overhead == sum e of accepted: 70260352 vs 70260352 (67.01 MiB)
+VALID PASS unset: evictedCount 0, no eviction run: evicted=0 evictions=0
+CLAIM PASS unset: live heap delta in [sumE - 2 MiB, sumE + 6 MiB]: dLive=70294976 (67.04 MiB) band [65.01, 73.01] MiB
+SEC   ---- unset: allocated bytes: 243560904
+VALID PASS 1MiB: 16 inserts and summary: 16 inserts
+VALID PASS 1MiB: h - P in [33,1024]: [288]
+CLAIM PASS 1MiB: accepted == (h <= K) for every insert: all 16
+CLAIM PASS 1MiB: size delta = e (h+[100,500]) if accepted, 0 if rejected: all 16
+CLAIM PASS 1MiB: failedInserts == #(h > K) == 14: failed=14 #(h>K)=14
+CLAIM PASS 1MiB: accepted blocks == 2 (= blockCount): accepted=2 blockCount=2
+CLAIM PASS 1MiB: largest retained entry <= K and == max accepted h: maxEntry=524576 K=1048576 maxAcceptedH=524576
+CLAIM PASS 1MiB: size - overhead == sum e of accepted: 1049536 vs 1049536 (1.00 MiB)
+VALID PASS 1MiB: evictedCount 0, no eviction run: evicted=0 evictions=0
+CLAIM PASS 1MiB: live heap delta in [sumE - 2 MiB, sumE + 6 MiB]: dLive=1083184 (1.03 MiB) band [-1.00, 7.00] MiB
+SEC   ---- 1MiB: allocated bytes: 174350048
+VALID PASS 4MiB: 16 inserts and summary: 16 inserts
+VALID PASS 4MiB: h - P in [33,1024]: [288]
+CLAIM PASS 4MiB: accepted == (h <= K) for every insert: all 16
+CLAIM PASS 4MiB: size delta = e (h+[100,500]) if accepted, 0 if rejected: all 16
+CLAIM PASS 4MiB: failedInserts == #(h > K) == 10: failed=10 #(h>K)=10
+CLAIM PASS 4MiB: accepted blocks == 6 (= blockCount): accepted=6 blockCount=6
+CLAIM PASS 4MiB: largest retained entry <= K and == max accepted h: maxEntry=4190496 K=4194304 maxAcceptedH=4190496
+CLAIM PASS 4MiB: size - overhead == sum e of accepted: 13626176 vs 13626176 (12.99 MiB)
+VALID PASS 4MiB: evictedCount 0, no eviction run: evicted=0 evictions=0
+CLAIM PASS 4MiB: live heap delta in [sumE - 2 MiB, sumE + 6 MiB]: dLive=13659744 (13.03 MiB) band [10.99, 18.99] MiB
+SEC   ---- 4MiB: allocated bytes: 186926496
+VALID PASS 64MiB: 16 inserts and summary: 16 inserts
+VALID PASS 64MiB: h - P in [33,1024]: [288]
+CLAIM PASS 64MiB: accepted == (h <= K) for every insert: all 16
+CLAIM PASS 64MiB: size delta = e (h+[100,500]) if accepted, 0 if rejected: all 16
+CLAIM PASS 64MiB: failedInserts == #(h > K) == 0: failed=0 #(h>K)=0
+CLAIM PASS 64MiB: accepted blocks == 16 (= blockCount): accepted=16 blockCount=16
+CLAIM PASS 64MiB: largest retained entry <= K and == max accepted h: maxEntry=33554720 K=67108864 maxAcceptedH=33554720
+CLAIM PASS 64MiB: size - overhead == sum e of accepted: 173022720 vs 173022720 (165.01 MiB)
+VALID PASS 64MiB: evictedCount 0, no eviction run: evicted=0 evictions=0
+CLAIM PASS 64MiB: live heap delta in [sumE - 2 MiB, sumE + 6 MiB]: dLive=173055824 (165.04 MiB) band [163.01, 171.01] MiB
+SEC   ---- 64MiB: allocated bytes: 346321640
+CLAIM PASS heap follows knob: dLive(64MiB) - dLive(1MiB) >= 150 MiB: 164.01 MiB
+CLAIM PASS p1b K=1MiB: 0 cached, 50 failed, 0 blocks, dSize 0: {'K': '1048576', 'P': '1052672', 'h': '1052960', 'cached': '0', 'failed': '50', 'blockCount': '0', 'dSize': '0', 'evicted': '0'}
+VALID PASS p1b control K=unset: 50 cached, 0 failed: {'K': 'unset', 'P': '1052672', 'h': '1052960', 'cached': '50', 'failed': '0', 'blockCount': '50', 'dSize': '52657600', 'evicted': '0'}
+CLAIM PASS exactly 1 WARN line in the whole test, from p1b K=1MiB (50th failure, offset 49), naming h and K: ['2026-12-08T12:12:21,619 WARN  [HBase-Test-TestLruMaxBlockSizeCap-Main-Thread] hfile.LruBlockCache(401): Trying to cache too large a block wp1b-1MiB @ 49 is 1052960 which is larger than 1048576']
+CLAIM PASS part 2 K=unset: 12 MiB block admitted then evicted inline (failed 0, evicted 1, eviction run 1, gone, size back): {'K': 'unset', 'h': '12583200', 'sizeBefore': '7176', 'sizeAfter': '7176', 'failed': '0', 'evicted': '1', 'evictions': '1', 'blockCount': '0', 'presentAfter': 'false', 'maxSize': '8388608', 'acceptable': '8304721', 'hardLimit': '9965666'}
+CLAIM PASS part 2 K=4MiB: refused (failed 1, evicted 0, no eviction run, size unchanged): {'K': '4194304', 'h': '12583200', 'sizeBefore': '7176', 'sizeAfter': '7176', 'failed': '1', 'evicted': '0', 'evictions': '0', 'blockCount': '0', 'presentAfter': 'false', 'maxSize': '8388608', 'acceptable': '8304721', 'hardLimit': '9965666'}
+VALID PASS part 2: 12 MiB block h above hard limit, cache overhead below it: h=12583200 hard=9965666 before=7176
+SEC   ---- shutdown: 9 lines; NPE (evictionThread=null)
+SUMMARY 50 PASS, 0 FAIL
+VERDICT B2g row 1 "accepted set exactly {h <= K}, size deltas 0 for rejected, largest entry <= K, retained heap follows" -> Confirmed (caps)

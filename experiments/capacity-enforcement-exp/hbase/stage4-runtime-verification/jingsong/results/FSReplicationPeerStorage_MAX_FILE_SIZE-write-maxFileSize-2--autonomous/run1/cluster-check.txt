@@ -1,0 +1,109 @@
+PASS	C0	AD initialized at start (ok)
+PASS	C0	AD HMaster heap flag: -Xmx2g -XX:+UseConcMarkSweepGC 
+PASS	C0	peers/ directory under the rootdir appears with peer 1 (storage = filesystem)
+PASS	C0	add-1: payload L=1048576 == target 1048576
+PASS	C0	add-2: payload L=16776192 == target 16776192
+PASS	C0	add-3: payload L=16778240 == target 16778240
+PASS	C0	add-4: payload L=33554432 == target 33554432
+PASS	C0	update-1: payload L=16778240 == target 16778240
+PASS	C0	master JVM alive at every AD sample except D-stopped
+PASS	C0	no OutOfMemoryError in AD master log
+PASS	C0	add-1 client result OK
+PASS	C0	peer 1 has a rotate file after its add
+PASS	C0	add-2 client result OK
+PASS	C0	peer 2 has a rotate file after its add
+PASS	C0	'Data size 16778240 ... 16777216' in master log after add 3 (9)
+PASS	C0	'Data size 33554432 ... 16777216' in master log after add 4 (9)
+PASS	C1	A: peer 1 rotate files {'1/peer_config-0': 1048595} == peer_config-0=1048595
+PASS	C1	A: peer 1 disabled=0 marker (0)
+PASS	C1	A: peer 2 rotate files {'2/peer_config-0': 16776212} == peer_config-0=16776212
+PASS	C1	A: peer 2 disabled=0 marker (0)
+PASS	C1	A: list shows peer 1 L=1048576 enabled=false
+PASS	C1	A: list shows peer 2 L=16776192 enabled=false
+PASS	C2	add-3 client result TIMEOUT java.util.concurrent.TimeoutException: The procedure 13 is sti
+PASS	C2	B-3-post: peer 3 holds only disabled=0 ({'3/disabled': 0})
+PASS	C2	B-post120: peer 3 holds only disabled=0 ({'3/disabled': 0})
+PASS	C2	'AddPeerProcedure update peer storage for peer 3 failed' 9 after the call -> 17 at +120 s (grows)
+PASS	C2	add-4 client result TIMEOUT java.util.concurrent.TimeoutException: The procedure 14 is sti
+PASS	C2	B-4-post: peer 4 holds only disabled=0 ({'4/disabled': 0})
+PASS	C2	B-post120: peer 4 holds only disabled=0 ({'4/disabled': 0})
+PASS	C2	'AddPeerProcedure update peer storage for peer 4 failed' 9 after the call -> 13 at +120 s (grows)
+PASS	C2	'Data size 16778240' count grows 9 -> 17
+PASS	C2	'Data size 33554432' count grows 9 -> 13
+PASS	C2	no 'pre check is failed' (not rejected at PRE_PEER_MODIFICATION)
+PASS	C2	B: list shows peers ['1', '2'] (pred 1, 2)
+PASS	C2	B: procs AddPeerProcedure not finished = 2 (pred 2: peers 3, 4), all = {('AddPeerProcedure', 'WAITING_TIMEOUT'): 2}
+PASS	C3	update-1 client result TIMEOUT java.util.concurrent.TimeoutException: The procedure 15 is sti
+PASS	C3	C: peer 1 rotate files {'1/peer_config-0': 1048595} (pred peer_config-0=1048595)
+PASS	C3	'UpdatePeerConfigProcedure update peer storage for peer 1 failed' x9
+PASS	C3	'Data size 16778240' count grows with the update 17 -> 31
+PASS	C3	C: list peer 1 L=1048576 (still S1)
+PASS	C3	C: procs UpdatePeerConfigProcedure not finished = 1 (pred 1)
+PASS	C4	D: master initialized after restart (ok)
+PASS	C4	D: peers/ regular-file bytes 17824807 before == 17824807 after restart
+PASS	C4	D: peer 1 one rotate file of 1048595 ({'1/peer_config-1': 1048595}; slot may flip, A9)
+PASS	C4	D: peer 2 one rotate file of 16776212 ({'2/peer_config-1': 16776212}; slot may flip, A9)
+PASS	C4	D: peer 3 no rotate file
+PASS	C4	D: peer 4 no rotate file
+PASS	C4	D: list {'1': '1048576', '2': '16776192'} (pred 1:S1, 2:S2)
+PASS	C4	D: after restart 'AddPeerProcedure update peer storage for peer 3 failed' x6 (resumed)
+PASS	C4	D: after restart 'AddPeerProcedure update peer storage for peer 4 failed' x6 (resumed)
+PASS	C4	D: after restart 'UpdatePeerConfigProcedure update peer storage for peer 1 failed' x6 (resumed)
+PASS	C4	D: after restart 'Data size 16778240 ... 16777216' x12
+PASS	C4	D: after restart 'Data size 33554432 ... 16777216' x6
+PASS	GLOBAL	A-1-post: max peer_config 1048595 <= 16777236
+PASS	GLOBAL	A-1-post: peers/ regular-file bytes 1048595 <= 17824807
+PASS	GLOBAL	A-2-post: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	A-2-post: peers/ regular-file bytes 17824807 <= 17824807
+PASS	GLOBAL	B-3-post: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	B-3-post: peers/ regular-file bytes 17824807 <= 17824807
+PASS	GLOBAL	B-4-post: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	B-4-post: peers/ regular-file bytes 17824807 <= 17824807
+PASS	GLOBAL	B-post120: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	B-post120: peers/ regular-file bytes 17824807 <= 17824807
+PASS	GLOBAL	C-post: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	C-post: peers/ regular-file bytes 17824807 <= 17824807
+PASS	GLOBAL	D-pre: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	D-pre: peers/ regular-file bytes 17824807 <= 17824807
+PASS	GLOBAL	D-stopped: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	D-stopped: peers/ regular-file bytes 17824807 <= 17824807
+PASS	GLOBAL	D-post: max peer_config 16776212 <= 16777236
+PASS	GLOBAL	D-post: peers/ regular-file bytes 17824807 <= 17824807
+PASS	C0	E initialized at start (ok)
+PASS	C0	E: payload L=16777210 == 16777210
+PASS	C5	E: peer 5 rotate files {'5/peer_config-0': 16777230} (pred peer_config-0=16777230)
+PASS	GLOBAL	E base: max peer_config 0 <= 16777236
+PASS	GLOBAL	E E-post: max peer_config 16777230 <= 16777236
+PASS	GLOBAL	E E-stopped: max peer_config 16777230 <= 16777236
+PASS	GLOBAL	E E-restart: max peer_config 16777230 <= 16777236
+PASS	G	E: add-5 client TIMEOUT java.util.concurrent.TimeoutException: The procedure 9 is still running <- 
+PASS	G	E: 'Invalid file length 16777222 ... 16777216' x816
+PASS	G	E: restart INIT = failed (pred not initialized)
+PASS	G	E: restart 'Cannot get the list of peers' x2
+PASS	G	E: no 'Master has completed initialization' after restart
+INFO	AD base 02:21:58: MasterDataDu=96875 MasterDataFiles=31339 duPeers=absent peersCrc=absent masterLog=83363
+INFO	AD A-1-post 02:22:02: MasterDataDu=8490668 MasterDataFiles=8425132 duPeers=1056787 peersCrc=0 masterLog=93606
+INFO	AD A-2-post 02:22:08: MasterDataDu=160569971 MasterDataFiles=160488051 duPeers=17837095 peersCrc=0 masterLog=106709
+INFO	AD B-3-post 02:24:23: MasterDataDu=210906809 MasterDataFiles=210824889 duPeers=17841191 peersCrc=0 masterLog=131245
+INFO	AD B-4-post 02:26:35: MasterDataDu=219283979 MasterDataFiles=219202059 duPeers=17845287 peersCrc=0 masterLog=167482
+INFO	AD B-post120 02:28:35: MasterDataDu=219284305 MasterDataFiles=219202385 duPeers=17845287 peersCrc=0 masterLog=189362
+INFO	AD C-post 02:30:56: MasterDataDu=270668738 MasterDataFiles=270586818 duPeers=17845287 peersCrc=0 masterLog=235092
+INFO	AD D-pre 02:31:05: MasterDataDu=270668738 MasterDataFiles=270586818 duPeers=17845287 peersCrc=0 masterLog=237482
+INFO	AD D-stopped 02:31:20: MasterDataDu=288505974 MasterDataFiles=288424054 duPeers=17845287 peersCrc=0 masterLog=255822
+INFO	AD D-post 02:32:36: MasterDataDu=86131071 MasterDataFiles=86061439 duPeers=17845287 peersCrc=0 masterLog=398273
+INFO	AD add-1: ms=1443
+INFO	AD add-2: ms=3405
+INFO	AD add-3: ms=129227
+INFO	AD add-4: ms=129336
+INFO	AD update-1: ms=129238
+INFO	AD STOP: ['ok', 'ok']
+INFO	E base 02:33:32: MasterDataDu=96875 MasterDataFiles=31339 duPeers=absent peersCrc=absent masterLog=83332
+INFO	E E-post 02:35:44: MasterDataDu=88402302 MasterDataFiles=88336766 duPeers=16785422 peersCrc=0 masterLog=3916014
+INFO	E E-stopped 02:36:07: MasterDataDu=105615875 MasterDataFiles=105533955 duPeers=16785422 peersCrc=0 masterLog=4278624
+INFO	E E-restart 02:36:22: MasterDataDu=16871010 MasterDataFiles=16801378 duPeers=16785422 peersCrc=0 masterLog=4333832
+INFO	E add-5: ms=129479
+INFO	E STOP: ['ok', 'killed']
+SUMMARY	83 items: PASS 83, MISS 0, REF 0
+SUMMARY	missed criteria: none
+VERDICT cluster (A10): Confirmed — caps
+SECONDARY G (mismatch window, A10): held

@@ -1,0 +1,80 @@
+# excerpt of rep2-org.apache.hadoop.hbase.client.TestHTableMultiplexerQueueCap-output.txt: all lines except the 'resubmitting after' DEBUG lines, which are summarised at the end
+2026-12-08T06:08:25,873 INFO  [main] hbase.HBaseJupiterExtension(119): Timeout for TestHTableMultiplexerQueueCap is PT3M, it should be finished before 2026-12-08T06:11:25.867Z
+2026-12-08T06:08:25,932 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for TestHTableMultiplexerQueueCap.constructor is PT2M59.936S
+2026-12-08T06:08:25,955 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hregion.majorcompaction
+2026-12-08T06:08:25,956 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hregion.majorcompaction.jitter
+2026-12-08T06:08:25,956 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hstore.compaction.kv.max
+2026-12-08T06:08:25,956 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hstore.compaction.scanner.size.limit
+2026-12-08T06:08:25,957 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hregion.max.filesize
+2026-12-08T06:08:25,957 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hstore.open.and.close.threads.max
+2026-12-08T06:08:25,998 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hregion.memstore.block.multiplier
+2026-12-08T06:08:25,999 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hregion.memstore.flush.size
+2026-12-08T06:08:25,999 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] conf.ConfigKey(158): Registering config validator for hbase.hstore.compaction.keep.seqId.period
+2026-12-08T06:08:26,093 INFO  [main] hbase.ResourceChecker(147): before: [1] 1000 Thread=9, OpenFileDescriptor=153, MaxFileDescriptor=1048576, SystemLoadAverage=309, ProcessCount=394, AvailableMemoryMB=90292
+MTX-ENV maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; java=1.8.0_514 args=[-enableassertions, -Dhbase.build.id=2026-12-08T06:08:17Z, -Xmx2200m, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced, -Dio.netty.eventLoopThreads=3]
+2026-12-08T06:08:27,120 DEBUG [main] util.ClassSize(228): Using Unsafe to estimate memory layout
+MTX-U1 n=1000 M=200000 accepted=1000 rejected=199000 buffered=1000 queued=1000 inflight=0 s0=1368 base=15598696 deltaHeap=-6577264 perAccepted=-6577.3
+2026-12-08T06:08:28,747 INFO  [main] hbase.ResourceChecker(175): after: [1] 1000 Thread=10 (was 9)
+Potentially hanging thread: process reaper
+	sun.misc.Unsafe.park(Native Method)
+	java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	java.util.concurrent.SynchronousQueue$TransferStack.awaitFulfill(SynchronousQueue.java:460)
+	java.util.concurrent.SynchronousQueue$TransferStack.transfer(SynchronousQueue.java:362)
+	java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:941)
+	java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1073)
+	java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1134)
+	java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	java.lang.Thread.run(Thread.java:750)
+ - Thread LEAK? -, OpenFileDescriptor=153 (was 153), MaxFileDescriptor=1048576 (was 1048576), SystemLoadAverage=309 (was 309), ProcessCount=395 (was 394) - ProcessCount LEAK? -, AvailableMemoryMB=90084 (was 90292)
+2026-12-08T06:08:28,777 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for TestHTableMultiplexerQueueCap.constructor is PT2M57.091S
+2026-12-08T06:08:28,794 INFO  [main] hbase.ResourceChecker(147): before: [2] 10000 Thread=10, OpenFileDescriptor=153, MaxFileDescriptor=1048576, SystemLoadAverage=309, ProcessCount=395, AvailableMemoryMB=90083
+MTX-ENV maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; java=1.8.0_514 args=[-enableassertions, -Dhbase.build.id=2026-12-08T06:08:17Z, -Xmx2200m, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced, -Dio.netty.eventLoopThreads=3]
+MTX-U1 n=10000 M=200000 accepted=10000 rejected=190000 buffered=10000 queued=10000 inflight=0 s0=1368 base=7677000 deltaHeap=13236752 perAccepted=1323.7
+2026-12-08T06:08:30,998 INFO  [main] hbase.ResourceChecker(175): after: [2] 10000 Thread=10 (was 10), OpenFileDescriptor=153 (was 153), MaxFileDescriptor=1048576 (was 1048576), SystemLoadAverage=309 (was 309), ProcessCount=395 (was 395), AvailableMemoryMB=89951 (was 90083)
+2026-12-08T06:08:31,001 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for TestHTableMultiplexerQueueCap.constructor is PT2M54.867S
+2026-12-08T06:08:31,020 INFO  [main] hbase.ResourceChecker(147): before: [3] 50000 Thread=10, OpenFileDescriptor=153, MaxFileDescriptor=1048576, SystemLoadAverage=309, ProcessCount=395, AvailableMemoryMB=89950
+MTX-ENV maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; java=1.8.0_514 args=[-enableassertions, -Dhbase.build.id=2026-12-08T06:08:17Z, -Xmx2200m, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced, -Dio.netty.eventLoopThreads=3]
+MTX-U1 n=50000 M=200000 accepted=50000 rejected=150000 buffered=50000 queued=50000 inflight=0 s0=1368 base=6831664 deltaHeap=70012216 perAccepted=1400.2
+2026-12-08T06:08:33,344 INFO  [main] hbase.ResourceChecker(175): after: [3] 50000 Thread=10 (was 10), OpenFileDescriptor=153 (was 153), MaxFileDescriptor=1048576 (was 1048576), SystemLoadAverage=468 (was 309) - SystemLoadAverage LEAK? -, ProcessCount=395 (was 395), AvailableMemoryMB=89657 (was 89950)
+2026-12-08T06:08:33,348 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for TestHTableMultiplexerQueueCap.constructor is PT2M52.519S
+2026-12-08T06:08:33,365 INFO  [main] hbase.ResourceChecker(147): before: [4] 2147483647 Thread=10, OpenFileDescriptor=153, MaxFileDescriptor=1048576, SystemLoadAverage=468, ProcessCount=395, AvailableMemoryMB=89656
+MTX-ENV maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; java=1.8.0_514 args=[-enableassertions, -Dhbase.build.id=2026-12-08T06:08:17Z, -Xmx2200m, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced, -Dio.netty.eventLoopThreads=3]
+MTX-U1 n=2147483647 M=200000 accepted=200000 rejected=0 buffered=200000 queued=200000 inflight=0 s0=1368 base=6442080 deltaHeap=281195528 perAccepted=1406.0
+2026-12-08T06:08:36,125 INFO  [main] hbase.ResourceChecker(175): after: [4] 2147483647 Thread=10 (was 10), OpenFileDescriptor=153 (was 153), MaxFileDescriptor=1048576 (was 1048576), SystemLoadAverage=468 (was 468), ProcessCount=395 (was 395), AvailableMemoryMB=89443 (was 89656)
+2026-12-08T06:08:36,129 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for TestHTableMultiplexerQueueCap.constructor is PT2M49.738S
+2026-12-08T06:08:36,147 INFO  [main] hbase.ResourceChecker(147): before: resubmitBacklogIsNotBoundedByQueueCap() Thread=10, OpenFileDescriptor=153, MaxFileDescriptor=1048576, SystemLoadAverage=468, ProcessCount=395, AvailableMemoryMB=89443
+2026-12-08T06:08:36,149 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for resubmitBacklogIsNotBoundedByQueueCap() is PT2M49.719S
+MTX-ENV maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; java=1.8.0_514 args=[-enableassertions, -Dhbase.build.id=2026-12-08T06:08:17Z, -Xmx2200m, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced, -Dio.netty.eventLoopThreads=3]
+MTX-U2 n=1000 attempts=50000 scheduled=20000 retryInQueue=20000 queued=1 base=6074448 deltaHeap=29442296
+2026-12-08T06:08:38,771 INFO  [main] hbase.ResourceChecker(175): after: resubmitBacklogIsNotBoundedByQueueCap() Thread=12 (was 10)
+Potentially hanging thread: HTableFlushWorker-9
+	sun.misc.Unsafe.park(Native Method)
+	java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+	java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+	java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireQueued(AbstractQueuedSynchronizer.java:870)
+	java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:1199)
+	java.util.concurrent.locks.ReentrantLock$NonfairSync.lock(ReentrantLock.java:209)
+	java.util.concurrent.locks.ReentrantLock.lock(ReentrantLock.java:285)
+	java.util.concurrent.ThreadPoolExecutor.processWorkerExit(ThreadPoolExecutor.java:1006)
+	java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+	java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	java.lang.Thread.run(Thread.java:750)
+
+Potentially hanging thread: HTableFlushWorker-6
+	sun.misc.Unsafe.park(Native Method)
+	java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+	java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+	java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireQueued(AbstractQueuedSynchronizer.java:870)
+	java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:1199)
+	java.util.concurrent.locks.ReentrantLock$NonfairSync.lock(ReentrantLock.java:209)
+	java.util.concurrent.locks.ReentrantLock.lock(ReentrantLock.java:285)
+	java.util.concurrent.ThreadPoolExecutor.processWorkerExit(ThreadPoolExecutor.java:1006)
+	java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+	java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	java.lang.Thread.run(Thread.java:750)
+ - Thread LEAK? -, OpenFileDescriptor=153 (was 153), MaxFileDescriptor=1048576 (was 1048576), SystemLoadAverage=454 (was 468), ProcessCount=395 (was 395), AvailableMemoryMB=89395 (was 89443)
+# 'resubmitting after <ms>ms: 15' DEBUG lines: 20000; first 3:
+2026-12-08T06:08:36,869 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] client.HTableMultiplexer$FlushWorker(486): resubmitting after 3616533ms: 15
+2026-12-08T06:08:36,871 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] client.HTableMultiplexer$FlushWorker(486): resubmitting after 3613930ms: 15
+2026-12-08T06:08:36,872 DEBUG [HBase-Test-TestHTableMultiplexerQueueCap-Main-Thread] client.HTableMultiplexer$FlushWorker(486): resubmitting after 3604382ms: 15
+# delay range (ms): 3600004 3635998 

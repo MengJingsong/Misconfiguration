@@ -1,0 +1,45 @@
+=== cluster-run.sh precheck start 2026-12-08 08:11:30 MST epoch 1796742690.215 host node2
+lock: jingsong-hbase-s4 o35 hbase.bucketcache.size-hasFreeSpace-freeCount Tue Dec  8 09:59:45 AM EST 2026
+[08:11:30 MST 1796742690.225] + cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.bucketcache.size-hasFreeSpace-freeCount-run1/cluster/hbase
+[08:11:30 MST 1796742690.693] rc=0
+HBase 2.6.7
+272
+hbase-mapreduce-2.6.7-tests.jar
+[08:11:31 MST 1796742691.409] conf: engine=file K=64
+<?xml version="1.0"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.bucketcache.size-hasFreeSpace-freeCount-run1/cluster/data/hbase</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.bucketcache.size-hasFreeSpace-freeCount-run1/cluster/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.bucketcache.size-hasFreeSpace-freeCount-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.bucketcache.size-hasFreeSpace-freeCount-run1/cluster/zk</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>2191</value></property>
+  <property><name>hbase.master.port</name><value>16101</value></property>
+  <property><name>hbase.master.info.port</name><value>16111</value></property>
+  <property><name>hbase.regionserver.port</name><value>16121</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>16131</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.wal.provider</name><value>filesystem</value></property>
+  <property><name>hbase.regionserver.region.split.policy</name><value>org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy</value></property>
+  <property><name>hbase.bucketcache.ioengine</name><value>file:/mydata/jingsong-s4-hbase/hbase.bucketcache.size-hasFreeSpace-freeCount-run1/cluster/bc/bucketcache.data</value></property>
+  <property><name>hbase.bucketcache.size</name><value>64</value></property>
+</configuration>
+# stage-4 o35 (B3a as amended A1/A4). HBASE_LOG_DIR and HBASE_PID_DIR are exported by cluster-run.sh.
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+export HBASE_HEAPSIZE=2G
+export HBASE_MANAGES_ZK=true
+
+# logger.http = INFO,AccessRFA
+
+# stage-4 o35 (B3a, A4): per-class allocator statistics at logStats, and BucketCache freeSpace DEBUG lines
+logger.o35.name = org.apache.hadoop.hbase.io.hfile.bucket.BucketAllocator
+logger.o35.level = DEBUG
+logger.o35b.name = org.apache.hadoop.hbase.io.hfile.bucket.BucketCache
+logger.o35b.level = DEBUG
+[08:11:31 MST 1796742691.415] java:
+[08:11:31 MST 1796742691.438] ports:
+               total        used        free      shared  buff/cache   available
+Mem:             125           1          94           0          29         123
+/dev/mapper/emulab-node2--bs ext4  753G   14G  701G   2% /mydata
+[08:11:31 MST 1796742691.451] final java check:
+=== cluster-run.sh precheck end 2026-12-08 08:11:31 MST epoch 1796742691.481

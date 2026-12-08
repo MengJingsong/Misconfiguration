@@ -1,0 +1,16 @@
+U1 (N=20,000, one server unless noted; heapDelta = h1 - h0)
+  cap1       C=1          acceptedA=1 acceptedB=0 accepted=1 rejected=19999 sumHeapSize=8544 heapDelta model=8584 band=[-8380196, 8397364] refuteIf>85844292
+  cap100     C=100        acceptedA=100 acceptedB=0 accepted=100 rejected=19900 sumHeapSize=854400 heapDelta model=858400 band=[-7547376, 9264176] refuteIf>86269200
+  cap10000   C=10000      acceptedA=10000 acceptedB=0 accepted=10000 rejected=10000 sumHeapSize=85440000 heapDelta model=85840000 band=[75734592, 95945408] refuteIf>128760000
+  control    C=2147483647 acceptedA=20000 acceptedB=0 accepted=20000 rejected=0 sumHeapSize=170880000 heapDelta model=171680000 band=[159857792, 183502208] refuteIf>171680000
+  cap100two  C=100        acceptedA=100 acceptedB=100 accepted=200 rejected=19800 sumHeapSize=1708800 heapDelta model=1716800 band=[-6706144, 10139744] refuteIf>86698400
+U2: accepted = buffered = k + C, queue = C, 1 <= k <= C, rows = accepted, failed = 0 (C = 1000, 5000)
+Cluster Phase A (N=100,000, flush 600 s; dEnd = heap at MEASURE - heap after clearing the queue)
+  C=1000     accepted=1000 rejected=99000 queue=buffered=1000 k=0 dPutStatus=1000 dPut in [1000,1001] sumHeapSize=10592000 dEnd model=10632000 band=[2030752, 19233248]
+  C=10000    accepted=10000 rejected=90000 queue=buffered=10000 k=0 dPutStatus=10000 dPut in [10000,10001] sumHeapSize=105920000 dEnd model=106320000 band=[95804992, 116835008]
+  C=50000    accepted=50000 rejected=50000 queue=buffered=50000 k=0 dPutStatus=50000 dPut in [50000,50001] sumHeapSize=529600000 dEnd model=531600000 band=[512579392, 550620608]
+  C=1000000  accepted=100000 rejected=0 queue=buffered=100000 k=0 dPutStatus=100000 dPut in [100000,100001] sumHeapSize=1059200000 dEnd model=1063200000 band=[1033547392, 1092852608]
+Cluster Phase B (RS stopped; d0 = heap at MEASURE - BASELINE; k measured)
+  C=1000     W=1000 accepted = buffered = k + C, queue = C, 1 <= k <= 1000; dPutStatus = accepted; dPut in [acc, acc+1]; d0 in [acc*10632 - 25165824, acc*10632 + k*11616 + 16777216]; rows = acc + 1; failed = 0
+  C=10000    W=10000 accepted = buffered = k + C, queue = C, 1 <= k <= 10000; dPutStatus = accepted; dPut in [acc, acc+1]; d0 in [acc*10632 - 25165824, acc*10632 + k*11616 + 16777216]; rows = acc + 1; failed = 0
+  C=1000000  W=10000 accepted = buffered = 100000, queue = 100000 - k, 1 <= k <= 10000; dPutStatus = 100000; dPut in [100000,100001]; d0 in [1063200000 - 25165824, 1063200000 + k*11616 + 16777216]

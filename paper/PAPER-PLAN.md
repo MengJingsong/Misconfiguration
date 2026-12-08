@@ -55,7 +55,7 @@ solidly beats three done thinly.
 |---|---|---|
 | **Cassandra** | **55 true positives** (Phase 2 stage 2, V1–V7; U18, B30 and B31 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
 | **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 19 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34, B32, B33) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
-| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 running on `pc75`, `pc99` since 2026-12-07 23:08 EST (none filed yet); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage proposals (84 holders, 252 rows proposed open) waiting on the owner; Phase 2 not started | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 orders 1–41 run 2026-12-07/08 on `pc75`, `pc99`, `pc72` (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; orders 42–112 not run); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage applied after the owner rulings of 2026-12-08 (256 open in 30 holders, 203 skipped); Phase 2 not started | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
 - **Mechanism parity** — show that the four mechanism classes (convergence,
@@ -79,8 +79,8 @@ solidly beats three done thinly.
 - [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 19 true positives (as of 2026-12-08),
       all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 19 (as of 2026-12-08): 3-a new 4, known-open 5, known-fixed (incomplete) 10 (incl. U31, a regression of HADOOP-8986); 3-b alone 14, given a condition 5.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
-      (112 case files, 103 positive / 9 negative); stage 4 running on `pc75`, `pc99`
-      and stage 5 running (both since 2026-12-07 night); then Phase 2. Still the biggest risk.
+      (112 case files, 103 positive / 9 negative); stage 4 orders 1–41 done (2026-12-08; 42–112 not run)
+      and stage 5 done with the triage applied (2026-12-08); then Phase 2. Still the biggest risk.
 - [ ] **Portability-cost data** — HBase logged live
       (`experiments/capacity-enforcement-exp/hbase/portability-log.md`, from 2026-12-07);
       Hadoop reconstructed from git history on 2026-12-08

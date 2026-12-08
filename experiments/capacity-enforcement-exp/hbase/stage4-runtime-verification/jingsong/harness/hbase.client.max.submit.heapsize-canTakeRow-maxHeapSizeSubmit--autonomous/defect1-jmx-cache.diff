@@ -1,0 +1,29 @@
+--- /tmp/claude-20001/-proj-misconfiguration-PG0-git-repos-Misconfiguration/793cdcd5-7e6d-5dc6-afbb-c672925a49bc/scratchpad/cluster-run.attempt1.sh	2026-12-08 01:42:40.557692770 -0500
++++ cluster-run.sh	2026-12-08 01:42:40.573693111 -0500
+@@ -66,7 +66,10 @@
+ for r in master regionserver zookeeper; do pf=$RUN/pids/hbase-$USER-$r.pid; p=$(cat $pf); log "$r pid $p: $(ps -o args= -p $p | tr ' ' '\n' | grep -E '^-Xm|GC$' | tr '\n' ' ')"; done
+ 
+ JMXQ='qry=Hadoop:service=HBase,name=RegionServer,sub=IPC'
+-jmx() { curl -s "http://localhost:$1/jmx?$JMXQ" | python3 -c 'import json,sys; b=json.load(sys.stdin)["beans"][0]; print(" ".join("%s=%s"%(k,v) for k,v in sorted(b.items()) if k.lower() in ("receivedbytes","sentbytes","requestsize_num_ops","requestsize_max","queuesize","numcallsingeneralqueue")))'; }
++# defect 1 fix (2026-12-08): the /jmx values are cached by the metrics source for ~10 s, so reads are spaced by 15 s
++# from the client run, and an empty answer is retried (attempt 1 read stale or empty values).
++jmx1() { curl -s "http://localhost:$1/jmx?$JMXQ" | python3 -c 'import json,sys; b=json.load(sys.stdin)["beans"][0]; print(" ".join("%s=%s"%(k,v) for k,v in sorted(b.items()) if k.lower() in ("receivedbytes","sentbytes","requestsize_num_ops","requestsize_max","queuesize","numcallsingeneralqueue")))'; }
++jmx() { local v; for t in 1 2 3 4 5; do v=$(jmx1 $1 2>/dev/null); [ -n "$v" ] && break; sleep 1; done; echo "$v"; }
+ poll() { while sleep 1; do echo "$(date +%T) 16030 $(jmx 16030)"; [ "$1" = 2 ] && echo "$(date +%T) 16031 $(jmx 16031)"; done; }
+ admin() { $HB/bin/hbase CapAdmin "$@" > $O/admin-$1-$2.out 2>&1; grep -E '^(REGION|SPLITPOLICY|SERVERS|move|balancer)|Exception' $O/admin-$1-$2.out; }
+ admin create1 init
+@@ -79,12 +82,13 @@
+   local F=$O/k$id
+   log "=== K$id: $*"
+   local e0=$(errcount)
++  sleep 15   # defect 1 fix: let the JMX cache expire after the previous truncate
+   { echo "BEFORE $(date +%T) 16030 $(jmx 16030)"; [ $nrs = 2 ] && echo "BEFORE $(date +%T) 16031 $(jmx 16031)"; } > $F.jmx
+   poll $nrs > $F.poll & PPID1=$!
+   local ts=$(date +%s)
+   HBASE_OPTS="-Xmx2g" timeout 600 $HB/bin/hbase org.apache.hadoop.hbase.client.SubmitCapProbe "$@" > $F.out 2>&1
+   local rc=$?
+-  sleep 2; kill $PPID1; wait $PPID1 2>/dev/null; PPID1=""
++  sleep 15; kill $PPID1; wait $PPID1 2>/dev/null; PPID1=""   # defect 1 fix: poller runs past one JMX cache period
+   { echo "AFTER $(date +%T) 16030 $(jmx 16030)"; [ $nrs = 2 ] && echo "AFTER $(date +%T) 16031 $(jmx 16031)"; } >> $F.jmx
+   log "client exit $rc after $(( $(date +%s) - ts )) s; RS log pushback lines in this run: $(( $(errcount) - e0 ))"
+   grep -E '^(CONF|h=|MUTATOR|multiCalls)' $F.out

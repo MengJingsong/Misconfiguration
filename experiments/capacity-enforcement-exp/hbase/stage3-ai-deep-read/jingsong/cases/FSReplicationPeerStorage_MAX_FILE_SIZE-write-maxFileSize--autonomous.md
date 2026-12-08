@@ -163,6 +163,15 @@ The claim is wrong if any of these happens:
 - **Filesystem:** the test filesystem is `LocalFileSystem` under
   `target/test-data/...` (`HBaseCommonTestingUtility.getDataTestDir`), on the local disk of the copy.
 
+> **Stage-4 amendment A1 (2026-12-08, runbook, before the freeze).** B2a/B2e as written would `mvn install` into the
+> shared `~/.m2` and build in `~/hbase-2.6.7`; both are forbidden on the stage-4 nodes. Replaced by: a per-case copy made with
+> `copy-source.sh pc75:<run>/src` (git baseline `rel/2.6.7`); the two test classes are copied in by `harness/unit-run.sh`;
+> each runs with Maven online, `mvn -B -pl hbase-client test -Dtest=TestRotateFileCap -Dhadoop.profile=3.0 -DfailIfNoTests=false
+> -Dsurefire.failIfNoSpecifiedTests=false` and the same for `-pl hbase-replication -Dtest=TestFSPeerStorageCap`; nothing is
+> installed. Both classes are JUnit 5 and tagged `SmallTests`. The verdict reads surefire's counts (Tests run / Failures /
+> Errors), not Maven's exit code. Surefire's JVM is `-Xmx2200m -Xms1000m` (`hbase-surefire.argLine`, `pom.xml:728-743`), with no GC
+> flag (Parallel GC on JDK 8); the test prints max heap and the GC names in a `CAP-ENV` line, which U0 checks.
+
 **B2b. Knobs.**
 - **`maxFileSize` (RotateFile constructor):** C ∈ {1024, 1048576, 16777216}.
   - 1024 matches the existing test, 16777216 is the production constant, and 1 MiB is in between.
@@ -204,6 +213,19 @@ The claim is wrong if any of these happens:
 - **What cannot be observed:** the allocation delta also includes stream and buffer overhead (a few KiB to tens of KiB) and
   cannot isolate the single `byte[]`. That is why the threshold is relative (below).
 
+> **Stage-4 amendment A2 (2026-12-08, instruments, before the freeze).** Exact output of the two classes (listings:
+> `harness/TestRotateFileCap.java`, `harness/TestFSPeerStorageCap.java`; neither asserts anything):
+> - `ROW C L write5 <outcome> written=<k> files maxLen totalNoCrc totalWithCrc protoLen names` after up to five writes through one
+>   `RotateFile` (stops at the first exception), then `ROW C L readback <outcome> alloc=<bytes> …` from a fresh
+>   `new RotateFile(FS, dir, "f", C).read()`. `files`, `maxLen`, `totalNoCrc` count names that are not `.*.crc`; `protoLen` is
+>   the first 4 bytes of the largest such file.
+> - `ROW C H readH <outcome> alloc=<bytes> …` for the hand-crafted `f-0` (`writeInt(H)` + 16 zero bytes).
+> - `PEER ROW target=<t> n=<n> L=<achieved> add=<ok|exception chain> rotateFiles maxRotate rotateBytes protoLen files get=<ok padLen=…|chain>`
+>   per `addPeer("p"+t, cfg, true)` and `getPeerConfig`.
+> - `alloc` is `ThreadMXBean.getThreadAllocatedBytes` of the test thread just before and after the `read()` call (the
+>   `RotateFile` is constructed before the first sample). `CAP-O C o` prints o(C) as computed in the test
+>   (2 + varint(now) + varint(C)), which A3 fixes.
+
 **B2e. Procedure.**
 1. Write the two test classes as described in B2c and B2d (JUnit 5, `@Tag(SmallTests.TAG)`/`MediumTests`,
    `HBaseCommonTestingUtility`, `cleanupTestDir()` in `@AfterAll`).
@@ -212,6 +234,24 @@ The claim is wrong if any of these happens:
 4. Collect the TSV lines from `*/target/surefire-reports/*TestRotateFileCap-output.txt` and
    `*TestFSPeerStorageCap-output.txt`.
 5. `mvn clean` is optional. The test data is under `target/test-data` and is removed by `cleanupTestDir`.
+
+> **Stage-4 amendment A3 (2026-12-08, arithmetic check, before the freeze).** o(C) = 1 + varint(timestamp) + 1 + varint(L). The
+> timestamp is `max(prev+1, EnvironmentEdgeManager.currentTime())`, ≈ 1.80e12 ms in Dec 2026, which lies in [2^35, 2^42) and so
+> has a 6-byte varint (`CAP-ENV tsVarint=6`, checked by U0). For every L used at one C the length varint has the width of C
+> (C=1024: L ∈ [512, 2048] → 2 bytes; C=1 MiB: [524288, 2097152] → 3; C=16 MiB: [8388608, 33554432] → 4), so o = 10 / 11 / 12 as
+> filed. Predicted file sizes (L + o + 8): C=1024: 530, 1032, 1033, 1042; C=1 MiB: 524307, 1048584, 1048585, 1048595; C=16 MiB:
+> 8388628, 16777224, 16777225, 16777236 (for L = C/2, C−o, C−o+1, C). Read-back messages in the gap: `Invalid file length`
+> 1025 / 1034 (C=1024), 1048577 / 1048587 (1 MiB), 16777217 / 16777228 (16 MiB). Every retained on-disk copy on this path
+> (lesson of the Hadoop batch): the rotate file, its `.crc` sidecar on `LocalFileSystem` (`8 + 4·ceil(len/512)` B, INFO only),
+> and for one moment the previous slot (deleted right after the write, `RotateFile.java:167-177`); `ChecksumFileSystem.create`
+> writes in place, no temporary file. So after the 5 writes exactly one non-crc file remains.
+>
+> **Stage-4 amendment A4 (2026-12-08, noise allowance, before the freeze).** Each class first runs a **discarded warm-up arm**
+> (`WARMUP` lines: C=1024 write L=512 and 2048, read H=1014 and 1025; peer `pwarm4096`) so class loading and first-use
+> allocations do not land in a measured `alloc`. JVM/instrument allowance for the read side: opening a `LocalFileSystem`
+> stream and building the exception allocate a few KiB; the frozen bounds below leave ≥ 256 KiB of headroom for that
+> (C=1024 rows: absolute 1 MiB). The H ≤ C positive control is informative only at C ≥ 1 MiB (at C=1024 the 1014-byte array is
+> smaller than the stream overhead), so U4 is judged at all C but cited only from the 1 MiB and 16 MiB rows.
 
 **B2f. Predictions.** Stated before any run; o(C) = 10, 11, 12 for C = 1024, 1048576, 16777216.
 
@@ -250,6 +290,35 @@ Read side, per C:
 | H > C: allocDelta ≈ H or OutOfMemoryError | **claim wrong** for the read side |
 | H ≤ C: allocDelta small | instrument not sensitive (TLAB accounting off?) → not confirmed; rerun with `-XX:-UseTLAB` or check JVM supports thread allocation counters |
 | TestFSPeerStorageCap outcomes match RotateFile ones at C=16 MiB | constant is wired to RotateFile as traced |
+
+> **Stage-4 amendment A5 (2026-12-08, criteria and verdict rows for B2g, before the freeze; no prediction changed).**
+> Applied by `harness/check-unit.py` to the `ROW`/`PEER` lines.
+> - **U0 validity:** both classes `Tests run: 1, Failures: 0, Errors: 0`; `CAP-ENV` shows `tsVarint=6`, `allocEnabled=true`;
+>   `CAP-O` = 10 / 11 / 12; all 18 `write5`, 18 `readback`, 9 `readH` and 5 `PEER ROW` lines present; every PEER `L` = its target.
+> - **U1 write disallow:** for each C and L ∈ {C+1, 2C}: outcome `IOException:Data size L is greater than max allowed size C`,
+>   `written=0`, no file at all (`totalWithCrc=0`), read-back `null`.
+> - **U2 size follows payload under the cap (positive control, ceiling follows C):** for each C and L ≤ C: `written=5`,
+>   `files=1`, `maxLen = totalNoCrc = L+o+8` exactly, `protoLen = L+o`; so the largest file per C is C+o+8 (1042 / 1048595 /
+>   16777236), which moves with C.
+> - **U3 read disallow:** for each C and H ∈ {C+1, 2^31−1}: outcome `IOException:Invalid file length H, …` and
+>   `alloc < min(H/4, 1 MiB)` (C=1024: `alloc < 1 MiB`).
+> - **U4 read positive control:** H = C−o: outcome `null` and `alloc ≥ H`.
+> - **U5 wiring of the constant:** PEER 8388608 and 16777204: `add=ok`, `rotateFiles=1`, `maxRotate = L+20`, `protoLen = L+12`,
+>   `get=ok padLen=n`; PEER 16777217 and 33554432: `add` chain contains `Data size L is greater than max allowed size 16777216`,
+>   `rotateFiles=0`.
+> - **G (secondary claim, the gap):** write rows L = C−o: read-back `ok len=L`; L ∈ {C−o+1, C}: `written=5`, read-back
+>   `IOException:Invalid file length L+o, …`; PEER 16777216: `add=ok`, `maxRotate=16777236`, `get` chain contains
+>   `Invalid file length 16777228`.
+> - **INFO (no verdict weight):** `.crc` sizes; read-back `alloc`; warm-up rows.
+>
+> Verdict rows (unit):
+> - **Refuted — does not cap** if any of: a non-crc file larger than C+o+8; any file for L > C; `files=2` after five writes; an
+>   H > C row with `alloc ≥ min(H/4, 1 MiB)` (C=1024: ≥ 1 MiB) or an `OutOfMemoryError`; PEER 16777217 or 33554432 with `add=ok`
+>   or a `peer_config-*` file.
+> - **Confirmed — caps** if U0–U5 all hold and no Refuted reading.
+> - **Partial — caps** if U1, U3 and the rejection half of U5 hold and no Refuted reading, but an exact-size item of U2/U5 misses.
+> - **Not confirmed** if U0 or U4 fails (run or instrument not valid) and no Refuted reading.
+> - The secondary claim G is reported beside the verdict as *held* / *refuted*; it does not change the Effect field.
 
 **B2h. Controls.**
 - **L ≤ C:** the same code path and instruments show file size tracking L. This rules out "nothing is ever written".
@@ -294,6 +363,18 @@ Read side, per C:
 - **WAL:** `hbase.wal.dir` defaults to under the root directory.
 - **Restart:** every change needs a restart (`stop-hbase.sh` / `start-hbase.sh`).
 
+> **Stage-4 amendment A6 (2026-12-08, runbook, before the freeze).** No build (shared `~/.m2`): the node's distribution
+> `/mydata/jingsong-s4-hbase/hbase-2.6.7` (built 2026-12-07 with `-Dhadoop.profile=3.0`) is copied twice into the run folder,
+> `hbase/` (shipped constant) and `hbase4m/`. **The patched-constant arm is mandatory** (group A: the constraint itself must vary
+> in the cluster tier too): in the case copy, the B3b `sed` to `4 * 1024 * 1024`, then `mvn -B -pl hbase-replication package
+> -DskipTests -Dhadoop.profile=3.0` (package only, never install), the jar copied over `hbase4m/lib/hbase-replication-2.6.7.jar`,
+> the source restored with `git checkout` (`harness/prep.sh`). Check: `javap -c -p` shows `ldc2_w … long 16777216l` (3×) in
+> `hbase/` and `long 4194304l` (3×) in `hbase4m/`. Per arm (`c16`, `c4`): `conf/` = the distribution's conf + `harness/hbase-site.xml`
+> (the B3a properties, paths under `<run>/<arm>/data`) + `harness/hbase-env.append.sh` (`JAVA_HOME`, `HBASE_HEAPSIZE=4G`,
+> `HBASE_MANAGES_ZK=true`); `HBASE_CONF_DIR`, `HBASE_LOG_DIR`, `HBASE_PID_DIR` under `<run>/<arm>/`. Default ports 2181,
+> 16000/16010, 16020/16030 (free on pc75 at 01:38 MST). HMaster `-Xmx4G` and CMS are read back from its command line
+> (`HMASTER-FLAGS`).
+
 **B3b. Knobs.**
 - **The constant is not settable at runtime.** The main knob is therefore the workload's serialized peer-config size `L`
   across the fixed boundary 16777216: L ∈ {8388608, 16777204, 16777217, 33554432}, plus the gap value 16777216, which is run last.
@@ -325,6 +406,14 @@ Read side, per C:
 - **Size check:** 33554432 bytes is far below the 256 MiB RPC limit.
 - **Duration:** about 1-2 minutes per case.
 
+> **Stage-4 amendment A7 (2026-12-08, workload program, before the freeze).** `harness/PeerPad.java` is compiled and run against
+> `<arm>/conf:<dist>/lib/*:<dist>/lib/client-facing-thirdparty/*` (not `hbase classpath`, which gives the shaded client and no
+> log4j). It takes the ZooKeeper port (`PeerPad add <id> <L> 60 2181`), iterates n from `L−64` exactly as B2c, prints `PAD` (n, L,
+> predicted protoLen L+12 and file L+20) and `RESULT` (`OK`, or the exception chain, each message cut at 400 characters).
+> `PeerPad list` replaces the shell's `list_peers` (which would print 8–32 MiB pad strings): one `LISTPEER id enabled padLen` line
+> per peer. `list_procedures` is dropped (its JSON carries every peer config, ~100 MiB); the procedure state is read from the
+> master log instead (A8). The 4 MiB arm uses peers `q1 q2 q4 q5` with L ∈ {2097152, 4194292, 4194305, 8388608} (B3b step 4).
+
 **B3d. Observables and instruments.**
 - **Disk, after each case and again 60 s later:**
   - `ls -l --block-size=1 -a $WORK/data/hbase/peers/<peerId>/` (rotate files and `.crc` sidecars);
@@ -339,6 +428,20 @@ Read side, per C:
   `echo "list_procedures" | $HBASE_HOME/bin/hbase shell -n`.
 - **Not observable here:** heap for the read buffer. It is a short-lived 16 MiB array, and `jstat -gc` cannot attribute it.
   The read-side heap claim is covered by the unit tier only.
+
+> **Stage-4 amendment A8 (2026-12-08, instrument defect fixed before the freeze).** `du -sb` counts each directory's own
+> size (4096 B on ext4), so the B3f band "p4/p5 growth ≈ 0 (≤ 1 KiB)" could never be read from it. All disk readings are sums of
+> regular-file sizes (`find -type f -printf %s`), taken by `snap` in `harness/cluster-run.sh`:
+> - `peersNoCrc` (files under `peers/` that are not `.*.crc`), `peersCrc` (sidecars, INFO), `maxRotate` (largest
+>   `peer_config-*`), and the file list with sizes; plus `find peers -printf '%y %s %P'` into `peers-ls.txt`.
+> - The uncapped consumer is `nonPeerRoot` = all regular-file bytes under `hbase.rootdir` outside `peers/`, not `MasterData`
+>   alone: the master local region's WALs are moved to `${rootdir}/oldWALs` when rolled (`MasterRegionWALRoller.java:71-79`), and
+>   flushed/compacted files go to `archive/` (TTL 7 days, `TimeToLiveMasterLocalStore*Cleaner`), so `MasterData` alone can shrink
+>   while the bytes stay under the root. `MasterData`, `oldWALs`, `archive` are printed too (INFO).
+> - Readings per case: `<id>-pre` (before PeerPad), `<id>-post` (after it returns), and `<id>-post60` (60 s later, p4/p5/q4/q5).
+> - Master log (`grep -aoE`, counts): `Data size N is greater than max allowed size C`; `AddPeerProcedure update peer storage for
+>   peer <id> failed, sleep <s> secs`; `Invalid file length N, either less than 0 or greater then max allowed size C`;
+>   `Refresh peer <id> for <type> on <server> failed|suceeded`; `Cannot get the list of peers`.
 
 **B3e. Procedure.**
 1. `rm -rf $WORK/data $WORK/logs; mkdir -p $WORK/data $WORK/logs $WORK/client`, then `$HBASE_HOME/bin/start-hbase.sh`.
@@ -355,6 +458,13 @@ Read side, per C:
      `$HBASE_HOME/bin/hbase-daemon.sh stop master`, then `kill <pid>`.
    - Then `rm -rf $WORK/data`. Suspended procedures p4 and p5 would otherwise resume on the next start.
 7. Optional: steps 1-6 with the 4 MiB-patched distribution and its L values.
+
+> **Stage-4 amendment A9 (2026-12-08, runbook, before the freeze).** B3e as scripted in `harness/cluster-run.sh`:
+> arm `c16`: fresh data dirs, start, wait for `Master has completed initialization` (≤ 120 s), `PeerPad list`, `snap base`; cases
+> p1, p2, p4 (+60 s), p5 (+60 s), p3 (gap, last; +20 s); then step 5 (**run, not optional**): `stop-hbase.sh` (waiting for the
+> JVM pid, then kill if needed), copy and truncate the master log, `start-hbase.sh`, watch 120 s, greps, stop. Arm `c4` (after the
+> `c16` arm is stopped): fresh data dirs, cases q1, q2, q4 (+60 s), q5 (+60 s), stop. Step 6's wipe is the fresh data dir per arm
+> and the trim at the end (A11).
 
 **B3f. Predictions.** Stated before any run.
 
@@ -388,6 +498,36 @@ Read side, per C:
 | p3 reads OK | gap analysis wrong |
 | 4 MiB distribution: cutoff moves to 4194304 | the constant (not some other limit) sets the cap |
 
+> **Stage-4 amendment A10 (2026-12-08, criteria and verdict rows for B3g, before the freeze; predictions as filed, made exact
+> where B3f gave "≈").** Applied by `harness/check-cluster.py` to `readings.txt`.
+> - **C0 validity:** `c16` and `c4` both initialize; `HMASTER-FLAGS` has `-Xmx4G`; `peers/` is absent at `base` and present after
+>   p1 (q1) with `p1/peer_config-0` (storage is `filesystem`); every `PAD` line has L = target; the javap check of A6 holds.
+> - **C1 positive control (usage follows the payload under the cap):** p1, p2, q1, q2: `RESULT … OK`; the peer's non-crc files
+>   are exactly `disabled`=0 and `peer_config-0` = L+20 (8388628, 16777224, 2097172, 4194312); listed `enabled=false` with
+>   padLen = n.
+> - **C2 disallow:** p4, p5 (c16) and q4, q5 (c4): `RESULT` is a `TimeoutException` (not an RPC-size or pre-check error); the peer
+>   dir holds no `peer_config-*`, only `disabled` (0 B), at `-post` and `-post60`; `peersNoCrc` unchanged from `-pre` to `-post60`;
+>   master log has `Data size L is greater than max allowed size C` (C = 16777216 or 4194304) and ≥ 3 `update peer storage for peer
+>   <id> failed` lines by `-post60`; the peer is not listed.
+> - **C3 the bytes reached the master:** for p4, p5, q4, q5, `nonPeerRoot` grows from `-pre` to `-post60` by ≥ L − 1 MiB
+>   (allowance: an unflushed WAL tail; expected ≈ 2L or more: the procedure is stored at submit and again after
+>   PRE_PEER_MODIFICATION).
+> - **C4 cap bound:** at every reading, `maxRotate` ≤ C + 20 (16777236; 4194324 in `c4`) and `peersNoCrc` = the sum of the
+>   rotate files of the peers that were written (p1, p2, then p3; q1, q2), all `disabled` files being 0 B.
+> - **C5 the cut-off follows the constant:** C1 and C2 hold in both arms, with the `c4` log naming `max allowed size 4194304`.
+> - **G (secondary, the gap):** p3: `peer_config-0` = 16777236 after `p3-post`; the master log has `Invalid file length 16777228`;
+>   `RESULT` OK or `TimeoutException`. Restart: within 120 s the master log shows `Invalid file length 16777228` and does not show
+>   `Master has completed initialization`.
+> - **INFO:** `.crc` sizes; `MasterData`/`oldWALs`/`archive`; master log size; retry sleeps; p4/p5 listed or not at restart.
+>
+> Verdict rows (cluster):
+> - **Refuted — does not cap** if any of: a `peer_config-*` larger than C+20 in its arm; a `peer_config-*` for p4/p5/q4/q5;
+>   `peersNoCrc` growing across the 60 s of retries; `RESULT OK` for p4/p5/q4/q5.
+> - **Confirmed — caps** if C0–C5 all hold and no Refuted reading.
+> - **Partial — caps** if C2 and C4 hold and no Refuted reading, but an exact item of C1, C3 or C5 misses.
+> - **Not confirmed** if C0 fails, a case failed before the storage step (no `Data size` line for it), or the `c4` arm did not run.
+> - G is reported beside the verdict as *held* / *refuted*; it does not change the Effect field.
+
 **B3h. Controls.**
 - **Same program for every case, only L changes.** p1 and p2 show the disk instrument registers rotate-file bytes.
 - **MasterData growth** shows that the oversize payload was delivered and processed.
@@ -410,6 +550,10 @@ Read side, per C:
     `hbase-daemon.sh stop master` / `kill`.
   - Check with `jps` that no `HMaster`, `HRegionServer`, `HQuorumPeer` or surefire JVM remains.
 - **Unit tier:** data is under `target/test-data` in the copy and is removed by `cleanupTestDir()`. Remove the copy when done.
+
+> **Stage-4 amendment A11 (2026-12-08, cleanup).** After the run: no java process of the user and nothing listening on
+> 2181/16000/16010/16020/16030 on pc75; then the run folder is trimmed (source copy, both distribution copies, `data/`, `target/`
+> and jars deleted; logs, conf, harness and readings kept; any `x…` run longer than 100 characters in kept logs shortened).
 
 ## C. Sources read
 
@@ -448,4 +592,17 @@ https://hbase.apache.org/2.6/devapidocs/src-html/org/apache/hadoop/hbase/replica
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-12-08, stage 4 run 1 (node `pc75`), results:**
+  [`../../../stage4-runtime-verification/jingsong/results/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize--autonomous.md).
+  Amendments A1–A11 (2026-12-08, before the freeze); frozen sha256 `4c709e582ecfd47725b8cc105683fea08179ba6177432d3c32646dd3bc283f96`.
+- **Unit: Confirmed — caps** (A5: 49/49 items; one rotate file of exactly L+o+8 for every L ≤ C at C = 1024 / 1 MiB / 16 MiB,
+  `Data size L is greater than max allowed size C` and no file for every L > C, read check refuses H > C with ≤ 104 KB allocated
+  while H = C−o allocates ≥ H). **Cluster: Confirmed — caps** (A10: 59/59 items; standalone master, filesystem peer storage:
+  p1/p2 files 8388628 / 16777224 B, p4/p5 rejected with no `peer_config-*` and no growth over 16 retries; the cut-off moved to
+  4194304 with the patched constant). **Effect: caps. Outcome class: true positive.**
+- **Secondary claim (the 12-byte gap) held in both tiers**, with consequences beyond the prediction: the RegionServer refresh of
+  a gap peer fails in a loop with no back-off (583 failures in ~90 s), the client's add never completes, and the next master start
+  aborts (`Cannot get the list of peers` ← `Invalid file length 16777228`).
+- Not capped by this constant (finding, outside B1): the master procedure store grew by 8–9.5 × L per accepted add and 3–5 × L per
+  rejected add. The `.crc` sidecar predictions had no reading (the test's `listStatus` hides sidecars; none were on disk in the
+  cluster).

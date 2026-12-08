@@ -100,6 +100,9 @@
 - **Run:** `mvn -pl hbase-server test -Dtest=TestLruAdaptiveMaxBlockSizeCap -Dhadoop.profile=3.0`.
 - **JVM:** the surefire defaults of the module. The test needs < 300 MiB heap. If the heap read-out in B2d part 2 is wanted, add `-DargLine="-Xmx1g"`. The test files go under `HBaseCommonTestingUtility`'s data dir (`target/test-data`) on local disk.
 
+> **[Stage-4 amendment A1, 2026-12-08, audit of order 26 before the freeze]** **Environment and commands (B2a, B2e steps 1, 3, 4).** Node `pc75`, JDK 8 (`/usr/lib/jvm/java-8-openjdk-amd64`), Maven 3.6.3 online. No `mvn install` (it would overwrite the shared `~/.m2` 2.6.7 artifacts): the source is copied with `copy-source.sh pc75:$B/src` (`$B=/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1`), the test class is copied into `hbase-server/src/test/java/org/apache/hadoop/hbase/io/hfile/`, and the run is `mvn -B -pl hbase-server test -Dtest=TestLruAdaptiveMaxBlockSizeCap -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`, resolving the other modules from `~/.m2`. The surefire JVM is the module default (`hbase-surefire.argLine`: `-Xmx2200m -Xms1000m`, no GC flag, so Parallel GC on JDK 8); the test logs its max heap and collectors (`MAXBLK ENV`). Results are read from the surefire report counts, not Maven's exit code. Scripted in `unit-run.sh` (precheck = test-compile only; run).
+
+
 **B2b. Knobs.** `hbase.lru.max.block.size`, set with `conf.setLong("hbase.lru.max.block.size", M)` on a fresh `HBaseConfiguration.create()`. Every cache is built with the Configuration constructor `new LruAdaptiveBlockCache(maxSize, blockSize, false, conf)` (`:330`), so the key is read exactly as in the RegionServer (`:341`).
 
 | Part | Values of M | Why |
@@ -164,6 +167,11 @@ Fixed settings:
 - **Optional heap read-out (part 2):** `MemoryMXBean.getHeapMemoryUsage().getUsed()` after `System.gc()` three times with a 200 ms sleep, sampled before the first scan and after the second scan.
 - **Cannot be observed directly:** the transient heap of rejected blocks. They are garbage once the scanner moves on.
 
+> **[Stage-4 amendment A2, 2026-12-08, audit of order 26 before the freeze]** **Test as built (B2c, B2d, B2e step 2).** (a) The three methods run in the B2e order (`@TestMethodOrder(OrderAnnotation)`). They log every B2d observable on `MAXBLK` lines and **assert nothing**; `analyze.py` applies the B2f bands of A3, so one missed band cannot hide the readings after it. (b) The HFile is written once in `@BeforeAll` under `HBaseCommonTestingUtility.getDataTestDir()` (local FS, `target/test-data`), values from `new Random(26)`. (c) The block heapSizes come from the reference pass (`M = Long.MAX_VALUE`): for each cached DATA entry, `getBlock(key, false, false, false).heapSize()` and the entry's `CachedBlock.getSize()`, logged as `P2BLOCK`. (d) The heap read-out of B2d is **required**, not optional: `MemoryMXBean` used heap right after `System.runFinalization()` and 3 × `System.gc()` 200 ms apart, taken after the reader is open and before pass 1, and again after pass 2's scanner is closed (reader still open, so its load-on-open data is in both). (e) `testRealBlocksKnobs` first runs one **discarded warm-up arm** (same workload, knob unset), because a fresh JVM's first baseline carries several MB freed later (stage-4 lessons, orders 2, 7). (f) Each scan runs in its own method, so no block stays reachable from the arm's frame; the reader is closed with `close(false)` (no evict-on-close). (g) `cache.shutdown()` throws a `NullPointerException` for a cache built with `evictionThread=false` (`LruAdaptiveBlockCache.java:1343` dereferences the null `evictionThread`); B2c step 6 catches and logs it after `clearCache()`. (h) Per pass, `ThreadMXBean` allocated bytes, cache misses and hits are logged (secondary). Part 1 also logs `containsBlock` for each of the 200 extra items.
+> 
+> **Retained copies on the measured path (audit, counted before the freeze).** With no BucketCache the reader allocates each block on heap (`shouldUseHeap`, `HFileReaderImpl.java:1312-1330`); `BlockCacheUtil.getBlockForCaching` (`:276-293`) wraps the same buffer (`withShared(!buff.hasArray())` → exclusive), and `asReferencedHeapBlock` (`LruAdaptiveBlockCache.java:467-477`) only retains it, so an admitted block keeps **one** array of capacity ≈ payload + 33 (header) + checksum bytes + 33 (next header) plus a few hundred bytes of objects. A rejected block returns at `:514` and is dropped when the scanner moves on (a heap block is not added to `prevBlocks`; `close()` releases `curBlock`). The map table (`ConcurrentHashMap`, allocated at the first put; ≤ 64 KiB) appears in every arm because the tail block is admitted in every arm. Cell size in the file: 4+4+24+1000 = 1,032 B plus a 1-byte mvcc vlong (`HFileContextBuilder` default `includesMvcc=true`, `NoneEncoder.java:54-57`) = 1,033 B, so a full block holds 4,061 cells (payload 4,195,013 B) and the tail 140 cells (≈ 144.6 KB); this changes no prediction (full-block H stays in (4,194,304, 4,259,840), tail < 1 MiB).
+
+
 **B2e. Procedure.**
 1. Copy the tree and build `hbase-server` with dependencies (B2a).
 2. Write `TestLruAdaptiveMaxBlockSizeCap` with three methods. Each method logs every observable in B2d at INFO with a fixed prefix `MAXBLK`, and asserts the B2f predictions.
@@ -222,6 +230,13 @@ Pass 2 adds no new failures in the admitted rows (all hits). In the rejected row
 | Full blocks cached under M = 4,194,304 | Block heapSize is not above BLOCKSIZE as computed: re-check the logged H values. If H ≤ M, the result is consistent; if H > M, the claim is refuted |
 | Nothing cached even under M = `Long.MAX_VALUE` / default | Workload not reaching `cacheBlock` (cacheBlocks flag, `cacheDataOnRead`, wrong cache instance): the test did not confirm anything |
 
+> **[Stage-4 amendment A3, 2026-12-08, audit of order 26 before the freeze]** **Frozen bands and verdict words (B2f, B2g).** Every check below is evaluated by `analyze.py`; CLAIM checks bear on B1, VALID checks on validity and the positive control.
+> - *Part 1* exactly as B2f: under M = 1 MiB, `M−8` and `M` cached, `M+8` and `2M` not; `getFailedInserts()` 2 after four items and 202 after 204; `getBlockCount()` 2; `getCurrentSize() − getOverhead()` equal (exactly) to the two admitted entries' `align(key) + align(h) + PER_BLOCK_OVERHEAD`, unchanged (Δ = 0) over the 200 rejected inserts, none of which is cached. Control (`Long.MAX_VALUE`, VALID): all 204 cached, 0 failures, size = all 204 entries exactly. Both: evictions 0, `getCacheDataBlockPercent()` 100 (VALID).
+> - *Part 2*, with H_i the reference block heapSizes (VALID: 5 blocks, 4 with H in (4,194,304, 4,259,840) and one < 1 MiB) and E_i their entry sizes: for each knob M, data blocks cached after pass 1 and pass 2 = #{H_i ≤ M}; `getCurrentDataSize()` = Σ E_i over H_i ≤ M exactly; failed inserts = #{H_i > M} after pass 1 and twice that after pass 2; no cached block has heapSize > M; 16,384 cells per pass (VALID). This is B2f's table (5/5/1/1 blocks; 0/0, 0/0, 4/8, 4/8 failures).
+> - *Heap* (MemoryMXBean, A2 (d)): each arm's Δheap within ±4 MB (10^6 B) of Σ H_i over the admitted blocks (B2f: ≈ +17 MB for the default and 4,259,840 arms; for the rejecting arms ≈ the tail, ≈ 0.15 MB). Allowance: the ±4 MB of B2f covers the map table (≤ 64 KiB), logging and class-loading objects (the warm-up arm absorbs first-use growth), and GC accounting; full GCs leave eden empty, so TLAB granularity does not apply.
+> - *Rows (verdict words added):* row 1 + row 4 → **Confirmed — caps**. Row 2 (`M`-sized item rejected, all else met) → **Confirmed — caps** with the boundary recorded as stage-3 feedback (B1 says nothing about equality). Row 3, and row 5 when H > M → **Refuted** (does not cap). Row 6 → **Not confirmed (Invalid run)**. New **row 7**: a rejecting arm (4,194,304 or 1 MiB) whose Δheap is ≥ 8 MB above its admitted blocks while the counters are flat → **Refuted (memory: the counter is capped but the real resource grows)**. New **row 8**: B1's direction holds (no block over M cached, failures per rejected read) but another frozen band above is missed → **Partial** (does not settle the tier).
+
+
 **B2h. Controls.**
 - The `Long.MAX_VALUE` / default runs use the same items and scans and show caching does happen: the positive control.
 - `maxSize` 256 MiB is far above every admitted total, so neither the hard-capacity check (`:521-536`) nor eviction can explain a rejection. Check `getStats().getEvictionCount() == 0`.
@@ -275,6 +290,9 @@ Pass 2 adds no new failures in the admitted rows (all hits). In the rejected row
   - `hbase.lru.cache.heavy.eviction.count.limit` (`Integer.MAX_VALUE`, so the `:497` filter is off).
 - **Ports:** 2181, 16000, 16010, 16020, 16030 must be free (`ss -ltn`). If not, set `hbase.zookeeper.property.clientPort`, `hbase.master.port`, `hbase.master.info.port`, `hbase.regionserver.port` and `hbase.regionserver.info.port` to free ones, and use those below.
 
+> **[Stage-4 amendment A4, 2026-12-08, audit of order 26 before the freeze]** **Environment (B3a, B3b, B3e).** Node `pc75` (40 cores, 125 GiB), `RUN=$B/cluster` on local ext4 `/mydata` (`df -hT` checked). **No build:** the node's distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` (built 2026-12-07 from the same pinned source with `-Dhadoop.profile=3.0`; `lib/` holds `hbase-mapreduce-2.6.7-tests.jar` and `hbase-server-2.6.7-tests.jar`, so `hbase pe` runs without extra classpath) is copied to `$RUN/hbase-2.6.7`; the shared copy is never modified. **Start/stop:** `start-hbase.sh`/`stop-hbase.sh` need ssh to localhost, which fails on these nodes, so each daemon is started with `hbase-daemon.sh start zookeeper|master|regionserver` and stopped with `hbase master stop --shutDownCluster` and `hbase-daemon.sh stop zookeeper`, waiting for each JVM pid to exit; `jps` is the JDK 8 one. **`hbase-env.sh`** as filed plus `JAVA_HOME`, with one fix: `bin/hbase:158-170` adds `-XX:+UseConcMarkSweepGC` when `HBASE_OPTS` is empty, and JDK 8 refuses to start with that and the file's `-XX:+UseG1GC` ("Conflicting collector combinations", checked on `pc75`), so `HBASE_OPTS="-XX:+UseG1GC"` is set (all HBase JVMs use G1; the RegionServer keeps `-Xms2g -Xmx2g -XX:+UseG1GC`). `HBASE_LOG_DIR` is one subfolder per run. Ports: the defaults 2181/16000/16010/16020/16030 were free and are used. `hbase-site.xml` exactly as B3a. Scripted in `cluster-run.sh` (`precheck`, `instcheck`, `load`, `run R16|R4p|R4|R1`).
+
+
 **B3b. Knobs.** Set `hbase.lru.max.block.size` in `hbase-site.xml`. Each change needs a full restart (`stop-hbase.sh`, edit, `start-hbase.sh`). The restart also empties the cache, which gives every run a cold start.
 
 | Run | Value | Why |
@@ -303,6 +321,9 @@ Arithmetic:
 - `DisabledRegionSplitPolicy` keeps one region per table. Without it, the stepping policy could split at 256 MB.
 - **Block sizes:** read them with `$HBASE_HOME/bin/hbase hfile -h -f file://$RUN/root/data/default/T4M/<region>/info0/<hfile>` (block headers, `uncompressedSizeWithoutHeader`).
 
+> **[Stage-4 amendment A5, 2026-12-08, audit of order 26 before the freeze]** **Workload arithmetic and load steps (B3c, B3e step 3).** PE's cell is 4+4+(2+26+1+5+1+8+1)+1000 = 1,052 B plus the store file's 1-byte mvcc vlong when it is kept (a flushed file holds it: 1,053 B per cell in the instrument check's 64 KiB blocks, 63 cells = 66,339 B per block). So a full T4M block holds 3,984–3,987 cells (payload ≈ 4,195,2xx B), there are 75 full blocks, and the tail holds 975–1,200 cells (1,025,700–1,263,600 B). **The tail can be on either side of 1 MiB**, so R1's tail prediction is decided by the block listing (A7), as B3f's R1 row already allows. Load: PE `sequentialWrite` with `--blockSize` creates each table (`DisabledRegionSplitPolicy`, family `info0`); then flush and major-compact both, polling until each table has **one** HFile and `compaction_state` is `NONE` (≤ 15 min). Layout recorded with `hbase hfile -m -h -f file://<hfile>`: `dataIndexCount`, and per DATA block header `fileOffset`, `uncompressedSizeWithoutHeader` (the payload P_i); D = `du -sb $RUN/root/data/default/T4M` (and D64 for T64K).
+
+
 Read workload per run, after the restart:
 ```
 $HBASE_HOME/bin/hbase pe $PEOPTS --table=T4M  --caching=100 scan 1      # full scan, cacheBlocks=true (default)
@@ -328,6 +349,9 @@ Each scan takes about 1–3 minutes.
 - **Rejection log:** `grep -c "Trying to cache too large a block" $RUN/logs/*regionserver*.log` (one WARN per 50 failures, `:509-513`).
 - **Disk:** `du -sb $RUN/root/data/default/T4M` gives the table size D.
 - **Cannot be observed directly:** the per-block heapSize used at `:505`. Infer it from `uncompressedSizeWithoutHeader` + 33-byte header + a few hundred bytes of object overhead. Also not visible: the transient heap of rejected blocks in flight.
+
+> **[Stage-4 amendment A6, 2026-12-08, audit of order 26 before the freeze]** **Sampling (B3d).** After each scan wait **35 s**, not 15 s: the RegionServer metrics wrapper refreshes every 5 s and JMX values are cached for 10 s (stage-4 lessons, orders 10–12). The baseline M0 is taken after the regions are open plus 20 s idle and the policy check; M1, M2 (and M3 after T64K in R16/R1) after the scans; Mlast 60 s after the last post-scan sample. **Live heap:** `jcmd <rs> GC.run_finalization`, then `jcmd <rs> GC.class_histogram` (forces a full GC) saved **whole** (never cut with `head`; the `Total` line is kept), then `GC.heap_info`; the reading is the `[B` bytes (and `Total`). **Policy:** `jstack | grep -c LruAdaptiveBlockCacheStatsExecutor` ≥ 1, plus thread headers (one `LruAdaptiveBlockCache.EvictionThread`, no `LruBlockCache.EvictionThread`), the `Allocating BlockCache size=` line, and the RegionServer's `/conf` servlet showing `hfile.block.cache.policy=AdaptiveLRU` and the run's `hbase.lru.max.block.size` (absent in R16). PE scans log `Finished … for 300000 rows`.
+
 
 **B3e. Procedure.**
 1. Build and unpack (B3a). Write `hbase-env.sh` and `hbase-site.xml` with the knob absent (R16). Create the `$RUN` subdirectories.
@@ -376,6 +400,14 @@ The "rejection" WARN line count grows by about ⌈failures/50⌉ in R4 and R1. I
 | R1: T64K grows by ≈ D while T4M did not | The limit is per block, not a general suppression of caching (control passes) |
 | Evictions > 0 in any run | Capacity interfered; reduce rows or raise heap and repeat |
 
+> **[Stage-4 amendment A7, 2026-12-08, audit of order 26 before the freeze]** **Frozen bands and verdict words (B3f, B3g).** With P_i the T4M payloads (A5), a T4M block is predicted **admitted** in a run with knob M if P_i ≤ M − 2,048 (H adds the 33-byte header, ≤ 1,028 checksum bytes, the 33-byte next header and a few hundred bytes of objects) and **rejected** if P_i ≥ M (then H > M); a block in between is ambiguous and makes the run invalid (none is expected: full blocks P ≈ 4.195 MB, tail 1.03–1.26 MB). N_a, N_r = admitted / rejected counts; S_a = Σ P_i over admitted blocks. Per run, CLAIM checks (`analyze.py`):
+> - T4M scan 1 (M1 − M0): Δ`blockCacheDataBlockCount` = N_a exactly (R16/R4+: all 76; R4: the tail; R1: the tail or 0 per the listing). If N_r = 0: Δ`blockCacheSize` ∈ [0.95 D, 1.05 D], Δfailed = 0, Δ live `[B` ∈ [0.85 D, 1.15 D] (B3f's ±15 %). If N_r > 0: Δ`blockCacheSize` ≤ 1.01 S_a + 1 MiB; Δfailed ∈ [N_r, N_r + 2] (one block per scan may be read twice at the store scanner's pread-to-stream switch; stage-4 lesson, order 9); Δ live `[B` ≤ S_a + 8 MiB (B3f's "2 blocks' worth"; it covers startup garbage, meta blocks and one block still referenced).
+> - T4M scan 2 (M2 − M1): Δ data blocks 0 and |Δ size| ≤ 1 MiB; Δfailed 0 if N_r = 0, else ∈ [N_r, N_r + 2]; if N_r > 0 also live `[B` (M2 − M0) ≤ S_a + 8 MiB.
+> - WARN lines `Trying to cache too large a block` in the run's RegionServer log = ⌊F/50⌋, F = `blockCacheFailedInsertionCount` at Mlast (0 in R16/R4+).
+> - VALID: policy and knob in effect (A6); evictions 0 at every sample; every PE scan finished 300,000 rows; T64K control (R16, R1; M3 − M2): Δ data blocks = T64K's block count exactly, Δ size ∈ [0.95 D64, 1.05 D64], Δfailed 0. The 60 s sample is recorded as noise (secondary).
+> - *Rows (verdict words added):* row 1 with row 5 → **Confirmed — caps**. Row 2 (R1/R4 cache a T4M block with P ≥ M, or live `[B` ≥ S_a + 32 MB: B3f's "< +32 MB" bound) → **Refuted** (does not cap). Row 3 resolves by the listing: a full block admitted at R4 has P ≥ M, so it is row 2. Row 4 → **Not confirmed** (positive control failed). Row 5 failing (T64K not cached in R1) → **Not confirmed**. Row 6 → **Invalid** (Not confirmed). New **row 7**: B1's direction holds (no block with P ≥ M cached; failures as predicted) but another band above is missed, including live `[B` in (S_a + 8 MiB, S_a + 32 MB) → **Partial** (does not settle the tier).
+
+
 **B3h. Controls.**
 - **Same data, same scan, cold cache in each run:** only the knob differs between runs. R16 and R4+ are the positive control, showing the workload does fill the cache.
 - **T64K in R1:** the same knob with small blocks still caches, isolating per-block size as the cause.
@@ -422,4 +454,20 @@ bin/hbase
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 (stage 4, run 1, node `pc75`).** Results: [`../../../stage4-runtime-verification/jingsong/results/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2--autonomous.md).
+Audit amendments A1–A7 (dated 2026-12-08, above); frozen sha256 `d15d446d85e95acbf918b646b63c43107d65ae4760ec921b2d5200c2dbca672c`.
+- **Unit tier: Partial — caps** (B2g row 8). Part 1 exact at M = 1 MiB: items of M−8 and M cached, M+8 and 2M refused, failed
+  inserts 2 → 202, 4 WARN lines, no size growth over the 200 refused inserts. Part 2: blocks of heapSize 4,196,416 cached at the
+  default and 4,259,840, refused at 4,194,304 and 1 MiB (only the 145,032 B tail kept, failures 4/8). The one band missed: the
+  default arm's MemoryMXBean heap delta read 30,596,088 B against [12,930,696, 20,930,696], while the identical 4,259,840 arm
+  read 16,967,832 B. A diagnostic live histogram afterwards showed +16,964,560 B for that arm; the cause is taken to be the
+  reading thread's TLAB counted as used heap after `System.gc()` (A2's allowance text said TLAB granularity did not apply).
+- **Cluster tier: Confirmed — caps** (B3g rows 1 + 5). T4M (76 blocks of 4.19 MB + a 1.39 MB tail): at 1 MiB no block cached and
+  77 failed inserts per scan; at 4,194,304 only the tail cached; at the default and 4,259,840 all 76 cached (316,138,088 B,
+  live `[B` +300–316 MB); T64K cached in full at 1 MiB; evictions 0.
+- **Outcome class: undetermined** (a Partial unit tier does not settle the effect; tier rule of 2026-12-07). Owner call: accept
+  the unit miss as an instrument artefact, which would make it a true positive; else retry with a TLAB-free heap reading.
+- **For stage 3:** A1's scope note is wrong: `ClientSideRegionScanner` forces `IndexOnlyLRU` (`ClientSideRegionScanner.java:71`),
+  so client-side region scans do not build this cache. B1 should say "retained" heap: a refused block is still read and
+  allocated on every access (34 MB per rejecting unit pass; 77 misses per cluster scan). On JDK 8, `-XX:+UseG1GC` in
+  `HBASE_REGIONSERVER_OPTS` needs `HBASE_OPTS` set (A4), and `start-hbase.sh` needs ssh to localhost.

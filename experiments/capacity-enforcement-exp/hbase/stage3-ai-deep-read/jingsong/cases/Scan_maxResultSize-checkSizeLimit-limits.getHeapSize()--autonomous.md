@@ -58,9 +58,34 @@
 
 **B1. Claim under test.** For a scan whose rows can be split (no `hasFilterRow` filter), every scan RPC on the RegionServer carries cells whose summed `heapSize` is in `[L, L + one cell)` with `L = min(Scan.maxResultSize (or hbase.client.scanner.max.result.size if unset), hbase.server.scanner.max.result.size)` (last RPC of a region may be smaller), and a sync `ClientScanner` with `allowPartialResults(true)` buffers between `M` and `2M + one cell` bytes per `loadCache`, proportional to the client-side `M`; the cap does **not** hold per RPC for `hasFilterRow` filters (row-granular) or for the client buffer when partials are not allowed (whole row).
 
+> **A7 (2026-12-08, stage-4 audit; scope note, the claim's cap is unchanged).** The *first* scan RPC of a scan is not
+> sized by `L` when the scanner starts in pread mode (the default, `hbase.storescanner.use.pread=false`,
+> `Scan.ReadType.DEFAULT`): `StoreScanner.next` adds every scanned cell's serialized size to `bytesRead`
+> (`StoreScanner.java:631-632`) and, once `bytesRead > preadMaxBytes` (`hbase.storescanner.pread.max.bytes`, default
+> `4 x blocksize` = 262,144 B, `ScanInfo.java:95`), calls `scannerContext.returnImmediately()` (`:633-643`), so the next
+> loop iteration returns `TIME_LIMIT_REACHED` (`:619-624`, `ScannerContext.java:411-413`); the RPC ends as a heartbeat
+> (`RSRpcServices.java:3534-3552`) and the sync `ClientScanner` stops its `loadCache` on a heartbeat with a non-empty
+> cache (`ClientScanner.java:512-523`). The switch to stream read happens in `shipped()` (`StoreScanner.java:1269-1290,
+> 1132-1141`), which the RPC callback runs when the response is set, before it is sent (`ServerCall.java:353-357`), so
+> only the first RPC is affected. With this file's cells (65,573 B serialized) the first RPC carries **4 cells**
+> (`4 x 65,573 = 262,292 > 262,144`) at every `L >= 262,144` (U1-U5, C1-C7); with a `hasFilterRow` filter the time scope is
+> `BETWEEN_ROWS` (`RegionScannerImpl.java:463-470`), so the first RPC is one whole row (U6, C8). The first RPC is therefore
+> never larger than `L + one cell`; B1's `[L, L + one cell)` lower end applies to every RPC except the first and the last
+> of a region. (Cause of the "first response about 128 KiB whatever M" seen in orders 3 and 6, traced here from source.)
+
 ### B2. Unit tier
 
 **B2a. Environment and build.** JDK 8, Maven ≥ 3.5. Copy the tree first: `rsync -a ~/hbase-2.6.7/ $RUN/src/` where `$RUN` is a directory on local disk with ≥ 20 GiB free (`df -h $RUN`). In `$RUN/src`: `mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0`. Test file: `$RUN/src/hbase-server/src/test/java/org/apache/hadoop/hbase/client/TestScanMaxResultSizeCap.java`. JVM: surefire default (`-Xmx2200m`, `pom.xml:728,739`); set `-Djava.io.tmpdir=$RUN/tmp` via `-DargLine` is not needed — `HBaseTestingUtility` writes under `hbase-server/target/test-data` inside the copy (local disk).
+
+> **A1 (2026-12-08, stage-4 audit; runbook, B2f/B2g unchanged by it).** Replaces the build line above: no `mvn install`
+> from a case copy (it would overwrite the shared `~/.m2` 2.6.7 artifacts; the node's `~/.m2` already holds every 2.6.7
+> module from the base build, `environment.md` §3). Source copy: `copy-source.sh pc75:$RUN/src` (from `pc63`), `$RUN =
+> /mydata/jingsong-s4-hbase/Scan_maxResultSize-checkSizeLimit-limits.getHeapSize-run1`. JDK 8
+> (`JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`), Maven 3.6.3 online, `hadoop` off `PATH`. Test JVM: surefire's
+> `hbase-surefire.argLine` (`-Xmx${surefire.Xmx}`, 2200m, `pom.xml:728,739`), no GC flag (Parallel GC on JDK 8);
+> the test prints max heap, GC names and JVM args. The harness is `harness/run-unit.sh` (copies the test into the source
+> copy, runs Maven, copies readings and surefire reports to `$RUN/unit/`) and `harness/check-unit.py` (checks the frozen
+> bands of A3); pass/fail is read from the surefire counts (`Tests run / Failures / Errors`), not Maven's exit code.
 
 **B2b. Knobs.**
 | Run | `Scan.setMaxResultSize` (M) | client conf `hbase.client.scanner.max.result.size` | RS `hbase.server.scanner.max.result.size` | filter |
@@ -189,6 +214,17 @@ public class TestScanMaxResultSizeCap {
 ```
 (If `ScanMetrics` field names differ, use `sm.getMetricsMap().get("RPC_CALLS")` / `"BYTES_IN_RESULTS"`, `ScanMetrics.java:40,45`.)
 
+> **A2 (2026-12-08, stage-4 audit; runbook).** HBase 2.6.7 tests run on JUnit 5: the test above (JUnit 4
+> `@Category`/`@ClassRule HBaseClassTestRule`, `org.junit.*`) is replaced by `harness/TestScanMaxResultSizeCap.java`,
+> the same arms, table, data and observer with: `@Tag(ClientTests.TAG) @Tag(MediumTests.TAG)`, `@BeforeAll/@AfterAll`;
+> every reading also written to `hbase-server/target/mrs-readings.txt` (`CALL run=.. idx=.. of=.. heap data cells results
+> maxCellHeap hasNext`, `RUN ... clientM= rpcCalls= bytesInResults=`, `SUMMARY`); the client's effective M
+> (`ClientScanner.getMaxResultSize()`) and the server ceiling `RSRpcServices.maxScannerResultSize` (reflection) before,
+> during and after U5 are printed; the 512-cell check is recorded per arm and asserted once at the end, so a miss does not
+> stop the sweep. Step 2 becomes `mvn -B -pl hbase-server test -Dtest=TestScanMaxResultSizeCap -Dhadoop.profile=3.0
+> -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.Xmx=2200m`; step 3 reads
+> `$RUN/unit/mrs-readings.txt` with `python3 -I check-unit.py mrs-readings.txt <surefire .txt report>`.
+
 **B2f. Predictions** (h ≈ 65.6 KB; "non-final" = every call except the last of the scan).
 | Run | L | cells per non-final call | non-final call `heap` | calls (cells>0) |
 |---|---|---|---|---|
@@ -199,6 +235,33 @@ public class TestScanMaxResultSizeCap {
 | U5 | 524,288 (server ceiling < M) | 8 | [524,288, 590,288) | 64 |
 | U6 | 262,144 but row scope | 16 (one row) | ≈ 1.05 M ≈ 4 × L | 32 |
 Relation: `maxHeap(U1) < maxHeap(U4) < maxHeap(U2) < maxHeap(U3)`, each ≈ proportional to L (ratio heap/L in [1, 1.25] for U1, ≈1.00–1.06 for the others). `data` ≤ `heap` on every call. For U5 the client `rpcCalls` is ≈ 64+ (it keeps requesting until its own 4 MiB is cached). All runs return 512 cells.
+
+> **A3 (2026-12-08, stage-4 audit, before any reading; replaces the table above and the relation line as the frozen
+> unit prediction).** Corrections from source: the first RPC is 4 cells at every L (A7), so the call counts change;
+> the band constant is bounded from source. One cell: KeyValue 65,569 B (key 25 B), `estimatedSerializedSizeOf` 65,573 B;
+> server `heapSize` h = 65,569 B + object overhead (`ByteBufferKeyValue.java:40-41,263-268` or `KeyValue.java:78-81,2235-2246`,
+> plus 6 B for the `SizeCached*` subclasses), so **65,573 <= h < 66,000** (h_max = 66,000 B below). The observer's sums
+> are computed with the same formulas the server adds to its progress (`StoreScanner.java:631,679`), not sampled, so no
+> noise allowance is needed on them. Cells per full call k = the least k with k x h >= L (the data-size comparison binds at
+> the same k: 4 x 65,573 >= 262,144, 8 x 65,573 >= 524,288, 16 x 65,573 >= 1,048,576, 64 x 65,573 >= 4,194,304).
+>
+> | Run | L | first call | full calls (k cells, heap in [L, L + h_max)) | last call | calls with cells |
+> |---|---|---|---|---|---|
+> | U1 | 262,144 | 4 cells | 4 | 4 cells | 128 |
+> | U2 | 1,048,576 | 4 cells | 16 | 12 cells | 33 |
+> | U3 | 4,194,304 | 4 cells | 64 | 60 cells | 9 |
+> | U4 | 524,288 (client key, M unset) | 4 cells | 8 | 4 cells | 65 |
+> | U5 | 524,288 (server ceiling < M = 4 MiB) | 4 cells | 8 | 4 cells | 65 |
+> | U6 | 262,144, row scope | 16 cells (one row) | 16 (one row), heap >= L + h_max | 16 | 32 |
+>
+> **Bands checked (`check-unit.py`):** (a) **cap**: in U1-U5 every call's `heap < L + h_max`; (b) **follows L**: in U1-U5
+> every call other than the first and the last has `L <= heap < L + h_max` with exactly k cells; (c) calls with cells =
+> the table's count +- 1 (the +- 1 allows for the first-call rule of A7, the only part of the count not exercised before);
+> (d) U6: every call is one whole row (16 cells) with `heap >= L + h_max`, 32 +- 1 calls; (e) `maxHeap(U1) < maxHeap(U4) <
+> maxHeap(U2) < maxHeap(U3)`; (f) `data <= heap` on every call; (g) 512 cells per arm and the surefire counts 1 test,
+> 0 failures, 0 errors; (h) U4's client-side M is 524,288 and U5's server ceiling reads 524,288 during U5 and 104,857,600
+> after it. Validity cross-check (not a claim band): per arm, the client's `BYTES_IN_RESULTS` is within 2 % of the sum of
+> the observer's call heaps. The first call's cell count is reported, not banded (it is covered by (a) and (c)).
 
 **B2g. Readings.**
 | Observation | Meaning |
@@ -211,6 +274,18 @@ Relation: `maxHeap(U1) < maxHeap(U4) < maxHeap(U2) < maxHeap(U3)`, each ≈ prop
 | U6 calls ≈ L (4 cells) instead of one full row | Row filters do not force `BETWEEN_ROWS`; the bypass claim is wrong (the cap would then be stronger than traced). |
 | Cell count ≠ 512 | Workload problem; rerun. |
 
+> **A3, conclusions (2026-12-08, before any reading; maps the readings above onto verdicts, with the Effect field).**
+>
+> | Readings | Verdict (unit) | Effect |
+> |---|---|---|
+> | (a)-(h) all hold | **Confirmed** — the per-RPC cap holds at L with at most one cell over, follows M, the client key and the server ceiling; row filters bypass it as traced | caps only on some paths (bypass) |
+> | (a) misses in U1-U5 (a call >= L + h_max) | **Refuted** (cap clause) | caps if maxHeap still follows L (e), else does not cap |
+> | (a), (e) hold but (b) or (c) misses (RPCs end below L or the count is off by more than 1) | **Not confirmed** (another limit ends RPCs; the cap is not shown binding) | undetermined |
+> | (a)-(c), (e) hold, (h) misses (U4 not 512 KiB, or U5 not limited) | **Refuted** (limit-source clause, `RSRpcServices.java:3377-3381` or the client default) | caps |
+> | (a)-(c), (e), (h) hold, (d) misses (U6 calls ~ L) | **Refuted** (bypass clause: row filters do not force row scope) | caps |
+> | (g) misses (cells != 512, test error) or the cross-check misses | **Invalid run** (workload or instrument problem; rerun) | undetermined |
+> | (f) misses only | **Partial** (data/heap relation wrong; cap evidence stands) | caps |
+
 **B2h. Controls.** Same table and data for all runs; U4/U5 isolate client-default and server-ceiling sources; U6 shows the instrument sees overshoot when the code is expected to allow it, so a "within L" result is not an artefact of the observer. `ScanMetrics.BYTES_IN_RESULTS` / `RPC_CALLS` from the client cross-check the observer's totals (sum of call heaps ≈ client bytes, within per-cell estimate differences). The flush makes all cells come from one HFile (no memstore/HFile mix).
 
 ### B3. Cluster tier
@@ -219,6 +294,18 @@ Relation: `maxHeap(U1) < maxHeap(U4) < maxHeap(U2) < maxHeap(U3)`, each ≈ prop
 - `hbase-env.sh`: `export HBASE_HEAPSIZE=2g`, `export HBASE_MASTER_OPTS="-Xmx1g"`, `export HBASE_ZOOKEEPER_OPTS="-Xmx512m"`, `export HBASE_LOG_DIR=$RUN/logs`, `export HBASE_PID_DIR=$RUN/pids`, `export HBASE_MANAGES_ZK=true`, `export JAVA_HOME=<jdk8>`.
 - `hbase-site.xml`: `hbase.cluster.distributed=true`; `hbase.rootdir=file://$RUN/root`; `hbase.wal.dir=file://$RUN/wal`; `hbase.tmp.dir=$RUN/tmp`; `hbase.zookeeper.property.dataDir=$RUN/zk`; `hbase.zookeeper.quorum=localhost`; `hbase.unsafe.stream.capability.enforce=false` (needed on LocalFileSystem, as in the shipped `conf/hbase-site.xml`). If default ports (2181, 16000, 16010, 16020, 16030) are in use (`ss -ltn`), set `hbase.zookeeper.property.clientPort`, `hbase.master.port`, `hbase.master.info.port`, `hbase.regionserver.port`, `hbase.regionserver.info.port` to free ports.
 Client: a small program `MrsProbe.java` compiled against `HBASE_CONF_DIR=$RUN/conf $RUN/hbase/bin/hbase classpath`, run with `-Xmx2g -XX:+UseG1GC`.
+
+> **A4 (2026-12-08, stage-4 audit; runbook, B3f/B3g unchanged by it).** No build from the copy and no `mvn install`
+> (shared `~/.m2`): the cluster runs from a copy of the node's binary distribution, `cp -a
+> /mydata/jingsong-s4-hbase/hbase-2.6.7 $RUN/hbase` (`environment.md` §4; built with `-Dhadoop.profile=3.0`). `$RUN/conf` =
+> the shipped conf with `hbase-site.xml` holding exactly the seven properties listed above (`hbase.rootdir=file://$RUN/root`,
+> `hbase.wal.dir=file://$RUN/wal`, ...), and the listed exports appended to `$RUN/conf/hbase-env.sh` (RS heap 2g via
+> `HBASE_HEAPSIZE`, master 1g, ZooKeeper 512m; checked with `jcmd <pid> VM.flags`; CMS on JDK 8 as shipped). Daemons:
+> `hbase-daemon.sh --config $RUN/conf start zookeeper|master|regionserver`; stop with `hbase master stop
+> --shutDownCluster`, then `hbase-daemon.sh stop zookeeper`, waiting for the JVM pids themselves. Default ports (checked
+> free). Client: `java -Xmx8g -XX:+UseG1GC` (raised from 2g: A6 counts a retained cell block per scanner, so C4 holds about
+> 10 x 2 x 64 MiB), classpath `$(hbase classpath)` plus `lib/client-facing-thirdparty/*` (log4j binding); JDK 8 `jcmd`.
+> Runner: `harness/run-cluster.sh`; checks: `harness/check-cluster.py`.
 
 **B3b. Knobs.**
 | Run | M (`Scan.setMaxResultSize`) | RS `hbase.server.scanner.max.result.size` | table / rows | `allowPartialResults` | filter | N scanners |
@@ -229,6 +316,25 @@ Client: a small program `MrsProbe.java` compiled against `HBASE_CONF_DIR=$RUN/co
 | C7 (bypass, client) | 1 MiB | default | `mrs_wide` (128 MiB rows) | **false** | none | 2 |
 | C8 (bypass, server) | 1 MiB | default | `mrs_wide` | true | SCVF `f:q0000 != "never"` | 1 |
 M is set in the client program; the client default is the shipped 2 MiB; C6 edits `$RUN/conf/hbase-site.xml` then `echo "update_config 'localhost,<port>,<startcode>'" | hbase shell -n` (or `update_all_config`), and restores and re-applies after C6.
+
+> **A5 (2026-12-08, stage-4 audit, before any reading; probe and procedure).** Two defects found in source would make the
+> probe above measure something else: (1) `rs.next()` once returns the first RPC's Result, and the first RPC is 4 cells
+> whatever M (A7), so after one `next()` the scanner's cache would hold about 0-4 cells at every M (a false "flat" reading);
+> (2) the probe drops the Result that `next()` returns, so in C7 the whole stitched row (the bypass under test) would be
+> garbage before H1 (a false "client caps without partials" reading). Changes (`harness/MrsProbe.java`): each scanner
+> calls `next()` **twice** in C1-C6 (the second call runs the second `loadCache`, which fetches until M is buffered) and
+> **once** in C7/C8, and **every returned Result is held** in a list until after H1 (what `next()` returned plus what stays
+> in the cache is what the scanner buffered); a warm-up `Get` on both tables and a 3 s settle before H0; `used()` calls
+> `System.runFinalization()` before each of its three `System.gc()`; a second baseline H0b just before the scanners open
+> (after the runner's baseline histogram); the decisive reading is **ΔH = H1 - H0b** (`DELTA_B`); per scanner the probe
+> prints returned Results/cells and their `heapSize` sum and the `ClientScanner` cache length. The runner takes `jcmd
+> GC.run`, `GC.run_finalization`, `GC.run`, then the full `GC.class_histogram` (with its `Total` line) at PHASE BASELINE
+> and PHASE HELD. JMX: the RS `sub=Server` bean is polled every 1 s for the whole session (`ScanSize_max`,
+> `ScanSize_num_ops`); the histogram resets at every snapshot (`HistogramImpl.java:80-82`), so runs are 25 s apart and a
+> run's reading is the largest `ScanSize_max` polled between its START and END + 20 s. Order: C1, C2, C3, C4, C5, C6,
+> C7, C8, then the repetition C1r-C4r (step 5). C6: add `hbase.server.scanner.max.result.size=4194304` to
+> `$RUN/conf/hbase-site.xml`, `update_all_config`, check the RS log for `Reloading the configuration from disk`; after C6
+> remove it, `update_all_config` again, wait 20 s.
 
 **B3c. Workload.**
 - Load (once): table `mrs` (`create 'mrs', {NAME=>'f'}, {SPLIT_POLICY=>'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}`): 128 rows × 16 cells × 64 KiB random = 128 MiB. Table `mrs_wide` (same attributes): 2 rows × 2048 cells (`q0000`..`q2047`) × 64 KiB = 256 MiB. Loader = `MrsProbe load` with a `BufferedMutator`; then `flush 'mrs'; flush 'mrs_wide'; major_compact` both (wait until `compaction_state` is `NONE`). Disk: ≈ 384 MiB HFiles + ≈ 384 MiB WAL (+ compaction temp) < 2 GiB.
@@ -324,6 +430,41 @@ public class MrsProbe {
 | C8 (wide, row filter) | ≈ 128 MiB | ≈ 128 MiB | 1 | ≈ 128 MiB (whole row) |
 Key relations: in C1–C4 ΔH grows ≈ linearly with M (slope ≈ N, the ratio ΔH/(N·M) the same within ±15 % across the four, and either ≈1 or ≈2 consistently); C6 has the same client ΔH as C4 but 16× the RPCs and a 16× smaller `ScanSize_max`; C7 shows the client cap does not hold without partials while the server per-RPC cap still holds.
 
+> **A6 (2026-12-08, stage-4 audit, before any reading; replaces the table and "Key relations" above as the frozen
+> cluster prediction).** Every retained copy on the measured path counted from source:
+> - **F**, the first RPC's 4 cells (A7), held by the probe: 4 x 65,569..65,800 B (client cells are copies,
+>   `CellBlockBuilder.java:245-249`, `KeyValue` + `byte[]`, `KeyValue.java:2235-2246`).
+> - the second `loadCache`: 1 RPC of k ~ M bytes, or 2 if the client's per-cell estimate is a few bytes below the
+>   server's (`ClientScanner.java:495-500,548-551`), so M to 2M + 2h of cells;
+> - **the last response's cell block** (`byte[size]`, `RpcConnection.java:388-390`), which stays referenced by the
+>   scanner's reused callable/controller until its next call (orders 3 and 6 measured it: 0.97-1.01 M): about M per
+>   scanner while the scanners are parked;
+> - object overhead (`KeyValue` objects, array headers, `Result`s): <= 0.5 % of the cell bytes.
+>
+> Noise allowance **delta = 4 MiB** on each total ΔH (JVM/instrument noise of a fresh HBase client: class loading, RPC and
+> ZooKeeper buffers, objects pending finalization; earlier HBase runs saw 7.2-18 MB offsets *without* the finalization
+> and second baseline of A5, which remove the known causes; 4 MiB is the residue allowed), stated before any reading.
+> Bands (total ΔH = H1 - H0b, MiB = 1,048,576 B, h = 66,000 B):
+>
+> | Run | M | N | total ΔH band | RPC_CALLS per scanner | RS `ScanSize_max` (run window) |
+> |---|---|---|---|---|---|
+> | C1, C1r | 1 MiB | 10 | [N(M + F_lo) - delta, N(3.005 M + F_hi + 3h) + delta] = [8.50, 38.45] MiB | 2-3 | [M, M + h) |
+> | C2, C2r | 4 MiB | 10 | same formula = [38.50, 128.60] MiB | 2-3 | [M, M + h) |
+> | C3, C3r | 16 MiB | 10 | [158.50, 489.20] MiB | 2-3 | [M, M + h) |
+> | C4, C4r | 64 MiB | 10 | [638.50, 1931.60] MiB | 2-3 | [M, M + h) |
+> | C5 (unset, key 2 MiB) | 2 MiB | 10 | [18.50, 68.50] MiB | 2-3 | [2 MiB, 2 MiB + h) |
+> | C6 (RS ceiling 4 MiB) | 64 MiB | 10 | [N(M + F_lo) - delta, N(1.005(M + 8 MiB) + 2h + F_hi) + delta] = [638.50, 731.37] MiB | 17-18 | [4 MiB, 4 MiB + h) |
+> | C7 (wide, no partials) | 1 MiB | 2 | [2 x 2048 x 65,569 - delta, 2(2048 x 65,800 + 4 x 65,800 + M + h) + delta] = [252.13, 263.66] MiB | 128-130 | [M, M + h) |
+> | C8 (wide, row filter) | 1 MiB | 1 | [2048 x 65,569 - delta, 2 x 2048 x 65,800 + delta] = [124.06, 261.03] MiB | 1 | [2048 x 65,569, 2048 x 66,000] B (one whole row) |
+>
+> RPC_CALLS counts the open call (which carries the first RPC): C1-C5 1 + (1 or 2); C6 1 + 16 (+1), 4 MiB per RPC until
+> 64 MiB are cached; C7 1 + 128 (+-1), 16 cells per RPC until row 0's 2,048 cells complete; C8 1 (the open RPC returns row
+> 0 whole and fills M). Relations: ΔH increases strictly C1 < C2 < C3 < C4 (and in the repetition), and ΔH(C4)/ΔH(C1) >= 16
+> (M grows 64x; flat would be about 1). The filed "ratio within +-15 %" is dropped: with F and the retained cell block
+> the per-scanner ΔH is F + (2 to 3) M, so the ratio ΔH/(N M) legitimately runs from about 2.0 (C4) to 2.25 (C1) or up to 3,
+> and delta is 40 % of N x M at C1; the bands above bound the same proportionality. The band numbers are those `check-cluster.py` computes
+> from these formulas (its constants: h = 66,000, client cell 65,569..65,800 B, delta = 4 MiB).
+
 **B3g. Readings.**
 | Observation | Meaning |
 |---|---|
@@ -335,6 +476,19 @@ Key relations: in C1–C4 ΔH grows ≈ linearly with M (slope ≈ N, the ratio 
 | C7 ΔH ≈ 1 MiB per scanner | Client does cap even without partials (bypass claim wrong — stronger cap). |
 | C8 `ScanSize_max` ≈ 1 MiB | Row filters do not bypass (bypass claim wrong). |
 | `RPC_CALLS` ≫ predicted in C1–C4 with small ΔH | Another limit (block bytes, time/heartbeat) ends RPCs first; the run did not test this cap. |
+
+> **A6, conclusions (2026-12-08, before any reading; maps the readings onto verdicts, with the Effect field).**
+> "Core bands" = C1-C4 (run 1) total ΔH, RPC_CALLS and `ScanSize_max` bands and both relations.
+>
+> | Readings | Verdict (cluster) | Effect |
+> |---|---|---|
+> | every band of A6 holds (C1-C8 and C1r-C4r) | **Confirmed** — per-scan maxResultSize caps the RS per-RPC result and the client buffer, the client key and the RS ceiling act as traced, and the two row-granular paths bypass as traced | caps only on some paths (bypass) |
+> | any C1-C5 `ScanSize_max >= M + h`, or ΔH flat (C4/C1 < 4), or C1-C4 ΔH above the band with RPC_CALLS above 3 (client does not stop) | **Refuted** (cap clause) | does not cap (if flat or not stopping) / caps (soft, if only the per-RPC overshoot exceeds one cell) |
+> | core bands hold; C6 `ScanSize_max` ~ 64 MiB | **Refuted** (server-ceiling clause) | caps |
+> | core bands hold; C7 ΔH ~ 1-3 MiB per scanner (client caps without partials) or C8 `ScanSize_max` ~ 1 MiB (row filter does not bypass) | **Refuted** (bypass clause; the cap is stronger than traced) | caps |
+> | core bands hold; a C5-C8 or repetition band misses in a way no row above names (e.g. C5 ΔH just outside, a JMX window empty) | **Partial** | caps |
+> | core bands: RPC_CALLS far above the band with ΔH and `ScanSize_max` well below M (another limit ends RPCs), or the JMX poll returns nothing | **Not confirmed** | undetermined |
+> | a probe fails (exception, cells missing), the RS dies, or regions != 1 | **Invalid run** | undetermined |
 
 **B3h. Controls.** Baseline H0 after the same connection warm-up removes connection/meta overhead; forced GC before H0/H1 measures retained bytes only; identical data and scanner count across C1–C6; C5 (default) and C6 (server ceiling) separate the three sources of the limit; C7/C8 show the instruments register growth where the code lets usage escape the cap, so a capped reading is not an instrument floor; `cacheBlocks=false` and a fresh major compaction keep the block cache from changing between runs; two repetitions of C1–C4.
 
@@ -401,4 +555,21 @@ Key relations: in C1–C4 ΔH grows ≈ linearly with M (slope ≈ N, the ratio 
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 (stage 4, run 1, node `pc75`; results:
+[`../../../stage4-runtime-verification/jingsong/results/Scan_maxResultSize-checkSizeLimit-limits.getHeapSize()--autonomous.md`](<../../../stage4-runtime-verification/jingsong/results/Scan_maxResultSize-checkSizeLimit-limits.getHeapSize()--autonomous.md>)).**
+
+- **Unit tier: Confirmed — caps only on some paths (bypass)** (A3 row 1). Every middle scan RPC carried exactly ⌈L/h⌉
+  cells with heap in [L, L + one cell) at L = 256 KiB, 512 KiB (client key; RS ceiling), 1 MiB, 4 MiB (largest overshoot
+  4,544 B); call counts 128/33/9/65/65 exact; a `hasFilterRow` filter made every RPC one whole row (4 L).
+- **Cluster tier: Confirmed — caps only on some paths (bypass)** (A6 row 1, 40/40 bands, repetition identical). RS
+  `ScanSize_max` = M + < 1 cell at M = 1–64 MiB and 2 MiB with M unset; with the RS ceiling at 4 MiB (online) every RPC
+  was 4 MiB while the client still buffered 64 MiB; client held heap 2.26 → 128.27 MiB per scanner for M = 1 → 64 MiB
+  (cached cells ≈ M plus the last response's cell block ≈ M, plus the first response); a row filter returned a 128 MiB
+  row in one RPC and a scan without partial results held the whole 128 MiB row at M = 1 MiB.
+- **Effect:** caps only on some paths (bypass). **Outcome class: true positive** (estimate positive).
+- **Amendments before the freeze:** A1–A7 (sha256 of the frozen file `a94aff5df31e530589b13dba8e48cabe3529051c9dfc896beeb1228a67f34bd2`).
+  A7 adds to A3: the first RPC of a scan ends after `hbase.storescanner.pread.max.bytes` (4 x block size) scanned bytes
+  (pread→stream switch, heartbeat), 4 cells here at every M — confirmed at runtime (`Switch to stream read
+  (scanned=262292 bytes)`).
+- **For stage 3:** name the pread→stream first-RPC rule in scan-size designs and size client probes past the first
+  response; count the retained last-response cell block in client-heap bands.

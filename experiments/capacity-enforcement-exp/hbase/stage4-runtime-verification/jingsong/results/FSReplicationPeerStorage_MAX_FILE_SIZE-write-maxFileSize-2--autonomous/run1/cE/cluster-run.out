@@ -1,0 +1,83 @@
+[02:33:12 MST] == cluster-run E start 2026-12-08 02:33:12 MST on node3; H=/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/hbase
+jingsong-hbase-s4 o19 FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2 Tue Dec  8 04:06:51 AM EST 2026
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!-- Stage-4 order 19, B3a site file (as amended, A6); /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE is replaced by the cluster folder by cluster-run.sh -->
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/zk</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.replication.peer.storage.impl</name><value>filesystem</value></property>
+  <property><name>hbase.procedure.retry.max.sleep.time.ms</name><value>30000</value></property>
+</configuration>
+
+# ---- stage-4 order 19 (B3a as amended, A6); HBASE_LOG_DIR / HBASE_PID_DIR are exported by cluster-run.sh
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+export HBASE_HEAPSIZE=2g
+[02:33:12 MST] start-hbase.sh (start), log offset 0
+running master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[02:33:31 MST] initialized after 18s
+[02:33:31 MST] master pid 95822
+FLAGS	-Xmx2g -XX:+UseConcMarkSweepGC 
+MAXHEAP	-XX:MaxHeapSize=2147483648
+  listen [::ffff:127.0.0.1]:22181
+  listen *:26010
+  listen *:26030
+  listen [::ffff:198.22.255.86]:26020
+  listen [::ffff:198.22.255.86]:26000
+SNAP	base	02:33:32	peersNoCrc=absent	peersCrc=absent	maxRotate=none	duPeers=absent	MasterDataDu=96875	MasterDataFiles=31339	masterLog=83332	masterAlive=yes	files=absent
+[02:33:32 MST] PeerSizeProbe add 5 16777210 120
+  (client exit 0)
+CLIENT	add-5	PAD	id=5	target=16777210	v=16777150	L=16777210	predFile=16777230	clusterKey=localhost:22181:/hbase-dummy-peer
+CLIENT	add-5	RESULT	mode=add	id=5	target=16777210	ms=129479	TIMEOUT java.util.concurrent.TimeoutException: The procedure 9 is still running <- 
+SNAP	E-post	02:35:44	peersNoCrc=16777230	peersCrc=0	maxRotate=16777230	duPeers=16785422	MasterDataDu=88402302	MasterDataFiles=88336766	masterLog=3916014	masterAlive=yes	files=5/disabled=0,5/peer_config-0=16777230,
+GREP	E-post	from=0	to=3920713
+G	E-post	invalidlen	16777222	16777216	816
+G	E-post	refresh	5	ADD_failed	816
+G	E-post	precheckfail	-	-	0
+G	E-post	listfail	-	-	0
+G	E-post	initialized	-	-	1
+G	E-post	becomeactivefail	-	-	0
+G	E-post	oom	-	-	0
+  (list exit 0)
+LIST	E	LISTPEER	id=5	enabled=false	padLen=16777150	L=16777210
+LIST	E	LISTPEER-COUNT	1
+  (procs exit 0)
+PROCS	E	PROCS-JSON-CHARS	16779912
+PROCS	E	PROC	pid=9	parent=-	class=AddPeerProcedure	state=WAITING
+PROCS	E	PROC-COUNT	3
+[02:35:52 MST] stopping, master pid 95822 
+stopping hbase
+[02:35:53 MST] stop-hbase.sh exit 0
+[02:36:07 MST] JVM 95822 gone after 15s
+SNAP	E-stopped	02:36:07	peersNoCrc=16777230	peersCrc=0	maxRotate=16777230	duPeers=16785422	MasterDataDu=105615875	MasterDataFiles=105533955	masterLog=4278624	masterAlive=yes	files=5/disabled=0,5/peer_config-0=16777230,
+[02:36:07 MST] start-hbase.sh (E-restart), log offset 4278624
+running master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[02:36:17 MST] FAILED to become active after 8s
+SNAP	E-restart	02:36:22	peersNoCrc=16777230	peersCrc=0	maxRotate=16777230	duPeers=16785422	MasterDataDu=16871010	MasterDataFiles=16801378	masterLog=4333832	masterAlive=yes	files=5/disabled=0,5/peer_config-0=16777230,
+GREP	E-restart	from=4278624	to=4333832
+G	E-restart	invalidlen	16777222	16777216	2
+G	E-restart	precheckfail	-	-	0
+G	E-restart	listfail	-	-	2
+G	E-restart	initialized	-	-	0
+G	E-restart	becomeactivefail	-	-	1
+G	E-restart	oom	-	-	0
+[02:36:22 MST] stopping, master pid 98248 force
+[02:38:22 MST] JVM 98248 still alive -> hbase-daemon.sh stop master, then kill
+stopping master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping master.
+[02:38:35 MST] killed 98248
+[02:38:35 MST] == java left:
+[02:38:35 MST] no HBase port listening
+33801939	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/hbase
+220488	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/zk
+4096	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/tmp
+4411365	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cE/logs
+[02:38:35 MST] == cluster-run E end 2026-12-08 02:38:35 MST

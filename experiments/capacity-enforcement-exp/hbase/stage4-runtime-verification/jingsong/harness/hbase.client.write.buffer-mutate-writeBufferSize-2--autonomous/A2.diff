@@ -1,0 +1,39 @@
+38c38,51
+<   public static void setUp() { TIMER = new HashedWheelTimer(); }
+---
+>   public static void setUp() {
+>     TIMER = new HashedWheelTimer();
+>     // A2 (1): print-only environment line
+>     StringBuilder gc = new StringBuilder();
+>     for (java.lang.management.GarbageCollectorMXBean b : java.lang.management.ManagementFactory
+>       .getGarbageCollectorMXBeans()) {
+>       gc.append(b.getName()).append(';');
+>     }
+>     boolean ea = false;
+>     assert ea = true;
+>     System.out.printf("ENV java=%s maxHeap=%d gc=%s assertions=%s%n",
+>       System.getProperty("java.version"), Runtime.getRuntime().maxMemory(), gc,
+>       ea ? "on" : "off");
+>   }
+111c124,125
+<     long maxBuf = push(m, total, k, new long[] { 0 });
+---
+>     long[] rows = new long[] { 0 };
+>     long maxBuf = push(m, total, k, rows);
+114a129,133
+>     int maxBatchCount = 0;
+>     for (int c : rec.batchCounts) { maxBatchCount = Math.max(maxBatchCount, c); }
+>     long calls = rows[0] / k; // A2 (2): print-only
+>     long callsPerBatch = (w + hCall - 1) / hCall;
+>     long predBatches = calls / callsPerBatch;
+118a138,140
+>     System.out.printf("RESULT capx W=%d k=%d calls=%d callsPerBatch=%d predBatches=%d "
+>       + "predMaxBuffered=%d predBatchHeap=%d maxBatchCount=%d%n", w, k, calls, callsPerBatch,
+>       predBatches, (callsPerBatch - 1) * hCall, callsPerBatch * hCall, maxBatchCount);
+164c186,187
+<     long maxBuf = push(m, total, 1, new long[] { 0 });
+---
+>     long[] rows = new long[] { 0 };
+>     long maxBuf = push(m, total, 1, rows);
+170a194
+>     System.out.printf("RESULT stalledx calls=%d h=%d%n", rows[0], put(0).heapSize()); // A2 (3)

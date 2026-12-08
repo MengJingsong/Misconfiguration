@@ -1,0 +1,171 @@
+[2026-12-07 21:14:20 MST] === cluster-run start host=node3 runs=[P1]
++ '[' '!' -x /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/hbase/bin/hbase ']'
++ cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/hbase
++ /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/hbase/bin/hbase version
++ head -1
+HBase 2.6.7
++ '[' '!' -f /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/conf/hbase-site.xml.filed-done ']'
++ rm -rf /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/conf
++ cp -r /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/hbase/conf /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/conf
++ cat
++ cat
++ touch /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/conf/hbase-site.xml.filed-done
++ cp /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/AbmLoad.java /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/sample.sh /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/log4j2-client.properties /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/client/
++ md5sum /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/AbmLoad.java /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/sample.sh /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/log4j2-client.properties /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/cluster-run.sh
+986e2dd04e4903e496fc33e4433788c3  /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/AbmLoad.java
+ffd9ac08b1fe48c721b74e29b7836982  /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/sample.sh
+95f816cf63a2a78d5afa6b822f279271  /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/log4j2-client.properties
+ab2e651907363f351e299025d7c22037  /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/cluster-run.sh
++ grep -c hbase.client.write.buffer /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/conf/hbase-site.xml
+4
++ ss -ltn
++ grep -E ':(22181|26000|26010|26020|26030)\b'
++ which hadoop
++ set +x
+[2026-12-07 21:14:22 MST] starting zookeeper, master, regionserver
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-07 21:14:41 MST] status: 1 active master, 0 backup masters, 1 servers, 0 dead, 1.0000 average load
+[2026-12-07 21:14:41 MST] daemon JVMs:
+4062201	proc_zookeeper	-Xmx2g
+4062423	proc_master	-Xmx2g
+4062676	proc_regionserver	-Xmx2g
+-XX:MaxHeapSize=2147483648
+-XX:+UseConcMarkSweepGC
+hbase:001:0> create 'abm', {NAME => 'f'}, {SPLIT_ENABLED => false}
+Created table abm
+Took 1.3712 seconds
+=> Hbase::Table - abm
+hbase:002:0> 
+hbase:001:0> describe 'abm'
+Table abm is ENABLED
+abm, {TABLE_ATTRIBUTES => {METADATA => {'SPLIT_ENABLED' => 'false', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+ ------------------------------------------- | ---------------------------------------------------- | ---------- | ---------- | ----- | ----- | ---------- |
+ pc75.cloudlab.umass.edu,26020,1796703265873 | abm,,1796703311855.881e7a6ddf476cd7cf9ca37af70f0ecd. |            |            |     0 |     0 |        0.0 |
+ 1 rows
+Took 1.0339 seconds
+hbase:002:0> 
+[2026-12-07 21:15:45 MST] ---- run P1: AbmLoad abm 1048576 1073741824 1000 1 16777216 0 (timeout 600s)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+KeyError: 'requestSize_max'
+[2026-12-07 21:17:02 MST] run P1 client exit=0 elapsed=67s
+CONFIG wb=1048576 heapPerPut=1352 serializedCell=1038 putsPerCall=1 callHeap=1352 total=1073741824 rate=16777216 flushEvery=0
+DONE puts=794188 ok=794188 failed=0 elapsedMs=64100
+[2026-12-07 21:17:02 MST] trace count: 
+[2026-12-07 21:17:02 MST] RS log during run: lines=69 RegionTooBusy=0 CallQueueTooBig=0 responseTooSlow=0 LargeBatch=0
+[2026-12-07 21:17:02 MST] samples: puts=53 jmx=0
+Took 2.6495 seconds
+hbase:002:0> 
+/dev/mapper/emulab-node3--bs  753G   25G  690G   4% /mydata
+791M	/mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/root
+790M	/mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/wal
+[2026-12-07 21:17:19 MST] all runs done
+[2026-12-07 21:17:19 MST] cleanup: stopping client/sampler/daemons
+stopping regionserver, logging to /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping regionserver.
+stopping master, logging to /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping master..
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/cluster/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+[2026-12-07 21:17:26 MST] java processes after cleanup:
+[2026-12-07 21:17:26 MST] listening ports after cleanup:
+none
+[2026-12-07 21:17:26 MST] === cluster-run end

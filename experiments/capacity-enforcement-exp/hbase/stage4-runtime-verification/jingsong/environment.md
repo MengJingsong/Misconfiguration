@@ -1,6 +1,6 @@
 # Stage 4 — HBase environment (Jingsong's share)
 
-Set up 2026-12-07 on two nodes, `pc75` and `pc99`, following the Hadoop one
+Set up 2026-12-07 on two nodes, `pc75` and `pc99` (`pc72` added 2026-12-08), following the Hadoop one
 ([`../../../hadoop/stage4-runtime-verification/environment-jingsong.md`](../../../hadoop/stage4-runtime-verification/environment-jingsong.md)):
 same nodes, JDK and Maven, with different paths. Safety rules: [`../../../stage4-runtime-verification/README.md`](../../../stage4-runtime-verification/README.md#running-safely-on-shared-infrastructure)
 (read "Cassandra" there as "HBase"). Scripts here:
@@ -42,6 +42,7 @@ Hadoop Node table, and the Hadoop build `/mydata/jingsong-s4/hadoop-base` (3.4.2
 |---|---|---|---|---|---|
 | `pc75` | `node3` | 40 | `/mydata` (753 GB, ~692 GB free) | `/dev/sda3` 63 GB, ~53 GB free | 2026-12-07, 289 s (Maven 04:46 min), BUILD SUCCESS |
 | `pc99` | `node4` | 32 | `/mydata` (753 GB, ~688 GB free) | `/dev/sda3` 63 GB, ~54 GB free | 2026-12-07, 250 s (Maven 04:08 min), BUILD SUCCESS |
+| `pc72` (added 2026-12-08) | `node2` | 40 | `/mydata` (753 GB, ~701 GB free) | `/dev/sda3` 63 GB, ~53 GB free | 2026-12-08, 302 s (Maven 05:00 min), BUILD SUCCESS |
 
 Disk used by this setup on each node:
 
@@ -124,6 +125,7 @@ Outputs:
 |---|---|
 | `pc75` (2026-12-07) | BUILD SUCCESS, 289 s (Maven wall clock 04:46 min), 53 reactor modules; `HBase 2.6.7`; 272 `lib/` entries, Hadoop 3.4.3 jars |
 | `pc99` (2026-12-07) | BUILD SUCCESS, 250 s (Maven wall clock 04:08 min), 53 reactor modules; `HBase 2.6.7`; 272 `lib/` entries, Hadoop 3.4.3 jars |
+| `pc72` (2026-12-08) | BUILD SUCCESS, 302 s (Maven wall clock 05:00 min), 53 reactor modules; `HBase 2.6.7`; 272 `lib/` entries, Hadoop 3.4.3 jars |
 
 All modules are in `~/.m2/repository` as `2.6.7` on each node, so a per-case copy can run
 `mvn -pl <module> test -Dtest=<Class>#<method> -Dhadoop.profile=3.0` without a full build. Pass the same profile, or
@@ -205,6 +207,10 @@ then stops. Results:
 - **pc75:** standalone ready (`Master has completed initialization`) in 19–20 s, pseudo-distributed in 20 s. The shell
   exited 0 and returned `value=v1`.
 - **pc99:** standalone ready in 17 s, pseudo-distributed in 18 s. The shell exited 0 and returned `value=v1`.
+- **pc72 (2026-12-08, added at the owner's request):** source copied with `copy-source.sh`, then `setup-node.sh`
+  (full build) started with `ssh -n pc72 'setsid -f …'`; smoke test standalone ready in 17 s, pseudo-distributed in
+  19 s, shell exited 0 with `value=v1`, no java process or HBase port left. The Cassandra dirs under `/mydata/s4`,
+  `/mydata/jingsong-s4` and `/mydata/jingsong-oom` on pc72 belong to other work and were not touched.
 - On both nodes no java process and no HBase port was left afterwards. The script was run twice per node; the second
   run used the committed version.
 

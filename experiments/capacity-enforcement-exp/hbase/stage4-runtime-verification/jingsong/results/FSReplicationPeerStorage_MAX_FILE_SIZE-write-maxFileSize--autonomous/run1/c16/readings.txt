@@ -1,0 +1,115 @@
+HMASTER-FLAGS -Xmx4G -XX:+UseConcMarkSweepGC   LISTPEER-COUNT	0
+SNAP	base	01:47:12	peersNoCrc=absent	peersCrc=absent	maxRotate=none	nonPeerRoot=35522	MasterData=31316	oldWALs=0	archive=0	masterLog=83376	files=absent
+SNAP	p1-pre	01:47:12	peersNoCrc=absent	peersCrc=absent	maxRotate=none	nonPeerRoot=35522	MasterData=31316	oldWALs=0	archive=0	masterLog=83376	files=absent
+PAD	peer=p1	n=8388553	L=8388608	target=8388608	predProtoLen=8388620	predFile=8388628	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p1	L=8388608	ms=2046	OK
+SNAP	p1-post	01:47:16	peersNoCrc=8388628	peersCrc=0	maxRotate=8388628	nonPeerRoot=67149603	MasterData=67145397	oldWALs=0	archive=0	masterLog=93586	files=p1/disabled=0,p1/peer_config-0=8388628,
+GREP	p1	01:47:16
+        1 p1 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER-COUNT	1
+SNAP	p2-pre	01:47:19	peersNoCrc=8388628	peersCrc=0	maxRotate=8388628	nonPeerRoot=67149603	MasterData=67145397	oldWALs=0	archive=0	masterLog=93586	files=p1/disabled=0,p1/peer_config-0=8388628,
+PAD	peer=p2	n=16777149	L=16777204	target=16777204	predProtoLen=16777216	predFile=16777224	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p2	L=16777204	ms=3494	OK
+SNAP	p2-post	01:47:25	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=226563362	MasterData=226559156	oldWALs=0	archive=0	masterLog=106689	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,
+GREP	p2	01:47:25
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER-COUNT	2
+SNAP	p4-pre	01:47:29	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=226564301	MasterData=226560095	oldWALs=0	archive=0	masterLog=106689	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,
+PAD	peer=p4	n=16777162	L=16777217	target=16777217	predProtoLen=16777229	predFile=16777237	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p4	L=16777217	ms=69334	java.util.concurrent.TimeoutException: The procedure 13 is still running <- 
+SNAP	p4-post	01:48:41	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=276897134	MasterData=276892928	oldWALs=0	archive=0	masterLog=133555	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+SNAP	p4-post60	01:49:41	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=276897134	MasterData=276892928	oldWALs=0	archive=0	masterLog=147873	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+GREP	p4	01:49:41
+       16 Data size 16777217 is greater than max allowed size 16777216
+       12 sleep=10 p4
+        1 sleep=1 p4
+        1 sleep=2 p4
+        1 sleep=4 p4
+        1 sleep=8 p4
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER-COUNT	2
+SNAP	p5-pre	01:49:44	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=276897134	MasterData=276892928	oldWALs=0	archive=0	masterLog=147873	files=p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+PAD	peer=p5	n=33554377	L=33554432	target=33554432	predProtoLen=33554444	predFile=33554452	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p5	L=33554432	ms=69752	java.util.concurrent.TimeoutException: The procedure 14 is still running <- 
+SNAP	p5-post	01:50:57	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=444693884	MasterData=310434961	oldWALs=134254717	archive=0	masterLog=193632	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+SNAP	p5-post60	01:51:57	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=444693884	MasterData=310434961	oldWALs=134254717	archive=0	masterLog=222552	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+GREP	p5	01:51:57
+       29 Data size 16777217 is greater than max allowed size 16777216
+       16 Data size 33554432 is greater than max allowed size 16777216
+       25 sleep=10 p4
+       12 sleep=10 p5
+        1 sleep=1 p4
+        1 sleep=1 p5
+        1 sleep=2 p4
+        1 sleep=2 p5
+        1 sleep=4 p4
+        1 sleep=4 p5
+        1 sleep=8 p4
+        1 sleep=8 p5
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER-COUNT	2
+SNAP	p3-pre	01:52:00	peersNoCrc=25165852	peersCrc=0	maxRotate=16777224	nonPeerRoot=444693884	MasterData=310434961	oldWALs=134254717	archive=0	masterLog=222858	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,
+PAD	peer=p3	n=16777161	L=16777216	target=16777216	predProtoLen=16777228	predFile=16777236	clusterKey=127.0.0.1:2181:/hbase-nopeer
+RESULT	peer=p3	L=16777216	ms=69359	java.util.concurrent.TimeoutException: The procedure 15 is still running <- 
+SNAP	p3-post	01:53:12	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=581265045	MasterData=295998698	oldWALs=285256580	archive=0	masterLog=2281567	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,
+GREP	p3	01:53:12
+       36 Data size 16777217 is greater than max allowed size 16777216
+       23 Data size 33554432 is greater than max allowed size 16777216
+       32 sleep=10 p4
+       19 sleep=10 p5
+        1 sleep=1 p4
+        1 sleep=1 p5
+        1 sleep=2 p4
+        1 sleep=2 p5
+        1 sleep=4 p4
+        1 sleep=4 p5
+        1 sleep=8 p4
+        1 sleep=8 p5
+      429 Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+      429 p3 ADD failed
+     1720 Error getting configuration for peer with id=p3
+  LISTPEER	p1	enabled=false	padLen=8388553
+  LISTPEER	p2	enabled=false	padLen=16777149
+  LISTPEER	p3	enabled=false	padLen=16777161
+  LISTPEER-COUNT	3
+SNAP	p3-post20	01:53:36	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=582094611	MasterData=296828264	oldWALs=285256580	archive=0	masterLog=3013427	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,
+GREP	p3-post20	01:53:36
+       39 Data size 16777217 is greater than max allowed size 16777216
+       25 Data size 33554432 is greater than max allowed size 16777216
+       35 sleep=10 p4
+       21 sleep=10 p5
+        1 sleep=1 p4
+        1 sleep=1 p5
+        1 sleep=2 p4
+        1 sleep=2 p5
+        1 sleep=4 p4
+        1 sleep=4 p5
+        1 sleep=8 p4
+        1 sleep=8 p5
+      583 Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+        1 p1 ADD suceeded
+        1 p2 ADD suceeded
+      583 p3 ADD failed
+     2332 Error getting configuration for peer with id=p3
+SNAP	restart-pre	01:53:52	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=599017028	MasterData=313737825	oldWALs=285260540	archive=0	masterLog=3139434	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,
+RESTART	initialized=0	abort=2
+GREP	restart	01:55:54
+        2 Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+        2 Cannot get the list of peers
+258:2026-12-08T08:54:01,821 ERROR [master/pc75:16000:becomeActiveMaster] master.HMaster: Failed to become active master
+259:org.apache.hadoop.hbase.replication.ReplicationException: Cannot get the list of peers
+276:2026-12-08T08:54:01,822 ERROR [master/pc75:16000:becomeActiveMaster] master.HMaster: ***** ABORTING master pc75.cloudlab.umass.edu,16000,1796720035472: Unhandled exception. Starting shutdown. *****
+277:org.apache.hadoop.hbase.replication.ReplicationException: Cannot get the list of peers
+SNAP	restart-post	01:55:54	peersNoCrc=41943088	peersCrc=0	maxRotate=16777236	nonPeerRoot=444740731	MasterData=159461528	oldWALs=285260540	archive=0	masterLog=117995	files=p5/disabled=0,p1/disabled=0,p1/peer_config-0=8388628,p2/disabled=0,p2/peer_config-0=16777224,p4/disabled=0,p3/disabled=0,p3/peer_config-0=16777236,

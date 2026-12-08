@@ -1,0 +1,52 @@
+=== unit-run start 2026-12-07 21:12:52 MST host=node3
++ cd /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/src
++ git status --short
++ head
++ T=hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestAsyncBufferedMutatorWriteBufferCap.java
++ cp /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/TestAsyncBufferedMutatorWriteBufferCap.java hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestAsyncBufferedMutatorWriteBufferCap.java
++ md5sum /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/TestAsyncBufferedMutatorWriteBufferCap.java hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestAsyncBufferedMutatorWriteBufferCap.java
+4f37c67ee13e72ae69cf685c9646a204  /mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-2-run1/harness/TestAsyncBufferedMutatorWriteBufferCap.java
+4f37c67ee13e72ae69cf685c9646a204  hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestAsyncBufferedMutatorWriteBufferCap.java
++ /usr/lib/jvm/java-8-openjdk-amd64/bin/java -version
+openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (build 1.8.0_514-8u514-b01~us1-0ubuntu1~22.04.1-b01)
+OpenJDK 64-Bit Server VM (build 25.514-b01, mixed mode)
++ mvn -v
+[1mApache Maven 3.6.3[m
+Maven home: /usr/share/maven
+Java version: 1.8.0_514, vendor: Ubuntu, runtime: /usr/lib/jvm/java-8-openjdk-amd64/jre
+Default locale: en_US, platform encoding: UTF-8
+OS name: "linux", version: "5.15.0-203-generic", arch: "amd64", family: "unix"
++ mvn -B -pl hbase-client test -Dtest=TestAsyncBufferedMutatorWriteBufferCap -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false
++ echo 'mvn exit=0'
+mvn exit=0
++ set +x
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.845 s -- in org.apache.hadoop.hbase.client.TestAsyncBufferedMutatorWriteBufferCap
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+-rw-r--r-- 1 jason92 misconfiguration 14360 Dec  7 21:13 org.apache.hadoop.hbase.client.TestAsyncBufferedMutatorWriteBufferCap-output.txt
+-rw-r--r-- 1 jason92 misconfiguration   389 Dec  7 21:13 org.apache.hadoop.hbase.client.TestAsyncBufferedMutatorWriteBufferCap.txt
+-rw-r--r-- 1 jason92 misconfiguration 58879 Dec  7 21:13 TEST-org.apache.hadoop.hbase.client.TestAsyncBufferedMutatorWriteBufferCap.xml
+ENV java=1.8.0_514 maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; assertions=on
+RESULT bigcall W=1048576 Hcall=16778320 batches=1 batchHeap=16778320
+RESULT cap W=1048576 k=1 h=1352 Hcall=1352 total=33554432 maxBuffered=1047800 sizeTriggeredBatches=31 minBatch=1049152 maxBatch=1049152 expectedBatches~32
+RESULT cap W=1048576 k=64 h=1352 Hcall=86528 total=33554432 maxBuffered=1038336 sizeTriggeredBatches=29 minBatch=1124864 maxBatch=1124864 expectedBatches~32
+RESULT cap W=16384 k=1 h=1352 Hcall=1352 total=33554432 maxBuffered=16224 sizeTriggeredBatches=1909 minBatch=17576 maxBatch=17576 expectedBatches~2048
+RESULT cap W=16384 k=64 h=1352 Hcall=86528 total=33554432 maxBuffered=0 sizeTriggeredBatches=388 minBatch=86528 maxBatch=86528 expectedBatches~387
+RESULT cap W=67108864 k=1 h=1352 Hcall=1352 total=536870912 maxBuffered=67107872 sizeTriggeredBatches=7 minBatch=67109224 maxBatch=67109224 expectedBatches~8
+RESULT cap W=67108864 k=64 h=1352 Hcall=86528 total=536870912 maxBuffered=67059200 sizeTriggeredBatches=7 minBatch=67145728 maxBatch=67145728 expectedBatches~8
+RESULT cap W=8388608 k=1 h=1352 Hcall=1352 total=67108864 maxBuffered=8387808 sizeTriggeredBatches=7 minBatch=8389160 maxBatch=8389160 expectedBatches~8
+RESULT cap W=8388608 k=64 h=1352 Hcall=86528 total=67108864 maxBuffered=8306688 sizeTriggeredBatches=8 minBatch=8393216 maxBatch=8393216 expectedBatches~8
+RESULT capx W=1048576 k=1 calls=24819 callsPerBatch=776 predBatches=31 predMaxBuffered=1047800 predBatchHeap=1049152 maxBatchCount=776
+RESULT capx W=1048576 k=64 calls=388 callsPerBatch=13 predBatches=29 predMaxBuffered=1038336 predBatchHeap=1124864 maxBatchCount=832
+RESULT capx W=16384 k=1 calls=24819 callsPerBatch=13 predBatches=1909 predMaxBuffered=16224 predBatchHeap=17576 maxBatchCount=13
+RESULT capx W=16384 k=64 calls=388 callsPerBatch=1 predBatches=388 predMaxBuffered=0 predBatchHeap=86528 maxBatchCount=64
+RESULT capx W=67108864 k=1 calls=397094 callsPerBatch=49637 predBatches=7 predMaxBuffered=67107872 predBatchHeap=67109224 maxBatchCount=49637
+RESULT capx W=67108864 k=64 calls=6205 callsPerBatch=776 predBatches=7 predMaxBuffered=67059200 predBatchHeap=67145728 maxBatchCount=49664
+RESULT capx W=8388608 k=1 calls=49637 callsPerBatch=6205 predBatches=7 predMaxBuffered=8387808 predBatchHeap=8389160 maxBatchCount=6205
+RESULT capx W=8388608 k=64 calls=776 callsPerBatch=97 predBatches=8 predMaxBuffered=8306688 predBatchHeap=8393216 maxBatchCount=6208
+RESULT conf default=2097152 set=3145728
+RESULT control W=1099511627776 total=67108864 maxBuffered=67109224 batchesBeforeFlush=0 flushBatch=67109224
+RESULT stalled W=1048576 total=33554432 maxBuffered=1047800 batchesInFlight=31 inFlightHeap=32523712 pendingFutures=24056 loopMs=422
+RESULT stalledx calls=24819 h=1352
+=== unit-run end 2026-12-07 21:13:22 MST

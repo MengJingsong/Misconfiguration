@@ -1,0 +1,7 @@
+RULE o38 hold BucketCache writer while the stall flag exists
+CLASS org.apache.hadoop.hbase.io.hfile.bucket.BucketCache
+METHOD doDrain
+AT ENTRY
+IF true
+DO o38.Hold.hold("RUNDIR/stall.flag", $1.size())
+ENDRULE

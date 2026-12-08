@@ -81,6 +81,16 @@ Two in-JVM tests:
   - U2: `$W/src/hbase-server/src/test/java/org/apache/hadoop/hbase/client/TestHTableMultiplexerQueueCapStall.java`.
 - **JVM options:** the surefire default `-Xmx2200m` (`pom.xml:728`, `:739`) is enough. Do not change it, so the heap figures are comparable.
 
+> **A1 (stage 4, 2026-12-08, before the freeze; runbook only).** No build and no `mvn install` from the case copy
+> (stage-4 rule: the node's `~/.m2` already holds every `2.6.7` module, built with `-Dhadoop.profile=3.0`). `$W` is the
+> run folder `/mydata/jingsong-s4-hbase/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize-run1` on `pc75`, and
+> `$W/src` is made with the environment's `copy-source.sh` (not `rsync ~/hbase-2.6.7`). Tests run as
+> `mvn -B -pl <module> test -Dtest=<Class> -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`
+> (Maven online), and the result is read from surefire's `Tests run / Failures / Errors`, not Maven's exit code. The
+> surefire JVM gets `-Xmx2200m -Xms1000m` from `hbase-surefire.argLine` (no GC flag: Parallel GC on JDK 8); the tests
+> print their JVM arguments and GC names (`MUXCAP-JVM`, `MUXSTALL-JVM` lines) so this is confirmed from inside. Harness:
+> `../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous/unit-run.sh`.
+
 **B2b. Knobs.**
 - **U1:** `perRegionServerBufferQueueSize` C ∈ {1, 100, 10000}, plus a **positive control** C = `Integer.MAX_VALUE`, where the queue is effectively unbounded relative to the workload. C = 1 is the minimum valid value, and 10000 is half the workload. A separate check uses C = 0 to confirm the lower edge (IAE). C is set as the constructor argument.
 - **Both tests:** `hbase.tablemultiplexer.flush.period.ms` = 3600000 in U1, so `run()` never fires during the test (`:237` initial delay = period), and the default 100 in U2. Both are set with `conf.setLong` before construction.
@@ -170,6 +180,25 @@ public class TestHTableMultiplexerQueueCap {
 
 Add assertions mirroring B2f: `accepted == min(n, cap)` per server, `qA == accepted` (single server), and `buffered == accepted`. The `printf` lines are the readings.
 
+> **A2 (stage 4, 2026-12-08, before the freeze; instrument).** The connection is a `java.lang.reflect.Proxy` stub of
+> `ClusterConnection`, not a Mockito mock: Mockito keeps every invocation of `getRegionLocation` with its arguments
+> (the Put's row array) and a stack-trace location, 20,000 records per test, which would add heap that grows with the
+> **offered** Puts and so mimic the "rejected Puts retained" row. The stub answers `getRegionLocation` (row `a…` → A,
+> else B), `getConnectionConfiguration`, `isClosed` = false, and null/0/false otherwise (what `HTableMultiplexer` and the
+> `FlushWorker` constructor call: `HTableMultiplexer.java:188, :426-429`; `AsyncProcess.java:160-194`).
+>
+> **A3 (stage 4, 2026-12-08, before the freeze; instrument and observable).** `heap()` runs `System.runFinalization()`
+> before each of the three `System.gc()` (order-3 lesson: objects pending finalization inflated a baseline by 7.2 MB). A
+> `@BeforeAll` warm-up sends 200 Puts through a C = 1 and a C = MAX multiplexer and clears them, so class
+> initialisation is not inside the first test's window (the instrument check below found a 4.2 MB low first reading
+> without a warm-up). After `h1`, each test also clears the queues and records `dClear = h1 − h2` (informational, no band).
+> `RESULT` adds `acceptedA`, `acceptedB`, `perServer` and `failed`. Full test: `../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous/TestHTableMultiplexerQueueCap.java`.
+> **Instrument check (2026-12-08 06:08 UTC, before the freeze, `../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous/calib-run.sh`, `HeapCalib.java`):** one buffered
+> entry (Put + row copy + family map + `KeyValue` + its backing array + `PutStatus` + `LinkedBlockingQueue$Node`), measured
+> as the used-heap drop when a queue of 20,000 is cleared, is exactly **b_u = 8,584 B** for this Put shape (8 KiB value,
+> 11-byte row) under both Parallel and G1, and **b_c = 10,632 B** for the cluster shape (10 KiB value); `Put.heapSize()` is
+> 8,544 B and 10,592 B (b = heapSize + 40 B: `PutStatus` 24 B + node 24 B − the shared family key that `heapSize` counts).
+
 2. Run U1:
    ```
    cd $W/src
@@ -251,6 +280,29 @@ U1, N = 20,000, 8 KiB values, one server unless noted:
 
 Relation: accepted per server = min(N_server, C) exactly, and heapDelta ∝ accepted (≈ 8.5 KB each), independent of N once N > C.
 
+> **A4 (stage 4, 2026-12-08, before the freeze; exact U1 predictions, retained copies, noise).** Every retained copy on
+> the measured path, counted from source: `put` wraps the caller's Put in one new `PutStatus` (`:194`) and `offer` adds
+> one queue node (`:196`); `addColumn` copies row, family, qualifier and value into one `KeyValue` array
+> (`Mutation.java:159-161`), and the Put keeps its own row copy (`Put.java:58-66`). Nothing else holds an accepted Put
+> while the drain is off (no `run()`, so no `processingList`, `Action`, request or retry task), and nothing holds a
+> rejected one (the stub keeps no arguments, A2). Per accepted entry the heap is therefore b_u = 8,584 B (A3 check).
+> Constant per multiplexer: one `FlushWorker`, its `AsyncProcess`, one scheduler thread (warm-up loads the classes).
+> **Noise allowance:** ε = 8 MiB + 2 % of the model, both ways (GC-based used-heap after three full collections; the
+> check above was exact to the byte after the first repetition, so 8 MiB covers residual young-generation and
+> class-loading noise; 2 % covers per-object alignment differences). Frozen values (`run1/predictions.txt`):
+>
+> | C | acceptedA / B | rejected | qA (qB) = buffered | Σ heapSize | heapDelta model | band | Refuted if heapDelta > |
+> |---|---|---|---|---|---|---|---|
+> | 1 | 1 / 0 | 19,999 | 1 | 8,544 | 8,584 | [−8,380,196, 8,397,364] | 85,844,292 |
+> | 100 | 100 / 0 | 19,900 | 100 | 854,400 | 858,400 | [−7,547,376, 9,264,176] | 86,269,200 |
+> | 10,000 | 10,000 / 0 | 10,000 | 10,000 | 85,440,000 | 85,840,000 | [75,734,592, 95,945,408] | 128,760,000 |
+> | MAX (control) | 20,000 / 0 | 0 | 20,000 | 170,880,000 | 171,680,000 | [159,857,792, 183,502,208] | — |
+> | 100, two servers | 100 / 100 | 19,800 | 100 (100), buffered 200 | 1,708,800 | 1,716,800 | [−6,706,144, 10,139,744] | 86,698,400 |
+> | 0 | — | — | `put` throws `IllegalArgumentException` | — | — | — | — |
+>
+> "Refuted if" = the model plus half of the rejected Puts' bytes (½ × rejected × b_u): at least half the dropped
+> Puts would then be retained somewhere. Counts are exact (no tolerance).
+
 U2, N = 20,000, 8 KiB values, first batch stalled:
 
 | C | accepted | buffered during stall | rows after release | failed |
@@ -259,6 +311,18 @@ U2, N = 20,000, 8 KiB values, first batch stalled:
 | 5000 | 10,000 | 10,000 | 10,000 | 0 |
 
 Accepted and buffered = 2C, never more.
+
+> **A5 (stage 4, 2026-12-08, before the freeze; U2 runbook and prediction).** (1) The worker is created and scheduled at
+> the **first** Put (`:234-237`) and then runs every 100 ms, so its first drain can fall inside wave 1 and take k < C
+> Puts; it then blocks on that batch and the queue refills to C. The exact relation is **accepted = buffered = k + C,
+> queue = C, 1 ≤ k ≤ C**, with k = `getTotalBufferedCounter()` − `queue.size()` (= `currentProcessingCount`, `:451-453`,
+> `:555`) read during the stall; the filed "2C" is the case k = C, and 2C stays the upper bound. Rows after release =
+> accepted, failed = 0. (2) Both C values run in **one** class and one mini cluster, as two methods with one table each
+> (`muxstall1000`, `muxstall5000`) and a per-table latch and first-batch flag, instead of `-Dcap` and two Maven runs;
+> the class is tagged `MediumTests` so it runs in surefire's default second part (no `-PrunLargeTests`). The table is
+> created with `U.getAdmin().createTable(desc)`. The test prints `WAVE1` (accepted and time at the end of wave 1),
+> `RESULT … queue, inFlight_k, firstBatchAtServer` and `AFTER rows, failed`. Full test:
+> `../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous/TestHTableMultiplexerQueueCapStall.java`.
 
 **B2g. Readings.**
 
@@ -273,6 +337,19 @@ Accepted and buffered = 2C, never more.
 | U2 accepted > 2C | Claim wrong: an unbounded path exists. |
 | U2 accepted = C | The worker had not drained before wave 2. Increase the sleep; this is not evidence either way. |
 | U2 rows < accepted with failed > 0 | Stall exceeded a timeout. Rerun with a shorter latch; this does not bear on the cap. |
+
+> **A6 (stage 4, 2026-12-08, before the freeze; verdict rows for the unit tier).** The readings above map to verdicts
+> as follows (effect in brackets). Each reading row above keeps its meaning.
+>
+> | Row | Readings | Verdict |
+> |---|---|---|
+> | W1 | Surefire `Tests run: 6, Failures: 0, Errors: 0` (U1) and `2, 0, 0` (U2). U1: every count exactly as A4 (accepted per server = min(N_s, C), queue = buffered = accepted, rejected = N − accepted, two-server 100 + 100), every heapDelta in its A4 band (control included), C = 0 throws. U2: at both C, accepted = buffered = k + C, queue = C, 1 ≤ k ≤ C, rows = accepted, failed = 0 | **Confirmed — caps** |
+> | W2 | U1 accepted > C for a server or queue > C; or U2 accepted > k + C or > 2C; or a capped heapDelta above its "Refuted if" value; or heapDelta(C = 10,000) ≥ heapDelta(control) − 8 MiB | **Refuted — does not cap** |
+> | W3 | All counts as W1, but a heapDelta outside its band without meeting W2 | **Partial — caps** (does not settle) |
+> | W4 | U2 k = 0 (accepted = C, worker had not drained) or rows ≠ accepted / failed > 0 after one rerun; U1 accepted < min(N_s, C); control heapDelta below its band (the workload did not move the heap) | **Not confirmed** |
+> | W5 | A test did not compile or errored outside its assertions (environment, mini cluster start) | **Invalid** (fix and rerun the tier) |
+>
+> C = 0 returning `false` instead of throwing is recorded (A1 trace wrong) and does not change the row.
 
 **B2h. Controls.**
 - The C = MAX run uses the same workload and shows that heap does move when no cap binds.
@@ -311,6 +388,25 @@ Accepted and buffered = 2C, never more.
   ```
 - **Client JVM:** `-Xmx3g -XX:+UseG1GC -XX:NativeMemoryTracking=summary`.
 - **Ports:** defaults 2181, 16000, 16010, 16020, 16030. Check that they are free with `ss -ltn` first. If any is taken, set `hbase.zookeeper.property.clientPort`, `hbase.master.port`, `hbase.master.info.port`, `hbase.regionserver.port` and `hbase.regionserver.info.port` to free values.
+
+> **A7 (stage 4, 2026-12-08, before the freeze; runbook and instrument).** (1) No build: the node's built distribution
+> (`/mydata/jingsong-s4-hbase/hbase-2.6.7`, `-Dhadoop.profile=3.0`) is copied to `$W/hbase` (environment.md §4); `$RUN`
+> is `$W/cluster`. (2) Configuration: the shipped `conf/` copied to `$RUN/conf`, with `hbase.tmp.dir` = `$RUN/tmp`
+> (absolute) and `hbase.cluster.distributed` = `true`; rootdir, WAL and ZooKeeper data follow `hbase.tmp.dir`
+> (`${hbase.tmp.dir}/hbase`, `…/zookeeper`), so all stay in the run folder and the other filed keys are not needed;
+> `hbase.unsafe.stream.capability.enforce=false` is already in the shipped file. `HBASE_HEAPSIZE=1G`,
+> `HBASE_REGIONSERVER_OPTS=-Xmx2g`, `HBASE_MANAGES_ZK=true` and the log/pid dirs are exported in the run script instead
+> of appended to `hbase-env.sh` (same effect; `-Xmx2g` comes last on the RegionServer command line and wins). (3) Stop with
+> `hbase master stop --shutDownCluster`, then `hbase-daemon.sh stop zookeeper` (environment.md §4). (4) `jcmd` is the
+> JDK 8 one (`$JAVA_HOME/bin/jcmd`; the one on `PATH` is JDK 11); `jps` is not used (process checks with `ps`). (5) The
+> client classpath is `$RUN/client` + `lib/client-facing-thirdparty/log4j*.jar` + `hbase classpath`, with a WARN-level
+> log4j2 file. (6) `MuxCap` is placed in package `org.apache.hadoop.hbase.client` so it can read the operand directly
+> (`getQueue(loc).size()`, `:227`) and, in Phase A, clear the queue after `MEASURE` and print `END … dEnd` (heap at
+> `MEASURE` − heap after the clear); it warms the RPC path with one `Table.exists` before the baseline, settles 3 s in
+> Phase A, runs `System.runFinalization()` in `heap()`, and prints `JVM`, `START`, `WAVE1`, `queue`, `inFlight_k`,
+> `d0`. The class histogram also records `HTableMultiplexer$PutStatus` and `LinkedBlockingQueue$Node`. All client runs
+> use `-Xmx3g -XX:+UseG1GC -XX:NativeMemoryTracking=summary -XX:+ExitOnOutOfMemoryError`. Full program and script:
+> `../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous/MuxCap.java`, `../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous/cluster-run.sh`.
 
 **B3b. Knobs.**
 - **C (`perRegionServerBufferQueueSize`):** the `MuxCap` argument, fixed per client run. Values {1000, 10000, 50000}, plus the **positive control** 1,000,000, which is effectively unbounded vs N = 100,000. They are spread over 1.7 decades, so heap differences of 10 MB → 530 MB are far above noise.
@@ -447,6 +543,15 @@ public class MuxCap {   // args: C N valueBytes flushMs W runDir modeB(true|fals
    4. On `MEASURE`, take the same three into `B-$C-hist1.txt`, then `kill -CONT $RS; touch $RUN/m.go`. Check that ≤ 15 s passed since `stopped`; if more, discard the run.
    5. Wait for `AFTER`. For C ≤ 10000, run `echo "count 'muxcap'" | $HB/bin/hbase shell -n`, then `truncate 'muxcap'` before the next run.
    6. For the control, skip the count. Its post-resume drain of 90,000 Puts is one > 256 MB request and is expected to fail into the retry path (A4). Truncate the table.
+
+> **A8 (stage 4, 2026-12-08, before the freeze; runbook).** In Phase B the control client exits right after `m.go`
+> (prints `AFTER skipped`), without waiting for its drain: no prediction uses it, and it avoids building a ≈ 1 GB request
+> in the client. The table is still truncated.
+>
+> **A9 (stage 4, 2026-12-08, before the freeze; runbook).** The stop limit in step 5.4 is **30 s** (from `stopped` to
+> `kill -CONT`), not 15 s: the `MEASURE` step runs three full GCs of up to 1 GB live, a class histogram and an NMT summary
+> while the RegionServer is stopped. 30 s stays under the 60 s RPC timeout and the 90 s ZooKeeper session (order-2
+> lesson: < ≈ 30 s is safe on these nodes). A run over 30 s is discarded and repeated once.
 6. **Stop:**
    ```
    $HB/bin/hbase-daemon.sh --config $HBASE_CONF_DIR stop regionserver
@@ -478,6 +583,42 @@ Phase B (RegionServer stopped, one batch in flight):
 
 Relation: live Puts ≤ 2C, i.e. W + C.
 
+> **A10 (stage 4, 2026-12-08, before the freeze; exact cluster predictions, retained copies, noise).**
+> **Retained copies.** Phase A: as A4, one entry per accepted Put of b_c = 10,632 B (instrument check, A3), nothing
+> for a rejected Put (`PutStatus` and Put become garbage at `:196`), no drain. Phase B adds, for the k Puts of the
+> in-flight batch only: `processingList` and `retainedActions` references, one `Action` each, the `MultiAction` map,
+> the `results` array, one `MutationProto` (no value: cells go in the cell block) and the cell block itself
+> (≈ k × 10.3 KB; Netty's pooled allocator puts it off heap by default, but it is allowed on heap here). These are
+> bounded by k × (h_c + 1,024 B) = k × 11,616 B. No copy is made of the Puts in the queue.
+> **Noise.** Phase A heap observable is **dEnd** (heap at `MEASURE` − heap after the queue is cleared, same JVM, same
+> warm connection), band ± (8 MiB + 2 % of the model). The case's "live-heap delta" vs `BASELINE` (`d0`) is recorded in
+> Phase A without a band: order 4 found a fresh client's baseline 16.1 MB above its end state, which would push C = 1000
+> outside any ± 5 MB band for reasons that have nothing to do with the cap. Phase B has no clear step (the Puts must be
+> delivered), so its band is on `d0` with ε_lo = 24 MiB (that start-up offset) and ε_hi = 16 MiB plus the in-flight
+> allowance. NMT is recorded but has **no band** (A4 consumer; not part of B1).
+> **Census.** Exact: Δ`PutStatus` (MEASURE − BASELINE) = accepted; Δ`Put` ∈ [accepted, accepted + 1] (+1: the last loop
+> Put may still sit in the interpreter's local slot).
+>
+> Phase A (N = 100,000, 10 KiB, flush 600 s; `run1/predictions.txt`):
+>
+> | C | accepted | rejected | queue = buffered | k | Δ`PutStatus` | Δ`Put` | dEnd model | dEnd band |
+> |---|---|---|---|---|---|---|---|---|
+> | 1,000 | 1,000 | 99,000 | 1,000 | 0 | 1,000 | 1,000–1,001 | 10,632,000 | [2,030,752, 19,233,248] |
+> | 10,000 | 10,000 | 90,000 | 10,000 | 0 | 10,000 | 10,000–10,001 | 106,320,000 | [95,804,992, 116,835,008] |
+> | 50,000 | 50,000 | 50,000 | 50,000 | 0 | 50,000 | 50,000–50,001 | 531,600,000 | [512,579,392, 550,620,608] |
+> | control 1,000,000 | 100,000 | 0 | 100,000 | 0 | 100,000 | 100,000–100,001 | 1,063,200,000 | [1,033,547,392, 1,092,852,608] |
+>
+> Phase B (RegionServer stopped, W = min(C, 10,000)): as in A5, the worker (running every 100 ms since the warm-up Put)
+> drains k Puts at its first tick after `b.go`, which can fall inside wave 1, so the exact relation is:
+>
+> | C | accepted = buffered | queue | k | Δ`PutStatus` | Δ`Put` | d0 band | after resume |
+> |---|---|---|---|---|---|---|---|
+> | 1,000 | k + 1,000 | 1,000 | 1 ≤ k ≤ 1,000 | accepted | accepted…+1 | [acc × 10,632 − 25,165,824, acc × 10,632 + k × 11,616 + 16,777,216] | buffered 0, failed 0, rows = accepted + 1 |
+> | 10,000 | k + 10,000 | 10,000 | 1 ≤ k ≤ 10,000 | accepted | accepted…+1 | same formula | same |
+> | control 1,000,000 | 100,000 | 100,000 − k | 1 ≤ k ≤ 10,000 | 100,000 | 100,000…100,001 | same formula | not read (A8) |
+>
+> So live Puts ≤ k + C ≤ 2C. The filed "2000 / 20,000" are the case k = W.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -490,6 +631,16 @@ Relation: live Puts ≤ 2C, i.e. W + C.
 | NMT growth far above one batch | An unbounded off-heap consumer outside this constraint. Report it under A4; it does not refute B1, which is about buffered Puts. |
 | Control not reaching ≈ N Puts | The workload did not exercise the heap. The run does not confirm anything; fix it, for example by checking for an OOM in the `.out` file. |
 | After resume, rows < accepted or failed > 0 for C ≤ 10000 | The stall exceeded a timeout or a request limit. Rerun; this does not bear on the cap. |
+
+> **A11 (stage 4, 2026-12-08, before the freeze; verdict rows for the cluster tier).**
+>
+> | Row | Readings | Verdict |
+> |---|---|---|
+> | V1 | Validity (HBase up with 1 RegionServer, one region, client `JVM`/`START` as A7, stop ≤ 30 s and RS in state `T` during it, `DONE`) and every A10 value: Phase A counts, census and dEnd bands at all four C; Phase B k + C relation, census, d0 band, and after resume buffered 0 / failed 0 / rows = accepted + 1 for C ≤ 10,000 | **Confirmed — caps** |
+> | V2 | A capped run with accepted > C (Phase A) or > k + C or > 2C (Phase B), Δ`PutStatus` > accepted, Δ`Put` > accepted + 1, or dEnd at C = 10,000 or 50,000 ≥ the control's dEnd − 8 MiB | **Refuted — does not cap** |
+> | V3 | All counts and census as V1, but a heap band (dEnd or d0) missed without meeting V2 | **Partial — caps** (does not settle) |
+> | V4 | Phase B k = 0 (accepted = C); a stop over 30 s twice; rows ≠ accepted + 1 or failed > 0 after one rerun; control accepted < N or its dEnd below its band | **Not confirmed** |
+> | V5 | HBase not up, more than one region, client error/OOM before `MEASURE` | **Invalid** (fix and rerun the tier) |
 
 **B3h. Controls.**
 - The control capacity uses the identical workload and JVM, so it shows the heap moves where nothing binds.
@@ -544,4 +695,20 @@ https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/LinkedBlockingQue
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4 run 1 (node `pc75`), results:
+[`../../../stage4-runtime-verification/jingsong/results/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/perRegionServerBufferQueueSize-FlushWorker-perRegionServerBufferQueueSize--autonomous.md).**
+Amendments A1–A11 (2026-12-08, before the freeze; frozen sha256 `37f06d3917f9a94460f5acc4f2478212cf5a71149fe9fb13a0ee7702f1964b84`).
+
+- **Unit tier: Confirmed — caps** (A6 row W1). U1: accepted exactly min(N, C) per server at C = 1, 100, 10,000 and
+  100 + 100 over two servers, queue = buffered = accepted, heap delta 85.2 MB at C = 10,000 vs 171.8 MB for the
+  control (model C × 8,584 B); C = 0 throws `IllegalArgumentException`. U2: with the first batch stalled, accepted =
+  buffered = k + C = 2,000 and 10,000 (k = C here), rows delivered = accepted.
+- **Cluster tier: Confirmed — caps** (A11 row V1). Phase A: accepted = min(N, C), live `Put`/`PutStatus` = accepted,
+  heap held by the queue 10.6 / 106.5 / 532.4 MB at C = 1,000 / 10,000 / 50,000 vs 1,064.8 MB for the control (within
+  0.2 % of C × 10,632 B). Phase B (RegionServer stopped): accepted = buffered = k + C (1,225; 10,361; k = 225, 361),
+  rows after resume = accepted + 1.
+- **Effect:** caps. **Outcome class: true positive** (estimate positive). No section of A–C is refuted.
+- Feedback for stage 3: the stalled-batch figure is k + C (k = the in-flight batch, 1 ≤ k ≤ C, timing-dependent), with
+  2C as its bound, not an exact 2C; Mockito mocks must not stand in for an object called once per offered Put in a
+  memory test (A2). Finding: Puts refused by a full queue are not counted in `getTotalFailedCounter()` (0 after 99,000
+  refusals), contrary to the status javadoc's "failed (dropped) requests".

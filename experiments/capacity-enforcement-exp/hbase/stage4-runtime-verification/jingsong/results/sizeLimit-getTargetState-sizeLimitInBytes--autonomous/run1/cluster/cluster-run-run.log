@@ -1,0 +1,552 @@
+[2026-12-08 01:15:06 MST | 08:15:06 UTC | 1796717706] mode run; node node4; lock: jingsong-hbase-s4 o15 sizeLimit-getTargetState-sizeLimitInBytes Tue Dec  8 02:47:39 AM EST 2026; ulimit -n 65536
+[2026-12-08 01:15:06 MST | 08:15:06 UTC | 1796717706] which hadoop: none; java: openjdk version "1.8.0_514"
+/dev/mapper/emulab-node4--bs  753G   28G  687G   4% /mydata
+ff8f7f7c3141e786679c8a15d6ba5e6d  /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/harness/amend.py
+ad1a34744dc608ebc5194ab036125aae  /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/harness/analyze.py
+583cbafafd349d7022c72f6f3c6c0980  /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/harness/cluster-run.sh
+728dcd2a81b1c87f31a42b6b902a1eb5  /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/harness/TestSpaceQuotaLimitCap.java
+f6cccdc78515dc1c483860a445c0377b  /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/harness/unit-run.sh
+fc83a130ae973763c05fad9e553c95b9  /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/harness/w.rb
+9612f1b6fdef7172804b2213157917c2  /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/harness/w-syntax-check.rb
+[2026-12-08 01:15:06 MST | 08:15:06 UTC | 1796717706] conf (5s):
+<?xml version="1.0"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.quota.enabled</name><value>true</value></property>
+  <property><name>hbase.master.quotas.observer.chore.period</name><value>5000</value></property>
+  <property><name>hbase.master.quotas.observer.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.region.size.reporting.chore.period</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.region.size.reporting.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.policy.refresher.chore.period</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.policy.refresher.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.fs.utilization.chore.period</name><value>10000</value></property>
+  <property><name>hbase.regionserver.quotas.fs.utilization.chore.delay</name><value>10000</value></property>
+</configuration>
+export HBASE_HEAPSIZE=2G
+export HBASE_LOG_DIR=/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/pids
+logger.o15quotas.name = org.apache.hadoop.hbase.quotas
+logger.o15quotas.level = DEBUG
+logger.o15chore.name = org.apache.hadoop.hbase.quotas.QuotaObserverChore
+logger.o15chore.level = TRACE
+[2026-12-08 01:15:06 MST | 08:15:06 UTC | 1796717706] start-hbase.sh (master log lines before: 0)
+running master, logging to /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 01:15:23 MST | 08:15:23 UTC | 1796717723] master pid 3241718; init line: 2026-12-08T08:15:22,561 INFO  [master/pc99:16000:becomeActiveMaster] master.HMaster: Master has completed initialization
+[2026-12-08 01:15:35 MST | 08:15:35 UTC | 1796717735] MaxHeapSize: -XX:MaxHeapSize=2147483648
+[2026-12-08 01:15:35 MST | 08:15:35 UTC | 1796717735] flags: -Xmx2G -XX:+UseConcMarkSweepGC 
+[2026-12-08 01:15:35 MST | 08:15:35 UTC | 1796717735] open files limit: Max open files            65536                65536                files     
+[2026-12-08 01:15:35 MST | 08:15:35 UTC | 1796717735] === RUN qcap_64m LIMIT=64M MAXMB=192
+[2026-12-08 01:15:48 MST | 08:15:48 UTC | 1796717748] shell create-qcap_64m rc=0
+hbase:001:0> create 'qcap_64m', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qcap_64m
+Took 1.2129 seconds
+=> Hbase::Table - qcap_64m
+hbase:002:0> describe 'qcap_64m'
+Table qcap_64m is ENABLED
+qcap_64m, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.4663 seconds
+hbase:003:0> 
+[2026-12-08 01:16:01 MST | 08:16:01 UTC | 1796717761] shell setquota-qcap_64m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qcap_64m', LIMIT => '64M', POLICY => NO_INSERTS
+Took 0.5915 seconds
+hbase:002:0> 
+ qcap_64m 0 67108864 false None
+[2026-12-08 01:16:12 MST | 08:16:12 UTC | 1796717772] SNAPWAIT qcap_64m ok=1 after 11 s
+[2026-12-08 01:16:12 MST | 08:16:12 UTC | 1796717772] WRITER start qcap_64m
+[2026-12-08 01:17:14 MST | 08:17:14 UTC | 1796717834] WRITER exit 0 qcap_64m
+    STDOUT.puts "#{Time.now.to_f} REJECTED at batch #{mb}: #{e.message[0, 200]}"; break
+  STDOUT.puts "#{Time.now.to_f} accepted_mb=#{acc}" if mb % 16 == 0
+1796717795.815516 accepted_mb=16
+1796717805.613963 accepted_mb=32
+1796717815.3504379 accepted_mb=48
+1796717825.652953 accepted_mb=64
+1796717833.588143 REJECTED at batch 77: Failed 16 actions: NO_INSERTS Puts are disallowed due to a space quota.
+hbase:026:0> adm.flush(tn); STDOUT.puts "DONE accepted_mb=#{acc}"
+DONE accepted_mb=76
+[2026-12-08 01:17:14 MST | 08:17:14 UTC | 1796717834] wait 60 s
+[2026-12-08 01:18:14 MST | 08:18:14 UTC | 1796717894] READ final qcap_64m H=79934206 nfiles=19 crc=0 du_table=79963387 du_wals=79764327 du_oldwals=4096 du_archive=4096 df_used=29363392512 master_fds=762
+[2026-12-08 01:18:14 MST | 08:18:14 UTC | 1796717894] JMX final qcap_64m [{table=qcap_64m, usage=79934206, limit=67108864}]
+[2026-12-08 01:18:26 MST | 08:18:26 UTC | 1796717906] shell final-qcap_64m rc=1
+hbase:001:0> list_quota_snapshots({TABLE => 'qcap_64m'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ qcap_64m 79934206 67108864 true NO_INSERTS
+1 row(s)
+Took 0.6164 seconds
+hbase:002:0> put 'qcap_64m','x','f:q','v'
+Took 0.1623 secondsRuntimeError: NO_INSERTS Puts are disallowed due to a space quota.
+  translate_hbase_exceptions at uri:classloader:/shell/commands.rb:178
+                command_safe at uri:classloader:/shell/commands.rb:49
+            internal_command at uri:classloader:/shell.rb:211
+                     command at uri:classloader:/shell.rb:203
+                         put at uri:classloader:/shell.rb:166
+                    evaluate at (hbase):2
+                        eval at org/jruby/RubyKernel.java:1092
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/workspace.rb:85
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/context.rb:385
+                  eval_input at uri:classloader:/irb/hirb.rb:127
+               signal_status at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:647
+                  eval_input at uri:classloader:/irb/hirb.rb:124
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:246
+                        loop at org/jruby/RubyKernel.java:1508
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:232
+                       catch at org/jruby/RubyKernel.java:1238
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:231
+                  eval_input at uri:classloader:/irb/hirb.rb:123
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:428
+                       catch at org/jruby/RubyKernel.java:1238
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:427
+                      <main> at classpath:/jar-bootstrap.rb:233
+[2026-12-08 01:18:41 MST | 08:18:41 UTC | 1796717921] shell drop-qcap_64m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qcap_64m', LIMIT => NONE
+Took 0.4850 seconds
+hbase:002:0> disable 'qcap_64m'
+Took 0.5674 seconds
+hbase:003:0> drop 'qcap_64m'
+Took 0.1877 seconds
+hbase:004:0> 
+[2026-12-08 01:18:41 MST | 08:18:41 UTC | 1796717921] === RUN qcap_256m LIMIT=256M MAXMB=768
+[2026-12-08 01:18:55 MST | 08:18:55 UTC | 1796717935] shell create-qcap_256m rc=0
+hbase:001:0> create 'qcap_256m', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qcap_256m
+Took 1.1330 seconds
+=> Hbase::Table - qcap_256m
+hbase:002:0> describe 'qcap_256m'
+Table qcap_256m is ENABLED
+qcap_256m, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3728 seconds
+hbase:003:0> 
+[2026-12-08 01:19:06 MST | 08:19:06 UTC | 1796717946] shell setquota-qcap_256m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qcap_256m', LIMIT => '256M', POLICY => NO_INSERTS
+Took 0.5083 seconds
+hbase:002:0> 
+ qcap_256m 0 268435456 false None
+[2026-12-08 01:19:19 MST | 08:19:19 UTC | 1796717959] SNAPWAIT qcap_256m ok=1 after 13 s
+[2026-12-08 01:19:19 MST | 08:19:19 UTC | 1796717959] WRITER start qcap_256m
+[2026-12-08 01:22:14 MST | 08:22:14 UTC | 1796718134] WRITER exit 0 qcap_256m
+    STDOUT.puts "#{Time.now.to_f} REJECTED at batch #{mb}: #{e.message[0, 200]}"; break
+  STDOUT.puts "#{Time.now.to_f} accepted_mb=#{acc}" if mb % 16 == 0
+1796717980.2413359 accepted_mb=16
+1796717990.020834 accepted_mb=32
+1796717999.753184 accepted_mb=48
+1796718009.447695 accepted_mb=64
+1796718019.133085 accepted_mb=80
+1796718028.837478 accepted_mb=96
+1796718038.571851 accepted_mb=112
+1796718048.234842 accepted_mb=128
+1796718057.897134 accepted_mb=144
+1796718067.553119 accepted_mb=160
+1796718077.242633 accepted_mb=176
+1796718086.8771832 accepted_mb=192
+1796718096.539094 accepted_mb=208
+1796718106.198518 accepted_mb=224
+1796718115.842383 accepted_mb=240
+1796718125.497582 accepted_mb=256
+1796718133.898419 REJECTED at batch 270: Failed 16 actions: NO_INSERTS Puts are disallowed due to a space quota.
+hbase:026:0> adm.flush(tn); STDOUT.puts "DONE accepted_mb=#{acc}"
+DONE accepted_mb=269
+[2026-12-08 01:22:14 MST | 08:22:14 UTC | 1796718134] wait 60 s
+[2026-12-08 01:23:14 MST | 08:23:14 UTC | 1796718194] READ final qcap_256m H=282933614 nfiles=68 crc=0 du_table=282962797 du_wals=93410253 du_oldwals=268637425 du_archive=79962878 df_used=29929754624 master_fds=812
+[2026-12-08 01:23:14 MST | 08:23:14 UTC | 1796718194] JMX final qcap_256m [{table=qcap_64m, usage=79934206, limit=67108864}, {table=qcap_256m, usage=282933614, limit=268435456}]
+[2026-12-08 01:23:27 MST | 08:23:27 UTC | 1796718207] shell final-qcap_256m rc=1
+hbase:001:0> list_quota_snapshots({TABLE => 'qcap_256m'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ qcap_256m 282933614 268435456 true NO_INSERTS
+1 row(s)
+Took 0.5796 seconds
+hbase:002:0> put 'qcap_256m','x','f:q','v'
+Took 0.1503 secondsRuntimeError: NO_INSERTS Puts are disallowed due to a space quota.
+  translate_hbase_exceptions at uri:classloader:/shell/commands.rb:178
+                command_safe at uri:classloader:/shell/commands.rb:49
+            internal_command at uri:classloader:/shell.rb:211
+                     command at uri:classloader:/shell.rb:203
+                         put at uri:classloader:/shell.rb:166
+                    evaluate at (hbase):2
+                        eval at org/jruby/RubyKernel.java:1092
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/workspace.rb:85
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/context.rb:385
+                  eval_input at uri:classloader:/irb/hirb.rb:127
+               signal_status at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:647
+                  eval_input at uri:classloader:/irb/hirb.rb:124
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:246
+                        loop at org/jruby/RubyKernel.java:1508
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:232
+                       catch at org/jruby/RubyKernel.java:1238
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:231
+                  eval_input at uri:classloader:/irb/hirb.rb:123
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:428
+                       catch at org/jruby/RubyKernel.java:1238
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:427
+                      <main> at classpath:/jar-bootstrap.rb:233
+[2026-12-08 01:23:44 MST | 08:23:44 UTC | 1796718224] shell drop-qcap_256m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qcap_256m', LIMIT => NONE
+Took 0.4825 seconds
+hbase:002:0> disable 'qcap_256m'
+Took 0.4979 seconds
+hbase:003:0> drop 'qcap_256m'
+Took 0.1531 seconds
+hbase:004:0> 
+[2026-12-08 01:23:44 MST | 08:23:44 UTC | 1796718224] === RUN qcap_1g LIMIT=1G MAXMB=3072
+[2026-12-08 01:23:57 MST | 08:23:57 UTC | 1796718237] shell create-qcap_1g rc=0
+hbase:001:0> create 'qcap_1g', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qcap_1g
+Took 1.0974 seconds
+=> Hbase::Table - qcap_1g
+hbase:002:0> describe 'qcap_1g'
+Table qcap_1g is ENABLED
+qcap_1g, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3425 seconds
+hbase:003:0> 
+[2026-12-08 01:24:10 MST | 08:24:10 UTC | 1796718250] shell setquota-qcap_1g rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qcap_1g', LIMIT => '1G', POLICY => NO_INSERTS
+Took 0.5104 seconds
+hbase:002:0> 
+ qcap_1g 0 1073741824 false None
+[2026-12-08 01:24:22 MST | 08:24:22 UTC | 1796718262] SNAPWAIT qcap_1g ok=1 after 12 s
+[2026-12-08 01:24:22 MST | 08:24:22 UTC | 1796718262] WRITER start qcap_1g
+[2026-12-08 01:35:00 MST | 08:35:00 UTC | 1796718900] WRITER exit 0 qcap_1g
+    STDOUT.puts "#{Time.now.to_f} REJECTED at batch #{mb}: #{e.message[0, 200]}"; break
+  STDOUT.puts "#{Time.now.to_f} accepted_mb=#{acc}" if mb % 16 == 0
+1796718283.5501308 accepted_mb=16
+1796718293.299386 accepted_mb=32
+1796718303.002638 accepted_mb=48
+1796718312.681893 accepted_mb=64
+1796718322.39048 accepted_mb=80
+1796718332.07273 accepted_mb=96
+1796718341.72015 accepted_mb=112
+1796718351.3875601 accepted_mb=128
+1796718361.074427 accepted_mb=144
+1796718370.704727 accepted_mb=160
+1796718380.324543 accepted_mb=176
+1796718389.9552329 accepted_mb=192
+1796718399.582617 accepted_mb=208
+1796718409.2027159 accepted_mb=224
+1796718418.804008 accepted_mb=240
+1796718428.425161 accepted_mb=256
+1796718438.047706 accepted_mb=272
+1796718447.664189 accepted_mb=288
+1796718457.287797 accepted_mb=304
+1796718466.8864489 accepted_mb=320
+1796718476.5091991 accepted_mb=336
+1796718486.157103 accepted_mb=352
+1796718495.783515 accepted_mb=368
+1796718505.4155989 accepted_mb=384
+1796718515.021333 accepted_mb=400
+1796718524.621289 accepted_mb=416
+1796718534.237763 accepted_mb=432
+1796718543.863927 accepted_mb=448
+1796718553.475417 accepted_mb=464
+1796718563.088484 accepted_mb=480
+1796718572.700179 accepted_mb=496
+1796718582.2845118 accepted_mb=512
+1796718591.8744671 accepted_mb=528
+1796718601.433267 accepted_mb=544
+1796718611.028155 accepted_mb=560
+1796718620.645897 accepted_mb=576
+1796718630.239126 accepted_mb=592
+1796718639.843097 accepted_mb=608
+1796718649.444232 accepted_mb=624
+1796718659.046651 accepted_mb=640
+1796718668.641597 accepted_mb=656
+1796718678.217297 accepted_mb=672
+1796718687.796207 accepted_mb=688
+1796718697.381112 accepted_mb=704
+1796718706.948303 accepted_mb=720
+1796718716.524225 accepted_mb=736
+1796718726.092491 accepted_mb=752
+1796718735.654339 accepted_mb=768
+1796718745.2191541 accepted_mb=784
+1796718754.792498 accepted_mb=800
+1796718764.391414 accepted_mb=816
+1796718773.9768791 accepted_mb=832
+1796718783.555669 accepted_mb=848
+1796718793.141835 accepted_mb=864
+1796718802.707311 accepted_mb=880
+1796718812.300895 accepted_mb=896
+1796718821.88127 accepted_mb=912
+1796718831.451187 accepted_mb=928
+1796718841.0411189 accepted_mb=944
+1796718850.628131 accepted_mb=960
+1796718860.220089 accepted_mb=976
+1796718869.817353 accepted_mb=992
+1796718879.415607 accepted_mb=1008
+1796718889.00126 accepted_mb=1024
+1796718898.579134 accepted_mb=1040
+1796718899.231812 REJECTED at batch 1041: Failed 16 actions: NO_INSERTS Puts are disallowed due to a space quota.
+hbase:026:0> adm.flush(tn); STDOUT.puts "DONE accepted_mb=#{acc}"
+DONE accepted_mb=1040
+[2026-12-08 01:35:00 MST | 08:35:00 UTC | 1796718900] wait 60 s
+[2026-12-08 01:36:00 MST | 08:36:00 UTC | 1796718960] READ final qcap_1g H=1093865461 nfiles=260 crc=0 du_table=1093911024 du_wals=546727797 du_oldwals=604427250 du_archive=4096 df_used=31453274112 master_fds=1014
+[2026-12-08 01:36:00 MST | 08:36:00 UTC | 1796718960] JMX final qcap_1g [{table=qcap_64m, usage=79934206, limit=67108864}, {table=qcap_256m, usage=282933614, limit=268435456}, {table=qcap_1g, usage=1093865461, limit=1073741824}]
+[2026-12-08 01:36:12 MST | 08:36:12 UTC | 1796718972] shell final-qcap_1g rc=1
+hbase:001:0> list_quota_snapshots({TABLE => 'qcap_1g'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ qcap_1g 1093865461 1073741824 true NO_INSERTS
+1 row(s)
+Took 0.6089 seconds
+hbase:002:0> put 'qcap_1g','x','f:q','v'
+Took 0.1542 secondsRuntimeError: NO_INSERTS Puts are disallowed due to a space quota.
+  translate_hbase_exceptions at uri:classloader:/shell/commands.rb:178
+                command_safe at uri:classloader:/shell/commands.rb:49
+            internal_command at uri:classloader:/shell.rb:211
+                     command at uri:classloader:/shell.rb:203
+                         put at uri:classloader:/shell.rb:166
+                    evaluate at (hbase):2
+                        eval at org/jruby/RubyKernel.java:1092
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/workspace.rb:85
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/context.rb:385
+                  eval_input at uri:classloader:/irb/hirb.rb:127
+               signal_status at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:647
+                  eval_input at uri:classloader:/irb/hirb.rb:124
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:246
+                        loop at org/jruby/RubyKernel.java:1508
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:232
+                       catch at org/jruby/RubyKernel.java:1238
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:231
+                  eval_input at uri:classloader:/irb/hirb.rb:123
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:428
+                       catch at org/jruby/RubyKernel.java:1238
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:427
+                      <main> at classpath:/jar-bootstrap.rb:233
+[2026-12-08 01:36:27 MST | 08:36:27 UTC | 1796718987] shell drop-qcap_1g rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qcap_1g', LIMIT => NONE
+Took 0.4611 seconds
+hbase:002:0> disable 'qcap_1g'
+Took 0.4853 seconds
+hbase:003:0> drop 'qcap_1g'
+Took 0.1491 seconds
+hbase:004:0> 
+[2026-12-08 01:36:27 MST | 08:36:27 UTC | 1796718987] === RUN qctl LIMIT=none MAXMB=768
+[2026-12-08 01:36:40 MST | 08:36:40 UTC | 1796719000] shell create-qctl rc=0
+hbase:001:0> create 'qctl', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qctl
+Took 1.1223 seconds
+=> Hbase::Table - qctl
+hbase:002:0> describe 'qctl'
+Table qctl is ENABLED
+qctl, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3704 seconds
+hbase:003:0> 
+[2026-12-08 01:36:40 MST | 08:36:40 UTC | 1796719000] WRITER start qctl
+[2026-12-08 01:44:34 MST | 08:44:34 UTC | 1796719474] WRITER exit 0 qctl
+    STDOUT.puts "#{Time.now.to_f} REJECTED at batch #{mb}: #{e.message[0, 200]}"; break
+  STDOUT.puts "#{Time.now.to_f} accepted_mb=#{acc}" if mb % 16 == 0
+1796719021.656674 accepted_mb=16
+1796719031.384619 accepted_mb=32
+1796719041.047781 accepted_mb=48
+1796719050.7106051 accepted_mb=64
+1796719060.403285 accepted_mb=80
+1796719070.085011 accepted_mb=96
+1796719079.728138 accepted_mb=112
+1796719089.38214 accepted_mb=128
+1796719099.023139 accepted_mb=144
+1796719108.689154 accepted_mb=160
+1796719118.339285 accepted_mb=176
+1796719127.970046 accepted_mb=192
+1796719137.580324 accepted_mb=208
+1796719147.1737971 accepted_mb=224
+1796719156.8115041 accepted_mb=240
+1796719166.438309 accepted_mb=256
+1796719176.050446 accepted_mb=272
+1796719185.647645 accepted_mb=288
+1796719195.2542999 accepted_mb=304
+1796719204.8707879 accepted_mb=320
+1796719214.4811358 accepted_mb=336
+1796719224.101807 accepted_mb=352
+1796719233.704378 accepted_mb=368
+1796719243.318033 accepted_mb=384
+1796719252.943634 accepted_mb=400
+1796719262.56848 accepted_mb=416
+1796719272.166859 accepted_mb=432
+1796719281.7714038 accepted_mb=448
+1796719291.35952 accepted_mb=464
+1796719300.950489 accepted_mb=480
+1796719310.568604 accepted_mb=496
+1796719320.150216 accepted_mb=512
+1796719329.7482579 accepted_mb=528
+1796719339.3272748 accepted_mb=544
+1796719348.90105 accepted_mb=560
+1796719358.4686909 accepted_mb=576
+1796719368.036081 accepted_mb=592
+1796719377.6179981 accepted_mb=608
+1796719387.1860452 accepted_mb=624
+1796719396.786872 accepted_mb=640
+1796719406.351583 accepted_mb=656
+1796719415.9168658 accepted_mb=672
+1796719425.492764 accepted_mb=688
+1796719435.079456 accepted_mb=704
+1796719444.667443 accepted_mb=720
+1796719454.2756162 accepted_mb=736
+1796719463.85802 accepted_mb=752
+1796719473.431807 accepted_mb=768
+hbase:026:0> adm.flush(tn); STDOUT.puts "DONE accepted_mb=#{acc}"
+DONE accepted_mb=768
+[2026-12-08 01:44:34 MST | 08:44:34 UTC | 1796719474] wait 60 s
+[2026-12-08 01:45:34 MST | 08:45:34 UTC | 1796719534] READ final qctl H=807776667 nfiles=192 crc=0 du_table=807814032 du_wals=76625684 du_oldwals=1277415481 du_archive=40078 df_used=31370444800 master_fds=947
+[2026-12-08 01:45:34 MST | 08:45:34 UTC | 1796719534] JMX final qctl [{table=qcap_64m, usage=79934206, limit=67108864}, {table=qcap_256m, usage=282933614, limit=268435456}, {table=qcap_1g, usage=1093865461, limit=1073741824}]
+[2026-12-08 01:45:47 MST | 08:45:47 UTC | 1796719547] shell final-qctl rc=0
+hbase:001:0> list_quota_snapshots({TABLE => 'qctl'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+0 row(s)
+Took 0.5809 seconds
+hbase:002:0> put 'qctl','x','f:q','v'
+Took 0.0488 seconds
+hbase:003:0> 
+[2026-12-08 01:46:03 MST | 08:46:03 UTC | 1796719563] shell drop-qctl rc=0
+hbase:001:0> 
+hbase:002:0> disable 'qctl'
+Took 0.9418 seconds
+hbase:003:0> drop 'qctl'
+Took 0.1457 seconds
+hbase:004:0> 
+[2026-12-08 01:46:03 MST | 08:46:03 UTC | 1796719563] stop-hbase.sh (master pid 3241718)
+stopping hbase
+[2026-12-08 01:46:24 MST | 08:46:24 UTC | 1796719584] java left: []
+[2026-12-08 01:46:24 MST | 08:46:24 UTC | 1796719584] conf (default):
+<?xml version="1.0"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.quota.enabled</name><value>true</value></property>
+</configuration>
+export HBASE_HEAPSIZE=2G
+export HBASE_LOG_DIR=/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/pids
+logger.o15quotas.name = org.apache.hadoop.hbase.quotas
+logger.o15quotas.level = DEBUG
+logger.o15chore.name = org.apache.hadoop.hbase.quotas.QuotaObserverChore
+logger.o15chore.level = TRACE
+[2026-12-08 01:46:24 MST | 08:46:24 UTC | 1796719584] start-hbase.sh (master log lines before: 10018)
+running master, logging to /mydata/jingsong-s4-hbase/sizeLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 01:46:38 MST | 08:46:38 UTC | 1796719598] master pid 3267266; init line: 2026-12-08T08:46:37,975 INFO  [master/pc99:16000:becomeActiveMaster] master.HMaster: Master has completed initialization
+[2026-12-08 01:46:50 MST | 08:46:50 UTC | 1796719610] MaxHeapSize: -XX:MaxHeapSize=2147483648
+[2026-12-08 01:46:51 MST | 08:46:51 UTC | 1796719611] flags: -Xmx2G -XX:+UseConcMarkSweepGC 
+[2026-12-08 01:46:51 MST | 08:46:51 UTC | 1796719611] open files limit: Max open files            65536                65536                files     
+[2026-12-08 01:46:51 MST | 08:46:51 UTC | 1796719611] === RUN qtime_256m LIMIT=256M MAXMB=1024
+[2026-12-08 01:47:04 MST | 08:47:04 UTC | 1796719624] shell create-qtime_256m rc=0
+hbase:001:0> create 'qtime_256m', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qtime_256m
+Took 1.2710 seconds
+=> Hbase::Table - qtime_256m
+hbase:002:0> describe 'qtime_256m'
+Table qtime_256m is ENABLED
+qtime_256m, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.4529 seconds
+hbase:003:0> 
+[2026-12-08 01:47:16 MST | 08:47:16 UTC | 1796719636] shell setquota-qtime_256m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qtime_256m', LIMIT => '256M', POLICY => NO_INSERTS
+Took 0.5700 seconds
+hbase:002:0> 
+ qtime_256m 0 268435456 false None
+[2026-12-08 01:54:04 MST | 08:54:04 UTC | 1796720044] SNAPWAIT qtime_256m ok=1 after 408 s
+[2026-12-08 01:54:04 MST | 08:54:04 UTC | 1796720044] WRITER start qtime_256m
+[2026-12-08 01:58:48 MST | 08:58:48 UTC | 1796720328] WRITER exit 0 qtime_256m
+    STDOUT.puts "#{Time.now.to_f} REJECTED at batch #{mb}: #{e.message[0, 200]}"; break
+  STDOUT.puts "#{Time.now.to_f} accepted_mb=#{acc}" if mb % 16 == 0
+1796720065.865458 accepted_mb=16
+1796720075.677264 accepted_mb=32
+1796720085.429688 accepted_mb=48
+1796720095.180833 accepted_mb=64
+1796720104.937218 accepted_mb=80
+1796720114.6592898 accepted_mb=96
+1796720124.3604698 accepted_mb=112
+1796720134.058244 accepted_mb=128
+1796720143.7805219 accepted_mb=144
+1796720153.468792 accepted_mb=160
+1796720163.18808 accepted_mb=176
+1796720172.857413 accepted_mb=192
+1796720182.539681 accepted_mb=208
+1796720192.193599 accepted_mb=224
+1796720201.86858 accepted_mb=240
+1796720211.569947 accepted_mb=256
+1796720221.220475 accepted_mb=272
+1796720230.888864 accepted_mb=288
+1796720240.557231 accepted_mb=304
+1796720250.240288 accepted_mb=320
+1796720259.8877852 accepted_mb=336
+1796720269.5159042 accepted_mb=352
+1796720279.093804 accepted_mb=368
+1796720288.722292 accepted_mb=384
+1796720298.372188 accepted_mb=400
+1796720308.010616 accepted_mb=416
+1796720317.624613 accepted_mb=432
+1796720327.240962 accepted_mb=448
+1796720327.895622 REJECTED at batch 449: Failed 16 actions: NO_INSERTS Puts are disallowed due to a space quota.
+hbase:026:0> adm.flush(tn); STDOUT.puts "DONE accepted_mb=#{acc}"
+DONE accepted_mb=448
+[2026-12-08 01:58:48 MST | 08:58:48 UTC | 1796720328] wait 60 s
+[2026-12-08 01:59:48 MST | 08:59:48 UTC | 1796720388] READ final qtime_256m H=471201616 nfiles=112 crc=0 du_table=471238993 du_wals=134329602 du_oldwals=337219553 du_archive=39841 df_used=30153011200 master_fds=867
+[2026-12-08 01:59:48 MST | 08:59:48 UTC | 1796720388] JMX final qtime_256m [{table=qtime_256m, usage=391265041, limit=268435456}]
+[2026-12-08 02:00:01 MST | 09:00:01 UTC | 1796720401] shell final-qtime_256m rc=1
+hbase:001:0> list_quota_snapshots({TABLE => 'qtime_256m'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ qtime_256m 471201616 268435456 true NO_INSERTS
+1 row(s)
+Took 0.5890 seconds
+hbase:002:0> put 'qtime_256m','x','f:q','v'
+Took 0.1823 secondsRuntimeError: NO_INSERTS Puts are disallowed due to a space quota.
+  translate_hbase_exceptions at uri:classloader:/shell/commands.rb:178
+                command_safe at uri:classloader:/shell/commands.rb:49
+            internal_command at uri:classloader:/shell.rb:211
+                     command at uri:classloader:/shell.rb:203
+                         put at uri:classloader:/shell.rb:166
+                    evaluate at (hbase):2
+                        eval at org/jruby/RubyKernel.java:1092
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/workspace.rb:85
+                    evaluate at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/context.rb:385
+                  eval_input at uri:classloader:/irb/hirb.rb:127
+               signal_status at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:647
+                  eval_input at uri:classloader:/irb/hirb.rb:124
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:246
+                        loop at org/jruby/RubyKernel.java:1508
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:232
+                       catch at org/jruby/RubyKernel.java:1238
+    each_top_level_statement at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb/ruby-lex.rb:231
+                  eval_input at uri:classloader:/irb/hirb.rb:123
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:428
+                       catch at org/jruby/RubyKernel.java:1238
+                         run at uri:classloader:/META-INF/jruby.home/lib/ruby/stdlib/irb.rb:427
+                      <main> at classpath:/jar-bootstrap.rb:233
+[2026-12-08 02:00:15 MST | 09:00:15 UTC | 1796720415] shell drop-qtime_256m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qtime_256m', LIMIT => NONE
+Took 0.4823 seconds
+hbase:002:0> disable 'qtime_256m'
+Took 0.5386 seconds
+hbase:003:0> drop 'qtime_256m'
+Took 0.1669 seconds
+hbase:004:0> 
+[2026-12-08 02:00:15 MST | 09:00:15 UTC | 1796720415] stop-hbase.sh (master pid 3267266)
+stopping hbase
+[2026-12-08 02:00:28 MST | 09:00:28 UTC | 1796720428] java left: []
+[2026-12-08 02:00:28 MST | 09:00:28 UTC | 1796720428] cluster done; java left: []; ports: []

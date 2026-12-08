@@ -1,0 +1,24 @@
+== unit ==
+BMCAP ENV java=1.8.0_514 maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; N=20000 value=1000
+W=0 m=1352 max=0 (pred 0) flushes=20000 (pred 20000) final=0 (pred 0) exact=True band(W-m,W]=None
+W=1048576 m=1352 max=1047800 (pred 1047800) flushes=25 (pred 25) final=811200 (pred 811200) exact=True band(W-m,W]=True
+W=8388608 m=1352 max=8387808 (pred 8387808) flushes=7 (pred 7) final=7657728 (pred 7657728) exact=True band(W-m,W]=True
+W=65536 m=1352 max=64896 (pred 64896) flushes=408 (pred 408) final=10816 (pred 10816) exact=True band(W-m,W]=True
+W=9223372036854775807 m=1352 max=27040000 (pred 27040000) flushes=0 (pred 0) final=27040000 (pred 27040000) exact=True band(W-m,W]=None
+BMCAP threads=8 W=1048576 m=1352 N=20000 maxAfterReturn=1050504
+W=2097152 m=1352 max=2096952 (pred 2096952) flushes=12 (pred 12) final=1860352 (pred 1860352) exact=True band(W-m,W]=True
+== cluster ==
+H W=4194304 impl=org.apache.hadoop.hbase.client.BufferedMutatorImpl Wp=4194304 m=65888 maxRet=4150944 (pred 4150944) bufAtRest=988320 (pred 988320) ms=4368
+   baselinePut=0 samples=6 maxSamplePut=64 (c=64, c+s=127) restPut=15 restKV=16 (pred 15; bufAtRest/m=15) restTotal=13022640
+H W=33554432 impl=org.apache.hadoop.hbase.client.BufferedMutatorImpl Wp=33554432 m=65888 maxRet=33536992 (pred 33536992) bufAtRest=30044928 (pred 30044928) ms=4109
+   baselinePut=0 samples=6 maxSamplePut=510 (c=510, c+s=573) restPut=456 restKV=457 (pred 456; bufAtRest/m=456) restTotal=42098400
+H W=134217728 impl=org.apache.hadoop.hbase.client.BufferedMutatorImpl Wp=134217728 m=65888 maxRet=134213856 (pred 134213856) bufAtRest=133818528 (pred 133818528) ms=3060
+   baselinePut=0 samples=5 maxSamplePut=2038 (c=2038, c+s=2101) restPut=2031 restKV=2032 (pred 2031; bufAtRest/m=2031) restTotal=145887192
+H W=1099511627776 impl=org.apache.hadoop.hbase.client.BufferedMutatorImpl Wp=1099511627776 m=65888 maxRet=395328000 (pred 395328000) bufAtRest=395328000 (pred 395328000) ms=319
+   baselinePut=0 samples=1 maxSamplePut=1647 (c=16687586, c+s=16687649) restPut=6000 restKV=6001 (pred 6000; bufAtRest/m=6000) restTotal=404809832
+Total(128M)-Total(32M) = 103788792 band [87006384, 120540816] -> True
+Total(ctrl)-Total(128M) = 258922640 (expected near 261509472, unbanded)
+O W=4194304 WRITTEN=True CLOSED=True OOM=False
+O W=33554432 WRITTEN=True CLOSED=True OOM=False
+O W=134217728 WRITTEN=True CLOSED=True OOM=False
+O W=1099511627776 WRITTEN=False CLOSED=False OOM=True

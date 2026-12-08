@@ -1,0 +1,107 @@
+PASS U1 outcome: expect OK len=10485760; got: OK len=10485760
+PASS U1 retained: retained 10490952 in [9437184, 12582912]
+PASS U1 contains: contains=true (expect true)
+PASS U1 alloc band: alloc 44089840, predicted 44032000, band [43769856, 46129152], diff +57840
+PASS U2 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f10M1 <- caused by java.util.concurrent.ExecutionException: java.io.IOEx
+PASS U2 retained: retained 6256 in [-1048576, 2097152]
+PASS U2 contains: contains=false (expect false)
+PASS U2 alloc<=4M: alloc 33614392 <= 4*M = 41943040
+PASS U2 alloc band: alloc 33614392, predicted 33546240, band [33284096, 35643392], diff +68152
+PASS U3 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f64M <- caused by java.util.concurrent.ExecutionException: java.io.IOExc
+PASS U3 retained: retained 6248 in [-1048576, 2097152]
+PASS U3 contains: contains=false (expect false)
+PASS U3 alloc<=4M: alloc 33614248 <= 4*M = 41943040
+PASS U3 alloc band: alloc 33614248, predicted 33546240, band [33284096, 35643392], diff +68008
+PASS U4 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f512M <- caused by java.util.concurrent.ExecutionException: java.io.IOEx
+PASS U4 retained: retained 6256 in [-1048576, 2097152]
+PASS U4 contains: contains=false (expect false)
+PASS U4 alloc<=4M: alloc 33614392 <= 4*M = 41943040
+PASS U4 alloc band: alloc 33614392, predicted 33546240, band [33284096, 35643392], diff +68152
+PASS U5 outcome: expect OK len=67108864; got: OK len=67108864
+PASS U5 retained: retained 67114960 in [66060288, 69206016]
+PASS U5 contains: contains=true (expect true)
+PASS U5 alloc band: alloc 201377200, predicted 201318400, band [201056256, 203415552], diff +58800
+PASS U6 outcome: expect FAIL with "is too large, limit=67108863"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f64M <- caused by java.util.concurrent.ExecutionException: java.io.IOExc
+PASS U6 retained: retained 7152 in [-1048576, 2097152]
+PASS U6 contains: contains=false (expect false)
+PASS U6 alloc<=4M: alloc 134278504 <= 4*M = 268435452
+PASS U6 alloc band: alloc 134278504, predicted 134209536, band [133947392, 136306688], diff +68968
+PASS U7 outcome: expect OutOfMemoryError (positive control); got: FAIL org.apache.hbase.thirdparty.com.google.common.util.concurrent.ExecutionError: java.lang.OutOfMemoryError: Java heap space <- caused by java.lang.OutOfMemoryError: Java heap space
+PASS U3-U2: diff -144 (|.| <= 262144)
+PASS U4-U2: diff +0 (|.| <= 262144)
+PASS U4 not >= 100 MiB: U4 alloc 33614392
+PASS U1.r2 outcome: expect OK len=10485760; got: OK len=10485760
+PASS U1.r2 retained: retained 10490560 in [9437184, 12582912]
+PASS U1.r2 contains: contains=true (expect true)
+PASS U1.r2 alloc band: alloc 44089840, predicted 44032000, band [43769856, 46129152], diff +57840
+PASS U2.r2 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f10M1 <- caused by java.util.concurrent.ExecutionException: java.io.IOEx
+PASS U2.r2 retained: retained 6256 in [-1048576, 2097152]
+PASS U2.r2 contains: contains=false (expect false)
+PASS U2.r2 alloc<=4M: alloc 33614392 <= 4*M = 41943040
+PASS U2.r2 alloc band: alloc 33614392, predicted 33546240, band [33284096, 35643392], diff +68152
+PASS U3.r2 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f64M <- caused by java.util.concurrent.ExecutionException: java.io.IOExc
+PASS U3.r2 retained: retained 6248 in [-1048576, 2097152]
+PASS U3.r2 contains: contains=false (expect false)
+PASS U3.r2 alloc<=4M: alloc 33614248 <= 4*M = 41943040
+PASS U3.r2 alloc band: alloc 33614248, predicted 33546240, band [33284096, 35643392], diff +68008
+PASS U4.r2 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f512M <- caused by java.util.concurrent.ExecutionException: java.io.IOEx
+PASS U4.r2 retained: retained 6256 in [-1048576, 2097152]
+PASS U4.r2 contains: contains=false (expect false)
+PASS U4.r2 alloc<=4M: alloc 33614392 <= 4*M = 41943040
+PASS U4.r2 alloc band: alloc 33614392, predicted 33546240, band [33284096, 35643392], diff +68152
+PASS U5.r2 outcome: expect OK len=67108864; got: OK len=67108864
+PASS U5.r2 retained: retained 67114960 in [66060288, 69206016]
+PASS U5.r2 contains: contains=true (expect true)
+PASS U5.r2 alloc band: alloc 201377200, predicted 201318400, band [201056256, 203415552], diff +58800
+PASS U6.r2 outcome: expect FAIL with "is too large, limit=67108863"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f64M <- caused by java.util.concurrent.ExecutionException: java.io.IOExc
+PASS U6.r2 retained: retained 7152 in [-1048576, 2097152]
+PASS U6.r2 contains: contains=false (expect false)
+PASS U6.r2 alloc<=4M: alloc 134278504 <= 4*M = 268435452
+PASS U6.r2 alloc band: alloc 134278504, predicted 134209536, band [133947392, 136306688], diff +68968
+PASS U7.r2 outcome: expect OutOfMemoryError (positive control); got: FAIL org.apache.hbase.thirdparty.com.google.common.util.concurrent.ExecutionError: java.lang.OutOfMemoryError: Java heap space <- caused by java.lang.OutOfMemoryError: Java heap space
+PASS U3-U2.r2: diff -144 (|.| <= 262144)
+PASS U4-U2.r2: diff +0 (|.| <= 262144)
+PASS U4 not >= 100 MiB.r2: U4 alloc 33614392
+PASS U1.r3 outcome: expect OK len=10485760; got: OK len=10485760
+PASS U1.r3 retained: retained 10490952 in [9437184, 12582912]
+PASS U1.r3 contains: contains=true (expect true)
+PASS U1.r3 alloc band: alloc 44089840, predicted 44032000, band [43769856, 46129152], diff +57840
+PASS U2.r3 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f10M1 <- caused by java.util.concurrent.ExecutionException: java.io.IOEx
+PASS U2.r3 retained: retained 6256 in [-1048576, 2097152]
+PASS U2.r3 contains: contains=false (expect false)
+PASS U2.r3 alloc<=4M: alloc 33614392 <= 4*M = 41943040
+PASS U2.r3 alloc band: alloc 33614392, predicted 33546240, band [33284096, 35643392], diff +68152
+PASS U3.r3 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f64M <- caused by java.util.concurrent.ExecutionException: java.io.IOExc
+PASS U3.r3 retained: retained 6248 in [-1048576, 2097152]
+PASS U3.r3 contains: contains=false (expect false)
+PASS U3.r3 alloc<=4M: alloc 33614248 <= 4*M = 41943040
+PASS U3.r3 alloc band: alloc 33614248, predicted 33546240, band [33284096, 35643392], diff +68008
+PASS U4.r3 outcome: expect FAIL with "is too large, limit=10485760"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f512M <- caused by java.util.concurrent.ExecutionException: java.io.IOEx
+PASS U4.r3 retained: retained 6256 in [-1048576, 2097152]
+PASS U4.r3 contains: contains=false (expect false)
+PASS U4.r3 alloc<=4M: alloc 33614392 <= 4*M = 41943040
+PASS U4.r3 alloc band: alloc 33614392, predicted 33546240, band [33284096, 35643392], diff +68152
+PASS U5.r3 outcome: expect OK len=67108864; got: OK len=67108864
+PASS U5.r3 retained: retained 67115264 in [66060288, 69206016]
+PASS U5.r3 contains: contains=true (expect true)
+PASS U5.r3 alloc band: alloc 201377504, predicted 201318400, band [201056256, 203415552], diff +59104
+PASS U6.r3 outcome: expect FAIL with "is too large, limit=67108863"; got: FAIL java.lang.RuntimeException: Unable to load dictionary at file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1/unit/f64M <- caused by java.util.concurrent.ExecutionException: java.io.IOExc
+PASS U6.r3 retained: retained 7456 in [-1048576, 2097152]
+PASS U6.r3 contains: contains=false (expect false)
+PASS U6.r3 alloc<=4M: alloc 134278808 <= 4*M = 268435452
+PASS U6.r3 alloc band: alloc 134278808, predicted 134209536, band [133947392, 136306688], diff +69272
+PASS U7.r3 outcome: expect OutOfMemoryError (positive control); got: FAIL org.apache.hbase.thirdparty.com.google.common.util.concurrent.ExecutionError: java.lang.OutOfMemoryError: Java heap space <- caused by java.lang.OutOfMemoryError: Java heap space
+PASS U3-U2.r3: diff -144 (|.| <= 262144)
+PASS U4-U2.r3: diff +0 (|.| <= 262144)
+PASS U4 not >= 100 MiB.r3: U4 alloc 33614392
+REPEAT U1 allocs [44089840, 44089840, 44089840] spread 0 (<= 2097152: True)
+REPEAT U2 allocs [33614392, 33614392, 33614392] spread 0 (<= 2097152: True)
+REPEAT U3 allocs [33614248, 33614248, 33614248] spread 0 (<= 2097152: True)
+REPEAT U4 allocs [33614392, 33614392, 33614392] spread 0 (<= 2097152: True)
+REPEAT U5 allocs [201377200, 201377200, 201377504] spread 304 (<= 2097152: True)
+REPEAT U6 allocs [134278504, 134278504, 134278808] spread 304 (<= 2097152: True)
+RECORDED U8 {'RESULT1': 'OK len=1048576', 'ALLOC1': '3195216', 'RETAINED1': '2 2103344', 'CONTAINS1': 'true', 'RESULT2': 'OK len=1048576 sameArray=false sameContent=true', 'ALLOC2': '3191712', 'CONTAINS2': 'true'}
+RECORDED U9 {'ROUNDTRIP': 'ok in=1048576 compressed=18432 dictLen=67108864'}
+U8 captured-path quirk (A3 step 7) CONFIRMED
+U9 gate for B3: ok in=1048576 compressed=18432 dictLen=67108864
+VERDICT Confirmed - caps

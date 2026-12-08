@@ -80,6 +80,22 @@ Bypasses and overshoot:
 - JUnit 5 and Mockito are already test dependencies of `hbase-client` (`hbase-client/pom.xml:182-203`). Annotate the class `@Tag(ClientTests.TAG) @Tag(MediumTests.TAG)`.
 - JVM: surefire default `-Xmx2200m` (`pom.xml:728,739`) is enough. Run with `-Dsurefire.Xmx=2200m` to be explicit.
 
+> **A1 (2026-12-07, stage-4 audit; replaces the B2a paths, build and run command).** Node `pc99`, run folder
+> `R=/mydata/jingsong-s4-hbase/hbase.client.write.buffer-mutate-writeBufferSize-run1` (local disk). Source copy: from
+> pc63 `<repo>/experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/copy-source.sh pc99:$R/src`
+> (replaces `rsync ~/hbase-2.6.7` and `$W`). **No `install`** from the copy: every `2.6.7` module is already in `~/.m2`
+> from the node's base build (environment.md §3), so the `mvn -pl hbase-client -am install` line is dropped. The test
+> file is copied from the harness into `$R/src/hbase-client/src/test/java/org/apache/hadoop/hbase/client/`. Run, Maven
+> online, JDK 8 (`export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`):
+> `cd $R/src && mvn -B -pl hbase-client test -Dtest=TestAsyncBufferedMutatorHeldMemory -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.Xmx=2200m 2>&1 | tee $R/logs/unit-mvn.log`.
+> Surefire JVM options come from `argLine` = `${hbase-surefire.argLine}` (`pom.xml:739-743,785`): `-Xmx${surefire.Xmx}`
+> (2200m) `-Xms1000m`; no GC flag, so JDK 8's default Parallel collector. The test prints one `ENV` line (java.version,
+> `Runtime.maxMemory()`, GC bean names) to confirm heap and GC from inside. The class is tagged `MediumTests`, so it runs
+> in surefire's `secondPartTestsExecution` only (the first execution filters `SmallTests`, `pom.xml:718-719`). Pass/fail
+> is read from the surefire counts (`Tests run / Failures / Errors` in `target/surefire-reports/*.txt`), not Maven's exit
+> code. The test writes its reading lines to stdout and to `hbase-client/target/heldmem-readings.txt`.
+> JUnit 5 is correct for 2.6.7 (JUnit 4 is banned by the enforcer, `pom.xml:2269-2280`).
+
 **B2b. Knobs.**
 - `writeBufferSize` X ∈ {64 KiB, 2 MiB (the default), 64 MiB}, passed as the constructor's `writeBufferSize` argument. This is the same value the builder would pass from `hbase.client.write.buffer`. For one case (X = 2 MiB), also build the mutator through the real configuration path to show the key reaches the check: `new AsyncBufferedMutatorBuilderImpl(new AsyncConnectionConfiguration(conf), tableBuilderMock, timer)` with `conf.setLong("hbase.client.write.buffer", 2097152)`, then assert `getWriteBufferSize() == 2097152`.
 - Downstream mode ∈ {`stalled`, `fast`}. Values cover two orders of magnitude around the default; 64 MiB is still well below the workload total.
@@ -90,6 +106,7 @@ Bypasses and overshoot:
   - timer `new HashedWheelTimer()` (stopped in `@AfterEach`).
 
 **B2c. Workload.**
+> *A2 (2026-12-07): stubs, order, heap readings and output lines are made exact; see A2 after B2e.*
 - Single-thread loop of N = 200,000 calls to `mutate(put)`. Each put is a unique 8-byte row, family `f`, qualifier `q`, value 1,024 random bytes.
 - Compute h = `put.heapSize()` once and print it; it should be roughly 1.1–1.4 KiB. Total ΣH = N·h ≈ 230–280 MiB, which is 3.5× to 4,000× the limit values, so the limit is crossed many times for each X.
 - Overshoot sub-case: a single `mutate(list)` with K = ceil(10·X / h) puts, run for X = 2 MiB.
@@ -112,6 +129,36 @@ Bypasses and overshoot:
 3. Collect the printed lines from `hbase-client/target/surefire-reports/*TestAsyncBufferedMutatorHeldMemory-output.txt`.
 4. Clear the stalled batch lists between cases (in `@AfterEach`) so cases do not add up.
 
+> **A2 (2026-12-07, stage-4 audit; makes B2b–B2e exact, and removes a retained copy the filed harness would add).**
+> - **No Mockito for the table.** A Mockito mock records every invocation with its arguments for `verify`, so a
+>   `mock(AsyncTable.class)` would keep every batch list (every Put) reachable in **fast** mode too, and fast mode would
+>   look like stalled mode. The table and the table builder are `java.lang.reflect.Proxy` stubs instead (same contract:
+>   `batch(List)` returns one future per element; stalled keeps the list and the returned futures, as
+>   `AsyncBatchRpcRetryingCaller.java:101-103,168-184` does; fast returns `completedFuture(null)` per element and keeps
+>   only counters: number of batches, Σ heap, min/max batch heap).
+> - **Order and isolation.** `@ParameterizedTest` over X ∈ {65536, 2097152, 67108864} ascending, each X stalled then fast,
+>   then `overshootSingleList`, then `keyReachesCheck` (`@TestMethodOrder(OrderAnnotation)`). Each case: a fresh
+>   `HashedWheelTimer`, a fresh stub, a fresh mutator; `@AfterEach` drops the recorded batches and stops the timer.
+> - **Workload.** Puts are built inside the loop (row = 8-byte big-endian index, `f:q`, 1,024 random bytes from a seeded
+>   `Random`); the loop calls `mutate(put)` and discards the returned future. h = `heapSize()` of the first Put; the test
+>   checks that every Put has the same heapSize (instrument check `hVar=0`).
+> - **Heap readings.** Baseline: `System.gc()` twice, 500 ms sleep, `MemoryMXBean` heap used, taken after the stub and
+>   mutator exist and before the first `mutate`. End: the same, after the loop, while the mutator and stub are still
+>   referenced (they are used after the reading). heapDelta = end − baseline.
+> - **Instrument check (known answer).** After each return the test compares the reflected `bufferedSize` (read under
+>   `mutator.lock`) with its own model (running sum, reset to 0 when it reaches ≥ X); `bufMismatch` counts differences and
+>   must be 0.
+> - **Overshoot.** Fresh mutator, X = 2 MiB, stalled stub; one `mutate(list)` of K = ceil(10·X/h) puts. Records batches,
+>   Σ batch heap, `bufferedSize` after return.
+> - **keyReachesCheck.** `conf = HBaseConfiguration.create(); conf.setLong("hbase.client.write.buffer", 2097152)`;
+>   `new AsyncBufferedMutatorBuilderImpl(new AsyncConnectionConfiguration(conf), <Proxy AsyncTableBuilder whose build()
+>   returns a fast stub>, timer).build()`; records `getWriteBufferSize()` and the 1-based index i1 of the `mutate` call on
+>   which the first batch is sent (predicted i1 = ceil(2097152/h)).
+> - **Output lines:** `ENV …`; per case `CASE X= mode= N= h= hVar= batches= maxBatchHeap= minBatchHeap=
+>   maxBufferedAfterReturn= bufferedEnd= inFlight= held= bufMismatch= heapBase= heapEnd= heapDelta=`; `OVERSHOOT X= K= h=
+>   batches= batchHeap= bufferedAfterReturn=`; `KEY wbs= h= i1= i1Pred=`. The test asserts only the instrument checks
+>   (hVar = 0, bufMismatch = 0), never a prediction.
+
 **B2f. Predictions.** h is the measured per-Put heap and N = 200,000.
 
 | X | mode | maxBufferedAfterReturn | each batch heap | inFlight at end | held at end | heapDelta |
@@ -125,6 +172,32 @@ Bypasses and overshoot:
 - Overshoot test: exactly one batch is sent, with heap = K·h ≈ 10·X, and `maxBufferedAfterReturn` = 0.
 - keyReachesCheck: `getWriteBufferSize() == 2097152`, and the first batch is sent on the call that brings the heap to ≥ 2,097,152.
 
+> **A3 (2026-12-07, stage-4 audit; retained-copy count and noise allowance, before any reading).** Every place a Put's
+> bytes are held on the unit-tier path, from the source:
+> 1. The Put object graph (Put, row `byte[8]`, family `TreeMap` and entry, family `byte[1]`, cell `ArrayList` and its
+>    array, `KeyValue` and its backing `byte[1054]`), all counted by `heapSize()` (`Mutation.java:441-467`,
+>    `KeyValue.java:2235-2247`). JVM arithmetic (64-bit, compressed oops, 8-byte alignment) gives about 1,360 B per Put; the
+>    backing array (1,072 B) dominates and is counted exactly, so real/estimate is taken as within [0.9, 1.15].
+> 2. While buffered: one user `CompletableFuture` per Put (`AsyncBufferedMutatorImpl.java:168`) in `futures` (`:205`)
+>    plus two `ArrayList` slots with growth slack (`:204-205`): about 40 B per Put (≈ 3 % of h).
+> 3. After a drain, stalled only: the stub's future per element, the listener completion node and lambda
+>    (`:152-160`), the batch list (`:128`): about 100 B per Put; all add to heap.
+> 4. `mutate(Mutation)` builds a singleton list and a one-element futures list (`AsyncBufferedMutator.java:59-60`,
+>    `AsyncBufferedMutatorImpl.java:166`): garbage after return.
+> 5. No serialized copy (no RPC in the unit tier). Mockito invocation records are excluded by A2.
+>
+> Amended bands (replace the fast row's heapDelta and fix the noise allowance; the stalled rows are unchanged because
+> every extra copy only adds and real/estimate ≥ 0.9 keeps heapDelta ≥ 0.8·N·h):
+> - **Stalled, each X:** `maxBufferedAfterReturn` < X; batches ≥ 1, each batch heap in [X, X+h); `inFlight` ≥ N·h − X;
+>   `held` = N·h exactly; heapDelta ≥ 0.8·N·h.
+> - **Fast, each X (positive control: the cap binds when downstream drains):** `maxBufferedAfterReturn` < X; each batch
+>   heap in [X, X+h); `inFlight` = 0; `held` = `bufferedEnd` < X; heapDelta ≤ 1.25·`bufferedEnd` + 8 MiB (so ≤ 1.25·X +
+>   8 MiB: 8.1 MiB at 64 KiB, 10.5 MiB at 2 MiB, 88 MiB at 64 MiB). 1.25 = real/estimate 1.15 plus item 2; 8 MiB =
+>   JVM/instrument noise (surefire/JUnit/logging objects created between the two readings, `MemoryMXBean` granularity
+>   after a full collection).
+> - **Overshoot:** exactly one batch, heap = K·h, `bufferedAfterReturn` = 0.
+> - **keyReachesCheck:** `getWriteBufferSize()` = 2097152 and i1 = ceil(2097152/h).
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -136,6 +209,22 @@ Bypasses and overshoot:
 | Fast mode also shows a large heapDelta | Test harness retains objects (a bug); result not valid, fix and rerun |
 | No batch is ever sent (the limit is never reached) | Workload or knob wrong; not confirmed |
 | Overshoot: a single batch ≈ 10·X | Confirms bypass (a) |
+
+> **A4 (2026-12-07, stage-4 audit; verdict words and the missing rows; the claim and predictions are unchanged).** The
+> unit verdict is the first row that matches, in this order:
+>
+> | # | Observation | Verdict (effect) |
+> |---|---|---|
+> | U-I | An instrument check fails (`bufMismatch` ≠ 0, `hVar` ≠ 0), surefire reports an error, or a case is missing | Invalid (fix, amend, restart the tier) |
+> | U-N1 | Any arm sends no batch (limit never reached), or keyReachesCheck fails (`getWriteBufferSize()` ≠ 2097152 or i1 ≠ ceil(2097152/h)) | Not confirmed |
+> | U-R1 | Stalled, any X: `held` ≤ X + h, or heapDelta ≤ 1.25·(X + h) + 8 MiB (mutate blocks, throws, or fails futures; some back-pressure bounds held memory) | Refuted — caps |
+> | U-R2 | Stalled: some arm's heapDelta < 0.8·N·h and the three heapDeltas increase with X (usage follows the knob) | Refuted — caps |
+> | U-X | Fast, any X: `held` ≥ X or heapDelta > 1.25·`bufferedEnd` + 8 MiB (harness retains objects) | Invalid (harness bug; fix, amend, restart) |
+> | U-C | All three stalled arms meet the A3 stalled bands **and** all three fast arms meet the A3 fast bands (the counter is capped and follows X, the real heap does not follow X when downstream stalls) | **Confirmed — does not cap** |
+> | U-N2 | Anything else (a mix, e.g. `held` = N·h but heapDelta < 0.8·N·h without the U-R2 pattern) | Not confirmed |
+>
+> Overshoot (secondary; does not change the verdict): one batch of K·h with `bufferedAfterReturn` = 0 → bypass (a)
+> observed, recorded as a finding; otherwise the Ground's overshoot sentence is reported as not holding (section D).
 
 **B2h. Controls.**
 - Fast mode: same workload, a downstream that drains. It rules out the test harness or Put generation as the source of held memory.
@@ -176,7 +265,22 @@ Bypasses and overshoot:
   ```
   `-Xms=-Xmx` with `AlwaysPreTouch` makes the heap resident from the start, so RSS growth shows off-heap growth.
 
+> **A5 (2026-12-07, stage-4 audit; replaces the B3a build, paths and `hbase-env.sh` edits with the node's environment).**
+> No build: the node's built distribution is copied (environment.md §3–4): `cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7
+> $R/hbase; cp -r $R/hbase/conf $R/conf`, with `R` as in A1. In `$R/conf/hbase-site.xml` only `hbase.tmp.dir` →
+> `$R/tmp` and `hbase.cluster.distributed` → `true` are changed (`hbase.rootdir` and the ZooKeeper `dataDir` follow
+> `hbase.tmp.dir`, replacing `$W/data/hbase` and `$W/zk`; quorum `localhost` and `hbase.unsafe.stream.capability.enforce=false`
+> are already the defaults/shipped values). `hbase-env.sh` is not edited; the run shell exports
+> `JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 HBASE_CONF_DIR=$R/conf HBASE_LOG_DIR=$R/logs HBASE_PID_DIR=$R/pids
+> HBASE_HEAPSIZE=2G` (the case's 2 GiB daemon heap, set explicitly; the shipped default on these nodes is 30 GiB per JVM),
+> with no `hadoop` on `PATH` and `HADOOP_HOME` unset. The probe lives in `$R/probe/` (copied from the harness), compiled
+> with JDK 8 `javac -cp "$($R/hbase/bin/hbase classpath)"`, run with the B3a flags plus `-XX:+UseParallelGC` (JDK 8's
+> default, stated). Node `pc99` has 125 GiB RAM, 32 cores, `/mydata` 688 GB free. Ports 2181/16000/16010/16020/16030
+> must be free (`ss -ltn`). ZooKeeper's session limit: `HQuorumPeer.java:150` sets `maxSessionTimeout` to
+> `zookeeper.session.timeout` (90 s), so the RS session survives a pause < 90 s.
+
 **B3b. Knobs.**
+> *A6 (2026-12-07): the knob values, case list and order are amended; see A6 after B3e.*
 - `hbase.client.write.buffer` X ∈ {2097152 (default), 67108864}. The probe sets it in its own client `Configuration` before `ConnectionFactory.createAsyncConnection(conf)` and prints `mutator.getWriteBufferSize()` to confirm. This is client-side only: no daemon restart, a new client process per value.
 - `mode`:
   - `async`: `AsyncBufferedMutator` from `conn.getBufferedMutator(TableName.valueOf("wb"))`.
@@ -218,7 +322,37 @@ Bypasses and overshoot:
 4. Safety: if the probe dies, run `kill -CONT $RS` by hand at once. Keep a shell trap `trap "kill -CONT $RS" EXIT` in the wrapper script.
 5. `$HBASE_HOME/bin/stop-hbase.sh`, `$HBASE_HOME/bin/hbase-daemon.sh stop zookeeper` if still running, then `jps` must show none of HMaster/HRegionServer/HQuorumPeer/WbProbe.
 
+> **A6 (2026-12-07, stage-4 audit; B3b–B3e made exact and runnable on the node; the third knob value added).**
+> - **Knob values:** X ∈ {65536, 2097152 (default), 67108864}, so the cluster tier also has three values including the
+>   default (audit group A). **Cases, in order:** (async, 2 MiB), (async, 64 MiB), (async, 64 KiB), (sync, 2 MiB),
+>   (sync, 64 MiB), (sync, 64 KiB), (async-live, 2 MiB). N = 400,000 in each.
+> - **Daemons:** `start-hbase.sh` / `stop-hbase.sh` ssh to localhost, which fails on these nodes (environment.md §4), so
+>   each daemon is started with `$R/hbase/bin/hbase-daemon.sh start zookeeper|master|regionserver`; ready when the master
+>   log has `Master has completed initialization` and `status` in `hbase shell -n` shows `1 servers`. Stop:
+>   `hbase master stop --shutDownCluster`, then `hbase-daemon.sh stop zookeeper`; then
+>   `ps -eo user,pid,comm | awk '$3=="java"'` prints nothing and none of the five ports listens. RS pid:
+>   `$R/pids/hbase-$USER-regionserver.pid`.
+> - **Probe order:** create the connection (async: `ConnectionFactory.createAsyncConnection(conf).get()`; sync:
+>   `ConnectionFactory.createConnection(conf)`) → warm the location cache with one put of row `warm` (async
+>   `AsyncTable.put(..).join()`, sync `Table.put`) → build the mutator and print `getWriteBufferSize()` → `System.gc()` ×2,
+>   500 ms → **B** → `kill -STOP <rsPid>` → submit.
+>   - async / async-live: the main thread runs the N-put loop (no references kept; counters `completed`/`failed` via
+>     `whenComplete`); **P** is taken right after the last `mutate` returns, with the accepted count (= calls returned)
+>     and the reflected `bufferedSize`.
+>   - sync: a producer thread runs the loop and increments `accepted` **before** each `mutate` call; the main thread takes
+>     **P** at t = 20 s after the STOP.
+>   - Then the probe prints `MEASURE <pid>` and sleeps 8 s while the wrapper takes `jcmd <pid> GC.class_histogram`
+>     (lines for `org.apache.hadoop.hbase.client.Put` and `org.apache.hadoop.hbase.KeyValue`), `VmRSS`,
+>     `jcmd <pid> VM.native_memory summary`, and `State` of the RS from `/proc/<rsPid>/status` (must be `T`).
+>   - Then `kill -CONT`; the probe prints the STOP→CONT duration (valid only if < 55 s: below the 60 s RPC timeout and
+>     the 90 s ZooKeeper session). async-live has no STOP/CONT.
+>   - Completion: async `flush()` and wait until completed + failed = N (300 s limit); sync: the producer finishes, then
+>     `flush()`; then **E** (GC ×2) and close. The probe prints `RESULT` lines with every reading.
+> - **Between cases:** `truncate 'wb'` through `hbase shell -n`; the wrapper checks the RS state is back to S/R. The wrapper
+>   keeps `trap 'kill -CONT $RS' EXIT`.
+
 **B3f. Predictions.** ΣH ≈ N·h, computed by the probe.
+> *A7 (2026-12-07): numeric bands and verdict rows; see A7 after B3g.*
 
 | Case | Puts accepted before measure | Live `Put` instances at P | Heap P − B | Heap E − B |
 |---|---|---|---|---|
@@ -243,6 +377,41 @@ Bypasses and overshoot:
 | Async futures fail early (e.g. `ServerTooBusyException`, `CallTimeoutException`) and P − B is small | Pause too long or a threshold is set; check the configuration and the pause length, then rerun; not confirmed |
 | E − B not back near the baseline | A leak, a different finding; record it |
 | The probe hits `OutOfMemoryError` in async mode at larger N | Consistent with the claim (unbounded held memory); record N at failure |
+
+> **A7 (2026-12-07, stage-4 audit; retained-copy count, numeric bands and verdict rows for B3f/B3g, before any reading).**
+> Retained per Put on the async cluster path: the Put graph (≈ h, real/estimate 0.9–1.15, as A3); the mutator's user
+> future (buffered part); per drained batch the `AsyncBatchRpcRetryingCaller` `Action`, its future and an
+> `IdentityHashMap` slot (`AsyncBatchRpcRetryingCaller.java:168-184`), the `sendBatch` listener
+> (`AsyncBufferedMutatorImpl.java:152-160`), the `MutationProto` metadata (row copy) in the `MultiRequest` held by the RPC
+> `Call` until it completes; the encoded cell block goes to a pooled Netty buffer (`NettyRpcDuplexHandler.java:75`,
+> `ctx.alloc()`, direct by default), off-heap, so it shows in RSS/NMT (informational) and not in heap. All heap extras
+> add, so the lower bound 0.8·ΣH holds; between arms the extras differ only for the unsent part (≤ 64 MiB of ΣH ≈
+> 500 MiB, extras ≤ 25 % of h → ≤ 3.3 % of ΣH), so ±10 % between arms stays. Sync path: the buffered Puts (≤ X + h,
+> `BufferedMutatorImpl.java:204-207,291-309`) and, for the submitted part (≤ 4 MiB per request,
+> `SimpleRequestController.java:66,84`), the AsyncProcess action objects and protobufs; allowance ×1.5 plus 16 MiB noise
+> (classic-connection lazy objects such as the HTable pool, GC accounting).
+>
+> Bands (ΣH = N·h with the probe's h; N = 400,000):
+> - **async, each X:** accepted at P = N; live `Put` at P ≥ 0.95·N; heap P − B ≥ 0.8·ΣH; P − B of the 64 KiB and
+>   64 MiB arms within ±10 % of the 2 MiB arm.
+> - **sync, each X (positive control):** accepted at P ∈ [floor(X/h)+1, floor(X/h)+2]; live `Put` at P ≤ 1.05·X/h + 100;
+>   heap P − B ≤ 1.5·X + 16 MiB.
+> - **async-live:** completed = N, failed = 0 (informational).
+> - **E − B ≤ 32 MiB** in every arm: informational; a miss is recorded as a finding (leak row), it does not decide.
+> - RSS and NMT: informational.
+>
+> Validity for every paused arm: RS `State` = T at MEASURE, STOP→CONT < 55 s, `getWriteBufferSize()` = X, no future
+> failed before P, the RS alive after CONT (no session expiry; the RS log has no `ABORTING`).
+>
+> | # | Observation | Verdict (effect) |
+> |---|---|---|
+> | C-I | A validity condition fails, or the probe dies before P | Invalid |
+> | C-N1 | Async futures fail before P (`ServerTooBusyException`, `CallTimeoutException`) | Not confirmed |
+> | C-R1 | Any async arm: accepted at P < N (the producer blocked), or P − B ≤ 1.5·X + 16 MiB, or live Puts ≤ 1.05·X/h + 100 (back-pressure bounds memory) | Refuted — caps |
+> | C-R2 | Async: some arm < 0.8·ΣH and P − B increases with X (usage follows the knob) | Refuted — caps |
+> | C-N2 | Sync control fails: any sync arm outside its band (e.g. grows towards ΣH; the pause did not block flushes) | Not confirmed |
+> | C-C | All three async arms meet their bands **and** all three sync arms meet theirs (accepted ≈ X/h follows X) | **Confirmed — does not cap** |
+> | C-N3 | Anything else (a mix, e.g. async ≥ 0.8·ΣH but the ±10 % or the histogram band missed) | Not confirmed |
 
 **B3h. Controls.**
 - The sync `BufferedMutator` gets the same key, workload and pause and blocks (`BufferedMutatorImpl.java:309`). It shows the pause really stalls writes and that a write-buffer cap binds when back-pressure exists.
@@ -285,4 +454,21 @@ Bypasses and overshoot:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-07 (stage 4, run 1 on `pc99`; results file
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.client.write.buffer-mutate-writeBufferSize--autonomous.md`).**
+
+- **D1. Audit amendments** A1–A7 (2026-12-07, before any reading; frozen sha256
+  `e4cf6262501d395abdd3ead61f96ae0dba1de145f543d4eeb22c00f3a033bb24`): node paths and per-case source copy without
+  `install` (A1); `Proxy` stubs instead of a Mockito mock, which would have retained every batch in fast mode (A2);
+  retained-copy count and the fast heap band ≤ 1.25·`bufferedEnd` + 8 MiB (A3); verdict rows (A4); the built distribution,
+  `hbase-daemon.sh` per daemon, explicit 2 GiB daemon heap (A5); X = 64 KiB added to the cluster tier, exact probe steps
+  (A6); cluster bands and verdict rows (A7).
+- **D2. Verdicts:** unit **Confirmed — does not cap** (row U-C), cluster **Confirmed — does not cap** (row C-C).
+  **Outcome class: true negative.** h = 1,360 B. Unit: stalled held = N·h = 272,000,000 B and heapDelta 1.10–1.12·N·h at
+  64 KiB, 2 MiB and 64 MiB, while `bufferedSize` stayed < X and every batch was in [X, X+h); fast mode held < X. Cluster
+  (RegionServer SIGSTOPped): async heap P − B 762–782 MB = 1.40–1.44·ΣH with all 400,000 Puts live at each X (within 2.6 %
+  of each other); the sync `BufferedMutator` control blocked at exactly floor(X/h)+1 Puts with heap ≤ 50 MB.
+- **D3. Owner call:** per check site (this file's `:207`) the effect is `does not cap`; per key, the sync path caps and the
+  async path would be a bypass (`caps only on some paths`, false negative).
+- **D4. Notes for the Ground:** the overshoot (bypass a) is observed exactly (one batch of K·h); the in-flight part also holds
+  ≈ ΣH of direct memory (encoded cell blocks) beyond the heap the Ground names.

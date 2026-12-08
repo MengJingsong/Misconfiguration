@@ -1,0 +1,86 @@
+=== cluster-run.sh setup  start 2026-12-08 10:00:37 MST epoch 1796749237.986 host node3
+lock: jingsong-hbase-s4 o41 hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity Tue Dec  8 11:48:20 AM EST 2026
+[10:00:38 MST 1796749238.013] conf: L=10 max.callqueue.size=1073741824
+[10:00:38 MST 1796749238.054] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/conf-master start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/out/setup/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[10:00:39 MST 1796749239.074] rc=0
+[10:00:42 MST 1796749242.080] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/conf-master start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/out/setup/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[10:00:43 MST 1796749243.104] rc=0
+[10:00:46 MST 1796749246.110] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/conf-rs start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/out/setup/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[10:00:47 MST 1796749247.134] rc=0
+[10:01:02 MST 1796749262.190] master initialized (15 s)
+[10:01:08 MST 1796749268.680] regions online: 2 (6 s)
+hbase:001:0> create 'qtest', {NAME => 'f'}, {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}
+Created table qtest
+Took 1.4980 seconds
+=> Hbase::Table - qtest
+hbase:002:0> alter 'qtest', METHOD => 'table_att', 'coprocessor' => '|qtest.GatePutObserver|1073741823|'
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.2955 seconds
+hbase:003:0> describe 'qtest'
+Table qtest is ENABLED
+qtest, {TABLE_ATTRIBUTES => {coprocessor$1 => '|qtest.GatePutObserver|1073741823|', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0690 seconds
+hbase:004:0> list
+TABLE
+qtest
+1 row(s)
+Took 0.0301 seconds
+=> ["qtest"]
+hbase:005:0> 
+JMX epoch=1796749297.698 numCallsInGeneralQueue=0 queueSize=0 numActiveGeneralHandler=0 callQueueTooBig=0 numGeneralCallsDropped=0 numLifoModeSwitches=0 numOpenConnections=2 memStoreSize=3950 regionCount=3
+[10:01:37 MST 1796749297.722] stopping: master=353479 rs=353774 zk=353257
+[10:01:37 MST 1796749297.725] + timeout 180 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/hbase --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/conf-master master stop --shutDownCluster
+2026-12-08T17:01:39,003 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-08T17:01:39,010 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-08T17:01:39,010 INFO  [main] util.VersionInfo: Source code repository git://node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=edfe41319cfb84b93f3ed2d75b9d91da1b586218
+2026-12-08T17:01:39,010 INFO  [main] util.VersionInfo: Compiled by jason92 on Mon Dec  7 13:21:50 MST 2026
+2026-12-08T17:01:39,010 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-08T17:01:39,217 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-08T17:01:39,502 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-08T17:01:39,743 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-08T17:01:39,745 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:host.name=pc75.cloudlab.umass.edu
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: un1/cluster/hbase/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-08T17:01:39,760 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.dir=/users/jason92
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.free=969MB
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.max=1024MB
+2026-12-08T17:01:39,761 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.total=1024MB
+2026-12-08T17:01:39,766 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/275986380@73d8cd07
+2026-12-08T17:01:39,772 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-08T17:01:39,782 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-08T17:01:39,791 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-08T17:01:39,793 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-08T17:01:39,798 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:35946, server: localhost/127.0.0.1:2181
+2026-12-08T17:01:39,806 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x10067376c210003, negotiated timeout = 90000
+2026-12-08T17:01:40,629 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+[10:01:41 MST 1796749301.018] rc=0
+[10:01:50 MST 1796749310.043] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/conf-master stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-AdaptiveLifoCoDelCallQueue-capacity-run1/cluster/out/setup/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+[10:01:51 MST 1796749311.077] rc=0
+[10:01:53 MST 1796749313.084] java after stop:
+[10:01:53 MST 1796749313.112] ports after stop:
+[10:01:53 MST 1796749313.123] final java:
+=== cluster-run.sh setup  end 2026-12-08 10:01:53 MST epoch 1796749313.148

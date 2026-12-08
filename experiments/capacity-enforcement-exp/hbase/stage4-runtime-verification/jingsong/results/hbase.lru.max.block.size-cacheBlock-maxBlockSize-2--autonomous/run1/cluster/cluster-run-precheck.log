@@ -1,0 +1,37 @@
+=== cluster-run.sh precheck  start 2026-12-08 04:21:07 MST epoch 1796728867 (11:21:07 UTC) host node3
+lock: jingsong-hbase-s4 o26 hbase.lru.max.block.size-cacheBlock-maxBlockSize-2 Tue Dec  8 06:11:01 AM EST 2026
++ cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/hbase-2.6.7
+rc=0
+--- hbase-site.xml:
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.quorum</name><value>localhost</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hfile.block.cache.policy</name><value>AdaptiveLRU</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.4</value></property>
+</configuration>
+HBase 2.6.7
+272
+hbase-mapreduce-2.6.7-tests.jar
+hbase-server-2.6.7-tests.jar
+# Additional arguments passed to jshell invocation
+# export HBASE_JSHELL_ARGS="--startup DEFAULT --startup PRINTING --startup hbase_startup.jsh"
+# --- stage-4 o26 (B3a as amended A4)
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+export HBASE_MANAGES_ZK=true
+export HBASE_HEAPSIZE=1g
+export HBASE_LOG_DIR=${HBASE_LOG_DIR:-/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/logs}
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-2-run1/cluster/pids
+# A4: bin/hbase adds -XX:+UseConcMarkSweepGC when HBASE_OPTS is empty (bin/hbase:158-170), which conflicts
+# with the file's -XX:+UseG1GC for the RegionServer (JDK 8 refuses to start); set the collector here.
+export HBASE_OPTS="-XX:+UseG1GC"
+export HBASE_REGIONSERVER_OPTS="$HBASE_REGIONSERVER_OPTS -Xms2g -Xmx2g -XX:+UseG1GC"
+ports free
+/dev/mapper/emulab-node3--bs ext4  753G   24G  691G   4% /mydata
+=== cluster-run.sh precheck  end 2026-12-08 04:21:09 MST epoch 1796728869 (11:21:09 UTC)

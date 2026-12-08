@@ -7,6 +7,7 @@
 | Session / date | autonomous agent, 2026-12-07 |
 | Estimate | `positive`: the check stops prefetch-on-open once the BucketCache's allocated bytes (`BucketAllocator.usedSize`) reach `acceptableSize() = floor(totalSize × hbase.bucketcache.acceptfactor)`, where `totalSize` is derived from `hbase.bucketcache.size`. So bytes cached by prefetch stop at about that fraction of the configured size; overshoot is limited to the blocks still in the writer queues, and the allocator still holds the hard cap at `totalSize`. |
 | Ground | — |
+| Stage-4 amendments | A1–A6, 2026-12-08 (stage 4, order 40, node `pc99`): A1 under B2a, A2 under B2e, A3 under B2g, A4 under B3e, A5 under B3g; A6 (runbook defect after the freeze) under A2 |
 
 Name parts: constraint `hbase.bucketcache.size` (the primary, user-tuned source of the limit; `hbase.bucketcache.acceptfactor` is the second source, see A1); function `blockFitsIntoTheCache` (the method that encloses the given if, which is also where prefetch is stopped); operand `acceptableSize` (the limit side, written `acceptableSize()` at the check).
 
@@ -77,6 +78,23 @@ Name parts: constraint `hbase.bucketcache.size` (the primary, user-tuned source 
 - Build once: `cd /mydata/<you>/hbase-2.6.7-unit && mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0`.
 - New test file: `hbase-server/src/test/java/org/apache/hadoop/hbase/io/hfile/TestPrefetchCapacityBound.java`, in the copy only. It uses JUnit 5 annotations, as `TestPrefetchWithBucketCache` in the same package does.
 - Run: `mvn -pl hbase-server test -Dtest=TestPrefetchCapacityBound -Dhadoop.profile=3.0`. Default surefire JVM options are enough; the cache files are sparse and at most 256 MB.
+
+
+> **Amendment A1 (stage 4, 2026-12-08; B2a and B3a, environment and build — runbook only, B1/B2f/B3f unchanged).**
+> Node `pc99`; everything under `/mydata/jingsong-s4-hbase/hbase.bucketcache.size-blockFitsIntoTheCache-acceptableSize-run1/` (`$R`).
+> - **Unit:** source copy with `copy-source.sh pc99:$R/src` (not `rsync` of a shared tree). **No `mvn install`** (it would
+>   overwrite the node's shared `~/.m2` 2.6.7 artifacts): the probe is copied to
+>   `hbase-server/src/test/java/org/apache/hadoop/hbase/io/hfile/TestPrefetchCapacityBound.java` in the copy and run with
+>   `mvn -B -pl hbase-server test -Dtest=TestPrefetchCapacityBound -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`
+>   (online Maven 3.6.3, JDK 8 `1.8.0_514`, surefire defaults: `-Xmx2200m`, Parallel GC; heap is not a measured quantity here).
+>   Scripted as `harness/unit-run.sh precheck|run`; surefire counts are read from the report, not Maven's exit code.
+> - **Cluster:** no build. A copy of the node's built distribution (`/mydata/jingsong-s4-hbase/hbase-2.6.7`, HBase 2.6.7
+>   against Hadoop 3.4.3) at `$R/cluster/hbase`, conf at `$R/cluster/conf`, root/WAL/ZK/tmp under `$R/cluster/`, cache file
+>   `$R/cluster/bc/bucket.cache`. ZooKeeper, HMaster and HRegionServer started and stopped with `hbase-daemon.sh` (ssh to
+>   localhost fails on these nodes; `jps`/`start-hbase.sh` not used), teardown waits for each JVM pid. Non-default ports
+>   ZK 2191, master 16101/16111, RS 16121/16131. `hbase-env.sh`: `JAVA_HOME`, `HBASE_HEAPSIZE=2G`, `HBASE_MANAGES_ZK=true`
+>   (CMS, as `bin/hbase` sets on JDK 8). Sparse check: `truncate -s 1G` + `du -B1` printed 0 before the freeze.
+>   Scripted as `harness/cluster-run.sh precheck|load|arms`.
 
 **B2b. Knobs.** All are set in the test's `Configuration`.
 
@@ -229,6 +247,28 @@ public class TestPrefetchCapacityBound {
 
 5. Check that no surefire JVM is left (`jps`) and delete `hbase-server/target/test-data` when done.
 
+
+> **Amendment A2 (stage 4, 2026-12-08; B2b–B2e, unit runbook — B1 unchanged).** The probe that runs is
+> `harness/TestPrefetchCapacityBound.java` (the B2e class with these changes only):
+> 1. **Fixed method order** (`@Order`) with a **discarded warm-up arm first** (same code path, 300 KVs = 5 blocks, 64 MB);
+>    then U1, U2, U3, C-fit, C-inmem as in B2b.
+> 2. **Real resource:** the cache file's physical bytes (`stat -c '%b %B %s'`, i.e. `st_blocks × 512`) right after the cache
+>    is created (time 0) and after the drain wait, next to `usedSize`.
+> 3. **Validity fields:** `failedInserts` (blocks dropped at the writer queue), `allocFail`, the data/other block counts of the
+>    file walk, the first and last data block's `onDiskSizeWithHeader` (`b`) and cached serialized length.
+> 4. **Waits:** prefetch completion bounded at 600 s; the drain wait is "at least 3 s and `blockCount + evictedCount` unchanged
+>    for 2 s" (the filed fixed 3 s sleep, plus a stability condition).
+> 5. **No banded assertion in the probe:** each arm prints one `O40U RESULT` line; the bands of A3 are judged by
+>    `harness/analyze.py` (known-answer-tested before the freeze). The WARN "Interrupting prefetch" is counted per arm from
+>    the surefire output by the arm's file path (`…/<arm>/hfile`).
+
+> **Amendment A6 (stage 4, 2026-12-08 11:51 EST, after the freeze; runbook defect in the A2 probe — B1, A3 and A5
+> unchanged, unit tier restarted).** Unit run 1, attempt 1 (09:49:46–09:50:19 MST) ended with 6 errors and no `O40U RESULT`
+> line: the probe's file walk (A2 point 3) called `BlockCacheUtil.getBlockForCaching` on the block `readBlock` returned,
+> which is already the cached form with `bytesPerChecksum = 0`, so `ChecksumUtil.numChunks` divided by zero
+> (`ArithmeticException`, after each arm's prefetch, before its reading was printed). Fix: take the serialized length from
+> that block itself (`getSerializedLength()`). No reading was printed or looked at; the unit tier restarts from its beginning.
+
 **B2f. Predictions** (stated before any run).
 
 | Run | inserted items | HWM (B) | final `usedSize` | `fullyCached` | WARN |
@@ -253,6 +293,48 @@ public class TestPrefetchCapacityBound {
 | C-fit does not cache all 2,032 blocks | The workload or `I` assumption is broken (e.g., blocks > 73,728 B and `allocationFailed`); the capped results cannot be interpreted. |
 | C-inmem stops early with WARN | The IN_MEMORY bypass does not exist as traced (A3). |
 
+
+> **Amendment A3 (stage 4, 2026-12-08; B2f/B2g — unit bands, verdict words; written from source before any reading).**
+> **Every copy of the measured bytes, counted.** The cache file is written only by `RAMQueueEntry.writeToCache`
+> (`BucketCache.java:2148-2190`): one contiguous write of the block buffer (header + data, no checksum: 33 + 66,368 B)
+> plus 13 B of metadata at the end of its slot, so 66,414 B per slot → **17 pages = 69,632 B physical** per slot (slots are
+> 18 pages, bucket bases 72 pages, all page-aligned). No persistence file and no 8-B cache-time prefix (no
+> `persistent.path`). `ramCache` entries are heap, not in the file. Freed slots keep their pages (no hole punching), so the
+> physical size counts **distinct slots ever written**. One ext4 extent per written slot (a 1-page hole after each):
+> **allowance + 64 KiB** for extent-tree blocks (one 4 KiB leaf per 340 extents). Last data block: 16 KVs → 16,638 B → 5 pages.
+>
+> **Corrections from source (not from any reading).** (i) With one writer and queue length 1, `doDrain` calls
+> `freeSpace` after **every** drain in which `usedSize > acceptableSize()` (`BucketCache.java:1550-1553`), so in **C-inmem**
+> `usedSize` never exceeds `floor(A/I) + 1 = 863` items: its HWM is ≈ A + 1 item, **not ≈ T** as the B2f row says, and the
+> final usage is "between ≈ 0.8 T and A" as filed. The C-inmem control therefore separates the check from `freeSpace` by
+> **how many blocks prefetch inserts and evicts** (2,032 inserted, ≥ 1,124 evicted, no WARN), not by a higher HWM; its HWM is
+> recorded only. (ii) In the capped arms, `freeSpace` runs once after the stop exactly when `inserted ≥ floor(A/I) + 1`
+> (863 / 455 / 430); final `usedSize`, `evictedBlocks` and `freeSpaceRuns` are recorded only. (iii) Lag: the prefetch
+> thread checks after a successful `offer`, i.e. after the writer took the previous block, so at the check `usedSize` covers
+> between `k − 1` and `k + 1` of the `k + 1` blocks cached → inserted ∈ [n_stop, n_stop + 2] as filed. (iv) A plausible
+> outcome the table lacks: if a `freeSpace` lowers `usedSize` before the prefetch thread's next check sees it, prefetch
+> continues past the first crossing (WARN later, inserted > n_stop + 2): that is the "Inserted > n_stop + 2, WARN present" row.
+>
+> **Frozen unit bands** (`I = 73,728`, `P = 69,632`; `n_stop` = 862 / 454 / 429 for U1 / U2 / U3; T, A as B2c):
+>
+> | Check | U1, U2, U3 (each) | C-fit | C-inmem |
+> |---|---|---|---|
+> | validity | `T`, `A` equal B2c; data blocks = 2,032; 65,536 < cached serialized length ≤ 73,728; `failedInserts = 0`, `allocFail = 0`, no timeout; time-0 physical ≤ 4,096 B | same | same |
+> | inserted (`blockCount + evictedCount`) | [n_stop, n_stop + 2] | = 2,032 | = 2,032 |
+> | HWM `usedSize` (0.2-ms sampler) | [(n_stop − 1)·I, (n_stop + 2)·I] and < T (one item of sampler allowance below) | recorded | recorded (≈ 863·I expected) |
+> | WARN "Interrupting prefetch" for the arm's file | = 1 | = 0 | = 0 |
+> | `fullyCached` | = 0 | = 1 | recorded |
+> | physical bytes after the drain | [(n_stop − 1)·P, (n_stop + 2)·P + 64 KiB] | [2,031·P + P_last, + 64 KiB], P_last = 4 KiB pages of the last block's serialized length (20,480 expected) | recorded |
+> | `evictedBlocks` | recorded | = 0 | ≥ 1,124 |
+>
+> The relations of B2f follow from these bands (U2 and U3 stop at 454–456 and 429–431 items against U1's 862–864); no
+> separate ratio band. **Unit verdict words:** **Confirmed — caps** if every validity, U1–U3 and control band is met.
+> **Refuted — does not cap** if a capped arm has no WARN and inserted ≥ 2,030 (prefetch ran through the file), or U2 or U3
+> inserted falls in U1's band [862, 864] (the knob does not move the stop point). **Partial — caps** if every capped arm has
+> the WARN and stops short of the file and U2, U3 < U1, but a capped band is missed (e.g. the overshoot row). **Not
+> confirmed** if a validity or control band is missed (C-fit not fully cached or with a WARN: the workload or `I` assumption is
+> broken; C-inmem stopping with a WARN: the bypass is not as traced), or otherwise.
+
 **B2h. Controls.**
 - **C-fit** shows that the same prefetch moves usage all the way to the file size when the limit does not bind.
 - **C-inmem** shows that the stop comes from this check and not from the allocator or `freeSpace`: with the check bypassed, usage goes past `A` and evictions occur.
@@ -262,7 +344,7 @@ public class TestPrefetchCapacityBound {
 
 ### B3. Cluster tier
 
-**B3a. Environment and build.**
+**B3a. Environment and build.** *(Amended A1, 2026-12-08: see the A1 note under B2a.)*
 - **Host:** one Linux host with ≥ 8 GB RAM and ≥ 12 GB free on a local disk.
 - **Work directory:** `W=/mydata/<you>/s4-bucketcache`, on local disk, never shared storage.
 - **Build:** a distribution from a copy of the tree in `$W/src`:
@@ -353,6 +435,30 @@ Arithmetic (`I = 73,728`, `bucketCapacity = 294,912`):
 5. Optional O1: set `ioengine=offheap` and `HBASE_OFFHEAPSIZE=1200m`. Start the RS and read the direct `MemoryUsed` and `VmRSS` 5 s after the "Started bucket cache" log line (before prefetch has run) and again at the end. Do this once with acceptfactor 0.95 and once with 0.50.
 6. Stop everything: `bin/hbase-daemon.sh stop regionserver; bin/hbase-daemon.sh stop master; bin/hbase-daemon.sh stop zookeeper`. `jps` must show no HMaster, HRegionServer or HQuorumPeer.
 
+
+> **Amendment A4 (stage 4, 2026-12-08; B3b–B3e, cluster runbook — B1 unchanged).**
+> 1. **Conf additions** (all arms): `hbase.regionserver.region.split.policy=DisabledRegionSplitPolicy` (the 1.6 GB table
+>    would otherwise split at 256 MiB under `SteppingSplitPolicy`, and B3c needs one HFile), `hbase.wal.provider=filesystem`,
+>    `hbase.wal.dir` under `$R/cluster/data`, the ports of A1. Logging as shipped (INFO): no DEBUG, so the prefetch thread's
+>    timing is the shipped one.
+> 2. **Restart per arm:** ZooKeeper, master and RegionServer are all stopped and started for every arm (a fresh, empty cache
+>    file; the master restart does not touch the RS cache). Arm order: R1, R2, R3, C1, C2. **C2's `IN_MEMORY => 'true'` is set
+>    at the end of C1 (after C1's readings), before the stop**, so C2's first open already has it. **O1 is not run** (optional;
+>    not part of B1's claim; the offheap footprint was measured by order 35).
+> 3. **Load (B3c):** PE as filed (`--rows=1500000 --valueSize=1000 sequentialWrite 1`, PE defaults: 64 KiB blocks, no
+>    compression/encoding, ROW bloom), flush, `major_compact`, wait for `NONE` **and** one file in `info0/` (the discharger
+>    removes the old files after ~2 min; up to 10 min), then **`D` = the number of `blockType=DATA` lines of
+>    `hbase hfile -h -f <file>`** (exact; the inline bloom/leaf-index blocks go to L1, not to the BucketCache), then
+>    `alter … PREFETCH_BLOCKS_ON_OPEN => 'true'`, stop. The alter's own prefetch (load phase) is not a reading.
+> 4. **No client traffic in the arms:** readiness is "master initialized and RS JMX `regionCount` ≥ 3"
+>    (meta, namespace, TestTable); no shell scan of TestTable (it would cache blocks outside prefetch, A4 of section A).
+> 5. **Sampler** `harness/sample.py loop 1` from RS start: `stat` of the cache file (physical, apparent) and RS JMX
+>    `l2CacheSize/FreeSize/Count/EvictionCount`, `blockCacheFailedInsertionCount`. JMX values are refreshed by the metrics
+>    system about every 10 s (lesson of orders 10–12), so the HWM of `l2CacheSize` is coarse.
+> 6. **Stop condition** (polled every 5 s): 60 s after the first "Interrupting prefetch" WARN, or `l2CacheCount +
+>    l2CacheEvictionCount` unchanged for 60 s with ≥ 100 blocks, at most 20 min; then one more JMX refresh (11 s), the
+>    final `stat`, the final JMX reading, the WARN lines and the `Cache totalSize=` line; stop.
+
 **B3f. Predictions** (stated before any run). `B0` is the baseline `l2CacheCount` from `hbase:meta` and other system blocks before prefetch starts, expected < 20 items. `L` is the extra lag items from 3 writers, at most 384 and expected < 10.
 
 | Run | `l2CacheCount` and HWM `l2CacheSize` | WARN | `l2CacheEvictionCount` | `du` |
@@ -379,6 +485,48 @@ Arithmetic (`I = 73,728`, `bucketCapacity = 294,912`):
 | C2 stops with WARN | The bypass is not as traced. |
 | O1 direct memory or RSS differs between 0.95 and 0.50 | Unexpected: offheap footprint is not fixed at `size`; record it. |
 | O1 direct memory equal to `size` for both | Expected: for the offheap engine the memory footprint is set by `hbase.bucketcache.size` alone; `acceptfactor` only governs occupancy inside it. |
+
+
+> **Amendment A5 (stage 4, 2026-12-08; B3f/B3g — cluster bands, verdict words; written from source before any reading).**
+> **Lag `L`, from source.** Three writers, each with a 64-entry queue; a writer takes one entry plus everything queued
+> (`getRAMQueueEntries`, ≤ 64) and allocates them one by one in `doDrain`. At the prefetch thread's failing check, the blocks
+> it has cached but the allocator has not yet counted are at most 64 queued + 64 in the batch per writer: **L ≤ 384**. The
+> filed "expected < 10" has no source basis (with fsync per batch and page-cache reads the queues can be full) and is
+> dropped; the band uses 384. Because every TestTable block is ≤ 73,728 B and `A` is a whole number of items in R1–R3
+> (`A/I` = 6,916 / 13,832 / 7,280), `n_stop = k = A/I`. `B0` (hbase:meta, hbase:namespace blocks in L2) ≤ 20 items, as filed.
+> **Every copy, counted:** one slot per inserted block, 17 pages (69,632 B) for a full TestTable block (cached serialized
+> length 65,536–73,728 B), fewer for B0 blocks; freed slots keep their pages; one extent per slot → **+ 1 MiB** allowance
+> (≤ 24k extents ≈ 70 tree leaves, plus B0 slots). Index and bloom blocks go to L1 (heap), not to the file.
+> **A plausible outcome the table lacks (source):** the prefetch thread reads `usedSize` only after a successful `offer`;
+> when its queue is full, the `offer` returns only after that queue's writer finished `doDrain`, whose last step is
+> `freeSpace` when `usedSize > acceptableSize()` (`BucketCache.java:1550-1553`). The check can therefore miss the crossing
+> (it sees `usedSize` already lowered by `freeSpace`) and prefetch continues; it then stops at a later crossing (WARN, but
+> inserted > k + L + B0) or never (no WARN, inserted ≈ D). Rows added below.
+> **HWM of `l2CacheSize`:** recorded only (10-s JMX refresh; the peak after the stop lasts until one `freeSpace` run).
+> Final `l2CacheSize`, eviction counts, `failedInsertions`, the WARN's block offset and the `du`/`l2CacheSize` ratio: recorded only.
+>
+> **Frozen cluster bands** (`P = 69,632`; `D` from A4.3; inserted = final `l2CacheCount + l2CacheEvictionCount`;
+> physical = final `stat %b × %B` of the cache file):
+>
+> | Check | R1 (k = 6,916), R2 (13,832), R3 (7,280), each | C1 (2048 MB) | C2 (512 MB, IN_MEMORY) |
+> |---|---|---|---|
+> | validity | one HFile; 14,300 < D < 27,600 (so every capped `k + L + B0` < D < C1's `A/I`); `Cache totalSize=` = T of B3c; apparent size = K·2^20; a final JMX reading exists | same | same |
+> | WARN "Interrupting prefetch" (TestTable file) | = 1 | = 0 | = 0 |
+> | inserted | [k, k + 384 + 20] | [D, D + 20] | ≥ D |
+> | evicted (`l2CacheEvictionCount`) | recorded | = 0 | ≥ D − 7,280 |
+> | physical bytes | [(k − 20)·P, (k + 404)·P + 1 MiB] | [(D − 1)·P, (D + 20)·P + 1 MiB] | recorded |
+>
+> The B3f relations (R2 ≈ 2 × R1, R3 ≈ 0.53 × R2) follow from the per-arm bands. **Cluster verdict words:** **Confirmed —
+> caps** if every validity, R1–R3 and control band is met. **Refuted — does not cap** if an R arm has no WARN and inserted
+> ≥ D (the check never stopped prefetch; only `freeSpace` held usage), or R3's inserted falls in R2's band or R2's in R1's
+> (the knob does not move the stop). **Partial — caps** if every R arm has the WARN, stops short of D, and R1 < R2, R3 < R2,
+> but a band is missed (e.g. the late-stop row: inserted > k + 404 after more than one `freeSpace` round). **Not
+> confirmed** if a validity or control band is missed, or otherwise.
+>
+> | Added row (B3g) | Meaning |
+> |---|---|
+> | R arm: WARN = 1 but inserted > k + 404 (several `freeSpace` rounds before the stop) | The check stops prefetch only at a later crossing (the race above): **Partial — caps**. Usage (`usedSize`) is still held near A by `freeSpace`, but by `freeSpace`, not by this check. |
+> | R arm: no WARN, inserted ≈ D, evictions | **Refuted** (filed row "count reaches ≈ D … no WARN"), whether or not `l2CacheSize` stayed ≤ T. |
 
 **B3h. Controls.**
 - **C1** shows that the workload can fill the cache to the file size when no limit binds.
@@ -433,4 +581,20 @@ Arithmetic (`I = 73,728`, `bucketCapacity = 294,912`):
 
 ## D. Stage-4 feedback
 
-`none yet`
+**2026-12-08 — stage 4, run 1 (order 40, node `pc99`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.bucketcache.size-blockFitsIntoTheCache-acceptableSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.bucketcache.size-blockFitsIntoTheCache-acceptableSize--autonomous.md).
+- **Unit: Confirmed — caps** (B2g row 1; A3 48/48 checks): prefetch inserted 863 / 455 / 430 blocks for n_stop 862 / 454 / 429
+  (U1 / U2 / U3), one WARN each, not fully cached, cache-file physical 60.1 / 31.7 / 29.9 MB; C-fit cached all 2,032 blocks
+  (fully cached, no WARN); C-inmem inserted all 2,032 and evicted 1,224 with no WARN.
+- **Cluster: Confirmed — caps** (B3g row 1; A5 33/33 checks): WARN once and 6,919 / 13,946 / 7,284 blocks inserted for k = 6,916
+  / 13,832 / 7,280 (R1 / R2 / R3), 481.6 / 970.6 / 507.0 MB on disk; C1 cached the whole file (23,814 = D + 4, no eviction);
+  C2 (IN_MEMORY) inserted 23,813 and evicted 17,361 with no WARN.
+- **Outcome class: true positive** (estimate positive, effect caps).
+- **Amendments:** A1–A5 before the freeze (sha256 `8cf8cb10…a2b0`), A6 after it (runbook defect in the stage-4 probe, unit
+  tier restarted; no reading involved).
+- **For stage 3 (not applied to the claim):** B2f's C-inmem HWM "≈ T" is wrong by source — `doDrain` calls `freeSpace` at the
+  same `acceptableSize()`, so with the check bypassed usage still peaks at ≈ A (measured 863 items, the same as U1); the bypass
+  control differs in blocks inserted and evicted, not in peak usage. B3f's lag "expected < 10" has no source basis: R2 stopped
+  110 items past k (writer queues 3 × 64). The traced race (A5: the check can read `usedSize` after a writer's `freeSpace`
+  lowered it) was not observed. B2a/B3a's `mvn install` would overwrite a shared `~/.m2`.
+

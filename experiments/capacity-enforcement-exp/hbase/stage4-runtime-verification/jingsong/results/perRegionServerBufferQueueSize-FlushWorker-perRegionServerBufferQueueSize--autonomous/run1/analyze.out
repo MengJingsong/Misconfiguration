@@ -1,0 +1,49 @@
+UNIT U1
+  [PASS] cap0: java.lang.IllegalArgumentException
+  [PASS] cap100 counts: A=100 B=0 rej=19900 qA=100 qB=-1 buffered=100 (exp 100/0/19900)
+  [PASS] cap100 heapDelta band: -404120 in [-7547376, 9264176] (model 858400, diff -1262520)
+  [PASS] cap100 not 'Refuted if': -404120 <= 86269200
+  [PASS] cap10000 counts: A=10000 B=0 rej=10000 qA=10000 qB=-1 buffered=10000 (exp 10000/0/10000)
+  [PASS] cap10000 heapDelta band: 85168384 in [75734592, 95945408] (model 85840000, diff -671616)
+  [PASS] cap10000 not 'Refuted if': 85168384 <= 128760000
+  [PASS] cap1 counts: A=1 B=0 rej=19999 qA=1 qB=-1 buffered=1 (exp 1/0/19999)
+  [PASS] cap1 heapDelta band: -531544 in [-8380196, 8397364] (model 8584, diff -540128)
+  [PASS] cap1 not 'Refuted if': -531544 <= 85844292
+  [PASS] cap100two counts: A=100 B=100 rej=19800 qA=100 qB=100 buffered=200 (exp 100/100/19800)
+  [PASS] cap100two heapDelta band: 1371216 in [-6706144, 10139744] (model 1716800, diff -345584)
+  [PASS] cap100two not 'Refuted if': 1371216 <= 86698400
+  [PASS] control counts: A=20000 B=0 rej=0 qA=20000 qB=-1 buffered=20000 (exp 20000/0/0)
+  [PASS] control heapDelta band: 171772816 in [159857792, 183502208] (model 171680000, diff +92816)
+  [PASS] cap10000 < control - 8 MiB: 85168384 < 163384208
+UNIT U2
+  [PASS] U2 C=1000: accepted=2000 buffered=2000 queue=1000 k=1000
+  [PASS] U2 C=1000 after: rows=2000 failed=0
+  [PASS] U2 C=5000: accepted=10000 buffered=10000 queue=5000 k=5000
+  [PASS] U2 C=5000 after: rows=10000 failed=0
+CLUSTER
+  [PASS] A-1000 counts: accepted=1000 rejected=99000 queue=1000 buffered=1000 k=0
+  [PASS] A-1000 census: dPutStatus=1000 dPut=1000
+  [PASS] A-1000 dEnd band: 10649256 in [2030752, 19233248] (model 10632000, diff +17256); d0=10675512 (no band)
+  [PASS] A-10000 counts: accepted=10000 rejected=90000 queue=10000 buffered=10000 k=0
+  [PASS] A-10000 census: dPutStatus=10000 dPut=10000
+  [PASS] A-10000 dEnd band: 106481256 in [95804992, 116835008] (model 106320000, diff +161256); d0=106512312 (no band)
+  [PASS] A-50000 counts: accepted=50000 rejected=50000 queue=50000 buffered=50000 k=0
+  [PASS] A-50000 census: dPutStatus=50000 dPut=50000
+  [PASS] A-50000 dEnd band: 532401456 in [512579392, 550620608] (model 531600000, diff +801456); d0=532432312 (no band)
+  [PASS] A-1000000 counts: accepted=100000 rejected=0 queue=100000 buffered=100000 k=0
+  [PASS] A-1000000 census: dPutStatus=100000 dPut=100000
+  [PASS] A-1000000 dEnd band: 1064802696 in [1033547392, 1092852608] (model 1063200000, diff +1602696); d0=1064828744 (no band)
+  [PASS] B-1000 counts: accepted=1225 buffered=1225 queue=1000 k=225 wave1=1000
+  [PASS] B-1000 census: dPutStatus=1225 dPut=1225
+  [PASS] B-1000 d0 band: 13117584 in [-12141624, 32415016] (acc*b_c 13024200, diff +93384)
+  [PASS] B-1000 after: buffered=0 failed=0 rows=1226 (exp 1226)
+  [PASS] B-10000 counts: accepted=10361 buffered=10361 queue=10000 k=361 wave1=10000
+  [PASS] B-10000 census: dPutStatus=10361 dPut=10361
+  [PASS] B-10000 d0 band: 110433384 in [84992328, 131128744] (acc*b_c 110158152, diff +275232)
+  [PASS] B-10000 after: buffered=0 failed=0 rows=10362 (exp 10362)
+  [PASS] B-1000000 counts: accepted=100000 buffered=100000 queue=99988 k=12
+  [PASS] B-1000000 census: dPutStatus=100000 dPut=100000
+  [PASS] B-1000000 d0 band: 1064827760 in [1038034176, 1080116608] (acc*b_c 1063200000, diff +1627760)
+  [PASS] A dEnd(10000) < control - 8 MiB: 106481256 < 1056414088
+  [PASS] A dEnd(50000) < control - 8 MiB: 532401456 < 1056414088
+ALL FROZEN CHECKS PASS

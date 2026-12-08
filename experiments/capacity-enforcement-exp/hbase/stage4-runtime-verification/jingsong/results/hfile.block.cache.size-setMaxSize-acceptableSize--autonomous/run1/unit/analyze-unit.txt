@@ -1,0 +1,28 @@
+CHECK U-V0 PASS surefire counts Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+CHECK U-V1 PASS DONE lines ['caseA', 'caseB']
+CHECK U-V2 PASS rows ['K0', 'K1', 'K2', 'K3', 'K4', 'K5', 'K6', 'W1'] post ['K4', 'W1'] tb 10
+CHECK U-V3-K0 PASS fill: F=63114016 n=959 b=65760 bRem=0 evRuns=0 evicted=0 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K1 PASS fill: F=63114016 n=959 b=65760 bRem=0 evRuns=0 evicted=0 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K2 PASS fill: F=63114016 n=959 b=65760 bRem=0 evRuns=0 evicted=0 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K3 PASS fill: F=63114016 n=959 b=65760 bRem=0 evRuns=0 evicted=0 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K4 PASS fill: F=63114016 n=959 b=65760 bRem=0 evRuns=0 evicted=0 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K5 PASS fill: F=63114016 n=959 b=65760 bRem=0 evRuns=0 evicted=0 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K6 PASS fill: F=63114016 n=959 b=65760 bRem=0 evRuns=0 evicted=0 fail=0 (F in [63082332, 63148092))
+CHECK U-B1-K0 PASS Mp=67108864 accP=66437776 (expect 66437776) F=63114016 fire=False evRuns=0 evicted=0 sizeAfter=63114016 maxAfter=67108864
+CHECK U-B1-K1 PASS Mp=63883052 accP=63244224 (expect 63244224) F=63114016 fire=False evRuns=0 evicted=0 sizeAfter=63114016 maxAfter=63883052
+CHECK U-B1-K6 PASS Mp=134217728 accP=132875552 (expect 132875552) F=63114016 fire=False evRuns=0 evicted=0 sizeAfter=63114016 maxAfter=134217728
+CHECK U-B2-K2 PASS Mp=63620011 accP=62983812 minP=60439012 F=63114016 evRuns=1 sizeAfter=60417856 band [60373252, 60554948] count=918 evicted=41
+CHECK U-R2-K2 REC exact source relation: evicted=41 (ceil((F-minP)/b)=41), sizeAfter=60417856 (F-evicted*b=60417856) <= minP=60439012
+CHECK U-B2-K3 PASS Mp=33554432 accP=33218888 minP=31876710 F=63114016 evRuns=1 sizeAfter=31812256 band [31810950, 31992646] count=483 evicted=476
+CHECK U-R2-K3 REC exact source relation: evicted=476 (ceil((F-minP)/b)=476), sizeAfter=31812256 (F-evicted*b=31812256) <= minP=31876710
+CHECK U-B2-K4 PASS Mp=16777216 accP=16609444 minP=15938355 F=63114016 evRuns=1 sizeAfter=15898336 band [15872595, 16054291] count=241 evicted=718
+CHECK U-R2-K4 REC exact source relation: evicted=718 (ceil((F-minP)/b)=718), sizeAfter=15898336 (F-evicted*b=15898336) <= minP=15938355
+CHECK U-B2-K5 PASS Mp=3355443 accP=3321888 minP=3187670 F=63114016 evRuns=1 sizeAfter=3140896 band [3121910, 3303606] count=47 evicted=912
+CHECK U-R2-K5 REC exact source relation: evicted=912 (ceil((F-minP)/b)=912), sizeAfter=3140896 (F-evicted*b=3140896) <= minP=3187670
+CHECK U-B4 PASS K4 heapBefore=71986496 heapAfter=24822528 drop=47163968 freed(F-sizeAfter)=47215680 ratio=0.9989 band [0.85, 1.15]
+CHECK U-W REC warm-up W1 (discarded): drop=48387456 freed=47215680 ratio=1.0248
+CHECK U-B5 PASS K4 post-load: maxSize=16555936 <= accP+b=16675204; maxAfterEvict=15898336 <= minP+ov+b=16054291; failIns=0; evRuns=186 evictInserts=186 finalSize=16029856 hard=19931334
+CHECK U-B6T PASS treatment delays ms [(5.2, 515), (5.1, 2563), (5.1, 4558), (5.1, 6519), (5.1, 8519)] (all < 1000, fire=true)
+CHECK U-B6C PASS control delays ms [(9481.1, 519), (7481.3, 2519), (5472.1, 4529), (3452.3, 6553), (1448.2, 8556)] (fire=false, all <= 10500, >=3 of 5 > 1000: 5)
+CHECK U-NPE REC SHUTDOWN_NPE lines: 8 (evictionThread=false caches)
+ROW B2g "K2-K5 one eviction run, sizeAfter in band" + "K0, K1, K6 no eviction" + "Test B treatment <= 1 s; control spread" -> VERDICT unit: Confirmed — caps

@@ -1,0 +1,34 @@
+=== cluster-run.sh precheck  start 2026-12-08 07:44:23 MST epoch 1796741063 (14:44:23 UTC) host node4
+lock: jingsong-hbase-s4 o33 hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize Tue Dec  8 09:36:17 AM EST 2026
++ cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase
+rc=0
+--- hbase-site.xml:
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/tmp</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.zookeeper.quorum</name><value>localhost</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/zk</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hfile.block.cache.policy</name><value>TinyLFU</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.4</value></property>
+  <property><name>hbase.rs.prefetchblocksonopen</name><value>false</value></property>
+  <property><name>hbase.rs.cacheblocksonwrite</name><value>false</value></property>
+</configuration>
+HBase 2.6.7
+272
+# --- stage-4 o33 (B3a as amended A5): explicit heaps (shipped default here is 30 GiB per JVM).
+# HBASE_REGIONSERVER_OPTS (-Xms2g -Xmx2g + GC log) is exported by cluster-run.sh; it follows the heap settings.
+export HBASE_HEAPSIZE=1g
+export HBASE_MANAGES_ZK=true
+ports free
+/dev/mapper/emulab-node4--bs  753G   28G  687G   4% /mydata
+=== cluster-run.sh precheck  end 2026-12-08 07:44:24 MST epoch 1796741064 (14:44:24 UTC)

@@ -1,0 +1,88 @@
+ENV java=1.8.0_514 vm=OpenJDK 64-Bit Server VM maxHeap=2863661056 compressedOops=true gc=PS Scavenge,PS MarkSweep, args=[-enableassertions, -Dhbase.build.id=2026-12-08T07:43:19Z, -Xmx3g, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced, -Dio.netty.eventLoopThreads=3]
+WARMUP start
+RESULT rep=warmup scen=DRAIN Q=1000 T=MAX P=64 K=640 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=640 peakQueue=383 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=640 finalCalls=640 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18647 h0=13340448 h1=34206408 dHeapMiB=19.899 elapsedMs=2895
+RESULT rep=warmup scen=PRE Q=1000 T=- P=- K=1 S=0 rejectQ=0 rejectT=0 other=0 finalCalls=1 dequeCap=1024 writerThreads=1 h0=15428936 h1=15506624 dHeapMiB=0.074
+RESULT rep=warmup scen=STALL Q=1000 T=MAX P=64 K=640 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=640 peakQueue=224 maxQueueInRejectMsg=-1 queueAtMeasure=22 peakCalls=2 finalCalls=253 dequeCap=1024 blocked=57 alive=57 stallDetectMs=84 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=2 h0=15403560 h1=25456184 dHeapMiB=9.587 elapsedMs=5779
+WARMUP end
+ORDER rep=1 DRAIN:1000:1 DRAIN:100000:64 CTRL:1000:64 DRAIN:100000:1 STALL:16:64 PRE:1000:0 DRAIN:16:1 DRAIN:1000:64 STALL:100000:64 DRAIN:16:64 KSCALE:1000:64 STALL:1000:64 PRE:10000000:0 
+RUN start rep=r1 scen=DRAIN Q=1000 P=1 K=6400
+RESULT rep=r1 scen=DRAIN Q=1000 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=24833 h0=19783688 h1=132468528 dHeapMiB=107.465 elapsedMs=2455
+RUN start rep=r1 scen=DRAIN Q=100000 P=64 K=6400
+RESULT rep=r1 scen=DRAIN Q=100000 T=MAX P=64 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1006 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=131072 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18240 h0=23124616 h1=136679168 dHeapMiB=108.294 elapsedMs=2023
+RUN start rep=r1 scen=CTRL Q=1000 P=64 K=6400
+RESULT rep=r1 scen=CTRL Q=1000 T=64 P=64 K=6400 S=16384 rejectQ=0 rejectT=6336 other=0 ok=0 A=64 peakQueue=61 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=64 finalCalls=64 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18900 h0=34005416 h1=31898104 dHeapMiB=-2.010 elapsedMs=1682
+RUN start rep=r1 scen=DRAIN Q=100000 P=1 K=6400
+RESULT rep=r1 scen=DRAIN Q=100000 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=2 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=131072 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=22269 h0=30669960 h1=144501464 dHeapMiB=108.558 elapsedMs=2188
+RUN start rep=r1 scen=STALL Q=16 P=64 K=6400
+RESULT rep=r1 scen=STALL Q=16 T=MAX P=64 K=6400 S=16384 rejectQ=5517 rejectT=0 other=0 ok=0 A=883 peakQueue=16 maxQueueInRejectMsg=16 queueAtMeasure=14 peakCalls=251 finalCalls=253 dequeCap=32 blocked=36 alive=36 stallDetectMs=470 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=52 h0=34589392 h1=43960320 dHeapMiB=8.937 elapsedMs=6104
+RUN start rep=r1 scen=PRE Q=1000 P=0 K=1
+RESULT rep=r1 scen=PRE Q=1000 T=- P=- K=1 S=0 rejectQ=0 rejectT=0 other=0 finalCalls=1 dequeCap=1024 writerThreads=1 h0=38719744 h1=38822784 dHeapMiB=0.098
+RUN start rep=r1 scen=DRAIN Q=16 P=1 K=6400
+RESULT rep=r1 scen=DRAIN Q=16 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=4 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=32 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=23454 h0=38718872 h1=152154760 dHeapMiB=108.181 elapsedMs=2149
+RUN start rep=r1 scen=DRAIN Q=1000 P=64 K=6400
+RESULT rep=r1 scen=DRAIN Q=1000 T=MAX P=64 K=6400 S=16384 rejectQ=562 rejectT=0 other=0 ok=0 A=5838 peakQueue=970 maxQueueInRejectMsg=1000 queueAtMeasure=0 peakCalls=5838 finalCalls=5838 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=19019 h0=42829272 h1=146714008 dHeapMiB=99.072 elapsedMs=1936
+RUN start rep=r1 scen=STALL Q=100000 P=64 K=6400
+RESULT rep=r1 scen=STALL Q=100000 T=MAX P=64 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=2181 maxQueueInRejectMsg=-1 queueAtMeasure=2812 peakCalls=22 finalCalls=253 dequeCap=131072 blocked=57 alive=57 stallDetectMs=82 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=14 h0=46973144 h1=104874880 dHeapMiB=55.219 elapsedMs=5765
+RUN start rep=r1 scen=DRAIN Q=16 P=64 K=6400
+RESULT rep=r1 scen=DRAIN Q=16 T=MAX P=64 K=6400 S=16384 rejectQ=6078 rejectT=0 other=0 ok=0 A=322 peakQueue=16 maxQueueInRejectMsg=16 queueAtMeasure=0 peakCalls=322 finalCalls=322 dequeCap=32 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18945 h0=51131192 h1=60946304 dHeapMiB=9.360 elapsedMs=1762
+RUN start rep=r1 scen=KSCALE Q=1000 P=64 K=3200
+RESULT rep=r1 scen=KSCALE Q=1000 T=MAX P=64 K=3200 S=16384 rejectQ=179 rejectT=0 other=0 ok=0 A=3021 peakQueue=1000 maxQueueInRejectMsg=1000 queueAtMeasure=0 peakCalls=3021 finalCalls=3021 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18899 h0=55319432 h1=111202784 dHeapMiB=53.295 elapsedMs=1818
+RUN start rep=r1 scen=STALL Q=1000 P=64 K=6400
+RESULT rep=r1 scen=STALL Q=1000 T=MAX P=64 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=264 maxQueueInRejectMsg=-1 queueAtMeasure=48 peakCalls=0 finalCalls=253 dequeCap=1024 blocked=64 alive=64 stallDetectMs=82 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=7 h0=62855768 h1=70053008 dHeapMiB=6.864 elapsedMs=5741
+RUN start rep=r1 scen=PRE Q=10000000 P=0 K=1
+RESULT rep=r1 scen=PRE Q=10000000 T=- P=- K=1 S=0 rejectQ=0 rejectT=0 other=0 finalCalls=1 dequeCap=16777216 writerThreads=1 h0=63654240 h1=130869752 dHeapMiB=64.102
+ORDER rep=2 PRE:1000:0 DRAIN:100000:64 STALL:100000:64 PRE:10000000:0 DRAIN:16:1 CTRL:1000:64 DRAIN:1000:64 DRAIN:1000:1 STALL:1000:64 DRAIN:100000:1 KSCALE:1000:64 STALL:16:64 DRAIN:16:64 
+RUN start rep=r2 scen=PRE Q=1000 P=0 K=1
+RESULT rep=r2 scen=PRE Q=1000 T=- P=- K=1 S=0 rejectQ=0 rejectT=0 other=0 finalCalls=1 dequeCap=1024 writerThreads=1 h0=63489928 h1=63594016 dHeapMiB=0.099
+RUN start rep=r2 scen=DRAIN Q=100000 P=64 K=6400
+RESULT rep=r2 scen=DRAIN Q=100000 T=MAX P=64 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1444 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=131072 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=19203 h0=66001152 h1=177567600 dHeapMiB=106.398 elapsedMs=2004
+RUN start rep=r2 scen=STALL Q=100000 P=64 K=6400
+RESULT rep=r2 scen=STALL Q=100000 T=MAX P=64 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=709 maxQueueInRejectMsg=-1 queueAtMeasure=941 peakCalls=1 finalCalls=253 dequeCap=131072 blocked=64 alive=64 stallDetectMs=82 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=9 h0=67688664 h1=93997504 dHeapMiB=25.090 elapsedMs=5788
+RUN start rep=r2 scen=PRE Q=10000000 P=0 K=1
+RESULT rep=r2 scen=PRE Q=10000000 T=- P=- K=1 S=0 rejectQ=0 rejectT=0 other=0 finalCalls=1 dequeCap=16777216 writerThreads=1 h0=71957240 h1=142150400 dHeapMiB=66.941
+RUN start rep=r2 scen=DRAIN Q=16 P=1 K=6400
+RESULT rep=r2 scen=DRAIN Q=16 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=32 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=22545 h0=71958016 h1=185485568 dHeapMiB=108.268 elapsedMs=2194
+RUN start rep=r2 scen=CTRL Q=1000 P=64 K=6400
+RESULT rep=r2 scen=CTRL Q=1000 T=64 P=64 K=6400 S=16384 rejectQ=0 rejectT=6336 other=0 ok=0 A=64 peakQueue=49 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=64 finalCalls=64 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=19817 h0=76160104 h1=81591856 dHeapMiB=5.180 elapsedMs=1669
+RUN start rep=r2 scen=DRAIN Q=1000 P=64 K=6400
+RESULT rep=r2 scen=DRAIN Q=1000 T=MAX P=64 K=6400 S=16384 rejectQ=550 rejectT=0 other=0 ok=0 A=5850 peakQueue=1000 maxQueueInRejectMsg=1000 queueAtMeasure=0 peakCalls=5850 finalCalls=5850 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=19835 h0=80363616 h1=184513768 dHeapMiB=99.325 elapsedMs=1991
+RUN start rep=r2 scen=DRAIN Q=1000 P=1 K=6400
+RESULT rep=r2 scen=DRAIN Q=1000 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=2 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=22365 h0=84568352 h1=198034904 dHeapMiB=108.210 elapsedMs=2132
+RUN start rep=r2 scen=STALL Q=1000 P=64 K=6400
+RESULT rep=r2 scen=STALL Q=1000 T=MAX P=64 K=6400 S=16384 rejectQ=155 rejectT=0 other=0 ok=0 A=6245 peakQueue=916 maxQueueInRejectMsg=1000 queueAtMeasure=752 peakCalls=5 finalCalls=253 dequeCap=1024 blocked=64 alive=64 stallDetectMs=102 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=6 h0=88705576 h1=111277832 dHeapMiB=21.527 elapsedMs=5729
+RUN start rep=r2 scen=DRAIN Q=100000 P=1 K=6400
+RESULT rep=r2 scen=DRAIN Q=100000 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=131072 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=23070 h0=92978360 h1=209792080 dHeapMiB=111.402 elapsedMs=2159
+RUN start rep=r2 scen=KSCALE Q=1000 P=64 K=3200
+RESULT rep=r2 scen=KSCALE Q=1000 T=MAX P=64 K=3200 S=16384 rejectQ=87 rejectT=0 other=0 ok=0 A=3113 peakQueue=1000 maxQueueInRejectMsg=1000 queueAtMeasure=0 peakCalls=3113 finalCalls=3113 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18878 h0=97183168 h1=154653320 dHeapMiB=54.808 elapsedMs=1826
+RUN start rep=r2 scen=STALL Q=16 P=64 K=6400
+RESULT rep=r2 scen=STALL Q=16 T=MAX P=64 K=6400 S=16384 rejectQ=6008 rejectT=0 other=0 ok=0 A=392 peakQueue=16 maxQueueInRejectMsg=16 queueAtMeasure=3 peakCalls=240 finalCalls=253 dequeCap=32 blocked=13 alive=13 stallDetectMs=163 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=86 h0=101390520 h1=110256632 dHeapMiB=8.455 elapsedMs=5784
+RUN start rep=r2 scen=DRAIN Q=16 P=64 K=6400
+RESULT rep=r2 scen=DRAIN Q=16 T=MAX P=64 K=6400 S=16384 rejectQ=6080 rejectT=0 other=0 ok=0 A=320 peakQueue=16 maxQueueInRejectMsg=16 queueAtMeasure=0 peakCalls=320 finalCalls=320 dequeCap=32 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18796 h0=105596104 h1=115394152 dHeapMiB=9.344 elapsedMs=1743
+ORDER rep=3 DRAIN:100000:1 DRAIN:1000:1 DRAIN:1000:64 DRAIN:100000:64 PRE:1000:0 STALL:100000:64 STALL:16:64 DRAIN:16:64 STALL:1000:64 KSCALE:1000:64 PRE:10000000:0 CTRL:1000:64 DRAIN:16:1 
+RUN start rep=r3 scen=DRAIN Q=100000 P=1 K=6400
+RESULT rep=r3 scen=DRAIN Q=100000 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=131072 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=22944 h0=109801920 h1=223857096 dHeapMiB=108.771 elapsedMs=2144
+RUN start rep=r3 scen=DRAIN Q=1000 P=1 K=6400
+RESULT rep=r3 scen=DRAIN Q=1000 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=3 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=22770 h0=114007392 h1=227542480 dHeapMiB=108.275 elapsedMs=2149
+RUN start rep=r3 scen=DRAIN Q=1000 P=64 K=6400
+RESULT rep=r3 scen=DRAIN Q=1000 T=MAX P=64 K=6400 S=16384 rejectQ=469 rejectT=0 other=0 ok=0 A=5931 peakQueue=1000 maxQueueInRejectMsg=1000 queueAtMeasure=0 peakCalls=5931 finalCalls=5931 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18897 h0=118213008 h1=223747384 dHeapMiB=100.645 elapsedMs=1967
+RUN start rep=r3 scen=DRAIN Q=100000 P=64 K=6400
+RESULT rep=r3 scen=DRAIN Q=100000 T=MAX P=64 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1472 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=131072 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=19184 h0=126064616 h1=236438960 dHeapMiB=105.261 elapsedMs=2003
+RUN start rep=r3 scen=PRE Q=1000 P=0 K=1
+RESULT rep=r3 scen=PRE Q=1000 T=- P=- K=1 S=0 rejectQ=0 rejectT=0 other=0 finalCalls=1 dequeCap=1024 writerThreads=1 h0=126559808 h1=126662592 dHeapMiB=0.098
+RUN start rep=r3 scen=STALL Q=100000 P=64 K=6400
+RESULT rep=r3 scen=STALL Q=100000 T=MAX P=64 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1328 maxQueueInRejectMsg=-1 queueAtMeasure=1089 peakCalls=6 finalCalls=253 dequeCap=131072 blocked=64 alive=64 stallDetectMs=102 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=14 h0=126558912 h1=155383792 dHeapMiB=27.490 elapsedMs=5720
+RUN start rep=r3 scen=STALL Q=16 P=64 K=6400
+RESULT rep=r3 scen=STALL Q=16 T=MAX P=64 K=6400 S=16384 rejectQ=6111 rejectT=0 other=0 ok=0 A=289 peakQueue=16 maxQueueInRejectMsg=16 queueAtMeasure=5 peakCalls=243 finalCalls=253 dequeCap=32 blocked=2 alive=2 stallDetectMs=163 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=101 h0=130831208 h1=140235392 dHeapMiB=8.969 elapsedMs=5847
+RUN start rep=r3 scen=DRAIN Q=16 P=64 K=6400
+RESULT rep=r3 scen=DRAIN Q=16 T=MAX P=64 K=6400 S=16384 rejectQ=6082 rejectT=0 other=0 ok=0 A=318 peakQueue=16 maxQueueInRejectMsg=16 queueAtMeasure=0 peakCalls=318 finalCalls=318 dequeCap=32 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18925 h0=135038256 h1=144801424 dHeapMiB=9.311 elapsedMs=1805
+RUN start rep=r3 scen=STALL Q=1000 P=64 K=6400
+RESULT rep=r3 scen=STALL Q=1000 T=MAX P=64 K=6400 S=16384 rejectQ=131 rejectT=0 other=0 ok=0 A=6269 peakQueue=826 maxQueueInRejectMsg=1000 queueAtMeasure=752 peakCalls=5 finalCalls=253 dequeCap=1024 blocked=64 alive=64 stallDetectMs=82 writerState=RUNNABLE@sun.nio.ch.EPollArrayWrapper.epollWait samples=4 h0=139243168 h1=161748408 dHeapMiB=21.463 elapsedMs=5749
+RUN start rep=r3 scen=KSCALE Q=1000 P=64 K=3200
+RESULT rep=r3 scen=KSCALE Q=1000 T=MAX P=64 K=3200 S=16384 rejectQ=190 rejectT=0 other=0 ok=0 A=3010 peakQueue=967 maxQueueInRejectMsg=1000 queueAtMeasure=0 peakCalls=3010 finalCalls=3010 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18854 h0=143452288 h1=199598352 dHeapMiB=53.545 elapsedMs=1814
+RUN start rep=r3 scen=PRE Q=10000000 P=0 K=1
+RESULT rep=r3 scen=PRE Q=10000000 T=- P=- K=1 S=0 rejectQ=0 rejectT=0 other=0 finalCalls=1 dequeCap=16777216 writerThreads=1 h0=147658832 h1=214866296 dHeapMiB=64.094
+RUN start rep=r3 scen=CTRL Q=1000 P=64 K=6400
+RESULT rep=r3 scen=CTRL Q=1000 T=64 P=64 K=6400 S=16384 rejectQ=0 rejectT=6336 other=0 ok=0 A=64 peakQueue=53 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=64 finalCalls=64 dequeCap=1024 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=18850 h0=148907208 h1=153092256 dHeapMiB=3.991 elapsedMs=1664
+RUN start rep=r3 scen=DRAIN Q=16 P=1 K=6400
+RESULT rep=r3 scen=DRAIN Q=16 T=MAX P=1 K=6400 S=16384 rejectQ=0 rejectT=0 other=0 ok=0 A=6400 peakQueue=1 maxQueueInRejectMsg=-1 queueAtMeasure=0 peakCalls=6400 finalCalls=6400 dequeCap=32 blocked=0 alive=0 stallDetectMs=-1 writerState=WAITING samples=22933 h0=152156408 h1=265393944 dHeapMiB=107.992 elapsedMs=2125
+MATRIX done

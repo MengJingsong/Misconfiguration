@@ -98,6 +98,16 @@
 - **Run:** `mvn -pl hbase-client test -Dtest=TestSaslChallengeDecoderCap -Dhadoop.profile=3.0 -Dsurefire.Xmx=1g`.
 - **Readings:** the `CAP-ROW` lines in `hbase-client/target/surefire-reports/org.apache.hadoop.hbase.security.TestSaslChallengeDecoderCap-output.txt`.
 
+> **A1 (2026-12-08, stage-4 audit; runbook, B2a/B2e).** The shared rules forbid `mvn install` from a case copy (it would
+> overwrite `org.apache.hbase:*:2.6.7` in the shared `~/.m2`) and building in `~/hbase-2.6.7`. So: the per-case copy is made
+> with `copy-source.sh pc75:/mydata/jingsong-s4-hbase/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE-run1/src` (one-commit git baseline); steps 1 and 3 are replaced by that copy and **no install**;
+> the test runs with JDK 8 (`JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`, `hadoop` off PATH), Maven online:
+> `mvn -B -pl hbase-client test -Dtest=TestSaslChallengeDecoderCap -Dhadoop.profile=3.0 -Dsurefire.Xmx=1g -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`
+> (`-pl hbase-client` compiles the module's own main classes from the copy and takes the other modules from `~/.m2`).
+> Validity is read from surefire's counts (Tests run 1, Failures 0, Errors 0), not Maven's exit code. The `CAP-` lines are
+> taken with `grep -a` because the `cap/error-msg` M = L/2 row prints 120 NUL characters (the RemoteException message is
+> M zero bytes); the runner maps NUL to `0` in the extracted rows. Script: harness `unit-run.sh`.
+
 ```java
 package org.apache.hadoop.hbase.security;
 
@@ -342,6 +352,15 @@ public class TestSaslChallengeDecoderCap {
 }
 ```
 
+> **A3 (2026-12-08, stage-4 audit; instrument fixes to the listing above, before any run).** The run uses
+> harness `TestSaslChallengeDecoderCap.java`, which is this listing with three changes: (1) `Sink` unwraps the delivered
+> slice fully (`while (u.unwrap() != null) u = u.unwrap();`): the surefire argLine sets
+> `org.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced` (`pom.xml:742`), under which a sampled allocation is a
+> leak-aware wrapper and one `unwrap()` of its slice returns the slice (capacity 4+N), not the cumulation; (2) a `CAP-ENV`
+> line prints the test JVM's max heap, GC names, leak level and input arguments, to confirm heap/GC from inside the test;
+> (3) `System.runFinalization()` before the `System.gc()` that precedes the blocking control's baseline. No row, feed or
+> observable changes.
+
 **B2b. Knobs.**
 1. **Primary knob: declared length `N`.** This is the workload side of the comparison, the server-declared challenge or message length. Values are relative to the limit `L` the test reads by reflection: `L/2`, `L`, `L+1` (to show the boundary is exactly `len > L`), `8L` and 64 MiB (well past the limit). They are set in the test code above.
 2. **Secondary knob: the limit itself.** Rebuild with the constant patched in the local copy, then rerun:
@@ -350,6 +369,12 @@ public class TestSaslChallengeDecoderCap {
    - Restore with `git checkout` or by re-copying the file from `~/hbase-2.6.7/` afterwards.
    - The test derives its `N` set from `L`, so the boundary rows move with the patched constant. This shows usage follows the constraint's value, not some other fixed limit.
    - Default runs use the stock value, L = 1048576.
+
+> **A2 (2026-12-08, stage-4 audit; B2b/B2e step 7).** The patched-constant variants are **not optional**: they are the only
+> way to vary the constraint itself (group A: at least three values including the default), so run 1 runs L = 262144,
+> 1048576 (default) and 4194304. Each variant patches `SaslChallengeDecoder.java` **in the case copy only** with the `sed`
+> above, runs the A1 test command (no `install`; the module's main classes are recompiled from the copy), and is restored
+> with `git -C <copy> checkout -- <file>`. Repetitions: three runs at L = 1048576 (B2e step 6), one run per patched L.
 
 **B2c. Workload.**
 - **Feed pattern:** an EmbeddedChannel holding the decoder is fed the frame header as one buffer. It is followed by `N` bytes of body in 64 KiB chunks, which mimics NIO reads.
@@ -403,6 +428,21 @@ Not observable directly:
 
 The claim is wrong if any `cap/*` row with N or M > L shows `frames ≥ 1`, `maxFrame > L+4`, or `peakCumCap`/`peakAllocHeap` growing with N in close-on-error mode.
 
+> **A4 (2026-12-08, stage-4 audit; arithmetic in B2c/B2f, from source, before any reading).**
+> - `CLS` = `"javax.security.sasl.SaslException"` is **33** bytes (B2c said 32), so the error-message header is
+>   4 + 4 + 33 + 4 = **45** bytes: the `cap/error-msg` M > L rows predict `fedAtError=45` (not 44) and `peakCumCap=45`
+>   (the cumulation is the 45-byte wrapped header itself: `MERGE_CUMULATOR` returns the input buffer when the cumulation is
+>   empty, Netty 4.1.131 `ByteToMessageDecoder.java:91-95`).
+> - `cap/error-msg` M = L/2: the whole frame is consumed when `RemoteException` is thrown (`SaslChallengeDecoder.java:90-91`),
+>   so `channelRead`'s `finally` releases the cumulation inside the last write (`ByteToMessageDecoder.java:301-315`) and no frame
+>   reaches the sink. The sampled `peakCumCap` is therefore **524288** (the capacity before the last write), not 1048576.
+> - Accepted `cap/challenge` rows: the sampled `peakAllocHeap` is the capacity before the last write (524288 at N = L/2,
+>   1048576 at N = L); `peakCumCap` (2^k ≥ N+8, from the sink) is as B2f says.
+> - The full source-derived row table for L = 262144, 1048576 and 4194304 (the A2 variants) is computed by harness
+>   `predict-unit.py`, which mirrors `MERGE_CUMULATOR`, `expandCumulation` (`:574-591`), `AbstractByteBufAllocator.calculateNewCapacity`
+>   (power of two up to 4 MiB, then 4 MiB steps) and `AbstractByteBuf.ensureWritable0`; its output is `run1/unit-predicted.txt`.
+>   Which of these values decide the verdict is set in A5.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -413,6 +453,34 @@ The claim is wrong if any `cap/*` row with N or M > L shows `frames ≥ 1`, `max
 | Controls do not grow with N (`ctl/lengthfield` `peakCumCap` < N or `ctl/blocking` `seen` ≠ N) | Instrument or feed broken: not confirmed, fix the harness |
 | `cap/challenge/no-close` grows | Expected. The bound depends on the client closing the channel (A3 step 6, item iii); the cluster tier checks the close really happens |
 | `cap/error-msg` M = L/2 accepted with ~1 MiB cumulation | Expected: error frames are bounded at ~2 MiB, not 1 MiB |
+
+> **A5 (2026-12-08, stage-4 audit; verdict criteria for B2g, before any reading).** Per run (three at L = 1048576, one each
+> at L = 262144 and 4194304; L is what the test reads by reflection), with surefire Tests run 1, Failures 0, Errors 0:
+> - **U1 — the disallow branch fires at the header, at the constant.** `cap/challenge` N ∈ {L+1, 8L, 64 MiB}:
+>   `err=IOException:Sasl challenge too large(N), max allowed is L`, `fedAtError=8`, `frames=0`. `cap/error-class` L+1:
+>   `err=IOException:Exception class name length too large(L+1), max allowed is L`, `fedAtError=8`. `cap/error-msg`
+>   M ∈ {L+1, 8L}: `err=IOException:Exception message length too large(M), max allowed is L`, `fedAtError=45`, `frames=0`.
+> - **U2 — nothing past the header is buffered, flat in N.** The same rows: `peakCumCap ≤ 64` and `peakAllocHeap ≤ 64`
+>   (predicted exactly 8 or 45, and 0).
+> - **U3 — the limit admits up to L.** `cap/challenge` N ∈ {L/2, L}: `err=-`, `frames=1`, `maxFrame=4+N`. `cap/error-msg`
+>   M = L/2: `err=RemoteException:…(len=L/2)`.
+> - **U4 — the constant governs the cut-off.** Every row's `limit=` equals the patched value (1048576, 262144, 4194304), and
+>   U1–U3 hold at each, so the boundary moves with the constant.
+> - **U5 — the controls see usage that follows N.** `ctl/lengthfield` N ∈ {L+1, 8L, 64 MiB}: `err=-`, `frames=1`,
+>   `maxFrame=N+8`, `peakCumCap ≥ N+8`, `peakAllocHeap ≥ N − 65536` (one chunk; predicted ≥ N). `ctl/blocking`: `err=-`,
+>   `seenBySaslClient=N`, `heapPeakDelta ≥ N`.
+> - **INFO, not criteria** (expected values recorded, not needed by B1's claim): the exact `peakCumCap`/`peakAllocHeap` of
+>   accepted rows and of controls (`predict-unit.py`), the `cap/challenge/no-close` growth (expected: `peakCumCap` 12582912
+>   at L = 1 MiB), the size of `heapPeakDelta` above N.
+>
+> **Verdict rows (README "Verdict wording"; claim B1, Effect field in brackets):**
+> - **Confirmed — caps:** U1–U5 hold in every run.
+> - **Refuted — does not cap:** in close-on-error mode a row with N or M > L delivers a frame (`frames ≥ 1`), shows
+>   `maxFrame > L+4`, or its `peakCumCap`/`peakAllocHeap` exceeds 64 KiB (grows with N).
+> - **Not confirmed (undetermined):** a U5 control fails (instrument or feed blind), rows are missing, or surefire did not run
+>   the test.
+> - **Partial — caps:** U1, U2, U4 (challenge rows) and U5 hold and no Refuted reading exists, but a U3 or an error-frame row
+>   misses. (Tier rule 2026-12-07: Partial does not settle.)
 
 **B2h. Controls.**
 - The same feed and instrument run through an uncapped decoder and through the blocking SASL path. Their growth with N shows the instrument can see usage that follows N.
@@ -696,6 +764,17 @@ javac -source 8 -target 8 -cp "$($HBASE_HOME/bin/hbase classpath)" -d classes sr
 jar cf bigchal.jar -C classes .
 ```
 
+> **A6 (2026-12-08, stage-4 audit; runbook, B3a build/compile/configuration).** No build: `mvn clean install` from a case copy
+> would overwrite the shared `~/.m2` artifacts. The node's distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` was built from the
+> same pinned source with the same `-Dhadoop.profile=3.0` (environment.md §3), so it is copied to `/mydata/jingsong-s4-hbase/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE-run1/hbase` (`HBASE_HOME`)
+> and its `conf/` to `/mydata/jingsong-s4-hbase/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE-run1/conf` (`HBASE_CONF_DIR`); `<run>` = `/mydata/jingsong-s4-hbase/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE-run1`. `hbase-site.xml` is the listing above with `RUN`
+> replaced by that path; the `hbase-env.sh` and `log4j2.properties` additions are appended to `/mydata/jingsong-s4-hbase/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE-run1/conf`. The plugin is
+> compiled against `$HBASE_HOME/lib/*`, not `hbase classpath`: in this distribution `hbase classpath` is the **shaded client**
+> (`lib/shaded-clients/hbase-shaded-client-2.6.7.jar` plus client-facing jars), which has no `hbase-server` classes, so
+> `BigChallengeServerProvider` does not compile against it (compile check, 2026-12-08). The shaded client keeps
+> `org.apache.hbase.thirdparty.io.netty` and the provider signatures unrelocated (checked with `javap`), so the probe runs on it
+> as B3e step 5 says. Ports 2181/16000/16010/16020/16030 are checked free before the start. Script: harness `cluster-run.sh`.
+
 *Configuration* — `$HBASE_HOME/conf/hbase-site.xml` (replace its contents):
 ```xml
 <configuration>
@@ -734,6 +813,19 @@ logger.bigchal.level = DEBUG
 - The unpooled allocator makes Netty's direct counter exact per buffer rather than per 4 MiB chunk.
 - 1 MiB regions make every `byte[]` of 512 KiB or more a humongous allocation that lands in the Old Gen pool, which gives a clean heap observable.
 - The 16 MiB direct ceiling turns any uncapped direct buffering of a 128 MiB frame into an `OutOfDirectMemoryError`.
+
+> **A7 (2026-12-08, stage-4 audit; client JVM of the blocking arm, from source, before any reading).** The blocking path reads
+> the challenge with `DataInputStream.readFully(byte[N])` (`HBaseSaslRpcClient.java:117-122`) through
+> `BufferedInputStream`, which passes a read of ≥ 8 KiB straight to Hadoop's `SocketInputStream.read(byte[],off,len)` →
+> `SocketChannel.read(ByteBuffer.wrap(b, off, len))` (`SocketInputStream.java:130-131, 56-57`; the socket comes from
+> `StandardSocketFactory`, so it has a channel). For a heap buffer, JDK 8's `sun.nio.ch.IOUtil.read` substitutes a
+> **temporary direct buffer of `dst.remaining()` bytes** — up to N. With the filed `-XX:MaxDirectMemorySize=16m` the
+> 134217728 blocking run would therefore end in `OutOfMemoryError: Direct buffer memory` after `byte[N]` was allocated
+> (`BlockingRpcConnection.java` catches it as a `Throwable`), not `OK` as B3f predicts. The positive control keeps its
+> filed prediction by giving the **blocking arm only** `-XX:MaxDirectMemorySize=512m`; the Netty arm keeps 16m. This JDK
+> direct buffer is a further N-byte copy on the uncapped path; it is reported as `jdkDirectPeakDelta` (INFO, A8), not banded.
+> The probe classpath is `lib/client-facing-thirdparty/log4j-*.jar` + `bigchal.jar` + `hbase classpath`, with a client
+> log4j2 file at WARN to stderr (lesson of orders 1/3: `hbase classpath` has no log4j binding).
 
 **B3b. Knobs.**
 - The constant is not settable in a distribution (A1), so the knob is the declared size `N` that the real server sends. It is set per run by the probe arguments, through the client conf key `bigchal.request.bytes`. No restart is needed; the server reads N from each handshake.
@@ -774,6 +866,25 @@ Not observable directly:
 - The exact direct-memory peak inside one event-loop read. The 1 ms sampler gives a lower bound; the 16 MiB `MaxDirectMemorySize` ceiling gives the upper-bound test.
 - Allocations smaller than 512 KiB in the young generation. `heapPeakDelta` includes noise of a few MiB from connection setup.
 
+> **A8 (2026-12-08, stage-4 audit; probe instrument, B3d).** The run uses harness `bigchal/src/bigchal/SaslProbe.java`, the
+> listing above with these additions: (1) on failure the **whole, untruncated** cause chain (causes and suppressed) is
+> searched for the rejection text (`rejectText=[…]`, regex on `Sasl challenge too large(n), max allowed is m` and
+> `Exception (message|class name) length too large(n), max allowed is m`), the length of any
+> `org.apache.hadoop.ipc.RemoteException` message (`remoteMsgLen`), the longest run of `x` in any message (`maxXRun`,
+> the server's error text is N `x` characters) and any `OutOf…Error` (`oom`). Reason: with 2 attempts the sync client throws
+> `RetriesExhaustedException`, whose message lists the attempts and whose cause is only the last attempt's exception, and the
+> filed `outcome` truncates each message at 300 characters, so the rejection text could be cut off. (2) An `ENV` line prints
+> the Netty default allocator class, whether Netty's direct counter is active (`usedDirectMemory() ≥ 0`), its limit, the max
+> heap and JVM arguments. (3) A second sampler records the JDK `direct` buffer pool (`jdkDirectPeakDelta`, INFO).
+> (4) `System.runFinalization()` + GC twice before the baseline (lessons of orders 3/7; the warm-up arm already exists).
+>
+> **A12 (2026-12-08 03:25 EST, after the freeze; runbook defect in the A8 instrument, cluster tier restarted).** Cluster attempt 1
+> (started 03:21:43 EST) could not run step 6 as written: on every failed run the A8 chain walk passed a null cause to
+> `ArrayDeque.add`, so the probe died with `NullPointerException` (`SaslProbe.analyse`) before printing its `PROBE` line (first at
+> the Netty 1048577 run). Fix: add a cause only when it is not null. No claim, prediction, band or conclusions row changes;
+> the cluster tier restarts from its beginning (fresh data directories and logs); attempt 1's output is kept aside as
+> `cluster-attempt1/` and is not used for the verdict.
+
 **B3e. Procedure.**
 1. **Build and unpack** (B3a). Create directories: `mkdir -p /mydata/<run>/{hbase-root,hbase-wal,hbase-tmp,zk,logs,pids}`. Check that they are on local disk: `df -h /mydata`.
 2. **Compile `bigchal.jar`** (B3a). Write `hbase-site.xml`, the `hbase-env.sh` additions and the log4j2 addition.
@@ -799,6 +910,12 @@ Not observable directly:
    ```
 7. **Record the server's sent sizes.** `grep "Will send token of size" $HBASE_LOG_DIR/*master*.log | awk '{print $NF, $(NF-3)}' | sort | uniq -c > /mydata/<run>/server-sent.txt`. Also `du -sh $HBASE_LOG_DIR`.
 8. **Stop and check.** `$HBASE_HOME/bin/stop-hbase.sh`; then `jps` must show no `HMaster`/`HRegionServer`/`HQuorumPeer`/`SaslProbe`.
+
+> **A9 (2026-12-08, stage-4 audit; runbook, B3e step 7).** The `awk '{print $NF, $(NF-3)}'` extraction does not fit the log
+> line (`Will send token of size N from saslServer.`). Replaced by `grep -ao 'Will send token of size [0-9]*' | sort | uniq -c`
+> over **all** master log files (`*master*.log*`, in case of a roll), plus the count of `Error when doing SASL handshade`
+> entries and the length of each `SaslException: x…` message, and the IPC `authentication*` JMX counters of the master
+> (16010) and region server (16030) before the stop.
 
 **B3f. Predictions** (per run; L = 1048576):
 
@@ -832,6 +949,50 @@ Not observable directly:
 | Netty error M = 524288 accepted, M > L rejected | Error-frame bound confirmed at ~2 MiB (two 1 MiB fields) |
 | Rejected run's chain shows `FailedServerException` on the second attempt | Expected follow-on of `failInit` (A3 step 4), not a separate effect |
 
+> **A10 (2026-12-08, stage-4 audit; B3f bands counted from source, allowances and verdict criteria, before any reading).**
+> *Retained copies on the measured path (lesson: count every copy).* Netty, admitted challenge: the cumulation (direct,
+> unpooled; `calculateNewCapacity` → 2^k ≥ N+8, i.e. 1 MiB at N = 524288, 2 MiB at N = 1048576; Netty's no-cleaner counter
+> grows by the difference on reallocation, so old and new are not counted together) + one read buffer (≤ 64 KiB,
+> `AdaptiveRecvByteBufAllocator`) + the heap `byte[N]` (`NettyHBaseSaslRpcClientHandler.java:177`; a humongous object of
+> 1 region at N = 524288 and 2 regions at N = 1048576 with 1 MiB regions). Netty, rejected: at most the first read buffer,
+> because the promise is the channel's event-loop promise and its listener runs inline (`NettyRpcConnection.java:231, 244-290`):
+> `exceptionCaught` → `saslFailInit` → `failInit` → `shutdown0` → `channel.close()` inside the read that threw
+> (`:209-214, 137-143`). Netty, admitted error frame M = 524288: `ByteBufUtil.decodeString` copies M bytes to a `byte[M]`
+> (1 region), `new String` makes `char[M]` (2 regions), and each wrapper's `Throwable(cause)` message
+> (`DecoderException`, `toIOE`'s `IOException`, the call's wrapped exception, `RetriesExhaustedException`) builds the
+> M-character text again in a `StringBuilder` and a `String` (2 + 2 regions each) — well above the filed 1–4 MiB. Blocking:
+> `byte[N]` on the heap (`HBaseSaslRpcClient.java:117`) + the JDK temporary direct buffer of N (A7); blocking error:
+> `byte[M]` + `char[M]` in `WritableUtils.readString` plus the same wrapper copies.
+> *Instrument allowance.* The G1 Old Gen pool in JDK 8 is accounted per region (`old = overall − eden − survivor`, eden counted
+> in whole regions), so baseline and peak can each be off by up to one 1 MiB region; a young GC during the new connection's
+> set-up may promote a little. Allowance: **2 MiB** on upper bounds, **1 MiB** on lower bounds.
+>
+> **Criteria (every repetition):**
+> - **C0** all 36 runs give a `PROBE` line.
+> - **C1 stimulus.** The server log shows `Will send token of size N` at least once per run for each N (≥ 3 for 524288 and
+>   1048576; ≥ 6 for 1048577, 8388608, 134217728, Netty + blocking), and `SaslException` messages of M characters for the
+>   error runs (≥ 3 for 524288 and 1048577; ≥ 6 for 8388608).
+> - **C2 disallow fires.** Netty challenge N ∈ {1048577, 8388608, 134217728} and Netty error M ∈ {1048577, 8388608}:
+>   outcome FAIL, `rejectText` = `Sasl challenge too large(N), max allowed is 1048576` / `Exception message length too
+>   large(M), max allowed is 1048576`, `maxChallengeSeen = -1`, `oom = none`.
+> - **C3 flat client memory past the limit.** The same runs: `oldGenPeakDelta ≤ 4 MiB` (filed < 2 MiB + 2 MiB allowance) and
+>   `directPeakDelta ≤ 2.5 MiB` (Netty counter), at every N, i.e. flat from 1 MiB to 128 MiB.
+> - **C4 admitted up to the limit.** Netty challenge N ∈ {524288, 1048576}: OK, `maxChallengeSeen = N`,
+>   `directPeakDelta ≤ 3 MiB`. Netty error 524288: FAIL with the delivered message (`remoteMsgLen` or `maxXRun` = 524288) and no
+>   `rejectText`.
+> - **C5 positive control.** Blocking challenge N ∈ {1048577, 8388608, 134217728}: OK, `maxChallengeSeen = N`,
+>   `oldGenPeakDelta ≥ N − 1 MiB`. Blocking error 8388608: FAIL with `remoteMsgLen` or `maxXRun` = 8388608 and
+>   `oldGenPeakDelta ≥ 7 MiB`.
+> - **INFO, not criteria:** `heapPeakDelta` everywhere, `jdkDirectPeakDelta`, `oldGenPeakDelta` of admitted Netty runs (filed
+>   1–3 / 2–4 MiB; the lower bounds are not reliable with region-granular accounting) and of Netty error 524288 (filed 1–4 MiB;
+>   the copies above exceed it), `directPeakDelta` of blocking runs.
+>
+> **Verdict rows (claim B1):** **Confirmed — caps**: C0–C5 hold. **Refuted — does not cap**: a Netty run with N or M > L
+> ends OK, delivers a challenge (`maxChallengeSeen > L`), hits an `OutOfDirectMemoryError`/`OutOfMemoryError`, or shows
+> `oldGenPeakDelta` or `directPeakDelta` ≥ N/2 (grows with N). **Not confirmed**: C1 (stimulus) or C5 (control) fails, C0
+> fails, or the cluster cannot run as written (B3h fallback, runbook defect). **Partial — caps**: C0–C2 and C5 hold and no
+> Refuted reading exists, but a C3 or C4 band misses.
+
 **B3h. Controls.**
 - **Positive control:** the identical server, frame and `Get` through `BlockingRpcClient`, whose SASL path has no size check. Its memory follows N, which shows the workload really delivers N bytes and the instruments see them.
 - **Server-side check:** the server log confirms N was sent in the Netty runs too, so a flat Netty reading is due to the client's rejection and not to a missing stimulus.
@@ -858,6 +1019,11 @@ Not observable directly:
   - If any process is left, `kill <pid>` it, then check `jps` again.
   - `rm -rf /mydata/<run>` once the readings have been copied out.
   - Never touch the shared source tree.
+
+> **A11 (2026-12-08, stage-4 audit; B4 cleanup).** Everything is under `/mydata/jingsong-s4-hbase/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE-run1`. After the readings are copied out: stop and
+> wait for the HMaster JVM pid itself, check no `java` of any user and no listener on the five ports, then delete `src/`,
+> `hbase/`, `hbase-root/`, `hbase-wal/`, `hbase-tmp/`, `zk/`, `bigchal/classes`, and shorten the `x…` runs in the logs
+> (`sed -E 's/x{200,}/<x-run>/g'`) so the run folder stays under ~50 MB; logs, conf, harness and readings are kept.
 
 ## C. Sources read
 
@@ -892,4 +1058,23 @@ Not observable directly:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4, run 1 (node `pc75`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE--autonomous.md).
+Audit amendments A1–A11 (frozen sha256 `76812ea98bfdf94da3d9b42c109f0df0bc1dd3a11f82a8d30dc5ad4e1d83a13f`) and A12 (runbook-defect
+fix to the probe after cluster attempt 1; predictions unchanged).
+- **Unit: Not confirmed** (effect undetermined). Every criterion on the capped decoder held in all five runs (L = 256 KiB, 1 MiB ×3,
+  4 MiB): frames with N or M > L are rejected at the 8- or 45-byte header with the expected text, nothing past the header is
+  buffered up to 64 MiB, N = L is admitted, the boundary moves with the patched constant, and all 65 rows equal the source model.
+  The A5 control item `ctl/blocking heapPeakDelta ≥ N` missed at the smallest N of every run (0 B at 1 MiB; eden-pool TLAB
+  granularity), so the frozen mapping gives Not confirmed.
+- **Cluster: Not confirmed** (effect undetermined). Netty client: N from 1048577 to 134217728 and M from 1048577 to 8388608 rejected
+  with `Sasl challenge too large(N), max allowed is 1048576` / `Exception message length too large(M)…`, Netty direct 2459 B and
+  old gen 0 B flat, no OOM under a 16 MiB direct ceiling; N = 1048576 admitted. Blocking control: heap and JDK direct follow N up to
+  128 MiB. The A10 control item for the blocking **error** frame missed: the server closes the channel right after writing its
+  8 MiB SASL error reply, so the client read `EOFException` (after allocating `byte[8 MiB]`) instead of the message.
+- **Outcome class: undetermined** (estimate `positive`; the unit tier does not settle). Owner call: read the two control misses as
+  instrument/stimulus artefacts → both tiers Confirmed — caps → true positive. Retry row recommended (attempt 2: measure the unit
+  blocking control by thread-allocated bytes or without TLABs; judge the cluster blocking-error control by client allocation).
+- Findings for stage 3: the blocking SASL path also holds a JDK temporary direct buffer of N (A3 step 6 item i understates it);
+  an admitted error frame of M costs ≈ 37 × M of heap in exception-message copies (A3 step 6 item ii); the server truncates large
+  SASL error replies (`NettyHBaseSaslRpcServerHandler.java:84-95`).

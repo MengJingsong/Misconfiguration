@@ -1,0 +1,31 @@
+=== cluster-run.sh precheck  start 2026-12-08 03:45:06 MST epoch 1796726706 (10:45:06 UTC) host node3
+lock: jingsong-hbase-s4 o24 hbase.lru.max.block.size-cacheBlock-maxBlockSize Tue Dec  8 05:37:13 AM EST 2026
++ cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase
+rc=0
+--- hbase-site.xml:
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-run1/cluster/tmp</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/hbase</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-run1/cluster/zk</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hfile.block.cache.policy</name><value>AdaptiveLRU</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.4</value></property>
+</configuration>
+HBase 2.6.7
+272
+# export HBASE_JSHELL_ARGS="--startup DEFAULT --startup PRINTING --startup hbase_startup.jsh"
+# --- stage-4 o24 (A5): explicit 2 GiB heap for every HBase JVM (shipped default here is 30 GiB)
+export HBASE_HEAPSIZE=2g
+export HBASE_MANAGES_ZK=true
+ports free
+/dev/mapper/emulab-node3--bs  753G   24G  691G   4% /mydata
+=== cluster-run.sh precheck  end 2026-12-08 03:45:07 MST epoch 1796726707 (10:45:07 UTC)

@@ -1,0 +1,24 @@
+2026-12-08T08:54:01,639 INFO  [master/pc75:16000:becomeActiveMaster] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=17 for pc75.cloudlab.umass.edu,16020,1796719617175 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796719617175/CRASHED/regionCount=1/lock=java.util.concurrent.loc
+2026-12-08T08:54:01,661 INFO  [master/pc75:16000:becomeActiveMaster] normalizer.SimpleRegionNormalizer: Updated configuration for key 'hbase.normalizer.merge.min_region_size.mb' from 0 to 1
+2026-12-08T08:54:01,668 INFO  [master/pc75:16000:becomeActiveMaster] normalizer.RegionNormalizerWorker: Normalizer rate limit set to unlimited
+2026-12-08T08:54:01,821 ERROR [master/pc75:16000:becomeActiveMaster] master.HMaster: Failed to become active master
+org.apache.hadoop.hbase.replication.ReplicationException: Cannot get the list of peers
+	at org.apache.hadoop.hbase.replication.FSReplicationPeerStorage.listPeerIds(FSReplicationPeerStorage.java:185)
+	at org.apache.hadoop.hbase.master.replication.ReplicationPeerManager.create(ReplicationPeerManager.java:433)
+	at org.apache.hadoop.hbase.master.HMaster.initializeZKBasedSystemTrackers(HMaster.java:812)
+	at org.apache.hadoop.hbase.master.HMaster.finishActiveMasterInitialization(HMaster.java:1042)
+	at org.apache.hadoop.hbase.master.HMaster.startActiveMasterManager(HMaster.java:2520)
+	at org.apache.hadoop.hbase.master.HMaster.lambda$null$0(HMaster.java:608)
+	at org.apache.hadoop.hbase.trace.TraceUtil.trace(TraceUtil.java:187)
+	at org.apache.hadoop.hbase.trace.TraceUtil.trace(TraceUtil.java:177)
+	at org.apache.hadoop.hbase.master.HMaster.lambda$run$1(HMaster.java:605)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.io.IOException: Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+	at org.apache.hadoop.hbase.util.RotateFile.read(RotateFile.java:77)
+	at org.apache.hadoop.hbase.util.RotateFile.read(RotateFile.java:118)
+	at org.apache.hadoop.hbase.replication.FSReplicationPeerStorage.read(FSReplicationPeerStorage.java:225)
+	at org.apache.hadoop.hbase.replication.FSReplicationPeerStorage.listPeerIds(FSReplicationPeerStorage.java:175)
+	... 9 more
+2026-12-08T08:54:01,822 ERROR [master/pc75:16000:becomeActiveMaster] master.HMaster: ***** ABORTING master pc75.cloudlab.umass.edu,16000,1796720035472: Unhandled exception. Starting shutdown. *****
+org.apache.hadoop.hbase.replication.ReplicationException: Cannot get the list of peers
+	at org.apache.hadoop.hbase.replication.FSReplicationPeerStorage.listPeerIds(FSReplicationPeerStorage.java:185)

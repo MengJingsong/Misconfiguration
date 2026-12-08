@@ -97,6 +97,16 @@ The claim is wrong if the size or live heap exceeds these bounds, or does not sc
 - **JVM:** the surefire fork with `-Xmx2200m` (the pom's `surefire.Xmx` default, `pom.xml:728`). Pass `-Dsurefire.Xmx=2200m` explicitly.
 - **Measurement scope:** the test reads `heapMax` from `MemoryMXBean` at runtime and states every prediction relative to it.
 
+> **Amendment A1 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** Runbook for the unit tier on node `pc75`
+(run folder `/mydata/jingsong-s4-hbase/hfile.block.cache.size-cacheBlock-currentAcceptableSize-2-run1/` = `$R`, under the node lock):
+the source copy is made with `copy-source.sh pc75:$R/src` (not `rsync ~/hbase-2.6.7`), and there is **no `mvn install`**: the node's
+`~/.m2` already holds the 2.6.7 modules, and installing from a case copy would overwrite the shared artifacts. The probe (A2) is copied to
+the path given in B2a and run by the harness `unit-run.sh` as `mvn -B -pl hbase-server test -PrunMediumTests -Dtest=TestLruCacheCapVerification
+-Dhadoop.profile=3.0 -Dsurefire.Xmx=2200m -Dhbase-surefire.argLine="<the pom's argLine> -Xms2200m -XX:+UseG1GC"` (online Maven). **G1 with
+`-Xms` = `-Xmx`** makes `MemoryMXBean.getMax()` = 2,306,867,200 B in every arm; under the pom's default (Parallel GC, `-Xms1000m`) `getMax()`
+moves with adaptive sizing within one fork (954.7 vs 1,013.4 MB, order 28), which would move M between the U1 arms and break the B2f ratio
+band for a reason unrelated to the cap. Surefire's counts (Tests run / Failures / Errors) are read, not Maven's exit code.
+
 **B2b. Knobs.**
 
 | Run | Knob | Values | Why | How set |
@@ -283,6 +293,18 @@ public class TestLruCacheCapVerification {
    ```
 3. Repeat the whole run 3 times (U3 is timing-dependent) and record all `READING` lines.
 
+> **Amendment A2 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** The B2e class is run as the harness `TestLruCacheCapVerification.java`, which keeps
+the filed U0–U3 bodies with these changes: (1) one `@Test run()` in a fixed order — ENV, **W** (a discarded warm-up: the U1 arm at
+f = 0.02 and U0 at 50 MiB), U0, U1 (0.05/0.10/0.20), U2 (0.50/0.75/0.99), U3, DONE — because separate `@Test` methods have no defined order
+in JUnit 5 and a fresh JVM's first heap baseline carried 8–18 MB that a later GC freed (orders 2, 7); (2) **live heap** = the `Total` of a
+live class histogram (`DiagnosticCommand.gcClassHistogram`, itself a full GC; TLAB-free) after `System.runFinalization()` + `System.gc()`
+×3; the filed `getHeapMemoryUsage().getUsed()` is printed as `mxDelta` and is not banded (TLAB/eden noise, orders 16 and 26); (3) U2 counts
+per insert the **crossings** (`before + b > A`, line 445's condition), the **drops** (`after < before`, an `evict()` ran inside the call) and
+the post-drop sizes — the direct evidence that the check fired; (4) `shutdown()` of a cache without eviction thread throws
+`NullPointerException` (`LruBlockCache.java:1198`), which is caught and printed (`SHUTDOWN_NPE`); (5) extra printed fields: `min`, the
+cache's `overhead`, evicted-block count, block count, `failedInserts` per arm, and the U1 control's evicted count and duration. B2e step 3
+(three repetitions) is kept: `unit-run.sh` runs the whole class three times.
+
 **B2f. Predictions** (stated before any run). Let H = printed `heapMax` (≈ 2.2 GiB; slightly less under ParallelGC), M = `maxSize`, A = `acceptable`, b = per-block heap (≈ 65.9 KB).
 
 - **U1 `maxSize`:** M = (long)(H × f) for every f, so M(0.10)/M(0.05) = 2.00 ± 0.01 and M(0.20)/M(0.05) = 4.00 ± 0.01. A = floor(0.99 M), hard = 1.188 M. For H = 2306867200 B, M ≈ 115.3 / 230.7 / 461.4 MB.
@@ -291,6 +313,29 @@ public class TestLruCacheCapVerification {
 - **U2** (synchronous eviction): every after-call size ≤ A (no `VIOLATION` line). `peakAfterCall` ≤ A for each a. `final` ≤ A. `failedInserts = 0`, because the hard limit 1.2 A is never reached in sync mode. A(0.50)/A(0.99) ≈ 0.505, A(0.75)/A(0.99) ≈ 0.758. Peak scales the same way, within ±b.
 - **U3:** peak ≤ hard + 16 b (≈ hard + 1.05 MB) and settled ≤ 0.95 M. `failedInserts` may be > 0, because the hard reject is exercised.
 - **U0:** liveDelta ≈ held (200 MiB) ± 10%. This shows the heap instrument resolves the scale of interest.
+
+> **Amendment A3 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** **Exact unit bands (frozen; `analyze.py unit`).** In every arm
+M = `(long)(H × f)` in float arithmetic (= `MemorySizeUtil.getOnHeapCacheSize`), A = `floor(M × 0.99f)`, min = `floor(M × 0.95f)`,
+hard = `(long)(1.2f × A)`, with H the fork's `getMax()` printed in `ENV`, the same in every arm (expected 2,306,867,200 B = 2200 MiB, A1); b is the measured size delta of the first insert.
+**Retained copies counted:** `block()` builds a base-class `HFileBlock`, whose `isSharedMem()` is `true` (`HFileBlock.java:733`), so
+`cacheBlock` deep-clones it (`asReferencedHeapBlock`, :371-381; `deepCloneOnHeap`, `HFileBlock.java:2214-2218`, a new `byte[65,536]`):
+exactly **one retained heap copy per cached block**, plus the clone's `HFileBlock`/`ByteBuff`/`ByteBuffer`, its own `HFileContext` (one per
+`block()` call), the key, the `LruCachedBlock` and the map node, all but the map node charged in `LruCachedBlock.heapSize()`. The
+`block()` original (65,569-B array) is garbage after the call, and evicted clones are released to garbage. Real ≈ accounted within ≈ 1 %;
+the filed ±(10 % + 16 MiB) is kept as the allowance for histogram/class-loading noise.
+- **U1 control:** evicted blocks = 0 and size = overhead + n × b exactly. Eviction *runs* are recorded, not banded: the 10-s self-wake calls
+  `evict()`, which returns at `bytesToFree ≤ 0` but still counts a run (`stats.evict()` in `finally`, :782).
+- **U1 main:** peakAfterCall and peakSampled ≤ hard − 1 + b (the check at :415 refuses at `currentSize ≥ hard`; an accepted insert adds b to
+  a size ≤ hard − 1). settled ∈ [min − 3b, min]. Eviction runs ≥ 1, evicted ≥ 1 and the identity inserted − failedInserts − evicted =
+  blockCount (this replaces "evicted ≥ (3 M − 0.95 M)/b", which hard-limit refusals — allowed by the filed U1 — can break without touching
+  the cap). liveDelta ≤ 1.10 settled + 16 MiB and ≥ 0.90 settled − 16 MiB. M(0.10)/M(0.05) = 2.00 ± 0.01, M(0.20)/M(0.05) = 4.00 ± 0.01;
+  settled ratios 2 and 4 ± 2 %.
+- **U2:** no `VIOLATION`; peakAfterCall ∈ (A − b, A]; final ≤ A; failedInserts = 0; crossings = drops = eviction runs ≥ 1, and every
+  post-drop size ∈ (min − b, min] (one priority bucket: `BlockBucket.free` stops at the first block that reaches `bytesToFree`, :822-838);
+  A(0.50)/A(0.99) = 0.50505 and A(0.75)/A(0.99) = 0.75758, each ± 0.002, and the peak ratios the same ± 0.002.
+- **U3:** peak ≤ hard − 1 + 16 b; settled ≤ min; evicted ≥ 1 and offered − failedInserts − evicted = blockCount.
+- **U0:** liveDelta = held ± 10 %.
+- Every band must hold in each of the three repetitions.
 
 **B2g. Readings.**
 
@@ -305,6 +350,15 @@ public class TestLruCacheCapVerification {
 | M not proportional to f | `maxSize` derivation differs from `MemorySizeUtil.java:327` |
 | U1 control shows evictions > 0 at 0.5 M | eviction triggered below acceptable. Mechanism misread |
 | U0 liveDelta far from 200 MiB | heap instrument unreliable; liveDelta rows inconclusive |
+
+> **Amendment A4 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** **Verdict words (unit; `analyze.py` applies them).** *Invalid*: a validity check
+fails (surefire not 1 run / 0 failures / 0 errors; G1, `WARMUP done` or `DONE` missing; M, A, min, hard not the code arithmetic above).
+*Refuted — does not cap*: a U1 or U3 peak over its bound, liveDelta over its upper band, or settled not following f at all (ratios outside
+1.5–2.5 / 3–5) — rows 3, 6 and 7 above. *Not confirmed*: U0 or the U1 control misses (rows 8 and 9). *Refuted — caps*: a U1/U3 settled
+above min (row 4; only the hard limit holds), or a U2 `VIOLATION`, peak above A or an A/peak ratio miss (row 5; line 445's operand does
+not bound the size). *Partial — caps*: all of the above met, but another band of A3 missed (lower bounds, identities, crossings = drops =
+runs, post-drop sizes, the ±1 %/±2 % ratio bands). *Confirmed — caps*: every band met in all three repetitions (rows 1 and 2). Precedence:
+Invalid, Refuted — does not cap, Not confirmed, Refuted — caps, Partial, Confirmed. Partial and Not confirmed do not settle the tier.
 
 **B2h. Controls.**
 
@@ -357,6 +411,20 @@ public class TestLruCacheCapVerification {
   ```
   There is no `hbase.bucketcache.ioengine`, so L1 = `LruBlockCache` holds data blocks (`BlockCacheFactory.java:124-130`). `hfile.block.cache.policy` stays at its default `LRU`.
 - **Ports:** if any of 16000/16010/16020/16030/2181 is in use on the shared host, set `hbase.master.port`, `hbase.master.info.port`, `hbase.regionserver.port`, `hbase.regionserver.info.port` and `hbase.zookeeper.property.clientPort` to free ports. Use the RS info port below.
+
+> **Amendment A1 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** (cluster tier). **No build**: the node's built distribution
+`/mydata/jingsong-s4-hbase/hbase-2.6.7` (2026-12-07, `-Dhadoop.profile=3.0`; `lib/` holds `hbase-mapreduce-2.6.7-tests.jar`, so
+`HBASE_CLASSPATH` is not needed) is copied to `$R/cluster/hbase`; conf `$R/cluster/conf`, logs `$R/cluster/out/<arm>/`, data
+`$R/cluster/data/` (`hbase.rootdir`, `hbase.wal.dir`, `hbase.tmp.dir`, ZooKeeper data dir under it). `hbase-env.sh` also sets
+`HBASE_OPTS="-XX:+UseG1GC"` (with `HBASE_OPTS` unset `bin/hbase` adds `-XX:+UseConcMarkSweepGC` on JDK 8, and the RS JVM would refuse
+CMS + G1) and a RS GC log; the RS's later `-Xmx2g` wins over `HBASE_HEAPSIZE=1G`. `hbase-site.xml` also sets
+`hbase.wal.provider=filesystem`, `hbase.regionserver.region.split.policy=org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy`
+(the 8 presplit regions stay 8) and `hbase.regionserver.compaction.enabled` = `true` for the load and `false` in every read arm, so every
+row reads the same 8 HFiles (B3h). `log4j2.properties` adds logger `org.apache.hadoop.hbase.io.hfile.LruBlockCache` at `TRACE`, which
+prints one "Block cache LRU eviction started; Attempting to free X of total=Y" line per `evict()` run and one "failed to put cacheKey" line per
+refusal at :415 (A3). The default ports are used (all free on `pc75`). Daemons: `hbase-daemon.sh start zookeeper|master|regionserver`
+(`start-hbase.sh` ssh-es to localhost, which fails on these nodes); stop with `hbase master stop --shutDownCluster` and
+`hbase-daemon.sh stop zookeeper`, waiting for each JVM pid; `ps` replaces `jps`. Everything runs from the harness `cluster-run.sh`.
 
 **B3b. Knobs.**
 
@@ -417,6 +485,18 @@ The values are float products and are exact to about 0.1 MB. Read the real M fro
    7. Stop the samplers (`kill %1 %2`).
 4. Run `$HBASE_HOME/bin/stop-hbase.sh` (this also stops HBase-managed ZK). Check with `jps` that no `HMaster`/`HRegionServer`/`HQuorumPeer` is left, and `kill` any leftover by pid.
 
+> **Amendment A5 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** **Procedure details (B3c/B3e).** Order: load (B3c step 1 at
+f = 0.1, PE `--presplit=8 --rows=1000000 --valueSize=1000 sequentialWrite 3`, flush, `major_compact`, wait until `compaction_state` is
+`NONE` and there are 8 HFiles), then **C1, C2, C3ctl, C3, C4**. Each row is a **full restart of all three daemons** with the row's
+`hbase-site.xml` (an RS-only restart would make the master run a ServerCrashProcedure for the RS's regions, `hbase:meta` included; the RS
+JVM and its cache are new either way). The C3 below-cap control (step 3.4) is its own fresh start, **C3ctl**: baseline, the 500,000-row scan,
+25 s idle (the 10-s JMX cache), JMX and heap reading, stop. Main rows: regions online + 15 s → B0 (JMX) and H0 (heap) → JMX sampler every
+**1 s** (lessons of orders 10–12; the filed 5 s would miss more) and `jstat -gc -t <rs> 5000` (recorded) → pass (a) → Ba and H1 right after
+it, as filed → pass (b) → 60 s idle → B2 and H2 → samplers stopped, counters and the RS log's TRACE lines extracted per pass → stop. **Heap
+reading**: `jcmd GC.run` twice, `jstat -gc` (the filed instrument, recorded), then `jcmd GC.class_histogram` (a full GC), whose `Total`
+line is L (A3; `jstat` 3 s after a GC also counts refilled eden, order 28). Pass (b)'s `--cacheBlocks=true` has no effect: PE's
+`RandomReadTest` issues `Get`s, which cache blocks by default.
+
 **B3f. Predictions** (before any run), with M, A, min, hard from B3b.
 
 - **Log line:** `Allocating BlockCache size=` shows 204.8 MiB / 409.6 MiB / 819.2 MiB for C1/C2/C3 (and C4).
@@ -426,6 +506,44 @@ The values are float products and are exact to about 0.1 MB. Read the real M fro
 - **Live-heap growth L2 − L0:** ≈ S2 − S0, within ±(10% + 30 MB). That is ≈ 0.20 / 0.40 / 0.80 / 0.38 GB for C1/C2/C3/C4. The ratios across C1:C2:C3 are ≈ 1:2:4, and the C4 growth is ≈ 0.47 × C3's.
 - **Below-cap control (C3):** `blockCacheSize` ≈ 0.55–0.6 GB with `blockCacheEvictionCount` = 0, and live heap growth ≈ the same.
 - **No `OutOfMemoryError`** in `$RUN/logs/*regionserver*.log`/`.out`.
+
+> **Amendment A3 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** (cluster) **Exact cluster bands (frozen; `analyze.py cluster`).** H = 2,147,483,648 B
+(G1, `-Xmx2g`; checked at every JMX reading). Float arithmetic of the code:
+
+| Row | M | A | min | hard | peak bound hard + 30 BC | rest band [min − 1 MiB, min + BC] |
+|---|---|---|---|---|---|---|
+| C1 | 214,748,368 | 212,600,880 | 204,010,944 | 255,121,072 | 257,221,072 | [202,962,368, 204,080,944] |
+| C2 | 429,496,736 | 425,201,760 | 408,021,888 | 510,242,144 | 512,342,144 | [406,973,312, 408,091,888] |
+| C3 | 858,993,472 | 850,403,520 | 816,043,776 | 1,020,484,288 | 1,022,584,288 | [814,995,200, 816,113,776] |
+| C4 | 858,993,472 | 429,496,736 | 386,547,040 | 515,396,096 | 517,496,096 | [385,498,464, 386,617,040] |
+
+The `Allocating BlockCache size=` line reads `204.80 MB` / `409.60 MB` / `819.20 MB` (binary MB). **BC = 70,000 B** is the per-block
+allowance (a cached 64-KiB data block: ≈ 65.6–66.5 KB of buffer plus ≈ 300 B of objects); K = 30 handlers, so the filed "+ 2 MB" becomes
+**hard + 30 BC**.
+- **Peak** (cap): the largest of the 1-s JMX samples, the TRACE eviction-start totals and the TRACE refusal sizes (each less its print
+  resolution, 0.005 MiB = 5,243 B below 1 GiB) ≤ hard + 30 BC.
+- **Rest** S2 (JMX, 60 s idle) ∈ [min − 1 MiB, min + BC]. The filed upper edge `min` gets **+ BC**: one block that a master/RS chore reads
+  (`hbase:meta`, `hbase:namespace`) after the last 10-s eviction wake-up is cached until the next one.
+- **Disallow evidence** (per main row): evicted blocks grow in pass (a) and in pass (b), and each pass has ≥ 1 TRACE "eviction started"
+  line whose total exceeds A (+ resolution): an `evict()` started with the size above `currentAcceptableSize` — the trigger at :445, or the
+  companion one at :415 that the claim treats as the same enforcement.
+- **Retained copies counted (heap band):** per cached block the RS keeps one heap copy (`asReferencedHeapBlock`: a pooled off-heap
+  `SharedMemHFileBlock` is deep-cloned onto the heap, an on-heap `ExclusiveMemHFileBlock` is retained, never both; the pooled buffer is
+  direct memory and returns to the pool), plus its objects; the per-block `HFileContext` is charged though shared with the reader
+  (≈ 0.3 % over-count); index and bloom blocks are cached and counted in `blockCacheSize` too; at H2 no RPC holds a block (PE exited,
+  60 s idle) and evicted blocks are garbage, which the live histogram excludes. **Heap** (L = histogram `Total`): L2 − L0 ≤ 1.10 (S2 − S0)
+  + 30 MB (cap) and ≥ 0.90 (S2 − S0) − 30 MB (the filed ±(10 % + 30 MB); fresh-JVM drift ≤ 18 MB was seen in earlier cases).
+- **Scaling**: S2(C2)/S2(C1) = 2 ± 1 % and S2(C3)/S2(C1) = 4 ± 1 % (what the rest band implies), and at all (1.5–2.5, 3–5);
+  **S2(C4)/S2(C3)** = min(C4)/min(C3) = 0.47368 ± 0.01 (the operand row); heap growth L2 − L0 in the same ratios ± 15 %.
+- **Limit reached**: evicted blocks > 0 at B2 in every main row.
+- **C3ctl** (replaces the filed "≈ 0.55–0.6 GB", which was not derived): evicted blocks = 0 at Bc; Bc − B0 ∈ [0.90, 1.10] × S_disk ×
+  500,000 / 3,000,000, where S_disk is the bytes of the 8 HFiles after the major compaction (the first 500,000 rows are region 1, rows
+  0–374,999, and a third of region 2, by PE's presplit at 375,000-row steps; heap per block ≈ 1.007 × its on-disk bytes, order 28); Bc < A;
+  Hc − H0 within ±(10 % + 30 MB) of Bc − B0.
+- **Validity** (every reading of every row): JMX heap max = H; `blockCacheSize + blockCacheFreeSize` = M; the RS log names `LruBlockCache`
+  (policy `LRU`; no adaptive, TinyLFU, combined or bucket cache class); `regionCount` = 10 (8 `TestTable` regions + `hbase:meta` + `hbase:namespace`, order 28's D2); `memStoreSize` ≤ 1 MiB (the filed "≈ 0": region assignment at each start writes a few KB to `hbase:meta`, whose memstore the RS counts); pass (a)
+  logs `Finished … ScanTest … for 3000000 rows`, pass (b) eight `Finished … RandomReadTest … for 375000 rows`, C3ctl one for 500000 rows;
+  the same 8 HFiles (count and bytes) before and after every row; no `OutOfMemoryError` in the RS log or `.out`.
 
 **B3g. Readings.**
 
@@ -439,6 +557,14 @@ The values are float products and are exact to about 0.1 MB. Read the real M fro
 | below-cap control shows the cache not growing | workload does not cache blocks. Every other row is inconclusive; check `--cacheBlocks`, `hbase.block.data.cacheonread` |
 | no evictions in C1–C3 | the limit was never reached (data too small or not read). Inconclusive |
 
+> **Amendment A4 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** (cluster) **Verdict words.** *Invalid*: a validity check fails. *Refuted — does not cap*: a
+peak above hard + 30 BC (row 2), heap growth above its upper band (row 4), or S2 not following f at all (outside 1.5–2.5 / 3–5). *Not
+confirmed*: no evicted block at B2 in a main row (row 7), or C3ctl misses its band (row 6). *Refuted — caps*: S2 above min + BC (row 3;
+only the hard limit holds), or S2(C4)/S2(C3) outside 0.47368 ± 0.01 (row 5); in the latter case C4's own peak/rest/side misses are read as
+the same operand finding. *Partial — caps*: all of these met but another A3 band missed (rest lower edge, disallow evidence, heap lower
+edge, ±1 % ratios, heap-growth ratios, C3ctl heap). *Confirmed — caps*: every band met in every row (row 1). Same precedence as the unit
+tier; Partial and Not confirmed do not settle the tier.
+
 **B3h. Controls.**
 
 - The below-cap scan (C3) shows the workload drives usage when no cap binds.
@@ -448,6 +574,10 @@ The values are float products and are exact to about 0.1 MB. Read the real M fro
 - Live heap is measured after an explicit full GC, to exclude garbage.
 - The histogram cross-check ties live `byte[]` and `HFileBlock` objects to `blockCacheCount`.
 - No BucketCache, prefetch or cache-on-write is configured, so this cache is the only block cache.
+
+> **Amendment A1 (2026-12-08, stage 4, order 31, before the freeze; reason independent of any reading).** (cleanup) After the readings are copied: delete `$R/src`, `$R/cluster/hbase` and
+`$R/cluster/data`, `target/` dirs and large files; keep logs, conf, harness and readings (gzip what is over 1 MB). Check that no java process,
+helper process (sampler, `jstat`) or listener on 2181/16000/16010/16020/16030 is left. The node lock is the coordinator's.
 
 **B4. Risks and cleanup.**
 
@@ -490,4 +620,21 @@ https://hbase.apache.org/book.html (searched; the Block Cache section was not re
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08, stage 4 (order 31, node `pc75`, Jingsong's share).** Results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hfile.block.cache.size-cacheBlock-currentAcceptableSize-2--autonomous.md`.
+
+- Audit: ready after amendments A1–A5 (dated above, before the freeze; frozen sha256
+  `a21e4871309fbeef77380fb351e075f148a35cd38dad42b46ed7589ef95d54dd`, 2026-12-08 08:33:35 EST).
+- **Unit tier: Confirmed — caps** (B2g rows 1–2; 148 checks over three repetitions, 0 failed). **Cluster tier: Confirmed — caps**
+  (B3g row 1; 45 checks, 0 failed). Effect: caps. **Outcome class: true positive** (estimate positive, both tiers caps).
+- Owner call D1: the frozen analyzer's "no `OutOfMemoryError`" check matched the RegionServer's printed JVM flag
+  `-XX:OnOutOfMemoryError=kill -9 %p`, so it reads the cluster tier Invalid; counting thrown `java.lang.OutOfMemoryError` (0 in every arm)
+  it reads Confirmed — caps.
+- Readings: settled size 0.9497–0.9500 × M at f = 0.05/0.10/0.20 (unit) and 0.1/0.2/0.4 (cluster), 0.44997 × M at acceptable 0.5 /
+  min 0.45; ratios 1 : 2.000 : 4.001 and C4/C3 0.47367; live heap 0.998–1.013 × the accounted size; no single-inserter or RS peak above
+  `hard` (max 1.094 × M in C1 at the start of 8-client random reads); 16 concurrent inserters peak at 1.18–1.19 × M, up to ≈ 10 blocks
+  over `hard`, with hard-limit refusals.
+- For stage 3 (R6): B2a/B3a's build and start/stop commands (`mvn install`, `start-hbase.sh`, no `HBASE_OPTS`), decimal "≈" values
+  where the code uses float, the U1 evicted-count bound, the U1 control "evictions = 0" (self-wake runs count, `:782`), and the
+  underived C3 control band "0.55–0.6 GB" (S_disk/6 = 0.528 GB here) are replaced by A1, A3 and A5; `LruBlockCache.shutdown()` NPEs
+  without an eviction thread (`:1198`).

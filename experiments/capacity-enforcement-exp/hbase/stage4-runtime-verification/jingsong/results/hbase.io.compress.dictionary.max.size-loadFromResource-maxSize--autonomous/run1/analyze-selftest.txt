@@ -1,0 +1,94 @@
+##### ok
+CLAIM A dictcap-4m.dict M=4194303 outcome          PASS  outcome=REJECTED msg=Dictionary resource://dictcap/dictcap-4m.dict is too large, limit=4194303 (expect REJECTED limit=4194303)
+CLAIM A dictcap-4m.dict M=4194303 alloc            PASS  alloc=8420000 band [8388832, 9437408)
+CLAIM A dictcap-4m.dict M=4194304 outcome          PASS  outcome=LOADED len=4194304 (expect LOADED len=4194304)
+SEC A dictcap-4m.dict M=4194304 alloc            PASS  alloc=12610000 band [12583152, 13631728)
+CLAIM A dictcap-4m.dict M=8388608 outcome          PASS  outcome=LOADED len=4194304 (expect LOADED len=4194304)
+SEC A dictcap-4m.dict M=8388608 alloc            PASS  alloc=12610000 band [12583152, 13631728)
+CLAIM A dictcap-4m.dict M=10485760 outcome         PASS  outcome=LOADED len=4194304 (expect LOADED len=4194304)
+SEC A dictcap-4m.dict M=10485760 alloc           PASS  alloc=12610000 band [12583152, 13631728)
+CLAIM A dictcap-16m.dict M=4194304 outcome         PASS  outcome=REJECTED msg=Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=4194304 (expect REJECTED limit=4194304)
+CLAIM A dictcap-16m.dict M=4194304 alloc           PASS  alloc=8421000 band [8388832, 9437408)
+CLAIM A dictcap-16m.dict M=10485760 outcome        PASS  outcome=REJECTED msg=Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=10485760 (expect REJECTED limit=10485760)
+CLAIM A dictcap-16m.dict M=10485760 alloc          PASS  alloc=33590000 band [33554688, 34603264)
+CLAIM A dictcap-16m.dict M=33554432 outcome        PASS  outcome=LOADED len=16777216 (expect LOADED len=16777216)
+SEC A dictcap-16m.dict M=33554432 alloc          PASS  alloc=50360000 band [50331920, 51380496)
+CLAIM A D16@4194304 vs D4@4194303 alloc            PASS  D16=8421000 D4=8420000 diff=1000 (< 1 MiB: set by M, not by the file)
+CLAIM surefire testA_boundary                      PASS  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+CLAIM surefire testC_withinLimitRetained           PASS  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+CLAIM surefire testE_defaultRejects                PASS  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+CLAIM C len/same/contains                          PASS  len=16777216 same=true contains=true
+CLAIM C retained                                   PASS  retainedB=17000000 band [15728640, 18874368]
+CLAIM E message                                    PASS  Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=10485760
+CLAIM E contains                                   PASS  contains=false
+CLAIM E retained                                   PASS  retainedB=120000 band |d| < 2097152
+SEC B both messages limit=4194304                PASS  DICTCAP-B first: Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=4194304 DICTCAP-B second: Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=4194304 DICTCAP-B contains=false
+SEC D closure control first=second=4194304       PASS  DICTCAP-D first=4194304 second=4194304
+VERDICT unit -> Confirmed — caps (claimMisses=0 refuting=0: [])
+CLAIM M50331647 log rejected, never loaded     PASS  loaded_D=0 toolarge=6  6 is too large, limit=50331647;
+CLAIM M50331647 region not open                PASS  count=none rc=0
+CLAIM M50331647 hprof no byte[D]               PASS  exact=0 big=none
+SEC M50331647 recorded                       PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=0
+CLAIM M50331648 log loaded once, no rejection  PASS  loaded_D=1 toolarge=0 
+CLAIM M50331648 region open, count             PASS  count=10000 row(s) rc=0
+CLAIM M50331648 hprof one byte[D]              PASS  exact=1 big=none
+CLAIM M50331648 [B - B                         PASS  delta=52000000 (49.59 MiB) band [42, 60] MiB
+SEC M50331648 recorded                       PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=1
+CLAIM M67108864 log loaded once, no rejection  PASS  loaded_D=1 toolarge=0 
+CLAIM M67108864 region open, count             PASS  count=10000 row(s) rc=0
+CLAIM M67108864 hprof one byte[D]              PASS  exact=1 big=none
+CLAIM M67108864 [B - B                         PASS  delta=53000000 (50.54 MiB) band [42, 60] MiB
+SEC M67108864 recorded                       PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=1
+CLAIM Munset log rejected, never loaded        PASS  loaded_D=0 toolarge=6  6 is too large, limit=10485760;
+CLAIM Munset region not open                   PASS  count=none rc=0
+CLAIM Munset hprof no byte[D]                  PASS  exact=0 big=none
+CLAIM Munset [B - B                            PASS  delta=1000000 (0.95 MiB) band |d| <= 8 MiB
+SEC Munset recorded                          PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=0
+VERDICT cluster -> Confirmed — caps (claimMisses=0 refuting=0: [])
+##### bad
+CLAIM A dictcap-4m.dict M=4194303 outcome          REFUTE  outcome=LOADED msg= (expect REJECTED limit=4194303)
+CLAIM A dictcap-4m.dict M=4194303 alloc            MISS  alloc=12600000 band [8388832, 9437408)
+CLAIM A dictcap-4m.dict M=4194304 outcome          PASS  outcome=LOADED len=4194304 (expect LOADED len=4194304)
+SEC A dictcap-4m.dict M=4194304 alloc            PASS  alloc=12610000 band [12583152, 13631728)
+CLAIM A dictcap-4m.dict M=8388608 outcome          PASS  outcome=LOADED len=4194304 (expect LOADED len=4194304)
+SEC A dictcap-4m.dict M=8388608 alloc            PASS  alloc=12610000 band [12583152, 13631728)
+CLAIM A dictcap-4m.dict M=10485760 outcome         PASS  outcome=LOADED len=4194304 (expect LOADED len=4194304)
+SEC A dictcap-4m.dict M=10485760 alloc           PASS  alloc=12610000 band [12583152, 13631728)
+CLAIM A dictcap-16m.dict M=4194304 outcome         PASS  outcome=REJECTED msg=Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=4194304 (expect REJECTED limit=4194304)
+CLAIM A dictcap-16m.dict M=4194304 alloc           PASS  alloc=8421000 band [8388832, 9437408)
+CLAIM A dictcap-16m.dict M=10485760 outcome        PASS  outcome=REJECTED msg=Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=10485760 (expect REJECTED limit=10485760)
+CLAIM A dictcap-16m.dict M=10485760 alloc          PASS  alloc=33590000 band [33554688, 34603264)
+CLAIM A dictcap-16m.dict M=33554432 outcome        PASS  outcome=LOADED len=16777216 (expect LOADED len=16777216)
+SEC A dictcap-16m.dict M=33554432 alloc          PASS  alloc=50360000 band [50331920, 51380496)
+CLAIM A D16@4194304 vs D4@4194303 alloc            PASS  D16=8421000 D4=12600000 diff=-4179000 (< 1 MiB: set by M, not by the file)
+CLAIM surefire testA_boundary                      PASS  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+CLAIM surefire testC_withinLimitRetained           PASS  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+CLAIM surefire testE_defaultRejects                PASS  Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+CLAIM C len/same/contains                          PASS  len=16777216 same=true contains=true
+CLAIM C retained                                   PASS  retainedB=17000000 band [15728640, 18874368]
+CLAIM E message                                    PASS  Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=10485760
+CLAIM E contains                                   PASS  contains=false
+CLAIM E retained                                   PASS  retainedB=120000 band |d| < 2097152
+SEC B both messages limit=4194304                PASS  DICTCAP-B first: Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=4194304 DICTCAP-B second: Dictionary resource://dictcap/dictcap-16m.dict is too large, limit=4194304 DICTCAP-B contains=false
+SEC D closure control first=second=4194304       PASS  DICTCAP-D first=4194304 second=4194304
+VERDICT unit -> Refuted (claimMisses=1 refuting=1: ['A dictcap-4m.dict M=4194303 alloc', 'A dictcap-4m.dict M=4194303 outcome'])
+CLAIM M50331647 log rejected, never loaded     PASS  loaded_D=0 toolarge=6  6 is too large, limit=50331647;
+CLAIM M50331647 region not open                PASS  count=none rc=0
+CLAIM M50331647 hprof no byte[D]               REFUTE  exact=1 big=none
+SEC M50331647 recorded                       PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=0
+CLAIM M50331648 log loaded once, no rejection  PASS  loaded_D=1 toolarge=0 
+CLAIM M50331648 region open, count             PASS  count=10000 row(s) rc=0
+CLAIM M50331648 hprof one byte[D]              PASS  exact=1 big=none
+CLAIM M50331648 [B - B                         PASS  delta=52000000 (49.59 MiB) band [42, 60] MiB
+SEC M50331648 recorded                       PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=1
+CLAIM M67108864 log loaded once, no rejection  PASS  loaded_D=1 toolarge=0 
+CLAIM M67108864 region open, count             PASS  count=10000 row(s) rc=0
+CLAIM M67108864 hprof one byte[D]              PASS  exact=1 big=none
+CLAIM M67108864 [B - B                         PASS  delta=53000000 (50.54 MiB) band [42, 60] MiB
+SEC M67108864 recorded                       PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=1
+CLAIM Munset log rejected, never loaded        PASS  loaded_D=0 toolarge=6  6 is too large, limit=10485760;
+CLAIM Munset region not open                   PASS  count=none rc=0
+CLAIM Munset hprof no byte[D]                  PASS  exact=0 big=none
+CLAIM Munset [B - B                            PASS  delta=1000000 (0.95 MiB) band |d| <= 8 MiB
+SEC Munset recorded                          PASS  rss=1 retry_lines=0 failed_open=0 corrupt=0 codec=1 abort=0 loaded_any=0
+VERDICT cluster -> Refuted (claimMisses=0 refuting=1: ['M50331647 hprof no byte[D]'])

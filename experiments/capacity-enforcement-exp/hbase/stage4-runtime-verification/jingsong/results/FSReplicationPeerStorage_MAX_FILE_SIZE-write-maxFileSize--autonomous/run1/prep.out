@@ -1,0 +1,30 @@
+== prep start 2026-12-08 01:42:43 MST on node3
+jingsong-hbase-s4 o17 FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize Tue Dec  8 03:33:41 AM EST 2026
+HBase 2.6.7
+diff --git a/hbase-replication/src/main/java/org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java b/hbase-replication/src/main/java/org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java
+index 15d0386..d7fe095 100644
+--- a/hbase-replication/src/main/java/org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java
++++ b/hbase-replication/src/main/java/org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java
+@@ -218,7 +218,7 @@ public class FSReplicationPeerStorage implements ReplicationPeerStorage {
+   }
+ 
+   // 16 MB is big enough for our usage here
+-  private static final long MAX_FILE_SIZE = 16 * 1024 * 1024;
++  private static final long MAX_FILE_SIZE = 4 * 1024 * 1024;
+ 
+   private static byte[] read(FileSystem fs, Path dir, String name) throws IOException {
+     RotateFile file = new RotateFile(fs, dir, name, MAX_FILE_SIZE);
+mvn package exit 0
+[INFO] BUILD SUCCESS
+source restored:
+c5e9e25aadab1a78801cfa942060a312  /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/hbase/lib/hbase-replication-2.6.7.jar
+36b84275dcf19de49ccc356e47abf50a  /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-run1/hbase4m/lib/hbase-replication-2.6.7.jar
+hbase:
+      3        7: ldc2_w        #64                 // long 16777216l
+hbase4m:
+      3        7: ldc2_w        #64                 // long 4194304l
+mvn test-compile exit 0
+[INFO] BUILD SUCCESS
+PeerPad.class
+== java left:
+== prep end 2026-12-08 01:43:18 MST

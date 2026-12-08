@@ -8,6 +8,10 @@
 | Estimate | `positive` — the per-scanner client-side prefetch cache of an `AsyncTable` scanner is suspended (no further scan RPC is sent) once its estimated heap size reaches `2 × hbase.client.scanner.max.result.size`, and every batch that can land before the suspension is itself bounded by the same key on the RegionServer, so the cache stays below about `3 × max.result.size` (rows not larger than the limit). |
 | Ground | — |
 
+> **Stage-4 audit (2026-12-07, autonomous stage-4 worker, node `pc99`).** Amendments A1–A8 below are dated and sit
+> before the text they change (A1 → B2a, A2 → B2b–B2e, A3/A4 → B2f/B2g, A5/A6 → B3a–B3e, A7/A8 → B3f/B3g). B1, the
+> Estimate and section A are unchanged. Results: see section D.
+
 ## A. Constraint trace
 
 **A1. The constraint.**
@@ -147,6 +151,20 @@ wrong if the queued bytes grow toward the full table size during a stall or do n
 - JVM: surefire default `-Xmx2200m` (`pom.xml:728`, `:739`) is enough (table ≈ 66 MB). Test data goes to
   the module's `target/test-data` inside `$RUN/src` (local disk).
 
+> **Amendment A1 (stage 4 audit, 2026-12-07; replaces the B2a build and run lines).** Node `pc99`, run folder
+> `R=/mydata/jingsong-s4-hbase/hbase.client.scanner.max.result.size-onNext-maxCacheSize-run1` (local disk). Source copy made
+> with `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/copy-source.sh pc99:$R/src` (not `rsync ~/hbase-2.6.7`).
+> **No `mvn install`** from the copy: the HBase `2.6.7` artifacts (with test-jars) are in `~/.m2` from the node build
+> (environment.md §3). The test file is copied from the harness to
+> `$R/src/hbase-server/src/test/java/org/apache/hadoop/hbase/client/TestAsyncScanCacheCap.java` and run with Maven online:
+> `cd $R/src && mvn -B -pl hbase-server test -Dtest=TestAsyncScanCacheCap -Dhadoop.profile=3.0 -DfailIfNoTests=false
+> -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.Xmx=2200m` (script `run-unit.sh`, `JAVA_HOME` = JDK 8, `hadoop` off
+> `PATH`). The class is `@Tag(MediumTests.TAG)`, so it runs in surefire's second execution; surefire JVM options come
+> from `hbase-surefire.argLine` (`pom.xml:739-743`: `-enableassertions -Xmx${surefire.Xmx} -Xms1000m`, no GC flag). The
+> test prints an `ENV` line (max heap, collector names, JVM arguments) to confirm them from inside the JVM. Pass/fail is
+> read from the surefire report counts (Tests run / Failures / Errors), not Maven's exit code. Readings go to
+> `hbase-server/target/scancap-readings.txt` and are copied to `$R/unit/`.
+
 **B2b. Knobs.** `hbase.client.scanner.max.result.size` = M ∈ {262144 (256 KiB), 1048576 (1 MiB),
 2097152 (default, key not set), 4194304 (4 MiB)}. Spread over 16× so a linear relation is visible, all well
 below the 66 MB table so the cap, not the table end, stops the prefetch. Set per value on a copy of the
@@ -205,6 +223,37 @@ stays at 100 MiB (above all M). Extra variant: key unset, `Scan#setMaxResultSize
    print all recorded values with `LOG.info` / `System.out` and keep `hbase-server/target/surefire-reports/`.
 6. `@AfterAll`: close connections, `TEST_UTIL.shutdownMiniCluster()`; check `jps` shows no surefire JVM left.
 
+> **Amendment A2 (stage 4 audit, 2026-12-07; makes B2b–B2e exact).**
+>
+> - **Arms and order** (one new `AsyncConnection` per arm, on `new Configuration(TEST_UTIL.getConfiguration())`):
+>   K256 (key 262144), K1M (key 1048576), DEF (key not set: `hbase-default.xml` 2097152 applies), K4M (key 4194304),
+>   PS1M (key not set, `Scan#setMaxResultSize(1048576)`). Effective M per arm = the per-scan value if set, else the key.
+>   Each arm runs (i) the **getScanner** variant (B2e 2a–2d) and then (ii) the **subclass** variant (B2e 2e) on its own new
+>   connection with the same configuration.
+> - **Wait for suspension:** poll `isSuspended()` every 10 ms for up to 30 s (no assertion: a scanner that never
+>   suspends is a reading, `suspended=false`). Record at suspension (t1) and again after `Thread.sleep(2000)` (t2):
+>   `maxCacheSize` and `cacheSize` (reflection, inside `synchronized (scanner)`), `countOfRPCcalls`, and in the subclass
+>   variant the `onNext` count.
+> - **Drain:** `next()` until `null`, `Thread.sleep(1)` after every 50th row; after each `next()` read `cacheSize` under
+>   `synchronized (scanner)` and keep the maximum (`peakDrainSampled`). Count rows; check every row's
+>   `calcEstimatedSize` equals c (`cVar` = number of rows that differ).
+> - **Subclass variant:** `new AsyncTableResultScanner(TABLE, scan, 2·M)` overriding `onNext` to record the batch size
+>   Σ `calcEstimatedSize(results)` before `super.onNext` and `cacheSize` after it; passed to
+>   `conn.getTable(TABLE).scan(scan, scanner)`. `peakOnNext` = maximum `cacheSize` after any `onNext` (the true peak).
+> - **c (per-row estimate)** is measured, not assumed: the `calcEstimatedSize` of every returned row. Source arithmetic
+>   for the unit rows (key 20 B, KeyValue array 10,268 B, `ClassSize` with compressed oops: `align(FIXED_OVERHEAD)` = 32,
+>   `align(16 + 10,268)` = 10,288) gives **c = 10,320 B**; the bands below are written in c and M, so they hold for the
+>   measured c.
+> - **Positive control (B2e 3):** on a default connection, `scan(new Scan(), consumer)` with a consumer that keeps every
+>   result in a list and never suspends, completion awaited ≤ 120 s; then `scanAll(new Scan()).get()`. Record rows and
+>   Σ `calcEstimatedSize`.
+> - **Large-row probe (B2e 4):** table `capt_big`, one row `r0`, 64 cells `cf:q00…q63` of 102,400 B, flushed; connection
+>   key 262144; subclass variant (maxCacheSize 524,288) with `new Scan()` and with `new Scan().setAllowPartialResults(true)`;
+>   record `peakOnNext`, batches and onNext count, drained fully.
+> - **Output lines** (`scancap-readings.txt`): `ENV`, `SERVERKEY` (the server's `hbase.server.scanner.max.result.size`),
+>   one `ARM` line per arm and variant, one `BATCHES` line per subclass arm, `CONTROL` lines, `LARGE` lines.
+> - B2e 6's `jps` check is done by the run script after Maven exits (`ps -eo user,pid,comm`, no java left).
+
 **B2f. Predictions.** (c ≈ 10.33 KB per row.)
 
 | M | `maxCacheSize` (exact) | `cacheSize` at suspension | rows queued | peak `cacheSize` over drain |
@@ -232,6 +281,49 @@ scan; ≤ ~3M with `setAllowPartialResults(true)`.
 | never suspends, all rows queued | limit not reached / check not working; if the positive control also did not reach 66 MB, the workload is broken (not confirmed) |
 | large-row probe overshoots, partial-results variant does not | expected bypass (A3), not a refutation |
 | per-scan variant behaves like the 1 MiB key | per-scan override confirmed |
+
+> **Amendment A3 (stage 4 audit, 2026-12-07; exact bands for B2f, before any reading).** Counted on the measured path
+> (`cacheSize` is the code's own sum of `cell.heapSize()` over queued results, `AsyncTableResultScanner.java:72-75`; the
+> unit tier measures only this operand, not heap, so no JVM copy enters it). The batch that crosses 2M is added whole
+> (`:102-104`) before the check (`:106`), and each server batch stops at the first cell that brings its data size or
+> cell heap size to ≥ M (`ScannerContext.java:399-403`, `RSRpcServices.java:3437-3444`), so a batch is between M and
+> M + one cell by the server's measure. **Allowance 2 %** for the server/client size-accounting difference (server cells
+> from HFile blocks count `length` without an array header, client cells count a whole array, ≈ 0.5 %; doubled and
+> rounded up). No JVM noise applies (the reading is an exact counter). For each arm with effective M and measured c:
+>
+> | Observable | Band |
+> |---|---|
+> | `maxCacheSize` | exactly 2M (PS1M: 2,097,152) |
+> | `suspended` at t1 | true (within 30 s) |
+> | `cacheSize` at t1 (x1) | 2M ≤ x1 ≤ 1.02·(3M + c); rows queued = x1 / c, an integer |
+> | t1 → t2 (2 s) | `cacheSize`, `countOfRPCcalls` and (subclass) `onNext` count unchanged |
+> | `peakDrainSampled`, `peakOnNext` | ≤ 1.02·(3M + c) |
+> | each subclass batch except the scan's last | 0.98·M ≤ batch ≤ 1.02·(M + c) |
+> | rows returned | 6,400 in every arm; `cVar` = 0 |
+>
+> With c = 10,320: K256 x1 ∈ [524,288, 812,687] (51–78 rows); K1M [2,097,152, 3,219,169] (204–311); DEF
+> [4,194,304, 6,427,812] (407–622); K4M [8,388,608, 12,845,097] (813–1,244); PS1M as K1M. Scaling: x1(K4M) / x1(K256) ≥ 8.
+> Positive control: rows 6,400 and Σ = 6,400·c exactly (66,048,000 B at c = 10,320) in both the consumer and `scanAll`.
+> Large-row probe (c_big = `heapSize` of one 102,400-B cell): default scan `peakOnNext` = 64·c_big ≈ 6.56 MB (band
+> [6.4 MB, 6.7 MB], ≥ 8 × 3M), delivered in one `onNext`; `setAllowPartialResults(true)` `peakOnNext` ≤ 1.02·(3M + c_big)
+> ≈ 906,700 B.
+>
+> **Amendment A4 (stage 4 audit, 2026-12-07; verdict words for B2g, checked in this order; the first row that matches
+> is the verdict).**
+>
+> | Row | Observation | Verdict (effect) |
+> |---|---|---|
+> | U-I | the test class errors before the readings are complete, or `cVar` ≠ 0, or rows ≠ 6,400 in an arm that completed | **Invalid** (undetermined): fix and rerun |
+> | U-N1 | positive control below 0.9 × 6,400·c, or rows ≠ 6,400 there | **Not confirmed** (undetermined): workload broken |
+> | U-R1 | in any key arm (K256, K1M, DEF, K4M): never suspends, or `cacheSize`/RPC count/onNext rises during the 2 s wait, or a peak ≥ min(10·(3M + c), 0.5 × 6,400·c) | **Refuted — does not cap** |
+> | U-R2 | `maxCacheSize` not 2M in a key arm, or x1(K4M) / x1(K256) < 2 | **Refuted — does not cap** (the key does not govern the limit) |
+> | U-C | all bands of A3 met in the four key arms | **Confirmed — caps** |
+> | U-P | every key arm suspends at 2M and stays flat and scaling holds (≥ 8), but a peak or batch misses its A3 band by less than the U-R1 threshold | **Partial — caps (bound wrong)**: does not settle (tier rule) |
+>
+> PS1M (per-scan override), and the large-row probe and its partial-results variant, are recorded as notes and do not
+> change the verdict: B1 is about the key and excludes rows larger than the limit ("plus one row"). A PS1M arm that
+> differs from K1M, a large-row default scan that stays within 3M + c, or a partial-results variant that overshoots
+> its band are filed as findings against A3's bypass trace.
 
 **B2h. Controls.** The never-suspending consumer and `scanAll` on the same table show the same workload
 does move the buffered size to the full table, so a flat capped reading is due to the check. Varying M
@@ -315,6 +407,36 @@ public class ScanCapProbe {
   Compile: `cd $RUN/probe && javac -cp "$($HBASE_HOME/bin/hbase classpath)" ScanCapProbe.java`.
   Run: `java -Xmx512m -cp "$RUN/client-conf:$($HBASE_HOME/bin/hbase classpath):$RUN/probe" ScanCapProbe <mode> <M>`.
 
+> **Amendment A5 (stage 4 audit, 2026-12-07; replaces B3a's build and daemon lines).** No rebuild: copy the node's built
+> distribution, `cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 $R/hbase` (environment.md §4; `$R` as in A1), conf at
+> `$R/conf` (copy of `$R/hbase/conf`, `hbase.tmp.dir` = `$R/tmp`, so the rootdir and ZooKeeper data follow it),
+> `HBASE_CONF_DIR=$R/conf HBASE_LOG_DIR=$R/logs/hbase HBASE_PID_DIR=$R/pids`, **`HBASE_HEAPSIZE=2G` set explicitly** (the
+> shipped default is 30 GiB per JVM), standalone mode (`hbase.cluster.distributed=false`, as shipped) started with
+> `$R/hbase/bin/start-hbase.sh` (standalone starts only the master JVM, no ssh) and stopped with `stop-hbase.sh`; ports
+> 2181/16000/16010/16020/16030 checked free first (`ss -ltn`). Client conf dirs: `$R/client-conf` (copy of `$R/conf` plus
+> the two `logger.atrs.*` lines) for every run, and **`$R/client-conf-4m`** (the same plus
+> `hbase.client.scanner.max.result.size` = 4194304 in its `hbase-site.xml`) used **only** by the file-set run, so the
+> file value cannot leak into the other runs. The probe JVM: `java -Xms512m -Xmx512m -XX:+UseParallelGC
+> -Dlog4j2.configurationFile=<client conf>/log4j2.properties -cp "<client conf>:$($R/hbase/bin/hbase classpath):$R/probe"`;
+> the probe prints `DEBUGENABLED` (whether the `AsyncTableResultScanner` logger is at DEBUG) so the instrument is checked in
+> every run. Probe compiled with the JDK 8 `javac`. All of it is in `run-cluster.sh`.
+>
+> **Amendment A6 (stage 4 audit, 2026-12-07; probe and procedure, B3b–B3e).** The probe (`harness/ScanCapProbe.java`) is
+> the B3a program with these changes: (1) a **warm-up** `scanAll(new Scan().setLimit(1))` before `PHASE BASELINE`, so the
+> region location, the RPC connection to the RegionServer and the scan classes exist before the baseline (order-2
+> lesson: a baseline taken right after connection set-up carries start-up objects); (2) modes `capped <M>` (M > 0 set on
+> the `Configuration`; `-1` = take it from the client conf dir), `perscan <M>`, `uncapped`; (3) after the drain it prints
+> `C_PER_ROW` (Σ `cell.heapSize()` of the first row) and `CVAR` (rows whose size differs), closes the scanner, drops every
+> reference and enters **`PHASE END`** (20 s); `uncapped` prints `SUMHEAP` (Σ heapSize of all rows) during `HOLDING`, then
+> drops the list and enters `PHASE END`. Histograms (`jcmd <pid> GC.class_histogram`, full GC, live objects) 2 s after
+> `PHASE BASELINE`, after `PHASE STALLED`/`HOLDING` and after `PHASE END`; `jstat -gc <pid> 1000 10` right after the stall
+> histogram. **Runs, in this fixed (shuffled) order:** 1 capped 16 MiB (a), 2 capped 1 MiB (a), 3 default (a; `capped -1`,
+> key absent), 4 capped 4 MiB (a), 5 uncapped, 6 file-set 4 MiB (`capped -1` with `client-conf-4m`), 7 capped 1 MiB (b),
+> 8 perscan 4 MiB, 9 capped 16 MiB (b), 10 capped 4 MiB (b), 11 default (b). Each run is a new client JVM; the HBase
+> daemon is not restarted. A run whose drift check (A7) fails is repeated once at the end (`-r` suffix).
+> Load (B3c) unchanged: `hbase pe --nomapred --rows=10000 --valueSize=10240 sequentialWrite 1`, then `flush 'TestTable'`
+> via `hbase shell -n`; the run script checks the table has one region.
+
 **B3b. Knobs.** Client key `hbase.client.scanner.max.result.size` = M ∈ {1048576, 2097152 (default,
 pass `-1` with the key absent from `client-conf/hbase-site.xml`), 4194304, 16777216}. Set by the probe
 argument (equivalent to the client `hbase-site.xml`); one extra run with M = 4194304 written into
@@ -384,6 +506,74 @@ lease renewal possible at 30 s). `ROWS 10000` in every run. Old-gen use flat dur
 | uncapped Δ small (control did not move) or rows ≠ 10,000 | workload/instrument broken: not confirmed, fix and rerun |
 | file-set run differs from the argument run | the probe is not reading `client-conf` first: fix classpath and rerun |
 
+> **Amendment A7 (stage 4 audit, 2026-12-07; exact B3f bands, before any reading).** Per row on the client (B3c key
+> 44 B, KeyValue array 10,292 B): c = 32 + align(16 + 10,292) = **10,344 B**, of which the `byte[]` is a = c − 32 =
+> 10,312 B; c is checked by `C_PER_ROW`/`CVAR`. **Retained copies counted in the source** for the stall histogram:
+> (1) the queued results: n KeyValues, n·a bytes of `[B` (= X·a/c), plus `Result`/`Cell[]` objects (not `[B`);
+> (2) **the last scan response's cell block**: the client reads each response's cell block into one new `byte[]`
+> (`RpcConnection.java:383-390`) and builds the cells from a `ByteArrayInputStream` over it
+> (`CellBlockBuilder.java:249`); the decoder stays in the controller's `cellScanner` (`HBaseRpcControllerImpl.java:75`,
+> set by `AbstractRpcClient.java:404`), and the scan caller keeps **one controller for the whole scan**
+> (`AsyncScanSingleRegionRpcRetryingCaller.java:118`) that is reset only by the next scan or lease RPC (`:382` close, `:605` next, `:630` lease renewal,
+> `HBaseRpcControllerImpl.java:143-145`). While suspended no RPC is sent before the lease renewal at
+> `scannerLeaseTimeoutPeriod/2` = 30 s, so at the stall histogram (~12 s) the triggering batch's cell block
+> (rows × (4 + 10,292) B ≈ M to M + one cell) is held **in addition** to its decoded copies; (3) possibly the open-scanner
+> response's cell block (the first batch, ≈ M), held by the open call's controller in `OpenScannerResponse`
+> (`AsyncClientScanner.java:149-168`, `:195`) if that future chain stays reachable (not settled from source).
+> So L = retained cell blocks ∈ [0.97·M, 2.04·M + 2c]. **Allowance A = 2 MiB + 0.02·(X + M)** for live arrays unrelated
+> to the scan created between the histograms (after the warm-up: logging, metrics, location cache) and accounting
+> differences; why 2 MiB: live-only histograms after a forced full GC remove garbage, the warm-up removes connection
+> set-up, and what remains is small but not zero. For each capped run with effective M:
+>
+> | Observable | Band |
+> |---|---|
+> | DEBUG `maxCacheSize` Y (first line) | exactly 2M |
+> | DEBUG `cacheSize` X (first line) | 2M ≤ X ≤ 1.02·(3M + c) |
+> | KeyValue instances, stall − baseline (n) | X/c − 5 ≤ n ≤ X/c + 20 (classes matching `org.apache.hadoop.hbase.*KeyValue`) |
+> | Δ`[B` = stall − baseline | X·a/c + 0.97·M − A ≤ Δ ≤ X·a/c + 2.04·M + 2c + A |
+> | drift: `[B` end − baseline | ≥ −2 MiB (else the run is repeated once; a second failure makes it invalid) |
+> | `RPCS_AFTER_STALL − RPCS_AT_STALL` | ≤ 1 |
+> | old gen (`jstat` OU) during the stall | max − min ≤ 1,024 KB |
+> | `ROWS` | 10,000; `CVAR` 0 |
+>
+> M = 1 MiB: Y 2,097,152, X ∈ [2,097,152, 3,219,193], n ≈ 203–311; default: Y 4,194,304, X ∈ [4,194,304, 6,427,836];
+> 4 MiB (capped, file-set, perscan): Y 8,388,608, X ∈ [8,388,608, 12,845,121]; 16 MiB: Y 33,554,432,
+> X ∈ [33,554,432, 51,348,832], n ≈ 3,244–4,964. Scaling: n(16 MiB) / n(1 MiB) ∈ [10, 25] in each repeat pair.
+> Uncapped: no DEBUG `stop prefetching` line, n ∈ [9,990, 10,020], Δ`[B` ≥ 90 MB (≈ 10,000·a = 103.1 MB), `SUMHEAP` =
+> 10,000·c. This replaces the "Δ ≈ X ± 1 MB" column of B3f (it left out copies (2) and (3)) and the Δ-ratio line
+> (replaced by the exact n ratio).
+>
+> **Amendment A8 (stage 4 audit, 2026-12-07; verdict words for B3g, checked in this order).**
+>
+> | Row | Observation | Verdict (effect) |
+> |---|---|---|
+> | C-I | a probe fails, `ROWS` ≠ 10,000, `CVAR` ≠ 0, `DEBUGENABLED` false, the `KEY` line wrong for its run, the table has > 1 region, or a drift check fails twice | **Invalid** (undetermined) |
+> | C-F | file-set run's Y ≠ 8,388,608 while capped 4 MiB is right | **Invalid**: classpath defect, fix and rerun |
+> | C-N1 | uncapped control: n < 9,990 or Δ`[B` < 90 MB | **Not confirmed** (undetermined): instrument/workload cannot show retention |
+> | C-R1 | in a run with M ≤ 4 MiB: Δ`[B` ≥ 0.8 × the uncapped Δ, or n ≥ 0.8 × 10,000; or in any capped run the old gen grows > 10 MB or the RPC count rises by ≥ 3 during the stall | **Refuted — does not cap** (the cap does not hold the real heap) |
+> | C-R2 | n(16 MiB) / n(1 MiB) < 3, or Y equal for 1 MiB and 16 MiB | **Refuted — does not cap** (the key does not govern usage) |
+> | C-C | every capped, default, file-set and perscan run meets all A7 bands, and the uncapped control meets its band | **Confirmed — caps** |
+> | C-P | Y, X and n in band and scaling holds in every run, but some Δ`[B` above its band (more real heap than the estimate and the counted copies) or below it | **Partial — caps** (estimate or copy count wrong): does not settle (tier rule) |
+> | C-N2 | any other mix | **Not confirmed** (undetermined) |
+
+> **Amendment A9 (runbook defect 1, 2026-12-07 21:41 MST, after the first cluster attempt; predictions, bands and
+> conclusions unchanged).** `$R/hbase/bin/hbase classpath` gives the **shaded client** classpath
+> (`lib/shaded-clients/hbase-shaded-client-2.6.7.jar` plus `slf4j-api`, no SLF4J binding), so in the first attempt the probe
+> logged nothing (`SLF4J: Defaulting to no-operation (NOP) logger`, `DEBUGENABLED false`) and the B3d DEBUG observable did
+> not exist. Fix: the probe classpath is `<client conf>:$($R/hbase/bin/hbase classpath):$R/hbase/lib/client-facing-thirdparty/*:$R/probe`
+> (adds `log4j-api`, `log4j-core`, `log4j-slf4j-impl` 2.25.4, as `bin/hbase` does for its own commands). The cluster tier
+> restarts from its beginning (HBase stopped, data deleted, fresh load); the first attempt's outputs are kept apart
+> (`cluster-attempt0/`) and not used for the verdict.
+
+> **Amendment A10 (runbook defect 2, 2026-12-07 21:44 MST, after the second cluster attempt's first run; predictions,
+> bands, the drift rule and conclusions unchanged).** The BASELINE histogram counted 1,084
+> `java.util.zip.ZipFile$ZipFileInflaterInputStream` objects (and 2,290 `java.lang.ref.Finalizer`) that class loading had
+> left **pending finalization**: unreachable, but still counted by a live-only histogram, with ≈ 7.2 MB of `[B` buffers
+> that were gone by `PHASE END` (end − baseline `[B` = −7,165,592 B; every other class within 0.1 MB). That is an
+> instrument artefact of the baseline, not scan retention. Fix: before **every** histogram the run script runs
+> `jcmd <pid> GC.run`, then `jcmd <pid> GC.run_finalization`, then `jcmd <pid> GC.class_histogram`. The cluster tier
+> restarts from its beginning again; the second attempt's outputs are kept apart (`cluster-attempt1/`) and not used.
+
 **B3h. Controls.** The uncapped `scanAll` run on the same table, same client JVM settings, shows the
 instrument sees ~103 MB when nothing caps the buffer. The BASELINE histogram (connection open, no scan)
 removes fixed client heap. Four values of M over 16× rule out a fixed effect; the file-set and per-scan
@@ -430,4 +620,22 @@ bypass does not apply.
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4 run 1 (autonomous stage-4 worker, node `pc99`).** Results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.client.scanner.max.result.size-onNext-maxCacheSize--autonomous.md`.
+
+- Frozen version: sha256 `8ad78cdd6409ea4c5db37bfe0c9d45a95ff7c3bd3a18661641b51f6440ba6ca3` (after A1–A8, before any
+  reading); A9 and A10 are runbook-defect fixes of the cluster tier made after the freeze (predictions unchanged; the tier
+  restarted each time).
+- **Unit (B2): Partial — caps** (A4 row U-P). Every cap band held at M = 256 KiB, 1 MiB, 2 MiB (default), 4 MiB and
+  per-scan 1 MiB (`maxCacheSize` = 2M, suspension after the 134,160-B first response plus two size-M batches, no RPC or `onNext` during the 2 s wait,
+  peak ≤ 1.02·(3M + c), scaling 12.7× for 16×, positive control 66,048,000 B), but the A3 batch band's lower bound was
+  missed: the first scan response is 13 rows (134,160 B) at every M. Partial does not settle the effect.
+- **Cluster (B3): Confirmed — caps** (A8 row C-C). Real client heap at the stall = the queue's arrays plus one response
+  cell block (residual 0.998–1.009 M): Δ`[B` 3.30 MB (1 MiB), 6.45 MB (default), 12.73 MB (4 MiB, also file-set and
+  per-scan), 50.39 MB (16 MiB) against 103.12 MB uncapped; n(16 MiB)/n(1 MiB) = 15.0; RPC count and old gen flat.
+- **Effect:** undetermined (the unit tier does not settle). **Outcome class: undetermined** (estimate `positive`).
+  Owner call: without the batch lower bound (which does not bear on the cap) the unit tier is Confirmed — caps and the
+  class true positive. Retry list: yes (verdict hinged on a frozen band set wrong).
+- Trace notes for stage 3 (not refutations): A3 step 5 "one batch is ≈ M" does not hold for the first (open-scanner)
+  response; B3f's "Δ ≈ X" left out the last response's cell block, which the scan caller's reused controller keeps
+  while suspended (≈ M more real heap than `cacheSize`).

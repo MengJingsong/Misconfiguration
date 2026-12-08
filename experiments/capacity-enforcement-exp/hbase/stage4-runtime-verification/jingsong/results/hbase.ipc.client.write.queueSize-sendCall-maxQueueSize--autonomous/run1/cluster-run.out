@@ -1,0 +1,292 @@
+[2026-12-08 00:46:58 MST | 07:46:58 UTC] node node3; lock: jingsong-hbase-s4 o14 hbase.ipc.client.write.queueSize-sendCall-maxQueueSize Tue Dec  8 02:28:45 AM EST 2026
+[2026-12-08 00:46:58 MST | 07:46:58 UTC] which hadoop: none
+    <name>hbase.cluster.distributed</name>
+    <value>true</value>
+    <name>hbase.tmp.dir</name>
+    <value>/mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/tmp</value>
+    <name>hbase.rootdir</name>
+    <value>file:///mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/hbase-root</value>
+    <name>hbase.zookeeper.property.dataDir</name>
+    <value>/mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/zk</value>
+    <name>hbase.unsafe.stream.capability.enforce</name>
+    <value>false</value>
+    <name>hbase.regionserver.handler.count</name>
+    <value>4</value>
+    <name>hbase.ipc.server.max.callqueue.length</name>
+    <value>100000</value>
+HBase 2.6.7
+8f401968a3401a0533fbd139aef3e9c9  /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/harness/amend.py
+afe2ec6deacbbf5c6a0202a4e44d0d36  /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/harness/cluster-run.sh
+ebcc300284ecb86e8970ac9f5f11c23e  /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/harness/log4j2-client.properties
+ff0dc282fd603dd31807c853188993be  /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/harness/TestWriteQueueCap.java
+9bfe98b45a170d763e5c250f7f5cb43a  /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/harness/unit-run.sh
+af26a9b2f408e3e848eb1e6e5699106d  /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/harness/WqProbe.java
+/mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/hbase/lib/client-facing-thirdparty/log4j-slf4j-impl-2.25.4.jar
+/mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/hbase/lib/client-facing-thirdparty/log4j-core-2.25.4.jar
+/mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/hbase/lib/client-facing-thirdparty/log4j-api-2.25.4.jar
+/mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/hbase/lib/client-facing-thirdparty/log4j-1.2-api-2.25.4.jar
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/logs/hbase/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/logs/hbase/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/logs/hbase/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 00:47:20 MST | 07:47:20 UTC] master initialised after 19 s
+[2026-12-08 00:47:20 MST | 07:47:20 UTC] zookeeper pid 44282: -XX:+UseConcMarkSweepGC -Xmx256m 
+[2026-12-08 00:47:20 MST | 07:47:20 UTC] master pid 44503: -XX:+UseConcMarkSweepGC -Xmx1g 
+[2026-12-08 00:47:20 MST | 07:47:20 UTC] regionserver pid 44754: -XX:+UseConcMarkSweepGC -Xms3g -Xmx3g 
+1 active master, 0 backup masters, 1 servers, 0 dead, 2.0000 average load
+hbase:001:0> create 'wq', {NAME=>'f', COMPRESSION=>'NONE'}, {SPLIT_POLICY=>'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table wq
+wq, {TABLE_ATTRIBUTES => {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+[2026-12-08 00:47:52 MST | 07:47:52 UTC] order: stall:100000:1 burst:100000:1 stall:100000:2 burst:16:2 burst:100000:2 stall:1000:2 stall:1000:1 pre:1000:1 burst:1000:2 stall:16:1 stall:16:2 control:1000:1 pre:10000000:1 burst:16:1 burst:1000:1 
+[2026-12-08 00:47:52 MST | 07:47:52 UTC] === run stall-Q100000-r1 (mode stall, Q=100000 )
+[2026-12-08 00:47:52 MST | 07:47:52 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:48:18 MST | 07:48:18 UTC] probe exit 0
+[2026-12-08 00:48:19 MST | 07:48:19 UTC] RS state after: State:	S (sleeping)
+[   0.675] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=100000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=stall P=50
+[   2.200] WARMUP ok=500 fail=0 outstanding=0
+[   2.884] BASELINE heapUsed=12785328 heapMiB=12.193
+[   2.888] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   2.895] SIGNAL STOP 44754
+[  12.898] STALLSUM blockedOnBlockingRpcConnection=50 liveIssuers=50 blockedThreads=[wq-issuer-49,wq-issuer-48,wq-issuer-47,wq-issuer-46,wq-issuer-45,wq-issuer-44,wq-issuer-43,wq-issuer-42,wq-issuer-41,wq-issuer-40,wq-issuer-39,wq-issuer-38,wq-issuer-37,wq-issuer-36,wq-issuer-35,wq-issuer-34,wq-issuer-33,wq-issuer-32,wq-issuer-31,wq-issuer-30,wq-issuer-29,wq-issuer-28,wq-issuer-27,wq-issuer-26,wq-issuer-25,wq-issuer-24,wq-issuer-23,wq-issuer-22,wq-issuer-21,wq-issuer-20,wq-issuer-19,wq-issuer-18,wq-issuer-17,wq-issuer-16,wq-issuer-15,wq-issuer-14,wq-issuer-13,wq-issuer-12,wq-issuer-11,wq-issue
+[  12.901] STALLSUM writers=[BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=RUNNABLE top=EPollArrayWrapper.epollWait<EPollArrayWrapper.poll<EPollSelectorImpl.doSelect<SelectorImpl.lockAndDoSelect]
+[  13.594] LIVE stall-t10 outstandingBefore=653 heapUsedAfterGC=19554296 heapMiB=18.648 outstandingAfter=653
+[  22.901] SIGNAL CONT 44754
+[  24.365] ISSUED peakOutstanding=19269 outstanding=19267
+[  25.868] DONE ok=20000 fail=0 peakOutstanding=19269 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=18358 jmxMaxQueueSize=47255780
+Took 2.6688 seconds
+hbase:002:0> 
+[2026-12-08 00:48:37 MST | 07:48:37 UTC] === run burst-Q100000-r1 (mode burst, Q=100000 )
+[2026-12-08 00:48:37 MST | 07:48:37 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:48:43 MST | 07:48:43 UTC] probe exit 0
+[2026-12-08 00:48:44 MST | 07:48:44 UTC] RS state after: State:	S (sleeping)
+[   0.644] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=100000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=burst P=50
+[   2.156] WARMUP ok=500 fail=0 outstanding=0
+[   2.789] BASELINE heapUsed=12805976 heapMiB=12.213
+[   2.792] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   4.167] ISSUED peakOutstanding=19053 outstanding=19040
+[   5.560] LIVE issued outstandingBefore=19026 heapUsedAfterGC=521486760 heapMiB=497.329 outstandingAfter=0
+[   5.760] DONE ok=20000 fail=0 peakOutstanding=19053 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=19003 jmxMaxQueueSize=50742133
+Took 2.0680 seconds
+hbase:002:0> 
+[2026-12-08 00:49:01 MST | 07:49:01 UTC] === run stall-Q100000-r2 (mode stall, Q=100000 )
+[2026-12-08 00:49:01 MST | 07:49:01 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:49:26 MST | 07:49:26 UTC] probe exit 0
+[2026-12-08 00:49:27 MST | 07:49:27 UTC] RS state after: State:	S (sleeping)
+[   0.643] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=100000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=stall P=50
+[   2.063] WARMUP ok=500 fail=0 outstanding=0
+[   2.706] BASELINE heapUsed=12818832 heapMiB=12.225
+[   2.709] WRITERS n=1 [BRPC Connection (80782685) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   2.716] SIGNAL STOP 44754
+[  12.718] STALLSUM blockedOnBlockingRpcConnection=50 liveIssuers=50 blockedThreads=[wq-issuer-49,wq-issuer-48,wq-issuer-47,wq-issuer-46,wq-issuer-45,wq-issuer-44,wq-issuer-43,wq-issuer-42,wq-issuer-41,wq-issuer-40,wq-issuer-39,wq-issuer-38,wq-issuer-37,wq-issuer-36,wq-issuer-35,wq-issuer-34,wq-issuer-33,wq-issuer-32,wq-issuer-31,wq-issuer-30,wq-issuer-29,wq-issuer-28,wq-issuer-27,wq-issuer-26,wq-issuer-25,wq-issuer-24,wq-issuer-23,wq-issuer-22,wq-issuer-21,wq-issuer-20,wq-issuer-19,wq-issuer-18,wq-issuer-17,wq-issuer-16,wq-issuer-15,wq-issuer-14,wq-issuer-13,wq-issuer-12,wq-issuer-11,wq-issue
+[  12.722] STALLSUM writers=[BRPC Connection (80782685) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=RUNNABLE top=EPollArrayWrapper.epollWait<EPollArrayWrapper.poll<EPollSelectorImpl.doSelect<SelectorImpl.lockAndDoSelect]
+[  13.426] LIVE stall-t10 outstandingBefore=665 heapUsedAfterGC=19773800 heapMiB=18.858 outstandingAfter=665
+[  22.722] SIGNAL CONT 44754
+[  23.999] ISSUED peakOutstanding=19234 outstanding=19233
+[  24.600] DONE ok=20000 fail=0 peakOutstanding=19234 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=18135 jmxMaxQueueSize=25164529
+Took 2.0579 seconds
+hbase:002:0> 
+[2026-12-08 00:49:43 MST | 07:49:43 UTC] === run burst-Q16-r2 (mode burst, Q=16 )
+[2026-12-08 00:49:43 MST | 07:49:43 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:49:49 MST | 07:49:49 UTC] probe exit 0
+[2026-12-08 00:49:50 MST | 07:49:50 UTC] RS state after: State:	S (sleeping)
+[   0.649] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=16 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=burst P=50
+[   2.164] WARMUP ok=500 fail=0 outstanding=0
+[   2.837] BASELINE heapUsed=12562640 heapMiB=11.981
+[   2.840] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   3.187] ISSUED peakOutstanding=19968 outstanding=19968
+[   4.123] LIVE issued outstandingBefore=19968 heapUsedAfterGC=412771400 heapMiB=393.649 outstandingAfter=19968
+[   5.325] DONE ok=20000 fail=0 peakOutstanding=19968 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=152 lines=304 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=19968 jmxMaxQueueSize=33046
+Took 2.0977 seconds
+hbase:002:0> 
+[2026-12-08 00:50:07 MST | 07:50:07 UTC] === run burst-Q100000-r2 (mode burst, Q=100000 )
+[2026-12-08 00:50:07 MST | 07:50:07 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:50:13 MST | 07:50:13 UTC] probe exit 0
+[2026-12-08 00:50:14 MST | 07:50:14 UTC] RS state after: State:	S (sleeping)
+[   0.645] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=100000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=burst P=50
+[   2.118] WARMUP ok=500 fail=0 outstanding=0
+[   2.780] BASELINE heapUsed=12797232 heapMiB=12.204
+[   2.784] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   4.081] ISSUED peakOutstanding=19265 outstanding=19262
+[   5.290] LIVE issued outstandingBefore=19246 heapUsedAfterGC=529494432 heapMiB=504.965 outstandingAfter=0
+[   5.491] DONE ok=20000 fail=0 peakOutstanding=19265 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=19213 jmxMaxQueueSize=75827126
+Took 2.0493 seconds
+hbase:002:0> 
+[2026-12-08 00:50:31 MST | 07:50:31 UTC] === run stall-Q1000-r2 (mode stall, Q=1000 )
+[2026-12-08 00:50:31 MST | 07:50:31 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:50:55 MST | 07:50:55 UTC] probe exit 0
+[2026-12-08 00:50:56 MST | 07:50:57 UTC] RS state after: State:	S (sleeping)
+[   0.648] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=1000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=stall P=50
+[   2.087] WARMUP ok=500 fail=0 outstanding=0
+[   2.826] BASELINE heapUsed=12257496 heapMiB=11.690
+[   2.830] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   2.837] SIGNAL STOP 44754
+[  12.839] STALLSUM blockedOnBlockingRpcConnection=50 liveIssuers=50 blockedThreads=[wq-issuer-49,wq-issuer-48,wq-issuer-47,wq-issuer-46,wq-issuer-45,wq-issuer-44,wq-issuer-43,wq-issuer-42,wq-issuer-41,wq-issuer-40,wq-issuer-39,wq-issuer-38,wq-issuer-37,wq-issuer-36,wq-issuer-35,wq-issuer-34,wq-issuer-33,wq-issuer-32,wq-issuer-31,wq-issuer-30,wq-issuer-29,wq-issuer-28,wq-issuer-27,wq-issuer-26,wq-issuer-25,wq-issuer-24,wq-issuer-23,wq-issuer-22,wq-issuer-21,wq-issuer-20,wq-issuer-19,wq-issuer-18,wq-issuer-17,wq-issuer-16,wq-issuer-15,wq-issuer-14,wq-issuer-13,wq-issuer-12,wq-issuer-11,wq-issue
+[  12.843] STALLSUM writers=[BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=RUNNABLE top=EPollArrayWrapper.epollWait<EPollArrayWrapper.poll<EPollSelectorImpl.doSelect<SelectorImpl.lockAndDoSelect]
+[  13.529] LIVE stall-t10 outstandingBefore=858 heapUsedAfterGC=22777696 heapMiB=21.723 outstandingAfter=858
+[  22.844] SIGNAL CONT 44754
+[  24.173] ISSUED peakOutstanding=19440 outstanding=19438
+[  24.573] DONE ok=20000 fail=0 peakOutstanding=19440 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=19101 jmxMaxQueueSize=33046
+Took 2.0777 seconds
+hbase:002:0> 
+[2026-12-08 00:51:13 MST | 07:51:13 UTC] === run stall-Q1000-r1 (mode stall, Q=1000 )
+[2026-12-08 00:51:13 MST | 07:51:13 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:51:38 MST | 07:51:38 UTC] probe exit 0
+[2026-12-08 00:51:39 MST | 07:51:39 UTC] RS state after: State:	S (sleeping)
+[   0.657] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=1000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=stall P=50
+[   2.115] WARMUP ok=500 fail=0 outstanding=0
+[   2.762] BASELINE heapUsed=12277872 heapMiB=11.709
+[   2.766] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   2.774] SIGNAL STOP 44754
+[  12.776] STALLSUM blockedOnBlockingRpcConnection=50 liveIssuers=50 blockedThreads=[wq-issuer-49,wq-issuer-48,wq-issuer-47,wq-issuer-46,wq-issuer-45,wq-issuer-44,wq-issuer-43,wq-issuer-42,wq-issuer-41,wq-issuer-40,wq-issuer-39,wq-issuer-38,wq-issuer-37,wq-issuer-36,wq-issuer-35,wq-issuer-34,wq-issuer-33,wq-issuer-32,wq-issuer-31,wq-issuer-30,wq-issuer-29,wq-issuer-28,wq-issuer-27,wq-issuer-26,wq-issuer-25,wq-issuer-24,wq-issuer-23,wq-issuer-22,wq-issuer-21,wq-issuer-20,wq-issuer-19,wq-issuer-18,wq-issuer-17,wq-issuer-16,wq-issuer-15,wq-issuer-14,wq-issuer-13,wq-issuer-12,wq-issuer-11,wq-issue
+[  12.779] STALLSUM writers=[BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=RUNNABLE top=EPollArrayWrapper.epollWait<EPollArrayWrapper.poll<EPollSelectorImpl.doSelect<SelectorImpl.lockAndDoSelect]
+[  13.454] LIVE stall-t10 outstandingBefore=707 heapUsedAfterGC=20017136 heapMiB=19.090 outstandingAfter=707
+[  22.779] SIGNAL CONT 44754
+[  24.040] ISSUED peakOutstanding=19328 outstanding=19325
+[  24.390] DONE ok=20000 fail=0 peakOutstanding=19328 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=18259 jmxMaxQueueSize=2362789
+Took 2.0840 seconds
+hbase:002:0> 
+[2026-12-08 00:51:56 MST | 07:51:56 UTC] === run pre-Q1000-r1 (mode pre, Q=1000 )
+[2026-12-08 00:51:56 MST | 07:51:56 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:51:59 MST | 07:51:59 UTC] probe exit 0
+[2026-12-08 00:52:00 MST | 07:52:00 UTC] RS state after: State:	S (sleeping)
+[   0.649] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=1000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=pre P=50
+[   2.120] WARMUP ok=500 fail=0 outstanding=0
+[   2.778] BASELINE heapUsed=12309712 heapMiB=11.739
+[   2.781] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   2.781] DONE pre
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample= jmxMaxQueueSize=0
+Took 1.7499 seconds
+hbase:002:0> 
+[2026-12-08 00:52:16 MST | 07:52:16 UTC] === run burst-Q1000-r2 (mode burst, Q=1000 )
+[2026-12-08 00:52:16 MST | 07:52:16 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:52:22 MST | 07:52:22 UTC] probe exit 0
+[2026-12-08 00:52:23 MST | 07:52:23 UTC] RS state after: State:	S (sleeping)
+[   0.647] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=1000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=burst P=50
+[   2.111] WARMUP ok=500 fail=0 outstanding=0
+[   2.781] BASELINE heapUsed=12357808 heapMiB=11.785
+[   2.785] WRITERS n=1 [BRPC Connection (956398248) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   4.104] ISSUED peakOutstanding=19403 outstanding=19402
+[   5.397] LIVE issued outstandingBefore=19392 heapUsedAfterGC=533247448 heapMiB=508.544 outstandingAfter=0
+[   5.597] DONE ok=20000 fail=0 peakOutstanding=19403 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=19370 jmxMaxQueueSize=0
+Took 2.0837 seconds
+hbase:002:0> 
+[2026-12-08 00:52:40 MST | 07:52:40 UTC] === run stall-Q16-r1 (mode stall, Q=16 )
+[2026-12-08 00:52:40 MST | 07:52:40 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:53:05 MST | 07:53:05 UTC] probe exit 0
+[2026-12-08 00:53:06 MST | 07:53:06 UTC] RS state after: State:	S (sleeping)
+[   0.657] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=16 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=stall P=50
+[   2.132] WARMUP ok=500 fail=0 outstanding=0
+[   2.774] BASELINE heapUsed=12633328 heapMiB=12.048
+[   2.777] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   2.785] SIGNAL STOP 44754
+[   3.051] ISSUED peakOutstanding=20000 outstanding=20000
+[  12.787] STALLSUM blockedOnBlockingRpcConnection=0 liveIssuers=0 blockedThreads=[]
+[  12.789] STALLSUM writers=[BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[  13.868] LIVE stall-t10 outstandingBefore=20000 heapUsedAfterGC=363912528 heapMiB=347.054 outstandingAfter=20000
+[  22.790] SIGNAL CONT 44754
+[  24.828] DONE ok=20000 fail=0 peakOutstanding=20000 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=104 lines=208 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=20000 jmxMaxQueueSize=33046
+Took 2.0814 seconds
+hbase:002:0> 
+[2026-12-08 00:53:23 MST | 07:53:23 UTC] === run stall-Q16-r2 (mode stall, Q=16 )
+[2026-12-08 00:53:23 MST | 07:53:23 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:53:49 MST | 07:53:49 UTC] probe exit 0
+[2026-12-08 00:53:50 MST | 07:53:50 UTC] RS state after: State:	S (sleeping)
+[   0.658] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=16 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=stall P=50
+[   2.143] WARMUP ok=500 fail=0 outstanding=0
+[   2.817] BASELINE heapUsed=12576392 heapMiB=11.994
+[   2.820] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   2.828] SIGNAL STOP 44754
+[   3.072] ISSUED peakOutstanding=20000 outstanding=20000
+[  12.830] STALLSUM blockedOnBlockingRpcConnection=0 liveIssuers=0 blockedThreads=[]
+[  12.833] STALLSUM writers=[BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[  13.939] LIVE stall-t10 outstandingBefore=20000 heapUsedAfterGC=363822032 heapMiB=346.968 outstandingAfter=20000
+[  22.833] SIGNAL CONT 44754
+[  25.235] DONE ok=20000 fail=0 peakOutstanding=20000 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=81 lines=162 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=20000 jmxMaxQueueSize=0
+Took 2.1503 seconds
+hbase:002:0> 
+[2026-12-08 00:54:07 MST | 07:54:07 UTC] === run control-Q1000-r1 (mode burst, Q=1000 -Dhbase.client.perserver.requests.threshold=64)
+[2026-12-08 00:54:07 MST | 07:54:07 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:54:12 MST | 07:54:12 UTC] probe exit 0
+[2026-12-08 00:54:13 MST | 07:54:13 UTC] RS state after: State:	S (sleeping)
+[   0.653] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=1000 perserver.requests.threshold=64 K=20000 S=16384 mode=burst P=50
+[   2.083] WARMUP ok=278 fail=222 outstanding=0
+[   2.704] BASELINE heapUsed=12289200 heapMiB=11.720
+[   2.706] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   3.660] ISSUED peakOutstanding=89 outstanding=44
+[   4.315] LIVE issued outstandingBefore=36 heapUsedAfterGC=10096864 heapMiB=9.629 outstandingAfter=0
+[   4.515] DONE ok=7865 fail=12135 peakOutstanding=89 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=12357 FAIL_STBE=12357 FAIL_wq=0
+  peakSample=69 jmxMaxQueueSize=0
+Took 1.7944 seconds
+hbase:002:0> 
+[2026-12-08 00:54:30 MST | 07:54:30 UTC] === run pre-Q10000000-r1 (mode pre, Q=10000000 )
+[2026-12-08 00:54:30 MST | 07:54:30 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:54:33 MST | 07:54:33 UTC] probe exit 0
+[2026-12-08 00:54:34 MST | 07:54:34 UTC] RS state after: State:	S (sleeping)
+[   0.657] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=10000000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=pre P=50
+[   2.178] WARMUP ok=500 fail=0 outstanding=0
+[   3.085] BASELINE heapUsed=79385400 heapMiB=75.708
+[   3.087] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   3.088] DONE pre
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample= jmxMaxQueueSize=0
+Took 1.7575 seconds
+hbase:002:0> 
+[2026-12-08 00:54:50 MST | 07:54:50 UTC] === run burst-Q16-r1 (mode burst, Q=16 )
+[2026-12-08 00:54:50 MST | 07:54:50 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:54:56 MST | 07:54:56 UTC] probe exit 0
+[2026-12-08 00:54:57 MST | 07:54:57 UTC] RS state after: State:	S (sleeping)
+[   0.662] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=16 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=burst P=50
+[   2.128] WARMUP ok=500 fail=0 outstanding=0
+[   2.802] BASELINE heapUsed=12563528 heapMiB=11.982
+[   2.806] WRITERS n=1 [BRPC Connection (956398248) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   3.124] ISSUED peakOutstanding=19971 outstanding=19971
+[   4.024] LIVE issued outstandingBefore=19971 heapUsedAfterGC=413767568 heapMiB=394.600 outstandingAfter=19971
+[   5.461] DONE ok=20000 fail=0 peakOutstanding=19971 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=108 lines=216 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=19971 jmxMaxQueueSize=247845
+Took 2.0548 seconds
+hbase:002:0> 
+[2026-12-08 00:55:14 MST | 07:55:14 UTC] === run burst-Q1000-r1 (mode burst, Q=1000 )
+[2026-12-08 00:55:14 MST | 07:55:14 UTC] RS state before: State:	S (sleeping)
+[2026-12-08 00:55:20 MST | 07:55:20 UTC] probe exit 0
+[2026-12-08 00:55:21 MST | 07:55:21 UTC] RS state after: State:	S (sleeping)
+[   0.665] ENV conf rpc.client.impl=org.apache.hadoop.hbase.ipc.BlockingRpcClient specificThreadForWriting=true write.queueSize=1000 perserver.requests.threshold=2147483647 K=20000 S=16384 mode=burst P=50
+[   2.077] WARMUP ok=500 fail=0 outstanding=0
+[   2.741] BASELINE heapUsed=12298856 heapMiB=11.729
+[   2.744] WRITERS n=1 [BRPC Connection (1120028180) to pc75.cloudlab.umass.edu:16020 from jason92 - writer state=WAITING top=Object.wait<Object.wait<BlockingRpcConnection$CallSender.run]
+[   4.113] ISSUED peakOutstanding=19308 outstanding=19301
+[   5.250] LIVE issued outstandingBefore=19264 heapUsedAfterGC=529747512 heapMiB=505.207 outstandingAfter=0
+[   5.451] DONE ok=20000 fail=0 peakOutstanding=19308 outstanding=0
+  rejectEvents(distinct call ids 'to the write queue')=0 lines=0 FAIL=0 FAIL_STBE=0 FAIL_wq=0
+  peakSample=19210 jmxMaxQueueSize=12607812
+Took 2.0925 seconds
+hbase:002:0> 
+RS log abort/expiry lines: 0
+[2026-12-08 00:55:37 MST | 07:55:37 UTC] runs done
+[2026-12-08 00:55:37 MST | 07:55:37 UTC] teardown
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.client.write.queueSize-sendCall-maxQueueSize-run1/logs/hbase/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+[2026-12-08 00:55:55 MST | 07:55:55 UTC] java left: []
+[2026-12-08 00:55:55 MST | 07:55:55 UTC] ports left: []

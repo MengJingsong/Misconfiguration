@@ -1,0 +1,28 @@
+== unit-pass
+SUMMARY claimChecks=105 claimFails=0 recFails=0
+VERDICT unit -> Confirmed - caps (B2g row 1)
+== unit-refute
+CHECK CLAIM FAIL U2 phase 1 used <= N :: used=11 N=10
+CHECK CLAIM FAIL U2 phase 1 used == N :: used=11 N=10
+CHECK CLAIM FAIL U2 phase 2 used <= N :: used=11 N=10
+CHECK CLAIM FAIL U2 phase 2 used == N :: used=11 N=10
+CHECK CLAIM FAIL U2 phase 3 used <= N :: used=11 N=10
+CHECK CLAIM FAIL U2 phase 3 used == N :: used=11 N=10
+CHECK CLAIM FAIL U2 phase 1 heldDirect == N, heldHeap == 50 :: heldDirect=11 heldHeap=50 K=60
+CHECK CLAIM FAIL U2 phase 1 poolBytes == N*BS :: poolBytes=732160
+CHECK CLAIM FAIL U2 phase 3 heldDirect == N, poolDelta == N*BS, heapDelta == 50*BS :: heldDirect=11 poolDelta=732160 heapDelta=3328000
+SUMMARY claimChecks=105 claimFails=9 recFails=0
+VERDICT unit -> Refuted (B2g rows 2/3/6: ['U2 p1 used>N', 'U2 p2 used>N', 'U2 p3 used>N'])
+== cl-pass
+SUMMARY claimChecks=27 claimFails=0 recFails=0
+VERDICT cluster -> Confirmed - caps (B3g row 1)
+== cl-refute
+CHECK CLAIM FAIL C1 used <= total at every sample and final :: samples=6 maxUsed=65 final used=64 total=64
+SUMMARY claimChecks=27 claimFails=1 recFails=0
+VERDICT cluster -> Refuted (B3g rows 2/3: ['C1 used>total'])
+== cl-nobind
+CHECK CLAIM FAIL C2 binding: final used == 512 :: used=400
+CHECK CLAIM FAIL C2 disallow evidence: pool-full log line present :: n=0
+CHECK CLAIM FAIL C4 positive control: 512 < final used < 8192 :: used=450
+SUMMARY claimChecks=26 claimFails=3 recFails=0
+VERDICT cluster -> Not confirmed (B3g rows 5-7: ['C2', 'C4'])

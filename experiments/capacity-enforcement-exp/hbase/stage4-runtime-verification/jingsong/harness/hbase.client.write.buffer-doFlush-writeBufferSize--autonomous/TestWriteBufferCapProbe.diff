@@ -1,0 +1,13 @@
+--- TestWriteBufferCapProbe.filed.java	2026-12-07 23:46:17.835456697 -0500
++++ TestWriteBufferCapProbe.java	2026-12-07 23:46:17.855457130 -0500
+@@ -32,6 +32,10 @@
+ 
+   @BeforeAll public static void up() throws Exception {
+     UTIL.startMiniCluster(1); new Random(42).nextBytes(VALUE);
++    System.out.printf("WBCAP-JVM maxMemory=%d gc=%s args=%s%n", Runtime.getRuntime().maxMemory(),
++      java.lang.management.ManagementFactory.getGarbageCollectorMXBeans().stream().map(b -> b.getName())
++        .collect(java.util.stream.Collectors.toList()),
++      java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments()); // A2
+   }
+   @AfterAll public static void down() throws Exception { UTIL.shutdownMiniCluster(); }
+   @BeforeEach public void mk() throws Exception { UTIL.createTable(T, CF); }

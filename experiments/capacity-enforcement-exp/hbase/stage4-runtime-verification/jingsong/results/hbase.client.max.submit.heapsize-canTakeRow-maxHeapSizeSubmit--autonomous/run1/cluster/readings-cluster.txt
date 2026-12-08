@@ -1,0 +1,113 @@
+h printed by the probes: {10336}
+idle: IDLE_BEFORE 23:43:21 RequestSize_max=339 RequestSize_num_ops=26 numCallsInGeneralQueue=0 queueSize=0 receivedBytes=5347 sentBytes=1937 | IDLE_AFTER 23:44:22 RequestSize_max=0 RequestSize_num_ops=26 numCallsInGeneralQueue=0 queueSize=0 receivedBytes=5347 sentBytes=1937
+--- k1: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=1 submit=1048576 perreq=1073741824 perrows=10000000 | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 255 reqMax 1026215 actMax 102 actMed 102 ms 2802
+PASS C    k1 no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k1 every call sampled; sum of actions = n = 26000            sampled 255 of 255, sum 26000
+PASS V    k1 multiCalls in [255, 257]                                  255
+PASS V    k1 actionsMax = 102                                          102
+PASS V    k1 calls with exactly r = 102 actions >= 252                 254; values other than r: [92]
+PASS V    k1 reqMax in [996147, 1069501]                               1026215 (= 0.9787 C)
+     bytes per action at the max call: 10060.9 (cell block alone 10031, h 10336)
+PASS C    k1 RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]       261585662 ({'16030': {'receivedbytes': 261585662, 'requestsize_num_ops': 256}})
+PASS V    k1 polled RS RequestSize_max <= 1.01(C+h) = 1069501          {'16030': 1026215}
+--- k2: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=1 submit=4194304 perreq=1073741824 perrows=10000000 | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 65 reqMax 4084733 actMax 406 actMed 406 ms 1803
+PASS C    k2 no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k2 every call sampled; sum of actions = n = 26000            sampled 65 of 65, sum 26000
+PASS V    k2 multiCalls in [65, 67]                                    65
+PASS V    k2 actionsMax = 406                                          406
+PASS V    k2 calls with exactly r = 406 actions >= 62                  64; values other than r: [16]
+PASS V    k2 reqMax in [3984588, 4246686]                              4084733 (= 0.9739 C)
+     bytes per action at the max call: 10060.9 (cell block alone 10031, h 10336)
+PASS C    k2 RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]       261584815 ({'16030': {'receivedbytes': 261584815, 'requestsize_num_ops': 67}})
+PASS V    k2 polled RS RequestSize_max <= 1.01(C+h) = 4246686          {'16030': 4084733}
+--- k3: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=1 submit=16777216 perreq=1073741824 perrows=10000000 | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 17 reqMax 16339033 actMax 1624 actMed 1624 ms 1979
+PASS C    k3 no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k3 every call sampled; sum of actions = n = 26000            sampled 17 of 17, sum 26000
+PASS V    k3 multiCalls in [17, 19]                                    17
+PASS V    k3 actionsMax = 1624                                         1624
+PASS V    k3 calls with exactly r = 1624 actions >= 14                 16; values other than r: [16]
+PASS V    k3 reqMax in [15938355, 16955427]                            16339033 (= 0.9739 C)
+     bytes per action at the max call: 10061.0 (cell block alone 10031, h 10336)
+PASS C    k3 RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]       261586239 ({'16030': {'receivedbytes': 261586239, 'requestsize_num_ops': 19}})
+PASS V    k3 polled RS RequestSize_max <= 1.01(C+h) = 16955427         {'16030': 16339033}
+--- k4: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=1 submit=67108864 perreq=1073741824 perrows=10000000 | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 5 reqMax 65326042 actMax 6493 actMed 6493 ms 3557
+PASS C    k4 no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k4 every call sampled; sum of actions = n = 26000            sampled 5 of 5, sum 26000
+PASS V    k4 multiCalls in [5, 7]                                      5
+PASS V    k4 actionsMax = 6493                                         6493
+PASS V    k4 calls with exactly r = 6493 actions >= 2                  4; values other than r: [28]
+PASS V    k4 reqMax in [63753420, 67790392]                            65326042 (= 0.9734 C)
+     bytes per action at the max call: 10061.0 (cell block alone 10031, h 10336)
+PASS C    k4 RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]       261586551 ({'16030': {'receivedbytes': 261586551, 'requestsize_num_ops': 7}})
+PASS V    k4 polled RS RequestSize_max <= 1.01(C+h) = 67790392         {'16030': 65326042}
+--- k5: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=1 submit=67108864 perreq=default perrows=default | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 65 reqMax 4074672 actMax 405 actMed 405 ms 2049
+PASS C    k5 no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k5 every call sampled; sum of actions = n = 26000            sampled 65 of 65, sum 26000
+PASS T    k5 multiCalls in [65, 67]                                    65
+PASS T    k5 actionsMax = 405                                          405
+PASS T    k5 reqMax <= 4236247                                         4074672
+     bytes per action at the max call: 10060.9 (cell block alone 10031, h 10336)
+PASS C    k5 RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]       261584751 ({'16030': {'receivedbytes': 261584751, 'requestsize_num_ops': 67}})
+     polled RS RequestSize_max: {'16030': 4074672}
+--- k6a: CONF mode=bm n=8160 vlen=10000 W=4194304 buckets=1 submit=1073741824 perreq=1073741824 perrows=10000000 | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 21 reqMax 4084733 actMax 406 actMed 406 ms 1167
+PASS C    k6a no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k6a every call sampled; sum of actions = n = 8160            sampled 21 of 21, sum 8160
+PASS C    k6a multiCalls in [21, 22]                                   21
+PASS C    k6a actionsMax = 406                                         406
+PASS C    k6a reqMax in [3984588, 4246686]                             4084733 (= 0.9739 C)
+     bytes per action at the max call: 10060.9 (cell block alone 10031, h 10336)
+PASS C    k6a RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]      82097827 ({'16030': {'receivedbytes': 82097827, 'requestsize_num_ops': 23}})
+     polled RS RequestSize_max: {'16030': 4084733}
+--- k6b: CONF mode=bm n=8160 vlen=10000 W=16777216 buckets=1 submit=1073741824 perreq=1073741824 perrows=10000000 | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 6 reqMax 16339033 actMax 1624 actMed 1624 ms 1079
+PASS C    k6b no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k6b every call sampled; sum of actions = n = 8160            sampled 6 of 6, sum 8160
+PASS C    k6b multiCalls in [6, 7]                                     6
+PASS C    k6b actionsMax = 1624                                        1624
+PASS C    k6b reqMax in [15938355, 16955427]                           16339033 (= 0.9739 C)
+     bytes per action at the max call: 10061.0 (cell block alone 10031, h 10336)
+PASS C    k6b RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]      82098272 ({'16030': {'receivedbytes': 82098272, 'requestsize_num_ops': 8}})
+     polled RS RequestSize_max: {'16030': 16339033}
+--- k7: CONF mode=putlist n=2000 vlen=10000 W=0 buckets=1 submit=1048576 perreq=default perrows=default | mutator None | calls 1 reqMax 20121969 actMax 2000 actMed 2000 ms 660
+PASS C    k7 no client retries/exceptions; mutator -                   retry/exception lines 0
+PASS C    k7 every call sampled; sum of actions = n = 2000             sampled 1 of 1, sum 2000
+PASS T    k7 multiCalls in [1, 1]                                      1
+PASS T    k7 actionsMax = 2000                                         2000
+PASS T    k7 reqMax in [20062000, 20878720]                            20121969 (= 20121969.0000 C)
+     bytes per action at the max call: 10061.0 (cell block alone 10031, h 10336)
+PASS C    k7 RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]       20122562 ({'16030': {'receivedbytes': 20122562, 'requestsize_num_ops': 3}})
+     polled RS RequestSize_max: {'16030': 20121969}
+--- k8a: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=2 submit=default perreq=default perrows=default | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 130 reqMax 2042415 actMax 203 actMed 203 ms 1921
+PASS C    k8a no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k8a every call sampled; sum of actions = n = 26000           sampled 130 of 130, sum 26000
+PASS V    k8a multiCalls in [130, 134]                                 130
+PASS V    k8a reqMax <= 4238380                                        2042415
+PASS V    k8a per-call actions median in [201, 205], max <= r = 406, max < 405 (per-request cap not reached) median 203 max 203; distinct [8, 203]
+     bytes per action at the max call: 10061.2 (cell block alone 10031, h 10336)
+PASS C    k8a RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]      261591781 ({'16030': {'receivedbytes': 130796042, 'requestsize_num_ops': 69}, '16031': {'receivedbytes': 130795739, 'requestsize_num_ops': 65}})
+PASS C    k8a both RegionServers received 40-60% of the bytes          [0.5, 0.5]
+     polled RS RequestSize_max: {'16030': 2042414, '16031': 2042415}
+--- k8b: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=2 submit=67108864 perreq=default perrows=default | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 66 reqMax 4074737 actMax 405 actMed 405 ms 2032
+PASS C    k8b no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k8b every call sampled; sum of actions = n = 26000           sampled 66 of 66, sum 26000
+PASS T    k8b multiCalls in [66, 70]                                   66
+PASS T    k8b actionsMax = 405                                         405
+PASS T    k8b reqMax <= 4236247                                        4074737
+PASS T    k8b median actions = 405                                     405
+     bytes per action at the max call: 10061.1 (cell block alone 10031, h 10336)
+PASS C    k8b RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]      261589567 ({'16030': {'receivedbytes': 130794951, 'requestsize_num_ops': 37}, '16031': {'receivedbytes': 130794616, 'requestsize_num_ops': 33}})
+PASS C    k8b both RegionServers received 40-60% of the bytes          [0.5, 0.5]
+     polled RS RequestSize_max: {'16030': 4074736, '16031': 4074737}
+--- k8c: CONF mode=bm n=26000 vlen=10000 W=536870912 buckets=2 submit=1048576 perreq=default perrows=default | mutator org.apache.hadoop.hbase.client.BufferedMutatorImpl | calls 510 reqMax 513156 actMax 51 actMed 51 ms 1887
+PASS C    k8c no client retries/exceptions; mutator BufferedMutatorImpl retry/exception lines 0
+PASS C    k8c every call sampled; sum of actions = n = 26000           sampled 510 of 510, sum 26000
+PASS V    k8c multiCalls in [510, 514]                                 510
+PASS V    k8c reqMax <= 1064814                                        513156
+PASS V    k8c per-call actions median in [49, 53], max <= r = 102, max < 405 (per-request cap not reached) median 51 max 51; distinct [46, 51]
+     bytes per action at the max call: 10061.9 (cell block alone 10031, h 10336)
+PASS C    k8c RS delta receivedBytes in [n*10031, 1.01*n*h + 2MB]      261611799 ({'16030': {'receivedbytes': 130805956, 'requestsize_num_ops': 259}, '16031': {'receivedbytes': 130805843, 'requestsize_num_ops': 255}})
+PASS C    k8c both RegionServers received 40-60% of the bytes          [0.5, 0.5]
+     polled RS RequestSize_max: {'16030': 513155, '16031': 513156}
+K1-K4 reqMax: [1026215, 4084733, 16339033, 65326042] ratios: [3.98, 4.0, 3.998]
+SUMMARY V: 26 checks, 26 pass, 0 miss []
+SUMMARY C: 42 checks, 42 pass, 0 miss []
+SUMMARY T: 10 checks, 10 pass, 0 miss []

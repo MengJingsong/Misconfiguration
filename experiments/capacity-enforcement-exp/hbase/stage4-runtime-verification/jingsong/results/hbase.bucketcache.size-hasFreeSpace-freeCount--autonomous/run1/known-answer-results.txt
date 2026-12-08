@@ -1,0 +1,31 @@
+== unit pass
+UNIT VERDICT: Confirmed — caps (60 checks met)
+== unit refute
+UNIT MISS [Refuted]      U2 K=128 physical <= totalSize 132378624 :: 140000000
+UNIT MISS [Partial]      U2 K=128 final physical in [101600000, 108000000] :: 140000000
+UNIT MISS [Refuted]      U2 K=128 flat after fill: max-min <= 1% of final :: span=36780800 over 33 readings (final 140000000)
+UNIT VERDICT: Refuted — does not cap (U2 K=128 physical <= totalSize 132378624; U2 K=128 flat after fill: max-min <= 1% of final)
+== unit notconf
+UNIT MISS [Not confirmed] U2 control evictions = 0 :: 2
+UNIT VERDICT: Not confirmed (U2 control evictions = 0)
+== unit invalid
+UNIT MISS [Invalid]      U2 K=64 t0 physical <= 65,536 (sparse) :: 67108864
+UNIT VERDICT: Invalid (U2 K=64 t0 physical <= 65,536 (sparse))
+== unit partial
+UNIT MISS [Partial]      U3 K=64 direct delta at construction = 67108864 +- 1 MiB :: 62914560
+UNIT VERDICT: Partial — caps (U3 K=64 direct delta at construction = 67108864 +- 1 MiB)
+== cluster pass
+CLUSTER VERDICT: Confirmed — caps (40 checks met)
+== cluster refute
+CLUSTER MISS [Refuted]      F128 physical <= totalSize 132378624 :: 140000000
+CLUSTER MISS [Partial]      F128 final physical in [0.88, 1.07] x class-7 bound 103168000 :: 139999744 (1.3570 x)
+CLUSTER VERDICT: Refuted — does not cap (F128 physical <= totalSize 132378624)
+== cluster notconf
+CLUSTER MISS [Not confirmed] F1024 control final physical in [0.50e9, 0.60e9] and > 1.07 x 256-MiB bound :: 200000000
+CLUSTER VERDICT: Not confirmed (F1024 control final physical in [0.50e9, 0.60e9] and > 1.07 x 256-MiB bound)
+== cluster partial
+CLUSTER MISS [Partial]      O128 direct t0 - BASE t0 = 134217728 +- 8 MiB :: 155189248
+CLUSTER VERDICT: Partial — caps (O128 direct t0 - BASE t0 = 134217728 +- 8 MiB)
+== cluster refute2
+CLUSTER MISS [Refuted]      O256 direct growth under scans - BASE growth <= +16 MiB :: 107857600
+CLUSTER VERDICT: Refuted — does not cap (O256 direct growth under scans - BASE growth <= +16 MiB)

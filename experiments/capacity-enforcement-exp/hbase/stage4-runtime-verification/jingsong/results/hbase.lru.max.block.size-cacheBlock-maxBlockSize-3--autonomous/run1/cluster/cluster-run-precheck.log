@@ -1,0 +1,32 @@
+=== cluster-run.sh precheck  start 2026-12-08 05:06:59 MST epoch 1796731619 (12:06:59 UTC) host node3
+lock: jingsong-hbase-s4 o29 hbase.lru.max.block.size-cacheBlock-maxBlockSize-3 Tue Dec  8 07:00:17 AM EST 2026
++ cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-3-run1/cluster/hbase
+rc=0
+--- hbase-site.xml:
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-3-run1/cluster/data/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-3-run1/cluster/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.lru.max.block.size-cacheBlock-maxBlockSize-3-run1/cluster/data/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.wal.provider</name><value>filesystem</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.4</value></property>
+  <property><name>hfile.block.cache.policy</name><value>LRU</value></property>
+  <property><name>hbase.hregion.majorcompaction</name><value>0</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+</configuration>
+HBase 2.6.7
+272
+# --- stage-4 o29 (B3a as amended A5): explicit heap; HBASE_OPTS set so bin/hbase does not add CMS on JDK 8
+export HBASE_HEAPSIZE=1g
+export HBASE_OPTS="-XX:+UseG1GC"
+export HBASE_MANAGES_ZK=true
+ports free
+/dev/mapper/emulab-node3--bs  753G   24G  691G   4% /mydata
+=== cluster-run.sh precheck  end 2026-12-08 05:07:01 MST epoch 1796731621 (12:07:01 UTC)

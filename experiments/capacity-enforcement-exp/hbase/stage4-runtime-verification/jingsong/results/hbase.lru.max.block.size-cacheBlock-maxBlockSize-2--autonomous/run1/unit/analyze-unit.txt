@@ -1,0 +1,58 @@
+ENV: MAXBLK ENV maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep; java=1.8.0_514 allocEnabled=true
+PASS CLAIM P1 M1MiB Mminus8 cached=true: read cached=true
+PASS CLAIM P1 M1MiB M cached=true: read cached=true
+PASS CLAIM P1 M1MiB Mplus8 cached=false: read cached=false
+PASS CLAIM P1 M1MiB 2M cached=false: read cached=false
+PASS CLAIM P1 M1MiB failed after 4 == 2: 2
+PASS CLAIM P1 M1MiB failed after 204 == 202: 202
+PASS CLAIM P1 M1MiB blockCount == 2: 2
+PASS CLAIM P1 M1MiB size-overhead == sum of 2 admitted entries (exact): 2097528 vs 2097528
+PASS CLAIM P1 M1MiB size flat over 200 rejected (delta == 0): 0
+PASS CLAIM P1 M1MiB none of 200 extra cached: 0
+PASS VALID P1 M1MiB evictions == 0 and cacheDataBlockPercent == 100: 0 / 100
+PASS VALID P1 control Mminus8 cached: true
+PASS VALID P1 control M cached: true
+PASS VALID P1 control Mplus8 cached: true
+PASS VALID P1 control 2M cached: true
+PASS VALID P1 control failed == 0: 0
+PASS VALID P1 control blockCount == 204: 204
+PASS VALID P1 control extra cached == 200: 200
+PASS VALID P1 control size-overhead == all 204 entries (exact): 214998848 vs 214998848
+PASS VALID P1 control evictions == 0 and cacheDataBlockPercent == 100: 0 / 100
+reference blocks: n=5 H=[4196416, 4196416, 4196416, 4196416, 145032] E=[4196608, 4196608, 4196608, 4196608, 145224]
+PASS VALID P2 reference: 5 data blocks cached (4 full + tail): n=5
+PASS VALID P2 reference: full-block H in (4194304, 4259840), tail H < 1 MiB: full=[4196416, 4196416, 4196416, 4196416]
+PASS VALID P2 default cells per pass == 16384: 16384/16384
+PASS CLAIM P2 default data blocks cached == 5 (H <= M): pass1 5 pass2 5
+PASS CLAIM P2 default currentDataSize == sum of admitted entries (16931656) after both passes: 16931656 / 16931656
+PASS CLAIM P2 default failed pass1/pass2 == 0/0: 0/0
+PASS CLAIM P2 default no cached block with heapSize > M: max cached heapSize 4196416 vs M 16777216
+FAIL CLAIM P2 default dHeap in [sumH_adm - 4 MB, sumH_adm + 4 MB] (sumH_adm=16930696): dHeap 30596088 B (30.596 MB)
+PASS VALID P2 default evictions == 0, cacheDataBlockPercent == 100: 0/100
+SEC  P2 default: misses 5/5 hits 0/5 allocB 34450128/1712 blockCount 5/5
+PASS VALID P2 K4259840 cells per pass == 16384: 16384/16384
+PASS CLAIM P2 K4259840 data blocks cached == 5 (H <= M): pass1 5 pass2 5
+PASS CLAIM P2 K4259840 currentDataSize == sum of admitted entries (16931656) after both passes: 16931656 / 16931656
+PASS CLAIM P2 K4259840 failed pass1/pass2 == 0/0: 0/0
+PASS CLAIM P2 K4259840 no cached block with heapSize > M: max cached heapSize 4196416 vs M 4259840
+PASS CLAIM P2 K4259840 dHeap in [sumH_adm - 4 MB, sumH_adm + 4 MB] (sumH_adm=16930696): dHeap 16967832 B (16.968 MB)
+PASS VALID P2 K4259840 evictions == 0, cacheDataBlockPercent == 100: 0/100
+SEC  P2 K4259840: misses 5/5 hits 0/5 allocB 34454120/1712 blockCount 5/5
+PASS VALID P2 K4194304 cells per pass == 16384: 16384/16384
+PASS CLAIM P2 K4194304 data blocks cached == 1 (H <= M): pass1 1 pass2 1
+PASS CLAIM P2 K4194304 currentDataSize == sum of admitted entries (145224) after both passes: 145224 / 145224
+PASS CLAIM P2 K4194304 failed pass1/pass2 == 4/8: 4/8
+PASS CLAIM P2 K4194304 no cached block with heapSize > M: max cached heapSize 145032 vs M 4194304
+PASS CLAIM P2 K4194304 dHeap in [sumH_adm - 4 MB, sumH_adm + 4 MB] (sumH_adm=145032): dHeap 179112 B (0.179 MB)
+PASS VALID P2 K4194304 evictions == 0, cacheDataBlockPercent == 100: 0/100
+SEC  P2 K4194304: misses 5/9 hits 0/1 allocB 34450064/34033944 blockCount 1/1
+PASS VALID P2 K1048576 cells per pass == 16384: 16384/16384
+PASS CLAIM P2 K1048576 data blocks cached == 1 (H <= M): pass1 1 pass2 1
+PASS CLAIM P2 K1048576 currentDataSize == sum of admitted entries (145224) after both passes: 145224 / 145224
+PASS CLAIM P2 K1048576 failed pass1/pass2 == 4/8: 4/8
+PASS CLAIM P2 K1048576 no cached block with heapSize > M: max cached heapSize 145032 vs M 1048576
+PASS CLAIM P2 K1048576 dHeap in [sumH_adm - 4 MB, sumH_adm + 4 MB] (sumH_adm=145032): dHeap -1767960 B (-1.768 MB)
+PASS VALID P2 K1048576 evictions == 0, cacheDataBlockPercent == 100: 0/100
+SEC  P2 K1048576: misses 5/9 hits 0/1 allocB 34446496/34031224 blockCount 1/1
+SEC  WARN lines in unit output: 4 (part 1 M1MiB predicts 4: failures 50,100,150,200)
+VERDICT unit B2g row 8 (Partial: claim direction holds, a frozen band missed): P2 default dHeap in [sumH_adm - 4 MB, sumH_adm + 4 MB] (sumH_adm=16930696)

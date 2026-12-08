@@ -1,0 +1,25 @@
+== unit-pass
+ROW B2g "K2-K5 one eviction run, sizeAfter in band" + "K0, K1, K6 no eviction" + "Test B treatment <= 1 s; control spread" -> VERDICT unit: Confirmed — caps
+== unit-refute
+CHECK U-B2-K3 FAIL Mp=33554432 accP=33218888 minP=31876710 F=63118840 evRuns=0 sizeAfter=63118840 band [31810950, 31997470] count=959 evicted=0
+CHECK U-B6T FAIL treatment delays ms [(6000.0, 580), (6000.0, 2580), (6000.0, 4580), (6000.0, 6580), (6000.0, 8580)] (all < 1000, fire=true)
+ROW B2g refuted rows ['immediate', 'size'] -> VERDICT unit: Refuted — does not cap (failed: ['U-B2-K3', 'U-B6T'])
+== unit-invalid
+CHECK U-V3-K0 FAIL fill: F=63118840 n=959 b=65760 bRem=0 evRuns=3 evicted=3 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K1 FAIL fill: F=63118840 n=959 b=65760 bRem=0 evRuns=3 evicted=3 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K2 FAIL fill: F=63118840 n=959 b=65760 bRem=0 evRuns=3 evicted=3 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K3 FAIL fill: F=63118840 n=959 b=65760 bRem=0 evRuns=3 evicted=3 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K4 FAIL fill: F=63118840 n=959 b=65760 bRem=0 evRuns=3 evicted=3 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K5 FAIL fill: F=63118840 n=959 b=65760 bRem=0 evRuns=3 evicted=3 fail=0 (F in [63082332, 63148092))
+CHECK U-V3-K6 FAIL fill: F=63118840 n=959 b=65760 bRem=0 evRuns=3 evicted=3 fail=0 (F in [63082332, 63148092))
+ROW B2g "Fill evicts / setup wrong" -> VERDICT unit: Not confirmed (setup invalid: ['U-V3-K0', 'U-V3-K1', 'U-V3-K2', 'U-V3-K3', 'U-V3-K4', 'U-V3-K5', 'U-V3-K6'])
+== cluster-pass
+ROW B3g "Each step: resize line, eviction start within 1 s, plateau <= 0.95 M' + ov" + "Heap-after-GC and live LruCachedBlock fall" + controls -> VERDICT cluster: Confirmed — caps
+== cluster-refute
+CHECK C-S0.3-plateau FAIL JMX size=850403520 <= minS+OV=613081408 (minS=612032832); size+free=644245120 (M=644245120); completed total=850405621.76
+CHECK C-S0.2-plateau FAIL JMX size=850403520 <= minS+OV=409070464 (minS=408021888); size+free=429496736 (M=429496736); completed total=850405621.76
+CHECK C-S0.1-plateau FAIL JMX size=850403520 <= minS+OV=205059520 (minS=204010944); size+free=214748368 (M=214748368); completed total=850405621.76
+ROW B3g refuted rows ['size'] -> VERDICT cluster: Refuted — does not cap (failed: ['C-S0.3-plateau', 'C-S0.2-plateau', 'C-S0.1-plateau'])
+== cluster-notconf
+CHECK C-S0.2-resize FAIL no resize line (tuner did not act)
+ROW B3g "No resize line / tuner did not act" or setup -> VERDICT cluster: Not confirmed (['C-S0.2-resize'])

@@ -1,0 +1,24 @@
+--- WriteBufferProbe.filed.java	2026-12-07 23:46:09.691280074 -0500
++++ WriteBufferProbe.java	2026-12-07 23:46:17.855457130 -0500
+@@ -23,8 +23,12 @@
+     try (Connection conn = ConnectionFactory.createConnection(getConf())) {
+       BufferedMutatorImpl m = (BufferedMutatorImpl) conn.getBufferedMutator(TableName.valueOf("wbcap"));
+       System.out.printf("START pid=%s L=%d%n", pid, m.getWriteBufferSize());
++      System.out.printf("JVM maxMemory=%d gc=%s args=%s%n", Runtime.getRuntime().maxMemory(), // A6(b)
++        ManagementFactory.getGarbageCollectorMXBeans().stream().map(b -> b.getName()).collect(java.util.stream.Collectors.toList()),
++        ManagementFactory.getRuntimeMXBean().getInputArguments());
+       for (int i = 0; i < 100; i++) m.mutate(new Put(Bytes.toBytes(String.format("warm%04d", i))).addColumn(cf, cq, v));
+       m.flush();
++      Thread.sleep(5000); // A6(a): settle before the baseline
+       long b0 = usedAfterGc();
+       long h = new Put(Bytes.toBytes(String.format("row%09d", 0))).addColumn(cf, cq, v).heapSize();
+       long n = totalBytes / h, perCp = Math.max(1, cpEvery / h);
+@@ -40,6 +44,8 @@
+         }
+       }
+       m.close();
++      long bEnd = usedAfterGc(); // A6(c): diagnostic only
++      System.out.printf("END bEnd=%d deltaEnd=%d%n", bEnd, bEnd - b0);
+       System.out.println("DONE");
+     }
+     return 0;

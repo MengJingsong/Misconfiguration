@@ -1,0 +1,7 @@
+RULE slow BucketCache offheap write
+CLASS org.apache.hadoop.hbase.io.hfile.bucket.ByteBufferIOEngine
+METHOD write(org.apache.hadoop.hbase.nio.ByteBuff, long)
+AT ENTRY
+IF true
+DO Thread.sleep(50L)
+ENDRULE

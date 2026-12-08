@@ -1,0 +1,63 @@
+PASS VALID U1.arms reading=[524288, 1048576, 2097152] band=K in {524288,1048576,2097152}
+PASS CLAIM U1.K=524288.blockCount reading=40 band=== 40
+PASS CLAIM U1.K=524288.failedInserts reading=20 band=== 20
+PASS CLAIM U1.K=524288.currentSize reading=11796480 band=== 11796480
+PASS CLAIM U1.K=524288.maxEntry reading=524288 band=== 524288
+PASS CLAIM U1.K=524288.presentK reading=20 band=== 20
+PASS CLAIM U1.K=524288.presentK8 reading=0 band=== 0
+PASS CLAIM U1.K=524288.presentSmall reading=20 band=== 20
+PASS VALID U1.K=524288.evictions reading=0 band=== 0
+PASS CLAIM U1.K=1048576.blockCount reading=40 band=== 40
+PASS CLAIM U1.K=1048576.failedInserts reading=20 band=== 20
+PASS CLAIM U1.K=1048576.currentSize reading=22282240 band=== 22282240
+PASS CLAIM U1.K=1048576.maxEntry reading=1048576 band=== 1048576
+PASS CLAIM U1.K=1048576.presentK reading=20 band=== 20
+PASS CLAIM U1.K=1048576.presentK8 reading=0 band=== 0
+PASS CLAIM U1.K=1048576.presentSmall reading=20 band=== 20
+PASS VALID U1.K=1048576.evictions reading=0 band=== 0
+PASS CLAIM U1.K=2097152.blockCount reading=40 band=== 40
+PASS CLAIM U1.K=2097152.failedInserts reading=20 band=== 20
+PASS CLAIM U1.K=2097152.currentSize reading=43253760 band=== 43253760
+PASS CLAIM U1.K=2097152.maxEntry reading=2097152 band=== 2097152
+PASS CLAIM U1.K=2097152.presentK reading=20 band=== 20
+PASS CLAIM U1.K=2097152.presentK8 reading=0 band=== 0
+PASS CLAIM U1.K=2097152.presentSmall reading=20 band=== 20
+PASS VALID U1.K=2097152.evictions reading=0 band=== 0
+PASS VALID U2.arms reading=['K_admit', 'K_default', 'K_low', 'K_reject', 'warmup-default', 'warmup-low'] band=K_default K_reject K_admit K_low present
+PASS VALID U2.K_default.layout reading=aData=40 aMin=1049232 aMax=1049232 band=aData==40 and 1048576 < aMin <= aMax < 1052672
+PASS VALID U2.knobs reading=K_reject=1049224 K_admit=1049232 K_low=524288 band=K_reject=H_min-8, K_admit=H_max, K_low=524288, default unset
+PASS VALID U2.K_default.cells reading=A=40,40 B=400,400 band=A=40,40 B=400,400
+PASS VALID U2.K_default.evictions reading=0 band=== 0
+PASS CLAIM U2.K_default.fileA_DATA_cached reading=40 band=== 40
+PASS CLAIM U2.K_default.failed reading=0 band=== 0
+PASS CLAIM U2.K_default.fileB_blocks reading=7 band=== 7
+PASS CLAIM U2.K_default.currentSize==sum(getSize) reading=42393184 vs 42393184 band=exact
+PASS CLAIM U2.K_default.dHeap reading=42432232 (40.47 MiB; currentSize 42393184) band=[32393184, 52393184]
+INFO U2.K_default allocScans=89587760 dBytesB=42380024 sizeAfterA=41969280 failedAfterA=0 blockCount=47
+PASS VALID U2.K_reject.cells reading=A=40,40 B=400,400 band=A=40,40 B=400,400
+PASS VALID U2.K_reject.evictions reading=0 band=== 0
+PASS CLAIM U2.K_reject.fileA_DATA_cached reading=0 band=== 0
+PASS CLAIM U2.K_reject.failed reading=80 band=== 80
+PASS CLAIM U2.K_reject.fileB_blocks reading=7 band=== 7
+PASS CLAIM U2.K_reject.currentSize==sum(getSize) reading=423904 vs 423904 band=exact
+PASS CLAIM U2.K_reject.dHeap reading=460816 (0.44 MiB; currentSize 423904) band=[-9576096, 10423904]
+INFO U2.K_reject allocScans=177171592 dBytesB=421944 sizeAfterA=0 failedAfterA=80 blockCount=7
+PASS VALID U2.K_admit.cells reading=A=40,40 B=400,400 band=A=40,40 B=400,400
+PASS VALID U2.K_admit.evictions reading=0 band=== 0
+PASS CLAIM U2.K_admit.fileA_DATA_cached reading=40 band=== 40
+PASS CLAIM U2.K_admit.failed reading=0 band=== 0
+PASS CLAIM U2.K_admit.aMax<=knob reading=1049232 band=<= 1049232
+PASS CLAIM U2.K_admit.fileB_blocks reading=7 band=== 7
+PASS CLAIM U2.K_admit.currentSize==sum(getSize) reading=42393184 vs 42393184 band=exact
+PASS CLAIM U2.K_admit.dHeap reading=42422584 (40.46 MiB; currentSize 42393184) band=[32393184, 52393184]
+INFO U2.K_admit allocScans=89587760 dBytesB=42370720 sizeAfterA=41969280 failedAfterA=0 blockCount=47
+PASS VALID U2.K_low.cells reading=A=40,40 B=400,400 band=A=40,40 B=400,400
+PASS VALID U2.K_low.evictions reading=0 band=== 0
+PASS CLAIM U2.K_low.fileA_DATA_cached reading=0 band=== 0
+PASS CLAIM U2.K_low.failed reading=80 band=== 80
+PASS CLAIM U2.K_low.fileB_blocks reading=7 band=== 7
+PASS CLAIM U2.K_low.currentSize==sum(getSize) reading=423904 vs 423904 band=exact
+PASS CLAIM U2.K_low.dHeap reading=459912 (0.44 MiB; currentSize 423904) band=[-9576096, 10423904]
+INFO U2.K_low allocScans=177171352 dBytesB=421944 sizeAfterA=0 failedAfterA=80 blockCount=7
+PASS CLAIM U2.otherBlocks_same_every_arm reading=['0'] band=one value
+VERDICT unit: B2g row 1 Confirmed - caps (all bands hold)

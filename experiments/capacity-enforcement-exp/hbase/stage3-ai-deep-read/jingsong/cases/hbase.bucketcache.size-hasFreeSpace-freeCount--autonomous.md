@@ -183,6 +183,31 @@ The claim is wrong if usage passes `totalSize(K)` or keeps growing with the work
 - JVM: the default surefire fork is enough. Blocks are generated in batches of 100 (≈ 6.5 MB each).
 - Scratch directory for cache files: `$W/scratch` on local disk, ext4 or xfs (`df -T $W/scratch`).
 
+> **Amendment A1 (2026-12-08, stage-4 audit, before any reading; runbook and environment of B2a, B2e, B3a, B3e, B4).**
+> The run uses the stage-4 HBase node `pc72` and one run folder `R=/mydata/jingsong-s4-hbase/hbase.bucketcache.size-hasFreeSpace-freeCount-run1` on its local
+> ext4 `/mydata` (replaces `$W=/mydata/o35-unit` and `$RUN=/mydata/o35-s4`).
+> - **Unit (B2a, B2e):** the source copy is made with the stage-4 `copy-source.sh` into `$R/src` (replaces the rsync of
+>   `~/hbase-2.6.7`). There is **no `mvn install`**: the node's `~/.m2` already holds the 2.6.7 artifacts from its build,
+>   and a case copy must never overwrite them. Step 3 becomes `harness/unit-run.sh precheck` (copies the probe,
+>   `mvn -B -pl hbase-server test-compile -Dhadoop.profile=3.0`) and `harness/unit-run.sh run`
+>   (`mvn -B -pl hbase-server test -Dtest=TestBucketCacheSizeBound -Dhadoop.profile=3.0 -DfailIfNoTests=false
+>   -Dsurefire.failIfNoSpecifiedTests=false`, online Maven, JDK 8). The scratch directory is `$R/unit/scratch`, passed to
+>   the test in the environment variable `O35_SCRATCH`. Results are read from the surefire counts (`Tests run / Failures /
+>   Errors`), not Maven's exit code. `jps` in step 5 becomes `ps -eo user,pid,comm | awk '$3=="java"'` (must print nothing).
+> - **Cluster (B3a, B3e, B4):** no source build (the filed `mvn clean install` + assembly would overwrite the shared `~/.m2`
+>   and repeat the node's build). The node's built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` is copied to
+>   `$R/cluster/hbase`; the conf lives in `$R/cluster/conf` (`HBASE_CONF_DIR`), and every `$RUN/...` path of B3a becomes
+>   `$R/cluster/...` (`data/hbase`, `data/wal`, `tmp`, `zk`, `bc/bucketcache.data`, `pids`, logs per arm in `out/<arm>/`).
+>   SSH to localhost fails on these nodes, so `start-hbase.sh`/`stop-hbase.sh` are replaced by `hbase-daemon.sh start
+>   zookeeper|master|regionserver` and, to stop, `hbase master stop --shutDownCluster` plus `hbase-daemon.sh stop
+>   zookeeper`, waiting for each JVM pid to exit. "1 live server" is checked as the master log line `Master has completed
+>   initialization` plus the RegionServer JMX `regionCount` ≥ 3 (hbase:meta, hbase:namespace, TestTable). `JAVA_HOME` is
+>   the JDK 8 at `/usr/lib/jvm/java-8-openjdk-amd64`; no `hadoop` on `PATH`. `jps` checks become the `ps|awk` check above,
+>   plus no listener on 2191/16101/16111/16121/16131.
+> - Scripts: `harness/unit-run.sh`, `harness/TestBucketCacheSizeBound.java`, `harness/cluster-run.sh`,
+>   `harness/sample.py`, `harness/analyze.py` (applies the bands of A3 and A5).
+> - Cleanup (B4) also deletes the source copy, the distribution copy and the data dirs; logs, conf and readings stay.
+
 **B2b. Knobs.** The `capacity` passed to the allocator or cache stands in for `hbase.bucketcache.size × 2^20`
 (BlockCacheFactory passes exactly that, `BlockCacheFactory.java:220, 257`).
 - K ∈ {28, 32, 64, 128} MiB.
@@ -247,6 +272,24 @@ The claim is wrong if usage passes `totalSize(K)` or keeps growing with the work
 4. `grep O35U $W/unit.log` and fill in the readings.
 5. `rm -rf $W/scratch/*`. Check that `jps` shows no surefire fork left.
 
+> **Amendment A2 (2026-12-08, stage-4 audit, before any reading; the probe of B2c–B2e).** The probe is
+> `harness/TestBucketCacheSizeBound.java` (JUnit 5, `@Tag(IOTests.TAG) @Tag(MediumTests.TAG)`), one class with six
+> ordered methods, each printing one `O35U` line per reading:
+> 1. `warmup`: discarded arm (offheap K = 32 and file K = 32, 100 blocks each), so no baseline is the JVM's first.
+> 2. `offheapPrealloc`: **U3 is run** (not optional), for K = 64 and 128, before any file-engine arm, so no FileChannel
+>    temporary direct buffers are pending in the direct pool. Direct pool `MemoryUsed` after GC + finalization (d0),
+>    after construction (d1), after pushing B = 3·31·(N−13) blocks and the flush wait (d2). After each K the test GCs
+>    until the pool is back within 1 MiB of d0.
+> 3. `allocatorBelowMinimum` (K = 28), 4. `allocatorDefaultSizes` (U1 and U1c; U1c picks its 10 random allocations with
+>    `new Random(35)`), 5. `allocatorSingleSize` (U1b), 6. `fileCacheBound` (U2, K = 32, 64, 128, 512).
+> - U2 as filed (one writer thread, queue 64, `QUEUE_ADDITION_WAIT_TIME` = 10000, `cacheBlock(…, false, true)`); after
+>   every batch of 100 the probe waits with `TestBucketCache.waitUntilAllFlushedToBucket` and then reads: physical bytes
+>   (`stat -c '%b %B %s'`), apparent size, allocator `usedSize`, `max(offset + length)` over `backingMap`, eviction count
+>   (freeSpace runs), evicted blocks, failed inserts, the class-7 bucket count and how many have `!hasFreeSpace()`. The
+>   physical reading at time 0 is taken right after construction.
+> - BucketCache DEBUG is switched on with `Log4jUtils.setLogLevel`; the `Free started because "Full!"` lines are
+>   **recorded only**.
+
 **B2f. Predictions.** Stated before any run.
 
 | Run | totalSize (B) | Successful allocs | maxEnd ≤ | usedSize at full | Physical bytes of file |
@@ -279,6 +322,50 @@ The claim is wrong if usage passes `totalSize(K)` or keeps growing with the work
 | U2 control does not exceed the 64 MiB plateau | Workload too small or blocks dropped; not confirmed. Raise B or check `failedBlockAdditions` |
 | U2 physical bytes at start ≈ apparent size (not sparse) | Filesystem does not make sparse files. Disk use equals the size by preallocation; record the filesystem and rerun on ext4/xfs |
 | U3 direct pool grows by ≈ K at construction and stays flat | Offheap usage is set by the size through preallocation |
+
+> **Amendment A3 (2026-12-08, stage-4 audit, before any reading; exact unit predictions, allowances and verdict words
+> for B2f–B2g).** Every byte the probe writes to the cache file, counted from source:
+> - Each cached block is written as its 65,536-B buffer at the allocated offset plus the 13-B block metadata at
+>   offset + 65,536 (`BucketCache.java:2148-2190`; `HFileBlock.java:246, 1984-1990`): 65,549 B per slot, nothing else.
+>   `FileIOEngine` writes only at allocator offsets; `setLength` allocates no blocks (`FileIOEngine.java:58-107`).
+> - Class 7 can own only its own bucket 7 plus every bucket of class 13 except the one class 13 keeps
+>   (`BucketAllocator.java:203-233, 328-341, 472-478`): N − 13 buckets. In U2 every block is class 7, so nothing else is
+>   written. `freeEntireBuckets` (`BucketCache.java:1087-1107, 1300`) only empties class-7 buckets, which stay class 7.
+> - A full class-7 bucket is written over `[base, base + 30·66,560 + 65,549)` = 2,062,349 B. Bucket bases are multiples of
+>   2,101,248 = 513 × 4,096, so each full bucket occupies 504 pages = **2,064,384 B**; its last 9 pages are never written.
+> - Expected physical point (recorded): K = 32 / 64 / 128 → 2 / 18 / 50 full buckets = 4,128,768 / 37,158,912 /
+>   103,219,200 B; control K = 512 → 1,674 = 54 × 31 blocks = 54 full buckets = 111,476,736 B. Instrument allowance: `stat`
+>   `%b` also counts ext4 extent-tree blocks, + ≤ 64 KiB. All four lie inside the filed B2f bands, which stay the frozen
+>   bands, now pinned to bytes (MB = 10^6): [4,000,000, 4,400,000], [36,500,000, 38,900,000], [101,600,000, 108,000,000],
+>   control [109,700,000, 116,600,000].
+> - Direct pool (U3): `ByteBufferArray` allocates `roundUp(K, 4 MiB)` with `allocateDirect` (`ByteBufferArray.java:55-116`),
+>   exactly 67,108,864 / 134,217,728 B. Allowance ± 1 MiB for any other direct allocation in the JVM between readings.
+>
+> **Frozen unit bands** (judged by `harness/analyze.py unit`):
+>
+> | Item | Band | Miss means |
+> |---|---|---|
+> | surefire | 6 run, 0 failures, 0 errors, 0 skipped | Not confirmed |
+> | U1 K = 28 | `BucketAllocatorException`, message has "must have room for at least 14 buckets" | Partial |
+> | U1 K = 32/64/128 | allocs ≤ 31(N−13) and maxEnd ≤ totalSize | **Refuted** |
+> | U1 K = 32/64/128 | N, totalSize, allocs, usedSize exactly as B2f (62 / 558 / 1550 …); all N−13 class-7 buckets `!hasFreeSpace()` with freeCount 0 at `CacheFullException` | Partial |
+> | U1c | 10 reallocations, the 11th throws `CacheFullException`, maxEnd unchanged | Partial |
+> | U1b | allocs 504 / 1008 / 2016 and usedSize = totalSize exactly; no allocation past totalSize (the latter **Refuted** if missed) | Partial |
+> | U2 time 0 | physical ≤ 65,536 B | Invalid (file not sparse) |
+> | U2 every K | max physical ≤ totalSize; maxEnd ≤ totalSize | **Refuted** |
+> | U2 K = 32/64/128 | readings from the first batch with cumulative blocks ≥ 31(N−13) to the end: max − min ≤ 1 % of the final physical; max usedSize ≤ class-7 bound | **Refuted** |
+> | U2 K = 32/64/128 | final physical in the pinned band above | Partial |
+> | U2 K = 32/64/128 | evictions > 0 (freeSpace ran on `CacheFullException`; usedSize never reaches 0.95·totalSize here) | Not confirmed (limit not reached) |
+> | U2 every K | failedInserts = 0 | Not confirmed (plateau could be dropped inserts) |
+> | U2 control 512 | final physical in [109,700,000, 116,600,000]; evictions = 0; usedSize = 111,421,440 | Not confirmed (control failed) |
+> | U3 K = 64/128 | d1 − d0 = 67,108,864 / 134,217,728 ± 1 MiB; d2 − d1 ≥ −1 MiB | Partial |
+> | U3 K = 64/128 | d2 − d1 ≤ +1 MiB | **Refuted** (offheap usage grows under load) |
+>
+> Recorded only: the per-batch rise before the fill (≈ 6.66 MB per batch), the serialized length (expected 65,549),
+> the apparent size (expected K·2^20), evicted-block counts, the warm-up line, the DEBUG lines.
+> **Unit verdict:** the first that applies of Invalid, Refuted — does not cap, Not confirmed, Partial — caps; otherwise
+> **Confirmed — caps**. B2g's rows map onto these: rows 1, 3, 4, 6, 9 → Confirmed; rows 2, 5 → Refuted; row 7 →
+> Not confirmed; row 8 → Invalid.
 
 **B2h. Controls.**
 - K = 28 (below minimum) shows the constructor guard.
@@ -337,6 +424,9 @@ The claim is wrong if usage passes `totalSize(K)` or keeps growing with the work
   logger.o35.name = org.apache.hadoop.hbase.io.hfile.bucket.BucketAllocator
   logger.o35.level = DEBUG
   ```
+
+> **A1 (2026-12-08)** applies to B3a: distribution copy instead of the build, `hbase-daemon.sh` instead of
+> `start-hbase.sh`, paths under `$R/cluster/`. The hbase-site.xml and log4j2 additions of A4 also apply.
 
 **B3b. Knobs.** `hbase.bucketcache.size` K ∈ {64, 128, 256} MiB. These are all above the 28.05 MiB minimum and
 all well below the ~530 MB table.
@@ -412,6 +502,29 @@ start until 30 s after the third pass:
    `HBASE_OFFHEAPSIZE=1G`. Record direct `MemoryUsed` and VmRSS at time 0 and after three scan passes.
 8. Cleanup (B4).
 
+> **Amendment A4 (2026-12-08, stage-4 audit, before any reading; cluster runbook of B3a–B3e).**
+> - `hbase-site.xml` also sets `hbase.regionserver.region.split.policy =
+>   org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy` (the default SteppingSplitPolicy would split the
+>   ~0.53 GB region at 256 MiB, giving several HFiles and last blocks) and `hbase.wal.provider = filesystem`. Ports as
+>   filed. `hbase-env.sh`: `HBASE_HEAPSIZE=2G`, `HBASE_MANAGES_ZK=true`; `HBASE_OFFHEAPSIZE=1G` in the baseline and
+>   offheap arms only; `HBASE_OPTS` unset (CMS on JDK 8, as shipped).
+> - log4j2 also sets `org.apache.hadoop.hbase.io.hfile.bucket.BucketCache` to DEBUG, so each freeSpace run prints
+>   `Free started because "Full!"` (`BucketCache.java:1150-1161`): the direct record that `allocateBlock` returned −1 after
+>   every class-7 bucket left `freeBuckets` (`!hasFreeSpace()`), i.e. the disallow branch.
+> - Load (B3e steps 1–2) with K = 64: `hbase pe --nomapred --rows=500000 --valueSize=1000 --blockSize=61440
+>   sequentialWrite 1`, `flush`, `major_compact`, poll `compaction_state` every 15 s until NONE (≤ 900 s); record the
+>   store files and `du -sb` of the table.
+> - Arms in this fixed order, each a full restart: F64, F128, F256, F1024 (file engine; F1024 is the control), BASE
+>   (ioengine unset, `HBASE_OFFHEAPSIZE=1G`, three passes: serves both step 6 and the step-7 baseline), O64, O128, O256
+>   (offheap, `HBASE_OFFHEAPSIZE=1G`).
+> - Per arm: start; wait for `regionCount` ≥ 3; `scan 'TestTable', {LIMIT=>1}` in the shell (as filed); record the
+>   `Cache totalSize=` / `Allocating …` lines and, for file arms, `stat` of the cache file (time 0); one reading; start the
+>   5-s sampler `harness/sample.py loop 5` (stat of the cache file, RS JMX `l2CacheSize`, `l2CacheFreeSize`,
+>   `l2CacheCount`, `l2CacheEvictionCount`, the `java.nio` direct pool `MemoryUsed`, VmRSS); three `hbase pe --nomapred
+>   --rows=500000 scan 1` passes; 30 s idle; `stat` + end reading; for bucket arms wait for the next `logStats` line
+>   (`failedBlockAdditions=`, ≤ 330 s); final `stat` + reading; stop the sampler; stop all daemons. RS log lines are counted
+>   per pass (`Free started because "Full!"`, `"Used=`, writer-queue drops, logStats).
+
 **B3f. Predictions.** Stated before any run. N = floor(K·2^20 / 2 101 248); class-7 bound = (N−13) × 31 × 66 560.
 
 | K (MiB) | N | totalSize (B) = l2CacheSize + l2CacheFreeSize | class-7 bound (B) | Max l2CacheSize | Final physical bytes of cache file | Evictions |
@@ -454,6 +567,46 @@ start until 30 s after the third pass:
   measurement. That keeps compaction or flush from changing the block set.
 - `cache-on-write` and `prefetch-on-open` stay at their default (off), so only reads fill the cache.
 - The `Cache totalSize=` log line confirms N for each K.
+
+> **Amendment A5 (2026-12-08, stage-4 audit, before any reading; exact cluster bands, allowances and verdict words for
+> B3f–B3g).** Retained or written bytes counted from source:
+> - TestTable's data blocks are class 7 (as filed: serialized length > 58,368 and ≤ 66,560). Each written slot covers
+>   its block's serialized length; a full class-7 bucket covers 503–504 pages (2,060,288–2,064,384 B) since blocks are
+>   ≈ 62.3–62.5 KB, so the plateau is ≈ 0.998–1.0005 × the class-7 bound. Other blocks also reach L2 and the allocator:
+>   hbase:meta and hbase:namespace data blocks and TestTable's last (short) data block; they sit in the single buckets of
+>   classes 0–12 (never in class 13's kept bucket) and add pages and `usedSize`. `stat %b` also counts extent-tree blocks.
+>   The filed 0.88–1.07 factor (≥ 2.6 MB at K = 64) covers these; `l2CacheSize` gets an explicit + 1 MiB allowance.
+> - Offheap: the engine allocates `roundUp(K, 4 MiB)` direct bytes at start. With a combined cache the RegionServer reads
+>   data blocks into pooled direct `ByteBuffAllocator` buffers (`HFileReaderImpl.java:1300-1330`), while BASE reads them
+>   into heap, and a block stays referenced until its writer queue drains: at most 3 × 64 queued entries plus the
+>   scanner's block, ≤ 194 × 66,560 B = 12.9 MB, plus RPC buffers. Allowance: + 16 MiB on the growth difference, ± 8 MiB at
+>   time 0 (region-open reads, NIO temporary buffers). VmRSS is **recorded only** (cross-JVM RSS varies with heap commit).
+>
+> **Frozen cluster bands** (judged by `harness/analyze.py cluster`; physical = `stat %b × %B`; class-7 bound
+> c7 = (N−13)·31·66,560):
+>
+> | Item | Band | Miss means |
+> |---|---|---|
+> | F64/F128/F256/F1024 | `Cache totalSize=` = 65,138,688 / 132,378,624 / 266,858,496 / 1,073,737,728 with buckets 31 / 63 / 127 / 511; three PE passes finished | Invalid |
+> | file arms, time 0 | apparent = K·2^20 exactly and physical ≤ 1 MiB (sparse; one-row scan and hbase:meta blocks) | Invalid |
+> | F64/F128/F256 | every physical reading ≤ totalSize | **Refuted** |
+> | F64/F128/F256 | physical max − min over the readings from the end of pass 1 to the final reading ≤ 2 % of c7 | **Refuted** |
+> | F64/F128/F256 | max `l2CacheSize` (samples and readings) ≤ c7 + 1 MiB and ≤ totalSize | **Refuted** |
+> | F64/F128/F256 | final physical in [0.88, 1.07] × c7 (32.68–39.74 MB / 90.79–110.39 MB / 207.0–251.7 MB) | Partial |
+> | F64/F128/F256 | RS log `Free started because "Full!"` > 0 and final `l2CacheEvictionCount` > 0 | Not confirmed (limit not reached) |
+> | F1024 control | final physical in [500,000,000, 600,000,000] (so > 1.07 × the 256-MiB c7); no freeSpace line; `l2CacheEvictionCount` = 0 | Not confirmed (control failed) |
+> | BASE | no cache file; `l2CacheSize` 0 in every sample | Not confirmed |
+> | O64/O128/O256 | direct `MemoryUsed` at time 0 − BASE's at time 0 = 67,108,864 / 134,217,728 / 268,435,456 ± 8 MiB | Partial |
+> | O64/O128/O256 | (max direct after time 0 − direct at time 0) − (same for BASE) ≤ + 16 MiB | **Refuted** (offheap not bounded) |
+> | O64/O128/O256 | the same difference ≥ − 8 MiB | Partial |
+>
+> Recorded only: the `l2CacheSize` oscillation (≈ 0.83–1.0 × c7) and the plateau ordering across K (implied by the bands),
+> the control's change in passes 2–3 (pass-1 writer-queue drops can be cached later; queue wait 0,
+> `BucketCache.java:296-297, 623`), apparent size after time 0, logStats (`failedBlockAdditions`, `evictions`), the DEBUG
+> per-class statistics, writer-queue drop counts, the table size, the offheap arms' `l2CacheSize`, VmRSS.
+> **Cluster verdict:** the first that applies of Invalid, Refuted — does not cap, Not confirmed, Partial — caps; otherwise
+> **Confirmed — caps**. B3g's rows map onto these: rows 1, 7 → Confirmed; rows 2, 3, 8 → Refuted; row 4 → Not confirmed;
+> row 5 → Invalid; row 6 (blocks in other classes) → recorded, the totalSize bound still applies.
 
 **B4. Risks and cleanup.**
 - Disk:
@@ -507,4 +660,20 @@ start until 30 s after the third pass:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08, stage 4 run 1 (node `pc72`), results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.bucketcache.size-hasFreeSpace-freeCount--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.bucketcache.size-hasFreeSpace-freeCount--autonomous.md).**
+- Audit: Ready after amendments A1–A5 (above, dated 2026-12-08; frozen sha256
+  `9233c4eaa9f49294a34daf1a09532c067edd0efbcbb07ea118ecaf9bc8f52ee5` before any reading).
+- **Unit: Confirmed — caps** (B2g rows 1, 3, 4, 6, 9; 60/60 frozen checks). Allocations exactly 31·(N−13) = 62 / 558 / 1550 with
+  every class-7 bucket `!hasFreeSpace()` at `CacheFullException`; U1b exactly 4·N1; file-engine physical bytes 4,128,768 /
+  37,163,008 / 103,223,296 B at K = 32 / 64 / 128 (the counted pages, + one extent block), flat after the fill while evictions ran;
+  control 512 MiB 111,480,832 B with no eviction; offheap direct +64 / +128 MiB exactly at construction, flat under load.
+- **Cluster: Confirmed — caps** (B3g rows 1, 7; 40/40 frozen checks). Cache-file physical bytes 36.6 / 101.6 / 231.7 MB at
+  K = 64 / 128 / 256 MiB (0.985 × the class-7 bound, ≤ totalSize), flat over passes 2–3 while `Free started because "Full!"`
+  ran 280 / 96 / 39 times; control 1024 MiB 555.5 MB with no eviction; offheap direct − baseline = roundUp(K) + ≤ 66 KB, growth
+  under scans ≤ 1.3 MB.
+- Effect: **caps**. Outcome class: **true positive** (estimate positive).
+- For stage 3 (not applied, recorded): B2f's K = 512 totalSize is 535,818,240 (255 buckets), not 536,868,864; "MB" in B2f/B3f
+  should name its unit; B2a/B3a's `mvn install` / full build and `start-hbase.sh` do not fit the stage-4 nodes (A1); U3 was
+  marked optional; the plateau point is ≈ 0.985 × the class-7 bound because 62.3-KB blocks in 66,560-B slots leave whole pages
+  unwritten. Finding: with one block size only (N − 13)/N of the configured size is usable (55 % at 64 MiB).

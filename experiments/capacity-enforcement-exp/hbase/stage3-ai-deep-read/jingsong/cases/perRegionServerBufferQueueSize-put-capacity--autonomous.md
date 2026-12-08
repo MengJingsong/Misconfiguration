@@ -4,7 +4,7 @@
 |---|---|
 | Entry pointer | [`HTableMultiplexer.java:196`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-client/src/main/java/org/apache/hadoop/hbase/client/HTableMultiplexer.java#L196) — `return queue.offer(s);` in `put(TableName, Put, int)`. The line is not a literal `if`: the comparison lives inside `LinkedBlockingQueue.offer`, which returns `false` when the queue's element count has reached its `capacity` (the limit-side operand used in the file name). That `capacity` is `perRegionServerBufferQueueSize`, set at [`HTableMultiplexer.java:425`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-client/src/main/java/org/apache/hadoop/hbase/client/HTableMultiplexer.java#L425). Name parts: constraint `perRegionServerBufferQueueSize`, function `put`, operand `capacity`. |
 | Pinned source | `rel/2.6.7` |
-| Session / date | autonomous agent, 2026-12-07 |
+| Session / date | autonomous agent, 2026-12-07; stage-4 audit amendments A1–A11, 2026-12-08 |
 | Estimate | `positive`, with qualifications. The bounded per-region-server `LinkedBlockingQueue` refuses a `Put` once it already holds `perRegionServerBufferQueueSize` entries. So the client heap the multiplexer holds for buffered Puts grows with that number, not with how much the application offers. The cap counts objects, not bytes. Per server it is about 2×N, not N: the queue plus the batch drained into `processingList`. The resubmit backlog sits outside the queue and has its own limit (`hbase.client.max.retries.in.queue`). |
 | Ground | — |
 
@@ -87,6 +87,45 @@ The claim is wrong if:
 - Test file: `$W/hbase-src/hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestHTableMultiplexerQueueCap.java`. It uses the same package, so it can reach the package-private `FlushWorker`, `PutStatus` and `resubmitFailedPut`.
 - JVM: HBase's surefire `argLine` gives `-Xmx2200m` (`pom.xml:728,739`), which is enough. Do not add `-XX:+DisableExplicitGC`.
 - No daemon and no mini-cluster are needed. A Mockito `ClusterConnection` supplies a fixed region location; `mockito-inline` and `junit-jupiter-params` are already test dependencies (`hbase-client/pom.xml:182-203`).
+
+> **A1 (2026-12-08, stage-4 audit; B2a, B2e steps 1–3 and 6).** Build and run from a per-case copy, never `install`.
+> The copy is made with `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/copy-source.sh pc99:/mydata/jingsong-s4-hbase/perRegionServerBufferQueueSize-put-capacity-run1/src`
+> (the pinned source with a git baseline; ~/hbase-2.6.7 is not copied). Step 2 (`mvn ... -am install`) is dropped: every 2.6.7 module
+> is already in `~/.m2` from the node setup, and a case copy must not install into the shared `~/.m2`. Step 3 becomes
+> `mvn -B -pl hbase-client test -Dtest=TestHTableMultiplexerQueueCap -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`
+> with `JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64` (Maven online). Steps 3–5 are scripted in the harness `run-unit.sh`
+> (three repetitions, each logged with `tee`; readings also copied from `hbase-client/target/mtx-readings.txt`). Step 6 checks
+> `ps -eo user,pid,comm | awk '$3=="java"'` instead of `jps`. The surefire JVM gets `hbase-surefire.argLine`
+> (`-Xmx2200m -Xms1000m`, no GC flag, so Parallel GC on JDK 8, no `DisableExplicitGC`); the test prints max heap, GC names and JVM
+> arguments (`MTX-ENV`) so this is confirmed from inside. `SmallTests` classes run in surefire's first part (3-minute class timeout).
+
+> **A2 (2026-12-08, stage-4 audit; B2a, B2c code).** The `ClusterConnection` is a `java.lang.reflect.Proxy` stub, not a
+> Mockito mock. Mockito records every call with its arguments (and a location with a stack trace) for `verify` and keeps them
+> reachable; `put` calls `getRegionLocation(tableName, put.getRow(), false)` once per offered Put, so a mock would keep 200,000
+> recorded invocations (and every row array) alive and dominate `deltaHeap` at every N. The stub answers
+> `getConnectionConfiguration()` (a `ConnectionConfiguration` of the test's `Configuration`), `getRegionLocation(...)` (= `LOC`),
+> `getConfiguration()`, and returns null/0/false otherwise (`getConnectionMetrics()` = null, as the mock did).
+>
+> **A3 (2026-12-08; B2c `usedAfterGc`).** Each of the three GC rounds is `System.runFinalization(); System.gc(); sleep 200 ms`
+> (objects pending finalization would otherwise inflate a baseline).
+>
+> **A4 (2026-12-08; B2c).** `release(mux)` runs in a `finally` block, before the assertions, so a failed assertion cannot keep
+> one parameter's queue reachable into the next parameter's baseline. The assertions are unchanged.
+>
+> **A5 (2026-12-08; B2c, B2d).** Every `MTX-` line is also appended to `hbase-client/target/mtx-readings.txt`. `MTX-U1` also prints
+> the worker's `queue.size()` (`queued`) and `currentProcessingCount` (`inflight`, read by reflection), `base` and
+> `perAccepted` = deltaHeap/accepted; `MTX-U2` also prints `queued` and `base`. The test as run is the harness file
+> [`TestHTableMultiplexerQueueCap.java`](../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-put-capacity--autonomous/TestHTableMultiplexerQueueCap.java); the code block above is the filed text
+> (`TestHTableMultiplexerQueueCap.filed.java` in the harness).
+
+> **A12 (2026-12-08, runbook defect 1, after unit attempt 1; B2c, B2e). Predictions, bands and conclusions unchanged.**
+> In unit attempt 1 (three repetitions, 06:07–06:09 UTC) the first parameter's baseline was taken in a JVM that still held
+> ≈ 8–9 MB of start-up objects that a later full GC freed: `base` = 15.3–15.6 MB for the first value (N = 1000) against
+> 6.4–7.7 MB for the later ones, so N = 1000 read deltaHeap ≈ −6.5 MB in all three repetitions; the counts were exact. The
+> artefact is the instrument's (it does not depend on N or on the multiplexer). Fix: a `@BeforeAll` warm-up runs one U1-shaped
+> cycle at N = 1000 (printed as `MTX-WARM`, never used for a band) before the measured values, so no measured baseline is the
+> JVM's first. The unit tier restarts from its beginning (three repetitions); attempt 1's readings are kept and reported.
+
 
 **B2b. Knobs.**
 - N ∈ {1000, 10000, 50000, `Integer.MAX_VALUE`}. The last value is the uncapped positive control. The three capped values span 50× with the same workload.
@@ -246,6 +285,27 @@ The arithmetic for U1 is that M = 200000 > 50000 = max finite N, so every capped
 - deltaHeap / accepted should be between 0.8·s₀ and 2·s₀ for N ≥ 10000.
 - U2: `scheduled` = 20000, `retryInQueue` = 20000, deltaHeap ≈ 24–32 MB. That is about 20× what N = 1000 allows in the queue, which shows bypass path (b) is governed by `hbase.client.max.retries.in.queue`, not by N.
 
+> **A6 (2026-12-08, stage-4 audit; B2f and B3f). Heap per held Put, counted from source, and the noise allowance.**
+> Every object an accepted Put keeps reachable (JDK 8, 64-bit, compressed oops and class pointers: 12-byte object header,
+> 16-byte array header, 8-byte alignment; the family array `F`, the `RegionInfo` and the `TableName` are shared and not counted):
+> `Put` 40 B (attributes, priority, row, ts, durability, familyMap) + row copy `byte[10]` 32 B (`Put(byte[])` copies the row,
+> `Put.java:96`) + `TreeMap` familyMap 48 B + one `TreeMap.Entry` 40 B + `ArrayList` 24 B + its `Object[10]` 56 B (first `add`)
+> + `KeyValue` 32 B (bytes, offset, length, seqId) + the KeyValue's backing `byte[1056]` 1072 B (8 B lengths + 24 B key
+> (2 + 10 + 1 + 1 + 1 + 9) + 1024 B value; `new KeyValue(row, family, qualifier, ts, Put, value)` copies the value, so the caller's
+> 1 KiB array is garbage, `Mutation.java:159-160`) + `PutStatus` 24 B + `LinkedBlockingQueue$Node` 24 B = **s = 1,392 B**
+> (1.36 KiB, inside the filed 1.2–1.6 KiB). Nothing else on the `put` path keeps a copy: `validateMutation` and the location
+> lookup retain nothing, and a refused Put is referenced by nobody.
+> A U2 resubmit keeps the Put graph without `PutStatus` and node (1,344 B) + the anonymous `Runnable` 32 B + `Executors$RunnableAdapter`
+> 24 B + `ScheduledFutureTask` 64 B = 1,464 B (also inside 1.2–1.6 KiB), plus the delay queue's array (≈ 94 KB at 20,001 tasks)
+> and the one queued Put.
+> **Unit bands (decisive):** deltaHeap ∈ [accepted × 1,228.8 B − A_u, accepted × 1,638.4 B + A_u] for every U1 value, and
+> deltaHeap ∈ [scheduled × 1,228.8 B − A_u, scheduled × 1,638.4 B + A_u] for U2, with **A_u = 4 MiB** (4,194,304 B): the
+> multiplexer's own objects (two executors, `AsyncProcess`, request controller, the queue object; < 0.5 MB), static objects of
+> classes first loaded inside the window, and the granularity of `MemoryMXBean` used-heap after a Parallel full GC. The filed ratio
+> check stays: deltaHeap/accepted ∈ [0.8·s₀, 2·s₀] for N ≥ 10000. At N = 1000 the band is dominated by A_u (the count decides, as
+> filed).
+
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -257,6 +317,17 @@ The arithmetic for U1 is that M = 200000 > 50000 = max finite N, so every capped
 | Control accepts fewer than M | The workload or instrument is broken; the run is not confirming. |
 | U2 scheduled = 20000 ≫ N, with matching deltaHeap | Confirms that the resubmit backlog bypasses N (expected; A3 path b). |
 | U2 scheduled ≤ N | The retry backlog is bounded by N after all; A3(b) is wrong and B1's bound is tighter. |
+
+> **A11 (2026-12-08, stage-4 audit; B2g, added rows).** The filed table had no row for "counts capped, heap not explained".
+> - Row 1 (confirmed) is read with the A6 bands: every U1 deltaHeap inside its A6 band, the ratio check met for N ≥ 10000, and the
+>   control's deltaHeap ≥ 3× the N = 50000 one (the filed "≈ 4×"; 3× is the A6 band floor ratio rounded down).
+> - **Added row:** accepted = buffered = min(N, M) for every N, but a deltaHeap outside its A6 band (and not ≈ control) →
+>   **Not confirmed**: the cap holds for the count but the retained heap is not what the counted Puts explain; inspect.
+> - U2 rows are about bypass path (b) only; they never change the U1 row. U2 scheduled = 20000 with deltaHeap in its A6 band
+>   records the bypass (`caps only on some paths (bypass)` is then the effect if U1 is confirmed: N caps the queue; the resubmit
+>   backlog is capped by `hbase.client.max.retries.in.queue` instead). U2 scheduled = 20000 with deltaHeap outside its band leaves
+>   the bypass size unmeasured (recorded, not a refutation of B1).
+
 
 **B2h. Controls.**
 - The uncapped run (`Integer.MAX_VALUE`) uses the same workload and shows that the workload and the heap instrument do move.
@@ -291,6 +362,29 @@ The arithmetic for U1 is that M = 200000 > 50000 = max finite N, so every capped
 - **Ports:** the defaults (2181, 16000, 16010, 16020, 16030) must be free. Check with `ss -ltn`.
 - **Client:** the program `MuxLoad` (below), compiled against `$($S4/hbase/bin/hbase classpath)` into `$S4/client`. It runs with `-Xms1g -Xmx1g -XX:+UseG1GC`.
 - **Client-side RPC timeout:** the program sets `hbase.rpc.timeout` and `hbase.rpc.write.timeout` to 300000 in its own `Configuration`, so a stalled flush stays blocked through the measurement window (instead of timing out at 60 s and triggering resubmits).
+
+> **A9 (2026-12-08, stage-4 audit; B3a, B3e steps 1, 3.10 and 4).** Node pc99 with the node's built distribution, not a rebuild:
+> `cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 $S4/hbase` (environment.md §4; never `mvn install` from a case copy).
+> `$S4` = `/mydata/jingsong-s4-hbase/perRegionServerBufferQueueSize-put-capacity-run1`. `conf/` is copied into `$S4/conf` and its
+> `hbase-site.xml` holds exactly the six B3a properties. `hbase-env.sh` is left as shipped; the run script exports
+> `HBASE_CONF_DIR=$S4/conf HBASE_LOG_DIR=$S4/logs/hbase HBASE_PID_DIR=$S4/pids HBASE_HEAPSIZE=1g` (same effect).
+> `start-hbase.sh` ssh-es to localhost, which fails on these nodes, so the daemons start with `hbase-daemon.sh start zookeeper|master|regionserver`
+> and stop with `hbase master stop --shutDownCluster` then `hbase-daemon.sh stop zookeeper`; liveness is read from the pid files
+> and `ps -eo user,pid,comm | awk '$3=="java"'` instead of `jps`, and the RS pid for `SIGSTOP` from `$S4/pids/hbase-$USER-regionserver.pid`.
+> `JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`, `jcmd`/`javac`/`java` from it; `hadoop` stays off `PATH`. The client classpath is
+> `lib/client-facing-thirdparty/log4j*.jar` + `$(hbase classpath)` + `$S4/client` with `-Dlog4j2.configurationFile=log4j2-client.properties`
+> (WARN to stderr), because `hbase classpath` leaves out log4j. All steps are in the harness `run-cluster.sh` (logged with `tee`);
+> its exit trap sends `SIGCONT` to a paused RS and stops every daemon and client.
+>
+> **A7 (2026-12-08; B3a `MuxLoad`, B3h).** After the location-cache warm-up, `MuxLoad` does one plain `Table.put` + `get` of row
+> `warm` (not through the multiplexer, so no worker exists before `go`): a freshly connected client has extra in-flight work in its
+> first seconds, and the RPC connection to the RS is then open before the RS is paused.
+>
+> **A8 (2026-12-08; B3a `MuxLoad`, B3d).** `STATUS` and `FINAL` also print, per worker and read by reflection, `queue.size()`
+> (`queued`), `currentProcessingCount` (`inflight` = k), `processingList.size()` and `retryInQueue`; every line carries a wall-clock
+> stamp. This makes the queue / in-flight split, listed in B3d as not observable, a reading. The program as run is the harness file
+> [`MuxLoad.java`](../../../stage4-runtime-verification/jingsong/harness/perRegionServerBufferQueueSize-put-capacity--autonomous/MuxLoad.java); the code above is the filed text (`MuxLoad.filed.java`).
+
 
 ```java
 import java.io.File;
@@ -392,6 +486,13 @@ public class MuxLoad {
    - `$S4/hbase/bin/stop-hbase.sh`, then `jps`: no `HMaster`, `HRegionServer`, `HQuorumPeer` or `MuxLoad` may remain. Kill any leftover by pid.
    - `rm -rf $S4/root $S4/wal $S4/tmp $S4/zk`. Keep logs and `h-*` files for the results.
 
+> **A10 (2026-12-08, stage-4 audit; B3e steps 4 and 7).** Both the baseline and the measurement are taken as
+> `jcmd GC.run_finalization`, `jcmd GC.run` twice, `GC.class_histogram`, `GC.heap_info`, `VmRSS`, and `VM.native_memory summary`
+> (the client runs with `-XX:NativeMemoryTracking=summary`; NMT is an informational reading of the Netty direct buffers, no band).
+> The baseline is taken 3 s after `READY`. In mode S a watchdog sends `SIGCONT` 40 s after `SIGSTOP` if the script has not, so
+> no pause exceeds 45 s. "heap Δ" = `GC.heap_info` used (post) − used (baseline).
+
+
 **B3f. Predictions** (M = 200000 unless stated, V = 1024; ΔPutStatus = live `PutStatus` at MEASURE NOW minus baseline (baseline ≈ 0); heap Δ ≈ ΔPutStatus × s, s ≈ 1.2–1.6 KiB).
 
 | Mode / N | accepted | live PutStatus | STATUS buffered | heap Δ |
@@ -411,6 +512,19 @@ public class MuxLoad {
 - Accepted + rejected = M.
 - Servers = 1.
 
+> **A6 (continued, 2026-12-08; B3f bands).** With s from A6 and ΔPutStatus = live `PutStatus` (post − baseline):
+> **heap Δ ∈ [ΔPutStatus × 1,228.8 B − A_c, ΔPutStatus × 1,638.4 B + k × 512 B + A_c]**, with k = `inflight` from A8 (0 in mode D)
+> and **A_c = 8 MiB** (8,388,608 B). The k × 512 B term is the in-flight batch's extra heap objects per action, counted from
+> source: `Action` 40 B, the request's `ClientProtos.Action` + `MutationProto` + row `ByteString` wrapper ≈ 130 B
+> (`RequestConverter.buildNoDataRegionActions`; cells go to the cell block, not the protobuf), slots in `processingList` (never
+> shrunk), `retainedActions`, the `MultiAction` list, the `results` array and the cell list ≤ 30 B; 512 B is ≈ 2.5× that sum. The
+> serialized cell block itself is a pooled Netty **direct** buffer (`NettyRpcDuplexHandler.java:75`, `ctx.alloc()`), off-heap, so it
+> is not in heap Δ (NMT shows it). A_c covers the client's own live objects that change between the two readings (ZooKeeper and
+> RPC connection state, the multiplexer's executors and `AsyncProcess`, Netty pool bookkeeping, logging) and the granularity of
+> `GC.heap_info` (1 KB). Live `Put` and `KeyValue` counts (post − baseline) = ΔPutStatus ± 10 ("a handful"). In mode S,
+> k = `inflight` ≤ N and `queued` ≤ N; in mode D, `inflight` = 0 and `queued` = N (control: 200,000).
+
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -422,6 +536,15 @@ public class MuxLoad {
 | S: failed counter > 0 or buffered back near 0 at MEASURE NOW | The stall did not hold (RPC failed fast and resubmits started). The run is invalid for the 2N bound; redo it with the RS paused before `go`. |
 | Control accepts < M, or its heap Δ is not well above S/50000 | Workload or instrument not working; not confirming. |
 | RS gone after `SIGCONT` | Run invalid (ZK session expired); redo with a shorter pause. |
+
+> **A11 (continued, 2026-12-08; B3g).** Row 1 (confirmed) is read with the A6 bands: every run's heap Δ inside its band, the
+> control's heap Δ ≥ 2× the S/50000 one in each mode ("well above"), and the S/10000 M = 400000 run's accepted, ΔPutStatus and
+> heap Δ inside the S/10000 ranges (flat when M doubles).
+> - **Added row:** the counts hold as in row 1 but a heap Δ outside its A6 band → **Not confirmed** (the retained heap is not what
+>   the counted Puts explain; inspect).
+> - **Added row:** mode D holds (exact N) but a mode-S run is invalid twice (failed counter > 0, RS lost) → the S part is not settled;
+>   the tier is **Not confirmed**, not refuted.
+
 
 **B3h. Controls.**
 - The uncapped control uses the same program and workload and shows that the workload moves heap and that the histogram sees it.
@@ -466,4 +589,23 @@ public class MuxLoad {
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08, stage 4 run 1 (node `pc99`), results:
+[`../../../stage4-runtime-verification/jingsong/results/perRegionServerBufferQueueSize-put-capacity--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/perRegionServerBufferQueueSize-put-capacity--autonomous.md).**
+
+- **Unit tier (B2): Confirmed — caps only on some paths (bypass)** (B2g row 1 with A11, and the U2 bypass row). In all three
+  repetitions accepted = buffered = queued = min(N, 200000) for N = 1000, 10000, 50000 and the uncapped control; refused = M − N
+  (`offer` returned `false`); deltaHeap 0.49 MB, 13.9 MB, 70.1 MB and 281.3 MB (1,386–1,407 B per accepted Put against 1,392 B
+  counted in A6). U2: 20,000 resubmits held (≈ 1,475 B each, 29.5 MB) at N = 1000, capped by `hbase.client.max.retries.in.queue`,
+  not by N (bypass path b).
+- **Cluster tier (B3): Confirmed — caps** (B3g row 1 with A11). Mode D: accepted = live `PutStatus` = N exactly (control 200,000);
+  mode S (RS paused 7.1–8.3 s): accepted = N + k with k = 1000, 1202, 2150 (≤ N; S/1000 reached exactly 2N); the M = 400000 run
+  held 11,374 Puts and 16.4 MB against 11,202 and 16.1 MB at M = 200000. Heap Δ 1.4–281.9 MB, 1,409–1,546 B per held Put, every
+  run inside its A6 band; failed = 0, one server, RS alive.
+- **Effect: caps** (count cap per RegionServer; with a recorded bypass, the resubmit backlog). **Outcome class: true positive**
+  (estimate positive).
+- **Runbook defect 1 (A12):** the unit tier's first attempt read deltaHeap ≈ −6.5 MB at N = 1000 (first-parameter baseline
+  inflated by ≈ 8–9 MB of start-up objects); fixed with a `@BeforeAll` warm-up, bands unchanged, tier restarted. Read strictly
+  (attempt 1 counts), the unit tier would be Not confirmed and the class undetermined: owner call in the results file §8.
+- **For stage 3:** the design ran as written apart from the environment amendments (A1, A9: no `install`, daemons via
+  `hbase-daemon.sh`), the Mockito mock (A2: it would have kept every `getRegionLocation` call reachable) and the heap bands
+  (A6: per-Put size and noise allowance counted from source). The trace (A3 steps 1–6) held at every point it was tested.

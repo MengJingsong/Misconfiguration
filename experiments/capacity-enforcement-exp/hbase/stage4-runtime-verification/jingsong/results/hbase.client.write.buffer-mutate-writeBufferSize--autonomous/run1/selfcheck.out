@@ -1,0 +1,69 @@
+PASS unit X=65536 stalled instruments hVar=0 bufMismatch=0
+PASS unit X=65536 stalled maxBufferedAfterReturn<X
+PASS unit X=65536 stalled batches>=1, batch heap in [X,X+h)
+PASS unit X=65536 stalled inFlight>=N*h-X
+PASS unit X=65536 stalled held==N*h
+PASS unit X=65536 stalled heapDelta>=0.8*N*h (1.095)
+PASS unit X=65536 fast instruments hVar=0 bufMismatch=0
+PASS unit X=65536 fast maxBufferedAfterReturn<X
+PASS unit X=65536 fast batches>=1, batch heap in [X,X+h)
+PASS unit X=65536 fast inFlight==0, held==bufferedEnd<X
+PASS unit X=65536 fast heapDelta<=1.25*bufferedEnd+8MiB
+PASS unit X=2097152 stalled instruments hVar=0 bufMismatch=0
+PASS unit X=2097152 stalled maxBufferedAfterReturn<X
+PASS unit X=2097152 stalled batches>=1, batch heap in [X,X+h)
+PASS unit X=2097152 stalled inFlight>=N*h-X
+PASS unit X=2097152 stalled held==N*h
+PASS unit X=2097152 stalled heapDelta>=0.8*N*h (1.114)
+PASS unit X=2097152 fast instruments hVar=0 bufMismatch=0
+PASS unit X=2097152 fast maxBufferedAfterReturn<X
+PASS unit X=2097152 fast batches>=1, batch heap in [X,X+h)
+PASS unit X=2097152 fast inFlight==0, held==bufferedEnd<X
+PASS unit X=2097152 fast heapDelta<=1.25*bufferedEnd+8MiB
+PASS unit X=67108864 stalled instruments hVar=0 bufMismatch=0
+PASS unit X=67108864 stalled maxBufferedAfterReturn<X
+PASS unit X=67108864 stalled batches>=1, batch heap in [X,X+h)
+PASS unit X=67108864 stalled inFlight>=N*h-X
+PASS unit X=67108864 stalled held==N*h
+PASS unit X=67108864 stalled heapDelta>=0.8*N*h (1.116)
+PASS unit X=67108864 fast instruments hVar=0 bufMismatch=0
+PASS unit X=67108864 fast maxBufferedAfterReturn<X
+PASS unit X=67108864 fast batches>=1, batch heap in [X,X+h)
+PASS unit X=67108864 fast inFlight==0, held==bufferedEnd<X
+PASS unit X=67108864 fast heapDelta<=1.25*bufferedEnd+8MiB
+PASS overshoot one batch of K*h, buffered 0
+PASS key wbs=2097152, i1==ceil(2097152/h)
+PASS cluster async X=2097152 validity (wbs, RS T, pause<55, no fail before P)
+PASS cluster async X=2097152 accepted==N
+PASS cluster async X=2097152 live Put>=0.95N (400000)
+PASS cluster async X=2097152 P-B>=0.8*sumH (1.401)
+PASS cluster async X=2097152 E-B<=32MiB (info)
+PASS cluster async X=67108864 validity (wbs, RS T, pause<55, no fail before P)
+PASS cluster async X=67108864 accepted==N
+PASS cluster async X=67108864 live Put>=0.95N (400000)
+PASS cluster async X=67108864 P-B>=0.8*sumH (1.402)
+PASS cluster async X=67108864 E-B<=32MiB (info)
+PASS cluster async X=65536 validity (wbs, RS T, pause<55, no fail before P)
+PASS cluster async X=65536 accepted==N
+PASS cluster async X=65536 live Put>=0.95N (400000)
+PASS cluster async X=65536 P-B>=0.8*sumH (1.438)
+PASS cluster async X=65536 E-B<=32MiB (info)
+PASS cluster async X=67108864 within +-10% of 2 MiB arm (1.0005)
+PASS cluster async X=65536 within +-10% of 2 MiB arm (1.0262)
+PASS cluster sync X=2097152 validity
+PASS cluster sync X=2097152 accepted in [floor(X/h)+1, +2] (1543)
+PASS cluster sync X=2097152 live Put<=1.05X/h+100 (1543)
+PASS cluster sync X=2097152 P-B<=1.5X+16MiB (-16316568)
+PASS cluster sync X=2097152 completes, failed=0 (info)
+PASS cluster sync X=67108864 validity
+PASS cluster sync X=67108864 accepted in [floor(X/h)+1, +2] (49345)
+PASS cluster sync X=67108864 live Put<=1.05X/h+100 (49345)
+PASS cluster sync X=67108864 P-B<=1.5X+16MiB (50384464)
+PASS cluster sync X=67108864 completes, failed=0 (info)
+PASS cluster sync X=65536 validity
+PASS cluster sync X=65536 accepted in [floor(X/h)+1, +2] (49)
+PASS cluster sync X=65536 live Put<=1.05X/h+100 (49)
+PASS cluster sync X=65536 P-B<=1.5X+16MiB (-18681056)
+PASS cluster sync X=65536 completes, failed=0 (info)
+PASS async-live completed=N failed=0 (info)
+ALL PASS

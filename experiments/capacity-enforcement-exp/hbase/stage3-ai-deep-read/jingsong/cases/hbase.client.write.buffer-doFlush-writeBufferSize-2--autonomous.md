@@ -99,6 +99,22 @@ With W effectively unlimited, the same workload retains all mutations.
 - Build: `cd $RUN/hbase-src && mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0`.
 - Surefire runs with `-Xmx2200m` (`pom.xml:728`). Override with `-Dsurefire.Xmx=` if needed. The test uses the in-JVM `HBaseTestingUtility.startMiniCluster(1)`.
 
+> **A1 (stage-4 audit, 2026-12-08; runbook only, predictions unchanged).** Node and build for the unit tier, replacing the
+> paths and the `install` build above and in B2e:
+> - `RUN=/mydata/jingsong-s4-hbase/hbase.client.write.buffer-doFlush-writeBufferSize-2-run1` on node `pc99`; the source copy is
+>   `$RUN/src`, made from session node `pc63` with `copy-source.sh pc99:$RUN/src` (the repository's `systems/hbase/source/`, `rel/2.6.7`,
+>   with a git baseline). `~/hbase-2.6.7` is not used.
+> - No `install` from the case copy: every other module (`2.6.7`, Hadoop profile 3.0) is already in `~/.m2` from the node build
+>   (environment.md §3). `export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`; Maven 3.6.3 **online**.
+> - Test file at `$RUN/src/hbase-server/src/test/java/org/apache/hadoop/hbase/client/TestBufferedMutatorWriteBufferCap.java`: the class
+>   below plus one print-only line in `setUp()` (`BMCAP ENV java=… maxHeap=… gc=…`, from `System.getProperty` / `Runtime` /
+>   `ManagementFactory.getGarbageCollectorMXBeans()`), to confirm the surefire JVM from inside the test. Nothing else changes.
+> - Run: `cd $RUN/src && mvn -B -pl hbase-server test -Dtest=TestBufferedMutatorWriteBufferCap -Dhadoop.profile=3.0 -DfailIfNoTests=false`.
+>   Surefire runs it with `hbase-surefire.argLine` (`-Xmx2200m -Xms1000m -enableassertions`, no GC flag, so Parallel GC on JDK 8;
+>   root `pom.xml:728-743`). The class is `MediumTests`-tagged, so it runs in surefire's second-part execution. The pass/fail
+>   reading is the surefire counts (`Tests run / Failures / Errors`) for this class, not Maven's exit code.
+> - Readings: `grep BMCAP $RUN/src/hbase-server/target/surefire-reports/org.apache.hadoop.hbase.client.TestBufferedMutatorWriteBufferCap-output.txt`.
+
 Test source (JUnit 5, as used by this tree, e.g. `TestBufferedMutator.java`):
 
 ```java
@@ -277,6 +293,35 @@ public class TestBufferedMutatorWriteBufferCap {
 | `Long.MAX_VALUE` | = final | 0 | = N·m ≈ 22–24 MB (exact sum) |
 | 1 MiB, 8 threads | ≤ W + 8m (≈ 1.06 MB) | — | — |
 
+> **A2 (stage-4 audit, 2026-12-08; predictions made exact before any reading).** The ranges above used a guessed m ≈ 1.15 KB, and the
+> 64 KiB flush range (350–370) does not hold for the real m. m is an input of the workload, not an observable: `Put.heapSize()` of the
+> B2c Put (11-byte row, family `f`, qualifier `q`, 1000-byte value) computed with the node's 2.6.7 client before the freeze
+> (helper `harness/MCalc.java`) is **m = 1352 B**. The test prints m; the formulas below bind with the printed m.
+>
+> **Retained copies and batch split, traced in source before the freeze.**
+> - One flush iteration sends s' = min(s, c) rows, s = min(⌊4 MiB / m⌋, 2048). With one RegionServer the rows past the per-request
+>   limit get SKIP, not END: `RequestHeapSizeChecker` (`SimpleRequestController.java:508-516`, SKIP once current + m > 4 MiB) and
+>   `RequestRowsChecker` (`:470-477`, SKIP at 2048 rows), while `SubmittedSizeChecker` (`:327-333`) only counts included rows, so it
+>   never reaches END; the checker order is `:214-221`. Skipped rows are polled and put back at the queue tail
+>   (`BufferedMutatorImpl.java:439-446`). At m = 1352: ⌊4 MiB/m⌋ = 3102, so **s = 2048** (2048·m = 2,768,896 B).
+> - c = ⌊W/m⌋ + 1 is the count at which the buffer first exceeds W. After the first crossing the buffer holds c − s' Puts, and every
+>   further s' Puts flush again. So, for N ≥ c: **maxAfterReturn = (c − 1)·m**, **flushes = 1 + ⌊(N − c)/s'⌋**,
+>   **final = (c − s' + (N − c) mod s')·m**. For c > N (the control): flushes 0, maxAfterReturn = final = N·m.
+> - Because every Put has the same m, the operand is always a multiple of m, so "maxAfterReturn ∈ (W − m, W]" and
+>   "maxAfterReturn = (c − 1)·m" are the same statement.
+>
+> | W | c | s' | maxAfterReturn (exact) | flushes (exact) | final (exact) |
+> |---|---|---|---|---|---|
+> | 65,536 | 49 | 49 | 64,896 | 408 | 10,816 (8 Puts) |
+> | 1,048,576 | 776 | 776 | 1,047,800 | 25 | 811,200 (600 Puts) |
+> | 2,097,152 (default) | 1552 | 1552 | 2,096,952 | 12 | 1,860,352 (1376 Puts) |
+> | 8,388,608 | 6205 | 2048 | 8,387,808 | 7 | 7,657,728 (5664 Puts) ∈ (W − 4 MiB − 2m, W] |
+> | 0 | 1 | 1 | 0 | 20,000 | 0 |
+> | `Long.MAX_VALUE` | > N | — | 27,040,000 | 0 | 27,040,000 (= N·m) |
+> | 1 MiB, 8 threads | — | — | ≤ W + 8m = 1,059,392 (filed bound; informative, see A3) | — | — |
+>
+> The exact flush and final columns test the batch split (s'), which is a detail of the trace, not the claim; A3 says how they count.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -287,6 +332,22 @@ public class TestBufferedMutatorWriteBufferCap {
 | Control does not grow (final ≪ N·m) | Another flush trigger is active (periodic flush, maxMutations): instrument or setup error; rerun after fixing |
 | 8-thread max > W + 8m | Concurrency overshoot larger than traced; record it, as a bound on the claim's scope (single-thread claim unaffected) |
 | `getWriteBufferSize()` ≠ configured W | Key path not as traced (A1), so test invalid |
+
+> **A3 (stage-4 audit, 2026-12-08; verdict words for each row, set before any reading).** The single-thread runs (64 KiB, 1, 2, 8 MiB,
+> 0, `Long.MAX_VALUE`) decide the tier; `threads8w1m` is outside B1 (one writer thread) and is **informative only**: its reading and
+> its pass/fail are recorded as the scope bound of B2g row 5 and do not change the verdict.
+> - **Confirmed — caps** if: the class compiles and its single-thread tests run; the printed m is 1352 and `getWriteBufferSize()` = W in
+>   every run (asserted); for each capped W (64 KiB, 1, 2, 8 MiB) maxAfterReturn ∈ (W − m, W] (A2: = (c − 1)·m), final ≤ W and
+>   flushes ≥ ⌊N·m/(W + m)⌋ − 1 (the filed `check`); W = 0 gives max 0 and N flushes; the control gives 0 flushes and final = N·m.
+>   The flush count > 0 with periodic flush and maxMutations off is the direct evidence that the disallow branch (L292–L313) fired.
+> - **Refuted — does not cap** if any single-thread capped run has maxAfterReturn > W, or its final buffer or maximum does not follow
+>   W (for example the 8 MiB run ending above W, or the maxima flat across W).
+> - **Not confirmed** if every capped maximum is ≤ W but one is ≤ W − m (the limit never approached), or a capped run has fewer
+>   flushes than the filed bound.
+> - **Invalid** if the class does not compile or run, `getWriteBufferSize()` ≠ W, m ≠ the printed value used, or the control does not
+>   grow (B2g row 4: another flush trigger).
+> - The exact flush and final values of A2 are a check of the trace: they are recorded, and a mismatch with every row above holding is
+>   reported as a trace finding (the batch split differs from A2), not a change of verdict.
 
 **B2h. Controls.**
 - The `Long.MAX_VALUE` run is the positive control: the same workload shows the buffer growing linearly when the cap does not bind.
@@ -388,6 +449,24 @@ public class BmCap {
   The client's classpath includes `$HB/conf` (`hbase classpath`), so it finds ZooKeeper through the same `hbase-site.xml`.
 - **Disk:** each run writes about 395 MB of values plus WAL. The table is truncated between runs. Reserve ≥ 10 GB on `$RUN`.
 
+> **A4 (stage-4 audit, 2026-12-08; runbook only, predictions unchanged).** Environment of the cluster tier on node `pc99`, replacing
+> the build and the paths above:
+> - `RUN=/mydata/jingsong-s4-hbase/hbase.client.write.buffer-doFlush-writeBufferSize-2-run1/cluster`. **No build:** the node's
+>   distribution, built 2026-12-07 with `-Dhadoop.profile=3.0` (environment.md §3), is copied: `cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7
+>   $RUN/hbase`, `HB=$RUN/hbase`; `cp -r $HB/conf $RUN/conf`; `HBASE_CONF_DIR=$RUN/conf`.
+> - `hbase-env.sh` stays as shipped; the four B3a settings are exported in the run script instead (`HBASE_HEAPSIZE=2G`,
+>   `HBASE_LOG_DIR=$RUN/logs`, `HBASE_PID_DIR=$RUN/pids`, `HBASE_MANAGES_ZK=true`), which `bin/hbase` reads the same way.
+>   `JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`; `hadoop` not on `PATH`, `HADOOP_HOME` unset.
+> - `$RUN/conf/hbase-site.xml`: the B3a properties (`hbase.tmp.dir=$RUN/tmp`, `hbase.rootdir=file://$RUN/hbase-root`,
+>   `hbase.zookeeper.property.dataDir=$RUN/zk`, the shipped `hbase.cluster.distributed=false` and
+>   `hbase.unsafe.stream.capability.enforce=false`), plus the B3a port rule.
+> - Client: `BmCap.java` exactly as above, compiled with JDK 8 `javac` against `$($HB/bin/hbase classpath)`, which is the shaded client
+>   (`lib/shaded-clients/hbase-shaded-client-2.6.7.jar`, which contains `GenericOptionsParser`; the class names `Put`, `KeyValue` and
+>   `BufferedMutatorImpl` are not relocated). The run classpath puts `$HB/lib/client-facing-thirdparty/log4j*.jar` and a WARN-level
+>   `log4j2` file first, because `hbase classpath` leaves log4j out and client errors would otherwise be lost.
+> - `jcmd` and `jstat` are the JDK 8 ones (`$JAVA_HOME/bin/`); the default `jcmd` on the node is JDK 11.
+> - The HBase optional cross-check with `hbase pe` (B3e step 8) is **not run**: it is optional, and `pe` ignores the key (A1).
+
 **B3b. Knobs.** `hbase.client.write.buffer`, set per client process with `-D hbase.client.write.buffer=<bytes>`. This is a client restart only; no daemon restart. The program prints `W=` to confirm.
 
 | W | Bytes | Role |
@@ -402,6 +481,13 @@ These run in two series:
 - **Series O** (heap limit): client `-Xmx256m`, same W values.
 
 The 256 MiB heap is chosen so that W ≤ 128 MiB fits with headroom (about 40–60 MB client baseline), and the uncapped workload (~395 MB) does not.
+
+> **A5 (stage-4 audit, 2026-12-08; Series O heap raised to `-Xmx320m`, for a reason that does not depend on any reading).** Counting
+> the retained copies (A7) gives a peak of up to c + s = 2101 live Puts at 128 MiB, about 138.5 MB, plus the client baseline (40–60 MB,
+> B3c) and one serialized request (≤ 4 MiB). The client runs the JDK 8 default Parallel GC, whose old generation is ⅔ of `-Xmx`: at
+> 256 MiB that is about 171 MiB (179 MB), less than 138.5 + 60 MB, so a 128 MiB run could fail from the heap layout rather than the cap.
+> At `-Xmx320m` the old generation is about 213 MiB (224 MB), which holds the capped peak with margin, and the uncapped workload
+> (6000 × 65,888 B = 395.3 MB live) still cannot fit in 320 MiB (335.5 MB). **Series O uses `-Xmx320m`** (also `-Xms` unset, as filed).
 
 **B3c. Workload.**
 - Table `bmcap`, one family `f`, one region (`create 'bmcap','f'`).
@@ -421,6 +507,21 @@ The 256 MiB heap is chosen so that W ≤ 128 MiB fits with headroom (about 40–
 4. **The program's own lines:** `W=`, `m=`, `maxBufAfterReturn`, `bufAtRest` (the operand, for cross-reference).
 
 **Not observable directly:** the instantaneous peak between histogram samples. It is bounded by the sampled maximum and by `maxBufAfterReturn + m`. Transient RPC serialization buffers are also not attributed to mutations.
+
+> **A6 (stage-4 audit, 2026-12-08; instruments and procedure, predictions unchanged).**
+> - **Sampling cadence:** the write phase lasts only seconds (95 flushes of ≤ 4 MiB at 4 MiB), so the write-phase histogram loop runs
+>   back to back with `sleep 0.5` instead of `sleep 2`, each sample stamped with the time; it stops when `WRITTEN` appears in the
+>   client output or the client exits.
+> - **At-rest reading:** two `jcmd <pid> GC.run` one second apart, then `GC.class_histogram` (the order-3 lesson: objects pending
+>   finalization inflate a histogram), then `jstat -gc <pid> 1000 5`. The **live bytes** read from a histogram are its `Total` line;
+>   the **live mutation count** is the `org.apache.hadoop.hbase.client.Put` instance count (the `KeyValue` count is recorded beside it).
+> - **Checks before each client run:** `READY impl=org.apache.hadoop.hbase.client.BufferedMutatorImpl W=<W> m=<m>`; each client run
+>   has a 600 s timeout; HBase start waits up to 180 s for `1 servers` in `status`.
+> - **Every run** logs to `$RUN/out/` (`client-<series>-<W>.out`, `.gc`, `hist-<series>-<W>.txt`, `rest-<series>-<W>.txt`); the
+>   run script is `harness/cluster-run.sh` (tee'd to `$RUN/out/cluster-run.log`), and it stops HBase and checks that no java process and
+>   no HBase port is left, on every exit path.
+> - Series O runs keep `-XX:+ExitOnOutOfMemoryError` and add a GC log; an OOM is read as any `java.lang.OutOfMemoryError` line
+>   (Java heap space or GC overhead limit) in the client output with a non-zero exit.
 
 **B3e. Procedure.**
 1. `df -h /mydata` (≥ 10 GB free); `free -g` (≥ 4 GB free); `ss -ltn` for the ports (B3a); `jps` (note pre-existing JVMs).
@@ -454,6 +555,42 @@ Additional predictions:
 - The baseline Put/KeyValue count before writing is about 0.
 - For 4 MiB the at-rest count is `6000 mod ~64` or less. Any value ≤ 63 fits.
 
+> **A7 (stage-4 audit, 2026-12-08; every retained copy counted and the predictions made exact before any reading).**
+> m = `Put.heapSize()` of the B3c Put (11-byte row, `f`, `q`, 65,536-byte value), computed before the freeze with the node's client
+> (`harness/MCalc.java`): **m = 65,888 B**; the program prints it and the formulas bind with the printed m. With one RegionServer a
+> flush iteration sends s' = min(s, c) Puts, **s = ⌊4 MiB/m⌋ = 63** (A2: per-request heap SKIP; 63·m = 4,150,944 B), and
+> c = ⌊W/m⌋ + 1.
+>
+> **Retained copies of a Put on the measured path (source).** (1) the buffer queue `writeAsyncBuffer` (`BufferedMutatorImpl.java:76-77,205`);
+> (2) the in-flight batch: polled rows leave the counter (`:477`) but stay referenced by the `Action`/`MultiAction` of the
+> `AsyncRequestFutureImpl` until the RPC completes (`AsyncProcess.java:283-302`, `AsyncRequestFutureImpl.java:177-250`); in steady
+> state a single writer sends one iteration per `doFlush`, and those Puts were counted in the buffer just before, so (1)+(2) ≤ c;
+> (3) **a completed batch can stay referenced after `waitUntilDone()` returns**: `waitUntilDone` (`AsyncRequestFutureImpl.java:1278-1300`)
+> returns when the action counter reaches 0, while the pool thread's `SingleServerRequestRunnable` still holds `multiAction` until its
+> `finally` (`decTaskCounters`, `:245-246`) and `run()` return. The next submit cannot include rows before `decTaskCounters`
+> (`TaskCountChecker`, one task per region, `SimpleRequestController.java:416-…`), so at most one such stale batch (≤ s Puts) exists;
+> (4) the program's local `p` (one Put, either in the buffer or already counted in (2)/(3)); (5) the serialized request (cell block,
+> ≤ one submit) is a netty buffer, not a `Put`, and is outside the count. `KeyValue` copies the value once per Put (one ~65.6 KB array
+> per Put; the value array `v` is shared and counted once). **So a write-phase histogram can show at most c + s Puts**; the excess over c
+> is a short window of one completed batch, bounded by one submit (≤ 4 MiB) and independent of W. **Noise allowance:** none for counts
+> (each histogram follows a full GC; the counts are exact integers); for live bytes ±16 MiB (pooled netty heap chunks, class/static
+> data loaded during the run, and the order-2 note of ~18 MB freed late after connection set-up), stated here before any reading.
+>
+> | W (bytes) | c | maxBufAfterReturn (exact, = (c−1)·m) | write-phase Put count, every sample | at-rest Put count (exact) | bufAtRest (exact) | Series O (`-Xmx320m`, A5) |
+> |---|---|---|---|---|---|---|
+> | 4,194,304 | 64 | 4,150,944 | ≤ c + s = 127 | 15 (= 1 + (6000 − 64) mod 63) | 988,320 | completes, exit 0, no OOM |
+> | 33,554,432 | 510 | 33,536,992 | ≤ 573 | 456 (= 447 + (6000 − 510) mod 63) | 30,044,928 | completes, exit 0, no OOM |
+> | 134,217,728 | 2038 | 134,213,856 | ≤ 2101 | 2031 (= 1975 + (6000 − 2038) mod 63) | 133,818,528 | completes, exit 0, no OOM |
+> | 1,099,511,627,776 (control) | > 6000 | 395,328,000 | grows to 6000 | 6000 | 395,328,000 (= 6000·m) | `java.lang.OutOfMemoryError` before `WRITTEN`, non-zero exit |
+>
+> - Baseline (pre-write) histogram: Put count ≤ 1 (the probe Put of the `READY` line is garbage).
+> - At-rest live bytes (histogram `Total`): Total(128 MiB) − Total(32 MiB) = (2031 − 456)·m = 103,773,600 B ± 16 MiB, i.e. in
+>   **[87,006,384, 120,540,816] B** (this difference is the banded live-bytes reading); Total(control) − Total(128 MiB) is expected near
+>   (6000 − 2031)·m = 261,509,472 B and is recorded, not banded. This replaces the
+>   "old-gen usage after GC differs by about +100 MB" line; `jstat` old-gen readings are recorded but not banded.
+> - The at-rest Put count equals bufAtRest / m in every run (the buffer is the only holder at rest: the writer thread has ended and
+>   the pool is idle).
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -465,6 +602,27 @@ Additional predictions:
 | Control does not grow (count stays small) | Something else is flushing (periodic flush set in the conf, wrong mutator class): setup error, not a confirmation |
 | Printed W ≠ configured | `-D` not applied (e.g. GenericOptionsParser not used), so run invalid |
 | Live count ≤ bound but heap after GC grows with N in capped runs | A consumer outside this constraint (A4) is growing; report it separately, as it does not refute the claim |
+
+> **A8 (stage-4 audit, 2026-12-08; verdict words for each row and the bound of A7, set before any reading).** "⌊W/m⌋ + 1" in the rows
+> above is c; the per-sample bound for a single writer is c + s (A7, retained copy 3). Rows:
+> - **Confirmed — caps** if, in every capped run (4, 32, 128 MiB): `READY` shows `BufferedMutatorImpl`, the configured W and
+>   m = 65,888; Series H exits 0 with no `RetriesExhaustedWithDetailsException`; maxBufAfterReturn ∈ (W − m, W] (= (c − 1)·m);
+>   every write-phase sample has ≤ c + s Puts; the at-rest Put count is ≤ ⌊W/m⌋ and equals bufAtRest / m; and the at-rest counts rise
+>   with W while the control holds all 6000 (≈ 395 MB). Series O: the three capped runs complete (exit 0, no OOM) and the control
+>   ends with `java.lang.OutOfMemoryError`. The flush itself (the disallow branch) is shown by the buffer falling below c after every
+>   crossing: maxBufAfterReturn < 6000·m and at-rest count < 6000 with no explicit `flush()` before `WRITTEN`.
+> - A write-phase sample in (c, c + s] is the completed-batch window of A7 (3): recorded as a finding (the client briefly holds W + one
+>   submit), **not** a refutation.
+> - **Refuted — does not cap** if a capped run shows a write-phase sample > c + s Puts, an at-rest count > ⌊W/m⌋ (at-rest bytes > W),
+>   maxBufAfterReturn > W, at-rest counts that do not rise with W, or a Series O OOM at 4 or 32 MiB whose histogram (Series H, same W)
+>   breaks a Put bound.
+> - **Not confirmed** if every Put bound holds but: a capped Series O run OOMs (another consumer dominates: inspect, report); or the
+>   banded live-bytes difference (128 − 32 MiB) misses its band (a consumer outside the constraint, B3g row 7); or the control does not OOM in Series O while
+>   its Series H run holds 6000 Puts (the heap limit did not bind, so Series O shows nothing).
+> - **Invalid** (repeat after fixing the setup) if printed W ≠ configured, the mutator is not `BufferedMutatorImpl`, m ≠ the printed
+>   value used, a `RetriesExhaustedWithDetailsException` appears, or the control does not grow in Series H (another flush trigger).
+> - The exact at-rest counts and bufAtRest values of A7 test the batch split (s' = 63). A mismatch while every row-1 bound holds is a
+>   trace finding, not a change of verdict.
 
 **B3h. Controls.**
 - The 1 TiB control: the same workload, client and server, with a cap that does not bind. This shows the instrument sees buffered mutations and that heap moves when nothing flushes.
@@ -518,4 +676,16 @@ conf/hbase-env.sh
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08, stage 4 run 1 (node `pc99`), results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.client.write.buffer-doFlush-writeBufferSize-2--autonomous.md`.**
+- Audit: Ready after amendments A1–A8 (above, dated 2026-12-08); frozen sha256 `1e46caa7bd558328f1f14fd7c263e02e337e441314d9b818ef2e21eabca1dbf6`.
+- **Unit tier: Confirmed — caps.** 7/7 tests pass, and every single-thread value equals A2's exact prediction (for example 8 MiB: max 8 387 808,
+  7 flushes, final 7 657 728). The control keeps N·m = 27 040 000. With 8 threads at 1 MiB the maximum was W + 1.43 m.
+- **Cluster tier: Confirmed — caps.** Standalone HBase, sync `BufferedMutatorImpl`. Live Puts in write-phase histograms were at most c = 64 / 510 / 2038,
+  and at rest exactly 15 / 456 / 2031 at W = 4 / 32 / 128 MiB, against 6000 (395 MB) for the 1 TiB control. Client live heap rose by
+  103.8 MB from 32 to 128 MiB (predicted 103.8 MB). At `-Xmx320m` the capped runs complete and the control dies with `OutOfMemoryError`.
+- **Effect: caps. Outcome class: true positive** (estimate positive).
+- Feedback for stage 3 (not applied to B1): one flush iteration sends at most min(⌊4 MiB/m⌋, 2048) rows to a single server, because the
+  per-request checkers SKIP rather than END. A3 step 2's "each iteration sends about 4 MiB" is right only when that row limit does not
+  bind. A completed batch can stay referenced for a moment after `waitUntilDone()` returns (`AsyncRequestFutureImpl.java:245-246`), so
+  B1's "≤ W + m" holds up to one extra submit (≤ 4 MiB) in that window. That window was not seen in the run.

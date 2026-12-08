@@ -1,0 +1,5 @@
+83c83,84
+<     { echo "REST $(date +%T.%N)"; $JCMD $CPID GC.class_histogram 2>&1 | head -25; hist $CPID | grep -v '^Total' | sed 's/^/again /'; } > $O/rest-H-$W.txt
+---
+>     # defect 2 fix (2026-12-08): keep the full at-rest histogram, so its Total line is recorded
+>     { echo "REST $(date +%T.%N)"; $JCMD $CPID GC.class_histogram 2>&1; } > $O/rest-H-$W.txt

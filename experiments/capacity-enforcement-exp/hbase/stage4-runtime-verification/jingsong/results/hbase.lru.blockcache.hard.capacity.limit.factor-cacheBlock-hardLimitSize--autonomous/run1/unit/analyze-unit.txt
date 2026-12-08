@@ -1,0 +1,52 @@
+PASS U-V0 surefire: Tests run: 1, Failures: 0, Errors: 0
+PASS U-V1 lines: ENV, WARMUP done and DONE present
+PASS U-V2 arms: rows ['N0.5', 'N1.2', 'N2.0', 'S0.5', 'S1.0', 'S1.2', 'S2.0', 'W'], CREP 10
+PASS U-V3 S0.5 operands: A=10380902 (pred 10380902) H=5190451 (pred 5190451) B=65728 Bexp=65728 O=8696 OV=8696 pct=100
+PASS U-V3 S1.0 operands: A=10380902 (pred 10380902) H=10380902 (pred 10380902) B=65728 Bexp=65728 O=8696 OV=8696 pct=100
+PASS U-V3 S1.2 operands: A=10380902 (pred 10380902) H=12457083 (pred 12457083) B=65728 Bexp=65728 O=8696 OV=8696 pct=100
+PASS U-V3 S2.0 operands: A=10380902 (pred 10380902) H=20761804 (pred 20761804) B=65728 Bexp=65728 O=8696 OV=8696 pct=100
+PASS U-V3 N0.5 operands: A=10380902 (pred 10380902) H=5190451 (pred 5190451) B=65728 Bexp=65728 O=8696 OV=8696 pct=100
+PASS U-V3 N1.2 operands: A=10380902 (pred 10380902) H=12457083 (pred 12457083) B=65728 Bexp=65728 O=8696 OV=8696 pct=100
+PASS U-V3 N2.0 operands: A=10380902 (pred 10380902) H=20761804 (pred 20761804) B=65728 Bexp=65728 O=8696 OV=8696 pct=100
+PASS U1 S0.5 plateau: count 79 (k 79) final 5201208 in [H 5190451, H+B 5256179) max 5201208
+PASS U1 S0.5 disallow: failed 321 (pred 321) evicted 0 firstFail 79 sizeAtFirstFail 5201208 okInserts 79 exactSteps 79
+PASS U1 S0.5 keys: cachedKeys 79 cachedPrefix 79 (first k=79 keys cached, rejected keys absent)
+REC U1 S0.5 evict requests: evictCalls 321 evictionRuns 0
+PASS U1 S1.0 plateau: count 158 (k 158) final 10393720 in [H 10380902, H+B 10446630) max 10393720
+PASS U1 S1.0 disallow: failed 242 (pred 242) evicted 0 firstFail 158 sizeAtFirstFail 10393720 okInserts 158 exactSteps 158
+PASS U1 S1.0 keys: cachedKeys 158 cachedPrefix 158 (first k=158 keys cached, rejected keys absent)
+REC U1 S1.0 evict requests: evictCalls 243 evictionRuns 0
+PASS U1 S1.2 plateau: count 190 (k 190) final 12497016 in [H 12457083, H+B 12522811) max 12497016
+PASS U1 S1.2 disallow: failed 210 (pred 210) evicted 0 firstFail 190 sizeAtFirstFail 12497016 okInserts 190 exactSteps 190
+PASS U1 S1.2 keys: cachedKeys 190 cachedPrefix 190 (first k=190 keys cached, rejected keys absent)
+REC U1 S1.2 evict requests: evictCalls 243 evictionRuns 0
+PASS U1 S2.0 plateau: count 316 (k 316) final 20778744 in [H 20761804, H+B 20827532) max 20778744
+PASS U1 S2.0 disallow: failed 84 (pred 84) evicted 0 firstFail 316 sizeAtFirstFail 20778744 okInserts 316 exactSteps 316
+PASS U1 S2.0 keys: cachedKeys 316 cachedPrefix 316 (first k=316 keys cached, rejected keys absent)
+REC U1 S2.0 evict requests: evictCalls 243 evictionRuns 0
+PASS U2 linear: final(2.0)/final(0.5) = 3.9950 (|r-4| <= 0.0507)
+PASS U3 S0.5 heap: retained 5205528 vs final 5201208 (ratio 1.0008; |d| <= 0.15 final + 1 MiB) collected true
+PASS U3 S1.0 heap: retained 10395512 vs final 10393720 (ratio 1.0002; |d| <= 0.15 final + 1 MiB) collected true
+PASS U3 S1.2 heap: retained 12497784 vs final 12497016 (ratio 1.0001; |d| <= 0.15 final + 1 MiB) collected true
+PASS U3 S2.0 heap: retained 20775480 vs final 20778744 (ratio 0.9998; |d| <= 0.15 final + 1 MiB) collected true
+PASS U3 N0.5 heap: retained 5205528 vs final 5201208 (ratio 1.0008; |d| <= 0.15 final + 1 MiB) collected true
+PASS U3 N1.2 heap: retained 10208512 vs final 10196536 (ratio 1.0012; |d| <= 0.15 final + 1 MiB) collected true
+PASS U3 N2.0 heap: retained 10198440 vs final 10196536 (ratio 1.0002; |d| <= 0.15 final + 1 MiB) collected true
+PASS U3 heap follows f: retained(2.0)-retained(0.5) = 15569952 = 0.9995 x (final(2.0)-final(0.5) = 15577536)
+PASS U4 N0.5: final 5201208 count 79 failed 321 evicted 0 (S0.5: 5201208 79 321)
+REC U4 N0.5 eviction runs: evictionRuns 321 evictCalls 321 (runs that freed nothing)
+PASS U5 N1.2: failed 0 max 10327992 <= A+B 10446630 final 10196536 <= A 10380902 evicted 245
+PASS U5 N2.0: failed 0 max 10327992 <= A+B 10446630 final 10196536 <= A 10380902 evicted 245
+PASS U5 N1.2 == N2.0: N1.2 ['10196536', '155', '0', '245', '10327992'] / N2.0 ['10196536', '155', '0', '245', '10327992']
+PASS U6 CREP: final 12628472 in [H 12457083, H+16B 13508731) count 192 failed 208 evicted 0
+PASS U6 CREP: final 12628472 in [H 12457083, H+16B 13508731) count 192 failed 208 evicted 0
+PASS U6 CREP: final 12562744 in [H 12457083, H+16B 13508731) count 191 failed 209 evicted 0
+PASS U6 CREP: final 12694200 in [H 12457083, H+16B 13508731) count 193 failed 207 evicted 0
+PASS U6 CREP: final 12562744 in [H 12457083, H+16B 13508731) count 191 failed 209 evicted 0
+PASS U6 CREP: final 12825656 in [H 12457083, H+16B 13508731) count 195 failed 205 evicted 0
+PASS U6 CREP: final 12562744 in [H 12457083, H+16B 13508731) count 191 failed 209 evicted 0
+PASS U6 CREP: final 12497016 in [H 12457083, H+16B 13508731) count 190 failed 210 evicted 0
+PASS U6 CREP: final 12562744 in [H 12457083, H+16B 13508731) count 191 failed 209 evicted 0
+PASS U6 CREP: final 12562744 in [H 12457083, H+16B 13508731) count 191 failed 209 evicted 0
+REC U6 overshoot: per rep [171389, 171389, 105661, 237117, 105661, 368573, 105661, 39933, 105661, 105661]; max 368573 = 5.61 B; reps with overshoot > B: 9
+VERDICT unit: Confirmed — caps (all bands met)

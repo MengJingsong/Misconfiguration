@@ -1,0 +1,292 @@
+=== cluster-run.sh run start 2026-12-08 02:54:22 MST epoch 1796723662 host node3
+lock: jingsong-hbase-s4 o21 hbase.io.compress.dictionary.max.size-loadFromResource-maxSize Tue Dec  8 04:41:01 AM EST 2026
+018160f9fb3a57804e11d83853fb9aac  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/conf/dictcap-48m.dict
+29fe09c26b0f66f68b7bff49e8244f61  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/amend.py
+c77b90d8c81aed0147ff07abf9286215  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/analyze.py
+601da499020c01d8b683a5c91ca2e323  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/analyze-selftest.sh
+02e43e0c0f7103f1b4346182eb2c90bf  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/cluster-run.sh
+b269084711d95e8cceb341b5423ba5f6  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/count.rb
+9e7a55dc6929bc472d86178178c0daa6  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/HprofScan.py
+594654f45373f36d3ee61a7bb0f89a13  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/instrument-check.sh
+8927d99ffcd92cbd32a4a6dea0a8ff4a  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/KnownAnswer.java
+d69eded939775818e60df39a6e84b050  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/seed.rb
+f04db6dd98f6770e2c9f005ffdff7681  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/TestDictionaryCacheMaxSize.java
+e6619ef3ee60947f867f3c2789403dee  /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/harness/unit-run.sh
+--- hbase-site.xml (M=67108864)
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.io.compress.zstd.codec</name><value>org.apache.hadoop.hbase.io.compress.zstd.ZstdCodec</value></property>
+  <property><name>hbase.assignment.maximum.attempts</name><value>3</value></property>
+  <property><name>hbase.io.compress.dictionary.max.size</name><value>67108864</value></property>
+</configuration>
++ start-hbase.sh (seed) epoch 1796723663 09:54:23 UTC
+running master, logging to /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/seed/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+START seed initialised=1 after 19 s pid=102572
+-Xmx1g -XX:+UseConcMarkSweepGC -Xloggc:/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/seed/gc.log 
+-XX:MaxHeapSize=1073741824 -XX:+UseConcMarkSweepGC 
+SHELL seed.rb rc=0 in 37 s
+10000 row(s)
+SEED loaded_D=1 toolarge=0
+2026-12-08T09:55:19,252 INFO  [RS_FLUSH_OPERATIONS-regionserver/pc75:16020-0] compress.DictionaryCache: Loaded dictionary from resource://dictcap-48m.dict (size 50331648)
++ stop-hbase.sh epoch 1796723720
+stopping hbase
+stop rc=0
+STOPPED java=0 ports=0
+total 84
+drwxr-xr-x 2 jason92 misconfiguration  4096 Dec  8 02:55 .
+drwxr-xr-x 4 jason92 misconfiguration  4096 Dec  8 02:55 ..
+-rw-r--r-- 1 jason92 misconfiguration 77651 Dec  8 02:55 b8f79e202fe34e8a9807daf760ce8849
+SEEDCHECK hfiles=1 loaded_D=1 count=10000 row(s)
+2.4M	/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/seed-data
+--- hbase-site.xml (M=50331647)
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.io.compress.zstd.codec</name><value>org.apache.hadoop.hbase.io.compress.zstd.ZstdCodec</value></property>
+  <property><name>hbase.assignment.maximum.attempts</name><value>3</value></property>
+  <property><name>hbase.io.compress.dictionary.max.size</name><value>50331647</value></property>
+</configuration>
++ start-hbase.sh (M50331647) epoch 1796723733 09:55:33 UTC
+running master, logging to /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M50331647/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+START M50331647 initialised=1 after 16 s pid=104522
+-Xmx1g -XX:+UseConcMarkSweepGC -Xloggc:/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M50331647/gc.log 
+-XX:MaxHeapSize=1073741824 -XX:+UseConcMarkSweepGC 
++ sleep 90
+SHELL count.rb rc=1 in 24 s
+                           run at org/apache/hbase/thirdparty/io/netty/util/concurrent/FastThreadLocalRunnable.java:30
+                           run at java/lang/Thread.java:750
+
+--- measure M50331647 epoch 1796723863 09:57:43 UTC
+VmRSS:	  661008 kB
+HIST [B bytes=10136152
+ num     #instances         #bytes  class name
+Total        557204       44775776
+104522:
+Heap dump file created
+FORMAT=JAVA PROFILE 1.0.2 IDSIZE=8 FILE_BYTES=79077433
+RECORDS=248200 CLASSES=13670 INSTANCES=416135 OBJ_ARRAYS=46315
+BYTE_ARRAYS=4336 BYTE_ARRAY_ELEM_BYTES=9853794
+EXACT_LENGTH=50331648
+EXACT_COUNT=0
+BIG_THRESHOLD=4194304
+BIG=none
+-rw------- 1 jason92 misconfiguration 79077433 Dec  8 02:57 /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M50331647/heap.hprof
+SUMMARY M50331647
+label=M50331647
+M=50331647
+loaded_D=0
+loaded_any=0
+toolarge=12
+toolarge_limits= 12 is too large, limit=50331647;
+count=none
+count_rc=1
+hprof_exact_D=0
+hprof_big=none
+hist_B=10136152
+rss=661008
+retry_lines=3
+failed_open=1
+corrupt_hfile=18
+codec_lines=1
+aborting=0
++ stop-hbase.sh epoch 1796723865
+stopping hbase
+stop rc=0
+STOPPED java=0 ports=0
+--- hbase-site.xml (M=50331648)
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.io.compress.zstd.codec</name><value>org.apache.hadoop.hbase.io.compress.zstd.ZstdCodec</value></property>
+  <property><name>hbase.assignment.maximum.attempts</name><value>3</value></property>
+  <property><name>hbase.io.compress.dictionary.max.size</name><value>50331648</value></property>
+</configuration>
++ start-hbase.sh (M50331648) epoch 1796723877 09:57:57 UTC
+running master, logging to /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M50331648/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+START M50331648 initialised=1 after 16 s pid=106636
+-Xmx1g -XX:+UseConcMarkSweepGC -Xloggc:/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M50331648/gc.log 
+-XX:MaxHeapSize=1073741824 -XX:+UseConcMarkSweepGC 
++ sleep 90
+SHELL count.rb rc=0 in 15 s
+Took 1.1989 seconds
+=> 10000
+hbase:002:0> 
+--- measure M50331648 epoch 1796723998 09:59:58 UTC
+VmRSS:	  723716 kB
+HIST [B bytes=60984560
+ num     #instances         #bytes  class name
+Total        573881       96274656
+106636:
+Heap dump file created
+FORMAT=JAVA PROFILE 1.0.2 IDSIZE=8 FILE_BYTES=130381401
+RECORDS=248863 CLASSES=13728 INSTANCES=429818 OBJ_ARRAYS=47422
+BYTE_ARRAYS=4423 BYTE_ARRAY_ELEM_BYTES=60160280
+EXACT_LENGTH=50331648
+EXACT_COUNT=1
+BIG_THRESHOLD=4194304
+BIG=50331648:1
+-rw------- 1 jason92 misconfiguration 130381401 Dec  8 03:00 /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M50331648/heap.hprof
+SUMMARY M50331648
+label=M50331648
+M=50331648
+loaded_D=1
+loaded_any=1
+toolarge=0
+toolarge_limits=
+count=10000 row(s)
+count_rc=0
+hprof_exact_D=1
+hprof_big=50331648:1
+hist_B=60984560
+rss=723716
+retry_lines=0
+failed_open=0
+corrupt_hfile=0
+codec_lines=1
+aborting=0
++ stop-hbase.sh epoch 1796724000
+stopping hbase
+stop rc=0
+STOPPED java=0 ports=0
+--- hbase-site.xml (M=unset)
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.io.compress.zstd.codec</name><value>org.apache.hadoop.hbase.io.compress.zstd.ZstdCodec</value></property>
+  <property><name>hbase.assignment.maximum.attempts</name><value>3</value></property>
+</configuration>
++ start-hbase.sh (Munset) epoch 1796724014 10:00:14 UTC
+running master, logging to /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/Munset/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+START Munset initialised=1 after 15 s pid=108637
+-Xmx1g -XX:+UseConcMarkSweepGC -Xloggc:/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/Munset/gc.log 
+-XX:MaxHeapSize=1073741824 -XX:+UseConcMarkSweepGC 
++ sleep 90
+SHELL count.rb rc=1 in 23 s
+                           run at org/apache/hbase/thirdparty/io/netty/util/concurrent/FastThreadLocalRunnable.java:30
+                           run at java/lang/Thread.java:750
+
+--- measure Munset epoch 1796724143 10:02:23 UTC
+VmRSS:	  602944 kB
+HIST [B bytes=12671600
+ num     #instances         #bytes  class name
+Total        560575       47430456
+108637:
+Heap dump file created
+FORMAT=JAVA PROFILE 1.0.2 IDSIZE=8 FILE_BYTES=79101934
+RECORDS=248200 CLASSES=13670 INSTANCES=416252 OBJ_ARRAYS=46319
+BYTE_ARRAYS=4342 BYTE_ARRAY_ELEM_BYTES=9841271
+EXACT_LENGTH=50331648
+EXACT_COUNT=0
+BIG_THRESHOLD=4194304
+BIG=none
+-rw------- 1 jason92 misconfiguration 79101934 Dec  8 03:02 /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/Munset/heap.hprof
+SUMMARY Munset
+label=Munset
+M=unset
+loaded_D=0
+loaded_any=0
+toolarge=12
+toolarge_limits= 12 is too large, limit=10485760;
+count=none
+count_rc=1
+hprof_exact_D=0
+hprof_big=none
+hist_B=12671600
+rss=602944
+retry_lines=3
+failed_open=1
+corrupt_hfile=18
+codec_lines=1
+aborting=0
++ stop-hbase.sh epoch 1796724145
+stopping hbase
+stop rc=0
+STOPPED java=0 ports=0
+--- hbase-site.xml (M=67108864)
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/data/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.io.compress.zstd.codec</name><value>org.apache.hadoop.hbase.io.compress.zstd.ZstdCodec</value></property>
+  <property><name>hbase.assignment.maximum.attempts</name><value>3</value></property>
+  <property><name>hbase.io.compress.dictionary.max.size</name><value>67108864</value></property>
+</configuration>
++ start-hbase.sh (M67108864) epoch 1796724159 10:02:39 UTC
+running master, logging to /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M67108864/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+START M67108864 initialised=1 after 16 s pid=110635
+-Xmx1g -XX:+UseConcMarkSweepGC -Xloggc:/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M67108864/gc.log 
+-XX:MaxHeapSize=1073741824 -XX:+UseConcMarkSweepGC 
++ sleep 90
+SHELL count.rb rc=0 in 15 s
+Took 1.1883 seconds
+=> 10000
+hbase:002:0> 
+--- measure M67108864 epoch 1796724280 10:04:40 UTC
+VmRSS:	  723620 kB
+HIST [B bytes=60864360
+ num     #instances         #bytes  class name
+Total        571107       96026024
+110635:
+Heap dump file created
+FORMAT=JAVA PROFILE 1.0.2 IDSIZE=8 FILE_BYTES=130183464
+RECORDS=248510 CLASSES=13699 INSTANCES=428369 OBJ_ARRAYS=46593
+BYTE_ARRAYS=4411 BYTE_ARRAY_ELEM_BYTES=60173369
+EXACT_LENGTH=50331648
+EXACT_COUNT=1
+BIG_THRESHOLD=4194304
+BIG=50331648:1
+-rw------- 1 jason92 misconfiguration 130183464 Dec  8 03:04 /mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromResource-maxSize-run1/cluster/out/M67108864/heap.hprof
+SUMMARY M67108864
+label=M67108864
+M=67108864
+loaded_D=1
+loaded_any=1
+toolarge=0
+toolarge_limits=
+count=10000 row(s)
+count_rc=0
+hprof_exact_D=1
+hprof_big=50331648:1
+hist_B=60864360
+rss=723620
+retry_lines=0
+failed_open=0
+corrupt_hfile=0
+codec_lines=1
+aborting=0
++ stop-hbase.sh epoch 1796724282
+stopping hbase
+stop rc=0
+STOPPED java=0 ports=0
+--- java left: 0, ports: 0
+=== cluster-run.sh run end 2026-12-08 03:04:56 MST epoch 1796724296

@@ -1,0 +1,69 @@
+ENV: ENV java=1.8.0_514 maxHeap=2051014656 gc=PS Scavenge/PS MarkSweep/
+V PASS all 9 runs printed                                         9 SUBMITCAP, 9 CONF
+V PASS C=262144 1srv CONF limits                                  {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '262144', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=262144 1srv h as frozen (10,376) and T = 800 h           h=10376 T=8300800
+V PASS C=262144 1srv sum S = T (nothing lost or duplicated)       sum=8300800 n=31
+V PASS C=262144 1srv n = ceil(800/ceil(C/h))                      n=31 pred=31 (k=26)
+V PASS C=262144 1srv every non-last S = k h in [C, C+h), END=1    nonlast=30 values=[269776] ends=[1]
+V PASS C=262144 1srv last S = remainder, END=0                    last=207520 pred=207520 end=0
+T PASS C=262144 1srv SKIP count (task-counter race)               skips=[1]
+V PASS C=262144 2srv CONF limits                                  {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '262144', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=262144 2srv h as frozen (10,376) and T = 800 h           h=10376 T=8300800
+V PASS C=262144 2srv sum S = T (nothing lost or duplicated)       sum=8300800 n=31
+V PASS C=262144 2srv n = ceil(800/ceil(C/h))                      n=31 pred=31 (k=26)
+V PASS C=262144 2srv every non-last S = k h in [C, C+h), END=1    nonlast=30 values=[269776] ends=[1]
+V PASS C=262144 2srv last S = remainder, END=0                    last=207520 pred=207520 end=0
+T PASS C=262144 2srv per-server share <= (ceil(k/2)+3) h, both servers max share=134888 bound=166016
+T PASS C=262144 2srv SKIP count (task-counter race)               skips=[]
+V PASS C=1048576 1srv CONF limits                                 {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '1048576', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=1048576 1srv h as frozen (10,376) and T = 800 h          h=10376 T=8300800
+V PASS C=1048576 1srv sum S = T (nothing lost or duplicated)      sum=8300800 n=8
+V PASS C=1048576 1srv n = ceil(800/ceil(C/h))                     n=8 pred=8 (k=102)
+V PASS C=1048576 1srv every non-last S = k h in [C, C+h), END=1   nonlast=7 values=[1058352] ends=[1]
+V PASS C=1048576 1srv last S = remainder, END=0                   last=892336 pred=892336 end=0
+T PASS C=1048576 1srv SKIP count (task-counter race)              skips=[]
+V PASS C=1048576 1srv ALL CONF limits                             {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '1048576', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=1048576 1srv ALL h as frozen (10,376) and T = 800 h      h=10376 T=8300800
+V PASS C=1048576 1srv ALL sum S = T (nothing lost or duplicated)  sum=8300800 n=1
+T PASS C=1048576 1srv ALL bypass: one submission of all T, no checker n=1 S=8300800 checkers=0 S/C=7.92
+V PASS C=1048576 2srv CONF limits                                 {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '1048576', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=1048576 2srv h as frozen (10,376) and T = 800 h          h=10376 T=8300800
+V PASS C=1048576 2srv sum S = T (nothing lost or duplicated)      sum=8300800 n=8
+V PASS C=1048576 2srv n = ceil(800/ceil(C/h))                     n=8 pred=8 (k=102)
+V PASS C=1048576 2srv every non-last S = k h in [C, C+h), END=1   nonlast=7 values=[1058352] ends=[1]
+V PASS C=1048576 2srv last S = remainder, END=0                   last=892336 pred=892336 end=0
+T PASS C=1048576 2srv per-server share <= (ceil(k/2)+3) h, both servers max share=529176 bound=560304
+T PASS C=1048576 2srv SKIP count (task-counter race)              skips=[]
+V PASS C=4194304 1srv CONF limits                                 {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '4194304', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=4194304 1srv h as frozen (10,376) and T = 800 h          h=10376 T=8300800
+V PASS C=4194304 1srv sum S = T (nothing lost or duplicated)      sum=8300800 n=2
+V PASS C=4194304 1srv n = ceil(800/ceil(C/h))                     n=2 pred=2 (k=405)
+V PASS C=4194304 1srv every non-last S = k h in [C, C+h), END=1   nonlast=1 values=[4202280] ends=[1]
+V PASS C=4194304 1srv last S = remainder, END=0                   last=4098520 pred=4098520 end=0
+T PASS C=4194304 1srv SKIP count (task-counter race)              skips=[]
+V PASS C=4194304 2srv CONF limits                                 {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '4194304', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=4194304 2srv h as frozen (10,376) and T = 800 h          h=10376 T=8300800
+V PASS C=4194304 2srv sum S = T (nothing lost or duplicated)      sum=8300800 n=2
+V PASS C=4194304 2srv n = ceil(800/ceil(C/h))                     n=2 pred=2 (k=405)
+V PASS C=4194304 2srv every non-last S = k h in [C, C+h), END=1   nonlast=1 values=[4202280] ends=[1]
+V PASS C=4194304 2srv last S = remainder, END=0                   last=4098520 pred=4098520 end=0
+T PASS C=4194304 2srv per-server share <= (ceil(k/2)+3) h, both servers max share=2106328 bound=2137456
+T PASS C=4194304 2srv SKIP count (task-counter race)              skips=[]
+V PASS C=67108864 1srv CONF limits                                {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '67108864', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=67108864 1srv h as frozen (10,376) and T = 800 h         h=10376 T=8300800
+V PASS C=67108864 1srv sum S = T (nothing lost or duplicated)     sum=8300800 n=1
+V PASS C=67108864 1srv n = ceil(800/ceil(C/h))                    n=1 pred=1 (k=800)
+V PASS C=67108864 1srv every non-last S = k h in [C, C+h), END=1  nonlast=0 values=[] ends=[]
+V PASS C=67108864 1srv last S = remainder, END=0                  last=8300800 pred=8300800 end=0
+T PASS C=67108864 1srv SKIP count (task-counter race)             skips=[]
+V PASS C=67108864 2srv CONF limits                                {'controller': 'org.apache.hadoop.hbase.client.TestAsyncProcess$CountingController', 'maxHeapSizeSubmit': '67108864', 'maxHeapSizePerRequest': '1099511627776', 'maxRowsPerRequest': '1073741824'}
+V PASS C=67108864 2srv h as frozen (10,376) and T = 800 h         h=10376 T=8300800
+V PASS C=67108864 2srv sum S = T (nothing lost or duplicated)     sum=8300800 n=1
+V PASS C=67108864 2srv n = ceil(800/ceil(C/h))                    n=1 pred=1 (k=800)
+V PASS C=67108864 2srv every non-last S = k h in [C, C+h), END=1  nonlast=0 values=[] ends=[]
+V PASS C=67108864 2srv last S = remainder, END=0                  last=8300800 pred=8300800 end=0
+T PASS C=67108864 2srv per-server share <= (ceil(k/2)+3) h, both servers max share=4150400 bound=4181528
+T PASS C=67108864 2srv SKIP count (task-counter race)             skips=[]
+V PASS 1srv n falls as C rises (31>8>2>1)                         [31, 8, 2, 1]
+V PASS 2srv n falls as C rises (31>8>2>1)                         [31, 8, 2, 1]
+SUMMARY V 54/54 pass, T 13/13 pass; V misses: []

@@ -1,0 +1,79 @@
+[2026-12-08 00:35:24 MST | 07:35:24 UTC] mode run; node node4; lock: jingsong-hbase-s4 o13 hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest Tue Dec  8 02:24:29 AM EST 2026
+[2026-12-08 00:35:25 MST | 07:35:25 UTC] which hadoop: none; java: openjdk version "1.8.0_514"; [1mApache Maven 3.6.3[m
+dcdf7b07e267fb72f22e80b9e84ed302  /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/harness/amend.py
+b252ff11b3b2e1d27d0d4532fdda4130  /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/harness/analyze.py
+d660023d6f163492b846c7697dcc9368  /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/harness/cluster-run.sh
+2b13bc31612793269d01f6ea624c9b65  /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/harness/HCalc.java
+7c12c96212256d538ca53c04a1ea3740  /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/harness/RecordingRequestController.java
+854800755b85fd966b78ff77149898f9  /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/harness/TestPerRequestHeapSizeCap.java
+87d2c446ef0a680afbe68e491a0dd78a  /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/harness/unit-run.sh
+?? hbase-server/src/test/java/org/apache/hadoop/hbase/client/RecordingRequestController.java
+?? hbase-server/src/test/java/org/apache/hadoop/hbase/client/TestPerRequestHeapSizeCap.java
+[2026-12-08 00:35:25 MST | 07:35:25 UTC] mvn test start
+[2026-12-08 00:36:15 MST | 07:36:15 UTC] mvn exit 0
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 29.75 s -- in org.apache.hadoop.hbase.client.TestPerRequestHeapSizeCap
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+-rw-r--r--  1 jason92 misconfiguration 1001790 Dec  8 00:36 org.apache.hadoop.hbase.client.TestPerRequestHeapSizeCap-output.txt
+-rw-r--r--  1 jason92 misconfiguration     362 Dec  8 00:36 org.apache.hadoop.hbase.client.TestPerRequestHeapSizeCap.txt
+-rw-r--r--  1 jason92 misconfiguration 1019086 Dec  8 00:36 TEST-org.apache.hadoop.hbase.client.TestPerRequestHeapSizeCap.xml
+620 /mydata/jingsong-s4-hbase/hbase.client.max.perrequest.heapsize-canTakeOperation-maxHeapSizePerRequest-run1/unit/unit-lines.txt
+ENV java=1.8.0_514 maxHeap=2863661056 gc=PS Scavenge/PS MarkSweep/ rs=2
+CONF run=L4096 controller=RecordingRequestController maxHeapSizePerRequest=4096 maxHeapSizeSubmit=1073741824 maxRowsPerRequest=1000000 writeBufferSize=67108864 metrics=true
+RUN run=L4096 L=4096 N=400 h=10336 sumHeap=4134400 k_pred=1 rounds=200 Mmax=10336 maxRowsPerReq=1 heapSkip=39800 otherSkip=0 serverRequests=400 roundsBeforeFlush=0 wireMax=10158 wireMean=10157.2 wireCount=400 rowCount=400
+CHECK run=L4096 h=10336==10336 PASS
+CHECK run=L4096 Mmax=10336==h (>L: first-row rule) PASS
+CHECK run=L4096 maxRowsPerReq=1==1 PASS
+CHECK run=L4096 heapSkip=39800>0 PASS
+CHECK run=L4096 rounds=200>=200 PASS
+CHECK run=L4096 wireMax=10158 in [CELL=10035, h+4096=14432] PASS
+CHECK run=L4096 rowCount=400==400 PASS
+CONF run=L65536 controller=RecordingRequestController maxHeapSizePerRequest=65536 maxHeapSizeSubmit=1073741824 maxRowsPerRequest=1000000 writeBufferSize=67108864 metrics=true
+RUN run=L65536 L=65536 N=3200 h=10336 sumHeap=33075200 k_pred=6 rounds=267 Mmax=62016 maxRowsPerReq=6 heapSkip=425068 otherSkip=0 serverRequests=534 roundsBeforeFlush=0 wireMax=60496 wireMean=60419.1 wireCount=534 rowCount=3200
+CHECK run=L65536 h=10336==10336 PASS
+CHECK run=L65536 Mmax=62016==k*h=62016 (<=L, >L-h) PASS
+CHECK run=L65536 maxRowsPerReq=6==k=6 PASS
+CHECK run=L65536 heapSkip=425068>0 PASS
+CHECK run=L65536 rounds=267>=ceil(N/2/k)=267 PASS
+CHECK run=L65536 wireMax=60496 in [k*CELL=60210, L+4096=69632] PASS
+CHECK run=L65536 roundsBeforeFlush=0==0 PASS
+CHECK run=L65536 rowCount=3200==N=3200 PASS
+CONF run=L262144 controller=RecordingRequestController maxHeapSizePerRequest=262144 maxHeapSizeSubmit=1073741824 maxRowsPerRequest=1000000 writeBufferSize=67108864 metrics=true
+RUN run=L262144 L=262144 N=3200 h=10336 sumHeap=33075200 k_pred=25 rounds=64 Mmax=258400 maxRowsPerReq=25 heapSkip=100800 otherSkip=0 serverRequests=128 roundsBeforeFlush=0 wireMax=251769 wireMean=251767.5 wireCount=128 rowCount=3200
+CHECK run=L262144 h=10336==10336 PASS
+CHECK run=L262144 Mmax=258400==k*h=258400 (<=L, >L-h) PASS
+CHECK run=L262144 maxRowsPerReq=25==k=25 PASS
+CHECK run=L262144 heapSkip=100800>0 PASS
+CHECK run=L262144 rounds=64>=ceil(N/2/k)=64 PASS
+CHECK run=L262144 wireMax=251769 in [k*CELL=250875, L+4096=266240] PASS
+CHECK run=L262144 roundsBeforeFlush=0==0 PASS
+CHECK run=L262144 rowCount=3200==N=3200 PASS
+CONF run=L1048576 controller=RecordingRequestController maxHeapSizePerRequest=1048576 maxHeapSizeSubmit=1073741824 maxRowsPerRequest=1000000 writeBufferSize=67108864 metrics=true
+RUN run=L1048576 L=1048576 N=3200 h=10336 sumHeap=33075200 k_pred=101 rounds=16 Mmax=1043936 maxRowsPerReq=101 heapSkip=23760 otherSkip=0 serverRequests=32 roundsBeforeFlush=0 wireMax=1016934 wireMean=1006828.5 wireCount=32 rowCount=3200
+CHECK run=L1048576 h=10336==10336 PASS
+CHECK run=L1048576 Mmax=1043936==k*h=1043936 (<=L, >L-h) PASS
+CHECK run=L1048576 maxRowsPerReq=101==k=101 PASS
+CHECK run=L1048576 heapSkip=23760>0 PASS
+CHECK run=L1048576 rounds=16>=ceil(N/2/k)=16 PASS
+CHECK run=L1048576 wireMax=1016934 in [k*CELL=1013535, L+4096=1052672] PASS
+CHECK run=L1048576 roundsBeforeFlush=0==0 PASS
+CHECK run=L1048576 rowCount=3200==N=3200 PASS
+CONF run=L4194304 controller=RecordingRequestController maxHeapSizePerRequest=4194304 maxHeapSizeSubmit=1073741824 maxRowsPerRequest=1000000 writeBufferSize=67108864 metrics=true
+RUN run=L4194304 L=4194304 N=3200 h=10336 sumHeap=33075200 k_pred=405 rounds=4 Mmax=4186080 maxRowsPerReq=405 heapSkip=4740 otherSkip=0 serverRequests=8 roundsBeforeFlush=0 wireMax=4077634 wireMean=4027229.5 wireCount=8 rowCount=3200
+CHECK run=L4194304 h=10336==10336 PASS
+CHECK run=L4194304 Mmax=4186080==k*h=4186080 (<=L, >L-h) PASS
+CHECK run=L4194304 maxRowsPerReq=405==k=405 PASS
+CHECK run=L4194304 heapSkip=4740>0 PASS
+CHECK run=L4194304 rounds=4>=ceil(N/2/k)=4 PASS
+CHECK run=L4194304 wireMax=4077634 in [k*CELL=4064175, L+4096=4198400] PASS
+CHECK run=L4194304 roundsBeforeFlush=0==0 PASS
+CHECK run=L4194304 rowCount=3200==N=3200 PASS
+CHECK run=L262144 scales: k 6->25, Mmax 62016->258400, wireMax 60496->251769 PASS
+CHECK run=L1048576 scales: k 25->101, Mmax 258400->1043936, wireMax 251769->1016934 PASS
+CHECK run=L4194304 scales: k 101->405, Mmax 1043936->4186080, wireMax 1016934->4077634 PASS
+RUN run=ALL65536 L=65536 N=3200 h=10336 sumHeap=33075200 k_pred=6 rounds=0 Mmax=0 maxRowsPerReq=0 heapSkip=0 otherSkip=0 serverRequests=0 roundsBeforeFlush=-1 wireMax=16108896 wireMean=16108831.5 wireCount=2 rowCount=3200
+CHECK run=ALL65536 checker rounds=0==0 PASS
+CHECK run=ALL65536 wireMax=16108896>=1600*CELL=16056000 (>>L) PASS
+CHECK run=ALL65536 rowCount=3200==3200 PASS
+[2026-12-08 00:36:15 MST | 07:36:15 UTC] java left: []
+[2026-12-08 00:36:15 MST | 07:36:15 UTC] unit done

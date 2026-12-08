@@ -1,0 +1,47 @@
+PASS C-V0 [V] trailers: TLFU data blocks N=910, TLFU16 N16=60 (single-level index), 10000 cells each (expected N 910, N16 60)
+INFO TLFU64 trailer: dataIndexCount=5 numDataIndexLevels=2
+PASS C-V-A [V] A: cache class [4 TinyLfuBlockCache], Allocating line True, knob in /conf [<name>hbase.tinylfu.max.block.size</name><value>524288</value>] (want 524288), PE 10000 rows {'ctl': True, 'scan1': True, 'scan2': True}, one unchanged HFile True, heapMax 4294967296, regions 5, heap readings ['L0', 'L1', 'L2']
+PASS C-ctl-A [C] A control scan cacheBlocks=false: size 6936 -> 6936 (< 20 MB growth), failed 0 -> 0 (no change)
+PASS C-size-A [B] A blockCacheSize S1 107408 < 20e6 (S1 - S0 100472)
+PASS C-count-A [B] A blockCacheCount S1 6 < 50
+PASS C-fail1-A [B] A failed insertions S1 - S0 910 in [N-1, N+9] = [909, 919]
+PASS C-fail2-A [B] A failed insertions S2 - S0 1820 in [1818, 1838]
+PASS C-heap-A [B] A live heap L1 - L0 396816 < 100e6
+INFO A recorded: S1 size 107408 count 6 evicted 0; scan-2 hits 6 misses 910 (hit ratio 0.007); heap L0 28313360 L1 28710176 L2 28949376 (L2-L0 636016); tooLargeWarn=36 errorLines=0 ; S2 size 107408 count 6
+PASS C-V-B [V] B: cache class [4 TinyLfuBlockCache], Allocating line True, knob in /conf [<name>hbase.tinylfu.max.block.size</name><value>1048576</value>] (want 1048576), PE 10000 rows {'ctl': True, 'scan1': True, 'scan2': True}, one unchanged HFile True, heapMax 4294967296, regions 5, heap readings ['L0', 'L1', 'L2']
+PASS C-ctl-B [C] B control scan cacheBlocks=false: size 10960 -> 10960 (< 20 MB growth), failed 0 -> 0 (no change)
+PASS C-size-B [B] B blockCacheSize S1 111432 < 20e6 (S1 - S0 100472)
+PASS C-count-B [B] B blockCacheCount S1 7 < 50
+PASS C-fail1-B [B] B failed insertions S1 - S0 910 in [N-1, N+9] = [909, 919]
+PASS C-fail2-B [B] B failed insertions S2 - S0 1820 in [1818, 1838]
+PASS C-heap-B [B] B live heap L1 - L0 405208 < 100e6
+INFO B recorded: S1 size 111432 count 7 evicted 0; scan-2 hits 7 misses 910 (hit ratio 0.008); heap L0 28321944 L1 28727152 L2 28900536 (L2-L0 578592); tooLargeWarn=36 errorLines=0 ; S2 size 111432 count 7
+PASS C-V-C [V] C: cache class [4 TinyLfuBlockCache], Allocating line True, knob in /conf [<name>hbase.tinylfu.max.block.size</name><value>4194304</value>] (want 4194304), PE 10000 rows {'ctl': True, 'scan1': True, 'scan2': True}, one unchanged HFile True, heapMax 4294967296, regions 5, heap readings ['L0', 'L1', 'L2']
+PASS C-ctl-C [C] C control scan cacheBlocks=false: size 14984 -> 14984 (< 20 MB growth), failed 0 -> 0 (no change)
+PASS C-size-C [B] C blockCacheSize S1 1001158872 in [0.95e9, 1.15e9]
+PASS C-count-C [B] C blockCacheCount S1 917 in [N, N+50] = [910, 960]
+PASS C-fail-C [B] C failed insertions S1 - S0 0, S2 - S0 0 (predicted 0)
+PASS C-heap-C [B] C live heap L1 - L0 1001454816 in [0.9e9, 1.2e9]
+INFO C recorded: S1 size 1001158872 count 917 evicted 0; scan-2 hits 918 misses 0 (hit ratio 1.000); heap L0 28325528 L1 1029780344 L2 1030044840 (L2-L0 1001719312); tooLargeWarn=0 errorLines=0 ; S2 size 1001158872 count 917
+PASS C-V-D [V] D: cache class [4 TinyLfuBlockCache], Allocating line True, knob in /conf [] (want unset), PE 10000 rows {'ctl': True, 'scan1': True, 'scan2': True}, one unchanged HFile True, heapMax 4294967296, regions 5, heap readings ['L0', 'L1', 'L2']
+PASS C-ctl-D [C] D control scan cacheBlocks=false: size 19008 -> 19008 (< 20 MB growth), failed 0 -> 0 (no change)
+PASS C-size-D [B] D blockCacheSize S1 1001162896 in [0.95e9, 1.15e9]
+PASS C-count-D [B] D blockCacheCount S1 918 in [N, N+50] = [910, 960]
+PASS C-fail-D [B] D failed insertions S1 - S0 0, S2 - S0 0 (predicted 0)
+PASS C-heap-D [B] D live heap L1 - L0 1001545952 in [0.9e9, 1.2e9]
+INFO D recorded: S1 size 1001162896 count 918 evicted 0; scan-2 hits 919 misses 0 (hit ratio 1.000); heap L0 28335208 L1 1029881160 L2 1030144656 (L2-L0 1001809448); tooLargeWarn=0 errorLines=0 ; S2 size 1001162896 count 918
+PASS C-V-E [V] E: cache class [4 TinyLfuBlockCache], Allocating line True, knob in /conf [] (want unset), PE 10000 rows {'ctl': True, 'scan1': True, 'scan2': True}, one unchanged HFile True, heapMax 4294967296, regions 5, heap readings ['L0', 'L1', 'L2']
+PASS C-ctl-E [C] E control scan cacheBlocks=false: size 23032 -> 23032 (< 20 MB growth), failed 0 -> 0 (no change)
+PASS C-size-E [B] E blockCacheSize S1 8830416 < 20e6 (S1 - S0 8807384)
+PASS C-count-E [B] E blockCacheCount S1 10 < 20
+PASS C-fail1-E [B] E failed insertions S1 - S0 60 in [N16-1, N16+4] = [59, 64]
+PASS C-fail2-E [B] E failed insertions S2 - S0 120 in [118, 128]
+PASS C-heap-E [B] E live heap L1 - L0 9190216 < 100e6
+INFO E recorded: S1 size 8830416 count 10 evicted 0; scan-2 hits 14 misses 60 (hit ratio 0.189); heap L0 28440120 L1 37630336 L2 37861808 (L2-L0 9421688); tooLargeWarn=2 errorLines=0 ; S2 size 8830416 count 10
+PASS C-V-SB [V] SB: cache class [4 TinyLfuBlockCache], Allocating line True, knob in /conf [<name>hbase.tinylfu.max.block.size</name><value>524288</value>] (want 524288), PE 10000 rows {'ctl': True, 'scan1': True, 'scan2': True}, one unchanged HFile True, heapMax 4294967296, regions 5, heap readings ['L0', 'L1', 'L2']
+PASS C-ctl-SB [C] SB control scan cacheBlocks=false: size 27056 -> 568080 (< 20 MB growth), failed 0 -> 0 (no change)
+PASS C-size-SB [C] SB (64 KiB blocks, knob 512 KiB) blockCacheSize S1 1005288080 in [0.95e9, 1.15e9]
+PASS C-fail-SB [C] SB failed insertions S1 - S0 0 (predicted 0)
+INFO SB recorded: S1 size 1005288080 count 10015 evicted 0; scan-2 hits 20019 misses 0 (hit ratio 1.000); heap L0 29064664 L1 1034588272 L2 1034859392 (L2-L0 1005794728); tooLargeWarn=0 errorLines=0 ; S2 size 1005288080 count 10015
+SUMMARY checks=38 failed=0 
+VERDICT Confirmed -- caps

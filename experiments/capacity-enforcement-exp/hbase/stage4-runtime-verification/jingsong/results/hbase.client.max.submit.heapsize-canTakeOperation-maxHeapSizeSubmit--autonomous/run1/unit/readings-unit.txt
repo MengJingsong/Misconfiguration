@@ -1,0 +1,48 @@
+ENV java=1.8.0_514 maxHeap=2051014656 gc=PS Scavenge;PS MarkSweep;
+V ok   U1 CONF ('SubmitCapCountingController', 1048576, 1073741824, 1000000)
+V ok   U1 h 10616
+V ok   U1 sum=T 32612352
+V ok   U1 rounds exactly as predicted (rows, heap, END) R=32 pred 32; first (99, 1050984, 1) last (3, 31848, 0)
+V ok   U1 END rounds = r*h in [C, C+h) r=99 n_END=31
+V ok   U1 END=0 rounds are last or raced 
+V ok   U1 >= R0-1 END rounds 31 vs 31
+V ok   U1 no round >= C+h 
+V ok   U2 CONF ('SubmitCapCountingController', 4194304, 1073741824, 1000000)
+V ok   U2 h 10616
+V ok   U2 sum=T 32612352
+V ok   U2 rounds exactly as predicted (rows, heap, END) R=8 pred 8; first (396, 4203936, 1) last (300, 3184800, 0)
+V ok   U2 END rounds = r*h in [C, C+h) r=396 n_END=7
+V ok   U2 END=0 rounds are last or raced 
+V ok   U2 >= R0-1 END rounds 7 vs 7
+V ok   U2 no round >= C+h 
+V ok   U3 CONF ('SubmitCapCountingController', 16777216, 1073741824, 1000000)
+V ok   U3 h 10616
+V ok   U3 sum=T 32612352
+V ok   U3 rounds exactly as predicted (rows, heap, END) R=2 pred 2; first (1581, 16783896, 1) last (1491, 15828456, 0)
+V ok   U3 END rounds = r*h in [C, C+h) r=1581 n_END=1
+V ok   U3 END=0 rounds are last or raced 
+V ok   U3 >= R0-1 END rounds 1 vs 1
+V ok   U3 no round >= C+h 
+V ok   U4 CONF ('SubmitCapCountingController', 1073741824, 1073741824, 1000000)
+V ok   U4 h 10616
+V ok   U4 sum=T 32612352
+V ok   U4 rounds exactly as predicted (rows, heap, END) R=1 pred 1; first (3072, 32612352, 0) last (3072, 32612352, 0)
+V ok   U4 one round = T [(0, 32612352, 3072, 21741568, 10870784, 0, 0, 0)]
+V ok   U5 CONF ('SubmitCapCountingController', 16777216, 4194304, 1000000)
+V ok   U5 h 10616
+V ok   U5 sum=T 32612352
+T ok   U5 rounds exactly as predicted (rows, heap, END) R=6 pred 6; first (790, 8386640, 0) last (73, 774968, 0)
+T ok   U5 no END in any round 
+T ok   U5 every server <= 4194304 per round 
+T ok   U5 every round < C max 8386640
+V ok   U6 CONF ('SubmitCapCountingController', 4194304, 4194304, 2048)
+V ok   U6 h 10616
+V ok   U6 sum=T 32612352
+V ok   U6 rounds exactly as predicted (rows, heap, END) R=8 pred 8; first (396, 4203936, 1) last (300, 3184800, 0)
+V ok   U6 END rounds = r*h in [C, C+h) r=396 n_END=7
+V ok   U6 END=0 rounds are last or raced 
+V ok   U6 >= R0-1 END rounds 7 vs 7
+V ok   U6 no round >= C+h 
+V ok   U6 END rounds include both servers, each < 4 MiB splits [(2802624, 1401312)]
+V ok   max round heap rises with C (U1<U2<U3<U4) [1050984, 4203936, 16783896, 32612352]
+SUMMARY V 42 ok / 0 miss; T 4 ok / 0 miss

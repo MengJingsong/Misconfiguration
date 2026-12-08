@@ -1,0 +1,19 @@
+hbase:001:0> create 'ic',{NAME=>'f', BLOCKSIZE=>'65536'}
+Created table ic
+Took 1.4929 seconds
+=> Hbase::Table - ic
+hbase:002:0> put 'ic','r1','f:q','v1'
+Took 0.2735 seconds
+hbase:003:0> flush 'ic'
+Took 0.7370 seconds
+hbase:004:0> get 'ic','r1'
+COLUMN  CELL
+ f:q timestamp=2026-12-08T12:08:00.091, value=v1
+1 row(s)
+Took 0.0909 seconds
+hbase:005:0> scan 'ic', {CACHE_BLOCKS => true, FILTER => "KeyOnlyFilter()"}
+ROW  COLUMN+CELL
+ r1 column=f:q, timestamp=2026-12-08T12:08:00.091, value=
+1 row(s)
+Took 0.0370 seconds
+hbase:006:0> 

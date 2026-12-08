@@ -140,6 +140,26 @@ Drive `BufferedMutatorImpl` → `AsyncProcess.submit` → `SimpleRequestControll
 3. The test source goes in `$WORK/hbase-src/hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestSubmitHeapSizeCap.java`. It uses the same package, for package-private access to `AsyncProcess.submitMultiActions`, `MultiAction.actions` and `BufferedMutatorImpl(conn, params, ap)`.
 4. JVM: the surefire default `-Xmx2200m` (`pom.xml:728`) is enough. The largest run holds about 270 MB of puts.
 
+> **A1 (2026-12-08, stage 4 audit; environment and instruments for B2a/B2d/B2e).** Runs on node `pc99`, not `$HOME`:
+> - Source: a per-case copy, `copy-source.sh pc99:/mydata/jingsong-s4-hbase/hbase.client.max.submit.heapsize-canTakeRow-maxHeapSizeSubmit-run1/src`
+>   (from the repository's `systems/hbase/source/`, `rel/2.6.7`). **No `mvn install`** from the copy (step 2 above is replaced): the
+>   node's `~/.m2` already holds every `2.6.7` module from the node build (environment.md §3), so the test runs with
+>   `mvn -B -pl hbase-client test -Dtest=TestSubmitHeapSizeCap -Dhadoop.profile=3.0 -DfailIfNoTests=false` (online Maven).
+>   The result is read from surefire's counts (`Tests run / Failures / Errors`), not from Maven's exit code. Script: `harness/unit-run.sh`.
+> - JVM: surefire's `hbase-surefire.argLine` gives `-Xmx2200m`, no GC flag (Parallel GC on JDK 8). The test prints an `ENV` line
+>   (java version, max heap, collectors) to confirm it from inside.
+> - The two Mockito mocks are created with `withSettings().stubOnly()`: U7 and U8 call `locateRegion` about 0.2 M and 0.85 M
+>   times, and a recording mock would keep every invocation (and its row argument) reachable.
+> - **Direct evidence of the `END` arm:** the `Configuration` sets `hbase.client.request.controller.impl` to a test class
+>   `CountingController extends SimpleRequestController`, whose `newChecker()` returns `super.newChecker()` wrapped in a
+>   checker that only counts the `ReturnCode`s it returns (INCLUDE / SKIP / END) for the current submit. No decision changes.
+>   `Recorder.submitMultiActions` adds `end=<n> skip=<n>` to every `SUBMIT` line. A `CONF` line per run prints the limits the
+>   live controller holds (`maxHeapSizeSubmit`, `maxHeapSizePerRequest`, `maxRowsPerRequest`, read by reflection), the write
+>   buffer W, n and h, and a `DONE` line gives the submit count.
+> - The filed test skeleton is used otherwise unchanged; the `@Test` methods implement B2f as amended (A3). Harness:
+>   `harness/TestSubmitHeapSizeCap.java`.
+
+
 **B2b. Knobs.** All are set on the `Configuration` given to `AsyncProcess` (and therefore to `SimpleRequestController`), or on `BufferedMutatorParams`.
 
 | Run | `hbase.client.max.submit.heapsize` (C) | `max.perrequest.heapsize` | `max.perrequest.rows` | servers | write buffer W | drive | why |
@@ -162,6 +182,15 @@ Values: 1 MiB is below and 64 MiB well above the 4 MiB default. The cap is a hea
   - **U1–U4:** each full submit takes `r = ceil(C/h)` rows: about 102, 408, 1,631, 6,522. There are `ceil(N/r)` submits: about 255, 64, 16, 4.
   - **U5:** the big Put has heap ≈ 8 MiB + overhead, which is more than C.
   - **U9:** `mutate` triggers a flush once the buffer exceeds W. With C lifted, that submit takes the whole buffer, `floor(W/h)+1` rows: about 204 for 2 MiB and 816 for 8 MiB. Use N = 8,160 (10 × 816) here.
+
+> **A2 (2026-12-08, stage 4 audit; exact workload inputs).** Before the freeze, `harness/HCalc.java` (run on the node against
+> the 2.6.7 distribution, `run1/hcalc.txt`) printed `Put.heapSize()` for the design's Puts: **h = 10,336 B** (unit rows
+> `[bucket] + Bytes.toBytes(i)` and cluster rows `['a' + bucket] + Bytes.toBytes(i)` with SKIP_WAL alike, for i = 0, 1, 25,999),
+> not ≈ 10,290. This is a workload input, not an observable. With it: U1–U4 take r = ceil(C/h) = 102 / 406 / 1,624 / 6,493 rows per
+> full submit, in 255 / 65 / 17 / 5 submits (the filed 64 / 16 / 4 were off by one because 26,000 is not a multiple of r).
+> **U5's large Put** is fixed as 8 cells with qualifiers `q0`…`q7` and 1,048,576-byte values (filed: "8-cell × 1 MB"); its heap is
+> **8,389,528 B** (> C = 1 MiB, each cell below the 10 MiB `hbase.client.keyvalue.maxsize`). U9 keeps N = 8,160 (no longer 10 × r).
+
 
 **B2d. Observables and instruments.**
 
@@ -300,6 +329,41 @@ Values: 1 MiB is below and 64 MiB well above the 4 MiB default. The cap is a hea
   - Full submits with `heap < C` while unsent rows remain and no other cap binds.
   - U1–U4 max heaps that do not scale with C.
 
+> **A3 (2026-12-08, stage 4 audit; exact predictions and verdict rows for B2f/B2g).** With h = 10,336 (A2), N = 26,000,
+> N9 = 8,160. "Full" = every submit but the last. `end`/`skip` = the `ReturnCode` counts of A1. Tag **V** = verdict condition,
+> **C** = validity/control condition, **T** = trace check (recorded as a finding; it does not decide the verdict, because it tests
+> A3.7's interaction with the per-request cap, not B1).
+>
+> | Run | Prediction (exact) | Tag |
+> |---|---|---|
+> | U0 (C = 1 MiB, caps lifted, 200 Puts) | codes `INCLUDE`×102 then `END`×98 | V |
+> | U1 (C = 1 MiB) | 255 submits; full: rows 102, heap 1,054,272 ∈ [C, C+h), end = 1; last: 92 rows, end = 0 | V |
+> | U2 (4 MiB) | 65 submits; full: rows 406, heap 4,196,416, end = 1; last 16 rows, end = 0 | V |
+> | U3 (16 MiB) | 17 submits; full: rows 1,624, heap 16,785,664, end = 1; last 16 rows | V |
+> | U4 (64 MiB) | 5 submits; full: rows 6,493, heap 67,111,648, end = 1; last 28 rows | V |
+> | U5 (C = 1 MiB; big Put then 200 Puts) | 3 submits: (1 row, heap 8,389,528, end 1), (102, end 1), (98, end 0) | V |
+> | U6 (C = 8 MiB, per-request defaults, 4 servers) | 33 submits; full: rows 812, heap 8,392,832 ∈ [C, C+h), servers 4, maxServerHeap ≤ 4 MiB, end 1; last 16 rows. (T: maxServerHeap = 203·h = 2,098,208) | V |
+> | U7 (C = 64 MiB, per-request defaults, 4 servers) | 17 submits; full: rows 1,620 (405 per server), heap 16,744,320 < C, maxServerHeap ≤ 4 MiB, end 0 everywhere; last 80 | T |
+> | U8 (all defaults, 1 server) | 65 submits; full: rows 405, heap 4,186,080 < 4 MiB, end 0 everywhere; last 80 | T |
+> | U9a (W = 2 MiB, C and per-request 1 GiB) | 41 submits; full: rows 203, heap 2,098,208 ∈ (W, W+h]; last 40 | C (positive control) |
+> | U9b (W = 8 MiB) | 11 submits; full: rows 812, heap 8,392,832 ∈ (W, W+h]; last 40 | C |
+> | every run | the `CONF` line shows the configured limits in the live controller (U8: 4 MiB / 4 MiB / 2048) | C |
+>
+> **Noise allowance:** none. Every unit quantity is integer arithmetic on `heapSize()` in one thread; no heap is sampled.
+> **Retained copies:** the unit tier reads the operand (the sum the checker compares), so copies do not enter its numbers; the
+> copies of a submit's bytes (client cell block, RegionServer request buffer) are counted in A6 for the cluster tier.
+>
+> **Verdict rows (replace B2g's meanings for the verdict; B2g's table stays as the reading guide):**
+> - **Confirmed — caps:** every V and C row holds (U0 and U5 exact; U1–U4 full submits exactly r rows with heap in [C, C+h) and one
+>   `END` each, so the submitted heap follows C ×4 per step; U6 the same across 4 servers; U9 follows W).
+> - **Refuted — does not cap:** any full submit with heap ≥ C + h in U1–U4/U6 (all mutations equal), or U1–U4 full-submit rows not
+>   following ceil(C/h) (for example flat) while U9 follows W, or no `END` in full U1–U4 submits that stop with rows left.
+> - **Not confirmed:** U1–U4 full submits with heap < C and rows left, with no `END` (another checker binds although the `CONF` line
+>   shows the caps lifted), or any other V row missed in a way that is neither of the above.
+> - **Invalid:** a C row fails (the `CONF` line does not show the configured values, U9 does not follow W), or the tests do not run.
+> - T rows that miss are recorded as findings about A3.7; they do not change the verdict.
+
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -404,6 +468,31 @@ Run real HMaster and RegionServer(s) from the 2.6.7 distribution and a small Jav
   - The multi request-size histogram is filled per call from the bytes actually written (`NettyRpcDuplexHandler.java:106` / `BlockingRpcConnection.java:746` → `AbstractRpcClient.java:388` → `MetricsConnection.java:815-817`).
   - Its reservoir (1028 samples) holds every call in these runs (≤ about 260 calls).
 
+> **A4 (2026-12-08, stage 4 audit; B3a environment, runbook defects found before any run).**
+> - Paths: run folder `R=/mydata/jingsong-s4-hbase/hbase.client.max.submit.heapsize-canTakeRow-maxHeapSizeSubmit-run1/cluster` on
+>   `pc99`. No build: the distribution is a copy of the node's built `/mydata/jingsong-s4-hbase/hbase-2.6.7` (environment.md §3–4;
+>   the filed `mvn clean install` + `assembly:single` from the case copy would overwrite the shared `~/.m2` and is not used).
+> - Daemons: pseudo-distributed as filed (HBase-managed ZooKeeper, HMaster, one RegionServer on 16020/16030), but **started with
+>   `hbase-daemon.sh start zookeeper|master|regionserver`**: `start-hbase.sh` in distributed mode uses ssh to localhost, which fails
+>   on these nodes (environment.md §4). The second RegionServer: `local-regionservers.sh start 1` (16021/16031; it uses
+>   `hbase-daemon.sh`, no ssh). Stop: `local-regionservers.sh stop 1`, `hbase master stop --shutDownCluster`,
+>   `hbase-daemon.sh stop zookeeper`, then wait for every JVM whose arguments contain the run folder (not the pid file).
+> - `hbase-site.xml` = the shipped file with `hbase.cluster.distributed=true`, `hbase.tmp.dir=$R/tmp`,
+>   `hbase.rootdir=file://$R/rootdir`, `hbase.zookeeper.property.dataDir=$R/zk` (`hbase.unsafe.stream.capability.enforce=false`
+>   is already in the shipped file). No `hbase.client.max.*` key. `hbase-env.sh` stays as shipped; the run script exports
+>   `HBASE_HEAPSIZE=2g HBASE_MANAGES_ZK=true HBASE_LOG_DIR=$R/logs HBASE_PID_DIR=$R/pids HBASE_CONF_DIR=$R/conf` (same effect as
+>   the filed `hbase-env.sh` lines). Daemon GC: CMS (bin/hbase default on JDK 8).
+> - **Probe compile:** `hbase classpath` returns the *shaded* client (`hbase-shaded-client-2.6.7.jar`), where
+>   `com.codahale.metrics` is relocated, so the filed `javac -cp "$(hbase classpath)"` cannot compile the probe, and the
+>   filed run command (`bin/hbase <class>`) uses the unshaded `lib/*.jar`. The probe is compiled against
+>   `hbase --internal-classpath classpath` (unshaded, the same jars `bin/hbase <class>` runs on) and run as filed:
+>   `HBASE_CLASSPATH=$R/probe HBASE_OPTS=-Xmx2g bin/hbase org.apache.hadoop.hbase.client.SubmitCapProbe …` (client JVM: `-Xmx2g`,
+>   Parallel GC).
+> - The probe also prints a `CONF` line (the keys it set), `MUTATOR <class> writeBufferSize=<W>`, and `REQVALUES`/`ACTVALUES`:
+>   every sampled per-call request size and action count (the reservoir keeps all calls when there are fewer than 1,028; the
+>   line also prints count and sample size so this is checked). Harness: `harness/SubmitCapProbe.java`, `harness/cluster-run.sh`.
+
+
 **B3b. Knobs.**
 
 - All client-side keys are passed as `key=value` args, so no restart is needed.
@@ -468,6 +557,28 @@ Run real HMaster and RegionServer(s) from the 2.6.7 distribution and a small Jav
    4. Confirm with `list_regions` that the two regions are on different servers.
    5. Run `bm 26000 10000 536870912 2 [C]` with the default per-request keys, for C = default / 64 MiB / 1 MiB, truncating between runs with `truncate_preserve 'capprobe'`.
    6. Read both RegionServers' JMX.
+
+> **A5 (2026-12-08, stage 4 audit; B3c/B3e table set-up and order).** The table operations go through a small Admin-API tool,
+> `harness/CapAdmin.java` (`create1`, `truncate1`, `create2`, `truncate2`, `regions`), instead of parsing `hbase shell` output:
+> `create1` = `create 'capprobe', 'f'` with `DisabledRegionSplitPolicy` (as filed); `truncate1` = disable + `truncateTable(preserveSplits
+> = true)` (the shell's `truncate_preserve`); `create2` = the same table with split key `b`, **balancer switched off** (else the
+> balancer may move a region back during K8), then each region placed (start `''` → the RegionServer on 16020, start `b` → 16021)
+> and the placement printed; `truncate2` = truncate preserving splits, then the same placement check and moves (truncate
+> re-assigns the regions, possibly both to one server). Order: idle baseline (60 s), K1, K2, K3, K4, K5, K6a, K6b, K7 (one
+> RegionServer, `truncate1` after each), then the second RegionServer, `create2`, K8a, K8b, K8c (`truncate2` between). The JMX
+> snapshots and the 1-s poller read RegionServer IPC attributes `receivedBytes`, `RequestSize_num_ops`, `RequestSize_max`
+> (case as served by `/jmx`). Per run the script records the count of RegionServer pushback lines (`RegionTooBusyException`,
+> `CallQueueTooBigException`, `RequestTooBig`, `Over memstore limit`, `Blocking updates`) and client retry lines
+> (`attempt=n/m failed`, `Exception`). A run with any of them is repeated once after a truncate (B3e.4); if it recurs the run is
+> invalid.
+
+> **A7 (2026-12-08 01:44 EST, after cluster attempt 1; runbook defect, predictions and conclusions unchanged).** The RegionServer
+> `/jmx` values are refreshed only about every 10 s (the metrics source caches its attributes), so a snapshot taken 2 s after a
+> 5–9 s client run can still show the values from before the run (attempt 1: K1 and K8b showed Δ = 0, K8c's BEFORE read was empty).
+> Fix: wait 15 s after the previous truncate before the `BEFORE` snapshot, keep the 1-s poller running 15 s after the client exits
+> before the `AFTER` snapshot, and retry an empty `/jmx` answer up to 5 times (`harness/defect1-jmx-cache.diff`). The cluster tier
+> restarts from its beginning; attempt 1 is kept aside and not used for the verdict.
+
 7. Stop everything:
    1. `$HB/bin/local-regionservers.sh stop 1`
    2. `$HB/bin/stop-hbase.sh`
@@ -494,6 +605,60 @@ Run real HMaster and RegionServer(s) from the 2.6.7 distribution and a small Jav
 - **What refutes the claim:**
   - K1–K4 `reqMax` that does not scale with C, or exceeds `C + one Put's wire size` by more than protobuf framing (> 1%).
   - K8a/K8c per-call sizes that do not follow C.
+
+> **A6 (2026-12-08, stage 4 audit; exact predictions and verdict rows for B3f/B3g).** h = 10,336 (A2). M = number of submits.
+> Per-call wire bytes: the cell block is exactly 10,031 B per Put (`KeyValueCodec`: 4-byte length + 8 + 19-byte key + 10,000), plus
+> a few tens of bytes of `MutationProto`/`Action` per Put and a per-call header, so the bytes per action lie in [10,031, h]; the
+> bands below use only that, not a K1 measurement (the filed "w measured in K1, used for all runs" is dropped).
+>
+> **Task-counter race (source, counted before the freeze).** `doFlush` starts the next submit as soon as `waitUntilDone()`
+> returns, but the per-region task counter is decremented a moment later in the pool thread's `finally`
+> (`AsyncRequestFutureImpl.java:245-246`). If the next submit's checker runs first, `TaskCountChecker` SKIPs that region's first
+> rows (`SimpleRequestController.java:422-425`, per-region limit 1). Those rows go back to the queue tail; the submit still takes
+> r rows if enough remain, so only the last one or two submits can split. Allowance: +2 calls (one server), +4 calls (two servers),
+> and in K8 a per-call imbalance between the two servers (the per-submit total is unchanged). The unit tier has no task counters.
+>
+> **Retained copies (counted before the freeze).** Per call the client builds one cell block (r × 10,031 B, a Netty buffer) and a
+> small protobuf; the RegionServer reads the call into one request buffer of the call's size (`RequestSize`). These two copies are
+> what "multi-RPC request bytes per submit" measures, so the bands are on per-call bytes, and no heap total is banded. The Puts
+> themselves stay in the client's write buffer (W = 512 MiB, by design outside this cap, A2/A4 of the file); memstore copies on
+> the RegionServer are outside the cap (A4). A completed call's cell block may stay referenced for a while (order-5/6 lesson);
+> it is not measured. **Noise allowance:** none needed for counts (exact integers from the client metrics); the per-call byte
+> bands carry ±1% for framing; the polled RegionServer `RequestSize_max` is a lower bound only (B3d.2).
+>
+> | Run | Prediction | Tag |
+> |---|---|---|
+> | K1 (C = 1 MiB) | actionsMax = 102; multiCalls ∈ [255, 257]; ≥ 252 calls with exactly 102 actions; reqMax ∈ [0.95 C, 1.01 (C+h)] = [996,147, 1,069,501] | V |
+> | K2 (4 MiB) | actionsMax = 406; multiCalls ∈ [65, 67]; ≥ 62 calls of 406; reqMax ∈ [3,984,589, 4,246,686] | V |
+> | K3 (16 MiB) | actionsMax = 1,624; multiCalls ∈ [17, 19]; ≥ 14 calls of 1,624; reqMax ∈ [15,938,355, 16,955,428] | V |
+> | K4 (64 MiB) | actionsMax = 6,493; multiCalls ∈ [5, 7]; ≥ 2 calls of 6,493; reqMax ∈ [63,753,421, 67,790,392] | V |
+> | K1–K4 | polled RegionServer `RequestSize_max` ≤ 1.01 (C+h) | V |
+> | K5 (C = 64 MiB, per-request defaults) | actionsMax = 405; multiCalls ∈ [65, 67]; reqMax ≤ 1.01 × 4 MiB | T |
+> | K6a (W = 4 MiB, C = per-request = 1 GiB, N = 8,160) | actionsMax = 406; multiCalls ∈ [21, 22]; reqMax ∈ [0.95 W, 1.01 (W+h)] | C (positive control) |
+> | K6b (W = 16 MiB) | actionsMax = 1,624; multiCalls ∈ [6, 7]; reqMax ∈ [0.95 W, 1.01 (W+h)] | C |
+> | K7 (`Table.put(List)`, 2,000 Puts, C = 1 MiB) | multiCalls = 1; actionsMax = 2,000; reqMax ∈ [20,062,000, 20,878,720] (≫ C) | T (bypass check) |
+> | K8a (2 RS, all defaults, C = 4 MiB) | multiCalls ∈ [130, 134]; per-call actions median ∈ [201, 205] (≈ r/2 = 203), max ≤ 406 and < 405; reqMax ≤ 1.01·406·h | V |
+> | K8b (2 RS, C = 64 MiB) | actionsMax = 405 and median 405 (per-request cap per server); multiCalls ∈ [66, 70]; reqMax ≤ 1.01 × 4 MiB | T |
+> | K8c (2 RS, C = 1 MiB) | multiCalls ∈ [510, 514]; median ∈ [49, 53] (≈ 51); max ≤ 102; reqMax ≤ 1.01·102·h | V |
+> | every run | client exit 0, no retry/exception line, `MUTATOR …BufferedMutatorImpl` (bm runs), every call sampled and Σ actions = n; RegionServer Δ`receivedBytes` (summed) ∈ [n·10,031, 1.01·n·h + 2 MiB]; K8: each RegionServer 40–60% of the bytes; no pushback line | C |
+>
+> Informative (not banded): RegionServer Δ`RequestSize_num_ops` against multiCalls (it also counts meta and master calls), reqMin,
+> run time, bytes per action at the largest call.
+>
+> **Verdict rows (B3g, as amended):**
+> - **Confirmed — caps:** all V and C rows hold: per-call actions and bytes follow C ×4 per step (K1–K4), stop exactly at ceil(C/h)
+>   rows with the rest sent in later calls (the `END` arm; the unit tier observes it directly), the RegionServer never sees more than
+>   1.01 (C+h), and across two servers the submit is split ≈ C/2 per call (K8a, K8c), while K6 follows W.
+>   **Effect:** `caps`; if K7 sends its 2,000 Puts in one ≈ 20 MB call, the recorded bypass makes the effect
+>   `caps only on some paths (bypass)` (verdict still Confirmed: B1 is scoped to `BufferedMutator`).
+> - **Refuted — does not cap:** K1–K4 actionsMax/reqMax flat or not following C while K6 follows W; any K1–K4 reqMax or polled
+>   RegionServer `RequestSize_max` above 1.01 (C+h); K8c per-call sizes that do not follow C.
+> - **Not confirmed:** another V row missed (counts outside the race allowance, reqMax below 0.95 C, K8 medians off) with the cap
+>   bands otherwise holding, or a run still invalid after one repeat.
+> - **Invalid:** a C row fails: K6 does not follow W, the `CONF`/`MUTATOR` lines do not match, data did not arrive (conservation),
+>   or the daemons/table placement could not be set up.
+> - T rows that miss are recorded as findings (K5/K8b: A3.7's per-request masking; K7: the bypass).
+
 
 **B3g. Readings.**
 
@@ -564,4 +729,19 @@ Run real HMaster and RegionServer(s) from the 2.6.7 distribution and a small Jav
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08, stage 4 run 1 (node `pc99`)** — results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.client.max.submit.heapsize-canTakeRow-maxHeapSizeSubmit--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.client.max.submit.heapsize-canTakeRow-maxHeapSizeSubmit--autonomous.md).
+Amendments A1–A6 applied before the freeze (sha256 `8996a5f1f02bdc74489dff3d1eef89aad04a16ef45106f45940c3e5d9d0eb072`), A7 a
+dated JMX-timing runbook fix after cluster attempt 1 (predictions unchanged).
+
+- **Unit tier (B2): Confirmed — caps.** Every full submit took exactly ceil(C/h) rows (102 / 406 / 1,624 / 6,493 at C = 1 / 4 / 16 /
+  64 MiB, h = 10,336) with heap in [C, C+h) and one `END` from the line-173 switch; U0 gave `INCLUDE`×102 then `END`×98; an 8.39 MB
+  Put went alone at C = 1 MiB; the write-buffer control followed W.
+- **Cluster tier (B3): Confirmed — caps only on some paths (bypass).** Per-call multi requests were 1.03 / 4.08 / 16.34 / 65.33 MB
+  (0.97–0.98 × C) on the client and the RegionServer alike, never above C + one Put; with two RegionServers under the defaults each
+  submit was split 2.04 + 2.04 MB; `Table.put(List)` sent 2,000 Puts as one 20.1 MB request at C = 1 MiB (the A3.6 bypass).
+- **Outcome class: true positive** (estimate `positive`, effect caps, with the recorded `Table.put(List)` bypass).
+- A3.7 confirmed: under the defaults on one RegionServer no `END` ever fires (the per-request cap SKIPs row 406 first: 405 rows,
+  4.07 MB per call); the default C binds once rows go to two servers.
+- For stage 3 (not applied): the default line in A1 could say that the default equals the per-request default and is therefore inert on
+  one RegionServer; B3f's "w measured in K1" makes predictions depend on a reading (replaced by a source bound in A6).

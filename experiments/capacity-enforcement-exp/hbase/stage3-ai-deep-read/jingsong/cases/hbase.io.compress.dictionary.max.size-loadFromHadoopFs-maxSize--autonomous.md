@@ -102,6 +102,29 @@ CP=$W/src/hbase-compression/hbase-compression-zstd/target/hbase-compression-zstd
   7. In mode `zstd`, set `hbase.io.compress.zstd.dictionary=file://<path>` and max size 134217728. Build `new ZstdCodec()` + `setConf(conf)`, round-trip 1 MiB of text through `createOutputStream` / `createInputStream`, and print `ROUNDTRIP ok|fail`. This only pre-checks the B3 dictionary.
 - JVM options for every run: `java -Xms384m -Xmx384m -cp "$CP:$W/probe" DictCapProbe ...`. Each run is a fresh JVM, because the cache and `maxSize` are static.
 
+> **A1 (stage 4, 2026-12-08) — node, paths, classpath, JVM flags (runbook only; B2f/B2g unchanged by this amendment).**
+> `W` = `/mydata/jingsong-s4-hbase/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize-run1` on node `pc99` (local `/mydata`). The source is copied there with the stage-4 `copy-source.sh` (`$W/src`,
+> rel/2.6.7) and used only for `zstd.test.dict`. **No `mvn install`** (it would overwrite the shared `~/.m2`): the probe
+> is compiled and run against the node's built rel/2.6.7 distribution, copied to `$W/hbase` (environment.md §3–4):
+> `CP=$W/conf:$W/hbase/lib/client-facing-thirdparty/*.jar:$W/hbase/lib/*.jar` (every jar listed; it holds
+> `hbase-common-2.6.7.jar`, `hbase-compression-zstd-2.6.7.jar`, `zstd-jni-1.5.7-2.jar`, Hadoop 3.4.3 and a log4j2 binding).
+> JDK 8 (`/usr/lib/jvm/java-8-openjdk-amd64`, 1.8.0_514) for `javac` and `java`. JVM flags for every unit run:
+> `-Xms384m -Xmx384m -XX:+UseParallelGC` (Parallel is the JDK 8 default on this node; stated so the heap is reproducible),
+> plus `-Dwarm=$W/unit/warm` (A2). Scripts: harness `unit-run.sh` (`prep`, `run`), probe `DictCapProbe.java`,
+> analysis `analyze-unit.py`.
+
+
+> **A2 (stage 4, 2026-12-08) — warm-up arm and baselines (replaces B2a step 1 and the GC of steps 3 and 5).** The
+> filed warm-up (read 4 KiB through `FileSystem.getLocal`) leaves the first `DictionaryCache`/Guava/logging/exception
+> path cold inside the measured window (orders 3, 7, 14 lesson: a fresh JVM's first baseline carries megabytes freed
+> later). The probe therefore runs a **discarded warm-up arm through the same code path** before every measured call:
+> `getDictionary` on the 4096-byte file `$W/unit/warm` once with max size 1024 (refused) and once with the run's own `conf`
+> (accepted), resetting the private static `DictionaryCache.CACHE` to `null` by reflection after each, so the measured call
+> still builds the cache afresh and captures its own path and `maxSize`, as the first call in a fresh JVM does. Every heap
+> reading (h0, h1, and U8's second reading) is taken after `System.runFinalization(); System.gc()` twice. Instrument check
+> before the freeze (mode `selftest`, three JVMs): `new byte[1048576]` read as allocated 1,048,592 B and retained
+> 1,048,592 B, exactly, in all three.
+
 **B2b. Knobs.**
 - `hbase.io.compress.dictionary.max.size` (M), set through `conf.setInt` in the probe, or left unset so the 10485760 default applies.
 - Values:
@@ -164,6 +187,32 @@ CP=$W/src/hbase-compression/hbase-compression-zstd/target/hbase-compression-zstd
 
 The key relation: U2 ≈ U3 ≈ U4 in allocation (independent of L), and U5 − U3 ≈ 160 MiB.
 
+
+> **A3 (stage 4, 2026-12-08, before any reading) — every retained copy counted; exact predictions and stated allowances
+> (replace the "±10 % plus 2 MiB" and "≈" figures above; same outcomes and relations).** Source count on the measured
+> path (`DictionaryCache.java:130-154`, JDK 8 `ByteArrayOutputStream.grow`: capacity = max(2·old, needed), starting at 32):
+> with 8192-byte reads the internal array goes 8 KiB, 16 KiB, … to cap(C) = 8192·2^⌈log2(C/8192)⌉ for C bytes buffered,
+> so the growth allocates 2·cap(C) − 8192 B; an accepted load adds the `toByteArray()` copy of L bytes and keeps **only
+> that copy** (the Guava cache entry references it; the probe's `d` is the same array). A refused load buffers
+> C = the largest multiple of 8192 ≤ M (the chunk that crosses M is never written) and keeps nothing. Other allocations
+> in the window are small (8 KiB read buffer, the stream and its absent `.crc` `FileNotFoundException`, the
+> `IOException`/`ExecutionException`/`RuntimeException` chain, two log events, the Guava cache): allowance **+2 MiB**.
+> Read-size variance (a stream returning other than 8192 bytes) moves the base of the doubling by at most 8 KiB:
+> allowance **−256 KiB**. Exact predictions (B):
+>
+> | run | outcome | alloc predicted (band = [pred − 256 KiB, pred + 2 MiB]) | retained (band) |
+> |---|---|---|---|
+> | U1 | OK len=10485760 | 2·16 MiB − 8192 + 10485760 = 44,032,000 | [L − 1 MiB, L + 2 MiB] |
+> | U2, U3, U4 | FAIL `is too large, limit=10485760` | C = 10485760: 2·16 MiB − 8192 = 33,546,240 | [−1 MiB, +2 MiB] |
+> | U5 | OK len=67108864 | 2·64 MiB − 8192 + 67108864 = 201,318,400 | [L − 1 MiB, L + 2 MiB] |
+> | U6 | FAIL `is too large, limit=67108863` | C = 67100672: 2·64 MiB − 8192 = 134,209,536 | [−1 MiB, +2 MiB] |
+> | U7 | chain contains `java.lang.OutOfMemoryError` (any wrapper), no `too large` | n/a | n/a |
+>
+> Independence of L: |U3 − U2| ≤ 256 KiB and |U4 − U2| ≤ 256 KiB in every repetition. `contains` = true for OK runs,
+> false for FAIL runs. Refused allocation ≤ 4·M (filed). **U8 and U9 are recorded, not banded** (U8 tests the
+> captured-path quirk, not the claim; U9 is the gate for B3): U8 expects RESULT1 and RESULT2 `OK len=1048576`,
+> `sameArray=false`, no `too large`; U9 expects `ROUNDTRIP ok`. Repeat stability (B2e step 4, ±2 MiB) is recorded.
+
 **B2g. Readings.**
 
 | observation | meaning |
@@ -177,6 +226,15 @@ The key relation: U2 ≈ U3 ≈ U4 in allocation (independent of L), and U5 − 
 | U7 succeeds | heap too large or file too small; control did not bind; increase f512M or reduce -Xmx, rerun |
 | U8 second load has length 1048576 and no error | confirms the captured-path quirk (A3 step 7): the check never sees later paths |
 | U9 fails | padded dictionaries are not valid; use the `zstd --train` fallback in B3c before B3 |
+
+
+> **A4 (stage 4, 2026-12-08) — verdict words for B2g (the rows above unchanged).** **Confirmed — caps**: every A3 band
+> met in all three repetitions of U1–U6, U7 OOM (the positive control binds), and no refuting row. **Refuted**: any
+> "claim wrong" row — a FAIL-expected run returns OK (L > M kept), a refused run retains more than L/2 or `contains=true`,
+> U4 allocates ≥ 100 MiB or U4 − U2 ≥ 16 MiB (grows with L), or OOMs; or U1/U5 refused (boundary is not `len > M`; the
+> effect is then still `caps`, at another boundary). **Not confirmed**: U7 does not OOM after the filed rerun (control did
+> not bind), or a band missed with no refuting row. The analysis is `analyze-unit.py` (known-answer tested before the
+> freeze on synthetic outputs that pass and that refute, including echoed lines containing "too large").
 
 **B2h. Controls.**
 - A fresh JVM per run removes static-cache carry-over.
@@ -265,6 +323,36 @@ tar xzf hbase-assembly/target/hbase-2.6.7-bin.tar.gz -C $W && H=$W/hbase-2.6.7
    - record (a). Then stop.
 7. Cleanup (B4).
 
+
+> **A5 (stage 4, 2026-12-08) — cluster runbook on these nodes (B3a–B3e; B3f/B3g outcomes unchanged by this amendment).**
+> - No build: copy the node's built distribution to `$W/hbase` (environment.md §4); configuration in `$W/cconf`
+>   (`hbase-site.xml` written per run with exactly the B3a properties and the knob; `hbase-env.sh` as shipped).
+>   Environment of every daemon: `HBASE_HEAPSIZE=1G` (explicit), `HBASE_MANAGES_ZK=true`, `HBASE_LOG_DIR=$W/logs`,
+>   `HBASE_PID_DIR=$W/pids`, `HBASE_CONF_DIR=$W/cconf`, `JAVA_HOME` = JDK 8, no `hadoop` on PATH; GC as `bin/hbase`
+>   sets it (CMS on JDK 8), recorded with `jcmd VM.flags`.
+> - `start-hbase.sh`/`stop-hbase.sh` ssh to localhost, which fails on these nodes: start with
+>   `hbase-daemon.sh start zookeeper|master|regionserver` and wait for `Master has completed initialization` (≤ 240 s);
+>   stop with `hbase master stop --shutDownCluster` then `hbase-daemon.sh stop zookeeper`, waiting for the JVM pids
+>   themselves (≤ 240 s, then `kill -9`, logged). "Restart" in B3b/B3e means this full stop and start.
+> - The daemon logs are **moved** to `$W/runs/<run>/logs/` after each lifetime, so each run's log greps see only that
+>   run (log4j appends across restarts otherwise).
+> - RS pid: the JDK 8 `java` process with `-Dproc_regionserver` and `$W` in its command line (not `jps`).
+> - Readings order per run (≈ 30 s after the load/count): (a) RS log lines; (d) `VmRSS`; `jcmd GC.run_finalization`,
+>   `GC.run` twice; (c) `jmap -histo:live` (full file kept, `[B` line and `Total`); (b) `jcmd GC.heap_dump` (live) then
+>   JDK 8 `jhat -J-Xmx3g -port 7401` with the OQL query
+>   `select a.length + " REFS " + toArray(map(referrers(a), "classof(it).name")).join("|") from [B a where a.length >= 8388608`,
+>   i.e. every live `byte[]` ≥ 8 MiB **with the classes that reference it**; jhat stopped and the dump deleted after each run.
+>   The referrer is needed because a refused attempt in flight at M = 67108863 holds a `ByteArrayOutputStream` buffer of
+>   exactly 67108864 bytes (A3: C = 67100672 → cap 64 MiB), the same length as the dictionary; a kept dictionary is the
+>   value of the Guava cache (`…cache.LocalCache$StrongValueReference`). Known-answer check before the freeze: a JVM holding
+>   a `byte[9437184]` in a shaded-Guava `LoadingCache` built like `DictionaryCache.CACHE`, a `ByteArrayOutputStream` of
+>   capacity 16777216 and a `byte[1048576]` gave exactly two rows, `9437184 REFS …LocalCache$StrongValueReference` and
+>   `16777216 REFS java.io.ByteArrayOutputStream`.
+> - (e) for W and C is the `count` at the end of the load script; for K1–K4 `echo "count 'dictcap'" | hbase shell -n`
+>   under `timeout 120`, after the 60 s wait.
+> - Order W, K1, K2, K3, K4, C, then K5 (run, recorded only, A6). Script `cluster-run.sh all`, analysis `analyze-cluster.py`
+>   (known-answer tested on synthetic run folders that confirm and that refute).
+
 **B3f. Predictions.**
 
 | run | M | outcome | (b) `byte[] ≥ 8 MiB` | (c) `[B` total vs C |
@@ -291,6 +379,35 @@ tar xzf hbase-assembly/target/hbase-2.6.7-bin.tar.gz -C $W && H=$W/hbase-2.6.7
 | C fails | ZSTD codec setup wrong (codec key or jar); fix before reading K runs |
 | no `Loaded`/`too large` log line at all | dictionary never requested (CF config not applied); setup error, not a reading |
 
+
+> **A6 (stage 4, 2026-12-08, before any reading) — retained copies counted, bands and verdict words for B3f/B3g.**
+> Source count of the Java-heap copies of an accepted dictionary in the RS: exactly **one** `byte[L]`, the
+> `DictionaryCache` value (`DictionaryCache.java:72-92`); `ZstdCompressor`/`ZstdDecompressor`/`ZstdByteBuffDecompressor`
+> and `ZstdCodec.DECOMPRESS_DICT_CACHE` hold `ZstdDictCompress`/`ZstdDictDecompress`, whose zstd-jni 1.5.7-2 byte[]
+> constructors copy into native memory (their only Java field, `sharedDict`, is a ByteBuffer used by the ByteBuffer
+> constructors); `ZstdCodec.dictionary` stays null in the RS because `hbase-site.xml` sets no dictionary (the CF does).
+> The load's growth arrays are garbage after the forced full GC. Banded (per run):
+> - **W, K1, K2:** (a) ≥ 1 `Loaded dictionary from …dict64M (size 67108864)` and no `is too large, limit=<M>`;
+>   (e) 5000 rows; (b) exactly one live `byte[]` ≥ 8 MiB referenced by the Guava cache, of length 67108864; RS alive.
+> - **K3 / K4:** (a) ≥ 1 `is too large, limit=67108863` / `limit=10485760` and no `Loaded … (size 67108864)`; (e) count
+>   does not return 5000 rows; (b) no live `byte[]` ≥ 8 MiB referenced by the Guava cache; RS alive before and after the
+>   readings.
+> - **C:** (a) ≥ 1 `Loaded dictionary from …small (size 112640)`, no refusal; (e) 5000 rows; (b) no cache-held
+>   `byte[]` ≥ 8 MiB.
+> - Live `byte[]` ≥ 8 MiB **not** referenced by the cache (none expected; an in-flight refused attempt is possible in K3)
+>   are recorded, not banded.
+> - **(c) `[B` totals are recorded** with the filed comparison (W/K1/K2 ≈ C + 64 MiB, K3/K4 ≈ C, ±10 MiB): they differ
+>   from C also by MSLAB chunks (2 MiB each, pooled after the flush in W and C only), the cached data blocks (≈ 1.3 MB, none
+>   in K3/K4) and the meta region's writes, so they are corroboration, not a band (order-3 lesson: band only what the claim
+>   needs). One threshold is banded, the filed "claim wrong" row: K3 or K4 `[B` ≥ C + 48 MiB.
+> - (d) RSS and K5 are recorded only (K5: `is too large, limit=10485760` during the flush, then `DroppedSnapshotException`
+>   and `ABORTING` expected from `HRegion.java:3059`, `MemStoreFlusher.java:638-645`).
+>
+> Verdict words: **Confirmed — caps** = every band above met. **Refuted** = a B3g "claim wrong" row: K3/K4 hold a cached
+> dictionary of length ≥ M, return 5000 rows or log `Loaded … (size 67108864)`, or K3/K4 `[B` ≥ C + 48 MiB; or K2 refused
+> (boundary). **Not confirmed** = a setup row of B3g (no `Loaded`/`too large` line at all, C fails, W invalid dictionary),
+> an instrument failure, or another band missed.
+
 **B3h. Controls.**
 - C shows that the codec and dictionary path work without a large dictionary, and gives the heap baseline.
 - K1 repeats W after a restart, showing the region-open path loads the dictionary like the flush path.
@@ -311,6 +428,12 @@ tar xzf hbase-assembly/target/hbase-2.6.7-bin.tar.gz -C $W && H=$W/hbase-2.6.7
   - check that `jps` lists no HMaster, HRegionServer, HQuorumPeer, jhat or DictCapProbe;
   - `rm -rf $W`, or keep `$W/unit/*.out`, the logs and the readings.
 - Nothing is built inside `~/hbase-2.6.7` (the copy is `$W/src`).
+
+
+> **A7 (stage 4, 2026-12-08) — cleanup on the shared node.** Under the node lock `/mydata/s4/NODE-LOCK` (taken by the
+> coordinator, not changed here). At the end: no JVM, jhat or helper left (`ps -eo user,pid,comm` shows no `java`),
+> nothing listening on 2181/16000/16010/16020/16030/7401; the run folder is trimmed (source copy, distribution copy, unit
+> files, dictionaries, `root`/`wal`/`zk`/`tmp`, dumps deleted; logs, configuration, harness and readings kept, < 50 MB).
 
 ## C. Sources read
 
@@ -341,4 +464,17 @@ tar xzf hbase-assembly/target/hbase-2.6.7-bin.tar.gz -C $W && H=$W/hbase-2.6.7
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 (stage 4, run 1, node `pc99`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.io.compress.dictionary.max.size-loadFromHadoopFs-maxSize--autonomous.md).
+Audit: Ready after amendments A1–A7 (dated 2026-12-08, above); frozen sha256
+`498fff2418f27df3089fdfdc02df2d9ef4f249725cf366921f77763f18f9e485`.
+- **Unit (B2): Confirmed — caps.** Kept iff L ≤ M at a one-byte boundary (U1/U5 `OK`, U2/U6 `too large, limit=M`); a refused load
+  allocated 33,614,392 B for L = 10 MiB + 1, 64 MiB and 512 MiB alike at the default (2·16 MiB − 8 KiB predicted) and
+  134,278,504 B at M = 64 MiB − 1, and kept ≤ 7.5 KB; the positive control (M = 1 GiB, same 512 MiB file) ran out of a 384 MiB heap ×3.
+- **Cluster (B3): Confirmed — caps.** The RegionServer held exactly one cache-held `byte[67108864]` at M = 128 MiB (flush path and
+  region-open path) and M = L, none at L − 1 and the default; refusals logged `is too large, limit=<M>` and the region stayed closed.
+- **Effect:** caps. **Outcome class:** true positive.
+- Confirmed at runtime beyond the claim: the loader ignores its key (A3 step 7; U8: a second key is served the first file and is
+  never size-checked); a refusal at region open makes the master retry for ever (9–10 attempts in 2 min); a refusal at flush aborts
+  the RegionServer (K5, `DroppedSnapshotException`).
+

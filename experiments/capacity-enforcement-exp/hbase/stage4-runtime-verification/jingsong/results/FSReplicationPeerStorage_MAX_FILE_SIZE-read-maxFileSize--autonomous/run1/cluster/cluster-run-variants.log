@@ -1,0 +1,29 @@
+=== cluster-run.sh variants start 2026-12-08 02:16:52 MST epoch 1796721412 host node4
+lock: jingsong-hbase-s4 o18 FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize Tue Dec  8 04:04:21 AM EST 2026
+  private static final long MAX_FILE_SIZE = 16 * 1024 * 1024;
+  private static final long MAX_FILE_SIZE = 64 * 1024 * 1024;
+ .../org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[INFO] BUILD SUCCESS
++ cp hbase-replication/target/hbase-replication-2.6.7.jar /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-A.jar
+rc=0
+  private static final long MAX_FILE_SIZE = 16 * 1024 * 1024;
+  private static final long MAX_FILE_SIZE = Long.MAX_VALUE;
+ .../org/apache/hadoop/hbase/replication/FSReplicationPeerStorage.java   | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+[INFO] BUILD SUCCESS
++ cp hbase-replication/target/hbase-replication-2.6.7.jar /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-U.jar
+rc=0
+  private static final long MAX_FILE_SIZE = 16 * 1024 * 1024;
++ mvn -B -q -pl hbase-replication clean -Dhadoop.profile=3.0
+rc=0
+git status after variants:
+?? hbase-client/src/test/java/org/apache/hadoop/hbase/util/TestRotateFileCapProbe.java
+?? hbase-replication/src/test/java/org/apache/hadoop/hbase/replication/TestFSPeerStorageCapProbe.java
+javap /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-stock.jar:   private static final long MAX_FILE_SIZE = 16777216l;
+c5e9e25aadab1a78801cfa942060a312  /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-stock.jar
+javap /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-A.jar:   private static final long MAX_FILE_SIZE = 67108864l;
+9b6b9c37063ce70200830691da9226ea  /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-A.jar
+javap /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-U.jar:   private static final long MAX_FILE_SIZE = 9223372036854775807l;
+85d809737c5fa05df3c19be62da5ddd1  /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-read-maxFileSize-run1/cluster/jars/hbase-replication-U.jar
+=== cluster-run.sh variants end 2026-12-08 02:17:10 MST epoch 1796721430

@@ -1,0 +1,51 @@
+[2026-12-08 08:29:23 MST epoch=1796743763] cluster-run.sh precheck on node4; which hadoop: none
+[2026-12-08 08:29:23 MST epoch=1796743763] NODE-LOCK owner: jingsong-hbase-s4 o36 hbase.bucketcache.writer.queuelength-BucketCache-writerQLen Tue Dec  8 10:16:21 AM EST 2026
+HBase 2.6.7
+272
+1c47cab7b0725c0ff237d959119d7e44  /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-BucketCache-writerQLen-run1/cluster/byteman/byteman.jar
+-rw-r--r-- 1 jason92 misconfiguration 858547 Dec  8 08:29 /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-BucketCache-writerQLen-run1/cluster/byteman/byteman.jar
+RULE slow BucketCache offheap write
+CLASS org.apache.hadoop.hbase.io.hfile.bucket.ByteBufferIOEngine
+METHOD write(org.apache.hadoop.hbase.nio.ByteBuff, long)
+AT ENTRY
+IF true
+DO Thread.sleep(50L)
+ENDRULE
+[2026-12-08 08:29:25 MST epoch=1796743765] bmcheck (TestScript) of slow-writer.btm against the distribution's classes
+ERROR : Could not load class org.apache.hadoop.hbase.io.hfile.bucket.ByteBufferIOEngine declared in rule "slow BucketCache offheap write" loaded from /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-BucketCache-writerQLen-run1/cluster/byteman/slow-writer.btm line 5
+TestScript: 1 total errors
+            0 total warnings
+            0 parse errors
+            0 type errors
+            0 type warnings
+[2026-12-08 08:29:25 MST epoch=1796743765] ports busy:
+[2026-12-08 08:29:25 MST epoch=1796743765] java of jason92:
+               total        used        free      shared  buff/cache   available
+Mem:             125           1          89           0          35         123
+/dev/mapper/emulab-node4--bs  753G   28G  687G   4% /mydata
+[2026-12-08 08:29:25 MST epoch=1796743765] done precheck
+[2026-12-08 08:29:36 MST epoch=1796743776] cluster-run.sh precheck on node4; which hadoop: none
+[2026-12-08 08:29:36 MST epoch=1796743776] NODE-LOCK owner: jingsong-hbase-s4 o36 hbase.bucketcache.writer.queuelength-BucketCache-writerQLen Tue Dec  8 10:16:21 AM EST 2026
+HBase 2.6.7
+272
+1c47cab7b0725c0ff237d959119d7e44  /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-BucketCache-writerQLen-run1/cluster/byteman/byteman.jar
+-rw-r--r-- 1 jason92 misconfiguration 858547 Dec  8 08:29 /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-BucketCache-writerQLen-run1/cluster/byteman/byteman.jar
+RULE slow BucketCache offheap write
+CLASS org.apache.hadoop.hbase.io.hfile.bucket.ByteBufferIOEngine
+METHOD write(org.apache.hadoop.hbase.nio.ByteBuff, long)
+AT ENTRY
+IF true
+DO Thread.sleep(50L)
+ENDRULE
+[2026-12-08 08:29:37 MST epoch=1796743777] bmcheck (TestScript) of slow-writer.btm against the distribution's classes
+Checking rule slow BucketCache offheap write against class org.apache.hadoop.hbase.io.hfile.bucket.ByteBufferIOEngine
+Parsed rule "slow BucketCache offheap write" for class org.apache.hadoop.hbase.io.hfile.bucket.ByteBufferIOEngine
+Type checked rule "slow BucketCache offheap write"
+
+TestScript: no errors
+[2026-12-08 08:29:37 MST epoch=1796743777] ports busy:
+[2026-12-08 08:29:37 MST epoch=1796743777] java of jason92:
+               total        used        free      shared  buff/cache   available
+Mem:             125           1          89           0          35         123
+/dev/mapper/emulab-node4--bs  753G   28G  687G   4% /mydata
+[2026-12-08 08:29:37 MST epoch=1796743777] done precheck

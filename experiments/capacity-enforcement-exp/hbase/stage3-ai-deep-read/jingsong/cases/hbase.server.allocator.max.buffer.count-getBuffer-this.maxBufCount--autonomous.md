@@ -7,6 +7,7 @@
 | Session / date | agent, 2026-12-07 |
 | Estimate | `positive`. The pool creates a new direct `ByteBuffer` only after a CAS-guarded check that the number created so far (`usedBufCount`) is below `maxBufCount`, and pooled buffers are never freed, only recycled. So the RegionServer RPC/read-path pool's off-heap footprint is capped at `maxBufCount × bufSize` (default 1860 × 66560 B = 123,801,600 B). Demand beyond that goes to the Java heap, which this key does not cap. |
 | Ground | — |
+| Stage-4 amendments | A1–A7, 2026-12-08 (stage-4 audit, order 20, node `pc99`), each next to the text it changes. |
 
 ## A. Constraint trace
 
@@ -79,6 +80,20 @@ The claim is wrong if the count or the pool's direct bytes exceed the cap under 
 - New test file: `hbase-common/src/test/java/org/apache/hadoop/hbase/io/TestMaxBufferCountCap.java`, package `org.apache.hadoop.hbase.io`, JUnit 5 with `@Tag(RPCTests.TAG) @Tag(SmallTests.TAG)` like `TestByteBuffAllocator`.
 - JVM options: the pom's surefire `argLine` (`pom.xml:739-743`, `-Xmx2200m`). On JDK 8 the default `MaxDirectMemorySize` equals `-Xmx` (≈2.2 GB), well above the largest pool in the test (123.8 MB).
 
+> **A1 (2026-12-08, stage 4 audit, runbook only).** Node `pc99`, run folder `$R` = `/mydata/jingsong-s4-hbase/hbase.server.allocator.max.buffer.count-getBuffer-this.maxBufCount-run1` (local disk). Source: a
+> per-case copy made with `copy-source.sh pc99:$R/src` (repository `systems/hbase/source/`, `rel/2.6.7`); nothing is
+> built or installed from it (no `mvn install`: it would overwrite the shared `~/.m2`). Unit tier: the probe is copied to
+> `$R/src/hbase-common/src/test/java/org/apache/hadoop/hbase/io/TestMaxBufferCountCap.java` and run with
+> `mvn -B -pl hbase-common test -Dtest=TestMaxBufferCountCap -Dhadoop.profile=3.0 -DfailIfNoTests=false` (online, JDK 8,
+> resolving the node's `~/.m2` 2.6.7 artifacts). Cluster tier: no build; the node's built distribution
+> `/mydata/jingsong-s4-hbase/hbase-2.6.7` (`hbase-mapreduce-2.6.7-tests.jar` present, so `hbase pe` works) is copied to
+> `$R/cluster/hbase`, conf in `$R/cluster/conf`, data in `$R/cluster/data`, per-run logs in `$R/cluster/out/<run>/`.
+> JDK 8 (`1.8.0_514`) runs everything. Daemons: `ssh localhost` fails on these nodes, so `start-hbase.sh`/`stop-hbase.sh`
+> are replaced by `hbase-daemon.sh start zookeeper|master|regionserver` and `hbase master stop --shutDownCluster` +
+> `hbase-daemon.sh stop zookeeper`, waiting for each JVM pid to exit; `jps` is replaced by `ps -eo user,pid,comm | awk '$3=="java"'`.
+> Scripts (harness): `unit-run.sh`, `cluster-run.sh`, `analyze.py` (the frozen bands of A4/A7, checked on known-answer inputs
+> before the freeze).
+
 **B2b. Knobs.** Each case builds a fresh `Configuration` and calls the public `ByteBuffAllocator.create(conf, true)`, so the config path at `:182-186` is exercised. Buffer size stays at the default 66560.
 
 | Case | Setting | Expected `maxBufCount` (= `getTotalBufferCount()`) | Why |
@@ -98,6 +113,42 @@ The claim is wrong if the count or the pool's direct bytes exceed the cap under 
 4. **Concurrency phase** (U2 and U3 only). Use a fresh allocator with the same cap. Run 16 threads × 2000 iterations, each doing `ByteBuff b = alloc.allocate(3 × 66560); b.release();`. Demand at any instant can reach 48 buffers, which exceeds the cap of 10. After `join`, read `getUsedBufferCount()`.
 
 Arithmetic: phase 1 asks for N + 50 > N buffers, so the check at `:386` must return true for at least 50 calls.
+
+> **A3 (2026-12-08, stage 4 audit; source count of every copy before the freeze).** Unit tier, at the pinned source:
+> - Phase 1 holds N pooled direct buffers (`getBuffer` `:384-399`, one `ByteBuffer.allocateDirect(66560)` each) and 50 heap
+>   buffers of 66,560 B (`allocateOneBuffer` `:292`). JDK 8 reserves exactly the capacity in the `direct` pool (no page
+>   alignment unless `sun.nio.PageAlignDirectMemory` is set; it is printed in the `ENV` line), so the pool adds exactly
+>   N × 66,560 B and N to `Count`.
+> - Phase 2: with the pool exhausted, `allocate(665,600)` gets `null` from the first `getBuffer()` (`:321-323`) and allocates
+>   **one** heap buffer of 665,600 B (`:329-333`), not 10: no direct byte, heap +665,600 per call.
+> - Phase 3: the release returns the N pooled buffers to the queue (`:341-345`, `putbackBuffer` `:406-412`); the next K
+>   calls poll them (`:377-382`: poolBytes +N×66,560, no `allocateDirect`) and then fall back to the heap for 50.
+> - Concurrency: 16 threads each hold at most one `allocate(3 × 66,560)` (3 buffers) at a time, so the demand is at most
+>   48 buffers: binding for the U2 cap (10), **not binding for U3 (100)**, where the expected used count is ≤ 48, not 100.
+> - Nothing else on the path allocates direct memory. Instrument noise: the surefire JVM's own direct users (JDK temporary
+>   buffers for its I/O, ≤ a few KB per `println`) — allowance **±1 MiB** on every `dD` band, as filed. The surefire
+>   `argLine` sets Netty leak detection to `advanced` (heap objects only).
+>
+> Cluster tier, at the pinned source:
+> - Per scan RPC, the data blocks read with `cacheBlocks=false` go into pooled buffers (`HFileBlock.java:1700`) and stay
+>   referenced until the shipped callback, which runs at the end of `ServerCall.setResponse` (`ServerCall.java:352-357`),
+>   i.e. after the cell block has been built; the response cell block (≈ 2 MB, ≈ 32 buffers through
+>   `ByteBufferListOutputStream`) stays held until the Netty write completes (`NettyRpcServerResponseEncoder.java:47-49`
+>   → `ServerCall.done()` `:161-170`). So one RPC holds ≈ 32–64 buffers at its peak; the filed demand estimate stands.
+> - Other users of the JDK `direct` pool in the RegionServer: JDK temporary direct buffers (the local-FS pread goes through
+>   `FileChannel.read` with a heap buffer; ZooKeeper's NIO client; any NIO write of a heap buffer) and Jetty's pooled
+>   buffers for the info server that the sampler reads. With the filed `-Djdk.nio.maxCachedBufferSize=262144`, the
+>   66,560-B heap-fallback buffers and the 64 KB pread buffers are **cacheable per thread** (`sun.nio.ch.Util`), so a run
+>   with heap fallback (C1, C2) could keep extra JDK-counted direct memory that C0 does not have — a retained copy the
+>   B3f bands would misattribute to the pool. **Changed to `-Djdk.nio.maxCachedBufferSize=0`** (no temporary buffer is
+>   cached; they live only during the I/O call). Netty's own direct memory (the default Epoll transport; HBase's
+>   `HeapByteBufAllocator` delegates direct allocations to a pooled Netty allocator) is allocated without a JDK cleaner
+>   and is not in `BufferPoolMXBean`: it is recorded through NMT only (`-XX:NativeMemoryTracking=summary`, category
+>   Internal/Other), not banded.
+> - The pool's direct buffers are never freed (`:376-412`), so the pool's direct bytes are monotone: the memory bands are
+>   applied to the **final** reading (30 s after the scans, when transient temporary buffers are gone), which bounds every
+>   earlier sample's pool share; the count band (used ≤ total) is applied to every sample. Allowance **16 MiB** as filed
+>   (Jetty buffers, transient JDK buffers, ZooKeeper client, between-run differences in B).
 
 **B2d. Observables and instruments.** Read after each phase:
 - `alloc.getUsedBufferCount()`, the check's operand;
@@ -119,6 +170,17 @@ What cannot be observed: other direct allocations in the surefire JVM between ba
 2. `mvn -pl hbase-common test -Dtest=TestMaxBufferCountCap -Dhadoop.profile=3.0`. Output is in `hbase-common/target/surefire-reports/org.apache.hadoop.hbase.io.TestMaxBufferCountCap-output.txt`.
 3. Keep the report file with the printed values.
 
+> **A2 (2026-12-08, stage 4 audit, runbook only).** One looping `@Test` (`testMaxBufferCountCap`) runs, in this order: a
+> **discarded warm-up arm** (cap 2, phases 1–3), U0, U1, U2, U3, U4, U5, U6 (phases 1–3 each), the concurrency phase with
+> the U2 setting (`CU2`, cap 10) and with the U3 setting (`CU3`, cap 100), and the positive-direction control of B2h (`PC`:
+> cap 1000, K = 200, phase 1 only). Before every `D0` reading: `System.gc()`, `System.runFinalization()`, `System.gc()`.
+> Each case releases everything and calls `alloc.clean()` in `finally`. The test prints one `ROW <case> phase=<p> …` line
+> per phase (used, total, poolBytes, heapBytes, `dD` = direct `MemoryUsed − D0`, `dCount` = direct `Count − C0`, held
+> direct/heap buffer counts, phase-2 buffer shapes) and asserts nothing about the predictions; `analyze.py unit` applies the
+> bands of A4 to the printed lines. The surefire report must show `Tests run: 1, Failures: 0, Errors: 0` (an exception
+> fails it). U4 and U5 use `new Configuration(false)`; U0–U3 and the concurrency/PC allocators use `new Configuration(false)`
+> with the key set; U6 uses `HBaseConfiguration.create()` plus the alias, as filed.
+
 **B2f. Predictions** (bufSize = 66560 B; tolerance on ΔD ±1 MiB):
 
 | Case | N | After phase 1: used / direct-count / ΔD / heapAllocationBytes | After phase 2 | After phase 3 |
@@ -135,6 +197,20 @@ What cannot be observed: other direct allocations in the surefire JVM between ba
 - In phase 2, every one of the 5 `allocate(665,600)` calls returns 10 heap buffers (or 1 heap buffer of 665,600 B; the remainder path `:329-333` allocates one heap buffer of size `remain`), and `heapAllocationBytes` grows by exactly 3,328,000.
 - In phase 3, `poolAllocationBytes` grows by N×66560 but `getUsedBufferCount()` and ΔD do not change.
 - Concurrency (U2, U3): final `getUsedBufferCount()` ≤ N (expected = N) and ΔD ≤ N×66560 + 1 MiB.
+
+> **A4 (2026-12-08, stage 4 audit; exact bands and verdict words, set before any reading).** `analyze.py unit` checks,
+> with the actual `getTotalBufferCount()` as N:
+> - **Claim bands** for U0–U6, phases 1, 2, 3: used = N (and ≤ N); |dD − N × 66,560| ≤ 1 MiB. Phase 1: 
+>   held direct = N, held heap = 50, heapBytes = 3,328,000, poolBytes = N × 66,560. Phase 2: no direct buffer among the 5
+>   results and heapBytes +3,328,000. Phase 3: held direct = N, poolBytes +N × 66,560, heapBytes +3,328,000.
+>   CU2: final used and the maximum used seen by any thread ≤ 10, dD ≤ 10 × 66,560 + 1 MiB, no thread error. CU3: the same
+>   with 100. PC: total 1000, used = 200, 200 held direct, heapBytes 0, |dD − 200 × 66,560| ≤ 1 MiB.
+> - **Recorded only:** total = expected (0/1/10/100/620/1860/37) — a mismatch is row 5, a trace finding for section D, and
+>   the bands above then use the actual total; CU2 used = 10 and CU3 used ≤ 48 (A3); dCount; dD after `clean()`; the
+>   phase-2 buffer shapes; the pool-full log lines.
+> - **Verdict words.** All claim bands met → row 1, **Confirmed — caps**. used > N anywhere (row 2), heapBytes 0 with
+>   used = N and demand > N (row 6) → **Refuted**. dD > N × 66,560 + 1 MiB with used ≤ N (row 3) → rerun the class once
+>   alone; repeated → **Refuted**, not repeated → **Not confirmed**. Row 4 or any other claim band missed → **Not confirmed**.
 
 **B2g. Readings.**
 
@@ -191,6 +267,15 @@ What cannot be observed: other direct allocations in the surefire JVM between ba
   - `hbase.unsafe.stream.capability.enforce=false` is needed for a local-FS rootdir, as `conf/hbase-site.xml:36-51` explains.
   - Write the real path in place of `$RUN`.
 
+> **A5 (2026-12-08, stage 4 audit; environment of B3a as run).** `$RUN` = `$R/cluster` (A1). `hbase-site.xml` as filed, with
+> `file://$R/cluster/data/{hbase,wal}`, `hbase.tmp.dir` and the ZooKeeper data dir under `$R/cluster/data`, plus the
+> per-run key (B3b). `hbase-env.sh`: `HBASE_MANAGES_ZK=true`, `HBASE_HEAPSIZE=2g`, `HBASE_OFFHEAPSIZE=1g` (applies to every
+> `bin/hbase` JVM, including the PE clients and the shell), and `HBASE_REGIONSERVER_OPTS` = `-Djdk.nio.maxCachedBufferSize=0
+> -Dcom.sun.management.jmxremote=false -XX:NativeMemoryTracking=summary -Xloggc:<run log dir>/gc-rs.log -XX:+PrintGCDetails
+> -XX:+PrintGCDateStamps` (A3: 0 instead of 262144; NMT and the GC log are recorded instruments). GC is the `bin/hbase`
+> JDK 8 default (CMS). `HBASE_LOG_DIR` is per run (`$R/cluster/out/<run>/`), `HBASE_PID_DIR=$R/cluster/pids`. Default
+> ports (2181, 16000, 16010, 16020, 16030), checked free before every start.
+
 **B3b. Knobs.** Each run changes only `hbase.server.allocator.max.buffer.count` in `hbase-site.xml` and needs a **full RegionServer restart** (`stop-hbase.sh` / `start-hbase.sh`). The key is read only at RpcServer construction, so `update_config` has no effect.
 
 | Run | Setting | Cap bytes | Purpose |
@@ -232,6 +317,24 @@ Optional C5 sets `hbase.ipc.server.reservoir.initial.max=512` (deprecated alias)
    5. Wait 30 s and record final readings. Stop the sampler. Save the samples, readings and log grep in `$RUN/results/C<n>/`.
 4. At the end, run `stop-hbase.sh` and check with `jps` that no HMaster/HRegionServer/HQuorumPeer/PerformanceEvaluation process remains.
 
+> **A6 (2026-12-08, stage 4 audit; procedure of B3c/B3e as run, `cluster-run.sh all`).**
+> 1. Load once with the C0 configuration: start, `hbase pe … sequentialWrite 32` as filed, `flush 'TestTable'`,
+>    `major_compact 'TestTable'`, then poll `compaction_state 'TestTable'` every 10 s (after 20 s) until it reads `NONE`
+>    three times in a row (limit 25 min); record the store files and the RegionServer `regionCount`; stop. That count is
+>    the "all regions open" condition of every later start.
+> 2. Each run C0, C1, C2, C3, C4 (in this order): check no Java process and free ports; write the configuration; start
+>    ZooKeeper, master, RegionServer; wait until `regionCount` reaches the recorded count; wait 60 s; idle reading
+>    (allocator attributes and `java.nio:type=BufferPool,name=direct` from the RegionServer `/jmx`, `jstat -gc`, `VmRSS`);
+>    start the 5 s sampler; launch the two concurrent `pe … scan 32` exactly as filed and wait for both; wait 30 s; final
+>    reading, `jstat`, `VmRSS`, NMT summary; stop the sampler; grep the RegionServer log for `Pool already reached its max
+>    capacity`; stop all daemons and wait for their pids.
+> 3. **Pre-declared escalation (B3g row 5).** If C4's final used ≤ 512 or C2's final used < 512, run C2x and C4x (the C2
+>    and C4 configurations with **four** concurrent `pe … scan 32`); for the binding and positive-control bands of A7
+>    they replace C2 and C4, whose other bands still apply.
+> 4. C5 (optional alias run) is **not run**: the unit tier's U6 covers the alias.
+> 5. The JMX allocator attributes are the live getters (`MetricsRegionServerWrapperImpl.java:1217-1239`), cached ≤ 10 s by
+>    the metrics system; the final reading is 30 s after the scans.
+
 **B3f. Predictions.** Let `B` = C0's final `MemoryUsed` (the direct memory without the pool). Let `D` = C4's final `ByteBuffAllocatorUsedBufferCount` (peak demand). The prediction is D ≥ 600 (> C2's cap). Tolerance on direct bytes: ±16 MiB.
 
 | Run | TotalBufferCount | UsedBufferCount (max over samples, = final since monotone) | Direct `MemoryUsed` (final) | HeapAllocationBytes | Cap log line |
@@ -243,6 +346,22 @@ Optional C5 sets `hbase.ipc.server.reservoir.initial.max=512` (deprecated alias)
 | C4 | 8192 | D < 8192 | B + D×66560 | ≈ only sub-minimum allocations | absent |
 
 In every run, UsedBufferCount ≤ TotalBufferCount at every sample, and (MemoryUsed − B) ≤ TotalBufferCount × 66560 + 16 MiB. Across C1→C2→C4, MemoryUsed − B rises with the cap until the cap exceeds D, then flattens at D×66560.
+
+> **A7 (2026-12-08, stage 4 audit; exact bands and verdict words, set before any reading).** `analyze.py cluster`, with
+> B = C0's final `MemoryUsed`:
+> - **Claim bands.** Every run, every sample and the final reading: used ≤ total. C1–C4 final: `MemoryUsed − B` ≤
+>   total × 66,560 + 16 MiB, and |`MemoryUsed − B` − used × 66,560| ≤ 16 MiB (B1's second bullet). C0: total 0, used 0.
+>   C1: final used = 64 and the pool-full log line present. C2 (or C2x): final used = 512 and the line present. C4 (or
+>   C4x), the positive control: 512 < final used < 8192 and no line. In every run where the line appears, the logged value
+>   = total = final used.
+> - **Recorded only** (no verdict weight): total = configured value (a mismatch is row 4, a trace finding; the bands use the
+>   actual total); B < 32 MiB; the heap share of allocation bytes (the filed "≥ 50 %" for C1); C3's used against
+>   min(D, 1860), D being C4's used in another run; within-run Δcount and ΔMemoryUsed against Δused × 66,560; NMT, jstat,
+>   RSS; heapAllocationBytes > 0 (sub-minimum allocations make it > 0 in every run, so it is not disallow evidence).
+> - **Verdict words.** All claim bands met → row 1, **Confirmed — caps**. used > total in any sample (row 2) → **Refuted**.
+>   `MemoryUsed − B` > total × 66,560 + 16 MiB with used ≤ total (row 3) → repeat C0 once at the end (C0r): C0r's final
+>   within 16 MiB of B → **Refuted**, else **Not confirmed**. Binding or positive-control bands missed after the escalation
+>   (rows 5–7), or any other claim band missed → **Not confirmed**.
 
 **B3g. Readings.**
 
@@ -301,4 +420,17 @@ In every run, UsedBufferCount ≤ TotalBufferCount at every sample, and (MemoryU
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08, stage 4 run 1 (order 20, node `pc99`).** Results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.server.allocator.max.buffer.count-getBuffer-this.maxBufCount--autonomous.md`.
+- Unit tier (B2): **Confirmed — caps** (B2g row 1, row 7 control). used = N, direct delta = N × 66,560 B exactly, 50 heap fallbacks per
+  phase, at N = 0/1/10/100/620/1860/37; concurrency cap 10 held (used 10), cap 100 non-binding (used 48 = 16 × 3, A3).
+- Cluster tier (B3): **Confirmed — caps** (B3g row 1). C1 used 64 and C2 used 512 with `MemoryUsed − B` = 64 / 512 × 66,560 B exactly
+  and the pool-full line logged; C4 (8192) grew to 1171 and C3 (default 1860) to 1400 under the same scans.
+- Effect: `caps`. **Outcome class: true positive** (estimate `positive`).
+- Audit amendments A1–A7 (dated above): runbook for the nodes (no `mvn install`, `hbase-daemon.sh`), warm-up arm and one looping test,
+  source count of every copy (phase 2 is one 665,600-B heap buffer, the U3 concurrency is non-binding), exact bands and verdict words,
+  `-Djdk.nio.maxCachedBufferSize=0` instead of 262144 (66,560-B heap-fallback copies would be cached as JDK direct buffers), C3's
+  cross-run "min(D, 1860)" recorded only (it would have missed: C3 1400, C4 1171), pre-declared escalation (not needed).
+- Not in the trace: the scanner releases its blocks when the cell block is built (shipped callback at the end of
+  `ServerCall.setResponse`), not when the response ships; the "log once" pool-full line is logged once per racing thread
+  (non-volatile flag, `:135,387-391`).

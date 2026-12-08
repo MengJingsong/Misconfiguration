@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Stage-4 o35 cluster sampler (B3d as amended A4).
+Usage: sample.py once <label> <cachefile|-> <rs-pidfile>     -> one key=value line
+       sample.py loop <secs> <cachefile|-> <rs-pidfile>      -> TSV rows until killed (header first)
+Reads: cache file physical bytes (st_blocks*512) and apparent size (os.stat, same as stat %b*%B / %s),
+RegionServer JMX (info port 16131) l2Cache* from sub=Server, java.nio direct BufferPool MemoryUsed/Count,
+and VmRSS of the RegionServer pid (/proc). Missing values print NA."""
+import json, os, sys, time, urllib.request
+
+PORT = 16131
+SRV = "Hadoop:service=HBase,name=RegionServer,sub=Server"
+DIRECT = "java.nio:type=BufferPool,name=direct"
+KEYS = ["l2CacheSize", "l2CacheFreeSize", "l2CacheCount", "l2CacheEvictionCount", "l2CacheHitCount",
+        "l2CacheMissCount", "blockCacheCount", "regionCount", "storeFileCount", "storeFileSize"]
+
+
+def jmx(qry):
+    try:
+        with urllib.request.urlopen("http://localhost:%d/jmx?qry=%s" % (PORT, qry), timeout=5) as r:
+            beans = json.load(r).get("beans", [])
+            return beans[0] if beans else {}
+    except Exception:
+        return {}
+
+
+def fstat(path):
+    if path == "-" or not os.path.exists(path):
+        return "NA", "NA"
+    s = os.stat(path)
+    return str(s.st_blocks * 512), str(s.st_size)
+
+
+def rss(pidfile):
+    try:
+        pid = open(pidfile).read().strip()
+        for line in open("/proc/%s/status" % pid):
+            if line.startswith("VmRSS:"):
+                return str(int(line.split()[1]) * 1024)
+    except Exception:
+        pass
+    return "NA"
+
+
+def row(path, pidfile):
+    phys, app = fstat(path)
+    s = jmx(SRV)
+    d = jmx(DIRECT)
+    vals = [("epoch", "%.3f" % time.time()), ("physical", phys), ("apparent", app)]
+    vals += [(k, str(s.get(k, "NA"))) for k in KEYS]
+    vals += [("directMemoryUsed", str(d.get("MemoryUsed", "NA"))), ("directCount", str(d.get("Count", "NA"))),
+             ("rssBytes", rss(pidfile))]
+    return vals
+
+
+def main():
+    mode = sys.argv[1]
+    if mode == "once":
+        label, path, pidfile = sys.argv[2], sys.argv[3], sys.argv[4]
+        print("READING %s %s" % (label, " ".join("%s=%s" % kv for kv in row(path, pidfile))), flush=True)
+    elif mode == "loop":
+        secs, path, pidfile = float(sys.argv[2]), sys.argv[3], sys.argv[4]
+        first = True
+        while True:
+            r = row(path, pidfile)
+            if first:
+                print("\t".join(k for k, _ in r), flush=True)
+                first = False
+            print("\t".join(v for _, v in r), flush=True)
+            time.sleep(secs)
+
+
+if __name__ == "__main__":
+    main()

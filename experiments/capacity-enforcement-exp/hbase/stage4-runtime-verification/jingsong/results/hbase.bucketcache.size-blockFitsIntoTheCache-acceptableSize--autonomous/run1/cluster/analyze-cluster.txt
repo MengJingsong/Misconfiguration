@@ -1,0 +1,43 @@
+CHECK V-load-one-hfile             MET  store files: TOTAL 1 1586334486
+CHECK V-load-D                     MET  D (DATA blocks, hfile -h) = 23810; other block types {'LEAF_INDEX': '9', 'BLOOM_CHUNK': '13'}
+CHECK V-R1-totalSize               MET  Cache totalSize=536739840 (expect 536739840)
+CHECK V-R1-apparent                MET  apparent=536870912 (expect 536870912)
+CHECK V-R1-reading                 MET  l2CacheCount=6109 l2CacheEvictionCount=810
+RECORDED R1                        l2CacheSize=450404352 l2CacheFreeSize=86335488 failedInsertions=0 phys=481611776 warnLines=1
+RECORDED R1-warn-offset            offset=460074385 size=66518
+CHECK V-R2-totalSize               MET  Cache totalSize=1073479680 (expect 1073479680)
+CHECK V-R2-apparent                MET  apparent=1073741824 (expect 1073741824)
+CHECK V-R2-reading                 MET  l2CacheCount=12211 l2CacheEvictionCount=1735
+RECORDED R2                        l2CacheSize=900292608 l2CacheFreeSize=173187072 failedInsertions=0 phys=970563584 warnLines=1
+RECORDED R2-warn-offset            offset=928479123 size=66518
+CHECK V-R3-totalSize               MET  Cache totalSize=1073479680 (expect 1073479680)
+CHECK V-R3-apparent                MET  apparent=1073741824 (expect 1073741824)
+CHECK V-R3-reading                 MET  l2CacheCount=6473 l2CacheEvictionCount=811
+RECORDED R3                        l2CacheSize=477241344 l2CacheFreeSize=596238336 failedInsertions=0 phys=506961920 warnLines=1
+RECORDED R3-warn-offset            offset=484484596 size=66518
+CHECK V-C1-totalSize               MET  Cache totalSize=2147254272 (expect 2147254272)
+CHECK V-C1-apparent                MET  apparent=2147483648 (expect 2147483648)
+CHECK V-C1-reading                 MET  l2CacheCount=23814 l2CacheEvictionCount=0
+RECORDED C1                        l2CacheSize=1755758592 l2CacheFreeSize=391495680 failedInsertions=0 phys=1658363904 warnLines=0
+CHECK V-C2-totalSize               MET  Cache totalSize=536739840 (expect 536739840)
+CHECK V-C2-apparent                MET  apparent=536870912 (expect 536870912)
+CHECK V-C2-reading                 MET  l2CacheCount=6452 l2CacheEvictionCount=17361
+RECORDED C2                        l2CacheSize=475693056 l2CacheFreeSize=61046784 failedInsertions=0 phys=493301760 warnLines=0
+CHECK R-R1-warn                    MET  WARN lines (TestTable) = 1
+CHECK R-R1-inserted                MET  inserted=6919 band [6916, 7320]
+CHECK R-R1-physical                MET  physical=481611776 band [480182272, 510754816]
+CHECK R-R2-warn                    MET  WARN lines (TestTable) = 1
+CHECK R-R2-inserted                MET  inserted=13946 band [13832, 14236]
+CHECK R-R2-physical                MET  physical=970563584 band [961757184, 992329728]
+CHECK R-R3-warn                    MET  WARN lines (TestTable) = 1
+CHECK R-R3-inserted                MET  inserted=7284 band [7280, 7684]
+CHECK R-R3-physical                MET  physical=506961920 band [505528320, 536100864]
+CHECK C-C1-warn                    MET  WARN=0
+CHECK C-C1-inserted                MET  inserted=23814 band [23810, 23830]
+CHECK C-C1-noEvict                 MET  l2CacheEvictionCount=0
+CHECK C-C1-physical                MET  physical=1658363904 band [1657868288, 1660379136]
+CHECK C-C2-warn                    MET  WARN=0
+CHECK C-C2-inserted                MET  inserted=23813 (>= D=23810)
+CHECK C-C2-evicted                 MET  evicted=17361 (>= 16530)
+SUMMARY 33 checks, 33 met, 0 missed
+VERDICT cluster: Confirmed — caps

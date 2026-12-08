@@ -1,0 +1,26 @@
+VALID A-policy PASS evictionThreads=1 conf='CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml\nCONF hfile.block.cache.size = 0.4 | source hbase-site.xml\nCONF hbase.lru.max.block.size = (absent) | source -'
+VALID A-counts PASS {'count-small': 10000, 'count-big1': 4000, 'count-big2': 4000}
+VALID A-no-eviction PASS maxSize=830367360 (791.9 MiB) evictions M0->M3=0
+CLAIM A-small-control PASS dData=1429 dSize=103576968 (98.78 MiB) dFailed=0
+CLAIM A-tbig-cached PASS dData=98 dSize=409884768 (390.90 MiB) dFailed=0 warn=0
+CLAIM A-heap PASS d[B M1->M2=409146392 (390.19 MiB) band=[375,410] MiB
+SECONDARY A-M3-M2 RECORDED dFailed=0 dMiss=0 dHit=100 dData=0 dSize=0
+SECONDARY A-hist RECORDED Total=[31894640, 131081160, 540410472, 540540544] [B=[8278968, 106661592, 515807984, 515813504] dTotal M1->M2=390.37 MiB
+VALID B-policy PASS evictionThreads=1 conf='CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml\nCONF hfile.block.cache.size = 0.4 | source hbase-site.xml\nCONF hbase.lru.max.block.size = 8388608 | source hbase-site.xml'
+VALID B-counts PASS {'count-small': 10000, 'count-big1': 4000, 'count-big2': 4000}
+VALID B-no-eviction PASS maxSize=830367360 (791.9 MiB) evictions M0->M3=0
+CLAIM B-small-control PASS dData=1429 dSize=103576968 (98.78 MiB) dFailed=0
+CLAIM B-tbig-cached PASS dData=98 dSize=409884768 (390.90 MiB) dFailed=0 warn=0
+CLAIM B-heap PASS d[B M1->M2=409143576 (390.19 MiB) band=[375,410] MiB
+SECONDARY B-M3-M2 RECORDED dFailed=0 dMiss=0 dHit=101 dData=0 dSize=0
+SECONDARY B-hist RECORDED Total=[31922672, 131122552, 540442480, 540574592] [B=[8289784, 106677424, 515821000, 515826520] dTotal M1->M2=390.36 MiB
+VALID C-policy PASS evictionThreads=1 conf='CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml\nCONF hfile.block.cache.size = 0.4 | source hbase-site.xml\nCONF hbase.lru.max.block.size = 1048576 | source hbase-site.xml'
+VALID C-counts PASS {'count-small': 10000, 'count-big1': 4000, 'count-big2': 4000}
+VALID C-no-eviction PASS maxSize=830367360 (791.9 MiB) evictions M0->M3=0
+CLAIM C-small-control PASS dData=1429 dSize=103576968 (98.78 MiB) dFailed=0
+CLAIM C-tbig-rejected PASS dData=0 dSize=0 (0.000 MiB) dFailed=99 warn=3
+CLAIM C-heap PASS d[B M1->M2=-294808 (-0.28 MiB) band=[-12,+12] MiB
+SECONDARY C-M3-M2 RECORDED dFailed=99 dMiss=99 dHit=1 dData=0 dSize=0
+SECONDARY C-hist RECORDED Total=[32689536, 131313976, 131341832, 131139304] [B=[8671256, 106635984, 106341176, 106023760] dTotal M1->M2=0.03 MiB
+CLAIM heap-follows-knob PASS min(A,B) d[B - C d[B = 390.47 MiB (>= 350)
+VERDICT cluster: B3g row 1 'B3f matches' -> Confirmed - caps

@@ -169,6 +169,30 @@ public class TestAcceptFactorProbe {
 }
 ```
 
+> **Amendment A1 (2026-12-08, stage-4 design audit, before any reading; B2a, B2e, B3a, B3e, B4 — environment and commands only, no prediction changed).**
+> The filed commands would break the shared node set-up, so stage 4 runs them as follows on node `pc72`:
+> - Every path `/mydata/acf-s4/...` becomes the per-case run folder `/mydata/jingsong-s4-hbase/hbase.bucketcache.acceptfactor-doDrain-acceptableSize-run1/` (source copy `src/`, unit scratch `unit/`, cluster `cluster/`, harness `harness/`).
+> - Source: `copy-source.sh pc72:/mydata/jingsong-s4-hbase/hbase.bucketcache.acceptfactor-doDrain-acceptableSize-run1/src` (the repository's `systems/hbase/source/`, rel/2.6.7), not `rsync ~/hbase-2.6.7`.
+> - **No `mvn install` and no full build** (it would overwrite the node's shared `~/.m2` 2.6.7 artifacts). Unit tier: the probe is copied into the source copy and run with `mvn -B -pl hbase-server test -Dtest=TestAcceptFactorProbe -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false` (online Maven; dependencies from `~/.m2`), one surefire run per arm; the filed `-Dsurefire.firstPartGroups=…` is dropped (not needed with `-Dtest`). Surefire JVM: `-Xmx2200m -Xms1000m -enableassertions`, Parallel GC (pom `hbase-surefire.argLine`), JDK 8 `1.8.0_514`.
+> - Cluster tier: a copy of the node's built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` (HBase 2.6.7 against Hadoop 3.4.3, `-Dhadoop.profile=3.0`) at `/mydata/jingsong-s4-hbase/hbase.bucketcache.acceptfactor-doDrain-acceptableSize-run1/cluster/hbase`, conf in `/mydata/jingsong-s4-hbase/hbase.bucketcache.acceptfactor-doDrain-acceptableSize-run1/cluster/conf`. `start-hbase.sh`/`stop-hbase.sh` need ssh to localhost, which fails on these nodes: the daemons start with `hbase-daemon.sh start zookeeper|master|regionserver` and stop with `hbase master stop --shutDownCluster` + `hbase-daemon.sh stop zookeeper`, waiting for each JVM pid to exit. `jps` checks become `ps -eo user,pid,comm | awk '$3=="java"'`. Readiness = "Master has completed initialization" in the master log plus the RegionServer's JMX `regionCount` (≥ 3 regions: hbase:meta, hbase:namespace, TestTable) instead of `status` in the shell.
+> - Ports (no clash with other work on the node): ZooKeeper 2191, master 16101 (UI 16111), RegionServer 16121 (UI 16131).
+> - `JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64` is exported in every node shell; `hadoop` stays off `PATH`.
+> - Cleanup (B4, B3e step 5): instead of `rm -rf` of the run folder, the run folder is **trimmed** (source copy, distribution copy, data, cache files and `target/` deleted; logs, conf, harness and readings kept) and nothing is left running.
+> - The node lock `/mydata/s4/NODE-LOCK` is held for this case by the coordinator; every script checks it names `o39`.
+> - Harness: `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/harness/hbase.bucketcache.acceptfactor-doDrain-acceptableSize()--autonomous/` (`TestAcceptFactorProbe.java`, `unit-run.sh`, `cluster-run.sh`, `sample.py`, `analyze.py`, `known-answer/make.py`).
+
+
+> **Amendment A2 (2026-12-08, stage-4 audit, before any reading; B2a, B2d, B2e — unit procedure).**
+> - The probe is the filed class with these additions only (no change to the workload or the cache settings): `fileAllocatedT0`
+>   (st_blocks × 512 of the cache file right after construction: the sparse-file check B2g row 3 asks for), `minUsedAtCheck`,
+>   the probe's `serializedLength` of the generated blocks, a label, and the scratch directory from `PROBE_DIR`
+>   (`<run folder>/unit/scratch`). It prints one `PROBE` line per arm.
+> - **Arms (fixed order, one surefire JVM each):** U01 (0.95, 256), U02 (0.30, 256), U03 (0.60, 256), U04 (1.00, 256), U05 (0.95, 128),
+>   then the reverse U06 (0.95, 128), U07 (1.00, 256), U08 (0.60, 256), U09 (0.30, 256), U10 (0.95, 256); then the B2e step-4 scope arm
+>   U11 (`PROBE_ENGINE=offheap`, 0.30, 256), which is **run** (not optional) and banded on the operand only. `PROBE_MF=0.25` in every arm.
+> - No warm-up arm: this design takes no heap reading (the observables are allocator counters, exact, and the file's st_blocks),
+>   so the first-baseline noise of earlier cases does not apply.
+
 **B2b. Knobs.**
 - `PROBE_AF` (sets `hbase.bucketcache.acceptfactor` in the test's Configuration) ∈ {0.30, 0.60, 0.95 (default), 1.00}. These span the useful range, and 1.00 turns the soft check off so the hard capacity takes over.
 - Fixed: `PROBE_MF` = 0.25. It has to be ≤ every acceptfactor tested (sanity check, :431), and it isolates acceptfactor.
@@ -225,6 +249,46 @@ In every AF < 1 run:
 | usedChecks = 0 and maxSampled ≈ total at AF < 1 | Check never fires: the configuration did not apply (check the "Instantiating BucketCache with acceptableFactor" log line) |
 | AF 1.00 does not reach 4032 slots, or 128 MiB does not halve the peak | Control failed: the workload does not fill the cache; result inconclusive |
 | failedInserts or allocFail > 0 | Workload problem (dropped or too-large blocks); rerun with a longer wait |
+
+> **Amendment A3 (2026-12-08, stage-4 audit, before any reading; B2b, B2f, B2g — frozen unit bands and verdict words).**
+> *Copies and overshoot counted from source.* (1) A writer's batch is `take()` plus `drainTo()` (BucketCache.java:1565-1573): the
+> `take()` frees one queue place before `drainTo`, so a batch holds up to **Q + 1 = 65** entries, not 64. The check runs once per batch
+> (:1550-1553) and, with one writer thread, `used` only rises inside a batch, so the largest `used` at a firing check is
+> `(floor(acceptable / 66,560) + 65) × 66,560` B. (2) Every generated block serialises to 65,549 B (65,536 + 13 B metadata) and takes
+> exactly one 66,560-B slot; no other byte is written to the cache file (non-persistent `FileIOEngine` writes only at allocated
+> offsets, FileIOEngine.java:58-100). (3) A bucket is 266,240 B = 65 pages of 4 KiB; its four slots start 66,560 B apart and each writes
+> 65,549 B, so the gaps (1,011 B) are smaller than a page and a bucket whose four slots were written has all 65 pages allocated. Buckets
+> are filled from the top (`freeBuckets.lastKey()`, slot `freeList[--freeCount]`), and a bucket freed by eviction is re-appended to
+> `freeBuckets` and refilled before any untouched bucket (BucketAllocator.java:203-219, 249-259), so the file's physical bytes are the
+> touched buckets × 266,240 B ≈ the peak `used`. (4) `acceptableSize()` is `(long) Math.floor(totalSize × acceptableFactor)` in float
+> precision (:1044-1049); the exact values are below.
+>
+> | Arm(s) | capacity | AF | totalSize | acceptable | maxUsedAtCheck band [lo, hi] (slots) | fileAllocatedBytes band |
+> |---|---|---|---|---|---|---|
+> | U02, U09, U11 | 256 MiB | 0.30 | 268,369,920 | 80,510,976 | [80,537,600, 84,797,440] (1210–1274) | [78,121,472, 87,544,012] (file arms) |
+> | U03, U08 | 256 MiB | 0.60 | 268,369,920 | 161,021,952 | [161,075,200, 165,335,040] (2420–2484) | [156,242,944, 170,360,627] |
+> | U01, U10 | 256 MiB | 0.95 | 268,369,920 | 254,951,424 | [254,991,360, 259,251,200] (3831–3895) | [247,341,619, 267,162,828] |
+> | U05, U06 | 128 MiB | 0.95 | 134,184,960 | 127,475,712 | [127,528,960, 131,788,800] (1916–1980) | [123,703,091, 135,808,000] |
+> | U04, U07 | 256 MiB | 1.00 | 268,369,920 | 268,369,920 | check never fires: `usedChecks` = 0, `maxUsedAtCheck` = 0 | [0.97 × totalSize = 260,318,822, 268,435,456 + 65,536] |
+>
+> The physical band is `[0.97 × lo, 1.03 × ceil(hi_slots / 4) × 266,240 + 65,536]`: ±3 % as filed for page and partial-bucket effects,
+> plus 64 KiB for ext4 extent blocks (order 35 measured + 4,096 B). Instrument resolution: allocator counters exact; st_blocks
+> 512 B. Further frozen checks, every arm: surefire 1 run / 0 failures / 0 errors; the arm's settings and `total`, `acceptable` equal the
+> table (this is the evidence that the AF applied); `blocksOffered` = 3 × slots; `serializedLength` ≤ 66,560; `failedInserts` = 0 and
+> `allocFail` = 0; file arms `fileAllocatedT0` ≤ 65,536 and apparent = capacity. AF < 1 arms: `usedChecks` > 0 and `evictedBlocks` > 0
+> (the disallow branch fired), `maxUsedAtCheck` in band, `maxSampled` ≤ hi. AF 1.00 arms: `fullCalls` > 0 and `evictedBlocks` > 0.
+> **Recorded only** (not banded; side observations): `finalUsed` (the filed "[~67 M, acceptable + 4.3 M]": eviction counts 65,549 B per
+> block against a goal in 66,560-B slots, so `used` after a free can sit a few slots below 1008), `minUsedAtCheck`, `fullCalls` at AF < 1,
+> `evictions`, the ratio `maxUsedAtCheck / acceptable` (the filed [1.0, 1.06] and ≤ 1.02 are implied by the bands: ≤ 1.0532 at 0.30,
+> ≤ 1.0169 at 0.95), `fileAllocatedBytes / maxUsedAtCheck`.
+>
+> *Unit verdict words* (the first that applies; `analyze.py unit`): **Invalid** — a validity check above fails (no PROBE line, settings or
+> totals differ, non-sparse file, failed inserts or allocation failures). **Refuted — does not cap** — at AF < 1 `maxUsedAtCheck` or
+> `maxSampled` above hi, or the check never fires while the cache fills past hi, or the file's physical bytes above the band and ≥ 0.9 ×
+> totalSize (B2g row 3: disk does not follow). **Not confirmed** — the limit or a control was not reached (`usedChecks` or `evictedBlocks`
+> = 0 at AF < 1 without the cache filling; AF 1.00 without `fullCalls` or with physical < 0.97 × totalSize). **Partial — caps** — any other
+> banded check missed. **Confirmed — caps** — every check met: B2g row 1 (the peak follows 0.30 : 0.60 : 0.95, bounded by acceptable +
+> one batch, physical bytes following), with both controls (AF 1.00 fills the cache; 128 MiB halves the peak) and the reverse-order repeat.
 
 **B2h. Controls.**
 - AF = 1.00 (no soft cap): the peak should be the hard capacity (`CacheFullException` path, :1491-1494). This shows the workload is large enough to fill the cache.
@@ -319,6 +383,26 @@ In every AF < 1 run:
 4. Run order: AF 0.95, 0.30, 0.60, 1.00, then size 256 @ 0.95, then the offheap scope runs (AF 0.30 and 0.95; for these, record VmRSS and direct MemoryUsed after the scans), then the same four AF values again in reverse.
 5. Finish: `$HB/bin/stop-hbase.sh`, `jps` shows nothing left, then `rm -rf /mydata/acf-s4`.
 
+> **Amendment A4 (2026-12-08, stage-4 audit, before any reading; B3a, B3c, B3d, B3e — cluster procedure; claim and predictions unchanged).**
+> - `hbase-site.xml` also sets `hbase.regionserver.region.split.policy=DisabledRegionSplitPolicy` (the ≈ 1.5 GB table would split at
+>   256 MiB under the default SteppingSplitPolicy; one region, one HFile after the major compaction) and `hbase.wal.provider=filesystem`,
+>   plus the ports of A1. `hbase-env.sh`: `HBASE_HEAPSIZE=2G` (as filed; all three JVMs, CMS on JDK 8), `HBASE_OFFHEAPSIZE=1G` in the offheap
+>   arms only. log4j2: `org.apache.hadoop.hbase.io.hfile.bucket.BucketCache` at DEBUG (as filed).
+> - Load (B3c step 1) as filed: `hbase pe --nomapred --rows=10000000 --valueSize=100 --compress=NONE --blockEncoding=NONE sequentialWrite 1`,
+>   then `flush`, `major_compact`, wait for `compaction_state` NONE and for one store file (the discharger removes the compacted files after
+>   ~2 min).
+> - Scans (B3c step 3): `hbase pe --nomapred --rows=10000000 --caching=1000 scan 1`, **two passes per arm**. `--caching=1000` is added
+>   for time only: at PE's default caching of 30 a pass is ≈ 333,000 RPCs (order 35 measured ≈ 1.5 ms per RPC, ≈ 8 min per pass, 22 passes);
+>   the RegionServer reads and caches the same data blocks in the same order whatever the client's caching, so the traced path is unchanged.
+> - Observables (B3d): `sample.py loop 1` (cache file st_blocks × 512 and size, RegionServer JMX `l2Cache*` from `sub=Server`, direct
+>   BufferPool, VmRSS) every 1 s; RegionServer log lines per pass: `Free started because "Used=…` (count and the largest `Used=` value),
+>   `Free started because "Full!"`, `Caching key=`, `into the cache writers queue` (dropped inserts), and the allocation-failure WARN
+>   `Most recent failed allocation after …` (instead of the 5-min logStats line, which a ≈ 3-min arm would not reach); `stat` and `du -B1` of
+>   the cache file at time 0 and after a 10-s idle at the end.
+> - **Arm order (B3e step 4, fixed):** A95 (file, 512, 0.95), A30 (0.30), A60 (0.60), A100 (1.00), S256 (file, 256 MiB, 0.95), O30 (offheap,
+>   512, 0.30), O95 (offheap, 512, 0.95), then the reverse A100r, A60r, A30r, A95r. Every arm is a full restart with a fresh conf, which
+>   also recreates an empty sparse cache file (FileIOEngine.java:64-75; the script also deletes it).
+
 **B3f. Predictions.** All rows are 512 MiB (`totalSize` 536 739 840 B), with overshoot of at most 3 × 64 slots = 12 779 520 B.
 
 | Run | max "Used=" / max l2CacheSize (B) | cache file allocated bytes at end | l2CacheEvictionCount |
@@ -347,6 +431,43 @@ More predictions:
 | `l2CacheEvictionCount` = 0 at AF < 1 | Cache never passed the acceptable size; not confirmed |
 | allocationFailCount large or the startup line shows a different AF | Configuration or workload problem; rerun |
 | Offheap: direct memory ≈ capacity at both AF values | Expected scope (preallocation); does not refute B1 |
+
+> **Amendment A5 (2026-12-08, stage-4 audit, before any reading; B3f, B3g — frozen cluster bands and verdict words).**
+> *Copies and overshoot counted from source.* (1) Three writers, each batch up to Q + 1 = 65 entries (A3): the allowance above the
+> acceptable size is **3 × 65 = 195 slots** (12,979,200 B), not 192. With three writers a thread whose `freeSpace` `tryLock` fails
+> returns without logging (:1144-1146), so the logged `Used=` values are a subset of the checks; the band applies to the largest logged
+> value and to every sampled `l2CacheSize`. (2) Data blocks of ~150-B cells close just past 64 KiB and fit one 66,560-B slot (B3c);
+> hbase:meta/namespace data blocks also take one slot each and are counted in `used`; index and bloom blocks go to L1. (3) The page
+> arithmetic of A3 holds for blocks ≥ 65,549 B, so the file's physical bytes follow the touched buckets, i.e. the peak `used`; + 1 MiB
+> allowance for extent blocks and short (meta) blocks. (4) Exact `acceptableSize()` values:
+>
+> | Arm(s) | capacity | AF | totalSize | acceptable | max logged `Used=` band [lo, hi] (slots) | final physical band (file arms) |
+> |---|---|---|---|---|---|---|
+> | A30, A30r, O30 | 512 MiB | 0.30 | 536,739,840 | 161,021,952 | [161,075,200, 173,987,840] (2420–2614) | [156,242,944, 180,393,164] |
+> | A60, A60r | 512 MiB | 0.60 | 536,739,840 | 322,043,904 | [322,083,840, 334,996,480] (4839–5033) | [312,421,324, 346,300,620] |
+> | A95, A95r, O95 | 512 MiB | 0.95 | 536,739,840 | 509,902,848 | [509,916,160, 522,828,800] (7661–7855) | [494,618,675, 539,630,796] |
+> | S256 | 256 MiB | 0.95 | 268,369,920 | 254,951,424 | [254,991,360, 267,904,000] (3831–4025) | [247,341,619, 277,195,366] |
+> | A100, A100r | 512 MiB | 1.00 | 536,739,840 | 536,739,840 | no `Used=` line; `Full!` lines > 0 | [0.97 × totalSize = 520,637,644, 536,870,912 + 1 MiB] |
+>
+> Physical band = `[0.97 × lo, 1.03 × ceil(hi_slots / 4) × 266,240 + 1 MiB]`. This **replaces** the filed ratio "file allocated / peak
+> `used` ∈ [0.97, 1.03]" because the logged maximum can sit below the true peak by up to the 195-slot allowance (8 % of the peak at AF 0.30),
+> which the ratio would misread; the ratio is recorded only. Every sampled `l2CacheSize` (1-s sampler of a metric the RegionServer
+> refreshes every few seconds; JMX caches it) must be ≤ hi: it is an upper-bound check only, since 1-s samples cannot catch the peak.
+> At AF 1.00, with a single bucket size every bucket is in the one class, so a `CacheFullException` (`Free started because "Full!"`) means
+> every slot is used: `used` = totalSize at that moment (the filed "= 536,739,840"). Further frozen checks, every arm: the startup lines
+> `Instantiating BucketCache with acceptableFactor: <AF>, minFactor: 0.25,` and `Cache totalSize=<totalSize>, buckets=<n>`; file arms
+> time-0 physical ≤ 1 MiB and apparent = capacity; both scan passes finished; `Caching key=` lines > 0 in each pass. AF < 1 arms:
+> `Used=` lines > 0 and `l2CacheEvictionCount` > 0 at the end (the disallow branch fired). AF 1.00 arms: `Full!` lines > 0, no `Used=`
+> line, eviction count > 0, final physical in band.
+> **Recorded only** (side observations, not banded): the trough of `l2CacheSize` after an eviction (filed ≈ 134 M), "1-s sampled max ≤
+> `Used=` max", the ratio physical / max `Used=`, offheap direct `MemoryUsed` and VmRSS (B3f's offheap expectation; A2 of the case says it
+> is not a refutation), dropped inserts, allocation-failure WARN lines, the number of store files, `Full!` lines at AF < 1.
+>
+> *Cluster verdict words* (first that applies; `analyze.py cluster`): **Invalid** — a startup line, the sparse time-0 file or a scan pass
+> fails. **Refuted — does not cap** — at AF < 1 a logged `Used=` or a sampled `l2CacheSize` above hi, or no `Used=` line while the cache
+> fills, or final physical above the band and ≥ 0.9 × totalSize (B3g row 3, disk does not follow). **Not confirmed** — no block cached in a
+> pass, no `Used=` line or no eviction at AF < 1 without the cache filling, or an AF 1.00 control that does not fill (B3g rows 4, 5).
+> **Partial — caps** — any other banded check missed. **Confirmed — caps** — every check met (B3g row 1).
 
 **B3h. Controls.**
 - AF 1.00 and size 256 show that the workload fills the cache and that the instruments follow a known cap.
@@ -401,4 +522,10 @@ More predictions:
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4, run 1 (node `pc72`).** Results: [`../../../stage4-runtime-verification/jingsong/results/hbase.bucketcache.acceptfactor-doDrain-acceptableSize()--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.bucketcache.acceptfactor-doDrain-acceptableSize()--autonomous.md).
+- Amendments A1–A5 (dated 2026-12-08, above, before any reading); frozen sha256 `a31542a3ac4802e9e2c385416ed66d3966f62f3da3f389d6862e860ff7a7d98e`.
+- Unit tier (B2): **Confirmed — caps** (B2g row 1 with both controls and the reverse order; A3: 117/117 checks). maxUsedAtCheck 82.4–83.9 / 161.5–161.7 / 255.7 MB at AF 0.30 / 0.60 / 0.95 of a 268.4 MB cache, file allocated bytes = peak + 4–6 KiB; AF 1.00 filled 268.37 MB through `Full!` only; 128 MiB halved the peak.
+- Cluster tier (B3): **Confirmed — caps** (B3g row 1 with the controls, the offheap arms and the reverse order; A5: 93/93 checks). Largest logged `Used=` 161.1 / 322.1 / 518.9 MB at 0.30 / 0.60 / 0.95 of 536.7 MB, cache file 161.8–162.0 / 323.2–323.4 / 510.8–527.4 MB; AF 1.00 filled every bucket; 256 MiB halved the peak.
+- Effect on the constraint: **caps**. Outcome class: **true positive** (estimate positive).
+- Owner call: at AF 0.95 the cache file (1,981 full buckets) implies a transient `used` of ≥ 527.42 MB, 264 slots over the acceptable size, beyond the one-batch-per-writer bound of B1 (195 slots with batches of Q + 1 = 65), while one writer was freeing and the others kept writing (bypass (b)); not banded, the cap holds (≤ 0.983 × totalSize).
+- For stage 3 (not applied to the claim): a writer batch is up to Q + 1 = 65 entries (`take()` + `drainTo()`, BucketCache.java:1565-1573), so the B2f/B3f overshoot allowances are 4,326,400 / 12,979,200 B; B2a/B3a's `mvn install`, `start-hbase.sh`/`jps` commands do not run on the stage-4 nodes (A1).

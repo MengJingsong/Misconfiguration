@@ -1,0 +1,56 @@
+CHECK CLAIM PASS C0 run present :: 
+CHECK CLAIM PASS C1 run present :: 
+CHECK CLAIM PASS C2 run present :: 
+CHECK CLAIM PASS C3 run present :: 
+CHECK CLAIM PASS C4 run present :: 
+INFO B (C0 final MemoryUsed) = 3178501
+CHECK REC   PASS C0 TotalBufferCount == 0 (A1 trace) :: total=0
+CHECK CLAIM PASS C0 used <= total at every sample and final :: samples=8 maxUsed=0 final used=0 total=0
+CHECK REC   PASS C0 used monotone over samples :: 
+CHECK REC   PASS C0 within-run: dCount vs dUsed, dMem vs dUsed*BS :: dUsed=0 dCount=0 dMem=0 dUsed*BS=0
+CHECK REC   PASS C0 heap/pool allocation bytes :: heap=2201605166 pool=0 heapShare=1.000
+CHECK REC   PASS C0 pool-full log lines :: n=0 values=[]
+CHECK REC   PASS C1 TotalBufferCount == 64 (A1 trace) :: total=64
+CHECK CLAIM PASS C1 used <= total at every sample and final :: samples=8 maxUsed=64 final used=64 total=64
+CHECK REC   PASS C1 used monotone over samples :: 
+CHECK CLAIM PASS C1 final MemoryUsed - B <= total*BS + 16 MiB :: dM=4259840 total*BS=4259840
+CHECK CLAIM PASS C1 |final MemoryUsed - B - used*BS| <= 16 MiB :: dM=4259840 used*BS=4259840 diff=0
+CHECK REC   PASS C1 within-run: dCount vs dUsed, dMem vs dUsed*BS :: dUsed=63 dCount=63 dMem=4193280 dUsed*BS=4193280
+CHECK REC   PASS C1 heap/pool allocation bytes :: heap=3654473728 pool=782812160 heapShare=0.824
+CHECK REC   PASS C1 pool-full log lines :: n=9 values=['64', '64', '64', '64', '64', '64', '64', '64', '64']
+CHECK CLAIM PASS C1 log line present => used == total == logged value :: used=64 total=64 logged=['64', '64', '64', '64', '64', '64', '64', '64', '64']
+CHECK REC   PASS C2 TotalBufferCount == 512 (A1 trace) :: total=512
+CHECK CLAIM PASS C2 used <= total at every sample and final :: samples=8 maxUsed=512 final used=512 total=512
+CHECK REC   PASS C2 used monotone over samples :: 
+CHECK CLAIM PASS C2 final MemoryUsed - B <= total*BS + 16 MiB :: dM=34078720 total*BS=34078720
+CHECK CLAIM PASS C2 |final MemoryUsed - B - used*BS| <= 16 MiB :: dM=34078720 used*BS=34078720 diff=0
+CHECK REC   PASS C2 within-run: dCount vs dUsed, dMem vs dUsed*BS :: dUsed=511 dCount=511 dMem=34012160 dUsed*BS=34012160
+CHECK REC   PASS C2 heap/pool allocation bytes :: heap=617926173 pool=3822474240 heapShare=0.139
+CHECK REC   PASS C2 pool-full log lines :: n=13 values=['512', '512', '512', '512', '512', '512', '512', '512', '512', '512', '512', '512', '512']
+CHECK CLAIM PASS C2 log line present => used == total == logged value :: used=512 total=512 logged=['512', '512', '512', '512', '512', '512', '512', '512', '512', '512', '512', '512', '512']
+CHECK REC   PASS C3 TotalBufferCount == 1860 (A1 trace) :: total=1860
+CHECK CLAIM PASS C3 used <= total at every sample and final :: samples=8 maxUsed=1400 final used=1400 total=1860
+CHECK REC   PASS C3 used monotone over samples :: 
+CHECK CLAIM PASS C3 final MemoryUsed - B <= total*BS + 16 MiB :: dM=93184000 total*BS=123801600
+CHECK CLAIM PASS C3 |final MemoryUsed - B - used*BS| <= 16 MiB :: dM=93184000 used*BS=93184000 diff=0
+CHECK REC   PASS C3 within-run: dCount vs dUsed, dMem vs dUsed*BS :: dUsed=1399 dCount=1399 dMem=93117440 dUsed*BS=93117440
+CHECK REC   PASS C3 heap/pool allocation bytes :: heap=994036 pool=4439884800 heapShare=0.000
+CHECK REC   PASS C3 pool-full log lines :: n=0 values=[]
+CHECK REC   PASS C4 TotalBufferCount == 8192 (A1 trace) :: total=8192
+CHECK CLAIM PASS C4 used <= total at every sample and final :: samples=8 maxUsed=1171 final used=1171 total=8192
+CHECK REC   PASS C4 used monotone over samples :: 
+CHECK CLAIM PASS C4 final MemoryUsed - B <= total*BS + 16 MiB :: dM=77941760 total*BS=545259520
+CHECK CLAIM PASS C4 |final MemoryUsed - B - used*BS| <= 16 MiB :: dM=77941760 used*BS=77941760 diff=0
+CHECK REC   PASS C4 within-run: dCount vs dUsed, dMem vs dUsed*BS :: dUsed=1170 dCount=1170 dMem=77875200 dUsed*BS=77875200
+CHECK REC   PASS C4 heap/pool allocation bytes :: heap=1033129 pool=4439884800 heapShare=0.000
+CHECK REC   PASS C4 pool-full log lines :: n=0 values=[]
+CHECK CLAIM PASS C0 total == 0 and used == 0 (pool disabled) :: total=0 used=0
+CHECK CLAIM PASS C1 binding: final used == 64 :: used=64
+CHECK CLAIM PASS C1 disallow evidence: pool-full log line present :: n=9
+CHECK CLAIM PASS C2 binding: final used == 512 :: used=512
+CHECK CLAIM PASS C2 disallow evidence: pool-full log line present :: n=13
+CHECK CLAIM PASS C4 positive control: 512 < final used < 8192 :: used=1171
+CHECK CLAIM PASS C4 no pool-full log line :: n=0
+CHECK REC   PASS C3 used vs min(D, 1860) :: used=1400 D(C4)=1171
+SUMMARY claimChecks=27 claimFails=0 recFails=0
+VERDICT cluster -> Confirmed - caps (B3g row 1)

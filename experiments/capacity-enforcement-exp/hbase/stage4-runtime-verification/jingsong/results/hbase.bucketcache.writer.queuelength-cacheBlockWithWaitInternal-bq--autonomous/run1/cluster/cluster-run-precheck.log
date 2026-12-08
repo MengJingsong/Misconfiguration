@@ -1,0 +1,32 @@
+=== cluster-run.sh precheck start 2026-12-08 08:35:22 MST epoch 1796744122.357 host node3
+lock: jingsong-hbase-s4 o37 hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq Tue Dec  8 10:25:48 AM EST 2026
+[08:35:22 MST 1796744122.367] + cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-run1/cluster/hbase
+[08:35:22 MST 1796744122.858] rc=0
+HBase 2.6.7
+272
+hbase-mapreduce-2.6.7-tests.jar
+516888ecd4ce00d12e3dea016584438f  /users/jason92/.m2/repository/org/jboss/byteman/byteman/4.0.20/byteman-4.0.20.jar
+516888ecd4ce00d12e3dea016584438f  /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-run1/cluster/byteman/byteman.jar
+[08:35:23 MST 1796744123.591] + /usr/lib/jvm/java-8-openjdk-amd64/bin/javac -source 8 -target 8 -d /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-run1/cluster/hold-classes /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-run1/harness/Hold.java
+[08:35:24 MST 1796744124.197] rc=0
+[08:35:24 MST 1796744124.199] + /usr/lib/jvm/java-8-openjdk-amd64/bin/jar cf /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-run1/cluster/o37-hold.jar -C /mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-run1/cluster/hold-classes .
+[08:35:24 MST 1796744124.307] rc=0
+META-INF/
+META-INF/MANIFEST.MF
+o37/
+o37/Hold.class
+RULE o37 hold BucketCache writer while the stall flag exists
+CLASS org.apache.hadoop.hbase.io.hfile.bucket.BucketCache
+METHOD doDrain
+AT ENTRY
+IF true
+DO o37.Hold.hold("/mydata/jingsong-s4-hbase/hbase.bucketcache.writer.queuelength-cacheBlockWithWaitInternal-bq-run1/cluster/stall.flag", $1.size())
+ENDRULE
+[08:35:24 MST 1796744124.404] conf: hbase.bucketcache.writer.queuelength=64 compaction.enabled=true
+[08:35:24 MST 1796744124.407] java:
+[08:35:24 MST 1796744124.434] ports:
+               total        used        free      shared  buff/cache   available
+Mem:             125           1          92           0          32         123
+/dev/mapper/emulab-node3--bs  753G   24G  691G   4% /mydata
+[08:35:24 MST 1796744124.447] final java check:
+=== cluster-run.sh precheck end 2026-12-08 08:35:24 MST epoch 1796744124.478

@@ -1,0 +1,57 @@
+READ A {'exit': 0, 'oodm': 0, 'retry': 0, 'exc': 0, 'fin': ['20000'], '16030': {'dmulti': 203.0, 'dbytes': 206941377.0, 'dops': 207.0, 'max': 1024350}}
+READ B {'exit': 0, 'oodm': 0, 'retry': 0, 'exc': 0, 'fin': ['20000'], '16030': {'dmulti': 51.0, 'dbytes': 206939875.0, 'dops': 55.0, 'max': 4087035}}
+READ C {'exit': 0, 'oodm': 0, 'retry': 0, 'exc': 0, 'fin': ['20000'], '16030': {'dmulti': 13.0, 'dbytes': 206940865.0, 'dops': 17.0, 'max': 16348230}}
+READ D {'exit': 0, 'oodm': 0, 'retry': 0, 'exc': 0, 'fin': ['20000'], '16030': {'dmulti': 4.0, 'dbytes': 206941099.0, 'dops': 8.0, 'max': 65361969}}
+READ F16 {'exit': 0, 'oodm': 0, 'retry': 0, 'exc': 0, 'fin': ['20000'], '16030': {'dmulti': 13.0, 'dbytes': 206940865.0, 'dops': 17.0, 'max': 16348230}}
+READ F1G {'exit': 255, 'oodm': 12, 'retry': 12, 'exc': 30, 'fin': [], '16030': {'dmulti': 0.0, 'dbytes': 4804.0, 'dops': 38.0, 'max': 159}}
+READ E4 {'exit': 0, 'oodm': 0, 'retry': 0, 'exc': 0, 'fin': ['20000'], '16030': {'dmulti': 51.0, 'dbytes': 103969810.0, 'dops': 57.0, 'max': 2379833}, '16031': {'dmulti': 51.0, 'dbytes': 102976927.0, 'dops': 51.0, 'max': 2297085}}
+READ E1G {'exit': 0, 'oodm': 0, 'retry': 0, 'exc': 0, 'fin': ['20000'], '16030': {'dmulti': 26.0, 'dbytes': 103761172.0, 'dops': 32.0, 'max': 4076752}, '16031': {'dmulti': 26.0, 'dbytes': 103183291.0, 'dops': 26.0, 'max': 4076842}}
+V ok   A valid: exit 0, 20000 rows, no retry/exception exit 0 fin ['20000'] retry 0 exc 0
+V ok   A dmulti = 203 203
+V ok   A max RequestSize in [996147, 1069824] 1024350
+V ok   A conservation dbytes in [205920000, 210000000] 206941377
+T ok   A max >= cell-block floor r*10296 = 1019304 bytes/action at max 10347.0
+V ok   B valid: exit 0, 20000 rows, no retry/exception exit 0 fin ['20000'] retry 0 exc 0
+V ok   B dmulti = 51 51
+V ok   B max RequestSize in [3984588, 4215552] 4087035
+V ok   B conservation dbytes in [205920000, 210000000] 206939875
+T ok   B max >= cell-block floor r*10296 = 4066920 bytes/action at max 10346.9
+V ok   C valid: exit 0, 20000 rows, no retry/exception exit 0 fin ['20000'] retry 0 exc 0
+V ok   C dmulti = 13 13
+V ok   C max RequestSize in [15938355, 16798464] 16348230
+V ok   C conservation dbytes in [205920000, 210000000] 206940865
+T ok   C max >= cell-block floor r*10296 = 16267680 bytes/action at max 10347.0
+V ok   D valid: exit 0, 20000 rows, no retry/exception exit 0 fin ['20000'] retry 0 exc 0
+V ok   D dmulti = 4 4
+V ok   D max RequestSize in [63753420, 67130112] 65361969
+V ok   D conservation dbytes in [205920000, 210000000] 206941099
+T ok   D max >= cell-block floor r*10296 = 65039832 bytes/action at max 10347.0
+V ok   ratio max(B)/max(A) in [3.5, 4.5] 3.990
+V ok   ratio max(C)/max(B) in [3.5, 4.5] 4.000
+V ok   max(D) > max(C) (positive control) 65361969 > 16348230
+V ok   F16 completes: exit 0, 20000 rows, 0 OutOfDirectMemoryError exit 0 fin ['20000'] oodm 0
+V ok   F1G fails on direct memory: OutOfDirectMemoryError and not completed exit 255 fin [] oodm 12
+V ok   E4 16030 valid exit 0 retry 0 exc 0
+V ok   E4 16030 max RequestSize <= 0.8 C = 3355443 2379833
+V ok   E4 16030 dmulti in [51, 56] 51
+V ok   E1G 16030 max RequestSize in [3853793, 4215552] 4076752
+V ok   E4 16031 valid exit 0 retry 0 exc 0
+V ok   E4 16031 max RequestSize <= 0.8 C = 3355443 2297085
+V ok   E4 16031 dmulti in [51, 56] 51
+V ok   E1G 16031 max RequestSize in [3853793, 4215552] 4076842
+T ok   E conservation (sum of both RS dbytes) in [205920000, 210000000] 206946737 / 206944463
+NMT A samples=37 first=600KB max=20197KB peak-first=19597KB
+NMT B samples=33 first=587KB max=28388KB peak-first=27801KB
+NMT C samples=32 first=598KB max=32462KB peak-first=31864KB
+NMT D samples=42 first=584KB max=147166KB peak-first=146582KB
+NMT E4 samples=30 first=589KB max=32523KB peak-first=31934KB
+NMT E1G samples=30 first=586KB max=32526KB peak-first=31940KB
+JSTAT A samples=6 maxOU=137202KB maxEU+OU=295860KB
+JSTAT B samples=5 maxOU=80390KB maxEU+OU=345361KB
+JSTAT C samples=5 maxOU=114544KB maxEU+OU=234882KB
+JSTAT D samples=6 maxOU=21684KB maxEU+OU=297058KB
+JSTAT F16 samples=6 maxOU=118031KB maxEU+OU=279616KB
+JSTAT F1G samples=153 maxOU=82345KB maxEU+OU=246069KB
+JSTAT E4 samples=5 maxOU=137565KB maxEU+OU=248694KB
+JSTAT E1G samples=5 maxOU=128684KB maxEU+OU=218107KB
+SUMMARY V 29 ok / 0 miss; T 5 ok / 0 miss

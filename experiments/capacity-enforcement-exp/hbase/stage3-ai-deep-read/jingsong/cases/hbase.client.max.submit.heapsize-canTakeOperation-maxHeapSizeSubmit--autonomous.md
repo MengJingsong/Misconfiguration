@@ -68,6 +68,15 @@
 - The test is added to the **local copy** of `hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestAsyncProcess.java` (JUnit 5, same package). It reuses the file's mock `ClusterConnection` (`createHConnection`, two servers: `sn` holds regions for `DUMMY_BYTES_1` and `DUMMY_BYTES_2`, `sn2` holds `DUMMY_BYTES_3`), `MyAsyncProcess`, and `MyAsyncRequestFutureImpl`, which records `Mutation.heapSize()` per server per request (`TestAsyncProcess.java:160-306`). No RPC is made, and each mocked call sleeps 1 s (`:265-272`).
 - JVM: surefire defaults.
 
+> **A1 (2026-12-08, stage 4, before the freeze; runbook only).** Environment and build for the stage-4 node `pc99`, replacing
+> B2a's `$WORK`/`~/hbase-2.6.7` paths and its `mvn install`: the source is copied with
+> `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/copy-source.sh pc99:<R>/src`, where
+> `<R>` = `/mydata/jingsong-s4-hbase/hbase.client.max.submit.heapsize-canTakeOperation-maxHeapSizeSubmit-run1`. Nothing is
+> installed: the `2.6.7` artifacts the module test needs are already in the node's `~/.m2` (environment.md §3), so the test
+> runs with `mvn -B -pl hbase-client test -PrunAllTests -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dtest='TestAsyncProcess#testSubmitCap*'`
+> (Maven online; surefire counts are read, not Maven's exit code). JDK 8 (`/usr/lib/jvm/java-8-openjdk-amd64`), surefire JVM as
+> configured by the root pom (`hbase-surefire.argLine`: `-Xmx2200m`); the test prints the JVM's max heap and collectors (`ENV`).
+
 **B2b. Knobs.** All are set on `CONF` before `new MyAsyncProcess(conn, CONF)`, which reads them via `RequestControllerFactory`.
 
 | Run | `hbase.client.max.submit.heapsize` C | `hbase.client.max.perrequest.heapsize` | `max.perrequest.rows` | Purpose |
@@ -154,6 +163,27 @@ The per-request keys are raised in U1–U4 so that only the submit check can end
 3. Sanity check of the checker alone: `mvn -pl hbase-client test -PrunAllTests -Dhadoop.profile=3.0 -Dtest='TestSimpleRequestController#testSubmittedSizeChecker'`.
 4. Collect the `SUBMITCAP` lines: `grep SUBMITCAP hbase-client/target/surefire-reports/*TestAsyncProcess-output.txt`.
 
+> **A2 (2026-12-08, stage 4, before the freeze).** Exact workload value and direct disallow evidence.
+> - **h.** `Put.heapSize()` of every B2c Put is **h = 10,616 B** (pre-freeze `HCalc` on the pinned build, `run1/hcalc.txt`), so
+>   T = 3,072·h = 32,612,352 B. The `10600` in the step-1 code is replaced by the constant `H = 10616` (the code's own fallback
+>   rule) and every assertion uses the exact h; the test also logs the h it built.
+> - **END counter.** The filed recorder sees only the rows a round took, not the `END` arm. A delegating
+>   `SubmitCapCountingController extends SimpleRequestController` (nested in the local `TestAsyncProcess`, plugged in through
+>   `hbase.client.request.controller.impl`) wraps each `Checker` that `newChecker()` returns and counts, per submit, the
+>   `INCLUDE`, `SKIP` and `END` codes it returns. It changes no decision (every call is delegated to the real checker).
+>   `SimpleRequestController.newChecker()` is called once per `AsyncProcess.submit(task, true)` (`AsyncProcess.java:241`), so
+>   counter i belongs to round i (`allReqs` index i); the test asserts the two lists have the same length.
+> - **CONF line.** Per run the test prints the live controller's `maxHeapSizeSubmit`, `maxHeapSizePerRequest` and
+>   `maxRowsPerRequest` (read by reflection from the controller the `AsyncProcess` built), and per round
+>   `rows, heap, per-server heap, END, SKIP` (`SUBMITCAP` and `ROUND` lines).
+> - **Race allowance (source).** The per-region task counter is decremented in the worker's `finally`
+>   (`AsyncRequestFutureImpl.java:245-246`) after `decActionCounter` has released `waitUntilDone()`, so the next round can find a
+>   region still counted busy and `SKIP` its first rows (`TaskCountChecker`, `SimpleRequestController.java:418-421`). In U1–U4
+>   the per-request caps are lifted, so any `SKIP` there is this race. A raced round still ends at C when enough rows remain;
+>   only a round near the end can then end below C with `END` = 0 and `SKIP` > 0, and add one round. Nothing else changes.
+> - **Assertions** (replacing `assertCapped`; they implement A3): every round with `END` = 1 has heap in [C, C + h); every round with
+>   `END` = 0 is the last round or has `SKIP` > 0; Σ rounds = T; rounds = submits.
+
 **B2f. Predictions** (h ≈ 10.4 KB, T ≈ 32 MB):
 
 | Run | R | every non-last S_i | last S_i |
@@ -177,6 +207,34 @@ Across U1–U4, the largest S_i grows in proportion to C until C ≥ T.
 | U4 shows more than one round | Something other than this key splits the flush; the positive control failed, so U1–U3 do not prove the key is the cause. |
 | U5 rounds ≈ 8.4 MB < C | Expected masking by `perrequest.heapsize`; shows which key binds when. |
 | Sum of rounds ≠ T | Rows lost or duplicated; the instrument is broken. |
+
+> **A3 (2026-12-08, stage 4, before the freeze).** Exact predictions and verdict rows for B2 (h = 10,616; from the pinned source by
+> `harness/predict.py`, which replays `BufferedMutatorImpl`/`QueueRowAccess`/`AsyncProcess.submit` and the four checkers in their
+> order, `run1/predict.txt`). r = ceil(C/h) rows per capped round. Without the race (A2):
+>
+> | Run | R | every non-last round | last round | END per round | per-server heap |
+> |---|---|---|---|---|---|
+> | U1 (C = 1 MiB) | 32 | 99 rows, 1,050,984 B ∈ [C, C+h) | 3 rows, 31,848 B | 1 (last: 0) | — |
+> | U2 (4 MiB) | 8 | 396 rows, 4,203,936 B | 300 rows, 3,184,800 B | 1 (last: 0) | — |
+> | U3 (16 MiB) | 2 | 1,581 rows, 16,783,896 B | 1,491 rows, 15,828,456 B | 1 (last: 0) | — |
+> | U4 (1 GiB, control) | 1 | — | 3,072 rows = T = 32,612,352 B | 0 | — |
+> | U5 (C = 16 MiB, per-request 4 MiB) | 6 | 790 / 790 / 629 / 395 / 395 rows | 73 rows | 0 in every round | every server ≤ 4,194,304 (395·h = 4,193,320); every round < C |
+> | U6 (all defaults, 2 servers) | 8 | 396 rows, 4,203,936 B, split `sn` 2,802,624 / `sn2` 1,401,312 | 300 rows | 1 (last: 0) | both servers in every non-last round, each < 4,194,304 |
+>
+> The filed "≈ 31 / ≈ 4" for U1/U5 are replaced by 32 / 6 (U5 drains `sn2`'s 1,024 rows in rounds 1–3, then `sn` alone).
+> With the race, a run may have up to one extra round per raced round; the END rounds keep the values above.
+>
+> **B2g as amended (verdict rows).**
+>
+> | Observation | Verdict |
+> |---|---|
+> | U1–U3 and U6: every round with END = 1 has heap in [C, C+h) (= r·h exactly), every END = 0 round is the last or raced (SKIP > 0), each run has ≥ R−1 END rounds; max round heap rises with C (U1 < U2 < U3 < U4 = T); U4 is one round = T; U6's END rounds include both servers; Σ = T everywhere | **Confirmed — caps** |
+> | Any round ≥ C+h in U1–U3 or U6; or U1–U3 have no END round; or the max round heap does not rise with C | **Refuted — does not cap** |
+> | A non-last round below C with END = 0 and SKIP = 0 in U1–U3/U6 (something else ends rounds), or fewer than R−1 END rounds without a race | **Not confirmed** |
+> | U4 more than one round; Σ ≠ T; rounds ≠ submits; a `CONF` line not showing the configured caps; a round sent before `flush()`; surefire ran 0 tests | **Invalid** (instrument or set-up; tier restarts after a dated fix) |
+>
+> U5 is a trace check of A3.8 (masking by `perrequest.heapsize`), not of B1: if it deviates, the deviation is recorded as a finding
+> and the verdict is decided by the rows above.
 
 **B2h. Controls.**
 - U4 (same workload, cap lifted) is the positive control: round size moves with the knob.
@@ -210,6 +268,17 @@ Across U1–U4, the largest S_i grows in proportion to C until C ≥ T.
   - `export HBASE_MANAGES_ZK=true`
 - **Client:** `hbase pe` (one thread, `--nomapred`) with `HBASE_PE_OPTS="-Xmx1g -XX:MaxDirectMemorySize=512m -XX:NativeMemoryTracking=summary"`. `HBASE_PE_OPTS` is appended after the heap setting from `HBASE_HEAPSIZE`, so the later `-Xmx1g` wins (`bin/hbase:700-702,894`).
 - **Ports:** 16000, 16010, 16020, 16030, 2181 (and 16021/16031 in run E) must be free: `ss -ltn`.
+
+> **A4 (2026-12-08, stage 4, before the freeze; runbook only).** B3a on the stage-4 node: no build. The distribution is a copy of
+> the node's built `/mydata/jingsong-s4-hbase/hbase-2.6.7` (Hadoop-3.4.3 profile, `hbase-mapreduce-2.6.7-tests.jar` with
+> `PerformanceEvaluation` in `lib/`) into `<R>/cluster/hbase`; conf is `<R>/cluster/conf` (the shipped `hbase-site.xml` with
+> `hbase.cluster.distributed=true`, `hbase.tmp.dir=<R>/cluster/tmp`, `hbase.rootdir=file://<R>/cluster/rootdir`,
+> `hbase.zookeeper.property.dataDir=<R>/cluster/zk`, `hbase.unsafe.stream.capability.enforce=false`; the WAL stays under the
+> rootdir; no client key under test). `hbase-env.sh` is not edited: the same settings are exported by the run script
+> (`HBASE_HEAPSIZE=2G`, `HBASE_LOG_DIR`, `HBASE_PID_DIR`, `HBASE_MANAGES_ZK=true`, `HBASE_CONF_DIR`). The daemons are started with
+> `hbase-daemon.sh start zookeeper|master|regionserver` (`start-hbase.sh` needs ssh to localhost, which fails on the nodes) and
+> stopped with `hbase master stop --shutDownCluster` and `hbase-daemon.sh stop zookeeper`; the second RegionServer (E) with
+> `local-regionservers.sh start|stop 1` (ports 16021/16031). `HBASE_PE_OPTS` as filed; `jcmd`/`jstat` are the JDK 8 ones.
 
 **B3b. Knobs.** These are client-side `-D` generic options on `hbase pe`. A new value needs no daemon restart; it takes effect for the next PE process.
 
@@ -261,6 +330,29 @@ Across U1–U4, the largest S_i grows in proportion to C until C ≥ T.
 4. **Run F:** set `HBASE_PE_OPTS="-Xmx1g -XX:MaxDirectMemorySize=48m"` and run with C = 16 MiB, then with C = 1 GiB.
 5. Stop and check: `$HB/bin/stop-hbase.sh`, then `jps`. No HMaster, HRegionServer, HQuorumPeer or PerformanceEvaluation process may remain; kill any by PID and check again.
 
+> **A5 (2026-12-08, stage 4, before the freeze; runbook).**
+> - **Table.** Before every run the table `SubmitCap` (family `info0`, `DisabledRegionSplitPolicy`) is dropped and created through
+>   the Admin API (`harness/CapAdmin.java`, synchronous), and PE gets `--splitPolicy=org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy`
+>   so its `checkTable` (`PerformanceEvaluation.java:354-437`) keeps that table. Reason: 206 MB per run is close to the 256 MiB first
+>   split of the default `SteppingSplitPolicy`, and a split mid-run would add retries; the design assumes one region (A–D, F).
+> - **Run E fixed.** `sequentialWrite` into a 2-region table writes the first half of the keys to one region and the second half
+>   to the other, so almost every round goes to one server and E cannot show a cross-server total. E therefore uses
+>   **`randomWrite`** (keys uniform over [0, 20000), `PerformanceEvaluation.java:2085-2094`), into a table pre-split at
+>   `format(10000)` whose regions are placed `''` → RS 16020 and `00000000000000000000010000` → RS 16021 with the balancer off
+>   (`CapAdmin create2`, which moves regions until placed and prints the placement); the table is re-created and re-placed
+>   before the second E run. PE options otherwise as B3c, per-request keys unset (defaults), `-Dhbase.client.max.submit.heapsize`
+>   = 4194304 then 1073741824.
+> - **JMX timing.** The RegionServer's `/jmx` values are refreshed from the metrics source only about every 10 s, so the script waits
+>   15 s before the `BEFORE` read and keeps the 1-s poller running 15 s after PE exits before the `AFTER` read; an empty answer is
+>   retried. The `IPC` bean gives `receivedBytes`, `RequestSize_num_ops`, `RequestSize_max`; the `Server` bean `rpcMultiRequestCount`.
+> - **Client samplers.** NMT: `jcmd <pid> VM.native_memory summary` in a loop without sleep (each call takes a few hundred ms, so the
+>   effective period is ≥ 0.2 s), the committed `Internal` value logged with a timestamp; `jstat -gc <pid> 1000`. Both are
+>   started once PE's JVM is seen and stopped when it exits.
+> - **Validity per run:** PE exits 0 (except F at 1 GiB) and its log has no retry/exception line (`attempt=`, `Exception`); no
+>   RegionServer pushback line (`RegionTooBusyException`, `CallQueueTooBigException`, `Over memstore limit`, `Blocking updates`). A run
+>   that fails this is repeated once.
+> - Runs are executed in the order A, B, C, D, F (16 MiB, then 1 GiB), E (second RegionServer started for E only).
+
 **B3f. Predictions.**
 
 | Run | max RS `requestSize` | Multi RPCs | client direct-memory peak above baseline | client heap |
@@ -289,6 +381,49 @@ Across U1–U4, the largest S_i grows in proportion to C until C ≥ T.
 | Client heap varies strongly with C | Unexpected; the buffer should dominate. Investigate before concluding anything. |
 | E: per-RS ≈ 2 MiB at C = 4 MiB, ≈ 4 MiB at C = 1 GiB | The cap is a total across servers, separate from the per-request cap. |
 
+> **A6 (2026-12-08, stage 4, before the freeze).** Exact predictions and verdict rows for B3, from the source (h = 10,624 B for PE's
+> Put: 26-byte row, `info0`, qualifier `0`, 10,240-byte value; each cell is 10,296 B in the `KeyValueCodec` cell block; `run1/hcalc.txt`;
+> rounds from `harness/predict.py`, `run1/predict.txt`). W = 67,108,864. r = ceil(C/h).
+>
+> | Run | rows per round (r) | Δ`rpcMultiRequestCount` (rounds) | frozen band for max RS `RequestSize` | cell-block floor r·10,296 |
+> |---|---|---|---|---|
+> | A (1 MiB) | 99 (last 2) | 203 | [996,147, 1,069,824] = [0.95 C, C+2h] | 1,019,304 |
+> | B (4 MiB) | 395 (last 250) | 51 | [3,984,589, 4,215,552] | 4,066,920 |
+> | C (16 MiB) | 1,580 (last 1,040) | 13 | [15,938,355, 16,798,464] | 16,267,680 |
+> | D (1 GiB, control) | 6,317 = ⌊W/h⌋+1 (last 1,049); the buffer ends the round | 4 | [63,753,421, 67,130,112] = [0.95 W, W+2h] | 65,039,832 |
+>
+> - **Retained copies counted.** The banded quantity is the per-call request the RegionServer reads (header + `MultiRequest` +
+>   cell block, `call.getSize()`); the client builds the same bytes once in one Netty buffer (`NettyRpcDuplexHandler.java:75-101`).
+>   The Puts in the write buffer (≤ W + h) and the memstore copies are outside this cap by design (A4 of the filed file) and are
+>   not banded; client heap (`jstat`) and NMT are recorded only.
+> - **Scaling:** max(B)/max(A) and max(C)/max(B) each in [3.5, 4.5]; max(D) > max(C).
+> - **Conservation:** Δ`receivedBytes` of every 20,000-Put run in [205,920,000, 210,000,000] (cells 20,000 × 10,296 plus per-action
+>   protobuf and headers, < 0.2 KB per action).
+> - **Noise allowance:** none on counts; Δ`rpcMultiRequestCount` may exceed the value above only by retries, which make the run
+>   invalid (A5). The polled maximum is the max over all 1-s polls of the snapshot histogram; all full rounds of a run have the same
+>   size, so the max needs only one sampled full round.
+> - **F (client direct memory, `-XX:MaxDirectMemorySize=48m`).** The cell block grows from 16 KiB in a pooled Netty direct buffer
+>   (`CellBlockBuilder.java:125-166`; Netty doubles to 4 MiB, then grows in 4 MiB steps, each step allocating the new buffer
+>   before freeing the old), so a round of S bytes needs about 2·S at its last growth step. 16 MiB rounds (16.3 MB) peak near
+>   12 + 16 MiB = 28 MiB < 48 MiB; a 1 GiB-cap round is the 65 MB buffer-ended round and cannot be built under 48 MiB.
+>   Prediction: F16 completes (exit 0, 20,000 rows, no `OutOfDirectMemoryError`); F1G logs `OutOfDirectMemoryError` and does not
+>   complete (exception in the PE log or non-zero exit).
+> - **E (two RegionServers, `randomWrite`, per-request keys at default).** C = 4 MiB: each round is 395 rows split about 50/50 by key,
+>   so each RegionServer's max `RequestSize` ≤ 0.8 C (= 3,355,443) and each RegionServer sees Δ`rpcMultiRequestCount` in [51, 56];
+>   C = 1 GiB: the per-request cap (394 rows per server = 4,185,856 B ≤ 4 MiB) ends each server's share, so each RegionServer's max
+>   `RequestSize` is in [3,853,793, 4,215,552] = [0.95 · 394 · 10,296, 4 MiB + 2h].
+>
+> **B3g as amended (verdict rows).**
+>
+> | Observation | Verdict |
+> |---|---|
+> | A–C: Δmulti = 203 / 51 / 13 and max RS `RequestSize` in the A–C bands, scaling ratios in [3.5, 4.5]; D in its band, Δmulti 4, max(D) > max(C); conservation holds; F16 completes and F1G fails on direct memory; E rows hold | **Confirmed — caps** |
+> | A–C max `RequestSize` > C + 2h, or not rising with C (ratios < 3.5 with D unchanged), or E at C = 4 MiB has a RegionServer max > C + 2h | **Refuted — does not cap** |
+> | A–C max below 0.95 C or Δmulti off without retries; or F both pass / F16 fails; or an E row misses without contradicting the cap | **Not confirmed** |
+> | D not above C (cap never lifted, `-D` not applied), conservation fails, a run invalid twice, or the RegionServer metric unreadable | **Invalid** |
+>
+> NMT and `jstat` rows of B3g are kept as recorded observations: they do not change the verdict (B3d already names their limits).
+
 **B3h. Controls.**
 - D (cap lifted, same workload and buffer) shows the request size moves when the cap no longer binds.
 - `receivedBytes` equal across runs rules out different amounts of work.
@@ -303,6 +438,10 @@ Across U1–U4, the largest S_i grows in proportion to C until C ≥ T.
 - **Ports:** 2181, 16000/16010/16020/16030 and 16021/16031.
 - **Shared storage:** only local paths are used; never build in `~/hbase-2.6.7`.
 - **Leftover processes:** after both tiers, `jps` must show no `HMaster`, `HRegionServer`, `HQuorumPeer`, `PerformanceEvaluation` or surefire JVM. Kill any leftover by PID and kill the background samplers (`jobs -p | xargs -r kill`). The unit tier starts no daemons.
+
+> **A7 (2026-12-08, stage 4; runbook only).** On the stage-4 node all run data (source copy, distribution copy, conf, data, logs,
+> pids) is under `<R>` (A1); at the end the source copy, distribution copy, data and `target/` are deleted and the logs, conf,
+> harness and readings kept. Leftover check: no `java` process of the user and nothing listening on 2181/16000/16010/16020/16021/16030/16031.
 
 ## C. Sources read
 
@@ -331,4 +470,18 @@ Across U1–U4, the largest S_i grows in proportion to C until C ≥ T.
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4 run 1 (node `pc99`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.client.max.submit.heapsize-canTakeOperation-maxHeapSizeSubmit--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.client.max.submit.heapsize-canTakeOperation-maxHeapSizeSubmit--autonomous.md).
+
+- **Amendments A1–A7 (2026-12-08, before the freeze):** node runbook (A1, A4, A7); exact h, a delegating END counter and the race
+  allowance (A2); exact predictions and verdict rows (A3, A6); table set-up with `DisabledRegionSplitPolicy`, run E changed to
+  `randomWrite` with placed regions, JMX timing (A5). Frozen sha256 `30d9088de933eb2bc58c646b4afa22e88010a04c0b69a456b2dee24b01f63f29`.
+- **Unit tier: Confirmed — caps.** All six runs equal the exact replay: one `END` per full round at r·h ∈ [C, C+h) (U1–U3, U6), max round
+  1.05 / 4.20 / 16.78 MB at C = 1 / 4 / 16 MiB, one round of T with C lifted (U4), masking by the per-request cap in U5.
+- **Cluster tier: Confirmed — caps.** RegionServer requests per round 1.02 / 4.09 / 16.35 MB at C = 1 / 4 / 16 MiB (0.974–0.977 × C),
+  rounds exactly 203 / 51 / 13; 65.4 MB with C lifted (the buffer ends the round). With 48 MiB client direct memory, 16 MiB rounds
+  completed and the lifted-cap round failed with `OutOfDirectMemoryError`. With two RegionServers at C = 4 MiB each server's request was
+  ≤ 2.38 MB (about C/2), against 4.08 MB at C = 1 GiB.
+- **Effect:** caps. **Outcome class:** true positive (estimate positive).
+- Recommendation left for stage 3: A3.9 could say in one line that with the default 2 MiB write buffer a `mutate()`-driven flush never
+  reaches this cap.

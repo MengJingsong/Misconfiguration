@@ -1,0 +1,12 @@
+unit pass                      expect=Confirmed — caps       OK | VERDICT unit: Confirmed — caps  (fails: none)
+unit queue over L              expect=Refuted                OK | VERDICT unit: Refuted  (fails: U2 L=50 counts, F L=50 counts)
+unit heap miss                 expect=Partial                OK | VERDICT unit: Partial — caps (does not settle)  (fails: U2 L=200 heap)
+unit handler never entered     expect=Not confirmed          OK | VERDICT unit: Not confirmed (invalid setup)  (fails: held handler entered (all arms))
+cluster pass                   expect=Confirmed — caps       OK | VERDICT cluster: Confirmed — caps  (fails: none)
+cluster count over L           expect=Refuted                OK | VERDICT cluster: Refuted  (fails: L100 C1 count=100)
+cluster memory over band       expect=Refuted for memory     OK | VERDICT cluster: Refuted for memory (counts hold; memory above the frozen upper bound)  (fails: L200 C4 dM, C5 slope/R2)
+cluster gate failed            expect=Not confirmed          OK | VERDICT cluster: Not confirmed (invalid setup)  (fails: L50 gate holds handler)
+cluster online update not applied expect=Not confirmed          OK | VERDICT cluster: Not confirmed (invalid setup)  (fails: ONLINE O1 count B=200, ONLINE O2 server tooBig cum B=898, ONLINE O2 client B tooBig=399 pending=201, ONLINE O1 count C=200, ONLINE O2 server tooBig cum C=1297, ONLINE O2 clie
+cluster online grew past 250   expect=Refuted                OK | VERDICT cluster: Refuted  (fails: ONLINE O1 count C=200, ONLINE O2 server tooBig cum C=1297, ONLINE O2 client C tooBig=399 pending=201, ONLINE O3 dM(PC)-dM(PB) <= 24 MiB)
+cluster memory below band      expect=Partial                OK | VERDICT cluster: Partial — caps (does not settle)  (fails: L400 C4 dM, C5 slope/R2)
+KNOWN-ANSWER ALL OK

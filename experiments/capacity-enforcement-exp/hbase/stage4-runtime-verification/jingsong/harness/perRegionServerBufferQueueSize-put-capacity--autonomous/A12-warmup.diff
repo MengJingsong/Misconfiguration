@@ -1,0 +1,27 @@
+15a16,17
+>  *  A12 (runbook defect 1, after unit attempt 1) a @BeforeAll warm-up runs one U1-shaped cycle at N = 1000
+>  *      (printed as MTX-WARM, never used for a band) so that no measured baseline is the JVM's first one.
+41a44
+> import org.junit.jupiter.api.BeforeAll;
+142a146,166
+>   }
+> 
+>   /** A12: discarded warm-up cycle (same code path as U1 at N = 1000), so every measured baseline is a steady one. */
+>   @BeforeAll
+>   public static void warmUp() throws Exception {
+>     env();
+>     Configuration conf = HBaseConfiguration.create();
+>     conf.setLong(HTableMultiplexer.TABLE_MULTIPLEXER_FLUSH_PERIOD_MS, 3_600_000L);
+>     long base = usedAfterGc();
+>     HTableMultiplexer mux = newMux(conf, 1000);
+>     long accepted = 0;
+>     try {
+>       for (int i = 0; i < M; i++) {
+>         if (mux.put(T, newPut(i))) accepted++;
+>       }
+>       long delta = usedAfterGc() - base;
+>       out(String.format("MTX-WARM n=1000 M=%d accepted=%d base=%d deltaHeap=%d (warm-up, not a reading)",
+>         M, accepted, base, delta));
+>     } finally {
+>       release(mux);
+>     }

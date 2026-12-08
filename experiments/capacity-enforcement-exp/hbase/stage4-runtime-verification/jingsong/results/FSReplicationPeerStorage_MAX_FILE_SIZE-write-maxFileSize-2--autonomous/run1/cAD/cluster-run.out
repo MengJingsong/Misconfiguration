@@ -1,0 +1,186 @@
+[02:21:38 MST] == cluster-run AD start 2026-12-08 02:21:38 MST on node3; H=/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/hbase
+jingsong-hbase-s4 o19 FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2 Tue Dec  8 04:06:51 AM EST 2026
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!-- Stage-4 order 19, B3a site file (as amended, A6); /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD is replaced by the cluster folder by cluster-run.sh -->
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/zk</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.replication.peer.storage.impl</name><value>filesystem</value></property>
+  <property><name>hbase.procedure.retry.max.sleep.time.ms</name><value>30000</value></property>
+</configuration>
+
+# ---- stage-4 order 19 (B3a as amended, A6); HBASE_LOG_DIR / HBASE_PID_DIR are exported by cluster-run.sh
+export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+export HBASE_HEAPSIZE=2g
+[02:21:38 MST] start-hbase.sh (start), log offset 0
+running master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[02:21:58 MST] initialized after 18s
+[02:21:58 MST] master pid 88826
+FLAGS	-Xmx2g -XX:+UseConcMarkSweepGC 
+MAXHEAP	-XX:MaxHeapSize=2147483648
+  listen [::ffff:127.0.0.1]:22181
+  listen *:26010
+  listen *:26030
+  listen [::ffff:198.22.255.86]:26020
+  listen [::ffff:198.22.255.86]:26000
+SNAP	base	02:21:58	peersNoCrc=absent	peersCrc=absent	maxRotate=none	duPeers=absent	MasterDataDu=96875	MasterDataFiles=31339	masterLog=83363	masterAlive=yes	files=absent
+[02:21:58 MST] PeerSizeProbe add 1 1048576 120
+  (client exit 0)
+CLIENT	add-1	PAD	id=1	target=1048576	v=1048518	L=1048576	predFile=1048596	clusterKey=localhost:22181:/hbase-dummy-peer
+CLIENT	add-1	RESULT	mode=add	id=1	target=1048576	ms=1443	OK
+SNAP	A-1-post	02:22:02	peersNoCrc=1048595	peersCrc=0	maxRotate=1048595	duPeers=1056787	MasterDataDu=8490668	MasterDataFiles=8425132	masterLog=93606	masterAlive=yes	files=1/disabled=0,1/peer_config-0=1048595,
+[02:22:02 MST] PeerSizeProbe add 2 16776192 120
+  (client exit 0)
+CLIENT	add-2	PAD	id=2	target=16776192	v=16776132	L=16776192	predFile=16776212	clusterKey=localhost:22181:/hbase-dummy-peer
+CLIENT	add-2	RESULT	mode=add	id=2	target=16776192	ms=3405	OK
+SNAP	A-2-post	02:22:08	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17837095	MasterDataDu=160569971	MasterDataFiles=160488051	masterLog=106709	masterAlive=yes	files=2/disabled=0,2/peer_config-0=16776212,1/disabled=0,1/peer_config-0=1048595,
+GREP	A	from=0	to=106709
+G	A	refresh	1	ADD_suceeded	1
+G	A	refresh	2	ADD_suceeded	1
+G	A	precheckfail	-	-	0
+G	A	listfail	-	-	0
+G	A	initialized	-	-	1
+G	A	becomeactivefail	-	-	0
+G	A	oom	-	-	0
+  (list exit 0)
+LIST	A	LISTPEER	id=1	enabled=false	padLen=1048518	L=1048576
+LIST	A	LISTPEER	id=2	enabled=false	padLen=16776132	L=16776192
+LIST	A	LISTPEER-COUNT	2
+[02:22:11 MST] PeerSizeProbe add 3 16778240 120
+  (client exit 0)
+CLIENT	add-3	PAD	id=3	target=16778240	v=16778180	L=16778240	predFile=16778260	clusterKey=localhost:22181:/hbase-dummy-peer
+CLIENT	add-3	RESULT	mode=add	id=3	target=16778240	ms=129227	TIMEOUT java.util.concurrent.TimeoutException: The procedure 13 is still running <- 
+SNAP	B-3-post	02:24:23	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17841191	MasterDataDu=210906809	MasterDataFiles=210824889	masterLog=131245	masterAlive=yes	files=2/disabled=0,2/peer_config-0=16776212,1/disabled=0,1/peer_config-0=1048595,3/disabled=0,
+GREP	B-3-post	from=0	to=131245
+G	B-3-post	datasize	16778240	16777216	9
+G	B-3-post	storagefail	AddPeerProcedure	3	9
+G	B-3-post	refresh	1	ADD_suceeded	1
+G	B-3-post	refresh	2	ADD_suceeded	1
+G	B-3-post	precheckfail	-	-	0
+G	B-3-post	listfail	-	-	0
+G	B-3-post	initialized	-	-	1
+G	B-3-post	becomeactivefail	-	-	0
+G	B-3-post	oom	-	-	0
+[02:24:23 MST] PeerSizeProbe add 4 33554432 120
+  (client exit 0)
+CLIENT	add-4	PAD	id=4	target=33554432	v=33554372	L=33554432	predFile=33554452	clusterKey=localhost:22181:/hbase-dummy-peer
+CLIENT	add-4	RESULT	mode=add	id=4	target=33554432	ms=129336	TIMEOUT java.util.concurrent.TimeoutException: The procedure 14 is still running <- 
+SNAP	B-4-post	02:26:35	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17845287	MasterDataDu=219283979	MasterDataFiles=219202059	masterLog=167482	masterAlive=yes	files=2/disabled=0,2/peer_config-0=16776212,1/disabled=0,1/peer_config-0=1048595,3/disabled=0,4/disabled=0,
+GREP	B-4-post	from=0	to=167482
+G	B-4-post	datasize	16778240	16777216	13
+G	B-4-post	datasize	33554432	16777216	9
+G	B-4-post	storagefail	AddPeerProcedure	3	13
+G	B-4-post	storagefail	AddPeerProcedure	4	9
+G	B-4-post	refresh	1	ADD_suceeded	1
+G	B-4-post	refresh	2	ADD_suceeded	1
+G	B-4-post	precheckfail	-	-	0
+G	B-4-post	listfail	-	-	0
+G	B-4-post	initialized	-	-	1
+G	B-4-post	becomeactivefail	-	-	0
+G	B-4-post	oom	-	-	0
+[02:26:35 MST] sleep 120 (B3d: second sample 2 minutes later)
+SNAP	B-post120	02:28:35	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17845287	MasterDataDu=219284305	MasterDataFiles=219202385	masterLog=189362	masterAlive=yes	files=2/disabled=0,2/peer_config-0=16776212,1/disabled=0,1/peer_config-0=1048595,3/disabled=0,4/disabled=0,
+GREP	B-post120	from=0	to=189362
+G	B-post120	datasize	16778240	16777216	17
+G	B-post120	datasize	33554432	16777216	13
+G	B-post120	storagefail	AddPeerProcedure	3	17
+G	B-post120	storagefail	AddPeerProcedure	4	13
+G	B-post120	refresh	1	ADD_suceeded	1
+G	B-post120	refresh	2	ADD_suceeded	1
+G	B-post120	precheckfail	-	-	0
+G	B-post120	listfail	-	-	0
+G	B-post120	initialized	-	-	1
+G	B-post120	becomeactivefail	-	-	0
+G	B-post120	oom	-	-	0
+  (procs exit 0)
+PROCS	B	PROCS-JSON-CHARS	50333679
+PROCS	B	PROC	pid=13	parent=-	class=AddPeerProcedure	state=WAITING_TIMEOUT
+PROCS	B	PROC	pid=14	parent=-	class=AddPeerProcedure	state=WAITING_TIMEOUT
+PROCS	B	PROC-COUNT	3
+  (list exit 0)
+LIST	B	LISTPEER	id=1	enabled=false	padLen=1048518	L=1048576
+LIST	B	LISTPEER	id=2	enabled=false	padLen=16776132	L=16776192
+LIST	B	LISTPEER-COUNT	2
+[02:28:44 MST] PeerSizeProbe update 1 16778240 120
+  (client exit 0)
+CLIENT	update-1	PAD	id=1	target=16778240	v=16778180	L=16778240	predFile=16778260	clusterKey=localhost:22181:/hbase-dummy-peer
+CLIENT	update-1	RESULT	mode=update	id=1	target=16778240	ms=129238	TIMEOUT java.util.concurrent.TimeoutException: The procedure 15 is still running <- 
+SNAP	C-post	02:30:56	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17845287	MasterDataDu=270668738	MasterDataFiles=270586818	masterLog=235092	masterAlive=yes	files=2/disabled=0,2/peer_config-0=16776212,1/disabled=0,1/peer_config-0=1048595,3/disabled=0,4/disabled=0,
+GREP	C-post	from=0	to=235092
+G	C-post	datasize	16778240	16777216	31
+G	C-post	datasize	33554432	16777216	17
+G	C-post	storagefail	AddPeerProcedure	3	22
+G	C-post	storagefail	AddPeerProcedure	4	17
+G	C-post	storagefail	UpdatePeerConfigProcedure	1	9
+G	C-post	refresh	1	ADD_suceeded	1
+G	C-post	refresh	2	ADD_suceeded	1
+G	C-post	precheckfail	-	-	0
+G	C-post	listfail	-	-	0
+G	C-post	initialized	-	-	1
+G	C-post	becomeactivefail	-	-	0
+G	C-post	oom	-	-	0
+  (procs exit 0)
+PROCS	C	PROCS-JSON-CHARS	68160996
+PROCS	C	PROC	pid=13	parent=-	class=AddPeerProcedure	state=WAITING_TIMEOUT
+PROCS	C	PROC	pid=14	parent=-	class=AddPeerProcedure	state=WAITING_TIMEOUT
+PROCS	C	PROC	pid=15	parent=-	class=UpdatePeerConfigProcedure	state=WAITING_TIMEOUT
+PROCS	C	PROC-COUNT	4
+  (list exit 0)
+LIST	C	LISTPEER	id=1	enabled=false	padLen=1048518	L=1048576
+LIST	C	LISTPEER	id=2	enabled=false	padLen=16776132	L=16776192
+LIST	C	LISTPEER-COUNT	2
+SNAP	D-pre	02:31:05	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17845287	MasterDataDu=270668738	MasterDataFiles=270586818	masterLog=237482	masterAlive=yes	files=2/disabled=0,2/peer_config-0=16776212,1/disabled=0,1/peer_config-0=1048595,3/disabled=0,4/disabled=0,
+[02:31:05 MST] stopping, master pid 88826 
+stopping hbase
+[02:31:07 MST] stop-hbase.sh exit 0
+[02:31:20 MST] JVM 88826 gone after 14s
+SNAP	D-stopped	02:31:20	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17845287	MasterDataDu=288505974	MasterDataFiles=288424054	masterLog=255822	masterAlive=yes	files=2/disabled=0,2/peer_config-0=16776212,1/disabled=0,1/peer_config-0=1048595,3/disabled=0,4/disabled=0,
+[02:31:20 MST] start-hbase.sh (D-restart), log offset 255822
+running master, logging to /mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[02:31:36 MST] initialized after 15s
+[02:31:36 MST] sleep 60 (resumed procedures retry)
+SNAP	D-post	02:32:36	peersNoCrc=17824807	peersCrc=0	maxRotate=16776212	duPeers=17845287	MasterDataDu=86131071	MasterDataFiles=86061439	masterLog=398273	masterAlive=yes	files=2/disabled=0,2/peer_config-1=16776212,1/disabled=0,1/peer_config-1=1048595,3/disabled=0,4/disabled=0,
+GREP	D-post	from=255822	to=398273
+G	D-post	datasize	16778240	16777216	12
+G	D-post	datasize	33554432	16777216	6
+G	D-post	storagefail	AddPeerProcedure	3	6
+G	D-post	storagefail	AddPeerProcedure	4	6
+G	D-post	storagefail	UpdatePeerConfigProcedure	1	6
+G	D-post	precheckfail	-	-	0
+G	D-post	listfail	-	-	0
+G	D-post	initialized	-	-	1
+G	D-post	becomeactivefail	-	-	0
+G	D-post	oom	-	-	0
+  (procs exit 0)
+PROCS	D	PROCS-JSON-CHARS	68165112
+PROCS	D	PROC	pid=21	parent=16	class=ClaimReplicationQueuesProcedure	state=WAITING
+PROCS	D	PROC	pid=22	parent=21	class=ClaimReplicationQueueRemoteProcedure	state=SUCCESS
+PROCS	D	PROC	pid=23	parent=21	class=ClaimReplicationQueueRemoteProcedure	state=RUNNABLE
+PROCS	D	PROC	pid=13	parent=-	class=AddPeerProcedure	state=WAITING_TIMEOUT
+PROCS	D	PROC	pid=14	parent=-	class=AddPeerProcedure	state=WAITING_TIMEOUT
+PROCS	D	PROC	pid=15	parent=-	class=UpdatePeerConfigProcedure	state=WAITING_TIMEOUT
+PROCS	D	PROC-COUNT	12
+  (list exit 0)
+LIST	D	LISTPEER	id=1	enabled=false	padLen=1048518	L=1048576
+LIST	D	LISTPEER	id=2	enabled=false	padLen=16776132	L=16776192
+LIST	D	LISTPEER-COUNT	2
+[02:32:45 MST] stopping, master pid 93678 
+stopping hbase
+[02:32:47 MST] stop-hbase.sh exit 0
+[02:32:58 MST] JVM 93678 gone after 12s
+[02:32:58 MST] == java left:
+[02:32:58 MST] no HBase port listening
+246793455	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/hbase
+221516	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/zk
+4096	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/tmp
+449661	/mydata/jingsong-s4-hbase/FSReplicationPeerStorage_MAX_FILE_SIZE-write-maxFileSize-2-run1/cAD/logs
+[02:32:58 MST] == cluster-run AD end 2026-12-08 02:32:58 MST

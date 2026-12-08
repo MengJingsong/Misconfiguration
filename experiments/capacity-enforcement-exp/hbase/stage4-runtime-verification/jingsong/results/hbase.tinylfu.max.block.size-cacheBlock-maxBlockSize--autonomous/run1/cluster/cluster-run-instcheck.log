@@ -1,0 +1,121 @@
+=== cluster-run.sh instcheck  start 2026-12-08 07:44:26 MST epoch 1796741066 (14:44:26 UTC) host node4
+lock: jingsong-hbase-s4 o33 hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize Tue Dec  8 09:36:17 AM EST 2026
+--- hbase-site.xml:
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/tmp</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.zookeeper.quorum</name><value>localhost</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/zk</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hfile.block.cache.policy</name><value>TinyLFU</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.4</value></property>
+  <property><name>hbase.rs.prefetchblocksonopen</name><value>false</value></property>
+  <property><name>hbase.rs.cacheblocksonwrite</name><value>false</value></property>
+  <property><name>hbase.tinylfu.max.block.size</name><value>2097152</value></property>
+</configuration>
++ /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/out/instcheck/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/out/instcheck/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/out/instcheck/logs/hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
+master initialised after 12 s
+rs jmx up after 13 s; pids: zk 3472766 master 3473005 rs 3473228
+--- policy check (RS pid 3473228) 2026-12-08 07:45:03 MST epoch 1796741103 (14:45:03 UTC)
+TinyLfuBlockCacheStatsExecutor threads: 1
+LruBlockCache.EvictionThread threads: 0
+LruAdaptiveBlockCache.EvictionThread threads: 0
+BucketCache writer threads: 0
+InitialHeapSize=2147483648 MaxHeapSize=2147483648 UseConcMarkSweepGC 
+CONF hfile.block.cache.policy = TinyLFU | source hbase-site.xml
+CONF hfile.block.cache.size = 0.4 | source hbase-site.xml
+CONF hbase.tinylfu.max.block.size = 2097152 | source hbase-site.xml
+CONF hbase.bucketcache.ioengine = (absent) | source -
+2026-12-08T14:44:35,366 INFO  [main] hfile.BlockCacheFactory: Allocating BlockCache size=791.90 MB, blockSize=64 KB
+JMX M0.json: {"regionCount": 2, "blockCacheSize": 0, "blockCacheCount": 0, "blockCacheDataBlockCount": 0, "blockCacheFailedInsertionCount": 0, "blockCacheFreeSize": 830367360, "blockCacheMissCount": 0, "blockCacheDataMissCount": 0, "blockCacheBloomChunkMissCount": 0, "blockCacheHitCount": 0, "blockCacheEvictionCount": 0, "memStoreSize": 1364, "storeFileCount": 0}
+HIST M0: Total        385384       32610208 |    1:          5064       10992568  [B
+JSTAT M0: 69888.0 69888.0  0.0    0.0   559232.0 16355.1  1398144.0   32138.9   59032.0 57291.5 7088.0 6655.0      2    0.073   3      0.174    0.247
+--- wl MODE=write T=ic N=3 VS=1000 start 2026-12-08 07:45:16 MST epoch 1796741116 (14:45:16 UTC)
+rc=0 wl write ic end 2026-12-08 07:45:28 MST epoch 1796741128 (14:45:28 UTC): wrote_rows=3
+--- wl MODE=read T=ic N=3 VS=0 start 2026-12-08 07:45:40 MST epoch 1796741140 (14:45:40 UTC)
+rc=0 wl read ic end 2026-12-08 07:45:52 MST epoch 1796741152 (14:45:52 UTC): read_bytes=3000
+JMX M1.json: {"regionCount": 3, "blockCacheSize": 3880, "blockCacheCount": 2, "blockCacheDataBlockCount": 2, "blockCacheFailedInsertionCount": 0, "blockCacheFreeSize": 830363480, "blockCacheMissCount": 2, "blockCacheDataMissCount": 1, "blockCacheBloomChunkMissCount": 1, "blockCacheHitCount": 4, "blockCacheEvictionCount": 0, "memStoreSize": 2479, "storeFileCount": 1}
+HIST M1: Total        406760       33988928 |    1:          3912       10846800  [B
+JSTAT M1: 69888.0 69888.0  0.0    0.0   559232.0 12303.2  1398144.0   33495.2   61080.0 59356.6 7344.0 6893.2      2    0.073   4      0.256    0.329
+--- hbase-site.xml:
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/tmp</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/data/wal</value></property>
+  <property><name>hbase.zookeeper.quorum</name><value>localhost</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/zk</value></property>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hfile.block.cache.policy</name><value>TinyLFU</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.4</value></property>
+  <property><name>hbase.rs.prefetchblocksonopen</name><value>false</value></property>
+  <property><name>hbase.rs.cacheblocksonwrite</name><value>false</value></property>
+</configuration>
+--- stop: zk=3472766 master=3473005 rs=3473228 2026-12-08 07:46:40 MST epoch 1796741200 (14:46:40 UTC)
++ timeout 180 /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/hbase master stop --shutDownCluster
+2026-12-08T14:46:41,955 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-08T14:46:41,959 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-08T14:46:41,959 INFO  [main] util.VersionInfo: Source code repository git://node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=555b2ddae75398fe32408a8a56489dec84f7e60e
+2026-12-08T14:46:41,959 INFO  [main] util.VersionInfo: Compiled by jason92 on Mon Dec  7 13:24:20 MST 2026
+2026-12-08T14:46:41,959 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-08T14:46:42,138 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-08T14:46:42,363 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-08T14:46:42,554 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-08T14:46:42,556 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-08T14:46:42,574 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-08T14:46:42,574 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:host.name=pc99.cloudlab.umass.edu
+2026-12-08T14:46:42,574 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-08T14:46:42,574 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-08T14:46:42,574 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-08T14:46:42,574 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: -annotations-1.3.9-1.jar:/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.dir=/users/jason92
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.free=928MB
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.max=989MB
+2026-12-08T14:46:42,575 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.total=989MB
+2026-12-08T14:46:42,582 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:22181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/1931816124@5530e818
+2026-12-08T14:46:42,590 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-08T14:46:42,603 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-08T14:46:42,613 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218-SendThread(localhost:22181) {myid=localhost:22181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:22181.
+2026-12-08T14:46:42,614 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218-SendThread(localhost:22181) {myid=localhost:22181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-08T14:46:42,619 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218-SendThread(localhost:22181) {myid=localhost:22181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:37924, server: localhost/127.0.0.1:22181
+2026-12-08T14:46:42,626 INFO  [ReadOnlyZKClient-localhost:22181@0x2e61d218-SendThread(localhost:22181) {myid=localhost:22181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:22181, session id = 0x10066babeda0009, negotiated timeout = 90000
+2026-12-08T14:46:43,387 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/hbase/bin/hbase-daemon.sh stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.tinylfu.max.block.size-cacheBlock-maxBlockSize-run1/cluster/out/instcheck/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+rc=0
+--- after stop: java procs: 0; ports: 0 2026-12-08 07:46:52 MST epoch 1796741212 (14:46:52 UTC)
+=== cluster-run.sh instcheck  end 2026-12-08 07:46:52 MST epoch 1796741212 (14:46:52 UTC)

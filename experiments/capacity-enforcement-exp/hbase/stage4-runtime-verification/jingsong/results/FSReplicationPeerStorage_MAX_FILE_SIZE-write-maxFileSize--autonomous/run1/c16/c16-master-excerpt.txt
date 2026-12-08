@@ -1,0 +1,50 @@
+== first p4 retry (with stack)
+566:2026-12-08T08:47:33,414 WARN  [PEWorker-9] replication.ModifyPeerProcedure: org.apache.hadoop.hbase.master.replication.AddPeerProcedure update peer storage for peer p4 failed, sleep 1 secs
+org.apache.hadoop.hbase.replication.ReplicationException: Could not add peer with id=p4, peerConfig=>clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false, state=DISABLED
+	at org.apache.hadoop.hbase.replication.FSReplicationPeerStorage.addPeer(FSReplicationPeerStorage.java:112)
+	at org.apache.hadoop.hbase.master.replication.ReplicationPeerManager.addPeer(ReplicationPeerManager.java:191)
+	at org.apache.hadoop.hbase.master.replication.AddPeerProcedure.updatePeerStorage(AddPeerProcedure.java:95)
+	at org.apache.hadoop.hbase.master.replication.ModifyPeerProcedure.executeFromState(ModifyPeerProcedure.java:297)
+	at org.apache.hadoop.hbase.master.replication.ModifyPeerProcedure.executeFromState(ModifyPeerProcedure.java:54)
+	at org.apache.hadoop.hbase.procedure2.StateMachineProcedure.execute(StateMachineProcedure.java:188)
+	at org.apache.hadoop.hbase.procedure2.Procedure.doExecute(Procedure.java:963)
+	at org.apache.hadoop.hbase.procedure2.ProcedureExecutor.execProcedure(ProcedureExecutor.java:1785)
+	at org.apache.hadoop.hbase.procedure2.ProcedureExecutor.executeProcedure(ProcedureExecutor.java:1462)
+	at org.apache.hadoop.hbase.procedure2.ProcedureExecutor.access$1000(ProcedureExecutor.java:77)
+	at org.apache.hadoop.hbase.procedure2.ProcedureExecutor$WorkerThread.runProcedure(ProcedureExecutor.java:2110)
+	at org.apache.hadoop.hbase.trace.TraceUtil.trace(TraceUtil.java:216)
+	at org.apache.hadoop.hbase.procedure2.ProcedureExecutor$WorkerThread.run(ProcedureExecutor.java:2137)
+== first p5 retry
+929:2026-12-08T08:49:49,692 WARN  [PEWorker-14] replication.ModifyPeerProcedure: org.apache.hadoop.hbase.master.replication.AddPeerProcedure update peer storage for peer p5 failed, sleep 1 secs
+== first p3 refresh failure (with stack)
+2026-12-08T08:52:05,272 WARN  [PEWorker-3] replication.RefreshPeerProcedure: Refresh peer p3 for ADD on pc75.cloudlab.umass.edu,16020,1796719617175 failed
+java.io.IOException via pc75.cloudlab.umass.edu,16020,1796719617175:java.io.IOException: org.apache.hadoop.hbase.replication.ReplicationException: Error getting configuration for peer with id=p3
+	at org.apache.hadoop.hbase.procedure2.RemoteProcedureException.fromProto(RemoteProcedureException.java:123)
+	at org.apache.hadoop.hbase.master.MasterRpcServices.lambda$reportProcedureDone$5(MasterRpcServices.java:2578)
+	at java.util.ArrayList.forEach(ArrayList.java:1259)
+	at java.util.Collections$UnmodifiableCollection.forEach(Collections.java:1082)
+	at org.apache.hadoop.hbase.master.MasterRpcServices.reportProcedureDone(MasterRpcServices.java:2573)
+	at org.apache.hadoop.hbase.shaded.protobuf.generated.RegionServerStatusProtos$RegionServerStatusService$2.callBlockingMethod(RegionServerStatusProtos.java:16873)
+	at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)
+	at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+Caused by: java.io.IOException: org.apache.hadoop.hbase.replication.ReplicationException: Error getting configuration for peer with id=p3
+== creating replication peer lines
+2026-12-08T08:47:15,195 INFO  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16000] master.HMaster: Client=jason92//198.22.255.86 creating replication peer, id=p1, config=clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false, 
+2026-12-08T08:47:23,271 INFO  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16000] master.HMaster: Client=jason92//198.22.255.86 creating replication peer, id=p2, config=clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false, 
+2026-12-08T08:47:32,546 INFO  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16000] master.HMaster: Client=jason92//198.22.255.86 creating replication peer, id=p4, config=clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false, 
+2026-12-08T08:49:48,525 INFO  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16000] master.HMaster: Client=jason92//198.22.255.86 creating replication peer, id=p5, config=clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false, 
+2026-12-08T08:52:04,146 INFO  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16000] master.HMaster: Client=jason92//198.22.255.86 creating replication peer, id=p3, config=clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false, 
+== Successfully added
+2026-12-08T08:47:16,286 INFO  [PEWorker-2] replication.AddPeerProcedure: Successfully added DISABLED peer p1, config clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false
+2026-12-08T08:47:24,537 INFO  [PEWorker-3] replication.AddPeerProcedure: Successfully added DISABLED peer p2, config clusterKey=127.0.0.1:2181:/hbase-nopeer,replicationEndpointImpl=null,replicateAllUserTables=true,bandwidth=0,serial=false
+581:Caused by: java.io.IOException: Data size 16777217 is greater than max allowed size 16777216
+602:Caused by: java.io.IOException: Data size 16777217 is greater than max allowed size 16777216
+623:Caused by: java.io.IOException: Data size 16777217 is greater than max allowed size 16777216
+1605:Caused by: java.io.IOException: Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+1653:Caused by: java.io.IOException: Invalid file length 16777228, either less than 0 or greater then max allowed size 16777216
+2416
+java.io.IOException: org.apache.hadoop.hbase.replication.ReplicationException: Error getting configuration for peer with id=p3
+Caused by: org.apache.hadoop.hbase.replication.ReplicationException: Error getting configuration for peer with id=p3
+java.io.IOException via pc75.cloudlab.umass.edu,16020,1796719617175:java.io.IOException: org.apache.hadoop.hbase.replication.ReplicationException: Error getting configuration for peer with id=p3

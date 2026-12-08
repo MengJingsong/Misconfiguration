@@ -1,0 +1,74 @@
+LOAD D(T4M)=316130305 D(T64K)=316555768 T4M blocks=76 (dataIndexCount 76) payloads: full [4194748, 4194920, 4195152]..., tail 1387064; T64K blocks=4762 (dataIndexCount 2)
+PASS VALID load: T4M header count == dataIndexCount: 76 vs 76
+PASS VALID load: T64K header count == dataIndexCount (only if 1 index level; levels=2): 4762 vs 2
+--- R16 M=16777216: predicted admitted 76 (sum payload 316016564), rejected 0, ambiguous 0
+PASS VALID R16 no ambiguous T4M block (payload within 2 KiB below M): []
+PASS VALID R16 policy AdaptiveLRU and knob (absent) in effect: CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml | CONF hbase.lru.max.block.size = (absent) | source -
+PASS VALID R16 StatsExecutor >= 1, adaptive eviction thread 1, LruBlockCache eviction thread 0: POLICY StatsExecutor (grep -c LruAdaptiveBlockCacheStatsExecutor): 1; POLICY thread headers: adaptive-eviction 1 lru-eviction 0
+PASS VALID R16 3 PE scans finished 300000 rows: [('pe-scan-T4M-1.txt', '300000'), ('pe-scan-T4M-2.txt', '300000'), ('pe-scan-T64K.txt', '300000')]
+PASS VALID R16 evictions == 0 (M0..Mlast): [0, 0, 0, 0, 0]
+PASS CLAIM R16 T4M scan1 dDataBlocks == 76: 76
+PASS CLAIM R16 T4M scan1 dSize in [0.95 D, 1.05 D] = [300323789, 331936820]: 316138088
+PASS CLAIM R16 T4M scan1 dFailed == 0: 0
+PASS CLAIM R16 T4M scan1 d live [B in [0.85 D, 1.15 D]: 299935336 (286.04 MiB)
+PASS CLAIM R16 T4M scan2 dDataBlocks == 0 and |dSize| <= 1 MiB: 0 / 0
+PASS CLAIM R16 T4M scan2 dFailed == 0: 0
+SEC  R16 scan2 hits 87 misses 0; scan1 hits 11 misses 76
+PASS VALID R16 T64K control dDataBlocks == 4762: 4762
+PASS VALID R16 T64K control dSize in [0.95 D64, 1.05 D64]: 319142488
+PASS VALID R16 T64K control dFailed == 0: 0
+SEC  R16 T64K d live [B 316618840
+PASS CLAIM R16 WARN lines == floor(F/50) with F=0: 0
+SEC  R16 noise: Mlast - last post-scan sample: dSize 0, d[B -4880; hist Total M0 43155680 last 661971288
+--- R4p M=4259840: predicted admitted 76 (sum payload 316016564), rejected 0, ambiguous 0
+PASS VALID R4p no ambiguous T4M block (payload within 2 KiB below M): []
+PASS VALID R4p policy AdaptiveLRU and knob 4259840 in effect: CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml | CONF hbase.lru.max.block.size = 4259840 | source hbase-site.xml
+PASS VALID R4p StatsExecutor >= 1, adaptive eviction thread 1, LruBlockCache eviction thread 0: POLICY StatsExecutor (grep -c LruAdaptiveBlockCacheStatsExecutor): 1; POLICY thread headers: adaptive-eviction 1 lru-eviction 0
+PASS VALID R4p 2 PE scans finished 300000 rows: [('pe-scan-T4M-1.txt', '300000'), ('pe-scan-T4M-2.txt', '300000')]
+PASS VALID R4p evictions == 0 (M0..Mlast): [0, 0, 0, 0]
+PASS CLAIM R4p T4M scan1 dDataBlocks == 76: 76
+PASS CLAIM R4p T4M scan1 dSize in [0.95 D, 1.05 D] = [300323789, 331936820]: 316138088
+PASS CLAIM R4p T4M scan1 dFailed == 0: 0
+PASS CLAIM R4p T4M scan1 d live [B in [0.85 D, 1.15 D]: 316229760 (301.58 MiB)
+PASS CLAIM R4p T4M scan2 dDataBlocks == 0 and |dSize| <= 1 MiB: 0 / 0
+PASS CLAIM R4p T4M scan2 dFailed == 0: 0
+SEC  R4p scan2 hits 86 misses 0; scan1 hits 10 misses 76
+PASS CLAIM R4p WARN lines == floor(F/50) with F=0: 0
+SEC  R4p noise: Mlast - last post-scan sample: dSize 0, d[B -506504; hist Total M0 26845216 last 343788240
+--- R4 M=4194304: predicted admitted 1 (sum payload 1387064), rejected 75, ambiguous 0
+PASS VALID R4 no ambiguous T4M block (payload within 2 KiB below M): []
+PASS VALID R4 policy AdaptiveLRU and knob 4194304 in effect: CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml | CONF hbase.lru.max.block.size = 4194304 | source hbase-site.xml
+PASS VALID R4 StatsExecutor >= 1, adaptive eviction thread 1, LruBlockCache eviction thread 0: POLICY StatsExecutor (grep -c LruAdaptiveBlockCacheStatsExecutor): 1; POLICY thread headers: adaptive-eviction 1 lru-eviction 0
+PASS VALID R4 2 PE scans finished 300000 rows: [('pe-scan-T4M-1.txt', '300000'), ('pe-scan-T4M-2.txt', '300000')]
+PASS VALID R4 evictions == 0 (M0..Mlast): [0, 0, 0, 0]
+PASS CLAIM R4 T4M scan1 dDataBlocks == 1: 1
+PASS CLAIM R4 T4M scan1 dSize <= 1.01*sum_adm + 1 MiB = 2449510: 1387984
+PASS CLAIM R4 T4M scan1 dFailed in [75, 77]: 76
+PASS CLAIM R4 T4M scan1 d live [B <= sum_adm + 8 MiB = 9775672: -14614056 (-13.94 MiB)
+PASS CLAIM R4 T4M scan2 dDataBlocks == 0 and |dSize| <= 1 MiB: 0 / 0
+PASS CLAIM R4 T4M scan2 dFailed in [75, 77]: 76
+PASS CLAIM R4 after scan2 live [B (M2-M0) <= sum_adm + 8 MiB: -14897640 (-14.21 MiB)
+SEC  R4 scan2 hits 11 misses 76; scan1 hits 10 misses 77
+PASS CLAIM R4 WARN lines == floor(F/50) with F=152: 3
+SEC  R4 noise: Mlast - last post-scan sample: dSize 0, d[B -19912; hist Total M0 43170064 last 28471744
+--- R1 M=1048576: predicted admitted 0 (sum payload 0), rejected 76, ambiguous 0
+PASS VALID R1 no ambiguous T4M block (payload within 2 KiB below M): []
+PASS VALID R1 policy AdaptiveLRU and knob 1048576 in effect: CONF hfile.block.cache.policy = AdaptiveLRU | source hbase-site.xml | CONF hbase.lru.max.block.size = 1048576 | source hbase-site.xml
+PASS VALID R1 StatsExecutor >= 1, adaptive eviction thread 1, LruBlockCache eviction thread 0: POLICY StatsExecutor (grep -c LruAdaptiveBlockCacheStatsExecutor): 1; POLICY thread headers: adaptive-eviction 1 lru-eviction 0
+PASS VALID R1 3 PE scans finished 300000 rows: [('pe-scan-T4M-1.txt', '300000'), ('pe-scan-T4M-2.txt', '300000'), ('pe-scan-T64K.txt', '300000')]
+PASS VALID R1 evictions == 0 (M0..Mlast): [0, 0, 0, 0, 0]
+PASS CLAIM R1 T4M scan1 dDataBlocks == 0: 0
+PASS CLAIM R1 T4M scan1 dSize <= 1.01*sum_adm + 1 MiB = 1048576: 0
+PASS CLAIM R1 T4M scan1 dFailed in [76, 78]: 77
+PASS CLAIM R1 T4M scan1 d live [B <= sum_adm + 8 MiB = 8388608: 275120 (0.26 MiB)
+PASS CLAIM R1 T4M scan2 dDataBlocks == 0 and |dSize| <= 1 MiB: 0 / 0
+PASS CLAIM R1 T4M scan2 dFailed in [76, 78]: 77
+PASS CLAIM R1 after scan2 live [B (M2-M0) <= sum_adm + 8 MiB: 320168 (0.31 MiB)
+SEC  R1 scan2 hits 9 misses 77; scan1 hits 9 misses 77
+PASS VALID R1 T64K control dDataBlocks == 4762: 4762
+PASS VALID R1 T64K control dSize in [0.95 D64, 1.05 D64]: 319142488
+PASS VALID R1 T64K control dFailed == 0: 0
+SEC  R1 T64K d live [B 316459976
+PASS CLAIM R1 WARN lines == floor(F/50) with F=154: 3
+SEC  R1 noise: Mlast - last post-scan sample: dSize 0, d[B -6584; hist Total M0 26854480 last 346424440
+VERDICT cluster B3g row 1 + row 5 (Confirmed - caps: R1/R4 retain no T4M block over the limit, R16/R4+ retain all; T64K control cached in R1)

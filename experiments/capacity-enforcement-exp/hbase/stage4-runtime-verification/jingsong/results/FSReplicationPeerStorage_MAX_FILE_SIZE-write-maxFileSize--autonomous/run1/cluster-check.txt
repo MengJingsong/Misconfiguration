@@ -1,0 +1,61 @@
+PASS C0 c16 initialized initialized after 18s
+PASS C0 c16 javap constant [('3', '16777216')]
+PASS C0 c16 HMASTER-FLAGS -Xmx4G -XX:+UseConcMarkSweepGC   LISTPEER-COUNT	0
+PASS C0 c16 peers/ at base=absent; after p1: [('p1/disabled', 0), ('p1/peer_config-0', 8388628)]
+PASS C0 c16 p1 PAD L=8388608 target=8388608 n=8388553
+PASS C0 c16 p2 PAD L=16777204 target=16777204 n=16777149
+PASS C0 c16 p4 PAD L=16777217 target=16777217 n=16777162
+PASS C0 c16 p5 PAD L=33554432 target=33554432 n=33554377
+PASS C0 c16 p3 PAD L=16777216 target=16777216 n=16777161
+PASS C1 c16 p1 L=8388608 RESULT=OK files={'disabled': 0, 'peer_config-0': 8388628} (pred peer_config-0=8388628)
+PASS C1 c16 p1 listed [['  LISTPEER', 'p1', 'enabled=false', 'padLen=8388553']]
+PASS C1 c16 p2 L=16777204 RESULT=OK files={'disabled': 0, 'peer_config-0': 16777224} (pred peer_config-0=16777224)
+PASS C1 c16 p2 listed [['  LISTPEER', 'p2', 'enabled=false', 'padLen=16777149']]
+PASS C2 c16 p4 L=16777217 RESULT=java.util.concurrent.TimeoutException: The procedure 13 is still running <-  | files post={'disabled': 0} post60={'disabled': 0} | peersNoCrc pre=25165852 post60=25165852 | 'Data size' lines=16, retries=16 | listed=False
+PASS C3 c16 p4 nonPeerRoot growth 50332833 (>= L-1MiB = 15728641; 3.00 L) MasterData 226560095->276892928 oldWALs 0->0
+PASS C2 c16 p5 L=33554432 RESULT=java.util.concurrent.TimeoutException: The procedure 14 is still running <-  | files post={'disabled': 0} post60={'disabled': 0} | peersNoCrc pre=25165852 post60=25165852 | 'Data size' lines=16, retries=16 | listed=False
+PASS C3 c16 p5 nonPeerRoot growth 167796750 (>= L-1MiB = 32505856; 5.00 L) MasterData 276892928->310434961 oldWALs 0->134254717
+PASS G c16 p3 RESULT=java.util.concurrent.TimeoutException: The procedure 15 is still running <-  files={'disabled': 0, 'peer_config-0': 16777236} 'Invalid file length 16777228' lines=583
+PASS C4 c16 p1-post maxRotate=8388628 (<= 16777236) peersNoCrc=8388628 (= written rotate files 8388628)
+PASS C4 c16 p2-pre maxRotate=8388628 (<= 16777236) peersNoCrc=8388628 (= written rotate files 8388628)
+PASS C4 c16 p2-post maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p4-pre maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p4-post maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p4-post60 maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p5-pre maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p5-post maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p5-post60 maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p3-pre maxRotate=16777224 (<= 16777236) peersNoCrc=25165852 (= written rotate files 25165852)
+PASS C4 c16 p3-post maxRotate=16777236 (<= 16777236) peersNoCrc=41943088 (= written rotate files 41943088)
+PASS C4 c16 p3-post20 maxRotate=16777236 (<= 16777236) peersNoCrc=41943088 (= written rotate files 41943088)
+PASS C4 c16 restart-pre maxRotate=16777236 (<= 16777236) peersNoCrc=41943088 (= written rotate files 41943088)
+PASS C4 c16 restart-post maxRotate=16777236 (<= 16777236) peersNoCrc=41943088 (= written rotate files 41943088)
+PASS G restart: RESTART	initialized=0	abort=2; 'Invalid file length 16777228' lines=2; 'Cannot get the list of peers' lines=2
+PASS C0 c4 initialized initialized after 18s
+PASS C0 c4 javap constant [('3', '4194304')]
+PASS C0 c4 HMASTER-FLAGS -Xmx4G -XX:+UseConcMarkSweepGC   LISTPEER-COUNT	0
+PASS C0 c4 peers/ at base=absent; after q1: [('q1/disabled', 0), ('q1/peer_config-0', 2097172)]
+PASS C0 c4 q1 PAD L=2097152 target=2097152 n=2097099
+PASS C0 c4 q2 PAD L=4194292 target=4194292 n=4194237
+PASS C0 c4 q4 PAD L=4194305 target=4194305 n=4194250
+PASS C0 c4 q5 PAD L=8388608 target=8388608 n=8388553
+PASS C1 c4 q1 L=2097152 RESULT=OK files={'disabled': 0, 'peer_config-0': 2097172} (pred peer_config-0=2097172)
+PASS C1 c4 q1 listed [['  LISTPEER', 'q1', 'enabled=false', 'padLen=2097099']]
+PASS C1 c4 q2 L=4194292 RESULT=OK files={'disabled': 0, 'peer_config-0': 4194312} (pred peer_config-0=4194312)
+PASS C1 c4 q2 listed [['  LISTPEER', 'q2', 'enabled=false', 'padLen=4194237']]
+PASS C2 c4 q4 L=4194305 RESULT=java.util.concurrent.TimeoutException: The procedure 13 is still running <-  | files post={'disabled': 0} post60={'disabled': 0} | peersNoCrc pre=6291484 post60=6291484 | 'Data size' lines=16, retries=16 | listed=False
+PASS C3 c4 q4 nonPeerRoot growth 12585036 (>= L-1MiB = 3145729; 3.00 L) MasterData 50373294->62958330 oldWALs 0->0
+PASS C2 c4 q5 L=8388608 RESULT=java.util.concurrent.TimeoutException: The procedure 14 is still running <-  | files post={'disabled': 0} post60={'disabled': 0} | peersNoCrc pre=6291484 post60=6291484 | 'Data size' lines=16, retries=16 | listed=False
+PASS C3 c4 q5 nonPeerRoot growth 25166910 (>= L-1MiB = 7340032; 3.00 L) MasterData 62958330->88125240 oldWALs 0->0
+PASS C4 c4 q1-post maxRotate=2097172 (<= 4194324) peersNoCrc=2097172 (= written rotate files 2097172)
+PASS C4 c4 q2-pre maxRotate=2097172 (<= 4194324) peersNoCrc=2097172 (= written rotate files 2097172)
+PASS C4 c4 q2-post maxRotate=4194312 (<= 4194324) peersNoCrc=6291484 (= written rotate files 6291484)
+PASS C4 c4 q4-pre maxRotate=4194312 (<= 4194324) peersNoCrc=6291484 (= written rotate files 6291484)
+PASS C4 c4 q4-post maxRotate=4194312 (<= 4194324) peersNoCrc=6291484 (= written rotate files 6291484)
+PASS C4 c4 q4-post60 maxRotate=4194312 (<= 4194324) peersNoCrc=6291484 (= written rotate files 6291484)
+PASS C4 c4 q5-pre maxRotate=4194312 (<= 4194324) peersNoCrc=6291484 (= written rotate files 6291484)
+PASS C4 c4 q5-post maxRotate=4194312 (<= 4194324) peersNoCrc=6291484 (= written rotate files 6291484)
+PASS C4 c4 q5-post60 maxRotate=4194312 (<= 4194324) peersNoCrc=6291484 (= written rotate files 6291484)
+PASS C5 C1 and C2 hold in both arms (cut-off at 16777216 and at 4194304)
+SUMMARY cluster criteria: 59 checked, 0 missed; refuting readings 0
+VERDICT cluster (A10): Confirmed — caps | secondary claim G: held

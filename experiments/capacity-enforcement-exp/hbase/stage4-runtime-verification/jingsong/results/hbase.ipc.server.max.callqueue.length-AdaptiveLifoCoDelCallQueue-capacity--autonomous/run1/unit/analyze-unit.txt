@@ -1,0 +1,33 @@
+PASS held handler entered (all arms)    kind=validity  16 held arms
+PASS U1 C=1                             kind=count     {'cap': '1', 'softLimit': '5', 'offered': '51', 'accepted': '1', 'rejected': '50', 'firstFalseAt': '2', 'size': '1'}
+PASS U1 C=10                            kind=count     {'cap': '10', 'softLimit': '5', 'offered': '60', 'accepted': '10', 'rejected': '50', 'firstFalseAt': '11', 'size': '10'}
+PASS U1 C=250                           kind=count     {'cap': '250', 'softLimit': '5', 'offered': '300', 'accepted': '250', 'rejected': '50', 'firstFalseAt': '251', 'size': '250'}
+PASS U1 C=1000                          kind=count     {'cap': '1000', 'softLimit': '5', 'offered': '1050', 'accepted': '1000', 'rejected': '50', 'firstFalseAt': '1001', 'size': '1000'}
+PASS U1 no accept after refusal         kind=refute    
+PASS U2 L=10 counts                     kind=count     accepted=11 rejected=589 queueLen=10
+PASS U2 L=10 heap                       kind=memory    heapDelta=11536832 band=[9437360,15728816] (1.000 MiB/slot)
+PASS U2 L=50 counts                     kind=count     accepted=51 rejected=549 queueLen=50
+PASS U2 L=50 heap                       kind=memory    heapDelta=53484960 band=[51381040,57672496] (1.000 MiB/slot)
+PASS U2 L=100 counts                    kind=count     accepted=101 rejected=499 queueLen=100
+PASS U2 L=100 heap                      kind=memory    heapDelta=105920656 band=[103810640,110102096] (1.000 MiB/slot)
+PASS U2 L=200 counts                    kind=count     accepted=201 rejected=399 queueLen=200
+PASS U2 L=200 heap                      kind=memory    heapDelta=210792328 band=[208669840,214961296] (1.000 MiB/slot)
+PASS U2 L=400 counts                    kind=count     accepted=401 rejected=199 queueLen=400
+PASS U2 L=400 heap                      kind=memory    heapDelta=420534128 band=[418388240,424679696] (1.000 MiB/slot)
+PASS F L=10 counts                      kind=control   accepted=11 rejected=589 queueLen=10
+PASS F L=50 counts                      kind=control   accepted=51 rejected=549 queueLen=50
+PASS F L=100 counts                     kind=control   accepted=101 rejected=499 queueLen=100
+PASS F L=200 counts                     kind=control   accepted=201 rejected=399 queueLen=200
+PASS F L=400 counts                     kind=control   accepted=401 rejected=199 queueLen=400
+PASS UB control                         kind=control   {'type': 'codel', 'L': '10', 'handlerBlocked': 'false', 'dispatched': '600', 'accepted': '600', 'rejected': '0', 'ran': '600', 'dropped': '0', 'queueLenAfterSettle': '0', 'heapDeltaB': '640', 'bytesBDeltaB': '0'}
+PASS U3 L=100                           kind=count     final=100 maxSeen=100 cap=250 overCap=0
+PASS U3 L=250                           kind=count     final=250 maxSeen=250 cap=250 overCap=0
+PASS U3 L=400                           kind=count     final=400 maxSeen=400 cap=400 overCap=0
+PASS U4 from 100 initial                kind=count     {'start': '100', 'step': 'initial', 'limit': '100', 'hardLimit': '250', 'accepted': '100', 'rejected': '499', 'queueLen': '100'}
+PASS U4 from 100 resize200              kind=count     {'start': '100', 'step': 'resize200', 'limit': '200', 'hardLimit': '250', 'accepted': '100', 'rejected': '200', 'queueLen': '200'}
+PASS U4 from 100 resize400              kind=count     {'start': '100', 'step': 'resize400', 'limit': '200', 'hardLimit': '250', 'accepted': '0', 'rejected': '300', 'queueLen': '200'}
+PASS U4 from 300 initial                kind=count     {'start': '300', 'step': 'initial', 'limit': '300', 'hardLimit': '300', 'accepted': '300', 'rejected': '299', 'queueLen': '300'}
+PASS U4 from 300 resize400              kind=count     {'start': '300', 'step': 'resize400', 'limit': '300', 'hardLimit': '300', 'accepted': '0', 'rejected': '300', 'queueLen': '300'}
+PASS U4 WARN 400>250 once               kind=count     n=1
+PASS U4 WARN 400>300 once               kind=count     n=1
+VERDICT unit: Confirmed — caps  (fails: none)

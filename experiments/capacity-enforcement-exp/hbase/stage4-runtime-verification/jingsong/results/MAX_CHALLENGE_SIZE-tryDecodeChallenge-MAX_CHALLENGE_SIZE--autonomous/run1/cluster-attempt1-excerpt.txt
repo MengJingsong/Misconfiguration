@@ -1,0 +1,26 @@
+RUN 01:22:19.492 netty challenge 524288 -XX:MaxDirectMemorySize=16m
+PROBE impl=netty mode=challenge n=524288 maxChallengeSeen=524288 oldGenPeakDelta=0 heapPeakDelta=6291456 directBase=0 directPeakDelta=1049067 jdkDirectPeakDelta=222 rejectText=[-] remoteMsgLen=-1 maxXRun=-1 oom=none outcome=OK
+RUN 01:22:25.627 netty challenge 1048576 -XX:MaxDirectMemorySize=16m
+PROBE impl=netty mode=challenge n=1048576 maxChallengeSeen=1048576 oldGenPeakDelta=16 heapPeakDelta=7340048 directBase=0 directPeakDelta=2097563 jdkDirectPeakDelta=222 rejectText=[-] remoteMsgLen=-1 maxXRun=-1 oom=none outcome=OK
+RUN 01:22:31.694 netty challenge 1048577 -XX:MaxDirectMemorySize=16m
+RUN 01:22:37.882 netty challenge 8388608 -XX:MaxDirectMemorySize=16m
+RUN 01:22:44.072 netty challenge 134217728 -XX:MaxDirectMemorySize=16m
+RUN 01:22:50.549 blocking challenge 1048577 -XX:MaxDirectMemorySize=512m
+PROBE impl=blocking mode=challenge n=1048577 maxChallengeSeen=1048577 oldGenPeakDelta=24 heapPeakDelta=6291480 directBase=0 directPeakDelta=0 jdkDirectPeakDelta=1048402 rejectText=[-] remoteMsgLen=-1 maxXRun=-1 oom=none outcome=OK
+RUN 01:22:56.108 blocking challenge 8388608 -XX:MaxDirectMemorySize=512m
+PROBE impl=blocking mode=challenge n=8388608 maxChallengeSeen=8388608 oldGenPeakDelta=7340048 heapPeakDelta=13631504 directBase=0 directPeakDelta=0 jdkDirectPeakDelta=8388433 rejectText=[-] remoteMsgLen=-1 maxXRun=-1 oom=none outcome=OK
+RUN 01:23:01.658 blocking challenge 134217728 -XX:MaxDirectMemorySize=512m
+PROBE impl=blocking mode=challenge n=134217728 maxChallengeSeen=134217728 oldGenPeakDelta=133169168 heapPeakDelta=139460624 directBase=0 directPeakDelta=0 jdkDirectPeakDelta=134217553 rejectText=[-] remoteMsgLen=-1 maxXRun=-1 oom=none outcome=OK
+RUN 01:23:07.631 netty error 524288 -XX:MaxDirectMemorySize=16m
+RUN 01:23:13.928 netty error 1048577 -XX:MaxDirectMemorySize=16m
+RUN 01:23:20.189 netty error 8388608 -XX:MaxDirectMemorySize=16m
+=== RUN 01:22:31 netty challenge 1048577
+2026-12-08T08:22:32,495 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-08T08:22:32,805 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+Exception in thread "main" java.lang.NullPointerException
+	at java.util.ArrayDeque.addLast(ArrayDeque.java:249)
+	at java.util.ArrayDeque.add(ArrayDeque.java:423)
+	at bigchal.SaslProbe.analyse(SaslProbe.java:39)
+	at bigchal.SaslProbe.run(SaslProbe.java:62)
+	at bigchal.SaslProbe.main(SaslProbe.java:101)
+=== RUN 01:22:37 netty challenge 8388608

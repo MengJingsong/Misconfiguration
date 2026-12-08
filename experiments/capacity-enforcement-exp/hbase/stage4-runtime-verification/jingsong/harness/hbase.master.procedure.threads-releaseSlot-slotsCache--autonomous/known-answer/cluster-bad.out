@@ -1,0 +1,12 @@
+PASS CA1 knob reaches the master: store threads=['4'] core workers=['4'] (=4)
+MISS CA2 class loading: [Loaded ByteSlot=1 WALProcedureStore=0 (=0 each)
+PASS CA3 migration log lines: exists/finished/migrated0=[False, False, False] (all absent)
+MISS CA4 histograms: ByteSlot 0, WALProcedureStore 0, RegionProcedureStore 1: 5 histograms (3 during workload); distinct (ByteSlot,WAL,Region)=[(0, 0, 1), (64, 1, 1)]
+PASS CA5 workload completed: DDL_EXIT 0 after 600 s created tables: 200 | PE_EXIT 0
+PASS CB1 knob reaches the master: store threads=['64'] core workers=['64'] (=64)
+PASS CB2 class loading: [Loaded ByteSlot=1 WALProcedureStore=1 (=1 each)
+MISS CB3 migration log lines: exists/finished/migrated0=[True, False, True] (all present)
+PASS CB4 histograms: ByteSlot 0, WALProcedureStore 0, RegionProcedureStore 1: 4 histograms (2 during workload); distinct (ByteSlot,WAL,Region)=[(0, 0, 1)]
+MISS CB5 workload completed: DDL_EXIT 1 after 3 s | PE_EXIT 0
+PASS CB6 MasterProcWALs deleted by the migration: MasterProcWALs before start: /x/root/MasterProcWALs | MasterProcWALs after init: absent
+SUMMARY PASS=7 MISS=4

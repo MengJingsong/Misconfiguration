@@ -1,0 +1,17 @@
+40a41,52
+>       // A6: print-only STAT line every second (elapsed ms, puts issued, outstanding futures)
+>       final AtomicLong issued = new AtomicLong();
+>       final long t0 = start;
+>       java.util.concurrent.ScheduledExecutorService stat =
+>         java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+>           Thread t = new Thread(r, "abm-stat");
+>           t.setDaemon(true);
+>           return t;
+>         });
+>       stat.scheduleAtFixedRate(() -> System.out.printf("STAT ms=%d issued=%d outstanding=%d%n",
+>         (System.nanoTime() - t0) / 1_000_000L, issued.get(), outstanding.get()), 1, 1,
+>         java.util.concurrent.TimeUnit.SECONDS);
+44a57
+>         issued.addAndGet(perCall);
+61a75
+>       stat.shutdownNow();

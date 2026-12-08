@@ -1,0 +1,61 @@
+INFO ENV maxMemory=2051014656 gcs=[PS Scavenge, PS MarkSweep] java=1.8.0_514 args=[-enableassertions, -Dhbase.build.id=2026-12-08T06:37:08Z, -Xmx2200m, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced, -Dio.netty.eventLoopThreads=3]
+INFO CONF serverMax=104857600 clientMax=2097152 caching=2147483647 preadMaxBytes=null usePread=null quota=null
+INFO LOADED rows=32 cellsPerRow=16 valueBytes=65536 regions=1 blocksize=65536 serverCeiling=104857600
+INFO CELLCLASSES [org.apache.hadoop.hbase.SizeCachedNoTagsByteBufferKeyValue:65607, org.apache.hadoop.hbase.SizeCachedNoTagsByteBufferKeyValue:65607, org.apache.hadoop.hbase.SizeCachedNoTagsByteBufferKeyValue:65607]
+INFO U5 serverCeiling before=104857600
+INFO U5 serverCeiling during=524288
+INFO U5 serverCeiling after=104857600
+INFO PROBLEMS []
+PASS U1 cells=512: cells=512
+PASS U1 data<=heap every call: 
+INFO U1 first call cells=4 heap=262428; last call cells=4 heap=262428; calls=128; maxHeap=262428; per-cell heap range 65607..65607
+INFO U1 sumHeap=33590784 client bytesInResults=33573376 ratio=0.9995 rpcCalls=129 clientM=262144
+PASS U1 observer vs client bytes within 2%: 
+PASS U1 cap: every call heap < L + h: L=262144 max=262428
+PASS U1 follows L: every call but first/last in [L, L+h) with k=4 cells: violations=[]
+PASS U1 calls == 128 +-1: calls=128
+PASS U2 cells=512: cells=512
+PASS U2 data<=heap every call: 
+INFO U2 first call cells=4 heap=262428; last call cells=12 heap=787284; calls=33; maxHeap=1049712; per-cell heap range 65607..65607
+INFO U2 sumHeap=33590784 client bytesInResults=33573376 ratio=0.9995 rpcCalls=33 clientM=1048576
+PASS U2 observer vs client bytes within 2%: 
+PASS U2 cap: every call heap < L + h: L=1048576 max=1049712
+PASS U2 follows L: every call but first/last in [L, L+h) with k=16 cells: violations=[]
+PASS U2 calls == 33 +-1: calls=33
+PASS U3 cells=512: cells=512
+PASS U3 data<=heap every call: 
+INFO U3 first call cells=4 heap=262428; last call cells=60 heap=3936420; calls=9; maxHeap=4198848; per-cell heap range 65607..65607
+INFO U3 sumHeap=33590784 client bytesInResults=33573376 ratio=0.9995 rpcCalls=9 clientM=4194304
+PASS U3 observer vs client bytes within 2%: 
+PASS U3 cap: every call heap < L + h: L=4194304 max=4198848
+PASS U3 follows L: every call but first/last in [L, L+h) with k=64 cells: violations=[]
+PASS U3 calls == 9 +-1: calls=9
+PASS U4 cells=512: cells=512
+PASS U4 data<=heap every call: 
+INFO U4 first call cells=4 heap=262428; last call cells=4 heap=262428; calls=65; maxHeap=524856; per-cell heap range 65607..65607
+INFO U4 sumHeap=33590784 client bytesInResults=33573376 ratio=0.9995 rpcCalls=65 clientM=524288
+PASS U4 observer vs client bytes within 2%: 
+PASS U4 cap: every call heap < L + h: L=524288 max=524856
+PASS U4 follows L: every call but first/last in [L, L+h) with k=8 cells: violations=[]
+PASS U4 calls == 65 +-1: calls=65
+PASS U5 cells=512: cells=512
+PASS U5 data<=heap every call: 
+INFO U5 first call cells=4 heap=262428; last call cells=4 heap=262428; calls=65; maxHeap=524856; per-cell heap range 65607..65607
+INFO U5 sumHeap=33590784 client bytesInResults=33573376 ratio=0.9995 rpcCalls=65 clientM=4194304
+PASS U5 observer vs client bytes within 2%: 
+PASS U5 cap: every call heap < L + h: L=524288 max=524856
+PASS U5 follows L: every call but first/last in [L, L+h) with k=8 cells: violations=[]
+PASS U5 calls == 65 +-1: calls=65
+PASS U6 cells=512: cells=512
+PASS U6 data<=heap every call: 
+INFO U6 first call cells=16 heap=1049712; last call cells=16 heap=1049712; calls=32; maxHeap=1049712; per-cell heap range 65607..65607
+INFO U6 sumHeap=33590784 client bytesInResults=33573376 ratio=0.9995 rpcCalls=32 clientM=262144
+PASS U6 observer vs client bytes within 2%: 
+PASS U6 every call one whole row (16 cells): 
+PASS U6 every call heap >= L + h (row-granular overshoot): 
+PASS U6 calls == 32 +-1: calls=32
+PASS order maxHeap U1 < U4 < U2 < U3: {'U1': 262428, 'U2': 1049712, 'U3': 4198848, 'U4': 524856, 'U5': 524856, 'U6': 1049712}
+PASS U4 client default derivation clientM=524288: clientM=524288
+PASS U5 ceiling applied (during=524288) and restored (after=104857600): ['U5 serverCeiling before=104857600', 'U5 serverCeiling during=524288', 'U5 serverCeiling after=104857600']
+PASS surefire 1 test, 0 failures, 0 errors: Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+SUMMARY 40 checks, 0 miss: []

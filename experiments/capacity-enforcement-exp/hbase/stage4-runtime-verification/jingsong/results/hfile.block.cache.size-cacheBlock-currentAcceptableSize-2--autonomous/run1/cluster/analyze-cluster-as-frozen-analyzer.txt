@@ -1,0 +1,47 @@
+PASS C-V0       V    load: store files [('8', '3169388071'), ('8', '3169388071')] (8 HFiles)
+FAIL C-V1-C1    V    C1 heapMax/size+free=M 214748368 (204.80 MB)/regions 10/memstore <= 1 MiB/class LRU/store files [('8', '3169388071'), ('8', '3169388071')]/oom 1: {'B0': ('2147483648', '175504', '214572864', '10', '10418'), 'Ba': ('2147483648', '204141168', '10607200', '10', '10418'), 'B2': ('2147483648', '203961112', '10787256', '10', '0')}
+PASS C-V2-C1    V    C1 pass a 3,000,000 rows (1) and pass b 8 x 375,000 gets (8)
+PASS C-E1-C1    EV   C1 evicted blocks B0 0 Ba 43029 B2 2854158 (> 0: limit reached)
+PASS C-P1-C1    CAP  C1 peak: samples max 212857640 (594 samples, 0.9912 M), TRACE eviction-start max 234959667 (21903 runs), reject sizes max -1 (0), <= hard + 30 BC 257221072 (hard 255121072)
+PASS C-R1-C1    REST C1 S2 203961112 <= min + BC 204080944 (min 204010944; 0.94977 M)
+PASS C-S1-C1    SIDE C1 S2 203961112 >= min - 1 MiB 202962368
+PASS C-D1-C1    SIDE C1 disallow: evicted blocks grow in pass a (0->43029) and b (->2854158); eviction runs starting above A 212600880: pass a 335 of 346, pass b 21547 of 21557
+PASS C-H1-C1    CAP  C1 heap growth H2-H0 206449024 <= 1.10 (S2-S0 203785608) + 30 MB; ratio 1.0131
+PASS C-H2-C1    SIDE C1 heap growth 206449024 >= 0.90 (S2-S0) - 30 MB
+FAIL C-V1-C2    V    C2 heapMax/size+free=M 429496736 (409.60 MB)/regions 10/memstore <= 1 MiB/class LRU/store files [('8', '3169388071'), ('8', '3169388071')]/oom 1: {'B0': ('2147483648', '344512', '429152224', '10', '10418'), 'Ba': ('2147483648', '410957752', '18538984', '10', '10418'), 'B2': ('2147483648', '408000008', '21496728', '10', '0')}
+PASS C-V2-C2    V    C2 pass a 3,000,000 rows (1) and pass b 8 x 375,000 gets (8)
+PASS C-E1-C2    EV   C2 evicted blocks B0 0 Ba 39120 B2 2655699 (> 0: limit reached)
+PASS C-P1-C2    CAP  C2 peak: samples max 425864824 (614 samples, 0.9915 M), TRACE eviction-start max 425527869 (10300 runs), reject sizes max -1 (0), <= hard + 30 BC 512342144 (hard 510242144)
+PASS C-R1-C2    REST C2 S2 408000008 <= min + BC 408091888 (min 408021888; 0.94995 M)
+PASS C-S1-C2    SIDE C2 S2 408000008 >= min - 1 MiB 406973312
+PASS C-D1-C2    SIDE C2 disallow: evicted blocks grow in pass a (0->39120) and b (->2655699); eviction runs starting above A 425201760: pass a 160 of 163, pass b 9570 of 10137
+PASS C-H1-C2    CAP  C2 heap growth H2-H0 409741528 <= 1.10 (S2-S0 407655496) + 30 MB; ratio 1.0051
+PASS C-H2-C2    SIDE C2 heap growth 409741528 >= 0.90 (S2-S0) - 30 MB
+FAIL C-V1-C3ctl V    C3ctl heapMax/size+free=M 858993472 (819.20 MB)/regions 10/memstore <= 1 MiB/class LRU/store files [('8', '3169388071'), ('8', '3169388071')]/oom 1: {'B0': ('2147483648', '670800', '858322672', '10', '10418'), 'Bc': ('2147483648', '533183328', '325810144', '10', '10418')}
+PASS C-V2-C3ctl V    control scan read 500000 rows (1 finished lines)
+PASS C-K1       CTL  C3ctl Bc-B0 532512528 = 1.0081 x S_disk/6 (528231345); evicted 0; Bc 533183328 < A 850403520
+PASS C-K2       SIDE C3ctl heap growth 532215944 vs accounted 532512528 (ratio 0.9994; +-(10% + 30 MB))
+FAIL C-V1-C3    V    C3 heapMax/size+free=M 858993472 (819.20 MB)/regions 10/memstore <= 1 MiB/class LRU/store files [('8', '3169388071'), ('8', '3169388071')]/oom 1: {'B0': ('2147483648', '682528', '858310944', '10', '10418'), 'Ba': ('2147483648', '835729584', '23263888', '10', '10418'), 'B2': ('2147483648', '816011096', '42982376', '10', '0')}
+PASS C-V2-C3    V    C3 pass a 3,000,000 rows (1) and pass b 8 x 375,000 gets (8)
+PASS C-E1-C3    EV   C3 evicted blocks B0 0 Ba 33392 B2 2254269 (> 0: limit reached)
+PASS C-P1-C3    CAP  C3 peak: samples max 851491696 (627 samples, 0.9913 M), TRACE eviction-start max 850746408 (4393 runs), reject sizes max -1 (0), <= hard + 30 BC 1022584288 (hard 1020484288)
+PASS C-R1-C3    REST C3 S2 816011096 <= min + BC 816113776 (min 816043776; 0.94996 M)
+PASS C-S1-C3    SIDE C3 S2 816011096 >= min - 1 MiB 814995200
+PASS C-D1-C3    SIDE C3 disallow: evicted blocks grow in pass a (0->33392) and b (->2254269); eviction runs starting above A 850403520: pass a 59 of 74, pass b 4093 of 4319
+PASS C-H1-C3    CAP  C3 heap growth H2-H0 815513920 <= 1.10 (S2-S0 815328568) + 30 MB; ratio 1.0002
+PASS C-H2-C3    SIDE C3 heap growth 815513920 >= 0.90 (S2-S0) - 30 MB
+FAIL C-V1-C4    V    C4 heapMax/size+free=M 858993472 (819.20 MB)/regions 10/memstore <= 1 MiB/class LRU/store files [('8', '3169388071'), ('8', '3169388071')]/oom 1: {'B0': ('2147483648', '694256', '858299216', '10', '10418'), 'Ba': ('2147483648', '410505808', '448487664', '10', '10418'), 'B2': ('2147483648', '386517816', '472475656', '10', '0')}
+PASS C-V2-C4    V    C4 pass a 3,000,000 rows (1) and pass b 8 x 375,000 gets (8)
+PASS C-E1-C4    EV   C4 evicted blocks B0 0 Ba 39084 B2 2662918 (> 0: limit reached)
+PASS C-P1-C4    CAP  C4 peak: samples max 428182152 (613 samples, 0.4985 M), TRACE eviction-start max 429816545 (4153 runs), reject sizes max -1 (0), <= hard + 30 BC 517496096 (hard 515396096)
+PASS C-R1-C4    REST C4 S2 386517816 <= min + BC 386617040 (min 386547040; 0.44997 M)
+PASS C-S1-C4    SIDE C4 S2 386517816 >= min - 1 MiB 385498464
+PASS C-D1-C4    SIDE C4 disallow: evicted blocks grow in pass a (0->39084) and b (->2662918); eviction runs starting above A 429496736: pass a 60 of 67, pass b 3168 of 4086
+PASS C-H1-C4    CAP  C4 heap growth H2-H0 387715464 <= 1.10 (S2-S0 385823560) + 30 MB; ratio 1.0049
+PASS C-H2-C4    SIDE C4 heap growth 387715464 >= 0.90 (S2-S0) - 30 MB
+PASS C-P2       SIDE S2 ratios C2/C1 2.00038 C3/C1 4.00082 (2, 4 +- 1%)
+PASS C-P2g      CAP  S2 follows f at all (gross: 1.5-2.5, 3-5): 2.0004 4.0008
+PASS C-O1       OP   S2 ratio C4/C3 0.47367 (expected 0.47368 +- 0.01)
+PASS C-S2       SIDE heap growth ratios C2/C1 1.9847 C3/C1 3.9502 C4/C3 0.4754 (2, 4, 0.4737 +- 15%)
+SUMMARY cluster checks=45 failed=5 failedIds=C-V1-C1,C-V1-C2,C-V1-C3ctl,C-V1-C3,C-V1-C4
+VERDICT cluster Invalid
