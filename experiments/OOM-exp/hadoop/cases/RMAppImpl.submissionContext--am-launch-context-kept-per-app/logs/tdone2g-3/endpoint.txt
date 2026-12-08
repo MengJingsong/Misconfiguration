@@ -1,0 +1,54 @@
+victim(rm1)=alive endpoint=yes dend=done
+rm1.exit: exit=143 1796696327253
+flag: 1796696205672 hadoop-jason92-resourcemanager-rm1.log: java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- first OutOfMemoryError in RM log (with 25 lines)
+628-2026-12-08 02:16:46,367 INFO SecurityLogger.org.apache.hadoop.ipc.Server: Auth successful for appattempt_1796696083996_0001_000001 (auth:SIMPLE) from 198.22.255.93:42628
+629-2026-12-08 02:16:46,367 WARN org.apache.hadoop.ipc.Server: IPC Server handler 16 on default port 8032, call Call#49 Retry#0 org.apache.hadoop.yarn.api.ApplicationClientProtocolPB.submitApplication from 198.22.255.93:40418
+630:java.lang.OutOfMemoryError: GC overhead limit exceeded
+631-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$Builder.getParentForChildren(GeneratedMessageV3.java:911)
+632-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$Builder.getValueFieldBuilder(YarnProtos.java)
+633-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$Builder.mergeFrom(YarnProtos.java)
+634-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+635-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+636-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:868)
+637-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+638-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+639-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+640-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:61299)
+641-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:60802)
+642-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+643-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$Builder.mergeFrom(YarnServiceProtos.java:20563)
+644-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20739)
+645-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20731)
+646-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:63)
+647-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:68)
+648-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+649-	at org.apache.hadoop.ipc.RpcWritable$ProtobufWrapper.readFrom(RpcWritable.java:129)
+650-	at org.apache.hadoop.ipc.RpcWritable$Buffer.getValue(RpcWritable.java:191)
+651-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:613)
+652-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+653-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+654-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+655-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+--- markers
+630:java.lang.OutOfMemoryError: GC overhead limit exceeded
+958:2026-12-08 02:18:47,024 INFO org.apache.hadoop.yarn.server.resourcemanager.ResourceManager: SHUTDOWN_MSG: 
+960:SHUTDOWN_MSG: Shutting down ResourceManager at node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.93
+--- rm1.out (non-ulimit lines)
+Dec 08, 2026 2:14:42 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver as a provider class
+Dec 08, 2026 2:14:42 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices as a root resource class
+Dec 08, 2026 2:14:42 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 08, 2026 2:14:42 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 08, 2026 2:14:42 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 2:14:43 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 2:14:43 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+rm2.exit: exit=143 1796696384723
+--- dumps
+--- dmesg oom

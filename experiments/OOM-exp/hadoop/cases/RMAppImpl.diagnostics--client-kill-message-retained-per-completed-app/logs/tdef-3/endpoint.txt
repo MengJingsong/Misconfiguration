@@ -1,0 +1,47 @@
+victim(rm1)=exited
+rm1.exit: exit=255 1796678781585
+--- first OOM in RM log (with 30 lines)
+246-2026-12-07 21:26:14,784 INFO org.apache.hadoop.yarn.server.resourcemanager.ClientRMService: Application with id 412 submitted by user victim
+247-2026-12-07 21:26:14,784 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+248:java.lang.OutOfMemoryError: Java heap space
+249-	at java.util.Arrays.copyOf(Arrays.java:3332)
+250-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+251-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+252-	at java.lang.StringBuffer.append(StringBuffer.java:276)
+253-	at org.apache.log4j.helpers.PatternParser$LiteralPatternConverter.format(PatternParser.java:389)
+254-	at org.apache.log4j.PatternLayout.format(PatternLayout.java:510)
+255-	at org.apache.log4j.WriterAppender.subAppend(WriterAppender.java:303)
+256-	at org.apache.log4j.RollingFileAppender.subAppend(RollingFileAppender.java:261)
+257-	at org.apache.log4j.WriterAppender.append(WriterAppender.java:156)
+258-	at org.apache.log4j.AppenderSkeleton.doAppend(AppenderSkeleton.java:232)
+259-	at org.apache.log4j.helpers.AppenderAttachableImpl.appendLoopOnAppenders(AppenderAttachableImpl.java:57)
+260-	at org.apache.log4j.Category.callAppenders(Category.java:206)
+261-	at org.apache.log4j.Category.forcedLog(Category.java:384)
+262-	at org.apache.log4j.Category.log(Category.java:810)
+263-	at org.slf4j.impl.Reload4jLoggerAdapter.info(Reload4jLoggerAdapter.java:284)
+264-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager$ApplicationSummary.logAppSummary(RMAppManager.java:270)
+265-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.logApplicationSummary(RMAppManager.java:277)
+266-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:742)
+267-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:100)
+268-	at org.apache.hadoop.yarn.event.AsyncDispatcher.dispatch(AsyncDispatcher.java:270)
+269-	at org.apache.hadoop.yarn.event.AsyncDispatcher$1.run(AsyncDispatcher.java:162)
+270-	at java.lang.Thread.run(Thread.java:750)
+271-2026-12-07 21:26:14,787 INFO org.apache.hadoop.yarn.event.AsyncDispatcher: Exiting, bbye..
+272-2026-12-07 21:26:14,791 ERROR org.apache.hadoop.security.token.delegation.AbstractDelegationTokenSecretManager: ExpiredTokenRemover received java.lang.InterruptedException: sleep interrupted
+273-2026-12-07 21:26:14,792 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.w.WebAppContext@4288d98e{cluster,/,null,STOPPED}{jar:file:/mydata/jingsong-oom/U11/dist/hadoop/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/cluster}
+274-2026-12-07 21:26:14,799 INFO org.eclipse.jetty.server.AbstractConnector: Stopped ServerConnector@4f2c9ba6{HTTP/1.1, (http/1.1)}{pc91.cloudlab.umass.edu:8088}
+275-2026-12-07 21:26:14,799 INFO org.eclipse.jetty.server.session: node0 Stopped scavenging
+276-2026-12-07 21:26:14,799 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@75e91545{static,/static,jar:file:/mydata/jingsong-oom/U11/dist/hadoop/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/static,STOPPED}
+277-2026-12-07 21:26:14,799 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@18230356{logs,/logs,file:///mydata/jingsong-oom/U11/runs/tdef-3/logs/,STOPPED}
+278-2026-12-07 21:26:14,802 INFO org.apache.hadoop.ipc.Server: Stopping server on 8032
+--- markers
+247:2026-12-07 21:26:14,784 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+248:java.lang.OutOfMemoryError: Java heap space
+271:2026-12-07 21:26:14,787 INFO org.apache.hadoop.yarn.event.AsyncDispatcher: Exiting, bbye..
+306:2026-12-07 21:26:20,353 INFO org.apache.hadoop.yarn.server.resourcemanager.ResourceManager: SHUTDOWN_MSG: 
+308:SHUTDOWN_MSG: Shutting down ResourceManager at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- counts: OOM lines 1; max-completed lines 0; KILLED transitions 8; ApplicationSummary 5
+--- rm1.out (non-ulimit lines)
+rm2.exit: exit=143 1796678822472
+--- dumps
+--- dmesg oom

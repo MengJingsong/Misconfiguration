@@ -1,0 +1,49 @@
+victim(rm1)=alive
+rm1.exit: exit=143 1796685153968
+--- first OOM in RM log (with 30 lines)
+2013-2026-12-07 23:10:24,041 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:23:10:24 +0000] "GET /ws/v1/cluster/info HTTP/1.1" 200 735 "-" "Java/1.8.0_514"
+2014-2026-12-07 23:10:29,612 WARN org.apache.hadoop.ipc.Server: IPC Server handler 45 on default port 8030, call Call#257 Retry#0 org.apache.hadoop.yarn.api.ApplicationMasterProtocolPB.finishApplicationMaster from 198.22.255.102:43020
+2015:java.lang.OutOfMemoryError: Java heap space
+2016-	at java.util.Arrays.copyOfRange(Arrays.java:3520)
+2017-	at org.apache.hadoop.thirdparty.protobuf.ByteString$ArraysByteArrayCopier.copyFrom(ByteString.java:105)
+2018-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFrom(ByteString.java:399)
+2019-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readBytes(CodedInputStream.java:887)
+2020-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$FinishApplicationMasterRequestProto$Builder.mergeFrom(YarnServiceProtos.java:5113)
+2021-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$FinishApplicationMasterRequestProto$1.parsePartialFrom(YarnServiceProtos.java:5387)
+2022-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$FinishApplicationMasterRequestProto$1.parsePartialFrom(YarnServiceProtos.java:5379)
+2023-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:63)
+2024-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:68)
+2025-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+2026-	at org.apache.hadoop.ipc.RpcWritable$ProtobufWrapper.readFrom(RpcWritable.java:129)
+2027-	at org.apache.hadoop.ipc.RpcWritable$Buffer.getValue(RpcWritable.java:191)
+2028-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:613)
+2029-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+2030-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+2031-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+2032-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+2033-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+2034-	at java.security.AccessController.doPrivileged(Native Method)
+2035-	at javax.security.auth.Subject.doAs(Subject.java:422)
+2036-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+2037-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+2038-2026-12-07 23:10:29,614 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 5078ms
+2039-GC pool 'PS MarkSweep' had collection(s): count=3 time=658ms
+2040-2026-12-07 23:10:29,615 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:23:10:29 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1416 "-" "curl/7.81.0"
+2041-2026-12-07 23:10:29,617 INFO http.requests.resourcemanager: - - - [07/Dec/2026:23:10:29 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8030 HTTP/1.1" 200 2161 "-" "curl/7.81.0"
+2042-2026-12-07 23:10:29,617 INFO http.requests.resourcemanager: - - - [07/Dec/2026:23:10:29 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2052 "-" "curl/7.81.0"
+2043-2026-12-07 23:10:29,617 INFO http.requests.resourcemanager: - - - [07/Dec/2026:23:10:29 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1416 "-" "curl/7.81.0"
+2044-2026-12-07 23:10:29,618 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:23:10:29 +0000] "GET /ws/v1/cluster/info HTTP/1.1" 200 735 "-" "Java/1.8.0_514"
+2045-2026-12-07 23:10:29,620 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:23:10:29 +0000] "GET /ws/v1/cluster/info HTTP/1.1" 200 735 "-" "Java/1.8.0_514"
+--- markers
+2015:java.lang.OutOfMemoryError: Java heap space
+3106:2026-12-07 23:12:33,503 INFO org.apache.hadoop.yarn.server.resourcemanager.ResourceManager: SHUTDOWN_MSG: 
+3108:SHUTDOWN_MSG: Shutting down ResourceManager at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- counts: OOM lines 1; max-completed lines 0; KILLED transitions 38; ApplicationSummary 49
+--- rm1.out (non-ulimit lines)
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/U11/runs/aunreg-2/java_pid2615891.hprof ...
+Heap dump file created [2081514460 bytes in 4.897 secs]
+rm2.exit: exit=143 1796685195906
+--- dumps
+-rw------- 1 jason92 misconfiguration 2081514460 Dec  7 16:10 /mydata/jingsong-oom/U11/runs/aunreg-2/java_pid2615891.hprof
+--- dmesg oom

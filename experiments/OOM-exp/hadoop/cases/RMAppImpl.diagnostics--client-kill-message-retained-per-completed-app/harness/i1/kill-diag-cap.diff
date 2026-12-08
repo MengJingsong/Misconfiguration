@@ -1,0 +1,22 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java
+index 4517825c..418e7549 100644
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java
+@@ -827,6 +827,17 @@ public KillApplicationResponse forceKillApplication(
+ 
+     String diagnostics = org.apache.commons.lang3.StringUtils
+         .trimToNull(request.getDiagnostics());
++    // U11 I1 (diagnostic build): keep only the last
++    // yarn.app.attempt.diagnostics.limit.kc x 1024 characters of the client's
++    // kill diagnostics (the cut BoundedAppender applies to attempt diagnostics)
++    if (diagnostics != null) {
++      int u11Cap = getConfig().getInt(
++          YarnConfiguration.APP_ATTEMPT_DIAGNOSTICS_LIMIT_KC,
++          YarnConfiguration.DEFAULT_APP_ATTEMPT_DIAGNOSTICS_LIMIT_KC) * 1024;
++      if (diagnostics.length() > u11Cap) {
++        diagnostics = diagnostics.substring(diagnostics.length() - u11Cap);
++      }
++    }
+     if (diagnostics != null) {
+       message.append(" with diagnostic message: ")
+           .append(diagnostics);

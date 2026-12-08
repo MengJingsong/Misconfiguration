@@ -1,0 +1,47 @@
+victim(rm1)=exited
+rm1.exit: exit=255 1796678295924
+--- first OOM in RM log (with 30 lines)
+865-2026-12-07 21:17:56,184 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:21:17:56 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1413 "-" "curl/7.81.0"
+866-2026-12-07 21:17:59,543 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+867:java.lang.OutOfMemoryError: Java heap space
+868-	at java.util.Arrays.copyOf(Arrays.java:3332)
+869-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+870-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+871-	at java.lang.StringBuffer.append(StringBuffer.java:276)
+872-	at org.apache.log4j.helpers.PatternParser$LiteralPatternConverter.format(PatternParser.java:389)
+873-	at org.apache.log4j.PatternLayout.format(PatternLayout.java:510)
+874-	at org.apache.log4j.WriterAppender.subAppend(WriterAppender.java:303)
+875-	at org.apache.log4j.RollingFileAppender.subAppend(RollingFileAppender.java:261)
+876-	at org.apache.log4j.WriterAppender.append(WriterAppender.java:156)
+877-	at org.apache.log4j.AppenderSkeleton.doAppend(AppenderSkeleton.java:232)
+878-	at org.apache.log4j.helpers.AppenderAttachableImpl.appendLoopOnAppenders(AppenderAttachableImpl.java:57)
+879-	at org.apache.log4j.Category.callAppenders(Category.java:206)
+880-	at org.apache.log4j.Category.forcedLog(Category.java:384)
+881-	at org.apache.log4j.Category.log(Category.java:810)
+882-	at org.slf4j.impl.Reload4jLoggerAdapter.info(Reload4jLoggerAdapter.java:284)
+883-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager$ApplicationSummary.logAppSummary(RMAppManager.java:270)
+884-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.logApplicationSummary(RMAppManager.java:277)
+885-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:742)
+886-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:100)
+887-	at org.apache.hadoop.yarn.event.AsyncDispatcher.dispatch(AsyncDispatcher.java:270)
+888-	at org.apache.hadoop.yarn.event.AsyncDispatcher$1.run(AsyncDispatcher.java:162)
+889-	at java.lang.Thread.run(Thread.java:750)
+890-2026-12-07 21:17:59,545 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:21:17:59 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2053 "-" "curl/7.81.0"
+891-2026-12-07 21:17:59,545 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:21:17:59 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1413 "-" "curl/7.81.0"
+892-2026-12-07 21:17:59,545 INFO http.requests.resourcemanager: - - - [07/Dec/2026:21:17:59 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8030 HTTP/1.1" 200 1336 "-" "curl/7.81.0"
+893-2026-12-07 21:17:59,548 INFO org.apache.hadoop.yarn.event.AsyncDispatcher: Exiting, bbye..
+894-2026-12-07 21:17:59,555 WARN org.apache.hadoop.yarn.server.resourcemanager.placement.CSMappingPlacementRule: Unable to setup groups: No groups found for user victim
+895-2026-12-07 21:17:59,555 INFO org.apache.hadoop.yarn.server.resourcemanager.placement.CSMappingPlacementRule: No matching rule found for application 'u11-victim-460', moving to next PlacementRule engine
+896-2026-12-07 21:17:59,556 INFO org.apache.hadoop.yarn.server.resourcemanager.scheduler.capacity.CapacityScheduler: Application 'application_1796677763315_0494' is submitted without priority hence considering default queue/cluster priority: 0
+897-2026-12-07 21:17:59,556 INFO org.apache.hadoop.yarn.server.resourcemanager.scheduler.capacity.CapacityScheduler: Priority '0' is acceptable in queue : default for application: application_1796677763315_0494
+--- markers
+866:2026-12-07 21:17:59,543 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+867:java.lang.OutOfMemoryError: Java heap space
+893:2026-12-07 21:17:59,548 INFO org.apache.hadoop.yarn.event.AsyncDispatcher: Exiting, bbye..
+980:2026-12-07 21:18:14,714 INFO org.apache.hadoop.yarn.server.resourcemanager.ResourceManager: SHUTDOWN_MSG: 
+982:SHUTDOWN_MSG: Shutting down ResourceManager at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- counts: OOM lines 1; max-completed lines 0; KILLED transitions 34; ApplicationSummary 18
+--- rm1.out (non-ulimit lines)
+rm2.exit: exit=143 1796678333177
+--- dumps
+--- dmesg oom

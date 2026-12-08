@@ -1,0 +1,88 @@
+victim(rm1)=exited
+rm1.exit: exit=255 1796682333438
+--- first OOM in RM log (with 30 lines)
+56845-2026-12-07 22:25:24,076 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:22:25:24 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2057 "-" "curl/7.81.0"
+56846-2026-12-07 22:25:24,077 WARN org.apache.hadoop.ipc.Server: IPC Server handler 21 on default port 8032, call Call#10 Retry#0 org.apache.hadoop.yarn.api.ApplicationClientProtocolPB.getApplications from 198.22.255.102:36074
+56847:java.lang.OutOfMemoryError: GC overhead limit exceeded
+56848-	at java.util.regex.Pattern.compile(Pattern.java:1054)
+56849-	at java.lang.String.replace(String.java:2239)
+56850-	at org.apache.hadoop.yarn.api.records.impl.pb.ProtoUtils.convertFromProtoFormat(ProtoUtils.java:383)
+56851-	at org.apache.hadoop.yarn.api.records.impl.pb.ApplicationTimeoutPBImpl.getTimeoutType(ApplicationTimeoutPBImpl.java:66)
+56852-	at org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppImpl.createAndGetApplicationReport(RMAppImpl.java:813)
+56853-	at org.apache.hadoop.yarn.server.resourcemanager.ClientRMService.getApplications(ClientRMService.java:983)
+56854-	at org.apache.hadoop.yarn.api.impl.pb.service.ApplicationClientProtocolPBServiceImpl.getApplications(ApplicationClientProtocolPBServiceImpl.java:306)
+56855-	at org.apache.hadoop.yarn.proto.ApplicationClientProtocol$ApplicationClientProtocolService$2.callBlockingMethod(ApplicationClientProtocol.java:625)
+56856-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:621)
+56857-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+56858-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+56859-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+56860-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+56861-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+56862-	at java.security.AccessController.doPrivileged(Native Method)
+56863-	at javax.security.auth.Subject.doAs(Subject.java:422)
+56864-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+56865-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+56866-2026-12-07 22:25:24,081 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:25:23 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1384 "-" "curl/7.81.0"
+56867-2026-12-07 22:25:24,077 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:22:25:24 +0000] "GET /ws/v1/cluster/info HTTP/1.1" 200 735 "-" "Java/1.8.0_514"
+56868-2026-12-07 22:25:24,077 WARN org.apache.hadoop.ipc.Server: IPC Server handler 17 on default port 8032, call Call#1 Retry#0 org.apache.hadoop.yarn.api.ApplicationClientProtocolPB.getApplications from 198.22.255.102:36056
+56869-java.lang.OutOfMemoryError: GC overhead limit exceeded
+56870-	at org.apache.hadoop.conf.Configuration.handleDeprecation(Configuration.java:730)
+56871-	at org.apache.hadoop.conf.Configuration.get(Configuration.java:1525)
+56872-	at org.apache.hadoop.yarn.conf.YarnConfiguration.useHttps(YarnConfiguration.java:5303)
+56873-	at org.apache.hadoop.yarn.webapp.util.WebAppUtils.getHttpSchemePrefix(WebAppUtils.java:453)
+56874-	at org.apache.hadoop.yarn.server.resourcemanager.RMContextImpl.getAppProxyUrl(RMContextImpl.java:628)
+56875-	at org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppImpl.createAndGetApplicationReport(RMAppImpl.java:727)
+56876-	at org.apache.hadoop.yarn.server.resourcemanager.ClientRMService.getApplications(ClientRMService.java:983)
+56877-	at org.apache.hadoop.yarn.api.impl.pb.service.ApplicationClientProtocolPBServiceImpl.getApplications(ApplicationClientProtocolPBServiceImpl.java:306)
+--- markers
+44828:2026-12-07 22:21:21,596 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0001 from memory: 
+44869:2026-12-07 22:21:21,804 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0002 from memory: 
+44922:2026-12-07 22:21:21,825 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0003 from memory: 
+44969:2026-12-07 22:21:22,037 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0004 from memory: 
+45020:2026-12-07 22:21:22,247 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0005 from memory: 
+45067:2026-12-07 22:21:22,459 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0006 from memory: 
+45114:2026-12-07 22:21:22,670 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0007 from memory: 
+45161:2026-12-07 22:21:22,882 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0008 from memory: 
+45200:2026-12-07 22:21:23,102 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0009 from memory: 
+45260:2026-12-07 22:21:23,199 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0010 from memory: 
+45307:2026-12-07 22:21:23,412 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0011 from memory: 
+45354:2026-12-07 22:21:23,625 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0012 from memory: 
+45401:2026-12-07 22:21:23,839 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0013 from memory: 
+45448:2026-12-07 22:21:24,051 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0014 from memory: 
+45499:2026-12-07 22:21:24,257 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0015 from memory: 
+45546:2026-12-07 22:21:24,471 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0016 from memory: 
+45593:2026-12-07 22:21:24,683 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0017 from memory: 
+45640:2026-12-07 22:21:24,897 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0018 from memory: 
+45687:2026-12-07 22:21:25,110 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0019 from memory: 
+45730:2026-12-07 22:21:25,316 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0020 from memory: 
+45786:2026-12-07 22:21:25,423 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0021 from memory: 
+45833:2026-12-07 22:21:25,636 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0022 from memory: 
+45880:2026-12-07 22:21:25,849 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0023 from memory: 
+45927:2026-12-07 22:21:26,062 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0024 from memory: 
+45975:2026-12-07 22:21:26,273 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0025 from memory: 
+46017:2026-12-07 22:21:26,480 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0026 from memory: 
+46073:2026-12-07 22:21:26,590 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0027 from memory: 
+46120:2026-12-07 22:21:26,802 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0028 from memory: 
+46167:2026-12-07 22:21:27,013 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0029 from memory: 
+46215:2026-12-07 22:21:27,225 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0030 from memory: 
+46263:2026-12-07 22:21:27,432 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0031 from memory: 
+46312:2026-12-07 22:21:27,439 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0032 from memory: 
+46359:2026-12-07 22:21:27,651 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0033 from memory: 
+46406:2026-12-07 22:21:27,864 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0034 from memory: 
+46453:2026-12-07 22:21:27,875 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0035 from memory: 
+46500:2026-12-07 22:21:28,086 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0036 from memory: 
+46547:2026-12-07 22:21:28,097 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0037 from memory: 
+46595:2026-12-07 22:21:28,310 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0038 from memory: 
+46637:2026-12-07 22:21:28,519 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0039 from memory: 
+46693:2026-12-07 22:21:28,631 INFO org.apache.hadoop.yarn.server.resourcemanager.RMAppManager: Application should be expired, max number of completed apps kept in memory met: maxCompletedAppsInMemory = 1000, removing app application_1796681925139_0040 from memory: 
+--- counts: OOM lines 12; max-completed lines 239; KILLED transitions 2478; ApplicationSummary 1239
+--- rm1.out (non-ulimit lines)
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+Dumping heap to /mydata/jingsong-oom/U11/runs/cc-2/java_pid2527690.hprof ...
+Heap dump file created [1761113107 bytes in 5.297 secs]
+Halting due to Out Of Memory Error...
+Halting due to Out Of Memory Error...
+Halting due to Out Of Memory Error...
+--- dumps
+-rw------- 1 jason92 misconfiguration 1761113107 Dec  7 15:25 /mydata/jingsong-oom/U11/runs/cc-2/java_pid2527690.hprof
+--- dmesg oom

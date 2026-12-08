@@ -1,0 +1,28 @@
+dump java_pid2512319.hprof size 1763257523 sha256 bb61486e77602fa9
+--- histogram: 10230 classes, 1021005 objects, 1730165393 bytes in dump (live + unreachable)
+  [C                                                               101920   1687954056
+  org.apache.hadoop.yarn.proto.YarnProtos$ResourceInformationProto      70333      4571645
+  [Ljava.lang.Object;                                               69363      3137016
+  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationReportProto$Builder       9391      2723390
+  [B                                                                 9001      2501351
+  [Ljava.util.HashMap$Node;                                         19200      1955328
+  java.util.HashMap                                                 36795      1766160
+  org.apache.hadoop.yarn.proto.YarnProtos$StringLongMapProto        45551      1685387
+  org.apache.hadoop.yarn.proto.YarnProtos$ResourceProto             35167      1441847
+  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationResourceUsageReportProto      11388      1241292
+--- OQL: select a.length from [C a where a.length >= 1000000
+select a.length from [C a where a.length >= 1000000
+--- OQL: select map(referrers(a), 'classof(it).name') from [C a where a.length >= 1000000
+select map(referrers(a), 'classof(it).name') from [C a where a.length >= 1000000
+--- OQL: select [s.value.length, map(referrers(s), 'classof(it).name')] from java.lang.String s where s.value != null && s.value.length >= 1000000
+select [s.value.length, map(referrers(s), 'classof(it).name')] from java.lang.String s where s.value != null && s.value.length >= 1000000
+--- OQL: select [s.value.length, s.count, map(referrers(s), 'classof(it).name')] from java.lang.StringBuilder s where s.value != null && s.value.length >= 1000000
+select [s.value.length, s.count, map(referrers(s), 'classof(it).name')] from java.lang.StringBuilder s where s.value != null && s.value.length >= 1000000
+--- OQL: select [classof(e).name, map(referrers(e), 'classof(it).name')] from instanceof org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppEvent e where e.diagnosticMsg != null && e.diagnosticMsg.value.length >= 1000000
+select [classof(e).name, map(referrers(e), 'classof(it).name')] from instanceof org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppEvent e where e.diagnosticMsg != null && e.diagnosticMsg.value.length >= 1000000
+--- OQL: select [classof(e).name, map(referrers(e), 'classof(it).name')] from instanceof org.apache.hadoop.yarn.server.resourcemanager.rmapp.attempt.RMAppAttemptEvent e where e.diagnosticMsg != null && e.diagnosticMsg.value.length >= 1000000
+select [classof(e).name, map(referrers(e), 'classof(it).name')] from instanceof org.apache.hadoop.yarn.server.resourcemanager.rmapp.attempt.RMAppAttemptEvent e where e.diagnosticMsg != null && e.diagnosticMsg.value.length >= 1000000
+--- OQL: select [classof(b).name, map(referrers(b), 'classof(it).name')] from org.apache.hadoop.yarn.util.BoundedAppender b where b.messages.value.length >= 1000000
+select [classof(b).name, map(referrers(b), 'classof(it).name')] from org.apache.hadoop.yarn.util.BoundedAppender b where b.messages.value.length >= 1000000
+--- OQL: select count(heap.objects('org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppImpl', false))
+select count(heap.objects('org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppImpl', false)) 1000.0

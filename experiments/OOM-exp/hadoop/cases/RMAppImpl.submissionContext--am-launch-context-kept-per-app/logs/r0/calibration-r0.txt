@@ -1,0 +1,9 @@
+R0 (8 GiB, diagnostic), recorded 2026-12-07T14:02:29-07:00 before any T run
+B0 (histogram before driver) = 31855184 B
+after 2 x LR16 = 394892704 B  -> r0 = (394892704-31855184)/2 = 181518760 B (181.5 MB)
+after +2 x ENV16 = 927144784 B -> r_ENV = (927144784-394892704)/2 = 266126040 B (266.1 MB)
+after killing the 2 LR16 apps + 30 s = 927603904 B -> r_done_LR ~ r0 (no release; +0.46 MB)
+after killing the 2 ENV16 apps + 30 s = 767450984 B -> released 160.2 MB; r_done_ENV = (767450984-31855184-2*181518760)/2 = 186279140 B (186.3 MB)
+r_done_LR / r0 = 1.00 >= 0.5 -> T-done uses LR16 with the T band
+k_hat = floor((0.80*H - B0)/r0): 2 GiB 9 (+-20%: 7..11); 4 GiB 18 (14..22); 8 GiB 37 (30..45); 16 GiB 75 (60..91); default 32210157568 B: 141 (113..170)
+diagnostic live dump (after all readings): completed apps 2,3 proto.amContainerSpec_.localResources_ = 699050 each (amContainer wrapper null); completed apps 4,5 proto env = 986894 and applicationSchedulingEnvs = 986894

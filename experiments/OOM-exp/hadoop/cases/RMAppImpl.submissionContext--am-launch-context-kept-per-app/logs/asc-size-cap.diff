@@ -1,0 +1,24 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java
+index 4517825c..0e26a0b5 100644
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/ClientRMService.java
+@@ -653,6 +653,19 @@ public SubmitApplicationResponse submitApplication(
+                 + tokenConf.capacity() + " bytes.");
+       }
+     }
++    // U12 I1 (diagnostic build): the Router's ApplicationSubmissionContext size check (YARN-8972,
++    // RouterServerUtil.checkAppSubmissionContext, yarn.router.asc-interceptor-max-size = 1MB) applied in the RM.
++    if (submissionContext instanceof
++        org.apache.hadoop.yarn.api.records.impl.pb.ApplicationSubmissionContextPBImpl) {
++      int u12AscSize = ((org.apache.hadoop.yarn.api.records.impl.pb.ApplicationSubmissionContextPBImpl)
++          submissionContext).getProto().getSerializedSize();
++      if (u12AscSize >= 1048576) {
++        String errMsg = String.format("The size of the ApplicationSubmissionContext of the application %s is "
++            + "above the limit %s, size = %s.", applicationId, "1 MB", u12AscSize + " B");
++        LOG.error(errMsg);
++        throw new YarnException(errMsg);
++      }
++    }
+     if (submissionContext.getQueue() == null) {
+       submissionContext.setQueue(YarnConfiguration.DEFAULT_QUEUE_NAME);
+     }

@@ -1,0 +1,47 @@
+victim(rm1)=exited
+rm1.exit: exit=255 1796677705774
+--- first OOM in RM log (with 30 lines)
+240-2026-12-07 21:08:18,596 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:21:08:18 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8030 HTTP/1.1" 200 1336 "-" "curl/7.81.0"
+241-2026-12-07 21:08:19,040 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+242:java.lang.OutOfMemoryError: Java heap space
+243-	at java.util.Arrays.copyOf(Arrays.java:3332)
+244-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+245-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+246-	at java.lang.StringBuffer.append(StringBuffer.java:276)
+247-	at org.apache.log4j.helpers.PatternParser$LiteralPatternConverter.format(PatternParser.java:389)
+248-	at org.apache.log4j.PatternLayout.format(PatternLayout.java:510)
+249-	at org.apache.log4j.WriterAppender.subAppend(WriterAppender.java:303)
+250-	at org.apache.log4j.RollingFileAppender.subAppend(RollingFileAppender.java:261)
+251-	at org.apache.log4j.WriterAppender.append(WriterAppender.java:156)
+252-	at org.apache.log4j.AppenderSkeleton.doAppend(AppenderSkeleton.java:232)
+253-	at org.apache.log4j.helpers.AppenderAttachableImpl.appendLoopOnAppenders(AppenderAttachableImpl.java:57)
+254-	at org.apache.log4j.Category.callAppenders(Category.java:206)
+255-	at org.apache.log4j.Category.forcedLog(Category.java:384)
+256-	at org.apache.log4j.Category.log(Category.java:810)
+257-	at org.slf4j.impl.Reload4jLoggerAdapter.info(Reload4jLoggerAdapter.java:284)
+258-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager$ApplicationSummary.logAppSummary(RMAppManager.java:270)
+259-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.logApplicationSummary(RMAppManager.java:277)
+260-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:742)
+261-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:100)
+262-	at org.apache.hadoop.yarn.event.AsyncDispatcher.dispatch(AsyncDispatcher.java:270)
+263-	at org.apache.hadoop.yarn.event.AsyncDispatcher$1.run(AsyncDispatcher.java:162)
+264-	at java.lang.Thread.run(Thread.java:750)
+265-2026-12-07 21:08:19,040 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:21:08:18 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2053 "-" "curl/7.81.0"
+266-2026-12-07 21:08:19,042 INFO org.apache.hadoop.yarn.event.AsyncDispatcher: Exiting, bbye..
+267-2026-12-07 21:08:19,047 ERROR org.apache.hadoop.security.token.delegation.AbstractDelegationTokenSecretManager: ExpiredTokenRemover received java.lang.InterruptedException: sleep interrupted
+268-2026-12-07 21:08:19,048 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.w.WebAppContext@326d27ac{cluster,/,null,STOPPED}{jar:file:/mydata/jingsong-oom/U11/dist/hadoop/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/cluster}
+269-2026-12-07 21:08:19,053 INFO org.eclipse.jetty.server.AbstractConnector: Stopped ServerConnector@4f2c9ba6{HTTP/1.1, (http/1.1)}{pc91.cloudlab.umass.edu:8088}
+270-2026-12-07 21:08:19,053 INFO org.eclipse.jetty.server.session: node0 Stopped scavenging
+271-2026-12-07 21:08:19,053 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@75e91545{static,/static,jar:file:/mydata/jingsong-oom/U11/dist/hadoop/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/static,STOPPED}
+272-2026-12-07 21:08:19,053 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@18230356{logs,/logs,file:///mydata/jingsong-oom/U11/runs/tdef-1/logs/,STOPPED}
+--- markers
+241:2026-12-07 21:08:19,040 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+242:java.lang.OutOfMemoryError: Java heap space
+266:2026-12-07 21:08:19,042 INFO org.apache.hadoop.yarn.event.AsyncDispatcher: Exiting, bbye..
+301:2026-12-07 21:08:24,599 INFO org.apache.hadoop.yarn.server.resourcemanager.ResourceManager: SHUTDOWN_MSG: 
+303:SHUTDOWN_MSG: Shutting down ResourceManager at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- counts: OOM lines 1; max-completed lines 0; KILLED transitions 8; ApplicationSummary 5
+--- rm1.out (non-ulimit lines)
+rm2.exit: exit=143 1796677746384
+--- dumps
+--- dmesg oom

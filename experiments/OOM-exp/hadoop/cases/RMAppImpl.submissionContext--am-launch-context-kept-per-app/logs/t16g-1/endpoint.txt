@@ -1,0 +1,58 @@
+victim(rm1)=exited endpoint=yes dend=done
+rm1.exit: exit=1 1796686799199
+flag: 1796686440186 hadoop-jason92-resourcemanager-rm1.log: java.lang.OutOfMemoryError: Java heap space
+--- first OutOfMemoryError in RM log (with 25 lines)
+1995-GC pool 'PS MarkSweep' had collection(s): count=1 time=16346ms
+1996-2026-12-07 23:33:59,870 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+1997:java.lang.OutOfMemoryError: Java heap space
+1998-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+1999-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+2000-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+2001-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+2002-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+2003-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+2004-2026-12-07 23:33:59,873 WARN org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 15376ms
+2005-GC pool 'PS MarkSweep' had collection(s): count=2 time=15868ms
+2006-2026-12-07 23:34:14,290 WARN org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 13916ms
+2007-GC pool 'PS MarkSweep' had collection(s): count=1 time=14405ms
+2008-2026-12-07 23:34:17,837 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:33:11 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2063 "-" "Python-urllib/3.10"
+2009-2026-12-07 23:34:17,837 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:33:43 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2063 "-" "Python-urllib/3.10"
+2010-2026-12-07 23:34:17,837 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:33:11 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2063 "-" "Python-urllib/3.10"
+2011-2026-12-07 23:34:17,837 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:33:11 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2063 "-" "Python-urllib/3.10"
+2012-2026-12-07 23:34:35,185 WARN org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 20394ms
+2013-GC pool 'PS MarkSweep' had collection(s): count=2 time=20885ms
+2014-2026-12-07 23:35:02,242 WARN org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 22994ms
+2015-GC pool 'PS MarkSweep' had collection(s): count=3 time=23485ms
+2016-2026-12-07 23:35:02,242 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+2017-2026-12-07 23:35:05,219 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:33:59 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2063 "-" "Python-urllib/3.10"
+2018-2026-12-07 23:35:05,219 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:34:14 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 855 "-" "Python-urllib/3.10"
+2019-2026-12-07 23:35:05,219 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:33:59 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 855 "-" "Python-urllib/3.10"
+2020-2026-12-07 23:36:24,038 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:34:52 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=ClusterMetrics HTTP/1.1" 200 1006 "-" "Python-urllib/3.10"
+2021-2026-12-07 23:37:54,862 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:33:59 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1422 "-" "Python-urllib/3.10"
+2022-2026-12-07 23:37:54,862 INFO http.requests.resourcemanager: 198.22.255.93 - - [07/Dec/2026:23:34:17 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1422 "-" "Python-urllib/3.10"
+--- markers
+1997:java.lang.OutOfMemoryError: Java heap space
+2023:2026-12-07 23:37:24,195 WARN org.apache.hadoop.ipc.Server: Out of Memory in server select
+2024:java.lang.OutOfMemoryError: GC overhead limit exceeded
+2039:java.lang.OutOfMemoryError: GC overhead limit exceeded
+2052:java.lang.OutOfMemoryError: GC overhead limit exceeded
+2054:java.lang.OutOfMemoryError: GC overhead limit exceeded
+2057:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- rm1.out (non-ulimit lines)
+Dec 07, 2026 11:27:01 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver as a provider class
+Dec 07, 2026 11:27:01 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices as a root resource class
+Dec 07, 2026 11:27:01 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 07, 2026 11:27:01 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 07, 2026 11:27:01 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 11:27:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 07, 2026 11:27:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+rm2.exit: exit=143 1796686976480
+--- dumps
+--- dmesg oom

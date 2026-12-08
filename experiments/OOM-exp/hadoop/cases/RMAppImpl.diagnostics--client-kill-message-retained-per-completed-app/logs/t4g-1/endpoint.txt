@@ -1,0 +1,51 @@
+victim(rm1)=exited
+rm1.exit: exit=255 1796684073171
+--- first OOM in RM log (with 30 lines)
+286-GC pool 'PS MarkSweep' had collection(s): count=5 time=687ms
+287-2026-12-07 22:54:32,085 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+288:java.lang.OutOfMemoryError: Java heap space
+289-	at java.util.Arrays.copyOf(Arrays.java:3332)
+290-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+291-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+292-	at java.lang.StringBuffer.append(StringBuffer.java:276)
+293-	at org.apache.log4j.helpers.PatternParser$LiteralPatternConverter.format(PatternParser.java:389)
+294-	at org.apache.log4j.PatternLayout.format(PatternLayout.java:510)
+295-	at org.apache.log4j.WriterAppender.subAppend(WriterAppender.java:303)
+296-	at org.apache.log4j.RollingFileAppender.subAppend(RollingFileAppender.java:261)
+297-	at org.apache.log4j.WriterAppender.append(WriterAppender.java:156)
+298-	at org.apache.log4j.AppenderSkeleton.doAppend(AppenderSkeleton.java:232)
+299-	at org.apache.log4j.helpers.AppenderAttachableImpl.appendLoopOnAppenders(AppenderAttachableImpl.java:57)
+300-	at org.apache.log4j.Category.callAppenders(Category.java:206)
+301-	at org.apache.log4j.Category.forcedLog(Category.java:384)
+302-	at org.apache.log4j.Category.log(Category.java:810)
+303-	at org.slf4j.impl.Reload4jLoggerAdapter.info(Reload4jLoggerAdapter.java:284)
+304-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager$ApplicationSummary.logAppSummary(RMAppManager.java:270)
+305-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.logApplicationSummary(RMAppManager.java:277)
+306-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:742)
+307-	at org.apache.hadoop.yarn.server.resourcemanager.RMAppManager.handle(RMAppManager.java:100)
+308-	at org.apache.hadoop.yarn.event.AsyncDispatcher.dispatch(AsyncDispatcher.java:270)
+309-	at org.apache.hadoop.yarn.event.AsyncDispatcher$1.run(AsyncDispatcher.java:162)
+310-	at java.lang.Thread.run(Thread.java:750)
+311-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: 198.22.255.102 - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8030 HTTP/1.1" 200 1336 "-" "curl/7.81.0"
+312-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1404 "-" "curl/7.81.0"
+313-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1404 "-" "curl/7.81.0"
+314-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2049 "-" "curl/7.81.0"
+315-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8030 HTTP/1.1" 200 1336 "-" "curl/7.81.0"
+316-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8030 HTTP/1.1" 200 1336 "-" "curl/7.81.0"
+317-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1420 "-" "curl/7.81.0"
+318-2026-12-07 22:54:32,091 INFO http.requests.resourcemanager: - - - [07/Dec/2026:22:54:32 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2049 "-" "curl/7.81.0"
+--- markers
+287:2026-12-07 22:54:32,085 ERROR org.apache.hadoop.yarn.event.AsyncDispatcher: Error in dispatcher thread
+288:java.lang.OutOfMemoryError: Java heap space
+319:2026-12-07 22:54:32,092 INFO org.apache.hadoop.yarn.event.AsyncDispatcher: Exiting, bbye..
+355:2026-12-07 22:54:32,933 INFO org.apache.hadoop.yarn.server.resourcemanager.ResourceManager: SHUTDOWN_MSG: 
+357:SHUTDOWN_MSG: Shutting down ResourceManager at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- counts: OOM lines 1; max-completed lines 0; KILLED transitions 12; ApplicationSummary 7
+--- rm1.out (non-ulimit lines)
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/U11/runs/t4g-1/java_pid2592230.hprof ...
+Heap dump file created [3670732107 bytes in 9.449 secs]
+rm2.exit: exit=143 1796684124856
+--- dumps
+-rw------- 1 jason92 misconfiguration 3670732107 Dec  7 15:54 /mydata/jingsong-oom/U11/runs/t4g-1/java_pid2592230.hprof
+--- dmesg oom

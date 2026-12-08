@@ -1,0 +1,30 @@
+dump java_pid546787.hprof size 2308696382 sha256 64c8945e89e3dddb
+jhat ready after 1122 s
+--- histogram: 10571 classes, 44212318 objects, 1480952890 bytes in dump
+  org.apache.hadoop.yarn.proto.YarnProtos$LocalResourceProto                      6249296    387456352
+  org.apache.hadoop.yarn.proto.YarnProtos$URLProto                                6249296    356209872
+  [B                                                                             12505688    281820876
+  org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto             6249296    231223952
+  org.apache.hadoop.thirdparty.protobuf.ByteString$LiteralByteString             12498657    149983884
+  [Ljava.lang.Object;                                                                9671     51529744
+  [C                                                                                79479      7254646
+  [Ljava.util.HashMap$Node;                                                          8957      1531568
+  java.util.concurrent.ConcurrentHashMap$Node                                       43830      1227240
+  [Ljava.util.concurrent.ConcurrentHashMap$Node;                                      335      1059816
+  java.lang.Class                                                                   10700       984400
+  java.lang.String                                                                  78533       942396
+  java.util.Hashtable$Entry                                                         28162       788536
+  [Ljava.nio.ByteBuffer;                                                              128       772632
+  java.util.LinkedHashMap$Entry                                                     15261       671484
+--- proto / env classes
+  org.apache.hadoop.yarn.proto.YarnProtos$LocalResourceProto                      6249296    387456352
+  org.apache.hadoop.yarn.proto.YarnProtos$URLProto                                6249296    356209872
+  org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto             6249296    231223952
+  org.apache.hadoop.thirdparty.protobuf.ByteString$LiteralByteString             12498657    149983884
+  org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppImpl                         9         3330
+  org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto            10         1480
+  org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto                  11          935
+  org.apache.hadoop.yarn.proto.YarnProtos$StringStringMapProto                          5          185
+--- OQL per RMAppImpl: id lr env amContainerCached schedEnvs
+select (function(o){ var c=o.submissionContext; var pr=c.proto; var am=null; try{am=pr.amContainerSpec_;}catch(e){} var n=-1, e2=-1; function sz(l){ try{return l.list.size;}catch(x){} try{return l.size;}catch(x){} return -2; } if (am!=null){ n=sz(am.localResources_); e2=sz(am.environment_); } var env=-1; try{ env=o.applicationSchedulingEnvs.size; }catch(x){} var id="?"; try{ id=o.applicationId.proto.id_; }catch(x){} return "[app " + id + " lr=" + n + " env=" + e2 + " amCached=" + (c.amContainer!=null) + " schedEnvs=" + env + "]"; })(o) from org.apache.hadoop.yarn.server.resourcemanager.rmapp.RMAppImpl o [app 6 lr=699050 env=undefined amCached=true schedEnvs=0] [app 2 lr=699050 env=undefined amCached=true schedEnvs=0] [app 7 lr=699050 env=undefined amCached=true schedEnvs=0] [app 8 lr=699050 env=undefined amCached=true schedEnvs=0] [app 5 lr=699050 env=undefined amCached=true schedEnvs=0] [app 9 lr=699050 env=undefined amCached=true schedEnvs=0] [app 1 lr=undefined env=undefined amCached=true schedEnvs=0] [app 3 lr=699050 env=undefined amCached=true schedEnvs=0] [app 4 lr=699050 env=undefined amCached=true schedEnvs=0]
+analysis took 2128 s
