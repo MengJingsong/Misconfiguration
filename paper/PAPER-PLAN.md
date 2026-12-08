@@ -92,7 +92,14 @@ solidly beats three done thinly.
 - [ ] **A local recall / ground-truth check** — pick one subsystem (e.g.
       memtable), enumerate its capacity checks by hand, and report a local recall
       so the paper can speak honestly about false negatives. (Full-codebase
-      ground truth is not realistic; a scoped one is.)
+      ground truth is not realistic; a scoped one is.) **First pass done 2026-12-08**
+      (`paper/recall-memtable/`): Cassandra memtable + allocators, 30 files; reference
+      set 32 checks (21 clear, 11 borderline) from two blind enumerations and a blind
+      adjudication. Recall all/clear: stage 1 78 %/90 %, banded A–C 69 %/76 %, read at
+      stage 3 56 %/71 % (lenient 72 %/81 %), stage 4 50 %/62 %, stage 5 47 %/57 %.
+      Misses: 2 query gaps, 4 by query design (counted loops, null checks), band-D
+      cut-off 3, extension band C not yet read 4. **Open: owner spot-check** of the
+      borderline items (README there), which can change the denominator.
 - [x] **Phase 1 stage-4 coverage number** (`paper/stage4-coverage.py`, 2026-12-08) —
       of the 52 Cassandra true positives, **49** came from a phase-1 case file with a
       stage-4 run (46 with every origin file run; in 47 the run was committed before
