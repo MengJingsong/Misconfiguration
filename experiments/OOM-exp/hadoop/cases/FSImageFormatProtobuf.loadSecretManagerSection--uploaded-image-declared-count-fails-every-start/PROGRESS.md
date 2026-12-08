@@ -8,7 +8,7 @@ No git add/commit/push/stash/checkout/reset; no edits to FLOWCHART.md, PAPER-PLA
 
 | Step | State | Notes |
 |---|---|---|
-| 0. Read docs, pick ID, create folder | done 2026-12-08 | next free number 34 (used 1–13, 30–33; U32 = OC-269, U33 = OC-270, both untracked, other sessions); pc85 free at start (no lock, no java) |
+| 0. Read docs, pick ID, create folder | done 2026-12-08 | next free number 34 (used 1–13, 30–33; B32 = OC-269, B33 = OC-270, both untracked, other sessions); pc85 free at start (no lock, no java) |
 | 1. Stage 1 design (fresh agent) | done 2026-12-08 | case **U34**; agent a21bcff7592ce176b; JIRA: new (20 queries); findings F1 (no fallback to an older txid at all), F2 (INODE section required, else NPE), F3 (layout version checked only on rollback); harness `mkimage.py`, `ImgCheck.java` |
 | 1b. Freeze (sha256 of §1–§2) | done 2026-12-08 | `dd21363c…5c77d70e`, re-computed by coordinator, matches |
 | 2. Stage 2 on pc85 (separate fresh agent) | done 2026-12-08 01:01 MST | 28 runs, 1 h 42 min node time; amendments A1–A3; **true positive** (9/9 starts at 2 GiB, 9/9 at 30.0 GiB) |

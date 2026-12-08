@@ -1,8 +1,8 @@
-# U32 — DataTransfer op header (`vintPrefixed`): a never-finished op header keeps every byte received so far on the DataNode heap, with no size cap (up to 2 GiB per connection, 4,096 connections)  <!-- file: hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver.md -->
+# B32 — DataTransfer op header (`vintPrefixed`): a never-finished op header keeps every byte received so far on the DataNode heap, with no size cap (up to 2 GiB per connection, 4,096 connections)  <!-- file: hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver.md -->
 
 | Field | Value |
 |---|---|
-| Case ID | `U32` = `hadoop:U32` (U = unprotected-accumulation case: memory with no applicable control; README "ID prefixes"; multiplicity over xceivers is used only above ≈ 2 GiB of heap, §2.1 and owner call OC1 in §2.11) |
+| Case ID | `B32` = `hadoop:B32` (B = bypass case, renamed from `U32` by the owner 2026-12-08 — reclassified as bypass (late check: the op header is parsed before any size limit, SASL step or block token); the stage-2 text below keeps the original wording. Original note: U = unprotected-accumulation case: memory with no applicable control; README "ID prefixes"; multiplicity over xceivers is used only above ≈ 2 GiB of heap, §2.1 and owner call OC1 in §2.11) |
 | From | `hadoop:OC-269` of the phase 1 OOM candidate list (added 2026-12-07 by the phase-2 re-triage under the "reachable interfaces" rule; owner approval 2026-12-07) |
 | Phase-1 case file | none (the row comes from the read-only interface analysis [`runs/interfaces-2026-12-07.md`](../../../../capacity-enforcement-exp/hadoop/stage5-oom-clue-find/runs/interfaces-2026-12-07.md) §2, verdict A5, not from a phase-1 case) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, `da88d838`); source and built distribution `/mydata/jingsong-s4/hadoop-base` (`hadoop-dist/target/hadoop-3.4.2`) on `pc91`; shaded protobuf `hadoop-shaded-protobuf_3_25-1.4.0.jar` (protobuf-java **3.25.5**, sha256 `ae76613b…`); OpenJDK `1.8.0_514` |
@@ -88,7 +88,7 @@ token field (≈ 1 B of heap per byte sent; ×2 at the final copy), or unknown f
 
 No other row of the candidate list cites `vintPrefixed`, `Receiver.java` (the `datatransfer` one), `CodedInputStream` or
 `UnknownFieldSet` (grep of `phase1-oom-candidates.md` on 2026-12-07). Stage 1 changes no Status. The parent session
-writes `picked: U32` into the `OC-269` row.
+writes `picked: B32` into the `OC-269` row.
 
 ### 1.3 Phase-1 case and stage 4
 
@@ -279,7 +279,7 @@ as a lead only.
   - `ulimit -n` 1024 in a login shell (raise it, below).
   - Record `swapon --show`, `ulimit -a`, `/proc/sys/kernel/threads-max`, the DataNode's cgroup and `memory.max`.
 - **Build:** the node's `/mydata/jingsong-s4/hadoop-base` 3.4.2 distribution, copied per stage 2
-  (`cp -a …/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-oom/U32/hadoop`). It is unpatched in every arm except I1,
+  (`cp -a …/hadoop-dist/target/hadoop-3.4.2 /mydata/jingsong-oom/B32/hadoop`). It is unpatched in every arm except I1,
   which uses a separate copy (§2.8).
 - **JDK and GC:**
   - OpenJDK `1.8.0_514` (`/usr/lib/jvm/java-8-openjdk-amd64`). The shipped `hadoop-env.sh` sets no GC flag, so the
@@ -372,12 +372,12 @@ as a lead only.
 
 - **Node and layout:**
   - `pc91` only. Take the lock with `mkdir /mydata/s4/NODE-LOCK` (HANDOFF rules; check first that no other run holds
-    it); write the driver PID to `/mydata/s4/DRIVER-jingsong-U32.pid`.
+    it); write the driver PID to `/mydata/s4/DRIVER-jingsong-B32.pid`.
   - Single node: NameNode + 1 DataNode (pseudo-distributed, environment.md §4: `hdfs namenode -format -nonInteractive`,
     `hdfs --daemon start namenode|datanode`, each with its own `HADOOP_HEAPSIZE_MAX`).
   - Attacker and probe on the same node, against `<pc91 FQDN>:9866` (the node's address, not 127.0.0.1). In the real
     threat model the attacker is any host that reaches port 9866, which every HDFS client must reach anyway.
-  - Run data under `/mydata/jingsong-oom/U32/<run>/`, never `/proj`. Fresh format for every run.
+  - Run data under `/mydata/jingsong-oom/B32/<run>/`, never `/proj`. Fresh format for every run.
 - **Wire format of a held connection (arm T; `READ_BLOCK`, field `clientName` first: protobuf accepts fields in any
   order).** The 20-byte preamble:
 
@@ -544,7 +544,7 @@ T2G-1, fixed after that run and recorded before the controls start (as C5).
 **I1 patch** (`harness/i1/pbhelperclient-i1.diff`, saved with the run; the unmodified build must still give O1):
 
 ```java
-// PBHelperClient.java, vintPrefixed (3.4.2 :525-536) — diagnostic cap for U32 I1
+// PBHelperClient.java, vintPrefixed (3.4.2 :525-536) — diagnostic cap for B32 I1
   private static final int U32_MAX_VINT_PREFIXED_LEN = 64 * 1024;
   private static volatile int u32MaxSeen = 0;
   ...
@@ -556,13 +556,13 @@ T2G-1, fixed after that run and recorded before the controls start (as C5).
     }
     if (size > u32MaxSeen) {            // instrument: largest legitimate length
       u32MaxSeen = size;
-      LOG.info("U32-I1 largest vintPrefixed length so far: {}", size);
+      LOG.info("B32-I1 largest vintPrefixed length so far: {}", size);
     }
     return new LimitInputStream(input, size);
 ```
 
 - **How it is built and overlaid.**
-  - `cp -a` the distribution to `/mydata/jingsong-oom/U32/hadoop-i1/`.
+  - `cp -a` the distribution to `/mydata/jingsong-oom/B32/hadoop-i1/`.
   - Compile the patched 3.4.2 `PBHelperClient.java` with `javac -source 8 -target 8 -cp "$(hadoop classpath)" -d
     i1-classes`, then `jar uf hadoop-i1/share/hadoop/hdfs/hadoop-hdfs-client-3.4.2.jar -C i1-classes
     org/apache/hadoop/hdfs/protocolPB/` (`PBHelperClient.class` and its `$1`, `$2`).
@@ -604,7 +604,7 @@ T2G-1, fixed after that run and recorded before the controls start (as C5).
 
 ### 2.9 Differences from C5 and C1 (and OC-40/41)
 
-| | **U32** (this case) | **C5** (`dfs.data.transfer.max.packet.size`, OC-33) | **C1** (`ipc.maximum.data.length`, OC-25) |
+| | **B32** (this case) | **C5** (`dfs.data.transfer.max.packet.size`, OC-33) | **C1** (`ipc.maximum.data.length`, OC-25) |
 |---|---|---|---|
 | Daemon, port | DataNode, 9866 (data transfer) | DataNode, 9866 | NameNode (and RM, every IPC server), 8020 |
 | When | **during the op header parse**, before any op logic, block lookup or token check; no NameNode contact needed | after a complete, valid `WRITE_BLOCK` header and connect-ack (NameNode `create` + `addBlock`, or an invented block) | after the 7-byte connection header, before SASL |
@@ -616,8 +616,8 @@ T2G-1, fixed after that run and recorded before the controls start (as C5).
 | Prefix | U (no control applies) | C (per-packet cap holds; Σ over pipelines) | C (per-frame cap holds; Σ over connections) |
 
 OC-40/41 have the same multiplier (xceivers) but hold ≈ 20 KB each (a pooled selector and an idle thread), and both are
-skipped as small. Here each xceiver holds what the sender chooses, up to ≈ 2 GiB. C5 and U32 share the port and could be
-stacked by one attacker; that is not designed here (the "harm to others" endpoint is reached by U32 alone).
+skipped as small. Here each xceiver holds what the sender chooses, up to ≈ 2 GiB. C5 and B32 share the port and could be
+stacked by one attacker; that is not designed here (the "harm to others" endpoint is reached by B32 alone).
 
 ### 2.10 Stage-2 order, wall time and the minimum set for a verdict
 
@@ -682,7 +682,7 @@ after the freeze are in [`amendments.md`](amendments.md), each written before th
 
 None of these changes the load, the arms, the constraints or the budgets.
 
-**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/U32/harness/`):
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom/B32/harness/`):
 - **`HeaderStall.java`** is the attacker. It opens raw TCP connections to 9866 and uses no Hadoop client or NameNode RPC
   on the stall path. It has these modes:
   - `stall`: the §2.5 preamble `00 1C 51 FF FF FF FF 07 0A 80 E0 FF FF 07 12 80 C0 FF FF 07`, then X bytes of `a`.
@@ -709,7 +709,7 @@ None of these changes the load, the arms, the constraints or the budgets.
   - the end-of-R live dump;
   - deletion of block data and name dirs.
 - **`batch.sh`** plus `spec-r0.txt`, `spec-t2g1.txt`, `spec-min.txt` and `spec-ext.txt` form the sequential driver. It
-  writes its PID to `/mydata/s4/DRIVER-U32.pid` and removes it at the end. It analyses every heap dump, logs it and then
+  writes its PID to `/mydata/s4/DRIVER-B32.pid` and removes it at the end. It analyses every heap dump, logs it and then
   deletes it.
 - **Dump and log analysis:**
   - `dump-analyze.sh`: JDK 8 `jhat` + OQL, giving `byte[4096]` counts, chunk lists, their `Object[]` backing arrays and
@@ -728,7 +728,7 @@ in `logs/deleted-dumps.txt` (35 dumps, 20.9 GB in all, each analysed before dele
   `5.15.0-203-generic`, 125.8 GiB RAM, an 8 GiB swap partition (unused). Attacker, probe, NameNode and DataNode all ran
   on `pc91`, over loopback.
 - **Build:** the 3.4.2 distribution from `/mydata/jingsong-s4/hadoop-base`, copied unpatched to
-  `/mydata/jingsong-oom/U32/hadoop`. I1 used the separate copy `hadoop-i1`.
+  `/mydata/jingsong-oom/B32/hadoop`. I1 used the separate copy `hadoop-i1`.
 - **JVM:**
   - OpenJDK `1.8.0_514`, `+UseParallelGC`, `+UseCompressedOops`, `MaxDirectMemorySize` = 0 (= heap), no `-Xms`;
   - `+HeapDumpOnOutOfMemoryError` in the 2/4 GiB arms and UF (D3);
@@ -868,9 +868,9 @@ in `logs/deleted-dumps.txt` (35 dumps, 20.9 GB in all, each analysed before dele
 **Left on `pc91`** (checked 2026-12-08 01:45 MST):
 - **Processes:** no process of ours. `ps -u jason92` shows only the systemd user session; `jps` shows only itself; there
   is no DataNode, NameNode, `HeaderStall`, `DnProbe`, `jhat` or driver.
-- **Lock and PID files:** `/mydata/s4/NODE-LOCK`, `/mydata/s4/DRIVER-U32.pid` and `DRIVER-U32-chain.pid` were removed.
+- **Lock and PID files:** `/mydata/s4/NODE-LOCK`, `/mydata/s4/DRIVER-B32.pid` and `DRIVER-B32-chain.pid` were removed.
 - **Heap dumps:** all deleted after analysis (35, 20.9 GB).
-- **`/mydata/jingsong-oom/U32/`** holds ≈ 55 MB:
+- **`/mydata/jingsong-oom/B32/`** holds ≈ 55 MB:
   - `runs/`: 26 run folders with logs only (block data, name dirs and per-run conf copies deleted);
   - `harness/`: sources, classes, specs;
   - `i1/`: patch, patched classes, checks;

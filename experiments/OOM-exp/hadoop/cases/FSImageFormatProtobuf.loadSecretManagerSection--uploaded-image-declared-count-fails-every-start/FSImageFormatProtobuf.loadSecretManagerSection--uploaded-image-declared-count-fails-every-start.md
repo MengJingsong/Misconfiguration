@@ -69,7 +69,7 @@ auth (README rule "reachable interfaces", 2026-12-07). **Regime:** default (ship
 
 ### 1.2 Duplicates and what this design covers
 
-- Not U3 (an RPC tokens blob parsed by the ResourceManager), not U32 (DataNode op header), not OC-139…144 (edit logs,
+- Not U3 (an RPC tokens blob parsed by the ResourceManager), not B32 (DataNode op header), not OC-139…144 (edit logs,
   operator-side). It has U3's shape: a declared count allocated before the data.
 - The row names three sites. **`SECRET_MANAGER`** is the test site (the case name). **`CACHE_MANAGER`** (`:552-559`,
   `numPools` at `:557`) is a supporting arm (A-CM). **`STRING_TABLE`** is a note only: `new HashMap<>(numEntry)`

@@ -10,13 +10,13 @@ hit count in the case's file, raw JSON in `<case>/`; nothing posted to JIRA. Lab
 
 | | Cases |
 |---|---|
-| True positives | 19 (C1, U2, U3, U4, C5, U6, C7, B8, B9, B10, S1, U11, U12, B13, B30, U31, U32, U33, U34) |
-| Checked | 19 (C1, U2 on 2026-12-06; U3, U4, C5, U6, C7, B8, B9, B10, S1 on 2026-12-07; U11, U12, B13, B30 on 2026-12-07, second batch; U31 on 2026-12-08; U32, U33, U34 on 2026-12-08, third batch); pending 0 |
-| Mentioned in JIRA (exact or partial) | 13 — exact 3 (U6, U31, U33), partial 10 (C1, C7, B8, B9, B10, S1, U11, U12, B13, B30) |
-| — by state of the matching issue | open 4 (U6: HADOOP-18389; B8, B10: MAPREDUCE-7277 reopened, fix reverted; U11: YARN-1551); fixed in 3.4.2 without covering the mechanism 8 (U33: YARN-65 (exact; the fix clears only the PB builder); C1: HADOOP-9676; C7: HDFS-2006/8900; B9, S1, B30: HDFS-5788; U12: YARN-65; B13: YARN-8609 → YARN-3998/YARN-5576); fixed in 3.4.2, mechanism reintroduced later 1 (U31: HADOOP-8986, fix in 3.4.2, retention back through HDFS-13665's `rv`, also in 3.4.2) |
-| Not mentioned | 6 — U2, U3, U4, C5, U32, U34 (`new`; related issues only) |
+| True positives | 19 (C1, U2, U3, U4, C5, U6, C7, B8, B9, B10, S1, U11, U12, B13, B30, U31, B32, B33, U34) |
+| Checked | 19 (C1, U2 on 2026-12-06; U3, U4, C5, U6, C7, B8, B9, B10, S1 on 2026-12-07; U11, U12, B13, B30 on 2026-12-07, second batch; U31 on 2026-12-08; B32, B33, U34 on 2026-12-08, third batch); pending 0 |
+| Mentioned in JIRA (exact or partial) | 15 — exact 3 (U6, U31, B33), partial 12 (C1, C7, B8, B9, B10, S1, U11, U12, B13, B30, B32, U34; B32 and U34 by the owner's ruling of 2026-12-08) |
+| — by state of the matching issue | open 5 (U6: HADOOP-18389; B8, B10: MAPREDUCE-7277 reopened, fix reverted; U11: YARN-1551; U34: HDFS-3346); fixed in 3.4.2 without covering the mechanism 9 (B32: HDFS-10312 (the protobuf size guard kept for block reports only); B33: YARN-65 (exact; the fix clears only the PB builder); C1: HADOOP-9676; C7: HDFS-2006/8900; B9, S1, B30: HDFS-5788; U12: YARN-65; B13: YARN-8609 → YARN-3998/YARN-5576); fixed in 3.4.2, mechanism reintroduced later 1 (U31: HADOOP-8986, fix in 3.4.2, retention back through HDFS-13665's `rv`, also in 3.4.2) |
+| Not mentioned | 4 — U2, U3, U4, C5 (`new`; related issues only) |
 | Documented | 0 (C7 partly: `ExtendedAttributes.md:78` names the per-inode cost, not the total) |
-| Labels | new 6 (U2, U3, U4, C5, U32, U34), known-open 4 (U6, B8, B10, U11), known-fixed (incomplete) 9 (C1, C7, B9, S1, U12, B13, B30, U31, U33; U31 is `regression` on the merits, indexed as known-fixed (incomplete), owner flag) |
+| Labels | new 4 (U2, U3, U4, C5), known-open 5 (U6, B8, B10, U11, U34), known-fixed (incomplete) 10 (C1, C7, B9, S1, U12, B13, B30, U31, B32, B33; U31 is `regression` on the merits, indexed as known-fixed (incomplete), owner flag) |
 
 ## Per case
 
@@ -38,9 +38,9 @@ hit count in the case's file, raw JSON in `<case>/`; nothing posted to JIRA. Lab
 | [B13](B13.md) | known-fixed (incomplete) | YARN-8609 (Duplicate → YARN-3998 cap, in 3.4.2; partial, T7S holder); related YARN-11457 (open), YARN-2934, YARN-499, YARN-11703/12009, HADOOP-12502; trunk unchanged; not documented |
 | [B30](B30.md) | known-fixed (incomplete) | HDFS-5788 (location budget, fixed 2.3.0, in 3.4.2, per listing not per batched call; partial); related HDFS-13616, HDFS-985, HDFS-202, HDFS-5517, HDFS-16986, HDFS-16044, HADOOP-8942 (open); trunk unchanged; not documented |
 | [U31](U31.md) | known-fixed (incomplete) (regression on the merits) | HADOOP-8986 (exact; fix 12eb3b8abc0 in 3.4.2 nulls only rpcResponse), retention reintroduced by HDFS-13665 rv (in 3.4.2, also 2.10.0/3.1.3/3.2.1; related); related HDFS-13399, HADOOP-4802/6460, HADOOP-18389 (open, U6 holder); trunk unchanged; not documented |
-| [U32](U32.md) | new | related only: HDFS-10312 (protobuf 64 MB guard raised for NameNode block reports only), HADOOP-16557 (protobuf-3 upgrade dropped the 64 MiB default unremarked), HDFS-7988/HDFS-2058 (`vintPrefixed` history, no cap), HADOOP-18197/19289 (parser CVE upgrades); trunk, branch-3.4 and branch-3.5 unchanged; not documented |
-| [U33](U33.md) | known-fixed (incomplete) | YARN-65 (exact; fix `06e5a7b5cf1` in 3.4.2: `setAMContainerSpec(null)` only clears the PB builder, the RPC-parsed proto keeps the launch context), dup YARN-6524; related YARN-1546 (open); trunk unchanged; not documented |
-| [U34](U34.md) | new | related only: HDFS-3346 (open, FSImage deserialization fuzz test never done), HDFS-3134 (edit-log length caps, in 3.4.2), HDFS-5698 (origin of the pre-allocation), HDFS-1033/HDFS-6368 (requestor check secure-only by design), HADOOP-16314 (HTTP filter, anonymous by default), HDFS-3277 (fallback among same-txid copies only); trunk unchanged; not documented |
+| [B32](B32.md) | known-fixed (incomplete) | HDFS-10312 (fixed, in 3.4.2; protobuf 64 MB guard raised for NameNode block reports only; partial by the owner's ruling 2026-12-08, agent: related); related: HADOOP-16557 (protobuf-3 upgrade dropped the 64 MiB default unremarked), HDFS-7988/HDFS-2058 (`vintPrefixed` history, no cap), HADOOP-18197/19289 (parser CVE upgrades); trunk, branch-3.4 and branch-3.5 unchanged; not documented |
+| [B33](B33.md) | known-fixed (incomplete) | YARN-65 (exact; fix `06e5a7b5cf1` in 3.4.2: `setAMContainerSpec(null)` only clears the PB builder, the RPC-parsed proto keeps the launch context), dup YARN-6524; related YARN-1546 (open); trunk unchanged; not documented |
+| [U34](U34.md) | known-open | HDFS-3346 (open, FSImage deserialization fuzz test never done; partial by the owner's ruling 2026-12-08, agent: related); related: HDFS-3134 (edit-log length caps, in 3.4.2), HDFS-5698 (origin of the pre-allocation), HDFS-1033/HDFS-6368 (requestor check secure-only by design), HADOOP-16314 (HTTP filter, anonymous by default), HDFS-3277 (fallback among same-txid copies only); trunk unchanged; not documented |
 
 **Owner flags (C1):** `known-fixed (incomplete)` (Cassandra R14/B15 precedent) vs `known-open (partial: HADOOP-9441)`;
 HADOOP-9441 arguably exact (C1's I2 arm removes the OOM by allocating as bytes arrive, HADOOP-9441's root cause), kept

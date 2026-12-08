@@ -1,11 +1,11 @@
-# U32 stage-2 amendments and deviations (fresh stage-2 OOM-agent session, 2026-12-07)
+# B32 stage-2 amendments and deviations (fresh stage-2 OOM-agent session, 2026-12-07)
 
 The frozen design (§1–§2, sha256 `73f10ff63a2b0c0054af0bcc1490e7d5423b21388e829db396c79ce3c7b60b07`, checked on
 2026-12-07 21:20 MST before anything else) is unchanged. Changes after the freeze, each written before the runs it affects:
 
 D1 (2026-12-07 21:25 MST, before R0; environment, no effect on load or readings): the detached batch driver's PID is
-written to `/mydata/s4/DRIVER-U32.pid` (the coordinator's task assignment) instead of §2.5's
-`/mydata/s4/DRIVER-jingsong-U32.pid`.
+written to `/mydata/s4/DRIVER-B32.pid` (the coordinator's task assignment) instead of §2.5's
+`/mydata/s4/DRIVER-jingsong-B32.pid`.
 
 D2 (2026-12-07 21:28 MST, before R0; harness implementation of §2.5, not a design change):
 - the attacker (`harness/HeaderStall.java`) has one more option, `--end-cmd`, a command run after P or the hold and before
@@ -28,7 +28,7 @@ D2 (2026-12-07 21:28 MST, before R0; harness implementation of §2.5, not a desi
 
 A1 (2026-12-07 21:40 MST, before the I1 build; implementation of the I1 patch of §2.8): 3.4.2's `PBHelperClient` has no
 `LOG` field, so the patch also adds `private static final org.slf4j.Logger LOG =
-org.slf4j.LoggerFactory.getLogger(PBHelperClient.class);` for its "U32-I1 largest vintPrefixed length so far" line. The
+org.slf4j.LoggerFactory.getLogger(PBHelperClient.class);` for its "B32-I1 largest vintPrefixed length so far" line. The
 cap logic (`size < 0 || size > 65536` → `IOException("vintPrefixed length <size> exceeds cap 65536")`) is as designed.
 
 **k₁ fixed** (2026-12-07 21:47 MST, after T2G-1's phase A, before any control; §2.8 rule, not an amendment): the first

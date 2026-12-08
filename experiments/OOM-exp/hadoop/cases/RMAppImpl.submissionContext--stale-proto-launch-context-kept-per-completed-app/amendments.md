@@ -1,6 +1,6 @@
-# U33 stage-2 amendments and implementation notes (stage 2, 2026-12-07)
+# B33 stage-2 amendments and implementation notes (stage 2, 2026-12-07)
 
-Stage 2 ran on `pc72` only (node lock `/mydata/s4/NODE-LOCK`, owner `jingsong-U33-oom-stage2`, taken 2026-12-07
+Stage 2 ran on `pc72` only (node lock `/mydata/s4/NODE-LOCK`, owner `jingsong-B33-oom-stage2`, taken 2026-12-07
 21:51:52 MST; node-time cap 6.0 h → release by 03:51 MST). The freeze hash of §1–§2 was checked first
 (`932d0047…7d91515a`, equal to the stated hash).
 
@@ -12,8 +12,8 @@ node time); nothing was dropped or changed.
 ## Implementation notes (not design changes), all written before the readings they affect
 
 - **N1 (2026-12-07 21:55 MST, harness).** The harness is U12's (`harness/` here; on the node
-  `/mydata/jingsong-oom/U33/harness/`) with the changes §2.5 allows: `BASE=/mydata/jingsong-oom/U33`; driver PID file
-  `/mydata/s4/DRIVER-jingsong-U33.pid`; application names `u33-<arm>-<payload>-<seq>` (occupier `u33-occupier`);
+  `/mydata/jingsong-oom/B33/harness/`) with the changes §2.5 allows: `BASE=/mydata/jingsong-oom/B33`; driver PID file
+  `/mydata/s4/DRIVER-jingsong-B33.pid`; application names `u33-<arm>-<payload>-<seq>` (occupier `u33-occupier`);
   `run.sh` switches `SITE_EXTRA` (extra `yarn-site` properties, I3), `OCC=0` (no occupier; `RmProbe -` then reads cluster
   metrics only, A-FIN), `LIVEDUMP=1` (`jmap -dump:live` at the end of the hold, CA-done-1), `HOLDHISTO=1` (class
   histogram at the start of the hold as well as at its end, CA-done); `endpoint.txt` and the excerpts count the RM log's
@@ -21,7 +21,7 @@ node time); nothing was dropped or changed.
   met" lines); `sampler.py` appends `AppsCompleted` (QueueMetrics `root.default`) as the **last** column, so the other
   columns keep U12's positions; at the end of every hold the RM's completed applications are counted with `GET
   /ws/v1/cluster/apps?states=KILLED,FINISHED,FAILED` (the D2 side, logged in `run.log`). Removed from U12's harness: the
-  ST / I1 parts (`StockMrSubmit`, `mkcache.sh`, `i1/`), which no U33 arm uses. `i2/apply.py` and
+  ST / I1 parts (`StockMrSubmit`, `mkcache.sh`, `i1/`), which no B33 arm uses. `i2/apply.py` and
   `i2/release-on-finish.diff` are U12's, unchanged.
 - **N2 (21:55, harness).** `SubmitCtx --unmanaged-finish` (A-FIN) follows U11's `UnregFlood` flow: the application is
   submitted with `setUnmanagedAM(true)` and the same LR16 `ContainerLaunchContext` and 1024 MiB AM resource as the other

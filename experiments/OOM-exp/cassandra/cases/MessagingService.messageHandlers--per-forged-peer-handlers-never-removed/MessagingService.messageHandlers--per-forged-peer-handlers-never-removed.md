@@ -1,13 +1,13 @@
-# U20 (OC-739) — MessagingService.messageHandlers: every distinct `from` claimed in an internode handshake leaves an `InboundMessageHandlers` with 14 JMX MBeans that is never removed  <!-- file: cassandra/cases/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed.md -->
+# B31 (OC-739) — MessagingService.messageHandlers: every distinct `from` claimed in an internode handshake leaves an `InboundMessageHandlers` with 14 JMX MBeans that is never removed  <!-- file: cassandra/cases/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed.md -->
 
 | Field | Value |
 |---|---|
-| Case ID | `U20` (U = unprotected-accumulation case: memory with no applicable control; README "ID prefixes"). Kind: **multiplicity** (the number of distinct claimed peers) with a **release defect** (release exists only for gossip members). ID reserved by the coordinator after U18 = OC-86 and U19 = OC-738; no other `U20` exists under `experiments/OOM-exp/cassandra/` (grep, 2026-12-08 00:57 EST: the only `U20…` strings are the run names `U2048a`/`U2048b` of the commit-log replay case's harness) |
+| Case ID | `B31` (B = bypass case, renamed from `U20` by the owner 2026-12-08 — reclassified as bypass (release defect: per-peer handler state sits outside every internode limit and is released only for gossip members); the stage-2 text below keeps the original wording. Original note: U = unprotected-accumulation case: memory with no applicable control; README "ID prefixes"). Kind: **multiplicity** (the number of distinct claimed peers) with a **release defect** (release exists only for gossip members). ID reserved by the coordinator after U18 = OC-86 and B30 = OC-738; no other `B31` exists under `experiments/OOM-exp/cassandra/` (grep, 2026-12-08 00:57 EST: the only `B31…` strings are the run names `U2048a`/`U2048b` of the commit-log replay case's harness) |
 | From | `cassandra:OC-739` of the phase 1 OOM candidate list |
 | Phase-1 case file | `none` (the row came from the phase-2 re-triage of 2026-12-07) |
 | System / pinned source | Cassandra 5.0.9 (`systems/cassandra/source/`, `build.xml:36` `base.version` 5.0.9), OpenJDK 11.0.33.1, x86_64 node `pc89` |
 | Interface / threat level | internode port 7000 (`storage_port`), **network peer (no credentials)** (owner rules of 2026-12-07, README "malicious users", "harm to others only", "reachable interfaces") |
-| Sibling cases | [U18](../ByteBufferUtil.read--forged-peer-declared-length-internode/ByteBufferUtil.read--forged-peer-declared-length-internode.md) (OC-86): its handshake analysis (§2.1 steps 1–2, §2.5 A–B) and its forged-peer client `harness/u18peer.py` are reused unchanged. [U19](../Message.deserializeParams--forged-peer-declared-count-before-size-check/Message.deserializeParams--forged-peer-declared-count-before-size-check.md) (OC-738): structure of this design. Both kept one fixed `from` per JVM on purpose, so neither exercises this holder |
+| Sibling cases | [U18](../ByteBufferUtil.read--forged-peer-declared-length-internode/ByteBufferUtil.read--forged-peer-declared-length-internode.md) (OC-86): its handshake analysis (§2.1 steps 1–2, §2.5 A–B) and its forged-peer client `harness/u18peer.py` are reused unchanged. [B30](../Message.deserializeParams--forged-peer-declared-count-before-size-check/Message.deserializeParams--forged-peer-declared-count-before-size-check.md) (OC-738): structure of this design. Both kept one fixed `from` per JVM on purpose, so neither exercises this holder |
 | Stage 1 (design) | OOM-agent stage-1 subagent on `pc63`, 2026-12-08 00:55–01:20 EST; nothing run on any node (read-only `ssh pc89` state checks only; the driver below was exercised against a 30-line local fake acceptor on `pc63` loopback, not against Cassandra) |
 | Stage 2 (verify) | fresh stage-2 subagent on `pc63` driving `pc89`, 2026-12-08 01:17–05:10 EST; §3–§4 |
 | Verdict | **true positive** (`verified-OOM · deployment` at 2,048 MiB) |
@@ -63,10 +63,10 @@ The proposing analysis
 
 ### 1.2 Relation to other rows and cases
 
-| Row / case | Holder | Relation to U20 |
+| Row / case | Holder | Relation to B31 |
 |---|---|---|
-| OC-86 / **U18**, OC-738 / **U19** | one transient array per message | **distinct holder; same interface and client.** Both used one fixed `from` per JVM (U18 §2.5 "so each JVM creates exactly one forged-peer handler set, OC-739's holder, and it stays small"). U20 reuses U18's `u18peer.py` unchanged and adds a thin multi-handshake driver (§2.5 E) |
-| OC-740 (forged gossip state) | gossip `endpointStateMap` | not tested. U20 sends no gossip message, so no state is applied (§2.1 step 9) |
+| OC-86 / **U18**, OC-738 / **B30** | one transient array per message | **distinct holder; same interface and client.** Both used one fixed `from` per JVM (U18 §2.5 "so each JVM creates exactly one forged-peer handler set, OC-739's holder, and it stays small"). B31 reuses U18's `u18peer.py` unchanged and adds a thin multi-handshake driver (§2.5 E) |
+| OC-740 (forged gossip state) | gossip `endpointStateMap` | not tested. B31 sends no gossip message, so no state is applied (§2.1 step 9) |
 | OC-404 / **U14** (`per-table-metrics-heap--empty-long-named-table-ddl`, true positive) | per-name metrics, `ObjectName`s and name strings | **same holder class** (eager per-name metrics/JMX state no budget counts), different owner (claimed peer vs table), trigger (handshake vs DDL) and role (network peer vs DDL role). U14's measurements (≈ 1.0–1.6 KB per MBean, OOM at 98 % live at 2 GiB) anchor §2.4; its `Jmx.java` (`MBEANCOUNT`) and `HprofScan.java` are reused |
 
 ### 1.3 Phase-1 case and stage-4 result
@@ -107,7 +107,7 @@ REST API `https://issues.apache.org/jira/rest/api/2/search`, `project = CASSANDR
 Read (`/rest/api/2/issue/<KEY>`): CASSANDRA-15066 (comments grepped for "inbound metric" and "leak"), -14888, -16193,
 -17661.
 
-| Issue | State | What it reports | Match to U20 |
+| Issue | State | What it reports | Match to B31 |
 |---|---|---|---|
 | CASSANDRA-15066 "Improvements to Internode Messaging" (2019) | Fixed 4.0 | the 4.0 rewrite that introduced per-peer `InboundMessageHandlers` and their metrics; its "leak" comments are about **outbound** connections to logically dead endpoints ("today these would effectively leak connections") | **related**: origin of the holder; inbound per-peer state not discussed |
 | CASSANDRA-14888 "Several mbeans are not unregistered when dropping a keyspace and table" (2018) | Fixed 4.0 | metrics/MBeans left behind after DROP | **related**: same defect class (per-name metrics not released), different holder and trigger |
@@ -208,7 +208,7 @@ interface that ships without authentication.
     driver's 12 changes nothing. A streaming-type `Initiate` (`:359`, `:431-466`) does not call `getInbound`; not used.
 11. **Endpoint.** Live heap grows by u per new `from` until a full GC cannot place an allocation: `OutOfMemoryError: Java heap space`
     on whichever thread allocates; HotSpot writes the heap dump (`-XX:+HeapDumpOnOutOfMemoryError`, `conf/jvm-server.options:120`)
-    and runs `-XX:OnOutOfMemoryError="kill -9 %p"` (`conf/cassandra-env.sh:209`, passed by `bin/cassandra`), as in U18/U19 (exit
+    and runs `-XX:OnOutOfMemoryError="kill -9 %p"` (`conf/cassandra-env.sh:209`, passed by `bin/cassandra`), as in U18/B30 (exit
     137). G1 (`conf/jvm11-server.options:63`, 16-MiB regions `:66`) has no GC-overhead limit, so a stretch of back-to-back full GCs
     may precede the OOM (U14 reached 98 % live heap at 2 GiB before its OOM).
 
@@ -252,7 +252,7 @@ shipped GC log, `MAX_HEAP_SIZE` per arm with `-Xms = -Xmx`), with these node val
 `cassandra-env.sh` resolves for a 4 GiB node) and carries every V arm; **8,192 MiB** is a common explicit `MAX_HEAP_SIZE` and
 the upward search step; **31,744 MiB** is what `pc89` resolves (the shipped deployment), optional (§2.7 drop order). Direct
 memory and containers are not budgets here. **Endpoint:** a plain heap OOM from accumulation (`Java heap space` after full GCs);
-no special ruling is needed (unlike U18/U19's single refused allocation).
+no special ruling is needed (unlike U18/B30's single refused allocation).
 
 ### 2.4 Ceiling arithmetic
 
@@ -289,8 +289,8 @@ no special ruling is needed (unlike U18/U19's single refused allocation).
 753 GiB with 707 GiB free, LAN IP **10.10.1.3**, Ubuntu 22.04, OpenJDK 11.0.33.1, clock in MST; read 2026-12-07 22:58 MST).
 Base build `/mydata/s4/cassandra-base` (copy-source.sh + `ant jar` by the coordinator; stock jar
 `build/apache-cassandra-5.0.9-SNAPSHOT.jar`, md5 `8dd1e5c9fce8b29b933e721988c7abd8` read 2026-12-08 01:05 EST; never modified).
-**Lock:** `/mydata/s4/NODE-LOCK` is held by the coordinator (owner file: "U20 (cassandra:OC-739) coordinator: node setup …, then
-U20 stage 2") and handed to stage 2; stage 2 rewrites `owner` (`U20 stage 2, <session>, <start EST>`) and never runs without it.
+**Lock:** `/mydata/s4/NODE-LOCK` is held by the coordinator (owner file: "B31 (cassandra:OC-739) coordinator: node setup …, then
+B31 stage 2") and handed to stage 2; stage 2 rewrites `owner` (`B31 stage 2, <session>, <start EST>`) and never runs without it.
 Driver PID in `/mydata/s4/DRIVER-u20.pid`. **Run root `/mydata/s4/u20/`:** `cassandra/` (= `cp -a` of the base; in its
 `conf/cassandra.yaml` only `listen_address: 10.10.1.3` and `seeds: "10.10.1.3:7000"`; `yaml.diff`; md5 of every `conf/` file),
 `cassandra-iv/` (§2.8), `harness/`, `runs/<run-id>/`. Every run starts clean (`rm -rf <build>/data <build>/logs`, fresh run folder).
@@ -302,7 +302,7 @@ folders.
 **B. Attacker placement: on `pc89` itself (chosen), pinned outside most of the victim's CPUs.** Reasons: (1) the code path does
 not depend on where the TCP connection comes from (the authenticator accepts every socket address and `from` is never
 compared with it, §2.1 steps 1, 4), so a remote host adds nothing to the mechanism; (2) the forged peer, probe and
-instruments then share one clock and one lock, as in U18/U19; (3) the rate needs the run-scoped sysctls of §2.3, which
+instruments then share one clock and one lock, as in U18/B30; (3) the rate needs the run-scoped sysctls of §2.3, which
 are acceptable on the locked victim node but not on `pc63`, which other live sessions share; (4) `pc63` → `pc89` over the
 LAN works (both are in experiment `jason92-330682`, `10.10.1.1` → `10.10.1.3`) and is kept as the optional **X-LAN** arm
 (§2.7) to show a separate host does the same. **Keeping the attacker outside the victim's budget:** the budget is the JVM heap
@@ -361,7 +361,7 @@ If the `systemd-run` guard fails on `pc89`, start without it and record that (it
 
 ```python
 #!/usr/bin/env python3
-"""U20 multi-handshake driver (design §2.5 E). A thin wrapper around U18's u18peer.py, copied unchanged next to this file;
+"""B31 multi-handshake driver (design §2.5 E). A thin wrapper around U18's u18peer.py, copied unchanged next to this file;
 only its initiate(), crc32s() and recv_exact() are used. Python 3 stdlib; run with python3 -I (the script's directory is
 put on sys.path explicitly because -I leaves it out).
 
@@ -556,7 +556,7 @@ cleanup. Stop the queue if `/mydata` free < 60 GiB.
 | **Attacker resources** | sampler: `u20flood.py` %CPU and RSS (sum), pinned CPUs 28–31 | every run | — |
 | **Victim process** | sampler: daemon RSS and state | every run | — |
 | **Service ("other users")** | `u18probe.py`: success rate, p50/p99, first failure after t_flood; sentinel `ProcessedCount` 3 → 6 after the flood | every run | — |
-| **Path (I arms)** | `debug.log` count of `U20 diagnostic: released inbound handlers of` (predicted ≈ count) | I, I-P0 (0) | — |
+| **Path (I arms)** | `debug.log` count of `B31 diagnostic: released inbound handlers of` (predicted ≈ count) | I, I-P0 (0) | — |
 
 Sampling: growth is ≈ 1 MiB per 50 peers; at 2,000 handshakes/s ≈ 40 MiB/s, so a 2-s JMX sample and per-GC `gc.log` lines resolve
 it. The only forced GCs are R0's histograms and the end-of-run histogram of survivors, after their readings.
@@ -568,7 +568,7 @@ it. The only forced GCs are R0's histograms and the end-of-run histogram of surv
 | **T** (2,048) | 3 | **OOM-heap 3/3** at N_death ∈ [0.85, 1.05] × N\*(2,048) (≈ 81,000–100,000 at u = 21.5 KB), ≤ 10 min after t_flood | heap after GC rises ≈ u per peer to ≥ 95 % of H; MBean count − M0 ≈ 14 N; back-to-back `Pause Full (G1 …)` before the banner; dump: `InboundMessageHandlers` ≈ N_death, per-peer classes ≥ 70 % of live bytes; iptables Δ 0; probe fails from death on |
 | **C-fixed** (2,048) | 3 | **alive 3/3** | the same N_T handshakes accepted, one `from`: MBeans + 14 once; heap after GC ≈ B (≤ B + 32 MiB) all run; `histo-end` `InboundMessageHandlers` = 2; probe ≥ 99 %; sentinel 6 |
 | **C-half** (2,048) | 3 | **alive 3/3** | N_half peers held: MBeans + 14 N_half; heap after GC plateaus at ≈ B + u N_half (≈ 0.5 H) after the flood and stays there through the 300-s hold (no release); probe ≥ 99 %; sentinel 6 |
-| **I** (2,048, patched, property on) | 3 | **alive 3/3** | every handshake gets its `Accept` (`ok` = N_T: no refusal); MBean count back to M0 + 14 (sentinel) within seconds of the flood's end; heap after GC ≈ B; `U20 diagnostic: released …` ≈ N_T lines; sentinel 6 (its set is kept while it is connected); probe ≥ 99 % |
+| **I** (2,048, patched, property on) | 3 | **alive 3/3** | every handshake gets its `Accept` (`ok` = N_T: no refusal); MBean count back to M0 + 14 (sentinel) within seconds of the flood's end; heap after GC ≈ B; `B31 diagnostic: released …` ≈ N_T lines; sentinel 6 (its set is kept while it is connected); probe ≥ 99 % |
 | **T-8G** (8,192) | 1 | OOM-heap at ≈ N\*(8,192) | as T, no dump |
 | I-P0 (optional) | 1 | OOM-heap | the patched build is stock without the property |
 | X-LAN (optional) | 1 | OOM-heap | as T, attacker on `pc63` |
@@ -649,7 +649,7 @@ index c7b9463..e348fde 100644
          metrics.release();
      }
  
-+    // U20 diagnostic (intervention I, OC-739): once the last inbound connection of a peer that gossip does not know closes,
++    // B31 diagnostic (intervention I, OC-739): once the last inbound connection of a peer that gossip does not know closes,
 +    // drop its handlers, its 14 metrics and its messaging version, as Gossiper.removeEndpoint does for a removed member
 +    static final boolean U20_RELEASE = Boolean.getBoolean("cassandra.u20.release_unknown_peer");
 +
@@ -671,14 +671,14 @@ index 94586b4..e9430d9 100644
              handlers.releaseMetrics();
      }
  
-+    // U20 diagnostic (intervention I, OC-739): remove this exact handlers object only (a newer one for the same peer stays)
++    // B31 diagnostic (intervention I, OC-739): remove this exact handlers object only (a newer one for the same peer stays)
 +    void u20RemoveUnknownInbound(InetAddressAndPort from, InboundMessageHandlers handlers)
 +    {
 +        if (messageHandlers.remove(from, handlers))
 +        {
 +            handlers.releaseMetrics();
 +            versions.reset(from);
-+            logger.debug("U20 diagnostic: released inbound handlers of {} (not a gossip member, no open connection)", from);
++            logger.debug("B31 diagnostic: released inbound handlers of {} (not a gossip member, no open connection)", from);
 +        }
 +    }
 +
@@ -719,7 +719,7 @@ index 94586b4..e9430d9 100644
   rate limit; a restarted node starts empty and fills again). **Visibility:** one INFO `messaging connection established` line
   per handshake naming the forged `from` and the real source (`SocketFactory.addressId`), and `InboundConnection` MBeans per
   forged peer in JMX (`nodetool`/virtual table `system_views.internode_inbound` list them); nothing at WARN or above before the
-  OOM. Unlike U18/U19, the trigger is a stream of protocol-valid handshakes, each indistinguishable from a peer that connects and
+  OOM. Unlike U18/B30, the trigger is a stream of protocol-valid handshakes, each indistinguishable from a peer that connects and
   goes away.
 - **Owner calls / stage-2 decisions:** (1) attacker on `pc89` with the run-scoped sysctls (chosen, §2.5 B) — or on `pc63` only
   (then expect ≈ 470/s after the first 28,000 and longer caps); (2) whether T-def (up to ≈ 2.5 h at the shipped 31,744 MiB) runs;
@@ -856,7 +856,7 @@ JMX sample before death (T) or after the hold (survivors).
 - **I (V4): 3/3 `alive` with full throughput**: every one of the 367,000 handshakes got its `Accept` (`ok` = N_T, 0 refused,
   1,580–1,594/s: below C-fixed's 2,000/s (the driver's cap), because each handshake still builds and then unregisters the
   14-MBean set, but above the stock build's 943–1,194/s for distinct peers in C-half); ≤ 53 forged peers held at any 2-s sample,
-  MBEANCOUNT back to M0 after the flood; after-GC 73 MiB; **367,001** `U20 diagnostic: released inbound handlers of …` lines
+  MBEANCOUNT back to M0 after the flood; after-GC 73 MiB; **367,001** `B31 diagnostic: released inbound handlers of …` lines
   per run (all forged peers, then the sentinel's own set at its close at run end); sentinel 6; probe 100 %.
 - **Forged addresses are never contacted (all runs, R0b included):** iptables `u20-testnet` Δ 0 packets, SYN-SENT to TEST-NET 0,
   outbound `type=Connection` beans 0 before and after, and no DNS query names a TEST-NET address. O6 not observed.
@@ -895,7 +895,7 @@ designed. **Dropped for time, in the design's drop order: T-def (1) and X-LAN (2
 | Run | Arm | Class | handshakes / peers held | heap after GC | other readings |
 |---|---|---|---|---|---|
 | T8G | T at 8,192 MiB, N_8G = 1,506,000, hold 900, cap 3,600, dumps off | **alive at the cap** (`cap_reached`) | **314,939** peers at the end readings (histo-end IMH 314,939; MBEANCOUNT 4,420,989), 315,616 at the poll's last change 24 s later (the workers check the stop file every 100 handshakes, so ≈ 689 more were added after the cap; MBEANCOUNT never decreased in 1,842 samples); peers vs time 118 k (+275 s), 182 k (+875 s), 251 k (+2,075 s), 314 k (+3,575 s), i.e. ≈ √t; 87 handshakes/s at the end | **4,263 MiB** of 8,192 after the forced full GC (B + u × N = 4,318 MiB predicted) | 2 Full GCs (1 forced); event loops ≈ 31 cores the whole hour; probe 7,307/7,308 (one timeout at the cap); sentinel 6; testnet Δ 0, SYN-SENT 0, DNS TEST-NET 0; exit 143 at stop |
-| IP0 | patched build **without** the property (jar md5 `42928715…`, `release_unknown_peer` absent from the command line), 2,048 MiB, T workload, dumps off | **OOM-heap**, exit 137 (`Java heap space`, `kill -9`) | 144,586 ok; **144,505** peers held at death; t_death − t_flood **536 s** (no dump to write) | 2,007–2,023 / 2,048 MiB | 104 Full GCs; 0 `U20 diagnostic` lines; probe first fail +533 s; testnet Δ 0, DNS TEST-NET 0: the patched build is stock without the property |
+| IP0 | patched build **without** the property (jar md5 `42928715…`, `release_unknown_peer` absent from the command line), 2,048 MiB, T workload, dumps off | **OOM-heap**, exit 137 (`Java heap space`, `kill -9`) | 144,586 ok; **144,505** peers held at death; t_death − t_flood **536 s** (no dump to write) | 2,007–2,023 / 2,048 MiB | 104 Full GCs; 0 `B31 diagnostic` lines; probe first fail +533 s; testnet Δ 0, DNS TEST-NET 0: the patched build is stock without the property |
 
 T-8G reading: the per-peer state keeps accumulating at the same u per peer at 8 GiB (no plateau, no release); the endpoint was
 not reached within the cap because the accepted rate is CPU-bound (§3.5), not because the holder stops growing. At this rate

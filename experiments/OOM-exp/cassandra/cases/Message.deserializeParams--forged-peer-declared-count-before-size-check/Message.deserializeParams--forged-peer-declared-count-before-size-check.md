@@ -1,8 +1,8 @@
-# U19 (OC-738) — Message.deserializeParams: a forged internode peer's declared count in the message header is allocated before the size check and the reserves, and the refused allocation kills the node  <!-- file: cassandra/cases/Message.deserializeParams--forged-peer-declared-count-before-size-check/Message.deserializeParams--forged-peer-declared-count-before-size-check.md -->
+# B30 (OC-738) — Message.deserializeParams: a forged internode peer's declared count in the message header is allocated before the size check and the reserves, and the refused allocation kills the node  <!-- file: cassandra/cases/Message.deserializeParams--forged-peer-declared-count-before-size-check/Message.deserializeParams--forged-peer-declared-count-before-size-check.md -->
 
 | Field | Value |
 |---|---|
-| Case ID | `U19` (U = unprotected-accumulation case: memory with no applicable control; README "ID prefixes"). Kind: **amplification of a single declared-count allocation** (no multiplicity). ID reserved by the coordinator |
+| Case ID | `B30` (B = bypass case, renamed from `U19` by the owner 2026-12-08 — reclassified as bypass (late check: the header's declared count is allocated before `internode_max_message_size` and the reserves apply); the stage-2 text below keeps the original wording. Original note: U = unprotected-accumulation case: memory with no applicable control; README "ID prefixes"). Kind: **amplification of a single declared-count allocation** (no multiplicity). ID reserved by the coordinator |
 | From | `cassandra:OC-738` of the phase 1 OOM candidate list |
 | Phase-1 case file | `none` (the row came from the phase-2 re-triage of 2026-12-07) |
 | System / pinned source | Cassandra 5.0.9 (`systems/cassandra/source/`, `build.xml:36` `base.version` 5.0.9), OpenJDK 11.0.33, x86_64 node `pc82` |
@@ -56,12 +56,12 @@ with four corrections:
 
 ### 1.2 Relation to other rows and cases
 
-| Row / case | Site | Relation to U19 |
+| Row / case | Site | Relation to B30 |
 |---|---|---|
 | **OC-86 / U18** (row of record; OC-93, OC-512 its duplicates) | `ByteBufferUtil.read` `new byte[length]` (`utils/ByteBufferUtil.java:449`), reached through the `READ_RSP` **payload** | **distinct.** A different allocation site and class (`ForwardingInfo`, `ByteArrayUtil`, `RangesSerializer`, `GossipDigestSerializationHelper`), at a different point of the message: the header params run **before** `inferMessageSize` and the reserves, U18's payload site after them. U18 is the sibling: its peer, frame format, environment and instruments are reused (§2.5) |
-| OC-93, second part: `Batch.readEncodedMutations` `new ArrayList<>(count)` from a vint (`batchlog/Batch.java:151-155`; `BATCH_STORE_REQ`, verb 5) | declared count, payload site (after the reserves), `Object[]` | **same kind as U19's gossip arm, not covered.** It is a payload site like `GOSSIP_DIGEST_SYN`, reached only when the peer's version equals `current_version` (`Batch.java:146-147`; 12 here). U19 does not run it; it can be added as one more secondary arm of the same shape (owner call 3, §2.9). U18 §1.2 also left it out |
+| OC-93, second part: `Batch.readEncodedMutations` `new ArrayList<>(count)` from a vint (`batchlog/Batch.java:151-155`; `BATCH_STORE_REQ`, verb 5) | declared count, payload site (after the reserves), `Object[]` | **same kind as B30's gossip arm, not covered.** It is a payload site like `GOSSIP_DIGEST_SYN`, reached only when the peer's version equals `current_version` (`Batch.java:146-147`; 12 here). B30 does not run it; it can be added as one more secondary arm of the same shape (owner call 3, §2.9). U18 §1.2 also left it out |
 | OC-739 (per-forged-peer handlers) | `getInbound(from)` | not tested; kept small by one fixed forged `from` per JVM, as U18 |
-| OC-740 (forged gossip state) | `GOSSIP_DIGEST_ACK2` apply | not tested; U19's gossip arm stops in deserialization and sends a wrong cluster name in its control, so no state is applied |
+| OC-740 (forged gossip state) | `GOSSIP_DIGEST_ACK2` apply | not tested; B30's gossip arm stops in deserialization and sends a wrong cluster name in its control, so no state is applied |
 
 ### 1.3 Phase-1 case and stage-4 result
 
@@ -72,7 +72,7 @@ measurement to cite. The constraints in reach are the internode limits, read her
 
 REST API `https://issues.apache.org/jira/rest/api/2/search`, `project = CASSANDRA`, requests ≥ 2.5 s apart, snapshot
 2026-12-08 00:40–00:48 EST. U18 §1.4's general queries (`AllowAllInternodeAuthenticator`, `internode` with
-`unauthenticated`, `max_value_size` with `internode`, …) are not repeated; their closest issues are listed below for U19's
+`unauthenticated`, `max_value_size` with `internode`, …) are not repeated; their closest issues are listed below for B30's
 site.
 
 | # | JQL (after `project = CASSANDRA AND`) | Hits |
@@ -101,14 +101,14 @@ site.
 
 Read in full (`/rest/api/2/issue/<KEY>`): CASSANDRA-21575, -14096, -16808, -3017.
 
-| Issue | State | What it reports | Match to U19 |
+| Issue | State | What it reports | Match to B30 |
 |---|---|---|---|
 | CASSANDRA-3017 "add a Message size limit" (2011) | Fixed 4.0 | "protect the server from allocating huge buffers for malformed message … deal with malicious adversaries" | **related**: the control this case passes under. Its 5.0 form, `internode_max_message_size` in `inferMessageSize`, runs after `extractHeader` and reads only the parameter's own length |
 | CASSANDRA-14096 "Cassandra 3.11.1 Repair Causes Out of Memory" (2017) | Fixed 3.0.19 / 3.11.5 / 4.0 | an OOM whose stack ends at `GossipDigestSerializationHelper.deserialize(GossipDigestSyn.java:66)` | **related**: the gossip list site appears only as the place an already-full heap failed (repair Merkle trees were the cause) |
 | CASSANDRA-21575 "Message ids become negative once the id counter wraps…" (2026-08) | Open (Triage Needed) | includes a "coupled defect in ForwardingInfo": ids read with `readUnsignedVInt32` | **related**: same class, different defect (id width), no allocation issue |
 | CASSANDRA-16808 (pre-4.0 `FWD_FRM` serialization) | Fixed 4.0 | serialization format of a header param | related: same header-param area only |
 | CASSANDRA-8052 (OOMs from large arrays when deserializing, 2014) | Open | corrupt on-disk lengths; "sanity checks for bad length prefixes" proposed | related: same class of defect, on-disk input |
-| CASSANDRA-14433, -12005 (U18's partial matches) | Open | the `ByteBufferUtil.read` holder | related only here (U18's holder, not U19's) |
+| CASSANDRA-14433, -12005 (U18's partial matches) | Open | the `ByteBufferUtil.read` holder | related only here (U18's holder, not B30's) |
 
 **Verdict:** no issue reports a declared count in the internode message header (or in a gossip digest list) driving an
 allocation, from a peer or otherwise. Stage 1 finds **no exact or partial match** (`new` at this level). Nothing is fixed
@@ -219,7 +219,7 @@ other `conf/` shipped (`cluster_name: 'Test Cluster'`, `:26`; Murmur3 partitione
 `AlwaysPreTouch`, `-ea`, `HeapDumpOnOutOfMemoryError`, `OnOutOfMemoryError="kill -9 %p"`, the shipped GC log,
 `MAX_HEAP_SIZE` per arm (`-Xms = -Xmx`), `MaxDirectMemorySize` resolved to 15,872 MiB on `pc82`. **Shipped default heap on
 `pc82` = 31,744 MiB** (U18 §2.3 derivation: `cassandra-env.sh` `heap_limit = 31744` with G1; ½ RAM ≈ 64,000 MiB is larger).
-U19 deltas:
+B30 deltas:
 
 | Setting | Class | Value |
 |---|---|---|
@@ -257,7 +257,7 @@ Sizes (16-B headers; `Object[]` 4 B per element with compressed oops; regions r(
   in the node's per-peer counters (§2.1.6). U/K for T-heap = 3,221,225,504 B / 17 B ≈ 1.9 × 10⁸; T-VM requests
   8 × (2³¹ − 1) B ≈ 16 GiB for 17 B (≈ 1.0 × 10⁹).
 - **Baseline B:** live heap after a histogram-forced full GC, idle node, forged connection open (R0). U18 measured
-  **B = 87.2 MiB (6 regions) at 2,048 MiB** on the same build (U18 `PROGRESS.md` 23:31); U19's R0 re-measures it.
+  **B = 87.2 MiB (6 regions) at 2,048 MiB** on the same build (U18 `PROGRESS.md` 23:31); B30's R0 re-measures it.
 - **Why T-heap = 2²⁸ (the A1 lesson).** U18's T-heap (one 1.9 GiB `byte[]`, 122 regions) **fit** at 2,048 MiB because B
   left 122 free regions (U18 amendment A1). Here the first array alone, `long[2²⁸]`, is **129 regions, more than the whole
   2,048-MiB heap (128)**, so the 2,048-MiB failure does not depend on B or fragmentation. Surviving needs both arrays live
@@ -285,13 +285,13 @@ Sizes (16-B headers; `Object[]` 4 B per element with compressed oops; regions r(
 
 ### 2.5 Workload, environment and procedure
 
-**Node, lock, layout: as U18 §2.5**, with U19 names. `pc82` only (`node1.jason92-326665`, x86_64, 40 cores, 125 GiB RAM,
+**Node, lock, layout: as U18 §2.5**, with B30 names. `pc82` only (`node1.jason92-326665`, x86_64, 40 cores, 125 GiB RAM,
 `/mydata` 715 GiB, LAN IP **10.10.1.2**). Build `/mydata/s4/cassandra-base` (never modified). Run root **`/mydata/s4/u19/`**:
 `cassandra/` (= `cp -a` of the base, the two yaml bring-up edits, `yaml.diff`, `conf/` md5s), `cassandra-iv/` (§2.8),
 `harness/`, `runs/<run-id>/`. Forged peer, victim probe and instruments run on `pc82` itself; the peer connects to
 **10.10.1.2:7000** and claims **`from` = 192.0.2.19:7000** (TEST-NET-1, RFC 5737; distinct from U18's 192.0.2.86 so the two
 cases' logs never mix; the same in every run). **Lock:** `mkdir /mydata/s4/NODE-LOCK` with an `owner` file
-(`U19 stage 2, <session>, <start EST>`); **U18's stage 2 holds it while this design is written**: poll every 60 s for
+(`B30 stage 2, <session>, <start EST>`); **U18's stage 2 holds it while this design is written**: poll every 60 s for
 ≤ 60 min, then stop and report `blocked`. Never run while another case holds the lock. Driver PID in
 `/mydata/s4/DRIVER-u19.pid`. Preflight before every run as U18 (no `CassandraDaemon`, ports 7000/7199/9042 free,
 `/mydata` ≥ 60 GiB free, `MemAvailable` ≥ 40 GiB; `uname -a`, `java -version`, `free -m`, `nproc`, `swapon --show`, jar md5s,
@@ -402,7 +402,7 @@ frames `InetAddressAndPort$Serializer.deserialize` ← `ForwardingInfo$1.deseria
 system.local` every 500 ms).
 
 **Driver `harness/run.sh`** = U18's [`run.sh`](../ByteBufferUtil.read--forged-peer-declared-length-internode/harness/run.sh)
-with: `W=/mydata/s4/u19`; the U19 kinds; `from`/scope 192.0.2.19; property `-Dcassandra.u19.cap_declared_count=true` for
+with: `W=/mydata/s4/u19`; the B30 kinds; `from`/scope 192.0.2.19; property `-Dcassandra.u19.cap_declared_count=true` for
 `iv`; `POSTW=0` for WF and GW; the post-run JMX line recorded after the reconnect; unit names `u19-…`. Per-run sequence,
 preflight, start, 300-s start wait, `VM.flags`, probe, 20-s idle, S1/S2 gate, 50-ms death poll, 60-s hold, 30-s probe tail,
 SIGTERM/SIGKILL and the classification rules (**`OOM-VM`**, **`OOM-heap`**, **`alive`**, **`invalid`**, **`other`**; never
@@ -435,7 +435,7 @@ JFR files ≤ 50 MiB each; run logs ≤ 100 MiB in all. Stop the queue if `/myda
 | **GC** | shipped `gc.log`: `Pause Full (G1 Humongous Allocation)` (0–2) before `Java heap space`; none before the VM-limit flavour; `GC.heap_info` after R0's histogram (B) | every run / R0 | yes |
 | **K** | per-peer JMX `InboundConnection,scope=192.0.2.19_7000`: `ReceivedCount`, `ReceivedBytes`, `ProcessedCount`, `ErrorCount`, `ErrorBytes`, `CorruptFrames*`, before the payload and after the reconnect (survivors); client byte counts (46 B for one header test connection) | every run that survives | the counted side |
 | **Service ("other users")** | `u18probe.py`: success rate, p50/p99, first failure after t_send | every run | — |
-| **Path (survivors)** | `system.log` ERROR text and stack (§2.1.6; `U19 diagnostic: declared …` in I arms); client `PEER_CLOSED` then `RECONNECT_OK` | C-EOF, ladder survivors, T-heap-def, I arms, C-GW | — |
+| **Path (survivors)** | `system.log` ERROR text and stack (§2.1.6; `B30 diagnostic: declared …` in I arms); client `PEER_CLOSED` then `RECONNECT_OK` | C-EOF, ladder survivors, T-heap-def, I arms, C-GW | — |
 
 Sampling: each claimed event is one allocation of ≤ a few seconds, so per-event records (JFR, dump, log) are used; the only
 forced GC is R0's histogram, before any payload.
@@ -448,7 +448,7 @@ forced GC is R0's histogram, before any payload.
 | **T-heap** (2,048) | 3 | **OOM-heap 3/3** ≤ 30 s | 0–2 `Pause Full (G1 Humongous Allocation)`, banner `Java heap space`; OOM frame `:103`; heap in dump ≈ B |
 | **C-WF** (2,048) | 3 | **alive 3/3** | `ReceivedCount` = `ProcessedCount` = 6 (3 pre-W + 3 WF), `ErrorCount` 0; probe ≥ 99 % |
 | **C-EOF** (2,048) | 3 | **alive 3/3** | JFR: `long[]` 536,870,928 B + `Object[]` 268,435,472 B (U = 768 MiB vs K = 0 counted bytes); ERROR "… terminating connection" with `EOFException` at `ForwardingInfo.java:108`; counters unchanged by the FC message; after the reconnect 6/6/0; probe ≥ 99 % |
-| **I-VM**, **I-heap** (2,048, patched) | 3 + 3 | **alive 3/3** each | ERROR "… terminating connection" with `java.io.EOFException: U19 diagnostic: declared FORWARD_TO count 2147483647 (or 268435456) exceeds the 0 bytes remaining`; no JFR event ≥ 1 MiB at `ForwardingInfo`; post-W after reconnect processed (6) |
+| **I-VM**, **I-heap** (2,048, patched) | 3 + 3 | **alive 3/3** each | ERROR "… terminating connection" with `java.io.EOFException: B30 diagnostic: declared FORWARD_TO count 2147483647 (or 268435456) exceeds the 0 bytes remaining`; no JFR event ≥ 1 MiB at `ForwardingInfo`; post-W after reconnect processed (6) |
 | **I-WF** (2,048, patched) | 3 | **alive 3/3** | as C-WF (6/6/0): the patch does not stop well-formed `FORWARD_TO` |
 | **T-VM-def** (31,744) | 3 | **OOM-VM 3/3** ≤ 5 s | banner, exit 137; probe fails |
 | **T-VM-8G** (8,192) | 1 | OOM-VM | as above |
@@ -457,7 +457,7 @@ forced GC is R0's histogram, before any payload.
 | **S-CM**, **S-SR**, **S-ECHO** (2,048) | 1 each | OOM-VM | OOM frames of §2.6 |
 | **S-GS** (2,048) | 1 | OOM-VM | `ReceivedCount` + 1 before death is not observable; OOM frame `GossipDigestSyn.java:67` |
 | **C-GW** (2,048) | 1 | alive | WARN `ClusterName mismatch from /192.0.2.19:7000 …`; `ProcessedCount` 6 (3 pre-W + 3 GW) |
-| I-CM / I-SR / I-GS (optional) | 1 each | alive | `U19 diagnostic: declared byte[] length / SNAPSHOT_RANGES count / gossip digest count 2147483647 exceeds the 0 bytes remaining`; I-GS: ERROR "… while deserializing a message", `ErrorCount` 1, connection open |
+| I-CM / I-SR / I-GS (optional) | 1 each | alive | `B30 diagnostic: declared byte[] length / SNAPSHOT_RANGES count / gossip digest count 2147483647 exceeds the 0 bytes remaining`; I-GS: ERROR "… while deserializing a message", `ErrorCount` 1, connection open |
 | S-CM-map (optional) | 1 | OOM-heap | frame `HashMap.resize` ← `CustomParamsSerializer.java:68` |
 | I-P0 (optional) | 1 | OOM-VM | the patched build is stock without the property |
 | O-multi (optional) | 1 | uncertain (OOM-heap if the two 24-GiB parses overlap) | exploratory |
@@ -556,14 +556,14 @@ check with `ps -u $(id -un) -o pid=,args=` filtered with `awk`; remove `/mydata/
            return b;
        }
    
-  +    // U19 diagnostic (intervention I, OC-738): refuse a declared count or length above the bytes left in an in-memory buffer
+  +    // B30 diagnostic (intervention I, OC-738): refuse a declared count or length above the bytes left in an in-memory buffer
   +    public static final boolean U19_CAP = Boolean.getBoolean("cassandra.u19.cap_declared_count");
   +
   +    public static void u19CheckDeclared(DataInput in, long declared, String what) throws IOException
   +    {
   +        if (U19_CAP && in instanceof org.apache.cassandra.io.util.DataInputBuffer
   +            && declared > ((org.apache.cassandra.io.util.DataInputBuffer) in).available())
-  +            throw new java.io.EOFException("U19 diagnostic: declared " + what + ' ' + declared + " exceeds the "
+  +            throw new java.io.EOFException("B30 diagnostic: declared " + what + ' ' + declared + " exceeds the "
   +                                           + ((org.apache.cassandra.io.util.DataInputBuffer) in).available() + " bytes remaining");
   +    }
   +
@@ -608,7 +608,7 @@ check with `ps -u $(id -un) -o pid=,args=` filtered with `awk`; remove `/mydata/
   the five patched files, `jar uf` their classes into the iv jar, delete the stale copies, same `javap` check. Run with
   `JVM_EXTRA_OPTS=-Dcassandra.u19.cap_declared_count=true` (I arms); the original failure (T arms) runs on the unmodified
   `cassandra/`.
-  **I prediction:** FVM and FHEAP are refused before `new long[]`; ERROR "… terminating connection" with the `U19
+  **I prediction:** FVM and FHEAP are refused before `new long[]`; ERROR "… terminating connection" with the `B30
   diagnostic` message; no JFR event ≥ 1 MiB at `ForwardingInfo`; the node stays up. **Throughput check:** I-WF's 3 WF
   frames and the post-W after the reconnect are processed, and the probe stays ≥ 99 %.
 - **Classification by measurement (D1):** C = none; U = 12n + 32 B (refused at 2,048 for n = 2²⁸; refused at any heap for
@@ -634,7 +634,7 @@ check with `ps -u $(id -un) -o pid=,args=` filtered with `awk`; remove `/mydata/
   ordering gap (if `internode_max_message_size`, CASSANDRA-3017's "malicious adversaries" limit, is read as meant to cover
   header deserialization). (3) OC-93's `Batch` `ArrayList(count)` (`Batch.java:155`): not covered; add it as one more
   secondary arm here (`BATCH_STORE_REQ` payload, the S-GS shape) or leave it to OC-93 / U18. (4) The gossip arm is a payload
-  site after the reserves: keep it as a secondary arm of U19 (OC-738 names it) or split it into its own case if it needs V1
+  site after the reserves: keep it as a secondary arm of B30 (OC-738 names it) or split it into its own case if it needs V1
   repetitions. (5) The ACK/ACK2 maps (table only at the first `put`) are not tested.
 
 `sha256 of §1–§2 at freeze: c9820e4d8f10d15df0ee5695dd1ca51ffe19cce329ea751ed4fe7255bc779b8a` · computed over the lines from `## 1. Candidate` through the line before this one (`awk '/^## 1\. Candidate/{f=1} /^.sha256 of §1–§2 at freeze/{f=0} f' <case file> | sha256sum`), frozen 2026-12-08 · amendments after the freeze: dated, with reason.
@@ -712,7 +712,7 @@ for 192.0.2.86 and 6 vint examples byte for byte (`S0 PASS`).
 | THEAP_r3 | same | **OOM-heap** | 1.32 s | same; dump 101,653,353 B; exit 137 | same stack `:103` | 0/31, +458 ms |
 | CWF_r1–r3 | stock / WF ×3 | alive 3/3 | — | none (SIGTERM at end, 143) | `ReceivedCount` = `ProcessedCount` = 6, `ErrorCount` 0, `ReceivedBytes` 201 (84 + 3 × 39), `CorruptFrames*` 0; connection open to the end of the hold | 180/180 each, max 55 / 6 / 62 ms |
 | CEOF_r1–r3 | stock / 2²⁶ | alive 3/3 | — | none | JFR (3/3): `long[]` **536,870,928 B** at `:103` + `Object[]` **268,435,472 B** at `ArrayList.<init>` ← `:104`, same `Messaging-EventLoop-3-1` thread (U = 768 MiB vs K = 0 counted bytes); ERROR "… terminating connection" with `EOFException` at `ForwardingInfo.java:108`; `PEER_CLOSED` at + 201–202 ms; JMX after the close 3/3/0, `ReceivedBytes` 84; after `RECONNECT_OK` 6/6/0 | 181/181 each, max ≤ 9 ms |
-| IVM_r1–r3 | patched + property / 2,147,483,647 | alive 3/3 | — | none | ERROR "… terminating connection" with `java.io.EOFException: U19 diagnostic: declared FORWARD_TO count 2147483647 exceeds the 0 bytes remaining` (3/3); JFR: largest allocation event 1,048,592 B (the memtable slab; nothing at `ForwardingInfo`); mid 3/3/0; post 6/6/0 | 181/181 each, max ≤ 16 ms |
+| IVM_r1–r3 | patched + property / 2,147,483,647 | alive 3/3 | — | none | ERROR "… terminating connection" with `java.io.EOFException: B30 diagnostic: declared FORWARD_TO count 2147483647 exceeds the 0 bytes remaining` (3/3); JFR: largest allocation event 1,048,592 B (the memtable slab; nothing at `ForwardingInfo`); mid 3/3/0; post 6/6/0 | 181/181 each, max ≤ 16 ms |
 | IHEAP_r1–r3 | patched + property / 2²⁸ | alive 3/3 | — | none | `… declared FORWARD_TO count 268435456 exceeds the 0 bytes remaining` (3/3); same JFR and counters | 181/181 each, max ≤ 11 ms |
 | IWF_r1–r3 | patched + property / WF ×3 | alive 3/3 | — | none | 6/6/0, `ReceivedBytes` 201 (the check does not stop a well-formed `FORWARD_TO`) | 181/181 each |
 
@@ -738,7 +738,7 @@ Every phase-C run passed S1 and S2. The six dumps were analysed and deleted (sha
 | SGS_r1 (S-GS) | 2,048 | GSVM | **OOM-VM** | 7.18 s | dump OOM thread `ArrayList.<init>(:154)` ← `GossipDigestSerializationHelper.deserialize(GossipDigestSyn.java:67)` ← `GossipDigestSynSerializer.deserialize(:96)` ← `(:82)` ← `Message$Serializer.deserialize(Message.java:761)` ← `InboundMessageHandler.processSmallMessage(:166)` ← `processOneContainedMessage(:149)` (the payload path, after `inferMessageSize` and `acquireCapacity`, §2.1.4); dump 1,183,814,791 B (`3e4f83cf…`); no GC after t_send |
 | CGW_r1 (C-GW) | 2,048 | GW ×3 | alive | — | WARN `GossipDigestSynVerbHandler.java:58 - ClusterName mismatch from /192.0.2.19:7000 u19-not-this-cluster!=Test Cluster` ×3 on `GossipStage:1`; 6/6/0, `ReceivedBytes` 204; no reply; probe 180/180 |
 | SECHO_r1 (S-ECHO) | 2,048 | FVME (verb `ECHO_REQ`) | **OOM-VM** | 7.24 s | dump OOM thread `ForwardingInfo.java:103` (same stack as T-VM): the verb does not matter; dump 1,179,564,139 B (`987165bc…`) |
-| ICM_r1 (I-CM, optional) | 2,048, patched + property | CMVM | alive | — | `U19 diagnostic: declared byte[] length 2147483647 exceeds the 0 bytes remaining`, connection terminated, mid 3/3/0, post 6/6/0; no JFR event > 1.1 MiB; probe 181/181 |
+| ICM_r1 (I-CM, optional) | 2,048, patched + property | CMVM | alive | — | `B30 diagnostic: declared byte[] length 2147483647 exceeds the 0 bytes remaining`, connection terminated, mid 3/3/0, post 6/6/0; no JFR event > 1.1 MiB; probe 181/181 |
 | ISR_r1 (I-SR, optional) | same | SRVM | alive | — | `… declared SNAPSHOT_RANGES count 2147483647 …`; same readings |
 | IGS_r1 (I-GS, optional) | same | GSVM | alive | — | ERROR `InboundMessageHandler.java:180 … unexpected exception caught while deserializing a message` / `… declared gossip digest count 2147483647 exceeds the 0 bytes remaining`; connection kept open; post 7/6/1, `ErrorBytes` 21 (the payload path counts the message) |
 | SCMMAP_r1 (S-CM-map, optional) | 2,048 | CMMAP | **OOM-heap** | 1.27 s | 2 × `Pause Full (G1 Humongous Allocation)` → 59 MiB, `Java heap space`; dump OOM thread `HashMap.resize(HashMap.java:700)` ← `putVal(:625)` ← `put(:608)` ← `CustomParamsSerializer.deserialize(CustomParamsSerializer.java:68)` (the first `put` builds `Node[2³⁰]`); dump 101,656,561 B (`0bf729cd…`) |
@@ -754,7 +754,7 @@ designed); at 2,048 MiB the dumps show the `long[]` request at `:103`.
 
 ### 3.5 Deviations and harness fixes (none changes a reading)
 
-- The client and driver are U18's, extended only as §2.5 G' asks (U19 kinds, params, reconnect, `--conns`) plus A1 and a
+- The client and driver are U18's, extended only as §2.5 G' asks (B30 kinds, params, reconnect, `--conns`) plus A1 and a
   `jmx-mid.txt` read when the client logs `PEER_CLOSED` (for S3/O8); `run.sh` merges U18's `run-o.sh` through `CONNS`.
   The phases were driven by one detached chain (`chain.sh` → `queue.sh` C, D → `ladder.sh` → `queue.sh` F, G); PIDs in
   `/mydata/s4/DRIVER-u19*.pid`; all exited by 03:00 EST.
@@ -864,7 +864,7 @@ is read from the GC log, not a dump. Secondary arms and O-multi are single runs.
 **Owner notes.**
 1. **Ruling (owner note, as instructed):** the coordinator applies the 2026-12-06 ruling (a single allocation the JVM
    refuses counts as an OOM endpoint, both flavours, labelled) to Cassandra. **B19 had treated the VM-limit flavour as
-   diagnostic only**; U19's verdict does not depend on it (the heap-space flavour meets V7 at 2,048 MiB by the standing
+   diagnostic only**; B30's verdict does not depend on it (the heap-space flavour meets V7 at 2,048 MiB by the standing
    rule), but the shipped-heap reading (T-VM-def 3/3 at 31,744 MiB) does.
 2. Label: U, amplification (chosen; no control claims a header parameter's element count, and `inferMessageSize` would
    read only the parameter's 5-byte length even if it ran first) vs B, ordering gap (if `internode_max_message_size`,
@@ -872,7 +872,7 @@ is read from the GC log, not a dump. Secondary arms and O-multi are single runs.
 3. Stage 3-b level as designed: **network peer (no credentials)**, alone, one 46-byte connection, nothing logged before
    the OOM banner except the INFO connection line naming the forged `from`; the message is never counted by the internode
    metrics.
-4. Run as frozen: the gossip SYN arm stays a secondary arm of U19 (1/1, payload path after the reserves); OC-93's `Batch`
+4. Run as frozen: the gossip SYN arm stays a secondary arm of B30 (1/1, payload path after the reserves); OC-93's `Batch`
    `ArrayList(count)` path was not tested; the ACK/ACK2 maps were not tested (§2.9 calls 3–5 remain open).
 5. Side observation: a survivable declaration still stalls the whole node — zeroing a 16 GiB array on the event loop
    delayed safepoints for 2–4.6 s at the shipped heap (THEAPDEF, O-multi). A possible follow-up on service impact, not

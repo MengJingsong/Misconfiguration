@@ -1,8 +1,8 @@
-# U33 — RMAppImpl.submissionContext (stale proto): every completed or killed application keeps its whole AM launch context in the ResourceManager heap after YARN-65's cleanup, bounded only by count (1,000 completed applications), so a job submitter's submitted-and-killed applications fill the heap (≈ 8 at 2 GiB, ≈ 137 at the JVM default)  <!-- file: hadoop/cases/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app.md -->
+# B33 — RMAppImpl.submissionContext (stale proto): every completed or killed application keeps its whole AM launch context in the ResourceManager heap after YARN-65's cleanup, bounded only by count (1,000 completed applications), so a job submitter's submitted-and-killed applications fill the heap (≈ 8 at 2 GiB, ≈ 137 at the JVM default)  <!-- file: hadoop/cases/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app.md -->
 
 | Field | Value |
 |---|---|
-| Case ID | `U33` = `hadoop:U33` (U = unprotected-accumulation case: memory no control's contract covers; README "ID prefixes"; next free Hadoop number after U32, §1.5) |
+| Case ID | `B33` = `hadoop:B33` (B = bypass case, renamed from `U33` by the owner 2026-12-08 — reclassified as bypass (accounting mismatch: `max-completed-applications` counts applications, not bytes, and YARN-65's release leaves the parsed proto); the stage-2 text below keeps the original wording. Original note: U = unprotected-accumulation case: memory no control's contract covers; README "ID prefixes"; next free Hadoop number after B32, §1.5) |
 | From | `hadoop:OC-270` of the phase 1 OOM candidate list (added 2026-12-07 from U12's §4 owner note (a), owner approval 2026-12-07) |
 | Phase-1 case file | none (a phase-2 lead from U12; U12's phase-1 case is [`mapreduce.job.cache.limit.max-resources-addFile-maxNumOfResources--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/jingsong/cases/mapreduce.job.cache.limit.max-resources-addFile-maxNumOfResources--autonomous.md), a client-side count limit that does not touch this holder) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`; read at `systems/hadoop/source/` of this repository, unmodified); built distribution on `pc72`: `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` (checked 2026-12-07, read only); OpenJDK `1.8.0_514` |
@@ -79,7 +79,7 @@ budget:** 2 GiB RM heap (V7 ideal); upward 4, 8, 16 GiB and the JVM default (no 
 
 ### 1.2 Relation to U12 (duplication, stated honestly)
 
-| | U12 (`RMAppImpl.submissionContext--am-launch-context-kept-per-app`) | U33 (this case) |
+| | U12 (`RMAppImpl.submissionContext--am-launch-context-kept-per-app`) | B33 (this case) |
 |---|---|---|
 | Holder | the same object graph: `RMAppImpl.submissionContext` → parsed proto → AM CLC | the same graph, reached **after completion** through the stale `proto` |
 | Lifetime / bound | while pending or running: count `maximum-applications` = 10,000 | after completion: count `max-completed-applications` = 1,000 |
@@ -156,8 +156,8 @@ version does not cover the RPC-parsed form). Picked as a normal candidate, not a
 
 Hadoop case numbers in use (committed and untracked, checked 2026-12-07 with `grep -rhoE "hadoop:[UBCSR][0-9]+"` over
 `experiments/` and `paper/`, the case folders' headers, `_INDEX.md`, and `git log --all`): C1, S1, U2, U3, U4, C5, U6, C7, B8,
-B9, B10, U11, U12, B13, B30, U31, U32 (U32 = OC-269, untracked folder `DataTransfer.vintPrefixed--…`). `B31` and `C32` appear
-only as alternative-prefix remarks inside U31's and U32's files; `C30` inside B30's. **Next free number: 33.**
+B9, B10, U11, U12, B13, B30, U31, B32 (B32 = OC-269, untracked folder `DataTransfer.vintPrefixed--…`). `B31` and `C32` appear
+only as alternative-prefix remarks inside U31's and B32's files; `C30` inside B30's. **Next free number: 33.**
 **Prefix U** (unprotected accumulation): the holder has no control whose contract covers its bytes — the completed-app cap
 counts applications (K ≤ 1,000 holds), YARN-65's `clearUnusedFields` is a footprint cleanup, not a capacity control — so by
 the protocol's *Classification by measurement* ("no applicable control") this is unprotected accumulation · retention, the
@@ -235,7 +235,7 @@ Existing verdicts used as leads only: U12 measured D1 (R0, T-done-2G, I2) on `pc
   process, `/mydata/jingsong-oom/` = `B13`, `U3`, `U4` only), Ubuntu 22.04, kernel `5.15.0-203-generic`, 131,943,324 kB
   (125.8 GiB) RAM, 40 cores, `/mydata` 703 GiB free, an 8 GiB swap partition (1.3 MB used). Hadoop 3.4.2 distribution
   `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` (RM jar `share/hadoop/yarn/hadoop-yarn-server-resourcemanager-3.4.2.jar`
-  present), copied per stage-2 session to `/mydata/jingsong-oom/U33/hadoop` (unpatched); I2 uses a separate copy
+  present), copied per stage-2 session to `/mydata/jingsong-oom/B33/hadoop` (unpatched); I2 uses a separate copy
   `hadoop-i2` with one replaced jar (§2.8). `~/.m2/repository` on `pc72` (1.7 GB) for the offline module build. Record
   `swapon --show`, the RM's cgroup and `memory.max` (none expected).
 - **JDK and GC:** OpenJDK `1.8.0_514` (`/usr/lib/jvm/java-8-openjdk-amd64`); no GC flag in the shipped `yarn-env.sh` →
@@ -322,15 +322,15 @@ Existing verdicts used as leads only: U12 measured D1 (R0, T-done-2G, I2) on `pc
 
 ### 2.5 Workload and environment
 
-- **Node and layout:** `pc72` only; take `/mydata/s4/NODE-LOCK` (HANDOFF rules; owner `jingsong-U33-oom-stage2`) after checking
+- **Node and layout:** `pc72` only; take `/mydata/s4/NODE-LOCK` (HANDOFF rules; owner `jingsong-B33-oom-stage2`) after checking
   that no lock exists and no Java process runs; single node, pseudo-distributed (environment.md §4: daemons one by one, never
-  `start-yarn.sh`): **RM + 1 NM, no HDFS**. Run data under `/mydata/jingsong-oom/U33/<run>/`, never `/proj`; never touch
+  `start-yarn.sh`): **RM + 1 NM, no HDFS**. Run data under `/mydata/jingsong-oom/B33/<run>/`, never `/proj`; never touch
   `/mydata/jingsong-oom/{B13,U3,U4}`. Fresh configuration, state and log directories for every run (clean start).
-- **Harness: U12's, reused** (copied into this folder's `harness/` and to `/mydata/jingsong-oom/U33/harness/`): `run.sh`,
+- **Harness: U12's, reused** (copied into this folder's `harness/` and to `/mydata/jingsong-oom/B33/harness/`): `run.sh`,
   `batch.sh`, `chain.sh`, `SubmitCtx.java`, `OccupierAM.java`, `RmProbe.java`, `sampler.py`, `dump-analyze.sh`,
   `summarize.py`, `excerpt.sh`, `build-jar.sh` + `i2/apply.py` (U12's `release-on-finish` patch, unchanged). Changes allowed
-  (implementation, not design; record each in `amendments.md` as a note): `BASE=/mydata/jingsong-oom/U33`, PID file
-  `/mydata/s4/DRIVER-jingsong-U33.pid`, application names `u33-<arm>-…`; `run.sh` switches `SITE_EXTRA` (extra `yarn-site`
+  (implementation, not design; record each in `amendments.md` as a note): `BASE=/mydata/jingsong-oom/B33`, PID file
+  `/mydata/s4/DRIVER-jingsong-B33.pid`, application names `u33-<arm>-…`; `run.sh` switches `SITE_EXTRA` (extra `yarn-site`
   properties: I3), `OCC=0` (no occupier: A-FIN; the probe then skips the occupier report), `LIVEDUMP=1` (live dump at the
   end of the hold: CA-done-1), `HOLDHISTO=1` (class histogram at the start of the hold as well as the end: CA-done); the
   endpoint summary also counts "max number of completed apps kept in memory met" lines; `sampler.py` adds `AppsCompleted`
@@ -438,7 +438,7 @@ dropped. No escalation after an OOM beyond the listed budgets.
 **Cleanup.** After every run: no Hadoop daemon, YARN container, driver, probe, occupier, `jstat` or `jhat` left (`ps -eo
 pid,args | grep -E '[R]esourceManager|[N]odeManager|[O]ccupierAM|[S]ubmitCtx|[j]hat'`), NM local dirs, tmp, staging and pid
 dirs deleted, dumps analysed then deleted. At the end: lock and PID files removed; the distribution copies (`hadoop/`,
-`hadoop-i2/`) and the source copy deleted (re-creatable); `/mydata/jingsong-oom/U33/` trimmed to logs, GC logs,
+`hadoop-i2/`) and the source copy deleted (re-creatable); `/mydata/jingsong-oom/B33/` trimmed to logs, GC logs,
 histograms, records and the diff; report what is left. `/mydata/jingsong-oom/{B13,U3,U4}` untouched.
 
 ### 2.8 Controls and intervention
@@ -474,7 +474,7 @@ A-FIN, A-ENV-done (`getconf.txt`); V7 = 2 GiB (ideal) up to the JVM-default 30.0
 
 1. **Separate case or U12 amendment.** Recommended: separate (§1.2: different defect, fix and JIRA history; weaker precondition;
    V1 at the default heap, V2 and V4 ×3 missing in U12). If the owner folds it into U12, these arms run as a dated U12
-   amendment (A2) with no other change, OC-270 reads `duplicate of OC-198 (U12 arm T-done)` and U33 is not used.
+   amendment (A2) with no other change, OC-270 reads `duplicate of OC-198 (U12 arm T-done)` and B33 is not used.
 2. **Prefix U or B.** U (no byte control; count-only retention, as U11/U12) is used; if the owner prefers the bypass label
    "ownership / release defect" (YARN-65's release that leaves a residue), file as `B33` with no other change.
 3. **The occupier** is kept for equivalence with U12 and to keep crafted AMs off the NM between submit and kill; it is not a
@@ -500,30 +500,30 @@ applications during the attack (≈ 1 min at 2 GiB, ≈ 15–25 min at the defau
 ## 3. Runs (stage 2)
 
 Stage 2 ran in one fresh OOM-agent session working as Jingsong on 2026-12-07/08, on `pc72` only (node lock
-`/mydata/s4/NODE-LOCK`, owner `jingsong-U33-oom-stage2`, taken 21:51:52 MST, after checking that no lock existed and no
+`/mydata/s4/NODE-LOCK`, owner `jingsong-B33-oom-stage2`, taken 21:51:52 MST, after checking that no lock existed and no
 Java process ran). It checked the freeze first (sha256 of §1–§2 = `932d0047…7d91515a`, equal to the stated hash), copied
 the distribution and the source (`copy-source.sh`), built the I2 jar (U12's `release-on-finish` patch, the same diff, 33 s
 offline build), then ran **21 runs** in sequential batches (`harness/spec-r0.txt`, `spec-t2g.txt`, `spec-main.txt`,
 `spec-tail1.txt`, `spec-tail2.txt`; 21:56–01:45 MST; 3 h 56 min of node time from lock to release, within the 6.0 h cap).
 **Design amendments after the freeze:** none; [`amendments.md`](amendments.md) holds the implementation notes N1–N12.
 
-**Harness** (`harness/`; copy on the node under `/mydata/jingsong-oom/U33/harness/`): U12's, reused as §2.5 says, with the
+**Harness** (`harness/`; copy on the node under `/mydata/jingsong-oom/B33/harness/`): U12's, reused as §2.5 says, with the
 allowed changes (N1–N3): `run.sh` (one run: fresh configuration and state, RM in the foreground under an exit-status
 wrapper, NM with `--daemon`, records, occupier (`OCC=0`: none), `jstat -gc` at 1 s, `sampler.py` (1 s `VmRSS`/`VmHWM`, 2 s
 RM JMX incl. `AppsKilled`/`AppsCompleted`, OOM flag from the RM log), victim probe, driver with the endpoint/cap watch, holds,
 the completed-application count at the end of the hold (`GET /ws/v1/cluster/apps?states=KILLED,FINISHED,FAILED`),
 `HOLDHISTO`/`ENDHISTO`/`LIVEDUMP`/`REPORTS`/`SITE_EXTRA` switches, restart check, endpoint extraction incl. the eviction-line
 count, dump analysis; `MODE=r0done` for R0-done), `batch.sh` + `chain.sh` + the spec files (sequential; PID file
-`/mydata/s4/DRIVER-jingsong-U33.pid`), `SubmitCtx.java` (driver, §2.5; `--kill`, `--unmanaged-finish` for A-FIN),
+`/mydata/s4/DRIVER-jingsong-B33.pid`), `SubmitCtx.java` (driver, §2.5; `--kill`, `--unmanaged-finish` for A-FIN),
 `OccupierAM.java`, `RmProbe.java`, `build-jar.sh` + `i2/apply.py` (diff `i2/release-on-finish.diff`, U12's, unchanged),
 `dump-analyze.sh` (JDK 8 `jhat`: histogram and an OQL walk of every `RMAppImpl` → `submissionContext.proto.amContainerSpec_`),
 `summarize.py` (one JSON line per run, `logs/<run>/summary.json`; all in `logs/summary-all.jsonl`), `excerpt.sh`. Run data on
-`pc72` under `/mydata/jingsong-oom/U33/runs/<run>/`; excerpts per run in `logs/<run>/`.
+`pc72` under `/mydata/jingsong-oom/B33/runs/<run>/`; excerpts per run in `logs/<run>/`.
 
 **Environment (recorded per run).** `pc72` (`hostname -f` = `pc72.cloudlab.umass.edu`; the JVM names it
 `node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`), Ubuntu 22.04, kernel `5.15.0-203-generic`, 125.8 GiB RAM
 (128,850 MiB), 40 cores, an 8 GiB swap partition (1.3 MB used; not used by the RM: its RSS high-water mark stayed ≤ 2.6 GiB at 2 and 8 GiB, ≤ 16.7 GiB at 16 GiB and ≤ 31.8 GiB at the default heap, of 125.8 GiB). Hadoop 3.4.2 from
-`/mydata/jingsong-s4/hadoop-base`, copied to `/mydata/jingsong-oom/U33/hadoop` (unpatched) and `hadoop-i2` (the RM jar
+`/mydata/jingsong-s4/hadoop-base`, copied to `/mydata/jingsong-oom/B33/hadoop` (unpatched) and `hadoop-i2` (the RM jar
 replaced: sha256 `da5dab3b…` vs the shipped `cf9bfb75…`). OpenJDK `1.8.0_514` (`25.514-b01`), `+UseParallelGC`, no `-Xms`.
 The RM ran in the login session's cgroup (`memory.max` = `max`, `memory.swap.max` = `max`: no container limit). RM command
 line = the `yarn resourcemanager` one plus `-Xmx<heap>` from `YARN_RESOURCEMANAGER_HEAPSIZE` (none at the JVM default) and
@@ -614,7 +614,7 @@ the CA-done-1 dump): **181.6–181.7 MB of heap per completed application = 10.8
 
 **Left on the node (`pc72`, 2026-12-08 01:47 MST):** no process of ours (no Hadoop daemon, YARN container, driver, probe,
 occupier, sampler, `jstat` or `jhat`); the node lock `/mydata/s4/NODE-LOCK` and the driver PID file
-`/mydata/s4/DRIVER-jingsong-U33.pid` removed (lock released 01:47:47 MST); no heap dump. `/mydata/jingsong-oom/U33/` = **64 MB**:
+`/mydata/s4/DRIVER-jingsong-B33.pid` removed (lock released 01:47:47 MST); no heap dump. `/mydata/jingsong-oom/B33/` = **64 MB**:
 `runs/` (21 run folders, trimmed to logs, GC logs, `jstat`/sampler/probe logs, histograms and records; NM local dirs, tmp,
 staging and pid dirs deleted), `excerpts/` (= this folder's `logs/`), `harness/`, `batch.log`, the build log and the I2 diff.
 The distribution copies (`hadoop/`, `hadoop-i2/`) and the source copy (`src/`) were deleted (re-creatable from
