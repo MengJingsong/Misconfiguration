@@ -1,0 +1,112 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+387-2026-12-08 08:20:49,360 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-471898894-198.22.255.102-1796717915170:blk_1073741847_1023 src: /198.22.255.102:42636 dest: /198.22.255.102:9866
+388-2026-12-08 08:20:49,362 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:37226 dst: /198.22.255.102:9866
+389:java.lang.OutOfMemoryError: GC overhead limit exceeded
+390-	at java.util.HashMap$KeySet.iterator(HashMap.java:918)
+391-	at java.util.HashSet.iterator(HashSet.java:173)
+392-	at sun.nio.ch.EPollSelectorImpl.implClose(EPollSelectorImpl.java:158)
+393-	at sun.nio.ch.SelectorImpl.implCloseSelector(SelectorImpl.java:113)
+394-	at java.nio.channels.spi.AbstractSelector.close(AbstractSelector.java:111)
+395-	at org.apache.hadoop.net.SocketIOWithTimeout$SelectorPool$SelectorInfo.close(SocketIOWithTimeout.java:297)
+396-	at org.apache.hadoop.net.SocketIOWithTimeout$SelectorPool.trimIdleSelectors(SocketIOWithTimeout.java:436)
+397-	at org.apache.hadoop.net.SocketIOWithTimeout$SelectorPool.release(SocketIOWithTimeout.java:413)
+398-	at org.apache.hadoop.net.SocketIOWithTimeout$SelectorPool.select(SocketIOWithTimeout.java:374)
+399-	at org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:156)
+400-	at org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)
+401-	at org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)
+402-	at java.io.BufferedInputStream.read1(BufferedInputStream.java:284)
+403-	at java.io.BufferedInputStream.read(BufferedInputStream.java:345)
+404-	at java.io.DataInputStream.read(DataInputStream.java:149)
+405-	at org.apache.hadoop.util.LimitInputStream.read(LimitInputStream.java:82)
+406-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.read(CodedInputStream.java:2036)
+407-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.tryRefillBuffer(CodedInputStream.java:2777)
+408-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.isAtEnd(CodedInputStream.java:2700)
+409-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readTag(CodedInputStream.java:2063)
+410-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6476)
+411-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+412-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+413-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+414-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+415-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+416-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+417-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+418-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+419-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+420-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+421-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+422-2026-12-08 08:20:49,363 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:19:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4587 "-" "curl/7.81.0"
+423-2026-12-08 08:20:49,372 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:20:49 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+424-2026-12-08 08:20:49,374 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:20:49 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+425-2026-12-08 08:20:49,375 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:20:49 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4587 "-" "curl/7.81.0"
+426-2026-12-08 08:20:49,377 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:20:49 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4587 "-" "curl/7.81.0"
+427-2026-12-08 08:20:49,377 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:20:49 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+428-2026-12-08 08:20:49,378 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:20:49 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4587 "-" "curl/7.81.0"
+429-2026-12-08 08:20:49,380 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:20:49 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+--- marker counts
+OutOfMemoryError: 48
+Java heap space: 1
+GC overhead limit exceeded: 47
+DataXceiver error processing READ_BLOCK: 167
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 242
+ended unexpectedly: 83
+missing required fields: 38
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+--- OOM / marker lines (first 40)
+389:java.lang.OutOfMemoryError: GC overhead limit exceeded
+478:java.lang.OutOfMemoryError: GC overhead limit exceeded
+483:java.lang.OutOfMemoryError: GC overhead limit exceeded
+485:java.lang.OutOfMemoryError: GC overhead limit exceeded
+487:java.lang.OutOfMemoryError: GC overhead limit exceeded
+491:java.lang.OutOfMemoryError: GC overhead limit exceeded
+514:java.lang.OutOfMemoryError: GC overhead limit exceeded
+518:java.lang.OutOfMemoryError: GC overhead limit exceeded
+523:java.lang.OutOfMemoryError: GC overhead limit exceeded
+525:java.lang.OutOfMemoryError: GC overhead limit exceeded
+527:java.lang.OutOfMemoryError: GC overhead limit exceeded
+529:java.lang.OutOfMemoryError: GC overhead limit exceeded
+531:java.lang.OutOfMemoryError: GC overhead limit exceeded
+533:java.lang.OutOfMemoryError: GC overhead limit exceeded
+552:java.lang.OutOfMemoryError: GC overhead limit exceeded
+554:java.lang.OutOfMemoryError: GC overhead limit exceeded
+557:java.lang.OutOfMemoryError: GC overhead limit exceeded
+561:java.lang.OutOfMemoryError: GC overhead limit exceeded
+581:java.lang.OutOfMemoryError: GC overhead limit exceeded
+584:java.lang.OutOfMemoryError: GC overhead limit exceeded
+586:java.lang.OutOfMemoryError: GC overhead limit exceeded
+592:java.lang.OutOfMemoryError: GC overhead limit exceeded
+594:java.lang.OutOfMemoryError: GC overhead limit exceeded
+596:java.lang.OutOfMemoryError: GC overhead limit exceeded
+598:java.lang.OutOfMemoryError: GC overhead limit exceeded
+600:java.lang.OutOfMemoryError: GC overhead limit exceeded
+603:2026-12-08 08:23:50,001 INFO org.eclipse.jetty.io.ManagedSelector: Caught select() failure, trying to recover: java.lang.OutOfMemoryError: GC overhead limit exceeded
+693:java.lang.OutOfMemoryError: GC overhead limit exceeded
+695:java.lang.OutOfMemoryError: GC overhead limit exceeded
+697:java.lang.OutOfMemoryError: GC overhead limit exceeded
+699:java.lang.OutOfMemoryError: GC overhead limit exceeded
+701:java.lang.OutOfMemoryError: GC overhead limit exceeded
+711:java.lang.OutOfMemoryError: GC overhead limit exceeded
+713:java.lang.OutOfMemoryError: GC overhead limit exceeded
+730:java.lang.OutOfMemoryError: GC overhead limit exceeded
+732:java.lang.OutOfMemoryError: GC overhead limit exceeded
+734:java.lang.OutOfMemoryError: GC overhead limit exceeded
+774:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+776:java.lang.OutOfMemoryError: GC overhead limit exceeded
+778:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- Exception in thread (.out)
+18:java.lang.OutOfMemoryError: GC overhead limit exceeded
+21:Exception in thread "IPC Server idle connection scanner for port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- dumps
+-rw------- 1 jason92 misconfiguration 2491961614 Dec  8 01:20 /mydata/jingsong-oom/U32/runs/UF-2/java_pid3229423.hprof
+-rw------- 1 jason92 misconfiguration   44106871 Dec  8 01:26 /mydata/jingsong-oom/U32/runs/UF-2/r-end.hprof
+--- dmesg oom

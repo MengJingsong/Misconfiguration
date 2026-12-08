@@ -1,0 +1,72 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+289-2026-12-08 08:40:06,815 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-288386769-198.22.255.102-1796719151110:blk_1073741840_1016, type=LAST_IN_PIPELINE terminating
+290-2026-12-08 08:40:07,649 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:43320 dst: /198.22.255.102:9866
+291:java.lang.OutOfMemoryError: Java heap space
+292-	at java.util.Arrays.copyOf(Arrays.java:3332)
+293-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+294-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+295-	at java.lang.StringBuilder.append(StringBuilder.java:141)
+296-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.updateCurrentThreadName(DataXceiver.java:168)
+297-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.readBlock(DataXceiver.java:589)
+298-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:155)
+299-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+300-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+301-	at java.lang.Thread.run(Thread.java:750)
+302-2026-12-08 08:40:08,177 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741838_1014 replica FinalizedReplica, blk_1073741838_1014, FINALIZED
+303-  getNumBytes()     = 65536
+304-  getBytesOnDisk()  = 65536
+305-  getVisibleLength()= 65536
+306-  getVolume()       = /mydata/jingsong-oom/U32/runs/F-1/data
+307-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/F-1/data/current/BP-288386769-198.22.255.102-1796719151110/current/finalized/subdir0/subdir0/blk_1073741838 on volume /mydata/jingsong-oom/U32/runs/F-1/data for deletion
+308-2026-12-08 08:40:08,178 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741839_1015 replica FinalizedReplica, blk_1073741839_1015, FINALIZED
+309-  getNumBytes()     = 65536
+310-  getBytesOnDisk()  = 65536
+311-  getVisibleLength()= 65536
+312-  getVolume()       = /mydata/jingsong-oom/U32/runs/F-1/data
+313-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/F-1/data/current/BP-288386769-198.22.255.102-1796719151110/current/finalized/subdir0/subdir0/blk_1073741839 on volume /mydata/jingsong-oom/U32/runs/F-1/data for deletion
+314-2026-12-08 08:40:08,179 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-288386769-198.22.255.102-1796719151110 blk_1073741838_1014 URI file:/mydata/jingsong-oom/U32/runs/F-1/data/current/BP-288386769-198.22.255.102-1796719151110/current/finalized/
+315-2026-12-08 08:40:08,179 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-288386769-198.22.255.102-1796719151110 blk_1073741839_1015 URI file:/mydata/jingsong-oom/U32/runs/F-1/data/current/BP-288386769-198.22.255.102-1796719151110/current/finalized/
+316-2026-12-08 08:40:08,191 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:40:08 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4613 "-" "curl/7.81.0"
+317-2026-12-08 08:40:08,205 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:40:08 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1509 "-" "curl/7.81.0"
+318-2026-12-08 08:40:08,522 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-288386769-198.22.255.102-1796719151110:blk_1073741841_1017 src: /198.22.255.102:43348 dest: /198.22.255.102:9866
+319-2026-12-08 08:40:08,531 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:43348, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/F-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_339606569_1, offset: 0, srvID: 38433fe4-89
+320-2026-12-08 08:40:08,531 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-288386769-198.22.255.102-1796719151110:blk_1073741841_1017, type=LAST_IN_PIPELINE terminating
+321-2026-12-08 08:40:09,246 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:40:09 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4613 "-" "curl/7.81.0"
+322-2026-12-08 08:40:09,264 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:40:09 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1510 "-" "curl/7.81.0"
+323-2026-12-08 08:40:10,304 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:40:10 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4613 "-" "curl/7.81.0"
+324-2026-12-08 08:40:10,318 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:40:10 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1510 "-" "curl/7.81.0"
+325-2026-12-08 08:40:10,518 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-288386769-198.22.255.102-1796719151110:blk_1073741842_1018 src: /198.22.255.102:43356 dest: /198.22.255.102:9866
+326-2026-12-08 08:40:10,523 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:43356, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/F-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_339606569_1, offset: 0, srvID: 38433fe4-89
+327-2026-12-08 08:40:10,523 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-288386769-198.22.255.102-1796719151110:blk_1073741842_1018, type=LAST_IN_PIPELINE terminating
+328-2026-12-08 08:40:10,651 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741840_1016 replica FinalizedReplica, blk_1073741840_1016, FINALIZED
+329-  getNumBytes()     = 65536
+330-  getBytesOnDisk()  = 65536
+331-  getVisibleLength()= 65536
+--- marker counts
+OutOfMemoryError: 1
+Java heap space: 1
+GC overhead limit exceeded: 0
+DataXceiver error processing READ_BLOCK: 1
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 0
+ended unexpectedly: 0
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+--- OOM / marker lines (first 40)
+291:java.lang.OutOfMemoryError: Java heap space
+1164:2026-12-08 08:42:10,835 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+1166:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+18:Exception in thread "DataXceiver for client /198.22.255.102:43320 [Waiting for operation #1]" java.lang.OutOfMemoryError: Java heap space
+--- dumps
+--- dmesg oom

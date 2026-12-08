@@ -1,0 +1,33 @@
+PASS varint 0 = CodedOutputStream (00)
+PASS varint 1 = CodedOutputStream (01)
+PASS varint 127 = CodedOutputStream (7F)
+PASS varint 128 = CodedOutputStream (80 01)
+PASS varint 300 = CodedOutputStream (AC 02)
+PASS varint 16383 = CodedOutputStream (FF 7F)
+PASS varint 16384 = CodedOutputStream (80 80 01)
+PASS varint 65536 = CodedOutputStream (80 80 04)
+PASS varint 1048576 = CodedOutputStream (80 80 40)
+PASS varint 268435456 = CodedOutputStream (80 80 80 80 01)
+PASS varint 2147475456 = CodedOutputStream (80 C0 FF FF 07)
+PASS varint 2147479552 = CodedOutputStream (80 E0 FF FF 07)
+PASS varint 2147483647 = CodedOutputStream (FF FF FF FF 07)
+PASS stall preamble = 00 1C 51 FF FF FF FF 07 0A 80 E0 FF FF 07 12 80 C0 FF FF 07 (00 1C 51 FF FF FF FF 07 0A 80 E0 FF FF 07 12 80 C0 FF FF 07)
+PASS version 28
+PASS op 81 READ_BLOCK
+PASS L0 = 2147483647
+PASS tag 0x0A (field 1, wire type 2)
+PASS L1 = 2147479552 (2147479552)
+PASS tag 0x12 (field 2, wire type 2)
+PASS S = 2147475456 (2147475456)
+PASS limit margins 6+L1 <= 2^31-1 and 12+S <= 6+L1
+PASS stall parse -> truncated message (While parsing a protocol message, the input ended unexpectedly in the middle of a field.  This could mean either that the input has been truncated or that an embedded message misreported its own length.)
+PASS uf preamble = 00 1C 51 FF FF FF FF 07 (00 1C 51 FF FF FF FF 07)
+PASS uf parse, EOF at a triplet boundary -> missing required fields (Message missing required fields: header, offset, len)
+PASS uf parse, EOF inside a triplet payload -> truncated message (While parsing a protocol message, the input ended unexpectedly in the middle of a field.  This could mean either that the input has been truncated or that an embedded message misreported its own length.)
+PASS uf triplets = unknown field 15 x 3000 (3000)
+PASS CC version/op
+PASS CC complete, clientName 1048576 B, block 1
+{"ev":"fin_preamble","i":0,"hex":"00 1C 51 F4 8D B7 01 0A EB 8D B7 01 0A 24 0A 18 0A 10 42 50 2D 31 2D 31 32 37 2E 30 2E 30 2E 31 2D 31 10 01 18 01 20 00 12 08 0A 00 12 00 1A 00 22 00 12 C0 8D B7 01","msgLen":3000052,"headerLen":3000043}
+PASS F version/op
+PASS F complete, clientName 3000000 B, offset 0 len 1, nothing left true
+SELFTEST OK

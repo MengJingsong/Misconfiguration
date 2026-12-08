@@ -1,0 +1,78 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+435-2026-12-08 06:54:13,525 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1397043830-198.22.255.102-1796712770396:blk_1073741851_1027 src: /198.22.255.102:49204 dest: /198.22.255.102:9866
+436-2026-12-08 06:54:13,526 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:49196 dst: /198.22.255.102:9866
+437:java.lang.OutOfMemoryError: Java heap space
+438-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+439-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+440-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+441-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+442-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+443-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+444-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+445-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+446-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+447-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+448-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+449-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+450-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+451-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+452-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+453-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+454-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+455-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+456-	at java.lang.Thread.run(Thread.java:750)
+457-2026-12-08 06:54:13,527 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741849_1025 replica FinalizedReplica, blk_1073741849_1025, FINALIZED
+458-  getNumBytes()     = 65536
+459-  getBytesOnDisk()  = 65536
+460-  getVisibleLength()= 65536
+461-  getVolume()       = /mydata/jingsong-oom/U32/runs/T8G-1/data
+462-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/T8G-1/data/current/BP-1397043830-198.22.255.102-1796712770396/current/finalized/subdir0/subdir0/blk_1073741849 on volume /mydata/jingsong-oom/U32/runs/T8G-1/data for deletion
+463-2026-12-08 06:54:13,528 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741850_1026 replica FinalizedReplica, blk_1073741850_1026, FINALIZED
+464-  getNumBytes()     = 65536
+465-  getBytesOnDisk()  = 65536
+466-  getVisibleLength()= 65536
+467-  getVolume()       = /mydata/jingsong-oom/U32/runs/T8G-1/data
+468-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/T8G-1/data/current/BP-1397043830-198.22.255.102-1796712770396/current/finalized/subdir0/subdir0/blk_1073741850 on volume /mydata/jingsong-oom/U32/runs/T8G-1/data for deletion
+469-2026-12-08 06:54:13,529 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1397043830-198.22.255.102-1796712770396 blk_1073741849_1025 URI file:/mydata/jingsong-oom/U32/runs/T8G-1/data/current/BP-1397043830-198.22.255.102-1796712770396/current/finali
+470-2026-12-08 06:54:13,529 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1397043830-198.22.255.102-1796712770396 blk_1073741850_1026 URI file:/mydata/jingsong-oom/U32/runs/T8G-1/data/current/BP-1397043830-198.22.255.102-1796712770396/current/finali
+471-2026-12-08 06:54:13,529 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:06:54:13 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4611 "-" "curl/7.81.0"
+472-2026-12-08 06:54:13,530 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:06:54:13 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4611 "-" "curl/7.81.0"
+473-2026-12-08 06:54:13,531 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:06:54:13 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4611 "-" "curl/7.81.0"
+474-2026-12-08 06:54:13,532 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:06:54:13 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1523 "-" "curl/7.81.0"
+475-2026-12-08 06:54:13,533 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:06:54:13 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1523 "-" "curl/7.81.0"
+476-2026-12-08 06:54:13,535 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:49204, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/T8G-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_1304968649_1, offset: 0, srvID: 4bde8093
+477-2026-12-08 06:54:13,535 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1397043830-198.22.255.102-1796712770396:blk_1073741851_1027, type=LAST_IN_PIPELINE terminating
+--- marker counts
+OutOfMemoryError: 8
+Java heap space: 1
+GC overhead limit exceeded: 7
+DataXceiver error processing READ_BLOCK: 200
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 390
+ended unexpectedly: 195
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+--- OOM / marker lines (first 40)
+437:java.lang.OutOfMemoryError: Java heap space
+1049:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1070:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1079:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1132:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1134:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1136:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1148:java.lang.OutOfMemoryError: GC overhead limit exceeded
+7778:2026-12-08 07:00:17,608 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+7780:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+--- dumps
+--- dmesg oom

@@ -1,0 +1,73 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+904-	at java.lang.Thread.run(Thread.java:750)
+905-2026-12-08 07:34:12,214 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:58216 dst: /198.22.255.102:9866
+906:java.lang.OutOfMemoryError: Java heap space
+907-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+908-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+909-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+910-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+911-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+912-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+913-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+914-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+915-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+916-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+917-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+918-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+919-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+920-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+921-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+922-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+923-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+924-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+925-	at java.lang.Thread.run(Thread.java:750)
+926-2026-12-08 07:34:18,732 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1421140834-198.22.255.102-1796714628113:blk_1073741884_1060, type=LAST_IN_PIPELINE: Thread is interrupted.
+927-2026-12-08 07:34:18,732 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1421140834-198.22.255.102-1796714628113:blk_1073741884_1060, type=LAST_IN_PIPELINE terminating
+928-2026-12-08 07:34:18,730 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:07:26:16 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1529 "-" "curl/7.81.0"
+929-2026-12-08 07:34:15,464 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Exception for BP-1421140834-198.22.255.102-1796714628113:blk_1073741886_1062
+930-java.io.IOException: Premature EOF from inputStream
+931-	at org.apache.hadoop.io.IOUtils.readFully(IOUtils.java:216)
+932-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doReadFully(PacketReceiver.java:221)
+933-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:144)
+934-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+935-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+936-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+937-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+938-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+939-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+940-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+941-	at java.lang.Thread.run(Thread.java:750)
+942-2026-12-08 07:34:18,727 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Exception for BP-1421140834-198.22.255.102-1796714628113:blk_1073741887_1063
+943-java.io.IOException: Premature EOF from inputStream
+944-	at org.apache.hadoop.io.IOUtils.readFully(IOUtils.java:216)
+945-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doReadFully(PacketReceiver.java:221)
+946-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:144)
+--- marker counts
+OutOfMemoryError: 3
+Java heap space: 3
+GC overhead limit exceeded: 0
+DataXceiver error processing READ_BLOCK: 334
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 662
+ended unexpectedly: 331
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+--- OOM / marker lines (first 40)
+906:java.lang.OutOfMemoryError: Java heap space
+1700:java.lang.OutOfMemoryError: Java heap space
+3466:java.lang.OutOfMemoryError: Java heap space
+11303:2026-12-08 07:42:18,910 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+11305:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+--- dumps
+--- dmesg oom

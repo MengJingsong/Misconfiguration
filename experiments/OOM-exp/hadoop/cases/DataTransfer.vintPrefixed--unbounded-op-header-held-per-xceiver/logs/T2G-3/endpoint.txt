@@ -1,0 +1,108 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+327-2026-12-08 05:03:44,980 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1065560536-198.22.255.102-1796706157956:blk_1073741843_1019 src: /198.22.255.102:54982 dest: /198.22.255.102:9866
+328-2026-12-08 05:03:44,981 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:54974 dst: /198.22.255.102:9866
+329:java.lang.OutOfMemoryError: Java heap space
+330-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+331-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+332-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+333-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+334-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+335-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+336-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+337-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+338-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+339-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+340-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+341-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+342-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+343-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+344-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+345-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+346-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+347-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+348-	at java.lang.Thread.run(Thread.java:750)
+349-2026-12-08 05:03:44,982 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741841_1017 replica FinalizedReplica, blk_1073741841_1017, FINALIZED
+350-  getNumBytes()     = 65536
+351-  getBytesOnDisk()  = 65536
+352-  getVisibleLength()= 65536
+353-  getVolume()       = /mydata/jingsong-oom/U32/runs/T2G-3/data
+354-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/T2G-3/data/current/BP-1065560536-198.22.255.102-1796706157956/current/finalized/subdir0/subdir0/blk_1073741841 on volume /mydata/jingsong-oom/U32/runs/T2G-3/data for deletion
+355-2026-12-08 05:03:44,984 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741842_1018 replica FinalizedReplica, blk_1073741842_1018, FINALIZED
+356-  getNumBytes()     = 65536
+357-  getBytesOnDisk()  = 65536
+358-  getVisibleLength()= 65536
+359-  getVolume()       = /mydata/jingsong-oom/U32/runs/T2G-3/data
+360-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/T2G-3/data/current/BP-1065560536-198.22.255.102-1796706157956/current/finalized/subdir0/subdir0/blk_1073741842 on volume /mydata/jingsong-oom/U32/runs/T2G-3/data for deletion
+361-2026-12-08 05:03:44,984 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1065560536-198.22.255.102-1796706157956 blk_1073741841_1017 URI file:/mydata/jingsong-oom/U32/runs/T2G-3/data/current/BP-1065560536-198.22.255.102-1796706157956/current/finali
+362-2026-12-08 05:03:44,985 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:05:03:44 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1524 "-" "curl/7.81.0"
+363-2026-12-08 05:03:44,985 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:05:03:44 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1524 "-" "curl/7.81.0"
+364-2026-12-08 05:03:44,985 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1065560536-198.22.255.102-1796706157956 blk_1073741842_1018 URI file:/mydata/jingsong-oom/U32/runs/T2G-3/data/current/BP-1065560536-198.22.255.102-1796706157956/current/finali
+365-2026-12-08 05:03:44,986 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:54982, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/T2G-3/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_798086633_1, offset: 0, srvID: 7b36c452-
+366-2026-12-08 05:03:44,987 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1065560536-198.22.255.102-1796706157956:blk_1073741843_1019, type=LAST_IN_PIPELINE terminating
+367-2026-12-08 05:03:44,987 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:05:03:44 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4649 "-" "curl/7.81.0"
+368-2026-12-08 05:03:44,988 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:05:03:44 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4649 "-" "curl/7.81.0"
+369-2026-12-08 05:03:44,989 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:05:03:44 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4649 "-" "curl/7.81.0"
+--- marker counts
+OutOfMemoryError: 22
+Java heap space: 1
+GC overhead limit exceeded: 21
+DataXceiver error processing READ_BLOCK: 72
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 1
+Unexpected exception in block pool: 1
+Ending block pool service: 1
+Exiting Datanode: 1
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 118
+ended unexpectedly: 59
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+--- OOM / marker lines (first 40)
+329:java.lang.OutOfMemoryError: Java heap space
+1139:2026-12-08 05:05:38,933 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: DataNode is out of memory. Will retry in 30 seconds.
+1141:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1143:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1144:2026-12-08 05:05:40,121 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Unexpected exception in block pool Block pool BP-1065560536-198.22.255.102-1796706157956 (Datanode Uuid 7b36c452-1125-4a12-b917-45e94556077b) service to pc91.cloudlab.umass.edu/198.22.255.102:8020
+1146:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1147:2026-12-08 05:05:40,769 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Ending block pool service for: Block pool BP-1065560536-198.22.255.102-1796706157956 (Datanode Uuid 7b36c452-1125-4a12-b917-45e94556077b) service to pc91.cloudlab.umass.edu/198.22.255.102:8020
+1149:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1152:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1154:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1155:2026-12-08 05:05:45,347 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Exiting Datanode
+1157:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1159:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1161:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1164:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1166:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1168:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1170:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1172:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1174:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1176:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1178:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1180:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1182:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1184:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1186:java.lang.OutOfMemoryError: GC overhead limit exceeded
+2722:2026-12-08 05:09:49,491 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+2724:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+18:java.lang.OutOfMemoryError: Java heap space
+21:Exception in thread "IPC Server handler 6 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+29:java.lang.OutOfMemoryError: GC overhead limit exceeded
+30:Exception in thread "org.apache.hadoop.hdfs.server.datanode.DataXceiverServer@26abb146" java.lang.OutOfMemoryError: GC overhead limit exceeded
+31:Exception in thread "BP-1065560536-198.22.255.102-1796706157956 heartbeating to pc91.cloudlab.umass.edu/198.22.255.102:8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+32:Exception in thread "IPC Server handler 1 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+33:Exception in thread "IPC Server handler 5 on default port 9867" 
+34:Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "IPC Server handler 5 on default port 9867"
+35:Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@61bcd567" 
+36:Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@61bcd567"
+--- dumps
+-rw------- 1 jason92 misconfiguration 1997058611 Dec  7 22:03 /mydata/jingsong-oom/U32/runs/T2G-3/java_pid2787664.hprof
+-rw------- 1 jason92 misconfiguration   43868607 Dec  7 22:09 /mydata/jingsong-oom/U32/runs/T2G-3/r-end.hprof
+--- dmesg oom

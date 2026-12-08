@@ -1,0 +1,112 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+401-2026-12-08 08:30:46,336 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-555189571-198.22.255.102-1796718517187:blk_1073741848_1024 src: /198.22.255.102:47770 dest: /198.22.255.102:9866
+402-2026-12-08 08:30:46,337 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:49084 dst: /198.22.255.102:9866
+403:java.lang.OutOfMemoryError: GC overhead limit exceeded
+404-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFrom(ByteString.java:399)
+405-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2363)
+406-	at org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet$Builder.mergeFieldFrom(UnknownFieldSet.java:490)
+407-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$Builder.parseUnknownField(GeneratedMessageV3.java:864)
+408-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6511)
+409-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+410-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+411-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+412-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+413-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+414-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+415-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+416-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+417-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+418-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+419-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+420-	at java.lang.Thread.run(Thread.java:750)
+421-2026-12-08 08:30:46,344 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+422-2026-12-08 08:30:46,346 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+423-2026-12-08 08:30:46,348 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+424-2026-12-08 08:30:46,348 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+425-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:58138, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/UF-3/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-852134472_1, offset: 0, srvID: 894d65c5-
+426-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-555189571-198.22.255.102-1796718517187:blk_1073741849_1025, type=LAST_IN_PIPELINE terminating
+427-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:47770, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/UF-3/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-852134472_1, offset: 0, srvID: 894d65c5-
+428-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-555189571-198.22.255.102-1796718517187:blk_1073741848_1024, type=LAST_IN_PIPELINE terminating
+429-2026-12-08 08:30:46,350 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+430-2026-12-08 08:30:46,350 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+431-2026-12-08 08:30:46,352 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+432-2026-12-08 08:30:46,353 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+433-2026-12-08 08:30:46,354 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+434-2026-12-08 08:30:46,355 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+435-2026-12-08 08:30:46,355 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+436-2026-12-08 08:30:46,357 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+437-2026-12-08 08:30:46,360 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+438-2026-12-08 08:30:46,362 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+439-2026-12-08 08:30:46,362 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+440-2026-12-08 08:30:46,363 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+441-2026-12-08 08:30:46,363 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-555189571-198.22.255.102-1796718517187:blk_1073741850_1026 src: /198.22.255.102:55002 dest: /198.22.255.102:9866
+442-2026-12-08 08:30:46,365 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1522 "-" "curl/7.81.0"
+443-2026-12-08 08:30:46,365 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+--- marker counts
+OutOfMemoryError: 65
+Java heap space: 2
+GC overhead limit exceeded: 63
+DataXceiver error processing READ_BLOCK: 164
+DataXceiver error processing unknown: 1
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 218
+ended unexpectedly: 74
+missing required fields: 35
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+--- OOM / marker lines (first 40)
+403:java.lang.OutOfMemoryError: GC overhead limit exceeded
+490:java.lang.OutOfMemoryError: GC overhead limit exceeded
+492:java.lang.OutOfMemoryError: GC overhead limit exceeded
+494:java.lang.OutOfMemoryError: GC overhead limit exceeded
+512:java.lang.OutOfMemoryError: GC overhead limit exceeded
+666:java.lang.OutOfMemoryError: GC overhead limit exceeded
+668:java.lang.OutOfMemoryError: GC overhead limit exceeded
+670:java.lang.OutOfMemoryError: GC overhead limit exceeded
+684:java.lang.OutOfMemoryError: GC overhead limit exceeded
+686:java.lang.OutOfMemoryError: GC overhead limit exceeded
+693:java.lang.OutOfMemoryError: GC overhead limit exceeded
+697:java.lang.OutOfMemoryError: GC overhead limit exceeded
+699:java.lang.OutOfMemoryError: GC overhead limit exceeded
+701:java.lang.OutOfMemoryError: GC overhead limit exceeded
+703:java.lang.OutOfMemoryError: GC overhead limit exceeded
+707:java.lang.OutOfMemoryError: GC overhead limit exceeded
+711:java.lang.OutOfMemoryError: GC overhead limit exceeded
+713:java.lang.OutOfMemoryError: GC overhead limit exceeded
+715:java.lang.OutOfMemoryError: GC overhead limit exceeded
+717:java.lang.OutOfMemoryError: GC overhead limit exceeded
+723:java.lang.OutOfMemoryError: GC overhead limit exceeded
+729:java.lang.OutOfMemoryError: Java heap space
+731:java.lang.OutOfMemoryError: GC overhead limit exceeded
+733:java.lang.OutOfMemoryError: GC overhead limit exceeded
+737:java.lang.OutOfMemoryError: GC overhead limit exceeded
+738:2026-12-08 08:33:40,002 WARN io.netty.channel.AbstractChannelHandlerContext: An exception 'java.lang.OutOfMemoryError: GC overhead limit exceeded' [enable DEBUG level for full stacktrace] was thrown by a user handler's exceptionCaught() method while handling the following exception:
+739:java.lang.OutOfMemoryError: GC overhead limit exceeded
+744:java.lang.OutOfMemoryError: GC overhead limit exceeded
+746:java.lang.OutOfMemoryError: GC overhead limit exceeded
+748:java.lang.OutOfMemoryError: GC overhead limit exceeded
+750:java.lang.OutOfMemoryError: GC overhead limit exceeded
+752:java.lang.OutOfMemoryError: GC overhead limit exceeded
+755:java.lang.OutOfMemoryError: GC overhead limit exceeded
+757:java.lang.OutOfMemoryError: GC overhead limit exceeded
+759:java.lang.OutOfMemoryError: GC overhead limit exceeded
+761:java.lang.OutOfMemoryError: GC overhead limit exceeded
+763:java.lang.OutOfMemoryError: GC overhead limit exceeded
+780:java.lang.OutOfMemoryError: GC overhead limit exceeded
+785:java.lang.OutOfMemoryError: GC overhead limit exceeded
+787:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- Exception in thread (.out)
+18:java.lang.OutOfMemoryError: GC overhead limit exceeded
+21:Exception in thread "IPC Server handler 9 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- dumps
+-rw------- 1 jason92 misconfiguration 2491769462 Dec  8 01:30 /mydata/jingsong-oom/U32/runs/UF-3/java_pid3243684.hprof
+-rw------- 1 jason92 misconfiguration   44105376 Dec  8 01:37 /mydata/jingsong-oom/U32/runs/UF-3/r-end.hprof
+--- dmesg oom

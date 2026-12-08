@@ -1,0 +1,90 @@
+434-GC pool 'PS MarkSweep' had collection(s): count=5 time=1668ms
+435-2026-12-08 06:54:13,525 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1397043830-198.22.255.102-1796712770396:blk_1073741851_1027 src: /198.22.255.102:49204 dest: /198.22.255.102:9866
+436-2026-12-08 06:54:13,526 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:49196 dst: /198.22.255.102:9866
+437:java.lang.OutOfMemoryError: Java heap space
+438-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+439-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+440-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+441-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+442-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+443-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+444-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+445-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+446-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+447-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+448-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+449-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+450-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+451-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+452-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+453-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+454-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+455-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+456-	at java.lang.Thread.run(Thread.java:750)
+457-2026-12-08 06:54:13,527 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741849_1025 replica FinalizedReplica, blk_1073741849_1025, FINALIZED
+458-  getNumBytes()     = 65536
+459-  getBytesOnDisk()  = 65536
+460-  getVisibleLength()= 65536
+461-  getVolume()       = /mydata/jingsong-oom/U32/runs/T8G-1/data
+462-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/T8G-1/data/current/BP-1397043830-198.22.255.102-1796712770396/current/finalized/subdir0/subdir0/blk_1073741849 on volume /mydata/jingsong-oom/U32/runs/T8G-1/data for deletion
+463-2026-12-08 06:54:13,528 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741850_1026 replica FinalizedReplica, blk_1073741850_1026, FINALIZED
+464-  getNumBytes()     = 65536
+465-  getBytesOnDisk()  = 65536
+466-  getVisibleLength()= 65536
+467-  getVolume()       = /mydata/jingsong-oom/U32/runs/T8G-1/data
+--
+1046-2026-12-08 06:55:38,614 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:55800, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/T8G-1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_1304968649_1, offset: 0, srvID: 4bde809
+1047-2026-12-08 06:55:38,741 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1397043830-198.22.255.102-1796712770396:blk_1073741894_1070, type=LAST_IN_PIPELINE terminating
+1048-2026-12-08 06:55:40,464 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:55802 dst: /198.22.255.102:9866
+1049:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1050-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+1051-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+1052-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+1053-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+1054-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+1055-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+1056-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+1057-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+1058-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+1059-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+1060-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+1061-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+1062-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+1063-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+1064-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+1065-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+1066-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+1067-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+1068-	at java.lang.Thread.run(Thread.java:750)
+1069-2026-12-08 06:55:41,707 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.102:55812 dst: /198.22.255.102:9866
+1070:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1071-2026-12-08 06:55:42,122 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741893_1069 replica FinalizedReplica, blk_1073741893_1069, FINALIZED
+1072-  getNumBytes()     = 65536
+1073-  getBytesOnDisk()  = 65536
+1074-  getVisibleLength()= 65536
+1075-  getVolume()       = /mydata/jingsong-oom/U32/runs/T8G-1/data
+1076-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/T8G-1/data/current/BP-1397043830-198.22.255.102-1796712770396/current/finalized/subdir0/subdir0/blk_1073741893 on volume /mydata/jingsong-oom/U32/runs/T8G-1/data for deletion
+1077-2026-12-08 06:55:43,285 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1397043830-198.22.255.102-1796712770396 blk_1073741893_1069 URI file:/mydata/jingsong-oom/U32/runs/T8G-1/data/current/BP-1397043830-198.22.255.102-1796712770396/current/final
+1078-2026-12-08 06:55:43,758 WARN io.netty.util.concurrent.SingleThreadEventExecutor: Unexpected exception from an event executor: 
+1079-java.lang.OutOfMemoryError: GC overhead limit exceeded
+1080-2026-12-08 06:55:45,999 WARN org.eclipse.jetty.server.HttpChannel: /jmx
+1081-javax.management.RuntimeErrorException: getMBeanInfo threw Error
+1082-	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.getMBeanInfo(DefaultMBeanServerInterceptor.java:1387)
+1083-	at com.sun.jmx.mbeanserver.JmxMBeanServer.getMBeanInfo(JmxMBeanServer.java:920)
+1084-	at org.apache.hadoop.jmx.JMXJsonServlet.listBeans(JMXJsonServlet.java:250)
+1085-	at org.apache.hadoop.jmx.JMXJsonServlet.doGet(JMXJsonServlet.java:216)
+1086-	at javax.servlet.http.HttpServlet.service(HttpServlet.java:687)
+1087-	at javax.servlet.http.HttpServlet.service(HttpServlet.java:790)
+1088-	at org.eclipse.jetty.servlet.ServletHolder.handle(ServletHolder.java:799)
+1089-	at org.eclipse.jetty.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1656)
+1090-	at org.apache.hadoop.http.lib.StaticUserWebFilter$StaticUserFilter.doFilter(StaticUserWebFilter.java:110)
+1091-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+1092-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+1093-	at org.apache.hadoop.http.HttpServer2$QuotingInputFilter.doFilter(HttpServer2.java:1906)
+1094-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+1095-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+1096-	at org.apache.hadoop.http.NoCacheFilter.doFilter(NoCacheFilter.java:45)
+1097-	at org.eclipse.jetty.servlet.FilterHolder.doFilter(FilterHolder.java:193)
+1098-	at org.eclipse.jetty.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1626)
+1099-	at org.eclipse.jetty.servlet.ServletHandler.doHandle(ServletHandler.java:552)
+1100-	at org.eclipse.jetty.server.handler.ScopedHandler.handle(ScopedHandler.java:143)

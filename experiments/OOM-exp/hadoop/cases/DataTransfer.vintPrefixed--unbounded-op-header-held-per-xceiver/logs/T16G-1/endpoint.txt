@@ -1,0 +1,93 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+587-2026-12-08 07:03:12,478 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1313904803-198.22.255.102-1796713224958:blk_1073741861_1037 src: /198.22.255.102:54346 dest: /198.22.255.102:9866
+588-2026-12-08 07:03:12,478 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:54330 dst: /198.22.255.102:9866
+589:java.lang.OutOfMemoryError: Java heap space
+590-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+591-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+592-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+593-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+594-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+595-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+596-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+597-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+598-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+599-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+600-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+601-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+602-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+603-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+604-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+605-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+606-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+607-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+608-	at java.lang.Thread.run(Thread.java:750)
+609-2026-12-08 07:03:12,483 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Exception for BP-1313904803-198.22.255.102-1796713224958:blk_1073741861_1037
+610-java.io.IOException: Premature EOF from inputStream
+611-	at org.apache.hadoop.io.IOUtils.readFully(IOUtils.java:216)
+612-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doReadFully(PacketReceiver.java:221)
+613-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:144)
+614-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+615-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+616-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+617-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+618-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+619-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+620-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+621-	at java.lang.Thread.run(Thread.java:750)
+622-2026-12-08 07:03:12,480 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:51058 dst: /198.22.255.102:9866
+623-java.lang.OutOfMemoryError: GC overhead limit exceeded
+624-2026-12-08 07:03:12,480 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:60760 dst: /198.22.255.102:9866
+625-java.lang.OutOfMemoryError: GC overhead limit exceeded
+626-	at java.lang.Integer.valueOf(Integer.java:832)
+627-	at sun.nio.ch.EPollSelectorImpl.updateSelectedKeys(EPollSelectorImpl.java:120)
+628-	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:98)
+629-	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+--- marker counts
+OutOfMemoryError: 23
+Java heap space: 1
+GC overhead limit exceeded: 22
+DataXceiver error processing READ_BLOCK: 257
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 468
+ended unexpectedly: 234
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+--- OOM / marker lines (first 40)
+589:java.lang.OutOfMemoryError: Java heap space
+623:java.lang.OutOfMemoryError: GC overhead limit exceeded
+625:java.lang.OutOfMemoryError: GC overhead limit exceeded
+659:java.lang.OutOfMemoryError: GC overhead limit exceeded
+661:java.lang.OutOfMemoryError: GC overhead limit exceeded
+663:java.lang.OutOfMemoryError: GC overhead limit exceeded
+665:java.lang.OutOfMemoryError: GC overhead limit exceeded
+667:java.lang.OutOfMemoryError: GC overhead limit exceeded
+669:java.lang.OutOfMemoryError: GC overhead limit exceeded
+671:java.lang.OutOfMemoryError: GC overhead limit exceeded
+673:java.lang.OutOfMemoryError: GC overhead limit exceeded
+675:java.lang.OutOfMemoryError: GC overhead limit exceeded
+677:java.lang.OutOfMemoryError: GC overhead limit exceeded
+679:java.lang.OutOfMemoryError: GC overhead limit exceeded
+681:java.lang.OutOfMemoryError: GC overhead limit exceeded
+683:java.lang.OutOfMemoryError: GC overhead limit exceeded
+685:java.lang.OutOfMemoryError: GC overhead limit exceeded
+687:java.lang.OutOfMemoryError: GC overhead limit exceeded
+689:java.lang.OutOfMemoryError: GC overhead limit exceeded
+691:java.lang.OutOfMemoryError: GC overhead limit exceeded
+693:java.lang.OutOfMemoryError: GC overhead limit exceeded
+695:java.lang.OutOfMemoryError: GC overhead limit exceeded
+697:java.lang.OutOfMemoryError: GC overhead limit exceeded
+8458:2026-12-08 07:09:17,010 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+8460:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+--- dumps
+--- dmesg oom

@@ -1,0 +1,71 @@
+400-2026-12-08 08:30:46,336 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-555189571-198.22.255.102-1796718517187:blk_1073741849_1025 src: /198.22.255.102:58138 dest: /198.22.255.102:9866
+401-2026-12-08 08:30:46,336 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-555189571-198.22.255.102-1796718517187:blk_1073741848_1024 src: /198.22.255.102:47770 dest: /198.22.255.102:9866
+402-2026-12-08 08:30:46,337 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:49084 dst: /198.22.255.102:9866
+403:java.lang.OutOfMemoryError: GC overhead limit exceeded
+404-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFrom(ByteString.java:399)
+405-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2363)
+406-	at org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet$Builder.mergeFieldFrom(UnknownFieldSet.java:490)
+407-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$Builder.parseUnknownField(GeneratedMessageV3.java:864)
+408-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6511)
+409-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+410-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+411-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+412-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+413-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+414-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+415-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+416-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+417-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+418-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+419-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+420-	at java.lang.Thread.run(Thread.java:750)
+421-2026-12-08 08:30:46,344 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+422-2026-12-08 08:30:46,346 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+423-2026-12-08 08:30:46,348 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+424-2026-12-08 08:30:46,348 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1521 "-" "curl/7.81.0"
+425-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:58138, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/UF-3/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-852134472_1, offset: 0, srvID: 894d65c5-
+426-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-555189571-198.22.255.102-1796718517187:blk_1073741849_1025, type=LAST_IN_PIPELINE terminating
+427-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:47770, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/UF-3/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-852134472_1, offset: 0, srvID: 894d65c5-
+428-2026-12-08 08:30:46,349 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-555189571-198.22.255.102-1796718517187:blk_1073741848_1024, type=LAST_IN_PIPELINE terminating
+429-2026-12-08 08:30:46,350 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+430-2026-12-08 08:30:46,350 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+431-2026-12-08 08:30:46,352 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+432-2026-12-08 08:30:46,353 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4617 "-" "curl/7.81.0"
+433-2026-12-08 08:30:46,354 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+--
+487-GC pool 'PS MarkSweep' had collection(s): count=1 time=2468ms
+488-2026-12-08 08:30:59,855 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:30:55 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+489-2026-12-08 08:31:26,356 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:35738 dst: /198.22.255.102:9866
+490:java.lang.OutOfMemoryError: GC overhead limit exceeded
+491-2026-12-08 08:31:26,356 WARN io.netty.channel.socket.nio.NioServerSocketChannel: Failed to create a new channel from an accepted socket.
+492:java.lang.OutOfMemoryError: GC overhead limit exceeded
+493-2026-12-08 08:31:26,356 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:44038 dst: /198.22.255.102:9866
+494-java.lang.OutOfMemoryError: GC overhead limit exceeded
+495-2026-12-08 08:31:26,357 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 9228ms
+496-GC pool 'PS MarkSweep' had collection(s): count=16 time=12772ms
+497-2026-12-08 08:31:26,357 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-555189571-198.22.255.102-1796718517187:blk_1073741852_1028 src: /198.22.255.102:56842 dest: /198.22.255.102:9866
+498-2026-12-08 08:31:26,362 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1522 "-" "curl/7.81.0"
+499-2026-12-08 08:31:26,363 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:56842, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/UF-3/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-852134472_1, offset: 0, srvID: 894d65c5-
+500-2026-12-08 08:31:26,363 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-555189571-198.22.255.102-1796718517187:blk_1073741852_1028, type=LAST_IN_PIPELINE terminating
+501-2026-12-08 08:31:26,363 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+502-2026-12-08 08:31:26,364 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4626 "-" "curl/7.81.0"
+503-2026-12-08 08:31:26,365 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4626 "-" "curl/7.81.0"
+504-2026-12-08 08:31:26,366 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4626 "-" "curl/7.81.0"
+505-2026-12-08 08:31:26,368 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+506-2026-12-08 08:31:26,370 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+507-2026-12-08 08:31:26,372 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+508-2026-12-08 08:31:26,373 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-555189571-198.22.255.102-1796718517187:blk_1073741853_1029 src: /198.22.255.102:58310 dest: /198.22.255.102:9866
+509-2026-12-08 08:31:26,373 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4626 "-" "curl/7.81.0"
+510-2026-12-08 08:31:26,374 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1522 "-" "curl/7.81.0"
+511-2026-12-08 08:31:26,374 WARN io.netty.channel.ChannelInitializer: Failed to initialize a channel. Closing: [id: 0x06415505, L:/198.22.255.102:9864 - R:/198.22.255.102:44790]
+512-java.lang.OutOfMemoryError: GC overhead limit exceeded
+513-2026-12-08 08:31:26,375 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4626 "-" "curl/7.81.0"
+514-2026-12-08 08:31:26,376 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1522 "-" "curl/7.81.0"
+515-2026-12-08 08:31:26,376 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.102:58310, dest: /198.22.255.102:9866, volume: /mydata/jingsong-oom/U32/runs/UF-3/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-852134472_1, offset: 0, srvID: 894d65c5-
+516-2026-12-08 08:31:26,376 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-555189571-198.22.255.102-1796718517187:blk_1073741853_1029, type=LAST_IN_PIPELINE terminating
+517-2026-12-08 08:31:26,377 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+518-2026-12-08 08:31:26,377 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4626 "-" "curl/7.81.0"
+519-2026-12-08 08:31:26,378 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4626 "-" "curl/7.81.0"
+520-2026-12-08 08:31:26,379 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:08:31:26 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1514 "-" "curl/7.81.0"
+521-2026-12-08 08:31:28,565 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1707ms
+522-GC pool 'PS MarkSweep' had collection(s): count=13 time=11823ms

@@ -1,0 +1,72 @@
+392-2026-12-08 07:57:52,355 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Took 79295 ms to process 1 commands from NN
+393-2026-12-08 07:57:52,355 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1140202939-198.22.255.102-1796716519197:blk_1073741848_1024 src: /198.22.255.102:44222 dest: /198.22.255.102:9866
+394-2026-12-08 07:57:52,357 WARN io.netty.channel.socket.nio.NioServerSocketChannel: Failed to create a new channel from an accepted socket.
+395:java.lang.OutOfMemoryError: GC overhead limit exceeded
+396-	at io.netty.channel.nio.AbstractNioChannel.<init>(AbstractNioChannel.java:57)
+397-	at io.netty.channel.nio.AbstractNioByteChannel.<init>(AbstractNioByteChannel.java:66)
+398-	at io.netty.channel.socket.nio.NioSocketChannel.<init>(NioSocketChannel.java:112)
+399-	at io.netty.channel.socket.nio.NioServerSocketChannel.doReadMessages(NioServerSocketChannel.java:158)
+400-	at io.netty.channel.nio.AbstractNioMessageChannel$NioMessageUnsafe.read(AbstractNioMessageChannel.java:79)
+401-	at io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:796)
+402-	at io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:732)
+403-	at io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:658)
+404-	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562)
+405-	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+406-	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+407-	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+408-	at java.lang.Thread.run(Thread.java:750)
+409-2026-12-08 07:57:54,296 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741846_1022 replica FinalizedReplica, blk_1073741846_1022, FINALIZED
+410-  getNumBytes()     = 65536
+411-  getBytesOnDisk()  = 65536
+412-  getVisibleLength()= 65536
+413-  getVolume()       = /mydata/jingsong-oom/U32/runs/UF-1/data
+414-  getBlockURI()     = file:/mydata/jingsong-oom/U32/runs/UF-1/data/current/BP-1140202939-198.22.255.102-1796716519197/current/finalized/subdir0/subdir0/blk_1073741846 on volume /mydata/jingsong-oom/U32/runs/UF-1/data for deletion
+415-2026-12-08 07:57:54,296 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Exception for BP-1140202939-198.22.255.102-1796716519197:blk_1073741847_1023
+416-java.io.IOException: Premature EOF from inputStream
+417-	at org.apache.hadoop.io.IOUtils.readFully(IOUtils.java:216)
+418-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doReadFully(PacketReceiver.java:221)
+419-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:144)
+420-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+421-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+422-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+423-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+424-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+425-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+--
+429-GC pool 'PS MarkSweep' had collection(s): count=1 time=1933ms
+430-2026-12-08 07:57:56,545 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1140202939-198.22.255.102-1796716519197:blk_1073741847_1023, type=LAST_IN_PIPELINE: Thread is interrupted.
+431-2026-12-08 07:57:54,292 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:35804 dst: /198.22.255.102:9866
+432:java.lang.OutOfMemoryError: GC overhead limit exceeded
+433-2026-12-08 07:57:52,357 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1140202939-198.22.255.102-1796716519197 blk_1073741845_1021 URI file:/mydata/jingsong-oom/U32/runs/UF-1/data/current/BP-1140202939-198.22.255.102-1796716519197/current/finaliz
+434-2026-12-08 07:57:52,357 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.102:35792 dst: /198.22.255.102:9866
+435:java.lang.OutOfMemoryError: GC overhead limit exceeded
+436-2026-12-08 07:57:52,357 WARN io.netty.util.concurrent.SingleThreadEventExecutor: Unexpected exception from an event executor: 
+437-java.lang.OutOfMemoryError: GC overhead limit exceeded
+438-	at java.util.Arrays.copyOf(Arrays.java:3308)
+439-	at java.util.BitSet.ensureCapacity(BitSet.java:337)
+440-	at java.util.BitSet.expandTo(BitSet.java:352)
+441-	at java.util.BitSet.set(BitSet.java:447)
+442-	at sun.nio.ch.EPollArrayWrapper.updateRegistrations(EPollArrayWrapper.java:301)
+443-	at sun.nio.ch.EPollArrayWrapper.poll(EPollArrayWrapper.java:268)
+444-	at sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:93)
+445-	at sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:86)
+446-	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:97)
+447-	at sun.nio.ch.SelectorImpl.select(SelectorImpl.java:101)
+448-	at io.netty.channel.nio.SelectedSelectionKeySetSelector.select(SelectedSelectionKeySetSelector.java:68)
+449-	at io.netty.channel.nio.NioEventLoop.select(NioEventLoop.java:887)
+450-	at io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:526)
+451-	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+452-	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+453-	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+454-	at java.lang.Thread.run(Thread.java:750)
+455-2026-12-08 07:57:52,357 ERROR org.apache.hadoop.jmx.JMXJsonServlet: getting attribute CacheReportsNumOps of Hadoop:service=DataNode,name=DataNodeActivity-pc91.cloudlab.umass.edu-9866 threw an exception
+456-javax.management.RuntimeErrorException: java.lang.OutOfMemoryError: GC overhead limit exceeded
+457-	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.rethrow(DefaultMBeanServerInterceptor.java:841)
+458-	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.rethrowMaybeMBeanException(DefaultMBeanServerInterceptor.java:852)
+459-	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.getAttribute(DefaultMBeanServerInterceptor.java:651)
+460-	at com.sun.jmx.mbeanserver.JmxMBeanServer.getAttribute(JmxMBeanServer.java:678)
+461-	at org.apache.hadoop.jmx.JMXJsonServlet.writeAttribute(JMXJsonServlet.java:344)
+462-	at org.apache.hadoop.jmx.JMXJsonServlet.listBeans(JMXJsonServlet.java:322)
+463-	at org.apache.hadoop.jmx.JMXJsonServlet.doGet(JMXJsonServlet.java:216)
+464-	at javax.servlet.http.HttpServlet.service(HttpServlet.java:687)
+465-	at javax.servlet.http.HttpServlet.service(HttpServlet.java:790)

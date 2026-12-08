@@ -54,7 +54,7 @@ solidly beats three done thinly.
 | System | Status | Target for submission |
 |---|---|---|
 | **Cassandra** | **54 true positives** (Phase 2 stage 2, V1–V7; U18 and U19 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
-| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 17 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 18 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34, U32) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 | **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 running on `pc75`, `pc99` since 2026-12-07 23:08 EST (none filed yet); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage proposals (84 holders, 252 rows proposed open) waiting on the owner; Phase 2 not started | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
@@ -76,8 +76,8 @@ solidly beats three done thinly.
 
 ## 4. What's still missing before the paper is complete
 
-- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 17 true positives (as of 2026-12-08),
-      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for 16 of 17 (U34 pending, as of 2026-12-08): 3-a new 4, known-open 4, known-fixed (incomplete) 8 (incl. U31, a regression of HADOOP-8986); 3-b alone 12, given a condition 4.
+- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 18 true positives (as of 2026-12-08),
+      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for 16 of 18 (U34, U32 pending, as of 2026-12-08): 3-a new 4, known-open 4, known-fixed (incomplete) 8 (incl. U31, a regression of HADOOP-8986); 3-b alone 12, given a condition 4.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
       (112 case files, 103 positive / 9 negative); stage 4 running on `pc75`, `pc99`
       and stage 5 running (both since 2026-12-07 night); then Phase 2. Still the biggest risk.
@@ -208,7 +208,7 @@ result refreshes these sections from its output (rule in `experiments/CLAUDE.md`
 | System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
 |---|---|---|---|---|---|---|---|---|---|
 | Cassandra | 54 | 10 | 22 | 15 | 2 | 5 | 53 | 24 | 36 |
-| Hadoop | 17 | 3 | 4 | 9 | 1 | 0 | 16 | 4 | 12 |
+| Hadoop | 18 | 3 | 4 | 10 | 1 | 0 | 16 | 4 | 12 |
 | HBase | – | – | – | – | – | – | – | – | – |
 
 Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
@@ -228,7 +228,7 @@ From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
 
 From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
 
-- **17 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
+- **18 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
   - **C1** (convergence) — NameNode IPC reader buffers × stalled connections: NameNode exits (k = 15 at 2 GiB, ≈ 206–209 at the default 30 GiB heap); unauthenticated client.
   - **U2** (unprotected accumulation) — per-handler audit `StringBuilder` after denied `concat`s: caught handler OOM, heap pinned for the NameNode's life; any user name.
   - **U3** (unprotected accumulation) — crafted AM token blob claiming a 2³¹−1-byte identifier: ResourceManager halts on the first submission at every heap.
@@ -246,5 +246,6 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **B13** (unprotected accumulation; its bypass part stays candidate) — one container of an ordinary job submitter fills its own log dir with empty `*stderr*`-named files and exits 1; the NodeManager lists them all and joins every name into the exit message before the 10,000-character diagnostics cap: NodeManager OOM at 800k files (2 GiB, 3/3; exit 255 in 2, caught with the container stuck in 1), 400k caught and 600k exit; pattern `stderr` (I3) fixes it; the kept-array bypass (cap counts 10,000, builder keeps 2D + 174 characters) is measured but its trim fix held in 2 of 3 runs.
   - **U31** (unprotected accumulation) — the IPC Responder keeps the whole response of each kept-open connection's last Responder-written call (`RpcCall.rv` on the write-selector key; a regression of HADOOP-8986 through HDFS-13665): `getBlockLocations` on a legal 10,000-block file from a slow-reading client, 7.28 MiB per connection: NameNode caught handler OOM at the default 30 GiB heap 3/3 at ≈ 3,210 connections, other users lose service; `rv = null` after the write fixes it; any user name. Found by S1's post-verdict diagnostic.
   - **U34** (unprotected accumulation) — an fsimage uploaded without credentials to the NameNode's `/imagetransfer` (storage info and txid leaked by a 403 and a 409) whose `SECRET_MANAGER` section declares 2³¹ − 1 keys: every later NameNode start fails with `Requested array size exceeds VM limit` and exit 1, 9/9 starts at 2 GiB and 9/9 at the default 30 GiB heap; validating counts on upload fixes it; 3-a/3-b pending.
-- **Mechanism coverage so far:** convergence 3, unprotected accumulation 9, bypass 4, combo 1.
-- **Stage 3-a / 3-b** (16 of 17, U34 pending, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 4 (U6, B8, B10, U11), known-fixed (incomplete) 8 (C1, C7, B9, S1, B30, U12, B13, U31 — a regression of HADOOP-8986); 3-b alone 12 (unauthenticated client 3: C1, C5, U11; any user name 6: U2, U4, U6, C7, S1, U31; job submitter 3: U3, B10, U12), given a condition 4 (B8, B9, B30, B13: heap boundary). Owner flags on 11 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.
+  - **U32** (unprotected accumulation) — raw TCP connections to the DataNode's port 9866 (no NameNode, no user, no SASL or block token before the parse) trickle never-finished op headers that the DataNode keeps whole: DataNode OOM at k = 15 connections (2 GiB, 3/3; block pool lost, other users' writes fail) … 183–185 (default 30 GiB heap, 3/3), no boundary below the default; a 64 KiB header-length cap fixes it; 3-a/3-b pending.
+- **Mechanism coverage so far:** convergence 3, unprotected accumulation 10, bypass 4, combo 1.
+- **Stage 3-a / 3-b** (16 of 18, U34 and U32 pending, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 4 (U6, B8, B10, U11), known-fixed (incomplete) 8 (C1, C7, B9, S1, B30, U12, B13, U31 — a regression of HADOOP-8986); 3-b alone 12 (unauthenticated client 3: C1, C5, U11; any user name 6: U2, U4, U6, C7, S1, U31; job submitter 3: U3, B10, U12), given a condition 4 (B8, B9, B30, B13: heap boundary). Owner flags on 11 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.
