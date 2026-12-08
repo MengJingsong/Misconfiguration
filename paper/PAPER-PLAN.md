@@ -6,7 +6,7 @@ complete, and the framing decisions reached so far, so that experiments can be
 designed against a clear target. Dates and counts here are a snapshot — update
 them as the work moves.
 
-**Last updated:** 2026-12-07 (Hadoop status refreshed; result numbers now from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
+**Last updated:** 2026-12-08 (HBase phase-1 status, portability logs, stage-4 coverage from `paper/stage4-coverage.py`; result numbers from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
 
 ---
 
@@ -55,7 +55,7 @@ solidly beats three done thinly.
 |---|---|---|
 | **Cassandra** | **52 true positives** (Phase 2 stage 2, V1–V7), broad subsystem coverage | Done; this is the anchor. |
 | **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 13 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12), 2 designs frozen (B30, U31), B13 in stage 2 — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
-| **HBase** | **Not started** (no repo presence yet) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 running on `pc75`, `pc99` since 2026-12-07 23:08 EST (none filed yet); stage 5 (clue find over the 112 files) running since 2026-12-07; Phase 2 not started | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
 - **Mechanism parity** — show that the four mechanism classes (convergence,
@@ -64,7 +64,13 @@ solidly beats three done thinly.
 - **Portability cost, recorded as it happens** — for Cassandra→Hadoop and
   Cassandra→HBase: how many prompts / CodeQL queries changed, how many days,
   how many tokens. This is the evidence for the "portable method" claim and is
-  very hard to reconstruct after the fact.
+  very hard to reconstruct after the fact. **HBase** is logged live in
+  `experiments/capacity-enforcement-exp/hbase/portability-log.md` (from 2026-12-07);
+  **Hadoop** was not, and is reconstructed from git history in
+  `experiments/capacity-enforcement-exp/hadoop/portability-log.md` (2026-12-08:
+  commit times as upper bounds, line counts, no token counts). Both ports changed
+  **0 lines of CodeQL query logic**; Hadoop rewrote the system-specific passages of
+  the stage-3 playbook (+137 / −82 lines) and used every other method doc unchanged.
 
 ---
 
@@ -72,18 +78,29 @@ solidly beats three done thinly.
 
 - [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 13 true positives (as of 2026-12-07),
       all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for C1 and U2 only.
-- [ ] **HBase** — entire pipeline from scratch (Phase 1 + Phase 2); biggest risk.
-- [ ] **Portability-cost data** — captured during the Hadoop/HBase runs, not after.
+- [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
+      (112 case files, 103 positive / 9 negative); stage 4 running on `pc75`, `pc99`
+      and stage 5 running (both since 2026-12-07 night); then Phase 2. Still the biggest risk.
+- [ ] **Portability-cost data** — HBase logged live
+      (`experiments/capacity-enforcement-exp/hbase/portability-log.md`, from 2026-12-07);
+      Hadoop reconstructed from git history on 2026-12-08
+      (`experiments/capacity-enforcement-exp/hadoop/portability-log.md`; **tokens not
+      recoverable**, times are commit times). Open: keep the HBase log through stage 4/5
+      and Phase 2; decide how the paper reports Hadoop's missing token figure.
 - [ ] **CodeQL-preprocessing ablation** — show accuracy/cost with vs. without the
       CodeQL + preprocessing stage, so the method is more than "we used an AI."
 - [ ] **A local recall / ground-truth check** — pick one subsystem (e.g.
       memtable), enumerate its capacity checks by hand, and report a local recall
       so the paper can speak honestly about false negatives. (Full-codebase
       ground truth is not realistic; a scoped one is.)
-- [ ] **Phase 1 stage-4 coverage number** — of the 52 Cassandra true positives,
-      how many have an actual stage-4 runtime-verification result vs. only a
-      stage-3 paper estimate. Needed to answer "what is your Phase 1 stage-4
-      coverage?" (see §6). Not yet counted.
+- [x] **Phase 1 stage-4 coverage number** (`paper/stage4-coverage.py`, 2026-12-08) —
+      of the 52 Cassandra true positives, **49** came from a phase-1 case file with a
+      stage-4 run (46 with every origin file run; in 47 the run was committed before
+      the phase-2 case, 2 the same day) and **3** (U7, U8, U17) only from a stage-3
+      estimate (`none`-type files awaiting the owner's stage-4 decision); Hadoop 13 of 13.
+      Plain phase-1 coverage: Cassandra 301 / 344 case files, Hadoop 66 / 66, HBase 0 / 112.
+      A phase-1 stage-4 run tests whether the constraint caps, not the OOM (origin run:
+      caps 32, does not cap 12, both 4, unsettled 1 of the 49).
 - [ ] **Upstream-report decision** (§5) — gates the Security-venue disclosure story.
 - [ ] **Paper draft** — the Cassandra half can be drafted now; it need not wait
       for Hadoop/HBase.
@@ -142,11 +159,13 @@ accordingly, and write the intro in this order:
   per-case evidence is this run, not a stacking of two phases.
 - **Phase 1 is "candidate discovery + code-path tracing," not independent
   verification.** Phase 1 stage 2 only ranks; it verifies nothing. Stage 4
-  (runtime) covers *some* cases and strengthens those, but **not all** true
-  positives have a stage-4 run — many (especially the autonomous wave from
-  2026-11-17) reached Phase 2 from a stage-3 estimate. **Do not** claim "every
-  case was runtime-verified in both phases"; the candidate list would contradict
-  it. State the stage-4 coverage honestly (§4 item).
+  (runtime) ran on the phase-1 case file behind 49 of the 52 Cassandra true
+  positives (all 13 Hadoop ones), almost always before Phase 2 took the case;
+  3 (U7, U8, U17) reached Phase 2 from a stage-3 estimate alone. But a phase-1
+  stage-4 run checks whether the documented constraint caps, not whether the
+  OOM happens, so it supports the code-path tracing and is not a second OOM
+  verification. **Do not** claim "every case was runtime-verified in both
+  phases"; state the stage-4 coverage as counted (§4 item).
 - **What V1–V7 proves is reproducibility + default-config + client reachability —
   not "this is a real-world bug" in the abstract.** Phrase the claim as "a
   stable, reproducible OOM reachable by an ordinary client under shipped
