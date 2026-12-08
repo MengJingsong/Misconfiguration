@@ -1,0 +1,44 @@
+660-2026-12-08 08:25:15,892 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:06 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 850 "-" "Python-urllib/3.10"
+661-2026-12-08 08:25:15,892 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1410 "-" "Python-urllib/3.10"
+662-2026-12-08 08:25:15,893 WARN org.apache.hadoop.ipc.Server: IPC Server handler 2 on default port 8032, call Call#88 Retry#0 org.apache.hadoop.yarn.api.ApplicationClientProtocolPB.submitApplication from 198.22.255.83:46896
+663:java.lang.OutOfMemoryError: GC overhead limit exceeded
+664-	at org.apache.hadoop.yarn.proto.YarnProtos$LocalResourceProto.newBuilderForType(YarnProtos.java:20886)
+665-	at org.apache.hadoop.yarn.proto.YarnProtos$LocalResourceProto.newBuilderForType(YarnProtos.java:20427)
+666-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.newBuilderForType(GeneratedMessageV3.java:548)
+667-	at org.apache.hadoop.thirdparty.protobuf.SingleFieldBuilderV3.getBuilder(SingleFieldBuilderV3.java:108)
+668-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$Builder.mergeFrom(YarnProtos.java)
+669-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+670-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+671-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:868)
+672-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+673-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+674-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+675-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:61299)
+676-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:60802)
+677-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+678-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$Builder.mergeFrom(YarnServiceProtos.java:20563)
+679-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20739)
+680-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20731)
+681-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:63)
+682-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:68)
+683-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+684-	at org.apache.hadoop.ipc.RpcWritable$ProtobufWrapper.readFrom(RpcWritable.java:129)
+685-	at org.apache.hadoop.ipc.RpcWritable$Buffer.getValue(RpcWritable.java:191)
+686-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:613)
+687-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+688-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+689-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+690-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+691-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+692-	at java.security.AccessController.doPrivileged(Native Method)
+693-	at javax.security.auth.Subject.doAs(Subject.java:422)
+694-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+695-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+696-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1410 "-" "Python-urllib/3.10"
+697-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:06 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2045 "-" "Python-urllib/3.10"
+698-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1410 "-" "Python-urllib/3.10"
+699-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=ClusterMetrics HTTP/1.1" 200 1008 "-" "Python-urllib/3.10"
+700-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 850 "-" "Python-urllib/3.10"
+701-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2045 "-" "Python-urllib/3.10"
+702-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2045 "-" "Python-urllib/3.10"
+703-2026-12-08 08:25:15,895 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:25:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 850 "-" "Python-urllib/3.10"

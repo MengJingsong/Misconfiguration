@@ -1,0 +1,71 @@
+victim(rm1)=alive endpoint=yes dend=done
+rm1.exit: exit=143 1796716975575
+flag: 1796716821488 hadoop-jason92-resourcemanager-rm1.log: java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- first OutOfMemoryError in RM log (with 25 lines)
+1660-2026-12-08 08:00:21,300 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:07:59:15 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1405 "-" "Python-urllib/3.10"
+1661-2026-12-08 08:00:21,301 WARN org.apache.hadoop.ipc.Server: IPC Server handler 47 on default port 8032, call Call#228 Retry#0 org.apache.hadoop.yarn.api.ApplicationClientProtocolPB.submitApplication from 198.22.255.83:50266
+1662:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1663-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$Builder.buildPartial(YarnProtos.java)
+1664-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+1665-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+1666-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:868)
+1667-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+1668-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+1669-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+1670-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:61299)
+1671-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:60802)
+1672-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+1673-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$Builder.mergeFrom(YarnServiceProtos.java:20563)
+1674-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20739)
+1675-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20731)
+1676-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:63)
+1677-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:68)
+1678-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+1679-	at org.apache.hadoop.ipc.RpcWritable$ProtobufWrapper.readFrom(RpcWritable.java:129)
+1680-	at org.apache.hadoop.ipc.RpcWritable$Buffer.getValue(RpcWritable.java:191)
+1681-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:613)
+1682-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+1683-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+1684-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+1685-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1246)
+1686-	at org.apache.hadoop.ipc.Server$RpcCall.run(Server.java:1169)
+1687-	at java.security.AccessController.doPrivileged(Native Method)
+--- markers
+1662:java.lang.OutOfMemoryError: GC overhead limit exceeded
+2031:2026-12-08 08:02:54,751 INFO org.apache.hadoop.yarn.server.resourcemanager.ResourceManager: SHUTDOWN_MSG: 
+2033:SHUTDOWN_MSG: Shutting down ResourceManager at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+--- D2 eviction lines (in memory / state store): 0 / 0
+--- rm1.out (non-ulimit lines)
+Dec 08, 2026 7:56:46 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver as a provider class
+Dec 08, 2026 7:56:46 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices as a root resource class
+Dec 08, 2026 7:56:46 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 08, 2026 7:56:46 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 08, 2026 7:56:46 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 7:56:46 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 7:56:47 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 8:02:54 AM com.sun.jersey.json.impl.writer.Stax2JacksonWriter flush
+SEVERE: null
+org.eclipse.jetty.io.EofException
+	at org.eclipse.jetty.io.ChannelEndPoint.flush(ChannelEndPoint.java:280)
+	at org.eclipse.jetty.io.WriteFlusher.flush(WriteFlusher.java:422)
+	at org.eclipse.jetty.io.WriteFlusher.write(WriteFlusher.java:277)
+	at org.eclipse.jetty.io.AbstractEndPoint.write(AbstractEndPoint.java:381)
+	at org.eclipse.jetty.server.HttpConnection$SendCallback.process(HttpConnection.java:831)
+	at org.eclipse.jetty.util.IteratingCallback.processing(IteratingCallback.java:248)
+	at org.eclipse.jetty.util.IteratingCallback.iterate(IteratingCallback.java:229)
+	at org.eclipse.jetty.server.HttpConnection.send(HttpConnection.java:555)
+	at org.eclipse.jetty.server.HttpChannel.sendResponse(HttpChannel.java:1014)
+	at org.eclipse.jetty.server.HttpChannel.write(HttpChannel.java:1086)
+	at org.eclipse.jetty.server.HttpOutput.channelWrite(HttpOutput.java:285)
+	at org.eclipse.jetty.server.HttpOutput.channelWrite(HttpOutput.java:269)
+	at org.eclipse.jetty.server.HttpOutput.flush(HttpOutput.java:751)
+rm2.exit: exit=143 1796717008484
+--- dumps
+--- dmesg oom

@@ -1,0 +1,16 @@
+U33 R0-done calibration (8 GiB, diagnostic; pc72, 2026-12-07 21:56-22:03 MST; recorded before any T run)
+class histograms (jcmd GC.class_histogram, live after a full GC), bytes:
+  before (occupier up)                      31,861,520   B0 = 31.86 MB
+  2 x LR16 submitted+killed, KILLED + 30 s  395,085,328   r_done_LR = (395,085,328 - 31,861,520)/2 = 181.61 MB  (U12 r0 = 181.5 MB)
+                                                          StringLocalResourceMapProto 1,398,101 = 2 x 699,050 + 1
+  after the ordinary reads                  396,215,280   +1.13 MB (no release; StringLocalResourceMapProto unchanged)
+      (yarn application -status x2 as mallory: State KILLED; web page /cluster/app/<id> x2, 13,710 B each;
+       GET /ws/v1/cluster/apps 6,095 B)
+  2 x ENV16 submitted+killed, KILLED + 30 s 767,821,984   r_done_ENV = (767,821,984 - 396,215,280)/2 = 185.80 MB (U12 186.3)
+                                                          StringStringMapProto 1,973,791 = 2 x 986,894 + 3
+  after a 300 s hold                        768,037,648   +0.22 MB (no time-based release)
+completed apps listed at the end: 4 (KILLED 4); eviction lines 0; AppsKilled 4; ReceivedBytes 67.2 MB (4 x 16.8 MB)
+submit 0.71 / 0.74 s (LR16), 2.3 / 4.1 s (ENV16); kill 0.21-0.23 s
+refined khat_H = floor((0.80 H - B0)/r_done_LR): 2 GiB 9, 4 GiB 18, 8 GiB 37, 16 GiB 75, JVM default (32,210,157,568 B) 141
+  = the design's khat at every heap -> the design's bands and kmax stand: 7-11 (22), 14-22 (44), 30-45 (90), 60-91 (182), 113-170 (340)
+r_done_LR / 181.5 MB = 1.00 >= 0.5 -> O3 not triggered; T runs proceed.

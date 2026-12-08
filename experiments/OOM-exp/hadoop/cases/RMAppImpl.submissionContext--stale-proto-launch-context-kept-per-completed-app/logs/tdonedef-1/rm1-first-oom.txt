@@ -1,0 +1,44 @@
+5601-	at org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1953)
+5602-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3198)
+5603-2026-12-08 06:17:23,994 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+5604:java.lang.OutOfMemoryError: Java heap space
+5605-2026-12-08 06:17:23,994 WARN org.apache.hadoop.ipc.Server: IPC Server handler 26 on default port 8032, call Call#856 Retry#0 org.apache.hadoop.yarn.api.ApplicationClientProtocolPB.submitApplication from 198.22.255.83:42236
+5606-java.lang.OutOfMemoryError: GC overhead limit exceeded
+5607-	at java.util.Arrays.copyOfRange(Arrays.java:3520)
+5608-	at org.apache.hadoop.thirdparty.protobuf.ByteString$ArraysByteArrayCopier.copyFrom(ByteString.java:105)
+5609-	at org.apache.hadoop.thirdparty.protobuf.ByteString.copyFrom(ByteString.java:399)
+5610-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readBytes(CodedInputStream.java:887)
+5611-	at org.apache.hadoop.yarn.proto.YarnProtos$URLProto$Builder.mergeFrom(YarnProtos.java:19884)
+5612-	at org.apache.hadoop.yarn.proto.YarnProtos$URLProto$Builder.mergeFrom(YarnProtos.java:19682)
+5613-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+5614-	at org.apache.hadoop.yarn.proto.YarnProtos$LocalResourceProto$Builder.mergeFrom(YarnProtos.java:21101)
+5615-	at org.apache.hadoop.yarn.proto.YarnProtos$LocalResourceProto$Builder.mergeFrom(YarnProtos.java:20892)
+5616-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+5617-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$Builder.mergeFrom(YarnProtos.java)
+5618-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+5619-	at org.apache.hadoop.yarn.proto.YarnProtos$StringLocalResourceMapProto$1.parsePartialFrom(YarnProtos.java)
+5620-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:868)
+5621-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+5622-	at org.apache.hadoop.yarn.proto.YarnProtos$ContainerLaunchContextProto$Builder.mergeFrom(YarnProtos.java)
+5623-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+5624-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:61299)
+5625-	at org.apache.hadoop.yarn.proto.YarnProtos$ApplicationSubmissionContextProto$Builder.mergeFrom(YarnProtos.java:60802)
+5626-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$ArrayDecoder.readMessage(CodedInputStream.java:852)
+5627-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$Builder.mergeFrom(YarnServiceProtos.java:20563)
+5628-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20739)
+5629-	at org.apache.hadoop.yarn.proto.YarnServiceProtos$SubmitApplicationRequestProto$1.parsePartialFrom(YarnServiceProtos.java:20731)
+5630-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:63)
+5631-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:68)
+5632-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+5633-	at org.apache.hadoop.ipc.RpcWritable$ProtobufWrapper.readFrom(RpcWritable.java:129)
+5634-	at org.apache.hadoop.ipc.RpcWritable$Buffer.getValue(RpcWritable.java:191)
+5635-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:613)
+5636-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:589)
+5637-	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Server$ProtoBufRpcInvoker.call(ProtobufRpcEngine2.java:573)
+5638-	at org.apache.hadoop.ipc.RPC$Server.call(RPC.java:1228)
+5639-2026-12-08 06:17:23,994 WARN org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 44616ms
+5640-GC pool 'PS MarkSweep' had collection(s): count=7 time=146620ms
+5641-2026-12-08 06:22:26,772 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:06:17:54 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1398 "-" "Python-urllib/3.10"
+5642-2026-12-08 06:22:26,771 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:06:17:23 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1398 "-" "Python-urllib/3.10"
+5643-2026-12-08 06:22:26,771 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:06:22:03 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2059 "-" "Python-urllib/3.10"
+5644-2026-12-08 06:22:26,771 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:06:20:56 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 858 "-" "Python-urllib/3.10"

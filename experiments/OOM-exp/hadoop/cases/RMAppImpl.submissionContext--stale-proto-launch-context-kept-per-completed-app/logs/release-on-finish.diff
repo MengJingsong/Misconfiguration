@@ -1,0 +1,19 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/rmapp/RMAppImpl.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/rmapp/RMAppImpl.java
+index dade9efe..80335b6c 100644
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/rmapp/RMAppImpl.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-resourcemanager/src/main/java/org/apache/hadoop/yarn/server/resourcemanager/rmapp/RMAppImpl.java
+@@ -1897,6 +1897,14 @@ public void setApplicationPriority(Priority applicationPriority) {
+   private void clearUnusedFields() {
+     this.submissionContext.setAMContainerSpec(null);
+     this.submissionContext.setLogAggregationContext(null);
++    // U12 I2 (diagnostic build): rebuild the proto so that the stale parsed message (with the whole AM spec)
++    // is released, and drop the decoded AM environment.
++    if (this.submissionContext instanceof
++        org.apache.hadoop.yarn.api.records.impl.pb.ApplicationSubmissionContextPBImpl) {
++      ((org.apache.hadoop.yarn.api.records.impl.pb.ApplicationSubmissionContextPBImpl)
++          this.submissionContext).getProto();
++    }
++    this.applicationSchedulingEnvs = new HashMap<>();
+   }
+ 
+   @Override

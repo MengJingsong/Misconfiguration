@@ -1,0 +1,57 @@
+victim(rm1)=exited endpoint=yes dend=rm_exit
+rm1.exit: exit=255 1796718723555
+flag: 1796718720584 hadoop-jason92-resourcemanager-rm1.log: java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- first OutOfMemoryError in RM log (with 25 lines)
+750-2026-12-08 08:32:02,992 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:31:33 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 851 "-" "Python-urllib/3.10"
+751-2026-12-08 08:32:02,992 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[IPC Server handler 4 on default port 8031,5,main] threw an Error.  Shutting down now...
+752:java.lang.OutOfMemoryError: GC overhead limit exceeded
+753-	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.addConditionWaiter(AbstractQueuedSynchronizer.java:1855)
+754-	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:2068)
+755-	at java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:467)
+756-	at org.apache.hadoop.ipc.CallQueueManager.take(CallQueueManager.java:370)
+757-	at org.apache.hadoop.ipc.Server$Handler.run(Server.java:3165)
+758-2026-12-08 08:32:02,995 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2055 "-" "Python-urllib/3.10"
+759-2026-12-08 08:32:02,995 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1395 "-" "Python-urllib/3.10"
+760-2026-12-08 08:32:02,995 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1395 "-" "Python-urllib/3.10"
+761-2026-12-08 08:32:02,995 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:31:47 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1395 "-" "Python-urllib/3.10"
+762-2026-12-08 08:32:02,995 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1395 "-" "Python-urllib/3.10"
+763-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:30:25 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1419 "-" "Python-urllib/3.10"
+764-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=ClusterMetrics HTTP/1.1" 200 1009 "-" "Python-urllib/3.10"
+765-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2055 "-" "Python-urllib/3.10"
+766-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=ClusterMetrics HTTP/1.1" 200 1009 "-" "Python-urllib/3.10"
+767-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 851 "-" "Python-urllib/3.10"
+768-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2055 "-" "Python-urllib/3.10"
+769-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=ClusterMetrics HTTP/1.1" 200 1009 "-" "Python-urllib/3.10"
+770-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=RpcActivityForPort8032 HTTP/1.1" 200 1419 "-" "Python-urllib/3.10"
+771-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 851 "-" "Python-urllib/3.10"
+772-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:31:33 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2055 "-" "Python-urllib/3.10"
+773-2026-12-08 08:32:02,994 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:32:02 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=JvmMetrics HTTP/1.1" 200 851 "-" "Python-urllib/3.10"
+774-2026-12-08 08:32:02,993 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:31:40 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2055 "-" "Python-urllib/3.10"
+775-2026-12-08 08:32:02,993 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:31:29 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=ClusterMetrics HTTP/1.1" 200 1009 "-" "Python-urllib/3.10"
+776-2026-12-08 08:32:02,993 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:31:24 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2055 "-" "Python-urllib/3.10"
+777-2026-12-08 08:32:02,993 INFO http.requests.resourcemanager: 198.22.255.83 - - [08/Dec/2026:08:31:40 +0000] "GET /jmx?qry=Hadoop:service=ResourceManager,name=QueueMetrics,q0=root,q1=default HTTP/1.1" 200 2055 "-" "Python-urllib/3.10"
+--- markers
+752:java.lang.OutOfMemoryError: GC overhead limit exceeded
+790:java.lang.OutOfMemoryError: GC overhead limit exceeded
+792:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- D2 eviction lines (in memory / state store): 0 / 0
+--- rm1.out (non-ulimit lines)
+Dec 08, 2026 8:28:17 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver as a provider class
+Dec 08, 2026 8:28:17 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices as a root resource class
+Dec 08, 2026 8:28:17 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 08, 2026 8:28:17 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 08, 2026 8:28:18 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 8:28:18 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 08, 2026 8:28:19 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.resourcemanager.webapp.RMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+Halting due to Out Of Memory Error...
+Halting due to Out Of Memory Error...
+rm2.exit: exit=143 1796718911144
+--- dumps
+--- dmesg oom
