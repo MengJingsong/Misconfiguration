@@ -1,0 +1,35 @@
+q1|text ~ "vintPrefixed"
+q2|text ~ "\"op header\"" OR text ~ "\"operation header\""
+q3|text ~ "CodedInputStream" AND (text ~ "setSizeLimit" OR text ~ "\"size limit\"" OR text ~ "SizeLimit" OR text ~ "DEFAULT_SIZE_LIMIT")
+q4|text ~ "\"Protocol message was too large\"" OR text ~ "\"May be malicious\""
+q5|text ~ "LimitInputStream" OR text ~ "ExactSizeInputStream"
+q6|text ~ "DataTransferProtocol" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "malicious" OR text ~ "unauthenticated")
+q7|summary ~ "DataNode" AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"" OR summary ~ "heap")
+q8|(summary ~ "\"denial of service\"" OR summary ~ "DoS" OR text ~ "\"denial of service\"") AND (text ~ "DataNode" OR text ~ "xceiver" OR text ~ "DataTransferProtocol")
+q9|text ~ "UnknownFieldSet" OR text ~ "\"unknown fields\"" OR text ~ "\"unknown field\""
+q10|text ~ "readRawBytes" OR text ~ "readRawBytesSlowPath" OR text ~ "readRawBytesSlowPathRemainingChunks"
+q11|text ~ "\"DataXceiver error processing\"" AND (text ~ "OutOfMemoryError" OR text ~ "\"Java heap space\"")
+q12|text ~ "protobuf" AND (text ~ "3.7" OR text ~ "upgrade") AND (text ~ "\"size limit\"" OR text ~ "\"64MB\"" OR text ~ "\"64 MB\"" OR text ~ "setSizeLimit")
+q13|text ~ "protobuf" AND (text ~ "CVE-2021-22569" OR text ~ "CVE-2022-3171" OR text ~ "CVE-2022-3509" OR text ~ "CVE-2022-3510" OR text ~ "CVE-2024-7254" OR text ~ "CVE-2021-22570")
+q14|summary ~ "protobuf" AND (summary ~ "CVE" OR summary ~ "upgrade" OR summary ~ "update")
+q15|text ~ "SaslDataTransferServer" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory" OR text ~ "malicious" OR text ~ "unauthenticated")
+q16|text ~ "\"block access token\"" AND (text ~ "unauthenticated" OR text ~ "malicious" OR text ~ "attacker" OR text ~ "denial") AND (text ~ "DataNode" OR text ~ "datanode")
+q17|(text ~ "slowloris" OR text ~ "trickle" OR text ~ "\"slow client\"" OR text ~ "\"slow clients\"") AND (text ~ "DataNode" OR text ~ "xceiver" OR text ~ "DataXceiver")
+q18|text ~ "clientName" AND (text ~ "length" OR text ~ "long" OR text ~ "huge" OR text ~ "large") AND (text ~ "DataXceiver" OR text ~ "Receiver") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError")
+q19|(text ~ "opReadBlock" OR text ~ "opWriteBlock" OR text ~ "readOp" OR text ~ "processOp") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "malicious" OR text ~ "size")
+q20|text ~ "InvalidProtocolBufferException" AND (text ~ "DataNode" OR text ~ "DataXceiver" OR text ~ "datatransfer") AND (text ~ "large" OR text ~ "limit" OR text ~ "size")
+q21|(text ~ "\"ipc.maximum.data.length\"" OR text ~ "\"maximum data length\"") AND (text ~ "DataNode" OR text ~ "DataTransfer" OR text ~ "xceiver" OR text ~ "datatransfer")
+q22|(text ~ "malicious" OR text ~ "attacker" OR text ~ "rogue" OR text ~ "unauthenticated") AND (text ~ "datanode" OR text ~ "DataNode" OR text ~ "xceiver") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "\"out of memory\"")
+q23|(text ~ "\"50010\"" OR text ~ "\"9866\"" OR text ~ "\"dfs.datanode.address\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "malicious" OR text ~ "attack")
+q24|text ~ "fuzz" OR text ~ "fuzzing" OR text ~ "fuzzer"
+q25|(text ~ "PBHelperClient" OR text ~ "DataTransferProtoUtil" OR text ~ "PBHelper") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"size limit\"" OR text ~ "malicious" OR text ~ "unbounded")
+q26|text ~ "parseDelimitedFrom" OR text ~ "mergeDelimitedFrom"
+q27|(text ~ "OpReadBlockProto" OR text ~ "OpWriteBlockProto" OR text ~ "ClientOperationHeaderProto" OR text ~ "BaseHeaderProto" OR text ~ "DataTransferEncryptorMessageProto")
+q28|project = HDFS AND (summary ~ "DataXceiver" OR summary ~ "xceiver" OR summary ~ "\"data transfer\"" OR summary ~ "DataTransferProtocol") AND (summary ~ "limit" OR summary ~ "size" OR summary ~ "header" OR summary ~ "memory" OR summary ~ "heap" OR summary ~ "validate")
+q29|(text ~ "datanode" OR text ~ "DataNode") AND (text ~ "xceiver" OR text ~ "\"data transfer\"" OR text ~ "protobuf" OR text ~ "vintPrefixed") AND created >= "2026-10-01"
+q30|issue in linkedIssues("HDFS-7988") OR issue in linkedIssues("HADOOP-16557") OR issue in linkedIssues("HDFS-10312") OR issue in linkedIssues("HADOOP-18197") OR issue in linkedIssues("HDFS-2058")
+q31|project = HDFS AND text ~ "\"Java heap space\"" AND (text ~ "DataXceiver" OR text ~ "Receiver" OR text ~ "CodedInputStream")
+q32|text ~ "protobuf" AND (text ~ "\"67108864\"" OR text ~ "\"64MB limit\"" OR text ~ "\"64 MB limit\"" OR text ~ "\"default size limit\"" OR text ~ "\"message size limit\"" OR text ~ "setRecursionLimit")
+q33|(text ~ "\"length prefix\"" OR text ~ "\"length-prefixed\"" OR text ~ "\"varint length\"" OR text ~ "\"length-delimited\"") AND (text ~ "limit" OR text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "malicious" OR text ~ "huge")
+q34|(text ~ "\"pre-authentication\"" OR text ~ "\"before authentication\"" OR text ~ "\"unauthenticated\"" OR text ~ "\"without authentication\"") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "\"out of memory\"" OR text ~ "\"denial of service\"")
+q35|text ~ "\"dfs.datanode.max.transfer.threads\"" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")

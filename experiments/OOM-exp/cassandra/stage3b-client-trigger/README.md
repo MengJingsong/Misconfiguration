@@ -23,17 +23,18 @@ three labels moved to a lower privilege (B9, B13 pre-auth; B12 login role, no gr
 **Default exposure.** 5.0.9 ships `AllowAllAuthenticator` (`conf/cassandra.yaml:198`), under which anyone who reaches
 the native port is effectively a superuser.
 
-## Counts (after the confirm runs of 2026-11-23 and 2026-11-24)
+## Counts (after the confirm runs of 2026-11-23 and 2026-11-24; U18, U19, U20 analysed 2026-12-08)
 
 | Reach · lowest privilege | Cases |
 |---|---|
-| **Client-triggerable alone** | **36 / 53** |
+| **Client-triggerable alone** | **39 / 56** |
+| · network peer (no credentials), TCP to storage_port 7000 (level of the owner rule 2026-12-07; the port reach is the level's network position, not a condition) | 3 — U18, U19, U20 (analysis 2026-12-08; confirm runs recommended, not run) |
 | · pre-auth (no login) | 4 — B19, U2, B9⁷, B13⁸ (all confirmed) |
 | · login role, no grants | 6 — R13 (pre-auth refuted by the runs), R20, R15-B, B12⁹, U17, B28¹⁰ (all confirmed) |
 | · data role (SELECT/MODIFY on an existing table) | 19 — C2, S2, R12, R14, U7¹, B17, U9, U10, R22, B16, R21, U12, B21, U15, C10²; B10, U3, U4¹¹; B27¹² |
 | · DDL role (own keyspace/tables/indexes) | 7 — C9³, U8, B20, U14⁴; C4⁵, C6, C8⁶ |
-| **Given an outside condition** | **16 / 53** — node/replica event (data role): B23 (confirmed), B6, B8, B15 (crash + restart at a smaller heap + disk stall), C5 (remote-DC outage of ≈ 50+ nodes, `hints_compression` on), R23 (point-in-time restore onto a slow data volume at heap ≤ 1,280 MiB), B29 (a replica that missed the attacker's writes; confirmed 4/4); small node or operator budget below the resolved one: C1, S1, U13, R1-V, R7 (data role); operator-run repair: C7 (DDL role); operator-run `nodetool profileload`: B25 (DDL role), B26 (data role; login role in an all-tables session by code reading); no other traffic on the coordinator: R24¹³ (data role, partly confirmed) |
-| **Not client-triggerable** | **1 / 53** — R18 (`nodetool import`) |
+| **Given an outside condition** | **16 / 56** — node/replica event (data role): B23 (confirmed), B6, B8, B15 (crash + restart at a smaller heap + disk stall), C5 (remote-DC outage of ≈ 50+ nodes, `hints_compression` on), R23 (point-in-time restore onto a slow data volume at heap ≤ 1,280 MiB), B29 (a replica that missed the attacker's writes; confirmed 4/4); small node or operator budget below the resolved one: C1, S1, U13, R1-V, R7 (data role); operator-run repair: C7 (DDL role); operator-run `nodetool profileload`: B25 (DDL role), B26 (data role; login role in an all-tables session by code reading); no other traffic on the coordinator: R24¹³ (data role, partly confirmed) |
+| **Not client-triggerable** | **1 / 56** — R18 (`nodetool import`) |
 
 ¹ U7: with `CassandraAuthorizer` the request is aborted by the roles-cache reload timeout during the GC spiral, so the
 coordinator suffers ≈ 2–3 min of GC service loss and recovers (OOM 0/3); stage 2's OOM was under `AllowAllAuthorizer`.
@@ -124,3 +125,6 @@ cluster-wide reach, B28's multi-node `system_traces` path, B27's `system_traces`
 | [B27](B27.md) | alone | data role (SELECT) | alone · data role (SELECT); coordinator, every node; silent, reserves ≈ 0 (confirmed 1/1; 20 logged-in + 3,480 never-authenticated connections also OOM 1/1, ≥ 99 % of the bytes pre-auth) |
 | [B28](B28.md) | alone (heap ≤ 8 GiB) | login role, no grants | alone · login role, no grants; coordinator, every node, heap ≤ 8 GiB (confirmed 2/2 at 2 GiB with 4 connections from one address; 2 survived on aarch64) |
 | [B29](B29.md) | given a replica that missed the attacker's writes (outage: hints pending, or > 3 h with no repair) | data role (SELECT + MODIFY on a table with a static column) | given a replica that missed the attacker's writes · data role; the stale replica as coordinator, repeatable after its restart until hints or repair catch up (confirmed 4/4, incl. 1/1 inside the hint window) |
+| [U18](U18.md) | alone | network peer (no credentials), TCP to storage_port 7000 | not confirm-run (worthwhile: tenant under auth, peer on another host, first multi-node repetition); analysis: alone · network peer (no credentials), TCP to storage_port 7000; any node it reaches, every heap, repeatable on every node |
+| [U19](U19.md) | alone | network peer (no credentials), TCP to storage_port 7000 | not confirm-run (worthwhile, medium: tenant under auth, peer on another host); analysis: alone · network peer (no credentials), TCP to storage_port 7000; one 27-byte frame after a 19-byte handshake, the node it connects to, repeatable on every node |
+| [U20](U20.md) | alone | network peer (no credentials), TCP to storage_port 7000 | not confirm-run (worthwhile, medium: separate attacker host, tenant latency during the ramp, optional 2-node arm); analysis: alone · network peer (no credentials), TCP to storage_port 7000; the node it connects to, every node; OOM ≈ 11 min at 2 GiB, hours at larger heaps (heap not a condition: the holder has no bound) |
