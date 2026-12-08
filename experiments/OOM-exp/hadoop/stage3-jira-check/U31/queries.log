@@ -1,0 +1,32 @@
+q1|text ~ "HADOOP-8986"
+q2|text ~ "HDFS-13665"
+q3|text ~ "setResponseFields" OR text ~ "bufferedRv" OR text ~ "\"RpcCall.rv\"" OR text ~ "responseParams"
+q4|text ~ "writeSelector"
+q5|text ~ "SelectionKey" AND (text ~ "attachment" OR text ~ "attach") AND (text ~ "memory" OR text ~ "leak" OR text ~ "heap" OR text ~ "retain" OR text ~ "released")
+q6|text ~ "\"never released\"" AND (text ~ "RPC" OR text ~ "IPC") AND (text ~ "Call" OR text ~ "response")
+q7|text ~ "RpcCall" AND (text ~ "leak" OR text ~ "retain" OR text ~ "retained" OR text ~ "heap" OR text ~ "OutOfMemoryError" OR text ~ "OOM")
+q8|summary ~ "Responder" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "leak")
+q9|(summary ~ "IPC" OR summary ~ "RPC" OR summary ~ "ipc.Server" OR summary ~ "Server") AND (summary ~ "leak" OR summary ~ "\"memory leak\"" OR summary ~ "retained" OR summary ~ "released")
+q10|text ~ "\"idle connections\"" AND (text ~ "heap" OR text ~ "memory" OR text ~ "OutOfMemoryError" OR text ~ "OOM")
+q11|text ~ "getBlockLocations" AND (text ~ "response" OR text ~ "LocatedBlockProto") AND (text ~ "retained" OR text ~ "leak" OR text ~ "\"heap dump\"")
+q12|(summary ~ "NameNode" OR summary ~ "Namenode" OR summary ~ "NN") AND (summary ~ "heap" OR summary ~ "memory" OR summary ~ "OOM" OR summary ~ "OutOfMemory") AND (text ~ "connections" OR text ~ "Responder" OR text ~ "protobuf")
+q13|text ~ "SelectionKeyImpl" OR text ~ "EPollSelectorImpl" OR text ~ "fdToKey"
+q14|text ~ "\"Server$RpcCall\"" OR text ~ "\"Server$Call\"" OR text ~ "\"Server.Call\"" OR text ~ "\"Server.RpcCall\""
+q15|text ~ "ProtobufWrapper" AND (text ~ "memory" OR text ~ "heap" OR text ~ "retain" OR text ~ "leak" OR text ~ "OOM")
+q16|text ~ "doAsyncWrite" OR text ~ "processResponse" OR text ~ "\"Wrote partial\""
+q17|(summary ~ "response" OR summary ~ "responses") AND (summary ~ "retained" OR summary ~ "released" OR summary ~ "leak" OR summary ~ "held" OR summary ~ "kept" OR summary ~ "footprint") AND (text ~ "RPC" OR text ~ "IPC")
+q18|(text ~ "\"SBN read\"" OR text ~ "\"Observer read\"" OR text ~ "AlignmentContext") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "leak")
+q19|text ~ "\"IPC Server Responder\"" AND (text ~ "\"heap dump\"" OR text ~ "heapdump" OR text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "memory")
+q20|(text ~ "\"after it is sent\"" OR text ~ "\"after it has been sent\"" OR text ~ "\"after the response is sent\"" OR text ~ "\"after sending the response\"") AND (text ~ "RPC" OR text ~ "IPC" OR text ~ "Server")
+q21|(summary ~ "ResourceManager" OR summary ~ "JournalNode" OR summary ~ "DataNode" OR summary ~ "JobHistory" OR summary ~ "NodeManager" OR summary ~ "Router") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"memory leak\"") AND (text ~ "RPC" OR text ~ "IPC") AND (text ~ "connections" OR text ~ "connection" OR text ~ "response")
+q22|(text ~ "\"open connections\"" OR text ~ "\"many connections\"" OR text ~ "\"idle connection\"" OR text ~ "\"long lived\"" OR text ~ "\"long-lived\"") AND (text ~ "Responder" OR text ~ "\"ipc.Server\"" OR text ~ "\"RPC server\"") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError")
+q23|text ~ "\"ipc.server.max.connections\"" OR text ~ "\"ipc.client.idlethreshold\""
+q24|(summary ~ "\"Server.Call\"" OR summary ~ "\"Server$Call\"" OR summary ~ "RpcCall" OR summary ~ "\"Call object\"") 
+q25|(text ~ "ipc" OR text ~ "rpc") AND (text ~ "response" OR text ~ "Responder" OR text ~ "connection") AND created >= "2026-11-01"
+q26|(text ~ "\"response object\"" OR text ~ "\"return value\"" OR text ~ "\"response proto\"" OR text ~ "\"response protobuf\"") AND (text ~ "Server" OR text ~ "RPC" OR text ~ "IPC") AND (text ~ "memory" OR text ~ "heap" OR text ~ "retain" OR text ~ "retained" OR text ~ "leak" OR text ~ "garbage")
+q27|(text ~ "\"slow reader\"" OR text ~ "\"slow client\"" OR text ~ "\"slow clients\"" OR text ~ "\"partial write\"") AND (text ~ "Responder" OR text ~ "IPC" OR text ~ "RPC") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "leak")
+q28|(summary ~ "getBlockLocations" OR summary ~ "\"block locations\"" OR summary ~ "LocatedBlocks") AND (summary ~ "memory" OR summary ~ "heap" OR summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "garbage" OR summary ~ "GC")
+q29|text ~ "\"deferred\"" AND text ~ "Responder" AND (text ~ "memory" OR text ~ "heap" OR text ~ "leak")
+q30|issue in linkedIssues("HDFS-13665") OR issue in linkedIssues("HADOOP-8986") OR issue in linkedIssues("HDFS-13399")
+q31|text ~ "interestOps" OR text ~ "OP_WRITE"
+q32|(summary ~ "Responder" OR summary ~ "\"write selector\"" OR summary ~ "writeSelector") AND (summary ~ "IPC" OR summary ~ "RPC" OR summary ~ "Server")

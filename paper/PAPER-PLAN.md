@@ -77,7 +77,7 @@ solidly beats three done thinly.
 ## 4. What's still missing before the paper is complete
 
 - [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 16 true positives (as of 2026-12-08),
-      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 15 (as of 2026-12-08): 3-a new 4, known-open 4, known-fixed (incomplete) 7; 3-b alone 11, given a condition 4.
+      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 16 (as of 2026-12-08): 3-a new 4, known-open 4, known-fixed (incomplete) 8 (incl. U31, a regression of HADOOP-8986); 3-b alone 12, given a condition 4.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
       (112 case files, 103 positive / 9 negative); stage 4 running on `pc75`, `pc99`
       and stage 5 running (both since 2026-12-07 night); then Phase 2. Still the biggest risk.
@@ -208,7 +208,7 @@ result refreshes these sections from its output (rule in `experiments/CLAUDE.md`
 | System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
 |---|---|---|---|---|---|---|---|---|---|
 | Cassandra | 53 | 10 | 22 | 14 | 2 | 5 | 53 | 24 | 36 |
-| Hadoop | 16 | 3 | 4 | 8 | 1 | 0 | 15 | 4 | 11 |
+| Hadoop | 16 | 3 | 4 | 8 | 1 | 0 | 16 | 4 | 12 |
 | HBase | – | – | – | – | – | – | – | – | – |
 
 Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed

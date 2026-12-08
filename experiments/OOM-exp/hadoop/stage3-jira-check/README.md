@@ -6,17 +6,17 @@ Rules: [`../../oom-agent-playbook.md`](../../oom-agent-playbook.md#stage-3-a--ji
 hit count in the case's file, raw JSON in `<case>/`; nothing posted to JIRA. Labels and counts as in the
 [Cassandra README](../../cassandra/stage3-jira-check/README.md).
 
-## Counts (snapshot 2026-12-07)
+## Counts (snapshot 2026-12-08)
 
 | | Cases |
 |---|---|
-| True positives | 15 (C1, U2, U3, U4, C5, U6, C7, B8, B9, B10, S1, U11, U12, B13, B30) |
-| Checked | 15 (C1, U2 on 2026-12-06; U3, U4, C5, U6, C7, B8, B9, B10, S1 on 2026-12-07; U11, U12, B13, B30 on 2026-12-07, second batch); pending 0 |
-| Mentioned in JIRA (exact or partial) | 11 — exact 1 (U6), partial 10 (C1, C7, B8, B9, B10, S1, U11, U12, B13, B30) |
-| — by state of the matching issue | open 4 (U6: HADOOP-18389; B8, B10: MAPREDUCE-7277 reopened, fix reverted; U11: YARN-1551); fixed in 3.4.2 without covering the mechanism 7 (C1: HADOOP-9676; C7: HDFS-2006/8900; B9, S1, B30: HDFS-5788; U12: YARN-65; B13: YARN-8609 → YARN-3998/YARN-5576) |
+| True positives | 16 (C1, U2, U3, U4, C5, U6, C7, B8, B9, B10, S1, U11, U12, B13, B30, U31) |
+| Checked | 16 (C1, U2 on 2026-12-06; U3, U4, C5, U6, C7, B8, B9, B10, S1 on 2026-12-07; U11, U12, B13, B30 on 2026-12-07, second batch; U31 on 2026-12-08); pending 0 |
+| Mentioned in JIRA (exact or partial) | 12 — exact 2 (U6, U31), partial 10 (C1, C7, B8, B9, B10, S1, U11, U12, B13, B30) |
+| — by state of the matching issue | open 4 (U6: HADOOP-18389; B8, B10: MAPREDUCE-7277 reopened, fix reverted; U11: YARN-1551); fixed in 3.4.2 without covering the mechanism 7 (C1: HADOOP-9676; C7: HDFS-2006/8900; B9, S1, B30: HDFS-5788; U12: YARN-65; B13: YARN-8609 → YARN-3998/YARN-5576); fixed in 3.4.2, mechanism reintroduced later 1 (U31: HADOOP-8986, fix in 3.4.2, retention back through HDFS-13665's `rv`, also in 3.4.2) |
 | Not mentioned | 4 — U2, U3, U4, C5 (`new`; related issues only) |
 | Documented | 0 (C7 partly: `ExtendedAttributes.md:78` names the per-inode cost, not the total) |
-| Labels | new 4 (U2, U3, U4, C5), known-open 4 (U6, B8, B10, U11), known-fixed (incomplete) 7 (C1, C7, B9, S1, U12, B13, B30) |
+| Labels | new 4 (U2, U3, U4, C5), known-open 4 (U6, B8, B10, U11), known-fixed (incomplete) 8 (C1, C7, B9, S1, U12, B13, B30, U31; U31 is `regression` on the merits, indexed as known-fixed (incomplete), owner flag) |
 
 ## Per case
 
@@ -37,6 +37,7 @@ hit count in the case's file, raw JSON in `<case>/`; nothing posted to JIRA. Lab
 | [U12](U12.md) | known-fixed (incomplete) | YARN-65 (fixed 2.9.0, in 3.4.2, stale proto keeps AM spec; partial, exact for T-done; dup YARN-6524), YARN-1546 (open; partial); related: YARN-8972 (Router only), YARN-3934, YARN-5006, YARN-7386, YARN-5028; trunk unchanged; not documented |
 | [B13](B13.md) | known-fixed (incomplete) | YARN-8609 (Duplicate → YARN-3998 cap, in 3.4.2; partial, T7S holder); related YARN-11457 (open), YARN-2934, YARN-499, YARN-11703/12009, HADOOP-12502; trunk unchanged; not documented |
 | [B30](B30.md) | known-fixed (incomplete) | HDFS-5788 (location budget, fixed 2.3.0, in 3.4.2, per listing not per batched call; partial); related HDFS-13616, HDFS-985, HDFS-202, HDFS-5517, HDFS-16986, HDFS-16044, HADOOP-8942 (open); trunk unchanged; not documented |
+| [U31](U31.md) | known-fixed (incomplete) (regression on the merits) | HADOOP-8986 (exact; fix 12eb3b8abc0 in 3.4.2 nulls only rpcResponse), retention reintroduced by HDFS-13665 rv (in 3.4.2, also 2.10.0/3.1.3/3.2.1; related); related HDFS-13399, HADOOP-4802/6460, HADOOP-18389 (open, U6 holder); trunk unchanged; not documented |
 
 **Owner flags (C1):** `known-fixed (incomplete)` (Cassandra R14/B15 precedent) vs `known-open (partial: HADOOP-9441)`;
 HADOOP-9441 arguably exact (C1's I2 arm removes the OOM by allocating as bytes arrive, HADOOP-9441's root cause), kept
@@ -56,3 +57,7 @@ partial because its trigger is one oversized frame.
 - **U12:** stage 1 said `new`; YARN-65 (fixed 2.9.0, in 3.4.2) rated partial and exact for the T-done arm because stage 2 showed the stale PB `proto` keeps the AM spec. If U12 is judged on the pending arm only (the completed-app residue split off as OC-270) and YARN-65 is related → `known-open (partial: YARN-1546)`; `new` if YARN-1546 is related too (U3 rated it related; U12's trigger is the payload it names).
 - **B13:** YARN-8609 (Duplicate of YARN-3998; cap in 3.4.2, made general by YARN-5576) is partial for the T7S holder; for the verified T1 it shares only the joined message. If related for T1 → `new (related only: YARN-8609, YARN-11457, YARN-2934, YARN-499)`. Stage 1's `jira/q13.json`–`q17.json` in the case folder do not match its query table (look overwritten by a sibling agent in stage 1); left alone, every query re-run.
 - **B30:** stage 1 said `new` (HDFS-5788 related); kept partial to match S1 and B9 (if the owner re-rates HDFS-5788 for one of the three, all three move together); HDFS-13616 (the batched API) could be partial, label unchanged.
+
+**Owner flags (2026-12-08: U31; from the case file):**
+- **U31, label:** on the merits `regression` (stage 1 said the same): HADOOP-8986 (exact, Closed/Fixed 2.0.3-alpha/0.23.5, fix `12eb3b8abc0` in 3.4.2) made the written response collectable by nulling `rpcResponse` while the call stayed attached to the Responder key; HDFS-13665 (`e27708c2daf`, 3.3.0, in 3.4.2) added `RpcCall.rv`, set for every call and never cleared, so the attached call again holds the whole response. `paper/results.py` does not parse `regression`, so the index cell reads `known-fixed (incomplete) (exact: HADOOP-8986 …)`, the only parsed label whose facts hold (exact issue, fixed, fix in 3.4.2, does not stop the retention there); it is also the label on the reading that the fix never detached the call from the key, which the issue's title describes. Owner: keep `known-fixed (incomplete)`, or add `regression` to the paper's vocabulary.
+- **U31, match levels:** HDFS-13665 (cause, does not report the retention) and HDFS-13399 (`bufferedRv`, kept only with the state context on, off by default) rated related, not partial; no open issue reports the retention coming back.
