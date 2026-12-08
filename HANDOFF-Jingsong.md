@@ -91,6 +91,19 @@ Numbers: `experiments/FLOWCHART.md` §5 and `paper/results.py --check` are curre
   that form?; borderline labels: C4, R18, R10 (operator `nodetool import`, careless), B18, R16, R21, C9, U12 (careless,
   could be aimed), U11, R17, R22 (malicious, a queue-style app could also hit them).
 - Older calls listed in FLOWCHART §5.2 and in the 2026-12-06 section below.
+- From the 2026-12-07 session (S1, B30, U31; log entry below):
+  - **B30 boundary wording:** report (12, 16] GiB (its own holder: no call answered before the OOM at 12 GiB;
+    recommended) or (16, 30.0] GiB (the pre-registered formula; the 16 GiB runs also held U31's retained trees). The
+    verdict does not depend on it. B30's 16 GiB run 1 exit (`RedundancyMonitor` → `terminate(1)`) is recorded only.
+  - **`nofile` records of S1, U6 and S1's A4:** their NameNodes ran with `nofile` 1,048,576, not the 65,536 the records
+    say (the shell `ulimit` never reached the `sudo systemd-run --scope` NameNode; U31 amendment A2, which sets it with
+    `prlimit` inside the scope). Results do not depend on it; correct the records or leave them?
+  - **Run data left on nodes** (no block data, cannot restart a run): `pc89:/mydata/jingsong-oom/B30/` 273 MB;
+    `pc85:/mydata/jingsong-oom/U31/` 115 MB, `S1/` 326 MB, `S1-holder/` 140 MB. Keep or delete?
+  - **Relayed answers:** the answers of 2026-12-07 ≈ 23:00 EST relayed by session misconfiguration-ab (OC-268 counts
+    only with stable reproduction; OC-740 on a dedicated cluster; OC-93/OC-512 merged into OC-86; U12's holder as OC-270;
+    "the at-most-3-agents limit is lifted") were applied in `17dc55615`. The State paragraph above still says at most 3
+    agents at once: confirm which holds.
 - About 424 older repo files still contain an assistant model name (new files are scrubbed); clean them up or leave them?
 
 ### Earlier next-session notes (written 2026-12-06; superseded where the section above differs)
@@ -148,6 +161,20 @@ retained heartbeat, a third state-store write) — tell stage-4 agents to count 
 
 ### Hadoop log (newest first)
 
+- **2026-12-07 → 08 (one session: S1 stage 2, its follow-ups B30 and U31, scope rules, re-triage)** — all filed, nodes
+  clean and unlocked. **S1** (`OC-266` + OC-141's holder, first Hadoop combo) stage 2 **true positive** (`be1affd3e`;
+  27 runs on `pc85`: NameNode OOM 3/3 at the default 30.0 GiB; each layer removed 0/9; I1/I2 fix it); owner answers to its
+  §4 recorded (`dd5c3c9ec`): CC near miss accepted, OC-266 gets its own case, repeated paths compliant. **Post-verdict
+  diagnostic A4** (`8dd6f25d4`) found the retained-tree holder: the IPC Responder keeps `RpcCall.rv` on the write-selector
+  key's attachment → new row `OC-267`. **B30** (`OC-266` standalone, legal files) **true positive** (`e1f36b5cd`; 8 GiB 3/3,
+  no OOM at the default heap; boundary call above). **U31** (`OC-267`) **true positive** (`29847f973`; default heap 3/3 at
+  ≈ 3,210 kept-open connections; a regression of HADOOP-8986 through HDFS-13665). Owner scope rules added: malicious users
+  in scope (`dd5c3c9ec`), harm to others only and reachable interfaces (`a7455d6eb`); re-triage of corrupt-input skips
+  applied (`205eb8929`, `a7455d6eb`: H OC-22 open, OC-213 self-limited; C OC-417 open); reachable-interface analysis
+  (`c339a8c40`) → rows H `OC-268`–`OC-270`, C `OC-738`–`OC-740`, C OC-86 re-opened (`17dc55615`); those rows' designs and
+  verdicts were done by session misconfiguration-ab (Hadoop U34, B32, B33; Cassandra U18, B30, B31, after the 2026-12-08
+  renames; Cassandra's B30 is not Hadoop's B30). Commits from the
+  shared tree go through a temporary index (`GIT_INDEX_FILE`), then `git reset -- <paths>` so the shared index matches HEAD.
 - **2026-12-06: batch of 2026-12-03 complete (orders 46–65)** — all 20 written up, stage 4 and 5 done and filed (from
   `queue.csv`): true positive 10 (46, 48, 49, 55, 56, 57, 58, 61, 63, 64); undetermined 5 (51, 52, 54, 59, 60); weak true positive 4 (47, 53, 62, 65); weak true negative 1 (50). Stage-5 candidates `OC-188`–`OC-262`. Per-order details and owner calls in the entries below (2026-12-05 and 2026-12-03).
 - **2026-12-05 (restart of the stopped 2026-12-03 runs; ≤ 3 agents)** — **OOM-exp hadoop:C1** (`OC-25`) stage 2
