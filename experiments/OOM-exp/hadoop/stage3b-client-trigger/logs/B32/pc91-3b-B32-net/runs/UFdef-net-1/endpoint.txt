@@ -1,0 +1,76 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+2071-	at java.lang.Thread.run(Thread.java:750)
+2072-2026-12-08 18:22:39,895 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.96:58158 dst: /198.22.255.102:9866
+2073:java.lang.OutOfMemoryError: Java heap space
+2074-	at java.util.Arrays.copyOf(Arrays.java:3210)
+2075-	at java.util.Arrays.copyOf(Arrays.java:3181)
+2076-	at java.util.ArrayList.toArray(ArrayList.java:382)
+2077-	at java.util.ArrayList.<init>(ArrayList.java:178)
+2078-	at org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet$Field$Builder.build(UnknownFieldSet.java:931)
+2079-	at org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet$Builder.build(UnknownFieldSet.java:317)
+2080-	at org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet$Builder.buildPartial(UnknownFieldSet.java:327)
+2081-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$Builder.getUnknownFields(GeneratedMessageV3.java:849)
+2082-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.<init>(GeneratedMessageV3.java:78)
+2083-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.<init>(DataTransferProtos.java:5888)
+2084-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.<init>(DataTransferProtos.java:5881)
+2085-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.buildPartial(DataTransferProtos.java:6348)
+2086-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6921)
+2087-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+2088-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+2089-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+2090-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+2091-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+2092-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+2093-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+2094-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+2095-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+2096-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+2097-	at java.lang.Thread.run(Thread.java:750)
+2098-2026-12-08 18:22:39,895 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.96:58228 dst: /198.22.255.102:9866
+2099-java.lang.OutOfMemoryError: Java heap space
+2100-2026-12-08 18:22:24,592 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.96:38638 dst: /198.22.255.102:9866
+2101-org.apache.hadoop.thirdparty.protobuf.InvalidProtocolBufferException: While parsing a protocol message, the input ended unexpectedly in the middle of a field.  This could mean either that the input has been truncated or that an embedded message misreported its own length.
+2102-	at org.apache.hadoop.thirdparty.protobuf.InvalidProtocolBufferException.truncatedMessage(InvalidProtocolBufferException.java:92)
+2103-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathOneChunk(CodedInputStream.java:2916)
+2104-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2967)
+2105-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+2106-	at org.apache.hadoop.thirdparty.protobuf.UnknownFieldSet$Builder.mergeFieldFrom(UnknownFieldSet.java:490)
+2107-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3$Builder.parseUnknownField(GeneratedMessageV3.java:864)
+2108-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6511)
+2109-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+2110-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+2111-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+2112-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+2113-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+--- marker counts
+OutOfMemoryError: 3
+Java heap space: 3
+GC overhead limit exceeded: 0
+DataXceiver error processing READ_BLOCK: 125
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 242
+ended unexpectedly: 121
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+InvalidMagicNumberException: 0
+Block token verification failed: 0
+DataXceiver error processing unknown operation: 0
+--- OOM / marker lines (first 40)
+2073:java.lang.OutOfMemoryError: Java heap space
+2099:java.lang.OutOfMemoryError: Java heap space
+2359:java.lang.OutOfMemoryError: Java heap space
+2709:2026-12-08 18:23:11,771 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+2711:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+--- dumps
+--- dmesg oom

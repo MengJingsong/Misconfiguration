@@ -1,0 +1,27 @@
+1796750387776 10:19:47 RUN=net-1 ARM=N-net HEAP=2g DIST=base PAY=T NSTARTS=3 RECOV=1 DNSTOP=0 BADSI=0 golden G=11 keep=2d2aa2f0a0a7
+1796750387817 10:19:47 hdfs jar 87f1a7aedc45a562
+1796750393218 10:19:53 s0 baseline: ready after 5389 ms; Loaded image for txid 11; MaxHeapSize=2147483648; nofile 65536/65536
+1796750397385 10:19:57 1 live DN
+1796750457398 10:20:57 baseline probe 6/6 OK
+1796750457441 10:20:57 L1: 1 image(s), 1 in-progress segment(s), seen_txid=13
+1796750457464 10:20:57 attacker host pc91; NN URL http://pc85.cloudlab.umass.edu:9870; listener on 9870: pid=2633781 (s0 pid 2633781)
+1796750457467 10:20:57 waiting for attacker step probe on pc91
+1796751013280 10:30:13 P1 (from pc91): HTTP/1.1 403 This namenode has storage info -67:814677536:1796750190908:CID-u34 but the secondary expected -1:0:0:x -> SI=-67:814677536:1796750190908:CID-u34 (phrase)
+1796751013287 10:30:13 P2 (from pc91): HTTP/1.1 409 Rejecting a fsimage due to small time delta and txnid delta. Time since previous checkpoint is 623 expecting at least 2700 txnid delta since previous checkpoint is -10 expecting at least  -> G=11 (golden G=11) T=1000011
+1796751013295 10:30:13 GET (from pc91): HTTP/1.1 200 OK 650 B; = fsimage_0000000000000000011 byte-identical
+1796751013834 10:30:13 payload T 127 B sha256 1f7ba1805ce26132 (built on pc91); local copy sha256 same; ImgCheck: SECRET_MANAGER off 51 len 13: currentId: 0 tokenSequenceNumber: 0 numKeys: 2147483647 numTokens: 0 
+1796751013860 10:30:13 guard: the only 9870 listener is this run's NameNode (pid 2633781, name dir /mydata/s4/3b-U34-net/runs/net-1/name)
+1796751013862 10:30:13 purge pre-registration: retained {T=1000011, G=11}; purgeLogsFrom=max(0,11+1-1000000)=0; predicted deleted: nothing
+1796751013866 10:30:13 waiting for attacker step upload on pc91
+1796751015881 10:30:15 P3 (from pc91, SI): HTTP/1.1 200 OK
+1796751017944 10:30:17 L2 vs L1: added [./current/fsimage_0000000000001000011 1f7ba1805ce26132b11dbd428156eaae5884f2502447f732874549e4f55ab730;./current/fsimage_0000000000001000011.md5 7d6d90689b127418fa6500a9d8ac71e9c828c1a4ae6b2cae73e998c3bff0da29;] removed/changed [;]
+1796751017950 10:30:17 NN log: java.io.IOException: PutImage failed. java.io.IOException: This namenode has storage info -67:814677536:1796750190908:CID-u34 but the secondary expected -1:0:0:x|2026-12-08 17:30:11,619 INFO namenode.ImageServlet: Rejecting a fsimage due to small time delta and txnid delta. Time since previous checkpoint is 623 expecting at least 2700 txnid delta since previous checkpoint is -10 expecting at least 1000000|2026-12-08 17:30:15,095 INFO namenode.TransferFsImage: Downloaded file fsimage.ckpt_0000000000001000011 size 127 bytes.|2026-12-08 17:30:15,101 INFO namenode.NNStorageRetentionManager: Going to retain 2 images with txid >= 11|
+1796751018440 10:30:18 installed fsimage_0000000000001000011: 127 B sha256 = payload; md5 file: 5bd0707e9dd0a0913788773a76b99fca *fsimage_0000000000001000011; ckpt files: 0
+1796751078448 10:31:18 hold 60 s: NN alive yes, probe 5/5 OK
+1796751078957 10:31:18 s0 stopped: exit=143 1796751078853
+1796751092933 10:31:32 s1: exit, exit exit=1 1796751092291; MaxHeapSize=2147483648; planning: fsimage_0000000000001000011 ; loaded: ; failed-load lines 0; first error: java.lang.OutOfMemoryError: Requested array size exceeds VM limit; exiting: Exiting with status 1
+1796751113641 10:31:53 s2: exit, exit exit=1 1796751112615; MaxHeapSize=2147483648; planning: fsimage_0000000000001000011 ; loaded: ; failed-load lines 0; first error: java.lang.OutOfMemoryError: Requested array size exceeds VM limit; exiting: Exiting with status 1
+1796751129978 10:32:09 s3: exit, exit exit=1 1796751128953; MaxHeapSize=2147483648; planning: fsimage_0000000000001000011 ; loaded: ; failed-load lines 0; first error: java.lang.OutOfMemoryError: Requested array size exceeds VM limit; exiting: Exiting with status 1
+1796751146115 10:32:26 recovery: READY after 9124 ms; Loaded image for txid 11; keep.bin match; fsck Status: HEALTHY Total blocks (validated):	1 (avg. block size 1048576 B) 
+1796751150769 10:32:30 probe overall 68/75 OK; leftover Hadoop JVMs: 0
+1796751150774 10:32:30 run done

@@ -1,0 +1,90 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+450-2026-12-08 18:25:01,069 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:18:25:01 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1517 "-" "curl/7.81.0"
+451-2026-12-08 18:25:03,026 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.102:34540 dst: /198.22.255.102:9866
+452:java.lang.OutOfMemoryError: Java heap space
+453-	at sun.nio.ch.Util$BufferCache.<init>(Util.java:133)
+454-	at sun.nio.ch.Util$1.initialValue(Util.java:58)
+455-	at sun.nio.ch.Util$1.initialValue(Util.java:55)
+456-	at java.lang.ThreadLocal.setInitialValue(ThreadLocal.java:195)
+457-	at java.lang.ThreadLocal.get(ThreadLocal.java:172)
+458-	at sun.nio.ch.Util.getTemporaryDirectBuffer(Util.java:235)
+459-	at sun.nio.ch.IOUtil.read(IOUtil.java:195)
+460-	at sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)
+461-	at org.apache.hadoop.net.SocketInputStream$Reader.performIO(SocketInputStream.java:57)
+462-	at org.apache.hadoop.net.SocketIOWithTimeout.doIO(SocketIOWithTimeout.java:141)
+463-	at org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:161)
+464-	at org.apache.hadoop.net.SocketInputStream.read(SocketInputStream.java:131)
+465-	at java.io.BufferedInputStream.fill(BufferedInputStream.java:246)
+466-	at java.io.BufferedInputStream.read(BufferedInputStream.java:265)
+467-	at java.io.DataInputStream.readShort(DataInputStream.java:312)
+468-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.readOp(Receiver.java:72)
+469-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:273)
+470-	at java.lang.Thread.run(Thread.java:750)
+471-2026-12-08 18:25:03,028 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:18:25:03 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4616 "-" "curl/7.81.0"
+472-2026-12-08 18:25:03,028 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741850_1026 replica FinalizedReplica, blk_1073741850_1026, FINALIZED
+473-  getNumBytes()     = 65536
+474-  getBytesOnDisk()  = 65536
+475-  getVisibleLength()= 65536
+476-  getVolume()       = /mydata/s4/3b-B32-net/runs/T2G-net-1/data
+477-  getBlockURI()     = file:/mydata/s4/3b-B32-net/runs/T2G-net-1/data/current/BP-1186317627-198.22.255.102-1796754222264/current/finalized/subdir0/subdir0/blk_1073741850 on volume /mydata/s4/3b-B32-net/runs/T2G-net-1/data for deletion
+478-2026-12-08 18:25:03,026 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.96:51074 dst: /198.22.255.102:9866
+479-java.lang.OutOfMemoryError: Java heap space
+480-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+481-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+482-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+483-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+484-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+485-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+486-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+487-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+488-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+489-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+490-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+491-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+492-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+--- marker counts
+OutOfMemoryError: 11
+Java heap space: 2
+GC overhead limit exceeded: 9
+DataXceiver error processing READ_BLOCK: 165
+DataXceiver error processing unknown: 1
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 312
+ended unexpectedly: 156
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+InvalidMagicNumberException: 0
+Block token verification failed: 0
+DataXceiver error processing unknown operation: 1
+--- OOM / marker lines (first 40)
+452:java.lang.OutOfMemoryError: Java heap space
+479:java.lang.OutOfMemoryError: Java heap space
+1268:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1270:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1272:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1274:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1276:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1278:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1280:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1282:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1284:java.lang.OutOfMemoryError: GC overhead limit exceeded
+9556:2026-12-08 18:43:08,858 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+9558:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+18:Exception in thread "DataXceiver for client DFSClient_NONMAPREDUCE_-1740591423_1 at /198.22.255.102:34560 [Cleaning up]" Exception in thread "DataXceiver for client DFSClient_NONMAPREDUCE_-1740591423_1 at /198.22.255.102:42938 [Cleaning up]" java.lang.OutOfMemoryError: GC overhead limit exceeded
+19:java.lang.OutOfMemoryError: GC overhead limit exceeded
+20:Exception in thread "DataXceiver for client /198.22.255.102:42940 [Cleaning up]" 
+21:Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "DataXceiver for client /198.22.255.102:42940 [Cleaning up]"
+22:Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@61bcd567" java.lang.OutOfMemoryError: GC overhead limit exceeded
+23:Exception in thread "nioEventLoopGroup-3-62" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- dumps
+--- dmesg oom

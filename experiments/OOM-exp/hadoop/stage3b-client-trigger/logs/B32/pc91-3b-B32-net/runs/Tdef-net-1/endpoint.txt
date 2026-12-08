@@ -1,0 +1,81 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+2143-2026-12-08 17:52:41,232 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1201892775-198.22.255.102-1796751387931:blk_1073741980_1156 src: /198.22.255.102:51902 dest: /198.22.255.102:9866
+2144-2026-12-08 17:52:41,232 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc91.cloudlab.umass.edu:9866:DataXceiver error processing READ_BLOCK operation  src: /198.22.255.96:50116 dst: /198.22.255.102:9866
+2145:java.lang.OutOfMemoryError: Java heap space
+2146-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+2147-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+2148-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+2149-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4921)
+2150-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$ClientOperationHeaderProto$Builder.mergeFrom(DataTransferProtos.java:4736)
+2151-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readMessage(CodedInputStream.java:2331)
+2152-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$Builder.mergeFrom(DataTransferProtos.java:6482)
+2153-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6919)
+2154-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto$1.parsePartialFrom(DataTransferProtos.java:6911)
+2155-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+2156-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+2157-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+2158-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+2159-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+2160-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$OpReadBlockProto.parseFrom(DataTransferProtos.java:6212)
+2161-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:151)
+2162-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:107)
+2163-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+2164-	at java.lang.Thread.run(Thread.java:750)
+2165-2026-12-08 17:52:41,232 INFO http.requests.datanode: 127.0.0.1 - - [08/Dec/2026:17:47:44 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4634 "-" "curl/7.81.0"
+2166-2026-12-08 17:52:41,231 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Exception for BP-1201892775-198.22.255.102-1796751387931:blk_1073741973_1149
+2167-java.io.IOException: Premature EOF from inputStream
+2168-	at org.apache.hadoop.io.IOUtils.readFully(IOUtils.java:216)
+2169-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doReadFully(PacketReceiver.java:221)
+2170-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:144)
+2171-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+2172-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+2173-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+2174-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+2175-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+2176-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+2177-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+2178-	at java.lang.Thread.run(Thread.java:750)
+2179-2026-12-08 17:52:41,231 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Exception for BP-1201892775-198.22.255.102-1796751387931:blk_1073741975_1151
+2180-java.io.IOException: Premature EOF from inputStream
+2181-	at org.apache.hadoop.io.IOUtils.readFully(IOUtils.java:216)
+2182-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doReadFully(PacketReceiver.java:221)
+2183-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:144)
+2184-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+2185-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+--- marker counts
+OutOfMemoryError: 8
+Java heap space: 8
+GC overhead limit exceeded: 0
+DataXceiver error processing READ_BLOCK: 323
+DataXceiver error processing unknown: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+InvalidProtocolBufferException: 630
+ended unexpectedly: 315
+missing required fields: 0
+ReplicaNotFoundException: 0
+exceeds cap 65536: 0
+U32-I1 largest: 0
+exceeds the limit of concurrent xceivers: 0
+InvalidMagicNumberException: 0
+Block token verification failed: 0
+DataXceiver error processing unknown operation: 0
+--- OOM / marker lines (first 40)
+2145:java.lang.OutOfMemoryError: Java heap space
+4422:java.lang.OutOfMemoryError: Java heap space
+4462:java.lang.OutOfMemoryError: Java heap space
+4464:java.lang.OutOfMemoryError: Java heap space
+4466:java.lang.OutOfMemoryError: Java heap space
+4468:java.lang.OutOfMemoryError: Java heap space
+4470:java.lang.OutOfMemoryError: Java heap space
+4472:java.lang.OutOfMemoryError: Java heap space
+12091:2026-12-08 17:58:48,001 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+12093:SHUTDOWN_MSG: Shutting down DataNode at node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.102
+--- Exception in thread (.out)
+--- dumps
+--- dmesg oom
