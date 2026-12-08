@@ -1,0 +1,31 @@
+q1|text ~ "submissionContext" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q2|text ~ "clearUnusedFields"
+q3|text ~ "setAMContainerSpec"
+q4|(text ~ "amContainerSpec" OR text ~ "getAMContainerSpec" OR text ~ "AMContainerSpec") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory")
+q5|project = YARN AND text ~ "ContainerLaunchContext" AND (summary ~ "size" OR summary ~ "large" OR summary ~ "memory" OR summary ~ "limit" OR summary ~ "limits")
+q6|text ~ "ContainerLaunchContext" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q7|text ~ "ApplicationSubmissionContext" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "\"memory footprint\"")
+q8|(summary ~ "\"submission context\"" OR summary ~ "ApplicationSubmissionContext" OR summary ~ "\"launch context\"" OR summary ~ "ContainerLaunchContext") AND (summary ~ "size" OR summary ~ "large" OR summary ~ "limit" OR summary ~ "memory" OR summary ~ "OOM" OR summary ~ "DoS" OR summary ~ "huge" OR summary ~ "big")
+q9|project = YARN AND (summary ~ "ResourceManager" OR summary ~ "RM") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "OutOfMemoryError" OR summary ~ "\"out of memory\"" OR summary ~ "\"memory leak\"" OR summary ~ "heap" OR summary ~ "\"memory usage\"" OR summary ~ "footprint")
+q10|(summary ~ "\"distributed cache\"" OR summary ~ "\"local resources\"" OR summary ~ "localResources" OR summary ~ "\"cache files\"" OR summary ~ "\"local resource\"") AND (summary ~ "memory" OR summary ~ "OOM" OR summary ~ "heap" OR summary ~ "number" OR summary ~ "limit" OR summary ~ "many" OR summary ~ "large")
+q11|(text ~ "localResources" OR text ~ "\"local resources\"" OR text ~ "LocalResource") AND (text ~ "ResourceManager") AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q12|project = YARN AND (summary ~ "DoS" OR summary ~ "\"denial of service\"" OR summary ~ "malicious" OR summary ~ "attack")
+q13|(text ~ "malicious" OR text ~ "\"denial of service\"" OR text ~ "DoS") AND (text ~ "submitApplication" OR text ~ "ApplicationSubmissionContext" OR text ~ "ContainerLaunchContext") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError")
+q14|text ~ "applicationSchedulingEnvs" OR text ~ "getApplicationSchedulingEnvs" OR text ~ "\"scheduling envs\""
+q15|(summary ~ "\"completed applications\"" OR summary ~ "\"completed apps\"" OR summary ~ "\"finished applications\"" OR summary ~ "\"finished apps\"" OR summary ~ "\"completed app\"" OR summary ~ "\"killed applications\"") AND (summary ~ "memory" OR summary ~ "heap" OR summary ~ "OOM" OR summary ~ "footprint" OR summary ~ "leak")
+q16|project = YARN AND (summary ~ "\"pending applications\"" OR summary ~ "\"accepted applications\"" OR summary ~ "\"pending apps\"" OR summary ~ "ACCEPTED" OR summary ~ "\"queued applications\"") AND (summary ~ "memory" OR summary ~ "OOM" OR summary ~ "heap" OR summary ~ "leak")
+q17|project = YARN AND text ~ "\"max-completed-applications\"" AND (text ~ "memory" OR text ~ "OOM" OR text ~ "heap")
+q18|(text ~ "viaProto" OR text ~ "mergeLocalToProto" OR text ~ "maybeInitBuilder") AND (text ~ "memory" OR text ~ "heap" OR text ~ "leak" OR text ~ "OOM" OR text ~ "retain" OR text ~ "stale")
+q19|text ~ "\"asc-interceptor-max-size\"" OR text ~ "ApplicationSubmissionContextInterceptor" OR text ~ "checkAppSubmissionContext"
+q20|text ~ "\"ipc.maximum.data.length\"" AND (text ~ "ResourceManager" OR text ~ "submitApplication" OR project = YARN)
+q21|text ~ "RMAppImpl" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"memory leak\"" OR text ~ "heap")
+q22|text ~ "\"heap dump\"" AND text ~ "ResourceManager" AND (text ~ "ApplicationSubmissionContext" OR text ~ "ContainerLaunchContext" OR text ~ "RMAppImpl" OR text ~ "LocalResource" OR text ~ "submissionContext")
+q23|(text ~ "ApplicationSubmissionContext" OR text ~ "ContainerLaunchContext" OR text ~ "RMAppImpl" OR text ~ "submitApplication") AND created >= "2026-11-01"
+q24|(text ~ "LocalResourceProto" OR text ~ "ContainerLaunchContextProto" OR text ~ "ApplicationSubmissionContextProto") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "size" OR text ~ "large")
+q25|text ~ "\"yarn.scheduler.capacity.maximum-applications\"" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM")
+q26|project = YARN AND (summary ~ "limit" OR summary ~ "bound" OR summary ~ "cap" OR summary ~ "validate" OR summary ~ "check" OR summary ~ "restrict") AND (summary ~ "\"launch context\"" OR summary ~ "ContainerLaunchContext" OR summary ~ "\"local resources\"" OR summary ~ "localResources" OR summary ~ "environment" OR summary ~ "\"submission context\"" OR summary ~ "ApplicationSubmissionContext")
+q27|(text ~ "\"max-conf-size-bytes\"" OR text ~ "tokensConf" OR text ~ "tokenConf") AND (text ~ "size" OR text ~ "limit")
+q28|text ~ "\"yarn.resourcemanager.delegation-token.max-conf-size-bytes\"" OR text ~ "RM_DELEGATION_TOKEN_MAX_CONF_SIZE"
+q29|project = YARN AND (summary ~ "ResourceManager" OR summary ~ "RM") AND (summary ~ "GC" OR summary ~ "\"full GC\"" OR summary ~ "unresponsive" OR summary ~ "hang" OR summary ~ "hangs" OR summary ~ "\"Java heap space\"")
+q30|(text ~ "\"distributed cache\"" OR text ~ "\"cache files\"") AND text ~ "ResourceManager" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError") AND (text ~ "large" OR text ~ "many" OR text ~ "number")
+q31|project = MAPREDUCE AND (summary ~ "\"distributed cache\"" OR summary ~ "\"cache files\"" OR summary ~ "libjars" OR summary ~ "localization" OR summary ~ "resources") AND (summary ~ "limit" OR summary ~ "number" OR summary ~ "many" OR summary ~ "maximum")

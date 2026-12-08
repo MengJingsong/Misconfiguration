@@ -1,0 +1,33 @@
+q1|text ~ "killApplication" AND text ~ "diagnostics"
+q2|text ~ "forceKillApplication"
+q3|text ~ "KillApplicationRequest" OR text ~ "RMAppKillByClientEvent"
+q4|text ~ "eventCausingFinalSaving" OR text ~ "AppKilledTransition" OR text ~ "rememberTargetTransitions"
+q5|text ~ "BoundedAppender"
+q6|text ~ "\"yarn.app.attempt.diagnostics.limit.kc\""
+q7|project = YARN AND summary ~ "diagnostics" AND (summary ~ "large" OR summary ~ "huge" OR summary ~ "\"long\"" OR summary ~ "\"size\"" OR summary ~ "\"limit\"" OR summary ~ "truncate" OR summary ~ "unbounded" OR summary ~ "memory" OR summary ~ "OOM" OR summary ~ "bound")
+q8|project = YARN AND (summary ~ "diagnostic" OR summary ~ "diagnostics") AND (summary ~ "message" OR summary ~ "messages") AND (summary ~ "large" OR summary ~ "huge" OR summary ~ "\"size\"" OR summary ~ "\"limit\"" OR summary ~ "length" OR summary ~ "memory" OR summary ~ "truncate" OR summary ~ "maximum")
+q9|project = YARN AND summary ~ "kill" AND (summary ~ "message" OR summary ~ "reason" OR summary ~ "diagnostic" OR summary ~ "diagnostics")
+q10|text ~ "\"max-completed-applications\"" AND (text ~ "memory" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap")
+q11|project = YARN AND (summary ~ "ResourceManager" OR summary ~ "RM") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "OutOfMemoryError" OR summary ~ "\"out of memory\"" OR summary ~ "heap" OR summary ~ "\"memory leak\"")
+q12|project = YARN AND text ~ "diagnostics" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"Java heap space\"") AND (text ~ "ResourceManager" OR text ~ "RMAppImpl" OR text ~ "RMAppAttemptImpl")
+q13|project = YARN AND (summary ~ "\"denial of service\"" OR summary ~ "DoS" OR text ~ "\"denial of service\"")
+q14|project = YARN AND text ~ "getApplications" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "\"large response\"" OR text ~ "\"Large response size\"")
+q15|project = YARN AND text ~ "finishApplicationMaster" AND text ~ "diagnostics" AND (text ~ "large" OR text ~ "\"size\"" OR text ~ "\"limit\"" OR text ~ "OOM" OR text ~ "memory" OR text ~ "huge")
+q16|project = YARN AND (summary ~ "\"completed applications\"" OR summary ~ "\"completed apps\"" OR summary ~ "\"finished applications\"") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "footprint")
+q17|project = YARN AND text ~ "diagnostics" AND (text ~ "unbounded" OR text ~ "\"hard limit\"" OR text ~ "\"hard-limit\"" OR text ~ "\"no limit\"") AND (text ~ "kill" OR text ~ "killed" OR text ~ "reason")
+q18|project = YARN AND text ~ "ApplicationSummary" AND text ~ "diagnostics"
+q19|text ~ "\"with diagnostic message\"" OR text ~ "\"was killed by user\""
+q20|project = YARN AND (text ~ "updateAppState" OR text ~ "\"apps/{appid}/state\"" OR text ~ "AppState") AND text ~ "diagnostics"
+q21|project = YARN AND text ~ "\"dr.who\"" AND (text ~ "kill" OR text ~ "killed")
+q22|project = YARN AND text ~ "diagnostics" AND text ~ "StringBuilder"
+q23|project = YARN AND (text ~ "\"heap dump\"" OR text ~ "jmap" OR text ~ "histo") AND (text ~ "ResourceManager" OR text ~ "RMAppImpl") AND (text ~ "diagnostics" OR text ~ "char" OR text ~ "String")
+q24|project = YARN AND (text ~ "diagnostics" OR text ~ "diagnostic") AND (text ~ "kill" OR text ~ "unregister" OR text ~ "finishApplicationMaster") AND created >= "2026-11-01"
+q25|project = YARN AND text ~ "AsyncDispatcher" AND (text ~ "OutOfMemoryError" OR text ~ "\"Java heap space\"" OR text ~ "\"GC overhead limit exceeded\"") AND text ~ "ResourceManager"
+q26|project = YARN AND (text ~ "diagnostics" OR text ~ "diagnostic") AND (text ~ "znode" OR text ~ "ApplicationStateData" OR text ~ "jute.maxbuffer")
+q27|project = YARN AND (text ~ "\"diagnostic message\"" OR text ~ "\"diagnostics message\"") AND (text ~ "\"200MB\"" OR text ~ "\"100MB\"" OR text ~ "\"1MB\"" OR text ~ "huge" OR text ~ "\"very large\"" OR text ~ "\"too large\"" OR text ~ "\"too long\"")
+q28|project = YARN AND (summary ~ "ResourceManager" OR summary ~ "RM") AND (summary ~ "memory" OR summary ~ "footprint" OR summary ~ "leak") AND (text ~ "application" OR text ~ "app")
+q29|(text ~ "malicious" OR text ~ "attacker" OR text ~ "\"untrusted\"") AND project = YARN AND (text ~ "diagnostics" OR text ~ "killApplication" OR text ~ "ResourceManager heap")
+q30|project = YARN AND text ~ "\"max-completed-applications\"" AND (text ~ "\"size\"" OR text ~ "bytes" OR text ~ "large" OR text ~ "diagnostics")
+q31|project = YARN AND (text ~ "\"ws/v1/cluster/apps\"" OR summary ~ "getApps" OR summary ~ "getApplications") AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "memory" OR text ~ "slow" OR text ~ "\"limit\"")
+q32|project = YARN AND (text ~ "unmanaged" OR text ~ "unmanagedAM") AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "DoS" OR text ~ "flood")
+q33|project = YARN AND (summary ~ "limit" OR summary ~ "cap" OR summary ~ "bound" OR summary ~ "truncate" OR summary ~ "trim") AND (summary ~ "diagnostics" OR summary ~ "diagnostic")

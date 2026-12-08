@@ -1,0 +1,30 @@
+q1	text ~ "container-diagnostics-maximum-size"
+q2	text ~ "diagnosticsMaxSize" OR text ~ "NM_CONTAINER_DIAGNOSTICS_MAXIMUM_SIZE"
+q3	project = YARN AND text ~ "addDiagnostics"
+q4	project = YARN AND text ~ "diagnostics" AND (text ~ "OutOfMemoryError" OR text ~ "OOM") AND text ~ "NodeManager"
+q5	project = YARN AND summary ~ "diagnostics" AND (summary ~ "memory" OR summary ~ "OOM" OR summary ~ "heap" OR summary ~ "large" OR summary ~ "huge" OR summary ~ "size" OR summary ~ "limit" OR summary ~ "long")
+q6	text ~ "StringBuilder" AND (text ~ "capacity" OR text ~ "trimToSize" OR text ~ "shrink") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM")
+q7	project = YARN AND text ~ "StringBuilder" AND text ~ "diagnostics"
+q8	text ~ "trimToSize"
+q9	text ~ "handleContainerExitWithFailure"
+q10	text ~ "\"container.stderr.pattern\"" OR text ~ "NM_CONTAINER_STDERR_PATTERN" OR text ~ "\"stderr.pattern\""
+q11	project = YARN AND text ~ "\"Error files\""
+q12	project = YARN AND text ~ "globStatus" AND (text ~ "NodeManager" OR text ~ "ContainerLaunch")
+q13	project = YARN AND text ~ "stderr" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap") AND text ~ "NodeManager"
+q14	text ~ "globStatus" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"Java heap space\"")
+q15	project = YARN AND (text ~ "\"container log dir\"" OR text ~ "\"container log directory\"" OR text ~ "\"log dir\"" OR text ~ "\"log directory\"") AND (text ~ "\"many files\"" OR text ~ "\"number of files\"" OR text ~ "\"too many files\"" OR text ~ "inodes")
+q16	project = YARN AND text ~ "ContainerLaunch" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "\"Java heap space\"")
+q17	project = YARN AND text ~ "stderr" AND text ~ "diagnostics" AND (text ~ "large" OR text ~ "huge" OR text ~ "truncate" OR text ~ "unbounded" OR text ~ "limit")
+q18	text ~ "ContainersLauncher" AND (text ~ "OutOfMemoryError" OR text ~ "\"Caught exception in thread\"")
+q19	project = YARN AND (summary ~ "NodeManager" OR summary ~ "NM") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"" OR summary ~ "heap")
+q20	project = YARN AND text ~ "ContainerRetryContext" AND (text ~ "memory" OR text ~ "OOM" OR text ~ "leak" OR text ~ "diagnostics")
+q21	project = YARN AND (text ~ "relaunch" OR text ~ "\"retry policy\"" OR text ~ "RETRY_FOREVER") AND text ~ "diagnostics" AND (text ~ "grow" OR text ~ "accumulate" OR text ~ "unbounded" OR text ~ "memory")
+q22	project = YARN AND (text ~ "malicious" OR text ~ "\"denial of service\"" OR text ~ "attacker") AND text ~ "NodeManager" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap")
+q23	project = YARN AND (text ~ "diagnostics" OR text ~ "stderr" OR text ~ "globStatus") AND created >= "2026-11-01"
+q24	text ~ "storeContainerDiagnostics" OR (project = YARN AND text ~ "\"container diagnostics\"" AND (text ~ "memory" OR text ~ "OOM" OR text ~ "heap" OR text ~ "large"))
+q25	(text ~ "Globber" OR text ~ "globStatus") AND (text ~ "memory" OR text ~ "\"large directory\"" OR text ~ "\"many files\"" OR text ~ "\"millions of files\"")
+q26	text ~ "RawLocalFileSystem" AND text ~ "listStatus" AND (text ~ "memory" OR text ~ "OOM" OR text ~ "\"large directory\"" OR text ~ "\"many files\"")
+q27	project = YARN AND text ~ "diagnostics" AND (text ~ "capacity" OR text ~ "\"backing array\"" OR text ~ "\"char array\"") AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM")
+q28	text ~ "\"Error file(s)\"" OR text ~ "\"error file name pattern\"" OR text ~ "\"stderr pattern\""
+q29	project = YARN AND text ~ "ExecutorHelper" AND (text ~ "ContainersLauncher" OR text ~ "OutOfMemoryError")
+q30	text ~ "\"container-log-monitor\"" OR text ~ "ContainerLogMonitor" OR text ~ "\"log-monitor\""

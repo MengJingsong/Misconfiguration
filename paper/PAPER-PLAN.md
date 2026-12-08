@@ -77,7 +77,7 @@ solidly beats three done thinly.
 ## 4. What's still missing before the paper is complete
 
 - [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 15 true positives (as of 2026-12-08),
-      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for 11 of 15 (U11, U12, B30, B13 not yet; as of 2026-12-08): 3-a new 4, known-open 3, known-fixed (incomplete) 4; 3-b alone 9, given a condition 2.
+      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 15 (as of 2026-12-08): 3-a new 4, known-open 4, known-fixed (incomplete) 7; 3-b alone 11, given a condition 4.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
       (112 case files, 103 positive / 9 negative); stage 4 running on `pc75`, `pc99`
       and stage 5 running (both since 2026-12-07 night); then Phase 2. Still the biggest risk.
@@ -208,7 +208,7 @@ result refreshes these sections from its output (rule in `experiments/CLAUDE.md`
 | System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
 |---|---|---|---|---|---|---|---|---|---|
 | Cassandra | 52 | 10 | 22 | 13 | 2 | 5 | 53 | 24 | 36 |
-| Hadoop | 15 | 3 | 4 | 7 | 1 | 0 | 11 | 4 | 9 |
+| Hadoop | 15 | 3 | 4 | 7 | 1 | 0 | 15 | 4 | 11 |
 | HBase | – | – | – | – | – | – | – | – | – |
 
 Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
@@ -245,4 +245,4 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **B30** (bypass) — S1's batched-listing layer alone, no concat: 10 `getBatchedListing` calls × 100 legal 10,000-block files, each path with its own `dfs.ls.limit` location budget (1,000,000 `LocatedBlock`s ≈ 1.37 GB per call): NameNode caught handler OOM at 8 GiB 3/3 (130–160 s, no call answered), also at 2/4/12/16 GiB (one exit at 16 GiB); no OOM at the default 30 GiB heap — boundary (12, 16] GiB for its own holder; one location budget per call fixes it; any user name.
   - **B13** (unprotected accumulation; its bypass part stays candidate) — one container of an ordinary job submitter fills its own log dir with empty `*stderr*`-named files and exits 1; the NodeManager lists them all and joins every name into the exit message before the 10,000-character diagnostics cap: NodeManager OOM at 800k files (2 GiB, 3/3; exit 255 in 2, caught with the container stuck in 1), 400k caught and 600k exit; pattern `stderr` (I3) fixes it; the kept-array bypass (cap counts 10,000, builder keeps 2D + 174 characters) is measured but its trim fix held in 2 of 3 runs.
 - **Mechanism coverage so far:** convergence 3, unprotected accumulation 7, bypass 4, combo 1.
-- **Stage 3-a / 3-b** (11 of 15, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 3 (U6, B8, B10), known-fixed (incomplete) 4 (C1, C7, B9, S1); 3-b alone 9 (unauthenticated client 2: C1, C5; any user name 5: U2, U4, U6, C7, S1; job submitter 2: U3, B10), given a condition 2 (B8, B9: heap boundary); U11, U12, B30 not yet. Owner flags on 7 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.
+- **Stage 3-a / 3-b** (all 15, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 4 (U6, B8, B10, U11), known-fixed (incomplete) 7 (C1, C7, B9, S1, B30, U12, B13); 3-b alone 11 (unauthenticated client 3: C1, C5, U11; any user name 5: U2, U4, U6, C7, S1; job submitter 3: U3, B10, U12), given a condition 4 (B8, B9, B30, B13: heap boundary). Owner flags on 11 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.

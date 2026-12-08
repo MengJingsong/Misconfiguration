@@ -10,13 +10,13 @@ hit count in the case's file, raw JSON in `<case>/`; nothing posted to JIRA. Lab
 
 | | Cases |
 |---|---|
-| True positives | 14 (C1, U2, U3, U4, C5, U6, C7, B8, B9, B10, S1, U11, U12, B30) |
-| Checked | 11 (C1, U2 on 2026-12-06; U3, U4, C5, U6, C7, B8, B9, B10, S1 on 2026-12-07); pending 3 (U11, U12, B30) |
-| Mentioned in JIRA (exact or partial) | 7 — exact 1 (U6), partial 6 (C1, C7, B8, B9, B10, S1) |
-| — by state of the matching issue | open 3 (U6: HADOOP-18389; B8, B10: MAPREDUCE-7277 reopened, fix reverted); fixed in 3.4.2 without covering the mechanism 4 (C1: HADOOP-9676; C7: HDFS-2006/8900; B9, S1: HDFS-5788) |
+| True positives | 15 (C1, U2, U3, U4, C5, U6, C7, B8, B9, B10, S1, U11, U12, B13, B30) |
+| Checked | 15 (C1, U2 on 2026-12-06; U3, U4, C5, U6, C7, B8, B9, B10, S1 on 2026-12-07; U11, U12, B13, B30 on 2026-12-07, second batch); pending 0 |
+| Mentioned in JIRA (exact or partial) | 11 — exact 1 (U6), partial 10 (C1, C7, B8, B9, B10, S1, U11, U12, B13, B30) |
+| — by state of the matching issue | open 4 (U6: HADOOP-18389; B8, B10: MAPREDUCE-7277 reopened, fix reverted; U11: YARN-1551); fixed in 3.4.2 without covering the mechanism 7 (C1: HADOOP-9676; C7: HDFS-2006/8900; B9, S1, B30: HDFS-5788; U12: YARN-65; B13: YARN-8609 → YARN-3998/YARN-5576) |
 | Not mentioned | 4 — U2, U3, U4, C5 (`new`; related issues only) |
 | Documented | 0 (C7 partly: `ExtendedAttributes.md:78` names the per-inode cost, not the total) |
-| Labels | new 4 (U2, U3, U4, C5), known-open 3 (U6, B8, B10), known-fixed (incomplete) 4 (C1, C7, B9, S1) |
+| Labels | new 4 (U2, U3, U4, C5), known-open 4 (U6, B8, B10, U11), known-fixed (incomplete) 7 (C1, C7, B9, S1, U12, B13, B30) |
 
 ## Per case
 
@@ -33,6 +33,10 @@ hit count in the case's file, raw JSON in `<case>/`; nothing posted to JIRA. Lab
 | [B9](B9.md) | known-fixed (incomplete) | HDFS-5788 (location budget, in 3.4.2; partial), HDFS-15392 (open; partial); related: HDFS-4305/5517 (limit enforced on addBlock only), HDFS-15400/15401 (open, warnings only); trunk unchanged; not documented |
 | [B10](B10.md) | known-open | MAPREDUCE-7277 (reopened; fix e2322e1117a reverted by fbb87754306, net not in 3.4.2; partial); related only: MAPREDUCE-7455, MAPREDUCE-2541, MAPREDUCE-4384, HADOOP-3638, YARN-867; trunk 2026-12-08 unchanged; not documented |
 | [S1](S1.md) | known-fixed (incomplete) | HDFS-5788 (location budget, fixed 2.3.0, in 3.4.2; partial); related HADOOP-8942 (open), HDFS-13616, HDFS-16986; not documented |
+| [U11](U11.md) | known-open | YARN-1551 (open; partial, review asked for a kill-reason hard limit, never committed), YARN-1547 / YARN-6125/6967 (A-UNREG; open / in 3.4.2, length only), YARN-6285 (A-LIST; open); related YARN-3692, YARN-1545/1546, YARN-65, YARN-4464, YARN-7150; trunk unchanged; not documented |
+| [U12](U12.md) | known-fixed (incomplete) | YARN-65 (fixed 2.9.0, in 3.4.2, stale proto keeps AM spec; partial, exact for T-done; dup YARN-6524), YARN-1546 (open; partial); related: YARN-8972 (Router only), YARN-3934, YARN-5006, YARN-7386, YARN-5028; trunk unchanged; not documented |
+| [B13](B13.md) | known-fixed (incomplete) | YARN-8609 (Duplicate → YARN-3998 cap, in 3.4.2; partial, T7S holder); related YARN-11457 (open), YARN-2934, YARN-499, YARN-11703/12009, HADOOP-12502; trunk unchanged; not documented |
+| [B30](B30.md) | known-fixed (incomplete) | HDFS-5788 (location budget, fixed 2.3.0, in 3.4.2, per listing not per batched call; partial); related HDFS-13616, HDFS-985, HDFS-202, HDFS-5517, HDFS-16986, HDFS-16044, HADOOP-8942 (open); trunk unchanged; not documented |
 
 **Owner flags (C1):** `known-fixed (incomplete)` (Cassandra R14/B15 precedent) vs `known-open (partial: HADOOP-9441)`;
 HADOOP-9441 arguably exact (C1's I2 arm removes the OOM by allocating as bytes arrive, HADOOP-9441's root cause), kept
@@ -46,3 +50,9 @@ partial because its trigger is one oversized frame.
 - **B8, B10:** MAPREDUCE-7277's stated root cause over-counts (opposite to B8's uncounted keys and B10's counter wrap); rated partial as an OOM reported on the holder with no root cause (as HDFS-4940 for C1); related would make each `new`.
 - **B9:** stage 1 said `known-open (partial: HDFS-15392)`; HDFS-5788 re-rated partial → `known-fixed (incomplete)`; if related, `known-open`.
 - **S1:** stage 1 said `new`; HDFS-5788 rated partial (its measured holder was the responder queue, not S1's in-handler build); if related, `new`.
+
+**Owner flags (2026-12-07 second batch: U11, U12, B13, B30; from each case file):**
+- **U11:** YARN-1551 (open; the review asked for a hard limit on the kill reason, never committed) rated partial (C7 precedent); stage 1 said related → `new` if related, unless the arms count (A-UNREG: YARN-1547 open, or `known-fixed (incomplete)` through YARN-6125/6967 alone; A-LIST: YARN-6285 open, could be related: ResourceRequests and long GC, no OOM).
+- **U12:** stage 1 said `new`; YARN-65 (fixed 2.9.0, in 3.4.2) rated partial and exact for the T-done arm because stage 2 showed the stale PB `proto` keeps the AM spec. If U12 is judged on the pending arm only (the completed-app residue split off as OC-270) and YARN-65 is related → `known-open (partial: YARN-1546)`; `new` if YARN-1546 is related too (U3 rated it related; U12's trigger is the payload it names).
+- **B13:** YARN-8609 (Duplicate of YARN-3998; cap in 3.4.2, made general by YARN-5576) is partial for the T7S holder; for the verified T1 it shares only the joined message. If related for T1 → `new (related only: YARN-8609, YARN-11457, YARN-2934, YARN-499)`. Stage 1's `jira/q13.json`–`q17.json` in the case folder do not match its query table (look overwritten by a sibling agent in stage 1); left alone, every query re-run.
+- **B30:** stage 1 said `new` (HDFS-5788 related); kept partial to match S1 and B9 (if the owner re-rates HDFS-5788 for one of the three, all three move together); HDFS-13616 (the batched API) could be partial, label unchanged.

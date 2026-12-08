@@ -1,0 +1,30 @@
+q1|text ~ "getBatchedListing"
+q2|text ~ "\"dfs.batched.ls.limit\""
+q3|text ~ "batchedListingLimit" OR text ~ "BatchedDirectoryListing" OR text ~ "HdfsPartialListing"
+q4|text ~ "locationBudget" OR text ~ "\"location budget\""
+q5|text ~ "\"dfs.ls.limit\"" AND (text ~ "OutOfMemoryError" OR text ~ "OOM" OR text ~ "heap" OR text ~ "memory" OR text ~ "locations" OR text ~ "blocks")
+q6|text ~ "getListingInt"
+q7|text ~ "batchedListLocatedStatusIterator" OR text ~ "batchedListStatusIterator" OR text ~ "BatchListingOperations" OR text ~ "batchedListPaths"
+q8|(text ~ "\"batch listing\"" OR text ~ "\"batched listing\"" OR text ~ "getBatchedListing") AND (text ~ "duplicate" OR text ~ "repeated" OR text ~ "\"same path\"")
+q9|(summary ~ "listing" OR summary ~ "listStatus" OR summary ~ "listLocatedStatus" OR summary ~ "getListing") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "memory" OR summary ~ "heap" OR summary ~ "large" OR summary ~ "response")
+q10|text ~ "listLocatedStatus" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "GC") AND project = HDFS
+q11|text ~ "createLocatedBlocks" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "memory" OR text ~ "large")
+q12|text ~ "\"max-blocks-per-file\"" AND (text ~ "listing" OR text ~ "listLocatedStatus" OR text ~ "getBlockLocations" OR text ~ "locations" OR text ~ "memory" OR text ~ "heap")
+q13|(text ~ "\"10000 blocks\"" OR text ~ "\"10,000 blocks\"" OR text ~ "\"many blocks\"" OR text ~ "\"large number of blocks\"") AND (text ~ "listing" OR text ~ "listLocatedStatus" OR text ~ "located" OR text ~ "getBlockLocations") AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "GC")
+q14|text ~ "LocatedBlock" AND text ~ "NameNode" AND (text ~ "OutOfMemoryError" OR text ~ "\"GC overhead\"") AND project = HDFS
+q15|(summary ~ "NameNode" OR summary ~ "namenode" OR summary ~ "NN") AND (summary ~ "OOM" OR summary ~ "OutOfMemory" OR summary ~ "\"out of memory\"") AND (text ~ "listing" OR text ~ "listStatus" OR text ~ "listLocatedStatus" OR text ~ "getListing")
+q16|text ~ "\"IPC Server handler\"" AND (text ~ "\"GC overhead limit exceeded\"" OR text ~ "\"Java heap space\"") AND project = HDFS
+q17|(text ~ "\"response size\"" OR text ~ "\"large response\"" OR text ~ "\"large responses\"") AND (text ~ "NameNode" OR text ~ "namenode") AND (text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "GC")
+q18|(text ~ "batched" OR text ~ "batch") AND (text ~ "listing" OR text ~ "listStatus") AND (text ~ "DoS" OR text ~ "\"denial of service\"" OR text ~ "DDoS" OR text ~ "malicious" OR text ~ "abuse")
+q19|text ~ "needLocation" AND (text ~ "memory" OR text ~ "heap" OR text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "budget" OR text ~ "\"large response\"")
+q20|(text ~ "listing" OR text ~ "getListing" OR text ~ "listLocatedStatus" OR text ~ "batched" OR text ~ "LocatedBlocks") AND project = HDFS AND created >= "2026-11-01"
+q21|text ~ "lsLimit" AND (text ~ "response" OR text ~ "locations" OR text ~ "memory" OR text ~ "heap")
+q22|text ~ "getBatchedListing" AND (text ~ "limit" OR text ~ "budget" OR text ~ "bound" OR text ~ "size")
+q23|text ~ "\"Large response size\""
+q24|text ~ "\"ipc.server.max.response.size\""
+q25|text ~ "HdfsLocatedFileStatus" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "memory" OR text ~ "large")
+q26|text ~ "DirectoryListing" AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "memory" OR text ~ "\"too large\"")
+q27|text ~ "getListing" AND text ~ "locations" AND (text ~ "limit" OR text ~ "bound" OR text ~ "cap") AND project = HDFS
+q28|text ~ "\"partial listing\"" AND (text ~ "locations" OR text ~ "blocks" OR text ~ "memory" OR text ~ "heap")
+q29|(text ~ "\"list located status\"" OR text ~ "\"located listing\"" OR text ~ "\"located status\"") AND (text ~ "OOM" OR text ~ "OutOfMemoryError" OR text ~ "heap" OR text ~ "memory" OR text ~ "large")
+q30|text ~ "getBlockLocations" AND (text ~ "OOM" OR text ~ "OutOfMemoryError") AND project = HDFS
