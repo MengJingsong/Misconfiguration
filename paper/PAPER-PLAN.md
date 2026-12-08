@@ -120,6 +120,9 @@ solidly beats three done thinly.
 - [ ] **Paper draft** — the Cassandra half can be drafted now; it need not wait
       for Hadoop/HBase.
 
+Pipeline review, simulated ATC review and merged remediation list (2026-12-08, English and Chinese):
+[`pipeline-review-2026-12-08/`](pipeline-review-2026-12-08/README.en.md).
+
 ---
 
 ## 5. Open decisions
