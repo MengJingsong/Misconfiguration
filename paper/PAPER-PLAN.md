@@ -54,7 +54,7 @@ solidly beats three done thinly.
 | System | Status | Target for submission |
 |---|---|---|
 | **Cassandra** | **52 true positives** (Phase 2 stage 2, V1–V7), broad subsystem coverage | Done; this is the anchor. |
-| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 11 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo), 1 design frozen (B30) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 11 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo), 2 designs frozen (B30, U31) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 | **HBase** | **Not started** (no repo presence yet) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
