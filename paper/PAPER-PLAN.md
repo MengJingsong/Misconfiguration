@@ -6,7 +6,7 @@ complete, and the framing decisions reached so far, so that experiments can be
 designed against a clear target. Dates and counts here are a snapshot — update
 them as the work moves.
 
-**Last updated:** 2026-12-09 (§3–§4: hand-copied numbers and progress replaced by links to `paper/results.py`, FLOWCHART §5 and `TODO-ATC27.md`; old text in Appendix A); 2026-12-08 (venue section collapsed to the ATC decision; tasks moved to `TODO-ATC27.md`; CodeQL reframed; HBase phase-1 status, portability logs, stage-4 coverage from `paper/stage4-coverage.py`; result numbers from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
+**Last updated:** 2026-12-09 (§3, §4, §7, §7b: hand-copied numbers and progress replaced by links to `paper/results.py`, FLOWCHART §5 and `TODO-ATC27.md`; old text in Appendix A); 2026-12-08 (venue section collapsed to the ATC decision; tasks moved to `TODO-ATC27.md`; CodeQL reframed; HBase phase-1 status, portability logs, stage-4 coverage from `paper/stage4-coverage.py`; result numbers from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
 
 ---
 
@@ -42,7 +42,7 @@ needs the disclosure decision first), CCS 2027 cycle 2 (CFP not posted).
 Counts are **not copied here** (2026-12-09): result numbers come from [`paper/results.py`](results.py), generated from
 the `_INDEX.md` files; per-step results are in [`experiments/FLOWCHART.md`](../experiments/FLOWCHART.md) §5.1; task
 progress is in [`TODO-ATC27.md`](TODO-ATC27.md). This section's text as of 2026-12-09, with its hand-copied numbers, is
-kept in [Appendix A](#appendix-a-3-and-4-as-of-2026-12-09-archived).
+kept in [Appendix A](#appendix-a-archived-snapshots-3-4-7-7b-2026-12-09).
 
 | System | Where it stands (counts in `paper/results.py`) | Target for submission |
 |---|---|---|
@@ -68,7 +68,7 @@ kept in [Appendix A](#appendix-a-3-and-4-as-of-2026-12-09-archived).
 
 State of each piece of evidence, one line each. Figures live in the linked files; who does what and the progress of
 each task is in [`TODO-ATC27.md`](TODO-ATC27.md) (item numbers O… / A…). Text as of 2026-12-09 in
-[Appendix A](#appendix-a-3-and-4-as-of-2026-12-09-archived).
+[Appendix A](#appendix-a-archived-snapshots-3-4-7-7b-2026-12-09).
 
 - [ ] **Hadoop OOM experiments** (Phase 2) — true positives filed with stage 3-a/3-b; Kerberos arm and corroboration
       done (TODO A7); default-heap column, dedup and severity columns open (TODO A11).
@@ -191,63 +191,22 @@ accordingly, and write the intro in this order:
 
 ---
 
-## 7. Snapshot of current results (Cassandra, as of 2026-12-08)
+## 7. Current results
 
-**Source of the numbers in §3, §4, §7 and §7b:** run `paper/results.py` (add `--check` to list rows it cannot
-classify). It computes them from `experiments/OOM-exp/<system>/cases/_INDEX.md`; any commit that changes a phase-2
-result refreshes these sections from its output (rule in `experiments/CLAUDE.md`). Across systems, as of 2026-12-09:
+Result numbers are **not copied here** (2026-12-09). Run [`paper/results.py`](results.py) (add `--check` to list rows
+it cannot classify): it computes every count, strict and lenient, from `experiments/OOM-exp/<system>/cases/_INDEX.md`.
+Per-case detail: those `_INDEX.md` files and the case folders; per-step results: [`experiments/FLOWCHART.md`](../experiments/FLOWCHART.md) §5.1.
+The Cassandra and Hadoop snapshots that stood here (as of 2026-12-08/09) are kept in
+[Appendix A](#appendix-a-archived-snapshots-3-4-7-7b-2026-12-09).
 
-| System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
-|---|---|---|---|---|---|---|---|---|---|
-| Cassandra | 55 | 10 | 24 | 14 | 2 | 5 | 56 | 25 | 39 |
-| Hadoop | 19 | 3 | 6 | 9 | 1 | 0 | 19 | 4 | 14 |
-| HBase | 10 | 1 | 7 | 0 | 1 | 1 | 10 | 3 | 7 |
-
-Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
-case counts once, under its leading class.
-
-From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
-
-- **55 true positives** (Phase 2 stage 2, V1–V7): 52 OOM · deployment (incl. U18, B30 and B31, 2026-12-08), 2 OOM · diagnostic (C1, B8), 1 service-loss gap · deployment; 4 false positives, 23 retries.
-- **JIRA check (stage 3-a):** 56 checked (55 + R15-B). 25 **new** (no issue, no
-  fix, no doc warning); 25 mentioned in JIRA (11 exact, 14 partial); 8
-  fixed-but-incomplete in 5.0.9; 5 fixed-upstream-not-in-5.0.9; 5 documented-only.
-- **Client-trigger check (stage 3-b):** 39/56 client-triggerable alone — 3 network peer (no credentials; U18, B30, B31), 4
-  pre-auth, 6 login-no-grants, 19 data-role, 7 DDL-role; 16 given an outside
-  condition; 1 not client-triggerable.
-
-## 7b. Snapshot of current results (Hadoop, as of 2026-12-08)
-
-From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
-
-- **19 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
-  - **C1** (convergence) — NameNode IPC reader buffers × stalled connections: NameNode exits (k = 15 at 2 GiB, ≈ 206–209 at the default 30 GiB heap); unauthenticated client.
-  - **U2** (unprotected accumulation) — per-handler audit `StringBuilder` after denied `concat`s: caught handler OOM, heap pinned for the NameNode's life; any user name.
-  - **U3** (unprotected accumulation) — crafted AM token blob claiming a 2³¹−1-byte identifier: ResourceManager halts on the first submission at every heap.
-  - **C5** (convergence) — DataNode `PacketReceiver` buffer per trickling write: caught xceiver OOM, DataNode up with buffers pinned.
-  - **U6** (unprotected accumulation) — NameNode `responseQueue` × a client that never reads: OOM at ≈ 2,068 queued calls (2 GiB) … ≈ 31,320 (default heap); RPC service dead afterwards, NameNode exit in 2 of 4 2-GiB runs.
-  - **U4** (unprotected accumulation) — `setAcl` entry names interned forever: caught handler OOM at 17 calls (2 GiB) … 278–307 (default heap); after a restart, edit replay restores the table and the next call kills the NameNode.
-  - **B8** (bypass) — NodeManager shuffle `IndexCache` variant map-ID keys charged 24 B, holding 8,289 B: NodeManager exits at 1–3 GiB; boundary (3, 3.5] GiB, ≈ 3.65 GB pinned at larger heaps.
-  - **C7** (convergence) — user xattrs outside every count and quota (≈ 527 KB per file): NameNode OOM at ≈ 3,420 files (2 GiB) … ≈ 46,514 (default heap); quotas and snapshots do not stop it.
-  - **B9** (bypass) — a concat-built file of 2^20 blocks bypasses `max-blocks-per-file`; 10 whole-file callers ≈ 1.40 GB each: caught handler OOM at 2–16 GiB (NameNode exit in 1 of 3 2-GiB runs); no OOM at the default heap, boundary (16, 30] GiB.
-  - **B10** (bypass) — shuffle index read into the heap before the cache-cap check, plus an `int` counter that wraps: caught OOM per fetch from 2 GiB to the default heap; one 2 GiB entry wraps the counter, eviction stops and the NodeManager exits at 4 GiB (3/3) and 8 GiB.
-  - **S1** (combo: convergence + stack + bypass) — 10 handlers × `getBatchedListing` of 100 paths, each with its own `dfs.ls.limit` location budget, × a concat-built 49,152-block file: NameNode OOM (`GC overhead limit exceeded`, caught in handlers) at 453–557 s at the default 30 GiB heap (3/3), no call answered, no recovery; each layer removed (legal file, 1 path per call, 2 calls) gives no OOM (0/9; 2 calls narrowly, old generation 95–97 % after full GC); one location budget per call (I1) fixes it; any user name.
-  - **U11** (unprotected accumulation) — a job submitter's kill messages of any length, kept twice per killed app (`RMAppImpl.diagnostics`, the final-saving event) until 1,000 newer apps complete: ResourceManager OOM on the dispatcher → exit 255 at k = 28 kills (2 GiB, 3/3) … 371–446 (default 30 GiB heap, 3/3); also via REST as the unauthenticated `dr.who` (22), the AM unregister path (OC-236) and 16 concurrent app-list calls over 1,000 kept apps (OC-237, halt 3/3); a 64 Ki-character cap (I1) fixes it.
-  - **U12** (unprotected accumulation) — each queued app's whole AM launch context kept in `RMAppImpl.submissionContext` (16 MiB of local-resource entries on the wire ≈ 181.5 MB of heap): ResourceManager OOM at k = 8 queued apps (2 GiB, 3/3, caught) … 136–137 (default heap, 3/3; exit or wedged shutdown in 2 of 3); killed apps keep the payload too (YARN-65 incomplete, 3/3 at 2 GiB); the Router's 1 MB context check run in the RM (I1) fixes it.
-  - **B30** (bypass) — S1's batched-listing layer alone, no concat: 10 `getBatchedListing` calls × 100 legal 10,000-block files, each path with its own `dfs.ls.limit` location budget (1,000,000 `LocatedBlock`s ≈ 1.37 GB per call): NameNode caught handler OOM at 8 GiB 3/3 (130–160 s, no call answered), also at 2/4/12/16 GiB (one exit at 16 GiB); no OOM at the default 30 GiB heap — boundary (12, 16] GiB for its own holder; one location budget per call fixes it; any user name.
-  - **B13** (unprotected accumulation; its bypass part stays candidate) — one container of an ordinary job submitter fills its own log dir with empty `*stderr*`-named files and exits 1; the NodeManager lists them all and joins every name into the exit message before the 10,000-character diagnostics cap: NodeManager OOM at 800k files (2 GiB, 3/3; exit 255 in 2, caught with the container stuck in 1), 400k caught and 600k exit; pattern `stderr` (I3) fixes it; the kept-array bypass (cap counts 10,000, builder keeps 2D + 174 characters) is measured but its trim fix held in 2 of 3 runs.
-  - **U31** (unprotected accumulation) — the IPC Responder keeps the whole response of each kept-open connection's last Responder-written call (`RpcCall.rv` on the write-selector key; a regression of HADOOP-8986 through HDFS-13665): `getBlockLocations` on a legal 10,000-block file from a slow-reading client, 7.28 MiB per connection: NameNode caught handler OOM at the default 30 GiB heap 3/3 at ≈ 3,210 connections, other users lose service; `rv = null` after the write fixes it; any user name. Found by S1's post-verdict diagnostic.
-  - **U34** (unprotected accumulation) — an fsimage uploaded without credentials to the NameNode's `/imagetransfer` (storage info and txid leaked by a 403 and a 409) whose `SECRET_MANAGER` section declares 2³¹ − 1 keys: every later NameNode start fails with `Requested array size exceeds VM limit` and exit 1, 9/9 starts at 2 GiB and 9/9 at the default 30 GiB heap; validating counts on upload fixes it; 3-a known-open (partial HDFS-3346, owner 2026-12-08), 3-b given NameNode restart · unauthenticated client.
-  - **B32** (bypass; was U32, renamed 2026-12-08) — raw TCP connections to the DataNode's port 9866 (no NameNode, no user, no SASL or block token before the parse) trickle never-finished op headers that the DataNode keeps whole: DataNode OOM at k = 15 connections (2 GiB, 3/3; block pool lost, other users' writes fail) … 183–185 (default 30 GiB heap, 3/3), no boundary below the default; a 64 KiB header-length cap fixes it; 3-a known-fixed (incomplete) (partial HDFS-10312, owner 2026-12-08), 3-b alone · unauthenticated client.
-  - **B33** (bypass; was U33, renamed 2026-12-08) — U12's holder after completion: each killed or finished app keeps its whole AM launch context in the stale PB `proto` YARN-65's fix does not clear (≈ 181.6 MB per app; the 1,000-app cap counts apps, not bytes); one job submitter alone: ResourceManager OOM at k = 8 completed apps (2 GiB, 3/3, caught) … 137 (default 30 GiB heap, 3/3: two OOM exits, one ≈ 37-min full-GC service loss); rebuilding the proto at completion fixes it; 3-a known-fixed (incomplete) (exact YARN-65), 3-b alone · job submitter.
-- **Mechanism coverage so far:** convergence 3, unprotected accumulation 9, bypass 6, combo 1.
-- **Stage 3-a / 3-b** (all 19, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 5 (U6, B8, B10, U11, U34), known-fixed (incomplete) 10 (C1, C7, B9, S1, B30, U12, B13, U31 — a regression of HADOOP-8986, B32, B33); 3-b alone 14 (unauthenticated client 4: C1, C5, U11, B32; any user name 6: U2, U4, U6, C7, S1, U31; job submitter 4: U3, B10, U12, B33), given a condition 5 (B8, B9, B30, B13: heap boundary; U34: NameNode restart). Owner flags on 11 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.
+Counting rule: mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so
+a mixed case counts once, under its leading class.
 
 ---
 
-## Appendix A. §3 and §4 as of 2026-12-09 (archived)
+## Appendix A. Archived snapshots (§3, §4, §7, §7b; 2026-12-09)
 
-The text of §3 and §4 before they were reduced to links (2026-12-09), kept verbatim for the record. **Not maintained:**
+The text of §3, §4, §7 and §7b before they were reduced to links (2026-12-09), kept verbatim for the record. **Not maintained:**
 its numbers are hand-copied snapshots; current numbers are in [`paper/results.py`](results.py).
 
 ### A.3 Case-count goals (as of 2026-12-09)
@@ -362,3 +321,55 @@ State of each piece of evidence. **Who does what, in which order, and the progre
 
 Pipeline review, simulated ATC review and merged remediation list (2026-12-08, English and Chinese):
 [`pipeline-review-2026-12-08/`](pipeline-review-2026-12-08/README.en.md).
+
+### A.7 Snapshot of current results (Cassandra, as of 2026-12-08)
+
+**Source of the numbers in §3, §4, §7 and §7b:** run `paper/results.py` (add `--check` to list rows it cannot
+classify). It computes them from `experiments/OOM-exp/<system>/cases/_INDEX.md`; any commit that changes a phase-2
+result refreshes these sections from its output (rule in `experiments/CLAUDE.md`). Across systems, as of 2026-12-09:
+
+| System | True positives | Convergence | Bypass | Unprotected accumulation | Combo | Unprotected configuration | 3-a checked | 3-a new | 3-b alone |
+|---|---|---|---|---|---|---|---|---|---|
+| Cassandra | 55 | 10 | 24 | 14 | 2 | 5 | 56 | 25 | 39 |
+| Hadoop | 19 | 3 | 6 | 9 | 1 | 0 | 19 | 4 | 14 |
+| HBase | 10 | 1 | 7 | 0 | 1 | 1 | 10 | 3 | 7 |
+
+Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
+case counts once, under its leading class.
+
+From `experiments/OOM-exp/cassandra/cases/_INDEX.md` and the stage-3 READMEs:
+
+- **55 true positives** (Phase 2 stage 2, V1–V7): 52 OOM · deployment (incl. U18, B30 and B31, 2026-12-08), 2 OOM · diagnostic (C1, B8), 1 service-loss gap · deployment; 4 false positives, 23 retries.
+- **JIRA check (stage 3-a):** 56 checked (55 + R15-B). 25 **new** (no issue, no
+  fix, no doc warning); 25 mentioned in JIRA (11 exact, 14 partial); 8
+  fixed-but-incomplete in 5.0.9; 5 fixed-upstream-not-in-5.0.9; 5 documented-only.
+- **Client-trigger check (stage 3-b):** 39/56 client-triggerable alone — 3 network peer (no credentials; U18, B30, B31), 4
+  pre-auth, 6 login-no-grants, 19 data-role, 7 DDL-role; 16 given an outside
+  condition; 1 not client-triggerable.
+
+### A.7b Snapshot of current results (Hadoop, as of 2026-12-08)
+
+From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped defaults, `simple` auth):
+
+- **19 true positives** (Phase 2 stage 2, all `verified-OOM · deployment`):
+  - **C1** (convergence) — NameNode IPC reader buffers × stalled connections: NameNode exits (k = 15 at 2 GiB, ≈ 206–209 at the default 30 GiB heap); unauthenticated client.
+  - **U2** (unprotected accumulation) — per-handler audit `StringBuilder` after denied `concat`s: caught handler OOM, heap pinned for the NameNode's life; any user name.
+  - **U3** (unprotected accumulation) — crafted AM token blob claiming a 2³¹−1-byte identifier: ResourceManager halts on the first submission at every heap.
+  - **C5** (convergence) — DataNode `PacketReceiver` buffer per trickling write: caught xceiver OOM, DataNode up with buffers pinned.
+  - **U6** (unprotected accumulation) — NameNode `responseQueue` × a client that never reads: OOM at ≈ 2,068 queued calls (2 GiB) … ≈ 31,320 (default heap); RPC service dead afterwards, NameNode exit in 2 of 4 2-GiB runs.
+  - **U4** (unprotected accumulation) — `setAcl` entry names interned forever: caught handler OOM at 17 calls (2 GiB) … 278–307 (default heap); after a restart, edit replay restores the table and the next call kills the NameNode.
+  - **B8** (bypass) — NodeManager shuffle `IndexCache` variant map-ID keys charged 24 B, holding 8,289 B: NodeManager exits at 1–3 GiB; boundary (3, 3.5] GiB, ≈ 3.65 GB pinned at larger heaps.
+  - **C7** (convergence) — user xattrs outside every count and quota (≈ 527 KB per file): NameNode OOM at ≈ 3,420 files (2 GiB) … ≈ 46,514 (default heap); quotas and snapshots do not stop it.
+  - **B9** (bypass) — a concat-built file of 2^20 blocks bypasses `max-blocks-per-file`; 10 whole-file callers ≈ 1.40 GB each: caught handler OOM at 2–16 GiB (NameNode exit in 1 of 3 2-GiB runs); no OOM at the default heap, boundary (16, 30] GiB.
+  - **B10** (bypass) — shuffle index read into the heap before the cache-cap check, plus an `int` counter that wraps: caught OOM per fetch from 2 GiB to the default heap; one 2 GiB entry wraps the counter, eviction stops and the NodeManager exits at 4 GiB (3/3) and 8 GiB.
+  - **S1** (combo: convergence + stack + bypass) — 10 handlers × `getBatchedListing` of 100 paths, each with its own `dfs.ls.limit` location budget, × a concat-built 49,152-block file: NameNode OOM (`GC overhead limit exceeded`, caught in handlers) at 453–557 s at the default 30 GiB heap (3/3), no call answered, no recovery; each layer removed (legal file, 1 path per call, 2 calls) gives no OOM (0/9; 2 calls narrowly, old generation 95–97 % after full GC); one location budget per call (I1) fixes it; any user name.
+  - **U11** (unprotected accumulation) — a job submitter's kill messages of any length, kept twice per killed app (`RMAppImpl.diagnostics`, the final-saving event) until 1,000 newer apps complete: ResourceManager OOM on the dispatcher → exit 255 at k = 28 kills (2 GiB, 3/3) … 371–446 (default 30 GiB heap, 3/3); also via REST as the unauthenticated `dr.who` (22), the AM unregister path (OC-236) and 16 concurrent app-list calls over 1,000 kept apps (OC-237, halt 3/3); a 64 Ki-character cap (I1) fixes it.
+  - **U12** (unprotected accumulation) — each queued app's whole AM launch context kept in `RMAppImpl.submissionContext` (16 MiB of local-resource entries on the wire ≈ 181.5 MB of heap): ResourceManager OOM at k = 8 queued apps (2 GiB, 3/3, caught) … 136–137 (default heap, 3/3; exit or wedged shutdown in 2 of 3); killed apps keep the payload too (YARN-65 incomplete, 3/3 at 2 GiB); the Router's 1 MB context check run in the RM (I1) fixes it.
+  - **B30** (bypass) — S1's batched-listing layer alone, no concat: 10 `getBatchedListing` calls × 100 legal 10,000-block files, each path with its own `dfs.ls.limit` location budget (1,000,000 `LocatedBlock`s ≈ 1.37 GB per call): NameNode caught handler OOM at 8 GiB 3/3 (130–160 s, no call answered), also at 2/4/12/16 GiB (one exit at 16 GiB); no OOM at the default 30 GiB heap — boundary (12, 16] GiB for its own holder; one location budget per call fixes it; any user name.
+  - **B13** (unprotected accumulation; its bypass part stays candidate) — one container of an ordinary job submitter fills its own log dir with empty `*stderr*`-named files and exits 1; the NodeManager lists them all and joins every name into the exit message before the 10,000-character diagnostics cap: NodeManager OOM at 800k files (2 GiB, 3/3; exit 255 in 2, caught with the container stuck in 1), 400k caught and 600k exit; pattern `stderr` (I3) fixes it; the kept-array bypass (cap counts 10,000, builder keeps 2D + 174 characters) is measured but its trim fix held in 2 of 3 runs.
+  - **U31** (unprotected accumulation) — the IPC Responder keeps the whole response of each kept-open connection's last Responder-written call (`RpcCall.rv` on the write-selector key; a regression of HADOOP-8986 through HDFS-13665): `getBlockLocations` on a legal 10,000-block file from a slow-reading client, 7.28 MiB per connection: NameNode caught handler OOM at the default 30 GiB heap 3/3 at ≈ 3,210 connections, other users lose service; `rv = null` after the write fixes it; any user name. Found by S1's post-verdict diagnostic.
+  - **U34** (unprotected accumulation) — an fsimage uploaded without credentials to the NameNode's `/imagetransfer` (storage info and txid leaked by a 403 and a 409) whose `SECRET_MANAGER` section declares 2³¹ − 1 keys: every later NameNode start fails with `Requested array size exceeds VM limit` and exit 1, 9/9 starts at 2 GiB and 9/9 at the default 30 GiB heap; validating counts on upload fixes it; 3-a known-open (partial HDFS-3346, owner 2026-12-08), 3-b given NameNode restart · unauthenticated client.
+  - **B32** (bypass; was U32, renamed 2026-12-08) — raw TCP connections to the DataNode's port 9866 (no NameNode, no user, no SASL or block token before the parse) trickle never-finished op headers that the DataNode keeps whole: DataNode OOM at k = 15 connections (2 GiB, 3/3; block pool lost, other users' writes fail) … 183–185 (default 30 GiB heap, 3/3), no boundary below the default; a 64 KiB header-length cap fixes it; 3-a known-fixed (incomplete) (partial HDFS-10312, owner 2026-12-08), 3-b alone · unauthenticated client.
+  - **B33** (bypass; was U33, renamed 2026-12-08) — U12's holder after completion: each killed or finished app keeps its whole AM launch context in the stale PB `proto` YARN-65's fix does not clear (≈ 181.6 MB per app; the 1,000-app cap counts apps, not bytes); one job submitter alone: ResourceManager OOM at k = 8 completed apps (2 GiB, 3/3, caught) … 137 (default 30 GiB heap, 3/3: two OOM exits, one ≈ 37-min full-GC service loss); rebuilding the proto at completion fixes it; 3-a known-fixed (incomplete) (exact YARN-65), 3-b alone · job submitter.
+- **Mechanism coverage so far:** convergence 3, unprotected accumulation 9, bypass 6, combo 1.
+- **Stage 3-a / 3-b** (all 19, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 5 (U6, B8, B10, U11, U34), known-fixed (incomplete) 10 (C1, C7, B9, S1, B30, U12, B13, U31 — a regression of HADOOP-8986, B32, B33); 3-b alone 14 (unauthenticated client 4: C1, C5, U11, B32; any user name 6: U2, U4, U6, C7, S1, U31; job submitter 4: U3, B10, U12, B33), given a condition 5 (B8, B9, B30, B13: heap boundary; U34: NameNode restart). Owner flags on 11 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.

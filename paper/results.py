@@ -4,7 +4,7 @@
 Usage: paper/results.py [--check]
 
 Reads experiments/OOM-exp/<system>/cases/_INDEX.md for every system that has one and prints
-markdown tables for PAPER-PLAN §3/§7: verdicts, true positives by mechanism class, stage 3-a
+markdown tables for the paper (PAPER-PLAN §7 links here): verdicts, true positives by mechanism class, stage 3-a
 (JIRA) labels and stage 3-b (client trigger) levels. --check also lists rows it could not
 classify. Nothing here is typed by hand: if a number looks wrong, fix the index row, not this.
 

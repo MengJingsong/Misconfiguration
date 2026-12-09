@@ -29,11 +29,11 @@ with the "as of" date. No change-log line is needed.
 If nothing in the page needs to change, say so in the commit message. After editing the chart, check that it still
 parses (every node ID defined once, labels quoted, no `<`/`>` in labels except the `<br/>` before a box's `left:` line, arrows use `-->`, `-.->` or `-->|label|`).
 
-## Keep `paper/PAPER-PLAN.md` result numbers current (rule, owner; 2026-12-07)
+## Paper result numbers come only from `paper/results.py` (rule, owner; 2026-12-07, changed 2026-12-09)
 
 When a commit changes a **phase-2 (`OOM-exp`) result number** (a verdict, a stage 3-a label, a stage 3-b level, a new
-`_INDEX.md` row), also run [`paper/results.py`](../paper/results.py) and refresh the numbers in PAPER-PLAN §3 (status
-column), §4 (Hadoop/HBase progress lines) and §7/§7b in the same commit, with the "as of" date. The script computes
-the paper's tables from the `_INDEX.md` files, so the numbers are never typed from memory or a README; it exits non-zero
-and lists any row it cannot classify (fix the row's wording to the index vocabulary, not the script). Phase-1-only
-changes (Yang/Jingsong stage 3/4 batches) do not touch PAPER-PLAN.
+`_INDEX.md` row), run [`paper/results.py --check`](../paper/results.py) in the same commit: it computes the paper's
+tables from the `_INDEX.md` files and exits non-zero, listing any row it cannot classify (fix the row's wording to the
+index vocabulary, not the script). Since 2026-12-09 **PAPER-PLAN holds no copied numbers** (§3, §4, §7 link to
+`results.py`; the old snapshots are archived in its Appendix A, not maintained), so do not refresh or re-add numbers
+there; progress goes to [`paper/TODO-ATC27.md`](../paper/TODO-ATC27.md) and FLOWCHART §5 per their own rules.
