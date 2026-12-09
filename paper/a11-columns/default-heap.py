@@ -1,0 +1,431 @@
+#!/usr/bin/env python3
+"""A11 / reviewer weakness W1 — FIRST DRAFT of the "OOM at the shipped default heap?" column.
+
+Reads (never hand-typed results):
+  - experiments/OOM-exp/<system>/cases/_INDEX.md through paper/results.py (the same true-positive set as
+    paper/upstream-report/candidates.py: Cassandra 55, Hadoop 19, HBase 10);
+  - for each row, its case file (the Link cell; only the Summary and the stage-2 sections "## 3." onward, so the
+    stage-1 predictions are not read as results) and, if present, its stage-3-b file
+    (experiments/OOM-exp/<system>/stage3b-client-trigger/<case>.md);
+  - the shipped default heaps from experiments/measure-lib/systems.json.
+
+Writes paper/a11-columns/default-heap-draft.md.
+
+Method: in each source, find every clause that names the shipped default heap (per-system patterns below; Cassandra
+mentions of 15,872 that are the direct-memory limit are skipped), classify the clause by keyword, and take the first
+source that names the default at all (index row, then case file, then stage-3-b file). A row is marked "check"
+whenever the extraction is not unambiguous: clauses disagree, the category came from the case file or the stage-3-b
+file rather than the index, the default is only implied, a later source disagrees with the earlier one, the endpoint
+is direct memory, or (Cassandra) only 15,872 MiB was run (see CASSANDRA_NOTE).
+
+Usage: python3 paper/a11-columns/default-heap.py   (prints the summary; writes the draft)
+"""
+import importlib.util, json, os, re, collections, datetime, subprocess
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(os.path.dirname(HERE))
+spec = importlib.util.spec_from_file_location('results', os.path.join(ROOT_DIR, 'paper', 'results.py'))
+R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
+OOM = os.path.join(ROOT_DIR, 'experiments', 'OOM-exp')
+OUT = os.path.join(HERE, 'default-heap-draft.md')
+SYSTEMS = ('cassandra', 'hadoop', 'hbase')
+
+CATS = ['yes', 'no – service loss only', 'no – survives', 'boundary below default', 'mixed / conditional',
+        'not run at default']
+
+# Cassandra: systems.json says 15,872 MiB, but conf/cassandra-env.sh:51-56 (cassandra-5.0.9) sets the heap cap to
+# 15,872 MiB only under CMS and 31,744 MiB otherwise; conf/jvm11-server.options:63 ships -XX:+UseG1GC (CMS commented
+# out at :41), so on a 125 GiB node the shipped heap is 31,744 MiB and 15,872 MiB is the auto direct limit
+# (heap_limit / 2, cassandra-env.sh:60). Several case files call 31,744 MiB "the shipped heap" (U18, B30, B26, B16,
+# C10 stage-3-b files) while R22/B23 call 15,872 MiB "cassandra-env's heap". Both are accepted as "at the default"
+# here; a row whose only default run is 15,872 MiB is marked "check".
+CASSANDRA_NOTE = ('systems.json gives 15,872 MiB, but cassandra-env.sh:51-56 + jvm11-server.options:63 (G1) resolve '
+                  '31,744 MiB on 125 GiB nodes (15,872 MiB is the CMS cap and the auto direct limit there); on nodes '
+                  'with ≈ 31 GiB RAM half of RAM is ≈ 15,872 MiB (e.g. B20 case file:440, ms0640), so which value is '
+                  '"the default" depends on the node each case ran on')
+
+DEF_RE = {
+    'cassandra': re.compile(r"15,?872 ?MiB|15,?872M\b|31,?744 ?MiB|\b31 GiB\b|cassandra-env(?:\.sh)?(?:'s)? (?:own |default )?heap"
+                            r"|cassandra-env default|cassandra-env(?:\.sh)? pairings?|shipped (?:31,744 MiB )?heap(?! dump)|auto heap \(?31(?:,744 MiB| GiB)?", re.I),
+    'hadoop': re.compile(r"JVM[- ]default|shipped (?:JVM-)?default|default heap|30\.0\]? GiB|shipped 30 GiB|\bdefault (?=\d+/\d)", re.I),
+    'hbase': re.compile(r"JVM[- ]default|shipped (?:JVM-)?default|default heap|30\.0\]? GiB|shipped 30 GiB|\bdefault (?=\d+/\d)", re.I),
+}
+DIRECT_BEFORE = re.compile(r'direct(?: limit of| auto| memory| \(?auto\)?)?\s*$|direct\s+$|/\s*$', re.I)
+
+# Category keywords, tested on the clause window around the default-heap mention (most specific first).
+NOT_RUN = re.compile(r'not run|not reached|not tested|was not run|untested|would resolve', re.I)
+# negated outcome phrases are removed before the YES test ("no OOM" must not count as an OOM)
+NEGATED = re.compile(r'no (?:\w+ )?OOM\w*|without (?:an? )?OOM|did not (?:fail|OOM|reach OOM)\w*|not fail\w*|'
+                     r'\b0/\d+\b(?: OOM)?|no exit|no OOM line|verified-OOM|verified-gap|\S*OnOutOfMemoryError\S*|OOM dumps?', re.I)
+SERVICE = re.compile(r'service[- ]loss|serves? ≈ 0|lost without OOM|without OOM|GC (?:service loss|thrash)(?! .*OOM)|'
+                     r'replica drops|timeouts? \(no OOM|ZooKeeper-expiry abort', re.I)
+SURVIVE = re.compile(r'surviv|\b0/\d+\b|no (?:\w+ )?OOM|none at|alive|allocated harmlessly|not entered|count cap holds|'
+                     r'NM up|did not OOM', re.I)
+YES = re.compile(r'\bOOMs?\b|OutOfMemoryError|kill(?:s|ed)?\b|kill -9|halt|exit(?:s|ed)?\b|\bfails?\b|'
+                 r'Java heap space|GC overhead|\b[1-9]\d*/\d+\b|\b[1-9]\d*/\d+ starts', re.I)
+BOUNDARY = re.compile(r'(?:heap |NM-exit )?boundary\s*(?:is\s*)?(?:above\s*)?(?:between\s*)?'
+                      r'(?:\(\s*[\d.]+\s*,\s*[\d.]+\s*\]\s*GiB|[\d.,]+(?:\s*(?:[–-]|and)\s*[\d.,]+)?\s*(?:GiB|MiB))', re.I)
+DIRECT_ENDPOINT = re.compile(r'direct(?:-buffer)? OOM|Direct buffer memory|OutOfDirectMemory|Netty direct', re.I)
+
+# Hand-maintained overrides: ONLY rows whose text cannot be parsed by the rules above. Each cites file:line.
+# (system, case) -> (category, evidence, source)
+OVERRIDE = {
+    ('cassandra', 'R21'): ('yes', "largest failing budget is R16's 15,872 MiB result (U-T OOM 3/3 ...), reused; only the "
+                           "patched P16-T-1 survived at 15,872 MiB",
+                           '…/cassandra/cases/memtable_heap_space--stale-btree-updater-pins-discarded-memtables/'
+                           'memtable_heap_space--stale-btree-updater-pins-discarded-memtables.md:547'),
+    ('cassandra', 'B26'): ('mixed / conditional', "All-tables 60 s session OOMs at 15,872 MiB and at 31,744 MiB; "
+                           "single-table 10 s session survives at 4 GiB and 8 GiB (default not run)",
+                           '…/cassandra/cases/_INDEX.md:168'),
+    ('hadoop', 'B13'): ('not run at default', 'Tail dropped for the 8 h cap: T7S-def (17:53), X245 (19:50) and I3 '
+                        'at T7S load (the Summary line 43 default-heap "→ OOM" is the stage-1 prediction)',
+                        '…/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-'
+                        'capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-'
+                        'capacity-kept.md:587'),
+}
+
+
+def git_head():
+    return subprocess.run(['git', '-C', ROOT_DIR, 'rev-parse', '--short', 'HEAD'],
+                          capture_output=True, text=True).stdout.strip() or '?'
+
+
+def split_clauses(text):
+    """Split on ';' and '. ' at parenthesis depth 0; return (start, end) spans."""
+    out, depth, start, i = [], 0, 0, 0
+    while i < len(text):
+        c = text[i]
+        if c in '([':
+            depth += 1
+        elif c in ')]':
+            depth = max(0, depth - 1)
+        elif depth == 0 and (c == ';' or (c == '.' and i + 1 < len(text) and text[i + 1] == ' '
+                                            and not re.search(r'(?:\d|\b[a-z]|e\.g|i\.e|vs)$', text[max(0, i - 4):i]))):
+            out.append((start, i)); start = i + 1
+        i += 1
+    out.append((start, len(text)))
+    return out
+
+
+def words(s, n=25):
+    w = s.split()
+    return ' '.join(w[:n]) + (' …' if len(w) > n else '')
+
+
+def evidence_around(text, a, b, n=25):
+    """About n words around text[a:b]."""
+    pre = text[:a].split()
+    post = text[b:].split()
+    k = min(len(pre), 9)
+    mid = text[a:b].split()
+    rest = max(0, n - k - len(mid))
+    s = ' '.join(pre[len(pre) - k:] + mid + post[:rest])
+    return ('… ' if k < len(pre) else '') + s + (' …' if rest < len(post) else '')
+
+
+def classify_window(win):
+    """Return (category, unambiguous?) for one clause window."""
+    hits = {k: bool(rx.search(win)) for k, rx in
+            (('not run', NOT_RUN), ('service', SERVICE), ('survive', SURVIVE))}
+    hits['yes'] = bool(YES.search(NEGATED.sub(' ', win)))
+    hits['survive'] = hits['survive'] or bool(re.search(r'did not fail|not fail', win, re.I))
+    if hits['not run']:
+        return 'not run at default', not (hits['yes'] and not hits['survive'])
+    if hits['service']:
+        # service loss words plus a counted OOM (e.g. "2/3 OOM ... 1/3 service loss") -> mixed
+        if re.search(r'\b[1-9]\d*/\d+\b[^,;]{0,30}\bOOM|OOM[^,;]{0,15}\b[1-9]\d*/\d+\b', win):
+            return 'mixed / conditional', False
+        return 'no – service loss only', True
+    if hits['survive'] and hits['yes']:
+        # survive words win if they sit right after the mention ("15,872 MiB survives"), else ambiguous
+        return None, False
+    if hits['survive']:
+        return 'no – survives', True
+    if hits['yes']:
+        return 'yes', True
+    return None, False
+
+
+def default_mentions(system, text):
+    """Yield (clause_start, clause_end, match_start, match_end) for each default-heap mention in text."""
+    spans = split_clauses(text)
+    for m in DEF_RE[system].finditer(text):
+        if system == 'cassandra':
+            before = text[max(0, m.start() - 100):m.start()]
+            if re.search(r'16,642,998,272\D{0,12}$', before):
+                continue  # MaxDirectMemorySize in bytes
+            d = max(before.lower().rfind('direct'), -1)
+            if d >= 0 and 'heap' not in before[d:].lower():
+                continue  # the direct-memory limit (MaxDirectMemorySize = 15,872 MiB auto), not a heap
+            if re.match(r'15,?872M\b', m.group(0)):
+                continue
+        a, b = next((s, e) for s, e in spans if s <= m.start() < e + 1)
+        yield a, b, m.start(), m.end()
+
+
+SEP = re.compile(r',\s|;|:\s|→|\(|\)|\||·| — ')
+
+
+def analyse(system, text):
+    """Classify one source text. Returns a list of findings (empty when the default is not named)."""
+    found = []
+    for a, b, ms, me in default_mentions(system, text):
+        lo, hi = max(a, ms - 160), min(b, me + 160)
+        win = text[lo:hi]
+        # narrow: the sub-clause between the nearest separators around the mention (thousands commas ignored),
+        # widened to the next separator on the right when it holds no outcome word
+        lefts = [m.end() for m in SEP.finditer(text, lo, ms)]
+        near_lo = lefts[-1] if lefts else lo
+        rights = [m.start() for m in SEP.finditer(text, me, hi) if not text[m.start()] == '(' or m.start() > me + 1]
+        cat, clear, strong = None, False, False
+        for k in range(min(3, len(rights)) + 1):
+            near_hi = rights[k] if k < len(rights) else hi
+            cat, clear = classify_window(text[near_lo:near_hi])
+            if cat:
+                strong = True
+                break
+        if cat is None and ms < 80:
+            # the heap is named in the row's set-up preamble ("pc72, defaults, 15,872 MiB (...): ... → heap OOM 3/3"):
+            # the main result is the result at that heap
+            cat, clear = classify_window(text[:400])
+            strong = cat is not None
+        if cat is None:
+            cat, clear = classify_window(win)
+        # split outcomes over the runs at the default ("2/3 OOM ... 1/3 service loss") -> mixed
+        clause = text[a:b]
+        if cat == 'yes' and re.search(r'\b[1-9]\d*/\d+ (?:\w+ )?(?:service[- ]loss|surviv|no OOM|alive)', clause) \
+                and re.search(r'\b[1-9]\d*/\d+ (?:\w+ )?OOM', clause):
+            cat, clear = 'mixed / conditional', False
+        found.append(dict(cat=cat, clear=clear, strong=strong, ev=evidence_around(text, ms, me), pos=ms,
+                          tok=text[ms:me], win=win))
+    return found
+
+
+def line_of(path, needle):
+    if not needle:
+        return None
+    for i, line in enumerate(open(path, encoding='utf-8'), 1):
+        if needle in line:
+            return i
+    return None
+
+
+def paragraphs(numbered):
+    """Join wrapped lines into paragraphs: (first line number, text). A table row, heading or list item starts a new one."""
+    out, cur, start = [], [], None
+    for ln, line in numbered:
+        st = line.strip()
+        new = not st or st.startswith(('|', '#', '- ', '* ')) or re.match(r'\d+\. ', st)
+        if new and cur:
+            out.append((start, ' '.join(cur))); cur = []
+        if not st:
+            continue
+        if st.startswith(('|', '#')):
+            out.append((ln, st)); continue
+        if not cur:
+            start = ln
+        cur.append(st)
+    if cur:
+        out.append((start, ' '.join(cur)))
+    return out
+
+
+def case_sections(path):
+    """Summary section and stage-2 sections (## 3 onward) of a case file, as (line_no, paragraph) pairs."""
+    out, keep = [], False
+    for i, line in enumerate(open(path, encoding='utf-8'), 1):
+        if line.startswith('## '):
+            keep = bool(re.match(r'## (Summary|[3-9]\.|Verdict|Conclusion|Result)', line))
+        if keep:
+            out.append((i, line.rstrip('\n')))
+    return paragraphs(out)
+
+
+def analyse_lines(system, lines):
+    res = []
+    for ln, text in lines:
+        for f in analyse(system, text) or []:
+            f['line'] = ln
+            res.append(f)
+    return res
+
+
+def decide(found):
+    """Category for one source: strong (sub-clause) findings first; returns (cat, unambiguous?, set of cats)."""
+    pool = [f for f in found if f['cat'] and f['strong']] or [f for f in found if f['cat']]
+    cats = [f['cat'] for f in pool]
+    allc = {f['cat'] for f in found if f['cat']}
+    if not cats:
+        return None, False, allc
+    c = collections.Counter(cats)
+    if len(c) == 1:
+        return cats[0], all(f['clear'] and f['strong'] for f in pool), allc
+    if set(c) == {'yes', 'no – service loss only'}:
+        return 'yes', False, allc  # OOM at the default, with GC service loss before it
+    return 'mixed / conditional', False, allc
+
+
+def boundary_text(text):
+    m = BOUNDARY.search(text)
+    return m.group(0).strip() if m else ''
+
+
+def collect():
+    sysj = json.load(open(os.path.join(ROOT_DIR, 'experiments', 'measure-lib', 'systems.json')))
+    rows_out = []
+    for system in SYSTEMS:
+        idx = os.path.join(OOM, system, 'cases', '_INDEX.md')
+        idx_rel = os.path.relpath(idx, ROOT_DIR)
+        dh = sysj[system]['default_heap']
+        heap_cell = dh.split(';')[-1].strip() if system == 'cassandra' else re.sub(r'^JVM default: ', 'JVM default ', dh)
+        heap_cell = re.sub(r'\s*\(HBASE_HEAPSIZE unset\)', '', heap_cell)
+        heap_cell += ' (all daemons)' if system != 'cassandra' else ' †'
+        for r in R.rows(idx):
+            if '_bad' in r:
+                continue
+            try:
+                if R.verdict(r) != 'true positive':
+                    continue
+            except Exception:
+                continue
+            m = re.search(r'\(([BCURS]\d+(?:-[A-Z]+)?)\b', r['Case'])
+            cid = m.group(1) if m else R.case_id(r)
+            reasons = []
+            idx_line = line_of(idx, '| ' + r['Case'] + ' |') or line_of(idx, r['Case'])
+            res_text = r['Result (one line)'] + ' · ' + r['Status']
+            lm = re.search(r'\]\(([^)]+\.md)', r['Link'])
+            case_path = os.path.normpath(os.path.join(os.path.dirname(idx), lm.group(1))) if lm else None
+            if case_path and not os.path.isfile(case_path):
+                reasons.append('case file link not found'); case_path = None
+            s3b = os.path.join(OOM, system, 'stage3b-client-trigger', cid + '.md')
+            s3b = s3b if os.path.isfile(s3b) else None
+
+            idx_found = analyse(system, res_text) or []
+            case_found = analyse_lines(system, case_sections(case_path)) if case_path else []
+            s3b_found = analyse_lines(system, case_sections_all(s3b)) if s3b else []
+
+            cat_i, clear_i, set_i = decide(idx_found)
+            cat_c, clear_c, set_c = decide(case_found)
+            cat_s, clear_s, set_s = decide(s3b_found)
+            disagree = ''
+            used = []  # findings of the source the category came from
+            if (system, cid) in OVERRIDE:
+                cat, ev, src = OVERRIDE[(system, cid)]
+                clear = False; reasons.append('hand override')
+            elif cat_i:
+                cat, clear = cat_i, clear_i
+                used = idx_found
+                f = next(f for f in idx_found if f['cat'] == cat) if any(f['cat'] == cat for f in idx_found) else idx_found[0]
+                ev, src = f['ev'], '%s:%s' % (idx_rel, idx_line)
+                if not clear:
+                    reasons.append('index clauses ambiguous or disagree (%s)' %
+                                   ', '.join(sorted({str(x['cat']) for x in idx_found})))
+                if set_c and cat not in set_c and not (cat == 'mixed / conditional' and len(set_c) > 1):
+                    disagree = 'case file reads "%s"' % ', '.join(sorted(set_c))
+                    reasons.append('index vs case file disagree')
+            elif cat_c:
+                cat, clear = cat_c, False
+                used = case_found
+                f = next(f for f in case_found if f['cat'] == cat) if any(f['cat'] == cat for f in case_found) else case_found[0]
+                ev, src = f['ev'], '%s:%d' % (os.path.relpath(case_path, ROOT_DIR), f['line'])
+                reasons.append('index row silent; from case file')
+                if not clear_c:
+                    reasons.append('case-file clauses ambiguous or disagree (%s)' %
+                                   ', '.join(sorted({str(x['cat']) for x in case_found})))
+            elif cat_s:
+                cat, clear = cat_s, False
+                used = s3b_found
+                f = next(f for f in s3b_found if f['cat'] == cat) if any(f['cat'] == cat for f in s3b_found) else s3b_found[0]
+                ev, src = f['ev'], '%s:%d' % (os.path.relpath(s3b, ROOT_DIR), f['line'])
+                reasons.append('index and case file silent; from stage-3-b file')
+            else:
+                cat = 'not run at default'
+                hb = re.search(r'largest (?:failing|tested)[^;,]{0,40}|fails? (?:3/3 )?up to [^;,]{0,20}|'
+                               r'OOM up to [^;,]{0,20}|\b\d+ GiB (?:OOM|survives?)[^;,]{0,20}', res_text)
+                ev = ('largest heap named: ' + hb.group(0).strip()) if hb else 'no default-heap run named in index, case file or stage-3-b file'
+                ev = words(ev)
+                src = '%s:%s' % (idx_rel, idx_line)
+                clear = bool(case_path)  # absence checked in all three sources
+                if (any(f['cat'] for f in case_found + s3b_found)):
+                    clear = False
+            # boundary refinement: no OOM at the default plus an explicit heap boundary in the row
+            bt = boundary_text(r['Result (one line)'] + ' ' + r['Status'])
+            if cat in ('no – survives',) and bt and not re.search(r'connections|Gets|tables|peers', bt):
+                cat = 'boundary below default'
+                ev = words(bt + ' · ' + ev)
+            elif cat == 'no – service loss only' and bt and re.search(r'GiB|MiB', bt):
+                reasons.append('also states a heap boundary (%s)' % bt)
+            if system == 'cassandra':
+                toks = {f['tok'] for f in used if f['cat']}
+                num = [t for t in toks if re.search(r'\d', t)]
+                if num and all(re.match(r'15,?872', t) for t in num):
+                    reasons.append('only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB)')
+                    clear = False
+            if DIRECT_ENDPOINT.search(r['Status'] + ' ' + r['Result (one line)'][:200]):
+                reasons.append('direct-memory endpoint: the default direct limit (heap/2) matters too')
+                clear = False
+            if cat == 'boundary below default':
+                clear = False if not bt else clear
+            if disagree:
+                clear = False
+            src = src.replace('experiments/OOM-exp/', '…/')
+            rows_out.append(dict(system=system, case=cid, heap=heap_cell, cat=cat, ev=ev.replace('|', '\\|'),
+                                 src=src, check='✔' if clear and not reasons else 'check',
+                                 reasons=reasons, disagree=disagree,
+                                 others='; '.join('%s: %s' % (n, ', '.join(sorted(c))) for n, c in
+                                                  (('case', set_c), ('3-b', set_s)) if c and c != {cat})))
+    return rows_out
+
+
+def case_sections_all(path):
+    return paragraphs([(i, l.rstrip('\n')) for i, l in enumerate(open(path, encoding='utf-8'), 1)])
+
+
+def main():
+    rows = collect()
+    by = collections.defaultdict(collections.Counter)
+    chk = collections.Counter()
+    for r in rows:
+        by[r['system']][r['cat']] += 1
+        if r['check'] != '✔':
+            chk[r['system']] += 1
+    L = []
+    L.append('# A11 draft — OOM at the shipped default heap? (W1)\n')
+    L.append('Generated %s by [`default-heap.py`](default-heap.py) from the `_INDEX.md` files at `%s`, the case files '
+             'and `experiments/measure-lib/systems.json`. **First draft for the owner to check by hand; do not edit '
+             'by hand — fix the source and rerun.** Categories are keyword-extracted from the clause that names the '
+             'default heap; "check" marks every row where that extraction is not unambiguous (reasons in the last '
+             'table).\n' % (datetime.date.today(), git_head()))
+    L.append('† Cassandra: %s. A run at either value is read as "at the default"; rows run only at 15,872 MiB '
+             'are marked "check".\n' % CASSANDRA_NOTE)
+    L.append('## Summary\n')
+    L.append('| System | True positives | ' + ' | '.join(CATS) + ' | marked "check" |')
+    L.append('|---' * (len(CATS) + 3) + '|')
+    tot = collections.Counter()
+    for s in SYSTEMS:
+        n = sum(by[s].values())
+        L.append('| %s | %d | %s | %d |' % (s, n, ' | '.join(str(by[s][c]) for c in CATS), chk[s]))
+        tot.update(by[s]); tot['_n'] += n
+    L.append('| **all** | **%d** | %s | **%d** |\n' % (tot['_n'], ' | '.join('**%d**' % tot[c] for c in CATS),
+                                                       sum(chk.values())))
+    L.append('## Rows\n')
+    L.append('| System | Case | Default heap | OOM at default heap? | Evidence | Source | Check? |')
+    L.append('|---|---|---|---|---|---|---|')
+    for r in rows:
+        L.append('| %s | %s | %s | %s | %s | `%s` | %s |' % (r['system'], r['case'], r['heap'], r['cat'], r['ev'],
+                                                             r['src'], r['check']))
+    L.append('\n## Why "check"\n')
+    L.append('| System | Case | Reasons | Other sources read |')
+    L.append('|---|---|---|---|')
+    for r in rows:
+        if r['check'] != '✔':
+            L.append('| %s | %s | %s | %s |' % (r['system'], r['case'], '; '.join(r['reasons']) or
+                                                 'keyword rule not unambiguous', r['others'] or '–'))
+    L.append('\n`…/` = `experiments/OOM-exp/`.')
+    open(OUT, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    print('\n'.join(L[:12]))
+    print('wrote', os.path.relpath(OUT, ROOT_DIR))
+
+
+if __name__ == '__main__':
+    main()

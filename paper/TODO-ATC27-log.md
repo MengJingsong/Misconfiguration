@@ -171,6 +171,7 @@
 **根因去重和三个新列 / Root-cause dedup and three new columns**
 
 - 2026-12-08：并入 A6；补跑部分有节点优先权（排程整理）。/ A6 merged in; its runs have node priority (schedule review).
+- 2026-12-09：（1）根因去重扩到 HBase：`paper/upstream-report/candidates.py` 读三个系统，新增 HBase 权限级别（无授权 / 表读写 / 建表）和 `known-wontfix / by design` 的处理；HBase 10 个 case 逐对核对后不合并（证据写在 `ROOT` 注释里）；修复无分组行前缀冲突（HBase 与 Hadoop 都用 "H-"）。（2）默认堆一列初稿：`paper/a11-columns/default-heap.py` 生成 `default-heap-draft.md`，84 行中 34 行标 "check"。（3）发现：Cassandra 5.0.9 `cassandra-env.sh` 在 G1（出厂 `jvm11-server.options:63`）下的堆上限是 31,744 MiB，15,872 MiB 只在 CMS 下；`experiments/measure-lib/systems.json` 的值有误，许多 Cassandra "默认堆"读数实际跑在 15,872 MiB，待 owner 决定如何处理。/ (1) Dedup extended to HBase in `candidates.py` (HBase privilege tiers, wontfix action; no HBase merges, evidence in `ROOT` comments; fixed the "H-" prefix clash). (2) Default-heap column drafted (`paper/a11-columns/`), 34 of 84 rows marked "check". (3) Found: Cassandra 5.0.9 caps the heap at 31,744 MiB under G1 (shipped), 15,872 MiB only under CMS; `systems.json` is wrong and many Cassandra "default-heap" readings ran at 15,872 MiB; owner to decide.
 
 ---
 
@@ -205,3 +206,4 @@
 
 - 2026-12-08：日志已覆盖 stage 1–5；stage 4 和 Phase 2 继续记。/ The log covers stages 1–5; stage 4 and phase 2 continue.
 - 2026-12-09：O12 决定 Hadoop token 数按 HBase 各 stage 的单位用量（stage 3 每个 case 文件、stage 4 每个 case、stage 5 每次阅读）乘以 Hadoop 的工作量估算数量级。发现：HBase Phase 2 wave 1（11 个 case）的 token 用量还没有记入 `portability-log.md`，需要补记，否则 Phase 2 的可移植性数据缺失。/ O12: Hadoop's token figure is estimated from HBase's per-unit usage (stage 3 per case file, stage 4 per case, stage 5 per read) times Hadoop's workload. Found: HBase phase-2 wave-1 tokens (11 cases) are not in `portability-log.md` yet; they need recording, or the phase-2 portability data is missing.
+- 2026-12-09：Hadoop token 估算写入 `experiments/capacity-enforcement-exp/hadoop/token-estimate.md`：HBase 各 stage 单位用量（中位数和范围）× Hadoop 的实际工作量（从数据文件计数）；Phase 1 两倍误差内，Phase 2 三倍误差内（HBase Phase 2 无实测，用最接近的 Phase 1 阶段推算，较弱）；文件末尾有论文可用的一段话。/ Hadoop token estimate in `hadoop/token-estimate.md`: HBase per-unit usage (median and range) × Hadoop's counted workload; phase 1 within 2×, phase 2 within 3× (no HBase phase-2 measurement, bracketed from the nearest phase-1 stages, weaker); ends with a paragraph for the paper.

@@ -11,7 +11,7 @@ confirmation takes the longest of all remediation items. Sending early is the on
 
 ## 1. The candidate list
 
-[`candidates.py`](candidates.py) ranks every phase-2 true positive from the two `_INDEX.md` files (through
+[`candidates.py`](candidates.py) ranks every phase-2 true positive from the three `_INDEX.md` files (Cassandra, Hadoop, HBase since 2026-12-09) (through
 `paper/results.py`, so labels and counts are never typed by hand) and prints the proposed action per case:
 
 ```
@@ -19,9 +19,8 @@ python3 paper/upstream-report/candidates.py          # rows with a report action
 python3 paper/upstream-report/candidates.py --all    # every true positive
 ```
 
-As of 2026-12-08: **74** true positives → **64** with a report action (5 backport requests only, 5 documentation notes),
-which are **60 separate reports** once variants of one defect are merged (W4: the Cassandra forged internode peer U18 / B30 /
-B31; the unpaged-read holder U4 / U10 / B17; the Hadoop RM launch context U12 / B33; batched listing S1 / B30).
+Counts: run the script (its summary line prints them; HBase added 2026-12-09 with no merged variants). Variants of one defect merged into one report (W4): the Cassandra forged internode peer U18 / B30 / B31; the
+unpaged-read holder U4 / U10 / B17; the Hadoop RM launch context U12 / B33; batched listing S1 / B30.
 
 Ranking key: trigger condition (alone first), then the lowest privilege that triggers it (no credentials first), then the
 JIRA state (`new` first). The action follows from the stage 3-a label (rules at the top of the script).

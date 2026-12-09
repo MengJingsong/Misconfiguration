@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 3 | 1 | 1 | 7 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 4 | 2 | 2 | 5 | 1 | 2 | 16 |
+| 二、AI 做的 / AI | 4 | 3 | 2 | 4 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -256,13 +256,14 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-08：并入 A8。/ A8 merged in.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a10`](TODO-ATC27-log.md#a10)
 
-- ⬜ **A11. 根因去重和三个新列 / Root-cause dedup and three new columns** — 整改项 5–6 / items 5–6
+- 🔄 **A11. 根因去重和三个新列 / Root-cause dedup and three new columns** — 整改项 5–6 / items 5–6
   - [ ] 结果表按根因合并变体（回应 W4）；正文报去重数，附录保留变体明细 / Merge variants by root cause (W4); main text reports the deduplicated count, appendix keeps the variants
   - [ ] 新列：触发代价 / New column: trigger cost
   - [ ] 新列：所需最低权限 / New column: lowest privilege needed
   - [ ] 新列：默认堆下是否 OOM——先从已有读数填，只给缺读数的关键 case 用各系统出厂默认堆（`experiments/measure-lib/systems.json`）补跑（原 A6）/ New column: OOM at the default heap — filled from existing readings first; only key cases without one are run at the shipped default heap (`experiments/measure-lib/systems.json`) (was A6)
   - [ ] 主表同时报告默认堆和 2 GiB；只在收紧预算下成立的 case 单独分组（W1）/ Main table reports both the default heap and 2 GiB; cases that hold only under a tightened budget grouped separately (W1)
-  - 最新 / Latest: 2026-12-08：并入 A6；补跑部分有节点优先权。/ A6 merged in; its runs have node priority.
+  - 最新 / Latest: 2026-12-09：去重扩到三个系统（`upstream-report/candidates.py`，含 HBase 的最低权限级别）；默认堆一列初稿 `paper/a11-columns/default-heap-draft.md`，待人工核对；发现 Cassandra 出厂默认堆应为 31,744 MiB（G1），不是 `systems.json` 写的 15,872 MiB。/ Dedup covers all three systems (`candidates.py`, incl. HBase privilege tiers); default-heap column drafted in `paper/a11-columns/default-heap-draft.md`, to be checked by hand; found that Cassandra's shipped default heap is 31,744 MiB under G1, not the 15,872 MiB in `systems.json`.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
   - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
 
 - ⬜ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；可走订阅，有 API 额度时可走 API / item 10; can run on the subscription, or on the API once O6 is done
@@ -304,5 +305,5 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **A16. HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2** — 持续项 / ongoing
   - `experiments/capacity-enforcement-exp/hbase/portability-log.md`（2026-12-07 起实时记录）：stage 4、stage 5 和 HBase Phase 2 每一步改了哪些 prompt/查询、用了多少天和 token。这是"方法可移植"的证据，事后无法重建（Hadoop 就缺 token 数）。为 O12 准备 Hadoop token 数的报告方式建议。
     `experiments/capacity-enforcement-exp/hbase/portability-log.md` (logged live since 2026-12-07): for stage 4, stage 5 and HBase phase 2, which prompts/queries changed and how many days and tokens each took. This is the evidence for the "portable method" claim and cannot be rebuilt afterwards (Hadoop lacks its token figure). Propose to O12 how to report Hadoop's token figure.
-  - 最新 / Latest: 2026-12-09：O12 定了 Hadoop token 的报法（用 HBase 数据估算数量级），待出估算；HBase Phase 2 wave 1 的 token 尚未记入日志。/ O12 settled how to report Hadoop's tokens (order-of-magnitude estimate from HBase data); estimate pending; HBase phase-2 wave-1 tokens are not in the log yet.
+  - 最新 / Latest: 2026-12-09：Hadoop token 估算完成 `experiments/capacity-enforcement-exp/hadoop/token-estimate.md`（Phase 1 两倍误差内、Phase 2 三倍误差内）；HBase Phase 2 wave 1 的 token 仍未记录。/ Hadoop token estimate done in `hadoop/token-estimate.md` (phase 1 within 2×, phase 2 within 3×); HBase phase-2 wave-1 tokens still unrecorded.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a16`](TODO-ATC27-log.md#a16)
