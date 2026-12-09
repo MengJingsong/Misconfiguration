@@ -1,0 +1,73 @@
+ARRAY acde0730 char[268450750] = 536901500 B  head='region {\n  type:'
+ARRAY cce68350 char[4194304] = 8388608 B  head='\\000\\000\\000\\000'
+ARRAY aba8c0a0 byte[2097152] = 2097152 B  head=b'\x00\x00\x00\x03\x00\x00\x00\x18\x00\x00\x00\t\x00\x07de'
+ARRAY ab85c1e0 byte[2097152] = 2097152 B  head=b'\x00\x00\x00\x04\x00\x00\x00\x1a\x00\x00\x00\x01\x00\x08@d'
+ARRAY ab5e46d0 byte[2097152] = 2097152 B  head=b'\x00\x00\x00\x06\x00\x00\x00\x1a\x00\x00\x00\x01\x00\nch'
+ARRAY aaed6888 byte[2097152] = 2097152 B  head=b'\x00\x00\x00\x01\x00\x00\x00Z\x00\x00\x00)\x00@hb'
+ARRAY aacc5458 byte[2097152] = 2097152 B  head=b'\x00\x00\x00\x05\x00\x00\x00\x0f\x00\x00\x00\x12\x00\x01v\x01'
+ARRAY aaaa0000 byte[2097152] = 2097152 B  head=b'\x00\x00\x00\x02\x00\x00\x00%\x00\x00\x00\x02\x00\x0fhb'
+hprof /mydata/jingsong-oom-hbase/B11/runs/confirm-b-2/rs.hprof  id size 8  segments 1  threads 128  big arrays (>= 1048576 B): 8
+=== threads with matching frames ===
+
+THREAD serial 52 "regionserver/pc89:16020"
+    0 java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    1 java.util.Arrays.copyOf(Arrays.java:3332)
+    2 java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+    3 java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+    4 java.lang.StringBuilder.append(StringBuilder.java:141)
+    5 java.lang.StringBuilder.append(StringBuilder.java:81)
+    6 java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:484)
+    7 java.lang.StringBuilder.append(StringBuilder.java:171)
+    8 java.lang.StringBuilder.append(StringBuilder.java:81)
+    9 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$TextGenerator.print(TextFormat.java:1075)
+   10 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(TextFormat.java:639)
+   11 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:851)
+   12 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:507)
+   13 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+   14 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+   15 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(TextFormat.java:657)
+   16 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:851)
+   17 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:503)
+   18 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+   19 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+   20 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(TextFormat.java:657)
+   21 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:851)
+   22 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:503)
+   23 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+   24 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+   25 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(TextFormat.java:657)
+   26 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:851)
+   27 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:507)
+   28 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+   29 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+   30 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:386)
+   31 org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printToString(TextFormat.java:683)
+   32 org.apache.hbase.thirdparty.com.google.protobuf.AbstractMessage.toString(AbstractMessage.java:95)
+   33 org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.generateCallInfoMap(MonitoredRPCHandlerImpl.java:253)
+   34 org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.clone(MonitoredRPCHandlerImpl.java:57)
+   35 org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.clone(MonitoredRPCHandlerImpl.java:35)
+   36 org.apache.hadoop.hbase.monitoring.TaskMonitor.processTasks(TaskMonitor.java:229)
+   37 org.apache.hadoop.hbase.monitoring.TaskMonitor.getTasks(TaskMonitor.java:198)
+   38 org.apache.hadoop.hbase.monitoring.TaskMonitor.getTasks(TaskMonitor.java:183)
+   39 org.apache.hadoop.hbase.regionserver.HRegionServer.buildServerLoad(HRegionServer.java:1580)
+
+THREAD serial 88 "RpcServer.default.FPBQ.Fifo.handler=26,queue=2,port=16020"
+    0 org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.markComplete(MonitoredRPCHandlerImpl.java:221)
+    1 sun.reflect.GeneratedMethodAccessor6.invoke(?:-1)
+    2 sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+    3 java.lang.reflect.Method.invoke(Method.java:498)
+    4 org.apache.hadoop.hbase.monitoring.TaskMonitor$PassthroughInvocationHandler.invoke(TaskMonitor.java:314)
+    5 com.sun.proxy.$Proxy33.markComplete(?:-1)
+    6 org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:154)
+    7 org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)
+    8 org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+
+THREAD serial 128 "main"
+    0 java.lang.Object.wait(Object.java:-3)
+    1 java.lang.Thread.join(Thread.java:1257)
+    2 java.lang.Thread.join(Thread.java:1331)
+    3 org.apache.hadoop.hbase.regionserver.HRegionServerCommandLine.start(HRegionServerCommandLine.java:65)
+    4 org.apache.hadoop.hbase.regionserver.HRegionServerCommandLine.run(HRegionServerCommandLine.java:91)
+    5 org.apache.hadoop.util.ToolRunner.run(ToolRunner.java:82)
+    6 org.apache.hadoop.hbase.util.ServerCommandLine.doMain(ServerCommandLine.java:140)
+    7 org.apache.hadoop.hbase.regionserver.HRegionServer.main(HRegionServer.java:3467)

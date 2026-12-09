@@ -1,0 +1,68 @@
+RUN=confirm-a-3 ARM=confirm HEAP=2g T_GO=1796834150747 T_LAST=1796834189065 RS_EXIT=1796834174506 RS_UP_AT_END=0 PREM=1
+--- RS flags
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B11/runs/confirm-a-3/rs.hprof
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS /conf (ACL keys)
+hbase.security.authorization = true  source: hbase-site.xml
+hbase.security.authentication = simple  source: hbase-default.xml
+hadoop.security.authorization = false  source: core-default.xml
+hbase.coprocessor.master.classes = org.apache.hadoop.hbase.security.access.AccessController  source: hbase-site.xml
+hbase.coprocessor.region.classes = org.apache.hadoop.hbase.security.access.AccessController  source: hbase-site.xml
+hbase.coprocessor.regionserver.classes = org.apache.hadoop.hbase.security.access.AccessController  source: hbase-site.xml
+hbase.security.access.early_out = (unset)  source: 
+hbase.superuser = (unset)  source: 
+hfile.format.version = 3  source: hbase-default.xml
+hbase.regionserver.msginterval = 3000  source: hbase-default.xml
+--- coprocessor lines
+2026-12-09T16:34:25,205 INFO  [regionserver/pc89:16020] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+2026-12-09T16:34:29,590 INFO  [RS_OPEN_META-regionserver/pc89:16020-0] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+2026-12-09T16:34:29,599 INFO  [RS_OPEN_META-regionserver/pc89:16020-0] regionserver.RegionCoprocessorHost: Loaded coprocessor org.apache.hadoop.hbase.coprocessor.MultiRowMutationEndpoint from HTD of hbase:meta successfully.
+2026-12-09T16:34:35,209 INFO  [RS_OPEN_PRIORITY_REGION-regionserver/pc89:16020-0] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+2026-12-09T16:34:35,972 INFO  [RS_OPEN_PRIORITY_REGION-regionserver/pc89:16020-1] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+2026-12-09T16:34:42,474 INFO  [RS_OPEN_REGION-regionserver/pc89:16020-0] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+2026-12-09T16:34:45,665 INFO  [RS_OPEN_REGION-regionserver/pc89:16020-1] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+2026-12-09T16:34:20,660 INFO  [master/pc89:16000:becomeActiveMaster] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+--- ACL checks
+expect=DENIED got=DENIED | 1796834100575 TRY user=nogrant put t96 DENIED ms=702 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=nogrant, scope=default:t96, family=f:try, params=[table=default:t96,family=f:try],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessControl
+expect=DENIED got=DENIED | 1796834103483 TRY user=nogrant get t96 DENIED ms=676 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'nogrant' (table=t96, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.securi
+expect=OK got=OK | 1796834106252 TRY user=writer put t96 OK ms=596
+expect=DENIED got=DENIED | 1796834108982 TRY user=writer get t96 DENIED ms=806 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'writer' (table=t96, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security
+expect=DENIED got=DENIED | 1796834112021 TRY user=writer put victim DENIED ms=808 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=writer, scope=default:victim, family=f:try, params=[table=default:victim,family=f:try],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(Access
+expect=OK got=OK | 1796834114765 TRY user=victim get victim OK ms=590
+expect=DENIED got=DENIED | 1796834117663 TRY user=victim put t96 DENIED ms=679 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=victim, scope=default:t96, family=f:try, params=[table=default:t96,family=f:try],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessControlle
+expect=OK got=OK | 1796834120600 TRY user=owner put t96 OK ms=665
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+154:java.lang.OutOfMemoryError: Java heap space
+155:Dumping heap to /mydata/jingsong-oom-hbase/B11/runs/confirm-a-3/rs.hprof ...
+156:Heap dump file created [926800644 bytes in 2.123 secs]
+159:# java.lang.OutOfMemoryError: Java heap space
+160:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+161:#   Executing /bin/sh -c &quot;kill -9 2622393&quot;...
+--- RS .out
+1:/mydata/jingsong-oom-hbase/B11/runs/confirm-a-3/hbase/bin/hbase-daemon.sh: line 265: 2622393 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log AccessDenied / CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+0
+--- master: RS expired / dead
+453:2026-12-09T16:36:15,557 INFO  [RegionServerTracker-0] master.ServerManager: Processing expiration of pc89.cloudlab.umass.edu,16020,1796834049528 on pc89.cloudlab.umass.edu,16000,1796834046604
+--- /mydata/jingsong-oom-hbase/B11/runs/confirm-a-3/client-1.log
+1796834153440 WARMUP ok table=t96 n=96 content=random42 count=20 gap=2.0
+1796834155085 PUT 0 OK start=1796834153510 ms=1575
+1796834158505 PUT 1 OK start=1796834157144 ms=1361
+1796834161779 PUT 2 OK start=1796834160592 ms=1187
+1796834165136 PUT 3 OK start=1796834163855 ms=1281
+outcomes:       4 OK 
+puts started before RS exit:       4 OK  
+--- probe
+before go OK=29 ERR=0; after go OK=21 ERR=16
+--- RS jstat max used and max OU (MB)
+max used 1772.2 MB, max OU 1227.1 MB; at:           122.4 69888.0 69888.0  0.0    0.0   559232.0 558197.9 1398144.0  1256534.1  63748.0 61774.0 7460.0 6998.2     12    0.569   8      0.604    1.173
+--- master jstat max used / max OU (MB)
+max used 475.5 MB, max OU 0.0 MB

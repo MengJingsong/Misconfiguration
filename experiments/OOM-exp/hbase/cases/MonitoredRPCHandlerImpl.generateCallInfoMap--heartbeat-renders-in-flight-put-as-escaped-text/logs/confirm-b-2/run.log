@@ -1,0 +1,30 @@
+2026-12-09 09:39:07.960 RUN=confirm-b-2 ARM=confirm HEAP=2g BUILD=base JFR=0 HPROF=1 STACK=0 LOADS='deny:4:96:zero:300'
+2026-12-09 09:39:18.483 pids zk=2629415 master=2629652 rs=2629963; rs cgroup 0::/user.slice/user-20001.slice/user@20001.service/app.slice/b11-rs-confirm-b-2-1796834355453.scope 
+2026-12-09 09:39:21.079 ready: META_READY tables=0 epoch=1796834360746
+2026-12-09 09:39:22.055 RS flags: -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B11/runs/confirm-b-2/rs.hprof -XX:MaxHeapSize=2147483648 -XX:MaxNewSize=715784192 -XX:OnOutOfMemoryError=kill -XX:+UseConcMarkSweepGC 
+2026-12-09 09:39:22.344 RS /conf: hbase.security.authorization = true  source: hbase-site.xml;hbase.security.authentication = simple  source: hbase-default.xml;hadoop.security.authorization = false  source: core-default.xml;hbase.coprocessor.master.classes = org.apache.hadoop.hbase.security.access.AccessController  source: hbase-site.xml;hbase.coprocessor.region.classes = org.apache.hadoop.hbase.security.access.AccessController  source: hbase-site.xml;hbase.coprocessor.regionserver.classes = org.apache.hadoop.hbase.security.access.AccessController  source: hbase-site.xml;hbase.security.access.early_out = (unset)  source: ;hbas
+2026-12-09 09:40:13.330 tables: 2 created; grants: 3; ACL checks 8/8 as expected; PREM=1
+1796834372481 GRANTED by=jason92 to=owner scope=@default actions=C
+1796834383678 GRANTED by=owner to=writer scope=t96 actions=W
+1796834386094 GRANTED by=owner to=victim scope=victim actions=R
+1796834388468 PERM t96 UserPermission: user=owner, [TablePermission: table=t96, family=null, qualifier=null, actions=READ,WRITE,EXEC,CREATE,ADMIN]
+1796834388468 PERM t96 UserPermission: user=writer, [TablePermission: table=t96, family=null, qualifier=null, actions=WRITE]
+1796834390794 PERM victim UserPermission: user=owner, [TablePermission: table=victim, family=null, qualifier=null, actions=READ,WRITE,EXEC,CREATE,ADMIN]
+1796834390794 PERM victim UserPermission: user=victim, [TablePermission: table=victim, family=null, qualifier=null, actions=READ]
+expect=DENIED got=DENIED | 1796834393347 TRY user=nogrant put t96 DENIED ms=710 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=nogrant, scope=default:t96, family=f:try, params=[table=default:t96,family=f:try],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessControl
+expect=DENIED got=DENIED | 1796834396405 TRY user=nogrant get t96 DENIED ms=821 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'nogrant' (table=t96, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.securi
+expect=OK got=OK | 1796834399247 TRY user=writer put t96 OK ms=612
+expect=DENIED got=DENIED | 1796834401867 TRY user=writer get t96 DENIED ms=703 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'writer' (table=t96, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security
+expect=DENIED got=DENIED | 1796834404934 TRY user=writer put victim DENIED ms=821 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=writer, scope=default:victim, family=f:try, params=[table=default:victim,family=f:try],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(Access
+expect=OK got=OK | 1796834407759 TRY user=victim get victim OK ms=608
+expect=DENIED got=DENIED | 1796834410404 TRY user=victim put t96 DENIED ms=715 org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=victim, scope=default:t96, family=f:try, params=[table=default:t96,family=f:try],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessControlle
+expect=OK got=OK | 1796834413182 TRY user=owner put t96 OK ms=597
+2026-12-09 09:40:43.371 baseline: memStoreHeapSize=11344 memStoreSize=5146 blockCacheSize=609216
+2026-12-09 09:40:43.374 GO T_GO=1796834443372
+2026-12-09 09:40:43.377 load 1 (deny:4:96:zero:300) client pid 2632418, wall budget 480 s
+2026-12-09 09:41:21.079 RS GONE during load 1: RS_GONE 1796834481011
+2026-12-09 09:41:36.211 client killed 15 s after RS exit
+2026-12-09 09:41:36.217 load 1 end: 
+2026-12-09 09:41:36.225 RS GONE: RS_GONE 1796834481011
+2026-12-09 09:41:53.102 hprof 608079647 B; analysing
+2026-12-09 09:42:01.399 run done; folder 1.4M

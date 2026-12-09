@@ -1,0 +1,9 @@
+# hbase:B11 3-b confirm arms (owner-approved 2026-12-09; B11.md "3-b confirm"): 2 GiB RS, AccessController under simple auth
+# (a) writer (W on t96 only): T-2G's load (20 x 96 MiB random42, 2 s gap); (b) nogrant: 4 connections x back-to-back 96 MiB zero puts, 300 s
+# RUN              HEAP HPROF LOADS
+confirm-a-1        2g   1     seqw:96:random42:20:2
+confirm-a-2        2g   1     seqw:96:random42:20:2
+confirm-a-3        2g   1     seqw:96:random42:20:2
+confirm-b-1        2g   1     deny:4:96:zero:300
+confirm-b-2        2g   1     deny:4:96:zero:300
+confirm-b-3        2g   1     deny:4:96:zero:300
