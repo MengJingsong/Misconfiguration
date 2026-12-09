@@ -1,0 +1,26 @@
+== victim .out (OOM / kill lines)
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/B-F48/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/B-F48/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/B-F48/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/B-F48/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+== victim log: OOM stack (first)
+== victim log tail
+    org.apache.hadoop.conf.Configuration.getTimeDuration(Configuration.java:1885)
+    org.apache.hadoop.util.ShutdownHookManager.getShutdownTimeout(ShutdownHookManager.java:183)
+    org.apache.hadoop.util.ShutdownHookManager.shutdownExecutor(ShutdownHookManager.java:145)
+    org.apache.hadoop.util.ShutdownHookManager.access$300(ShutdownHookManager.java:65)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:102)
+== GC log tail
+2026-12-09T00:46:37.171-0700: 169.511: Total time for which application threads were stopped: 0.0000484 seconds, Stopping threads took: 0.0000158 seconds
+2026-12-09T00:46:37.171-0700: 169.511: Total time for which application threads were stopped: 0.0000709 seconds, Stopping threads took: 0.0000284 seconds
+2026-12-09T00:46:37.172-0700: 169.511: Total time for which application threads were stopped: 0.0000474 seconds, Stopping threads took: 0.0000193 seconds
+2026-12-09T00:46:37.172-0700: 169.512: Total time for which application threads were stopped: 0.0000761 seconds, Stopping threads took: 0.0000156 seconds
+Heap
+ par new generation   total 629120K, used 261848K [0x0000000080000000, 0x00000000aaaa0000, 0x00000000aaaa0000)
+  eden space 559232K,  46% used [0x0000000080000000, 0x000000008ffb63e8, 0x00000000a2220000)
+  from space 69888K,   0% used [0x00000000a2220000, 0x00000000a2220000, 0x00000000a6660000)
+  to   space 69888K,   0% used [0x00000000a6660000, 0x00000000a6660000, 0x00000000aaaa0000)
+ concurrent mark-sweep generation total 1398144K, used 31245K [0x00000000aaaa0000, 0x0000000100000000, 0x0000000100000000)
+ Metaspace       used 59792K, capacity 61419K, committed 61580K, reserved 1103872K
+  class space    used 6853K, capacity 7208K, committed 7328K, reserved 1048576K
+== dmesg
+(no kernel OOM line)

@@ -1,0 +1,51 @@
+RUN C1-2 victim=rs heap=2g dist=base extra=none budget=600 load=[--value 127999990] start=1796801200016 Wed Dec  9 12:26:40 AM MST 2026
+VICTIM_OPTS -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/C1-2/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/C1-2/logs/rs-vm-%p.log
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B4/runs/C1-2/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B4/runs/C1-2/logs/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b4-rs-C1-2-2842665.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B4/runs/C1-2/logs/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796801217584 after 15s VPID=2843196
+OBSERVER setup t=1796801232960 1796801232276 SETUP_DONE user=victim
+HISTO_PRE (B, after full GC) t=1796801263443 Total        392870       34935600
+BASELINE 30 s t=1796801263448
+STEP 1/1 [--value 127999990] t=1796801293452
+STEP_END 1 t=1796801294975
+1796801293718 - FRAME T=128000042 N=1 value=127999990 conns=1 wire_total=128000046
+1796801293739 0 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796801293739 0 SEND_START
+1796801294777 0 SEND_END
+1796801294777 - ALL_SENT
+1796801294930 0 RESPONSE call=2 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796801294930 - CLIENT_END answered=1/1
+OBSERVE start t=1796801294978 (60 s)
+HISTO_POST t=1796801355329 Total        389543       31167184
+VICTIM alive at end
+LEFT java: 
+LEFT listeners: 
+== victim .out (OOM / kill lines)
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/C1-2/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/C1-2/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/C1-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/C1-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+== victim log: OOM stack (first)
+== victim log tail
+    java.util.concurrent.FutureTask.awaitDone(FutureTask.java:426)
+    java.util.concurrent.FutureTask.get(FutureTask.java:204)
+    org.apache.hadoop.util.ShutdownHookManager.executeShutdown(ShutdownHookManager.java:124)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:95)
+2026-12-09T07:29:23,910 INFO  [shutdown-hook-0] regionserver.ShutdownHook: Shutdown hook finished.
+== GC log tail
+2026-12-09T00:29:23.787-0700: 161.076: Total time for which application threads were stopped: 0.0001448 seconds, Stopping threads took: 0.0000635 seconds
+2026-12-09T00:29:23.788-0700: 161.076: Total time for which application threads were stopped: 0.0001564 seconds, Stopping threads took: 0.0000752 seconds
+2026-12-09T00:29:23.909-0700: 161.198: Total time for which application threads were stopped: 0.0006546 seconds, Stopping threads took: 0.0000856 seconds
+2026-12-09T00:29:23.910-0700: 161.199: Total time for which application threads were stopped: 0.0001331 seconds, Stopping threads took: 0.0000935 seconds
+Heap
+ par new generation   total 618752K, used 288455K [0x0000000080000000, 0x00000000a9f60000, 0x00000000aaaa0000)
+  eden space 550016K,  52% used [0x0000000080000000, 0x00000000919b1e20, 0x00000000a1920000)
+  from space 68736K,   0% used [0x00000000a1920000, 0x00000000a1920000, 0x00000000a5c40000)
+  to   space 68736K,   0% used [0x00000000a5c40000, 0x00000000a5c40000, 0x00000000a9f60000)
+ concurrent mark-sweep generation total 1374912K, used 30724K [0x00000000aaaa0000, 0x00000000fe950000, 0x0000000100000000)
+ Metaspace       used 59531K, capacity 61178K, committed 61316K, reserved 1103872K
+  class space    used 6831K, capacity 7208K, committed 7328K, reserved 1048576K
+== dmesg
+(no kernel OOM line)
+END C1-2 t=1796801368636 Wed Dec  9 12:29:28 AM MST 2026 size=1.7M

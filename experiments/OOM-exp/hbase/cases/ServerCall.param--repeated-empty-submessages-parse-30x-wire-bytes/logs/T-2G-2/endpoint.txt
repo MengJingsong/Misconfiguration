@@ -1,0 +1,31 @@
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/hbase/bin/hbase-daemon.sh: line 265: 2824686 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/logs/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+156:# java.lang.OutOfMemoryError: Java heap space
+157:# -XX:OnOutOfMemoryError="kill -9 %p"
+158:#   Executing /bin/sh -c "kill -9 2824686"...
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/logs/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T07:18:55,597 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T07:18:55,606 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T07:18:55,606 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T07:18:55,612 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:44398, server: localhost/127.0.0.1:2181
+2026-12-09T07:18:55,620 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1000b62da570006, negotiated timeout = 30000
+== GC log tail
+2026-12-09T00:18:55.290-0700: 0.640: Total time for which application threads were stopped: 0.0001366 seconds, Stopping threads took: 0.0000248 seconds
+2026-12-09T00:18:55.373-0700: 0.723: Total time for which application threads were stopped: 0.0001735 seconds, Stopping threads took: 0.0000169 seconds
+2026-12-09T00:18:55.513-0700: 0.863: Total time for which application threads were stopped: 0.0002258 seconds, Stopping threads took: 0.0000236 seconds
+Heap
+ PSYoungGen      total 601600K, used 227083K [0x00000000d5580000, 0x00000000ff480000, 0x0000000100000000)
+  eden space 516096K, 44% used [0x00000000d5580000,0x00000000e3342f38,0x00000000f4d80000)
+  from space 85504K, 0% used [0x00000000fa100000,0x00000000fa100000,0x00000000ff480000)
+  to   space 85504K, 0% used [0x00000000f4d80000,0x00000000f4d80000,0x00000000fa100000)
+ ParOldGen       total 1375232K, used 0K [0x0000000080000000, 0x00000000d3f00000, 0x00000000d5580000)
+  object space 1375232K, 0% used [0x0000000080000000,0x0000000080000000,0x00000000d3f00000)
+ Metaspace       used 16006K, capacity 16418K, committed 16640K, reserved 1064960K
+  class space    used 1881K, capacity 2009K, committed 2048K, reserved 1048576K
+== dmesg
+(no kernel OOM line)

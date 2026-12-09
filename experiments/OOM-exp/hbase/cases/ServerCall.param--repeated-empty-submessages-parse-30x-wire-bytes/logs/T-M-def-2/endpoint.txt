@@ -1,0 +1,28 @@
+== victim .out (OOM / kill lines)
+== victim VM tty log
+16:-Dproc_master -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-M-def-2/logs/gc-master-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-M-def-2/logs/master-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-M-def-2/logs -Dhbase.log.file=hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-M-def-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+344:2026-12-09T11:59:22,386 ERROR [zk-event-processor-pool-0] master.HMaster: ***** ABORTING master pc85.cloudlab.umass.edu,16000,1796817008597: master:16000-0x1000c5de6520000, quorum=127.0.0.1:2181, baseZNode=/hbase master:16000-0x1000c5de6520000 received expired from ZooKeeper, aborting *****
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T11:59:22,432 ERROR [master/pc85:16000] regionserver.HRegion: Memstore data size is 39777 in region master:store,,1.1595e783b53d99cd5eef43b6debb2682.
+2026-12-09T11:59:22,433 INFO  [master/pc85:16000] regionserver.HRegion: Closed master:store,,1.1595e783b53d99cd5eef43b6debb2682.
+2026-12-09T11:59:22,433 INFO  [master/pc85:16000] flush.MasterFlushTableProcedureManager: stop: server shutting down.
+2026-12-09T11:59:22,433 INFO  [master:store-WAL-Roller] wal.AbstractWALRoller: LogRoller exiting.
+2026-12-09T11:59:22,433 INFO  [master/pc85:16000] ipc.NettyRpcServer: Stopping server on /198.22.255.96:16000
+== GC log tail
+2026-12-09T05:22:26.009-0700: 1938.453: Total time for which application threads were stopped: 0.0001333 seconds, Stopping threads took: 0.0000428 seconds
+2026-12-09T05:22:26.009-0700: 1938.453: Total time for which application threads were stopped: 0.0001298 seconds, Stopping threads took: 0.0000283 seconds
+2026-12-09T05:22:26.011-0700: 1938.455: Total time for which application threads were stopped: 0.0016345 seconds, Stopping threads took: 0.0000991 seconds
+2026-12-09T05:22:26.011-0700: 1938.455: Total time for which application threads were stopped: 0.0001369 seconds, Stopping threads took: 0.0000466 seconds
+2026-12-09T05:22:26.011-0700: 1938.455: Total time for which application threads were stopped: 0.0001544 seconds, Stopping threads took: 0.0000533 seconds
+2026-12-09T05:22:26.012-0700: 1938.455: [GC (CMS Initial Mark) [1 CMS-initial-mark: 29495743K(29495744K)] 31259322K(31259328K), 0.8491258 secs] [Times: user=0.96 sys=0.00, real=0.85 secs] 
+2026-12-09T05:22:26.861-0700: 1939.305: Total time for which application threads were stopped: 0.8495110 seconds, Stopping threads took: 0.0000440 seconds
+2026-12-09T05:22:26.861-0700: 1939.305: [CMS-concurrent-mark-start]
+2026-12-09T05:22:26.864-0700: 1939.308: Total time for which application threads were stopped: 0.0028202 seconds, Stopping threads took: 0.0000739 seconds
+2026-12-09T05:22:26.865-0700: 1939.309: Total time for which application threads were stopped: 0.0001712 seconds, Stopping threads took: 0.0000658 seconds
+2026-12-09T05:22:26.865-0700: 1939.309: Total time for which application threads were stopped: 0.0002251 seconds, Stopping threads took: 0.0000575 seconds
+2026-12-09T05:22:26.865-0700: 1939.309: [Full GC (Allocation Failure) 2026-12-09T05:22:26.865-0700: 1939.309: [CMS
+== hs_err (A1)
+== dmesg
+(no kernel OOM line)

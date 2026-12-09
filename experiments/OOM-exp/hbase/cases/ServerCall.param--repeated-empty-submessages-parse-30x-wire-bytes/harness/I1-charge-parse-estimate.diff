@@ -1,0 +1,17 @@
+diff --git a/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/ServerRpcConnection.java b/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/ServerRpcConnection.java
+index c01345a..1341f41 100644
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/ServerRpcConnection.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/ServerRpcConnection.java
+@@ -601,6 +601,12 @@ public abstract class ServerRpcConnection implements Closeable {
+           builder = this.service.getRequestPrototype(md).newBuilderForType();
+           cis.resetSizeCounter();
+           int paramSize = cis.readRawVarint32();
++          // OOM-exp hbase:B4 I1 (diagnostic): reserve the parsed form before parsing (32 x the protobuf param, cell blocks excluded)
++          long parseEstimate = 32L * paramSize;
++          if (parseEstimate + this.rpcServer.callQueueSizeInBytes.sum() > this.rpcServer.maxQueueSizeInBytes) {
++            throw new org.apache.hadoop.hbase.CallQueueTooBigException("B4-I1: param of " + paramSize
++              + " wire bytes, parse estimate " + parseEstimate + " B exceeds hbase.ipc.server.max.callqueue.size");
++          }
+           offset += cis.getTotalBytesRead();
+           if (builder != null) {
+             ProtobufUtil.mergeFrom(builder, cis, paramSize);

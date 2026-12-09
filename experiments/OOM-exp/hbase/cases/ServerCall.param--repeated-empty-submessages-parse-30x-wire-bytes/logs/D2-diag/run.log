@@ -1,0 +1,51 @@
+RUN D2-diag victim=rs heap=2g dist=D2 extra=histfgc budget=600 load=[--n 64000000] start=1796803490938 Wed Dec  9 01:04:50 AM MST 2026
+VICTIM_OPTS -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/D2-diag/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/D2-diag/logs/rs-vm-%p.log -XX:+PrintClassHistogramBeforeFullGC
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B4/runs/D2-diag/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B4/runs/D2-diag/logs/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b4-rs-D2-diag-2924947.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B4/runs/D2-diag/logs/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796803509537 after 16s VPID=2925478
+OBSERVER setup t=1796803523969 1796803523842 SETUP_DONE user=victim
+HISTO_PRE (B, after full GC) t=1796803554375 Total        392964       34953168
+BASELINE 30 s t=1796803554378
+STEP 1/1 [--n 64000000] t=1796803584383
+STEP_END 1 t=1796804185624
+1796803584499 - FRAME T=128000042 N=64000000 value=None conns=1 wire_total=128000046
+1796803584513 0 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796803584513 0 SEND_START
+1796803585555 0 SEND_END
+1796803585555 - ALL_SENT
+1796804185555 - CLIENT_END answered=0/1
+OBSERVE start t=1796804185628 (60 s)
+HISTO_POST t=1796804265542 Total      33973223     2074369288
+VICTIM alive at end
+killed -9 regionserver 2925478
+LEFT java: 
+LEFT listeners: 
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/D2-diag/hbase/bin/hbase-daemon.sh: line 265: 2925478 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+== victim log: unable to read call parameter / OOM / abort
+== victim log: OOM stack (first)
+== victim log tail
+	at sun.nio.ch.IOUtil.read(IOUtil.java:192)
+	at sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:74)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1289)
+== GC log tail
+3831:             1             16  sun.util.locale.provider.CalendarDataUtility$CalendarFieldValueNamesMapGetter
+3832:             1             16  sun.util.locale.provider.CalendarDataUtility$CalendarWeekParameterGetter
+3833:             1             16  sun.util.locale.provider.CalendarNameProviderImpl$LengthBasedComparator
+3834:             1             16  sun.util.locale.provider.SPILocaleProviderAdapter
+3835:             1             16  sun.util.resources.LocaleData
+3836:             1             16  sun.util.resources.LocaleData$LocaleDataResourceBundleControl
+3837:             1             16  sun.util.resources.LocaleData$SupplementaryResourceBundleControl
+Total      33974292     2075203888
+, 0.5395329 secs]
+2026-12-09T01:18:21.531-0700: 807.865: [CMS: 1398143K->1398143K(1398144K), 1.8226514 secs] 2026838K->2026838K(2027264K), [Metaspace: 59068K->59068K(1103872K)], 2.3623088 secs] [Times: user=2.33 sys=0.04, real=2.37 secs] 
+2026-12-09T01:18:23.354-0700: 809.688: Total time for which application threads were stopped: 4.6698071 seconds, Stopping threads took: 0.0001616 seconds
+2026-12-09T01:18:23.356-0700: 809.690: [Full GC (Allocation Failure) 2026-12-09T01:18:23.356-0700: 809.690: [Class Histogram (before full gc): 
+== dmesg
+(no kernel OOM line)
+END D2-diag t=1796804307759 Wed Dec  9 01:18:27 AM MST 2026 size=94M

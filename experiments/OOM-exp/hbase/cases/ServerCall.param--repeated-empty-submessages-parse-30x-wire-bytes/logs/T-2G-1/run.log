@@ -1,0 +1,56 @@
+RUN T-2G-1 victim=rs heap=2g dist=base extra=none budget=600 load=[--n 64000000] start=1796800330741 Wed Dec  9 12:12:10 AM MST 2026
+VICTIM_OPTS -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/rs-vm-%p.log
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b4-rs-T-2G-1-2818423.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796800349333 after 16s VPID=2818958
+OBSERVER setup t=1796800363824 1796800363369 SETUP_DONE user=victim
+HISTO_PRE (B, after full GC) t=1796800394226 Total        397017       35395120
+BASELINE 30 s t=1796800394230
+STEP 1/1 [--n 64000000] t=1796800424234
+STEP_END 1 t=1796800481077
+VICTIM_GONE t=1796800481078 after step 1
+1796800424348 - FRAME T=128000042 N=64000000 value=None conns=1 wire_total=128000046
+1796800424361 0 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796800424361 0 SEND_START
+1796800425377 0 SEND_END
+1796800425378 - ALL_SENT
+1796800480948 0 SOCKET_END EOFError EOF
+1796800480948 - CLIENT_END answered=1/1
+OBSERVE start t=1796800481080 (60 s)
+VICTIM dead at end (gone t=1796800481078)
+LEFT java: 
+LEFT listeners: 
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/hbase/bin/hbase-daemon.sh: line 265: 2818958 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+156:# java.lang.OutOfMemoryError: Java heap space
+157:# -XX:OnOutOfMemoryError="kill -9 %p"
+158:#   Executing /bin/sh -c "kill -9 2818958"...
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T07:14:41,981 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T07:14:41,994 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T07:14:41,994 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T07:14:42,001 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:34646, server: localhost/127.0.0.1:2181
+2026-12-09T07:14:42,010 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1000b5f75160006, negotiated timeout = 30000
+== GC log tail
+2026-12-09T00:14:41.682-0700: 0.617: Total time for which application threads were stopped: 0.0001999 seconds, Stopping threads took: 0.0000790 seconds
+2026-12-09T00:14:41.762-0700: 0.697: Total time for which application threads were stopped: 0.0002359 seconds, Stopping threads took: 0.0000454 seconds
+2026-12-09T00:14:41.898-0700: 0.832: Total time for which application threads were stopped: 0.0002825 seconds, Stopping threads took: 0.0000312 seconds
+Heap
+ PSYoungGen      total 601600K, used 227087K [0x00000000d5580000, 0x00000000ff480000, 0x0000000100000000)
+  eden space 516096K, 44% used [0x00000000d5580000,0x00000000e3343c18,0x00000000f4d80000)
+  from space 85504K, 0% used [0x00000000fa100000,0x00000000fa100000,0x00000000ff480000)
+  to   space 85504K, 0% used [0x00000000f4d80000,0x00000000f4d80000,0x00000000fa100000)
+ ParOldGen       total 1375232K, used 0K [0x0000000080000000, 0x00000000d3f00000, 0x00000000d5580000)
+  object space 1375232K, 0% used [0x0000000080000000,0x0000000080000000,0x00000000d3f00000)
+ Metaspace       used 16014K, capacity 16422K, committed 16640K, reserved 1064960K
+  class space    used 1881K, capacity 2009K, committed 2048K, reserved 1048576K
+== dmesg
+(no kernel OOM line)
+END T-2G-1 t=1796800553235 Wed Dec  9 12:15:53 AM MST 2026 size=1.9M

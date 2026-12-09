@@ -7,13 +7,30 @@
 | Phase-1 case file | [`hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit--autonomous.md) (Jingsong, queue order 52; stage-4 result filed 2026-12-08, §1.3) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514`; internal protobuf: `hbase-shaded-protobuf` 4.1.14 (`pom.xml:615`, `:682`; protobuf-java 4.34.0, relocated) |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | malicious — a hand-built raw-RPC frame (no stock client sends it) whose `MutateRequest` carries ~134 M empty `QualifierValue` sub-messages, sent to a port open without credentials; at the default heap, 8 such frames on 8 connections at once. (A careless non-Java client that sends many tiny cells inline in protobuf gets a few-fold amplification of the same holder, triage OC-144/148; not what this design relies on) |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc85` (2026-12-08 23:50 – 2026-12-09 07:34 MST): 45 runs, ≈ 7.7 h of node time; amendments and harness fixes H1, H2, A1–A3 in [`amendments.md`](amendments.md) |
+| Verdict | **true positive** — `verified-OOM · deployment` (heap OOM → shipped `kill -9`, the daemon exits: RegionServer 2 GiB 5/5, HMaster 2 GiB 3/3; at the shipped 30.0 GiB default heap service loss without OOM at the RegionServer 0/6, HMaster exit 1/3) |
+| Client type | malicious — a hand-built raw-RPC frame (no stock client sends it) whose `MutateRequest` carries ~134 M empty `QualifierValue` sub-messages, sent to a port open without credentials; at the default heap, 8 such frames on 8 connections at once; checked 2026-12-09 (stage 2): as run, with the pre-declared escalation to 16 frames on 16 connections also run at the default heap. (A careless non-Java client that sends many tiny cells inline in protobuf gets a few-fold amplification of the same holder, triage OC-144/148; not what this design relies on) |
 
 ## Summary
 
-- **Conclusion (stage 2):** `pending`.
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). One unauthenticated raw-RPC `Mutate` frame of
+  empty `QualifierValue` sub-messages is parsed on the RPC event loop into **60.1–60.6 B of heap per 2-byte element
+  (30.0×)** (Cal; D-hist: 134,000,001 objects × 56 B for one 256 MiB frame), and the call-queue byte cap never sees it
+  (K ≤ 187 B while 1.9 GB of the 2 GiB heap is the attacker's `QualifierValue`s). At 2 GiB one 128 MB frame made the VM
+  raise `Java heap space` and the shipped `kill -9` hook **killed the RegionServer 5/5** (+54 to +181 s after the last
+  byte; two of the runs without the harness's samplers) and **the HMaster 3/3** (+54 to +82 s); the 2 GiB boundary lies
+  between 64 MB (survives) and 80 MB (exits). With the hook removed and no samplers, the first OOM is the attacker's
+  event-loop thread inside `ProtobufUtil.mergeFrom` ← `ServerRpcConnection.processRequest` (D2-crash-q). Upward, 4 GiB
+  exits with one 256 MiB frame and 16 GiB with four (+1,137 s); 8 GiB with two frames and the **shipped 30.0 GiB default
+  heap with 8 and with 16 concurrent frames end in service loss, not OOM, at the RegionServer (0/6**: old gen full,
+  100 % stop-the-world 60-s windows for 30 min, ≈ 24 % of another user's gets served, no attacking call answered); the
+  HMaster at 30 GiB exited 1/3 (+537 s) and stalled 2/3. The same bytes as one 128 MB value (C1) and an eighth of the
+  frame (C2) survive 3/3 each; charging 32 × the param against the cap before the parse (I1) refuses the frame and
+  removes the endpoint 3/3 (and all 8 frames at 30 GiB).
+- **Root cause (stage 2):** as claimed — bypass by accounting omission and mismatch: the 1 GiB
+  `hbase.ipc.server.max.callqueue.size` is checked before the parse against dispatched calls only and charges a call's
+  wire bytes after it, so the 30× parsed form is never counted while it is built, and nothing limits how many protobuf
+  sub-messages a request may expand into (clue patterns CP-1, CP-11).
 - **Hypothesis under test (stage 1):** every HBase RPC server (RegionServer port 16020, HMaster port 16000; both serve
   `ClientService`) parses a request's protobuf param on the connection's Netty event-loop thread *before* dispatch
   (`ServerRpcConnection.java:603-607`). The only byte control, `hbase.ipc.server.max.callqueue.size` (1 GiB), is checked
@@ -540,8 +557,198 @@ run); ladder ≈ 0.3 h; T-def ≈ 0.5–1.5 h; D-hist, D2-diag ≈ 0.4 h; I1 bui
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran on **`pc85`** on 2026-12-08 23:50 – 2026-12-09 07:34 MST (= 2026-12-09 06:50 – 14:34 UTC; pc85's clock
+is MST, the daemon logs are UTC) by a fresh OOM-agent session. Freeze check: sha256 of §1–§2 = `32315aa8…eea8288d`, the
+stated hash. Node lock `/mydata/s4/NODE-LOCK` taken at 23:50:37 (owner `jingsong-hbase-oom B4
+ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes Tue Dec  8 11:50:37 PM MST 2026`; the node was idle: no
+java process, no listener on 2181/16000–16030) and released at 07:34. **45 runs**: Cal × 3, R0, T-2G × 3, C1 × 3,
+C2 × 3, B-search × 5 (F32, F48, F64, F96 and the bisection F80), I1 × 3, I1-thru, I1-def, D2-diag, D-hist, T-4G, T-8G,
+T-16G, T-def × 3, T-M-2G × 3, C1-M, T-M-def × 3 (the design), plus D2-crash (A1), T-2G-q1/q2 and D2-crash-q (A2/A3) and
+the pre-declared k = 16 escalation T-def16 × 3 (A3); two harness smoke runs (tiny frames, not readings). ≈ 7.7 h of
+node time, within the ≤ 45-run / ≤ 9-h budget. Amendments and harness fixes (H1, H2, A1–A3) are in
+[`amendments.md`](amendments.md); each was written before the readings it affects.
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom-hbase/B4/harness/`): `b4client.py` (the attacker of
+§2.6, standard library only: preamble `HBas 00 50`, `ConnectionHeader{user "attacker", ClientService}`, one probe call
+(N = 1) per connection as the "header acknowledged" barrier — the server sends no ConnectionHeader response under simple
+auth — then all frames released at once; a reader thread per connection logs each response or socket end), `ParseCal.java`
++ `cal.sh` (Cal: the frame in a direct buffer, parsed through the server's own `ServerRpcConnection$ByteBuffByteInput`,
+`unsafeWrap(...).newCodedInput()`, aliasing on, `RequestHeader` then `MutateRequest` via `ProtobufUtil.mergeFrom`,
+`build()`; `jmap -histo:live` idle and after), `observer.rb` (user `victim`, `hbase shell -n`, client-only settings of
+§2.6: creates `b4obs`, then a 1-s `get` (RS arms) or `list` (HMaster arms); in I1-thru a put + get of 1 KiB), `run.sh` (one
+run: fresh `cp -a` of the distribution, fresh `hbase.tmp.dir`, ZooKeeper + HMaster + RS with `hbase-daemon.sh`, the victim
+in a systemd user scope with `MemorySwapMax=0`, all victim flags in `HBASE_REGIONSERVER_OPTS`/`HBASE_MASTER_OPTS`, never
+`HBASE_OPTS`; `VM.flags`, `/conf` extract, cgroup; observer setup; 30 s settle; `GC.class_histogram` = B; samplers:
+`sampler.py` (1 s: VmRSS and the victim's IPC JMX bean — `queueSize` = K, `receivedBytes`, `numOpenConnections`,
+`exceptions.callQueueTooBig`; never `/rs-status` or `/dump`), `jstat -gc -t` every 250 ms, `jst.py` (1-s `jstack`: threads
+inside `ProtobufUtil.mergeFrom ← processRequest`, the first and last full dumps); 30 s baseline; attacker; endpoint watch;
+60 s; endpoint extraction; stop with TERM then `kill -9` after 30 s; trim), `batch.sh` + `spec-a.txt` … `spec-d.txt`
+(sequential driver; each run gets a private copy of `run.sh`), `chain.sh`/`after.sh`/`after2.sh` (chaining), `summarize.py`
+(one JSON line per run: [`logs/summary-all.jsonl`](logs/summary-all.jsonl)), `conf_extract.py`, the I1 diff
+[`harness/I1-charge-parse-estimate.diff`](harness/I1-charge-parse-estimate.diff), the D2 diff
+[`harness/D2-bin-hbase.diff`](harness/D2-bin-hbase.diff) and [`harness/jars.sha256`](harness/jars.sha256). Per-run excerpts (`harness/excerpt.sh`; Cal runs have no summary line)
+in [`logs/<run>/`](logs/); running notes in [`logs/stage2-notes.md`](logs/stage2-notes.md).
+
+**Environment (recorded per run).** `pc85` (`hostname -f` `pc85.cloudlab.umass.edu`; the JVMs call it
+`node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu`), Ubuntu 22.04.2, kernel `5.15.0-203-generic`, 32 cores,
+125 GiB RAM, an 8 GiB swap partition with 0 B used (the victim ran in a transient scope with `memory.max = max`,
+`memory.swap.max = 0`). OpenJDK `1.8.0_514`; `HBASE_OPTS` unset, so `bin/hbase` set `-XX:+UseConcMarkSweepGC`
+(`+UseParNewGC`) and `-XX:OnOutOfMemoryError="kill -9 %p"`; `UseCompressedOops` true and `UseGCOverheadLimit` true in
+every arm; `MaxDirectMemorySize` unset (= heap). Resolved victim heap (`VM.flags`): MaxHeapSize 2,147,483,648 /
+4,294,967,296 / 8,589,934,592 / 17,179,869,184 B with `-Xmx` 2g / 4g / 8g / 16g, and **32,210,157,568 B (30.0 GiB)** with
+no `-Xmx` (T-def, I1-def, T-M-def, T-def16; = the shipped default, ¼ of RAM; the design's "≈ 31.2 GiB" is this value);
+MaxNewSize 715,784,192 (2 GiB), 1,431,633,920 (4 GiB), 2,006,515,712 (8 GiB and above). ZooKeeper and the non-victim
+daemon kept the default 30.0 GiB. `conf-diff.txt`: only `hbase.cluster.distributed=true` and `hbase.tmp.dir=<run>/tmp`.
+`conf-extract.txt` (from the victim's `/conf`): handler count 30, `callqueue.handler.factor` 0.1, `simple`
+authentication from `hbase-default.xml`; `hbase.ipc.max.request.size`, `hbase.ipc.server.max.callqueue.size`,
+`hbase.ipc.server.max.callqueue.length`, `hbase.master.handler.count`, `hbase.netty.worker.count`, the Netty allocator
+and watermark keys, `hbase.quota.enabled`, `hbase.security.authorization` and `hbase.rpc.server.impl` in no XML (code
+defaults: 256 MiB, 1 GiB, derived 100/hard 250, 25, 0 → 2 × cores, pooled, 0, false, off, Netty). Protobuf jars:
+`hbase-protocol-shaded-2.6.7.jar` `437f8ed7…`, `hbase-shaded-protobuf-4.1.14.jar` `7a3567be…` (= §2.2); `javap -p` shows
+the seven `QualifierValue` fields of §2.2. The I1 arms used `/mydata/jingsong-oom-hbase/B4/hbase-I1`: the same
+distribution with `lib/hbase-server-2.6.7.jar` rebuilt from a `copy-source.sh` copy with the §2.9 block inserted after
+`ServerRpcConnection.java:603` (`mvn -B -o -pl hbase-server package -DskipTests -Dhadoop.profile=3.0`, BUILD SUCCESS
+41.8 s; jar sha256 `c28a65af…` → `e159c58e…`); the I2 fallback was not needed. The D2 runs used `hbase-D2`: `bin/hbase`
+without `-XX:OnOutOfMemoryError` (lines 894, 897). **B** (live heap after full GC before the frame, `histo-pre`) =
+**34.8–35.5 MB** on the RS, 37.3–38.0 MB on the HMaster.
+
+### 3.1 Calibration and diagnostic runs
+
+| Run | What | Reading |
+|---|---|---|
+| CAL-1M | `ParseCal`, N = 1,000,000 (CMS, `-Xmx16g`) | `QualifierValue` **1,000,001 instances × 56 B** (56,000,056 B; the extra one is the default instance); `Object[]` 4.3 MB; live rise 68.1 MB = 68.1 B/element, of which ≈ 6 MB are one-time class-loading arrays |
+| CAL-16M | N = 16,000,000 | 16,000,001 × 56 B = 896,000,056 B; `Object[]` 71,868,184 B (4.49 B/element); live rise 969.8 MB = **60.6 B/element**; parse 2.8 s |
+| CAL-134M | N = 134,000,000 (F256) | 134,000,001 × 56 B = 7,504,000,056 B; `Object[]` 544,982,512 B (4.07 B/element); live rise 8,050,953,408 B = **60.1 B/element = 30.0× the 2 wire bytes**; parse 27.0 s (one 19.7-s CMS foreground GC inside) |
+| D-hist | RS 16 GiB, 1 × F256, `jmap -histo` every ≈ 3–6 s | `QualifierValue` 3.5 M → 22.7 M → 41.6 M → 62.3 M → 87.2 M → 121 M → **134,000,001 = 7,504,000,056 B** (56 B each) while one event-loop thread parsed; `NotServingRegionException` 39.2 s after the last byte (parse ≈ 40 s with the histogram pauses); old gen peak 8,473 MiB; no OOM (as predicted: 7.5–8.2 GiB < ≈ 15 GiB usable) |
+| D2-diag | RS 2 GiB, `hbase-D2` (no hook) + `PrintClassHistogramBeforeFullGC`, F128 | **no OOM within the 600-s budget** (prediction was a caught OOM at `:625`): no WARN, no OOM line, no response; 260 full GCs, 80 concurrent-mode/promotion failures, 60-s windows at 100 % STW; every histogram before a full GC: **33,595,561 `QualifierValue` = 1,881,351,416 B = 90.6 % of the 2,075,477,168-B heap**, the top entry; post-budget `histo:live`: 33,598,007 = 1.88 GB + `Object[]` 165 MB; jstack: `RS-EventLoopGroup-1-8` in `QualifierValue` builder frames ← `ProtobufUtil.mergeFrom` ← `processRequest` until the stop. Diagnostic only, not V1 evidence |
+| D2-crash (A1) | as D2 without the histogram flag, + `CrashOnOutOfMemoryError` | the JVM aborted **+65.0 s** after the last byte: `hs_err`: "fatal error: OutOfMemory encountered: Java heap space", **Current thread `qtp895705623-158`** (Jetty, the RS info server on 16030) in `ArrayTernaryTrie.<init>` ← `HttpParser.parsedHeader` ← `HttpConnection.onFillable`: the first failing allocation was serving an HTTP request — the harness's own 1-s `/jmx` sampler. The event loop was still in the parse (last jstack) |
+| D2-crash-q (A2) | as D2-crash without `sampler.py`/`jst.py` | the JVM aborted **+143.9 s** after the last byte (58 full GCs, 60-s windows at 100 % STW); `hs_err`: "fatal error: OutOfMemory encountered: Java heap space", **Current thread `RS-EventLoopGroup-1-8`** (the attacker's event loop) in `~RuntimeStub::_new_instance_Java` ← `QualifierValue$1.parsePartialFrom` ← `ColumnValue$Builder.mergeFrom` ← `ColumnValue$1.parsePartialFrom` ← `ByteInputDecoder.readMessage` ← `MutationProto$Builder.mergeFrom` ← `MutateRequest$Builder.mergeFrom` ← `ProtobufUtil.mergeFrom` ← `ServerRpcConnection.processRequest` ← `processOneRpc` ← `NettyServerRpcConnection.process` ← `NettyRpcServerRequestDecoder.channelRead0`; heap at the abort: young 629,119/629,120 K, old 1,398,143/1,398,144 K. Without the harness's samplers the first failing allocation is the parse itself (V5). Observer 19/94 (first failure +31.3 s) |
+
+### 3.2 Runs and readings
+
+**Exit** = seconds from the frame's last byte (`ALL_SENT`) to the victim process exit. **OOM line** = the victim's
+`*-vm-pid<pid>.log` (`LogVMOutput`): `# java.lang.OutOfMemoryError: Java heap space` / `# -XX:OnOutOfMemoryError="kill -9
+%p"` / `#   Executing /bin/sh -c "kill -9 <pid>"` in every exit of a V1 arm (the `.out` holds only hbase-daemon.sh's
+`Killed` line, the coordinator's lesson). **U** = old gen / whole heap from `jstat` (250 ms) and the GC log; **K** =
+`queueSize` (the call-queue byte counter) at 1 s — in the test arms its non-zero samples (≤ 2.7 KB) are the observer's
+gets, never the attacking call, which is never dispatched. **STW** = largest share of a 60-s window stopped
+(`PrintGCApplicationStoppedTime`; jstat GCT where the GC log was lost, H1). **Observer** = OK/attempted before the frame
+/ from the frame to the end, first failure after the last byte. Frames: F8 = 8,000,042 B (N = 4 M), F16 = 16,000,042 (8 M),
+F32 = 32,000,042 (16 M), F48 = 48,000,042 (24 M), F64 = 64,000,042 (32 M), F80 = 80,000,042 (40 M), F96 = 96,000,042
+(48 M), F128 = 128,000,042 (64 M), F256 = 268,000,042 (134 M); C1's frame = 128,000,042 B with one 127,999,990-byte value.
+`receivedBytes` rose by T (+ the observer's few KB) in every run: the frames passed the decoder whole.
+
+| Run | Arm | Victim, heap | Load | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability | RS 2 GiB | F8, then V = 7,999,990 (same T) | none (by design) | both `NotServingRegionException` (NSRE) < 10 ms; old gen peak 190 MiB, back to B; observer 63/63, 60/60 |
+| T-2G-1 | test | RS 2 GiB | 1 × F128 | **heap exit +55.7 s** | OOM line + `kill -9`; old gen 1,365.4/1,365.4 MiB, heap 1,979.8 MiB; jstat STW 0.93 of the 56 s; K ≤ 83 B; `RS-EventLoopGroup-1-8` in `mergeFrom` in all 25 jstacks to the kill; observer 61/61, first failure +41.6 s, then down (27/90) |
+| T-2G-2 | test | RS 2 GiB | 1 × F128 | **heap exit +86.8 s** | same; STW 0.95; K ≤ 187 B; 40 parse samples; observer first failure +42.9 s (28/94) |
+| T-2G-3 | test | RS 2 GiB | 1 × F128 | **heap exit +55.9 s** | same; 17 full GCs, 8 concurrent-mode/promotion failures, last full GC 1,979.7 → 1,979.6 MiB; STW 0.80; K ≤ 166 B; observer +35.3 s (25/89) |
+| T-2G-q1 (A2) | test, quiet | RS 2 GiB | 1 × F128 | **heap exit +181.1 s** | OOM line + `kill -9`; quiet (no `/jmx` sampler, no jstack sampler; K not read); 76 full GCs (22 failures), last 1,979.7 → 1,979.7 MiB; STW 1.00, mean 0.98; observer 61/61, first failure +13.6 s, 25/104 |
+| T-2G-q2 (A2) | test, quiet | RS 2 GiB | 1 × F128 | **heap exit +153.7 s** | same; 60 full GCs (20 failures); STW 1.00, mean 0.97; observer first failure +14.1 s, 28/103 |
+| C1-1..3 | matched payload (V2) | RS 2 GiB | V = 127,999,990 | none 3/3 | NSRE +0.2 s each; old gen peak 33.6 MiB (= B: the value is one aliased wrapper); live after 31.1–31.2 MB; K 0; STW ≤ 0.01; observer 62/62 ×3 |
+| C2-1..3 | nearest surviving (V2) | RS 2 GiB | 1 × F16 | none 3/3 | NSRE +2.4 / +3.0 / +2.8 s; old gen peak 457–460 MiB, back to 33.6–34.1 MiB at the next full GC; STW ≤ 0.05; observer 64/64 ×3 (max latency 0.8–1.4 s) |
+| B-F32 | boundary | RS 2 GiB | F32 | none | NSRE +3.8 s; old gen peak 922 MiB |
+| B-F48 | boundary | RS 2 GiB | F48 | none | NSRE +5.6 s; old gen peak 1,305 MiB; observer 67/67 |
+| B-F64 | boundary | RS 2 GiB | F64 | none | NSRE +17.6 s; 5 full GCs (3 concurrent-mode failures), 1,690 MiB after the fullest; observer 72/72 (max 4.3 s) |
+| B-F80 | bisection | RS 2 GiB | F80 | **heap exit +88.3 s** | 28 full GCs, STW 1.00; observer +14.0 s |
+| B-F96 | boundary | RS 2 GiB | F96 | **heap exit +59.2 s** | 18 full GCs, STW 0.85 |
+| I1-1..3 | intervention (V4) | RS 2 GiB, `hbase-I1` | 1 × F128 | none 3/3 | `CallQueueTooBigException: B4-I1: param of 128000025 wire bytes, parse estimate 4096000800 B exceeds hbase.ipc.server.max.callqueue.size` +0.1 s each (`exceptions.callQueueTooBig` 1); no `mergeFrom` in any jstack; old gen 33.5–33.6 MiB; observer 62/62, 62/62, 61/61 |
+| I1-thru | intervention cost | RS 2 GiB, `hbase-I1` | 1 × F16 | none | F16 accepted (32 × 16 MB = 512 MB < 1 GiB) → NSRE +2.6 s, old gen 456 MiB; observer 1-KiB put + get 63/63 (`OK len=1024`) |
+| D2-diag, D2-crash, D2-crash-q, D-hist | diagnostics | | | | §3.1 |
+| T-4G | upward | RS 4 GiB | 1 × F256 | **heap exit +52.7 s** | 4 full GCs (3 failures), last 3,495 MiB after; observer +9.8 s |
+| T-8G | upward | RS 8 GiB | 2 × F256 | **none within 1,200 s: service loss** (O5) | both parses on their own event loops; 121 full GCs, 61 failures, old gen 6,278/6,278 MiB, heap 8,000.5 MiB after every late full GC; STW 1.00, mean 0.985 over 1,285 s; answered 0/2; observer 50/200. A post-budget `GC.class_histogram` at +1,260 s made the RS raise the OOM at +1,280 s (H2): not counted |
+| T-16G | upward | RS 16 GiB | 4 × F256 | **heap exit +1,137 s** | 31 full GCs, STW 1.00, mean 0.98 from the frames to the exit (≈ 18 min of back-to-back full GCs); 4 + observer parse threads; observer +33.6 s (43/244) |
+| T-def-1 | default heap | RS 30.0 GiB | 8 × F256 (2,144,000,368 B) | **none within 1,800 s: service loss** (O5) | 8 attacking channels on 8 distinct event loops (O9 not hit); old gen 28,804/28,804 MiB, heap 30,526.7 MiB after every late full GC; 19 full GCs (12 failures); STW 1.00, mean 0.97; K ≤ 1,050 B against `receivedBytes` +2,144,010,831; answered 0/8; observer 61/61 then 72/295 (first failure +64.6 s); RSS 38.6 GB; stopped by `kill -9` after the budget, no OOM line |
+| T-def-2 | default heap | RS 30.0 GiB | 8 × F256 | **none within 1,800 s** (O5) | same: 19 full GCs, STW 1.00, mean 0.98; K ≤ 2,667 B; answered 0/8; observer 80/303 (+60.6 s) |
+| T-def-3 | default heap | RS 30.0 GiB | 8 × F256 | **none within 1,800 s** (O5) | same: 19 full GCs, STW 1.00, mean 0.92; K ≤ 756 B; answered 0/8; observer 69/291 (+66.3 s) |
+| I1-def | intervention | RS 30.0 GiB, `hbase-I1` | 8 × F256 | none | 8 × `CallQueueTooBigException` "B4-I1 … parse estimate 8576000800 B" +0.5 s; old gen 33.7 MiB; observer 68/68 |
+| T-def16-1..3 (A3) | escalation k = 16 | RS 30.0 GiB | 16 × F256 | **none within 1,800 s: service loss** (O5) 3/3 | 16 attacking channels on 16 distinct event loops (O9 not hit); 4,288,000,736 B sent in 17.8 / 30.9 / 22.4 s; old gen 28,804/28,804 MiB, heap 30,526.7 MiB after every late full GC; 21 / 23 / 23 full GCs (11–13 failures); STW 1.00, mean 0.98 / 0.97 / 0.97; K ≤ 670 B against `receivedBytes` +4.288 GB; answered 0/16; observer 71/295, 71/296, 67/293 (first failure +44.5 / +31.8 / +37.6 s); RSS ≤ 37.0 GB; stopped by `kill -9` after the budget, no OOM line |
+| T-M-2G-1 | HMaster | HMaster 2 GiB (port 16000) | 1 × F128 | **heap exit +61.5 s** | 20 full GCs; STW 0.89; observer `list` first failure +38.5 s (`SocketTimeoutException`), 27/92 |
+| T-M-2G-2 | HMaster | HMaster 2 GiB | 1 × F128 | **heap exit +81.7 s** | 28 full GCs; STW 1.00; observer +35.5 s (26/96) |
+| T-M-2G-3 | HMaster | HMaster 2 GiB | 1 × F128 | **heap exit +53.9 s** | 17 full GCs; STW 0.77; observer +37.6 s (26/91) |
+| C1-M | HMaster matched | HMaster 2 GiB | V = 127,999,990 | none | NSRE +0.2 s (the HMaster answers `Mutate` like the RS); old gen 36.0 MiB; observer 62/62 |
+| T-M-def-1..3 | HMaster default | HMaster 30.0 GiB | 8 × F256 | **heap exit 1/3** (T-M-def-3 +536.7 s); T-M-def-1, -2 none within 1,800 s (O5) | 8 attacking channels on 8 distinct event loops (the HMaster's RPC threads are also named `RS-EventLoopGroup-*`); old gen 28,804/28,804 MiB in all three; T-M-def-1/-2: 17 full GCs each, heap 30,526.6 MiB after the late ones, STW 1.00, mean 0.94 / 0.98, answered 0/8, observer `list` 79/530, 73/525 (first failure +65.1 / +57.9 s, `SocketTimeoutException` → `MasterNotRunningException`); T-M-def-3: 5 full GCs (3 failures), last 29,959.6 → 29,957.6 MiB, then `Java heap space` + `kill -9` at +536.7 s, observer 71/237; K ≤ 9,398 B (the observer's calls) |
+
+### 3.3 Deviations from §2 and how the readings depend on them
+
+- **H1 (00:16, instrument):** the GC log name carries the pid (`gc-<victim>-%p.log`), because `hbase-daemon.sh`'s
+  post-stop `zkcli` JVM inherited `-Xloggc` and truncated the RS's log. T-2G-1 and T-2G-2 lost their GC logs; their U and
+  STW come from `jstat -gc` (250 ms), independent of the GC log.
+- **H2 (01:49, instrument):** the harness's own post-run `GC.class_histogram` (not in §2.6) runs only when every
+  attacking call was answered. In T-8G it attached to the stalled RS after the budget and the RS raised the OOM at
+  +1,280 s, 80 s after the budget: not counted. T-16G still had the old step but exited inside its budget (+1,137 s).
+- **A1 (01:15, added run D2-crash):** D2-diag did not give the predicted caught OOM (§3.1), so the thread of the first
+  VM-raised OOM was named with `-XX:+CrashOnOutOfMemoryError` on the hook-less copy. Diagnostic only.
+- **A2 (02:20) and A3 (02:53), added runs:** D2-crash's first OOM was in the RS info server's Jetty thread serving the
+  harness's own `/jmx` sampler, so the endpoint was re-run without `sampler.py` and `jst.py` (T-2G-q1, T-2G-q2, and
+  D2-crash-q on the hook-less copy). A3 trimmed that set to 3 runs and gave the design's one pre-declared escalation
+  (k = 16 at the default heap, §2.8, O3/O5) 3 runs (T-def16-1..3), started only because T-def was not 3/3. Total 45 runs,
+  the budget's maximum. Each amendment was written before the readings of the runs it added.
+- **B-search:** 5 runs (F32, F48, F64, F96, then the bisection F80 the design allows: "+1 bisection").
+- **Attacker barrier:** under `simple` auth the server sends no reply to the connection header, so each attacker
+  connection first sends one probe `Mutate` with N = 1 (answered `NotServingRegionException`, < 10 ms) and the frames are
+  released only after every probe is answered. It adds 1 element per connection and makes the k connections start their
+  frames within ≈ 0.1 s of each other; the load is otherwise as in §2.6.
+- **Observer timing:** the observer table is created during setup and the 1-s observer starts before the 30-s settle, so
+  `histo-pre` (B) includes its few KB and the "before the frame" observer counts span the settle and baseline (≈ 60 s).
+- **Not read in the quiet runs:** K (`queueSize`), `receivedBytes` and the jstack parse samples (A2, by design of the
+  amendment); `jstat`, the GC log and the observer were read.
+- **Default heap value:** the design's "≈ 31.2 GiB" is MaxHeapSize 32,210,157,568 B = 30.0 GiB (¼ of 125 GiB, as the
+  environment file states); no load changes.
+- **Predictions not met (recorded, not re-fitted):** the 2 GiB boundary is 64–80 MB, just above the predicted 34–66 MB
+  (most likely 48–64 MB): F64's ≈ 1.92 GB of parsed form plus B fitted because the usable heap was the whole
+  1,979.8 MiB of old + young at promotion failure, the top of the predicted 1.4–1.95 GiB; D2-diag gave full-GC thrash
+  instead of the caught OOM at `:625`; T-def gave O5 3/3 instead of O1 3/3; T-M-def gave O1 1/3 and O5 2/3 instead of
+  O1 3/3.
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md): `verified-OOM` → true
+  positive; a 2 GiB result is a deployment result under the standing budget rule, and a heap boundary below the default
+  still meets V7).
+- **Protocol status (detail):** `verified-OOM · deployment` (bypass: accounting omission and mismatch). Endpoint: heap
+  OOM (`Java heap space`), which fires the shipped `-XX:OnOutOfMemoryError="kill -9 %p"`: **the daemon exits**.
+- **Result:** pc85, defaults (`simple` auth): one unauthenticated raw-RPC `Mutate` frame of 64 M empty `QualifierValue` sub-messages (128 MB) is parsed on the Netty event loop into 60 B of heap per 2-byte element (30.0×) while the 1 GiB call-queue cap counts nothing → `Java heap space` and the shipped `kill -9`: **RegionServer 2 GiB 5/5** (+54 to +181 s; 2 of them without the harness's samplers) and **HMaster 2 GiB 3/3** (+54 to +82 s); 2 GiB boundary 64–80 MB; RS 4 GiB (one 256 MiB frame) and 16 GiB (four) 1/1. At the **shipped 30.0 GiB default heap** 8 or 16 concurrent 256 MiB frames give **service loss without an OOM at the RegionServer (0/6**: old gen full, 100 % stop-the-world 60-s windows for the whole 30 min, ≈ 24 % of another user's gets served, no attacking call answered) and an **HMaster exit 1/3** (+537 s; 2/3 service loss). Controls (one 128 MB value; F16) 0/3 each; I1 (charge 32 × the param before the parse) 0/3 and 0/1 at 30 GiB.
+
+| | Met? | Evidence (runs) |
+|---|---|---|
+| V1 Repetition | **met** | RS 2 GiB, 1 × F128: heap exit 5/5 (T-2G-1..3 +55.7 / +86.8 / +55.9 s; quiet T-2G-q1/q2 +181.1 / +153.7 s); HMaster 2 GiB 3/3 (T-M-2G +61.5 / +81.7 / +53.9 s); boundary arms F80, F96 and T-4G (+52.7 s), T-16G (+1,137 s) also exit. At the shipped 30.0 GiB default heap: RS 0/3 with 8 × F256 (T-def) and 0/3 with 16 × F256 (T-def16, the pre-declared k = 16), all O5 service loss; HMaster 1/3 with 8 × F256 (T-M-def-3 +536.7 s; 2/3 O5). |
+| V2 Matched control | **met** | C1 3/3 (the same 128 MB frame as one value: NSRE +0.2 s, old gen = B) and C2 3/3 (the same shape, F16: NSRE +2.4–3.0 s, old gen 457–460 MiB, back to B); C1-M 1/1 at the HMaster. No OOM, observer 100 % |
+| V3 Measurement | **met** | U from `jstat`/GC log (old gen + young full at 1,979.8 MiB, last full GCs 1,979.7 → 1,979.6 MiB), Cal (60.1–60.6 B per element = 30.0× wire), D-hist and D2-diag histograms (134,000,001 / 33.6 M `QualifierValue` × 56 B) against K = `queueSize` ≤ 187 B at 2 GiB and ≤ 2,667 B at the 30 GiB RS (the observer's gets) while `receivedBytes` rose by T: the attacking call is never charged |
+| V4 Intervention | **met** | I1 (reserve 32 × the protobuf param against the 1 GiB call-queue cap before the parse, diagnostic build) 3/3: `CallQueueTooBigException` "B4-I1 …" +0.1 s, no parse, old gen = B, observer 100 %; I1-def refused all 8 × F256 at 30 GiB; I1-thru: F16 and 1 KiB put/get still served |
+| V5 Initiating failure | **met** | `LogVMOutput`: `# java.lang.OutOfMemoryError: Java heap space` + `Executing /bin/sh -c "kill -9 <pid>"` in every exit; D2-crash-q (no harness HTTP/attach samplers): first VM-raised OOM in **`RS-EventLoopGroup-1-8`** in `QualifierValue$1.parsePartialFrom` ← `ColumnValue$Builder.mergeFrom` ← … ← `ProtobufUtil.mergeFrom` ← `ServerRpcConnection.processRequest` ← `NettyRpcServerRequestDecoder.channelRead0`, heap 100 % full (young 629,119/629,120 K, old 1,398,143/1,398,144 K); D2-diag histograms before every full GC: 33.6 M `QualifierValue` = 1.88 GB = 90.6 % of the heap; last jstack of every instrumented T run: the attacker's event loop in `mergeFrom` |
+| V6 Default constraints | **met** | `conf-diff.txt`: only `hbase.cluster.distributed` and `hbase.tmp.dir`; `hbase.ipc.server.max.callqueue.size` 1 GiB, `hbase.ipc.max.request.size` 256 MiB, call-queue length, handler and Netty settings at code defaults in every test arm (I1 changes code, not a constraint) |
+| V7 Acceptable budget | **met** | 2 GiB (the standing rule's ideal); OOM exit also at 4 and 16 GiB (RS) and the HMaster at the shipped 30.0 GiB default (1/3); 8 GiB with 2 frames and the RS at 30 GiB with 8 and with 16 frames ended in service loss (O5) within the budget, so the RS has no clean heap boundary: largest RS heap with an exit 16 GiB (1/1) |
+
+- **Reason:** every HBase RPC server parses a request's protobuf param on the connection's Netty event-loop thread before dispatch, and
+  the only byte control on request memory, `hbase.ipc.server.max.callqueue.size` (1 GiB), is checked before the parse
+  against calls already dispatched and charges a call only afterwards, at its wire length. A `MutateRequest` whose
+  `ColumnValue` carries N empty `QualifierValue` elements (`12 00`, 2 wire bytes each) is a valid message; the shipped
+  protobuf 4.x builder parse turns each element into a new 56-byte object plus a list slot: **60.1–60.6 B of live heap per
+  element, 30.0× the wire bytes** (Cal, D-hist: 134,000,001 instances for one 256 MiB request = 8.05 GB). Nothing counts
+  the request while it parses (K ≤ 187 B at 2 GiB while 1.9 GB of the heap is the attacker's `QualifierValue`s), nothing
+  bounds the number of sub-messages, and a connection needs no credentials under the default `simple` auth. So one
+  unauthenticated 64–80 MB frame fills a 2 GiB RegionServer or HMaster; the event loop keeps allocating through
+  back-to-back full GCs until a VM-raised `Java heap space` fires the shipped `kill -9` hook and **the daemon exits**
+  (RS 5/5, HMaster 3/3, 54–181 s after the last byte; with the hook removed, the first failing allocation is the parse
+  itself on `RS-EventLoopGroup-1-8`, D2-crash-q). The same frame as one 128 MB value (C1) or one-eighth of it (C2) is
+  served, and charging 32 × the param before the parse (I1) refuses the frame and removes the endpoint (3/3, and all 8
+  frames at 30 GiB). Larger heaps need concurrent frames, which the server also admits (connections unlimited, one
+  parse per event loop, 64 loops): 4 GiB fails with one 256 MiB frame, 16 GiB with four. At the shipped 30.0 GiB default heap the RegionServer did not reach the OOM within the 30-min budget with 8 or with 16 concurrent 256 MiB frames (0/6): each frame's parse ran on its own event loop, the old generation filled to 100 %, and the JVM ran back-to-back full GCs (17–23 per run, 60-s windows at 100 % stop-the-world) that each left ≈ 190 MiB of the young generation free, so the parses crept on, no attacking call was answered and another user's gets were ≈ 24 % served: service loss rather than an exit. The HMaster at the same heap exited 1/3 (+537 s) and stalled 2/3.
+  Interpretation: bypass by accounting omission and mismatch — the call-queue cap is HBase's aggregate guard for request
+  memory but charges wire bytes, charges nothing during the parse, and no control limits protobuf expansion (clue patterns
+  CP-1 and CP-11).
+- **For retry:** not applicable.
+- **Owner notes:** (a) The endpoint matches the design at 2 GiB (heap exit by the shipped hook) and at the boundary/upward budgets up to
+  16 GiB; at the shipped 30 GiB heap the endpoint is service loss at the RegionServer (0/6, with 8 frames and with the pre-declared 16) and an exit at the HMaster 1/3, weaker than the design's O1 3/3; the verdict rests on V1–V7 at 2 GiB (as for B2, whose shipped-default arms were 0/3), and the Result line names both outcomes. (b) V5 rests on D2-crash-q: in D2-crash the first OOM was the RS info
+  server's Jetty thread serving the harness's own `/jmx` sampler (A1/A2), so with samplers attached the thread that trips
+  the hook is whichever allocates next; without them it is the parse. The quiet runs also exit later (+144 to +181 s vs
+  +56 to +87 s), so the harness's 1-s HTTP and attach requests shortened the time to the OOM but did not cause it.
+  (c) D2-diag's predicted caught OOM at `ServerRpcConnection.java:625` did not happen in 600 s (with
+  `PrintClassHistogramBeforeFullGC` the thrash continued); the RS stays unusable, not up. (d) Client type: as written
+  (hand-built raw-RPC frame, no stock client sends it); the default-heap load was 8 frames on 8 connections as designed, and 16 on 16 in the pre-declared escalation; the HMaster arms use the
+  same frame on port 16000. (e) Owner call 4 of §2.10 (OC-463 and the queued-multi rows as duplicates covered by B4) was
+  not tested in their own shapes; the runs show only the in-parse window. (f) The 64–80 MB 2 GiB boundary is slightly above
+  the 34–66 MB prediction (§3.3).
+- **Node state:** `pc85` after the last run (2026-12-09, checked 07:34 MST): no process of ours (no HBase or ZooKeeper JVM, no batch driver or chain script, no `b4-*` scope) and no listener on 2181 or 16000–16030; node lock `/mydata/s4/NODE-LOCK` (owner line ours) removed at 07:34:15. No heap dump was written in any run (the design takes none in V1 arms; the D2 runs used class histograms and `hs_err`). `/mydata/jingsong-oom-hbase/B4/` holds **127 MB**: `runs/` (45 run folders plus `_smoke`: daemon logs, GC logs — D2-diag's 94 MB log with the per-full-GC histograms gzipped —, histograms, `jstat`, jstack samples, sampler, observer and attacker logs, `hs_err` files; each run's distribution copy and `hbase.tmp.dir` were deleted by `run.sh`), `harness/`, `excerpts/` (= this folder's `logs/`), the I1 and D2 diffs, `build-I1.log` and `batch.log`. Deleted: `hbase-I1` and `hbase-D2` (406 MB each) and `src-I1` (252 MB); they can be recreated from `/mydata/jingsong-s4-hbase/hbase-2.6.7` with the two diffs (I1 jar sha256 `e159c58e…`).

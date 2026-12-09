@@ -1,0 +1,26 @@
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/D2-diag/hbase/bin/hbase-daemon.sh: line 265: 2925478 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+== victim log: unable to read call parameter / OOM / abort
+== victim log: OOM stack (first)
+== victim log tail
+	at sun.nio.ch.IOUtil.read(IOUtil.java:192)
+	at sun.nio.ch.SocketChannelImpl.read(SocketChannelImpl.java:379)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doIO(ClientCnxnSocketNIO.java:74)
+	at org.apache.zookeeper.ClientCnxnSocketNIO.doTransport(ClientCnxnSocketNIO.java:350)
+	at org.apache.zookeeper.ClientCnxn$SendThread.run(ClientCnxn.java:1289)
+== GC log tail
+3831:             1             16  sun.util.locale.provider.CalendarDataUtility$CalendarFieldValueNamesMapGetter
+3832:             1             16  sun.util.locale.provider.CalendarDataUtility$CalendarWeekParameterGetter
+3833:             1             16  sun.util.locale.provider.CalendarNameProviderImpl$LengthBasedComparator
+3834:             1             16  sun.util.locale.provider.SPILocaleProviderAdapter
+3835:             1             16  sun.util.resources.LocaleData
+3836:             1             16  sun.util.resources.LocaleData$LocaleDataResourceBundleControl
+3837:             1             16  sun.util.resources.LocaleData$SupplementaryResourceBundleControl
+Total      33974292     2075203888
+, 0.5395329 secs]
+2026-12-09T01:18:21.531-0700: 807.865: [CMS: 1398143K->1398143K(1398144K), 1.8226514 secs] 2026838K->2026838K(2027264K), [Metaspace: 59068K->59068K(1103872K)], 2.3623088 secs] [Times: user=2.33 sys=0.04, real=2.37 secs] 
+2026-12-09T01:18:23.354-0700: 809.688: Total time for which application threads were stopped: 4.6698071 seconds, Stopping threads took: 0.0001616 seconds
+2026-12-09T01:18:23.356-0700: 809.690: [Full GC (Allocation Failure) 2026-12-09T01:18:23.356-0700: 809.690: [Class Histogram (before full gc): 
+== dmesg
+(no kernel OOM line)

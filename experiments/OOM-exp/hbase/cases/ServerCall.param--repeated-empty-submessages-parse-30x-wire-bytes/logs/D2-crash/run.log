@@ -1,0 +1,106 @@
+RUN D2-crash victim=rs heap=2g dist=D2 extra=crash budget=600 load=[--n 64000000] start=1796807714768 Wed Dec  9 02:15:14 AM MST 2026
+VICTIM_OPTS -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/rs-vm-%p.log -XX:+CrashOnOutOfMemoryError -XX:ErrorFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hs_err_pid%p.log
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b4-rs-D2-crash-3015419.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796807733383 after 16s VPID=3015950
+OBSERVER setup t=1796807747802 1796807746866 SETUP_DONE user=victim
+HISTO_PRE (B, after full GC) t=1796807778198 Total        397014       35418888
+BASELINE 30 s t=1796807778201
+STEP 1/1 [--n 64000000] t=1796807808206
+STEP_END 1 t=1796807874334
+VICTIM_GONE t=1796807874335 after step 1
+1796807808322 - FRAME T=128000042 N=64000000 value=None conns=1 wire_total=128000046
+1796807808332 0 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796807808333 0 SEND_START
+1796807809379 0 SEND_END
+1796807809379 - ALL_SENT
+1796807874220 0 SOCKET_END EOFError EOF
+1796807874220 - CLIENT_END answered=1/1
+OBSERVE start t=1796807874337 (60 s)
+VICTIM dead at end (gone t=1796807874335)
+LEFT java: 
+LEFT listeners: 
+== victim .out (OOM / kill lines)
+== victim VM tty log
+16:-Dproc_regionserver -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/rs-vm-%p.log -XX:+CrashOnOutOfMemoryError -XX:ErrorFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hs_err_pid%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+153:Aborting due to java.lang.OutOfMemoryError: Java heap space
+16:-Dproc_zkcli -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/rs-vm-%p.log -XX:+CrashOnOutOfMemoryError -XX:ErrorFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hs_err_pid%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+32:2026-12-09T09:15:18,484 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/rs-vm-%p.log -XX:+CrashOnOutOfMemoryError -X
+62:2026-12-09T09:15:18,487 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer  -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:Lo
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T09:17:55,269 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T09:17:55,279 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T09:17:55,279 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T09:17:55,284 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:57306, server: localhost/127.0.0.1:2181
+2026-12-09T09:17:55,293 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1000bd020f90006, negotiated timeout = 30000
+== GC log tail
+2026-12-09T02:17:43.847-0700: 146.339: Total time for which application threads were stopped: 0.0002241 seconds, Stopping threads took: 0.0000974 seconds
+2026-12-09T02:17:43.850-0700: 146.342: [Full GC (Allocation Failure) 2026-12-09T02:17:43.850-0700: 146.342: [CMS: 1398144K->1398144K(1398144K), 2.1802536 secs] 2027181K->2026020K(2027264K), [Metaspace: 57934K->57934K(1101824K)], 2.1803523 secs] [Times: user=2.14 sys=0.04, real=2.18 secs] 
+2026-12-09T02:17:46.031-0700: 148.522: Total time for which application threads were stopped: 2.1808486 seconds, Stopping threads took: 0.0002524 seconds
+2026-12-09T02:17:46.033-0700: 148.525: Total time for which application threads were stopped: 0.0024619 seconds, Stopping threads took: 0.0001758 seconds
+2026-12-09T02:17:46.034-0700: 148.525: Total time for which application threads were stopped: 0.0001493 seconds, Stopping threads took: 0.0000524 seconds
+2026-12-09T02:17:46.034-0700: 148.525: Total time for which application threads were stopped: 0.0001582 seconds, Stopping threads took: 0.0000471 seconds
+2026-12-09T02:17:46.035-0700: 148.526: [Full GC (Allocation Failure) 2026-12-09T02:17:46.035-0700: 148.526: [CMS: 1398144K->1398144K(1398144K), 2.1646288 secs] 2026795K->2026790K(2027264K), [Metaspace: 57934K->57934K(1101824K)], 2.1647731 secs] [Times: user=1.96 sys=0.21, real=2.16 secs] 
+2026-12-09T02:17:48.199-0700: 150.691: [Full GC (Allocation Failure) 2026-12-09T02:17:48.199-0700: 150.691: [CMS: 1398144K->1398144K(1398144K), 2.3380407 secs] 2026790K->2026704K(2027264K), [Metaspace: 57934K->57934K(1101824K)], 2.3381357 secs] [Times: user=2.25 sys=0.09, real=2.34 secs] 
+2026-12-09T02:17:50.538-0700: 153.029: Total time for which application threads were stopped: 4.5033709 seconds, Stopping threads took: 0.0001054 seconds
+2026-12-09T02:17:50.538-0700: 153.030: [Full GC (Allocation Failure) 2026-12-09T02:17:50.538-0700: 153.030: [CMS: 1398144K->1398144K(1398144K), 1.7447178 secs] 2027216K->2027216K(2027264K), [Metaspace: 57931K->57931K(1101824K)], 1.7447950 secs] [Times: user=1.74 sys=0.00, real=1.74 secs] 
+2026-12-09T02:17:52.283-0700: 154.775: [Full GC (Allocation Failure) 2026-12-09T02:17:52.283-0700: 154.775: [CMS: 1398144K->1398144K(1398144K), 1.7452490 secs] 2027216K->2027216K(2027264K), [Metaspace: 57931K->57931K(1101824K)], 1.7453320 secs] [Times: user=1.75 sys=0.00, real=1.75 secs] 
+2026-12-09T02:17:54.029-0700: 156.520: Total time for which application threads were stopped: 3.4907022 seconds, Stopping threads took: 0.0002249 seconds
+== hs_err (A1)
+/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hs_err_pid3015950.log
+#  fatal error: OutOfMemory encountered: Java heap space
+# Java VM: OpenJDK 64-Bit Server VM (25.514-b01 mixed mode linux-amd64 compressed oops)
+jvm_args: -Dproc_regionserver -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/rs-vm-%p.log -XX:+CrashOnOutOfMemoryError -XX:ErrorFile=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs/hs_err_pid%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/D2-crash/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+Current thread (0x00007f5bd851a000):  JavaThread "qtp895705623-158" daemon [_thread_in_vm, id=3018986, stack(0x00007f5bc5e6c000,0x00007f5bc5f6c000)]
+
+Stack: [0x00007f5bc5e6c000,0x00007f5bc5f6c000],  sp=0x00007f5bc5f69e10,  free space=1015k
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [libjvm.so+0xb3ff97]
+V  [libjvm.so+0x4f35f3]
+V  [libjvm.so+0xaff98d]
+V  [libjvm.so+0x68ee2c]
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.ArrayTernaryTrie.<init>(ZI)V+64
+J 5575 C1 org.apache.hbase.thirdparty.org.eclipse.jetty.http.HttpParser.parsedHeader()V (844 bytes) @ 0x00007f5be5ffc7f4 [0x00007f5be5ffa500+0x22f4]
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.http.HttpParser.parseFields(Ljava/nio/ByteBuffer;)Z+731
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.http.HttpParser.parseNext(Ljava/nio/ByteBuffer;)Z+116
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.server.HttpConnection.parseRequestBuffer()Z+61
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.server.HttpConnection.onFillable()V+93
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded()V+4
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.io.FillInterest.fillable()Z+57
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.io.ChannelEndPoint$1.run()V+7
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.runTask(Ljava/lang/Runnable;)V+1
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.doProduce(Z)Z+507
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.tryProduce(Z)V+134
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.run()V+2
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.ReservedThreadExecutor$ReservedThread.run()V+274
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(Ljava/lang/Runnable;)V+1
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run()V+262
+j  java.lang.Thread.run()V+11
+v  ~StubRoutines::call_stub
+V  [libjvm.so+0x6a3c25]
+V  [libjvm.so+0x6a134f]
+V  [libjvm.so+0x6a1941]
+V  [libjvm.so+0x749272]
+V  [libjvm.so+0xae69c5]
+V  [libjvm.so+0x9825e0]
+C  [libc.so.6+0x94a83]
+
+Java frames: (J=compiled Java code, j=interpreted, Vv=VM code)
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.ArrayTernaryTrie.<init>(ZI)V+64
+J 5575 C1 org.apache.hbase.thirdparty.org.eclipse.jetty.http.HttpParser.parsedHeader()V (844 bytes) @ 0x00007f5be5ffc7f4 [0x00007f5be5ffa500+0x22f4]
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.http.HttpParser.parseFields(Ljava/nio/ByteBuffer;)Z+731
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.http.HttpParser.parseNext(Ljava/nio/ByteBuffer;)Z+116
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.server.HttpConnection.parseRequestBuffer()Z+61
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.server.HttpConnection.onFillable()V+93
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.io.AbstractConnection$ReadCallback.succeeded()V+4
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.io.FillInterest.fillable()Z+57
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.io.ChannelEndPoint$1.run()V+7
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.runTask(Ljava/lang/Runnable;)V+1
+j  org.apache.hbase.thirdparty.org.eclipse.jetty.util.thread.strategy.EatWhatYouKill.doProduce(Z)Z+507
+== dmesg
+(no kernel OOM line)
+END D2-crash t=1796807946510 Wed Dec  9 02:19:06 AM MST 2026 size=2.3M

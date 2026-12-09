@@ -1,0 +1,76 @@
+RUN T-def-1 victim=rs heap=default dist=base extra=none budget=1800 load=[--n 134000000 --conns 8] start=1796807946532 Wed Dec  9 02:19:06 AM MST 2026
+VICTIM_OPTS -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/rs-vm-%p.log
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b4-rs-T-def-1-3020905.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796807964093 after 15s VPID=3021438
+OBSERVER setup t=1796807978510 1796807978114 SETUP_DONE user=victim
+HISTO_PRE (B, after full GC) t=1796808009052 Total        398943       35349216
+BASELINE 30 s t=1796808009054
+STEP 1/1 [--n 134000000 --conns 8] t=1796808039058
+STEP_END 1 t=1796809846773
+1796808039261 - FRAME T=268000042 N=134000000 value=None conns=8 wire_total=2144000368
+1796808039280 7 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039280 0 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039281 4 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039281 2 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039281 5 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039281 6 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039281 1 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039281 3 RESPONSE call=1 len=944 org.apache.hadoop.hbase.NotServingRegionException 
+1796808039282 7 SEND_START
+1796808039282 0 SEND_START
+1796808039282 2 SEND_START
+1796808039282 4 SEND_START
+1796808039282 6 SEND_START
+1796808039283 5 SEND_START
+1796808039283 3 SEND_START
+1796808039283 1 SEND_START
+1796808046253 7 SEND_END
+1796808046355 3 SEND_END
+1796808046478 4 SEND_END
+1796808046479 1 SEND_END
+1796808046493 6 SEND_END
+1796808046593 0 SEND_END
+1796808046619 2 SEND_END
+1796808046632 5 SEND_END
+1796808046633 - ALL_SENT
+1796809846633 - CLIENT_END answered=0/8
+OBSERVE start t=1796809846776 (60 s)
+HISTO_POST skipped t=1796809906781 (victim stalled: answered=0/8)
+VICTIM alive at end
+killed -9 regionserver 3021438
+LEFT java: 
+LEFT listeners: 
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/T-def-1/hbase/bin/hbase-daemon.sh: line 265: 3021438 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+284:2026-12-09T09:24:56,677 ERROR [zk-event-processor-pool-0] regionserver.HRegionServer: ***** ABORTING region server pc85.cloudlab.umass.edu,16020,1796807950226: regionserver:16020-0x1000bd3aa260001, quorum=127.0.0.1:2181, baseZNode=/hbase regionserver:16020-0x1000bd3aa260001 received expired from ZooKeeper, aborting *****
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T09:24:57,275 INFO  [regionserver/pc85:16020] regionserver.LeaseManager: Closed leases
+2026-12-09T09:24:57,277 INFO  [regionserver/pc85:16020] hbase.ChoreService: Chore service for: regionserver/pc85:16020 had [ScheduledChore name=BrokenStoreFileCleaner, period=21600000, unit=MILLISECONDS, ScheduledChore name=CompactionThroughputTuner, period=60000, unit=MILLISECONDS] on shutdown
+2026-12-09T09:24:57,277 INFO  [regionserver/pc85:16020.logRoller] wal.AbstractWALRoller: LogRoller exiting.
+2026-12-09T09:24:57,278 INFO  [regionserver/pc85:16020] ipc.NettyRpcServer: Stopping server on /198.22.255.96:16020
+2026-12-09T09:27:38,834 INFO  [regionserver/pc85:16020.leaseChecker] regionserver.LeaseManager: Closed leases
+== GC log tail
+2026-12-09T02:51:45.934-0700: 1956.716: Total time for which application threads were stopped: 0.0017203 seconds, Stopping threads took: 0.0000674 seconds
+2026-12-09T02:51:45.935-0700: 1956.716: Total time for which application threads were stopped: 0.0001386 seconds, Stopping threads took: 0.0000473 seconds
+2026-12-09T02:51:45.935-0700: 1956.717: [Full GC (Allocation Failure) 2026-12-09T02:51:45.935-0700: 1956.717: [CMS: 29495743K->29495729K(29495744K), 29.1469131 secs] 31259327K->31259299K(31259328K), [Metaspace: 58918K->58918K(1103872K)], 29.1470469 secs] [Times: user=29.07 sys=0.10, real=29.14 secs]
+2026-12-09T02:52:15.082-0700: 1985.864: Total time for which application threads were stopped: 29.1473291 seconds, Stopping threads took: 0.0000319 seconds
+2026-12-09T02:52:15.083-0700: 1985.865: Total time for which application threads were stopped: 0.0003498 seconds, Stopping threads took: 0.0000856 seconds
+2026-12-09T02:52:15.083-0700: 1985.865: [GC (CMS Initial Mark) [1 CMS-initial-mark: 29495729K(29495744K)] 31259300K(31259328K), 1.6985205 secs] [Times: user=1.81 sys=0.00, real=1.70 secs] 
+2026-12-09T02:52:16.782-0700: 1987.564: Total time for which application threads were stopped: 1.6988929 seconds, Stopping threads took: 0.0000521 seconds
+2026-12-09T02:52:16.782-0700: 1987.564: [CMS-concurrent-mark-start]
+2026-12-09T02:52:16.784-0700: 1987.566: Total time for which application threads were stopped: 0.0021243 seconds, Stopping threads took: 0.0000878 seconds
+2026-12-09T02:52:16.785-0700: 1987.567: Total time for which application threads were stopped: 0.0001530 seconds, Stopping threads took: 0.0000376 seconds
+2026-12-09T02:52:16.785-0700: 1987.567: Total time for which application threads were stopped: 0.0001467 seconds, Stopping threads took: 0.0000521 seconds
+2026-12-09T02:52:16.786-0700: 1987.568: [Full GC (Allocation Failure) 2026-12-09T02:52:16.786-0700: 1987.568: [CMS
+== hs_err (A1)
+== dmesg
+(no kernel OOM line)
+END T-def-1 t=1796809948979 Wed Dec  9 02:52:28 AM MST 2026 size=4.6M

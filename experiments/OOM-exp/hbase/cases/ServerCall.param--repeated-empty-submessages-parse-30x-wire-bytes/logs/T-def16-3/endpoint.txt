@@ -1,0 +1,30 @@
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/hbase/bin/hbase-daemon.sh: line 265: 3316320 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def16-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+236:2026-12-09T14:04:58,524 ERROR [regionserver/pc85:16020] regionserver.HRegionServer: ***** ABORTING region server pc85.cloudlab.umass.edu,16020,1796824766185: org.apache.hadoop.hbase.YouAreDeadException: Server REPORT rejected; currently processing pc85.cloudlab.umass.edu,16020,1796824766185 as dead server
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T14:06:57,410 INFO  [regionserver/pc85:16020] regionserver.LeaseManager: Closed leases
+2026-12-09T14:06:57,412 INFO  [regionserver/pc85:16020] hbase.ChoreService: Chore service for: regionserver/pc85:16020 had [ScheduledChore name=BrokenStoreFileCleaner, period=21600000, unit=MILLISECONDS, ScheduledChore name=CompactionThroughputTuner, period=60000, unit=MILLISECONDS] on shutdown
+2026-12-09T14:06:57,415 INFO  [regionserver/pc85:16020.logRoller] wal.AbstractWALRoller: LogRoller exiting.
+2026-12-09T14:06:57,419 INFO  [regionserver/pc85:16020] ipc.NettyRpcServer: Stopping server on /198.22.255.96:16020
+2026-12-09T14:09:22,760 INFO  [regionserver/pc85:16020.leaseChecker] regionserver.LeaseManager: Closed leases
+== GC log tail
+2026-12-09T07:31:44.030-0700: 1938.841: Total time for which application threads were stopped: 31.2152237 seconds, Stopping threads took: 0.0000410 seconds
+2026-12-09T07:31:44.033-0700: 1938.844: Total time for which application threads were stopped: 0.0024796 seconds, Stopping threads took: 0.0000748 seconds
+2026-12-09T07:31:44.033-0700: 1938.844: Total time for which application threads were stopped: 0.0001410 seconds, Stopping threads took: 0.0000166 seconds
+2026-12-09T07:31:44.033-0700: 1938.844: Total time for which application threads were stopped: 0.0001546 seconds, Stopping threads took: 0.0000302 seconds
+2026-12-09T07:31:44.035-0700: 1938.846: Total time for which application threads were stopped: 0.0019912 seconds, Stopping threads took: 0.0000401 seconds
+2026-12-09T07:31:44.035-0700: 1938.846: Total time for which application threads were stopped: 0.0001345 seconds, Stopping threads took: 0.0000166 seconds
+2026-12-09T07:31:44.036-0700: 1938.846: Total time for which application threads were stopped: 0.0001547 seconds, Stopping threads took: 0.0000328 seconds
+2026-12-09T07:31:44.036-0700: 1938.847: [Full GC (Allocation Failure) 2026-12-09T07:31:44.036-0700: 1938.847: [CMS: 29495743K->29495743K(29495744K), 29.9284552 secs] 31259327K->31259324K(31259328K), [Metaspace: 58899K->58899K(1103872K)], 29.9286071 secs] [Times: user=29.20 sys=0.75, real=29.92 secs]
+2026-12-09T07:32:13.965-0700: 1968.775: Total time for which application threads were stopped: 29.9289678 seconds, Stopping threads took: 0.0000238 seconds
+2026-12-09T07:32:13.965-0700: 1968.776: [Full GC (Allocation Failure) 2026-12-09T07:32:13.965-0700: 1968.776: [CMS: 29495743K->29495743K(29495744K), 30.6225726 secs] 31259327K->31259326K(31259328K), [Metaspace: 58899K->58899K(1103872K)], 30.6226888 secs] [Times: user=29.41 sys=1.23, real=30.63 secs]
+2026-12-09T07:32:44.588-0700: 1999.399: Total time for which application threads were stopped: 30.6233844 seconds, Stopping threads took: 0.0000871 seconds
+2026-12-09T07:32:44.591-0700: 1999.402: [Full GC (Allocation Failure) 2026-12-09T07:32:44.591-0700: 1999.402: [CMS
+== hs_err (A1)
+== dmesg
+(no kernel OOM line)

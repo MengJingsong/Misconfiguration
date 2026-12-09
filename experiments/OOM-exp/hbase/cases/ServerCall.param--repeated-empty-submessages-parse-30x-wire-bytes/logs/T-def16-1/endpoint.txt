@@ -1,0 +1,29 @@
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/T-def16-1/hbase/bin/hbase-daemon.sh: line 265: 3244372 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-def16-1/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-def16-1/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def16-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-def16-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+250:2026-12-09T13:00:43,235 ERROR [zk-event-processor-pool-0] regionserver.HRegionServer: ***** ABORTING region server pc85.cloudlab.umass.edu,16020,1796820725086: regionserver:16020-0x1000c9697ec0001, quorum=127.0.0.1:2181, baseZNode=/hbase regionserver:16020-0x1000c9697ec0001 received expired from ZooKeeper, aborting *****
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T13:00:43,801 INFO  [regionserver/pc85:16020] regionserver.LeaseManager: Closed leases
+2026-12-09T13:00:43,802 INFO  [regionserver/pc85:16020] hbase.ChoreService: Chore service for: regionserver/pc85:16020 had [ScheduledChore name=BrokenStoreFileCleaner, period=21600000, unit=MILLISECONDS, ScheduledChore name=CompactionThroughputTuner, period=60000, unit=MILLISECONDS] on shutdown
+2026-12-09T13:00:43,804 INFO  [regionserver/pc85:16020.logRoller] wal.AbstractWALRoller: LogRoller exiting.
+2026-12-09T13:00:43,806 INFO  [regionserver/pc85:16020] ipc.NettyRpcServer: Stopping server on /198.22.255.96:16020
+2026-12-09T13:01:19,967 INFO  [regionserver/pc85:16020.leaseChecker] regionserver.LeaseManager: Closed leases
+== GC log tail
+2026-12-09T06:22:11.166-0700: 1807.089: [Full GC (Allocation Failure) 2026-12-09T06:22:11.166-0700: 1807.089: [CMS2026-12-09T06:23:55.365-0700: 1911.289: [CMS-concurrent-mark: 104.199/104.214 secs] [Times: user=289.43 sys=44.09, real=104.21 secs] 
+ (concurrent mode failure): 29495743K->29495743K(29495744K), 133.8949729 secs] 31259327K->31259298K(31259328K), [Metaspace: 59344K->59344K(1103872K)], 133.8951478 secs] [Times: user=318.92 sys=44.29, real=133.90 secs] 
+2026-12-09T06:24:25.061-0700: 1940.984: Total time for which application threads were stopped: 133.8991057 seconds, Stopping threads took: 0.0000525 seconds
+2026-12-09T06:24:25.062-0700: 1940.985: Total time for which application threads were stopped: 0.0004999 seconds, Stopping threads took: 0.0002058 seconds
+2026-12-09T06:24:25.062-0700: 1940.986: Total time for which application threads were stopped: 0.0003181 seconds, Stopping threads took: 0.0001934 seconds
+2026-12-09T06:24:25.065-0700: 1940.989: [Full GC (Allocation Failure) 2026-12-09T06:24:25.065-0700: 1940.989: [CMS: 29495743K->29495743K(29495744K), 29.2794547 secs] 31259327K->31259313K(31259328K), [Metaspace: 59344K->59344K(1103872K)], 29.2795578 secs] [Times: user=29.23 sys=0.07, real=29.28 secs]
+2026-12-09T06:24:54.345-0700: 1970.268: Total time for which application threads were stopped: 29.2824625 seconds, Stopping threads took: 0.0000576 seconds
+2026-12-09T06:24:54.346-0700: 1970.269: Total time for which application threads were stopped: 0.0003767 seconds, Stopping threads took: 0.0001300 seconds
+2026-12-09T06:24:54.346-0700: 1970.269: Total time for which application threads were stopped: 0.0001927 seconds, Stopping threads took: 0.0000539 seconds
+2026-12-09T06:24:54.346-0700: 1970.270: [Full GC (Allocation Failure) 2026-12-09T06:24:54.346-0700: 1970.270: [CMS: 29495743K->29495743K(29495744K), 30.2929102 secs] 31259327K->31259320K(31259328K), [Metaspace: 59344K->59344K(1103872K)], 30.2930154 secs] [Times: user=30.08 sys=0.23, real=30.29 secs]
+2026-12-09T06:25:24.639-0700: 2000.563: Total time for which application threads were stopped: 30.2933617 seconds, Stopping threads took: 0.0001039 seconds
+2026-12-09T06:25:24.640-0700: 2000.563: [Full GC (Allocation Failure) 2026-12-09T06:25:24.640-0700: 2000.563: [CMS
+== hs_err (A1)
+== dmesg
+(no kernel OOM line)

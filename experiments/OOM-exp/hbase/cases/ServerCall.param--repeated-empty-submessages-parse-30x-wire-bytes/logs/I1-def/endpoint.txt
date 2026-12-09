@@ -1,0 +1,35 @@
+== victim .out (OOM / kill lines)
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/I1-def/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/I1-def/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/I1-def/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/I1-def/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+194:2026-12-09T11:00:57,248 WARN  [RS-EventLoopGroup-1-15] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+224:2026-12-09T11:00:57,329 WARN  [RS-EventLoopGroup-1-8] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+254:2026-12-09T11:00:57,356 WARN  [RS-EventLoopGroup-1-12] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+284:2026-12-09T11:00:57,356 WARN  [RS-EventLoopGroup-1-9] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+314:2026-12-09T11:00:57,459 WARN  [RS-EventLoopGroup-1-11] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+344:2026-12-09T11:00:57,473 WARN  [RS-EventLoopGroup-1-13] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+374:2026-12-09T11:00:57,543 WARN  [RS-EventLoopGroup-1-14] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+404:2026-12-09T11:00:57,543 WARN  [RS-EventLoopGroup-1-10] ipc.RpcServer: /198.22.255.96:16020 is unable to read call parameter from client 198.22.255.96
+== victim log: OOM stack (first)
+== victim log tail
+    java.util.concurrent.FutureTask.awaitDone(FutureTask.java:426)
+    java.util.concurrent.FutureTask.get(FutureTask.java:204)
+    org.apache.hadoop.util.ShutdownHookManager.executeShutdown(ShutdownHookManager.java:124)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:95)
+2026-12-09T11:02:06,782 INFO  [shutdown-hook-0] regionserver.ShutdownHook: Shutdown hook finished.
+== GC log tail
+2026-12-09T04:02:06.654-0700: 167.421: Total time for which application threads were stopped: 0.0003802 seconds, Stopping threads took: 0.0001829 seconds
+2026-12-09T04:02:06.654-0700: 167.422: Total time for which application threads were stopped: 0.0001993 seconds, Stopping threads took: 0.0000754 seconds
+2026-12-09T04:02:06.781-0700: 167.548: Total time for which application threads were stopped: 0.0005063 seconds, Stopping threads took: 0.0000824 seconds
+2026-12-09T04:02:06.782-0700: 167.549: Total time for which application threads were stopped: 0.0000886 seconds, Stopping threads took: 0.0000441 seconds
+Heap
+ par new generation   total 618752K, used 287666K [0x0000000080200000, 0x00000000aa160000, 0x00000000f7b90000)
+  eden space 550016K,  52% used [0x0000000080200000, 0x0000000091aecb78, 0x00000000a1b20000)
+  from space 68736K,   0% used [0x00000000a1b20000, 0x00000000a1b20000, 0x00000000a5e40000)
+  to   space 68736K,   0% used [0x00000000a5e40000, 0x00000000a5e40000, 0x00000000aa160000)
+ concurrent mark-sweep generation total 1374912K, used 31824K [0x00000000f7b90000, 0x000000014ba40000, 0x0000000800000000)
+ Metaspace       used 59624K, capacity 61318K, committed 61440K, reserved 1103872K
+  class space    used 6822K, capacity 7172K, committed 7200K, reserved 1048576K
+== hs_err (A1)
+== dmesg
+(no kernel OOM line)

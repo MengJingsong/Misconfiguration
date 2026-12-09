@@ -1,0 +1,32 @@
+== victim .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/hbase/bin/hbase-daemon.sh: line 265: 3233745 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== victim VM tty log
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+157:# java.lang.OutOfMemoryError: Java heap space
+158:# -XX:OnOutOfMemoryError="kill -9 %p"
+159:#   Executing /bin/sh -c "kill -9 3233745"...
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -Xloggc:/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B4/runs/T-2G-q1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== victim log: unable to read call parameter / OOM / abort
+== victim log: OOM stack (first)
+== victim log tail
+2026-12-09T12:39:59,328 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T12:39:59,341 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T12:39:59,342 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T12:39:59,347 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:47560, server: localhost/127.0.0.1:2181
+2026-12-09T12:39:59,356 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1000c875f580006, negotiated timeout = 30000
+== GC log tail
+2026-12-09T05:39:45.532-0700: 259.043: [Full GC (Allocation Failure) 2026-12-09T05:39:45.532-0700: 259.043: [CMS: 1398143K->1398143K(1398144K), 1.7425275 secs] 2027263K->2027263K(2027264K), [Metaspace: 57584K->57584K(1101824K)], 1.7426118 secs] [Times: user=1.74 sys=0.00, real=1.75 secs] 
+2026-12-09T05:39:47.274-0700: 260.785: Total time for which application threads were stopped: 1.7429207 seconds, Stopping threads took: 0.0000495 seconds
+2026-12-09T05:39:47.275-0700: 260.786: [Full GC (Allocation Failure) 2026-12-09T05:39:47.275-0700: 260.786: [CMS: 1398143K->1398143K(1398144K), 1.7444106 secs] 2027263K->2027263K(2027264K), [Metaspace: 57584K->57584K(1101824K)], 1.7444949 secs] [Times: user=1.75 sys=0.00, real=1.74 secs] 
+2026-12-09T05:39:49.019-0700: 262.530: Total time for which application threads were stopped: 1.7447675 seconds, Stopping threads took: 0.0000396 seconds
+2026-12-09T05:39:49.020-0700: 262.531: [Full GC (Allocation Failure) 2026-12-09T05:39:49.020-0700: 262.531: [CMS: 1398143K->1398143K(1398144K), 1.7444569 secs] 2027263K->2027263K(2027264K), [Metaspace: 57584K->57584K(1101824K)], 1.7445383 secs] [Times: user=1.75 sys=0.00, real=1.74 secs] 
+2026-12-09T05:39:50.764-0700: 264.275: Total time for which application threads were stopped: 1.7448744 seconds, Stopping threads took: 0.0000913 seconds
+2026-12-09T05:39:50.765-0700: 264.276: [Full GC (Allocation Failure) 2026-12-09T05:39:50.765-0700: 264.276: [CMS: 1398143K->1398143K(1398144K), 2.0973436 secs] 2027263K->2027263K(2027264K), [Metaspace: 57584K->57584K(1101824K)], 2.0974337 secs] [Times: user=2.09 sys=0.00, real=2.10 secs] 
+2026-12-09T05:39:52.862-0700: 266.373: Total time for which application threads were stopped: 2.0977680 seconds, Stopping threads took: 0.0000868 seconds
+2026-12-09T05:39:52.862-0700: 266.374: [Full GC (Allocation Failure) 2026-12-09T05:39:52.863-0700: 266.374: [CMS: 1398143K->1398143K(1398144K), 1.7437639 secs] 2027263K->2027263K(2027264K), [Metaspace: 57584K->57584K(1101824K)], 1.7438319 secs] [Times: user=1.76 sys=0.00, real=1.75 secs] 
+2026-12-09T05:39:54.606-0700: 268.118: Total time for which application threads were stopped: 1.7441204 seconds, Stopping threads took: 0.0000363 seconds
+2026-12-09T05:39:54.607-0700: 268.118: [Full GC (Allocation Failure) 2026-12-09T05:39:54.607-0700: 268.118: [CMS: 1398143K->1398143K(1398144K), 1.7426322 secs] 2027263K->2027263K(2027264K), [Metaspace: 57584K->57584K(1101824K)], 1.7427282 secs] [Times: user=1.74 sys=0.00, real=1.74 secs] 
+2026-12-09T05:39:56.350-0700: 269.861: [Full GC (Allocation Failure) 2026-12-09T05:39:56.350-0700: 269.861: [CMS: 1398143K->1398143K(1398144K), 1.7885947 secs] 2027263K->2027263K(2027264K), [Metaspace: 57584K->57584K(1101824K)], 1.7886712 secs] [Times: user=1.77 sys=0.02, real=1.79 secs] 
+== hs_err (A1)
+== dmesg
+(no kernel OOM line)
