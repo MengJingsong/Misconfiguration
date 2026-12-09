@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-09（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
+- **进度更新于 / Progress as of：** 2026-12-10（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
 ## 从哪里看什么 / Where to look
 
@@ -131,7 +131,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **O8. 写相关工作 / Write the related work** — 整改项 11（W9）/ item 11 (W9)
   - [x] AI 用论文检索给候选清单和每篇一句话摘要 / The AI gives a candidate list from a paper search, one line each
   - [ ] 你决定比较哪些、怎么定位并行文 / You decide what to compare, the positioning and the text
-  - 最新 / Latest: 2026-12-10：候选清单、必比短名单和定位建议在 `paper/related-work/README.md`（一轮检索，未读全文）。/ Candidate list, must-compare shortlist and positioning suggestions in `paper/related-work/README.md` (one search round, no full texts read).
+  - 最新 / Latest: 2026-12-10：第二轮：最接近的 5 篇读了全文并修正，补了三组检索，新增高威胁项（SmartConf、DR.D；修复方案方面 ITask 和生产中的字节记账），见 `paper/related-work/README.md`。/ Round 2: the 5 closest papers read in full and corrected, three more search topics, new high-threat rows (SmartConf, DR.D; for the fix, ITask and production byte accountants) in `paper/related-work/README.md`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o8`](TODO-ATC27-log.md#o8)
 
 - ⬜ **O9. 起草 Cassandra 那一半 / Draft the Cassandra half**
