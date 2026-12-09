@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 2 | 1 | 1 | 8 | 0 | 0 | 12 |
+| 一、你做的 / Owner | 3 | 1 | 1 | 7 | 0 | 0 | 12 |
 | 二、AI 做的 / AI | 4 | 2 | 2 | 5 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
@@ -150,11 +150,12 @@ This file is the single entry point for progress; other files link to the source
     The Cassandra memtable local recall (`paper/recall-memtable/`) has 11 borderline items in its reference set; your calls change the denominator and the recall. Mark each "counts / does not count" per the README there.
   - 最新 / Latest: —
 
-- ⬜ **O12. 2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper** — 整改项 12（W8）/ item 12 (W8)
+- ✅ **O12. 2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper** — 整改项 12（W8）/ item 12 (W8)
   - 到那天 HBase Phase 2（A5）若还没有真阳性，就把 HBase 定位为可移植性证据（Phase 1 + 可移植性日志），不再追 OOM 结果；有的话照常写进主结果。
     If HBase phase 2 (A5) has no true positive by then, HBase is framed as portability evidence (phase 1 + the portability log) and no more OOM results are chased; otherwise it goes into the main results as planned.
-  - [ ] 同时定：论文怎么报 Hadoop 缺失的 token 数（只能从 git 时间重建，见 A16）/ Also decide how the paper reports Hadoop's missing token figure (only reconstructable from git times, see A16)
-  - 最新 / Latest: —
+  - [x] 同时定：论文怎么报 Hadoop 缺失的 token 数（只能从 git 时间重建，见 A16）/ Also decide how the paper reports Hadoop's missing token figure (only reconstructable from git times, see A16)
+  - 最新 / Latest: 2026-12-09：owner 提前决定——HBase 写进主结果；Hadoop 的 token 数用 HBase 各 stage 的单位用量按 Hadoop 的工作量估算，给数量级、允许误差（A16 出估算）。/ Decided early by the owner: HBase goes into the main results; Hadoop's token figure is estimated from HBase's per-unit usage scaled to Hadoop's workload, order of magnitude, error allowed (A16 produces the estimate).
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o12`](TODO-ATC27-log.md#o12)
 
 ---
 
@@ -303,5 +304,5 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **A16. HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2** — 持续项 / ongoing
   - `experiments/capacity-enforcement-exp/hbase/portability-log.md`（2026-12-07 起实时记录）：stage 4、stage 5 和 HBase Phase 2 每一步改了哪些 prompt/查询、用了多少天和 token。这是"方法可移植"的证据，事后无法重建（Hadoop 就缺 token 数）。为 O12 准备 Hadoop token 数的报告方式建议。
     `experiments/capacity-enforcement-exp/hbase/portability-log.md` (logged live since 2026-12-07): for stage 4, stage 5 and HBase phase 2, which prompts/queries changed and how many days and tokens each took. This is the evidence for the "portable method" claim and cannot be rebuilt afterwards (Hadoop lacks its token figure). Propose to O12 how to report Hadoop's token figure.
-  - 最新 / Latest: 2026-12-08：日志已覆盖 stage 1–5；stage 4 和 Phase 2 继续记。/ The log covers stages 1–5; stage 4 and phase 2 continue.
+  - 最新 / Latest: 2026-12-09：O12 定了 Hadoop token 的报法（用 HBase 数据估算数量级），待出估算；HBase Phase 2 wave 1 的 token 尚未记入日志。/ O12 settled how to report Hadoop's tokens (order-of-magnitude estimate from HBase data); estimate pending; HBase phase-2 wave-1 tokens are not in the log yet.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a16`](TODO-ATC27-log.md#a16)

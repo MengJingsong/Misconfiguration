@@ -38,6 +38,14 @@
 
 ---
 
+## O12
+
+**2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper**
+
+- 2026-12-09：owner 提前决定（与 AI 讨论时）：HBase 写进主结果（Phase 2 wave 1 已有真阳性，"到 01-05 仍无真阳性"的前提不再成立）；Hadoop 缺失的 token 数用 HBase 的数据估算，只需数量级，允许误差。/ Decided early by the owner (in a session with the AI): HBase goes into the main results (phase 2 wave 1 has true positives, so the "none by 01-05" premise no longer applies); Hadoop's missing token figure is estimated from HBase's data, order of magnitude only, error allowed.
+
+---
+
 ## A1
 
 **完成 HBase stage 4（42–112），含 42/45 的 attempt 2 / Finish HBase stage 4 (orders 42–112), including attempt 2 of 42 and 45**
@@ -196,3 +204,4 @@
 **HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2**
 
 - 2026-12-08：日志已覆盖 stage 1–5；stage 4 和 Phase 2 继续记。/ The log covers stages 1–5; stage 4 and phase 2 continue.
+- 2026-12-09：O12 决定 Hadoop token 数按 HBase 各 stage 的单位用量（stage 3 每个 case 文件、stage 4 每个 case、stage 5 每次阅读）乘以 Hadoop 的工作量估算数量级。发现：HBase Phase 2 wave 1（11 个 case）的 token 用量还没有记入 `portability-log.md`，需要补记，否则 Phase 2 的可移植性数据缺失。/ O12: Hadoop's token figure is estimated from HBase's per-unit usage (stage 3 per case file, stage 4 per case, stage 5 per read) times Hadoop's workload. Found: HBase phase-2 wave-1 tokens (11 cases) are not in `portability-log.md` yet; they need recording, or the phase-2 portability data is missing.
