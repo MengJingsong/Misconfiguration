@@ -69,6 +69,8 @@ case file and the stage 3-a file only:
 
 ## 4. Channel and timing questions for Thursday (owner and advisor decide)
 
+Each project's security policy, and what it means for the first wave: [`security-policies.md`](security-policies.md) (TODO A4, 2026-12-09).
+
 - **Private or public.** The ASF asks for suspected vulnerabilities to be reported privately to the project's security team
   (or the ASF security team), not to public JIRA. Check each project's current security page for its address and for what
   it counts as a vulnerability (some projects do not count a denial of service by an authenticated user). Proposal:

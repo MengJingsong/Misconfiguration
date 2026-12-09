@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 2 | 1 | 1 | 8 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 3 | 2 | 2 | 6 | 1 | 2 | 16 |
+| 二、AI 做的 / AI | 4 | 2 | 2 | 5 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -197,13 +197,13 @@ This file is the single entry point for progress; other files link to the source
   - AI 不发送。/ The AI sends nothing.
   - 最新 / Latest: —
 
-- ⬜ **A4. 读各项目的安全政策页 / Read each project's security-policy page** — 周四前 / before Thursday 12-10
-  - [ ] Apache Hadoop
-  - [ ] Apache HBase
-  - [ ] Apache Cassandra
+- ✅ **A4. 读各项目的安全政策页 / Read each project's security-policy page** — 周四前 / before Thursday 12-10
+  - [x] Apache Hadoop
+  - [x] Apache HBase
+  - [x] Apache Cassandra
   - 每个项目：哪类问题算安全问题、是否要求私下报告、披露期多长。整理成一页供周四讨论，并据此定每份上报的渠道。
     Per project: which issues count as security issues, whether private reporting is required, how long the embargo is. One page for Thursday; use it to pick each report's channel.
-  - 最新 / Latest: 2026-12-08：`paper/upstream-report/README.md` §4 有 ASF 通用规则；各项目页面未读。/ ASF general rule in `paper/upstream-report/README.md` §4; per-project pages not read yet.
+  - 最新 / Latest: 2026-12-09：完成，一页总结 [`upstream-report/security-policies.md`](upstream-report/security-policies.md)。HBase、Cassandra 有成文威胁模型，把不安全配置排除在外。/ Done; one-page summary in `upstream-report/security-policies.md`. HBase and Cassandra have written threat models that exclude insecure configurations.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a4`](TODO-ATC27-log.md#a4)
 
 - ✅ **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — O4 已批准；节点优先；专用会话执行 / O4 approved; node priority; run by a dedicated session

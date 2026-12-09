@@ -69,6 +69,7 @@
 **读各项目的安全政策页 / Read each project's security-policy page**
 
 - 2026-12-08：`paper/upstream-report/README.md` §4 已写 ASF 的通用规则（私下报给项目或 ASF 安全团队），各项目页面还没逐个读。/ `paper/upstream-report/README.md` §4 has the general ASF rule (report privately to the project or ASF security team); the per-project pages are not read yet.
+- 2026-12-09：三个项目的安全政策读完（ASF、Hadoop、HBase、Cassandra 页面），写成 `paper/upstream-report/security-policies.md`：报告地址、是否私下、威胁模型、DoS 与不安全配置是否在范围内、时间线，以及对第一批 8 份的影响。要点：HBase 的 Security Model 和 Cassandra 的 security-model.adoc 都把"需要关闭认证/不安全配置"的报告排除在外；Cassandra 的伪造 internode 对端在 mTLS 下不成立；ASF 和三个项目都没有承诺回复时间或披露期。/ Security policies read (ASF, Hadoop, HBase, Cassandra) and summarised in `paper/upstream-report/security-policies.md`: addresses, private reporting, threat models, whether DoS and insecure configurations are in scope, timelines, and the effect on the first wave of 8. Key points: the HBase Security Model and Cassandra security-model.adoc exclude reports that need authentication off or an insecure configuration; the Cassandra forged internode peer does not hold under mutual TLS; neither the ASF nor the three projects promise a response time or embargo length.
 
 ---
 
