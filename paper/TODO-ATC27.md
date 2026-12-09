@@ -7,14 +7,14 @@
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
 - **进度更新于 / Progress as of：** 2026-12-08
 
-**图例 / Legend：** ✅ 完成 done · 🔄 进行中 in progress · ⏸ 等前置项 waiting on another item · ⬜ 未开始 not started
+**图例 / Legend：** ✅ 完成 done · 🔄 进行中 in progress · ⏸ 等前置项 waiting on another item · ⬜ 未开始 not started · ⏭ 推迟到截稿后 deferred past the deadline · ➖ 已并入他项 merged into another item
 
 ## 进度总览 / Progress overview
 
-| 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | 共 / Total |
-|---|---|---|---|---|---|
-| 一、你做的 / Owner | 0 | 1 | 2 | 7 | 10 |
-| 二、AI 做的 / AI | 1 | 1 | 5 | 8 | 15 |
+| 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
+|---|---|---|---|---|---|---|---|
+| 一、你做的 / Owner | 0 | 1 | 1 | 10 | 0 | 0 | 12 |
+| 二、AI 做的 / AI | 1 | 2 | 4 | 6 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -22,10 +22,10 @@
   Any session (owner or agent) that finishes, advances or blocks an item updates it here **in the same commit**: change the status mark, tick the sub-items, add one dated line to the item's "Progress" list (with the commit or file path), and refresh the overview table and the "as of" date.
 - 只改自己那一项的几行，不重排、不改写别人的项，减少两人同时推送时的冲突；推送前 `git pull --rebase --autostash origin main`。
   Edit only the lines of your item; do not reorder or rewrite other items, so concurrent pushes rarely conflict. `git pull --rebase --autostash origin main` before pushing.
-- 新任务加在对应部分的末尾，编号顺延（O11、A16 …），不改已有编号（其他文件按编号引用）。
-  New tasks go at the end of their part with the next number (O11, A16, …); existing numbers never change, because other files cite them.
+- 新任务加在对应部分的末尾，编号顺延（O13、A17 …），不改已有编号（其他文件按编号引用）。
+  New tasks go at the end of their part with the next number (O13, A17, …); existing numbers never change, because other files cite them.
 
-## 两条贯穿全程的规则 / Two rules that hold throughout
+## 贯穿全程的规则 / Rules that hold throughout
 
 - **严格 + 宽松两套数字 / Strict and lenient counts.**
   - 论文对每个计数同时报告严格数（冻结设计的字面结果）和宽松数（计入 owner 接受的事后修正）。回应 W6（作者兼裁定者），对应整改项 9。
@@ -35,6 +35,15 @@
 - **AI 不对外发任何东西 / The AI sends nothing outside.**
   - 上报、发帖、邮件、开 issue 都由你从自己的账号发；AI 只写草稿。API key 由你创建、自己保管，不发给 AI。
     You send every report, post, email and issue from your own accounts; the AI only drafts. You create and keep the API key; do not send it to the AI.
+- **截稿前 Phase 1 只收尾、不扩张 / Before the deadline, phase 1 only closes out, it does not grow**（owner，2026-12-08）
+  - 不开新的 stage-3 批次（Jingsong 的 Cassandra、Hadoop、HBase 队列都暂停；Yang 的 Hadoop 队列由 Yang 自己决定）。guided stage-3 agent 不再推进。
+    No new stage-3 batches (Jingsong's Cassandra, Hadoop and HBase queues are paused; Yang's Hadoop queue is Yang's call). The guided stage-3 agent is not pushed further.
+  - Cassandra 和 Hadoop 的 Phase 1 冻结：不再跑 stage 4-R 重试，积压的 owner call 不再逐个裁定，论文按"严格 + 宽松"两套数字报告（严格 = 字面结果，宽松 = call 里提议的修正）。
+    Cassandra and Hadoop phase 1 are frozen: no more stage 4-R retries, and the backlog of owner calls is not ruled one by one; the paper reports strict (literal result) and lenient (the correction the call proposes) counts.
+  - 节点优先级：HBase Phase 2（A5）、W1/W2 补跑（A11、A7）优先于 HBase Phase 1 stage 4 的剩余 case（A1）。
+    Node priority: HBase phase 2 (A5) and the W1/W2 runs (A11, A7) come before the remaining HBase phase-1 stage-4 cases (A1).
+- **数字不抄进本文件 / No result numbers are copied into this file.** 本文件只记状态、日期、commit 和链接；数字以 `paper/results.py`、`experiments/FLOWCHART.md` §5.1 为准。
+  This file records status, dates, commits and links only; numbers live in `paper/results.py` and `experiments/FLOWCHART.md` §5.1.
 
 ---
 
@@ -67,10 +76,11 @@
   - 进度 / Progress:
     - 2026-12-08：裁定 42–46、50（见上面"两条规则"）。/ Ruled on 42–46 and 50 (see the two rules above).
 
-- ⏸ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 等 A1 / waits on A1
-  - HBase stage 4（42–112）跑完后，AI 从真阳性和 stage 5 线索里挑 OOM-exp 候选，列出触发方式和预计节点时间；你决定跑哪些。这决定论文里 HBase 有没有 OOM 级别结果。
-    After HBase stage 4 (42–112), the AI picks OOM-exp candidates from the true positives and stage-5 leads, with each one's trigger and expected node time; you decide which run. This decides whether the paper has OOM-level HBase results.
-  - 进度 / Progress: —
+- ⬜ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 不再等 A1，现在就可以做 / no longer waits on A1; can be done now
+  - HBase 的 stage 5 在 stage 4 之前跑过（owner 2026-12-07），候选和 wave-1 前 10 名已在 `experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` 里，不依赖 stage 4 结果。AI 为前 10 名列出触发方式和预计节点时间，你决定跑哪些。这决定论文里 HBase 有没有 OOM 级别结果（W8）。
+    HBase stage 5 ran before stage 4 (owner 2026-12-07); the candidates and the wave-1 top 10 are in `experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` and do not depend on stage-4 results. The AI lists each top-10 candidate's trigger and expected node time; you decide which run. This decides whether the paper has OOM-level HBase results (W8).
+  - 进度 / Progress:
+    - 2026-12-08：去掉对 A1 的依赖（整理排程）。/ Dependency on A1 removed (schedule review).
 
 - ⬜ **O5. 批准 Kerberos 环境搭建 / Approve the Kerberos setup**
   - W2 质疑没开安全认证时的结果。需在节点上搭 KDC、给 Hadoop/HBase 开 Kerberos，再重跑 C1、C5、U11、B32（见 A7）。会改节点系统软件和配置（krb5 包、principal、keytab）。
@@ -79,7 +89,7 @@
   - [ ] 选定节点 / Choose the nodes
   - 进度 / Progress: —
 
-- ⬜ **O6. 领取 API 额度并创建 key（自己保管）/ Claim the API credit and create the key (keep it yourself)** — 可选；只有 A15 必须用 / optional; only A15 requires it
+- ⬜ **O6. 领取 API 额度并创建 key（自己保管）/ Claim the API credit and create the key (keep it yourself)** — 可选；只有 A15 必须用，而 A15 已推迟到截稿后，所以截稿前纯属可选 / optional; only A15 requires it, and A15 is deferred past the deadline, so before the deadline it is purely optional
   - 主要作用是减轻订阅的 5 小时用量窗口压力，让测评和对照不和 A1 抢窗口。原则（pipeline review §6）：探索性的重活走订阅，范围明确、可脚本化的测评和对照走 API。必须走 API 的只有 A15；A8、A10、A12 可走 API 也可走订阅；A9 的瓶颈是节点时间，走订阅。
     Mainly relieves the subscription's 5-hour usage window, so evaluations and comparisons do not compete with A1. Rule (pipeline review §6): exploratory heavy work on the subscription; well-scoped, scriptable evaluations on the API. Only A15 requires the API; A8, A10 and A12 can use either; A9 is bound by node time and stays on the subscription.
   - [ ] 领取额度 / Claim the credit
@@ -112,6 +122,17 @@
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
   - 进度 / Progress: —
 
+- ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
+  - Cassandra memtable 的局部召回（`paper/recall-memtable/`）参考集有 11 个边界项，你的判定会改变分母和召回率。看那里的 README 逐项标"算 / 不算"。
+    The Cassandra memtable local recall (`paper/recall-memtable/`) has 11 borderline items in its reference set; your calls change the denominator and the recall. Mark each "counts / does not count" per the README there.
+  - 进度 / Progress: —
+
+- ⬜ **O12. 2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper** — 整改项 12（W8）/ item 12 (W8)
+  - 到那天 HBase Phase 2（A5）若还没有真阳性，就把 HBase 定位为可移植性证据（Phase 1 + 可移植性日志），不再追 OOM 结果；有的话照常写进主结果。
+    If HBase phase 2 (A5) has no true positive by then, HBase is framed as portability evidence (phase 1 + the portability log) and no more OOM results are chased; otherwise it goes into the main results as planned.
+  - [ ] 同时定：论文怎么报 Hadoop 缺失的 token 数（只能从 git 时间重建，见 A16）/ Also decide how the paper reports Hadoop's missing token figure (only reconstructable from git times, see A16)
+  - 进度 / Progress: —
+
 ---
 
 ## 二、AI 做的部分（按顺序）/ Part 2 — What the AI does (in order)
@@ -124,7 +145,8 @@
     - 给出判定 / Give a verdict
   - 子项 / Sub-items:
     - [x] 1–41 入库（TP 32、弱 TP 3、TN 2、弱 TN 1、未定 3；814366b48）/ Orders 1–41 filed (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; 814366b48)
-    - [ ] 42–112 跑完并入库 / Orders 42–112 run and filed
+    - [ ] 优先：wave-1 候选所在的 case 文件（OC-288、232、219、196、181、314、411、243、309、176 的来源；`phase1-oom-candidates.md`）/ First: the case files that hold the wave-1 candidates (sources of OC-288, 232, 219, 196, 181, 314, 411, 243, 309, 176; `phase1-oom-candidates.md`)
+    - [ ] 其余 orders 排在 A5、A7、A11 之后用空闲节点跑；截稿前跑不完就停在已跑的样本上，论文按样本报告 / The rest run on free nodes after A5, A7 and A11; whatever is not run by the deadline stays unrun and the paper reports the sample
     - [ ] 42 attempt 2：只重跑集群层（PC2 冻结在客户端的 CallQueueTooBigException 文本上；pc82）/ 42 attempt 2: cluster tier only (PC2 frozen on the client's CallQueueTooBigException text; pc82)
     - [ ] 45 attempt 2：两层都重跑（单元层堆 + Netty 直接内存一起计；集群层按 epoch 选客户端那一行；pc85）/ 45 attempt 2: both tiers (unit tier counts heap + Netty direct memory; cluster tier picks the client line by epoch; pc85)
   - 每批结束：commit + push，更新 FLOWCHART 数字，汇总 owner call 给你（O3）。
@@ -132,6 +154,7 @@
   - 进度 / Progress:
     - 2026-12-08：1–41 入库；第二轮会话（≈17:55 起）在跑 42 起，42–50 已有读数，owner call 已裁定（见 O3），尚未入库。记录：`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/progress-2026-12-08.md`。
       Orders 1–41 filed; the second session (from ≈17:55) is running 42 onward; 42–50 have readings and their owner calls are ruled (O3), not yet filed. Log: `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/progress-2026-12-08.md`.
+    - 2026-12-08：排程调整——降到 A5、A7、A11 之后，wave-1 来源 case 优先；正在跑的会话按原顺序跑完当前批次，新顺序从下一个会话起生效。/ Re-prioritised: after A5, A7 and A11, wave-1 source cases first; the session now running finishes its batch in the old order, and the new order applies from the next session.
 
 - ✅ **A2. measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**
   - 共享 JVM 测量库（`experiments/measure-lib/`）：以后的 case 用同一套验证过的测量方法，减少"读数后发现仪器缺陷"。
@@ -162,7 +185,7 @@
   - 进度 / Progress:
     - 2026-12-08：`paper/upstream-report/README.md` §4 已写 ASF 的通用规则（私下报给项目或 ASF 安全团队），各项目页面还没逐个读。/ `paper/upstream-report/README.md` §4 has the general ASF rule (report privately to the project or ASF security team); the per-project pages are not read yet.
 
-- ⏸ **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — 等 O4 / waits on O4
+- ⏸ **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — 等 O4（不再等 A1）；节点优先 / waits on O4 (not on A1); node priority
   - 按 OOM-exp 流程 / Through the OOM-exp flow:
     - [ ] 设计 / Design
     - [ ] V1–V7 验证 / V1–V7 verification
@@ -172,41 +195,51 @@
     Goal: HBase results at the level of "an ordinary client can drive the server to OOM". Leads: the request-size cap is per connection (o48); pooled direct memory is not bounded by the fatal watermark (o50); bounded memory ≈ 2 × 250 × queues × request size (o51).
   - 进度 / Progress: —
 
-- ⬜ **A6. W1：用出厂默认堆重跑 / W1: re-run at the shipped default heap** — 整改项 2 / item 2
-  - [ ] 关键 case 用各系统出厂默认堆（`experiments/measure-lib/systems.json`）重跑 / Re-run key cases at each system's shipped default heap (`experiments/measure-lib/systems.json`)
-  - [ ] 主表同时报告默认堆和 2 GiB；只在收紧预算下成立的 case 单独分组 / Main table reports both default heap and 2 GiB; cases that hold only under a tightened budget grouped separately
-  - 进度 / Progress: —
+- ➖ **A6. W1：用出厂默认堆重跑 / W1: re-run at the shipped default heap** — 整改项 2；已并入 A11 / item 2; merged into A11
+  - 多数 Hadoop case 和部分 Cassandra case 已有出厂默认堆的读数，所以先从已有数据填 A11 的"默认堆下是否 OOM"列，只给缺读数的 case 补跑。内容见 A11。
+    Most Hadoop cases and some Cassandra cases already have readings at the shipped default heap, so A11's "OOM at the default heap" column is filled from existing data first, with runs only for the cases that lack one. See A11.
+  - 进度 / Progress:
+    - 2026-12-08：并入 A11（排程整理）。/ Merged into A11 (schedule review).
 
-- ⏸ **A7. W2：开安全认证重跑 C1、C5、U11、B32 / W2: re-run C1, C5, U11 and B32 with security on** — 整改项 3；等 O5 / item 3; waits on O5
+- ⏸ **A7. W2：开安全认证重跑 C1、C5、U11（B32 只补有 KDC 的一组）/ W2: re-run C1, C5 and U11 with security on (B32: only the arm with a KDC)** — 整改项 3；等 O5 / item 3; waits on O5
   - [ ] 在选定节点搭 KDC / Set up a KDC on the chosen nodes
   - [ ] 给相关服务开 Kerberos（Hadoop 另开 SASL 和 block token）/ Enable Kerberos (plus SASL and block tokens for Hadoop)
-  - [ ] 重跑 C1、C5、U11、B32，说明认证打开后触发条件是否仍成立（例如是否需要已认证用户）/ Re-run C1, C5, U11, B32; report whether the trigger still holds with authentication on (e.g. needs an authenticated user)
+  - [ ] 重跑 C1、C5、U11，说明认证打开后触发条件是否仍成立（例如是否需要已认证用户）/ Re-run C1, C5, U11; report whether the trigger still holds with authentication on (e.g. needs an authenticated user)
+  - [ ] B32：block token 和 SASL 下已 OOM（2026-12-08 的 B32-sec confirm run，无 KDC）；只补有 KDC 的一组 / B32 already OOMs with block tokens and SASL on (B32-sec confirm run of 2026-12-08, no KDC); only the arm with a KDC is added
   - [ ] 找生产事故或用户报告作旁证 / Find production incidents or user reports as supporting evidence
-  - 进度 / Progress: —
+  - 进度 / Progress:
+    - 2026-12-08：范围缩小（B32 已部分覆盖）。/ Scope narrowed (B32 partly covered already).
 
-- ⬜ **A8. 对 29 个"新"标签做盲复核 / Blind re-check of the 29 "new" labels** — API 或订阅都行 / API or subscription
+- ➖ **A8. 对 29 个"新"标签做盲复核 / Blind re-check of the 29 "new" labels** — 已并入 A10 / merged into A10
   - phase 2 里 29 个 case 标为 JIRA 上没有的新问题。新 agent 在看不到原标签时重新查 JIRA 和邮件列表，与原标签比对，报告一致率并列出不一致的 case。回应"新颖性是作者自己判的"。
     29 phase-2 cases are labelled new (not in JIRA). Fresh agents, blind to the labels, search JIRA and the mailing lists again; compare, report the agreement rate, list disagreements. Answers "novelty was judged by the authors".
-  - 进度 / Progress: —
+  - 这是 A10"JIRA 匹配"那一维的子集，在 A10 里一次做完。/ A subset of A10's "JIRA match" dimension; done once inside A10.
+  - 进度 / Progress:
+    - 2026-12-08：并入 A10（排程整理）。/ Merged into A10 (schedule review).
 
-- ⬜ **A9. 3–5 次独立重跑 / 3–5 independent re-runs** — 订阅（瓶颈是节点时间）/ subscription (bound by node time)
-  - 一组代表性 case，新 agent 从头独立再跑 3–5 次（同一冻结设计），报告多少次给出同一判定、测量值的离散程度。把"一次运行"变成可重复结果。
-    For representative cases, fresh agents re-run each 3–5 times from scratch (same frozen design); report how many give the same verdict and the spread of measured values. Turns single runs into repeatable results.
-  - 进度 / Progress: —
+- ⬜ **A9. 独立 agent 重跑（缩小版）/ Independent-agent re-runs (reduced)** — 订阅（瓶颈是节点时间）/ subscription (bound by node time)
+  - V1–V7 已要求每个条件至少 3 次失败运行，运行层面的可重复性已有；这里补的是"换一个 agent 是否得出同一结论"。2–3 个代表 case，各由新 agent 从冻结设计重跑 1–2 次，报告判定是否一致、测量值的离散程度。
+    V1–V7 already require ≥ 3 failing runs per condition, so run-level repeatability exists; this adds "does a different agent reach the same verdict". 2–3 representative cases, each re-run 1–2 times by a fresh agent from the frozen design; report verdict agreement and the spread of measured values.
+  - 进度 / Progress:
+    - 2026-12-08：从"每个 3–5 次"缩为上面的规模（排程整理）。/ Reduced from "3–5 times each" to the scale above (schedule review).
 
 - ⬜ **A10. 双标注和一致率 / Dual labelling with an agreement rate** — 整改项 9；API 或订阅都行 / item 9; API or subscription
   - [ ] 两个独立会话各自给每个 case 标机制类别、客户端类型、JIRA 匹配 / Two independent sessions each label mechanism class, client type and JIRA match
+  - [ ] JIRA 匹配那一维对 29 个"新"标签盲做（看不到原标签，重新查 JIRA 和邮件列表；原 A8）/ The JIRA dimension is done blind for the 29 "new" labels (no sight of the original label; JIRA and mailing lists searched again; was A8)
   - [ ] 算一致率（如 Cohen's κ），列出不一致的 case / Report agreement (e.g. Cohen's κ) and list disagreements
-  - [ ] 每个 owner call 都记下严格的字面结果 / Every owner call records its strict literal outcome
-  - 与 A8、O7 合起来是对 W6 的系统性回应。/ With A8 and O7, the systematic answer to W6.
-  - 进度 / Progress: —
+  - 与 O7、A9 合起来是对 W6 的系统性回应。严格字面结果的记录已是现行规则（见上面"贯穿全程的规则"），不在此重复。
+    With O7 and A9, the systematic answer to W6. Recording the strict literal outcome is already a standing rule (see the rules above) and is not repeated here.
+  - 进度 / Progress:
+    - 2026-12-08：并入 A8；删去与现行规则重复的子项（排程整理）。/ A8 merged in; the sub-item that repeated a standing rule removed (schedule review).
 
 - ⬜ **A11. 根因去重和三个新列 / Root-cause dedup and three new columns** — 整改项 5–6 / items 5–6
   - [ ] 结果表按根因合并变体（回应 W4）；正文报去重数，附录保留变体明细 / Merge variants by root cause (W4); main text reports the deduplicated count, appendix keeps the variants
   - [ ] 新列：触发代价 / New column: trigger cost
   - [ ] 新列：所需最低权限 / New column: lowest privilege needed
-  - [ ] 新列：默认堆下是否 OOM（依赖 A6）/ New column: OOM at the default heap (depends on A6)
-  - 进度 / Progress: —
+  - [ ] 新列：默认堆下是否 OOM——先从已有读数填，只给缺读数的关键 case 用各系统出厂默认堆（`experiments/measure-lib/systems.json`）补跑（原 A6）/ New column: OOM at the default heap — filled from existing readings first; only key cases without one are run at the shipped default heap (`experiments/measure-lib/systems.json`) (was A6)
+  - [ ] 主表同时报告默认堆和 2 GiB；只在收紧预算下成立的 case 单独分组（W1）/ Main table reports both the default heap and 2 GiB; cases that hold only under a tightened budget grouped separately (W1)
+  - 进度 / Progress:
+    - 2026-12-08：并入 A6；补跑部分有节点优先权（排程整理）。/ A6 merged in; its runs have node priority (schedule review).
 
 - ⬜ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；可走订阅，有 API 额度时可走 API / item 10; can run on the subscription, or on the API once O6 is done
   - [x] 消融设计冻结（`paper/ablation-codeql/DESIGN.md`；1de330cc0）/ Ablation design frozen (1de330cc0)
@@ -217,14 +250,17 @@
     - 2026-12-08：试点完成。/ Pilot done.
     - 2026-12-08：改为不依赖 O6（pipeline review §6：不动冻结设计时可留在订阅上）。/ No longer waits on O6 (pipeline review §6: it can stay on the subscription when the frozen design is unchanged).
 
-- ⏸ **A13. 消融之后修 CodeQL 的重定位盲区 / After the ablation, fix the CodeQL relocation blind spot** — 整改项 5、10；等 A12 / items 5 and 10; waits on A12
+- ⏸ **A13. CodeQL 重定位盲区：截稿前量化并写明，修复推迟 / CodeQL relocation blind spot: quantify and state it before the deadline, fix later** — 整改项 5、10；等 A12 / items 5 and 10; waits on A12
   - CodeQL 看不到重定位（shaded）的库调用，例如 Hadoop、HBase 里重定位的 Guava 缓存上限和 Netty；试点因此漏了 3 项。放在消融之后，以免改动冻结的消融设计。
     CodeQL cannot see relocated (shaded) library calls, e.g. relocated Guava cache limits and Netty in Hadoop and HBase; the pilot missed 3 items for this. Done after the ablation so its frozen design stays unchanged.
-  - [ ] 修复 / Fix
-  - [ ] 重跑 stage 1，报告新增候选数 / Re-run stage 1, report new candidates
-  - [ ] 论文如实写出盲区和修复 / State the blind spot and the fix in the paper
-  - [ ] 加按子系统直接读源码作为第二个发现来源 / Add direct per-subsystem source reading as a second discovery source
-  - 进度 / Progress: —
+  - 截稿前 / Before the deadline:
+    - [ ] 量化盲区：三个系统里有多少重定位（shaded）的库调用落在 CodeQL 看不到的地方 / Quantify it: how many relocated (shaded) library calls in the three systems CodeQL cannot see
+    - [ ] 论文如实写出盲区 / State the blind spot in the paper
+  - ⏭ 截稿后（新候选截稿前走不完 stage 3→Phase 2）/ After the deadline (new candidates could not get through stage 3 → phase 2 in time):
+    - [ ] 修复并重跑 stage 1，报告新增候选数 / Fix it, re-run stage 1, report the new candidates
+    - [ ] 加按子系统直接读源码作为第二个发现来源 / Add direct per-subsystem source reading as a second discovery source
+  - 进度 / Progress:
+    - 2026-12-08：修复和第二发现来源推迟到截稿后（排程整理）。/ Fix and second discovery source deferred past the deadline (schedule review).
 
 - ⬜ **A14. 冻结数字和图 / Freeze the numbers and figures** — 从 2027-01-12 起 / from 2027-01-12
   - [ ] 所有数字只从 `paper/results.py` 生成（严格和宽松两套）/ Every number comes only from `paper/results.py` (strict and lenient)
@@ -232,11 +268,18 @@
   - [ ] 最后核对正文每个数字与表格、图一致 / Final check that every number in the text matches the tables and figures
   - 进度 / Progress: —
 
-- ⏸ **A15. 粗判层 pilot / Coarse-judge layer pilot** — pipeline review 改动 4 + 5 前半（整改表第 13 项，W7）；必须走 API，等 O6 / review changes 4 + first half of 5 (remediation row 13, W7); API only, waits on O6
+- ⏭ **A15. 粗判层 pilot / Coarse-judge layer pilot** — 推迟到截稿后（论文中至多写作 future work）；pipeline review 改动 4 + 5 前半（整改表第 13 项，W7）；必须走 API，等 O6 / deferred past the deadline (at most future work in the paper); review changes 4 + first half of 5 (remediation row 13, W7); API only, waits on O6
   - 在消融试点范围（165 个 unit）上，用 CodeQL 抽取检查所在方法和操作数声明的局部上下文，每个 unit 单次 API 调用输出结构化粗判（只排序不淘汰），顺带按"约束 × 方法"去重。约 $4。
     On the ablation pilot scope (165 units), extract each check's enclosing method and operand declarations with CodeQL; one API call per unit returns a structured coarse judgement (ranks, never drops), and units pointing at the same check are merged by "constraint × method". About $4.
   - [ ] 写上下文抽取查询和 prompt / Write the context-extraction query and the prompt
   - [ ] 在 pilot 范围上跑 / Run on the pilot scope
   - [ ] 看两件事：5 个可达检查是否都排在前面；送去深读的数量能从 24 降到多少 / Check: are all 5 reachable checks ranked near the top; how far the deep-read count drops from 24
   - 不改动冻结的消融设计（A12）；结果作为论文的改进方向或附加实验。/ Does not change the frozen ablation design (A12); reported as a pipeline improvement or an extra experiment.
-  - 进度 / Progress: —
+  - 进度 / Progress:
+    - 2026-12-08：推迟到截稿后（排程整理：截稿前 6 周不开发新的流水线层）。/ Deferred past the deadline (schedule review: no new pipeline layer six weeks before the deadline).
+
+- 🔄 **A16. HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2** — 持续项 / ongoing
+  - `experiments/capacity-enforcement-exp/hbase/portability-log.md`（2026-12-07 起实时记录）：stage 4、stage 5 和 HBase Phase 2 每一步改了哪些 prompt/查询、用了多少天和 token。这是"方法可移植"的证据，事后无法重建（Hadoop 就缺 token 数）。为 O12 准备 Hadoop token 数的报告方式建议。
+    `experiments/capacity-enforcement-exp/hbase/portability-log.md` (logged live since 2026-12-07): for stage 4, stage 5 and HBase phase 2, which prompts/queries changed and how many days and tokens each took. This is the evidence for the "portable method" claim and cannot be rebuilt afterwards (Hadoop lacks its token figure). Propose to O12 how to report Hadoop's token figure.
+  - 进度 / Progress:
+    - 2026-12-08：日志已覆盖 stage 1–5；stage 4 和 Phase 2 继续记。/ The log covers stages 1–5; stage 4 and phase 2 continue.

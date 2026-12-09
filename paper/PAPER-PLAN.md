@@ -6,7 +6,7 @@ complete, and the framing decisions reached so far, so that experiments can be
 designed against a clear target. Dates and counts here are a snapshot — update
 them as the work moves.
 
-**Last updated:** 2026-12-08 (HBase phase-1 status, portability logs, stage-4 coverage from `paper/stage4-coverage.py`; result numbers from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
+**Last updated:** 2026-12-08 (venue section collapsed to the ATC decision; tasks moved to `TODO-ATC27.md`; CodeQL reframed; HBase phase-1 status, portability logs, stage-4 coverage from `paper/stage4-coverage.py`; result numbers from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
 
 ---
 
@@ -28,24 +28,12 @@ OOM cases**.
 
 ## 2. Target venues (deadlines verified 2026-12-07, AoE)
 
-| Venue | Deadline | Fit | Notes |
-|---|---|---|---|
-| **ISSTA 2027** | **Jan 11, 2027** (full paper); **mandatory abstract Jan 8** | Program-analysis audience | Tightest overall; the abstract is a hard gate three days before the paper. |
-| **ATC '27 (ACM SIGOPS Annual Technical Conference)** | **Jan 19, 2027** (paper; no extensions) | Strong systems fit — real-systems empirical findings | Now run by **ACM SIGOPS** (atc.sigops.org/2027), not USENIX. Conf June 28–Jul 1 2027, Rennes, France. Tightest *systems* target at ~6 weeks out. |
-| **USENIX Security '27 — Cycle 2** | **Jan 26, 2027** (paper); mandatory registration Jan 19 | Pre-auth / low-privilege attacker cases | **Requires responsible-disclosure handling** → the upstream-report decision (§5) must be settled first. Frame the client-triggerable cases around the threat model. |
-| **SOSP 2027** | **Not yet announced** (historically ~April) | Top systems venue; best overall fit | ~3 extra months would let Hadoop + HBase be done solidly. Strong candidate for the *primary* target once the date posts — watch sigops.org/s/conferences/sosp/2027. |
-| **CCS 2027 — Cycle 2** | **Not yet announced** (CFP still in draft) | Security route, alternative to USENIX Security | Confirm dates when the CFP posts; a later security option if the January USENIX window is too tight. |
+**Decision (owner, 2026-12-07): target ATC '27** (ACM SIGOPS, atc.sigops.org/2027): paper due **Jan 19, 2027** (AoE, no
+extensions); conference June 28–Jul 1 2027, Rennes. **Fallback: SOSP 2027** (not yet announced, historically ~April;
+watch sigops.org/s/conferences/sosp/2027). The task list for the ATC push is [`TODO-ATC27.md`](TODO-ATC27.md).
 
-**Decision (owner, 2026-12-07): target ATC '27 (paper due Jan 19, 2027) for now**, as the best fit for this
-research. SOSP 2027 stays the fallback if ATC slips.
-
-**Reading of the field (before the decision):** the January dates (ISSTA, ATC, USENIX Security) are
-~6 weeks out with Hadoop at 10 true positives (8 still without the 3-a/3-b checks, no combo yet) and HBase
-not started — a hard sprint.
-**SOSP 2027 (≈April) is the more realistic primary target**: best venue fit, and
-it buys the ~3 months needed to do the other two systems properly. Treat a
-January submission as a stretch goal, not the plan. Either way, two systems done
-solidly beats three done thinly.
+Considered and not pursued (2026-12-07): ISSTA 2027 (Jan 11, abstract Jan 8), USENIX Security '27 cycle 2 (Jan 26;
+needs the disclosure decision first), CCS 2027 cycle 2 (CFP not posted).
 
 ---
 
@@ -76,17 +64,22 @@ solidly beats three done thinly.
 
 ## 4. What's still missing before the paper is complete
 
+State of each piece of evidence. **Who does what, in which order, and the progress of each task is in
+[`TODO-ATC27.md`](TODO-ATC27.md)** (item numbers O… / A… cited below); this section does not repeat it.
+
 - [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 19 true positives (as of 2026-12-08),
       all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 19 (as of 2026-12-08): 3-a new 4, known-open 5, known-fixed (incomplete) 10 (incl. U31, a regression of HADOOP-8986); 3-b alone 14, given a condition 5.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
-      (112 case files, 103 positive / 9 negative); stage 4 orders 1–41 done (2026-12-08; 42–112 not run)
-      and stage 5 done with the triage applied (2026-12-08); then Phase 2. Still the biggest risk.
+      (112 case files, 103 positive / 9 negative); stage 4 orders 1–41 filed (2026-12-08; 42 on running, not filed)
+      and stage 5 done with the triage applied (2026-12-08). Phase 2 wave 1 does not wait for the rest of stage 4
+      (its candidates come from stage 5, which ran first) and has node priority over it (TODO O4, A5, A1). Still the
+      biggest risk; if HBase has no phase-2 true positive by 2027-01-05 it is framed as portability evidence (TODO O12).
 - [ ] **Portability-cost data** — HBase logged live
       (`experiments/capacity-enforcement-exp/hbase/portability-log.md`, from 2026-12-07);
       Hadoop reconstructed from git history on 2026-12-08
       (`experiments/capacity-enforcement-exp/hadoop/portability-log.md`; **tokens not
       recoverable**, times are commit times). Open: keep the HBase log through stage 4/5
-      and Phase 2; decide how the paper reports Hadoop's missing token figure.
+      and Phase 2 (TODO A16); decide how the paper reports Hadoop's missing token figure (TODO O12).
 - [ ] **CodeQL-preprocessing ablation** — show accuracy/cost with vs. without the
       CodeQL + preprocessing stage, so the method is more than "we used an AI."
       **Design frozen and pilot run 2026-12-08** (`paper/ablation-codeql/`): pilot on
@@ -96,7 +89,8 @@ solidly beats three done thinly.
       scope only, so rough; **risk to the "CodeQL saves cost" claim at subsystem
       scale**. Found a stage-1 blind spot: relocated Guava cache limits (Hadoop, HBase)
       are never matched. Full run ≈ 95 agents, 14 M tokens, 1.5–2 days. **Open: owner
-      decisions D1–D8** (DESIGN.md §11), incl. framing if (b) wins.
+      decisions D1–D8** (DESIGN.md §11), incl. framing if (b) wins. Full run: TODO A12; the relocation
+      blind spot is quantified and stated before the deadline, fixed after it (TODO A13).
 - [ ] **A local recall / ground-truth check** — pick one subsystem (e.g.
       memtable), enumerate its capacity checks by hand, and report a local recall
       so the paper can speak honestly about false negatives. (Full-codebase
@@ -107,7 +101,7 @@ solidly beats three done thinly.
       stage 3 56 %/71 % (lenient 72 %/81 %), stage 4 50 %/62 %, stage 5 47 %/57 %.
       Misses: 2 query gaps, 4 by query design (counted loops, null checks), band-D
       cut-off 3, extension band C not yet read 4. **Open: owner spot-check** of the
-      borderline items (README there), which can change the denominator.
+      borderline items (README there), which can change the denominator (TODO O11).
 - [x] **Phase 1 stage-4 coverage number** (`paper/stage4-coverage.py`, 2026-12-08) —
       of the 52 Cassandra true positives, **49** came from a phase-1 case file with a
       stage-4 run (46 with every origin file run; in 47 the run was committed before
@@ -116,9 +110,9 @@ solidly beats three done thinly.
       Plain phase-1 coverage: Cassandra 301 / 344 case files, Hadoop 66 / 66, HBase 0 / 112.
       A phase-1 stage-4 run tests whether the constraint caps, not the OOM (origin run:
       caps 32, does not cap 12, both 4, unsettled 1 of the 49).
-- [ ] **Upstream-report decision** (§5) — gates the Security-venue disclosure story.
+- [ ] **Upstream-report decision** (§5; TODO O1–O2, A3–A4).
 - [ ] **Paper draft** — the Cassandra half can be drafted now; it need not wait
-      for Hadoop/HBase.
+      for Hadoop/HBase (TODO O9, O10).
 
 Pipeline review, simulated ATC review and merged remediation list (2026-12-08, English and Chinese):
 [`pipeline-review-2026-12-08/`](pipeline-review-2026-12-08/README.en.md).
@@ -127,13 +121,10 @@ Pipeline review, simulated ATC review and merged remediation list (2026-12-08, E
 
 ## 5. Open decisions
 
-- **Report to upstream? — UNDECIDED.** The repo currently states JIRA is read-only
-  and nothing is posted upstream (owner, 2026-11-17), but this is **not finalized**;
-  reporting the most severe cases is still on the table. This directly shapes:
-  (a) whether the 24 "new" cases can carry developer-confirmed weight or must rest
-  entirely on the project's own V1–V7 evidence, and (b) eligibility/story for a
-  responsible-disclosure venue like USENIX Security. **Decide early** —
-  confirmations take time to obtain.
+- **Report to upstream? — UNDECIDED**, to be settled with the advisor on 2026-12-10 (TODO O1; the five
+  sub-decisions and the candidates are listed there). It decides whether the "new" cases (29 by stage 3-a:
+  Cassandra 25, Hadoop 4; `paper/results.py`) can carry developer-confirmed weight (W3) or rest on the V1–V7 evidence
+  alone.
 
 ---
 
@@ -150,16 +141,19 @@ accordingly, and write the intro in this order:
 
 - **Core contribution (~70%) = the findings + the taxonomy.** The general
   phenomenon — "documented capacity limits do not actually bound memory under
-  shipped defaults" — plus the run-confirmed OOMs (Cassandra 52, Hadoop growing;
-  24 new and 4 pre-auth-triggerable on Cassandra), **and** the convergence /
+  shipped defaults" — plus the run-confirmed OOMs (counts from `paper/results.py`, §7;
+  as of 2026-12-08 Cassandra 55 and Hadoop 19 true positives, 29 "new" by stage 3-a), **and** the convergence /
   bypass / unprotected-accumulation / combo **mechanism taxonomy** if it holds
   across all three systems. This is the headline and the reason to accept.
 - **Supporting contribution (~30%) = the AI pipeline, only when made
   measurable.** "We used AI agents" is not novel on its own by 2027. The pipeline
   earns credit through three *measured* claims: (1) **portability** — one agent
   design carried across three systems, proven with migration-cost numbers
-  (§3); (2) **CodeQL preprocessing + banding** — token/search-space reduction,
-  proven by ablation (§4); (3) **the V1–V7 verification protocol** — the
+  (§3); (2) **CodeQL preprocessing + banding** — framed as **an enumerable,
+  auditable search space**, not as a token saving: the ablation pilot (§4) found plain
+  source reading cheaper and more complete at subsystem scale, so the ablation is
+  reported as measured, together with the relocated-library blind spot (TODO A12,
+  A13); (3) **the V1–V7 verification protocol** — the
   methodological rigor that makes the findings trustworthy.
 - **Do not lead with the pipeline.** Framing the AI workflow as the first
   selling point risks rejection ("methods contribution too thin for a systems
@@ -209,6 +203,9 @@ accordingly, and write the intro in this order:
   positive lenient; 50: true positive in both, no band changed); orders 42 and 45
   not accepted as deciding evidence: the affected tiers are re-run with the
   corrected design as attempt 2, so their class comes from new readings.
+  **Phase-1 owner calls left open are not ruled before the deadline** (owner,
+  2026-12-08): Cassandra and Hadoop phase 1 are frozen, and each open call is
+  reported as strict (literal result) and lenient (the correction the call proposes).
 
 ---
 
