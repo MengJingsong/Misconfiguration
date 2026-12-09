@@ -64,6 +64,14 @@
 
 ---
 
+## O13
+
+**不报 token 之后，论文怎么报流水线成本 / With no token counts, how the paper reports pipeline cost**
+
+- 2026-12-09：O12 改定（论文不报 token）后新增。两个待定问题：是否用天数和改动行数代替；CodeQL 消融（A12）不用 token 时怎么报成本。owner 之后决定。/ Added after O12's revision (no tokens in the paper). Two open questions: report days and lines changed instead; how the CodeQL ablation (A12) reports cost without tokens. The owner decides later.
+
+---
+
 ## A1
 
 **完成 HBase stage 4（42–112），含 42/45 的 attempt 2 / Finish HBase stage 4 (orders 42–112), including attempt 2 of 42 and 45**

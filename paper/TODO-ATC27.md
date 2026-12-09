@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 2 | 0 | 6 | 0 | 0 | 12 |
+| 一、你做的 / Owner | 4 | 2 | 0 | 7 | 0 | 0 | 13 |
 | 二、AI 做的 / AI | 5 | 3 | 1 | 6 | 1 | 2 | 18 |
 
 ## 如何更新本文件 / How to update this file
@@ -158,6 +158,12 @@ This file is the single entry point for progress; other files link to the source
   - [x] 同时定：论文怎么报 Hadoop 缺失的 token 数——不报（2026-12-09 改定）（只能从 git 时间重建，见 A16）/ Also decide how the paper reports Hadoop's missing token figure (only reconstructable from git times, see A16)
   - 最新 / Latest: 2026-12-09：owner 改定——论文不报告 token 数（Hadoop 没有记录；HBase 日志记的是最终上下文大小而非消耗，见 A16）；HBase 写进主结果不变。/ Revised by the owner: the paper reports no token counts (Hadoop's were never logged; the HBase log recorded final context size, not consumption, see A16); HBase in the main results unchanged.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o12`](TODO-ATC27-log.md#o12)
+
+- ⬜ **O13. 不报 token 之后，论文怎么报流水线成本 / With no token counts, how the paper reports pipeline cost** — owner 之后决定 / owner decides later
+  - [ ] 是否用天数和改动行数代替（portability log 已有：每个 stage 的用时、prompt/查询改动行数；Hadoop 和 HBase 都改了 0 行 CodeQL 查询逻辑）/ Report days and lines changed instead? (already in the portability logs: time per stage, prompt/query lines changed; both ports changed 0 lines of CodeQL query logic)
+  - [ ] CodeQL 消融（A12）原本以 token 衡量成本：改用召回率 + agent 数 / 用时，还是只报召回率 / The CodeQL ablation (A12) measured cost in tokens: switch to recall + agents / time, or report recall only
+  - 最新 / Latest: 2026-12-09：记下待定，owner 之后决定。/ Recorded as pending; the owner decides later.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o13`](TODO-ATC27-log.md#o13)
 
 ---
 
