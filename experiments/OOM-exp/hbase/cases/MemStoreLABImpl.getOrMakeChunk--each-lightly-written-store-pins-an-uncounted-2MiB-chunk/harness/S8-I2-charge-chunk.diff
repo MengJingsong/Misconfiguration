@@ -1,0 +1,47 @@
+diff --git a/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java b/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java
+index 41dd270..efe0a8a 100644
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java
+@@ -86,6 +86,9 @@ public class MemStoreLABImpl implements MemStoreLAB {
+   // This flag is for reclaiming chunks. Its set when putting chunks back to
+   // pool
+   private final AtomicBoolean reclaimed = new AtomicBoolean(false);
++  // OOM-exp hbase:S8 diagnostic: capacity of chunks taken by this MSLAB and not yet charged
++  private final java.util.concurrent.atomic.AtomicLong unchargedChunkBytes =
++    new java.util.concurrent.atomic.AtomicLong();
+   /**
+    * Its initial value is 1, so it is one bigger than the current count of open scanners which
+    * reading data from this MemStoreLAB.
+@@ -337,6 +340,7 @@ public class MemStoreLABImpl implements MemStoreLAB {
+           // set the curChunk. No need of CAS as only one thread will be here
+           currChunk.set(c);
+           chunks.add(c.getId());
++          unchargedChunkBytes.addAndGet(c.size);
+           return c;
+         }
+       } finally {
+@@ -425,4 +429,9 @@ public class MemStoreLABImpl implements MemStoreLAB {
+   boolean isClosed() {
+     return closed.get();
+   }
++
++  /** OOM-exp hbase:S8 diagnostic: returns and clears the chunk capacity not yet charged. */
++  long drainUnchargedChunkBytes() {
++    return unchargedChunkBytes.getAndSet(0);
++  }
+ }
+diff --git a/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java b/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java
+index 272dd40..79940e0 100644
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java
+@@ -319,6 +319,10 @@ public abstract class Segment implements MemStoreSizing {
+       delta -= cellSize;
+     }
+     long heapSize = heapSizeChange(cellToAdd, succ || mslabUsed);
++    // OOM-exp hbase:S8 diagnostic: charge whole MSLAB chunks when they are taken
++    if (mslabUsed && memStoreLAB instanceof MemStoreLABImpl) {
++      heapSize += ((MemStoreLABImpl) memStoreLAB).drainUnchargedChunkBytes();
++    }
+     long offHeapSize = offHeapSizeChange(cellToAdd, succ || mslabUsed);
+     incMemStoreSize(delta, heapSize, offHeapSize, cellsCount);
+     if (memstoreSizing != null) {

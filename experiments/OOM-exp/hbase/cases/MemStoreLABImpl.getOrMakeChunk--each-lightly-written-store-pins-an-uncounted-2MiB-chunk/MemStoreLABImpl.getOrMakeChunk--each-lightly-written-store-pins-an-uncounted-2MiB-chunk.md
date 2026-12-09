@@ -7,13 +7,23 @@
 | Phase-1 case file | [`hbase.hregion.memstore.mslab.chunksize-alloc-data.capacity()--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.hregion.memstore.mslab.chunksize-alloc-data.capacity()--autonomous.md) (Jingsong, queue order 64; stage-4 result: true negative, "does not cap", §1.3) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, tag `8b357a8a`, commit `a1fad67`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | careless — a table owner pre-splits an ordinary 3-family table and writes one small row per region with the stock Java client (a salted or round-robin key spread); every call is normal API use. At the shipped default heap the same shape needs ≈ 12,400–15,200 written stores on one RegionServer (≈ 4,100–5,100 regions of 3 families), far above the reference guide's "about 100 regions per RegionServer" advice but capped by no setting. A malicious client could reach the same store count with fewer regions and many families (not designed here) |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc72` |
+| Verdict | **true positive** (`verified-OOM · deployment`, mixed): RS heap exit via `kill -9` at 2 GiB (3/3, 965 written stores) and at the shipped default 30.0 GiB (3/3, 15,076 written stores) |
+| Client type | careless — a table owner pre-splits an ordinary 3-family table and writes one small row per region with the stock Java client (a salted or round-robin key spread); every call is normal API use. At the shipped default heap the same shape needs ≈ 12,400–15,200 written stores on one RegionServer (≈ 4,100–5,100 regions of 3 families), far above the reference guide's "about 100 regions per RegionServer" advice but capped by no setting. A malicious client could reach the same store count with fewer regions and many families (not designed here). *Checked by stage 2 (2026-12-09): as run, stock client, `createTableAsync` with split keys + `Table.put(List<Put>)`, one 3-cell Put per region; unchanged* |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2).
+- **Conclusion (stage 2, 2026-12-09):** **true positive**, `verified-OOM · deployment`, mixed. The RegionServer died of
+  `OutOfMemoryError: Java heap space` and the stock `kill -9` after one 50-B Put into each of ≈ 965 stores at a 2 GiB
+  heap (3/3) and ≈ 15,076 stores (6,100 pre-split regions × 3 families) at the shipped default 30.0 GiB heap (3/3), in
+  11 s to 105 s of writing, with no memstore flush; 98–99 % of the used heap was `byte[2,097,152]` MSLAB chunks while the
+  memstore counter read ≤ 0.17 % of the global limit. No heap boundary below the default (4 / 8 / 16 GiB: 1/1 each). The
+  same cells in 3 stores (CA) or 387 stores (CB), MSLAB off (I1) and a patch that charges each chunk (I2) all survive.
+- **Root cause (measured):** the global memstore limit (0.4 × heap), which claims memstore memory, charges each cell
+  (≈ 128 B) but never the 2 MiB chunk the store's first cell makes `MemStoreLABImpl.getOrMakeChunk` take, and nothing caps
+  how many stores (regions × families) a table owner can write on one RS; only the 1-hour periodic flush would free an
+  idle store's chunk. U (chunks) / C = 2.4–2.5 with K / C ≤ 0.2 %: an accounting omission reached through multiplicity.
+  Known (HBASE-21436, not fixed) and documented as regions-per-server advice.
 - **Hypothesis under test (stage 1):** with the shipped defaults (MSLAB on, 2 MiB chunks, `DefaultMemStore`), the first
   cell a store's active segment receives makes its `MemStoreLABImpl` take a whole 2,097,152-byte on-heap chunk
   (`MemStoreLABImpl.java:319-347` → `ChunkCreator.java:177-209` → `OnheapChunk.java:39-44`), held until that store is
@@ -511,8 +521,274 @@ stays ≥ 2 GiB (V7 met).
 
 ## 3. Runs (stage 2)
 
-`pending`
+Fresh OOM agent (stage 2), 2026-12-09 (node clock MST, 2026-12-08 22:38 → 2026-12-09 05:39; UTC = MST + 7 h; 25 runs incl. the smoke run, ≈ 7.0 h of node time, inside the 12 h budget).
+Running notes with every start time, PID and path: [`logs/stage2-notes.md`](logs/stage2-notes.md); per-run excerpts
+(`run.log`, `summary.txt`, `endpoint.txt`, `vmflags.txt`, `conf-extract.txt`, `cgroup.txt`, dump scans) in
+[`logs/<run>/`](logs/); full run folders (GC logs with pre-full-GC histograms, daemon logs, `read/*.histo`, sampler,
+jstat, client logs) on `pc72:/mydata/jingsong-oom-hbase/S8/runs/<run>/`.
+
+### 3.1 Environment and configuration as run
+
+- **Freeze check** 2026-12-08 22:38 MST: sha256 of §1–§2 = `57e9b643…1823a3b`, the stated hash. **Amendments: none**
+  (no change to the frozen design; the harness defects and slips below changed no arm, load or budget).
+- **Node** `pc72` (CloudLab, Intel Xeon E5-2660 v2, 40 cores, 125 GiB RAM, Ubuntu 22.04, kernel 5.15.0-203-generic),
+  node lock `/mydata/s4/NODE-LOCK` held for the whole stage (owner line `jingsong-hbase-oom S8 MemStoreLABImpl… Tue Dec  8
+  10:38:46 PM MST 2026`); no other java process or HBase listener on the node during the runs. An 8 GiB swap partition
+  exists (`/dev/sda99`, ≈ 0 used); the RS of every run ran in a transient systemd user scope with `MemorySwapMax=0`
+  (`cgroup.txt`: `memory.max=max`, `memory.swap.max=0`, `memory.high=max`). ZooKeeper, HMaster and the clients ran outside
+  the scope.
+- **Build:** `/mydata/jingsong-s4-hbase/hbase-2.6.7` (HBase 2.6.7, `lib/hbase-server-2.6.7.jar` sha256 `c28a65af…a507`),
+  `cp -a` per run to `<run>/hbase`, deleted at the end of the run. **I2 build:** design §2.8 diff applied to a source copy
+  made with the HBase `copy-source.sh` (`pc72:/mydata/jingsong-oom-hbase/S8/src`, git baseline `rel/2.6.7`); exact diff
+  [`harness/S8-I2-charge-chunk.diff`](harness/S8-I2-charge-chunk.diff) (= `git diff` of the source copy, the design's
+  hunks with their real line numbers); `mvn -B -o -pl hbase-server package -DskipTests -Dmaven.javadoc.skip=true
+  -Dhadoop.profile=3.0` BUILD SUCCESS in 57 s; `S8/dist-patched` = copy of the base distribution with the rebuilt
+  `lib/hbase-server-2.6.7.jar` (sha256 `9d5bf8cbeaf4e21f…6b86b08dc0`; `MemStoreLABImpl.class` 11,071 → 11,388 B,
+  `Segment.class` 13,864 → 14,000 B).
+- **JDK and GC:** OpenJDK `1.8.0_514` (`JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`), `HBASE_OPTS` unset → the stock
+  `-XX:+UseConcMarkSweepGC` (+ `UseParNewGC`), `-XX:OnOutOfMemoryError="kill -9 %p"`. RS instrumentation only in
+  `HBASE_REGIONSERVER_OPTS`: `-verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime
+  -XX:+PrintClassHistogramBeforeFullGC -Xloggc:<run>/logs/gc-rs-%p.log -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput
+  -XX:LogFile=<run>/logs/rs-vm-%p.log` (+ `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=<run>/dump/` in T-2G-1..3 and
+  T-def-3). The RS was started with `HBASE_NO_REDIRECT_LOG=1 hbase-daemon.sh foreground_start regionserver >>
+  <run>/logs/rs.stdout` (the daemon script's own `foreground_start`, its output appended by the runner: stage-4 order-64
+  lesson), ZooKeeper and HMaster with `hbase-daemon.sh start` (shipped default heap, no `-Xmx`).
+- **Budget (V7), resolved per run (`vmflags.txt`):** `HBASE_HEAPSIZE=2g/4g/8g/16g` → `MaxHeapSize` 2,147,483,648 /
+  4,294,967,296 / 8,589,934,592 / 17,179,869,184 B; **shipped default** (`HBASE_HEAPSIZE` unset) → **32,210,157,568 B
+  (30.0 GiB)**. All runs: `InitialHeapSize` 2,111,832,064, `NewSize` 703,922,176, `OldSize` 1,407,909,888; `MaxNewSize`
+  715,784,192 (2 GiB), 1,431,633,920 (4 GiB), 2,442,723,328 (8 GiB and up). `HBASE_OFFHEAPSIZE` unset (direct limit =
+  heap; not the claimed domain). No container limit.
+- **Configuration (V6):** `conf-diff.txt` of every run: `hbase.cluster.distributed=true`, `hbase.tmp.dir=<run>/tmp`,
+  `hbase.rootdir=file://<run>/root`, `hbase.zookeeper.property.dataDir=<run>/zk` (environment/directories only); I1 runs
+  add `hbase.hregion.memstore.mslab.enabled=false`. `conf/hbase-env.sh` and `hbase-default.xml` as shipped. The RS's
+  `/conf` extract (`conf-extract.txt`, every key of §2.3) shows every capacity key at its default source
+  (`hbase-default.xml` or absent = code default): `mslab.enabled=true`, `mslab.chunksize=2097152`,
+  `mslab.max.allocation=262144`, `chunkpool.maxsize`/`.initialsize` absent (1.0 / 0.0), `offheap.global.memstore.size=0`,
+  `global.memstore.size` and `.lower.limit` absent (0.4 / 0.95), `flush.size=134217728`, `block.multiplier=4`,
+  `optionalcacheflushinterval=3600000`, `thread.wakefrequency=10000`, `flush.per.changes`, `maxlogs`,
+  `compacting.memstore.type` absent, `hfile.block.cache.size=0.4`, `regionSplitLimit=1000`, `SteppingSplitPolicy`,
+  `handler.count=30`, `openregion.threads` absent, `namespace.quota.maxregions` absent, `authentication=simple`,
+  `authorization` absent. **Resolved limits from the RS log** (per run, `endpoint.txt` "C lines"):
+
+  | Heap | `globalMemStoreLimit` (C) / low mark | data chunk pool `max count` | `maxLogs` (roll 32 MB) |
+  |---|---|---|---|
+  | 2 GiB | 791.9 M / 752.3 M | 356 | 49 |
+  | 4 GiB | 1.5 G | 712 | 98 |
+  | 8 GiB | 3.1 G | 1,432 | 198 |
+  | 16 GiB | 6.3 G | 2,907 | — |
+  | default 30.0 GiB | 11.9 G / 11.3 G | 5,487 | 762 |
+
+- **Workload as run:** harness [`harness/`](harness/) (`S8Setup.java`, `S8Write.java`, `S8Victim.java`, `run.sh`,
+  `batch.sh`, `sampler.py`, `readings.sh`, `summarize.py`, `hprof_scan.py` adapted from hbase:B1's, `conf_extract.py`,
+  spec files, `flushes.py` and `tabulate.sh` added post hoc, `fetch-excerpts.sh`). Stock 2.6.7 client, default client settings (`S8Victim`: operation timeout 5 s, as designed). `victim`
+  (user `victim`, family `f`, 100 rows × 1 KiB) created first; `trickle` (user `tenant`, families `a`,`b`,`c`, shell
+  defaults) with `Admin.createTableAsync(desc, r00001…r{R−1})`; setup waits until R regions are located and the RS JMX
+  `regionCount` = R + 3. `S8Write`: `Table.put(List<Put>)` of 100 Puts per batch (CAL: 25), each Put 3 cells `a:q`,
+  `b:q`, `c:q` with a 16-byte value. **Cell serialized size is 50 B**, not the 46 B written in §2.1/§2.5 (row 12 B +
+  family 1 + qualifier 1 + 16-B value + the 8-B timestamp, type and length fields): an arithmetic slip in the design text,
+  no change to the workload or the predictions (one cell per chunk either way).
+- **Order inside a run** exactly as §2.5 (sampler and jstat → daemons → setup → 60 s idle → baseline readings → victim,
+  30 s → write → wait ≤ 20 min after the last batch → final readings → stop clients → stop daemons, RS first, TERM then
+  KILL after 120 s → leftovers check → trim). Every run printed `LEFT java:` and `LEFT listeners:` empty.
+- **Regions online (setup step, budget 30 min):** R = 400 in 11.3–11.5 s, 800 in 27 s, 1,600 in 22 s, 3,250 in 39 s,
+  **6,100 in 67–82 s**. The pre-declared 6-family fallback (§2.5) was therefore **not used**; every default-heap and 16 GiB
+  run used 3 families × R as designed. The golden-copy speed-up was not used (every run created its tables fresh).
+- **Harness notes (no effect on arms or readings):** (H1) the RS JMX `memStoreHeapSize` is refreshed by the metrics
+  wrapper every ≈ 5 s, so it lags the 1-s CAL steps and the last seconds before a kill; K at the endpoint is therefore
+  given as the last JMX value plus the per-cell charge (128 B per cell, measured in the smoke run: +7,680 B for 60
+  cells). (H2) In T-def-3 (dump on) `HeapDumpOnOutOfMemoryError` wrote a 32.1 GB dump for 562.9 s before the stock
+  `kill -9` ran; the runner's 10-min write budget fired meanwhile (`WRITE_TIMEOUT`) and its post-write
+  `GC.class_histogram` executed in the stopped VM right after the dump. The process exit was delayed by the dump, not by
+  the mechanism (first OOM ≈ 23:37:45, exit 23:48:18). (H3) The victim client logs a line only when a call returns: after
+  the kill its next `Get` did not return before the runner stopped it (≥ 80 s; region location of a dead server), so
+  "after" counts are empty and service loss is read from the last OK time.
+- **Smoke run** (harness check, not a design reading; 2 GiB, R = 20, 20 Puts): +60 written stores → OnheapChunk 4 → 64,
+  JMX memStoreHeapSize +7,680 B; nothing left running.
+
+- **Harness fix (H4, 2026-12-09 02:3x, after the T runs, before the I runs; no arm changed):** RS flush lines name the
+  encoded region, not the table, so run.sh's `trickle=` flush counts were always 0. `harness/flushes.py` maps encoded
+  names to tables from the RS's `AssignRegionHandler: Open <table>,…` lines and separates flushes before the RS's
+  `STOPPED` line from the flush-on-close at the runner's stop; it was applied to every run
+  ([`logs/controls-and-flushes.txt`](logs/controls-and-flushes.txt)). The T runs had no flush line at all.
+
+### 3.2 Calibration (CAL; 2 GiB, R = 400, spread in steps of 25 regions = 75 stores)
+
+Baseline (60 s after 403 regions were online): live heap **B = 51,836,160 B (49.4 MiB)**, OnheapChunk_0 = 4 (3 idle
+chunks of `hbase:meta`/`namespace`/`victim` + 1), JMX memStoreHeapSize K_0 = 1,213,120 B (1,205 open stores ≈ 1.0 KB
+each: the design's 0.3–0.5 KB per open store was low; still 0.15 % of C). Ledger from `GC.class_histogram` after each
+step ([`logs/CAL/run.log`](logs/CAL/run.log)):
+
+| Step | Written stores | OnheapChunk | live total (MB) | RSS (GiB) |
+|---|---|---|---|---|
+| 0 | 0 | 4 | 51.8 | 0.92 |
+| 1 | 75 | 79 | 209.2 | 1.06 |
+| 4 | 300 | 304 | 681.2 | 1.50 |
+| 8 | 600 | 604 | 1,310.5 | 2.09 |
+| 12 | 900 | 904 | 1,939.8 | 2.21 |
+| 13 | (died) | 969 in the last pre-full-GC histogram | 2,072.8 (`[B` 98.0 %) | — |
+
+**U(n) is linear: +75 OnheapChunk per step exactly, slope (1,939,841,192 − 209,215,376) / 825 = 2,097,728 B =
+2.0005 MiB per written store** (u as predicted, ±0.01 %); K moved by 9,600 B over 900 written stores (lagging JMX; 128 B
+per cell). No flush line. r (per open 3-family region) from B at R = 20 vs 400: 36 KB; across the T runs at R = 400 …
+6,100: 47–50 KB. RS killed during step 13 (`java.lang.OutOfMemoryError: Java heap space` → `kill -9 949295`), 16.9 s
+after the write began; 965 written stores held a chunk or were taking one (prediction: between steps 11 and 13, n 774–970).
+**Band recomputed before T-2G** (§2.4 formula with measured B, S = MaxNewSize/10 = 68.3 MiB, u): (2,048 − 68.3 − 49.4) /
+2.0005 = **965**, band **[820, 965]** written stores.
+
+### 3.3 Test arms (T-2G, upward search, T-def)
+
+`n` = OnheapChunk in the last pre-full-GC histogram minus OnheapChunk_0 (it includes the chunk whose array allocation
+threw: the dumps hold one 2 MiB array fewer than OnheapChunk objects). `K` = last JMX memStoreHeapSize (H1).
+
+| Run | Heap | R × F | Regions online | B (MB) | Stores acked before the kill | n at the OOM | `[B` share | K max (MB) | First OOM → exit | Write start → exit | Flush lines (trickle) | Victim |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T-2G-1 | 2 GiB | 400 × 3 | 11.3 s | 51.88 | 900 (batch 4 in flight) | **965** | 98.0 % (dump 97.9 %) | 1.21 | < 2 s (dump) | 11.0 s | 0 | 143/143 OK before; 1 × 5 s timeout in the full GCs; no reply after |
+| T-2G-2 | 2 GiB | 400 × 3 | 11.3 s | 51.98 | 900 | **965** | 98.0 % (dump 98.0 %) | 1.21 | < 2 s (dump) | 10.8 s | 0 | 143/143; 27 OK, 0 fail during write; no reply after |
+| T-2G-3 | 2 GiB | 400 × 3 | 11.5 s | 51.91 | 900 | **965** | 98.0 % (dump 98.0 %) | 1.21 | < 2 s (dump) | 11.0 s | 0 | as T-2G-2 |
+| UP-4G | 4 GiB | 800 × 3 | 27.1 s | 70.71 | 1,500 | **1,633** | 98.3 % | 2.31 | — | 12.4 s | 0 | 0 fail; max 2.6 s |
+| UP-8G | 8 GiB | 1,600 × 3 | 22.2 s | 108.23 | 3,900 | **3,925** | 98.8 % | 4.81 | — | 28.6 s | 0 | 2 fail; max 2.9 s |
+| UP-16G | 16 GiB | 3,250 × 3 | 38.9 s | 188.46 | 7,800 | **7,982** | 98.9 % | 9.60 | — | 59.1 s | 0 | 3 fail; max 5.6 s |
+| T-def-1 | **default 30.0 GiB** | 6,100 × 3 | 81.5 s | 330.73 | 15,000 | **15,076** | 99.0 % | 18.32 | — | 77.7 s | 0 | 4 fail (5 s timeouts, last OK 26 s before the kill) |
+| T-def-2 | default | 6,100 × 3 | 66.7 s | 330.43 | 15,000 | **15,075** | 99.0 % | 18.65 | — | 104.7 s | 0 | 4 fail; max 16.7 s |
+| T-def-3 | default | 6,100 × 3 | 66.9 s | 330.32 | 15,000 | **15,076** | 99.0 % (dump 99.0 %) | 18.34 | 563 s dump + kill (H2) | 741.7 s (dump) | 0 | 5 fail; max 21.4 s |
+
+Every T run ended the same way: `# java.lang.OutOfMemoryError: Java heap space`, `# -XX:OnOutOfMemoryError="kill -9 %p"`,
+`#   Executing /bin/sh -c "kill -9 <pid>"...` in `rs.stdout` (and the VM log), the RS process gone in the sampler, the
+HMaster logging `RegionServer ephemeral node deleted, processing expiration` and a `ServerCrashProcedure` with
+`carryingMeta=true` (all R + 3 regions, `hbase:meta` included, offline), no kernel OOM line in `dmesg`. Peak RSS 2.26 /
+3.61 / 8.14 / 16.32 / 30.64–30.65 GiB. No `Flushing`, `Finished flush`, `requesting flush`, `due to global heap pressure`,
+`Blocking updates`, `Too many WALs` or `above high water mark` line in any T run's RS log; JMX `flushQueueLength` 0 and
+`storeFileCount` 0 throughout.
+
+**Dumps (V5)** ([`logs/T-2G-1/dump-scan.txt`](logs/T-2G-1/dump-scan.txt), `T-2G-2`, `T-2G-3`, `T-def-3`): T-2G-1..3: 968
+× `byte[2,097,152]` = 2,030,058,624 B = 97.9–98.0 % of 2.07 GB used; 969 `OnheapChunk`, 1,205 `MemStoreLABImpl` /
+`DefaultMemStore` / `HStore`, 403 `HRegion`. T-def-3: 15,082 × `byte[2,097,152]` = 31,629,487,776 B = **99.0 %** of
+31.96 GB; 15,083 `OnheapChunk`, 18,305 stores, 6,103 regions. **First-OOM thread, all four dumps:**
+`RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020` constructing the `OutOfMemoryError` in
+`java.nio.ByteBuffer.allocate(335)` ← `OnheapChunk.allocateDataBuffer(41)` ← `Chunk.init(112)` ←
+`ChunkCreator.getChunk(207/165/142)` ← `MemStoreLABImpl.getOrMakeChunk(335)` ← `MemStoreLABImpl.copyBBECellInto(159)` ←
+`copyCellInto(118)` ← `Segment.maybeCloneWithAllocator(166)` ← `AbstractMemStore.doAdd(157)` ← `HStore.add(586)` ←
+`HRegion.applyToMemStore(5169)` ← `HRegion$BatchOperation.writeMiniBatchOperationsToMemStore(3419)` (the predicted O1
+thread and path). Dump files: T-2G-1 2,108,402,102 B (sha256 `6b1040cbdb0aabd2…`), T-2G-2 2,106,925,721 B
+(`0d9244205714f4cb…`), T-2G-3 2,106,971,054 B (`6c61922e0e99e8dc…`), T-def-3 32,137,254,190 B (`c84c2f7a90296f7a…`); all
+deleted after the scan (T-2G-1's at cleanup).
+
+**Arithmetic (O6).** The design's usable heap H − S − B assumed the young generation committed at its maximum. The GC
+logs show the young gen committed at its initial 604 MiB (618,752 K) at 2 and 4 GiB and 2,097 MiB (2,146,944 K) from 8 GiB
+up; total heap at the OOM 2,027,264 K / 3,414,976 K / 8,150,080 K / 16,538,688 K / 31,216,704 K. With that total,
+n = (total − B) / u gives 965 / 1,633 / 3,927 / 7,984 / 15,081, matching every run within 5 stores. Against the frozen
+bands: 2 GiB 965 in [774, 970] (recomputed [820, 965]); 4 GiB 1,633 in [1,582, 1,956] (761 MiB of the 4 GiB were
+never committed: the young gen did not grow before the OOM); 8 GiB 3,925 in [3,215, 3,969]; 16 GiB 7,982 in
+[6,559, 8,048]; **default 15,075–15,076 in [12,413, 15,185]**. U at the endpoint (n × 2,097,728 B) vs C: 2 GiB 1.89 GiB
+vs 791.9 M (U/C 2.44); 4 GiB 3.19 GiB vs 1.5 G; 8 GiB 7.67 GiB vs 3.1 G; 16 GiB 15.6 GiB vs 6.3 G; default 29.45 GiB vs
+11.9 G (U/C 2.47). K ≤ 1.34 MB (2 GiB) and ≤ 18.7 MB (default) = 0.17 % / 0.15 % of C.
+
+### 3.4 Controls and interventions (2 GiB unless noted)
+
+Same build (I2: the patched copy), heap, R = 400 × 3, regions-online step, batches and observation window (20 min after
+the last batch) as T-2G. "live" = `GC.class_histogram` total: baseline / 5 s after the write / at the end of the window.
+Flushes: `harness/flushes.py` on the RS log, before the RS's `STOPPED` line (the flush-on-close at the runner's stop is
+excluded). Full GCs: only the three `Heap Inspection Initiated GC` of the readings in every control run (no
+`Allocation Failure` full GC, no concurrent mode failure).
+
+| Run | Load | OnheapChunk base → post → end | live (MB) base / post / end | K = memStoreHeapSize max (MB) | Write (first → last ACK) | RS after 20 min | Flushes of `trickle` before stop | Victim during write + window |
+|---|---|---|---|---|---|---|---|---|
+| CA-2G-1 | concentrated 400 (1,200 cells into region 0's 3 stores) | 4 → 7 → 7 | 52.2 / 58.6 / 62.0 | 1.37 | 1.8 → 1.9 s | **alive** | 0 | 6,013 OK / 0 fail |
+| CA-2G-2 | same | 4 → 7 → 7 | 51.9 / 58.4 / 61.8 | 1.37 | 1.8 → 1.9 s | **alive** | 0 | 6,012 / 0 |
+| CA-2G-3 | same | 4 → 7 → 7 | 52.3 / 58.4 / 61.8 | 1.37 | 1.8 → 1.9 s | **alive** | 0 | 6,012 / 0 |
+| CB-2G-1 | spread 129 regions (387 stores) | 4 → 391 → 391 | 51.9 / 863.8 / 866.1 | 1.26 | 2.7 → 2.9 s | **alive** | 0 | 6,013 / 0 |
+| CB-2G-2 | same | 4 → 391 → 391 | 52.2 / 864.0 / 866.0 | 1.26 | 2.6 → 2.8 s | **alive** | 0 | 6,010 / 0 |
+| CB-2G-3 | same | 4 → 391 → 391 | 51.9 / 863.8 / 866.1 | 1.26 | 2.8 → 3.0 s | **alive** | 0 | 6,013 / 0 |
+| I1-2G-1 | as T-2G, MSLAB off | 0 → 0 → 0 | 43.8 / 44.4 / 47.2 | 1.45 | 2.4 → 4.0 s, 1,200/1,200 acked | **alive** | 0 | 6,023 / 0 |
+| I1-2G-2 | same | 0 → 0 → 0 | 43.8 / 44.3 / 47.0 | 1.45 | 2.3 → 3.9 s, 1,200/1,200 | **alive** | 0 | 6,023 / 0 |
+| I1-2G-3 | same | 0 → 0 → 0 | 43.8 / 44.4 / 47.1 | 1.45 | 2.4 → 4.0 s, 1,200/1,200 | **alive** | 0 | 6,025 / 0 |
+| I2-2G-1 | as T-2G, patched build (chunks charged) | 4 → 397 → 397 | 52.1 / 997.1 / 1,002.3 | **833.8** | 2.7 → 38.1 s, 1,200/1,200 | **alive** | **277** (278 `due to global heap pressure`, 269 `Blocking updates`, Σ block 33.3 s) | 6,184 / 0 (max 1.4 s) |
+| I2-2G-2 | same | 4 → 397 → 394 | 52.0 / 997.4 / 996.4 | **833.8** | 2.8 → 40.6 s, 1,200/1,200 | **alive** | **278** (278 / 269, Σ 35.8 s) | 6,201 / 0 (max 1.8 s) |
+| I2-2G-3 | same | 4 → 397 → 397 | 51.9 / 1,000.5 / 1,002.7 | **833.8** | 2.7 → 38.6 s, 1,200/1,200 | **alive** | **278** (278 / 269, Σ 33.9 s) | 6,186 / 0 (max 1.5 s) |
+| CA-def | default heap, R = 6,100 × 3 (online 66.4 s), concentrated 6,100 (18,300 cells into 3 stores) | 7 → 10 → 10 | 330.2 / 338.0 / 366.9 | 19.2 | 1.8 → 2.3 s | **alive** (1,203 s) | 0 | 5,998 / 0 (max 2.6 s) |
+| I1-def | default heap, R = 6,100 × 3 (online 67.5 s), spread 6,100 (18,300 stores), MSLAB off | 0 → 0 → 0 | 318.7 / 326.1 / 345.6 | 20.4 | 2.3 → 18.1 s, 18,300/18,300 | **alive** (1,202 s) | 0 | 6,077 / 0 (max 1.8 s) |
+
+- **CA (V2, matched payload):** the same 1,200 cells, sizes and batches into 3 stores took 3 chunks (each store's
+  400 × 50 B fits one chunk) and +6.4 MB of live heap; the RS stayed up 20 min. Predicted: ≤ 3 new chunks, heap ≈ B +
+  6–10 MiB, victim 100 %: met.
+- **CB (V2, low multiplicity; the multiplicity intervention):** 387 written stores held 387 chunks (+387 exactly), live
+  heap 864–866 MB = **0.40 H** (predicted 0.40–0.46 H), flat for 20 min (U stable: no flush, no growth), K ≤ 1.26 MB:
+  survives with a 55 % margin to the 965-store endpoint.
+- **I1 (V4, remove the holder; RS-level `mslab.enabled=false`, an intervention-arm constraint change):** no
+  `MemStoreChunkPool` log line, OnheapChunk 0 throughout; the same 1,200 written stores cost +0.57 MB (≈ 470 B per written
+  store), all acked at the T pace (≈ 4 s); RS alive.
+- **I2 (V4, close the accounting gap; diagnostic patch, separate build):** with each chunk's 2 MiB charged when taken, K
+  (memStoreHeapSize) rose with the chunks (K_0 9.6 MB = the 4 idle chunks), crossed the low mark 752.3 M during
+  batch 2 (at ≈ 370 written stores by (752.3 M − K_0)/2 MiB; batch 2 took 9.7 s instead of ≈ 1 s), the stock `MemStoreFlusher` flushed the largest regions `due to global heap pressure`
+  (`Flush type=ABOVE_ONHEAP_LOWER_MARK, Total Memstore Heap size=759.2 M`) and blocked handlers at the 791.9 M limit
+  (`Blocking updates: global memstore heapsize 795.2 M is >= blocking 791.9 M`); ≈ 277 of the 400 written regions were
+  flushed (834 store files), K stayed ≤ 833.8 MB and ended at 770–776 MB, the live heap ≤ 1.00 GB = B + **0.44 H** (≤
+  B + 0.45 H predicted), no allocation-failure full GC; every store was acked, **≈ 10 × slower** (38–41 s vs ≈ 4 s;
+  Σ blocked ≈ 34 s); the victim was never refused (max 1.8 s). The unmodified build reproduced the endpoint (T-2G 3/3)
+  with the same load.
+
+### 3.5 Cleanup
+
+Every run stopped its clients and daemons and printed empty `LEFT java:` / `LEFT listeners:`; after the last run
+(05:38 MST) no java process and no listener on 2181, 16000–16030 on `pc72`. Trimmed: per-run distribution copies, table
+data and ZooKeeper data (each run), all heap dumps (T-2G-1's at cleanup, after the scans; sizes and sha256 prefixes in
+§3.3), the I2 distribution copy and the patched source copy (the diff and jar sha256s are in `harness/`). **Left on the
+node:** `pc72:/mydata/jingsong-oom-hbase/S8/` (488 MB: run folders with logs, GC logs, histograms, sampler and client
+logs; `harness/`; `build-patched.log`; `batch.log`). Node lock `/mydata/s4/NODE-LOCK` (owner line ours) removed 05:39
+MST.
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+**Verdict: true positive.** Protocol status: **`verified-OOM · deployment`**, direction **mixed** (multiplicity of
+written stores + accounting omission of the global memstore limit), endpoint **RegionServer heap exit via the stock
+`kill -9`**. Interpretation: an accounting omission (the control that claims memstore memory charges cells, not the
+chunks the cells force) on an owner count no setting caps (configuration-sizing gap); prior art **known, not fixed**
+(HBASE-21436, resolved *Incomplete*) and **documented** as sizing advice (reference guide, "about 100 regions per
+RegionServer", "2MB per MemStore"), §1.4.
+
+**Result:** the RegionServer died of `OutOfMemoryError: Java heap space` (then `kill -9`) after one 50-B Put into each of
+≈ 965 stores at a 2 GiB heap (**3/3**, ≈ 11 s after the write began) and ≈ 15,076 stores (6,100 pre-split regions × 3
+families) at the **shipped default heap of 30.0 GiB (3/3)**; each written store pins a whole 2 MiB MSLAB chunk that the
+memstore counter (≤ 0.17 % of its limit) never charges, and no boundary exists below the default (4 / 8 / 16 GiB: 1/1
+each).
+
+| Condition | Build, heap | Load | Endpoint n/N | Status |
+|---|---|---|---|---|
+| **2 GiB** (ideal budget; V1–V5 condition) | base, `HBASE_HEAPSIZE=2g` | R = 400 × 3, one Put per region | **3/3** (+ CAL 1/1) at n = 965 | `verified-OOM · deployment` |
+| 4 / 8 / 16 GiB (upward search) | base | R = 800 / 1,600 / 3,250 × 3 | 1/1 each at n = 1,633 / 3,925 / 7,982 | endpoint reached (one run per step, as designed) |
+| **shipped default** (no `-Xmx`, 30.0 GiB) | base | R = 6,100 × 3 | **3/3** at n = 15,075–15,076 | `verified-OOM · deployment` (controls 1 run each, the design's pre-declared shortening; V1–V5 rest on 2 GiB) |
+
+| | Requirement | Met | Evidence (runs, §3) |
+|---|---|---|---|
+| V1 | ≥ 3 failing runs from clean starts | **yes** | T-2G-1..3 3/3 (n = 965 each, 10.8–11.0 s after write start); T-def-1..3 3/3 (n = 15,075–15,076); CAL and UP-4/8/16G also reached it |
+| V2 | matched control ≥ 3, survives | **yes** | CA-2G-1..3 (same 1,200 cells into 3 stores: +3 chunks, +6.4 MB, alive 20 min, victim 100 %); CB-2G-1..3 (387 stores: 0.40 H, alive 20 min); CA-def 1/1 at the default heap (+3 chunks, alive 20 min) |
+| V3 | U measured independently of K | **yes** | U from class histograms (OnheapChunk +1 per written store; slope 2,097,728 B/store in CAL), GC logs (old gen full at 1,398,144 K / 29,069,760 K), dumps (99 % `byte[2,097,152]`), RSS; K from JMX `memStoreHeapSize` (≤ 1.37 MB at 2 GiB, ≤ 18.7 MB at the default); C from the RS log (`globalMemStoreLimit=791.9 M` / `11.9 G`). U/C 2.44 / 2.47 with K/C ≤ 0.17 %: bypass by accounting omission through multiplicity → **mixed** |
+| V4 | intervention removes the endpoint ≥ 3 | **yes** | I1-2G-1..3 (MSLAB off: 0 chunks, alive) — holder; I2-2G-1..3 (chunks charged: ≈ 278 global-pressure flushes, live ≤ B + 0.44 H, alive, all stores acked ≈ 10 × slower) — accounting gap; CB (fewer stores) — multiplicity; I1-def 1/1 at the default heap (MSLAB off: all 18,300 stores acked, 0 chunks, +7.4 MB, alive 20 min) |
+| V5 | first error with thread/stack + histogram/dump of the holder | **yes** | `rs.stdout` of every T run: `java.lang.OutOfMemoryError: Java heap space` → `Executing /bin/sh -c "kill -9 <pid>"`; dumps T-2G-1..3 and T-def-3: first-OOM thread `RpcServer.default.FPBQ.Fifo.handler=29` in `OnheapChunk.allocateDataBuffer` ← `ChunkCreator.getChunk` ← `MemStoreLABImpl.getOrMakeChunk(335)` ← `HStore.add` ← `HRegion.applyToMemStore`; 968 / 15,082 × `byte[2,097,152]` = 98.0 % / 99.0 % of used heap; last pre-full-GC histograms OnheapChunk 969 / 15,083 |
+| V6 | capacity constraints at defaults in T, CA, CB, CAL | **yes** | `conf-extract.txt` of every run: all §2.3 keys from `hbase-default.xml` or code defaults; site changes only directories and `cluster.distributed`; I1's `mslab.enabled=false` only in the intervention arm; I2's patch only in its separate build |
+| V7 | acceptable budget | **yes** | 2 GiB (standing rule's ideal) and the **shipped default 30.0 GiB** (MaxHeapSize 32,210,157,568 B resolved); direct limit = heap (unused domain); no container limit; swap off for the RS scope |
+
+**Reason.** On the shipped configuration the first cell a store's active segment receives makes `MemStoreLABImpl`
+take a whole 2,097,152-B on-heap chunk, and the RegionServer charges the memstore only the cell (≈ 128 B of heap per
+cell, ≈ 1 KB per open store), so the global memstore limit (0.4 × heap), the 128 MiB region flush size and the blocking
+multiplier never see the chunks; the only bound left on a lightly written store is the 1-hour periodic flush, and no
+setting caps the number of stores (regions × families) a table owner may create. A tenant that pre-splits an ordinary
+3-family table and writes one small row per region therefore makes the RS hold 2.0005 MiB per written store (measured
+slope, ±0.01 %) while its memstore counter stays below 0.2 % of the limit: the old generation fills with chunks
+(98–99 % of the used heap), full GCs free nothing, and the stock `-XX:OnOutOfMemoryError="kill -9 %p"` kills the RS,
+taking every region it serves (here `hbase:meta` and the other user's table, whose Gets fail from the last full GCs on)
+offline. The endpoint scales with the heap without a boundary (965 → 1,633 → 3,925 → 7,982 → 15,076 written stores at
+2 → 4 → 8 → 16 → 30 GiB; n = (committed heap − B) / u within 5 stores). Each ingredient is necessary: the same cells in 3
+stores (CA) or 387 stores (CB) leave the RS up, removing the chunk (I1) leaves it up, and charging the chunk to the
+existing limit (I2) lets the stock `MemStoreFlusher` bound it by flushing ≈ 278 regions under global pressure at the
+cost of a ≈ 10 × slower write. At the 2 GiB ideal budget the shape is ordinary (≈ 322 regions of 3 families written
+once, about 3 × the reference guide's advice of ≈ 100 regions); at the shipped default it needs ≈ 5,000 regions of 3
+families on one RS, far beyond that advice but capped by nothing.
+
+**Limits and notes.** One RegionServer, pseudo-distributed on the local filesystem (node-requirements default
+deployment); the client is a careless table owner with the stock client (the stage-1 header stands). The design text's
+46-B cell is 50 B (§3.1); the design band's usable-heap term assumed a fully committed young generation, so UP-4G's 1,633
+sits at the band's lower edge (O6, arithmetic corrected in §3.3); `HeapDumpOnOutOfMemoryError` delayed T-def-3's exit by
+the 563-s dump (H2); the JMX counter lags by ≈ 5 s (H1), so K at the endpoint is the last JMX value plus 128 B per cell.
+The off-heap variants (`OC-369/382/384/388`) were not run (they need a non-default
+`hbase.regionserver.offheap.global.memstore.size`); at defaults their per-store chunk is this holder (§1.2).

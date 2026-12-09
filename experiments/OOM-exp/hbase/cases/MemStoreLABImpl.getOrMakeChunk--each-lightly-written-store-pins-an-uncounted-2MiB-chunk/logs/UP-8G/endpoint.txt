@@ -1,0 +1,36 @@
+== rs.stdout (OOM / kill lines)
+21:# java.lang.OutOfMemoryError: Java heap space
+22:# -XX:OnOutOfMemoryError="kill -9 %p"
+23:#   Executing /bin/sh -c "kill -9 1004749"...
+24:/mydata/jingsong-oom-hbase/S8/runs/UP-8G/hbase/bin/hbase-daemon.sh: line 265: 1004749 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start
+== RS VM tty log
+158:# java.lang.OutOfMemoryError: Java heap space
+160:#   Executing /bin/sh -c "kill -9 1004749"...
+== RS log tail
+2026-12-09T06:13:20,456 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T06:13:20,467 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T06:13:20,468 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T06:13:20,474 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:56118, server: localhost/127.0.0.1:2181
+2026-12-09T06:13:20,483 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a0a9e010006, negotiated timeout = 30000
+== RS log OOM/abort
+== C lines
+      1 Allocating data MemStoreChunkPool with chunk size 2 MB, max count 1432, initial count 0
+      1 globalMemStoreLimit=3.1 G, globalMemStoreLimitLowMark=3.0 G
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796796636709.meta, suffix=.meta, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/UP-8G/root/WALs/pc72.cloudlab.umass.edu,16020,1796796636709, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/UP-8G/root/oldWALs, maxLogs=198
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796796636709, suffix=, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/UP-8G/root/WALs/pc72.cloudlab.umass.edu,16020,1796796636709, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/UP-8G/root/oldWALs, maxLogs=198
+== flush/pressure lines (trickle and all)
+  'Flushing ': all=0 trickle=0
+  'Finished flush': all=0 trickle=0
+  'equesting flush': all=0 trickle=0
+  'due to global heap pressure': all=0 trickle=0
+  'Blocking updates': all=0 trickle=0
+  'Too many WALs': all=0 trickle=0
+  'Memstore is above high water mark': all=0 trickle=0
+== master: RS expiry
+170:2026-12-09T06:10:41,005 INFO  [master/pc72:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+17926:2026-12-09T06:13:20,497 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc72.cloudlab.umass.edu,16020,1796796636709]
+17928:2026-12-09T06:13:20,516 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=3213 for pc72.cloudlab.umass.edu,16020,1796796636709 (carryingMeta=true) pc72.cloudlab.umass.edu,16020,1796796636709/CRASHED/regionCount=1603/lock=java.util.concurrent.locks.R
+17929:2026-12-09T06:13:20,523 INFO  [PEWorker-8] procedure.ServerCrashProcedure: Start pid=3213, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796796636709, splitWal=true, meta=true
+17930:2026-12-09T06:13:20,525 INFO  [PEWorker-8] procedure.ServerCrashProcedure: Splitting WALs pid=3213, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796796636709, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)

@@ -1,0 +1,62 @@
+RUN I1-def heap=default dist=base mslab=off R=6100 F=3 mode=spread n=6100 dump=0 wait=1200 start=1796818415626 Wed Dec  9 05:13:35 AM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/S8/runs/I1-def/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/S8/runs/I1-def/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796818435328 after 18s RSPID=1705654
+SETUP rc=0 t=1796818508313 1796818507852 SETUP_DONE R=6100 families=3 located=6100 rsRegionCount=6103 elapsedMs=67468
+REGIONS_OPEN t=1796818508316
+BASE READ t=1796818568323 histoMs=2342 OnheapChunk=0 byteArr(n,bytes)=[158544 12396824] total(n,bytes)=[6771567 318721472] rssKB=1911712 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[17786368 7476321 0 6103 18305 0]
+WRITE_START t=1796818600723 S8Write spread 6100 100 3
+WRITE_END t=1796818619054 1796818618819 ACK batch=61 puts=6100 stores=18300 cells=18300 ms=108 1796818618819 WRITE_DONE mode=spread n=6100 puts=6100 
+POSTWRITE READ t=1796818624065 histoMs=2120 OnheapChunk=0 byteArr(n,bytes)=[195158 14178512] total(n,bytes)=[6955031 326122040] rssKB=1919144 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[19422352 8044371 0 6103 18305 0]
+FINAL READ t=1796819819566 histoMs=2052 OnheapChunk=0 byteArr(n,bytes)=[136156 13512296] total(n,bytes)=[7133986 345569664] rssKB=1990364 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[7435680 1020000 0 6103 18305 0]
+RS alive at end (t=1796819821683, 1202 s after write end, 1313 s after regions open)
+LEFT java: 
+LEFT listeners: 
+== rs.stdout (OOM / kill lines)
+== RS VM tty log
+== RS log tail
+2026-12-09T12:38:08,632 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T12:38:08,644 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T12:38:08,644 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T12:38:08,650 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:52664, server: localhost/127.0.0.1:2181
+2026-12-09T12:38:08,661 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006b5700800006, negotiated timeout = 30000
+== RS log OOM/abort
+== C lines
+      1 globalMemStoreLimit=11.9 G, globalMemStoreLimitLowMark=11.3 G
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796818419889.meta, suffix=.meta, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/I1-def/root/WALs/pc72.cloudlab.umass.edu,16020,1796818419889, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/I1-def/root/oldWALs, maxLogs=762
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796818419889, suffix=, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/I1-def/root/WALs/pc72.cloudlab.umass.edu,16020,1796818419889, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/I1-def/root/oldWALs, maxLogs=762
+== flush/pressure lines (trickle and all)
+  'Flushing ': all=2103 trickle=0
+  'Finished flush': all=2100 trickle=0
+  'equesting flush': all=2 trickle=0
+  'due to global heap pressure': all=0 trickle=0
+  'Blocking updates': all=0 trickle=0
+  'Too many WALs': all=0 trickle=0
+  'Memstore is above high water mark': all=0 trickle=0
+== flushes by table (flushes.py; harness fix 2026-12-09 02:3x: the trickle= counts above are always 0)
+flushes before STOPPED by table: {'hbase:namespace': 1, 'hbase:meta': 1} | first trickle flush: None
+flushes at shutdown (close) by table: {'trickle': 2101}
+pressure lines before STOPPED: {'requesting flush': 2}
+== master: RS expiry
+168:2026-12-09T12:13:44,193 INFO  [master/pc72:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+== dmesg
+(no kernel OOM line)
+run=I1-def regionsOpen=1796818508316 writeStart=1796818600723 rsGone=None
+writer: CELL serialized length (KeyValue.getSerializedSize) = 50 B; row=r00000-00000 | ACK lines=61 | last: ACK batch=61 puts=6100 stores=18300 cells=18300 ms=108 | done | 
+writer: first ACK 2.3 s after start, last ACK 18.1 s
+sampler: peakRSS=1.90 GiB lastAlive=1796819821565 firstDead=None
+sampler: max JMX {"memStoreHeapSize": 20421568, "memStoreSize": 8391321, "memStoreOffHeapSize": 0, "flushQueueLength": 2, "regionCount": 6103, "storeCount": 18305, "storeFileCount": 3, "blockCacheSize": 17469440}
+sampler: last JMX {"memStoreSize": 1020000, "memStoreHeapSize": 7435680, "memStoreOffHeapSize": 0, "regionCount": 6103, "storeCount": 18305, "blockCacheSize": 17469440, "flushQueueLength": 0, "storeFileCount": 3, "totalRequestCount": 31613}
+victim pre: ok=143 fail=0 medianMs=3 maxMs=707
+victim write: ok=6077 fail=0 medianMs=1 maxMs=1757
+victim after: ok=0 fail=0 medianMs=- maxMs=-
+gc gc-rs-pid1705654.log: size=1505635 fullGCs=3 causes=['Heap Inspection Initiated GC'] concurrentModeFailures=0
+gc: last CMS old-gen (before->after(cap) KiB): [('463887', '318362', '1374912'), ('318362', '325831', '1374912'), ('516274', '345100', '1374912')]
+gc: pre-full-GC histograms=3
+gc: histogram #1: OnheapChunk=None [B=(158968, 12451912) Total=(16528997, 709326520) [B share=1.8%
+gc: histogram #3: OnheapChunk=None [B=(197456, 22131768) Total=(11839008, 532746928) [B share=4.2%
+gc: STW total=15.0 s over 1939 pauses
+BASE READ t=1796818568323 histoMs=2342 OnheapChunk=0 byteArr(n,bytes)=[158544 12396824] total(n,bytes)=[6771567 318721472] rssKB=1911712 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[17786368 7476321 0 6103 18305 0]
+POSTWRITE READ t=1796818624065 histoMs=2120 OnheapChunk=0 byteArr(n,bytes)=[195158 14178512] total(n,bytes)=[6955031 326122040] rssKB=1919144 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[19422352 8044371 0 6103 18305 0]
+FINAL READ t=1796819819566 histoMs=2052 OnheapChunk=0 byteArr(n,bytes)=[136156 13512296] total(n,bytes)=[7133986 345569664] rssKB=1990364 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[7435680 1020000 0 6103 18305 0]
+END I1-def t=1796819897077 Wed Dec  9 05:38:17 AM MST 2026 size=63M

@@ -1,0 +1,63 @@
+RUN CA-2G-3 heap=2g dist=base mslab=on R=400 F=3 mode=concentrated n=400 dump=0 wait=1200 start=1796803376490 Wed Dec  9 01:02:56 AM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/S8/runs/CA-2G-3/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/S8/runs/CA-2G-3/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796803397207 after 19s RSPID=1409445
+SETUP rc=0 t=1796803413521 1796803413456 SETUP_DONE R=400 families=3 located=400 rsRegionCount=403 elapsedMs=11398
+REGIONS_OPEN t=1796803413524
+BASE READ t=1796803473531 histoMs=869 OnheapChunk=4 byteArr(n,bytes)=[9505 9748944] total(n,bytes)=[842544 52262600] rssKB=946012 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[1213120 590721 0 403 1205 0]
+WRITE_START t=1796803504473 S8Write concentrated 400 100 3
+WRITE_END t=1796803506513 1796803506327 ACK batch=4 puts=400 stores=3 cells=1200 ms=21 1796803506327 WRITE_DONE mode=concentrated n=400 puts=400 
+POSTWRITE READ t=1796803511523 histoMs=527 OnheapChunk=7 byteArr(n,bytes)=[9401 15758240] total(n,bytes)=[842125 58446200] rssKB=953108 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[1213120 590721 0 403 1205 0]
+FINAL READ t=1796804707138 histoMs=570 OnheapChunk=7 byteArr(n,bytes)=[9718 16367016] total(n,bytes)=[883885 61834080] rssKB=1007692 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[574880 165000 0 403 1205 0]
+RS alive at end (t=1796804707772, 1201 s after write end, 1294 s after regions open)
+LEFT java: 
+LEFT listeners: 
+== rs.stdout (OOM / kill lines)
+== RS VM tty log
+== RS log tail
+    org.apache.hadoop.conf.Configuration.getTimeDuration(Configuration.java:1885)
+    org.apache.hadoop.util.ShutdownHookManager.getShutdownTimeout(ShutdownHookManager.java:183)
+    org.apache.hadoop.util.ShutdownHookManager.shutdownExecutor(ShutdownHookManager.java:145)
+    org.apache.hadoop.util.ShutdownHookManager.access$300(ShutdownHookManager.java:65)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:102)
+== RS log OOM/abort
+== C lines
+      1 Allocating data MemStoreChunkPool with chunk size 2 MB, max count 356, initial count 0
+      1 globalMemStoreLimit=791.9 M, globalMemStoreLimitLowMark=752.3 M
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796803380719.meta, suffix=.meta, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-2G-3/root/WALs/pc72.cloudlab.umass.edu,16020,1796803380719, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-2G-3/root/oldWALs, maxLogs=49
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796803380719, suffix=, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-2G-3/root/WALs/pc72.cloudlab.umass.edu,16020,1796803380719, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-2G-3/root/oldWALs, maxLogs=49
+== flush/pressure lines (trickle and all)
+  'Flushing ': all=4 trickle=0
+  'Finished flush': all=4 trickle=0
+  'equesting flush': all=2 trickle=0
+  'due to global heap pressure': all=0 trickle=0
+  'Blocking updates': all=0 trickle=0
+  'Too many WALs': all=0 trickle=0
+  'Memstore is above high water mark': all=0 trickle=0
+== master: RS expiry
+170:2026-12-09T08:03:05,303 INFO  [master/pc72:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+4742:2026-12-09T08:25:13,668 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc72.cloudlab.umass.edu,16020,1796803380719]
+4744:2026-12-09T08:25:13,684 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=813 for pc72.cloudlab.umass.edu,16020,1796803380719 (carryingMeta=true) pc72.cloudlab.umass.edu,16020,1796803380719/CRASHED/regionCount=403/lock=java.util.concurrent.locks.Reen
+4745:2026-12-09T08:25:13,690 INFO  [PEWorker-11] procedure.ServerCrashProcedure: Start pid=813, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796803380719, splitWal=true, meta=true
+4746:2026-12-09T08:25:13,691 INFO  [PEWorker-11] procedure.ServerCrashProcedure: Splitting WALs pid=813, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796803380719, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+run=CA-2G-3 regionsOpen=1796803413524 writeStart=1796803504473 rsGone=None
+writer: CELL serialized length (KeyValue.getSerializedSize) = 50 B; row=r00000-00000 | ACK lines=4 | last: ACK batch=4 puts=400 stores=3 cells=1200 ms=21 | done | 
+writer: first ACK 1.8 s after start, last ACK 1.9 s
+sampler: peakRSS=0.96 GiB lastAlive=1796804707623 firstDead=None
+sampler: max JMX {"memStoreHeapSize": 1366720, "memStoreSize": 650721, "memStoreOffHeapSize": 0, "flushQueueLength": 2, "regionCount": 403, "storeCount": 1205, "storeFileCount": 3, "blockCacheSize": 1142984}
+sampler: last JMX {"memStoreSize": 165000, "memStoreHeapSize": 574880, "memStoreOffHeapSize": 0, "regionCount": 403, "storeCount": 1205, "blockCacheSize": 1142984, "flushQueueLength": 0, "storeFileCount": 3, "totalRequestCount": 7019}
+victim pre: ok=143 fail=0 medianMs=3 maxMs=718
+victim write: ok=6012 fail=0 medianMs=2 maxMs=218
+victim after: ok=0 fail=0 medianMs=- maxMs=-
+gc gc-rs-pid1409445.log: size=1417171 fullGCs=3 causes=['Heap Inspection Initiated GC'] concurrentModeFailures=0
+gc: last CMS old-gen (before->after(cap) KiB): [('11261', '51853', '1374912'), ('51853', '57883', '1374912'), ('59642', '61225', '1374912')]
+gc: pre-full-GC histograms=3
+gc: histogram #1: OnheapChunk=4 [B=(126295, 43940672) Total=(7141017, 545985856) [B share=8.0%
+gc: histogram #3: OnheapChunk=7 [B=(14146, 16849384) Total=(4881435, 253793584) [B share=6.6%
+gc: STW total=2.6 s over 1502 pauses
+BASE READ t=1796803473531 histoMs=869 OnheapChunk=4 byteArr(n,bytes)=[9505 9748944] total(n,bytes)=[842544 52262600] rssKB=946012 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[1213120 590721 0 403 1205 0]
+POSTWRITE READ t=1796803511523 histoMs=527 OnheapChunk=7 byteArr(n,bytes)=[9401 15758240] total(n,bytes)=[842125 58446200] rssKB=953108 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[1213120 590721 0 403 1205 0]
+FINAL READ t=1796804707138 histoMs=570 OnheapChunk=7 byteArr(n,bytes)=[9718 16367016] total(n,bytes)=[883885 61834080] rssKB=1007692 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[574880 165000 0 403 1205 0]
+END CA-2G-3 t=1796804721221 Wed Dec  9 01:25:21 AM MST 2026 size=7.2M

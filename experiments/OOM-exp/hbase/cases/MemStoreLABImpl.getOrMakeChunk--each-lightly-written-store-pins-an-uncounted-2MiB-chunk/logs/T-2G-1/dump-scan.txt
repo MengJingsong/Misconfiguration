@@ -1,0 +1,68 @@
+file=/mydata/jingsong-oom-hbase/S8/runs/T-2G-1/dump/java_pid959996.hprof idsize=8 objects=825016
+approx shallow bytes: instances=21,470,848 objarrays=6,888,808 primarrays=2,045,194,112 total=2,073,553,768
+byte[2,097,152] (MSLAB chunk arrays): count=968 bytes=2,030,058,624 share=97.9%
+largest byte[] lengths (len: count): 4,096:2, 4,469:1, 6,563:1, 8,192:22, 25,018:1, 32,768:2, 65,536:4, 2,097,152:968
+all byte[] >= 1 MiB: 968 arrays, 2,030,058,624 bytes (97.9%)
+instances org.apache.hadoop.hbase.regionserver.MemStoreLABImpl: 1205
+instances org.apache.hadoop.hbase.regionserver.DefaultMemStore: 1205
+instances org.apache.hadoop.hbase.regionserver.HStore: 1205
+instances org.apache.hadoop.hbase.regionserver.OnheapChunk: 969
+instances org.apache.hadoop.hbase.regionserver.OffheapChunk: 0
+instances org.apache.hadoop.hbase.regionserver.HRegion: 403
+
+== threads with OOM / MSLAB / region frames (name; frames top first)
+-- thread serial 48 name='regionserver/pc72:16020' frames=4
+     org.apache.hadoop.hbase.coprocessor.CoprocessorHost.getCoprocessors(111)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.buildServerLoad(1530)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.tryRegionServerReport(1379)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.run(1174)
+** thread serial 81 is constructing an OutOfMemoryError (the first-OOM thread)
+-- thread serial 81 name='RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020' frames=38
+     java.lang.OutOfMemoryError.<init>(48)
+     java.nio.HeapByteBuffer.<init>(57)
+     java.nio.ByteBuffer.allocate(335)
+     org.apache.hadoop.hbase.regionserver.OnheapChunk.allocateDataBuffer(41)
+     org.apache.hadoop.hbase.regionserver.Chunk.init(112)
+     org.apache.hadoop.hbase.regionserver.ChunkCreator.getChunk(207)
+     org.apache.hadoop.hbase.regionserver.ChunkCreator.getChunk(165)
+     org.apache.hadoop.hbase.regionserver.ChunkCreator.getChunk(142)
+     org.apache.hadoop.hbase.regionserver.MemStoreLABImpl.getOrMakeChunk(335)
+     org.apache.hadoop.hbase.regionserver.MemStoreLABImpl.copyBBECellInto(159)
+     org.apache.hadoop.hbase.regionserver.MemStoreLABImpl.copyCellInto(118)
+     org.apache.hadoop.hbase.regionserver.Segment.maybeCloneWithAllocator(166)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.maybeCloneWithAllocator(331)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.doAdd(157)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.doAddOrUpsert(147)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.add(122)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.add(116)
+     org.apache.hadoop.hbase.regionserver.HStore.add(586)
+     org.apache.hadoop.hbase.regionserver.HRegion.applyToMemStore(5169)
+     org.apache.hadoop.hbase.regionserver.HRegion.access$800(239)
+     org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.applyFamilyMapToMemStore(3742)
+     org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.lambda$writeMiniBatchOperationsToMemStore$0(3427)
+     org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation$$Lambda$439.visit(-1)
+     org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.visitBatchOperations(3359)
+     org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.writeMiniBatchOperationsToMemStore(3419)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.writeMiniBatchOperationsToMemStore(4185)
+     org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(4689)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4601)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4523)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.doBatchOp(1079)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicBatchOp(997)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(962)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.multi(2934)
+     org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(45720)
+     org.apache.hadoop.hbase.ipc.RpcServer.call(447)
+     org.apache.hadoop.hbase.ipc.CallRunner.run(124)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(105)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(85)
+-- thread serial 124 name='main' frames=8
+     java.lang.Object.wait(-3)
+     java.lang.Thread.join(1257)
+     java.lang.Thread.join(1331)
+     org.apache.hadoop.hbase.regionserver.HRegionServerCommandLine.start(65)
+     org.apache.hadoop.hbase.regionserver.HRegionServerCommandLine.run(91)
+     org.apache.hadoop.util.ToolRunner.run(82)
+     org.apache.hadoop.hbase.util.ServerCommandLine.doMain(140)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.main(3467)
+idle RPC handler threads (no HRegion frame): 53; threads total: 124

@@ -1,0 +1,117 @@
+RUN T-2G-3 heap=2g dist=base mslab=on R=400 F=3 mode=spread n=400 dump=1 wait=1200 start=1796796136512 Tue Dec  8 11:02:16 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/S8/runs/T-2G-3/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/S8/runs/T-2G-3/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796796156227 after 18s RSPID=979434
+SETUP rc=0 t=1796796172500 1796796172434 SETUP_DONE R=400 families=3 located=400 rsRegionCount=403 elapsedMs=11453
+REGIONS_OPEN t=1796796172502
+BASE READ t=1796796232509 histoMs=843 OnheapChunk=4 byteArr(n,bytes)=[9410 9556552] total(n,bytes)=[839824 51908640] rssKB=939632 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[1213120 590721 0 403 1205 0]
+WRITE_START t=1796796263419 S8Write spread 400 100 3
+RS_GONE t=1796796274401 during write
+writer killed 60 s after RS gone
+WRITE_END t=1796796334873 1796796266755 ACK batch=2 puts=200 stores=600 cells=600 ms=716 1796796268186 ACK batch=3 puts=300 stores=900 cells=900 ms=1428 
+RS dead at end (gone t=1796796274401)
+LEFT java: 
+LEFT listeners: 
+== rs.stdout (OOM / kill lines)
+20:java.lang.OutOfMemoryError: Java heap space
+21:Dumping heap to /mydata/jingsong-oom-hbase/S8/runs/T-2G-3/dump/java_pid979434.hprof ...
+22:Heap dump file created [2106971054 bytes in 2.946 secs]
+24:# java.lang.OutOfMemoryError: Java heap space
+25:# -XX:OnOutOfMemoryError="kill -9 %p"
+26:#   Executing /bin/sh -c "kill -9 979434"...
+27:/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/hbase/bin/hbase-daemon.sh: line 265: 979434 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start
+== RS VM tty log
+155:java.lang.OutOfMemoryError: Java heap space
+156:Dumping heap to /mydata/jingsong-oom-hbase/S8/runs/T-2G-3/dump/java_pid979434.hprof ...
+157:Heap dump file created [2106971054 bytes in 2.946 secs]
+160:# java.lang.OutOfMemoryError: Java heap space
+162:#   Executing /bin/sh -c "kill -9 979434"...
+== RS log tail
+2026-12-09T06:04:35,625 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T06:04:35,637 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T06:04:35,637 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T06:04:35,644 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:39418, server: localhost/127.0.0.1:2181
+2026-12-09T06:04:35,655 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a030cbf0006, negotiated timeout = 30000
+== RS log OOM/abort
+14:2026-12-09T06:02:20,712 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+PrintClassHistogramBeforeFullGC -Xloggc:/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/logs/gc-rs-%p.log -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/logs/rs-vm-
+46:2026-12-09T06:02:20,716 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer  -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+PrintClassHistogramBeforeFullGC -Xloggc:/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/logs/gc-rs-%p.log -XX:+UnlockDia
+== C lines
+      1 Allocating data MemStoreChunkPool with chunk size 2 MB, max count 356, initial count 0
+      1 globalMemStoreLimit=791.9 M, globalMemStoreLimitLowMark=752.3 M
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796796140764.meta, suffix=.meta, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/root/WALs/pc72.cloudlab.umass.edu,16020,1796796140764, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/root/oldWALs, maxLogs=49
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796796140764, suffix=, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/root/WALs/pc72.cloudlab.umass.edu,16020,1796796140764, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/root/oldWALs, maxLogs=49
+== flush/pressure lines (trickle and all)
+  'Flushing ': all=0 trickle=0
+  'Finished flush': all=0 trickle=0
+  'equesting flush': all=0 trickle=0
+  'due to global heap pressure': all=0 trickle=0
+  'Blocking updates': all=0 trickle=0
+  'Too many WALs': all=0 trickle=0
+  'Memstore is above high water mark': all=0 trickle=0
+== master: RS expiry
+170:2026-12-09T06:02:25,012 INFO  [master/pc72:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+4726:2026-12-09T06:04:35,669 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc72.cloudlab.umass.edu,16020,1796796140764]
+4728:2026-12-09T06:04:35,689 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=813 for pc72.cloudlab.umass.edu,16020,1796796140764 (carryingMeta=true) pc72.cloudlab.umass.edu,16020,1796796140764/CRASHED/regionCount=403/lock=java.util.concurrent.locks.Reen
+4729:2026-12-09T06:04:35,695 INFO  [PEWorker-11] procedure.ServerCrashProcedure: Start pid=813, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796796140764, splitWal=true, meta=true
+4730:2026-12-09T06:04:35,696 INFO  [PEWorker-11] procedure.ServerCrashProcedure: Splitting WALs pid=813, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796796140764, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+run=T-2G-3 regionsOpen=1796796172502 writeStart=1796796263419 rsGone=1796796274401 goneAfterWriteStartS=11.0
+writer: CELL serialized length (KeyValue.getSerializedSize) = 50 B; row=r00000-00000 | ACK lines=3 | last: ACK batch=3 puts=300 stores=900 cells=900 ms=1428 | not done | 
+writer: first ACK 2.6 s after start, last ACK 4.8 s
+sampler: peakRSS=2.26 GiB lastAlive=1796796273977 firstDead=1796796274978
+sampler: max JMX {"memStoreHeapSize": 1213120, "memStoreSize": 590721, "memStoreOffHeapSize": 0, "flushQueueLength": 0, "regionCount": 403, "storeCount": 1205, "storeFileCount": 0, "blockCacheSize": 609216}
+sampler: last JMX {"memStoreSize": 590721, "memStoreHeapSize": 1213120, "memStoreOffHeapSize": 0, "regionCount": 403, "storeCount": 1205, "blockCacheSize": 609216, "flushQueueLength": 0, "storeFileCount": 0, "totalRequestCount": 968}
+victim pre: ok=143 fail=0 medianMs=3 maxMs=701
+victim write: ok=26 fail=0 medianMs=3 maxMs=745
+victim after: ok=0 fail=0 medianMs=- maxMs=-
+gc gc-rs-pid979434.log: size=2353298 fullGCs=5 causes=['Allocation Failure', 'Heap Inspection Initiated GC'] concurrentModeFailures=2
+gc: last CMS old-gen (before->after(cap) KiB): [('1397404', '1397356', '1398144'), ('1398105', '1398105', '1398144'), ('1398105', '1398083', '1398144')]
+gc: pre-full-GC histograms=6
+gc: histogram #1: OnheapChunk=4 [B=(93282, 34595104) Total=(7105926, 497871152) [B share=6.9%
+gc: histogram #6: OnheapChunk=969 [B=(10874, 2031153840) Total=(838696, 2073217840) [B share=98.0%
+gc: STW total=4.5 s over 671 pauses
+BASE READ t=1796796232509 histoMs=843 OnheapChunk=4 byteArr(n,bytes)=[9410 9556552] total(n,bytes)=[839824 51908640] rssKB=939632 jmx(memStoreHeap,memStore,offHeap,regions,stores,flushQ)=[1213120 590721 0 403 1205 0]
+DUMP /mydata/jingsong-oom-hbase/S8/runs/T-2G-3/dump/java_pid979434.hprof size=2106971054 sha256=6c61922e0e99e8dc
+file=/mydata/jingsong-oom-hbase/S8/runs/T-2G-3/dump/java_pid979434.hprof idsize=8 objects=825500
+approx shallow bytes: instances=21,507,992 objarrays=6,900,520 primarrays=2,043,675,736 total=2,072,084,248
+byte[2,097,152] (MSLAB chunk arrays): count=968 bytes=2,030,058,624 share=98.0%
+largest byte[] lengths (len: count): 6,563:1, 8,192:22, 12,046:1, 23,738:1, 25,018:1, 32,768:2, 65,536:4, 2,097,152:968
+all byte[] >= 1 MiB: 968 arrays, 2,030,058,624 bytes (98.0%)
+instances org.apache.hadoop.hbase.regionserver.MemStoreLABImpl: 1205
+instances org.apache.hadoop.hbase.regionserver.DefaultMemStore: 1205
+instances org.apache.hadoop.hbase.regionserver.HStore: 1205
+instances org.apache.hadoop.hbase.regionserver.OnheapChunk: 969
+instances org.apache.hadoop.hbase.regionserver.OffheapChunk: 0
+instances org.apache.hadoop.hbase.regionserver.HRegion: 403
+
+== threads with OOM / MSLAB / region frames (name; frames top first)
+-- thread serial 48 name='regionserver/pc72:16020' frames=4
+     org.apache.hadoop.hbase.regionserver.HRegionServer.getOnlineRegionsLocalContext(3246)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.buildServerLoad(1500)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.tryRegionServerReport(1379)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.run(1174)
+** thread serial 81 is constructing an OutOfMemoryError (the first-OOM thread)
+-- thread serial 81 name='RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020' frames=38
+     java.lang.OutOfMemoryError.<init>(48)
+     java.nio.HeapByteBuffer.<init>(57)
+     java.nio.ByteBuffer.allocate(335)
+     org.apache.hadoop.hbase.regionserver.OnheapChunk.allocateDataBuffer(41)
+     org.apache.hadoop.hbase.regionserver.Chunk.init(112)
+     org.apache.hadoop.hbase.regionserver.ChunkCreator.getChunk(207)
+     org.apache.hadoop.hbase.regionserver.ChunkCreator.getChunk(165)
+     org.apache.hadoop.hbase.regionserver.ChunkCreator.getChunk(142)
+     org.apache.hadoop.hbase.regionserver.MemStoreLABImpl.getOrMakeChunk(335)
+     org.apache.hadoop.hbase.regionserver.MemStoreLABImpl.copyBBECellInto(159)
+     org.apache.hadoop.hbase.regionserver.MemStoreLABImpl.copyCellInto(118)
+     org.apache.hadoop.hbase.regionserver.Segment.maybeCloneWithAllocator(166)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.maybeCloneWithAllocator(331)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.doAdd(157)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.doAddOrUpsert(147)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.add(122)
+     org.apache.hadoop.hbase.regionserver.AbstractMemStore.add(116)
+     org.apache.hadoop.hbase.regionserver.HStore.add(586)
+     org.apache.hadoop.hbase.regionserver.HRegion.applyToMemStore(5169)
+     org.apache.hadoop.hbase.regionserver.HRegion.access$800(239)
+DUMP deleted
+END T-2G-3 t=1796796383000 Tue Dec  8 11:06:23 PM MST 2026 size=6.8M

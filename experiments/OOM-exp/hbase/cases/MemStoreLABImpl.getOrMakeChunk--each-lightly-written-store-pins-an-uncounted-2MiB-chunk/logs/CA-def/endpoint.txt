@@ -1,0 +1,34 @@
+== rs.stdout (OOM / kill lines)
+== RS VM tty log
+== RS log tail
+    org.apache.hadoop.conf.Configuration.getTimeDuration(Configuration.java:1885)
+    org.apache.hadoop.util.ShutdownHookManager.getShutdownTimeout(ShutdownHookManager.java:183)
+    org.apache.hadoop.util.ShutdownHookManager.shutdownExecutor(ShutdownHookManager.java:145)
+    org.apache.hadoop.util.ShutdownHookManager.access$300(ShutdownHookManager.java:65)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:102)
+== RS log OOM/abort
+== C lines
+      1 Allocating data MemStoreChunkPool with chunk size 2 MB, max count 5487, initial count 0
+      1 globalMemStoreLimit=11.9 G, globalMemStoreLimitLowMark=11.3 G
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796817004779.meta, suffix=.meta, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-def/root/WALs/pc72.cloudlab.umass.edu,16020,1796817004779, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-def/root/oldWALs, maxLogs=762
+      1 WAL configuration: blocksize=64 MB, rollsize=32 MB, prefix=pc72.cloudlab.umass.edu%2C16020%2C1796817004779, suffix=, logDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-def/root/WALs/pc72.cloudlab.umass.edu,16020,1796817004779, archiveDir=file:/mydata/jingsong-oom-hbase/S8/runs/CA-def/root/oldWALs, maxLogs=762
+== flush/pressure lines (trickle and all)
+  'Flushing ': all=4 trickle=0
+  'Finished flush': all=4 trickle=0
+  'equesting flush': all=2 trickle=0
+  'due to global heap pressure': all=0 trickle=0
+  'Blocking updates': all=0 trickle=0
+  'Too many WALs': all=0 trickle=0
+  'Memstore is above high water mark': all=0 trickle=0
+== flushes by table (flushes.py; harness fix 2026-12-09 02:3x: the trickle= counts above are always 0)
+flushes before STOPPED by table: {'hbase:namespace': 1, 'hbase:meta': 1} | first trickle flush: None
+flushes at shutdown (close) by table: {'trickle': 1, 'victim': 1}
+pressure lines before STOPPED: {'requesting flush': 2}
+== master: RS expiry
+170:2026-12-09T11:50:09,096 INFO  [master/pc72:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+67489:2026-12-09T12:13:26,212 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc72.cloudlab.umass.edu,16020,1796817004779]
+67491:2026-12-09T12:13:26,227 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=12213 for pc72.cloudlab.umass.edu,16020,1796817004779 (carryingMeta=true) pc72.cloudlab.umass.edu,16020,1796817004779/CRASHED/regionCount=6103/lock=java.util.concurrent.locks.
+67492:2026-12-09T12:13:26,233 INFO  [PEWorker-16] procedure.ServerCrashProcedure: Start pid=12213, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796817004779, splitWal=true, meta=true
+67493:2026-12-09T12:13:26,233 INFO  [PEWorker-16] procedure.ServerCrashProcedure: Splitting WALs pid=12213, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc72.cloudlab.umass.edu,16020,1796817004779, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
