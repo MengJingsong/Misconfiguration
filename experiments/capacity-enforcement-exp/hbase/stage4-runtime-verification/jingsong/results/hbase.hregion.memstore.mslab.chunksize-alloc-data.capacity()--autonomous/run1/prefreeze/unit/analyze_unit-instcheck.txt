@@ -1,0 +1,38 @@
+BAND IF1.present                        PASS value=ok expected=START and RESULT lines group=validity
+BAND IF1.copied                         PASS value=20000 expected=20000 group=fill
+BAND IF1.chunks                         PASS value=153 expected=153 group=fill
+BAND IF1.mapped                         PASS value=153 expected=153 group=fill
+BAND IF1.sumCapacity                    PASS value=20054016 expected=20054016 group=fill
+BAND IF1.sumOffset                      PASS value=20000612 expected=20000612 group=fill
+BAND IF1.overruns                       PASS value=0 expected=0 group=fill
+BAND IF1.sumCapacity/dataBytes          PASS value=1.0027 expected=[1.00,1.03] group=fill
+BAND IF1.dLive(held-base)               PASS value=20095832 expected=[20037632,20197888] group=fill
+BAND IF1.dOnheapChunk(held-base)        PASS value=153 expected=153 group=fill
+BAND IF1.mappedAfterClose               PASS value=0 expected=0 group=release
+BAND IF1.dLive(closed-base)             PASS value=149128 expected=[114688,206400] group=release
+BAND IF1.dOnheapChunk(closed-base)      PASS value=1 expected=1 group=release
+BAND IP1.present                        PASS value=ok expected=START and RESULT lines group=validity
+BAND IP1.copied                         PASS value=1 expected=1 group=pos
+BAND IP1.chunks                         PASS value=1 expected=1 group=pos
+BAND IP1.mapped                         PASS value=1 expected=1 group=pos
+BAND IP1.sumCapacity                    PASS value=131072 expected=131072 group=pos
+BAND IP1.sumOffset                      PASS value=1004 expected=1004 group=pos
+BAND IP1.overruns                       PASS value=0 expected=0 group=pos
+BAND IP1.dLive(held-base)               PASS value=132296 expected=[114688,197120] group=pos
+BAND IP1.dOnheapChunk(held-base)        PASS value=1 expected=1 group=pos
+BAND IP1.mappedAfterClose               PASS value=0 expected=0 group=release
+BAND IP1.dLive(closed-base)             PASS value=132480 expected=[114688,196672] group=release
+BAND IP1.dOnheapChunk(closed-base)      PASS value=1 expected=1 group=release
+BAND IL0.present                        PASS value=ok expected=START and RESULT lines group=validity
+BAND IL0.outcome                        PASS value=COPIED expected=COPIED group=fits
+BAND IL0.mappedAtEnd                    PASS value=1 expected=1 group=fits
+BAND IL1.present                        PASS value=ok expected=START and RESULT lines group=validity
+BAND IL1.outcome                        PASS value=java.lang.OutOfMemoryError expected=java.lang.OutOfMemoryError group=loop
+BAND IL1.mappedAtEnd                    PASS value=3724 expected=>=2458 group=loop
+BAND IL1.samplesRising                  PASS value=5 samples 0..3720 expected=>=2 samples, non-decreasing, last>first group=loop
+BAND IL2.present                        PASS value=ok expected=START and RESULT lines group=validity
+BAND IL2.outcome                        PASS value=NULL_BYPASS expected=NULL_BYPASS group=bypass
+BAND IL2.mappedAtEnd                    PASS value=0 expected=0 group=bypass
+SUMMARY pass=35 fail=0 na=0
+VERDICT Confirmed
+EFFECT does not cap

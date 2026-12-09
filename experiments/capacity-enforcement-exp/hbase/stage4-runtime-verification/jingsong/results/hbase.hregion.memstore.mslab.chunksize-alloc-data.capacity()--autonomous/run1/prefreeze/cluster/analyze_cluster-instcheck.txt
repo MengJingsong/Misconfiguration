@@ -1,0 +1,33 @@
+BAND IC1.conf chunksize                                         PASS value=1048576 expected=1048576 group=validity
+BAND IC1.conf max.allocation                                    PASS value=32768 expected=32768 group=validity
+BAND IC1.pool off (RS log)                                      PASS value=line present expected=data poolSizePercentage is less than 0 group=validity
+BAND IC1.t1 loaded                                              PASS value=LOADED expected=20000 group=validity
+BAND IC1.t2 loaded                                              PASS value=LOADED expected=20000 group=validity
+BAND IC1.t1 not flushed                                         PASS value=[0, 0] expected=[0, 0] group=validity
+BAND IC1.dChunks t1 (N1-B)                                      PASS value=20 expected=20+-1 group=core
+BAND IC1.chunk bytes t1 (N1-B)*C                                PASS value=20971520 expected=[19200000,24000000] group=core
+BAND IC1.dLive t1 (N1-B)                                        PASS value=22571944 expected=[16777216,46137344] group=core
+BAND IC1.t2 flushes (positive control)                          PASS value=4 expected=>=3 group=pos
+BAND IC1.dChunks t2 (N2-N1) (positive control)                  PASS value=1 expected=<=6 group=pos
+BAND IC2b.conf chunksize                                        PASS value=1048576 expected=1048576 group=validity
+BAND IC2b.conf max.allocation                                   PASS value=1048576 expected=1048576 group=validity
+BAND IC2b.pool on (RS log)                                      PASS value=present expected=Allocating data MemStoreChunkPool group=validity
+BAND IC2b.control put ok, RS alive                              PASS value=rc=0 alive=1 expected=rc=0 alive=1 group=ctl
+BAND IC2b.control cell read back                                PASS value=1047552 expected=1047552 group=ctl
+BAND IC2b.trigger: RS dead within 60 s                          PASS value=dt=14 expected=<=60 group=loop
+BAND IC2b.trigger: OOME + kill -9 in RS .out                    PASS value=present expected=OutOfMemoryError and kill -9 group=loop
+BAND IC2b.trigger: put not successful                           PASS value=rc=None took=False expected=no success group=loop
+BAND IC2b.trigger: OnheapChunk in last pre-full-GC histogram    PASS value=last=1957 of 5 histograms expected=>=1024 group=loop
+BAND IC3.conf chunksize                                         PASS value=1048576 expected=1048576 group=validity
+BAND IC3.conf max.allocation                                    PASS value=262144 expected=262144 group=validity
+BAND IC3.pool on (RS log)                                       PASS value=present expected=Allocating data MemStoreChunkPool group=validity
+BAND IC3.control put ok, RS alive                               PASS value=rc=0 alive=1 expected=rc=0 alive=1 group=ctl
+BAND IC3.control cell read back                                 PASS value=1047552 expected=1047552 group=ctl
+BAND IC3.trigger: RS alive                                      PASS value=dead_epoch=none expected=none group=ctl
+BAND IC3.trigger: put rc 0                                      PASS value=0 expected=0 group=ctl
+BAND IC3.trigger cell read back                                 PASS value=1048550 expected=1048550 group=ctl
+BAND IC3.RS alive after 60 s                                    PASS value=1 expected=1 group=ctl
+BAND IC3.no OOME in RS .out                                     PASS value=absent expected=absent group=ctl
+SUMMARY pass=30 fail=0 na=0
+VERDICT Confirmed
+EFFECT does not cap

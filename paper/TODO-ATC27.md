@@ -168,6 +168,7 @@
     - 2026-12-08 23:25：owner 决定停止启动新 case，节点让给 HBase phase 2（A5）；在跑的 58、59、62–65 跑完入库，66–112 本会话不跑（之后在 A5、A7、A11 之后用空闲节点跑）。已跑 59/112（56、61 新入库，均为 TP；TP 50）。56 的发现是 phase 2 线索：2 GiB 堆的 RegionServer 被一次被接受的 96 MiB put 打到 OOM 退出。/ Owner stopped new cases; nodes go to HBase phase 2 (A5); 58, 59, 62–65 finish and are filed; 66–112 not run in this session (later, after A5, A7, A11). 59/112 run (56, 61 newly filed, both TP; TP 50). Lead for phase 2 from 56: one accepted 96 MiB put OOM-killed a 2 GiB-heap RegionServer.
     - 2026-12-09：按新规则入库 58（宽松 TP，严格弱 TP，"读数后改设计"例外，见 O3）；已跑 60/112（宽松 TP 51）。在跑 59、62–65，跑完直接入库，节点交 HBase phase 2 会话。/ Filed 58 under the new rule (lenient TP, strict weak TP; a "design changed after readings" exception, see O3); 60/112 run (lenient TP 51). 59, 62–65 running; filed when done, then their nodes go to the HBase phase-2 session.
     - 2026-12-09：59 入库（严格 = 宽松 = TP，无 call）；已跑 61/112（宽松 TP 52）；pc89 交 phase 2。/ Order 59 filed (strict = lenient = TP, no call); 61/112 run (lenient TP 52); pc89 handed to phase 2.
+    - 2026-12-09：64 入库（真阴性，严格 = 宽松，无 call；边界情况：一次 C−2 字节的 put 让 RegionServer OOM 被杀，上游候选）；已跑 62/112；pc91 交 phase 2。/ Order 64 filed (true negative, strict = lenient, no call; edge case: one put of a C−2-byte cell OOM-killed the RegionServer, upstream candidate); 62/112 run; pc91 handed to phase 2.
 
 - ✅ **A2. measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**
   - 共享 JVM 测量库（`experiments/measure-lib/`）：以后的 case 用同一套验证过的测量方法，减少"读数后发现仪器缺陷"。

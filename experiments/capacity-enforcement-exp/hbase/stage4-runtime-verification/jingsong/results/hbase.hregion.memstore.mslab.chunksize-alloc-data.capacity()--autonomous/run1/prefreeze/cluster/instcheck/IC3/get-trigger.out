@@ -1,0 +1,9 @@
+hbase:001:0> t = get_table('t3')
+Took 0.0194 seconds
+=> Hbase::Table - t3
+hbase:002:0> r = t.table.get(org.apache.hadoop.hbase.client.Get.new('r1'.to_java_bytes))
+=> #<Java::OrgApacheHadoopHbaseClient::Result:0x38fb151a>
+hbase:003:0> v = r.getValue('f'.to_java_bytes, 'q'.to_java_bytes)
+hbase:004:0> puts "GOTLEN r1 #{v.nil? ? -1 : v.length}"
+GOTLEN r1 1048550
+hbase:005:0> exit

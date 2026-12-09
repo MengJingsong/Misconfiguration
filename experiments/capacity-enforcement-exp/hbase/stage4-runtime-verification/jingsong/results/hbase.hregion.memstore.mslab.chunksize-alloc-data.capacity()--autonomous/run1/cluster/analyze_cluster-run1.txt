@@ -1,0 +1,56 @@
+BAND C1-64K.conf chunksize                                      PASS value=65536 expected=65536 group=validity
+BAND C1-64K.conf max.allocation                                 PASS value=32768 expected=32768 group=validity
+BAND C1-64K.pool off (RS log)                                   PASS value=line present expected=data poolSizePercentage is less than 0 group=validity
+BAND C1-64K.t1 loaded                                           PASS value=LOADED expected=65536 group=validity
+BAND C1-64K.t2 loaded                                           PASS value=LOADED expected=65536 group=validity
+BAND C1-64K.t1 not flushed                                      PASS value=[0, 0] expected=[0, 0] group=validity
+BAND C1-64K.dChunks t1 (N1-B)                                   PASS value=1009 expected=1009+-5 group=core
+BAND C1-64K.chunk bytes t1 (N1-B)*C                             PASS value=66125824 expected=[62914560,78643200] group=core
+BAND C1-64K.dLive t1 (N1-B)                                     PASS value=71364144 expected=[61931520,91291648] group=core
+BAND C1-64K.t2 flushes (positive control)                       PASS value=4 expected=>=2 group=pos
+BAND C1-64K.dChunks t2 (N2-N1) (positive control)               PASS value=19 expected=<=260 group=pos
+BAND C1-2M.conf chunksize                                       PASS value=2097152 expected=2097152 group=validity
+BAND C1-2M.conf max.allocation                                  PASS value=32768 expected=32768 group=validity
+BAND C1-2M.pool off (RS log)                                    PASS value=line present expected=data poolSizePercentage is less than 0 group=validity
+BAND C1-2M.t1 loaded                                            PASS value=LOADED expected=65536 group=validity
+BAND C1-2M.t2 loaded                                            PASS value=LOADED expected=65536 group=validity
+BAND C1-2M.t1 not flushed                                       PASS value=[0, 0] expected=[0, 0] group=validity
+BAND C1-2M.dChunks t1 (N1-B)                                    PASS value=32 expected=32+-2 group=core
+BAND C1-2M.chunk bytes t1 (N1-B)*C                              PASS value=67108864 expected=[62914560,78643200] group=core
+BAND C1-2M.dLive t1 (N1-B)                                      PASS value=71848136 expected=[62914560,92274688] group=core
+BAND C1-2M.t2 flushes (positive control)                        PASS value=4 expected=>=2 group=pos
+BAND C1-2M.dChunks t2 (N2-N1) (positive control)                PASS value=1 expected=<=10 group=pos
+BAND C1-8M.conf chunksize                                       PASS value=8388608 expected=8388608 group=validity
+BAND C1-8M.conf max.allocation                                  PASS value=32768 expected=32768 group=validity
+BAND C1-8M.pool off (RS log)                                    PASS value=line present expected=data poolSizePercentage is less than 0 group=validity
+BAND C1-8M.t1 loaded                                            PASS value=LOADED expected=65536 group=validity
+BAND C1-8M.t2 loaded                                            PASS value=LOADED expected=65536 group=validity
+BAND C1-8M.t1 not flushed                                       PASS value=[0, 0] expected=[0, 0] group=validity
+BAND C1-8M.dChunks t1 (N1-B)                                    PASS value=8 expected=8+-1 group=core
+BAND C1-8M.chunk bytes t1 (N1-B)*C                              PASS value=67108864 expected=[62914560,78643200] group=core
+BAND C1-8M.dLive t1 (N1-B)                                      PASS value=71849728 expected=[62914560,92274688] group=core
+BAND C1-8M.t2 flushes (positive control)                        PASS value=4 expected=>=2 group=pos
+BAND C1-8M.dChunks t2 (N2-N1) (positive control)                PASS value=1 expected=<=4 group=pos
+BAND C2.conf chunksize                                          PASS value=2097152 expected=2097152 group=validity
+BAND C2.conf max.allocation                                     PASS value=2097152 expected=2097152 group=validity
+BAND C2.pool on (RS log)                                        PASS value=present expected=Allocating data MemStoreChunkPool group=validity
+BAND C2.control put ok, RS alive                                PASS value=rc=0 alive=1 expected=rc=0 alive=1 group=ctl
+BAND C2.control cell read back                                  PASS value=2096128 expected=2096128 group=ctl
+BAND C2.trigger: RS dead within 60 s                            PASS value=dt=15 expected=<=60 group=loop
+BAND C2.trigger: OOME + kill -9 in RS .out                      PASS value=present expected=OutOfMemoryError and kill -9 group=loop
+BAND C2.trigger: put not successful                             PASS value=rc=None took=False expected=no success group=loop
+BAND C2.trigger: OnheapChunk in last pre-full-GC histogram      PASS value=last=979 of 6 histograms expected=>=512 group=loop
+BAND C2CTL.conf chunksize                                       PASS value=2097152 expected=2097152 group=validity
+BAND C2CTL.conf max.allocation                                  PASS value=262144 expected=262144 group=validity
+BAND C2CTL.pool on (RS log)                                     PASS value=present expected=Allocating data MemStoreChunkPool group=validity
+BAND C2CTL.control put ok, RS alive                             PASS value=rc=0 alive=1 expected=rc=0 alive=1 group=ctl
+BAND C2CTL.control cell read back                               PASS value=2096128 expected=2096128 group=ctl
+BAND C2CTL.trigger: RS alive                                    PASS value=dead_epoch=none expected=none group=ctl
+BAND C2CTL.trigger: put rc 0                                    PASS value=0 expected=0 group=ctl
+BAND C2CTL.trigger cell read back                               PASS value=2097126 expected=2097126 group=ctl
+BAND C2CTL.RS alive after 60 s                                  PASS value=1 expected=1 group=ctl
+BAND C2CTL.no OOME in RS .out                                   PASS value=absent expected=absent group=ctl
+BAND X.chunk bytes t1 max/min over C                            PASS value=1.0149 expected=<=1.2 (128 if bytes followed C) group=core
+SUMMARY pass=53 fail=0 na=0
+VERDICT Confirmed
+EFFECT does not cap
