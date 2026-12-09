@@ -1,0 +1,36 @@
+RUN=B-8G-2 ARM=B-search HEAP=8g BUILD=base STACK=0 T_GO=1796826959458 T_LAST=1796827019369 RS_EXIT=1796827004579 RS_UP_AT_END=0
+--- RS flags
+-XX:MaxHeapSize=8589934592
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+155:# java.lang.OutOfMemoryError: Java heap space
+156:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+157:#   Executing /bin/sh -c &quot;kill -9 2560258&quot;...
+--- RS .out
+1:/mydata/jingsong-oom-hbase/B11/runs/B-8G-2/hbase/bin/hbase-daemon.sh: line 265: 2560258 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+--- master: RS expired / dead
+408:2026-12-09T14:36:45,912 INFO  [RegionServerTracker-0] master.ServerManager: Processing expiration of pc89.cloudlab.umass.edu,16020,1796826902644 on pc89.cloudlab.umass.edu,16000,1796826899644
+--- /mydata/jingsong-oom-hbase/B11/runs/B-8G-2/client-1.log
+1796826990541 PROGRESS ok=3 err=0 MB=802 MBps=26.7
+1796827000546 PROGRESS ok=6 err=0 MB=1604 MBps=40.1
+1796827010547 PROGRESS ok=6 err=0 MB=1604 MBps=32.1
+1796827020547 PROGRESS ok=6 err=0 MB=1604 MBps=26.7
+1796826970801 T2 PUT 0 OK region=2 start=1796826962648 ms=8153
+1796826971486 T1 PUT 0 OK region=1 start=1796826962662 ms=8824
+1796826972552 T0 PUT 0 OK region=0 start=1796826962662 ms=9890
+1796826991846 T3 PUT 0 OK region=3 start=1796826962653 ms=29193
+1796826997714 T1 PUT 1 OK region=1 start=1796826971545 ms=26169
+1796826997714 T0 PUT 1 OK region=0 start=1796826972797 ms=24917
+--- probe
+before go OK=29 ERR=0; after go OK=31 ERR=13
+--- RS jstat max used and max OU (MB)
+max used 7698.9 MB, max OU 6170.3 MB; at:            91.4 195904.0 195904.0  0.0    0.0   1567680.0 1565336.5 6429120.0  6318353.5  60548.0 58752.6 7076.0 6691.1     23    3.286  21      6.988   10.274
+--- master jstat max used / max OU (MB)
+max used 417.7 MB, max OU 0.0 MB

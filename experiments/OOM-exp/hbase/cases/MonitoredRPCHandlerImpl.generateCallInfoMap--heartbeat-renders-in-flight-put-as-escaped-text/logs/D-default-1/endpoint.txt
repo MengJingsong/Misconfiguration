@@ -1,0 +1,37 @@
+RUN=D-default-1 ARM=D-default HEAP=default BUILD=base STACK=1 T_GO=1796812751859 T_LAST=1796812861224 RS_EXIT=1796812843261 RS_UP_AT_END=0
+--- RS flags
+-XX:MaxHeapSize=32210157568
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+173:# java.lang.OutOfMemoryError: Java heap space
+174:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+175:#   Executing /bin/sh -c &quot;kill -9 2365914&quot;...
+--- RS .out
+1:/mydata/jingsong-oom-hbase/B11/runs/D-default-1/hbase/bin/hbase-daemon.sh: line 265: 2365914 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+29
+1188:2026-12-09T10:23:04,319 WARN  [RpcServer.default.FPBQ.Fifo.handler=20,queue=2,port=16020] regionserver.HRegion: Region is too busy due to exceeding memstore size limit.
+1204:2026-12-09T10:23:04,577 WARN  [RpcServer.default.FPBQ.Fifo.handler=18,queue=0,port=16020] regionserver.HRegion: Region is too busy due to exceeding memstore size limit.
+1325:2026-12-09T10:23:13,829 WARN  [RpcServer.default.FPBQ.Fifo.handler=19,queue=1,port=16020] regionserver.HRegion: Region is too busy due to exceeding memstore size limit.
+--- master: RS expired / dead
+1664:2026-12-09T10:41:01,216 INFO  [RegionServerTracker-0] master.ServerManager: Processing expiration of pc89.cloudlab.umass.edu,16020,1796811734898 on pc89.cloudlab.umass.edu,16000,1796811731914
+--- /mydata/jingsong-oom-hbase/B11/runs/D-default-1/client-1.log
+1796812827289 PROGRESS ok=4 err=0 MB=1069 MBps=14.4
+1796812837290 PROGRESS ok=4 err=0 MB=1069 MBps=12.7
+1796812847290 PROGRESS ok=4 err=0 MB=1069 MBps=11.4
+1796812857291 PROGRESS ok=4 err=0 MB=1069 MBps=10.3
+1796812765939 T0 PUT 0 OK region=0 start=1796812755055 ms=10884
+1796812770122 T2 PUT 0 OK region=2 start=1796812755081 ms=15041
+1796812770122 T1 PUT 0 OK region=1 start=1796812755081 ms=15041
+1796812813791 T3 PUT 0 OK region=3 start=1796812755080 ms=58711
+--- probe
+before go OK=25 ERR=0; after go OK=31 ERR=10
+--- RS jstat max used and max OU (MB)
+max used 29078.5 MB, max OU 28326.6 MB; at:          1098.4 195904.0 195904.0 195109.3 8449.3 1567680.0 1563900.0 29495744.0 28008975.8 68504.0 66205.1 7596.0 7095.6    263   10.390  58     43.951   54.340
+--- master jstat max used / max OU (MB)
+max used 433.0 MB, max OU 0.0 MB

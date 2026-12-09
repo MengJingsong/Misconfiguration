@@ -1,0 +1,12 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java
+@@ -250,7 +250,8 @@
+       } else if (param instanceof Operation) {
+         paramList.add(((Operation) param).toMap());
+       } else {
+-        paramList.add(param.toString());
++        // OOM-exp B11 I-1: record the param's type, not its TextFormat rendering
++        paramList.add(param.getClass().getName());
+       }
+     }
+     return map;

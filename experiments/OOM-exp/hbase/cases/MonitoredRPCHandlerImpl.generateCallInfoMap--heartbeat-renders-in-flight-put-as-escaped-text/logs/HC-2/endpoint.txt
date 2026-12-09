@@ -1,0 +1,25 @@
+RUN=HC-2 ARM=HC HEAP=2g BUILD=base STACK=1 T_GO=1796808981717 T_LAST=1796808986778 RS_EXIT= RS_UP_AT_END=1
+--- RS flags
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+--- RS .out
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+--- master: RS expired / dead
+--- /mydata/jingsong-oom-hbase/B11/runs/HC-2/client-1.log
+1796808984345 WARMUP ok table=t96 n=4 content=random42 count=2 gap=1.0
+1796808986439 DONE ok=2 err=0
+1796808984392 PUT 0 OK start=1796808984351 ms=41
+1796808985439 PUT 1 OK start=1796808985399 ms=40
+--- probe
+before go OK=29 ERR=0; after go OK=36 ERR=0
+--- RS jstat max used and max OU (MB)
+max used 979.8 MB, max OU 562.8 MB; at:           196.6 68736.0 68736.0  0.0   68521.4 549952.0 358502.1 1374912.0   576319.8  65560.0 63401.8 7468.0 7008.9      7    0.334   2      0.032    0.366
+--- master jstat max used / max OU (MB)
+max used 232.8 MB, max OU 0.0 MB

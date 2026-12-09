@@ -7,13 +7,21 @@
 | Phase-1 case file | [`hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md) (Jingsong; stage-4 result [order 56](../../../../capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md), true positive for its own constraint; this holder was recorded beyond that verdict, §3 row 2, §8 note 6) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514`; internal protobuf: `hbase-shaded-protobuf` 4.1.14 (protobuf-java relocated to `org.apache.hbase.thirdparty.com.google.protobuf`) |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | **careless** for the verdict-carrying small-budget arm — one ordinary, legal 96 MiB `Put` (96 cells of 1 MiB binary data, inside every shipped size limit) sent once through the stock Java client (`Table.put`), exactly what order 56 sent; **malicious** for the default-heap arm (4 concurrent 255 MiB zero-filled puts timed against an RS whose memstore and block cache a workload has filled to their shipped capacities; §2.6) |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc89` (pc89 clock 2026-12-09 02:21–08:36 MST; 32 design runs + 2 harness checks, ≈ 6.3 h of node time; amendments A1–A3 in [`amendments.md`](amendments.md), all before the readings) |
+| Verdict | **true positive** — `verified-OOM · deployment` (2 GiB 3/3 RS exits after one careless 96 MiB put; shipped 30.0 GiB default heap 3/3 with the Mixed stack; plain boundary ≈ 16 GiB: 12 GiB 3/3, 16 GiB 1/3, default 0/1) |
+| Client type | **careless** for the verdict-carrying small-budget arm — one ordinary, legal 96 MiB `Put` (96 cells of 1 MiB binary data, inside every shipped size limit) sent once through the stock Java client (`Table.put`), exactly what order 56 sent; **malicious** for the default-heap arm (4 concurrent 255 MiB zero-filled puts timed against an RS whose memstore and block cache a workload has filled to their shipped capacities; §2.6). Checked in stage 2 (2026-12-09): unchanged, both arms ran with the stock 2.6.7 client as described |
 
 ## Summary
 
-- **Conclusion (stage 2):** `pending`.
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`; §4). One ordinary 96 MiB stock-client put of
+  binary data kills a 2 GiB RegionServer in 8–11 s (3/3): the heartbeat thread's `TextFormat` render of the in-flight call
+  (`MonitoredRPCHandlerImpl.generateCallInfoMap:253`) throws `OutOfMemoryError: Java heap space` and the shipped
+  `kill -9` ends the RS. A JFR census measured the render at **13.28 V** (1,336,701,616 B per 96 MiB put, as predicted) while
+  the call queue charges the call its 100,665,613 wire bytes. At the shipped 30.0 GiB default heap four concurrent 255 MiB
+  zero puts kill the RS 3/3 (+89–104 s) once memstore and block cache hold their shipped capacities (**Mixed**); without
+  that stack the boundary is ≈ 16 GiB (8 and 12 GiB 3/3, 16 GiB 1/3, default 0/1), above the predicted 8–12 GiB. Matched
+  controls (the same bytes in 1 MiB puts) and the intervention (render the class name only) keep the RS up 3/3 in both
+  regimes. The master-side copy seen in hbase:B2 did not appear (the master never holds the RS's requests).
 - **Hypothesis under test (stage 1):** while an RPC handler serves a call, `MonitoredRPCHandlerImpl` holds the call's
   protobuf param and is RUNNING (`RpcServer.java:440-443` → `CallRunner.java:154`). Every
   `hbase.regionserver.msginterval` (3 s) the RS main thread builds its heartbeat (`HRegionServer.buildServerLoad`,
@@ -414,8 +422,215 @@ flushed `bcfill` table, taken once and copied per run, cuts this by ≈ 40%); B-
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran on **`pc89`** on 2026-12-09 02:21–08:36 MST (pc89's clock is MST; daemon logs and JFR are UTC) by a fresh
+OOM-agent session. Freeze check at 02:21: sha256 of §1–§2 = `3b0923d5…8bdd0f4`, the stated hash. Node lock
+`/mydata/s4/NODE-LOCK` taken at 02:21 (owner `jingsong-hbase-oom B11 MonitoredRPCHandlerImpl.generateCallInfoMap--… Wed
+Dec  9 02:21:44 AM MST 2026`; no java process and no listener on 2181/16000–16030 before; `/mydata/jingsong-oom-hbase/U5/`
+was not touched) and released at 08:36. **32 runs** of the design (34 run folders with the checks) plus two harness checks (HC-1, HC-2: tiny loads,
+not readings): ≈ 6.3 h of node time, below the 7–9 h estimate. Every arm ran as designed (amendments A1–A3 in
+[`amendments.md`](amendments.md) are instrument and layout records made before the readings; no arm, load, budget or
+constraint changed). No escalation and no reruns were needed.
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom-hbase/B11/harness/`): `B11Put.java` (stock
+2.6.7 client: modes `create`, `seq`, `burst`, `fillbc`, `flushwait`, `scan`, `fillms`, `small`, `probe`; §2.6),
+`MetaReady.java` (copied from hbase:B2), `run.sh` (one run: fresh `cp -a` of the distribution or of `dist-i1`, fresh conf /
+rootdir / ZooKeeper data, ZooKeeper + HMaster with their own default heaps, the RS in a systemd user scope with
+`MemorySwapMax=0` at the arm's `HBASE_HEAPSIZE` (none for the default arms); `VM.flags`, `/conf`; tables `t96` (1
+region), `burst` (4), `victim` (1), and for the stack `bcfill` (16) and `ms` (92), all `DisabledRegionSplitPolicy`;
+instruments; optional stack; victim probe (user `victim`, a Get of a small row every 1 s, 5 s timeouts); 30 s baseline;
+loads; 30 s hold; endpoint extraction; stop; leftovers check; dump scan + deletion; JFR census; trim), `kpoll.py` (A1),
+`batch.sh` + `chain.sh` + `spec-1.txt`…`spec-3.txt` (sequential drivers; each run gets a private copy of `run.sh`),
+`summarize.py` (one JSON line per run), `census.py` (JFR allocation census), `hprof_big.py` (copied from hbase:B2),
+`excerpt.sh`, `build-i1.sh` + [`I-1.diff`](harness/I-1.diff) (the §2.8 diff, byte-identical) + `i1-build.log`. Per-run
+excerpts in [`logs/<run>/`](logs/) (`run.log`, `endpoint.txt`, `summary.json`, client logs, VM-log OOM lines, GC-log tail,
+1-s jstat, K poll, probe sample, dump/census excerpts); running notes in [`logs/stage2-notes.md`](logs/stage2-notes.md).
+
+**Environment (recorded per run).** `pc89` (the JVMs call it `node2.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu`;
+the RS registers as `pc89.cloudlab.umass.edu,16020`), Ubuntu 22.04, kernel `5.15.0-203-generic`, 32 cores, 125 GiB RAM,
+8 GiB swap with 0 B used; the RS ran in a transient user scope with `memory.swap.max = 0` (`rs-swapmax.txt`), no memory
+limit. OpenJDK `1.8.0_514`; `HBASE_OPTS` unset, so `bin/hbase` set `-XX:+UseConcMarkSweepGC` (ParNew young) and
+`-XX:OnOutOfMemoryError=kill -9 %p` on every daemon; instrumentation only through `HBASE_REGIONSERVER_OPTS` (GC log,
+`-XX:NativeMemoryTracking=summary`, `-XX:+LogVMOutput -XX:LogFile=<run>/logs/rs-vm-%p.log`; JFR in A0; heap dump in
+D-hprof-2G) and `HBASE_MASTER_OPTS` (GC log, VM log). Resolved RS heap (`VM.flags`): **MaxHeapSize 2,147,483,648 B**
+(`HBASE_HEAPSIZE=2g`; MaxNewSize 715,784,192, old gen 1,365–1,343 MB by jstat OC), 8,589,934,592 (8g; A0, B-8G),
+12,884,901,888 (12g; B-12G), 17,179,869,184 (16g; B-16G), and **32,210,157,568 B = 30.0 GiB** with no `HBASE_HEAPSIZE` (D-, C-, I-1-default,
+B-def; no `-Xmx` on the command line; MaxNewSize 2,006,515,712; CMS old gen capacity 29,495,744 K = 30.2 GB);
+no `MaxDirectMemorySize` (= heap). WAL provider: `AsyncFSWALProvider` in every run (log line `WALFactory.java:185`).
+`conf-diff.txt` of every run: only `hbase.cluster.distributed=true`, `hbase.tmp.dir`, `hbase.rootdir`
+(`file://<run>/root`) and `hbase.zookeeper.property.dataDir`. From the RS's `/conf`: `hbase.regionserver.msginterval`
+3000, handler count 30, `hbase.server.keyvalue.maxsize` / `hbase.client.keyvalue.maxsize` 10485760, flush size
+134217728, block multiplier 4, MSLAB on, `hfile.block.cache.size` 0.4, `hbase.hregion.max.filesize` 10737418240,
+`hbase.regionserver.optionalcacheflushinterval` 3600000, `zookeeper.session.timeout` 90000, `simple` auth (all
+`hbase-default.xml`); `hbase.ipc.max.request.size`, `hbase.ipc.server.max.callqueue.size`,
+`hbase.ipc.server.max.callqueue.length`, `hbase.regionserver.global.memstore.size`, `hbase.wal.provider`,
+`hbase.ipc.warn.response.time` absent from every XML (code defaults, §2.4). The I-1 arms used
+`/mydata/jingsong-oom-hbase/B11/dist-i1`: the same distribution with `MonitoredRPCHandlerImpl.class` compiled from
+`~/hbase-2.6.7` + `I-1.diff` (JDK 8 `javac -source 8 -target 8` against `bin/hbase --internal-classpath`) and
+`jar uf` into `lib/hbase-server-2.6.7.jar`: jar sha256 `c28a65af…` → `fc789df6…` (patched source `87f8c694…`; javap shows
+`Object.getClass` / `Class.getName` at the former `toString` call). Live heap after full GC at the end of surviving 2 GiB
+runs (`histo-end`): 36–37 MB (B; C-2G, I-1-2G, P-2G-text), 138 MB in A0 (8 GiB, the memstore holding the census puts).
+
+### 3.1 Runs and readings
+
+**Exit** = RS process exit, seconds after GO (and after the send of the put in flight); every exit below is the VM's
+`# java.lang.OutOfMemoryError: Java heap space` / `# -XX:OnOutOfMemoryError="kill -9 %p"` / `# Executing /bin/sh -c
+"kill -9 <rs pid>"` in `rs-vm-pid<rs>.log` (the `.out` keeps only `hbase-daemon.sh`'s `Killed` line), then the master's
+`Processing expiration of pc89…,16020,…`. **Old max** = jstat old-gen used maximum / capacity. **K** = the call's wire
+size: 100,665,613 B per 96 MiB put (the `queueSize` gauge while one put was queued; the 1-s `/jmx` samples, ≤ 10 s
+cached, catch it only sometimes, A1). **Probe** = victim Gets OK/ERR before / after GO. Times in MST.
+
+| Run | Arm | Heap | Load | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| A0 | census (JFR) | 8 GiB | 5 × 96 MiB random42 puts (2 s gap), 1 × zero, 1 × text | none (by design) | puts 6.1, 5.4, 4.7, 4.3, 3.8 s (random), 1.33 s (zero), 1.38 s (text). **JFR, 5/5 random puts rendered** on the RS main thread `regionserver/pc89:16020`, one render per put, each a builder growth series 11.9 → 23.9 → 47.7 → 95.5 → 191.0 → 381.9 → **763,843,600 B** `char[]` (`AbstractStringBuilder.ensureCapacityInternal` ← … ← `TextFormat`) and a **572,858,016 B** `char[]` (`String.<init>` ← `StringBuilder.toString:412` ← `TextFormat$Printer.printToString:684` ← `AbstractMessage.toString:95` ← `MonitoredRPCHandlerImpl.generateCallInfoMap:253`): **D4c = 1,336,701,616 B = 13.28 V per render, exactly §2.2's prediction**; per value the escape builder's `char[]` 2.10 → 4.19 → 8.39 MB and the escaped String's `char[5,967,080]` (2,983,529 chars, e = 2.845); each render ≈ 4 s (first growth step to `toString`), the puts it hit took 3.8–6.1 s. The zero and text puts were not hit (no tick in their 1.3 s windows). D3: per random put the WAL `ByteArrayOutputStream` grew 16.8 → 33.6 → 67.1 → **134.2 MB** on `AsyncFSWAL-0` (as §2.2). D2: `ProtobufUtil.toPut:722` 1 MiB per value, then `AbstractMemStore.deepCopyIfNeeded` → `KeyValue.createByteArray` 1 MiB per value (note 2). JFR census of allocations ≥ 1 MiB (deduplicated; TLAB-sampled 1 MiB arrays undercounted): D4 19.96 GB, D3 1.84 GB, other 0.74 GB. K ≤ 0.1 GiB per call: **U (D4 1.34 GB + D3 0.13–0.27 GB) > C = 1 GiB with K = 0.094 GiB** on every hit, RS up. End: live heap 138 MB; master heap ≤ 0.41 GB. ([`logs/A0/census-excerpt.txt`](logs/A0/census-excerpt.txt)) |
+| T-2G-1 | test | 2 GiB | 20 × 96 MiB random42, 2 s gap | **heap exit +8.0 s** (put 0, 5.4 s after its send) | old max 1,228 / 1,365 MB; CMS concurrent-mode failure, then the OOM; probe 29/0 → 4/16 |
+| T-2G-2 | test | 2 GiB | same | **heap exit +11.3 s** (put 1, 5.1 s after its send) | put 0 OK in 1.6 s (not hit); old max 1,324 / 1,365 MB; probe 29/0 → 11/15 |
+| T-2G-3 | test | 2 GiB | same | **heap exit +7.9 s** (put 0, 5.2 s after send) | old max 1,228 / 1,365 MB; probe 29/0 → 4/16 |
+| D-hprof-2G | dump | 2 GiB | same + `HeapDumpOnOutOfMemoryError` | **heap exit +10.3 s** (put 0, 7.6 s after send; the dump ran first) | dump 921,673,793 B (sha256 `615749fcfb492ec7`, deleted after analysis): **OOM thrown on `regionserver/pc89:16020`** at `OutOfMemoryError.<init>` ← `Arrays.copyOfRange:3664` ← `String.<init>:207` ← `StringBuilder.toString:412` ← `TextFormat$Printer.printToString:684` ← `AbstractMessage.toString:95` ← **`MonitoredRPCHandlerImpl.generateCallInfoMap:253` ← `clone:57`** ← `TaskMonitor.processTasks:229` ← `getTasks:198/183` ← **`HRegionServer.buildServerLoad:1580` ← `tryRegionServerReport:1379` ← `run:1174`**; live in that frame the builder **`char[381,921,790]` = 763,843,580 B** (text starts `region {\n  type:`, the `MutateRequest`), the only `char[]` ≥ 1 MiB; the failing allocation was the 572.9 MB `String`. Handler `RpcServer.default.FPBQ.Fifo.handler=29` waits in `MonitoredRPCHandlerImpl.markComplete:221` (`CallRunner.run:154`) for the monitor the clone holds. Other arrays ≥ 1 MiB: 101 `byte[]` = 111 MB (the put's 96 memstore `KeyValue`s of 1,048,607 B and MSLAB chunks). ([`logs/D-hprof-2G/hprof-analysis-excerpt.txt`](logs/D-hprof-2G/hprof-analysis-excerpt.txt)) |
+| C-2G-1 | matched control | 2 GiB | 1,920 × one 1 MiB random42 cell, 0.1 s gap (same bytes) | none | 1,920/1,920 OK (12–19 ms), 266 s; old max 612 / 1,343 MB; probe 29/0 → 275/0; live end 37 MB |
+| C-2G-2 | matched control | 2 GiB | same | none | 1,920/1,920 OK; old max 557 MB; probe 273/0 |
+| C-2G-3 | matched control | 2 GiB | same | none | 1,920/1,920 OK; old max 548 MB; probe 268/0 |
+| I-1-2G-1 | intervention | 2 GiB (i1) | T-2G load | none | 20/20 puts OK (1.05–3.03 s); old max 1,167 / 1,343 MB; probe 99/0; live end 36 MB |
+| I-1-2G-2 | intervention | 2 GiB (i1) | same | none | 20/20 OK (1.11–6.47 s); old max 1,182 MB; probe 99/0 |
+| I-1-2G-3 | intervention | 2 GiB (i1) | same | none | 20/20 OK (1.04–3.23 s); old max 1,241 MB; probe 101/0 |
+| P-2G-text | content dial | 2 GiB | 20 × 96 MiB of `'a'` (4.67 V render) | none | 20/20 OK (1.2–8.0 s; slow puts = renders); 2 CMS concurrent-mode failures; old max 1,248 / 1,365 MB; probe 109/1 |
+| P-2G-zero | content dial | 2 GiB | 20 × 96 MiB of zeros (18.67 V render) | **heap exit +6.5 s** (put 0, 4.0 s after send) | old max 1,112 / 1,365 MB; probe 29/0 → 6/15 |
+| D-default-1 | test (Mixed) | **30.0 GiB** | stack, then 4 threads × 255 MiB zero puts, 600 s budget | **heap exit +91.4 s** | stack 953 s: `bcfill` 13 GiB written (120 s), flushed + compactions settled (221 s), 2 scans → `blockCacheSize` 12.16–12.23 GB (0.94–0.95 of the 12.88 GB cache), `fillms` 92 × 120 MiB (497 s) → `memStoreSize` 11.58 GB (below the 12.24 GB low-water mark); old gen at GO 23.7 GB (D-default-2, -3: 23.9 GB). Burst: 4 puts accepted (10.9–58.7 s), K max 802,179,199 B (3 calls), `callQueueTooBig` 0; last Full GC (allocation failure) 28.47 → 28.47 GB live of 30.2 GB old, then `Java heap space` → `kill -9`; probe 25/0 → 31/10 (max gap 19.5 s) |
+| D-default-2 | test (Mixed) | 30.0 GiB | same | **heap exit +88.5 s** | stack 1,086 s (block cache 12.16 GB, memstore 11.58 GB); 7 puts accepted (9.4–53.0 s), K max 1,069,572,099 B (4 calls ≤ 1 GiB); last Full GC 27.42 → 27.42 GB; probe 24/0 → 40/16 |
+| D-default-3 | test (Mixed) | 30.0 GiB | same | **heap exit +103.7 s** | stack 900 s (12.16 GB, 11.58 GB); 4 puts accepted (12.8–56.7 s), K max 802,179,199 B; last Full GC 28.05 → 28.05 GB; probe 23/0 → 36/22 |
+| I-1-default-1 | intervention | 30.0 GiB (i1) | D-default stack and burst | none (RS up at 600 s + hold) | stack 935 s (12.16 GB, 11.56 GB; old gen at GO 23.8 GB); 3 puts accepted in the first 17.6 s (as D-default), then the RS blocks updates on the global memstore (`Blocking updates: global memstore heapsize 12.3–12.5 G is >= blocking 11.9 G`; 510 MB flushes taking 52–162 s): puts stay in flight for 53–562 s; **12 puts (3.21 GB) accepted in 600 s**, K max 1,069,572,305 B, `callQueueTooBig` 63; old max 27.43 / 30.20 GB; live end 26.08 GB (`char[]` 8.6 MB); probe 23/0 → 694/2 |
+| I-1-default-2 | intervention | 30.0 GiB (i1) | same | none | stack 1,046 s; 18 puts (4.81 GB) accepted; K max 1,069,572,183 B, `callQueueTooBig` 59; old max 27.87 GB; live end 23.84 GB; probe 27/0 → 705/2 |
+| I-1-default-3 | intervention | 30.0 GiB (i1) | same | none | stack 959 s; 17 puts (4.55 GB) accepted; K max 1,069,572,208 B, `callQueueTooBig` 54; old max 27.56 GB; live end 23.82 GB; probe 19/0 → 700/1 |
+| C-default-1 | matched control | 30.0 GiB | D-default stack, then 4 threads × **1 MiB** zero puts at ≤ 14.1 MB/s in total (A3), 600 s | none (RS up at 600 s + hold) | stack 984 s (block cache 12.16 GB, memstore 11.58 GB); **5,254/5,254 puts (5.51 GB) in 608 s** (9.06 MB/s: the global-memstore blocking throttled the writers below the cap; puts 7 ms – 6.9 s), 0 errors; K max 4.2 MB; old max 27.81 / 30.20 GB, 1 Full GC, no concurrent-mode failure; live end 23.99 GB; probe 22/0 → 539/2 |
+| C-default-2 | matched control | 30.0 GiB | same | none | stack 932 s; 5,095/5,095 puts (5.34 GB) in 613 s (8.71 MB/s), 0 errors; old max 27.79 GB; live end 24.10 GB; probe 25/0 → 588/1 |
+| C-default-3 | matched control | 30.0 GiB | same | none | stack 923 s; 5,135/5,135 puts (5.38 GB) in 605 s (8.90 MB/s), 0 errors; old max 27.81 GB; live end 24.02 GB; probe 14/0 → 570/1 |
+| B-8G-1 | B-search (plain) | 8 GiB | no stack; 4 threads × 255 MiB zero puts, new puts for 300 s (wall budget 480 s) | **heap exit +35.1 s** | 6 puts accepted (7.9–21.5 s each); K max 1,069,572,099 B (4 calls), `callQueueTooBig` 0; memstore ≤ 1.87 GB; old max 6.19 / 6.58 GB; probe 29/0 → 28/16 |
+| B-8G-2 | B-search (plain) | 8 GiB | same | **heap exit +45.1 s** | 6 puts accepted; old max 6.47 GB; 2 concurrent-mode failures; probe 29/0 → 31/13 |
+| B-8G-3 | B-search (plain) | 8 GiB | same | **heap exit +54.8 s** | 13 puts accepted (8.3–22.0 s); old max 6.55 GB; probe 29/0 → 46/5 (the client's 4 errors are connection-refused after the exit) |
+| B-12G-1 | B-search (plain) | 12 GiB | same | **heap exit +99.7 s** | 22 puts accepted; old max 10.26 / 10.88 GB; last Full GC (allocation failure) 8.91 → 8.91 GB live after 2 concurrent-mode failures; probe 29/0 → 80/12 |
+| B-12G-2 | B-search (plain) | 12 GiB | same | **heap exit +180.4 s** | 37 puts accepted; old max 10.71 GB; probe 29/0 → 142/9 |
+| B-12G-3 | B-search (plain) | 12 GiB | same | **heap exit +167.1 s** | 37 puts accepted; old max 10.52 GB; 3 concurrent-mode failures; probe 29/0 → 128/7 |
+| B-16G-1 | B-search (plain) | 16 GiB | same | none (RS up at 480 s + hold) | 41 puts (10.96 GB) accepted, puts up to 153 s; K max 1,069,572,365 B, `callQueueTooBig` 14; old max 14.81 / 15.17 GB; live end 4.65 GB; probe 29/0 → 411/4 |
+| B-16G-2 | B-search (plain) | 16 GiB | same | **heap exit +357.4 s** | 38 puts accepted; the exit came while the 4 puts sent before the 300-s mark were still in the handlers; old max 15.16 / 15.17 GB; `callQueueTooBig` 13; probe 29/0 → 270/10 |
+| B-16G-3 | B-search (plain) | 16 GiB | same | none | 40 puts accepted, puts up to 300 s; `callQueueTooBig` 22; old max 14.62 GB; 5 concurrent-mode failures; live end 0.89 GB; probe 29/0 → 421/3 |
+| B-def-1 | B-search (plain) | 30.0 GiB | same | none | 40 puts (10.70 GB) accepted, 1 put failed in the client after its retries (`CallTimeoutException`; puts up to 422 s); `callQueueTooBig` 41; old max 20.71 GB (old gen committed 22.41 GB, growing from the default initial heap); 1 Full GC, 2 concurrent-mode failures; live end 6.77 GB; probe 29/0 → 440/1 |
+
+### 3.2 Deviations from the design and notes
+
+1. **Amendments A1–A3** ([`amendments.md`](amendments.md), all made before the readings they touch): K and pool gauges
+   from the RS `/jmx` servlet every 1 s instead of JMX attach every 500 ms (the attach poller's RMI connection was refused
+   in harness check HC-1; the gauges are ≤ 10 s cached either way, so K per call is also taken from the request size);
+   table layouts (`bcfill` 16 regions, `ms` one table of 92 regions, the scan step's stop rule); C-default's "same byte
+   rate" as a client-side cap at the D-default mean accepted rate (14.1 MB/s). No arm, budget, load or constraint changed.
+2. **A copy §2.2 did not list (transient, not the holder).** A0's JFR shows the memstore deep-cloning every cell > 256 KiB
+   that MSLAB refuses (`AbstractMemStore.doAdd` → `deepCopyIfNeeded` → `ExtendedCell.deepClone` → `KeyValue.createByteArray`,
+   1 MiB per value), so D2 is **allocated twice** (the `toPut` copy becomes garbage after the add) and retained once (the
+   dump's 96 `KeyValue` arrays of 1,048,607 B). It adds ≤ 1 V of transient heap per put; it changes neither the
+   classification nor the holder (D4 is ≥ 13 V).
+3. **Hit rate.** §2.5 expected P(hit) ≈ 0.3–0.7 per 96 MiB random put; measured: A0 5/5 random puts hit, T-2G/D-hprof 4/5
+   puts hit (T-2G-2's put 0, 1.6 s, was missed), zero/text puts in A0 0/2 (≈ 1.3 s windows) but P-2G-zero's put 0 hit. A
+   hit stretches the put to 3.8–6.1 s (the render ≈ 4 s holds the handler's monitor; D-hprof shows handler 29 blocked in
+   `markComplete`), so the next tick can hit the same call again.
+4. **Default heap: why the in-flight calls are rendered for minutes.** With the stack in place, each 255 MiB put pushes the
+   global memstore over its limits; the RS blocks updates (`Blocking updates: global memstore heapsize … >= blocking
+   11.9 G`) while 510 MB flushes take 50–160 s. The blocked calls are RUNNING in their handlers, so every 3-s heartbeat
+   renders all of them (4 × 255 MiB zero puts: ≈ 3 × 2.14 GB `String`s + a 4.29 GB builder per tick on top of ≈ 23.8 GB
+   standing). In I-1-default the same calls wait just as long and the RS lives.
+5. **Victim impact.** In every exit run the victim probe's Gets fail from the exit on (the single RS also carried
+   `hbase:meta`): e.g. T-2G-1 29/0 → 4/16, D-default-3 23/0 → 36/22; in D-default the probe also stalled up to 16.5–19.5 s
+   before the exit (GC). No probe errors in the controls and interventions beyond 1–2 timeouts at the default heap.
+6. **Master-side path (coordinator's question, hbase:B2 context).** Not seen in B11's runs: the HMaster never received the
+   puts (they go to the RS), its heap stayed ≤ 0.57 GB used (jstat, 1 s) in every run, and nothing in its GC log
+   points to a large render. The master's own `TaskMonitor` renders only the master's RPCs (B2's forged
+   `reportRSFatalError`); the RS heartbeat sends task descriptions/status/state only (§2.1 step 3), so a large RS-side
+   param never reaches the master. (hbase:B1's T-def-3 dump also caught this RS-side render while its heap was full.)
+7. **Collector and swap.** CMS (ParNew) in every RS; no swap used (scope `memory.swap.max = 0`); `-XX:+LogVMOutput` kept the
+   VM's OOM lines that `hbase-daemon.sh` overwrites in the `.out`.
+8. **Node time.** The default-heap stack took 900–1,086 s per run (13 GiB write 120–173 s; flush and compactions
+   202–307 s; two 13 GiB scans 16–26 s each; the 92 × 120 MiB memstore fill 471–503 s, slowed by CMS cycles with
+   ≈ 24 GB live); the optional seed root-dir copy (§2.9) was not used.
+9. **Plain boundary above the prediction.** §2.5/§2.8 predicted the unstacked burst's boundary at 8–12 GiB (exit at 8,
+   survive at ≥ 12 GiB). Measured: 8 GiB 3/3 and **12 GiB 3/3** exits, **16 GiB 1/3** (B-16G-2 at +357 s; the other two up
+   for 480 s), the default heap 0/1 (B-def-1). The arithmetic counted one render as the 4.3 GB builder but the `toString`
+   adds a 2.1 GB `String` while the builder is still live (A0 measured both: 13.28 V = builder 7.59 V + String 5.69 V for
+   random bytes), and the memstore of 255 MiB puts fills toward its own 0.4-heap limit between flushes (1.1–2.1 GB seen at
+   12–16 GiB). Recorded as readings; the arm ran as frozen and nothing was re-run or extended (no 20/24 GiB runs).
+10. **C-default byte rate.** The client-side cap of A3 (14.1 MB/s, the D-default mean accepted rate) was not reached: with the
+    stack in place the global memstore blocked updates in C-default too, and the four 1 MiB writers moved 8.7–9.1 MB/s
+    (5.3–5.5 GB in ≈ 605 s each, 2.9–5.1× the 1.07–1.87 GB the D-default runs moved before their exits). The control's
+    difference is the one the design intends: ≤ 4 MiB in flight (rendered at ≤ 75 MB per tick) instead of ≈ 1 GiB.
+11. **What made the default-heap exits.** Without the stack the same burst leaves the 30 GiB RS up (B-def-1: old gen ≤ 20.7
+    GB); with the stack (≈ 23.8 GB standing) it exits 3/3 (D-default), and without the render (I-1-default) or with the
+    same bytes in 1 MiB calls (C-default) the stacked RS stays up 3/3 each. So at the shipped heap both the render excess
+    and the memstore/block-cache occupancy at their shipped capacities are needed (**Mixed**, §2.1).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md); the endpoint is reached at the
+  ideal 2 GiB budget with a careless client and at the shipped default heap with the frozen Mixed stack).
+- **Protocol status (detail):** `verified-OOM · deployment`. RegionServer process exit (VM-raised `Java heap space`, then
+  the shipped `-XX:OnOutOfMemoryError="kill -9 %p"`) at **2 GiB 3/3** after one ordinary 96 MiB put, and at the **shipped
+  30.0 GiB default heap 3/3** with four concurrent 255 MiB zero puts once memstore and block cache hold their shipped
+  capacities (Mixed). Without that stack the same burst's boundary is ≈ 16 GiB (8 GiB 3/3, 12 GiB 3/3, 16 GiB 1/3 exits;
+  the default heap 0/1).
+- **Classification:** **bypass — accounting mismatch** (U > C, K ≤ C) against `hbase.ipc.server.max.callqueue.size`
+  (C = 1 GiB of outstanding call bytes). One accepted 96 MiB put is charged K = 100,665,613 wire bytes; the heartbeat
+  render of that one call allocates U = 1,336,701,616 B of `char[]` (13.28 V; A0 JFR) on top of the request's own copies,
+  so U > C from a single call. At the default heap the ≤ 4 admitted 255 MiB calls (K ≤ 1,069,572,365 B ≤ C) render
+  ≈ 10.7 GB per tick. At the default heap the case is **Mixed**: both the render excess and the memstore and block cache
+  at their shipped capacities are needed (B-def-1 survives without the stack; I-1-default and C-default survive with it).
+  The label stays **B** (§2.10 call 2). Interpretation: suspected implementation defect (a diagnostic text rendering,
+  unbounded in the request size, on the RS heartbeat path); known and open upstream as HBASE-30092.
+
+| | Requirement | Met? | Evidence |
+|---|---|---|---|
+| V1 | endpoint in ≥ 3 runs from clean starts | **yes** | T-2G **3/3** RS exits (+8.0 / +11.3 / +7.9 s, during put 0 / 1 / 0); D-hprof-2G (+10.3 s); P-2G-zero (+6.5 s). Default heap: D-default **3/3** (+91.4 / +88.5 / +103.7 s). B-search: 8 GiB 3/3, 12 GiB 3/3, 16 GiB 1/3 |
+| V2 | matched control ≥ 3, no endpoint | **yes** | C-2G 3/3: the same 1,920 MiB of the same bytes as 1,920 one-cell 1 MiB puts, same build, budget and client: 1,920/1,920 OK, RS up, old gen ≤ 612 MB of 1,343 MB. C-default 3/3: same stack, 4 writers of 1 MiB zero puts at ≤ 14.1 MB/s (A3): 5,095–5,254 puts (5.3–5.5 GB) each in ≈ 605 s, RS up, old gen ≤ 27.8 of 30.2 GB |
+| V3 | U measured independently of K | **yes** | U: A0 JFR census (per random 96 MiB put, a `char[]` builder series to 763,843,600 B plus a 572,858,016 B `String` from `generateCallInfoMap:253` on the RS main thread = 13.28 V, exactly §2.2), the D-hprof-2G dump (builder `char[381,921,790]` live in the render frame), jstat and GC logs. K: the call-queue byte gauge (`queueSize`, 1-s `/jmx`, A1) and the request's wire size: 100,665,613 B per 96 MiB put, ≤ 1,069,572,365 B for the 255 MiB bursts |
+| V4 | intervention removes the endpoint ≥ 3 | **yes** | I-1 (the render records only the param's class name; [`harness/I-1.diff`](harness/I-1.diff) = the §2.8 diff, jar sha256 `c28a65af…` → `fc789df6…`, `harness/i1-build.log`): I-1-2G 3/3 RS up, 20/20 puts each; I-1-default 3/3 RS up for 600 s with the same stack and burst (12–18 puts accepted, the same calls blocked in flight for minutes). The unmodified build failed 3/3 in each regime in the same session |
+| V5 | first error with thread/stack + holder | **yes** | Every exit: `rs-vm-pid<rs>.log` `java.lang.OutOfMemoryError: Java heap space` then `Executing /bin/sh -c "kill -9 <pid>"`. D-hprof-2G: thrown on `regionserver/pc89:16020` at `StringBuilder.toString:412` ← `TextFormat$Printer.printToString:684` ← `AbstractMessage.toString:95` ← `MonitoredRPCHandlerImpl.generateCallInfoMap:253` ← `clone:57` ← `TaskMonitor.processTasks:229` ← `HRegionServer.buildServerLoad:1580` ← `tryRegionServerReport:1379` ← `run:1174`, the 763.8 MB builder live, handler 29 blocked in `markComplete:221` on the clone's monitor. Default heap: last Full GC 27.4–28.5 GB live of 30.2 GB old before each exit |
+| V6 | default constraints | **yes** | `conf-diff.txt` of every run = the 4 bring-up keys only; `/conf` and `rs-vmflags.txt`: request size, call-queue size and length, global memstore, block cache, handler count, cell size limits, `msginterval` at their shipped or code defaults; `bin/hbase`'s CMS and `OnOutOfMemoryError`. No test arm changed a constraint (I-1 is a code patch in the intervention arms only; the budget is the only test-arm dial) |
+| V7 | acceptable budget | **yes** | 2 GiB (ideal) 3/3 and the JVM default **30.0 GiB** (no `-Xmx`, MaxHeapSize 32,210,157,568 B) 3/3 with the Mixed stack. Without the stack: boundary ≈ 16 GiB (12 GiB 3/3, 16 GiB 1/3, default 0/1) |
+
+- **Result:** One ordinary 96 MiB stock-client put of binary data kills a 2 GiB RegionServer (3/3, +8–11 s) because its 3-s
+  heartbeat renders the in-flight request as 1.34 GB of escaped text (13.3× its size) that the 1 GiB call-queue cap never
+  counts; at the shipped 30.0 GiB default heap four concurrent 255 MiB zero puts kill it 3/3 (+89–104 s) once memstore and
+  block cache hold their shipped capacities (Mixed), while without that stack the same burst kills 8 and 12 GiB RSs 3/3 and
+  16 GiB 1/3 and the default heap survives (0/1).
+- **Reason:** with the shipped settings the RS heartbeat (`hbase.regionserver.msginterval` 3 s) clones every monitored RPC
+  task, and the clone of a RUNNING handler prints the call's whole protobuf param with `TextFormat`, which writes every
+  non-printable byte of a `bytes` field as a 4-character octal escape into a `char[]` builder and then copies it into a
+  `String`. For a legal single `Put` the render is 13.28× the request for random bytes and 18.67× for zeros (A0, P-2G), all
+  on the RS main thread, while the only aggregate request control, the 1 GiB call-queue byte cap, charges the call its wire
+  bytes. At 2 GiB one rendered put is enough (T-2G 3/3, D-hprof-2G: the OOM is thrown inside that render). The same bytes in
+  1 MiB calls (C-2G, C-default) and the same calls with only the render removed (I-1-2G, I-1-default) leave the RS up, so
+  the endpoint follows the uncounted render of a large in-flight request, not the volume written. At the default heap the
+  call queue admits ≤ 4 max-size calls, so the render alone does not reach 30 GiB (B-def-1); with memstore and block cache at
+  their shipped capacities (≈ 23.8 GB standing), each 255 MiB put drives the global memstore into blocking, the blocked
+  calls stay RUNNING for minutes, every tick renders them again, and the RS dies 3/3. Interpretation: a bypass by
+  accounting mismatch (clue pattern CP-1: the counted unit is the request's wire bytes, not the heap the server spends on it)
+  through one item materialized whole as a string rendering (CP-12); open upstream as HBASE-30092 (§1.4).
+- **For retry:** not applicable.
+- **Owner notes:**
+  - (a) **Plain boundary above the prediction** (§3.2 note 9): 12 GiB exits 3/3 and 16 GiB 1/3, where §2.5 predicted
+    8–12 GiB; the frozen arm ran unchanged and was not extended. The Result line names it. *Recommendation:* file as
+    measured.
+  - (b) **Mixed at the default heap** (§3.2 note 11; §2.10 call 2): the default-heap exits need the stack at the shipped
+    memstore and block-cache capacities; the label stays B. *Recommendation:* accept, with "Mixed" in the Result as written.
+  - (c) **Client type unchanged:** careless at 2 GiB (one legal put through `Table.put`, as order 56), malicious at the
+    default heap (4 timed concurrent 255 MiB puts against a filled RS). *Recommendation:* keep the row as frozen.
+  - (d) **A transient copy §2.2 did not list** (§3.2 note 2: the memstore's `deepCopyIfNeeded` copies each > 256 KiB cell
+    once more). Not a new holder (≤ 1 V transient). *Recommendation:* note only.
+  - (e) **Master-side path not seen** (§3.2 note 6; coordinator's B2 question): the RS-side param never reaches the master;
+    the HMaster stayed ≤ 0.57 GB used with no Full GC in all 34 runs.
+  - (f) **Wave-plan wording** "≈ 25 concurrent at the default heap" is not reachable (the call queue admitted ≤ 4 max-size
+    calls; `callQueueTooBig` up to 63 per run). *Recommendation:* use this Result line instead.
+  - (g) Amendments A1–A3 ([`amendments.md`](amendments.md)) were all made before the readings they touch; none changed an arm,
+    load, budget or constraint.
+- **Node state:** `pc89` after the last run (checked 2026-12-09 08:35 MST): no java process, no driver or waiter shell, no
+  transient scope, no listener on 2181 or 16000–16030; node lock `/mydata/s4/NODE-LOCK` (owner line checked, ours) removed at
+  08:36:23. The D-hprof-2G dump was deleted after analysis (size and sha256 prefix in `logs/D-hprof-2G/hprof-deleted.txt`);
+  each run's distribution copy and table data were deleted by `run.sh`; the I-1 distribution `dist-i1` (406 MB) was deleted
+  (rebuild with `harness/build-i1.sh`). Left: **`/mydata/jingsong-oom-hbase/B11/`, 137 MB** (`runs/` with 34 run folders:
+  daemon, GC and VM-output logs, jstat, K-poll and probe logs, end histograms, A0's `census.jfr` 5.2 MB; `excerpts/` (= this
+  folder's `logs/<run>/`); `harness/`; `i1-src/`, `i1-out/` (patched source and class); `private/` (per-run `run.sh` copies);
+  `batch.log`; `runs-<run>.out`). `/mydata/jingsong-oom-hbase/U5/` was not touched.

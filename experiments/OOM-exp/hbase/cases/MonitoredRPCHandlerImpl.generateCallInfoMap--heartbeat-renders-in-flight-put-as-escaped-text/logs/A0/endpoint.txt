@@ -1,0 +1,36 @@
+RUN=A0 ARM=A0 HEAP=8g BUILD=base STACK=0 T_GO=1796809099157 T_LAST=1796809163584 RS_EXIT= RS_UP_AT_END=1
+--- RS flags
+-XX:MaxHeapSize=8589934592
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+--- RS .out
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+--- master: RS expired / dead
+--- /mydata/jingsong-oom-hbase/B11/runs/A0/client-1.log
+1796809101633 WARMUP ok table=t96 n=96 content=random42 count=5 gap=2.0
+1796809136291 DONE ok=5 err=0
+1796809107759 PUT 0 OK start=1796809101674 ms=6085
+1796809115263 PUT 1 OK start=1796809109822 ms=5441
+1796809122042 PUT 2 OK start=1796809117337 ms=4705
+1796809128441 PUT 3 OK start=1796809124114 ms=4327
+1796809134291 PUT 4 OK start=1796809130517 ms=3774
+--- /mydata/jingsong-oom-hbase/B11/runs/A0/client-2.log
+1796809143869 WARMUP ok table=t96 n=96 content=zero count=1 gap=0.0
+1796809145262 DONE ok=1 err=0
+1796809145261 PUT 0 OK start=1796809143928 ms=1333
+--- /mydata/jingsong-oom-hbase/B11/runs/A0/client-3.log
+1796809161585 WARMUP ok table=t96 n=96 content=text count=1 gap=0.0
+1796809163023 DONE ok=1 err=0
+1796809163023 PUT 0 OK start=1796809161645 ms=1378
+--- probe
+before go OK=29 ERR=0; after go OK=94 ERR=0
+--- RS jstat max used and max OU (MB)
+max used 2896.4 MB, max OU 2437.6 MB; at:            91.6 73280.0 73280.0  0.0   1044.2 586624.0 468723.0 2820900.0  2496107.8  63796.0 61686.9 7488.0 7021.6     37    4.585  31      1.783    6.368
+--- master jstat max used / max OU (MB)
+max used 411.1 MB, max OU 0.0 MB

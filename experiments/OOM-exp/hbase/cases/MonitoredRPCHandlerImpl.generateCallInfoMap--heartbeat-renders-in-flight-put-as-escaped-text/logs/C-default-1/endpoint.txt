@@ -1,0 +1,37 @@
+RUN=C-default-1 ARM=C-default HEAP=default BUILD=base STACK=1 T_GO=1796822406967 T_LAST=1796823016757 RS_EXIT= RS_UP_AT_END=1
+--- RS flags
+-XX:MaxHeapSize=32210157568
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+--- RS .out
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+--- master: RS expired / dead
+--- /mydata/jingsong-oom-hbase/B11/runs/C-default-1/client-1.log
+1796822989700 PROGRESS ok=5149 err=0 MB=5399 MBps=9.3
+1796823002013 PROGRESS ok=5202 err=0 MB=5454 MBps=9.2
+1796823012033 PROGRESS ok=5254 err=0 MB=5509 MBps=9.1
+1796823015985 DONE ok=5254 err=0 MB=5509 s=607.877 MBps=9.06
+1796822414438 T3 PUT 0 OK region=3 start=1796822414431 ms=7
+1796822414439 T1 PUT 0 OK region=1 start=1796822414431 ms=8
+1796822414440 T2 PUT 0 OK region=2 start=1796822414431 ms=9
+1796822414441 T0 PUT 0 OK region=0 start=1796822414432 ms=9
+1796822556963 T1 PUT 500 OK region=1 start=1796822556929 ms=34
+1796822557003 T2 PUT 500 OK region=2 start=1796822556992 ms=11
+1796822557005 T0 PUT 500 OK region=0 start=1796822556994 ms=11
+1796822557894 T3 PUT 500 OK region=3 start=1796822557886 ms=8
+1796822803122 T1 PUT 1000 OK region=1 start=1796822802883 ms=239
+1796822803738 T2 PUT 1000 OK region=2 start=1796822803451 ms=287
+1796822804746 T0 PUT 1000 OK region=0 start=1796822804367 ms=379
+1796822817738 T3 PUT 1000 OK region=3 start=1796822810879 ms=6859
+--- probe
+before go OK=22 ERR=0; after go OK=539 ERR=2
+--- RS jstat max used and max OU (MB)
+max used 27120.5 MB, max OU 26526.6 MB; at:          1487.1 68736.0 68736.0  0.0   68322.6 549952.0 539881.8 29495744.0 27163231.9 68740.0 66435.9 7584.0 7086.5    315    8.858  48      5.739   14.596
+--- master jstat max used / max OU (MB)
+max used 512.1 MB, max OU 0.0 MB

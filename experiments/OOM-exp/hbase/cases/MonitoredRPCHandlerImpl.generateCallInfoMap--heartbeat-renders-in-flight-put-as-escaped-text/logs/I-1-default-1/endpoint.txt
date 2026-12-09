@@ -1,0 +1,41 @@
+RUN=I-1-default-1 ARM=I-1-default HEAP=default BUILD=i1 STACK=1 T_GO=1796816363648 T_LAST=1796817148270 RS_EXIT= RS_UP_AT_END=1
+--- RS flags
+-XX:MaxHeapSize=32210157568
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+--- RS .out
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+11232:2026-12-09T11:40:54,866 INFO  [RpcServer.default.FPBQ.Fifo.handler=16,queue=1,port=16020] regionserver.MemStoreFlusher: Blocking updates: global memstore heapsize 12.0 G is >= blocking 11.9 G
+11253:2026-12-09T11:41:44,467 INFO  [RpcServer.default.FPBQ.Fifo.handler=15,queue=0,port=16020] regionserver.MemStoreFlusher: Blocking updates: global memstore heapsize 12.0 G is >= blocking 11.9 G
+11259:2026-12-09T11:41:52,356 INFO  [RpcServer.default.FPBQ.Fifo.handler=23,queue=2,port=16020] regionserver.MemStoreFlusher: Blocking updates: global memstore heapsize 12.3 G is >= blocking 11.9 G
+--- master: RS expired / dead
+--- /mydata/jingsong-oom-hbase/B11/runs/I-1-default-1/client-1.log
+1796817164007 PROGRESS ok=11 err=1 MB=2941 MBps=3.7
+1796817174008 PROGRESS ok=11 err=2 MB=2941 MBps=3.6
+1796817184008 PROGRESS ok=11 err=2 MB=2941 MBps=3.6
+1796817194009 PROGRESS ok=11 err=2 MB=2941 MBps=3.5
+1796816384695 T0 PUT 0 OK region=0 start=1796816372814 ms=11881
+1796816390447 T2 PUT 0 OK region=2 start=1796816373020 ms=17427
+1796816390636 T3 PUT 0 OK region=3 start=1796816373017 ms=17619
+1796816530797 T2 PUT 1 OK region=2 start=1796816390496 ms=140301
+1796816580734 T0 PUT 1 OK region=0 start=1796816384748 ms=195986
+1796816584111 T2 PUT 2 OK region=2 start=1796816530954 ms=53157
+1796816590077 T3 PUT 1 OK region=3 start=1796816390871 ms=199206
+1796816606099 T1 PUT 0 OK region=1 start=1796816373018 ms=233081
+1796816612199 T0 PUT 2 OK region=0 start=1796816580972 ms=31227
+1796816716165 T1 PUT 1 OK region=1 start=1796816606172 ms=109993
+1796816927457 T3 PUT 2 OK region=3 start=1796816590261 ms=337196
+1796817146520 T2 PUT 3 ERR start=1796816584279 ms=562241 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=16, exceptions: 2026-12-09T11:44:05.666Z, RpcRetryingCaller{globalStartTime=2026-12-09T11:43:04.279Z, pause=100, 
+1796817167370 T0 PUT 3 ERR start=1796816612504 ms=554866 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=16, exceptions: 2026-12-09T11:44:32.515Z, RpcRetryingCaller{globalStartTime=2026-12-09T11:43:32.504Z, pause=100, 
+--- probe
+before go OK=23 ERR=0; after go OK=694 ERR=2
+--- RS jstat max used and max OU (MB)
+max used 27981.8 MB, max OU 27426.3 MB; at:          1207.9 68736.0 68736.0 68673.5  0.0   549952.0 500146.2 29495744.0 28084537.9 67608.0 65586.7 7468.0 7026.4    260   10.573  48      1.033   11.606
+--- master jstat max used / max OU (MB)
+max used 507.7 MB, max OU 0.0 MB

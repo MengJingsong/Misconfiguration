@@ -1,0 +1,27 @@
+RUN=P-2G-zero ARM=P-2G HEAP=2g BUILD=base STACK=0 T_GO=1796811698137 T_LAST=1796811719350 RS_EXIT=1796811704616 RS_UP_AT_END=0
+--- RS flags
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+152:# java.lang.OutOfMemoryError: Java heap space
+153:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+154:#   Executing /bin/sh -c &quot;kill -9 2363095&quot;...
+--- RS .out
+1:/mydata/jingsong-oom-hbase/B11/runs/P-2G-zero/hbase/bin/hbase-daemon.sh: line 265: 2363095 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+--- master: RS expired / dead
+408:2026-12-09T10:21:45,642 INFO  [RegionServerTracker-0] master.ServerManager: Processing expiration of pc89.cloudlab.umass.edu,16020,1796811641611 on pc89.cloudlab.umass.edu,16000,1796811638579
+--- /mydata/jingsong-oom-hbase/B11/runs/P-2G-zero/client-1.log
+1796811700575 WARMUP ok table=t96 n=96 content=zero count=20 gap=2.0
+--- probe
+before go OK=29 ERR=0; after go OK=6 ERR=15
+--- RS jstat max used and max OU (MB)
+max used 1494.7 MB, max OU 1111.7 MB; at:            63.3 68736.0 68736.0 25723.7  0.0   549952.0 366559.5 1374912.0  1138332.2  60056.0 58407.5 7084.0 6684.6      8    0.939   4      0.053    0.992
+--- master jstat max used / max OU (MB)
+max used 400.4 MB, max OU 0.0 MB

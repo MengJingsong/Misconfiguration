@@ -43,7 +43,7 @@ needs the disclosure decision first), CCS 2027 cycle 2 (CFP not posted).
 |---|---|---|
 | **Cassandra** | **55 true positives** (Phase 2 stage 2, V1–V7; U18, B30 and B31 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
 | **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 19 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34, B32, B33) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
-| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 orders 1–41 run 2026-12-07/08 on `pc75`, `pc99`, `pc72` (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; orders 42–112 not run); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage applied after the owner rulings of 2026-12-08 (256 open in 30 holders, 203 skipped; + OC-460–463 from stage-4 findings 2026-12-09, 260 open in 32 holders); **Phase 2 prepared 2026-12-09, wave 1 approved** (triage top 10 + OC-460; `experiments/OOM-exp/hbase/wave1-plan.md`); **wave 1 started 2026-12-09: 11 case files (all designs frozen), 9 true positives** (B1, B6, B3, B2, B9, B4 bypass, U5 unprotected configuration, C7 convergence, S8 combo, `verified-OOM · deployment`; B2's, B9's and B4's heap boundaries below the default (B4: no RS OOM, RS lost 6/6 to GC thrash and an expiry abort, HMaster exit 1/3 there); 1 retry (C10); 1 at stage 2 (B11); B4 3-b given RS heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant], 3-a `known-fixed (incomplete)` (partial only); 3-a: B1, B3, B2 `new`, B6, U5, B4 `known-fixed (incomplete)`, B9 `known-open`, C7, S8 `known-wontfix / by design`; 3-b alone · unauthenticated network client for B1, B6, B3, U5, B2 given HMaster heap ≤ 6 GiB, B9 given RegionServer heap ≤ 4 GiB, C7, S8 alone) (`paper/results.py`) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 orders 1–41 run 2026-12-07/08 on `pc75`, `pc99`, `pc72` (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; orders 42–112 not run); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage applied after the owner rulings of 2026-12-08 (256 open in 30 holders, 203 skipped; + OC-460–463 from stage-4 findings 2026-12-09, 260 open in 32 holders); **Phase 2 prepared 2026-12-09, wave 1 approved** (triage top 10 + OC-460; `experiments/OOM-exp/hbase/wave1-plan.md`); **wave 1 started 2026-12-09: 11 case files (all designs frozen), 10 true positives** (B1, B6, B3, B2, B9, B4, B11 bypass, U5 unprotected configuration, C7 convergence, S8 combo, `verified-OOM · deployment`; B2's, B9's and B4's heap boundaries below the default (B4: no RS OOM, RS lost 6/6 to GC thrash and an expiry abort, HMaster exit 1/3 there); 1 retry (C10); B11 at the default heap Mixed (memstore and block cache at shipped capacity); B11 3-a/3-b running; B4 3-b given RS heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant], 3-a `known-fixed (incomplete)` (partial only); 3-a: B1, B3, B2 `new`, B6, U5, B4 `known-fixed (incomplete)`, B9 `known-open`, C7, S8 `known-wontfix / by design`; 3-b alone · unauthenticated network client for B1, B6, B3, U5, B2 given HMaster heap ≤ 6 GiB, B9 given RegionServer heap ≤ 4 GiB, C7, S8 alone) (`paper/results.py`) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
 - **Mechanism parity** — show that the four mechanism classes (convergence,
@@ -76,7 +76,7 @@ State of each piece of evidence. **Who does what, in which order, and the progre
       56; `experiments/OOM-exp/hbase/`), run by a dedicated session with node priority (TODO O4, A5). Still the
       biggest risk; if HBase has no phase-2 true positive by 2027-01-05 it is framed as portability evidence (TODO O12).
       Wave 1 started 2026-12-09: 11 case files, all designs frozen (B1 OC-288, B2 OC-232, B3 OC-219, B4 OC-196, U5 OC-181, B6 OC-314, C7 OC-411, S8 OC-243, B9 OC-309, C10 OC-176, B11 OC-460);
-      **9 true positives** (B1, bypass: one stock-client Append of equal-column deltas on a ≈ 10 MiB cell kills the RS at 2 GiB
+      **10 true positives** (B1, bypass: one stock-client Append of equal-column deltas on a ≈ 10 MiB cell kills the RS at 2 GiB
       and at the shipped default 30 GiB heap; B6, bypass: a header without VersionInfo skips the multi cap, RS killed at 2 GiB and
       at the default heap; B3, bypass: a client-named compressor makes the RS inflate a ≈ 2 MB request cell block to ≈ 2 GiB,
       charged at its compressed size, RS killed at 2 GiB by one request and at the default heap by 32; U5, unprotected configuration:
@@ -89,8 +89,10 @@ State of each piece of evidence. **Who does what, in which order, and the progre
       pins an uncharged 2 MiB MSLAB chunk, one small Put per store kills a 2 GiB RS at ≈ 965 stores and the default heap at
       ≈ 15,076 stores; B4, bypass: repeated empty protobuf sub-messages expand 30× while the event loop parses a request
       param the call-queue cap never sees, one raw-RPC 128 MB `Mutate` kills a 2 GiB RS and a 2 GiB HMaster, RS boundary above 16 GiB,
-      at the default heap no RS OOM, but the RS is lost 6/6 to GC thrash and a ZooKeeper-expiry abort, HMaster exit 1/3); 1 retry (C10: Netty direct
-      memory exhausted with the RS up, but another user unaffected, so ruling 1 not met), 1 at stage 2 (B11); B1 3-a `new` (related only, HBASE-13073 Not A Problem the closest), 3-b alone ·
+      at the default heap no RS OOM, but the RS is lost 6/6 to GC thrash and a ZooKeeper-expiry abort, HMaster exit 1/3; B11, bypass: the RS heartbeat renders a running call's param as escaped text, 13.3× a binary Put and
+      never counted, one stock-client 96 MiB put kills a 2 GiB RS, 4 concurrent 255 MiB puts the default heap once memstore and
+      block cache are full (Mixed)); 1 retry (C10: Netty direct
+      memory exhausted with the RS up, but another user unaffected, so ruling 1 not met); B1 3-a `new` (related only, HBASE-13073 Not A Problem the closest), 3-b alone ·
       unauthenticated network client [table writer]; B6 3-a `known-fixed (incomplete)` (HBASE-14946 exact: its cap exempts clients that do not report
       version ≥ 1.2, by design), 3-b alone · unauthenticated network client [table reader]; B3 3-b alone · unauthenticated network client
       [any authenticated principal, no grant], 3-a `new` (0 JIRA hits for a decompression bomb; the release note of
@@ -255,7 +257,7 @@ result refreshes these sections from its output (rule in `experiments/CLAUDE.md`
 |---|---|---|---|---|---|---|---|---|---|
 | Cassandra | 55 | 10 | 24 | 14 | 2 | 5 | 56 | 25 | 39 |
 | Hadoop | 19 | 3 | 6 | 9 | 1 | 0 | 19 | 4 | 14 |
-| HBase | 9 (+ 1 at stage 2) | 1 | 6 | 0 | 1 | 1 | 9 | 3 | 6 |
+| HBase | 10 | 1 | 7 | 0 | 1 | 1 | 9 | 3 | 6 |
 
 Mechanism class = the first class the index's Mechanism cell names (`combo` when it starts with it), so a mixed
 case counts once, under its leading class.

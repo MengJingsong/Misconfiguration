@@ -1,0 +1,52 @@
+RUN=B-12G-1 ARM=B-search HEAP=12g BUILD=base STACK=0 T_GO=1796827286315 T_LAST=1796827402234 RS_EXIT=1796827385997 RS_UP_AT_END=0
+--- RS flags
+-XX:MaxHeapSize=12884901888
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+162:# java.lang.OutOfMemoryError: Java heap space
+163:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+164:#   Executing /bin/sh -c &quot;kill -9 2566603&quot;...
+--- RS .out
+1:/mydata/jingsong-oom-hbase/B11/runs/B-12G-1/hbase/bin/hbase-daemon.sh: line 265: 2566603 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+0
+--- master: RS expired / dead
+407:2026-12-09T14:43:09,963 INFO  [RegionServerTracker-0] master.ServerManager: Processing expiration of pc89.cloudlab.umass.edu,16020,1796827233701 on pc89.cloudlab.umass.edu,16000,1796827230736
+--- /mydata/jingsong-oom-hbase/B11/runs/B-12G-1/client-1.log
+1796827368168 PROGRESS ok=19 err=0 MB=5080 MBps=62.9
+1796827378168 PROGRESS ok=21 err=0 MB=5615 MBps=61.9
+1796827388169 PROGRESS ok=22 err=0 MB=5882 MBps=58.4
+1796827398687 PROGRESS ok=22 err=0 MB=5882 MBps=52.9
+1796827297892 T3 PUT 0 OK region=3 start=1796827289542 ms=8350
+1796827298099 T0 PUT 0 OK region=0 start=1796827289539 ms=8560
+1796827298507 T1 PUT 0 OK region=1 start=1796827289537 ms=8970
+1796827312766 T2 PUT 0 OK region=2 start=1796827289538 ms=23228
+1796827315731 T3 PUT 1 OK region=3 start=1796827297950 ms=17781
+1796827316303 T0 PUT 1 OK region=0 start=1796827298154 ms=18149
+1796827322269 T2 PUT 1 OK region=2 start=1796827312825 ms=9444
+1796827324194 T1 PUT 1 OK region=1 start=1796827298796 ms=25398
+1796827326265 T0 PUT 2 OK region=0 start=1796827316351 ms=9914
+1796827331757 T2 PUT 2 OK region=2 start=1796827323226 ms=8531
+1796827335981 T1 PUT 2 OK region=1 start=1796827324251 ms=11730
+1796827336920 T3 PUT 2 OK region=3 start=1796827315785 ms=21135
+1796827337172 T0 PUT 3 OK region=0 start=1796827326316 ms=10856
+1796827342069 T2 PUT 3 OK region=2 start=1796827331803 ms=10266
+1796827345154 T0 PUT 4 OK region=0 start=1796827337224 ms=7930
+1796827348077 T3 PUT 3 OK region=3 start=1796827337197 ms=10880
+1796827355406 T1 PUT 3 OK region=1 start=1796827336031 ms=19375
+1796827364952 T0 PUT 5 OK region=0 start=1796827345258 ms=19694
+1796827365208 T3 PUT 4 OK region=3 start=1796827348225 ms=16983
+1796827370892 T2 PUT 4 OK region=2 start=1796827342247 ms=28645
+1796827374241 T0 PUT 6 OK region=0 start=1796827365007 ms=9234
+1796827378896 T3 PUT 5 OK region=3 start=1796827365316 ms=13580
+--- probe
+before go OK=29 ERR=0; after go OK=80 ERR=12
+--- RS jstat max used and max OU (MB)
+max used 10395.6 MB, max OU 9785.5 MB; at:           146.1 195904.0 195904.0  0.0    0.0   1567680.0 624710.7 10623424.0 10020351.6 63128.0 61216.1 7336.0 6882.1     63   10.791  47     10.159   20.950
+--- master jstat max used / max OU (MB)
+max used 409.0 MB, max OU 0.0 MB

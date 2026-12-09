@@ -1,0 +1,17 @@
+# hbase:B11 phase 3: C-default x3 (design §2.8; same stack, then 4 threads of 1 MiB zero puts for 600 s at the D-default
+# byte rate, amendment A3: mean accepted rate of D-default-1..3 until their endpoint = (1,069 + 1,871 + 1,069) MB /
+# (91.4 + 88.5 + 103.7) s = 14.1 MB/s), then the plain B-search (§2.8 priority 3: no stack, 4 x 255 MiB zero puts, 300 s).
+# RUN          ARM          HEAP    BUILD JFR HPROF STACK LOADS
+C-default-1    C-default    default base  0   0     1     burst:4:1:zero:600:14.1
+C-default-2    C-default    default base  0   0     1     burst:4:1:zero:600:14.1
+C-default-3    C-default    default base  0   0     1     burst:4:1:zero:600:14.1
+B-8G-1         B-search     8g      base  0   0     0     burst:4:255:zero:300
+B-8G-2         B-search     8g      base  0   0     0     burst:4:255:zero:300
+B-8G-3         B-search     8g      base  0   0     0     burst:4:255:zero:300
+B-12G-1        B-search     12g     base  0   0     0     burst:4:255:zero:300
+B-12G-2        B-search     12g     base  0   0     0     burst:4:255:zero:300
+B-12G-3        B-search     12g     base  0   0     0     burst:4:255:zero:300
+B-16G-1        B-search     16g     base  0   0     0     burst:4:255:zero:300
+B-16G-2        B-search     16g     base  0   0     0     burst:4:255:zero:300
+B-16G-3        B-search     16g     base  0   0     0     burst:4:255:zero:300
+B-def-1        B-search     default base  0   0     0     burst:4:255:zero:300

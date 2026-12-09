@@ -1,0 +1,40 @@
+RUN=C-default-3 ARM=C-default HEAP=default BUILD=base STACK=1 T_GO=1796826012098 T_LAST=1796826621522 RS_EXIT= RS_UP_AT_END=1
+--- RS flags
+-XX:MaxHeapSize=32210157568
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- RS VM log (LogVMOutput; hbase-daemon.sh overwrites the .out)
+--- RS .out
+--- RS .log first java.lang.OutOfMemoryError
+--- RS .log abort / FATAL
+--- RS .log CallQueueTooBig / RegionTooBusy / blocking
+0
+10
+1193:2026-12-09T14:04:33,155 WARN  [RpcServer.default.FPBQ.Fifo.handler=24,queue=0,port=16020] regionserver.HRegion: Region is too busy due to exceeding memstore size limit.
+1415:2026-12-09T14:05:15,050 WARN  [RpcServer.default.FPBQ.Fifo.handler=20,queue=2,port=16020] regionserver.HRegion: Region is too busy due to exceeding memstore size limit.
+1429:2026-12-09T14:05:15,179 WARN  [RpcServer.default.FPBQ.Fifo.handler=23,queue=2,port=16020] regionserver.HRegion: Region is too busy due to exceeding memstore size limit.
+--- master: RS expired / dead
+--- /mydata/jingsong-oom-hbase/B11/runs/C-default-3/client-1.log
+1796826598194 PROGRESS ok=5008 err=0 MB=5251 MBps=9.0
+1796826608194 PROGRESS ok=5053 err=0 MB=5298 MBps=8.9
+1796826618221 PROGRESS ok=5135 err=0 MB=5384 MBps=8.9
+1796826618221 DONE ok=5135 err=0 MB=5384 s=605.009 MBps=8.90
+1796826022868 T0 PUT 0 OK region=0 start=1796826022861 ms=7
+1796826022869 T2 PUT 0 OK region=2 start=1796826022861 ms=8
+1796826022872 T1 PUT 0 OK region=1 start=1796826022861 ms=11
+1796826022874 T3 PUT 0 OK region=3 start=1796826022861 ms=13
+1796826168070 T0 PUT 500 OK region=0 start=1796826167784 ms=286
+1796826169356 T2 PUT 500 OK region=2 start=1796826168813 ms=543
+1796826170930 T1 PUT 500 OK region=1 start=1796826170796 ms=134
+1796826171282 T3 PUT 500 OK region=3 start=1796826171147 ms=135
+1796826411218 T0 PUT 1000 OK region=0 start=1796826411003 ms=215
+1796826411711 T2 PUT 1000 OK region=2 start=1796826411556 ms=155
+1796826415431 T1 PUT 1000 OK region=1 start=1796826415364 ms=67
+1796826415667 T3 PUT 1000 OK region=3 start=1796826415581 ms=86
+--- probe
+before go OK=14 ERR=0; after go OK=570 ERR=1
+--- RS jstat max used and max OU (MB)
+max used 27048.6 MB, max OU 26523.4 MB; at:          1277.8 68736.0 68736.0 67901.6  0.0   549952.0 548322.2 29495744.0 27081515.4 68740.0 66402.7 7588.0 7097.0    289    8.376  40      0.889    9.265
+--- master jstat max used / max OU (MB)
+max used 524.7 MB, max OU 0.0 MB

@@ -206,7 +206,7 @@
 - 🔄 **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — O4 已批准；节点优先；专用会话执行 / O4 approved; node priority; run by a dedicated session
   - 按 OOM-exp 流程 / Through the OOM-exp flow:
     - [x] 设计 / Design
-    - [ ] V1–V7 验证 / V1–V7 verification
+    - [x] V1–V7 验证 / V1–V7 verification
     - [ ] 3-a JIRA 查重 / 3-a JIRA check
     - [ ] 3-b 客户端触发 / 3-b client trigger
   - 目标：HBase 也有"普通客户端可把服务器打到 OOM"一级的结果。已有线索：请求大小上限按连接计算（o48）；池化直接内存不受 fatal 水位限制（o50）；有界内存约 2 × 250 × 队列数 × 请求大小（o51）。
@@ -242,6 +242,7 @@
     - 2026-12-09：**第九个 HBase 真阳性 B4**（OC-196，bypass，`verified-OOM · deployment`，RegionServer 堆边界在 16 GiB 以上、低于出厂默认）：RS/HMaster 在 Netty event loop 上解析请求的 protobuf param，空的重复 `QualifierValue` 每个 2 字节在堆上膨胀为 60 B（30×），而 1 GiB call-queue 上限在解析时完全看不到；一个未认证的 128 MB raw-RPC `Mutate` 在 2 GiB 时打死 RS 5/5、HMaster 3/3，RS 4 GiB、16 GiB 各 1/1；出厂默认 30 GiB 时 RS 只有服务中断没有 OOM（0/6），HMaster 退出 1/3；对照和干预（解析前按 32 × param 计费）0/3。3-a、3-b 在跑；B11 stage 2 仍在 pc89。/ Ninth HBase true positive B4 (parse-time 30× protobuf amplification; RS boundary above 16 GiB, below the default). `experiments/OOM-exp/hbase/cases/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes/`
     - 2026-12-09：B4 的 3-b 完成：given RS heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant]——param 在 event loop 上、派发之前解析，早于所有权限检查，不需要表、region 或合法请求；Kerberos 下不是认证前（先 SASL）；没有粗心客户端形式。出厂 30 GiB 时 RS 没有 OOM 但 6/6 被打掉（full GC 抖动后 ZooKeeper 过期或 YouAreDead 退出），HMaster 1/3 OOM 退出、其余 ZooKeeper 过期退出；已按日志更正索引 Result 和 case §4（判定不变）。/ B4 3-b done; shipped-heap outcome corrected from the run logs. `experiments/OOM-exp/hbase/stage3b-client-trigger/B4.md`
     - 2026-12-09：B4 的 3-a 完成：`known-fixed (incomplete)`，只有 partial——HBASE-5190（1 GiB call-queue 字节上限，修复在 2.6.7，按解析后的线上字节计费）、HBASE-3813（讨论过按解析后的 param 大小计费，只提交了调用数上限）、HBASE-11223（4 M 个小 Delete 的 batch 让 RS GC 崩溃，以重复关闭）；没有任何 issue 报告解析时约 30× 的膨胀或解析期间不计费；所有分支未改；未写入文档（参考手册 `important.mdx:38` 反而说该上限约束进行中的请求）。/ B4 3-a done. `experiments/OOM-exp/hbase/stage3-jira-check/B4.md`
+    - 2026-12-09：**第十个 HBase 真阳性 B11**（OC-460，bypass，`verified-OOM · deployment`，默认堆上为 Mixed）：RS 心跳每 3 秒把每个运行中调用的 protobuf param 渲染成转义的 `TextFormat` 文本（二进制 Put 的 13.3×），1 GiB call-queue 上限从不计入；一次普通客户端 96 MiB put 在 2 GiB 上 3/3 打死 RS；出厂默认 30 GiB 堆在 memstore 和 block cache 达到出厂容量后，4 个并发 255 MiB put 3/3 打死 RS（无该负载时边界约 16 GiB，1/3）；对照和干预（只渲染类名）0/3。wave 1 的 stage 2 全部完成（10 真阳性、1 retry），勾选 V1–V7；B11 的 3-a、3-b 在跑。/ Tenth HBase true positive B11; wave-1 stage 2 complete. `experiments/OOM-exp/hbase/cases/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text/`
 
 - ➖ **A6. W1：用出厂默认堆重跑 / W1: re-run at the shipped default heap** — 整改项 2；已并入 A11 / item 2; merged into A11
   - 多数 Hadoop case 和部分 Cassandra case 已有出厂默认堆的读数，所以先从已有数据填 A11 的"默认堆下是否 OOM"列，只给缺读数的 case 补跑。内容见 A11。

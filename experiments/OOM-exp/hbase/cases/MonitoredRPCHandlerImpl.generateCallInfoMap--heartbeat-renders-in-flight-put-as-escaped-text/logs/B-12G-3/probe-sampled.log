@@ -1,0 +1,74 @@
+2026-12-09T14:49:46,794 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T14:49:47,257 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T14:49:47,258 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.memory.max=240MB
+1796827787484 OK 616 cells=1
+1796827797484 OK 4 cells=1
+1796827807486 OK 5 cells=1
+1796827817488 OK 6 cells=1
+1796827826490 ERR 5037 java.net.SocketTimeoutException: callTimeout=5000, callDuration=5137: Call to address=pc89.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.ipc.CallTimeoutException: Call[id=40,methodName=Get], waitTime=5010ms, rpcTimeout=4999ms row 'v' on table 'victim' at region=victim,,1796827782506.1d72f04b14403e92caff79d409f806d2., hostname=pc89.cloudlab.umass.edu,16020,179682775965
+1796827831527 OK 6512 cells=1
+1796827850873 OK 3 cells=1
+1796827860874 OK 28 cells=1
+1796827870877 OK 3 cells=1
+1796827881196 OK 265 cells=1
+1796827894618 OK 3 cells=1
+1796827908334 OK 3 cells=1
+1796827918538 OK 20 cells=1
+1796827928539 OK 4 cells=1
+1796827938540 OK 1890 cells=1
+1796827949431 OK 3 cells=1
+1796827962742 OK 3818 cells=1
+2026-12-09T14:53:03,131 WARN  [RPCClient-NioEventLoopGroup-1-1] ipc.NettyRpcConnection: Exception encountered while connecting to the server pc89.cloudlab.umass.edu:16020
+	at org.apache.hbase.thirdparty.io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562)
+2026-12-09T14:53:03,238 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:47554, server: localhost/127.0.0.1:2181
+1796827979109 ERR 4150 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:03.025Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:52:59.109Z, pause=100, maxAttempts=2}, java.io.IOException: Call to address=pc89.cloudlab.umass.edu:16020 failed on local exception: java.io.IOException: Connection reset by peer 2026-12-09T14:53:03.259Z, RpcRetryingCaller{globalSt
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient$3.run(AbstractRpcClient.java:435)
+	at org.apache.hadoop.hbase.client.ScannerCallable.rpcCall(ScannerCallable.java:261)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient.callMethod(AbstractRpcClient.java:453)
+	at java.lang.Thread.run(Thread.java:750)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient$3.run(AbstractRpcClient.java:430)
+	at org.apache.hadoop.hbase.client.ScannerCallable.rpcCall(ScannerCallable.java:62)
+	... 16 more
+1796827983259 ERR 1046 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:03.910Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:03.259Z, pause=100, maxAttempts=2}, org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:03.805Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:03.805Z, pause=100, 
+	at org.apache.hbase.thirdparty.io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:732)
+
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient$3.run(AbstractRpcClient.java:435)
+	at org.apache.hbase.thirdparty.io.netty.channel.AbstractChannelHandlerContext.invokeUserEventTriggered(AbstractChannelHandlerContext.java:376)
+	at org.apache.hbase.thirdparty.io.netty.util.concurrent.DefaultPromise.notifyListeners(DefaultPromise.java:506)
+	at org.apache.hbase.thirdparty.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at org.apache.hbase.thirdparty.io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:784)
+Caused by: java.net.ConnectException: Connection refused
+	at org.apache.hbase.thirdparty.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient$3.run(AbstractRpcClient.java:435)
+	at org.apache.hadoop.hbase.client.ScannerCallable.rpcCall(ScannerCallable.java:261)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient.callMethod(AbstractRpcClient.java:453)
+1796827984305 ERR 11687 java.net.SocketTimeoutException: callTimeout=5000, callDuration=11787: Failed after attempts=2, exceptions: 2026-12-09T14:53:15.884Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:15.881Z, pause=100, maxAttempts=2}, java.net.ConnectException: Call to address=pc89.cloudlab.umass.edu:16020 failed on connection exception: org.apache.hbase.thirdparty.io.netty.channel.AbstractChannel$AnnotatedConn
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient$3.run(AbstractRpcClient.java:435)
+	at org.apache.hadoop.hbase.client.ScannerCallable.rpcCall(ScannerCallable.java:261)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient.callMethod(AbstractRpcClient.java:453)
+	at java.lang.Thread.run(Thread.java:750)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient$3.run(AbstractRpcClient.java:430)
+	at org.apache.hadoop.hbase.client.ScannerCallable.rpcCall(ScannerCallable.java:62)
+	... 16 more
+1796827995992 ERR 536 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:16.316Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:15.992Z, pause=100, maxAttempts=2}, org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:16.209Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:16.208Z, pause=100, 
+	at java.lang.Thread.run(Thread.java:750)
+	at org.apache.hadoop.hbase.ipc.Call.callComplete(Call.java:116)
+	at org.apache.hadoop.hbase.client.RegionServerCallable.call(RegionServerCallable.java:131)
+org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions:
+	at sun.reflect.GeneratedConstructorAccessor11.newInstance(Unknown Source)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient.callMethod(AbstractRpcClient.java:456)
+	at org.apache.hadoop.hbase.client.ScannerCallableWithReplicas$RetryingRPC.call(ScannerCallableWithReplicas.java:438)
+1796827996992 ERR 537 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:17.318Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:16.992Z, pause=100, maxAttempts=2}, org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:17.210Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:17.210Z, pause=100, 
+org.apache.hbase.thirdparty.io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: pc89.cloudlab.umass.edu/198.22.255.100:16020
+	at org.apache.hbase.thirdparty.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient$3.run(AbstractRpcClient.java:435)
+	at org.apache.hadoop.hbase.client.ScannerCallable.rpcCall(ScannerCallable.java:261)
+	at org.apache.hadoop.hbase.ipc.AbstractRpcClient.callMethod(AbstractRpcClient.java:453)
+	at java.lang.Thread.run(Thread.java:750)
+	at org.apache.hadoop.hbase.ipc.Call.callComplete(Call.java:116)
+	at org.apache.hadoop.hbase.client.RegionServerCallable.call(RegionServerCallable.java:131)
+1796827997992 ERR 538 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:18.317Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:17.992Z, pause=100, maxAttempts=2}, org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=2, exceptions: 2026-12-09T14:53:18.210Z, RpcRetryingCaller{globalStartTime=2026-12-09T14:53:18.210Z, pause=100, 
