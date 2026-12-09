@@ -60,6 +60,7 @@
 **2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper**
 
 - 2026-12-09：owner 提前决定（与 AI 讨论时）：HBase 写进主结果（Phase 2 wave 1 已有真阳性，"到 01-05 仍无真阳性"的前提不再成立）；Hadoop 缺失的 token 数用 HBase 的数据估算，只需数量级，允许误差。/ Decided early by the owner (in a session with the AI): HBase goes into the main results (phase 2 wave 1 has true positives, so the "none by 01-05" premise no longer applies); Hadoop's missing token figure is estimated from HBase's data, order of magnitude only, error allowed.
+- 2026-12-09：owner 改定：论文不提 token 数，包括 Hadoop 的估算和 HBase 的实测。原因：Hadoop 只能估算、误差 2–3 倍；A16 又发现 HBase 日志里的"token"是最终上下文大小而非消耗，估算的依据不成立。HBase 仍写进主结果。PAPER-PLAN §3、§4 已改。/ Revised by the owner: the paper does not mention token counts, neither Hadoop's estimate nor HBase's measurement. Reason: Hadoop only had a 2–3× estimate, and A16 found the HBase log's "tokens" were final context size, not consumption, so the estimate had no basis. HBase stays in the main results. PAPER-PLAN §3, §4 updated.
 
 ---
 
@@ -237,6 +238,7 @@
 - 2026-12-09：Hadoop token 估算写入 `experiments/capacity-enforcement-exp/hadoop/token-estimate.md`：HBase 各 stage 单位用量（中位数和范围）× Hadoop 的实际工作量（从数据文件计数）；Phase 1 两倍误差内，Phase 2 三倍误差内（HBase Phase 2 无实测，用最接近的 Phase 1 阶段推算，较弱）；文件末尾有论文可用的一段话。/ Hadoop token estimate in `hadoop/token-estimate.md`: HBase per-unit usage (median and range) × Hadoop's counted workload; phase 1 within 2×, phase 2 within 3× (no HBase phase-2 measurement, bracketed from the nearest phase-1 stages, weaker); ends with a paragraph for the paper.
 
 - 2026-12-09：补记 HBase Phase 2 wave 1 的 token（A16 的缺口）：会话节点上保存了 2026-12-06 以后所有会话及其子 agent 的记录，新脚本 `experiments/capacity-enforcement-exp/hbase/transcript-tokens.py` 从中逐条累加用量，结果写入 `experiments/OOM-exp/hbase/token-usage.md`（按 stage 和按 agent，44 个 agent + 协调会话），`hbase/portability-log.md` 加一行。发现：Agent 工具报告的 `totalTokens`（portability log 一直记的"token"）等于 agent 最后一次调用的上下文大小，不是消耗量（两个 agent 核对完全相等）；实际消耗（不含缓存读取或含缓存读取）大一到两个数量级。因此 `hadoop/token-estimate.md` 的倍率不代表成本，已在文件开头加警告；HBase Phase 1 可用同一脚本重新实测，Hadoop 不行（早于 12-06，无记录）。/ Recorded HBase phase-2 wave-1 tokens (A16's gap): the session node keeps every session's and sub-agent's transcript since 2026-12-06; the new `transcript-tokens.py` sums the usage, results in `OOM-exp/hbase/token-usage.md` (by stage and by agent), one row added to `hbase/portability-log.md`. Found: the Agent tool's `totalTokens` (the "tokens" the portability log has always recorded) equals the agent's last-call context size, not consumption (checked equal on two agents); actual consumption is one to two orders of magnitude larger. So the rates in `hadoop/token-estimate.md` do not represent cost (warning added at its top); HBase phase 1 can be re-measured with the same script, Hadoop cannot (before 12-06, no transcripts).
+- 2026-12-09：O12 改定后不再重测 HBase Phase 1 的 token；`hadoop/token-estimate.md` 标为不用于论文；portability log 继续记改动和用时。/ After O12's revision HBase phase-1 tokens are not re-measured; `hadoop/token-estimate.md` marked as not used in the paper; the portability log keeps recording changes and time.
 
 ---
 

@@ -155,8 +155,8 @@ This file is the single entry point for progress; other files link to the source
 - ✅ **O12. 2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper** — 整改项 12（W8）/ item 12 (W8)
   - 到那天 HBase Phase 2（A5）若还没有真阳性，就把 HBase 定位为可移植性证据（Phase 1 + 可移植性日志），不再追 OOM 结果；有的话照常写进主结果。
     If HBase phase 2 (A5) has no true positive by then, HBase is framed as portability evidence (phase 1 + the portability log) and no more OOM results are chased; otherwise it goes into the main results as planned.
-  - [x] 同时定：论文怎么报 Hadoop 缺失的 token 数（只能从 git 时间重建，见 A16）/ Also decide how the paper reports Hadoop's missing token figure (only reconstructable from git times, see A16)
-  - 最新 / Latest: 2026-12-09：owner 提前决定——HBase 写进主结果；Hadoop 的 token 数用 HBase 各 stage 的单位用量按 Hadoop 的工作量估算，给数量级、允许误差（A16 出估算）。/ Decided early by the owner: HBase goes into the main results; Hadoop's token figure is estimated from HBase's per-unit usage scaled to Hadoop's workload, order of magnitude, error allowed (A16 produces the estimate).
+  - [x] 同时定：论文怎么报 Hadoop 缺失的 token 数——不报（2026-12-09 改定）（只能从 git 时间重建，见 A16）/ Also decide how the paper reports Hadoop's missing token figure (only reconstructable from git times, see A16)
+  - 最新 / Latest: 2026-12-09：owner 改定——论文不报告 token 数（Hadoop 没有记录；HBase 日志记的是最终上下文大小而非消耗，见 A16）；HBase 写进主结果不变。/ Revised by the owner: the paper reports no token counts (Hadoop's were never logged; the HBase log recorded final context size, not consumption, see A16); HBase in the main results unchanged.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o12`](TODO-ATC27-log.md#o12)
 
 ---
@@ -309,7 +309,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **A16. HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2** — 持续项 / ongoing
   - `experiments/capacity-enforcement-exp/hbase/portability-log.md`（2026-12-07 起实时记录）：stage 4、stage 5 和 HBase Phase 2 每一步改了哪些 prompt/查询、用了多少天和 token。这是"方法可移植"的证据，事后无法重建（Hadoop 就缺 token 数）。为 O12 准备 Hadoop token 数的报告方式建议。
     `experiments/capacity-enforcement-exp/hbase/portability-log.md` (logged live since 2026-12-07): for stage 4, stage 5 and HBase phase 2, which prompts/queries changed and how many days and tokens each took. This is the evidence for the "portable method" claim and cannot be rebuilt afterwards (Hadoop lacks its token figure). Propose to O12 how to report Hadoop's token figure.
-  - 最新 / Latest: 2026-12-09：HBase Phase 2 wave 1 的 token 从会话记录实测补记（`experiments/OOM-exp/hbase/token-usage.md`）；发现日志里的"token"是最终上下文大小而非消耗，Hadoop 估算因此不能当成本引用。/ HBase phase-2 wave-1 tokens measured from the transcripts (`OOM-exp/hbase/token-usage.md`); found the log's "tokens" are final context size, not consumption, so the Hadoop estimate cannot be cited as cost.
+  - 最新 / Latest: 2026-12-09：论文不报告 token（O12 改定），HBase Phase 1 不再重测；日志此后只记改动和用时。wave 1 实测见 `experiments/OOM-exp/hbase/token-usage.md`。/ No tokens in the paper (O12 revised), HBase phase 1 not re-measured; the log now records only changes and time. Wave-1 measurement in `OOM-exp/hbase/token-usage.md`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a16`](TODO-ATC27-log.md#a16)
 
 - ⬜ **A17. 改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases** — owner 2026-12-09 决定三项都做，暂不开始 / owner decided on 2026-12-09 to do all three, not started yet; W1

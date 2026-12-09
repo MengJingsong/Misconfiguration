@@ -55,9 +55,10 @@ kept in [Appendix A](#appendix-a-archived-snapshots-3-4-7-7b-2026-12-09).
   bypass, unprotected accumulation, combo) each appear in the other two systems,
   i.e. the taxonomy is general, not a Cassandra artifact.
 - **Portability cost, recorded as it happens** — for Cassandra→Hadoop and
-  Cassandra→HBase: how many prompts / CodeQL queries changed, how many days,
-  how many tokens. This is the evidence for the "portable method" claim and is
-  very hard to reconstruct after the fact. Logs: HBase live in
+  Cassandra→HBase: how many prompts / CodeQL queries changed, how many days.
+  This is the evidence for the "portable method" claim and is
+  very hard to reconstruct after the fact. **The paper reports no token counts** (owner, 2026-12-09: Hadoop's were never
+  logged and the HBase log recorded final context size, not consumption; TODO O12, A16). Logs: HBase live in
   [`hbase/portability-log.md`](../experiments/capacity-enforcement-exp/hbase/portability-log.md) (from 2026-12-07);
   Hadoop reconstructed from git history in
   [`hadoop/portability-log.md`](../experiments/capacity-enforcement-exp/hadoop/portability-log.md) (no token counts).
@@ -74,8 +75,8 @@ each task is in [`TODO-ATC27.md`](TODO-ATC27.md) (item numbers O… / A…). Tex
       done (TODO A7); default-heap column, dedup and severity columns open (TODO A11).
 - [ ] **HBase** — Phase 1 stage 4 partly run, frozen (TODO A1); Phase 2 wave 1 done (TODO O4, A5); HBase's role in the
       paper decided on 2027-01-05 (TODO O12).
-- [ ] **Portability-cost data** — logs linked in §3; open: keep the HBase log through Phase 2 (TODO A16); how the paper
-      reports Hadoop's missing token figure (TODO O12).
+- [ ] **Portability-cost data** — logs linked in §3; open: keep the HBase log through Phase 2 (TODO A16). No token
+      counts in the paper (owner, 2026-12-09; TODO O12).
 - [ ] **CodeQL-preprocessing ablation** — design frozen and pilot run 2026-12-08
       ([`ablation-codeql/`](ablation-codeql/), pilot results in `pilot-2026-12-08.md`); the pilot puts the "CodeQL saves
       cost" claim at risk at subsystem scale. Open: owner decisions D1–D8 (`DESIGN.md` §11), full run (TODO A12),
