@@ -7,13 +7,30 @@
 | Phase-1 case file | [`hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md) (Jingsong, order 56; its A3 "Cell-block decompression" paragraph is the clue) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, commit `a1fad67`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` (against Hadoop 3, JDK 8) on the HBase stage-4 nodes ([`../../node-requirements.md`](../../node-requirements.md)) |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 (JIRA snapshot and source reads 2026-12-09 04:45–05:00 UTC; nothing run on any node) |
-| Stage 2 (verify) | pending |
-| Verdict | pending |
-| Client type | malicious — a hand-built raw-RPC connection header names Hadoop's `DefaultCodec` as the cell-block compressor and each request carries a zlib bomb (≈ 2 GiB of zeros compressed to ≈ 2 MB) that no ordinary client would send; at the default heap the attacker also opens 32 such connections at once (deliberate volume). A careless form exists in principle (a stock client with `hbase.client.rpc.compressor` set, writing a highly compressible multi-GiB batch) but is not designed or run here (§2.1, note 9) |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc82` (05:38–07:36 UTC; 27 runs, ≈ 2.0 h of node time; amendments A1–A2 in [`amendments.md`](amendments.md), both written before the readings they affect) |
+| Verdict | **true positive** — `verified-OOM · deployment` (RegionServer killed by the shipped `-XX:OnOutOfMemoryError="kill -9 %p"` in every test run: one ≈ 2.09 MB request at 2 GiB (refused single allocation) up to 5 GiB; 32 concurrent bomb connections at the shipped 30 GiB default heap (heap filled)) |
+| Client type | malicious — a hand-built raw-RPC connection header names Hadoop's `DefaultCodec` as the cell-block compressor and each request carries a zlib bomb (≈ 2 GiB of zeros compressed to ≈ 2 MB) that no ordinary client would send; at the default heap the attacker also opens 32 such connections at once (deliberate volume). A careless form exists in principle (a stock client with `hbase.client.rpc.compressor` set, writing a highly compressible multi-GiB batch) but is not designed or run here (§2.1, note 9). *Checked against the trigger as run (stage 2, 2026-12-09): unchanged — every test run used the raw-socket header and the zlib bomb; the default-heap condition needed 32 concurrent bomb connections (≈ 67 MB sent).* |
 
 ## Summary
 
-- **Conclusion:** pending (stage 2).
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). Under the default `simple` auth, a raw-socket
+  client that names `org.apache.hadoop.io.compress.DefaultCodec` as its cell-block compressor and sends one
+  2,088,311-byte `AdminService.GetServerInfo` frame whose cell block is a zlib stream of 2 GiB + 1 MiB of zeros makes the
+  RegionServer's Netty event loop inflate it into a doubling heap buffer. Measured per request: the old generation rises
+  by **3,607.8 MiB** (= c8 + MAX = 3,577.5 MiB plus ≈ 30 MiB) while the server's own counters see 2.09 MB
+  (`receivedBytes`) and 0 B of call-queue size. **2 GiB RS: killed 3/3** at +5.1–5.6 s (VM `Java heap space` →
+  `kill -9`; endpoint **refused single allocation**: the next buffer, c8 = 1,603,802,112 B, is larger than the
+  1,365 MiB old generation; the dump holds the live c7 = 801,901,056 B, 96 % of the heap, and the OOM thread
+  `RS-EventLoopGroup-1-7` is in `ByteBufferOutputStream.allocate` ← `CellBlockBuilder.decompress`). One request also
+  killed 4 and 5 GiB RegionServers (two live buffers of one request; dump at 4 GiB: c8 live) and **not 6 GiB** (inflates to
+  the 2 GiB array cap, `BufferOverflowException`, error reply): single-request boundary between 5 and 6 GiB, as predicted.
+  **Shipped default heap (30.0 GiB): killed 3/3** by 32 concurrent bomb connections (≈ 67 MB sent), the OOM at
+  ≈ +27–160 s (`Java heap space` → `kill -9`); the dump holds **32 inflation buffers (6 × c8 + 26 × c7 = 28.4 GiB, 99.8 %
+  of the heap) on 32 distinct event loops**, all in `CellBlockBuilder.decompress`. At the default heap the multiplicity search found the boundary between **4 concurrent connections (survives: 16/16 `BufferOverflowException` replies) and 8 (killed at +24.7 s)**. Matched controls (same
+  header and frame size, a 2 MB cell block) and the intervention (decompressed size bounded at
+  `hbase.ipc.max.request.size`, diagnostic build) had no OOM 3/3 each at both budgets. Other users: the probe's
+  put/get failed from the RS exit on (connection refused), and at the default heap timed out from +40 s during the
+  full-GC thrash. The HMaster runs the same code and was killed the same way at 2 GiB (side arm M).
 - **Hypothesis under test (stage 1):** under the default `simple` auth any network client may name the cell-block codec
   and compressor classes in its connection header, and the RegionServer instantiates them with `Class.forName`
   (`ServerRpcConnection.java:181-205`). For every request that carries a cell block, the Netty event-loop thread that
@@ -33,6 +50,9 @@
   (predicted boundary between 5 and 6 GiB). At the **shipped default heap (30 GiB on these nodes)** about 8–16 concurrent
   bomb connections are predicted to exhaust the heap (32 used): endpoint **heap exit via `kill -9`, heap filled by k
   concurrent inflation buffers**.
+- **Root cause (confirmed by stage 2):** as claimed below; U (the decompression buffers, 3.5 GiB per request, 28.4 GiB
+  at the default heap) is measured independently of K (2.09 MB frame per request against the 256 MiB per-request cap;
+  call-queue bytes ≈ 0), and bounding the decompressed size removes the endpoint.
 - **Root cause claimed:** **bypass — accounting mismatch**: both request-size controls charge the on-wire (compressed)
   bytes, while the memory the server materializes for the request is the decompressed block, sized by attacker-chosen
   content; the only bound is the 2 GiB Java array cap per buffer. Contributing: a client-chosen class with no server-side
@@ -544,8 +564,203 @@ and the shipped default; S1 names the single-request boundary.
 
 ## 3. Runs (stage 2)
 
-pending
+Stage 2 ran on **2026-12-09** on `pc82` (CloudLab `node1.jason92-326665…`, FQDN `pc82.cloudlab.umass.edu`) by a fresh
+OOM-agent session working as Jingsong: node lock taken 05:38 UTC (free before: no java, no HBase port), 27 runs from
+clean starts (fresh distribution copy and data directories per run), batch driver [`harness/batch.sh`](harness/batch.sh) with
+spec files [`spec-batch1.txt`](harness/spec-batch1.txt) and [`spec-batch2.txt`](harness/spec-batch2.txt), one run at a
+time. Running notes: [`logs/stage2-notes.md`](logs/stage2-notes.md). Two dated amendments, each written before the
+readings it affects ([`amendments.md`](amendments.md)): **A1** (05:52) the matched control's 2 MB cell block is made of
+valid KeyValue cells (the frozen raw random block made the server drop the reply, R0); **A2** (06:03) per-JVM GC log
+and a copy of the VM's own output (the shipped `hbase-daemon.sh` overwrote both after an RS death). Neither changes an
+arm, a budget, a load or a prediction.
+
+### 3.0 Environment as run
+
+- **Node:** Ubuntu 22.04.2, kernel `5.15.0-203-generic`, **40 CPUs**, 125 GiB RAM; a swap partition of 8 GiB is present
+  (≈ 1 MB used) — no run used swap (`VmSwap` 0 kB in every 0.5-s sample of the victim); cgroup v2: the daemons run in the
+  login session scope with `memory.max` = `memory.swap.max` = `max` (no container limit); no kernel OOM-kill in `dmesg`.
+- **JDK:** OpenJDK `1.8.0_514` (25.514-b01). **GC:** shipped CMS + ParNew in every victim (`HBASE_OPTS` unset; `jcmd
+  VM.flags` per run: `-XX:+UseConcMarkSweepGC -XX:+UseParNewGC`), `ParallelGCThreads` 28, `-XX:OnOutOfMemoryError=kill -9 %p`
+  on every daemon command line. Resolved geometry (MaxNewSize → max old = MaxHeapSize − MaxNewSize): 2 GiB → 682.6 /
+  1,365.4 MiB; 4 GiB → 1,365.3 / 2,730.7; 5 GiB → 1,706.6 / 3,413.4; 6 GiB → 2,048 / 4,096; 8 GiB → 2,329.6 / 5,862.4;
+  **default (no `-Xmx`): MaxHeapSize 32,210,157,568 B (30.0 GiB)** → 2,329.6 / **28,388.4 MiB**. (§2.4 assumed ≥ 64 CPUs; with 40
+  CPUs the young-generation cap is 2,329.6 MiB, so the 8 GiB and default-heap old generations are larger than in §2.4's table;
+  the 2–6 GiB rows are as predicted.) `MaxDirectMemorySize` unset (= heap).
+- **Build:** `/mydata/jingsong-s4-hbase/hbase-2.6.7` copied per run (`hbase-client-2.6.7.jar` sha256 `b088f0f2c070c0a6…` in
+  test and control runs); `hadoop-common-3.4.3`, `commons-io-2.18.0`, `hbase-shaded-netty-4.1.14`; no Hadoop native library
+  (`BuiltInZlibInflater`, `java.util.zip`). Only `lib/hbase-client-2.6.7.jar` on the RS class path holds
+  `ipc/CellBlockBuilder.class` (the `shaded-clients` jars that also hold it are not on the daemon class path; `jcmd
+  VM.system_properties`).
+- **Configuration:** shipped defaults; `hbase-site.xml` = shipped file with `hbase.tmp.dir=<run>/tmp` and
+  `hbase.cluster.distributed=true` (bring-up only). `HBaseConfTool` (R0, [`logs/R0/conf-resolved.txt`](logs/R0/conf-resolved.txt)):
+  `hbase.ipc.max.request.size`, `hbase.ipc.server.max.callqueue.size`, `…callqueue.length`,
+  `hbase.ipc.cellblock.decompression.buffersize.multiplier`, `hbase.netty.worker.count`, `hbase.netty.nativetransport`,
+  `hbase.netty.rpcserver.allocator`, `hbase.rpc.server.impl`, `hbase.security.authorization`,
+  `hbase.coprocessor.region.classes`, `hbase.regionserver.global.memstore.size` unset (Java defaults of §2.3);
+  `hbase.regionserver.handler.count` = 30, `hbase.security.authentication` = `simple`, `io.file.buffer.size` = 4096,
+  `hfile.block.cache.size` = 0.4. **No capacity constraint was changed in any arm**; the intervention arms change code, not
+  a setting (V6).
+- **Daemons:** ZooKeeper `HBASE_HEAPSIZE=1g`, HMaster `2g`, victim RS per arm (`HBASE_HEAPSIZE`, or unset for the default
+  heap), all via `hbase-daemon.sh start …`. Instrument flags in `HBASE_REGIONSERVER_OPTS` only (`HBASE_MASTER_OPTS` in arm M):
+  `-Xloggc` (+ `PrintGCDetails/DateStamps/ApplicationStoppedTime`), from T-2G-3 on `-Xloggc:…-%p.log` and
+  `-XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=…/vm-victim-%p.log` (A2), and
+  `-XX:+HeapDumpOnOutOfMemoryError` in the "dump" runs.
+- **Payloads** (`CellBomb --make`, made once on pc82): **bomb** C = **2,088,284 B** (= the §2.4 value exactly; D =
+  2,148,532,224 B of zeros, verified by inflating back to D; sha256 `53f10690…`); frame length 2,088,311 B. **Control
+  (A1)** C_ctl = 2,088,930 B (+0.031 %), inflates to 2,088,284 B of KeyValue cells with random values (sha256 `25679980…`);
+  frame 2,088,957 B. Fingerprint lengths 3C·2^i: c5 = 200,475,264, c6 = 400,950,528, **c7 = 801,901,056**,
+  **c8 = 1,603,802,112**, MAX = 2,147,483,639.
+- **Clients:** attacker [`harness/CellBomb.java`](harness/CellBomb.java) (raw socket, user `mallory`), probe
+  [`harness/VictimProbe.java`](harness/VictimProbe.java) (stock client, user `victim`, put + get every 1 s), both on the
+  node against its FQDN; sampler [`harness/sampler.sh`](harness/sampler.sh) (jstat 0.5 s, `/proc` 0.5 s, RS JMX `sub=IPC`
+  1 s, thread view 2 s in R0/R0b); per-run driver [`harness/run.sh`](harness/run.sh); readings
+  [`harness/summ.py`](harness/summ.py); dump summary [`harness/hprof_summary.py`](harness/hprof_summary.py).
+- **Intervention build:** [`harness/intervention-B3.diff`](harness/intervention-B3.diff) (= §2.8's diff, applied to the
+  pinned `CellBlockBuilder.java`, patched source sha256 `574dba83…`), compiled alone with `javac -source 8 -target 8`
+  against the distribution's `lib/*`, and the five `CellBlockBuilder*.class` files put into the run copy's
+  `hbase-client-2.6.7.jar` with `jar uf` (I-arms only); the RS log shows the marker line
+  `OOM-exp B3 intervention build: …` at start in every I run.
+
+### 3.1 Runs and readings
+
+Times are seconds from the attacker's latch (all frames released; first frame written +0.02–0.04 s). **Exit** = the victim
+process gone (`kill -0`), **OOM** from the VM's output. **OU** = old-generation occupancy (jstat 0.5 s / GC log), which
+includes not-yet-collected garbage. **K** = the RS's own counters (JMX `receivedBytes` delta, `queueSize` max = call-queue
+bytes D3, `RequestSize_max`). **Probe** = OK / attempts of the other user's put+get from the latch to the exit (or the last
+reply), then after.
+
+| Run | Arm | Heap (max old) | Load | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability (diagnostic) | 8 GiB (5,862 MiB) | 1 bomb, then the frozen raw control 30 s later | none (as predicted) | bomb: `BufferOverflowException` reply at **+10.28 s**; RS WARN "… is unable to read call parameter from client …" + `java.nio.BufferOverflowException` in **`RS-EventLoopGroup-1-7`** (stack `ByteBufferOutputStream.checkSizeAndGrow` ← `IOUtils.copy` ← `CellBlockBuilder.decompress(:299)` ← `createCellScannerReusingBuffers(:267)` ← `processRequest(:622)`); **OU 0 → 3,607.8 MiB at +7.8 s** (= c8 + MAX + ≈ 30 MiB); thread view: 1 thread inflating (`RS-EventLoopGroup-1-7`); K: `queueSize` 0, `RequestSize_max` 2,088,957 (the control's frame; the bomb never enters `RequestSize`); probe 20/20 (p99 1.3 s). Raw control: **no reply in 120 s** (RS WARN `Overflow when reading key length` in `ServerCall.setResponse` → `encodeCellsTo`) → A1 |
+| R0b | R0 rerun with A1 control (diagnostic) | 8 GiB | as R0 | none | bomb: `BufferOverflowException` at **+11.31 s**, same thread and stack, **OU 3,607.7 MiB**; A1 control: **`OK` in 0.18 s** (reply 2,088,982 B: the request cells are echoed back, recompressed); probe 20/20, after 306/306 |
+| T-2G-1 | **T-2G** (dump) | 2 GiB (1,365 MiB) | 1 bomb | **OOM → `kill -9` → RS exit +5.63 s** | dump 854,791,272 B: one `byte[]` ≥ 64 MiB = **c7 801,901,056 B** (96.3 % of dumped bytes); OOM-raising thread's HPROF trace `OutOfMemoryError.<init>` ← `HeapByteBuffer.<init>` ← `ByteBuffer.allocate` ← `ByteBufferOutputStream.allocate(:81)` ← `checkSizeAndGrow(:103)` ← `write(:137)` ← `IOUtils.copyLarge` … ← `CellBlockBuilder.decompress(:299)` ← `(:281)` ← `createCellScannerReusingBuffers(:267)` ← `ServerRpcConnection.processRequest(:622)` (thread name not resolved by the first version of `hprof_summary.py`, fixed before T-2G-2; same stack as T-2G-2/3); jstat OU peak 1,062.5 MiB +2.4 s; `.out`: only `Killed` (A2); no RS log line at the OOM; attacker EOF +5.44 s; probe 8/8 then **0/29 (connection refused from +6.4 s)**; master: "RegionServer ephemeral node deleted" → ServerCrashProcedure |
+| T-2G-2 | T-2G (dump) | 2 GiB | 1 bomb | **OOM → exit +5.60 s** | dump: c7 801,901,056 B (96.0 %); OOM thread **`RS-EventLoopGroup-1-7`**, same stack; OU peak 1,062.5 MiB; probe 8/8 then 0/29 refused (+6.3 s) |
+| T-2G-3 | T-2G (dump; A2 on) | 2 GiB | 1 bomb | **OOM → exit +5.10 s** | VM output: `java.lang.OutOfMemoryError: Java heap space` / `Dumping heap to …` / `Heap dump file created [856115223 bytes in 0.926 secs]` / `# -XX:OnOutOfMemoryError="kill -9 %p"` / `#   Executing /bin/sh -c "kill -9 1378360"...`; dump c7 (96.2 %), OOM thread `RS-EventLoopGroup-1-7`, same stack; GC log: one Full GC before the OOM, old at 1,062.5 MiB; probe 8/8 then 0/29 refused (+5.9 s) |
+| C-2G-1..3 | **C-2G** (V2) | 2 GiB | 1 control frame (A1) | **none** 3/3 | `OK` at +0.21 / +0.22 / +0.20 s; OU **0 MiB** throughout (no old-generation rise); no WARN; `RequestSize_max` 2,088,957; probe 100 % (≥ 240/240 after) |
+| I-2G-1..3 | **I-2G** (V4; diagnostic build) | 2 GiB | 1 bomb, then 1 control on the same connection | **none** 3/3 | bomb rejected by the patch at +1.47 / +1.52 / +1.51 s (`IllegalStateException: OOM-exp B3 patch: decompressed cell block exceeds 268435456 bytes`, the same WARN path), control **`OK`** +0.12–0.15 s later; OU ≤ 106.6 MiB, OU+EU ≤ 632 MiB; probe 100 % |
+| S1-4G | **S1** (dump) | 4 GiB (2,731 MiB) | 1 bomb | **OOM → exit +9.64 s** | dump 1,666,874,687 B: **c8 1,603,802,112 B** live (97.5 %), OOM thread `RS-EventLoopGroup-1-7` in `ByteBufferOutputStream.allocate` (the MAX step: two live buffers of one request); GC log: concurrent mode failure, then `Full GC (Allocation Failure) CMS: 1,597,354K→1,595,880K(2,796,224K)`; OU peak 2,324.7 MiB; probe refused from +10.6 s |
+| S1-6G | S1 | 6 GiB (4,096 MiB) | 1 bomb | **none** | `BufferOverflowException` at **+12.12 s**, WARN in `RS-EventLoopGroup-1-7`; **OU peak 3,607.8 MiB** of 4,096; probe 24/24 (p99 1.9 s), after 240/240 |
+| S1-5G | S1 | 5 GiB (3,413 MiB) | 1 bomb | **OOM → exit +8.63 s** | VM: `# java.lang.OutOfMemoryError: Java heap space` → `kill -9`; OU peak 2,324.8 MiB (c8 in old, MAX refused); probe refused from +9.2 s |
+| M-1 | **M** side arm (dump) | HMaster 2 GiB (RS 2 GiB bystander) | 1 bomb to port 16000 | **HMaster OOM → exit +5.13 s** | dump 859,512,179 B: c7 801,901,056 B (96.3 %); OOM thread `RS-EventLoopGroup-1-7` of the **HMaster** (it inherits the RS event-loop group), same stack; the probe's put/get kept working (120/120 after: the data path does not need the master; master-only services were not probed) |
+| T-def-1 | **T-def** (dump) | default 30.0 GiB (28,388 MiB) | 32 × 4 bombs (latch; 128 frames written in 0.05 s) | **OOM ≈ +158–163 s → dump 82.5 s → exit +245.45 s** | VM: `java.lang.OutOfMemoryError: Java heap space`, `Heap dump file created [30556102709 bytes in 82.486 secs]`, `kill -9`; **dump: 32 `byte[]` ≥ 64 MiB = 6 × c8 + 26 × c7 = 30,472,240,128 B (28.4 GiB) = 99.8 % of dumped bytes; 32 threads `RS-EventLoopGroup-1-7` … `-1-38` with `CellBlockBuilder.decompress` on the stack; OOM raised in `RS-EventLoopGroup-1-35`**; OU peak 28,331.1 of 28,388.4 MiB (+142 s); GC log: 9 Full GCs (concurrent mode failure, `GCLocker Initiated GC`), STW 155 s in total, max 20.0 s; no bomb finished (0 WARN); K: `receivedBytes` +66,842,554 B (= 32 frames: each loop read one frame and is busy inflating it), `queueSize` max 255 B (the probe's calls), `numOpenConnections` 35; probe 60/67 (first failure +41.6 s `TIMEOUT`, ops up to 46 s), then 0/29 refused |
+| T-def-2 | T-def | default 30.0 GiB | 32 × 4 bombs | **OOM → exit +138.0 s** | VM `# java.lang.OutOfMemoryError: Java heap space` → `kill -9`; OU peak 28,331.2 MiB; 8 Full GCs, STW 132.9 s, max 21.4 s; 0 WARN; `receivedBytes` +66,836,533 B, `queueSize` ≤ 612 B; probe 50/53 (timeouts from +40.0 s), then refused |
+| T-def-3 | T-def | default 30.0 GiB | 32 × 4 bombs | **OOM → exit +26.67 s** | VM `# java.lang.OutOfMemoryError: Java heap space` → `kill -9`; OU 26,802.6 MiB at +25.3 s; the GC log (buffered; its tail is lost with `kill -9`) ends at old 27,446,051 K (97 % of max old) amid `GCLocker Initiated GC` young collections; 0 WARN; `receivedBytes` +66,832,449 B, `queueSize` 0; probe 42/42 (p99 1.9 s), then refused from +27.5 s |
+| C-def-1..3 | **C-def** (V2) | default 30.0 GiB | 32 × 4 control frames | **none** 3/3 | replies **128/128 `OK`**, **125 + 3**, **126 + 2** `CallQueueTooBigException` ("too many items queued": the call-queue length check at dispatch, `ServerRpcConnection.java:663`, D4, acting on the burst of dispatched calls); all replies within 0.5–2.2 s; OU peak 703–722 MiB (128 × 6.26 MB initial buffers plus responses; < 1 GiB as predicted); `receivedBytes` +267.4 MB (all 128 frames), `RequestSize_max` 2,088,957; probe 100 % |
+| I-def-1..3 | **I-def** (V4; diagnostic build) | default 30.0 GiB | 32 × 4 bombs + 1 control per connection | **none** 3/3 | **128/128 bombs rejected** by the patch (first at +11.0–13.3 s, last at +45.1–45.7 s), WARN on **32 distinct event-loop threads**, **32/32 controls `OK`**; no Full GC, no concurrent mode failure, STW ≤ 0.9 s per pause (≈ 41 s in total over ≈ 45 s); OU peak 18,624.9 / 21,607.0 / 16,384.7 MiB (floating garbage of ≈ 650 MB allocated per rejected bomb; §3.3 note 6); probe 84/84, 90/90, 90/90 (p99 1.3–2.5 s), after 100 % |
+| S2-k4 | **S2** (multiplicity search) | default 30.0 GiB | 4 × 4 bombs | **none** | **16/16 `BufferOverflowException`** replies (+19.0 … +78.9 s), WARN on 4 distinct event loops; OU occupancy peak 21,416.9 MiB (+24.9 s, mostly dead buffers), no Full GC, no concurrent mode failure, STW max 5.4 s; probe 142/142 (p99 2.5 s), after 240/240 |
+| S2-k8 | S2 | default 30.0 GiB | 8 × 4 bombs | **OOM → exit +24.68 s** | VM `# java.lang.OutOfMemoryError: Java heap space` → `kill -9`; OU 24,913.8 MiB at +22.8 s; no bomb finished (0 WARN); probe 42/42, then refused from +25.4 s |
+| S2-k12 | S2 | default 30.0 GiB | 12 × 4 bombs | **OOM → exit +73.83 s** | VM `# java.lang.OutOfMemoryError: Java heap space` → `kill -9`; OU 28,107.8 MiB at +72.4 s; 1 Full GC, STW max 23.7 s; 0 WARN; probe 56/57 (one 20-s timeout at +62.4 s), then refused. Two failing steps: S2 stopped (16, 24 not run) |
+
+**U versus K (V3).** Per request, U (old-generation rise, independent of the RPC counters) is **3,607.8 MiB** whenever the
+inflation reaches the array cap (R0, R0b, S1-6G), i.e. both live members of the doubling chain at its last step, against
+K = one 2,088,311-byte frame (`receivedBytes`), **≈ 1,810 ×**; the per-request cap `hbase.ipc.max.request.size` (256 MiB)
+checks only that frame and the call-queue byte cap (1 GiB) never sees the request (`queueSize` 0 in every bomb run, the
+`RequestSize` histogram never records a bomb). At the default heap the dump attributes **28.4 GiB (99.8 % of the heap)** to
+32 inflation buffers, while `receivedBytes` counts 66.8 MB and `queueSize` ≤ 612 B. The dumps also show the predicted
+fingerprints exactly (c7 = 801,901,056 B live at the c8 step at 2 GiB; c8 = 1,603,802,112 B live at the MAX step at
+4 GiB; 6 × c8 + 26 × c7 at the default heap).
+
+### 3.2 Predictions against readings
+
+- **Path, size and fingerprints:** as predicted (C = 2,088,284 B exactly; WARN thread and stack; OU rise 3.52 GiB ≥ 3.3 GiB;
+  `queueSize` 0; c7 at 2 GiB, c8 at 4 GiB). **Time per bomb:** 10.3–12.1 s alone, not the predicted 1–6 s (the server
+  inflates through Hadoop's `DecompressorStream`, 4 KiB reads, and 8 KiB `IOUtils` copies).
+- **T-2G:** predicted OOM ≤ 10 s with c7 live and the stack in `ByteBufferOutputStream.allocate` ← … ← `decompress`;
+  measured exit at +5.1–5.6 s, all three dumps exactly so (row **O2**: c8 = 1,529.5 MiB > max old 1,365.4 MiB → **refused
+  single allocation**).
+- **S1:** predicted 4 and 5 GiB OOM at the MAX step, 6 GiB survives: measured exactly so (boundary 5–6 GiB).
+- **T-def:** predicted OOM within 5–60 s with back-to-back CMS full GCs, ≥ 8 fingerprint arrays ≥ 80 % of the heap, ≥ 8
+  stacks, `queueSize` ≈ 0: measured OOM at +27, +138, ≈ +160 s (two of three later than predicted: 32 inflations share the
+  CPUs, and the zlib inflaters' JNI critical sections delay collections — `GCLocker Initiated GC` throughout), full-GC
+  thrash in T-def-1/2 (9 and 8 full GCs, 133–155 s STW), **32 arrays at 99.8 %, 32 stacks**, `queueSize` ≤ 612 B.
+- **S2:** predicted k = 4 survives and the first failing k is 8 or 12 (at most 16): measured **k = 4 survives** (16/16 `BufferOverflowException`), **k = 8 fails** (+24.7 s, close to the synchronized estimate 8 × 3.49 GiB ≈ the usable heap) and k = 12 fails (+73.8 s); stopped after two failing steps.
+- **Controls:** no OOM 6/6; every 2 GiB control `OK`; at the default heap 379 of 384 `OK` and 5 rejected by the call-queue
+  length check (not predicted; a protective rejection of dispatched calls, which the bombs never reach); old rise
+  0 MiB (2 GiB) and ≤ 0.72 GiB (default).
+- **Interventions:** no OOM 6/6, one rejection per bomb (387 of 387), the `--then-ctl` calls `OK` (99 of 99), probe ≥ 99 %;
+  the predicted "old rise ≤ 14 GiB" at the default heap read 16.0–21.1 GiB of **occupancy** (garbage included; note 6).
+- **Outcome rows:** O1/O2 (endpoint); O3–O9 not seen (no OOM in another thread first, no `GC overhead limit exceeded`, no
+  harness path error after A1, no fallback needed: O6 and O7 did not apply, every connection on its own event loop — 32
+  distinct threads in the T-def dump and the I-def WARNs —, no kernel OOM-kill).
+
+### 3.3 Deviations from the design and notes
+
+1. **A1 — control payload.** The frozen raw random control made the server drop its reply (the handler echoes the request
+   cell scanner into the `GetServerInfo` response and a random block fails KeyValue decoding). Fixed before any control-arm
+   reading (valid KeyValue cells, same frame size ± 0.1 %); R0 rerun as R0b (one rerun for an invalid run).
+2. **A2 — instrument files.** The shipped `hbase-daemon.sh` overwrote the RS GC log after an RS death (`cleanAfterRun` →
+   `hbase zkcli` with `HBASE_REGIONSERVER_OPTS`) and its outer shell overwrites the VM's OOM text in the `.out` with `Killed`.
+   From T-2G-3 on, per-pid GC logs and `-XX:+LogVMOutput` copies keep them. T-2G-1/2 rely on the HPROF trace (which shows
+   `java.lang.OutOfMemoryError.<init>` on the event-loop thread), the dump, the `Killed` line and the exit; their GC trend is
+   from jstat only.
+3. **Endpoint flag fixes in `run.sh`** (bookkeeping only): the first A2 version matched the echoed command line
+   (`-XX:OnOutOfMemoryError`) in C-2G-1/2's RESULT files, and the no-dump VM text (`# java.lang.OutOfMemoryError`) was missed
+   in S1-5G's; the three RESULT files were corrected by hand (annotated) from the VM logs. No decision depended on them
+   (S1-6G and S1-5G ran with the fixed flag).
+4. **Time per bomb and T-def timing** were longer than estimated (§3.2); the load was reached in every run (all frames
+   written in 0.05 s; 32 distinct inflating threads; no O8).
+5. **Young-generation cap on 40 CPUs** (2,329.6 MiB, §3.0) differs from §2.4's ≥ 64-CPU assumption; it changes only the
+   8 GiB and default-heap old sizes (larger), not any 2–6 GiB prediction.
+6. **I-def old-generation occupancy.** Each rejected bomb still allocates the chain c0 … c5 plus a 256 MiB buffer
+   (≈ 650 MB, of which ≤ 447 MiB live at once); 128 of them on 32 loops leave 16–21 GiB of **dead** arrays in the CMS old
+   generation until a concurrent cycle sweeps them. No full GC, no concurrent mode failure, no OOM, and the probe kept
+   ≥ 99 % success; the live bound (32 × 447 MiB ≈ 14 GiB) is the frozen prediction's quantity.
+7. **C-def call-queue rejections** (5 of 384 control calls): `CallQueueTooBigException` "too many items queued" from the
+   length check at dispatch (D4); the control arm still shows no OOM and a ≤ 0.72 GiB old rise.
+8. **Echo of request cells** (seen while fixing A1): for a method that ignores the request's cell scanner
+   (`GetServerInfo`), a decompressed cell block ≤ `MAX_ARRAY_SIZE` is re-encoded and recompressed into the response.
+   Not measured at size; recorded for the owner (§4).
+9. **Dumps:** all analysed (`hprof-summary.txt` per run) and deleted; size and sha256 prefix in
+   [`logs/deleted-dumps.txt`](logs/deleted-dumps.txt): T-2G-1 `19a94771…`, T-2G-2 `3bf642dc…`, T-2G-3 `8e4f5968…`
+   (0.85 GB each), S1-4G (1.67 GB), M-1 (0.86 GB), T-def-1 (30.6 GB, written in 82.5 s).
+10. **Node time:** 27 runs (≤ 40), 05:38–07:36 UTC ≈ 2.0 h (≤ 8 h); D-def was not needed (T-def-1's dump shows
+    32 stacks ≥ 8).
 
 ## 4. Conclusion (stage 2)
 
-pending
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md); a refused single allocation
+  counts, labelled, carry-over ruling in [`node-requirements.md`](../../node-requirements.md)).
+- **Protocol status (detail):** `verified-OOM · deployment`, two conditions: **(A) 2 GiB, one request** — endpoint
+  **refused single allocation (`Java heap space`, one oversized request) → `kill -9` → RS exit**, 3/3; one request still
+  kills 4 and 5 GiB (two live buffers of one request) and not 6 GiB; **(B) shipped default heap 30.0 GiB, 32 concurrent bomb
+  connections** — endpoint **heap filled by 32 concurrent inflation buffers → `Java heap space` → `kill -9` → RS exit**,
+  3/3; the smallest failing count in the S2 search is **k = 8** (k = 4 survives). Direction **bypass — accounting mismatch** (U > C with K ≤ C), interpretation: suspected implementation
+  defect (no output bound on a client-chosen decompression; the TODO at `CellBlockBuilder.java:296`).
+
+| | Requirement | Evidence |
+|---|---|---|
+| V1 | ≥ 3 failing runs | T-2G-1/2/3 **3/3** (exit +5.1–5.6 s); T-def-1/2/3 **3/3** (exit +27–245 s); plus S1-4G, S1-5G, M-1 1/1 each ; S2 k = 8 and k = 12 1/1 each |
+| V2 | matched control ≥ 3, no endpoint | C-2G-1/2/3 and C-def-1/2/3: **0/3 each** (same header and compressor, frame within 0.031 %, 2 MB inflated; `OK` replies; old rise 0 / ≤ 0.72 GiB); S1-6G and R0/R0b (one request survives at ≥ 6 GiB) |
+| V3 | U independent of K | U: old-generation rise 3,607.8 MiB per request (jstat, GC log), dump fingerprints (c7 / c8 / 32 arrays = 99.8 %); K: `receivedBytes` 2.09 MB per frame read, `queueSize` 0–612 B, no `RequestSize` entry for a bomb; ratio ≈ 1,810× per request |
+| V4 | intervention ≥ 3, no endpoint | I-2G-1/2/3 and I-def-1/2/3 **0/3 each** (decompressed size bounded at `hbase.ipc.max.request.size`; 387/387 bombs rejected, 99/99 following controls `OK`, probe ≥ 99 %); the original failure reproduced on the unmodified build in the same session (T arms) |
+| V5 | first error + holder | VM `java.lang.OutOfMemoryError: Java heap space` → `Executing /bin/sh -c "kill -9 <pid>"` (T-2G-3, S1, M, T-def via `LogVMOutput`); HPROF trace of the OOM thread (`RS-EventLoopGroup-1-7` at 2 and 4 GiB, `-1-35` at the default heap) from `OutOfMemoryError.<init>` down to `ServerRpcConnection.processRequest(:622)` through `CellBlockBuilder.decompress(:299)`; dumps: the D1 arrays are 96–97.5 % (2–4 GiB) and 99.8 % (default) of the heap |
+| V6 | default constraints | every capacity constraint at its shipped default in every T run (§3.0, `conf-resolved.txt`); only the heap budget varies |
+| V7 | acceptable budget | 2 GiB (ideal) and the **shipped default heap 30.0 GiB** (JDK 8 ergonomics, no `-Xmx`); single-request heap boundary 5–6 GiB (S1); default-heap multiplicity boundary between k = 4 (survives) and k = 8 (fails), r = 4 (S2) |
+
+- **Reason:** under the default `simple` authentication any network client may name the cell-block codec and compressor in
+  its connection header, and the RegionServer instantiates Hadoop's `DefaultCodec` for it. For each request that carries
+  a cell block, the Netty event-loop thread that read the frame inflates the whole block before dispatch into a heap
+  `ByteBufferOutputStream` that starts at 3 × the compressed length and doubles, with no bound but the 2 GiB array cap.
+  Both request-size controls charge the compressed bytes: the 256 MiB `hbase.ipc.max.request.size` checks the 2.09 MB
+  frame, and the 1 GiB call-queue byte cap is checked with the frame length and never charged for a request that fails
+  before dispatch. A 2,088,311-byte `GetServerInfo` frame whose cell block is 2 GiB + 1 MiB of zlib-compressed zeros
+  therefore makes one event loop hold **3.5 GiB** (≈ 1,800 × the bytes any counter sees). A 2 GiB RegionServer cannot
+  allocate the next 1.5 GiB step at all (refused single allocation, 3/3), and 4–5 GiB heaps cannot hold the last step's
+  two buffers; the VM's `OutOfMemoryError` on the event loop fires the shipped `kill -9` before any `catch` runs, and
+  every other user loses the RegionServer. At the shipped 30 GiB default heap one request survives (it ends in a
+  `BufferOverflowException` reply), but each connection inflates on its own event loop (2 × CPUs = 80 of them), so 32
+  concurrent bomb connections (≈ 67 MB sent) fill the heap with 32 inflation buffers and kill the RegionServer 3/3, after
+  up to ≈ 2.5 min of full-GC thrash in which other users' operations time out. Matched 2 MB cell blocks do not, and
+  bounding the decompressed size at the request cap removes the endpoint without stopping legitimate compressed calls.
+  The HMaster runs the same code and dies the same way (arm M).
+- **For retry:** not applicable.
+- **Owner notes:** (a) The 2 GiB endpoint is a refused single allocation (labelled; carry-over ruling); 4–5 GiB fail with
+  two live buffers of one request, and the default heap with a heap filled by 32 concurrent buffers — three forms of the
+  same holder. (b) The default-heap condition needs deliberate volume (32 connections, owner point 1 of §2.9): the default-heap boundary is between 4 and 8 concurrent bomb connections (S2; 8 connections send ≈ 17 MB before the OOM at +24.7 s).
+  (c) The queued-call variant (OC-159/OC-195, owner point 3) was not run. (d) The request-cell echo of note 8 may deserve a
+  look as a separate path (a bomb that inflates to just under 2 GiB would be dispatched, kept in the call and re-encoded
+  into the response); not filed. (e) Instrument lesson for every HBase case (A2): after a daemon death the shipped
+  `hbase-daemon.sh` overwrites `-Xloggc` files named in `HBASE_REGIONSERVER_OPTS` and the VM's OOM text in the `.out`;
+  use `%p` file names and `-XX:+LogVMOutput`. (f) Time per bomb (10–12 s) and the default-heap OOM times (27–160 s) were
+  longer than estimated; the result does not depend on them.
+- **Node state:** `pc82` after the last run (checked 2026-12-09 07:36 UTC): no java process, no HBase/ZooKeeper JVM, no listener on 2181 or 16000–16030, no batch driver, sampler or client of ours; node lock `/mydata/s4/NODE-LOCK` (owner line ours) removed; every heap dump analysed and deleted ([`logs/deleted-dumps.txt`](logs/deleted-dumps.txt)). Left: `/mydata/jingsong-oom-hbase/B3/` = **43 MB** — `runs/` (27 run folders: daemon logs, GC and VM-output logs, samples, attacker/probe logs, readings; distribution copies and table data deleted by `run.sh`), `harness/` (sources, classes), `payload/` (bomb.bin, ctl.bin, the raw R0 control, 6 MB), `patch/` + `src-i/` (the intervention classes and patched source), `excerpts/` (= this folder's `logs/<run>/`), `batch.log`, `deleted-dumps.txt`, driver logs. Undo: `sudo rm -rf /mydata/jingsong-oom-hbase/B3`. Other folders under `/mydata` were not touched.

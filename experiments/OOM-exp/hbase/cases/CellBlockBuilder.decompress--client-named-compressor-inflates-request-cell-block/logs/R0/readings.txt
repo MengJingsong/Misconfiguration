@@ -1,0 +1,29 @@
+RUN  | ENDPOINT=NONE OOM_IN_OUT=no
+attacker: latch=1796795248461 first_frame=+0.016s allDone=true framesSent=1 ok=0 exceptions={java.nio.BufferOverflowException=1} resets=0
+  replies: first +10.28s, last +10.28s, n=1
+  reply classes: {'EXC java.nio.BufferOverflowException': 1}
+jstat before latch: OU=0.0 MiB EU=286.1 MiB OC=1342.7 MiB
+jstat window: peak OU=3607.8 MiB at +7.8s (OC 4920.2 MiB); peak OU+EU=3657.7 MiB at +13.9s; FGC 2->8 YGC 2->6; samples=572
+jstat last sample: +286.1s OU=2078.3 MiB EU=424.2 MiB
+VmRSS: before 880 MiB, peak 4541 MiB; VmSwap max 0 kB
+JMX: receivedBytes +4275942 B; queueSize max 0; RequestSize_max 2088957; numOpenConnections max 4; exceptions 0->1; nettyDirectMemoryUsage max 37748736; numCallsInGeneral/PriorityQueue max 0/0
+GC log window: peak old (CMS lines) 3607.8 MiB; peak heap before a GC 513.2 MiB; Full GC 0; concurrent mode failure 0; max STW 0.93s; total STW 3.9s
+  gc tail:  concurrent mark-sweep generation total 5038284K, used 2128176K [0x0000000651990000, 0x00000007851c3000, 0x00000007c0000000)
+  gc tail:  Metaspace       used 60304K, capacity 62016K, committed 62212K, reserved 1103872K
+  gc tail:   class space    used 6776K, capacity 7143K, committed 7204K, reserved 1048576K
+probe baseline 30 s: 60/60 OK, p50 5 ms, p99 12 ms, failures {}
+probe attack (latch..exit/last reply): 20/20 OK, p50 4 ms, p99 1336 ms, failures {}
+probe after: 546/546 OK, p50 4 ms, p99 7 ms, failures {}
+threadview max: 1796795249302 inflating=1 RS-EventLoopGroup-1-7,
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/R0/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/R0/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 1
+  ep: 2026-12-09T05:47:38,709 WARN  [RS-EventLoopGroup-1-7] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+  ep: == exception classes after the WARN lines
+  ep:       1 java.nio.BufferOverflowException
+  ep: == distinct WARN threads: 1
+  ep: == B3 patch lines: 0
+  ep: == master log: crash/ephemeral
+  ep: 2026-12-09T05:46:13,302 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+  ep: == dmesg
+  ep: == victim alive at window end: yes
+  ep: == attacker summary

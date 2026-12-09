@@ -1,0 +1,43 @@
+1796798307203 RUN M-1 HEAP=2g PAYLOAD=bomb K=1 R=1 PATCH=0 DUMP=1 VIEW=0 THENCTL=0 TARGET=master TIMEOUT=300 start=Tue Dec  8 11:38:27 PM MST 2026
+1796798307707 UNMODIFIED hbase-client jar sha256 b088f0f2c070c0a6
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B3/runs/M-1/logs/hbase-jason92-zookeeper-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B3/runs/M-1/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-oom-hbase/B3/runs/M-1/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+1796798328843 MASTER-INIT 1
+1796798328849 VICTIM master pid=1427520 port=16000
+1796798329548 FLAGS -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B3/runs/M-1/dump/ -XX:MaxHeapSize=2147483648 -XX:MaxNewSize=715784192 -XX:NewSize=703922176 -XX:OldSize=1407909888 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796798329554 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796798329556 PID hbase-jason92-master.pid 1427520
+1796798329559 PID hbase-jason92-regionserver.pid 1427880
+1796798329562 PID hbase-jason92-zookeeper.pid 1427298
+1796798333583 PROBE-READY 1
+1796798363589 BASELINE-DONE
+1796798363591 ATTACKER pid=1429530
+1796798371117 ATTACKER-DONE
+1796798371120 VICTIM-EXIT (observation)
+1796798431124 WINDOW-DONE
+== /mydata/jingsong-oom-hbase/B3/runs/M-1/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+1:/mydata/jingsong-oom-hbase/B3/runs/M-1/hbase/bin/hbase-daemon.sh: line 265: 1427520 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== vm-victim-pid1427520.log (A2)
+-Dproc_master -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/M-1/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B3/runs/M-1/logs/vm-victim-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B3/runs/M-1/dump/ -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B3/runs/M-1/logs -Dhbase.log.file=hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B3/runs/M-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom-hbase/B3/runs/M-1/dump/java_pid1427520.hprof ...
+Heap dump file created [859512179 bytes in 0.960 secs]
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 1427520"...
+== /mydata/jingsong-oom-hbase/B3/runs/M-1/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 0
+== exception classes after the WARN lines
+== distinct WARN threads: 0
+== B3 patch lines: 0
+== master log: crash/ephemeral
+2026-12-09T06:38:35,688 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+== dmesg
+== victim alive at window end: no
+== attacker summary
+1796798365989 LATCH release k=1 r=1 paramBytes=0
+1796798370970 SUMMARY allDone=true framesSent=1 ok=0 exceptions={} resets=1
+cat: '/mydata/jingsong-oom-hbase/B3/runs/M-1/pids/*.pid': No such file or directory
+cat: '/mydata/jingsong-oom-hbase/B3/runs/M-1/pids/*.pid': No such file or directory
+1796798460310 LEFT java: 0; listeners: 0
+1796798460456 END ENDPOINT=EXIT victim_exit_ms=1796798371120 OOM_IN_OUT=yes KILLED=yes 

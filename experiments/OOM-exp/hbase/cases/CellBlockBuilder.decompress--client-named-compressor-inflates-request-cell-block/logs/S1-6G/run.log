@@ -1,0 +1,35 @@
+1796797917733 RUN S1-6G HEAP=6g PAYLOAD=bomb K=1 R=1 PATCH=0 DUMP=0 VIEW=0 THENCTL=0 TARGET=rs TIMEOUT=300 start=Tue Dec  8 11:31:57 PM MST 2026
+1796797918252 UNMODIFIED hbase-client jar sha256 b088f0f2c070c0a6
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs/hbase-jason92-zookeeper-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+1796797939387 MASTER-INIT 1
+1796797939392 VICTIM rs pid=1418724 port=16020
+1796797940089 FLAGS -XX:MaxHeapSize=6442450944 -XX:MaxNewSize=2147483648 -XX:NewSize=703922176 -XX:OldSize=1407909888 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796797940096 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796797940098 PID hbase-jason92-master.pid 1418366
+1796797940102 PID hbase-jason92-regionserver.pid 1418724
+1796797940106 PID hbase-jason92-zookeeper.pid 1418144
+1796797944131 PROBE-READY 1
+1796797974136 BASELINE-DONE
+1796797974138 ATTACKER pid=1420448
+1796797988687 ATTACKER-DONE
+1796798109090 WINDOW-DONE
+== /mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+== vm-victim-pid1418724.log (A2)
+-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx6g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs/vm-victim-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B3/runs/S1-6G/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== /mydata/jingsong-oom-hbase/B3/runs/S1-6G/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 1
+2026-12-09T06:33:08,636 WARN  [RS-EventLoopGroup-1-7] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+== exception classes after the WARN lines
+      1 java.nio.BufferOverflowException
+== distinct WARN threads: 1
+== B3 patch lines: 0
+== master log: crash/ephemeral
+2026-12-09T06:32:06,221 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+== dmesg
+== victim alive at window end: yes
+== attacker summary
+1796797976544 LATCH release k=1 r=1 paramBytes=0
+1796797988668 SUMMARY allDone=true framesSent=1 ok=0 exceptions={java.nio.BufferOverflowException=1} resets=0
+1796798144323 LEFT java: 1; listeners: 0
+1796798144420 END ENDPOINT=NONE OOM_IN_OUT=no 

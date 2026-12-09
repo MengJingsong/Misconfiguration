@@ -1,0 +1,29 @@
+RUN  | ENDPOINT=EXIT victim_exit_ms=1796801655908 OOM_IN_OUT=yes KILLED=yes
+attacker: latch=1796801582081 first_frame=+0.017s allDone=true framesSent=48 ok=0 exceptions={} resets=12
+  resets/EOF: n=12 first +73.78s
+victim exit (kill -0 fails) at +73.83s
+jstat before latch: OU=0.0 MiB EU=292.9 MiB OC=1342.7 MiB
+jstat window: peak OU=28107.8 MiB at +72.4s (OC 28388.4 MiB); peak OU+EU=28279.3 MiB at +69.9s; FGC 2->13 YGC 3->30; samples=149
+jstat last sample: +74.4s OU=28107.8 MiB EU=0.0 MiB
+VmRSS: before 1239 MiB, peak 30420 MiB; VmSwap max 0 kB
+JMX: receivedBytes +25072255 B; queueSize max 612; RequestSize_max 228; numOpenConnections max 15; exceptions 0->0; nettyDirectMemoryUsage max 121634816; numCallsInGeneral/PriorityQueue max 0/1
+GC log window: peak old (CMS lines) 24504.2 MiB; peak heap before a GC 28279.3 MiB; Full GC 1; concurrent mode failure 0; max STW 23.66s; total STW 67.1s
+  gc tail: 2026-12-09T00:34:14.127-0700: 125.066: [GC (GCLocker Initiated GC) 2026-12-09T00:34:14.127-0700: 125.066: [ParNew: 10584K->482K(2146944K), 0.0147258 secs] 28793010K->28782908K(31216704K), 0.0148616 secs] [Times: user=0.38 sys=0.00, real=0.01 secs] 
+  gc tail: 2026-12-09T00:34:14.185-0700: 125.124: [GC (GCLocker Initiated GC) 2026-12-09T00:34:14.185-0700: 125.124: [ParNew: 25805K->453K(2146944K), 0.0147850 secs] 28808232K->28782880K(31216704K), 0.0149099 secs] [Times: user=0.37 sys=0.00, real=0.01 secs] 
+  gc tail: 2026-12-09T00:34:14.201-0700: 125.140: [GC (CMS Final Remark) [YG occupancy: 453 K (2146944 K)]2026-12-09T00:34:14.201-0700: 125.140: [Rescan (parallel) , 0.0082287 secs]2026-12-09T00:34:14.209-0700: 125.148: [weak refs processing, 0.0000577 secs]2026-12-09T00
+probe baseline 30 s: 60/60 OK, p50 6 ms, p99 14 ms, failures {}
+probe attack (latch..exit/last reply): 56/57 OK, p50 4 ms, p99 20443 ms, failures {'TIMEOUT': 1}
+probe after: 0/29 OK, p50 2181 ms, p99 2206 ms, failures {'REFUSED': 29}
+probe first failure at +62.4s: TIMEOUT
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/S2-k12/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+  ep: 1:/mydata/jingsong-oom-hbase/B3/runs/S2-k12/hbase/bin/hbase-daemon.sh: line 265: 1497826 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+  ep: == vm-victim-pid1497826.log (A2)
+  ep: -Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/S2-k12/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicat
+  ep: # java.lang.OutOfMemoryError: Java heap space
+  ep: # -XX:OnOutOfMemoryError="kill -9 %p"
+  ep: #   Executing /bin/sh -c "kill -9 1497826"...
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/S2-k12/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 0
+  ep: == exception classes after the WARN lines
+  ep: == distinct WARN threads: 0
+  ep: == B3 patch lines: 0
+  ep: == master log: crash/ephemeral

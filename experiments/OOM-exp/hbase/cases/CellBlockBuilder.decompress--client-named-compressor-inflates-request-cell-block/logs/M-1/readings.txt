@@ -1,0 +1,28 @@
+RUN  | ENDPOINT=EXIT victim_exit_ms=1796798371120 OOM_IN_OUT=yes KILLED=yes
+attacker: latch=1796798365989 first_frame=+0.019s allDone=true framesSent=1 ok=0 exceptions={} resets=1
+  resets/EOF: n=1 first +4.98s
+victim exit (kill -0 fails) at +5.13s
+jstat before latch: OU=0.0 MiB EU=350.9 MiB OC=1342.7 MiB
+jstat window: peak OU=1013.0 MiB at +1.8s (OC 1342.7 MiB); peak OU+EU=1407.1 MiB at +2.8s; FGC 4->7 YGC 4->6; samples=11
+jstat last sample: +5.3s OU=793.4 MiB EU=1.2 MiB
+VmRSS: before 868 MiB, peak 1905 MiB; VmSwap max 0 kB
+JMX: receivedBytes +0 B; queueSize max 0; RequestSize_max 2545; numOpenConnections max 3; exceptions 0->0; nettyDirectMemoryUsage max 20971520; numCallsInGeneral/PriorityQueue max 0/0
+GC log window: peak old (CMS lines) 1013.0 MiB; peak heap before a GC 795.1 MiB; Full GC 1; concurrent mode failure 0; max STW 0.20s; total STW 0.4s
+  gc tail: 2026-12-08T23:39:29.078-0700: 60.074: [GC (CMS Initial Mark) [1 CMS-initial-mark: 1037337K(1374912K)] 1471061K(1993600K), 0.0049364 secs] [Times: user=0.02 sys=0.02, real=0.00 secs] 
+  gc tail:  (concurrent mode failure): 1037337K->814223K(1374912K), 0.3505254 secs] 1473065K->814223K(1993600K), [Metaspace: 72091K->72091K(1114112K)], 0.3608949 secs] [Times: user=0.51 sys=0.07, real=0.36 secs] 
+  gc tail: 2026-12-08T23:39:29.643-0700: 60.640: [Full GC (Allocation Failure) 2026-12-08T23:39:29.643-0700: 60.640: [CMS: 814223K->812452K(1398144K), 0.1969227 secs] 814223K->812452K(2016896K), [Metaspace: 72089K->72089K(1114112K)], 0.1974731 secs] [Times: user=0.20 sys
+probe baseline 30 s: 60/60 OK, p50 5 ms, p99 57 ms, failures {}
+probe attack (latch..exit/last reply): 12/12 OK, p50 4 ms, p99 7 ms, failures {}
+probe after: 120/120 OK, p50 4 ms, p99 10 ms, failures {}
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/M-1/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+  ep: 1:/mydata/jingsong-oom-hbase/B3/runs/M-1/hbase/bin/hbase-daemon.sh: line 265: 1427520 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+  ep: == vm-victim-pid1427520.log (A2)
+  ep: -Dproc_master -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/M-1/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicatio
+  ep: java.lang.OutOfMemoryError: Java heap space
+  ep: Dumping heap to /mydata/jingsong-oom-hbase/B3/runs/M-1/dump/java_pid1427520.hprof ...
+  ep: Heap dump file created [859512179 bytes in 0.960 secs]
+  ep: # java.lang.OutOfMemoryError: Java heap space
+  ep: # -XX:OnOutOfMemoryError="kill -9 %p"
+  ep: #   Executing /bin/sh -c "kill -9 1427520"...
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/M-1/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 0
+  ep: == exception classes after the WARN lines

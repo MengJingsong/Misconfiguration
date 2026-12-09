@@ -1,0 +1,37 @@
+1796797310226 RUN I-2G-2 HEAP=2g PAYLOAD=bomb K=1 R=1 PATCH=1 DUMP=0 VIEW=0 THENCTL=1 TARGET=rs TIMEOUT=300 start=Tue Dec  8 11:21:50 PM MST 2026
+1796797311147 PATCHED hbase-client jar sha256 2eda0060add6dfd1 classes: 1675 org/apache/hadoop/hbase/ipc/CellBlockBuilder$1.class 1441 org/apache/hadoop/hbase/ipc/CellBlockBuilder$ByteBufOutputStreamSupplier.class 1147 org/apache/hadoop/hbase/ipc/CellBlockBuilder$ByteBufferOutputStreamSupplier.class 329 org/apache/hadoop/hbase/ipc/CellBlockBuilder$OutputStreamSupplier.class 9078 org/apache/hadoop/hbase/ipc/CellBlockBuilder.class 
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs/hbase-jason92-zookeeper-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+1796797331294 MASTER-INIT 1
+1796797331300 VICTIM rs pid=1404288 port=16020
+1796797332035 FLAGS -XX:MaxHeapSize=2147483648 -XX:MaxNewSize=715784192 -XX:NewSize=703922176 -XX:OldSize=1407909888 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796797332043 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796797332045 PID hbase-jason92-master.pid 1403906
+1796797332049 PID hbase-jason92-regionserver.pid 1404288
+1796797332053 PID hbase-jason92-zookeeper.pid 1403682
+1796797336075 PROBE-READY 1
+1796797366080 BASELINE-DONE
+1796797366082 ATTACKER pid=1405941
+1796797370598 ATTACKER-DONE
+1796797490998 WINDOW-DONE
+== /mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+== vm-victim-pid1404288.log (A2)
+-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs/vm-victim-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B3/runs/I-2G-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== /mydata/jingsong-oom-hbase/B3/runs/I-2G-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 1
+2026-12-09T06:22:50,002 WARN  [RS-EventLoopGroup-1-7] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+== exception classes after the WARN lines
+      1 java.lang.IllegalStateException: OOM-exp B3 patch: decompressed cell block exceeds 268435456 bytes
+== distinct WARN threads: 1
+== B3 patch lines: 4
+2026-12-09T06:21:59,321 WARN  [main] ipc.CellBlockBuilder: OOM-exp B3 intervention build: decompressed cell blocks bounded at hbase.ipc.max.request.size
+2026-12-09T06:22:00,353 WARN  [regionserver/pc82:16020] ipc.CellBlockBuilder: OOM-exp B3 intervention build: decompressed cell blocks bounded at hbase.ipc.max.request.size
+== master log: crash/ephemeral
+2026-12-09T06:21:58,935 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+== dmesg
+== victim alive at window end: yes
+== attacker summary
+1796797368504 LATCH release k=1 r=1 paramBytes=0
+1796797370161 SUMMARY allDone=true framesSent=2 ok=1 exceptions={java.lang.IllegalStateException=1} resets=0
+1796797526244 LEFT java: 1; listeners: 0
+1796797526343 END ENDPOINT=NONE OOM_IN_OUT=no 

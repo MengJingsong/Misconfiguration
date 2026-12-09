@@ -1,0 +1,28 @@
+RUN  | ENDPOINT=NONE OOM_IN_OUT=no
+attacker: latch=1796800327299 first_frame=+0.033s allDone=true framesSent=160 ok=32 exceptions={java.lang.IllegalStateException=128} resets=0
+  replies: first +11.41s, last +45.09s, n=160
+  reply classes: {'EXC java.lang.IllegalStateException': 128, 'OK': 32}
+jstat before latch: OU=0.0 MiB EU=324.2 MiB OC=1342.7 MiB
+jstat window: peak OU=18624.9 MiB at +31.3s (OC 22205.2 MiB); peak OU+EU=19147.2 MiB at +31.3s; FGC 2->38 YGC 3->121; samples=337
+jstat last sample: +168.5s OU=1638.3 MiB EU=78.2 MiB
+VmRSS: before 1232 MiB, peak 24131 MiB; VmSwap max 0 kB
+JMX: receivedBytes +334203673 B; queueSize max 228; RequestSize_max 2088957; numOpenConnections max 35; exceptions 0->128; nettyDirectMemoryUsage max 557842432; numCallsInGeneral/PriorityQueue max 0/0
+GC log window: peak old (CMS lines) 16389.0 MiB; peak heap before a GC 19099.0 MiB; Full GC 0; concurrent mode failure 0; max STW 0.81s; total STW 40.8s
+  gc tail:  concurrent mark-sweep generation total 22933940K, used 1677570K [0x0000000111b90000, 0x00000006897fd000, 0x0000000800000000)
+  gc tail:  Metaspace       used 59966K, capacity 61717K, committed 61956K, reserved 1103872K
+  gc tail:   class space    used 6786K, capacity 7160K, committed 7204K, reserved 1048576K
+probe baseline 30 s: 60/60 OK, p50 5 ms, p99 25 ms, failures {}
+probe attack (latch..exit/last reply): 84/84 OK, p50 10 ms, p99 2469 ms, failures {}
+probe after: 240/240 OK, p50 4 ms, p99 11 ms, failures {}
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/I-def-1/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+  ep: == vm-victim-pid1466238.log (A2)
+  ep: -Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/I-def-1/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplica
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/I-def-1/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 128
+  ep: 2026-12-09T07:12:18,690 WARN  [RS-EventLoopGroup-1-36] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+  ep: 2026-12-09T07:12:18,724 WARN  [RS-EventLoopGroup-1-12] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+  ep: 2026-12-09T07:12:19,066 WARN  [RS-EventLoopGroup-1-20] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+  ep: == exception classes after the WARN lines
+  ep:     128 java.lang.IllegalStateException: OOM-exp B3 patch: decompressed cell block exceeds 268435456 bytes
+  ep: == distinct WARN threads: 32
+  ep: == B3 patch lines: 131
+  ep: 2026-12-09T07:11:18,217 WARN  [main] ipc.CellBlockBuilder: OOM-exp B3 intervention build: decompressed cell blocks bounded at hbase.ipc.max.request.size

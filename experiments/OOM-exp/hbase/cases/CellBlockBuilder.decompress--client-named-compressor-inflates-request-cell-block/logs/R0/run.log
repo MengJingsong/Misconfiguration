@@ -1,0 +1,35 @@
+1796795164697 RUN R0 HEAP=8g PAYLOAD=bomb K=1 R=1 PATCH=0 DUMP=0 VIEW=1 THENCTL=0 TARGET=rs TIMEOUT=300 start=Tue Dec  8 10:46:04 PM MST 2026
+1796795165216 UNMODIFIED hbase-client jar sha256 b088f0f2c070c0a6
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B3/runs/R0/logs/hbase-jason92-zookeeper-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B3/runs/R0/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-oom-hbase/B3/runs/R0/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+1796795185346 MASTER-INIT 1
+1796795185353 VICTIM rs pid=1338118 port=16020
+1796795186081 FLAGS -XX:MaxHeapSize=8589934592 -XX:MaxNewSize=2442723328 -XX:NewSize=703922176 -XX:OldSize=1407909888 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796795186087 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796795186089 PID hbase-jason92-master.pid 1337759
+1796795186093 PID hbase-jason92-regionserver.pid 1338118
+1796795186097 PID hbase-jason92-zookeeper.pid 1337537
+1796795216060 PROBE-READY 1
+1796795246065 BASELINE-DONE
+1796795246068 ATTACKER pid=1344593
+1796795259115 ATTACKER-DONE
+1796795289118 R0 CONTROL connection
+1796795411545 R0 CONTROL done
+1796795531948 WINDOW-DONE
+== /mydata/jingsong-oom-hbase/B3/runs/R0/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+== /mydata/jingsong-oom-hbase/B3/runs/R0/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 1
+2026-12-09T05:47:38,709 WARN  [RS-EventLoopGroup-1-7] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+== exception classes after the WARN lines
+      1 java.nio.BufferOverflowException
+== distinct WARN threads: 1
+== B3 patch lines: 0
+== master log: crash/ephemeral
+2026-12-09T05:46:13,302 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+== dmesg
+== victim alive at window end: yes
+== attacker summary
+1796795248461 LATCH release k=1 r=1 paramBytes=0
+1796795258739 SUMMARY allDone=true framesSent=1 ok=0 exceptions={java.nio.BufferOverflowException=1} resets=0
+1796795567193 LEFT java: 1; listeners: 0
+1796795567290 END ENDPOINT=NONE OOM_IN_OUT=no 

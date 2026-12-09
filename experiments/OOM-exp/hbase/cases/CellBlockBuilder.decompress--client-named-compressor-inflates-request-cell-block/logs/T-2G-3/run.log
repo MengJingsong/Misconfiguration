@@ -1,0 +1,45 @@
+1796796284062 RUN T-2G-3 HEAP=2g PAYLOAD=bomb K=1 R=1 PATCH=0 DUMP=1 VIEW=0 THENCTL=0 TARGET=rs TIMEOUT=300 start=Tue Dec  8 11:04:44 PM MST 2026
+1796796284575 UNMODIFIED hbase-client jar sha256 b088f0f2c070c0a6
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs/hbase-jason92-zookeeper-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+1796796304710 MASTER-INIT 1
+1796796304716 VICTIM rs pid=1378360 port=16020
+1796796305421 FLAGS -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B3/runs/T-2G-3/dump/ -XX:MaxHeapSize=2147483648 -XX:MaxNewSize=715784192 -XX:NewSize=703922176 -XX:OldSize=1407909888 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796796305427 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796796305429 PID hbase-jason92-master.pid 1378000
+1796796305432 PID hbase-jason92-regionserver.pid 1378360
+1796796305435 PID hbase-jason92-zookeeper.pid 1377778
+1796796309457 PROBE-READY 1
+1796796339462 BASELINE-DONE
+1796796339464 ATTACKER pid=1380002
+1796796346991 ATTACKER-DONE
+1796796346994 VICTIM-EXIT (observation)
+1796796406998 WINDOW-DONE
+== /mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+1:/mydata/jingsong-oom-hbase/B3/runs/T-2G-3/hbase/bin/hbase-daemon.sh: line 265: 1378360 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== vm-victim-pid1378360.log (A2)
+-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs/vm-victim-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B3/runs/T-2G-3/dump/ -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B3/runs/T-2G-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom-hbase/B3/runs/T-2G-3/dump/java_pid1378360.hprof ...
+Heap dump file created [856115223 bytes in 0.926 secs]
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 1378360"...
+== /mydata/jingsong-oom-hbase/B3/runs/T-2G-3/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 0
+== exception classes after the WARN lines
+== distinct WARN threads: 0
+== B3 patch lines: 0
+== master log: crash/ephemeral
+2026-12-09T06:04:52,389 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+2026-12-09T06:05:48,222 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc82.cloudlab.umass.edu,16020,1796796291190]
+2026-12-09T06:05:48,243 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=12 for pc82.cloudlab.umass.edu,16020,1796796291190 (carryingMeta=true) pc82.cloudlab.umass.edu,16020,1796796291190/CRASHED/regionCount=3/lock=java.util.concurrent.locks.ReentrantReadWriteLock@17e17048[Write locks = 1, Read locks = 0], oldState=ONLINE.
+2026-12-09T06:05:48,250 INFO  [PEWorker-4] procedure.ServerCrashProcedure: Start pid=12, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc82.cloudlab.umass.edu,16020,1796796291190, splitWal=true, meta=true
+2026-12-09T06:05:48,252 INFO  [PEWorker-4] procedure.ServerCrashProcedure: Splitting WALs pid=12, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc82.cloudlab.umass.edu,16020,1796796291190, splitWal=true, meta=true, isMeta: true
+== dmesg
+== victim alive at window end: no
+== attacker summary
+1796796341897 LATCH release k=1 r=1 paramBytes=0
+1796796346850 SUMMARY allDone=true framesSent=1 ok=0 exceptions={} resets=1
+1796796442209 LEFT java: 1; listeners: 0
+1796796442305 END ENDPOINT=EXIT victim_exit_ms=1796796346994 OOM_IN_OUT=yes KILLED=yes 

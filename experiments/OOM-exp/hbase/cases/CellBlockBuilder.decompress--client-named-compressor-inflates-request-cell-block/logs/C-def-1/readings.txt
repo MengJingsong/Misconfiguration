@@ -1,0 +1,28 @@
+RUN  | ENDPOINT=NONE OOM_IN_OUT=no
+attacker: latch=1796799677806 first_frame=+0.031s allDone=true framesSent=128 ok=128 exceptions={} resets=0
+  replies: first +0.61s, last +2.17s, n=128
+  reply classes: {'OK': 128}
+jstat before latch: OU=0.0 MiB EU=312.4 MiB OC=1342.7 MiB
+jstat window: peak OU=703.2 MiB at +0.8s (OC 1342.7 MiB); peak OU+EU=944.2 MiB at +122.9s; FGC 2->2 YGC 3->4; samples=252
+jstat last sample: +125.9s OU=703.2 MiB EU=241.0 MiB
+VmRSS: before 1242 MiB, peak 2380 MiB; VmSwap max 0 kB
+JMX: receivedBytes +267432666 B; queueSize max 0; RequestSize_max 2088957; numOpenConnections max 3; exceptions 0->0; nettyDirectMemoryUsage max 155189248; numCallsInGeneral/PriorityQueue max 0/0
+GC log window: peak old (CMS lines) 0.0 MiB; peak heap before a GC 794.4 MiB; Full GC 0; concurrent mode failure 0; max STW 0.12s; total STW 0.5s
+  gc tail:  concurrent mark-sweep generation total 1374912K, used 720039K [0x0000000111b90000, 0x0000000165a40000, 0x0000000800000000)
+  gc tail:  Metaspace       used 59661K, capacity 61351K, committed 61444K, reserved 1103872K
+  gc tail:   class space    used 6757K, capacity 7129K, committed 7204K, reserved 1048576K
+probe baseline 30 s: 60/60 OK, p50 5 ms, p99 10 ms, failures {}
+probe attack (latch..exit/last reply): 4/4 OK, p50 4 ms, p99 6 ms, failures {}
+probe after: 240/240 OK, p50 4 ms, p99 8 ms, failures {}
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/C-def-1/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+  ep: == vm-victim-pid1448560.log (A2)
+  ep: -Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/C-def-1/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplica
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/C-def-1/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 0
+  ep: == exception classes after the WARN lines
+  ep: == distinct WARN threads: 0
+  ep: == B3 patch lines: 0
+  ep: == master log: crash/ephemeral
+  ep: 2026-12-09T07:00:27,432 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+  ep: == dmesg
+  ep: == victim alive at window end: yes
+  ep: == attacker summary

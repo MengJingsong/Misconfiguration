@@ -1,0 +1,39 @@
+1796800528312 RUN I-def-2 HEAP=default PAYLOAD=bomb K=32 R=4 PATCH=1 DUMP=0 VIEW=0 THENCTL=1 TARGET=rs TIMEOUT=600 start=Wed Dec  9 12:15:28 AM MST 2026
+1796800529260 PATCHED hbase-client jar sha256 2eda0060add6dfd1 classes: 1675 org/apache/hadoop/hbase/ipc/CellBlockBuilder$1.class 1441 org/apache/hadoop/hbase/ipc/CellBlockBuilder$ByteBufOutputStreamSupplier.class 1147 org/apache/hadoop/hbase/ipc/CellBlockBuilder$ByteBufferOutputStreamSupplier.class 329 org/apache/hadoop/hbase/ipc/CellBlockBuilder$OutputStreamSupplier.class 9078 org/apache/hadoop/hbase/ipc/CellBlockBuilder.class 
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs/hbase-jason92-zookeeper-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+1796800550418 MASTER-INIT 1
+1796800550423 VICTIM rs pid=1473018 port=16020
+1796800551141 FLAGS -XX:MaxHeapSize=32210157568 -XX:MaxNewSize=2442723328 -XX:NewSize=703922176 -XX:OldSize=1407909888 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796800551146 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796800551147 PID hbase-jason92-master.pid 1472746
+1796800551150 PID hbase-jason92-regionserver.pid 1473018
+1796800551153 PID hbase-jason92-zookeeper.pid 1472518
+1796800555174 PROBE-READY 1
+1796800585178 BASELINE-DONE
+1796800585180 ATTACKER pid=1474764
+1796800633350 ATTACKER-DONE
+1796800753748 WINDOW-DONE
+== /mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+== vm-victim-pid1473018.log (A2)
+-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs/vm-victim-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B3/runs/I-def-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== /mydata/jingsong-oom-hbase/B3/runs/I-def-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 128
+2026-12-09T07:16:38,561 WARN  [RS-EventLoopGroup-1-14] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+2026-12-09T07:16:38,599 WARN  [RS-EventLoopGroup-1-8] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+2026-12-09T07:16:38,604 WARN  [RS-EventLoopGroup-1-30] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+== exception classes after the WARN lines
+    128 java.lang.IllegalStateException: OOM-exp B3 patch: decompressed cell block exceeds 268435456 bytes
+== distinct WARN threads: 32
+== B3 patch lines: 131
+2026-12-09T07:15:37,586 WARN  [main] ipc.CellBlockBuilder: OOM-exp B3 intervention build: decompressed cell blocks bounded at hbase.ipc.max.request.size
+2026-12-09T07:15:38,662 WARN  [regionserver/pc82:16020] ipc.CellBlockBuilder: OOM-exp B3 intervention build: decompressed cell blocks bounded at hbase.ipc.max.request.size
+== master log: crash/ephemeral
+2026-12-09T07:15:37,632 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+== dmesg
+== victim alive at window end: yes
+== attacker summary
+1796800587606 LATCH release k=32 r=4 paramBytes=0
+1796800632891 SUMMARY allDone=true framesSent=160 ok=32 exceptions={java.lang.IllegalStateException=128} resets=0
+1796800789000 LEFT java: 1; listeners: 0
+1796800789104 END ENDPOINT=NONE OOM_IN_OUT=no 

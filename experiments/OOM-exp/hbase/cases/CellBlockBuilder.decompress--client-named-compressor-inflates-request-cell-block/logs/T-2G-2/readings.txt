@@ -1,0 +1,29 @@
+RUN  | ENDPOINT=EXIT victim_exit_ms=1796796181091 OOM_IN_OUT=no
+attacker: latch=1796796175491 first_frame=+0.017s allDone=true framesSent=1 ok=0 exceptions={} resets=1
+  resets/EOF: n=1 first +5.30s
+victim exit (kill -0 fails) at +5.60s
+jstat before latch: OU=0.0 MiB EU=274.1 MiB OC=1342.7 MiB
+jstat window: peak OU=1062.5 MiB at +2.3s (OC 1342.7 MiB); peak OU+EU=1470.6 MiB at +3.3s; FGC 2->5 YGC 2->5; samples=11
+jstat last sample: +5.3s OU=793.8 MiB EU=2.6 MiB
+VmRSS: before 805 MiB, peak 1907 MiB; VmSwap max 0 kB
+JMX: receivedBytes +2091843 B; queueSize max 0; RequestSize_max 227; numOpenConnections max 4; exceptions 0->0; nettyDirectMemoryUsage max 29360128; numCallsInGeneral/PriorityQueue max 0/0
+GC log window: peak old (CMS lines) 0.0 MiB; peak heap before a GC 0.0 MiB; Full GC 0; concurrent mode failure 0; max STW 0.00s; total STW 0.0s
+  gc tail:   object space 1375232K, 0% used [0x0000000080000000,0x0000000080000000,0x00000000d3f00000)
+  gc tail:  Metaspace       used 16009K, capacity 16418K, committed 16640K, reserved 1064960K
+  gc tail:   class space    used 1881K, capacity 2009K, committed 2048K, reserved 1048576K
+probe baseline 30 s: 60/60 OK, p50 6 ms, p99 14 ms, failures {}
+probe attack (latch..exit/last reply): 8/8 OK, p50 4 ms, p99 5 ms, failures {}
+probe after: 0/29 OK, p50 2182 ms, p99 2200 ms, failures {'REFUSED': 29}
+probe first failure at +6.3s: REFUSED
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/T-2G-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+  ep: 1:/mydata/jingsong-oom-hbase/B3/runs/T-2G-2/hbase/bin/hbase-daemon.sh: line 265: 1374563 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/T-2G-2/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 0
+  ep: == exception classes after the WARN lines
+  ep: == distinct WARN threads: 0
+  ep: == B3 patch lines: 0
+  ep: == master log: crash/ephemeral
+  ep: 2026-12-09T06:02:05,311 INFO  [master/pc82:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+  ep: 2026-12-09T06:03:02,186 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc82.cloudlab.umass.edu,16020,1796796123840]
+  ep: 2026-12-09T06:03:02,206 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=12 for pc82.cloudlab.umass.edu,16020,1796796123840 (carryingMeta=true) pc82.cloudlab.umass.edu,16020,1796796123840/CRASHED/regionCount=3/lock=java.util.concurrent.locks.ReentrantRea
+  ep: 2026-12-09T06:03:02,216 INFO  [PEWorker-4] procedure.ServerCrashProcedure: Start pid=12, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc82.cloudlab.umass.edu,16020,1796796123840, splitWal=true, meta=true
+  ep: 2026-12-09T06:03:02,218 INFO  [PEWorker-4] procedure.ServerCrashProcedure: Splitting WALs pid=12, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc82.cloudlab.umass.edu,16020,1796796123840, splitWal=true, meta=true, isMeta: true

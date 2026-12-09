@@ -1,0 +1,23 @@
+file /mydata/jingsong-oom-hbase/B3/runs/M-1/dump/java_pid1427520.hprof header JAVA PROFILE 1.0.2 idsize 8 size 859512179
+totals {'inst_n': 272241, 'inst_bytes': 7501944, 'objarr_n': 28508, 'objarr_bytes': 8344776, 'primarr_n': 67587, 'primarr_bytes': 816598135} sum_bytes 832444855
+fingerprints (3C*2^i, MAX): c0=6264852, c1=12529704, c2=25059408, c3=50118816, c4=100237632, c5=200475264, c6=400950528, c7=801901056, c8=1603802112, MAX=2147483639
+byte[] >= 64 MiB: 1
+  byte[801901056] (764.8 MiB) id=0xab2b4148 c7
+sum byte[] >= 64 MiB: 801901056 B (0.75 GiB); share of dumped bytes 96.3 %
+THREAD "RS-EventLoopGroup-1-7" (trace 2):
+    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+    at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+    at org.apache.hadoop.hbase.io.ByteBufferOutputStream.allocate(ByteBufferOutputStream.java:81)
+    at org.apache.hadoop.hbase.io.ByteBufferOutputStream.checkSizeAndGrow(ByteBufferOutputStream.java:103)
+    at org.apache.hadoop.hbase.io.ByteBufferOutputStream.write(ByteBufferOutputStream.java:137)
+    at org.apache.commons.io.IOUtils.copyLarge(IOUtils.java:1487)
+    at org.apache.commons.io.IOUtils.copy(IOUtils.java:1111)
+    at org.apache.commons.io.IOUtils.copyLarge(IOUtils.java:1459)
+    at org.apache.commons.io.IOUtils.copy(IOUtils.java:1089)
+    at org.apache.hadoop.hbase.ipc.CellBlockBuilder.decompress(CellBlockBuilder.java:299)
+    at org.apache.hadoop.hbase.ipc.CellBlockBuilder.decompress(CellBlockBuilder.java:281)
+    at org.apache.hadoop.hbase.ipc.CellBlockBuilder.createCellScannerReusingBuffers(CellBlockBuilder.java:267)
+    at org.apache.hadoop.hbase.ipc.ServerRpcConnection.processRequest(ServerRpcConnection.java:622)
+threads with CellBlockBuilder.decompress on stack: 1
+thread names resolved: 133 of 133; OOM-raising threads: ['RS-EventLoopGroup-1-7']

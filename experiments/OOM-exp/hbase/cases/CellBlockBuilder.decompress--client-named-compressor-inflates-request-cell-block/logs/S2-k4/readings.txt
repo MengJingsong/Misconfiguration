@@ -1,0 +1,28 @@
+RUN  | ENDPOINT=NONE OOM_IN_OUT=no
+attacker: latch=1796801109232 first_frame=+0.018s allDone=true framesSent=16 ok=0 exceptions={java.nio.BufferOverflowException=16} resets=0
+  replies: first +19.02s, last +78.91s, n=16
+  reply classes: {'EXC java.nio.BufferOverflowException': 16}
+jstat before latch: OU=0.0 MiB EU=282.2 MiB OC=1342.7 MiB
+jstat window: peak OU=21416.9 MiB at +24.9s (OC 21992.2 MiB); peak OU+EU=21451.9 MiB at +24.9s; FGC 2->60 YGC 3->33; samples=405
+jstat last sample: +202.5s OU=12046.9 MiB EU=297.1 MiB
+VmRSS: before 1240 MiB, peak 29751 MiB; VmSwap max 0 kB
+JMX: receivedBytes +33480688 B; queueSize max 228; RequestSize_max 229; numOpenConnections max 7; exceptions 0->16; nettyDirectMemoryUsage max 88080384; numCallsInGeneral/PriorityQueue max 0/0
+GC log window: peak old (CMS lines) 21416.9 MiB; peak heap before a GC 21452.0 MiB; Full GC 0; concurrent mode failure 0; max STW 5.42s; total STW 50.4s
+  gc tail:  concurrent mark-sweep generation total 29069760K, used 12335245K [0x0000000111b90000, 0x0000000800000000, 0x0000000800000000)
+  gc tail:  Metaspace       used 59851K, capacity 61538K, committed 61700K, reserved 1103872K
+  gc tail:   class space    used 6768K, capacity 7146K, committed 7204K, reserved 1048576K
+probe baseline 30 s: 60/60 OK, p50 5 ms, p99 19 ms, failures {}
+probe attack (latch..exit/last reply): 142/142 OK, p50 3 ms, p99 2500 ms, failures {}
+probe after: 240/240 OK, p50 4 ms, p99 7 ms, failures {}
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/S2-k4/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out (OOM lines)
+  ep: == vm-victim-pid1486824.log (A2)
+  ep: -Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B3/runs/S2-k4/logs/gc-victim-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicati
+  ep: == /mydata/jingsong-oom-hbase/B3/runs/S2-k4/logs/hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log WARN unable to read call parameter: 16
+  ep: 2026-12-09T07:25:28,226 WARN  [RS-EventLoopGroup-1-9] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+  ep: 2026-12-09T07:25:28,300 WARN  [RS-EventLoopGroup-1-10] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+  ep: 2026-12-09T07:25:28,402 WARN  [RS-EventLoopGroup-1-7] ipc.RpcServer: /198.22.255.93:16020 is unable to read call parameter from client 198.22.255.93
+  ep: == exception classes after the WARN lines
+  ep:      16 java.nio.BufferOverflowException
+  ep: == distinct WARN threads: 4
+  ep: == B3 patch lines: 0
+  ep: == master log: crash/ephemeral
