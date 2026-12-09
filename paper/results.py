@@ -21,7 +21,7 @@ import collections, datetime, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OOM = os.path.join(ROOT, 'experiments', 'OOM-exp')
 CLASSES = ['convergence', 'bypass', 'unprotected accumulation', 'unprotected configuration']
-LEVELS = ['network peer (no credentials)', 'pre-auth', 'unauthenticated client', 'login role, no grants', 'any user name',
+LEVELS = ['network peer (no credentials)', 'pre-auth', 'unauthenticated client', 'unauthenticated network client', 'login role, no grants', 'any user name',
           'job submitter', 'data role', 'DDL role', 'operator']
 JIRA_ORDER = ['new', 'known-open', 'known-fixed (incomplete)', 'known-fixed (not in release)',
               'documented only']
