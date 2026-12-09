@@ -3,8 +3,7 @@
 *Written 2026-12-09 (coordinator session for Jingsong), from the HBase stage-4 environment and the owner rulings of
 2026-12-07/08.* The HBase counterpart of [`../hadoop/node-requirements.md`](../hadoop/node-requirements.md). The method is
 the shared one ([`../oom-agent-playbook.md`](../oom-agent-playbook.md), [`../verification-protocol.md`](../verification-protocol.md));
-this page fixes only what is HBase-specific. Items marked **(proposed)** carry over a Hadoop or Cassandra ruling and stand
-unless the owner says otherwise.
+this page fixes only what is HBase-specific.
 
 ## Nodes
 
@@ -63,7 +62,8 @@ per-table `CONFIGURATION` override of a capacity key is.
 7. Off-heap variants of a holder are one holder.
 8. Stage 3-b records two levels (below).
 
-**Carried over (proposed)** from the Hadoop rulings of 2026-12-06 and the scope rules in [`../README.md`](../README.md):
+**Carried over** from the Hadoop rulings of 2026-12-06 and the scope rules in [`../README.md`](../README.md) (confirmed for
+HBase by the owner, 2026-12-09):
 - A caught `OutOfMemoryError` (the daemon stays up with its heap pinned) counts; a process exit is the stronger
   endpoint and is reported when it happens. With `OnOutOfMemoryError=kill -9` most heap OOMs end in an exit.
 - A single allocation the JVM refuses counts, both flavours labelled (`Requested array size exceeds VM limit`,

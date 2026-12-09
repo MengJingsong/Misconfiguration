@@ -199,14 +199,21 @@ accordingly, and write the intro in this order:
   an owner ruling about a correction made after a reading (an analysis-script fix,
   a runbook fix with a re-run, a changed reading), the paper reports two counts
   side by side: **strict** = the literal result of the frozen design, **lenient** =
-  with the owner-accepted corrections. Rulings of 2026-12-08 (HBase phase-1 stage 4):
+  with the correction the call proposes (from 2026-12-09 no owner acceptance is
+  needed for the lenient count). Rulings of 2026-12-08 (HBase phase-1 stage 4):
   orders 43, 44, 46, 50 accepted (43, 44, 46: weak true positive strict, true
   positive lenient; 50: true positive in both, no band changed); orders 42 and 45
   not accepted as deciding evidence: the affected tiers are re-run with the
   corrected design as attempt 2, so their class comes from new readings.
-  **Phase-1 owner calls left open are not ruled before the deadline** (owner,
-  2026-12-08): Cassandra and Hadoop phase 1 are frozen, and each open call is
-  reported as strict (literal result) and lenient (the correction the call proposes).
+  **Phase-1 owner calls are not ruled one by one before the deadline** (owner,
+  2026-12-08, widened 2026-12-09): phase 1 of all three systems is frozen
+  (Cassandra and Hadoop from 2026-12-08; HBase from 2026-12-09, including the
+  stage-4 orders running then and any later HBase phase-1 call), with no further
+  stage 4-R retries, and each call is reported as strict and lenient. **Exception:**
+  a call that changed a band or the verdict mapping after readings existed (the
+  kind of orders 42 and 45) is flagged separately, looked at by the owner, and
+  listed separately in the paper. **Phase-2 owner calls are not covered**: the
+  owner still rules each one.
 
 ---
 

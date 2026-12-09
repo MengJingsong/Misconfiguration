@@ -28,8 +28,8 @@
 ## 贯穿全程的规则 / Rules that hold throughout
 
 - **严格 + 宽松两套数字 / Strict and lenient counts.**
-  - 论文对每个计数同时报告严格数（冻结设计的字面结果）和宽松数（计入 owner 接受的事后修正）。回应 W6（作者兼裁定者），对应整改项 9。
-    For every count the paper reports the strict count (literal result of the frozen design) and the lenient count (with owner-accepted post-reading corrections). Answers W6 (author as judge); remediation item 9.
+  - 论文对每个计数同时报告严格数（冻结设计的字面结果）和宽松数（计入 call 里提议的修正）。回应 W6（作者兼裁定者），对应整改项 9。（2026-12-09 起宽松数不再以 owner 接受为前提。）
+    For every count the paper reports the strict count (literal result of the frozen design) and the lenient count (with the correction each call proposes). Answers W6 (author as judge); remediation item 9. (From 2026-12-09 the lenient count no longer depends on an owner acceptance.)
   - 2026-12-08 裁定：43、44、46、50 的修正接受（43、44、46 宽松数为真阳性、严格数为弱真阳性；50 没改任何 band，两套都是真阳性）；42、45 按修正后的设计重跑（attempt 2）。
     Rulings of 2026-12-08: corrections for 43, 44, 46, 50 accepted (43, 44, 46: TP lenient, weak TP strict; 50 changed no band, TP in both); 42 and 45 re-run with the corrected design (attempt 2).
 - **AI 不对外发任何东西 / The AI sends nothing outside.**
@@ -38,8 +38,12 @@
 - **截稿前 Phase 1 只收尾、不扩张 / Before the deadline, phase 1 only closes out, it does not grow**（owner，2026-12-08）
   - 不开新的 stage-3 批次（Jingsong 的 Cassandra、Hadoop、HBase 队列都暂停；Yang 的 Hadoop 队列由 Yang 自己决定）。guided stage-3 agent 不再推进。
     No new stage-3 batches (Jingsong's Cassandra, Hadoop and HBase queues are paused; Yang's Hadoop queue is Yang's call). The guided stage-3 agent is not pushed further.
-  - Cassandra 和 Hadoop 的 Phase 1 冻结：不再跑 stage 4-R 重试，积压的 owner call 不再逐个裁定，论文按"严格 + 宽松"两套数字报告（严格 = 字面结果，宽松 = call 里提议的修正）。
-    Cassandra and Hadoop phase 1 are frozen: no more stage 4-R retries, and the backlog of owner calls is not ruled one by one; the paper reports strict (literal result) and lenient (the correction the call proposes) counts.
+  - 三个系统的 Phase 1 都冻结（Cassandra、Hadoop 2026-12-08；HBase 2026-12-09，含正在跑的 58、59、62–65 及之后任何 HBase Phase 1 call）：不再跑 stage 4-R 重试，owner call 不再逐个裁定，论文按"严格 + 宽松"两套数字报告（严格 = 冻结设计的字面结果，宽松 = 计入 call 里提议的修正）。HBase 未跑的 orders 仍按 A1 在空闲节点上跑，同样适用本条。
+    Phase 1 of all three systems is frozen (Cassandra and Hadoop 2026-12-08; HBase 2026-12-09, including the running orders 58, 59, 62–65 and any later HBase phase-1 call): no more stage 4-R retries and no owner call ruled one by one; the paper reports strict (literal result of the frozen design) and lenient (with the correction the call proposes) counts. HBase orders not yet run still run on free nodes per A1, under the same rule.
+  - 例外：读数之后改了 band 或判定映射的 call（42、45 那类）由 HBase stage 4 会话单独标出（"读数后改设计"），owner 看一眼，论文里也单独列出。
+    Exception: a call that changed a band or the verdict mapping after readings existed (the 42/45 kind) is flagged separately by the HBase stage-4 session ("design changed after readings"); the owner looks at each, and the paper lists them separately.
+  - Phase 2 的 owner call 不适用本条，仍由 owner 逐个裁定。
+    Phase-2 owner calls are outside this rule; the owner still rules each one.
   - 节点优先级：HBase Phase 2（A5）、W1/W2 补跑（A11、A7）优先于 HBase Phase 1 stage 4 的剩余 case（A1）。
     Node priority: HBase phase 2 (A5) and the W1/W2 runs (A11, A7) come before the remaining HBase phase-1 stage-4 cases (A1).
 - **数字不抄进本文件 / No result numbers are copied into this file.** 本文件只记状态、日期、commit 和链接；数字以 `paper/results.py`、`experiments/FLOWCHART.md` §5.1 为准。
@@ -76,6 +80,7 @@
   - 进度 / Progress:
     - 2026-12-08：裁定 42–46、50（见上面"两条规则"）。/ Ruled on 42–46 and 50 (see the two rules above).
     - 2026-12-08 23:10：待裁定——54 的三项（客户端堆不足、尚无读数时的第二次冻结；unpooled 分配器 + NMT 仪器；priority-100 updateConfiguration），AI 建议全部接受（后两项在冻结前，严格与宽松数相同）。/ Waiting: order 54's three calls (second freeze after a client-heap defect with no reading; unpooled allocator + NMT instrument; priority-100 updateConfiguration); the AI suggests accepting all three (the last two were before the freeze, so strict = lenient).
+    - 2026-12-09：规则改变——HBase Phase 1 的 owner call 不再逐个裁定，按严格 + 宽松两套数报告；本项只剩审看"读数后改了 band 或判定映射"的例外（见上面"贯穿全程的规则"）。/ Rule change: HBase phase-1 owner calls are no longer ruled one by one but reported as strict + lenient; this item now covers only reviewing the "band or verdict mapping changed after readings" exceptions (see the rules above).
     - 2026-12-08 23:25：已裁定——54 的三项和 56 的 A6（RegionServer 堆 2→8 GiB，读数后改，集群层全部重跑）全部接受；严格读见各结果文件的"Owner ruling"一节。/ Ruled: order 54's three calls and order 56's A6 (RS heap 2→8 GiB after first readings, whole cluster tier re-run) all accepted; strict readings in each results file's "Owner ruling" section.
 
 - ✅ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 2026-12-09 批准 / approved 2026-12-09
