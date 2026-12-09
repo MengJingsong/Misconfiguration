@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Re: rolling upgrade(2.4.1 to 2.6.0) problem</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="contents" href="index.html#18769" id="c">
+<link rel="index" href="maillist.html#18769" id="i">
+<link rel="prev" href="msg18768.html" id="p">
+<link rel="next" href="msg18770.html" id="n">
+<link rel="canonical" href="https://www.mail-archive.com/user@hadoop.apache.org/msg18769.html">
+<link rel="stylesheet" href="/normalize.css" media="screen">
+<link rel="stylesheet" href="/master.css" media="screen">
+
+<!--[if lt IE 9]>
+<link rel="stylesheet" href="/ie.css" media="screen">
+<![endif]-->
+</head>
+<body>
+<script language="javascript" type="text/javascript">
+document.onkeydown = NavigateThrough;
+function NavigateThrough (event)
+{
+  if (!document.getElementById) return;
+  if (window.event) event = window.event;
+  if (event.target.tagName == 'INPUT') return;
+  if (event.ctrlKey || event.metaKey) return;
+  var link = null;
+  switch (event.keyCode ? event.keyCode : event.which ? event.which : null) {
+    case 74:
+    case 80:
+      link = document.getElementById ('p');
+      break;
+    case 75:
+    case 78:
+      link = document.getElementById ('n');
+      break;
+    case 69:
+      link = document.getElementById ('e');
+      break;
+    }
+  if (link && link.href) document.location = link.href;
+}
+</script>
+<div itemscope itemtype="http://schema.org/Article" class="container">
+<div class="skipLink">
+<a href="#nav">Skip to site navigation (Press enter)</a>
+</div>
+<div class="content" role="main">
+<div class="msgHead">
+<h1>
+<span class="subject"><a href="/search?l=user@hadoop.apache.org&amp;q=subject:%22Re%5C%3A+rolling+upgrade%5C%282.4.1+to+2.6.0%5C%29+problem%22&amp;o=newest" rel="nofollow"><span itemprop="name">Re: rolling upgrade(2.4.1 to 2.6.0) problem</span></a></span>
+</h1>
+<p class="darkgray font13">
+<span class="sender pipe"><a href="/search?l=user@hadoop.apache.org&amp;q=from:%22%EC%A1%B0%EC%A3%BC%EC%9D%BC%22" rel="nofollow"><span itemprop="author" itemscope itemtype="http://schema.org/Person"><span itemprop="name">조주일</span></span></a></span>
+<span class="date"><a href="/search?l=user@hadoop.apache.org&amp;q=date:20150424" rel="nofollow">Fri, 24 Apr 2015 01:17:06 -0700</a></span>
+</p>
+</div>
+<div itemprop="articleBody" class="msgBody">
+<!--X-Body-of-Message-->
+<pre>ulimit -a
+core file size          (blocks, -c) 0
+data seg size           (kbytes, -d) unlimited
+scheduling priority             (-e) 0
+file size               (blocks, -f) unlimited
+pending signals                 (-i) 62580
+max locked memory       (kbytes, -l) 64
+max memory size         (kbytes, -m) unlimited
+open files                      (-n) 102400
+pipe size            (512 bytes, -p) 8
+POSIX message queues     (bytes, -q) 819200
+real-time priority              (-r) 0
+stack size              (kbytes, -s) 10240
+cpu time               (seconds, -t) unlimited
+max user processes              (-u) 10240
+virtual memory          (kbytes, -v) unlimited
+file locks                      (-x) unlimited
+ 
+------------------------------------------------------
+Hadoop cluster was operating normally in the 2.4.1 version. 
+Hadoop cluster is a problem in version 2.6. 
+ 
+E.g
+ 
+Slow BlockReceiver logs are often seen 
+&quot;org.apache.hadoop.hdfs.server.datanode.DataNode: Slow BlockReceiver write data 
+to disk cost&quot; 
+ 
+If the data node failure and under-block occurs,  
+another many nodes heartbeat check is fails. 
+So, I stop all nodes and I start all nodes. 
+The cluster is then normalized. 
+ 
+In this regard, Hadoop Is there a difference between version 2.4 and 2.6? 
+ 
+ 
+ulimit -a
+core file size          (blocks, -c) 0
+data seg size           (kbytes, -d) unlimited
+scheduling priority             (-e) 0
+file size               (blocks, -f) unlimited
+pending signals                 (-i) 62580
+max locked memory       (kbytes, -l) 64
+max memory size         (kbytes, -m) unlimited
+open files                      (-n) 102400
+pipe size            (512 bytes, -p) 8
+POSIX message queues     (bytes, -q) 819200
+real-time priority              (-r) 0
+stack size              (kbytes, -s) 10240
+cpu time               (seconds, -t) unlimited
+max user processes              (-u) 10240
+virtual memory          (kbytes, -v) unlimited
+file locks                      (-x) unlimited
+ 
+ 
+-----Original Message-----
+From: &quot;Drake민영근&quot;&amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="650117040e004b4b4b4b250b001d174b060a08">[email&#160;protected]</a>&amp;gt; 
+To: &quot;user&quot;&amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5c292f392e1c343d3833332c723d2c3d3f343972332e3b">[email&#160;protected]</a>&amp;gt;; &quot;조주일&quot;&amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fc88968f88d2d2d2bc979b8e9598d29f93d2978e">[email&#160;protected]</a>&amp;gt;; 
+Cc: 
+Sent: 2015-04-24 (금) 16:58:46
+Subject: Re: rolling upgrade(2.4.1 to 2.6.0) problem
+ 
+HI,  How about the ulimit setting of the user for hdfs datanode ?Drake 민영근 
+Ph.Dkt NexR</pre><pre>
+
+On Wed, Apr 22, 2015 at 6:25 PM, 조주일 &amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="62160811164c4c4c220905100b064c010d4c0910">[email&#160;protected]</a>&amp;gt; wrote:
+ 
+I allocated 5G. 
+I think OOM is not the cause of essentially 
+ 
+-----Original Message-----
+From: &quot;Han-Cheol Cho&quot;&amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="187079767b707d777436363636587670763568747961796a6c367b7775">[email&#160;protected]</a>&amp;gt; 
+To: &amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ff8a8c9a8dbf979e9b90908fd19e8f9e9c979ad1908d98">[email&#160;protected]</a>&amp;gt;; 
+Cc:  
+Sent: 2015-04-22 (수) 15:32:35
+Subject: RE: rolling upgrade(2.4.1 to 2.6.0) problem
+ Hi,
+ 
+The first warning shows out-of-memory error of JVM.
+Did you give enough max heap memory for DataNode daemons?
+DN daemons, by default, uses max heap size 1GB. So if your DN requires more 
+than that, it will be in a trouble.
+ You can check the memory consumption of you DN dameons (e.g., top command) 
+and the memory allocated to them by -Xmx option (e.g., jps -lmv).
+If the max heap size is too small, you can use HADOOP_DATANODE_OPTS variable
+(e.g., HADOOP_DATANODE_OPTS=&quot;-Xmx4g&quot;) to override it.
+ 
+Best wishes,
+Han-Cheol
+ 
+ 
+ 
+ 
+ 
+-----Original Message-----
+From: &quot;조주일&quot;&amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="81f5ebf2f5afafafc1eae6f3e8e5afe2eeafeaf3">[email&#160;protected]</a>&amp;gt; 
+To: &amp;lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="87f2f4e2f5c7efe6e3e8e8f7a9e6f7e6e4efe2a9e8f5e0">[email&#160;protected]</a>&amp;gt;; 
+Cc: 
+Sent: 2015-04-22 (수) 14:54:16
+Subject: rolling upgrade(2.4.1 to 2.6.0) problem
+ 
+ 
+My Cluster is..
+hadoop 2.4.1
+Capacity : 1.24PB
+Used 1.1PB
+16 Datanodes 
+Each node is a capacity of 65TB, 96TB, 80TB, Etc..
+ 
+I had to proceed with the rolling upgrade 2.4.1 to 2.6.0. 
+A data node upgraded takes about 40 minutes. 
+Occurs during the upgrade is in progress under-block. 
+ 
+10 nodes completed upgrade 2.6.0.  
+Had a problem at some point during a rolling upgrade of the remaining nodes.
+ 
+Heartbeat of the many nodes(2.6.0 only) has failed. 
+ 
+I did changes the following attributes but I did not fix the problem,  
+dfs.datanode.handler.count = 100 ---&amp;gt; 300, 400, 500  
+dfs.datanode.max.transfer.threads = 4096 ---&amp;gt; 8000, 10000 
+ 
+I think, 
+1. Something that causes a delay in processing threads. I think it may be 
+because the block replication between different versions.
+2. Whereby the many handlers and xceiver became necessary. 
+3. Whereby the out of memory, an error occurs. Or the problem arises on a 
+datanode.
+4. Heartbeat fails, and datanode dies.
+ I found a datanode error log for the following: 
+However, it is impossible to determine the cause. 
+ 
+I think, therefore I am. Called because it blocks the replication between 
+different versions 
+ 
+Give me someone help me !! 
+ 
+DATANODE LOG
+--------------------------------------------------------------------------
+### I had to check a few thousand close_wait connection from the datanode.
+ 
+org.apache.hadoop.hdfs.server.datanode.DataNode: Slow BlockReceiver write 
+packet to mirror took 1207ms (threshold=300ms)
+ 
+2015-04-21 22:46:01,772 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: 
+DataNode is out of memory. Will retry in 30 seconds.
+java.lang.OutOfMemoryError: unable to create new native thread
+        at java.lang.Thread.start0(Native Method)
+        at java.lang.Thread.start(Thread.java:640)
+        at 
+org.apache.hadoop.hdfs.server.datanode.DataXceiverServer.run(DataXceiverServer.java:145)
+        at java.lang.Thread.run(Thread.java:662)
+2015-04-21 22:49:45,378 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: 
+datanode-192.168.1.207:40010:DataXceiverServer:java.io.IOException: Xceiver 
+count 8193 exceeds the limit of concurrent xcievers: 8192
+        at 
+org.apache.hadoop.hdfs.server.datanode.DataXceiverServer.run(DataXceiverServer.java:140)
+        at java.lang.Thread.run(Thread.java:662)                
+2015-04-22 01:01:25,632 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: 
+datanode-192.168.1.207:40010:DataXceiverServer:java.io.IOException: Xceiver 
+count 8193 exceeds the limit of concurrent xcievers: 8192
+        at 
+org.apache.hadoop.hdfs.server.datanode.DataXceiverServer.run(DataXceiverServer.java:140)
+        at java.lang.Thread.run(Thread.java:662)
+2015-04-22 03:49:44,125 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: 
+datanode-192.168.1.204:40010:DataXceiver error processing READ_BLOCK operation  
+src: /192.168.2.174:45606 dst: /192.168.1.204:40010
+java.io.IOException: cannot find BPOfferService for 
+bpid=BP-1770955034-0.0.0.0-1401163460236
+        at 
+org.apache.hadoop.hdfs.server.datanode.DataNode.getDNRegistrationForBP(DataNode.java:1387)
+        at 
+org.apache.hadoop.hdfs.server.datanode.DataXceiver.readBlock(DataXceiver.java:470)
+        at 
+org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opReadBlock(Receiver.java:116)
+        at 
+org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:71)
+        at 
+org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:235)
+        at java.lang.Thread.run(Thread.java:662)
+2015-04-22 05:30:28,947 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: 
+DatanodeRegistration(192.168.1.203, 
+datanodeUuid=654f22ef-84b3-4ecb-a959-2ea46d817c19, infoPort=40075, 
+ipcPort=40020, 
+storageInfo=lv=-56;cid=CID-CLUSTER;nsid=239138164;c=1404883838982):Failed to 
+transfer BP-1770955034-0.0.0.0-1401163460236:blk_1075354042_1613403 to 
+192.168.2.156:40010 got
+java.net.SocketException: Original Exception : java.io.IOException: Connection 
+reset by peer
+        at sun.nio.ch.FileChannelImpl.transferTo0(Native Method)
+        at 
+sun.nio.ch.FileChannelImpl.transferToDirectly(FileChannelImpl.java:405)
+        at sun.nio.ch.FileChannelImpl.transferTo(FileChannelImpl.java:506)
+        at 
+org.apache.hadoop.net.SocketOutputStream.transferToFully(SocketOutputStream.java:223)
+        at 
+org.apache.hadoop.hdfs.server.datanode.BlockSender.sendPacket(BlockSender.java:559)
+        at 
+org.apache.hadoop.hdfs.server.datanode.BlockSender.sendBlock(BlockSender.java:728)
+        at 
+org.apache.hadoop.hdfs.server.datanode.DataNode$DataTransfer.run(DataNode.java:2017)
+        at java.lang.Thread.run(Thread.java:662)
+Caused by: java.io.IOException: Connection reset by peer
+        ... 8 more
+ 
+ 
+
+
+
+
+
+
+
+
+ 
+
+
+</pre>
+
+</div>
+<div class="msgButtons margintopdouble">
+<ul class="overflow">
+<li class="msgButtonItems"><a class="button buttonleft " accesskey="p" href="msg18768.html">Previous message</a></li>
+<li class="msgButtonItems textaligncenter"><a class="button" accesskey="c" href="index.html#18769">View by thread</a></li>
+<li class="msgButtonItems textaligncenter"><a class="button" accesskey="i" href="maillist.html#18769">View by date</a></li>
+<li class="msgButtonItems textalignright"><a class="button buttonright " accesskey="n" href="msg18770.html">Next message</a></li>
+</ul>
+</div>
+<a name="tslice"></a>
+<div class="tSliceList margintopdouble">
+<ul class="icons monospace">
+<li class="icons-email"><span class="subject"><a href="msg18717.html">rolling upgrade(2.4.1 to 2.6.0) problem</a></span> <span class="sender italic">조주일</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg18720.html">RE: rolling upgrade(2.4.1 to 2.6.0) problem</a></span> <span class="sender italic">Han-Cheol Cho</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg18728.html">RE: rolling upgrade(2.4.1 to 2.6.0) problem</a></span> <span class="sender italic">조주일</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg18768.html">Re: rolling upgrade(2.4.1 to 2.6.0) problem</a></span> <span class="sender italic">Drake민영근</span></li>
+<li><ul>
+<li class="icons-email tSliceCur"><span class="subject">Re: rolling upgrade(2.4.1 to 2.6.0) proble...</span> <span class="sender italic">조주일</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg18770.html">Re: rolling upgrade(2.4.1 to 2.6.0) p...</a></span> <span class="sender italic">Drake민영근</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg18797.html">Re: rolling upgrade(2.4.1 to 2.6....</a></span> <span class="sender italic">조주일</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg18798.html">Re: rolling upgrade(2.4.1 to ...</a></span> <span class="sender italic">Nitin Pawar</span></li>
+<li class="icons-email"><span class="subject"><a href="msg18817.html">Re: rolling upgrade(2.4.1 to ...</a></span> <span class="sender italic">Drake민영근</span></li>
+</ul>
+</ul>
+</ul>
+</ul>
+</ul>
+</ul>
+</ul>
+</ul>
+</div>
+<div class="overflow msgActions margintopdouble">
+<div class="msgReply" >
+<h2>
+					Reply via email to
+</h2>
+<form method="POST" action="/mailto.php">
+<input type="hidden" name="subject" value="Re: rolling upgrade(2.4.1 to 2.6.0) problem">
+<input type="hidden" name="msgid" value="f68259496e4522e11376362bfe848d77@cweb12.nm.nhnsystem.com">
+<input type="hidden" name="relpath" value="user@hadoop.apache.org/msg18769.html">
+<input type="submit" value=" 조주일 ">
+</form>
+</div>
+</div>
+</div>
+<div class="aside" role="complementary">
+<div class="logo">
+<a href="/"><img src="/logo.png" width=247 height=88 alt="The Mail Archive"></a>
+</div>
+<form class="overflow" action="/search" method="get">
+<input type="hidden" name="l" value="user@hadoop.apache.org">
+<label class="hidden" for="q">Search the site</label>
+<input class="submittext" type="text" id="q" name="q" placeholder="Search user">
+<input class="submitbutton" name="submit" type="image" src="/submit.png" alt="Submit">
+</form>
+<div class="nav margintop" id="nav" role="navigation">
+<ul class="icons font16">
+<li class="icons-home"><a href="/">The Mail Archive home</a></li>
+<li class="icons-list"><a href="/user@hadoop.apache.org/">user - all messages</a></li>
+<li class="icons-about"><a href="/user@hadoop.apache.org/info.html">user - about the list</a></li>
+<li class="icons-expand"><a href="/search?l=user@hadoop.apache.org&amp;q=subject:%22Re%5C%3A+rolling+upgrade%5C%282.4.1+to+2.6.0%5C%29+problem%22&amp;o=newest&amp;f=1" title="e" id="e">Expand</a></li>
+<li class="icons-prev"><a href="msg18768.html" title="p">Previous message</a></li>
+<li class="icons-next"><a href="msg18770.html" title="n">Next message</a></li>
+</ul>
+</div>
+<div class="listlogo margintopdouble">
+
+</div>
+<div class="margintopdouble">
+
+</div>
+</div>
+</div>
+<div class="footer" role="contentinfo">
+<ul>
+<li><a href="/">The Mail Archive home</a></li>
+<li><a href="/faq.html#newlist">Add your mailing list</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/faq.html#support">Support</a></li>
+<li><a href="/faq.html#privacy">Privacy</a></li>
+<li class="darkgray"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c1a7f7f9f3f4f8f5f8f7a4f5f4f3f3a4f0f0f2f6f7f2f7f3a3a7a4f9f5f9a5f6f681a2b6a4a3f0f3efafacefafa9afb2b8b2b5a4acefa2aeac">[email&#160;protected]</a></li>
+</ul>
+</div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a675610f7b066806',t:'MTc5NjgzMzY2Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a675610f7b066806',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

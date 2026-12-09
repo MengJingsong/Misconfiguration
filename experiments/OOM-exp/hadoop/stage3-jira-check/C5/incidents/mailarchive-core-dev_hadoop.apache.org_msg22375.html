@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>[jira] Commented: (HADOOP-3466) DataNode fails to deliver blocks, holds thousands of open socket connections</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="contents" href="thrd2.html#22375" id="c">
+<link rel="index" href="mail3.html#22375" id="i">
+<link rel="prev" href="msg22373.html" id="p">
+<link rel="next" href="msg22378.html" id="n">
+<link rel="canonical" href="https://www.mail-archive.com/core-dev@hadoop.apache.org/msg22375.html">
+<link rel="stylesheet" href="/normalize.css" media="screen">
+<link rel="stylesheet" href="/master.css" media="screen">
+
+<!--[if lt IE 9]>
+<link rel="stylesheet" href="/ie.css" media="screen">
+<![endif]-->
+</head>
+<body>
+<script language="javascript" type="text/javascript">
+document.onkeydown = NavigateThrough;
+function NavigateThrough (event)
+{
+  if (!document.getElementById) return;
+  if (window.event) event = window.event;
+  if (event.target.tagName == 'INPUT') return;
+  if (event.ctrlKey || event.metaKey) return;
+  var link = null;
+  switch (event.keyCode ? event.keyCode : event.which ? event.which : null) {
+    case 74:
+    case 80:
+      link = document.getElementById ('p');
+      break;
+    case 75:
+    case 78:
+      link = document.getElementById ('n');
+      break;
+    case 69:
+      link = document.getElementById ('e');
+      break;
+    }
+  if (link && link.href) document.location = link.href;
+}
+</script>
+<div itemscope itemtype="http://schema.org/Article" class="container">
+<div class="skipLink">
+<a href="#nav">Skip to site navigation (Press enter)</a>
+</div>
+<div class="content" role="main">
+<div class="msgHead">
+<h1>
+<span class="subject"><a href="/search?l=core-dev@hadoop.apache.org&amp;q=subject:%22%5C%5Bjira%5C%5D+Commented%5C%3A+%5C%28HADOOP%5C-3466%5C%29+DataNode+fails+to+deliver+blocks%2C+holds+thousands+of+open+socket+connections%22&amp;o=newest" rel="nofollow"><span itemprop="name">[jira] Commented: (HADOOP-3466) DataNode fails to deliver blocks, holds thousands of open socket connections</span></a></span>
+</h1>
+<p class="darkgray font13">
+<span class="sender pipe"><a href="/search?l=core-dev@hadoop.apache.org&amp;q=from:%22Raghu+Angadi+%5C%28JIRA%5C%29%22" rel="nofollow"><span itemprop="author" itemscope itemtype="http://schema.org/Person"><span itemprop="name">Raghu Angadi (JIRA)</span></span></a></span>
+<span class="date"><a href="/search?l=core-dev@hadoop.apache.org&amp;q=date:20081001" rel="nofollow">Wed, 01 Oct 2008 14:42:38 -0700</a></span>
+</p>
+</div>
+<div itemprop="articleBody" class="msgBody">
+<!--X-Body-of-Message-->
+<pre>
+    [ 
+<a  rel="nofollow" href="https://issues.apache.org/jira/browse/HADOOP-3466?page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel&amp;focusedCommentId=12636186#action_12636186">https://issues.apache.org/jira/browse/HADOOP-3466?page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel&amp;focusedCommentId=12636186#action_12636186</a>
+ ] </pre><pre>
+
+Raghu Angadi commented on HADOOP-3466:
+--------------------------------------
+
+
+On 0.15, the situation might not be bad enough. Mostly likely you have many 
+(thousands of) simultaneous writers. 0.18 takes takes 2 threads for each write 
+and 0.15 takes one at the datanode (yes, it should be improved). Another 
+important difference is that client on 0.15 collects one block of data (64MB) 
+on local disk and then writes the block as fast as possible to datanodes. So if 
+your code is writing data slowly, it does not affect the threads on datanodes 
+(ie it is not proportional to number of files open for writing).. but since 
+0.16, #threads is proportional to #files_bing_written. All these issues should 
+be fixed by  HADOOP-3856.. please voice your support there.
+
+You could try doing some back-of-the envolop calculations about how many files 
+are being written at a given time: say you have x files being written and you 
+have 'd' datanodes, then each datanode will have {{x*6/d}} threads at each 
+datanode involved in writing (for default replication of 3).
+ 
+
+&gt; DataNode fails to deliver blocks, holds thousands of open socket connections
+&gt; ----------------------------------------------------------------------------
+&gt;
+&gt;                 Key: HADOOP-3466
+&gt;                 URL: <a  rel="nofollow" href="https://issues.apache.org/jira/browse/HADOOP-3466">https://issues.apache.org/jira/browse/HADOOP-3466</a>
+&gt;             Project: Hadoop Core
+&gt;          Issue Type: Bug
+&gt;          Components: dfs
+&gt;    Affects Versions: 0.17.0, 0.18.0
+&gt;         Environment: Hadoop-0.18.0, 7 node Linux grid (6 DataNodes, 1 master 
+&gt; node)
+&gt; Hadoop-0.18.0, 20 EC2 Linux grid (19 DataNodes, 1 master node)
+&gt;            Reporter: Christopher Gillett
+&gt;            Priority: Critical
+&gt;         Attachments: logs.tar.gz, logsforHadoopTeam.tar.gz
+&gt;
+&gt;
+&gt; 9/27 update: uploaded the logs, with hopefully all the bits that should be 
+&gt; examined. If other things are needed, just let me know. Note that all the 
+&gt; paths refer to 0.18.1. This is still an 18.0 installation using the 18.0 core 
+&gt; jar, just installed to a non-standard location.
+&gt; 9/26 update: we have successfully reproduced this using Hadoop 0.18 as well. 
+&gt; The problem happens on both our own network infrastructure as well as on an 
+&gt; Amazon EC2 cluster running CentOS5 images. I'll be attaching the logs Raghu 
+&gt; asked for shortly.
+&gt; A job that used to run correctly on our grid (in 0.15.0) now fails. The 
+&gt; failure occurs after the map phase is complete, and about 2/3rds of the way 
+&gt; through the reduce phase.   This job is processing a modest amount of input 
+&gt; data (approximately 220G)
+&gt; When the error occurs the nodes hosting DataNodes have literally thousands of 
+&gt; open socket connections on them.  The DataNode instances are holding large 
+&gt; amounts of memory.  Sometimes the DataNodes crash or exit, other times they 
+&gt; continue to run.
+&gt; The error which gets kicked out from the application perspective is:
+&gt; 08/05/27 11:30:08 INFO mapred.JobClient: map 100% reduce 89%
+&gt; 08/05/27 11:30:41 INFO mapred.JobClient: map 100% reduce 90%
+&gt; 08/05/27 11:32:45 INFO mapred.JobClient: map 100% reduce 86%
+&gt; 08/05/27 11:32:45 INFO mapred.JobClient: Task Id :
+&gt;  task_200805271056_0001_r_000007_0, Status : FAILED
+&gt; java.io.IOException: Could not get block locations. Aborting...
+&gt; at org.apache.hadoop.dfs.DFSClient$DFSOutputStream.processDatanode
+&gt;  Error(DFSClient.java:1832)
+&gt; at
+&gt;  
+&gt; org.apache.hadoop.dfs.DFSClient$DFSOutputStream.access$1100(DFSClient.java:1487)
+&gt; at
+&gt;  
+&gt; org.apache.hadoop.dfs.DFSClient$DFSOutputStream$DataStreamer.run(DFSClient.java:1579)
+&gt; I then discovered that 1 or more DataNode instances on the slave nodes
+&gt;  are down (we run 1 DataNode instance per machine). The cause for at
+&gt;  least some of the DataNode failures is a JVM internal error that gets
+&gt;  raised due to a complete out-of-memory scenario (on a 4G, 4-way machine). 
+&gt; Watching the DataNodes run, I can see them consuming more and more
+&gt;  memory. For those failures for which there is a JVM traceback, I see (in
+&gt;  part...NOTE 0.16.4 TRACEBACK):
+&gt; #
+&gt; # java.lang.OutOfMemoryError: requested 16 bytes for CHeapObj-new. Out
+&gt;  of swap space?
+&gt; #
+&gt; # Internal Error (414C4C4F434154494F4E0E494E4C494E450E4850500017),
+&gt;  pid=4246, tid=2283883408
+&gt; #
+&gt; # Java VM: Java HotSpot(TM) Server VM (1.6.0_02-b05 mixed mode)
+&gt; # If you would like to submit a bug report, please visit:
+&gt; # <a  rel="nofollow" href="http://java.sun.com/webapps/bugreport/crash.jsp">http://java.sun.com/webapps/bugreport/crash.jsp</a>
+&gt; #
+&gt; --------------- T H R E A D ---------------
+&gt; Current thread (0x8a942000): JavaThread
+&gt;  &quot;[EMAIL PROTECTED]&quot; daemon [_thread_in_Java, id=15064]
+&gt; Stack: [0x881c4000,0x88215000), sp=0x882139e0, free space=318k
+&gt; Native frames: (J=compiled Java code, j=interpreted, Vv=VM code,
+&gt;  C=native code)
+&gt; V [libjvm.so+0x53b707]
+&gt; V [libjvm.so+0x225fe1]
+&gt; V [libjvm.so+0x16fdc5]
+&gt; V [libjvm.so+0x22aef3]
+&gt; Java frames: (J=compiled Java code, j=interpreted, Vv=VM code)
+&gt; v blob 0xf4f235a7
+&gt; J java.io.DataInputStream.readInt()I
+&gt; j
+&gt;  
+&gt; org.apache.hadoop.dfs.DataNode$BlockReceiver.receiveBlock(Ljava/io/DataOutputStream;Ljava/io/DataInputStream;Ljava/io/DataOutputStream;Ljava/lang/String;Lorg/a
+&gt; pache/hadoop/dfs/DataNode$Throttler;I)V+126
+&gt; j
+&gt;  
+&gt; org.apache.hadoop.dfs.DataNode$DataXceiver.writeBlock(Ljava/io/DataInputStream;)V+746
+&gt; j org.apache.hadoop.dfs.DataNode$DataXceiver.run()V+174
+&gt; j java.lang.Thread.run()V+11
+&gt; v ~StubRoutines::call_stub
+&gt; --------------- P R O C E S S ---------------
+&gt; Java Threads: ( =&gt; current thread )
+&gt; 0x0ae3f400 JavaThread &quot;process reaper&quot; daemon [_thread_blocked,
+&gt;  id=26870]
+&gt; 0x852e6000 JavaThread
+&gt;  &quot;[EMAIL PROTECTED]&quot; daemon [_thread_in_vm, id=26869]
+&gt; 0x08a1cc00 JavaThread &quot;PacketResponder 0 for Block
+&gt;  blk_-6186975972786687394&quot; daemon [_thread_blocked, id=26769]
+&gt; 0x852e5000 JavaThread
+&gt;  &quot;[EMAIL PROTECTED]&quot; daemon [_thread_in_native, id=26768]
+&gt; 0x0956e000 JavaThread &quot;PacketResponder 0 for Block
+&gt;  blk_-2322514873363546651&quot; daemon [_thread_blocked, id=26767]
+&gt; 0x852e4400 JavaThread
+&gt;  &quot;[EMAIL PROTECTED]&quot; daemon [_thread_in_native, id=26766]
+&gt; 0x09d3a400 JavaThread &quot;PacketResponder 0 for Block
+&gt;  blk_8926941945313450801&quot; daemon [_thread_blocked, id=26764]
+&gt; 0x852e3c00 JavaThread
+&gt;  &quot;[EMAIL PROTECTED]&quot; daemon [_thread_in_native, id=26763]
+&gt; 0x0953d000 JavaThread &quot;PacketResponder 0 for Block
+&gt;  blk_4785883052769066976&quot; daemon [_thread_blocked, id=26762]
+&gt; 0xb13a5c00 JavaThread
+&gt;  &quot;[EMAIL PROTECTED]&quot; daemon [_thread_in_native, id=26761]
+&gt; The interesting part here is that if I count the number of JavaThreads
+&gt;  running org.apache.hadoop.dfs.DataNode I see 4,538 (!) in the
+&gt;  traceback. The number of threads was surprising.
+&gt; Other DataNodes just exit without panicking the JVM. In either failure
+&gt;  mode, the last few lines of the DataNode log file is apparently
+&gt;  innocuous:
+&gt; 2008-05-27 11:31:47,663 INFO org.apache.hadoop.dfs.DataNode: Datanode 2
+&gt;  got response for connect ack from downstream datanode with
+&gt;  firstbadlink as
+&gt; 2008-05-27 11:31:47,663 INFO org.apache.hadoop.dfs.DataNode: Datanode 2
+&gt;  forwarding connect ack to upstream firstbadlink is
+&gt; 2008-05-27 11:31:48,268 INFO org.apache.hadoop.dfs.DataNode: Receiving
+&gt;  block blk_-2241766430103062484 src: /10.2.14.10:33626 dest:
+&gt;  /10.2.14.10:50010
+&gt; 2008-05-27 11:31:48,740 INFO org.apache.hadoop.dfs.DataNode: Receiving
+&gt;  block blk_313239508245918539 src: /10.2.14.24:37836 dest:
+&gt;  /10.2.14.24:50010
+&gt; 2008-05-27 11:31:48,740 INFO org.apache.hadoop.dfs.DataNode: Datanode 0
+&gt;  forwarding connect ack to upstream firstbadlink is
+&gt; 2008-05-27 11:31:49,044 INFO org.apache.hadoop.dfs.DataNode: Receiving
+&gt;  block blk_1684581399908730353 src: /10.2.14.16:51605 dest:
+&gt;  /10.2.14.16:50010
+&gt; 2008-05-27 11:31:49,044 INFO org.apache.hadoop.dfs.DataNode: Datanode 0
+&gt;  forwarding connect ack to upstream firstbadlink is
+&gt; 2008-05-27 11:31:49,509 INFO org.apache.hadoop.dfs.DataNode: Receiving
+&gt;  block blk_2493969670086107736 src: /10.2.14.18:47557 dest:
+&gt;  /10.2.14.18:50010
+&gt; 2008-05-27 11:31:49,513 INFO org.apache.hadoop.dfs.DataNode: Datanode 1
+&gt;  got response for connect ack from downstream datanode with
+&gt;  firstbadlink as
+&gt; 2008-05-27 11:31:49,513 INFO org.apache.hadoop.dfs.DataNode: Datanode 1
+&gt;  forwarding connect ack to upstream firstbadlink is
+&gt; Finally, the task-level output (in userlogs) doesn't reveal much
+&gt;  either:
+&gt; 2008-05-27 11:38:30,724 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1 Need 34 map output(s)
+&gt; 2008-05-27 11:38:30,753 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1 done copying
+&gt;  task_200805271056_0001_m_001976_0 output from worker9.
+&gt; 2008-05-27 11:38:31,727 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1: Got 0 new map-outputs &amp; 0 obsolete
+&gt;  map-outputs from tasktracker and 0 map-outputs from previous failures
+&gt; 2008-05-27 11:38:31,727 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1 Got 33 known map output location(s);
+&gt;  scheduling...
+&gt; 2008-05-27 11:38:31,727 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1 Scheduled 1 of 33 known outputs (0 slow
+&gt;  hosts and 32 dup hosts)
+&gt; 2008-05-27 11:38:31,727 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1 Copying task_200805271056_0001_m_001248_0
+&gt;  output from worker8.
+&gt; 2008-05-27 11:38:31,727 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1 Need 33 map output(s)
+&gt; 2008-05-27 11:38:31,752 INFO org.apache.hadoop.mapred.ReduceTask:
+&gt;  task_200805271056_0001_r_000007_1 done copying
+&gt;  task_200805271056_0001_m_001248_0 output from worker8.
+
+-- 
+This message is automatically generated by JIRA.
+-
+You can reply to this email to add a comment to the issue online.
+
+</pre>
+
+</div>
+<div class="msgButtons margintopdouble">
+<ul class="overflow">
+<li class="msgButtonItems"><a class="button buttonleft " accesskey="p" href="msg22373.html">Previous message</a></li>
+<li class="msgButtonItems textaligncenter"><a class="button" accesskey="c" href="thrd2.html#22375">View by thread</a></li>
+<li class="msgButtonItems textaligncenter"><a class="button" accesskey="i" href="mail3.html#22375">View by date</a></li>
+<li class="msgButtonItems textalignright"><a class="button buttonright " accesskey="n" href="msg22378.html">Next message</a></li>
+</ul>
+</div>
+<a name="tslice"></a>
+<div class="tSliceList margintopdouble">
+<ul class="icons monospace">
+<li class="icons-email"><span class="subject"><a href="msg22170.html">[jira] Commented: (HADOOP-3466) DataNode fails ...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg22200.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Hairong Kuang (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22357.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Raghu Angadi (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22359.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22362.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Raghu Angadi (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22371.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Raghu Angadi (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22372.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22373.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Christopher Gillett (JIRA)</span></li>
+<li class="icons-email tSliceCur"><span class="subject">[jira] Commented: (HADOOP-3466) DataNode f...</span> <span class="sender italic">Raghu Angadi (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22378.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22761.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22816.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Doug Cutting (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22820.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Raghu Angadi (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22831.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22835.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Bo Shi (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22836.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22846.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Raghu Angadi (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22853.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Meng Mao (JIRA)</span></li>
+<li class="icons-email"><span class="subject"><a href="msg22889.html">[jira] Commented: (HADOOP-3466) DataNode f...</a></span> <span class="sender italic">Christopher Gillett (JIRA)</span></li>
+</ul>
+</ul>
+</div>
+<div class="overflow msgActions margintopdouble">
+<div class="msgReply" >
+<h2>
+					Reply via email to
+</h2>
+<form method="POST" action="/mailto.php">
+<input type="hidden" name="subject" value="[jira] Commented: (HADOOP-3466) DataNode fails to deliver blocks, holds thousands of open socket connections">
+<input type="hidden" name="msgid" value="231396620.1222897304451.JavaMail.jira@brutus">
+<input type="hidden" name="relpath" value="core-dev@hadoop.apache.org/msg22375.html">
+<input type="submit" value=" Raghu Angadi (JIRA) ">
+</form>
+</div>
+</div>
+</div>
+<div class="aside" role="complementary">
+<div class="logo">
+<a href="/"><img src="/logo.png" width=247 height=88 alt="The Mail Archive"></a>
+</div>
+<form class="overflow" action="/search" method="get">
+<input type="hidden" name="l" value="core-dev@hadoop.apache.org">
+<label class="hidden" for="q">Search the site</label>
+<input class="submittext" type="text" id="q" name="q" placeholder="Search core-dev">
+<input class="submitbutton" name="submit" type="image" src="/submit.png" alt="Submit">
+</form>
+<div class="nav margintop" id="nav" role="navigation">
+<ul class="icons font16">
+<li class="icons-home"><a href="/">The Mail Archive home</a></li>
+<li class="icons-list"><a href="/core-dev@hadoop.apache.org/">core-dev - all messages</a></li>
+<li class="icons-about"><a href="/core-dev@hadoop.apache.org/info.html">core-dev - about the list</a></li>
+<li class="icons-expand"><a href="/search?l=core-dev@hadoop.apache.org&amp;q=subject:%22%5C%5Bjira%5C%5D+Commented%5C%3A+%5C%28HADOOP%5C-3466%5C%29+DataNode+fails+to+deliver+blocks%2C+holds+thousands+of+open+socket+connections%22&amp;o=newest&amp;f=1" title="e" id="e">Expand</a></li>
+<li class="icons-prev"><a href="msg22373.html" title="p">Previous message</a></li>
+<li class="icons-next"><a href="msg22378.html" title="n">Next message</a></li>
+</ul>
+</div>
+<div class="listlogo margintopdouble">
+
+</div>
+<div class="margintopdouble">
+
+</div>
+</div>
+</div>
+<div class="footer" role="contentinfo">
+<ul>
+<li><a href="/">The Mail Archive home</a></li>
+<li><a href="/faq.html#newlist">Add your mailing list</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/faq.html#support">Support</a></li>
+<li><a href="/faq.html#privacy">Privacy</a></li>
+<li class="darkgray">231396620.1222897304451.JavaMail.jira@brutus</li>
+</ul>
+</div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67560d52c51bf72',t:'MTc5NjgzMzY1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67560d52c51bf72',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

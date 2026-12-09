@@ -1,0 +1,27 @@
+{
+  "from_raw": "Ajith shetty <ajith.shetty@huawei.com>",
+  "in-reply-to": "",
+  "date": "2015/04/01 08:43:36",
+  "epoch": 1427870616,
+  "references": "",
+  "message-id": "<AD390DDB0E619642BAA2F6CFF77D0F1B990B4D8D@SZXEMI501-MBX.china.huawei.com>",
+  "mid": "0db4r4spfp7hx2dd31zqtl9n019t40l2",
+  "from": "Ajith shetty <aj...@huawei.com>",
+  "subject": "[Federation setup] Adding a new name node to federated cluster",
+  "to": "\"hdfs-dev@hadoop.apache.org\" <hd...@hadoop.apache.org>",
+  "attachments": [],
+  "private": false,
+  "body": "Hi all,\n\n\nUse case : I am trying to add a new name node to already running federated cluster\nhttps://hadoop.apache.org/docs/r2.6.0/hadoop-project-dist/hadoop-hdfs/Federation.html#Adding_a_new_Namenode_to_an_existing_HDFS_cluster\n\nWhen I execute the refreshNamenodes($HADOOP_PREFIX/bin/hdfs dfsadmin -refreshNamenodes <datanode_host_name>:<datanode_rpc_port>) step, I am getting exception :\nHOST-10-19-92-85 is my new namenode to be added into cluster\nhost-10-19-92-100 is the datanode in federated cluster\n\nAt new name node :\njava.io.EOFException: End of File Exception between local host is: \"HOST-10-19-92-85/10.19.92.85\"; destination host is: \"host-10-19-92-100\":50010; : java.io.EOFException; For more details see:  http://wiki.apache.org/hadoop/EOFException\n        at sun.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)\n        at sun.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:57)\n        at sun.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)\n        at java.lang.reflect.Constructor.newInstance(Constructor.java:526)\n        at org.apache.hadoop.net.NetUtils.wrapWithMessage(NetUtils.java:792)\n        at org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:765)\n        at org.apache.hadoop.ipc.Client.call(Client.java:1480)\n        at org.apache.hadoop.ipc.Client.call(Client.java:1407)\n        at org.apache.hadoop.ipc.ProtobufRpcEngine$Invoker.invoke(ProtobufRpcEngine.java:229)\n        at com.sun.proxy.$Proxy13.refreshNamenodes(Unknown Source)\n        at org.apache.hadoop.hdfs.protocolPB.ClientDatanodeProtocolTranslatorPB.refreshNamenodes(ClientDatanodeProtocolTranslatorPB.java:195)\n        at org.apache.hadoop.hdfs.tools.DFSAdmin.refreshNamenodes(DFSAdmin.java:1919)\n        at org.apache.hadoop.hdfs.tools.DFSAdmin.run(DFSAdmin.java:1825)\n        at org.apache.hadoop.util.ToolRunner.run(ToolRunner.java:70)\n        at org.apache.hadoop.util.ToolRunner.run(ToolRunner.java:84)\n        at org.apache.hadoop.hdfs.tools.DFSAdmin.main(DFSAdmin.java:1959)\nCaused by: java.io.EOFException\n        at java.io.DataInputStream.readInt(DataInputStream.java:392)\n        at org.apache.hadoop.ipc.Client$Connection.receiveRpcResponse(Client.java:1079)\n        at org.apache.hadoop.ipc.Client$Connection.run(Client.java:974)\n\nAt data node trying to refresh:\n2015-04-01 16:11:31,720 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: host-10-19-92-100:50010:DataXceiver error processing unknown operation  src: /10.19.92.85:43802 dst: /10.19.92.100:50010\njava.io.IOException: Version Mismatch (Expected: 28, Received: 26738 )\n                at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.readOp(Receiver.java:60)\n                at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:225)\n                at java.lang.Thread.run(Thread.java:745)\n\nI have cross verified the installation and jar versions.\nSo the refreshNamenodes command is not working in my set up but as a workaround I found that restarting the datanode will add it to the newly added namenode\nPlease help me out\n\nRegards\nAjith\n",
+  "@version": 1,
+  "list": "<hdfs-dev.hadoop.apache.org>",
+  "cc": "",
+  "list_raw": "<hdfs-dev.hadoop.apache.org>",
+  "permalinks": [
+    "0db4r4spfp7hx2dd31zqtl9n019t40l2",
+    "f15397739497ceb3f78a1cef2832ecf3053a91949a4834f15d32c7e8@1427870616@<hdfs-dev.hadoop.apache.org>"
+  ],
+  "dbid": "462d94156296eb282789ef259081546221c8bfc606b151500f534e911cd6d45a",
+  "gravatar": "664fa66b158c3e903afcad23eed709d8",
+  "body_short": "Hi all,\n\n\nUse case : I am trying to add a new name node to already running federated cluster\nhttps://hadoop.apache.org/docs/r2.6.0/hadoop-project-dist/hadoop-hdfs/Federation.html#Adding_a_new_Namenode_to_an_exi",
+  "id": "0db4r4spfp7hx2dd31zqtl9n019t40l2"
+}

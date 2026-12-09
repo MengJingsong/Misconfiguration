@@ -1,0 +1,27 @@
+{
+  "list": "<common-user.hadoop.apache.org>",
+  "subject": "Re: 0 tasktrackers in jobtracker but all datanodes present",
+  "date": "2012/04/02 10:25:18",
+  "private": false,
+  "cc": "",
+  "to": "co...@hadoop.apache.org",
+  "from": "Bejoy Ks <be...@gmail.com>",
+  "references": "<CAHfdnPJWoaFZz4LPBxssj-95PYf+tzt0WLwO3X9BwUAKdB9aQg@mail.gmail.com>\n\t<CAMs9kVhQeQ_bBNyzuCSWyKxAme9M=iqVGJCWBYu2QBhGJawCrA@mail.gmail.com>\n\t<CANpNmWVA5WjDvkiKALyfAUUp-G-hOZ5aLCXCsghmHwqka9bmwg@mail.gmail.com>",
+  "in-reply-to": "<CANpNmWVA5WjDvkiKALyfAUUp-G-hOZ5aLCXCsghmHwqka9bmwg@mail.gmail.com>",
+  "message-id": "<CACD21ENviES7Vn55-vj0ivk6707v159cJuYJ=qENs0_4X=b2sQ@mail.gmail.com>",
+  "from_raw": "Bejoy Ks <bejoy.hadoop@gmail.com>",
+  "epoch": 1333355118,
+  "@version": 1,
+  "list_raw": "<common-user.hadoop.apache.org>",
+  "attachments": [],
+  "body": "Gaurav\n       NN memory might have hit its upper bound. As a bench mark, for every\n1 million files/blocks/directories 1GB of memory is required on the NN. The\nnumber of files in your cluster might have grown beyond this treshold. So\nthe options left for you would be\n- If there are large number of small files, use HAR or Sequence File for\ngrouping the same\n- Increase the NN heap\n\nRegards\nBejoy KS\n\nOn Mon, Apr 2, 2012 at 12:08 PM, madhu phatak <ph...@gmail.com> wrote:\n\n> Hi,\n> 1. Stop the job tracker and task trackers.  - bin/stop-mapred.sh\n>\n>  2. Disable namenode safemode - bin/hadoop dfsadmin -safemode leave\n>\n> 3. Start the job tracker and tasktrackers again - bin/start-mapred.sh\n>\n> On Fri, Jan 13, 2012 at 5:20 AM, Ravi Prakash <ra...@gmail.com>\n> wrote:\n>\n> > Courtesy Kihwal and Bobby\n> >\n> > Have you tried increasing the max heap size with -Xmx? and make sure that\n> > you have swap enabled.\n> >\n> > On Wed, Jan 11, 2012 at 6:59 PM, Gaurav Bagga <gb...@gmail.com>\n> wrote:\n> >\n> > > Hi\n> > >\n> > > hadoop-0.19\n> > > I have a working hadoop cluster which has been running perfectly for\n> > > months.\n> > > But today after restarting the cluster, at jobtracker UI its showing\n> > state\n> > > INITIALIZING for a long time and is staying on the same state.\n> > > The nodes in jobtracker are zero whereas all the nodes are present on\n> the\n> > > dfs.\n> > > It says Safe mode is on.\n> > > grep'ed on slaves and I see the tasktrackers running.\n> > >\n> > > In namenode logs i get the following error\n> > >\n> > >\n> > > 2012-01-11 16:50:57,195 WARN  ipc.Server - Out of Memory in server\n> select\n> > > java.lang.OutOfMemoryError: Java heap space\n> > >        at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:39)\n> > >        at java.nio.ByteBuffer.allocate(ByteBuffer.java:312)\n> > >        at\n> > > org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:804)\n> > >        at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:400)\n> > >        at org.apache.hadoop.ipc.Server$Listener.run(Server.java:309)\n> > >\n> > > Not sure why the cluster is not coming up\n> > > -G\n> > >\n> >\n>\n>\n>\n> --\n> https://github.com/zinnia-phatak-dev/Nectar\n>\n",
+  "mid": "ftf745d0024lfjqvjqdn25vftdjp4882",
+  "permalinks": [
+    "ftf745d0024lfjqvjqdn25vftdjp4882",
+    "08e137f5e863e0b63ee5639d2dd3c45374c47ade55df92f242abb65e@1333355118@<common-user.hadoop.apache.org>"
+  ],
+  "dbid": "ffef50c962d38fdf0bebaeb5b51dcacf5150f85e5d190453653f100fc3ac3010",
+  "gravatar": "7100c5ac17faba3ab422d2fe04c45f56",
+  "body_short": "Gaurav\n       NN memory might have hit its upper bound. As a bench mark, for every\n1 million files/blocks/directories 1GB of memory is required on the NN. The\nnumber of files in your cluster might have grown be",
+  "id": "ftf745d0024lfjqvjqdn25vftdjp4882"
+}

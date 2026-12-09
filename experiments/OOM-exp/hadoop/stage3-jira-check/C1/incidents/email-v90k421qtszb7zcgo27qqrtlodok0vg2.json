@@ -1,0 +1,27 @@
+{
+  "list": "<common-user.hadoop.apache.org>",
+  "subject": "Re: Strange HBase behavior",
+  "date": "2007/12/05 05:36:54",
+  "private": false,
+  "cc": "",
+  "to": "ha...@lucene.apache.org",
+  "from": "stack <st...@duboce.net>",
+  "references": "<206d03720712041852y6ddf0bb9y564b9f011df0b4b3@mail.gmail.com>",
+  "in-reply-to": "<206d03720712041852y6ddf0bb9y564b9f011df0b4b3@mail.gmail.com>",
+  "message-id": "<47562AE6.90703@duboce.net>",
+  "from_raw": "stack <stack@duboce.net>",
+  "epoch": 1196829414,
+  "@version": 1,
+  "list_raw": "<common-user.hadoop.apache.org>",
+  "attachments": [],
+  "body": "Try giving your hbase master more memory.  See item 3 in the FAQ:\nhttp://wiki.apache.org/lucene-hadoop/Hbase/FAQ#3.\nSt.Ack\n\nThiago Jackiw wrote:\n> I've just checked out hadoop from svn trunk, 'ant' compiled it by\n> following the instructions on the wiki and I'm getting a strange\n> behavior when going to HBase's web interface. Note that I don't even\n> have any data stored on hadoop's dfs nor have a crazy-custom cluster\n> configuration.\n>\n> Tailing hbase's master log file this is what happens, first:\n> ====\n> 2007-12-04 18:25:18,625 WARN org.apache.hadoop.ipc.Server: Out of\n> Memory in server select\n> java.lang.OutOfMemoryError: Java heap space\n> \tat java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:39)\n> \tat java.nio.ByteBuffer.allocate(ByteBuffer.java:312)\n> \tat org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:503)\n> \tat org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:379)\n> \tat org.apache.hadoop.ipc.Server$Listener.run(Server.java:296)\n>\n>\n> Then it turns into this:\n> ====\n> 2007-12-04 18:37:55,054 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 1 time(s).\n> 2007-12-04 18:37:56,055 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 2 time(s).\n> 2007-12-04 18:37:57,056 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 3 time(s).\n> 2007-12-04 18:37:58,056 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 4 time(s).\n> 2007-12-04 18:37:59,057 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 5 time(s).\n> 2007-12-04 18:38:00,058 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 6 time(s).\n> 2007-12-04 18:38:01,058 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 7 time(s).\n> 2007-12-04 18:38:02,059 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 8 time(s).\n> 2007-12-04 18:38:03,060 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 9 time(s).\n> 2007-12-04 18:38:04,060 INFO org.apache.hadoop.ipc.Client: Retrying\n> connect to server: /192.168.9.8:60020. Already tried 10 time(s)\n> java.net.ConnectException: Connection refused\n> \tat java.net.PlainSocketImpl.socketConnect(Native Method)\n>\n>\n> I've setup my cluster as follows:\n>\n> hadoop-site.xml\n> ====\n> <configuration>\n> <property>\n>     <name>fs.default.name</name>\n>     <value>localhost:9000</value>\n>   </property>\n>   <property>\n>     <name>mapred.job.tracker</name>\n>     <value>localhost:9001</value>\n>   </property>\n> </configuration>\n>\n>\n> hadoop-env.sh:\n> ====\n> export JAVA_HOME=/usr/lib/java\n>\n>\n> hbase-site.xml\n> ====\n> <configuration>\n> <property>\n>      <name>hbase.master</name>\n>      <value>localhost:60000</value>\n>      <description>The host and port that the HBase master runs at</description>\n>    </property>\n>    <property>\n>      <name>hbase.rootdir</name>\n>      <value>/hbase</value>\n>      <description>location of HBase instance in dfs</description>\n>    </property>\n> </configuration>\n>\n>\n> /etc/hosts\n> ====\n> 127.0.0.1     localhost\n> 192.168.9.8 localhost\n>\n> ====\n>\n> Any ideas?\n>\n> Also, 'bin/stop-hbase.sh' isn't actually stopping the server when the\n> problem \"org.apache.hadoop.ipc.Client: Retrying connect to server:\n> /192.168.9.8:60020. Already tried 8 time(s)\" exists.\n>\n> Thanks\n>   \n\n\n",
+  "mid": "v90k421qtszb7zcgo27qqrtlodok0vg2",
+  "permalinks": [
+    "v90k421qtszb7zcgo27qqrtlodok0vg2",
+    "a29e1d64350b612ab009f83d65440c80fb56f7fb6bc6eaae2a8888f4@1196829414@<common-user.hadoop.apache.org>"
+  ],
+  "dbid": "8a8bce0c474ae31f0899059c25e0f1e0fad21af5c01973c49e5b0f2361b1ba71",
+  "gravatar": "f4f2988adc91521012993fcd7e023d0b",
+  "body_short": "Try giving your hbase master more memory.  See item 3 in the FAQ:\nhttp://wiki.apache.org/lucene-hadoop/Hbase/FAQ#3.\nSt.Ack\n\nThiago Jackiw wrote:\n> I've just checked out hadoop from svn trunk, 'ant' compiled it ",
+  "id": "v90k421qtszb7zcgo27qqrtlodok0vg2"
+}

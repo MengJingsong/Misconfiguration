@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="Generator" content="Drupal 10 (https://www.drupal.org)" />
+<meta name="MobileOptimized" content="width" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="dcterms.date" content="1624023181" />
+<meta name="dcterms.rights" content="© Copyright IBM Corp. 2026" />
+<meta name="description" content="Full ERROR Message Example:
+
+
+
+
+ERROR [Native-Transport-Requests-477] 2020-08-12 14:19:40,354 JVMStabilityInspector.java:74 - OutOfMemory error letting the JVM handle the error:
+java.lang.OutOfMemoryError: Direct buffer memory
+at java.nio.Bits.reserveMemory(Bits.java:695) ~[na:1.8.0_252]
+at java.nio.DirectByteBuffer.&amp;lt;init&amp;gt;(DirectByteBuffer.java:123) ~[na:1.8.0_252]
+at java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:311) ~[na:1.8.0_252]
+at org.apache.cassandra.utils.memory.BufferPool.allocate(BufferPool.java:114) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool.access$1000(BufferPool.java:50) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool$LocalPool.allocate(BufferPool.java:408) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool$LocalPool.access$000(BufferPool.java:335) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool.takeFromPool(BufferPool.java:126) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool.get(BufferPool.java:98) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.io.util.BufferManagingRebufferer.&amp;lt;init&amp;gt;(BufferManagingRebufferer.java:45) ~[apache-cassandra-3.11.6.jar:3.11.6]
+
+
+ 
+
+What does this ERROR message mean?
+  The DSE process has consumed all of the memory allocated to it by the JVM. There are many root causes which can cause Java out of memory, such as large result sets, high application load, using field cache in the Solr queries, bad queries, etc. This leads to the JVM to throw a more specific error about exactly how it is failing. The subsequent error from the JVM will provide more useful information. 
+Why does this ERROR occur?
+This error occurs when the DSE process is consuming too much heap. This can be a result of a large or inefficient workload, as a result of a configuration error, or due to an under-provisioned cluster. Heap tuning will vary per cluster and workload, but if it is not performed correctly, you will likely run into one of these errors. 
+There are 5 JVM errors that almost always follow this initial message:
+
+java.lang.OutOfMemoryError: Direct buffer memory
+
+This can be caused when there are too many netty connections and the native memory eventually is exhausted.This can be caused by lots of large requests that require more memory and eventually exhaust the pool.This can sometimes occur when loading a very large snapshot that requires more memory than provided by the default sstableloader heap settings. 
+
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+
+The java.lang.OutOfMemoryError: GC overhead limit exceed means JVM can&amp;#39;t clean up enough space during GC within several GC cycles. It could happen when the heap size on the application didn&amp;#39;t accommodate the needs; or there was memory leak on your code implementation, and so on.This can be caused when a solr query returns too large of a result. It can be corrected with pagination.This can show up in datastax agents when they don&amp;#39;t have enough memory.
+ 
+
+java.lang.OutOfMemoryError: unable to create new native thread
+
+The unable to create new native thread error means that the JVM is limited by user resource limits and unable to create the necessary number of processes, threads, or open files it requires to function. 
+
+java.lang.OutOfMemoryError: Java heap space
+
+This error will occur when the JVM does not have sufficient heap allocated for the operations it is currently attempting. By default, a .hprof file will be generated which can be reviewed in detail to determine exactly what consumed all of the heap. By default, the database puts the hprof file in a subdirectory of the working, root directory when running as a service.You can change the hprof directory following the directions here:https://docs.datastax.com/en/dse/5.1/docs/managing/configure/heap-dump.html 
+
+java.lang.OutOfMemoryError: Map failed
+
+This error occurs when the JVM attempts to map a large file to memory. This usually occurs due to incorrect max_map_count settings rather than large maps. 
+
+How do you fix this ERROR?
+
+For all of these error messages, you can try increasing the amount of memory allocated to the apache cassandra heap if your system can handle it. More often than not, you will need a more specific fix.
+
+If the JVM error message is java.lang.OutOfMemoryError: Direct buffer memory, we can try the following:1) Disable AIO2) -Dsun.nio.PageAlignDirectMemory=true from jvm.options3) Increase the amount of DirectMemory in the cassandra-env.sh
+
+
+
+
+JVM_OPTS=&amp;quot;$JVM_OPTS -XX:MaxDirectMemorySize=1024M&amp;quot;
+
+
+
+4) Ensure the cassandra-env.sh. has this code block:
+
+
+
+
+memory_remaining_in_mb=&amp;quot;$((${system_memory_in_mb} - ${heap_size_in_mb}))&amp;quot;
+
+# Calculate direct memory as 1/2 of memory available after heap:
+MAX_DIRECT_MEMORY=&amp;quot;$((memory_remaining_in_mb / 2))M&amp;quot;
+
+JVM_OPTS=&amp;quot;$JVM_OPTS -XX:MaxDirectMemorySize=$MAX_DIRECT_MEMORY&amp;quot;
+
+
+
+ 
+
+If this issue occurs when running sstableloader, you can run with a higher heap size. The default heap setting for sstsableloader is 2G. To increase the amount memory, run
+
+
+
+
+export   MAX_DIRECT_MEMORY=&amp;quot;8G&amp;quot;
+
+
+
+before running the sstableloader.
+
+If the JVM error message is java.lang.OutOfMemoryError: GC overhead limit exceeded, we can try the following:This error is often associated with large solr queries or spark jobs. At a high level, the best fix is to reduce the size of the query or amount of data moving through the spark job at the same time.
+
+If the JVM error message is java.lang.OutOfMemoryError: unable to create new native thread, we can try the following:1) Ensure disk_access_mode: mmap_index_only is set.2) Ensure user resource limits are set up per recommended production settings:
+
+https://docs.datastax.com/en/dse/6.8/docs/managing/configure/recommended-settings.html#set-user-resource-limits
+
+If the JVM error message is java.lang.OutOfMemoryError: Java heap space, we can try the following:Increase heap size if possible.Analyze the heap dump to determine what&amp;#39;s consuming so much heap and address the root cause.
+
+If the JVM error message is java.lang.OutOfMemoryError: Map failed, we can try the following:Check the output of sysctl -a and ensure the value of vm.max_map_count is set to 1048575 as detailed in our recommended production settings document:https://docs.datastax.com/en/dse/6.8/docs/managing/configure/recommended-settings.html#set-user-resource-limitsLast Reviewed Date: 2023/11/14" />
+<meta name="geo.country" content="US" />
+<meta name="keywords" content="" />
+<meta name="robots" content="index, follow" />
+<meta name="DC.Subject" scheme="IBM_SubjectTaxonomy" content="SSBAAS" />
+<meta name="DC.Type" scheme="IBM_ContentClassTaxonomy" content="CT741" />
+<meta name="Security" content="public" />
+<meta http-equiv="x-ua-compatible" content="ie=edge" />
+<link rel="icon" href="/support/pages/core/misc/favicon.ico" type="image/vnd.microsoft.icon" />
+<link rel="canonical" href="https://www.ibm.com/support/pages/error-outofmemory-error-letting-jvm-handle-error" />
+<link rel="shortlink" href="https://www.ibm.com/support/pages/node/7258878" />
+
+<title>ERROR: OutOfMemory error letting the JVM handle the error</title>
+<link rel="stylesheet" media="all" href="/support/pages/core/assets/vendor/jquery.ui/themes/base/core.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/core/assets/vendor/jquery.ui/themes/base/controlgroup.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/core/assets/vendor/jquery.ui/themes/base/checkboxradio.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/core/assets/vendor/jquery.ui/themes/base/resizable.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/core/assets/vendor/jquery.ui/themes/base/button.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/core/assets/vendor/jquery.ui/themes/base/dialog.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/core/components/progress.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/core/components/ajax-progress.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/align.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/fieldgroup.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/container-inline.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/clearfix.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/details.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/hidden.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/item-list.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/js.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/nowrap.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/position-container.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/reset-appearance.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/resize.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/system-status-counter.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/system-status-report-counters.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/system-status-report-general-info.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/system/components/tablesort.module.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/core/modules/ckeditor5/css/ckeditor5.dialog.fix.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/select2boxes/css/select2boxes.theme.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/core/assets/vendor/jquery.ui/themes/base/theme.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/contrib/ckeditor5_plugin_pack/modules/ckeditor5_plugin_pack_indent_block/css/indent-block.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/custom_ckeditor5/css/cke5-www.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/custom_ckeditor5/css/cke5-style.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/feedback/css/feedback.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/ibm_nps_feedback/css/ibm_nps_feedback.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/search_result/css/search.css?tps7eo" />
+<link rel="stylesheet" media="all" href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.5/css/select2.min.css" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/support_search/css/support_search.css?tps7eo" />
+<link rel="stylesheet" media="all" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+<link rel="stylesheet" media="all" href="/support/pages/modules/custom/votingapi_widgets/css/useful.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/core/assets/vendor/normalize-css/normalize.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/stable/css/core/normalize-fixes.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/base/elements.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/layout.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/action-links.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/breadcrumb.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/button.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/collapse-processed.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/container-inline.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/details.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/exposed-filters.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/field.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/form.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/icons.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/inline-form.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/item-list.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/link.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/links.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/menu.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/more-link.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/pager.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/tabledrag.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/tableselect.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/tablesort.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/tabs.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/textarea.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/ui-dialog.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/messages.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/node.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/progress.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/contrib/classy/css/components/dialog.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/block.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/book.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/breadcrumb.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/captions.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/comments.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/contextual.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/demo-block.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/dropbutton.component.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/featured-top.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/feed-icon.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/field.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/form.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/forum.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/header.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/help.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/highlighted.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/item-list.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/list-group.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/list.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/main-content.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/menu.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/messages.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/node.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/node-preview.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/page-title.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/pager.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/panel.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/primary-menu.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/search-form.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/search-results.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/secondary-menu.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/shortcut.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/skip-link.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/sidebar.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/site-branding.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/site-footer.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/tablesort-indicator.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/tabs.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/text-formatted.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/toolbar.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/featured-bottom.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/password-suggestions.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/ui.widget.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/vertical-tabs.component.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/views.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/buttons.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/image-button.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/components/ui-dialog.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/colors.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/carbon/carbon-components-library.min.css?tps7eo" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/plex.css" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/grid.css" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/themes.css" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/v18/css/www.css" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/v18/css/syntaxhighlighter.css" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/v18/css/forms.css" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/v18/css/textcolumns.css" />
+<link rel="stylesheet" media="all" href="https://1.www.s81c.com/common/v18/css/grid-fluid.css" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/northstar/northstar.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/northstar/omnibox.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/carbon/carbon.css?tps7eo" />
+<link rel="stylesheet" media="all" href="/support/pages/themes/ibm_carbon/css/carbon/dataTables.css?tps7eo" />
+<link rel="stylesheet" media="print" href="/support/pages/themes/ibm_carbon/css/print.css?tps7eo" />
+
+<script>
+  digitalData = {
+    page: {
+      category: {
+        primaryCategory: 'ELSDBANON'
+      },
+      pageInfo: {
+        effectiveDate: '1624023181',
+        expiryDate: '1973-12-31',
+        language: 'en',
+        publishDate: '1624023181',
+        publisher: 'IBM Corporation',
+        version: 'v18',
+        hotjar: {
+          enabled: true
+        },
+        ibm: {
+          contentDelivery: 'IBM Corporation',
+          contentProducer: 'IBM Corporation',
+          country: 'US',
+          industry: 'ZZ',
+          owner: 'ibmsupt@us.ibm.com',
+          siteID: 'ESTDBL',
+          subject: 'SSBAAS',
+          type: 'CT741'
+        }
+      }
+    }
+  };
+</script>
+<script type="application/json" data-drupal-selector="drupal-settings-json">{"path":{"baseUrl":"\/support\/pages\/","pathPrefix":"","currentPath":"node\/7258878","currentPathIsAdmin":false,"isFront":false,"currentLanguage":"en"},"pluralDelimiter":"\u0003","suppressDeprecationErrors":true,"ajaxPageState":{"libraries":"eJxdUNFuAyEM-yFapEr7HgRcjrELhCVh2-3rF_V0Vbs3O7YTK3mDpSrxWxg4S-1hxLyF2hfoGhJS3vwzcRmjyO5TFDhxA5FYQE7eaTGNGCypwD3i9eNzAu_XlbgdSjcUsf6acYpSC_ns4R8onJKIswJVEdq9CNMG7NlsDFndCrAka-1P4GqyVORE3RekFPEiumPt5VkxeKd9SHis-D9wApHze2CQiepfmGlo92-JfkD8d10K2GyOQazhcPpX6mQXhXZ874vUGsVRwxEVPwXWiX_TFZ3K","theme":"ibm_carbon","theme_token":null},"ajaxTrustedUrl":{"form_action_p_pvdeGsVG5zNF_XLGPTvYSKCf43t8qZYSwcfZl2uzM":true,"\/support\/pages\/error-outofmemory-error-letting-jvm-handle-error?ajax_form=1":true},"myn_subscription_url":"https:\/\/www.ibm.com\/systems\/support\/myview\/subscription\/css.wss\/subscriptions?methodName=createNewSubscription\u0026OC=","nid":"7258878","is_rendering_server":true,"support_details":{"contact_information":"\u003Cp\u003EVisit the \u003Ca href=\u0022https:\/\/www.ibm.com\/planetwide\/\u0022 target=\u0022_blank\u0022\u003EIBM Directory of worldwide contacts\u003C\/a\u003E, click your country, and use the phone number listed in the Technical Support section on the page.\u003C\/p\u003E","hours_of_operation":"\u003Cp\u003EIBM Support business hours reflect normal country business hours in your time zone. For example, 8:00 AM to 5:00 PM in North America or 9:00 AM to 6:00 PM in some parts of Asia and Europe, Monday through Friday, excluding national or statutory holidays. Off shift hours (for eligible offerings with 24x7 response) are defined as all other hours outside of normal country business hours.\u003C\/p\u003E\r\n\r\n\u003Cp\u003EVisit the \u003Ca href=\u0022https:\/\/www.ibm.com\/support\/pages\/ibm-support-guide#open-case\u0022 target=\u0022_blank\u0022\u003EIBM Support Guide\u003C\/a\u003E for more details.\u003C\/p\u003E","severity_definitions":"\u003Cp\u003EIBM will use commercially reasonable efforts to respond to cases raised by your authorized contacts within the criteria specified for your offering. Our initial response may result in resolution of your request, or it will form the basis for determining what additional actions may be required to resolve your request. Be sure you and your support professional agree on what the next action is and when the next checkpoint will be. Cases opened outside Business Hours that do not qualify for 24x7 response will be responded to the next business day.\u003C\/p\u003E\r\n\r\n\u003Cp\u003EVisit the \u003Ca href=\u0022https:\/\/www.ibm.com\/support\/pages\/ibm-support-guide#response\u0022 target=\u0022_blank\u0022\u003EIBM Support Guide\u003C\/a\u003E to select a product area for the specific Response Goals for each offering.\u003C\/p\u003E","escalation_process":"\u003Cp\u003EIf at any point in our service process you feel we are not meeting your needs, you may call our attention to your case.\u003C\/p\u003E\r\n\r\n\u003Cp\u003EVisit the \u003Ca href=\u0022https:\/\/www.ibm.com\/support\/pages\/ibm-support-guide#esc-case\u0022 target=\u0022_blank\u0022\u003EIBM Support Guide\u003C\/a\u003E for the escalation process related to your offering.\u003C\/p\u003E\r\n","enhancement_request_process":"\u003Cp\u003EVisit the \u003Ca href=\u0022https:\/\/www.ibm.com\/developerworks\/rfe\/\u0022 target=\u0022_blank\u0022\u003EIBM RFE Community\u003C\/a\u003E to collaborate with development teams and other product users through your ability to search, view, comment on, submit, and track product requests.\u003C\/p\u003E"},"isChatAllowedProduct":false,"isChatAllowedContentType":true,"custom_content_type_form":{"isECM":false,"isAuthor":false,"isAdministrator":false,"isSystemTipPublisher":false,"isNotificationPublisher":false,"isPublisher":false,"nid":null,"isEnabledAcrolinxWithPublishCheck":false,"nodesAllowedAcrolinxWithoutPublishCheck":false,"allowedAcrolinxWithoutPublishCheck":false},"ajax":{"edit-submit--2":{"callback":[{},"ajaxSubmit"],"event":"click","wrapper":"vote-form","progress":{"type":null},"url":"\/support\/pages\/error-outofmemory-error-letting-jvm-handle-error?ajax_form=1","httpMethod":"POST","dialogType":"ajax","submit":{"_triggering_element_name":"op","_triggering_element_value":"Save"}}},"user":{"uid":0,"permissionsHash":"5d9f1197356b6829e3646aacb485f8444dfbd1249220679855baa027a0f456cd"}}</script>
+<script src="/support/pages/core/assets/vendor/jquery/jquery.min.js?v=3.7.1"></script>
+<script src="/support/pages/core/misc/drupalSettingsLoader.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/drupal.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/drupal.init.js?v=10.6.14"></script>
+<script src="/support/pages/modules/custom/custom_content_type_form/js/utility.js?tps7eo"></script>
+<script src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/masthead.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/leadspace-block.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/leadspace.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/footer.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/table-of-contents.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/back-to-top.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/content-block-cards.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon/web-components/tag/v2/latest/breadcrumb.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon/web-components/tag/v2/latest/accordion.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/carbon/web-components/tag/v2/latest/multi-select.min.js" type="module"></script>
+<script src="https://unpkg.com/carbon-components/scripts/carbon-components.min.js" type="module"></script>
+<script src="https://1.www.s81c.com/common/stats/ida_stats.js"></script>
+<script src="https://1.www.s81c.com/common/v18/js/www.js"></script>
+<script src="https://1.www.s81c.com/common/v18/js/dyntabs.js"></script>
+<script src="https://1.www.s81c.com/common/v18/js/forms.js"></script>
+<script src="https://1.www.s81c.com/common/v18/js/mustache.js"></script>
+<script src="https://1.www.s81c.com/common/v18/js/masonry.js"></script>
+<script src="https://1.www.s81c.com/common/v18/js/greensock/TweenMax.min.js"></script>
+<script src="https://www.ibm.com/marketplace/static/components/search/insights/r7insight.min.js"></script>
+<script src="https://www.ibm.com/marketplace/static/components/search/insights/ibm-search-insights.js"></script>
+<script src="/support/pages/themes/ibm_carbon/js/northstar.js?tps7eo"></script>
+<script src="/support/pages/themes/ibm_carbon/js/omnibox.jquery.js?tps7eo"></script>
+<script src="/support/pages/themes/ibm_carbon/js/carbon.js?tps7eo"></script>
+<script src="/support/pages/themes/ibm_carbon/js/dataTables.min.js?tps7eo"></script>
+<script src="/support/pages/modules/custom/search_result/js/searchPars.js?tps7eo"></script>
+<script src="/support/pages/modules/custom/search_result/js/angular.min.js?tps7eo"></script>
+<script src="/support/pages/modules/custom/search_result/js/angular-route.js?tps7eo"></script>
+<script src="/support/pages/modules/custom/search_result/js/angular-sanitize.js?tps7eo"></script>
+<script src="/support/pages/modules/custom/search_result/js/app.js?tps7eo"></script>
+<script src="/support/pages/modules/custom/search_result/js/controllers.js?tps7eo"></script>
+<script src="/support/pages/modules/custom/search_result/js/dBlueSearchUtil.js?tps7eo"></script>
+
+<script>
+  IBMCore.common.util.config.set({
+    contactModuleWidget: {
+      color: "blue-50"
+    },
+    masthead: {
+      greeting: {
+        enabled: false
+      },
+      type: "alternate"
+    },
+    footer: {
+      type: "alternate"
+    },
+    feedbacklink: {
+      enabled: false
+    }
+  });
+
+
+  IBMSearchInsightsData.setAdopter(IBMSearchInsightsData.ADOPTERS.SUPPORT_DRUPAL);
+  </script>
+</head>
+<body id="ibm-com" class="layout-no-sidebars path-node page-node-type-troubleshooting ibm-type dblue">
+  <div id="ibm-top" class="ibm-landing-page">
+      
+    <div class="dialog-off-canvas-main-canvas" data-off-canvas-main-canvas>
+      <dds-masthead-container id="masthead-container"></dds-masthead-container>
+<div class="ibm-masthead-rightside">
+  <div class="region region-newheader">
+    <div class="openid-connect-login-form bx--row block block-openid-connect block-openid-connect-login" data-drupal-selector="openid-connect-login-form" id="block-ibm-carbon-openidconnectlogin">
+  
+    
+            <div class="content bx--offset-lg-2 bx--col-lg-14">
+          <form action="/support/pages/node/7258878" method="post" id="openid-connect-login-form" accept-charset="UTF-8">
+  <div><input data-drupal-selector="edit-openid-connect-client-generic-login" type="submit" id="edit-openid-connect-client-generic-login" name="generic" value="Log in with Generic" class="button js-form-submit form-submit" />
+</div><input autocomplete="off" data-drupal-selector="form-p6xqzs8yaykctgas2ukajoo1pktett6ebygl4-bgii4" type="hidden" name="form_build_id" value="form-p6xqZS8YAYKcTGAs2uKaJoo1pkTeTt6ebYgL4_BGiI4" />
+<input data-drupal-selector="edit-openid-connect-login-form" type="hidden" name="form_id" value="openid_connect_login_form" />
+
+</form>
+
+    </div>
+  </div>
+  </div>
+
+</div>
+<div id="ibm-content-wrapper">
+
+<header role="banner" aria-labelledby="ibm-pagetitle-h1">
+</header>
+
+<main role="main" aria-labelledby="ibm-pagetitle-h1">
+  <div id="ibm-pcon">
+    <div id="ibm-content">
+      <div id="ibm-content-body">
+        <div id="ibm-content-main">
+
+                                <div class="bx--grid--full-width" id="ibm-drupal-leadspace">
+	<div class="bx--row">
+    	<div class="bx--offset-lg-2 bx--col-lg-14">
+			<dds-leadspace-block id="leadspace-block" >
+				<dds-leadspace-block-heading><a href="https://www.ibm.com/mysupport/" target="_blank">IBM Support</a></dds-leadspace-block-heading>
+				<dds-leadspace-block-content>
+					<div id="search-header-wrapper" style="display: block;">
+						<div id="search-header-small">
+							<div class="bx--form-item">
+								<div data-search="" role="search" class="bx--search bx--search--sm">
+									<div id="spng-omnibox">
+										<form class="ibm-row-form ibm-home-search ibm" enctype="multipart/form-data" id="spng-search" ng-submit="omniType()">
+											<input id="spng-search-query" class="bx--search-input" name="text" size="40" type="search" autocomplete="off" placeholder="Search support or find a product">
+											<a title="Search" aria-label="Search" href="#" tabindex="-1" id="spng-search-button" ng-click="omniButton()" class="ibm-search-link common-search-link"></a>
+											<div id="spng-search-typeahead-wrapper" style="display:none" class="search-results-wrapper">
+												<div id="spng-search-typeahead" class="common-search-results">
+													<div id="spng-spinner" style="display:none">
+														<h2 class="ibm-h2"><span class="ibm-spinner">&nbsp;</span></h2>
+													</div>
+													<div id="sp-no-results" style="display:none">
+														<div class="results">
+															<p>No results were found for your search query.</p>
+															<div class="ibm-rule"><hr></div>
+															<h5 class="ibm-h5"><strong>Tips</strong></h5>
+															<p>To return expected results, you can:</p>
+															<ul>
+																<li><strong>Reduce the number of search terms.</strong> Each term you use focuses the search further.</li>
+																<li><strong>Check your spelling.</strong> A single misspelled or incorrectly typed term can change your result.</li>
+																<li><strong>Try substituting synonyms for your original terms.</strong> For example, instead of searching for "java classes", try "java training"</li>
+																<li><strong>Did you search for an IBM acquired or sold product ?</strong> If so, follow the appropriate link below to find the content you need.</li>
+															</ul>
+														</div>
+													</div>
+													<div id="sp-doc-failure" style="display:none">
+														<div class="category">Our apologies</div>
+														<div class="results">
+															<p>Search results are not available at this time. Please try again later or use one of the other support options on this page.</p>
+														</div>
+													</div>
+													<div id="sp-prev-products" class="result_section"></div>
+													<div id="sp-wd-results" class="result_section"></div>
+													<div id="sp-prod-results" class="result_section"></div>
+													<div id="sp-doc-results" class="result_section"></div>
+												</div>
+											</div>
+										</form>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</dds-leadspace-block-content>
+			</dds-leadspace-block>
+		</div>
+	</div>
+</div>          
+                                      <div id='ibm-drupal-page-content' class='bx--grid--full-width'>
+                    <div class="region region-content">
+    <div data-drupal-messages-fallback class="hidden"></div><div id="block-ibm-carbon-page-title" class="bx--row block block-core block-page-title-block">
+  
+    
+            <div class="content bx--offset-lg-2 bx--col-md-6 bx--col-lg-10">
+          
+  <h1 class="ibm-h3 ibm-padding-bottom-1 ibm-northstart-content-page-title ibm-textcolor-gray-80 page-title"><span class="field field--name-title field--type-string field--label-hidden">ERROR: OutOfMemory error letting the JVM handle the error</span>
+</h1>
+
+
+    </div>
+  </div><div id="block-ibm-carbon-content" class="bx--row block block-system block-system-main-block">
+  
+    
+            <div class="content bx--offset-lg-2 bx--col-lg-14">
+          
+<article data-history-node-id="7258878" class="node node--type-troubleshooting node--view-mode-full clearfix">
+  <header>
+                </header>
+  <div class="node__content clearfix">
+<div class="bx--grid--full-width bx--no-gutter">
+<div class="bx--row">
+  <div class="bx--col-md-6 bx--col-lg-12">
+      <div id="com.dblue.docview.body.content" class="">
+        <div class="ibm-card__content">
+        <div class="ibm-container ibm-alternate">
+                                                  <h3 class="ibm-h4 ibm-bold ibm-northstart-product-documentation-title">Troubleshooting</h3>
+                                      <div class="ibm-container-body">
+          <br>
+          
+          
+          
+          
+          
+          
+  <div class="clearfix text-formatted field field--name-field-problem field--type-text-long field--label-above">
+        <h2 class="ibm-h4 ibm-bold ibm-northstart-documentation-information-label">Problem</h2>
+                    <p class="ibm-northstart-documentation-information-data"><h1>Full ERROR Message Example:</h1>
+
+<div class="code panel">
+<div class="codeContent panelContent">
+<pre class="code-java">
+ERROR [Native-Transport-Requests-477] 2020-08-12 14:19:40,354 JVMStabilityInspector.java:74 - OutOfMemory error letting the JVM handle the error:
+java.lang.OutOfMemoryError: Direct buffer memory
+at java.nio.Bits.reserveMemory(Bits.java:695) ~[na:1.8.0_252]
+at java.nio.DirectByteBuffer.&lt;init&gt;(DirectByteBuffer.java:123) ~[na:1.8.0_252]
+at java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:311) ~[na:1.8.0_252]
+at org.apache.cassandra.utils.memory.BufferPool.allocate(BufferPool.java:114) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool.access$1000(BufferPool.java:50) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool$LocalPool.allocate(BufferPool.java:408) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool$LocalPool.access$000(BufferPool.java:335) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool.takeFromPool(BufferPool.java:126) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.utils.memory.BufferPool.get(BufferPool.java:98) ~[apache-cassandra-3.11.6.jar:3.11.6]
+at org.apache.cassandra.io.util.BufferManagingRebufferer.&lt;init&gt;(BufferManagingRebufferer.java:45) ~[apache-cassandra-3.11.6.jar:3.11.6]</pre>
+</div>
+</div>
+ 
+
+<h1>What does this ERROR message mean?</h1>
+  The DSE process has consumed all of the memory allocated to it by the JVM. There are many root causes which can cause Java out of memory, such as large result sets, high application load, using field cache in the Solr queries, bad queries, etc. This leads to the JVM to throw a more specific error about exactly how it is failing. The subsequent error from the JVM will provide more useful information.<br><br> 
+<h1>Why does this ERROR occur?</h1>
+This error occurs when the DSE process is consuming too much heap. This can be a result of a large or inefficient workload, as a result of a configuration error, or due to an under-provisioned cluster. Heap tuning will vary per cluster and workload, but if it is not performed correctly, you will likely run into one of these errors.<br> 
+<p>There are 5 JVM errors that almost always follow this initial message:</p>
+
+<h3><strong>java.lang.OutOfMemoryError: Direct buffer memory</strong></h3>
+
+<p>This can be caused when there are too many netty connections and the native memory eventually is exhausted.<br>This can be caused by lots of large requests that require more memory and eventually exhaust the pool.<br>This can sometimes occur when loading a very large snapshot that requires more memory than provided by the default sstableloader heap settings.<br> </p>
+
+<h3><strong>java.lang.OutOfMemoryError: GC overhead limit exceeded</strong></h3>
+
+<p>The java.lang.OutOfMemoryError: GC overhead limit exceed means JVM can&#39;t clean up enough space during GC within several GC cycles. It could happen when the heap size on the application didn&#39;t accommodate the needs; or there was memory leak on your code implementation, and so on.<br>This can be caused when a solr query returns too large of a result. It can be corrected with pagination.<br>This can show up in datastax agents when they don&#39;t have enough memory.</p>
+ 
+
+<h3><strong>java.lang.OutOfMemoryError: unable to create new native thread</strong></h3>
+
+<p>The unable to create new native thread error means that the JVM is limited by user resource limits and unable to create the necessary number of processes, threads, or open files it requires to function.<br> </p>
+
+<h3><strong>java.lang.OutOfMemoryError: Java heap space</strong></h3>
+
+<p>This error will occur when the JVM does not have sufficient heap allocated for the operations it is currently attempting. By default, a .hprof file will be generated which can be reviewed in detail to determine exactly what consumed all of the heap. By default, the database puts the hprof file in a subdirectory of the working, root directory when running as a service.<br>You can change the hprof directory following the directions here:<br><a href="https://docs.datastax.com/en/dse/5.1/docs/managing/configure/heap-dump.html" target="_blank">https://docs.datastax.com/en/dse/5.1/docs/managing/configure/heap-dump.html</a><br> </p>
+
+<h3><strong>java.lang.OutOfMemoryError: Map failed</strong></h3>
+
+<p>This error occurs when the JVM attempts to map a large file to memory. This usually occurs due to incorrect max_map_count settings rather than large maps.<br> </p>
+
+<h1>How do you fix this ERROR?</h1>
+
+<p>For all of these error messages, you can try increasing the amount of memory allocated to the apache cassandra heap if your system can handle it. More often than not, you will need a more specific fix.</p>
+
+<p>If the JVM error message is <strong>java.lang.OutOfMemoryError: Direct buffer memory</strong>, we can try the following:<br>1) Disable AIO<br>2) -Dsun.nio.PageAlignDirectMemory=true from jvm.options<br>3) Increase the amount of DirectMemory in the cassandra-env.sh</p>
+
+<div class="code panel">
+<div class="codeContent panelContent">
+<pre class="code-java">
+JVM_OPTS=<span class="code-quote">&quot;$JVM_OPTS -XX:MaxDirectMemorySize=1024M&quot;</span></pre>
+</div>
+</div>
+
+<p>4) Ensure the cassandra-env.sh. has this code block:</p>
+
+<div class="code panel">
+<div class="codeContent panelContent">
+<pre class="code-java">
+memory_remaining_in_mb=<span class="code-quote">&quot;$((${system_memory_in_mb} - ${heap_size_in_mb}))&quot;</span>
+
+# Calculate direct memory as 1/2 of memory available after heap:
+MAX_DIRECT_MEMORY=<span class="code-quote">&quot;$((memory_remaining_in_mb / 2))M&quot;</span>
+
+JVM_OPTS=<span class="code-quote">&quot;$JVM_OPTS -XX:MaxDirectMemorySize=$MAX_DIRECT_MEMORY&quot;</span>
+</pre>
+</div>
+</div>
+ 
+
+<p>If this issue occurs when running sstableloader, you can run with a higher heap size. The default heap setting for sstsableloader is 2G. To increase the amount memory, run</p>
+
+<div class="code panel">
+<div class="codeContent panelContent">
+<pre class="code-java">
+export   MAX_DIRECT_MEMORY=<span class="code-quote">&quot;8G&quot;</span></pre>
+</div>
+</div>
+
+<p>before running the sstableloader.</p>
+
+<p><br>If the JVM error message is <strong>java.lang.OutOfMemoryError: GC overhead limit exceeded</strong>, we can try the following:<br>This error is often associated with large solr queries or spark jobs. At a high level, the best fix is to reduce the size of the query or amount of data moving through the spark job at the same time.</p>
+
+<p><br>If the JVM error message is <strong>java.lang.OutOfMemoryError: unable to create new native thread</strong>, we can try the following:<br>1) Ensure disk_access_mode: mmap_index_only is set.<br>2) Ensure user resource limits are set up per recommended production settings:</p>
+
+<p><a href="https://docs.datastax.com/en/dse/6.8/docs/managing/configure/recommended-settings.html#set-user-resource-limits" target="_blank">https://docs.datastax.com/en/dse/6.8/docs/managing/configure/recommended-settings.html#set-user-resource-limits</a></p>
+
+<p><br>If the JVM error message is <strong>java.lang.OutOfMemoryError: Java heap space</strong>, we can try the following:<br>Increase heap size if possible.<br>Analyze the heap dump to determine what&#39;s consuming so much heap and address the root cause.</p>
+
+<p><br>If the JVM error message is <strong>java.lang.OutOfMemoryError: Map failed</strong>, we can try the following:<br>Check the output of sysctl -a and ensure the value of vm.max_map_count is set to 1048575 as detailed in our recommended production settings document:<br><a href="https://docs.datastax.com/en/dse/6.8/docs/managing/configure/recommended-settings.html#set-user-resource-limits" target="_blank">https://docs.datastax.com/en/dse/6.8/docs/managing/configure/recommended-settings.html#set-user-resource-limits</a><br><br><br><span style="font-size: 9px;"><em>Last Reviewed Date: 2023/11/14</em></span></p></p>
+          </div>
+
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+                      
+                                                                      
+          
+          
+          
+          
+          
+          
+          
+          
+          
+                    
+                              <div id="field-download-package-title"></div>
+                    
+          
+          
+          
+          
+                    
+          
+                    
+          
+          
+                                                                                    
+          
+          
+          
+          
+          
+          
+  <div class="field field--name-field-document-location field--type-list-string field--label-above">
+        <h2 class="ibm-h4 ibm-bold ibm-northstart-documentation-information-label">Document Location</h2>
+          <div class="field__items">
+                    <p class="ibm-northstart-documentation-information-data">Worldwide</p>
+              </div>
+      </div>
+
+          
+                    <p></p>
+                              <p></p>
+                              <div id="taxonomy-table-list"></div>
+          <div class="field--taxonomy" id="taxonomy-source">
+          [{&quot;Type&quot;:&quot;MASTER&quot;,&quot;Line of Business&quot;:{&quot;code&quot;:&quot;LOB76&quot;,&quot;label&quot;:&quot;Data Platform&quot;},&quot;Business Unit&quot;:{&quot;code&quot;:&quot;BU048&quot;,&quot;label&quot;:&quot;IBM Software&quot;},&quot;Product&quot;:{&quot;code&quot;:&quot;SSBAAS&quot;,&quot;label&quot;:&quot;DataStax General&quot;},&quot;ARM Category&quot;:[{&quot;code&quot;:&quot;&quot;,&quot;label&quot;:&quot;&quot;}],&quot;ARM Case Number&quot;:&quot;&quot;,&quot;Platform&quot;:[{&quot;code&quot;:&quot;PF025&quot;,&quot;label&quot;:&quot;Platform Independent&quot;}],&quot;Version&quot;:&quot;All Version(s)&quot;}]
+          </div>
+                                                  
+  <div class="field field--name-field-historical-number field--type-string-long field--label-above">
+        <h2 class="ibm-h4 ibm-bold ibm-northstart-documentation-information-label">Historical Number</h2>
+                    <p class="ibm-northstart-documentation-information-data">ka06R000000Hcc3QAC</p>
+          </div>
+
+          
+          
+          
+          
+          
+
+        </div>
+        </div>
+        </div>
+      </div>
+    </div>
+      <div class="bx--col-md-2 bx--col-lg-4">
+        <div id="ibm-document-information" class="ibm-card">
+            <div class="ibm-card__content">
+            <div class="like_dislike">
+               
+  <div class="field field--name-field-was-this-topic-helpful field--type-voting-api-field field--label-above">
+        <h2 class="ibm-h4 ibm-bold ibm-northstart-documentation-information-label">Was this topic helpful?</h2>
+                    <p class="ibm-northstart-documentation-information-data"><div class="votingapi-widgets useful"><form class="node-troubleshooting-7258878-vote-field-was-this-topic-helpful__vote-vote-votingapi-useful-form vote-form" id="vote-form" data-drupal-selector="node-troubleshooting-7258878-vote-field-was-this-topic-helpful-vote-vote-votingapi-useful-form" action="/support/pages/node/7258878" method="post" accept-charset="UTF-8">
+  <div class="js-form-item form-item js-form-type-select form-type-select js-form-item-value form-item-value form-no-label">
+        <select autocomplete="off" data-result-value="-1" data-vote-value="-1" data-style="default" data-show-own-vote="false" data-drupal-selector="edit-value" id="edit-value" name="value" class="form-select select2-widget" data-jquery-once-autocomplete="true" data-select2-autocomplete-list-widget="true" search-pagesize="10"><option value="-1">Not useful</option><option value="1">Useful</option></select>
+
+        </div>
+<input autocomplete="off" data-drupal-selector="form-ad8dheeyyi7skqm41gyz-3taqpd1cj-j-ajccwmlrg0" type="hidden" name="form_build_id" value="form-Ad8DheeYyI7sKQm41Gyz_3TAQPd1cJ_J-AjCcwMLrG0" />
+<input data-drupal-selector="edit-node-troubleshooting-7258878-vote-field-was-this-topic-helpful-vote-vote-votingapi-useful-form" type="hidden" name="form_id" value="node_troubleshooting_7258878_vote_field_was_this_topic_helpful__vote_vote_votingapi_useful_form" />
+<input data-drupal-selector="edit-submit" type="submit" id="edit-submit--2" name="op" value="Save" class="button button--primary js-form-submit form-submit" />
+
+</form>
+</div>
+</p>
+          </div>
+
+            </div>
+            <h3 class="ibm-h4 ibm-northstart-documentation-information-title">Document Information</h3>
+
+            <div id="taxonomy-items">
+            </div>
+
+                        <p>
+            <strong>Modified date:</strong>
+            <br>
+            30 January 2026
+            </p>
+            
+                        <div class='content-field_uid'>
+  <div class="field field--name-field-uid field--type-string field--label-above">
+        <h2 class="ibm-h4 ibm-bold ibm-northstart-documentation-information-label">UID</h2>
+                    <p class="ibm-northstart-documentation-information-data">ibm17258878</p>
+          </div>
+</div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+   </div>
+  </div>
+</article>
+    </div>
+  </div><div id="block-pagefeedbackmodal" class="bx--row block block-feedback block-page-feedback-modal">
+  
+    
+            <div class="content bx--offset-lg-2 bx--col-lg-14">
+          <p><a id="ibm-drupal-feedback" class="button button-action button--primary button--small use-ajax" data-dialog-options="{&quot;width&quot;:670,&quot;dialogClass&quot;: &quot;modal-container&quot;}" data-dialog-type="modal" href="javascript:void(0);">Page Feedback</a></p>
+    </div>
+  </div>
+  </div>
+
+                </div>
+                              </div>
+      </div>
+    </div>
+  </div>
+</main>
+  <div id="ibm-contact-module" class="drupal-feedback">
+	<h2 class="ibm-bold">Share your feedback</h2>
+	<h3 class="ibm-bold">Need support?</h3>
+	<ul class="ibm-live-assistance-list">
+		<li><a class="ibm-requestquote-link" href="javascript:void(0)">Submit feedback to IBM Support</a></li>
+		<li><p class="ibm-icon-nolink ibm-phone-link">1-800-IBM-7378 (<strong>USA</strong>)</p></li>
+		<li><a class="ibm-arrow-forward-link" href="//www.ibm.com/planetwide/index.html#region">Directory of worldwide contacts</a></li>
+	</ul>
+</div>
+
+  <dds-footer-container size="micro"></dds-footer-container>
+</div>
+
+  </div>
+
+  
+  </div>
+<script src="/support/pages/core/assets/vendor/once/once.min.js?v=1.0.1"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/version-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/data-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/disable-selection-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/jquery-patch-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/scroll-parent-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/unique-id-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/focusable-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/keycode-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/plugin-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widget-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/labels-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widgets/controlgroup-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/form-reset-mixin-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widgets/mouse-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widgets/checkboxradio-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widgets/draggable-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widgets/resizable-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widgets/button-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/jquery.ui/ui/widgets/dialog-min.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/tabbable/index.umd.min.js?v=6.3.0"></script>
+<script src="/support/pages/core/assets/vendor/tua-body-scroll-lock/tua-bsl.umd.min.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/jquery.form.js?v=4.3.0"></script>
+<script src="/support/pages/modules/custom/entitlement_broker/js/entitlement_broker.js?v=1.x"></script>
+<script src="/support/pages/core/misc/progress.js?v=10.6.14"></script>
+<script src="/support/pages/core/assets/vendor/loadjs/loadjs.min.js?v=4.3.0"></script>
+<script src="/support/pages/core/misc/debounce.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/announce.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/message.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/ajax.js?v=10.6.14"></script>
+<script src="/support/pages/themes/contrib/stable/js/ajax.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/displace.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/jquery.tabbable.shim.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/position.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/dialog/dialog-deprecation.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/dialog/dialog.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/dialog/dialog.position.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/dialog/dialog.jquery-ui.js?v=10.6.14"></script>
+<script src="/support/pages/core/modules/ckeditor5/js/ckeditor5.dialog.fix.js?v=10.6.14"></script>
+<script src="/support/pages/core/misc/dialog/dialog.ajax.js?v=10.6.14"></script>
+<script src="/support/pages/modules/custom/feedback/js/feedback.js?v=10.6.14"></script>
+<script src="/support/pages/modules/custom/ibm_nps_feedback/js/ibm_nps_feedback.js?v=10.6.14"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.5/js/select2.full.min.js"></script>
+<script src="/support/pages/modules/custom/select2boxes/js/select2boxes.js?v=4.0.5"></script>
+<script src="/support/pages/modules/custom/support_search/js/support_search.js?v=10.6.14"></script>
+<script src="/support/pages/modules/custom/votingapi_widgets/js/useful.js?v=1.2"></script>
+
+<link rel="stylesheet" type="text/css"  href="/MoPIAlwRCNXnLXg3Pg/cp/XWxb/BSEHBy/BmCTZX"><script  src="/MoPIAlwRCNXnLXg3Pg/cp/XWxb/OWMfFE/ElUS8p" async defer></script><div id="sec-overlay" style="display:none;"><div id="sec-container"></div></div></body>
+</html>

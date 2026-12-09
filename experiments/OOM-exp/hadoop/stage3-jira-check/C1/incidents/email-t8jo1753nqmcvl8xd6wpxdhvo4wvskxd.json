@@ -1,0 +1,26 @@
+{
+  "to": "\"Carey, Paul\" <Pa...@sc.com.invalid>",
+  "attachments": [],
+  "from_raw": "Wei-Chiu Chuang <weichiu@cloudera.com.INVALID>",
+  "private": false,
+  "body": "There are more details in this jira:\nhttps://issues.apache.org/jira/browse/HADOOP-16452\n\nDenser DataNodes are common. It is not uncommon to find a DataNode with > 7\n> million blocks these days.\n> With such a high number of blocks, the block report message can exceed the\n> 64mb limit (defined by ipc.maximum.data.length). The block reports are\n> rejected, causing missing blocks in HDFS. We had to double this\n> configuration value in order to work around the issue.\n\n\nOn Fri, Nov 8, 2019 at 1:48 AM Carey, Paul <Pa...@sc.com.invalid>\nwrote:\n\n> Hi\n>\n>\n>\n> The NameNode logs in my HDFS instance recently started logging warnings of\n> the form `Requested data length 145530837 is longer than maximum configured\n> RPC length 144217728`.\n>\n>\n>\n> This ultimately manifested itself as the NameNode declaring thousands of\n> blocks to be missing and 19 files to be corrupt.\n>\n>\n>\n> The situation was resolved by updating `ipc.maximum.data.length` to a\n> value greater than the requested data length listed above. This is not a\n> satisfying resolution though. I'd like to understand how this issue\n> occurred.\n>\n>\n>\n> I've run `hdfs fsck -files -blocks -locations` and the largest block is of\n> length `1342177728`.\n>\n>\n>\n> - Is there some overhead for RPC calls? Could a block of length\n> `1342177728` be resulting in the original warning log at the top of this\n> post?\n>\n> - My understanding is that the only way a client writing to HDFS can\n> specify a block size is via either `-Ddfs.blocksize` or setting the\n> corresponding property on the `Configuration` object when initialising the\n> HDFS connection. Is this correct, or are there any other routes to creating\n> excessively large blocks?\n>\n> - Other than overly large blocks, are there any other issues that could\n> trigger the warning above?\n>\n>\n>\n> Many thanks\n>\n>\n>\n> Paul\n>\n> This email and any attachments are confidential and may also be\n> privileged. If you are not the intended recipient, please delete all copies\n> and notify the sender immediately. You may wish to refer to the\n> incorporation details of Standard Chartered PLC, Standard Chartered Bank\n> and their subsidiaries at https://www.sc.com/en/our-locations. Please\n> refer to https://www.sc.com/en/privacy-policy/ for Standard Chartered\n> Bank\u2019s Privacy Policy.\n>\n",
+  "in-reply-to": "<E36C4CC640ED234A87F2684A614C09B815EE8900@UKWPIPXMB02C.zone1.scb.net>",
+  "cc": "\"user@hadoop.apache.org\" <us...@hadoop.apache.org>",
+  "references": "<E36C4CC640ED234A87F2684A614C09B815EE8900@UKWPIPXMB02C.zone1.scb.net>",
+  "from": "Wei-Chiu Chuang <we...@cloudera.com.INVALID>",
+  "date": "2019/11/08 11:51:02",
+  "subject": "Re: Understanding the relationship between block size and RPC / IPC length?",
+  "list_raw": "<user.hadoop.apache.org>",
+  "mid": "t8jo1753nqmcvl8xd6wpxdhvo4wvskxd",
+  "epoch": 1573213862,
+  "list": "<user.hadoop.apache.org>",
+  "message-id": "<CADiq6=yxEPXhrTAMK-Me=Bw0tphu=j3fSwkUNuD0daskmHuKmA@mail.gmail.com>",
+  "permalinks": [
+    "t8jo1753nqmcvl8xd6wpxdhvo4wvskxd",
+    "41b8fdaca7278d38b24a3a63088f645bb11724f74e91c4ca4497de2f@<user.hadoop.apache.org>"
+  ],
+  "dbid": "f6722d7b315cae88dfdbe0cf0f7ef586b62405085b18c035dfd6924b2a02b102",
+  "gravatar": "89e9f730f0445a6bf99cbbc87de516fb",
+  "body_short": "There are more details in this jira:\nhttps://issues.apache.org/jira/browse/HADOOP-16452\n\nDenser DataNodes are common. It is not uncommon to find a DataNode with > 7\n> million blocks these days.\n> With such a hi",
+  "id": "t8jo1753nqmcvl8xd6wpxdhvo4wvskxd"
+}

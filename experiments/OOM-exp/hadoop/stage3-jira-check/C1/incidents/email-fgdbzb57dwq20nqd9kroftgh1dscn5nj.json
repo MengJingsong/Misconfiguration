@@ -1,0 +1,26 @@
+{
+  "mid": "fgdbzb57dwq20nqd9kroftgh1dscn5nj",
+  "list_raw": "<user.hadoop.apache.org>",
+  "to": "\"user@hadoop.apache.org\" <us...@hadoop.apache.org>",
+  "cc": "",
+  "attachments": [],
+  "body": "Hi\n\nThe NameNode logs in my HDFS instance recently started logging warnings of the form `Requested data length 145530837 is longer than maximum configured RPC length 144217728`.\n\nThis ultimately manifested itself as the NameNode declaring thousands of blocks to be missing and 19 files to be corrupt.\n\nThe situation was resolved by updating `ipc.maximum.data.length` to a value greater than the requested data length listed above. This is not a satisfying resolution though. I'd like to understand how this issue occurred.\n\nI've run `hdfs fsck -files -blocks -locations` and the largest block is of length `1342177728`.\n\n- Is there some overhead for RPC calls? Could a block of length `1342177728` be resulting in the original warning log at the top of this post?\n- My understanding is that the only way a client writing to HDFS can specify a block size is via either `-Ddfs.blocksize` or setting the corresponding property on the `Configuration` object when initialising the HDFS connection. Is this correct, or are there any other routes to creating excessively large blocks?\n- Other than overly large blocks, are there any other issues that could trigger the warning above?\n\nMany thanks\n\nPaul\n",
+  "references": "",
+  "in-reply-to": "",
+  "from_raw": "\"Carey, Paul\" <Paul.Carey@sc.com.INVALID>",
+  "date": "2019/11/08 09:47:22",
+  "epoch": 1573206442,
+  "subject": "Understanding the relationship between block size and RPC / IPC\n length?",
+  "list": "<user.hadoop.apache.org>",
+  "from": "\"Carey, Paul\" <Pa...@sc.com.INVALID>",
+  "private": false,
+  "message-id": "<E36C4CC640ED234A87F2684A614C09B815EE8900@UKWPIPXMB02C.zone1.scb.net>",
+  "permalinks": [
+    "fgdbzb57dwq20nqd9kroftgh1dscn5nj",
+    "6004818cdeac3023eb4832222ce796f6de6b7598d074b2c57657c047@<user.hadoop.apache.org>"
+  ],
+  "dbid": "8494a3d0a98fa616a4d982035928e440f98937cfa326d3bcc20a5cb86e1c9692",
+  "gravatar": "883043c22374dc56626f59d613586a79",
+  "body_short": "Hi\n\nThe NameNode logs in my HDFS instance recently started logging warnings of the form `Requested data length 145530837 is longer than maximum configured RPC length 144217728`.\n\nThis ultimately manifested itse",
+  "id": "fgdbzb57dwq20nqd9kroftgh1dscn5nj"
+}

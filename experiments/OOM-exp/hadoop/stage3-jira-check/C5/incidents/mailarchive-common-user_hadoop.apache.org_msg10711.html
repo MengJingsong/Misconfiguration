@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Re: Could not obtain block</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="contents" href="thrd2.html#10711" id="c">
+<link rel="index" href="mail2.html#10711" id="i">
+<link rel="prev" href="msg10710.html" id="p">
+<link rel="next" href="msg10844.html" id="n">
+<link rel="canonical" href="https://www.mail-archive.com/common-user@hadoop.apache.org/msg10711.html">
+<link rel="stylesheet" href="/normalize.css" media="screen">
+<link rel="stylesheet" href="/master.css" media="screen">
+
+<!--[if lt IE 9]>
+<link rel="stylesheet" href="/ie.css" media="screen">
+<![endif]-->
+</head>
+<body>
+<script language="javascript" type="text/javascript">
+document.onkeydown = NavigateThrough;
+function NavigateThrough (event)
+{
+  if (!document.getElementById) return;
+  if (window.event) event = window.event;
+  if (event.target.tagName == 'INPUT') return;
+  if (event.ctrlKey || event.metaKey) return;
+  var link = null;
+  switch (event.keyCode ? event.keyCode : event.which ? event.which : null) {
+    case 74:
+    case 80:
+      link = document.getElementById ('p');
+      break;
+    case 75:
+    case 78:
+      link = document.getElementById ('n');
+      break;
+    case 69:
+      link = document.getElementById ('e');
+      break;
+    }
+  if (link && link.href) document.location = link.href;
+}
+</script>
+<div itemscope itemtype="http://schema.org/Article" class="container">
+<div class="skipLink">
+<a href="#nav">Skip to site navigation (Press enter)</a>
+</div>
+<div class="content" role="main">
+<div class="msgHead">
+<h1>
+<span class="subject"><a href="/search?l=common-user@hadoop.apache.org&amp;q=subject:%22Re%5C%3A+Could+not+obtain+block%22&amp;o=newest" rel="nofollow"><span itemprop="name">Re: Could not obtain block</span></a></span>
+</h1>
+<p class="darkgray font13">
+<span class="sender pipe"><a href="/search?l=common-user@hadoop.apache.org&amp;q=from:%22Todd+Lipcon%22" rel="nofollow"><span itemprop="author" itemscope itemtype="http://schema.org/Person"><span itemprop="name">Todd Lipcon</span></span></a></span>
+<span class="date"><a href="/search?l=common-user@hadoop.apache.org&amp;q=date:20110310" rel="nofollow">Thu, 10 Mar 2011 10:06:41 -0800</a></span>
+</p>
+</div>
+<div itemprop="articleBody" class="msgBody">
+<!--X-Body-of-Message-->
+<pre>[moving to common-user, since this spans both MR and HDFS - probably
+easier than cross-posting]</pre><pre>
+
+Can you check the DN logs for &quot;exceeds the limit of concurrent
+xcievers&quot;? You may need to bump the dfs.datanode.max.xcievers
+parameter in hdfs-site.xml, and also possibly the nfiles ulimit.
+
+-Todd
+
+
+On Wed, Mar 9, 2011 at 3:27 AM, Evert Lammerts &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="6b0e1d0e191f45070a06060e4545452b180a190a450507">[email&#160;protected]</a>&gt; wrote:
+&gt; We see a lot of IOExceptions coming from HDFS during a job that does nothing 
+&gt; but untar 100 files (1 per Mapper, sizes vary between 5GB and 80GB) that are 
+&gt; in HDFS, to HDFS. DataNodes are also showing Exceptions that I think are 
+&gt; related. (See stacktraces below.)
+&gt;
+&gt; This job should not be able to overload the system I think... I realize that 
+&gt; much data needs to go over the lines, but HDFS should still be responsive. 
+&gt; Any ideas / help is much appreciated!
+&gt;
+&gt; Some details:
+&gt; * Hadoop 0.20.2 (CDH3b4)
+&gt; * 5 node cluster plus 1 node for JT/NN (Sun Thumpers)
+&gt; * 4 cores/node, 4GB RAM/core
+&gt; * CentOS 5.5
+&gt;
+&gt; Job output:
+&gt;
+&gt; java.io.IOException: java.io.IOException: Could not obtain block: 
+&gt; blk_-3695352030358969086_130839 
+&gt; file=/user/emeij/icwsm-data-test/01-26-SOCIAL_MEDIA.tar.gz
+&gt;        at ilps.DownloadICWSM$UntarMapper.map(DownloadICWSM.java:449)
+&gt;        at ilps.DownloadICWSM$UntarMapper.map(DownloadICWSM.java:1)
+&gt;        at org.apache.hadoop.mapred.MapRunner.run(MapRunner.java:50)
+&gt;        at org.apache.hadoop.mapred.MapTask.runOldMapper(MapTask.java:390)
+&gt;        at org.apache.hadoop.mapred.MapTask.run(MapTask.java:324)
+&gt;        at org.apache.hadoop.mapred.Child$4.run(Child.java:240)
+&gt;        at java.security.AccessController.doPrivileged(Native Method)
+&gt;        at javax.security.auth.Subject.doAs(Subject.java:396)
+&gt;        at 
+&gt; org.apache.hadoop.security.UserGroupInformation.doAs(UserGroupInformation.java:1115)
+&gt;        at org.apache.hadoop.mapred.Child.main(Child.java:234)
+&gt; Caused by: java.io.IOException: Could not obtain block: 
+&gt; blk_-3695352030358969086_130839 
+&gt; file=/user/emeij/icwsm-data-test/01-26-SOCIAL_MEDIA.tar.gz
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.DFSClient$DFSInputStream.chooseDataNode(DFSClient.java:1977)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.DFSClient$DFSInputStream.blockSeekTo(DFSClient.java:1784)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.DFSClient$DFSInputStream.read(DFSClient.java:1932)
+&gt;        at java.io.DataInputStream.read(DataInputStream.java:83)
+&gt;        at org.apache.hadoop.io.IOUtils.copyBytes(IOUtils.java:55)
+&gt;        at org.apache.hadoop.io.IOUtils.copyBytes(IOUtils.java:74)
+&gt;        at org.apache.hadoop.fs.FileUtil.copy(FileUtil.java:335)
+&gt;        at ilps.DownloadICWSM$CopyThread.run(DownloadICWSM.java:149)
+&gt;
+&gt;
+&gt; Example DataNode Exceptions (not that these come from the node at 
+&gt; 192.168.28.211):
+&gt;
+&gt; 2011-03-08 19:40:40,297 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; Exception in receiveBlock for block blk_-9222067946733189014_3798233 
+&gt; java.io.EOFException: while trying to read 3067064 bytes
+&gt; 2011-03-08 19:40:41,018 INFO 
+&gt; org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: 
+&gt; /192.168.28.211:50050, dest: /192.168.28.211:49748, bytes: 0, op: HDFS_READ, 
+&gt; cliID: DFSClient_attempt_201103071120_0030_m_000032_0, offset: 30
+&gt; 72, srvID: DS-568746059-145.100.2.180-50050-1291128670510, blockid: 
+&gt; blk_3596618013242149887_4060598, duration: 2632000
+&gt; 2011-03-08 19:40:41,049 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; Exception in receiveBlock for block blk_-9221028436071074510_2325937 
+&gt; java.io.EOFException: while trying to read 2206400 bytes
+&gt; 2011-03-08 19:40:41,348 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; Exception in receiveBlock for block blk_-9221549395563181322_4024529 
+&gt; java.io.EOFException: while trying to read 3037288 bytes
+&gt; 2011-03-08 19:40:41,357 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; Exception in receiveBlock for block blk_-9221885906633018147_3895876 
+&gt; java.io.EOFException: while trying to read 1981952 bytes
+&gt; 2011-03-08 19:40:41,434 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; Block blk_-9221885906633018147_3895876 unfinalized and removed.
+&gt; 2011-03-08 19:40:41,434 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; writeBlock blk_-9221885906633018147_3895876 received exception 
+&gt; java.io.EOFException: while trying to read 1981952 bytes
+&gt; 2011-03-08 19:40:41,434 ERROR 
+&gt; org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; DatanodeRegistration(192.168.28.211:50050, 
+&gt; storageID=DS-568746059-145.100.2.180-50050-1291128670510, infoPort=50075, 
+&gt; ipcPort=50020):DataXceiver
+&gt; java.io.EOFException: while trying to read 1981952 bytes
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.readToBuf(BlockReceiver.java:270)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.readNextPacket(BlockReceiver.java:357)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:378)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:534)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:417)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:122)
+&gt; 2011-03-08 19:40:41,465 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; Block blk_-9221549395563181322_4024529 unfinalized and removed.
+&gt; 2011-03-08 19:40:41,466 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; writeBlock blk_-9221549395563181322_4024529 received exception 
+&gt; java.io.EOFException: while trying to read 3037288 bytes
+&gt; 2011-03-08 19:40:41,466 ERROR 
+&gt; org.apache.hadoop.hdfs.server.datanode.DataNode: 
+&gt; DatanodeRegistration(192.168.28.211:50050, 
+&gt; storageID=DS-568746059-145.100.2.180-50050-1291128670510, infoPort=50075, 
+&gt; ipcPort=50020):DataXceiver
+&gt; java.io.EOFException: while trying to read 3037288 bytes
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.readToBuf(BlockReceiver.java:270)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.readNextPacket(BlockReceiver.java:357)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:378)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:534)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:417)
+&gt;        at 
+&gt; org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:122)
+&gt;
+&gt; Cheers,
+&gt;
+&gt; Evert Lammerts
+&gt; Consultant eScience &amp; Cloud Services
+&gt; SARA Computing &amp; Network Services
+&gt; Operations, Support &amp; Development
+&gt;
+&gt; Phone: +31 20 888 4101
+&gt; Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e08596859294ce8c818d8d85cececea093819281ce8e8c">[email&#160;protected]</a>
+&gt; <a  rel="nofollow" href="http://www.sara.nl">http://www.sara.nl</a>
+&gt;
+&gt;
+&gt;
+
+
+
+-- 
+Todd Lipcon
+Software Engineer, Cloudera
+</pre>
+
+</div>
+<div class="msgButtons margintopdouble">
+<ul class="overflow">
+<li class="msgButtonItems"><a class="button buttonleft " accesskey="p" href="msg10710.html">Previous message</a></li>
+<li class="msgButtonItems textaligncenter"><a class="button" accesskey="c" href="thrd2.html#10711">View by thread</a></li>
+<li class="msgButtonItems textaligncenter"><a class="button" accesskey="i" href="mail2.html#10711">View by date</a></li>
+<li class="msgButtonItems textalignright"><a class="button buttonright " accesskey="n" href="msg10844.html">Next message</a></li>
+</ul>
+</div>
+<a name="tslice"></a>
+<div class="tSliceList margintopdouble">
+<ul class="icons monospace">
+<li class="icons-email tSliceCur"><span class="subject">Re: Could not obtain block</span> <span class="sender italic">Todd Lipcon</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg10844.html">RE: Could not obtain block</a></span> <span class="sender italic">Evert Lammerts</span></li>
+<li><ul>
+<li class="icons-email"><span class="subject"><a href="msg10860.html">RE: Could not obtain block</a></span> <span class="sender italic">Evert Lammerts</span></li>
+</ul>
+</ul>
+</ul>
+</div>
+<div class="overflow msgActions margintopdouble">
+<div class="msgReply" >
+<h2>
+					Reply via email to
+</h2>
+<form method="POST" action="/mailto.php">
+<input type="hidden" name="subject" value="Re: Could not obtain block">
+<input type="hidden" name="msgid" value="AANLkTinniGdy-SKk5taiEOsc1qy=wJOtCNrd-oKT_1=q@mail.gmail.com">
+<input type="hidden" name="relpath" value="common-user@hadoop.apache.org/msg10711.html">
+<input type="submit" value=" Todd Lipcon ">
+</form>
+</div>
+</div>
+</div>
+<div class="aside" role="complementary">
+<div class="logo">
+<a href="/"><img src="/logo.png" width=247 height=88 alt="The Mail Archive"></a>
+</div>
+<form class="overflow" action="/search" method="get">
+<input type="hidden" name="l" value="common-user@hadoop.apache.org">
+<label class="hidden" for="q">Search the site</label>
+<input class="submittext" type="text" id="q" name="q" placeholder="Search common-user">
+<input class="submitbutton" name="submit" type="image" src="/submit.png" alt="Submit">
+</form>
+<div class="nav margintop" id="nav" role="navigation">
+<ul class="icons font16">
+<li class="icons-home"><a href="/">The Mail Archive home</a></li>
+<li class="icons-list"><a href="/common-user@hadoop.apache.org/">common-user - all messages</a></li>
+<li class="icons-about"><a href="/common-user@hadoop.apache.org/info.html">common-user - about the list</a></li>
+<li class="icons-expand"><a href="/search?l=common-user@hadoop.apache.org&amp;q=subject:%22Re%5C%3A+Could+not+obtain+block%22&amp;o=newest&amp;f=1" title="e" id="e">Expand</a></li>
+<li class="icons-prev"><a href="msg10710.html" title="p">Previous message</a></li>
+<li class="icons-next"><a href="msg10844.html" title="n">Next message</a></li>
+</ul>
+</div>
+<div class="listlogo margintopdouble">
+
+</div>
+<div class="margintopdouble">
+
+</div>
+</div>
+</div>
+<div class="footer" role="contentinfo">
+<ul>
+<li><a href="/">The Mail Archive home</a></li>
+<li><a href="/faq.html#newlist">Add your mailing list</a></li>
+<li><a href="/faq.html">FAQ</a></li>
+<li><a href="/faq.html#support">Support</a></li>
+<li><a href="/faq.html#privacy">Privacy</a></li>
+<li class="darkgray"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d392929d9fb887babdbdba94b7aafe8098b8e6a7b2ba969ca0b0e2a2aaeea4999ca7909da1b7febc98878ce2eea293beb2babffdb4beb2babffdb0bcbe">[email&#160;protected]</a></li>
+</ul>
+</div>
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6756100eca472f5',t:'MTc5NjgzMzY2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6756100eca472f5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

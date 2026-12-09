@@ -64,3 +64,32 @@ partial because its trigger is one oversized frame.
 **Owner flags (2026-12-08: U31; from the case file):**
 - **U31, label:** on the merits `regression` (stage 1 said the same): HADOOP-8986 (exact, Closed/Fixed 2.0.3-alpha/0.23.5, fix `12eb3b8abc0` in 3.4.2) made the written response collectable by nulling `rpcResponse` while the call stayed attached to the Responder key; HDFS-13665 (`e27708c2daf`, 3.3.0, in 3.4.2) added `RpcCall.rv`, set for every call and never cleared, so the attached call again holds the whole response. `paper/results.py` does not parse `regression`, so the index cell reads `known-fixed (incomplete) (exact: HADOOP-8986 …)`, the only parsed label whose facts hold (exact issue, fixed, fix in 3.4.2, does not stop the retention there); it is also the label on the reading that the fix never detached the call from the key, which the issue's title describes. Owner: keep `known-fixed (incomplete)`, or add `regression` to the paper's vocabulary.
 - **U31, match levels:** HDFS-13665 (cause, does not report the retention) and HDFS-13399 (`bufferedRv`, kept only with the state context on, off by default) rated related, not partial; no open issue reports the retention coming back.
+
+## Corroboration from real deployments (A7, W2; started 2026-12-09)
+
+Task A7's last sub-item in [`paper/TODO-ATC27.md`](../../../../paper/TODO-ATC27.md): find production incidents or user
+reports that corroborate the trigger of the cases re-run with Kerberos (C1, C5, B32; plus U11). Read only, like stage
+3-a: nothing is posted, commented, asked or voted on anywhere, no account is created or logged into, and search queries
+carry only technical terms (no project, case or person names). One fresh agent per case; results in
+`<case>-incidents.md`, raw snapshots in `<case>/incidents/`. Any source the agent can reach counts (Apache JIRA,
+mailing-list archives, Stack Overflow, vendor knowledge bases and release notes, CVE and advisory databases, GitHub
+issues of downstream projects, blog posts and postmortems).
+
+| Tier | Meaning | Counted for the case |
+|---|---|---|
+| **T1** | A real deployment (production, staging or a user's own cluster; not a unit test or a developer's synthetic reproduction) where **the same code path** ran out of memory or blew up the heap, for any cause (buggy or misconfigured client, scanner or probe, network fault, attack). "Same code path" is shown by a stack trace, the specific log message or config, or a developer's diagnosis. | yes |
+| **T1?** | A real deployment with the same daemon and symptom, plausibly the same path, but the report does not show it. | no (listed) |
+| **T2** | Class-level: the same mechanism (for example a declared length allocated before authentication, an unbounded protobuf field, a retained per-application message) in a **different code path or system**, in a real deployment or a CVE/advisory. Decided 2026-12-09 (owner left it to the AI): kept as separate class-level evidence for the paper, never counted as corroboration of a single case. | no (reported separately) |
+| excluded | Our own experiments and reports; unit tests; reproductions with no deployment context. | — |
+
+Each T1/T1? item records the source and date, deployment kind, Hadoop version, security mode (Kerberos / simple /
+unknown), cause of the trigger (accidental / malicious / unknown) and the evidence that ties it to the code path.
+
+Snapshot 2026-12-09; spot-checked by the coordinator session (C1 stack lines against the `release-0.19.1`/`0.15.1` sources and the saved snapshots; HDFS-4940 quote; B32 check order in 3.4.2 `Receiver.java`; no project or person names in any logged query).
+
+| Case | Result | File |
+|---|---|---|
+| C1 | **corroborated**: T1 3 (2012 production NameNode on 0.19, `readAndProcess` frame allocation; HDFS-4940 Bigtop test cluster on a 2.1.0-beta RC, 1 GB in `Server$Connection.data`; 2007 HBase master on Hadoop `ipc.Server`, weakest), all before the per-frame cap (HADOOP-9676), each one huge declared length (not many stalled sub-cap frames), none under Kerberos; T1? 2; T2 6 (KAFKA-14088: a scanner's stalled connections killed a broker, the multiplicity trigger in production) | [C1-incidents.md](C1-incidents.md) |
+| C5 | not corroborated at T1; T1? 5 (HDFS-47 on predecessor fixed-size buffers; HDFS-3600 direct memory; HDFS-5262 different holder; two Cloudera threads without an OOM stack); T2 5; none under Kerberos | [C5-incidents.md](C5-incidents.md) |
+| B32 | not corroborated at T1; T1? 0; T2 5 (HIVE-6468: `curl` OOMs HiveServer2 in the SASL step-1 read). Foreign traffic does reach the transfer port in the wild (Ambari probes, IPC to the wrong port, libhdfspp desync, SASL mismatches; one Kerberos + SASL cluster), but it is refused at the version check (`Receiver.java:72`) or SASL magic before `vintPrefixed`: the trigger needs a hand-crafted header | [B32-incidents.md](B32-incidents.md) |
+| U11 | not corroborated at T1; T1? 3 (all arm A-LIST: 2013 RM web UI OOM, YARN-9739, YARN-6285 long GC); T2 4. Large failure/unregister diagnostics (1–200 MB) reach the RM in production (YARN-6125, YARN-6967, YARN-8691/SPARK-25174, YARN-9498, YARN-9974, YARN-9847 under Kerberos) but surfaced as ZooKeeper state-store failures, not RM heap | [U11-incidents.md](U11-incidents.md) |

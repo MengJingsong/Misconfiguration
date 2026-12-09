@@ -14,7 +14,7 @@
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 2 | 1 | 1 | 8 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 2 | 3 | 2 | 6 | 1 | 2 | 16 |
+| 二、AI 做的 / AI | 3 | 2 | 2 | 6 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -253,16 +253,17 @@
   - 进度 / Progress:
     - 2026-12-08：并入 A11（排程整理）。/ Merged into A11 (schedule review).
 
-- 🔄 **A7. W2：开安全认证重跑 C1、C5、U11（B32 只补有 KDC 的一组）/ W2: re-run C1, C5 and U11 with security on (B32: only the arm with a KDC)** — 整改项 3 / item 3
+- ✅ **A7. W2：开安全认证重跑 C1、C5、U11（B32 只补有 KDC 的一组）/ W2: re-run C1, C5 and U11 with security on (B32: only the arm with a KDC)** — 整改项 3 / item 3
   - [x] 在选定节点搭 KDC / Set up a KDC on the chosen nodes
   - [x] 给相关服务开 Kerberos（Hadoop 另开 SASL 和 block token）/ Enable Kerberos (plus SASL and block tokens for Hadoop)
   - [x] 重跑 C1、C5、U11，说明认证打开后触发条件是否仍成立（例如是否需要已认证用户）/ Re-run C1, C5, U11; report whether the trigger still holds with authentication on (e.g. needs an authenticated user) — U11 按 owner 2026-12-08 决定不跑 / U11 dropped by the owner on 2026-12-08
   - [x] B32：block token 和 SASL 下已 OOM（2026-12-08 的 B32-sec confirm run，无 KDC）；只补有 KDC 的一组 / B32 already OOMs with block tokens and SASL on (B32-sec confirm run of 2026-12-08, no KDC); only the arm with a KDC is added
-  - [ ] 找生产事故或用户报告作旁证 / Find production incidents or user reports as supporting evidence
+  - [x] 找生产事故或用户报告作旁证 / Find production incidents or user reports as supporting evidence
   - 进度 / Progress:
     - 2026-12-08：范围缩小（B32 已部分覆盖）。/ Scope narrowed (B32 partly covered already).
     - 2026-12-09：`pc26` 上的 Kerberos kit（MiniKdc；Kerberos、授权、块令牌、SASL 传输保护、HTTPS；冒烟 5/5；`experiments/OOM-exp/hadoop/kerberos/`）。设计和分析脚本都在计数运行前冻结。**C1** 确认：无凭证、SASL 认证字节，K-T2G 3/3（k = 15，NameNode 退出），K-NONE 1/1 被拒。**B32**：SASL 第一步无凭证 OOM，严格 5/6（未确认），owner call 1（一次攻击者 OOM 没有栈，冻结脚本判 False）若接受则宽松 5/5 确认；DataNode 6/6 退出。**C5** 确认"任意用户名"：普通 principal alice K-ANY 3/3（k = 116），无凭证 K-NOCRED 1/1 在分配前被拒。见各 `stage3b-client-trigger/<case>.md` 的 "Kerberos arm" 节。/ Kerberos kit on `pc26` (MiniKdc; Kerberos, authorization, block tokens, SASL data-transfer protection, HTTPS; smoke 5/5; `experiments/OOM-exp/hadoop/kerberos/`). Designs and analysis scripts frozen before the counted runs. **C1** confirmed: no credential, SASL auth byte, K-T2G 3/3 (k = 15, NameNode exits), K-NONE 1/1 refused. **B32**: SASL step-1 OOM with no credential, strict 5/6 (not confirmed); owner call 1 (one attacker OOM printed without a stack, read as False by the frozen script) would make it 5/5 confirmed (lenient); DataNode exited 6/6. **C5** confirmed "any user name": ordinary principal alice K-ANY 3/3 (k = 116), no-credential K-NOCRED 1/1 refused before the allocation. See the "Kerberos arm" section of each `stage3b-client-trigger/<case>.md`.
     - 2026-12-09：owner 接受 B32 的 owner call 1：宽松 5/5 确认，严格仍为 5/6（两套都报告）；`_INDEX.md` 的 C1、C5、B32 3-b 格写入 Kerberos 结果；`pc26` 上的运行数据（25 GB）和 Hadoop 编译结果（7 GB）按 owner 要求删除。/ Owner accepted B32 owner call 1: lenient 5/5 confirmed, strict stays 5/6 (both reported); the C1, C5 and B32 stage-3-b cells of `_INDEX.md` carry the Kerberos results; `pc26` run data (25 GB) and Hadoop build (7 GB) deleted at the owner's request.
+    - 2026-12-09：旁证检索完成（C1、C5、B32、U11 各一个新 agent，只读，查询只含技术词）。判定标准见 `experiments/OOM-exp/hadoop/stage3-jira-check/README.md` 末节（T1 计入；T1? 列出不计；T2 类别级单列不计，owner 交 AI 决定）。**C1** 有 T1 旁证，但都在单帧上限（HADOOP-9676）之前、都是单个超大声明长度，无 Kerberos 集群的报告；**C5、B32、U11** 在 T1 都没有旁证。B32：外来流量确实会打到 DataNode 传输端口（含一个 Kerberos + SASL 集群），但都在 `vintPrefixed` 之前的版本号或 SASL magic 检查处被拒，触发需要手工构造的报文头。U11：大诊断信息在生产中常见，但表现为 ZooKeeper 状态存储失败而非 RM 堆。见 `stage3-jira-check/<case>-incidents.md`。 / Corroboration search done (one fresh agent each for C1, C5, B32, U11; read only, queries with technical terms only). Criteria in the last section of `experiments/OOM-exp/hadoop/stage3-jira-check/README.md` (T1 counted; T1? listed, not counted; T2 class-level, listed separately and not counted, decided by the AI at the owner's request). **C1** has T1 corroboration, all from before the per-frame cap (HADOOP-9676) and each a single huge declared length, none from a Kerberos cluster; **C5, B32, U11** are not corroborated at T1. B32: foreign traffic does reach the DataNode transfer port (one cluster with Kerberos + SASL), but it is refused at the version or SASL magic check before `vintPrefixed`, so the trigger needs a hand-crafted header. U11: large diagnostics are common in production but surfaced as ZooKeeper state-store failures, not RM heap. See `stage3-jira-check/<case>-incidents.md`.
 
 - ➖ **A8. 对 29 个"新"标签做盲复核 / Blind re-check of the 29 "new" labels** — 已并入 A10 / merged into A10
   - phase 2 里 29 个 case 标为 JIRA 上没有的新问题。新 agent 在看不到原标签时重新查 JIRA 和邮件列表，与原标签比对，报告一致率并列出不一致的 case。回应"新颖性是作者自己判的"。
