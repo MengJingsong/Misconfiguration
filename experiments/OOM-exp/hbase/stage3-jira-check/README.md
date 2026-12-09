@@ -11,14 +11,16 @@ counts as in the [Cassandra README](../../cassandra/stage3-jira-check/README.md)
 | | Cases |
 |---|---|
 | True positives | 2 (B1, B6) |
-| Checked | 1 (B1 on 2026-12-09); pending 1 (B6, running) |
-| Mentioned in JIRA (exact or partial) | 0 |
+| Checked | 2 (B1, B6 on 2026-12-09); pending 0 |
+| Mentioned in JIRA (exact or partial) | 1 — exact 1 (B6: HBASE-14946; partial HBASE-17408) |
+| — by state of the matching issue | fixed in 2.6.7 without covering the mechanism 1 (B6: HBASE-14946 caps only clients that report version ≥ 1.2, by design; any client may leave the optional VersionInfo out) |
 | Not mentioned | 1 — B1 (`new`; related issues only) |
-| Documented | 0 |
-| Labels | new 1 (B1) |
+| Documented | 1 (B6, release notes only: `RELEASENOTES.md:9814`, `:9751`, `:6463`; not `hbase-default.xml` or the reference guide) |
+| Labels | new 1 (B1), known-fixed (incomplete) 1 (B6) |
 
 ## Per case
 
 | Case | Label | Matched issues |
 |---|---|---|
 | [B1](B1.md) | new | related only: HBASE-13073 (Not A Problem 2022; repeated columns in one mutation, traffic only), HBASE-12948 (origin of the last-edit-wins loop, in 2.6.7), HBASE-22274/HBASE-24401/HBASE-18043 (per-cell cap, in 2.6.7), HBASE-30092 (Patch Available, heartbeat render, another holder), HBASE-24024 (rows per multi); master and branch-2 unchanged; not documented |
+| [B6](B6.md) | known-fixed (incomplete) | HBASE-14946 (exact; fix 48e217a7db in 2.6.7, cap gated on client version ≥ 1.2 by design), HBASE-17408 (partial; client-side row limit in 2.6.7); related: HBASE-14978 (same gate, blocks), HBASE-15414 (open), HBASE-18023, HBASE-24024 (opt-in count reject), HBASE-26122, HBASE-23158, HBASE-17445; all branch heads unchanged; documented in `RELEASENOTES.md` only (:9814, :9751, :6463) |
