@@ -47,6 +47,14 @@
 
 ---
 
+## O8
+
+**写相关工作 / Write the related work**
+
+- 2026-12-10：AI 做了一轮论文检索（网页、SciSpace、OpenAlex），写成 `paper/related-work/README.md`：按五组列候选（LLM agent 找 bug 并执行验证；LLM + 静态分析；资源、配置与分布式系统；OOM 与资源耗尽；基准），每篇一行，标出和我们的区别、威胁程度、事实来源（摘要或 AI 记忆，未读全文）；必须比较的 8 篇短名单；6 条定位建议（owner 决定）；待办：读最接近的 5 篇全文、补第二轮检索（经典分布式 bug 研究等）。owner 下一步：选比较对象和定位。/ One search round written up in `paper/related-work/README.md`: candidates in five groups, one line each with the difference from us, threat level and source of the facts (snippets or AI memory, no full texts); an 8-paper must-compare shortlist; 6 positioning suggestions for the owner; open: read the 5 closest papers in full, a second search round. Next for the owner: choose the comparison set and positioning.
+
+---
+
 ## O12
 
 **2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper**

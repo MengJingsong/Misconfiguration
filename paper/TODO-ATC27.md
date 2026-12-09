@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 1 | 1 | 6 | 0 | 0 | 12 |
+| 一、你做的 / Owner | 4 | 2 | 1 | 5 | 0 | 0 | 12 |
 | 二、AI 做的 / AI | 4 | 3 | 1 | 7 | 1 | 2 | 18 |
 
 ## 如何更新本文件 / How to update this file
@@ -128,10 +128,11 @@ This file is the single entry point for progress; other files link to the source
     The most direct human evidence against W6; the paper can say "two authors independently re-checked N cases, agreement X".
   - 最新 / Latest: —
 
-- ⬜ **O8. 写相关工作 / Write the related work** — 整改项 11（W9）/ item 11 (W9)
-  - [ ] AI 用论文检索给候选清单和每篇一句话摘要 / The AI gives a candidate list from a paper search, one line each
+- 🔄 **O8. 写相关工作 / Write the related work** — 整改项 11（W9）/ item 11 (W9)
+  - [x] AI 用论文检索给候选清单和每篇一句话摘要 / The AI gives a candidate list from a paper search, one line each
   - [ ] 你决定比较哪些、怎么定位并行文 / You decide what to compare, the positioning and the text
-  - 最新 / Latest: —
+  - 最新 / Latest: 2026-12-10：候选清单、必比短名单和定位建议在 `paper/related-work/README.md`（一轮检索，未读全文）。/ Candidate list, must-compare shortlist and positioning suggestions in `paper/related-work/README.md` (one search round, no full texts read).
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o8`](TODO-ATC27-log.md#o8)
 
 - ⬜ **O9. 起草 Cassandra 那一半 / Draft the Cassandra half**
   - Cassandra 结果已齐（phase 1 和 phase 2）。你起草叙述和例子；数字从 `paper/results.py` 取，不手抄。
