@@ -1,0 +1,28 @@
+PASS pids() finds the JVM                                    got=[1179651] want=1179651
+PASS live heap delta = K*(S+32)+list (±512 KiB)              got=100101320 want=100036040
+PASS Marker instances exactly K                              got=1000 want=1000
+PASS BufferPool direct MemoryUsed delta exactly D            got=67108864 want=67108864
+PASS BufferPool direct Count delta 1                         got=1 want=1
+PASS NMT Other delta in [D+U-64KiB, D+U+4MiB] (Unsafe seen)  got=167772160 want=167772160
+PASS RssAnon delta >= D+U-1MiB                               got=594534400 want=>= 167772160
+PASS wait_port waited for the 2 s listen delay               got=2.51 want=1.5-30 s
+PASS poll 500 ms x 3 s gives >= 5 samples                    got=6 want=>= 5
+PASS leftovers sees the running JVM and its port             got={'pids': [1179651], 'listening': [47123]} want=pid and port present
+PASS wait_exit returns after the JVM exits                   got=0.5 want=gone
+PASS leftovers clean after exit (this test only)             got=[] want=[]
+{
+ "jdk": "/usr/lib/jvm/java-11-openjdk-amd64",
+ "library": {
+  "jvm.py": "0aed73fcb3d5318d87ed517972c3bb98e325e3c167276aa5ea0d57002fb06978",
+  "JmxAttach.java": "7bd5941d376e8a9125d1b67071cb65b745d30ce00ac6874d10bda9c1dabea764",
+  "systems.json": "d1dc3ac19df646dde4b7f55591b2ce4c6741539d816bf3f4b174a6bac0cdf813"
+ },
+ "TLAB/eden demo (not checked)": {
+  "histogram live bytes": 103065392,
+  "MemoryMXBean used right after System.gc (self)": 111390960,
+  "MemoryMXBean used, no GC (JMX)": 186932720,
+  "self minus histogram": 8325568
+ },
+ "histogram seconds": 0.867
+}
+known-answer (/usr/lib/jvm/java-11-openjdk-amd64): 12/12 pass
