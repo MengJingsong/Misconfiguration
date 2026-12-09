@@ -101,6 +101,12 @@ Pipeline review, simulated ATC review and merged remediation list (2026-12-08, E
   double-blind holds); no embargo for these. **Exception (owner, 2026-12-10):** the five cases that hold with the project's
   own security settings on and no credentials (Cassandra B9, B13, B19; Hadoop C1, B32) go privately to the security lists
   under the ASF process, reproductions private until a fix release. **Venue: ATC '27.** Developer replies to these reports are the W3 evidence.
+- **"Shipped defaults" vs "secure configuration" — SETTLED 2026-12-10** (owner with the advisor): with the results
+  reported as OOM issues, not vulnerabilities, this is no longer a framing question; the headline stays "shipped
+  defaults" (reliability, fits ATC). The main table keeps a "still holds with authentication on" column (evidence type:
+  run / by code / does not hold / unknown; TODO A11) to answer W2's realism question. **HBase Kerberos runs are
+  optional**: only to complete that column; node time goes first to A18 and A17. The ethics section needs only a
+  sentence or two on reporting publicly as OOM issues.
 - **Generic solution — DECIDED 2026-12-10** (owner; TODO A18): add a fix-pattern analysis (from every true positive's
   verified intervention) **and a prototype** node-wide memory accountant that charges the actually held bytes, shown on
   2–3 cases per system with overhead measured. It strengthens the paper beyond a bug study; if overhead data are not
