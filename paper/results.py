@@ -24,7 +24,7 @@ CLASSES = ['convergence', 'bypass', 'unprotected accumulation', 'unprotected con
 LEVELS = ['network peer (no credentials)', 'pre-auth', 'unauthenticated client', 'unauthenticated network client', 'login role, no grants', 'any user name',
           'job submitter', 'data role', 'DDL role', 'operator']
 JIRA_ORDER = ['new', 'known-open', 'known-fixed (incomplete)', 'known-fixed (not in release)',
-              'documented only']
+              'known-wontfix / by design', 'regression', 'documented only']
 
 
 def rows(path):
