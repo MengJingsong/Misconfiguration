@@ -1,0 +1,25 @@
+RUN=I-1-2 ARM=I-1 HEAP=2g BUILD=i1 T_GO=1796794786569 T_LAST=1796794792617 MASTER_EXIT= MASTER_UP_AT_END=1
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+--- master VM output log (LogVMOutput: tty copy; the .out is overwritten by hbase-daemon.sh's wrapper)
+15-<args>
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T05:39:51,790 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxx... [OOM-exp I-1: truncated, 268369920 bytes received]
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/I-1-2/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796794744433 clusterId=b20a263b-6cbd-4a2e-b614-7a3f4b7f2a5b user=jason92
+WARMUP ok epoch=1796794756231
+GO epoch=1796794786865 cpw=1 waves=1 bytes=268369920 gap=0
+WAVE 1 ok=1 err=0 ms=4942 end=1796794791807
+DONE ok=1 err=0 epoch=1796794791807
+calls ok: 1
+--- probe
+before go OK=33 ERR=0; after go OK=66 ERR=0
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 247.0 MB, max OU 33.7 MB; at:            79.0 68736.0 68736.0  0.0    0.0   550016.0 222866.4 1374912.0   30014.3   72676.0 70418.3 8968.0 8487.7      3    0.071   7      0.373    0.444

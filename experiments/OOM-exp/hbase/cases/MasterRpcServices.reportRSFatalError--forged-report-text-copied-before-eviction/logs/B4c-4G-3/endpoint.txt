@@ -1,0 +1,36 @@
+RUN=B4c-4G-3 ARM=B4c-4G HEAP=4g BUILD=base T_GO=1796799896511 T_LAST=1796799911596 MASTER_EXIT=1796799910888 MASTER_UP_AT_END=0
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=4294967296
+-XX:MaxNewSize=1431633920
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B2/runs/B4c-4G-3/hbase/bin/hbase-daemon.sh: line 265: 30281 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- master VM output log (LogVMOutput: tty copy; the .out is overwritten by hbase-daemon.sh's wrapper)
+15-<args>
+--
+180-#
+181:# java.lang.OutOfMemoryError: Java heap space
+182:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+183:#   Executing /bin/sh -c &quot;kill -9 30281&quot;...
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T07:05:08,393 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-02|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/B4c-4G-3/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796799854299 clusterId=47323e07-8710-425f-8aef-c4358177d16a user=jason92
+WARMUP ok epoch=1796799866171 connections=4
+GO epoch=1796799896799 cpw=4 waves=20 bytes=268369920 gap=2000
+WAVE 1 ok=0 err=4 ms=13920 end=1796799910719
+STOP: every call of wave 1 failed
+DONE ok=0 err=4 epoch=1796799910719
+calls ok: 0
+CALL 1 0 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796799896801 done=1796799910718
+CALL 1 1 ERR IOException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: java.io.IOException: Connection reset by peer send=1796799896805 done=1796799910716
+CALL 1 2 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796799896805 done=1796799910718
+CALL 1 3 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796799896806 done=1796799910718
+--- probe
+before go OK=32 ERR=0; after go OK=10 ERR=2
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 3625.9 MB, max OU 2590.6 MB; at:            53.6 139776.0 139776.0 1157.9  0.0   1118528.0 1059040.5 2796224.0  2652757.2  77336.0 74760.2 9528.0 8917.8     10    1.855  10      1.297    3.152

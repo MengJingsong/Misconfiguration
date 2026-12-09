@@ -1,0 +1,74 @@
+RUN=KA-client ARM=KA HEAP=2g BUILD=base T_GO=1796793353130 T_LAST=1796793355153 MASTER_EXIT= MASTER_UP_AT_END=1
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+--- master .log first OutOfMemoryError (with 40 lines)
+77-2026-12-09T05:15:11,153 INFO  [main] util.ServerCommandLine: env:MALLOC_ARENA_MAX=4
+78-2026-12-09T05:15:11,153 INFO  [main] util.ServerCommandLine: vmName=OpenJDK 64-Bit Server VM, vmVendor=Ubuntu, vmVersion=25.514-b01
+79:2026-12-09T05:15:11,153 INFO  [main] util.ServerCommandLine: vmInputArguments=[-Dproc_master, -XX:OnOutOfMemoryError=kill -9 %p, -Xmx2g, -XX:+UseConcMarkSweepGC, -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer, -Xloggc:/mydata/jingsong-oom-hbase/B2/runs/KA-client/logs/gc-master.log, -XX:+PrintGCDetails, -XX:+PrintGCDateStamps, -XX:+PrintGCTimeStamps, -XX:+
+80-2026-12-09T05:15:11,427 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+81-2026-12-09T05:15:11,927 INFO  [main] regionserver.RSRpcServices: master/pc91:16000 server-side Connection retries=45
+82-2026-12-09T05:15:12,011 INFO  [main] ipc.RpcExecutor: Instantiated default.FPBQ.Fifo with queueClass=class java.util.concurrent.LinkedBlockingQueue; numCallQueues=3, maxQueueLength=100, handlerCount=30
+83-2026-12-09T05:15:12,013 INFO  [main] ipc.RpcExecutor: Instantiated priority.RWQ.Fifo with queueClass=class java.util.concurrent.LinkedBlockingQueue; numCallQueues=10, maxQueueLength=20, handlerCount=20
+84-2026-12-09T05:15:12,014 INFO  [main] ipc.RWQueueRpcExecutor: priority.RWQ.Fifo writeQueues=2 writeHandlers=4 readQueues=7 readHandlers=13 scanQueues=1 scanHandlers=3
+85-2026-12-09T05:15:12,014 INFO  [main] ipc.RpcExecutor: Instantiated replication.FPBQ.Fifo with queueClass=class java.util.concurrent.LinkedBlockingQueue; numCallQueues=1, maxQueueLength=30, handlerCount=3
+86-2026-12-09T05:15:12,014 INFO  [main] ipc.RpcExecutor: Instantiated metaPriority.FPBQ.Fifo with queueClass=class java.util.concurrent.LinkedBlockingQueue; numCallQueues=1, maxQueueLength=10, handlerCount=1
+87-2026-12-09T05:15:12,266 INFO  [main] ipc.RpcServerFactory: Creating org.apache.hadoop.hbase.ipc.NettyRpcServer hosting hbase.pb.MasterService, hbase.pb.RegionServerStatusService, hbase.pb.LockService, hbase.pb.HbckService, hbase.pb.ClientMetaService, hbase.pb.ClientService, hbase.pb.AdminService, hbase.pb.ClientMetaService, hbase.pb.BootstrapNodeService
+88-2026-12-09T05:15:12,491 INFO  [main] metrics.MetricRegistriesLoader: Loaded MetricRegistries class org.apache.hadoop.hbase.metrics.impl.MetricRegistriesImpl
+89-2026-12-09T05:15:12,519 INFO  [main] ipc.NettyRpcServer: Using org.apache.hbase.thirdparty.io.netty.buffer.PooledByteBufAllocator for buffer allocation
+90-2026-12-09T05:15:12,603 INFO  [main] ipc.NettyRpcServer: Bind to /198.22.255.102:16000
+91-2026-12-09T05:15:12,606 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+92-2026-12-09T05:15:12,717 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+93-2026-12-09T05:15:12,722 INFO  [main] zookeeper.RecoverableZooKeeper: Process identifier=master:16000 connecting to ZooKeeper ensemble=127.0.0.1:2181
+94-2026-12-09T05:15:12,739 INFO  [main] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+95-2026-12-09T05:15:12,739 INFO  [main] zookeeper.ZooKeeper: Client environment:host.name=pc91.cloudlab.umass.edu
+96-2026-12-09T05:15:12,739 INFO  [main] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+97-2026-12-09T05:15:12,739 INFO  [main] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+98-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+99-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: g-oom-hbase/B2/runs/KA-client/hbase/bin/../lib/zstd-jni-1.5.7-2.jar:/mydata/jingsong-oom-hbase/B2/runs/KA-client/hbase/bin/../lib/client-facing-thirdparty/audience-annotations-0.13.0.jar:/mydata/jingsong-oom-hbase/B2/runs/KA-client/hbase/bin/../lib/client-facing-thirdparty/findbugs-annotations-1.3.9-1.jar:/mydata/jingsong-oom-hbase/B2/ru
+100-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+101-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+102-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+103-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:os.name=Linux
+104-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+105-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+106-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:user.name=jason92
+107-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+108-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-oom-hbase/B2/runs/KA-client
+109-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:os.memory.free=1679MB
+110-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:os.memory.max=1979MB
+111-2026-12-09T05:15:12,740 INFO  [main] zookeeper.ZooKeeper: Client environment:os.memory.total=1946MB
+112-2026-12-09T05:15:12,743 INFO  [main] zookeeper.ZooKeeper: Initiating client connection, connectString=127.0.0.1:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.PendingWatcher@14d8444b
+113-2026-12-09T05:15:12,746 INFO  [main] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+114-2026-12-09T05:15:12,754 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+115-2026-12-09T05:15:12,762 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+116-2026-12-09T05:15:12,762 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+117-2026-12-09T05:15:12,767 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:50414, server: localhost/127.0.0.1:2181
+118-2026-12-09T05:15:12,811 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x10069d7d96f0000, negotiated timeout = 90000
+119-2026-12-09T05:15:12,980 INFO  [main] util.log: Logging initialized @2854ms to org.apache.hbase.thirdparty.org.eclipse.jetty.util.log.Slf4jLog
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T05:15:53,238 WARN [RpcServer.priority.RWQ.Fifo.read.handler=13,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-01|
+2026-12-09T05:15:53,238 WARN [RpcServer.priority.RWQ.Fifo.read.handler=5,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-02|
+2026-12-09T05:15:53,237 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-03|
+2026-12-09T05:15:53,238 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+2026-12-09T05:15:54,298 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-00|
+2026-12-09T05:15:54,302 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-03|
+2026-12-09T05:15:54,305 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-01|
+2026-12-09T05:15:54,310 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-02|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/KA-client/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796793311190 clusterId=774b5709-77cf-4a8d-864d-c8aa7dc8829c user=jason92
+WARMUP ok epoch=1796793322947
+GO epoch=1796793353199 cpw=4 waves=2 bytes=1048576 gap=1000
+WAVE 1 ok=4 err=0 ms=65 end=1796793353264
+WAVE 2 ok=4 err=0 ms=85 end=1796793354349
+DONE ok=8 err=0 epoch=1796793354349
+calls ok: 8
+--- probe
+before go OK=32 ERR=0; after go OK=63 ERR=0
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 337.3 MB, max OU 33.7 MB; at:            73.4 68736.0 68736.0  0.0    0.0   550016.0 315462.9 1374912.0   29907.9   72676.0 70360.7 8964.0 8471.0      3    0.084   7      0.400    0.484

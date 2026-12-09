@@ -1,0 +1,33 @@
+RUN=T-2G-3 ARM=T-2G HEAP=2g BUILD=base T_GO=1796794159427 T_LAST=1796794168484 MASTER_EXIT=1796794168104 MASTER_UP_AT_END=0
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B2/runs/T-2G-3/hbase/bin/hbase-daemon.sh: line 265: 3695603 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- master VM output log (LogVMOutput: tty copy; the .out is overwritten by hbase-daemon.sh's wrapper)
+15-<args>
+--
+180-#
+181:# java.lang.OutOfMemoryError: Java heap space
+182:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+183:#   Executing /bin/sh -c &quot;kill -9 3695603&quot;...
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T05:29:26,653 WARN [RpcServer.priority.RWQ.Fifo.read.handler=6,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/T-2G-3/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796794117509 clusterId=e0611595-275b-4eac-9d83-bcd764342535 user=jason92
+WARMUP ok epoch=1796794129217
+GO epoch=1796794159663 cpw=1 waves=1 bytes=268369920 gap=0
+WAVE 1 ok=0 err=1 ms=8189 end=1796794167852
+STOP: every call of wave 1 failed
+DONE ok=0 err=1 epoch=1796794167852
+calls ok: 0
+CALL 1 0 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796794159665 done=1796794167852
+--- probe
+before go OK=32 ERR=0; after go OK=8 ERR=1
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 1825.4 MB, max OU 1308.9 MB; at:            50.1 68736.0 68736.0 2701.0  0.0   550016.0 526142.8 1374912.0  1340319.7  77280.0 74710.3 9528.0 8915.5      6    0.912   8      0.366    1.278

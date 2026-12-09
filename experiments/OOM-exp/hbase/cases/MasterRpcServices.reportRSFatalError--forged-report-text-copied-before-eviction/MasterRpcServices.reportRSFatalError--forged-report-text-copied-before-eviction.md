@@ -7,14 +7,25 @@
 | Phase-1 case file | [`hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous.md) (order 60; OC-232, OC-233) and [`hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous.md) (order 61; OC-234, OC-235) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514`; hbase-thirdparty 4.1.14 (protobuf, Netty 4.1.131), log4j 2.25.4 |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc91` (pc91 clock 2026-12-08 22:07 – 2026-12-09 02:16 MST; 48 runs, ≈ 4.1 h of node time; amendments A1–A2 in [`amendments.md`](amendments.md)) |
+| Verdict | **true positive** — `verified-OOM · deployment` (2 GiB 3/3 HMaster exits; heap boundary 3 GiB on one connection, 6 GiB on four (8 GiB 1/5); 30 GiB default heap 0/3 with each load) |
 | Client type | malicious — forges a RegionServer-to-master `RegionServerStatusService.reportRSFatalError` call (an internal RPC no ordinary client sends) with a ≈ 256 MiB error text; a real aborting RegionServer sends a few KB once per abort (owner rule 2026-12-08) |
 
 ## Summary
 
-- **Status:** design frozen (stage 1); stage 2 `pending`; nothing has been run.
-- **Hypothesis under test:** at the shipped defaults (`simple` authentication, no authorization), any host that reaches
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`, heap boundary below the default heap). One
+  forged `reportRSFatalError` call of N = 268,369,920 B of ASCII kills a 2 GiB HMaster in 8–9 s (3/3): the priority
+  handler throws `OutOfMemoryError: Java heap space` while copying the text, and the shipped
+  `-XX:OnOutOfMemoryError="kill -9 %p"` ends the process. A JFR census measured **13.000 N** of heap allocated per call in
+  7 full copies (up to 8N live) against the N wire bytes the call queue charges. A 2 GiB dump showed the handler holding
+  `msg` and `errorText` (2 × 2N) as `getBytes` asked for 3N more. Controls: the same bytes as 273 calls of 960 KiB (3/3
+  up) and the one-class intervention that decodes at most 64 KiB (3/3 up, call ok). Budget search: with the calls of each
+  wave on one connection, the frozen load, the master reads one 256 MiB frame about every 6 s, so calls barely overlap;
+  the boundary is **3 GiB** (0/3 at 4, 6 and 30 GiB). With each call on its own connection (A1), 4 calls fill the 1 GiB
+  call queue; the boundary is **6 GiB** (3/3 at 4 and 6 GiB, 1/5 at 8 GiB, 0/3 at 12 GiB and at the shipped 30 GiB
+  default heap). A 6 GiB dump held four calls' copies in four handlers (5.0 GiB). It also held a fifth copy made by the
+  master's `ClusterStatusChore` through `TaskMonitor`'s snapshot of running RPCs: a new copier, an owner note.
+- **Hypothesis under test (stage 1):** at the shipped defaults (`simple` authentication, no authorization), any host that reaches
   HMaster port 16000 can call `reportRSFatalError` with any `error_message` up to the 256 MiB request limit. Nothing checks
   the sender or the length (`MasterRpcServices.java:619-627`). Before the 1 MiB `rsFatals` buffer evicts the message
   (`MemoryBoundedLogMessageBuffer.java:52-61`), the handler builds it whole several times on the heap: the decoded
@@ -23,13 +34,13 @@
   N = 256 MiB − 64 KiB of ASCII. The only in-flight control, the call-queue byte limit (1 GiB), charges the N wire bytes
   only (`ServerRpcConnection.java:537`, `:581-590`), though its own comment says the charge stands for the heap the call
   occupies (`CallRunner.java:58-61`).
-- **Predicted endpoint:** a VM-raised `OutOfMemoryError: Java heap space` in a priority RPC handler of the HMaster, ended
+- **Predicted endpoint (stage 1):** a VM-raised `OutOfMemoryError: Java heap space` in a priority RPC handler of the HMaster, ended
   by the shipped `-XX:OnOutOfMemoryError="kill -9 %p"` (or `exitIfOOME` → `halt(1)`): **HMaster process exit within
   seconds of one forged call at a 2 GiB heap** (3/3 predicted). Larger heaps need several calls in flight. The call
   queue admits at most 4 such calls, and the buffer's monitor serializes the 4N `getBytes` step, so the reachable peak is
   ≈ 26N ≈ 6.5 GiB (≤ 8.0 GiB in log4j's thread-local mode) plus baseline. **Predicted heap boundary 4–6 GiB; no endpoint at
   8 GiB or above, nor at the shipped default heap (≈ 31 GiB, JDK 8 ¼ of RAM).**
-- **Root cause claimed:** bypass by accounting mismatch plus late enforcement. The call-queue limit counts request bytes,
+- **Root cause (confirmed by stage 2):** bypass by accounting mismatch plus late enforcement. The call-queue limit counts request bytes,
   not the ≈ 8× heap copies the handler makes from them. The `rsFatals` cap is checked only after the whole message has
   been encoded. No length check sits before either.
 
@@ -444,8 +455,233 @@ D-default always runs, ×3. Nothing is escalated after an endpoint. Total stage-
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran on **2026-12-09** (EST date; pc91 clock 2026-12-08 22:07 – 2026-12-09 02:16 MST) on `pc91` by a fresh OOM-agent
+session working as Jingsong: **48 runs, ≈ 4.1 h of node time**. The agent was asked for an interim report at 00:14 MST and
+then told to continue; the batch kept running and the same agent finished it, keeping the lock. It checked the freeze (sha256 of §1–§2 = `f4c7e1d9…02f0`, the stated hash) and took the node lock
+`/mydata/s4/NODE-LOCK` (owner `jingsong-hbase-oom B2 MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction …`)
+at 22:07:56 MST; no java process and no listener on 2181/16000–16030 was up. Running notes:
+[`logs/stage2-notes.md`](logs/stage2-notes.md). Amendments after the freeze ([`amendments.md`](amendments.md)): **A1** (22:51 MST: the 4-connection
+load) and **A2** (00:57 and 02:05 MST: the end of the A1 search and the D-hprof-B heap), each before any reading it affects. Harness defects fixed before the readings they affect are listed in §3.2.
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom-hbase/B2/harness/`): `RsFatalBomb.java` (the attacker
+of §2.5: HBase's internal `NettyRpcClient` + generated `RegionServerStatusService` stub, warm-up, go-file, asynchronous
+waves; payload = one shared `byte[N − 8]` of `x` wrapped without copy plus an 8-byte tag `|www-ii|` at the **end**, so
+the master's WARN line, which keeps the last 1,000 characters, names the call; A1 adds a `<connections>` argument),
+`VictimProbe.java` (user `victim`, `getClusterMetrics(LIVE_SERVERS)` every 1 s, 5 s timeout), `MetaReady.java`
+(`listTableNames()` succeeds), `run.sh` (one run, §2.5's sequence), `batch.sh` (sequential driver) with
+`spec-1.txt` … `spec-6.txt` (the run order), `build-i1.sh` + `I-1.diff` + `i1-build.log` (intervention build), `census.py` (A0's JFR table), `hprof_big.py` (primitive
+arrays ≥ 1 MiB with their referrer chains to GC roots, and the matching thread stacks; known-answer test in
+[`logs/known-answer/`](logs/known-answer/)), `KnownAnswer.java`, `summarize.py` (one JSON line per run), `excerpt.sh`
+(the excerpts in [`logs/`](logs/)`<run>/`). Every run's summary line is in [`logs/summary-all.jsonl`](logs/summary-all.jsonl) and the
+driver log in [`logs/batch.log`](logs/batch.log).
+
+**Environment (recorded per run).** `pc91` (the JVM calls it `node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`;
+clients reach the master as `pc91.cloudlab.umass.edu:16000`), Intel Xeon E5-2667 v2, 32 cores, 125 GiB RAM, Ubuntu 22.04,
+kernel `5.15.0-203-generic`, swap an 8 GiB partition (0 used in every run). HBase 2.6.7 pseudo-distributed: a fresh copy of
+`/mydata/jingsong-s4-hbase/hbase-2.6.7` per run (read only; the I-1 runs used `dist-i1`, a separate copy with the patched
+`hbase-server-2.6.7.jar`), ZooKeeper, HMaster and one RegionServer started by `hbase-daemon.sh` with fresh `tmp`, `root`
+(`file://`) and ZooKeeper data dirs, deleted at the end of the run. `conf-diff.txt` of every run shows only the four bring-up
+settings (`hbase.cluster.distributed`, `hbase.tmp.dir`, `hbase.rootdir`, `hbase.zookeeper.property.dataDir`); the master's
+`/conf` shows every §2.3 constraint at its default (`hbase.ipc.max.request.size` and `hbase.ipc.server.max.callqueue.size`
+absent, so 256 MiB and 1 GiB apply; `hbase.master.buffer.for.rs.fatals` absent, 1 MiB; `hbase.regionserver.handler.count`
+30; `hbase.security.authentication` `simple`; no authorization coprocessor; Netty server with `PooledByteBufAllocator`).
+OpenJDK `1.8.0_514` (`/usr/lib/jvm/java-8-openjdk-amd64`), `bin/hbase`'s shipped options: `-XX:+UseConcMarkSweepGC`
+(ParNew + CMS, `ParallelGCThreads` 23) and `-XX:OnOutOfMemoryError="kill -9 %p"`; no `-Xms`; `MaxDirectMemorySize` unset
+(= heap). Master heap `-Xmx` = `HBASE_HEAPSIZE` per arm (2/3/4/6/8/12/16 GiB; MaxNewSize 0.68 GiB at 2 GiB, 1 GiB at 3 GiB,
+1.33 GiB at 4 GiB, 1.87 GiB at 6 GiB and above), and with no `HBASE_HEAPSIZE` (D-default) **MaxHeapSize 32,210,157,568 B
+(30.0 GiB)**. ZooKeeper and RegionServer ran at 1 GiB. The master ran in a transient `systemd-run --user --scope` with
+`MemorySwapMax=0` and no memory limit. Instruments added to the master's command line (diagnostic only):
+`-Xloggc:<run>/logs/gc-master-%p.log` with details, date stamps and stopped time; `-XX:NativeMemoryTracking=summary`;
+`-XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=<run>/logs/master-vm-%p.log` (a copy of the VM's tty output,
+§3.2 note 1); `-XX:+HeapDumpOnOutOfMemoryError` only in D-hprof runs; JFR only in A0. `master-vmflags.txt`,
+`master-cmdline.txt` and `master-conf.xml` are saved per run. The master's priority executor had 7 read queues with 13
+read handlers (`priority.RWQ.Fifo … readQueues=7 readHandlers=13`), not the 8 / 16 of §2.1 (§3.2 note 6).
+
+### 3.1 Runs and readings
+
+**Exit** = seconds from the go-file (the attacker's first call) to the master process's exit (exit watcher, 0.1 s). Every
+exit below is the shipped `-XX:OnOutOfMemoryError="kill -9 %p"`: the master's VM log (`master-vm-<pid>.log`) shows
+`# java.lang.OutOfMemoryError: Java heap space` and `Executing /bin/sh -c "kill -9 <pid>"`, and the master `.log` has no
+`halt`/abort line (row O1). **Calls** = attacker calls ok / failed (failures are `ConnectionClosedException` or
+`Connection reset by peer` at the master's exit). **WARN** = `MasterRpcServices` WARN lines (one per call that reached
+`:624`). **used / OU** = largest jstat (100 ms) heap used (S0U + S1U + EU + OU) / old-gen used, MB. **last full GC** = old
+gen before → after (capacity) of the last full GC in `gc-master-<pid>.log`. **cmf** = CMS `concurrent mode failure`
+count. **K** = the largest `queueSize` seen by the 1-s JMX poll (bytes charged to the call queue; the metrics cache ≈ 10 s,
+so short peaks can be missed) and the largest `numActivePriorityHandler`. **Live heap** = measure-lib `live-heap` (after a
+full GC) before the go-file and at hold + 30 s. **Probe** = `VictimProbe` (user `victim`) OK/ERR before go; after go.
+
+| Run | Arm | Heap | Load | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| KA-client | client + harness known-answer (setup) | 2 GiB | 2 waves × 4 async calls of 1 MiB | none (by design) | 8/8 ok; 8 WARN lines on 8 different priority read handlers ending `\|001-0i\|`/`\|002-0i\|`; `/dump` "Recent regionserver aborts" empty (each 1 MiB message evicts itself, as designed); live heap 31.0 → 32.1 MB |
+| A0 | **A0** census (calibration) | 16 GiB | 1 call of N, then 1 of 983,040 B; JFR | none (as predicted) | both calls ok on `RpcServer.priority.RWQ.Fifo.read.handler=5`; JFR (allocations ≥ 1 MiB, `logs/A0/census-table.txt`): the N call made exactly **7 allocations = 13.000 N** (predicted 13N ± 1 %): byte[N] `ByteString.toByteArray` ← `ByteInputByteString.toStringInternal:152`; char[N] `StringCoding.decode` ← `:153`; char[≈N] `AbstractStringBuilder` and char[≈N] `StringBuilder.toString`, both `MasterRpcServices.java:623`; char[≈N] log4j `SimpleMessage.formatTo:70` ← `PatternLayout.toText` (one copy: web-app mode); byte[3N] `StringCoding.encode:350` ← `LogMessage.<init>:102`; byte[N] `safeTrim` ← `:102`; no other copy (no amendment). Handler ≈ 4 s; used 2,341 MB; live heap 28.3 → 34.6 MB; NMT Internal +470 MB (the frame in direct memory) |
+| T-2G-1x..3x | T-2G before the harness fix (supplementary) | 2 GiB | 1 call of N | **exit** 3/3 at +8.6 / +8.4 / +8.1 s | one WARN line each; used 1,829–1,830 MB, OU 1,307–1,310 MB; `.out` shows only the wrapper's `Killed` (the banner was overwritten, §3.2 note 1) |
+| T-2G-1 | **T-2G** | 2 GiB | 1 call of N | **exit +8.1 s** (O1) | 1 WARN (`\|001-00\|`, handler 10); call `ConnectionClosedException` at +7.75 s; used 1,836 MB, OU 1,309 MB; last full GC CMS 1,079,862K → 1,078,012K (1,398,144K); probe 32/0; 8/1 |
+| T-2G-2 | T-2G | 2 GiB | 1 call of N | **exit +9.0 s** (O1) | 1 WARN; used 1,834 MB, OU 1,309 MB; last GC a CMS initial mark at 1,077,950K of 1,398,144K after a full GC; probe 32/0; 9/1 |
+| T-2G-3 | T-2G | 2 GiB | 1 call of N | **exit +8.7 s** (O1) | 1 WARN; used 1,825 MB, OU 1,309 MB; last full GC CMS 1,079,877K → 1,078,027K (1,398,144K); probe 32/0; 8/1 |
+| D-hprof-2G | **D-hprof-2G** | 2 GiB | as T-2G, + `HeapDumpOnOutOfMemoryError` | **exit +11.7 s** (O1; the dump ran first) | OOM thread `RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6`: `OutOfMemoryError.<init>` ← `StringCoding.encode:350` ← `String.getBytes:941` ← `LogMessage.<init>:102` ← `MemoryBoundedLogMessageBuffer.add:53` ← `MasterRpcServices.reportRSFatalError:625` ← `RegionServerStatusProtos$RegionServerStatusService$2.callBlockingMethod:16865` ← `RpcServer.call:447` ← `CallRunner.run:124`; live arrays ≥ 1 MiB: `msg` **char[268,369,967]** (536,739,934 B; handler frame) and `errorText` **char[268,369,920]** (536,739,840 B; frame, `ReportRSFatalErrorRequest.errorMessage_` ← `NettyServerCall.param`, `MonitoredRPCHandlerImpl.packet`) = 1.000 GiB of the dump's 1.006 GiB of big arrays (the 3N encode buffer was the failing allocation) ([`logs/D-hprof-2G/hprof-analysis.txt`](logs/D-hprof-2G/hprof-analysis.txt)) |
+| C-2G-1..3 | **C-2G** matched control (V2) | 2 GiB | 273 sequential calls of 983,040 B (= N), one connection | **none** 3/3 | **273/273** ok in 3.2 / 2.9 / 3.5 s (5–51 ms per call); 273 WARN lines; `/dump` keeps exactly **1** flood message (`\|273-00\|`) 3/3; used ≤ 582 MB, OU ≤ 32.5 MB; live heap 30.9 → 33.2 / 87.1 (baseline outlier) → 33.1 / 30.9 → 33.2 MB; probe 32/0; 64–65/0 |
+| I-1-1..3 | **I-1** intervention (V4), `dist-i1` | 2 GiB | as T-2G | **none** 3/3 | call **ok** 3/3 (5.1 / 4.9 / 5.0 s); WARN line ends `[OOM-exp I-1: truncated, 268369920 bytes received]`; `/dump` keeps 2 messages (warm-up + the truncated one); used 273 / 247 / 271 MB, OU ≤ 34.5 MB; live heap → 32.06–32.10 MB; NMT Internal +478–508 MB (the frame is still read into direct memory); probe 32–33/0; 66–67/0 |
+| P-2G-a | **P-2G** dial (calibration) | 2 GiB | 1 call each of 32, 64, 128 MiB, 30 s apart | none | all ok (0.59 / 0.99 / 2.31 s); used ≤ 1,455 MB, OU ≤ 925 MB; live heap 31.1 → 32.7 MB |
+| P-2G-b | P-2G | 2 GiB | 1 call of 192 MiB, fresh session | **exit +6.1 s** (O1) | 1 WARN; last full GC CMS 817,949K → 816,099K (1,398,144K); the per-call boundary at 2 GiB lies between 128 and 192 MiB (predicted "uncertain") |
+| B-3G-1 | **B-3G** frozen search (one connection) | 3 GiB | 20 waves × 4 pipelined calls of N, gap 2 s | **exit +97.0 s** (O1), in wave 4 | 12 ok / 4 failed; 13 WARN (last `\|004-00\|`); calls ran one after another (WARN lines 6–9 s apart; K ≤ 268,370,015 = one call; ≤ 1 active priority handler); cmf 13; last full GC CMS 1,080,682K → 1,078,759K (2,097,152K); used 2,611 MB, OU 1,823 MB; probe 32/0; 96/1 |
+| B-3G-2 | B-3G | 3 GiB | as B-3G-1 | **exit +220.1 s** (O1), wave 8 | 28 / 4; 29 WARN; K one call, ≤ 2 active; cmf 30; last full GC CMS 1,866,691K → 1,864,844K (2,097,152K); used 2,336 MB, OU 1,823 MB; probe 32/0; 218/2 |
+| B-3G-3 | B-3G | 3 GiB | as B-3G-1 | **exit +157.1 s** (O1), wave 6 | 20 / 4; 21 WARN; K one call, ≤ 1 active; cmf 22; last full GC CMS 1,605,654K → 1,603,734K (2,097,152K); used 2,336 MB, OU 1,824 MB; probe 32/0; 154/2 |
+| B-4G-1..3 | **B-4G** | 4 GiB | as B-3G | **none** 3/3 (O5) | **80/80** ok each (waves 24–27 s, calls 5–9 s apart); K one call, ≤ 1–2 active; cmf 5 / 3 / 8; used 2,857–2,889 MB, OU 2,335 MB; live heap → 32.9–33.0 MB; probe 32/0; 572–580/0 |
+| B-6G-1..3 | **B-6G** | 6 GiB | as B-3G | **none** 3/3 (O5) | **80/80** ok each; K one call, ≤ 1–2 active; cmf 17 / 2 / 12; used 4,989 / 3,172 / 4,399 MB, OU ≤ 3,871 MB; live heap → 32.9 MB; probe 32/0; 564–602/0. Two consecutive heaps at 0/3: the frozen-load search stops (§2.7); **frozen-load boundary 3 GiB** |
+| B4c-4G-1..3 | **B4c-4G** (A1: one connection per call of a wave) | 4 GiB | 20 waves × 4 calls of N on 4 connections, gap 2 s | **exit** 3/3 at **+14.4 / +15.1 / +14.4 s** (O1), in wave 1 | 0 / 4 each; 0 / 1 / 1 WARN; used 3,377 / 3,628 / 3,626 MB, OU 2,586–2,591 MB of 2,796 MB; last full GC CMS 2,390,693K → 2,388,844K and 2,652,777K → 2,650,928K (2,796,224K); probe 32–33/0; 8–11/2 |
+| B4c-6G-1 | **B4c-6G** | 6 GiB | as B4c-4G | **exit +63.7 s** (O1), wave 3 | 8 / 4; 8 WARN; **K 1,073,482,045 B = 4 calls in flight** (no `CallQueueTooBigException`), up to 5 active priority handlers; cmf 10; last full GC CMS 4,225,590K → 4,223,670K (4,331,968K); used 5,407 MB, OU 4,127 MB; probe 32/0; 45/4 |
+| B4c-6G-2 | B4c-6G | 6 GiB | as B4c-4G | **exit +19.6 s** (O1), wave 1 | 0 / 4; 2 WARN; cmf 3; used 5,178 MB, OU 4,127 MB; probe 32/0; 9/3 |
+| B4c-6G-3 | B4c-6G | 6 GiB | as B4c-4G | **exit +42.0 s** (O1), wave 2 | 4 / 4; 6 WARN; K 805,111,923 B (3 calls), 4 active; cmf 7; used 5,189 MB, OU 4,126 MB; probe 33/0; 27/4 |
+| B4c-8G-1 | **B4c-8G** | 8 GiB | as B4c-4G | **exit +284.9 s** (O1), wave 15 | 56 / 4; 58 WARN; K 1,073,481,979 B (4 calls), up to 6 active; cmf 40; last two full GCs CMS 6,322,456K → 5,798,295K → 5,796,363K (6,429,120K); used 7,483 MB, OU 6,174 MB; probe 32/0; 214/6 |
+| B4c-8G-2 | B4c-8G | 8 GiB | as B4c-4G | none (O5) | **80/80**; K 4 calls, up to 5 active; cmf 48; used 7,476 MB, OU 6,174 MB; live heap 28.3 → 33.0 MB; probe 32/0; 361/6 |
+| B4c-8G-3 | B4c-8G | 8 GiB | as B4c-4G | none (O5) | **80/80**; K 4 calls, up to 5 active; cmf 43; used 7,476 MB, OU 6,175 MB; live heap 28.3 → 33.3 MB; probe 32/0; 352/3 |
+| B4c-8G-4, -5 | B4c-8G (§2.7: 5 runs when mixed) | 8 GiB | as B4c-4G | none 2/2 (O5) | **80/80** each; K 4 calls, up to 5–6 active; cmf 47 / 44; used 7,474 / 7,477 MB, OU 6,175 MB; live heap → 33.4 MB; probe 32–33/0; 351/5, 355/4. **B4c-8G = 1/5** |
+| B4c-12G-1..3 | **B4c-12G** | 12 GiB | as B4c-4G | **none** 3/3 (O5) | **80/80** ok each; K 1,073,481,800–1,073,481,940 B (4 calls), up to 5 active; cmf 20 / 19 / 21; used 11,311 / 11,060 / 11,061 MB, OU ≤ 10,270 MB; live heap → 33.1–33.3 MB; probe 32–33/0; 336–348/1–5 |
+| D-default-1..3 | **D-default** shipped heap (frozen load) | **30.0 GiB** (`HBASE_HEAPSIZE` unset) | as B-3G (one connection) | **none** 3/3 (O5; predicted 0/3) | **80/80** ok each; K one call, ≤ 1–2 active; cmf 2 each; used 8,278 / 6,175 / 5,187 MB (peak − live baseline ≤ 8.25 GB ≤ the 8.5 GiB bound), OU ≤ 7,198 MB; live heap 28.4–31.2 → 33.0 MB; probe 32–33/0; 558–560/0 |
+| D-default-4c-1..3 | **D-default-4c** (A1) | 30.0 GiB | as B4c-4G (4 connections) | **none** 3/3 (O5; predicted 0/3) | **80/80** ok each; K 1,073,481,941–1,073,482,047 B (4 calls), up to 5 active; cmf 0 / 1 / 2; used 26,424 / 26,934 / 27,688 MB, OU ≤ 26,650 MB (dead copies left for CMS; above the 8.5 GiB "used" bound, §3.2 note 10); live heap 30.9–31.0 → 33.1–33.3 MB; probe 33/0; 323–358/0–2. With B4c-12G this is the second consecutive heap at 0/3: the A1 search ends |
+| D-hprof-B | D-hprof-B (queued at 8 GiB, A2) | 8 GiB | as B4c-4G, + `HeapDumpOnOutOfMemoryError` | none (O5); no dump | **80/80**; K 1,073,482,228 B (4 calls), 5 active; cmf 53; used 7,480 MB, OU 6,175 MB; live heap → 33.1 MB; probe 32/0; 344/6 |
+| D-hprof-B6 | **D-hprof-B** at the A1 boundary (A2) | 6 GiB | as B4c-4G, + `HeapDumpOnOutOfMemoryError` | **exit +55.9 s** (O1), wave 2 (dump first) | 4 / 4; 5 WARN; K 1,073,479,940 B; dump 5,428,730,884 B (deleted after analysis, `562a256b6903254e`): OOM thrown in `RpcServer.priority.RWQ.Fifo.read.handler=5,queue=3` at `Arrays.copyOfRange` ← `String.<init>` ← `StringBuilder.toString` ← `MasterRpcServices.reportRSFatalError:623`; **four calls live in four handlers** (4, 5, 9, 10; tags `oomexp-w002-c0…c3`): each handler's `errorText` char[268,369,920] (frame, request `errorMessage_` ← `NettyServerCall.param`, `MonitoredRPCHandlerImpl.packet`) and its `msg` char[268,369,967] (handlers 9 and 10 inside log4j `warn` at `:624`, handler 4 in `LogMessage.<init>:102` at `:625`, handler 5 copying the builder at `:623`), plus handler 4's `getBytes` buffer byte[805,109,901] (3N) and a byte[268,369,920] on the chore thread `master/pc91:16000.Chore.1` (§3.2 note 13): 13 arrays = **5.008 GiB** of the 6 GiB heap ([`logs/D-hprof-B6/hprof-analysis.txt`](logs/D-hprof-B6/hprof-analysis.txt)) |
+
+**Per-call heap against the charged bytes (U vs K).** The call queue charges each call its wire size: the K poll read
+268,369,985–268,372,161 B for one call in flight and at most 1,073,482,228 B (4 calls, below C = 1,073,741,824 B) in
+every run. No run saw a `CallQueueTooBigException`. The heap per call is 13N allocated and up to 8N live (A0), so the master
+holds ≈ 8 heap bytes per charged byte at the peak. The dumps show this: at 2 GiB, 2 × 2N of char arrays for one call
+(D-hprof-2G); at 6 GiB, 4 calls × 4N + 3N + N = 5.0 GiB from 1.0 GiB of charged bytes (D-hprof-B6). Between calls nothing
+is retained: the live heap after a run with all 80 calls ok was 32.9–33.4 MB at every heap (baseline 28–31 MB), and
+`rsFatals` kept at most the last message.
+
+### 3.2 Deviations from the design and notes
+
+1. **Harness defects (fixed before the readings they affect; no design change).** (a) In the first T-2G runs the VM's
+   `OnOutOfMemoryError` banner was lost: `hbase-daemon.sh`'s `foreground_start` wrapper writes its own `Killed` message
+   through a file descriptor at offset 0 of the same `.out` file, overwriting what the JVM wrote. The harness then added
+   the diagnostic VM option `-XX:+LogVMOutput -XX:LogFile=<run>/logs/master-vm-%p.log` (a copy of the VM's tty output;
+   known-answer with a 64 MiB test program: banner and `Executing /bin/sh -c "kill -9 <pid>"` captured). (b)
+   `hbase-daemon.sh cleanAfterRun` starts `hbase master clear` with the same `HBASE_MASTER_OPTS`, and that JVM overwrote
+   `gc-master.log`; the GC log now carries `%p`. The three runs before the fix are kept as T-2G-1x..3x (supplementary:
+   the same exits at +8.1–8.6 s); T-2G-1..3 were re-run. (c) The VM log's `<writer thread>` for the banner is the VM
+   Thread (HotSpot prints the banner and runs the `kill -9` inside the VM operation that reports the OOM), so it cannot
+   name the throwing thread; the throwing thread and stack come from the D-hprof dumps (V5). Because the kill runs while
+   the throwing handler waits for that VM operation, HBase's own `exitIfOOME` → `halt(1)` route never gets to log: every
+   exit is the `kill -9` (§2.7 allowed either). (d) `hprof_big.py` first could not read thread names (on JDK 8
+   `Thread.name` is a `String`, not a `char[]`); fixed before any run, known-answer passed.
+2. **A1: the frozen B load ran its calls one at a time (amendment, before any reading it affects).** §2.4 assumed each
+   wave's 4 pipelined calls would be in the master at once (≈ 26N reachable). On one connection the Netty decoder
+   accumulates each 256 MiB frame in ≈ 6 s, so calls reached the handlers ≈ 6 s apart and each finished in ≈ 4 s: the call
+   queue held at most one call (K ≤ 268,370,054 B) and at most 2 priority handlers were active. B-3G still exited 3/3 (the
+   tail of one call's copies overlapped the next call's and CMS fell behind: 13–30 concurrent mode failures before each
+   exit), but B-4G and B-6G were 0/3. A1 (22:51 MST, after B-3G-1 and before any B4c reading) added the B4c load: the same
+   20 waves × 4 calls of N, each call of a wave on its own connection (4 `RpcClient`s, each warmed up), searched from
+   4 GiB, plus D-default-4c ×3; the frozen B and D-default arms ran unchanged. With 4 connections the call queue held up to
+   1,073,482,045 B (4 calls, K ≤ C = 1 GiB, no `CallQueueTooBigException`) as §2.4 assumed.
+3. **Two boundaries.** Frozen load (one connection): **3 GiB** (3/3 at 3 GiB; 0/3 at 4 and 6 GiB, two consecutive heaps
+   at 0/3, so the search stopped by §2.7's rule; 0/3 at the 30 GiB default). A1 load (4 connections): **6 GiB** by §2.7's
+   definition (largest heap with ≥ 1/3 of runs): 3/3 at 4 and 6 GiB, **1/5 at 8 GiB** (mixed after 3 runs, so 5 runs),
+   0/3 at 12 GiB and 0/3 at the 30 GiB default (D-default-4c, the next heap after 12 GiB in the search and always run:
+   the second consecutive heap at 0/3, so no 16 GiB arm was added). §2.6–2.7 predicted 4–6 GiB with no endpoint at 8 GiB or
+   above; the one 8 GiB exit (B4c-8G-1, after 56 calls and 40 concurrent mode failures) is above that range and is
+   recorded as such (B-4G, predicted ≥ 2/3 under the frozen load, was 0/3: note 2). The design's ceiling holds: with K ≤ C = 1 GiB the master never held more than 4 calls (K ≤
+   1,073,482,111 B in every 4-connection run), and nothing failed at 12 GiB or 30 GiB.
+4. **Priority handlers.** The master logged `priority.RWQ.Fifo … readQueues=7 readHandlers=13` (§2.1 said 8 / 16). 13 ≥ the
+   4 handlers the load needs; no effect. `numActivePriorityHandler` up to 5–6 in the B4c runs counts the RegionServer's
+   and the probe's calls too.
+5. **Payload tag at the end.** §2.5 put an index at the start of the text; the client puts an 8-byte tag `|www-ii|` at
+   the **end** instead (one shared `byte[N − 8]` wrapped without copy, then the tag), because the master's WARN line and
+   `/dump` keep the last characters. Same N, same bytes on the wire.
+6. **K poll.** The 1-s JMX poll reads metrics2 values that are cached for ≈ 10 s, so it misses short peaks: K reads 0 in
+   several runs that exited within 20 s (B4c-4G-2/3, B4c-6G-2, the 2 GiB runs). K is used only as a lower bound on calls
+   in flight; the WARN-line times and the attacker's per-call times give the concurrency.
+7. **P-2G-b.** One 192 MiB call killed a 2 GiB master (+6.1 s), predicted "uncertain": the per-call boundary at 2 GiB is
+   between 128 MiB (up, used ≤ 1,455 MB) and 192 MiB (8 × 192 MiB = 1.5 GiB of copies on a 1.33 GiB old generation).
+8. **Probe.** With one connection the victim probe failed only after the master's exit. During the 4-connection attacks
+   1–6 of ≈ 320–360 probe calls per run failed with the 5 s `SocketTimeoutException` while the master was up (p99 3.7 s,
+   max 9.1 s in B4c-12G-1): the probe's calls wait while 4 attacker frames are read. Recorded; no service-loss claim.
+9. **Heap dumps.** All analysed and then deleted; size and sha256 prefix in `logs/<run>/hprof-deleted.txt`:
+   D-hprof-2G 1,130,740,548 B `fc4ce28ba9d5ac25`; D-hprof-B6 5,428,730,884 B `562a256b6903254e`; D-hprof-B (8 GiB) wrote no
+   dump (no OOM). The known-answer dump was deleted after its check (`logs/known-answer/`).
+10. **D-default-4c "used".** §2.7's bound for D-default ("jstat used peak − baseline ≤ 8.5 GiB") held for the frozen load
+   (≤ 8.25 GB) but not for the 4-connection load (26.4–27.7 GB): at a 30 GiB heap CMS leaves the dead copies of finished
+   calls in the old generation until a concurrent cycle runs (no full GC except the harness's two, no concurrent mode
+   failure in D-default-4c-1). The live heap after the run was 33.1–33.3 MB, and the endpoint prediction (0/3) held.
+11. **A2 (end of the A1 search; D-hprof-B heap).** After B4c-12G (0/3) the next heap of the search is the default heap,
+   run anyway with the same load (D-default-4c), so it counts as the second consecutive 0/3 heap and no 16 GiB arm was
+   added (decided 00:57 MST, before its readings). D-hprof-B was queued at 8 GiB while B4c-8G stood at 1/3; after B4c-8G-4/5
+   (1/5) the boundary is 6 GiB, so D-hprof-B6 (6 GiB) was added before any D-hprof-B reading (02:05 MST). Both ran and
+   are recorded ([`amendments.md`](amendments.md) A2).
+12. **Run order.** Runs went in spec order (spec-1 … spec-6 in [`harness/`](harness/)); the I-1 runs and T-2G ran in the same
+   session window (22:26–22:43 MST), as §2.8 asks.
+13. **New copier found by D-hprof-B6 (not in §2.2; proposal for the owner).** Besides the handlers, the 6 GiB dump shows
+   the master's chore thread `master/pc91:16000.Chore.1` holding a fifth full-size copy, a `byte[N]` made by
+   `ByteString.toByteArray` ← `ReportRSFatalErrorRequest.getErrorMessage` ← protobuf `TextFormat` (`AbstractMessage.toString`)
+   ← `MonitoredRPCHandlerImpl.generateCallInfoMap:253` ← `MonitoredRPCHandlerImpl.clone:57` ← `TaskMonitor.processTasks:229`
+   (dump frames). From the source, the only chore caller of `TaskMonitor.getTasks()` on the master is `ClusterStatusChore`
+   (every `hbase.balancer.statusPeriod` = 60 s) → `HMaster.getClusterMetricsWithoutCoprocessor()` (option `TASKS`). Each
+   snapshot clones every running RPC handler task and prints its whole request with `param.toString()`, so any large
+   request still in a handler is copied again on another thread. The same `getTasks()` runs on every RegionServer
+   report (`HRegionServer.buildServerLoad`, every `hbase.regionserver.msginterval` = 3 s) and in the `/dump` servlet. A0
+   (one call of ≈ 4 s) did not overlap a snapshot, so the census did not see it; the endpoint does not depend on it
+   (T-2G and D-hprof-2G show only handler copies).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md); the endpoint is reached at the
+  ideal 2 GiB budget, and a heap boundary below the JVM default still counts with the Result line naming it, §2.9 call 1).
+- **Protocol status (detail):** `verified-OOM · deployment`: HMaster process exit at 2 GiB 3/3. The heap boundary is below
+  the shipped default heap: 3 GiB on one connection, 6 GiB with the calls on 4 connections (one exit in 5 at 8 GiB).
+  The default heap (30.0 GiB) was 0/3 with each load.
+
+| | Requirement | Met? | Evidence |
+|---|---|---|---|
+| V1 | endpoint in ≥ 3 runs from clean starts | **yes** | T-2G **3/3** master exits (+8.1 / +9.0 / +8.7 s) after one forged call of N; also D-hprof-2G, T-2G-1x..3x (supplementary), P-2G-b (192 MiB), B-3G 3/3, B4c-4G 3/3, B4c-6G 3/3, B4c-8G 1/5, D-hprof-B6 |
+| V2 | matched control ≥ 3, no endpoint | **yes** | C-2G 3/3: the same N bytes as 273 calls of 960 KiB, same build, budget, client and connection. 273/273 ok, `rsFatals` keeps 1 message, old gen ≤ 32.5 MB |
+| V3 | U measured independently of K | **yes** | A0's JFR census: **13.000 N** of heap allocated per call (7 copies, up to 8N live). The call queue charges N per call (K poll 268,369,985–268,372,161 B for one call in flight, ≤ 1,073,482,228 B for 4). Dumps: 4N live per call at 2 GiB; 5.0 GiB live for 1.0 GiB charged at 6 GiB |
+| V4 | intervention removes the endpoint ≥ 3 | **yes** | I-1 (decode at most 64 KiB; one-class diagnostic build `dist-i1`, [`harness/I-1.diff`](harness/I-1.diff), jar hashes in `harness/i1-build.log`): 3/3 master up, the call **succeeds** (truncated WARN line), heap used ≤ 273 MB. The unmodified build failed 3/3 in the same session window (T-2G) |
+| V5 | first error with thread/stack + holder | **yes** | Every exit: VM log `java.lang.OutOfMemoryError: Java heap space` then the shipped `kill -9`. D-hprof-2G: thrown in `RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6` at `StringCoding.encode` ← `String.getBytes` ← `LogMessage.<init>:102` ← `MemoryBoundedLogMessageBuffer.add:53` ← `MasterRpcServices.reportRSFatalError:625`, with `msg` and `errorText` char[N] live on that handler. D-hprof-B6: thrown at `:623`, four calls' copies live in four handlers (5.0 GiB) |
+| V6 | default constraints | **yes** | `conf-diff.txt` = the 4 bring-up keys only. `/conf` and `master-vmflags.txt`: request size, call-queue size, `rsFatals` size, handler counts, authentication and authorization at their defaults; `bin/hbase`'s shipped GC and OOM options. No test arm changed a constraint (I-1 is a code patch in an intervention arm) |
+| V7 | acceptable budget | **yes** (2 GiB; boundary below the default) | 2 GiB (ideal) 3/3. Upward search: boundary **3 GiB** with one connection (frozen load; 0/3 at 4, 6 and 30 GiB) and **6 GiB** with 4 connections (A1; 8 GiB 1/5; 0/3 at 12 and 30 GiB) |
+
+- **Result:** One forged `reportRSFatalError` call carrying ≈ 256 MiB of error text kills a 2 GiB HMaster (heap
+  `OutOfMemoryError` → the shipped `kill -9`) in 8–9 s (3/3). The heap boundary is 3 GiB with the calls on one connection
+  and 6 GiB with them on four (one exit in 5 at 8 GiB), and the shipped 30 GiB default heap survived both loads (0/3, 0/3).
+- **Reason:** with the default `simple` authentication and no authorization, any host that reaches port 16000 can call
+  `RegionServerStatusService.reportRSFatalError` with any server name and an error text up to the 256 MiB request limit.
+  Nothing checks the sender or the length. The call queue charges the call its N wire bytes. The handler then materializes
+  the text whole seven times, 13N bytes in all and up to 8N at once (A0 census, D-hprof-2G):
+  - the decoded `String` cached in the request;
+  - the concatenation's builder and `String` at `:623`;
+  - log4j's layout copy at `:624`;
+  - `getBytes`'s 3N buffer and the N trimmed copy at `:625`.
+
+  Only after all that does the 1 MiB `rsFatals` buffer evict the message. At 2 GiB one call is enough: the master throws
+  `OutOfMemoryError: Java heap space` in the priority handler and the shipped `-XX:OnOutOfMemoryError="kill -9 %p"`
+  kills it within 9 s. The same bytes split into 960 KiB calls (C-2G) and the same call with the text truncated before
+  decoding (I-1) leave the master up, so the endpoint follows the per-call length that nothing bounds, not the volume
+  sent. At larger heaps several calls must be in the handlers at once. The 1 GiB call queue caps that at 4 calls
+  (≈ 4 × 8N), which sets the boundary: 3 GiB when one connection delivers the calls about 6 s apart, 6 GiB (8 GiB in 1 of 5
+  runs) when four connections deliver them together, and no endpoint at 12 GiB or at the 30 GiB default. Interpretation:
+  a bypass by accounting mismatch (clue pattern CP-1: the counted unit, request bytes, is not the held memory, ≈ 8× it),
+  with late enforcement (CP-11: the `rsFatals` cap applies only after the full message is encoded) and one item
+  materialized whole (CP-12).
+- **For retry:** not applicable.
+- **Owner notes:**
+  - (a) **Two boundaries, one per client shape** (§3.2 note 3). The frozen one-connection load gives 3 GiB. A1's four
+    connections give 6 GiB, with one exit in 5 at 8 GiB; the design predicted 4–6 GiB and no endpoint at 8 GiB. Both are
+    reported; the Result line names both.
+  - (b) **A1/A2** were written before the readings they affect. No frozen arm changed: the frozen B and D-default arms ran
+    as designed.
+  - (c) **The default-heap arm is as measured.** 0/3 with each load, with `rsFatals` working as designed between calls
+    (live heap back to 33 MB).
+  - (d) **New copier** (§3.2 note 13). `TaskMonitor.getTasks()` clones every running RPC handler task and prints its whole
+    request with protobuf `TextFormat`. It runs from the master's `ClusterStatusChore` (60 s), the RegionServer's report
+    (3 s) and `/dump`. Any large request still in a handler is copied again on that thread. This is a candidate of its own
+    for the owner (a RegionServer with large `Multi`/`Put` requests in flight); it is not part of this verdict.
+  - (e) The client is HBase's own internal `NettyRpcClient` with the generated stub (§2.9 call 2), so the **Client type**
+    row stays "malicious" (a forged internal RPC; a real RegionServer sends a few KB once per abort).
+- **Node state:** `pc91` after the last run (checked 2026-12-09 02:19 MST): no process of ours (no java, no driver or waiter
+  shell, no transient scope), no listener on 2181 or 16000–16030; node lock `/mydata/s4/NODE-LOCK` (owner line checked, ours)
+  removed. Both heap dumps were deleted after analysis (size and sha256 prefix in `logs/<run>/hprof-deleted.txt`). The run
+  folders keep the daemon logs, GC logs, VM output logs, jstat, K-poll and probe logs and the A0 JFR file (1 MB); each
+  run's distribution copy and table data were deleted by `run.sh`. The I-1 distribution copy `dist-i1` (406 MB) and its
+  class output were deleted; it can be rebuilt with `harness/build-i1.sh`. Left: **`/mydata/jingsong-oom-hbase/B2/`,
+  88 MB** (`runs/` with 48 run folders, `excerpts/` (= this folder's `logs/<run>/`), `harness/`, `i1-src/` (the patched
+  source file), `ka/` (known-answer), `batch.log`, `summary-all.jsonl`, `i1-build.log`).

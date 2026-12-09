@@ -1,0 +1,123 @@
+RUN=B4c-8G-3 ARM=B4c-8G HEAP=8g BUILD=base T_GO=1796801093190 T_LAST=1796801452497 MASTER_EXIT= MASTER_UP_AT_END=1
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=8589934592
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+--- master VM output log (LogVMOutput: tty copy; the .out is overwritten by hbase-daemon.sh's wrapper)
+15-<args>
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T07:25:04,037 WARN [RpcServer.priority.RWQ.Fifo.read.handler=14,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+2026-12-09T07:25:03,611 WARN [RpcServer.priority.RWQ.Fifo.read.handler=7,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-01|
+2026-12-09T07:25:07,413 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-03|
+2026-12-09T07:25:09,053 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-02|
+2026-12-09T07:25:23,272 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-00|
+2026-12-09T07:25:27,082 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-03|
+2026-12-09T07:25:28,241 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-02|
+2026-12-09T07:25:30,455 WARN [RpcServer.priority.RWQ.Fifo.read.handler=14,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-01|
+2026-12-09T07:25:49,644 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|003-00|
+2026-12-09T07:25:50,992 WARN [RpcServer.priority.RWQ.Fifo.read.handler=4,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|003-01|
+2026-12-09T07:25:52,072 WARN [RpcServer.priority.RWQ.Fifo.read.handler=11,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|003-02|
+2026-12-09T07:25:55,144 WARN [RpcServer.priority.RWQ.Fifo.read.handler=7,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|003-03|
+2026-12-09T07:26:07,212 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|004-00|
+2026-12-09T07:26:07,550 WARN [RpcServer.priority.RWQ.Fifo.read.handler=5,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|004-02|
+2026-12-09T07:26:10,984 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|004-01|
+2026-12-09T07:26:13,302 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|004-03|
+2026-12-09T07:26:26,252 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|005-03|
+2026-12-09T07:26:26,900 WARN [RpcServer.priority.RWQ.Fifo.read.handler=13,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|005-02|
+2026-12-09T07:26:26,901 WARN [RpcServer.priority.RWQ.Fifo.read.handler=11,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|005-01|
+2026-12-09T07:26:29,140 WARN [RpcServer.priority.RWQ.Fifo.read.handler=4,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|005-00|
+2026-12-09T07:26:50,088 WARN [RpcServer.priority.RWQ.Fifo.read.handler=6,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|006-00|
+2026-12-09T07:26:50,088 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|006-02|
+2026-12-09T07:26:53,090 WARN [RpcServer.priority.RWQ.Fifo.read.handler=13,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|006-01|
+2026-12-09T07:26:51,001 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|006-03|
+2026-12-09T07:27:04,730 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|007-01|
+2026-12-09T07:27:05,299 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|007-03|
+2026-12-09T07:27:10,334 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|007-00|
+2026-12-09T07:27:12,504 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|007-02|
+2026-12-09T07:27:23,970 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|008-03|
+2026-12-09T07:27:25,461 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|008-02|
+2026-12-09T07:27:26,171 WARN [RpcServer.priority.RWQ.Fifo.read.handler=4,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|008-00|
+2026-12-09T07:27:30,015 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|008-01|
+2026-12-09T07:27:43,652 WARN [RpcServer.priority.RWQ.Fifo.read.handler=11,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|009-00|
+2026-12-09T07:27:45,633 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|009-01|
+2026-12-09T07:27:46,858 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|009-03|
+2026-12-09T07:27:47,107 WARN [RpcServer.priority.RWQ.Fifo.read.handler=14,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|009-02|
+2026-12-09T07:28:02,450 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|010-02|
+2026-12-09T07:28:02,450 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|010-03|
+2026-12-09T07:28:02,767 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|010-00|
+2026-12-09T07:28:05,213 WARN [RpcServer.priority.RWQ.Fifo.read.handler=5,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|010-01|
+2026-12-09T07:28:17,443 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|011-01|
+2026-12-09T07:28:18,309 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|011-02|
+2026-12-09T07:28:18,309 WARN [RpcServer.priority.RWQ.Fifo.read.handler=4,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|011-03|
+2026-12-09T07:28:20,886 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|011-00|
+2026-12-09T07:28:34,381 WARN [RpcServer.priority.RWQ.Fifo.read.handler=7,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|012-02|
+2026-12-09T07:28:35,576 WARN [RpcServer.priority.RWQ.Fifo.read.handler=14,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|012-03|
+2026-12-09T07:28:34,986 WARN [RpcServer.priority.RWQ.Fifo.read.handler=5,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|012-01|
+2026-12-09T07:28:39,147 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|012-00|
+2026-12-09T07:28:52,571 WARN [RpcServer.priority.RWQ.Fifo.read.handler=7,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|013-03|
+2026-12-09T07:28:52,891 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|013-00|
+2026-12-09T07:28:52,891 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|013-02|
+2026-12-09T07:28:56,888 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|013-01|
+2026-12-09T07:29:07,948 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|014-03|
+2026-12-09T07:29:10,172 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|014-02|
+2026-12-09T07:29:10,447 WARN [RpcServer.priority.RWQ.Fifo.read.handler=13,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|014-00|
+2026-12-09T07:29:13,249 WARN [RpcServer.priority.RWQ.Fifo.read.handler=11,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|014-01|
+2026-12-09T07:29:26,035 WARN [RpcServer.priority.RWQ.Fifo.read.handler=6,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|015-03|
+2026-12-09T07:29:26,448 WARN [RpcServer.priority.RWQ.Fifo.read.handler=14,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|015-01|
+2026-12-09T07:29:27,026 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|015-02|
+2026-12-09T07:29:28,970 WARN [RpcServer.priority.RWQ.Fifo.read.handler=7,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|015-00|
+2026-12-09T07:29:42,385 WARN [RpcServer.priority.RWQ.Fifo.read.handler=13,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|016-02|
+2026-12-09T07:29:42,980 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|016-03|
+2026-12-09T07:29:43,420 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|016-00|
+2026-12-09T07:29:45,824 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|016-01|
+2026-12-09T07:29:58,312 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|017-00|
+2026-12-09T07:29:58,312 WARN [RpcServer.priority.RWQ.Fifo.read.handler=7,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|017-03|
+2026-12-09T07:30:00,684 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|017-02|
+2026-12-09T07:30:01,412 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|017-01|
+2026-12-09T07:30:13,527 WARN [RpcServer.priority.RWQ.Fifo.read.handler=6,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|018-03|
+2026-12-09T07:30:13,920 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|018-02|
+2026-12-09T07:30:14,633 WARN [RpcServer.priority.RWQ.Fifo.read.handler=5,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|018-01|
+2026-12-09T07:30:17,130 WARN [RpcServer.priority.RWQ.Fifo.read.handler=4,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|018-00|
+2026-12-09T07:30:30,602 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|019-02|
+2026-12-09T07:30:29,587 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|019-00|
+2026-12-09T07:30:32,780 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|019-01|
+2026-12-09T07:30:34,500 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|019-03|
+2026-12-09T07:30:46,405 WARN [RpcServer.priority.RWQ.Fifo.read.handler=13,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|020-02|
+2026-12-09T07:30:46,740 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|020-03|
+2026-12-09T07:30:47,402 WARN [RpcServer.priority.RWQ.Fifo.read.handler=14,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|020-01|
+2026-12-09T07:30:50,096 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|020-00|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/B4c-8G-3/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796801051471 clusterId=37f04fc2-87c1-4284-bd99-7e32a3638a9a user=jason92
+WARMUP ok epoch=1796801062973 connections=4
+GO epoch=1796801093384 cpw=4 waves=20 bytes=268369920 gap=2000
+WAVE 1 ok=4 err=0 ms=19149 end=1796801112533
+WAVE 2 ok=4 err=0 ms=23633 end=1796801138166
+WAVE 3 ok=4 err=0 ms=16679 end=1796801156845
+WAVE 4 ok=4 err=0 ms=15919 end=1796801174764
+WAVE 5 ok=4 err=0 ms=20052 end=1796801196816
+WAVE 6 ok=4 err=0 ms=16663 end=1796801215480
+WAVE 7 ok=4 err=0 ms=15984 end=1796801233464
+WAVE 8 ok=4 err=0 ms=18344 end=1796801253808
+WAVE 9 ok=4 err=0 ms=15256 end=1796801271064
+WAVE 10 ok=4 err=0 ms=12796 end=1796801285860
+WAVE 11 ok=4 err=0 ms=15720 end=1796801303580
+WAVE 12 ok=4 err=0 ms=15070 end=1796801320650
+WAVE 13 ok=4 err=0 ms=14854 end=1796801337504
+WAVE 14 ok=4 err=0 ms=15532 end=1796801355036
+WAVE 15 ok=4 err=0 ms=13688 end=1796801370724
+WAVE 16 ok=4 err=0 ms=14795 end=1796801387519
+WAVE 17 ok=4 err=0 ms=13455 end=1796801402974
+WAVE 18 ok=4 err=0 ms=15163 end=1796801420137
+WAVE 19 ok=4 err=0 ms=12967 end=1796801435104
+WAVE 20 ok=4 err=0 ms=14771 end=1796801451875
+DONE ok=80 err=0 epoch=1796801451875
+calls ok: 80
+--- probe
+before go OK=32 ERR=0; after go OK=352 ERR=3
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 7476.0 MB, max OU 6174.7 MB; at:           301.1 195904.0 195904.0  0.0    24.2  1567680.0 1332675.6 6429120.0  6322714.0  78828.0 76150.7 9528.0 8980.6    184   46.338  146    51.963   98.300

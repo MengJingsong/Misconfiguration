@@ -1,0 +1,45 @@
+RUN=B4c-6G-1 ARM=B4c-6G HEAP=6g BUILD=base T_GO=1796799967820 T_LAST=1796800031665 MASTER_EXIT=1796800031547 MASTER_UP_AT_END=0
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=6442450944
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B2/runs/B4c-6G-1/hbase/bin/hbase-daemon.sh: line 265: 36474 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- master VM output log (LogVMOutput: tty copy; the .out is overwritten by hbase-daemon.sh's wrapper)
+15-<args>
+--
+181-#
+182:# java.lang.OutOfMemoryError: Java heap space
+183:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+184:#   Executing /bin/sh -c &quot;kill -9 36474&quot;...
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T07:06:17,451 WARN [RpcServer.priority.RWQ.Fifo.read.handler=7,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-03|
+2026-12-09T07:06:20,124 WARN [RpcServer.priority.RWQ.Fifo.read.handler=4,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-01|
+2026-12-09T07:06:21,701 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-02|
+2026-12-09T07:06:29,710 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+2026-12-09T07:06:43,106 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-00|
+2026-12-09T07:06:43,106 WARN [RpcServer.priority.RWQ.Fifo.read.handler=11,queue=2,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-03|
+2026-12-09T07:06:44,554 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-02|
+2026-12-09T07:06:52,513 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-01|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/B4c-6G-1/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796799925869 clusterId=f1e782c9-6259-4a6b-9f8a-1921b23921e5 user=jason92
+WARMUP ok epoch=1796799937510 connections=4
+GO epoch=1796799968024 cpw=4 waves=20 bytes=268369920 gap=2000
+WAVE 1 ok=4 err=0 ms=23333 end=1796799991358
+WAVE 2 ok=4 err=0 ms=20973 end=1796800014332
+WAVE 3 ok=0 err=4 ms=14867 end=1796800031200
+STOP: every call of wave 3 failed
+DONE ok=8 err=4 epoch=1796800031200
+calls ok: 8
+CALL 3 0 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800016333 done=1796800031199
+CALL 3 1 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800016334 done=1796800031199
+CALL 3 2 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800016334 done=1796800031199
+CALL 3 3 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800016334 done=1796800031199
+--- probe
+before go OK=32 ERR=0; after go OK=45 ERR=4
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 5406.8 MB, max OU 4126.6 MB; at:            82.3 195904.0 195904.0  0.0    0.0   1567680.0 1311041.9 4331968.0  4225533.3  77548.0 75011.2 9528.0 8943.5     29    6.128  31     11.777   17.905

@@ -1,0 +1,42 @@
+RUN=B4c-6G-3 ARM=B4c-6G HEAP=6g BUILD=base T_GO=1796800162560 T_LAST=1796800204282 MASTER_EXIT=1796800204522 MASTER_UP_AT_END=0
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=6442450944
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B2/runs/B4c-6G-3/hbase/bin/hbase-daemon.sh: line 265: 51564 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- master VM output log (LogVMOutput: tty copy; the .out is overwritten by hbase-daemon.sh's wrapper)
+15-<args>
+--
+183-#
+184:# java.lang.OutOfMemoryError: Java heap space
+185:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+186:#   Executing /bin/sh -c &quot;kill -9 51564&quot;...
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T07:09:34,894 WARN [RpcServer.priority.RWQ.Fifo.read.handler=12,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-01|
+2026-12-09T07:09:32,663 WARN [RpcServer.priority.RWQ.Fifo.read.handler=10,queue=8,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-02|
+2026-12-09T07:09:37,256 WARN [RpcServer.priority.RWQ.Fifo.read.handler=14,queue=5,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+2026-12-09T07:09:44,325 WARN [RpcServer.priority.RWQ.Fifo.read.handler=16,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-03|
+2026-12-09T07:09:58,103 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-03|
+2026-12-09T07:09:59,058 WARN [RpcServer.priority.RWQ.Fifo.read.handler=6,queue=4,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|002-01|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/B4c-6G-3/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796800120392 clusterId=0621ea80-0e87-4a6e-8912-a01704b9884a user=jason92
+WARMUP ok epoch=1796800132315 connections=4
+GO epoch=1796800162826 cpw=4 waves=20 bytes=268369920 gap=2000
+WAVE 1 ok=4 err=0 ms=23237 end=1796800186063
+WAVE 2 ok=0 err=4 ms=16059 end=1796800204123
+STOP: every call of wave 2 failed
+DONE ok=4 err=4 epoch=1796800204123
+calls ok: 4
+CALL 2 0 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800188065 done=1796800204122
+CALL 2 1 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800188065 done=1796800204122
+CALL 2 2 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800188066 done=1796800204122
+CALL 2 3 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796800188066 done=1796800204122
+--- probe
+before go OK=33 ERR=0; after go OK=27 ERR=4
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 5188.5 MB, max OU 4126.3 MB; at:            58.5 195904.0 195904.0 134.4   0.0   1567680.0 1349714.2 4331968.0  3963221.6  77280.0 74762.8 9528.0 8915.6     16    3.365  13      3.908    7.273

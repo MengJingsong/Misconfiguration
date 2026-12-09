@@ -1,0 +1,25 @@
+RUN=T-2G-1 ARM=T-2G HEAP=2g BUILD=base T_GO=1796793704642 T_LAST=1796793713702 MASTER_EXIT=1796793713265 MASTER_UP_AT_END=0
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T05:21:51,443 WARN [RpcServer.priority.RWQ.Fifo.read.handler=15,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/T-2G-1/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796793662814 clusterId=b74a4ff8-3e9d-4763-ae63-2368ee94dde3 user=jason92
+WARMUP ok epoch=1796793674462
+GO epoch=1796793704906 cpw=1 waves=1 bytes=268369920 gap=0
+WAVE 1 ok=0 err=1 ms=7886 end=1796793712792
+STOP: every call of wave 1 failed
+DONE ok=0 err=1 epoch=1796793712792
+calls ok: 0
+CALL 1 0 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796793704907 done=1796793712792
+--- probe
+before go OK=32 ERR=0; after go OK=8 ERR=1
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 1828.7 MB, max OU 1309.0 MB; at:            49.7 68736.0 68736.0 2574.5  0.0   550016.0 529630.0 1374912.0  1340387.4  77280.0 74703.3 9528.0 8918.7      6    0.978   9      0.385    1.363

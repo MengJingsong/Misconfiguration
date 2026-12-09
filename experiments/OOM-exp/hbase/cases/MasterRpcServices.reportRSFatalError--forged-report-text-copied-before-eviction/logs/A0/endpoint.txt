@@ -1,0 +1,31 @@
+RUN=A0 ARM=A0 HEAP=16g BUILD=base T_GO=1796793502467 T_LAST=1796793546188 MASTER_EXIT= MASTER_UP_AT_END=1
+--- master MaxHeapSize / MaxDirect / GC
+-XX:MaxHeapSize=17179869184
+-XX:MaxNewSize=2006515712
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T05:18:30,510 WARN [RpcServer.priority.RWQ.Fifo.read.handler=5,queue=3,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+2026-12-09T05:19:05,561 WARN [RpcServer.priority.RWQ.Fifo.read.handler=9,queue=7,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/A0/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796793459864 clusterId=17b857d5-e6eb-4591-80c6-88279d50141b user=jason92
+WARMUP ok epoch=1796793471792
+GO epoch=1796793502700 cpw=1 waves=1 bytes=268369920 gap=0
+WAVE 1 ok=1 err=0 ms=9702 end=1796793512402
+DONE ok=1 err=0 epoch=1796793512402
+calls ok: 1
+--- /mydata/jingsong-oom-hbase/B2/runs/A0/attacker-2.log
+MASTER pc91.cloudlab.umass.edu,16000,1796793459864 clusterId=17b857d5-e6eb-4591-80c6-88279d50141b user=jason92
+WARMUP ok epoch=1796793545536
+GO epoch=1796793545546 cpw=1 waves=1 bytes=983040 gap=0
+WAVE 1 ok=1 err=0 ms=20 end=1796793545566
+DONE ok=1 err=0 epoch=1796793545566
+calls ok: 1
+--- probe
+before go OK=33 ERR=0; after go OK=104 ERR=0
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 2341.0 MB, max OU 1823.5 MB; at:            52.2 68736.0 68736.0  0.0   7372.0 550016.0 527778.3 2229728.0  1861997.5  79160.0 76421.4 9604.0 9090.5      8    1.611   8      0.471    2.082

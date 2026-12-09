@@ -1,0 +1,39 @@
+RUN=D-hprof-2G ARM=D-hprof HEAP=2g BUILD=base T_GO=1796794224654 T_LAST=1796794236730 MASTER_EXIT=1796794236304 MASTER_UP_AT_END=0
+--- master MaxHeapSize / MaxDirect / GC
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:MaxHeapSize=2147483648
+-XX:MaxNewSize=715784192
+-XX:OnOutOfMemoryError=kill
+-XX:+UseConcMarkSweepGC
+--- master .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B2/runs/D-hprof-2G/hbase/bin/hbase-daemon.sh: line 265: 3701674 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- master VM output log (LogVMOutput: tty copy; the .out is overwritten by hbase-daemon.sh's wrapper)
+15-<args>
+--
+179-<writer thread='139775220139584'/>
+180:java.lang.OutOfMemoryError: Java heap space
+181:Dumping heap to /mydata/jingsong-oom-hbase/B2/runs/D-hprof-2G/master.hprof ...
+182:Heap dump file created [1130740548 bytes in 2.766 secs]
+--
+184-#
+185:# java.lang.OutOfMemoryError: Java heap space
+186:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+187:#   Executing /bin/sh -c &quot;kill -9 3701674&quot;...
+--- master .log first java.lang.OutOfMemoryError (with 40 lines)
+--- master .log FATAL / abort / halt
+--- MasterRpcServices WARN lines (thread, time, last 60 chars)
+2026-12-09T05:30:31,778 WARN [RpcServer.priority.RWQ.Fifo.read.handler=8,queue=6,port=16000] master.MasterRpcServices: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx|001-00|
+--- callQueueTooBig / RequestTooBig
+--- /mydata/jingsong-oom-hbase/B2/runs/D-hprof-2G/attacker-1.log
+MASTER pc91.cloudlab.umass.edu,16000,1796794182762 clusterId=83d45067-8063-4047-8481-12e2f4474bec user=jason92
+WARMUP ok epoch=1796794194439
+GO epoch=1796794224864 cpw=1 waves=1 bytes=268369920 gap=0
+WAVE 1 ok=0 err=1 ms=11100 end=1796794235964
+STOP: every call of wave 1 failed
+DONE ok=0 err=1 epoch=1796794235964
+calls ok: 0
+CALL 1 0 ERR ConnectionClosedException Call to address=pc91.cloudlab.umass.edu:16000 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed send=1796794224866 done=1796794235964
+--- probe
+before go OK=32 ERR=0; after go OK=8 ERR=2
+--- jstat max used (S0U+S1U+EU+OU) and max OU, MB
+max used 1827.8 MB, max OU 1309.0 MB; at:            50.0 68736.0 68736.0 2701.1  0.0   550016.0 528546.2 1374912.0  1340401.4  77280.0 74702.0 9528.0 8913.6      6    1.010   8      0.413    1.423
