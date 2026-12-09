@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-10（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
+- **进度更新于 / Progress as of：** 2026-12-09（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
 ## 从哪里看什么 / Where to look
 
@@ -309,7 +309,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **A16. HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2** — 持续项 / ongoing
   - `experiments/capacity-enforcement-exp/hbase/portability-log.md`（2026-12-07 起实时记录）：stage 4、stage 5 和 HBase Phase 2 每一步改了哪些 prompt/查询、用了多少天和 token。这是"方法可移植"的证据，事后无法重建（Hadoop 就缺 token 数）。为 O12 准备 Hadoop token 数的报告方式建议。
     `experiments/capacity-enforcement-exp/hbase/portability-log.md` (logged live since 2026-12-07): for stage 4, stage 5 and HBase phase 2, which prompts/queries changed and how many days and tokens each took. This is the evidence for the "portable method" claim and cannot be rebuilt afterwards (Hadoop lacks its token figure). Propose to O12 how to report Hadoop's token figure.
-  - 最新 / Latest: 2026-12-09：Hadoop token 估算完成 `experiments/capacity-enforcement-exp/hadoop/token-estimate.md`（Phase 1 两倍误差内、Phase 2 三倍误差内）；HBase Phase 2 wave 1 的 token 仍未记录。/ Hadoop token estimate done in `hadoop/token-estimate.md` (phase 1 within 2×, phase 2 within 3×); HBase phase-2 wave-1 tokens still unrecorded.
+  - 最新 / Latest: 2026-12-09：HBase Phase 2 wave 1 的 token 从会话记录实测补记（`experiments/OOM-exp/hbase/token-usage.md`）；发现日志里的"token"是最终上下文大小而非消耗，Hadoop 估算因此不能当成本引用。/ HBase phase-2 wave-1 tokens measured from the transcripts (`OOM-exp/hbase/token-usage.md`); found the log's "tokens" are final context size, not consumption, so the Hadoop estimate cannot be cited as cost.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a16`](TODO-ATC27-log.md#a16)
 
 - ⬜ **A17. 改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases** — owner 2026-12-09 决定三项都做，暂不开始 / owner decided on 2026-12-09 to do all three, not started yet; W1

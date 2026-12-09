@@ -1,5 +1,9 @@
 # Hadoop token use — estimate scaled from HBase (A16 / O12)
 
+> **Caution (2026-12-09, A16):** the HBase "tokens" this estimate scales from are each agent's *final context size* (what
+> the Agent tool reports as `totalTokens`), not tokens consumed; measured consumption is far larger (HBase phase 2
+> wave 1: [`OOM-exp/hbase/token-usage.md`](../../OOM-exp/hbase/token-usage.md)). Do not cite these numbers as cost.
+
 *Written 2026-12-09 for `paper/TODO-ATC27.md` A16 (owner decision O12, 2026-12-09).* The Hadoop port logged no token
 counts ([`portability-log.md`](portability-log.md): "Token counts are not recoverable"). The owner decided to
 **estimate** them from HBase's measured per-unit usage scaled by Hadoop's workload, order of magnitude only.
