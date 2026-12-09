@@ -14,7 +14,7 @@
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | 共 / Total |
 |---|---|---|---|---|---|
 | 一、你做的 / Owner | 0 | 1 | 2 | 7 | 10 |
-| 二、AI 做的 / AI | 1 | 1 | 5 | 7 | 14 |
+| 二、AI 做的 / AI | 1 | 1 | 5 | 8 | 15 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -22,8 +22,8 @@
   Any session (owner or agent) that finishes, advances or blocks an item updates it here **in the same commit**: change the status mark, tick the sub-items, add one dated line to the item's "Progress" list (with the commit or file path), and refresh the overview table and the "as of" date.
 - 只改自己那一项的几行，不重排、不改写别人的项，减少两人同时推送时的冲突；推送前 `git pull --rebase --autostash origin main`。
   Edit only the lines of your item; do not reorder or rewrite other items, so concurrent pushes rarely conflict. `git pull --rebase --autostash origin main` before pushing.
-- 新任务加在对应部分的末尾，编号顺延（O11、A15 …），不改已有编号（其他文件按编号引用）。
-  New tasks go at the end of their part with the next number (O11, A15, …); existing numbers never change, because other files cite them.
+- 新任务加在对应部分的末尾，编号顺延（O11、A16 …），不改已有编号（其他文件按编号引用）。
+  New tasks go at the end of their part with the next number (O11, A16, …); existing numbers never change, because other files cite them.
 
 ## 两条贯穿全程的规则 / Two rules that hold throughout
 
@@ -79,9 +79,9 @@
   - [ ] 选定节点 / Choose the nodes
   - 进度 / Progress: —
 
-- ⬜ **O6. 领取 API 额度并创建 key（自己保管）/ Claim the API credit and create the key (keep it yourself)**
-  - 盲复核、多次重跑、双标注、消融完整运行都要用模型 API。
-    Blind re-checks, repeated runs, dual labelling and the full ablation run all call the model API.
+- ⬜ **O6. 领取 API 额度并创建 key（自己保管）/ Claim the API credit and create the key (keep it yourself)** — 可选；只有 A15 必须用 / optional; only A15 requires it
+  - 主要作用是减轻订阅的 5 小时用量窗口压力，让测评和对照不和 A1 抢窗口。原则（pipeline review §6）：探索性的重活走订阅，范围明确、可脚本化的测评和对照走 API。必须走 API 的只有 A15；A8、A10、A12 可走 API 也可走订阅；A9 的瓶颈是节点时间，走订阅。
+    Mainly relieves the subscription's 5-hour usage window, so evaluations and comparisons do not compete with A1. Rule (pipeline review §6): exploratory heavy work on the subscription; well-scoped, scriptable evaluations on the API. Only A15 requires the API; A8, A10 and A12 can use either; A9 is bound by node time and stays on the subscription.
   - [ ] 领取额度 / Claim the credit
   - [ ] 创建 key，放进节点环境变量或只有你能读的文件 / Create the key; put it in an environment variable or an owner-only file on the nodes
   - [ ] 告诉 AI 变量名或路径（不发 key 本身）/ Tell the AI the variable name or path (never the key)
@@ -184,17 +184,17 @@
   - [ ] 找生产事故或用户报告作旁证 / Find production incidents or user reports as supporting evidence
   - 进度 / Progress: —
 
-- ⬜ **A8. 对 29 个"新"标签做盲复核 / Blind re-check of the 29 "new" labels**
+- ⬜ **A8. 对 29 个"新"标签做盲复核 / Blind re-check of the 29 "new" labels** — API 或订阅都行 / API or subscription
   - phase 2 里 29 个 case 标为 JIRA 上没有的新问题。新 agent 在看不到原标签时重新查 JIRA 和邮件列表，与原标签比对，报告一致率并列出不一致的 case。回应"新颖性是作者自己判的"。
     29 phase-2 cases are labelled new (not in JIRA). Fresh agents, blind to the labels, search JIRA and the mailing lists again; compare, report the agreement rate, list disagreements. Answers "novelty was judged by the authors".
   - 进度 / Progress: —
 
-- ⬜ **A9. 3–5 次独立重跑 / 3–5 independent re-runs**
+- ⬜ **A9. 3–5 次独立重跑 / 3–5 independent re-runs** — 订阅（瓶颈是节点时间）/ subscription (bound by node time)
   - 一组代表性 case，新 agent 从头独立再跑 3–5 次（同一冻结设计），报告多少次给出同一判定、测量值的离散程度。把"一次运行"变成可重复结果。
     For representative cases, fresh agents re-run each 3–5 times from scratch (same frozen design); report how many give the same verdict and the spread of measured values. Turns single runs into repeatable results.
   - 进度 / Progress: —
 
-- ⬜ **A10. 双标注和一致率 / Dual labelling with an agreement rate** — 整改项 9 / item 9
+- ⬜ **A10. 双标注和一致率 / Dual labelling with an agreement rate** — 整改项 9；API 或订阅都行 / item 9; API or subscription
   - [ ] 两个独立会话各自给每个 case 标机制类别、客户端类型、JIRA 匹配 / Two independent sessions each label mechanism class, client type and JIRA match
   - [ ] 算一致率（如 Cohen's κ），列出不一致的 case / Report agreement (e.g. Cohen's κ) and list disagreements
   - [ ] 每个 owner call 都记下严格的字面结果 / Every owner call records its strict literal outcome
@@ -208,13 +208,14 @@
   - [ ] 新列：默认堆下是否 OOM（依赖 A6）/ New column: OOM at the default heap (depends on A6)
   - 进度 / Progress: —
 
-- ⏸ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；等 O6 / item 10; waits on O6
+- ⬜ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；可走订阅，有 API 额度时可走 API / item 10; can run on the subscription, or on the API once O6 is done
   - [x] 消融设计冻结（`paper/ablation-codeql/DESIGN.md`；1de330cc0）/ Ablation design frozen (1de330cc0)
   - [x] 试点（`paper/ablation-codeql/pilot-2026-12-08.md`）/ Pilot run
-  - [ ] 成本校准后先提交一小批，看余额，再放大 / After cost calibration, a small batch first, watch the balance, then scale up
+  - [ ] 完整运行：约 95 个 agent、约 14.0M token，上限 17.5M（DESIGN D3）。走订阅时分两个用量窗口并避开 A1；走 API 时先提交一小批看余额，再放大 / Full run: ≈ 95 agents, ≈ 14.0 M tokens, cap 17.5 M (DESIGN D3). On the subscription: split over two usage windows, clear of A1; on the API: a small batch first, watch the balance, then scale up
   - [ ] 论文把 CodeQL 改写成"提供可枚举的搜索空间"，如实报告消融结果（试点显示子系统规模上"省 token"不一定成立）/ Paper reframes CodeQL as "an enumerable search space" and reports the ablation honestly (the pilot suggests "saves tokens" may not hold at subsystem scale)
   - 进度 / Progress:
-    - 2026-12-08：试点完成，等 API key。/ Pilot done; waiting for the API key.
+    - 2026-12-08：试点完成。/ Pilot done.
+    - 2026-12-08：改为不依赖 O6（pipeline review §6：不动冻结设计时可留在订阅上）。/ No longer waits on O6 (pipeline review §6: it can stay on the subscription when the frozen design is unchanged).
 
 - ⏸ **A13. 消融之后修 CodeQL 的重定位盲区 / After the ablation, fix the CodeQL relocation blind spot** — 整改项 5、10；等 A12 / items 5 and 10; waits on A12
   - CodeQL 看不到重定位（shaded）的库调用，例如 Hadoop、HBase 里重定位的 Guava 缓存上限和 Netty；试点因此漏了 3 项。放在消融之后，以免改动冻结的消融设计。
@@ -229,4 +230,13 @@
   - [ ] 所有数字只从 `paper/results.py` 生成（严格和宽松两套）/ Every number comes only from `paper/results.py` (strict and lenient)
   - [ ] 图由脚本生成并入库；数据变了就重新生成，不手改 / Figures produced by script and committed; regenerate on any data change, never edit by hand
   - [ ] 最后核对正文每个数字与表格、图一致 / Final check that every number in the text matches the tables and figures
+  - 进度 / Progress: —
+
+- ⏸ **A15. 粗判层 pilot / Coarse-judge layer pilot** — pipeline review 改动 4 + 5 前半（整改表第 13 项，W7）；必须走 API，等 O6 / review changes 4 + first half of 5 (remediation row 13, W7); API only, waits on O6
+  - 在消融试点范围（165 个 unit）上，用 CodeQL 抽取检查所在方法和操作数声明的局部上下文，每个 unit 单次 API 调用输出结构化粗判（只排序不淘汰），顺带按"约束 × 方法"去重。约 $4。
+    On the ablation pilot scope (165 units), extract each check's enclosing method and operand declarations with CodeQL; one API call per unit returns a structured coarse judgement (ranks, never drops), and units pointing at the same check are merged by "constraint × method". About $4.
+  - [ ] 写上下文抽取查询和 prompt / Write the context-extraction query and the prompt
+  - [ ] 在 pilot 范围上跑 / Run on the pilot scope
+  - [ ] 看两件事：5 个可达检查是否都排在前面；送去深读的数量能从 24 降到多少 / Check: are all 5 reachable checks ranked near the top; how far the deep-read count drops from 24
+  - 不改动冻结的消融设计（A12）；结果作为论文的改进方向或附加实验。/ Does not change the frozen ablation design (A12); reported as a pipeline improvement or an extra experiment.
   - 进度 / Progress: —

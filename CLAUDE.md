@@ -42,7 +42,7 @@ If the user says "this is Yang" or "this is Jingsong" (any case) and asks about 
 
 ## Keep `paper/TODO-ATC27.md` current (rule, owner; 2026-12-08)
 
-[`paper/TODO-ATC27.md`](paper/TODO-ATC27.md) is the ATC '27 task list (owner items O1–O10, AI items A1–A14) with a
+[`paper/TODO-ATC27.md`](paper/TODO-ATC27.md) is the ATC '27 task list (numbered owner items O1…, AI items A1…) with a
 status mark per item. Any session that finishes, advances or blocks one of its items updates that item **in the same
 commit** as the work: status mark, ticked sub-items, one dated "Progress" line with the commit or file, the overview
 table and the "as of" date (rules at the top of that file). Edit only the lines of the item you worked on; never renumber.
