@@ -1,0 +1,55 @@
+=== unit-run.sh u7 start 2026-12-08 18:59:14 MST epoch 1796781554 host node2
+lock: jingsong-hbase-s4 o51 DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT-resizeQueues-queueHardLimit Tue Dec  8 08:40:38 PM EST 2026
+openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (build 1.8.0_514-8u514-b01~us1-0ubuntu1~22.04.1-b01)
+OpenJDK 64-Bit Server VM (build 25.514-b01, mixed mode)
+[1mApache Maven 3.6.3[m
+Maven home: /usr/share/maven
+Java version: 1.8.0_514, vendor: Ubuntu, runtime: /usr/lib/jvm/java-8-openjdk-amd64/jre
+?? hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestCallQueueHardLimitBound.java
++ sed -i s/DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT = 250;/DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT = 500;/ /mydata/jingsong-s4-hbase/DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT-resizeQueues-queueHardLimit-run1/src/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcExecutor.java
+rc=0
+ hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcExecutor.java | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcExecutor.java b/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcExecutor.java
+index 20feb8a..034714f 100644
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcExecutor.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcExecutor.java
+@@ -56,7 +56,7 @@ import org.apache.hbase.thirdparty.com.google.protobuf.Descriptors;
+ public abstract class RpcExecutor {
+   private static final Logger LOG = LoggerFactory.getLogger(RpcExecutor.class);
+ 
+-  protected static final int DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT = 250;
++  protected static final int DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT = 500;
+   protected static final float DEFAULT_CALL_QUEUE_HANDLER_FACTOR = 0.1f;
+   protected static final int UNDEFINED_MAX_CALLQUEUE_LENGTH = -1;
+   public static final String CALL_QUEUE_HANDLER_FACTOR_CONF_KEY =
+fbf3a8f8d4a50ea41dcbc76db24bd8fe  /mydata/jingsong-s4-hbase/DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT-resizeQueues-queueHardLimit-run1/src/hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestCallQueueHardLimitBound.java
+59:  protected static final int DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT = 500;
+--- hbase-server TestCallQueueHardLimitBound start epoch 1796781554 01:59:14 UTC O51_MODE=
+--- hbase-server TestCallQueueHardLimitBound end epoch 1796781589 01:59:49 UTC
+[INFO] Compiling 7 source files to /mydata/jingsong-s4-hbase/DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT-resizeQueues-queueHardLimit-run1/src/hbase-server/target/classes
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.551 s -- in org.apache.hadoop.hbase.ipc.TestCallQueueHardLimitBound
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+O51 lines: 39; WARN lines: 2
+--- surefire counts
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.551 s -- in org.apache.hadoop.hbase.ipc.TestCallQueueHardLimitBound
+total 156
+drwxr-xr-x 2 jason92 misconfiguration  4096 Dec  8 18:59 .
+drwxr-xr-x 6 jason92 misconfiguration  4096 Dec  8 18:59 ..
+-rw-r--r-- 1 jason92 misconfiguration  5526 Dec  8 18:59 lines.txt
+-rw-r--r-- 1 jason92 misconfiguration 34940 Dec  8 18:59 mvn-TestCallQueueHardLimitBound.log
+-rw-r--r-- 1 jason92 misconfiguration  9218 Dec  8 18:59 org.apache.hadoop.hbase.ipc.TestCallQueueHardLimitBound-output.txt
+-rw-r--r-- 1 jason92 misconfiguration   360 Dec  8 18:59 org.apache.hadoop.hbase.ipc.TestCallQueueHardLimitBound.txt
+-rw-r--r-- 1 jason92 misconfiguration 83107 Dec  8 18:59 TEST-org.apache.hadoop.hbase.ipc.TestCallQueueHardLimitBound.xml
+-rw-r--r-- 1 jason92 misconfiguration   470 Dec  8 18:59 warn-lines.txt
++ rm -rf /mydata/jingsong-s4-hbase/DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT-resizeQueues-queueHardLimit-run1/src/hbase-server/target/test-data
+rc=0
++ git checkout -- hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcExecutor.java
+rc=0
+59:  protected static final int DEFAULT_CALL_QUEUE_SIZE_HARD_LIMIT = 250;
+git status after revert:
+?? hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestCallQueueHardLimitBound.java
+--- java left: 0
+=== unit-run.sh u7 end 2026-12-08 18:59:49 MST epoch 1796781589

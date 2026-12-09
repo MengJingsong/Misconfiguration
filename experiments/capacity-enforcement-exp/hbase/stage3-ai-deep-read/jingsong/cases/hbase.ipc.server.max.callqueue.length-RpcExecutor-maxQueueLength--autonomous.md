@@ -46,6 +46,15 @@
 Build: `mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0`.
 New test file (in the copy only): `hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/TestCallQueueLengthCap.java`, package `org.apache.hadoop.hbase.ipc` (to reach the protected `getQueues()`, `currentQueueLimit`, `queueHardLimit`). JUnit 5 with tags like `TestRpcExecutor`. JVM: surefire default `-Xmx2200m`; run with `-Dsurefire.Xmx=3g`.
 
+> **A1 (stage 4, 2026-12-08, audit, before any reading) — B2a build and run.** No `mvn install` of any kind (it
+> would overwrite the shared `~/.m2` HBase 2.6.7 artifacts, which already hold every module). The source copy is made
+> with `copy-source.sh pc72:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-RpcExecutor-maxQueueLength-run1/src` (one-commit git baseline); the probe class is copied into
+> `hbase-server/src/test/java/org/apache/hadoop/hbase/ipc/` of that copy and run with Maven online:
+> `mvn -B -pl hbase-server test -Dtest=TestCallQueueLengthCap -Dhadoop.profile=3.0 -Dsurefire.Xmx=3g -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false`
+> (`-Dsurefire.Xmx` is a property inside `${hbase-surefire.argLine}`; no `-DargLine`; Parallel GC, `-Xms1000m`).
+> Results are read from the surefire counts and the printed `O53-` lines, not from Maven's exit code. Script:
+> `harness/unit-run.sh` (modes `precheck`, `instcheck`, `run`).
+
 **B2b. Knobs.** `hbase.ipc.server.max.callqueue.length` L ∈ {unset (−1), 5, 100, 250, 400}, set on a fresh `Configuration` passed to the executor. Fixed: handlerCount = 10, `hbase.ipc.server.callqueue.handler.factor` = 0.1 → `numCallQueues = round(10×0.1) = 1` (one queue, so per-queue = total). Why these values: unset gives the derived default (10/1×10 = 100 soft, 250 hard); 5 is far below the 250 floor (soft ≠ hard); 100 equals the default; 250 is the floor (soft = hard); 400 is above the floor (hard follows L). Second knob for the resize step: online values 200 and 300 after start at 5 (hard 250), and 300 after start at 400 (hard 400).
 
 **B2c. Workload.** Construct `new FastPathBalancedQueueRpcExecutor("default.FPBQ", 10, "fifo", L, mock(PriorityFunction.class), conf, null)` and **never call `start()`**: no handlers, so the fast-path stack stays empty and every call goes through `BalancedQueueRpcExecutor.dispatch` (line 59) into the queue, and nothing drains it. Dispatch N = 1000 calls from one thread; each is a mock `CallRunner` whose mock `ServerCall` captures a `byte[S]` payload (S = 1 MiB) in a stub answer for `getSize()`, so the payload is reachable only through the queued call. N = 1000 > 400 ≥ every L, so the limit is reached and passed in every run (rejections = N − L). Retained data at the limit: L × 1 MiB = 5, 100, 250, 400 MiB, within the 3 GiB test heap.
@@ -160,6 +169,29 @@ public class TestCallQueueLengthCap {
 3. Collect: `grep CQCAP hbase-server/target/surefire-reports/org.apache.hadoop.hbase.ipc.TestCallQueueLengthCap-output.txt` (or the console if output is not redirected), plus the surefire XML for pass/fail.
 4. Also save the WARN line from `resize-to300` ("Requested soft limit 300 exceeds queue hard limit/capacity 250").
 
+> **A2 (stage 4, 2026-12-08, audit, before any reading) — B2c–B2e probe as run.** The probe is
+> `harness/TestCallQueueLengthCap.java` (tags `RPCTests`, `MediumTests`; one `@Test` running the steps in a fixed
+> order). Changes from the sketch above; none changes the claim, the steps or the predicted counts:
+> - Each call is a `CallRunner` subclass (no-op `run()`/`drop()`) whose `RpcCall` is a `java.lang.reflect.Proxy` stub
+>   holding the payload `byte[S]` (`getSize()` = S), not a Mockito mock (Mockito keeps every invocation's arguments
+>   reachable, order 2). `PriorityFunction` is `null` (unused by a FIFO executor). The executor is built exactly as in
+>   B2c (`FastPathBalancedQueueRpcExecutor("default.FPBQ", 10, "fifo", L, null, conf, null)`, factor 0.1 on `conf`,
+>   key set when L ≠ −1), never started.
+> - `dHeap` is read with `jcmd <pid> GC.class_histogram` (JDK 8 jcmd; live objects after a full GC), `Total` line,
+>   after `System.runFinalization()` + `System.gc()` twice, before and after each step group (replaces `MemoryMXBean`
+>   after `System.gc()`, which counts TLABs, orders 16/26). A discarded warm-up arm `W` (L unset, 1000 dispatches of
+>   1 MiB) runs first and every baseline is taken after it (order 7). Each arm's queue is cleared after its reading.
+> - Arms, in order: `W`; sweep L = −1, 5, 100, 250, 400 (1000 × 1 MiB each); `R5` = the resize step (ctor 5: 50
+>   dispatches, resize 200, 400 dispatches, resize 300, 400 dispatches; 1 KiB calls); `R400` (ctor 400: resize 300,
+>   600 dispatches; 1 KiB); concurrency step (L = 5, 16 threads × 200 dispatches of 1 KiB released by one
+>   `CountDownLatch`, **20 repeats** with a fresh executor each, instead of one); positive control (L = 100000,
+>   300 × 1 MiB). The resize uses the arm's own `conf` (key set to the new value, then `resizeQueues(conf)`), as B2e.
+> - Every reading is printed as one `O53-` line (`O53-JVM`, `O53-ARMSTART`, `O53-STEP`, `O53-HISTO`, `O53-ARM`,
+>   `O53-RACE`, `O53-RACESUM`); the WARN text is taken from the surefire `-output.txt`. The bands are applied by
+>   `harness/analyze_unit.py`, not by JUnit assertions (an assertion would stop the test at the first miss).
+> - Env `O53_MODE=instcheck` runs the same arms with S = 64 KiB and 2 race repeats (pre-freeze instrument check only,
+>   never a reading of run 1).
+
 **B2f. Predictions.** (S = 1 MiB = 1 048 576 B, N = 1000, one queue)
 
 | L | soft | hard | accepted = qsize | bytes | dHeap |
@@ -172,6 +204,19 @@ public class TestCallQueueLengthCap {
 
 Resize: start 5 → qsize 5; to 200 → soft 200, qsize 200; to 300 → WARN, soft stays 200, qsize 200; start 400 then 300 → soft 300, hard 400, qsize 300. Concurrent: 5 ≤ qsize ≤ 20 (usually 5–8). Positive control: accepted 300, dHeap ≈ 300 MiB (270–345). dHeap/(qsize × 1 MiB) in [0.9, 1.15] for L ≥ 100.
 
+> **A3 (stage 4, 2026-12-08, audit, before any reading) — B2f frozen bands.** The table and text above are the bands,
+> made exact: counts (`accepted`, `qsize`, `soft`, `hard`, number of queues) exact as in the table and the resize line
+> (R5: 5; soft 200; +195 → 200; 300 refused, soft 200; +0 → 200; hard 250 throughout. R400: soft 300, hard 400; +300 →
+> 300); `bytes` = qsize × S exactly; exactly one WARN line, with the text `Requested soft limit 300 exceeds queue hard
+> limit/capacity 250`; every one of the 20 concurrency repeats 5 ≤ qsize ≤ 20 (hard 250); control accepted = qsize = 300,
+> soft = hard = 100000. dHeap bands as filed, in MiB at S = 1 MiB: unset [90, 115], 5 [0, 15], 100 [90, 115] (the
+> table's "≈ 100 MiB" given the unset row's band, same expected value), 250 [225, 285], 400 [360, 455], control
+> [270, 345]; and dHeap/(qsize × S) in [0.9, 1.15] for L = unset, 100, 250, 400 and the control.
+> **Resolution and allowance:** the histogram `Total` is byte-exact for live objects after a full GC; per queued call
+> the probe adds ≈ 150–250 B of objects (call, proxy, handler, queue node: ≤ 0.1 MiB at 400 calls) and the baseline
+> drifts by < 1 MiB between arms after the warm-up; both are inside every band (the nearest edge is ≥ 10 MiB from the
+> expected value Q × 1 MiB). The instcheck (S = 64 KiB) applies the same bands in units of S.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -183,6 +228,15 @@ Resize: start 5 → qsize 5; to 200 → soft 200, qsize 200; to 300 → WARN, so
 | dHeap ≈ 0 in the control too | Heap instrument does not move; reading void. |
 | resize to 300 accepted with hard 250 | `resizeQueues` guard (line 463) not effective: soft could exceed capacity. |
 | concurrent qsize > 20 | Overshoot larger than threads − 1: soft limit weaker than traced (still ≤ 250 expected). |
+
+> **A4 (stage 4, 2026-12-08, audit, before any reading) — B2g mapping to a verdict, incl. missing data.**
+> Refuted: any row above marked "claim wrong", "traced wrongly" or "not effective" (single-thread qsize > soft, qsize >
+> hard, hard ≠ max(L, 250), the refused resize to 300 taking effect, any concurrency qsize > 250). Not confirmed: dHeap
+> flat (< 10 % of qsize × S at L = 400) while the control moves (harness defect), or the control's dHeap < 10 % of
+> 300 × S (instrument void), or any reading missing/`NA` (a missing `O53-` line, a histogram without its `Total`).
+> Partial (does not settle, tier rule): any other band missed, including a concurrency qsize in (20, 250] ("soft limit
+> weaker than traced") and a missing or different WARN text. Confirmed — caps: every band met. Applied by
+> `harness/analyze_unit.py` (frozen with this file; known-answer inputs in `harness/known-answer/unit-*`).
 
 **B2h. Controls.** One queue (factor 0.1 × 10 handlers) removes the random balancer from the count; handlers never started removes fast-path hand-off and draining; payload captured only by the queued mock removes other references; the L = 100000 control shows the same workload and instrument move memory when the count cap does not bind; GC before each heap reading; each L uses a new executor and drops the previous one.
 
@@ -262,6 +316,29 @@ public class QueueFiller {
 Build: `javac -cp "$($HBASE_HOME/bin/hbase classpath)" QueueFiller.java`; run: `java -Xmx3g -cp "$RUN/cp:$($HBASE_HOME/bin/hbase classpath)" QueueFiller cq <W> <V> <seconds>`.
 Data/log dirs all under `$RUN` (local disk); disk use is small (no Put ever completes).
 
+> **A5 (stage 4, 2026-12-08, audit, before any reading) — B3a environment, hold and client.**
+> - No build: the node's built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` is copied to
+>   `/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-RpcExecutor-maxQueueLength-run1/cluster/hbase` (environment.md §4) and never modified; `mvn install` / `assembly:single` are not run.
+> - Daemons via `hbase-daemon.sh --config <dir>` (ssh to localhost fails on these nodes): ZooKeeper + HMaster from
+>   `conf-master` (1 GiB heap, G1), the RegionServer from `conf-rs`. `conf-rs/hbase-site.xml` holds the fixed part of
+>   B3a as filed plus `hbase.netty.rpcserver.allocator=unpooled` (see A6) and the per-boot L and byte cap.
+>   RegionServer JVM: `-Xms4g -Xmx4g -XX:+UseG1GC -XX:MaxDirectMemorySize=4g -XX:NativeMemoryTracking=summary` + GC log
+>   (`HBASE_HEAPSIZE=4g` as filed, made fixed; G1 set explicitly because `bin/hbase` adds CMS when `HBASE_OPTS` is unset).
+>   Data, logs and pids under `/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-RpcExecutor-maxQueueLength-run1/cluster/`. Default ports (checked free first).
+> - Hold: `harness/cq/QueueHoldObserver.java` (order 51) replaces `SleepObserver`: the same `prePut` hook, but it
+>   sleeps in 100 ms steps only while a flag file exists (≤ 900 s) and then bypasses the put, so a hold can be released
+>   at once (a 1-h `Thread.sleep` would hold the RegionServer's shutdown, B4). It is attached to table `cq` (family `f`,
+>   `DisabledRegionSplitPolicy`) as a table coprocessor with `qhold.flag.path`, created once in a `setup` boot.
+> - Client: `harness/cq/QueueFlood.java` (order 51, extended) replaces `QueueFiller`: one `AsyncConnection` (one Netty
+>   channel → one dispatching event-loop thread, as B3a), `hbase.client.retries.number=0`, operation/RPC timeout 900 s;
+>   it sends W unpaced puts of V = 524,288 B (one shared value array, distinct rows) and, where stated, a **second burst
+>   of W puts at +20 s**; it classifies each failure by its message ('too many items queued' = count check;
+>   'max.callqueue.size too small' = byte check). Reason: the retrying `QueueFiller` hides how many calls were admitted
+>   and which check refused them; with retries 0 the admitted count (= plateau + 10) and each refusal are exact, and the
+>   second burst keeps the "rejections keep rising while the queue stays flat" observation of B3g.
+>   Client JVM `-Xmx4g -XX:MaxDirectMemorySize=4g`. Script: `harness/cluster-run.sh` (`precheck`, `setup`,
+>   `instcheck`, `boot K0..K4`), run in order by `harness/chain.sh`.
+
 **B3b. Knobs.** `hbase.ipc.server.max.callqueue.length` L ∈ {unset, 50, 250, 1000} in `hbase-site.xml`, full restart (`stop-hbase.sh` / `start-hbase.sh`) per value because line 169 runs only at RS start. Value V = 512 KiB (524288 B) so held memory is large against heap noise: L × V = 25, 125, 500 MiB; with 10 running calls the byte total stays ≤ 1010 × 0.5 MiB ≈ 505 MiB < 1 GiB byte cap, so the count cap is the binding one. Online step: start at L = 50 (hard 250), then edit the file to 200 and `update_config`, then to 400 and `update_config` (exceeds hard 250 → refused). Controls: C1 L = 1000 with `hbase.ipc.server.max.callqueue.size` = 134217728 (128 MiB, restart); C2 L = 1000 with W = 300 (offered load below the cap).
 
 **B3c. Workload.** Table `cq`, family `f` (created once: `echo "create 'cq','f'" | $HBASE_HOME/bin/hbase shell -n`). QueueFiller with in-flight window W = 1.5 × (L + 10), minimum 200: unset → 200, L=50 → 200, L=250 → 400, L=1000 → 1600; online run W = 500. Arithmetic: the first 10 Puts go to the 10 handlers (fast path) and sleep for 1 h; the next L are queued; the remaining W − 10 − L are rejected with CallQueueTooBigException and retried, and are rejected again because nothing drains. So the queue reaches L within seconds and stays there. Client data in flight ≤ W × V = 800 MiB for L = 1000 (client `-Xmx3g`). Duration: 300 s per run (online run: 420 s).
@@ -276,6 +353,24 @@ Held memory M = live heap total + `nettyDirectMemoryUsage`; ΔM = M(run) − M(b
 From the RS log (`$RUN/logs/hbase-*-regionserver-*.log`): the line `Instantiated default.FPBQ.Fifo with queueClass=… numCallQueues=1, maxQueueLength=<L or 100>, handlerCount=10` (`RpcExecutor.java:203-206`), and in the online run the WARN `Requested soft limit 400 exceeds queue hard limit/capacity 250`.
 Not directly observable: the queue's hard capacity (only via the log and the online-refusal WARN), the split of one call's memory between heap (parsed protobuf) and Netty buffers, and how much of a pooled Netty chunk is in use (the metric reports arena chunk memory, so it can be up to one chunk above the bytes in use).
 
+> **A6 (stage 4, 2026-12-08, audit, before any reading) — B3d instruments.**
+> - JMX `sub=IPC` + `sub=Server` sampled every **1 s** (`harness/jmxread.py`) instead of 10 s (RegionServer IPC values
+>   are cached ~10 s, orders 10–12, 38); the plateau is the max of `numCallsInGeneralQueue` over the non-NA samples in
+>   [FLOOD_START + 20 s, HOLD_OFF), and it must be flat (min = max) over that window.
+> - Held memory: `hbase.netty.rpcserver.allocator=unpooled` on the RegionServer (the default pooled allocator keeps
+>   whole 4 MiB chunks and, with `heap`, still pools; orders 45, 47, 48, 51). Then **ΔM = Δ(NMT `Internal` committed)
+>   + Δ(histogram `[B` bytes)** between B0 (just before the flood) and P (FLOOD_START + 40 s, after the second burst),
+>   each after `jcmd GC.run` twice and a live `GC.class_histogram` (full GC), with `VM.native_memory summary`: NMT
+>   Internal holds the unpooled direct request frames (order 51), `[B` holds heap copies (the running puts' value
+>   copies, order 44). This replaces "live heap total + `nettyDirectMemoryUsage`" (pooled-arena chunk bytes; and the
+>   histogram `Total` is inflated by the RegionServer report's text of running requests, order 44). Histogram `Total`,
+>   VmRSS, `queueSize`, `nettyDirectMemoryUsage` and `exceptions.callQueueTooBig` are recorded only.
+> - Client: `QF` lines every 5 s and `QF FINAL` (admitted `done_ok`, refusals by check), `QF BURST2_BEFORE`.
+> - Validity per boot: the RS log line `Instantiated default.FPBQ.Fifo with queueClass=class
+>   java.util.concurrent.LinkedBlockingQueue; numCallQueues=1, maxQueueLength=<100|50|250|1000>, handlerCount=10`, the
+>   `UnpooledByteBufAllocator` line, `/conf` keys, `numActiveGeneralHandler` = 10 in every window; per update
+>   `Reloading the configuration from disk` +1 and the WARN count/text.
+
 **B3e. Procedure.**
 1. Build and configure as in B3a; `cd $RUN/cp` and build `SleepObserver` and `QueueFiller`.
 2. For each L in {unset, 50, 250, 1000}:
@@ -289,6 +384,29 @@ Not directly observable: the queue's hard capacity (only via the log and the onl
 3. Online run: L = 50 in the file, start, baseline, filler with W = 500 for 420 s. At t = 120 s set L = 200 in `hbase-site.xml` and `echo "update_config '<host>,16020,<startcode>'" | hbase shell -n` (server name from `status 'simple'`); at t = 270 s set L = 400 and `update_config` again; sample throughout; stop as in 2g.
 4. Controls C1 and C2 as single runs with the same steps (C1: L = 1000, `hbase.ipc.server.max.callqueue.size` = 134217728, W = 1600; C2: L = 1000, W = 300).
 5. Clean up per B4.
+
+> **A7 (stage 4, 2026-12-08, audit, before any reading) — B3b, B3c, B3e made exact.** Five boots on one data dir
+> (table `cq` created in the `setup` boot), each started fresh (line 169 runs at RS start), `max.callqueue.size`
+> 1 GiB unless stated:
+> - K0: L unset — phase `Munset` (W = 200, second burst).
+> - K1: L = 50 — `M50` (W = 200, second burst); `O1` (W = 500, second burst; the online run's first segment);
+>   `update_config` to 200 → `O2` (W = 500, second burst); `update_config` to 400 → `O3` (W = 500, second burst).
+> - K2: L = 250 — `M250` (W = 400, second burst).
+> - K3: L = 1000 — `M1000` (W = 1600, second burst); then control C2 (W = 300, **no** second burst: the point is
+>   offered load below the cap).
+> - K4: L = 1000, `max.callqueue.size` = 134217728 — control C1 (W = 1600, second burst).
+> Each boot: wait for master initialization and 3 online regions, check validity (A6), a sequential warm-up of 20 × 1 KiB
+> and 20 × 512 KiB puts with no hold (all must succeed; discarded), 15 s idle, start the 1-s sampler. Each phase:
+> MEM B0; hold on (touch flag); flood (W puts, second burst at +20 s of the client's start); MEM P at FLOOD_START
+> + 40 s; hold off at FLOOD_START + 60 s; wait for the client to finish and the general queue to be empty and no
+> handler active. Duration 60 s per phase instead of 300 s / 420 s: nothing drains during a hold, so the plateau is
+> constant; histograms at +40 s instead of +120/+240 s.
+> **Online steps** are sent between phases, with the hold off and the queue empty: edit `conf-rs/hbase-site.xml`, then
+> `update_config '<servername>'` in `hbase shell`. Reason (source, not a reading): `update_config` is an admin RPC
+> served from the same general queue (order 51 saw the reload run on a `default.FPBQ` handler), so sent at t = 120 s
+> into a full queue with all handlers held, as B3e step 3 says, it would itself be refused or wait behind the held calls.
+> Stop: `hbase master stop --shutDownCluster`, wait for each JVM pid (not the pid file), TERM/KILL fallback as B3e 2g,
+> ZooKeeper stopped; no java process and no port left before the next boot.
 
 **B3f. Predictions.** V = 524288 B; frame size per call ≈ V + ~200 B; 10 running calls always.
 
@@ -318,6 +436,35 @@ Relations: queued count equals L exactly (one dispatching thread) and stays flat
 | Online: 200 not reached after `update_config` | Soft limit not reloaded online (check RS log for config reload); not a refutation of the restart path. |
 | Online: queue grows past 250 after setting 400 | Hard capacity from line 169 not enforced; refutes A3. |
 
+> **A8 (stage 4, 2026-12-08, audit, before any reading) — B3f frozen bands, B3g mapping.** V = 524,288 B; one queue;
+> 10 handlers held; admitted N = plateau + 10.
+> - Plateau (A6 window), exact: Munset 100, M50 50, O1 50, O2 200, O3 200, M250 250, M1000 1000, C2 290; C1 in
+>   [243, 245]: the byte check admits floor(134,217,728 / s) calls with s the frame size (524,288 B + header, param and
+>   cell overhead, a few hundred bytes, < 2 KiB) = 255 → 245 queued, with −2 for any other call counted in
+>   `callQueueSizeInBytes` at that moment. Flat (min = max) over the window.
+> - Client: `done_ok` = plateau + 10; count-check refusals = sent − `done_ok` and byte-check refusals 0 (C1: byte-check
+>   refusals = sent − `done_ok`, count-check 0); C2: no refusal; dropped/other 0. Rising: refusals between `QF
+>   BURST2_BEFORE` and the `QF HOLD t=40` line = W (the whole second burst refused while the plateau stays flat).
+> - ΔM (A6), MiB, as filed: Munset [50, 150], M50 [25, 75], M250 [125, 375], M1000 [500, 1500], C1 [120, 375], C2
+>   [145, 435]; O1 as M50 [25, 75]; O2 and O3 ("follows count") [80, 300] = [0.8, 3] × 200 × V. Relations as filed:
+>   ΔM / (plateau × V) in [0.8, 3] for every phase; ΔM(M1000) / ΔM(M250) in [3, 5]; plus |ΔM(O3) − ΔM(O2)| ≤ 0.2 ΔM(O2)
+>   + 8 MiB. **Resolution and allowance:** NMT Internal 1 KB, histogram byte-exact; JVM/instrument noise ≤ 8 MiB
+>   (order 51: Internal returned to within 0.4 MiB before every phase). Source-derived expectation: each held frame
+>   pins one power-of-two cumulation buffer, 1 MiB for a 512 KiB put (`NettyRpcFrameDecoder` retained slice; orders
+>   43/51 measured 1.9–2.1 × V per held call), plus 0.5 MiB of heap per running put (its value copy, order 44): Munset
+>   ≈ 115, M50 ≈ 65, M250 ≈ 265, M1000 ≈ 1015, C1 ≈ 260, C2 ≈ 305, O2 ≈ 215 MiB — every one ≥ 10 MiB inside its band.
+> - Updates: reload line +1 for each `update_config` (validity); O2 (200 ≤ 250): no WARN; O3 (400): one WARN
+>   `Requested soft limit 400 exceeds queue hard limit/capacity 250`.
+> - Mapping (B3g rows): **Refuted** — a main/online plateau above its value or growing in the window (count not
+>   enforced), O3 above 200 (refused value took effect), refusals not rising with the second burst in a main phase,
+>   or ΔM flat across L (ΔM(M1000) − ΔM(M50) < 25 MiB) while C2 moves ≥ 25 MiB. **Not confirmed** — C1 or C2 off its
+>   band (control failed), no refusal in a main phase (limit never reached), byte-check refusals in a count phase,
+>   `numActiveGeneralHandler` ≠ 10, a wrong Instantiated/allocator line or a missing reload, ΔM flat with C2 flat too
+>   (instrument blind), or any reading missing. **Partial** (does not settle) — any other band missed, incl. O2 not
+>   reaching 200 ("not reloaded online") and a missing WARN. **Confirmed — caps** — every band met. Applied by
+>   `harness/analyze_cluster.py` (frozen; known-answer inputs `harness/known-answer/cluster-*`; an all-NA JMX sample is
+>   skipped, order 43).
+
 **B3h. Controls.** Baseline before each run; one queue so the per-queue limit equals the total; one client connection so one dispatching thread (no overshoot); handlers held in `prePut` so nothing drains and memstore/WAL do not grow; byte cap left at 1 GiB with L × V well below it (C1 shows what happens when it binds); C2 separates "offered load" from "cap"; full GC before heap readings; restart between L values so pooled Netty chunks from an earlier run do not carry over.
 
 **B4. Risks and cleanup.**
@@ -326,6 +473,16 @@ Relations: queued count equals L exactly (one dispatching thread) and stays flat
 - Ports: 2181 (ZK), 16000/16010 (Master), 16020/16030 (RS); check they are free first (`ss -ltnp | grep -E ':(2181|1600[0-9]|1602[0-9]|1603[0-9])'`); if another user's HBase is on them, change the ports in `hbase-site.xml` (`hbase.zookeeper.property.clientPort`, `hbase.master.port`, `hbase.master.info.port`, `hbase.regionserver.port`, `hbase.regionserver.info.port`) and the JMX URL.
 - Leftovers: handlers sleeping in `prePut` can slow RS shutdown; use the kill fallback in B3e 2g. Kill any QueueFiller still running. Finish with `jps` showing no HMaster, HRegionServer, HQuorumPeer, QueueFiller, or surefire JVM.
 - Cleanup: `rm -rf $RUN/root $RUN/zk $RUN/tmp $RUN/pids`; keep `$RUN/logs` and the samples CSVs for the results; remove `$RUN/hbase-src` and the distribution when done if space is needed.
+
+> **A9 (stage 4, 2026-12-08, audit, before any reading) — B4 cleanup.** The run folder is trimmed, not deleted: the
+> source copy, the distribution copy, HBase data/WAL/ZooKeeper dirs and `target/` are removed; logs, configurations,
+> harness, GC logs, NMT summaries, gzipped histograms and readings are kept (< 50 MB). Nothing may be left running:
+> no java process, no listener on 2181/16000/16010/16020/16030, no helper process of the user.
+>
+> **A10 (stage 4, 2026-12-08, audit, before any reading) — analysis scripts are part of the design.** `analyze_unit.py`
+> and `analyze_cluster.py` (with `known_answer.py` and its inputs) are frozen with this file; their sha256 values are in
+> the results file's "Analysis scripts at freeze" table. A change after the first reading is run beside the frozen
+> script and reported as an owner call.
 
 ## C. Sources read
 
@@ -372,4 +529,20 @@ pom.xml (surefire settings)
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-12-08, stage 4 run 1 (node `pc72`), results:**
+  [`../../../stage4-runtime-verification/jingsong/results/hbase.ipc.server.max.callqueue.length-RpcExecutor-maxQueueLength--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.ipc.server.max.callqueue.length-RpcExecutor-maxQueueLength--autonomous.md).
+  Audit: Ready after amendments A1–A10 (2026-12-08, above, before any reading); frozen sha256
+  `043576c29a4e4a50851f5b2d14e43ecf2e17b00edfff031ff51a4d71915c5a9a`.
+- **Unit (B2): Confirmed — caps** (B2g row 1). One queue: accepted = queued = soft limit 100/5/100/250/400 for L =
+  unset/5/100/250/400 with hard capacity 250/250/250/250/400; held heap = queued × 1 MiB (ratio 1.0001); L = 100000
+  control held all 300 (300 MiB); online 300 refused at capacity 250 with the WARN (soft stays 200), 400 → 300 applied;
+  16-thread race overshoot ≤ 1 (6 at L = 5).
+- **Cluster (B3): Confirmed — caps** (B3g row 1). One RegionServer queue held exactly 100/50/250/1000 calls (online
+  200; 400 refused with `Requested soft limit 400 exceeds queue hard limit/capacity 250`, stays 200), flat while every
+  further 512 KiB put was refused with "too many items queued ?"; held memory (NMT Internal + heap `[B`) 65/115/265/1015
+  MiB for 60/110/260/1010 held calls (ratio 3.82 from 250 to 1000); C1 (byte cap 128 MiB) stopped at 245 queued with
+  byte-check refusals only; C2 (W = 300) held 290 with no refusal.
+- **Effect:** caps. **Outcome class: true positive** (estimate positive).
+- **Note for the estimate's wording (not a refutation):** the memory held is ≈ 2 × L × request size per queue, not
+  1 ×: a held request frame is a retained slice of a power-of-two Netty cumulation buffer (1 MiB per 512 KiB put), and
+  a running put holds a second, heap copy of its value. The filed relation band (ratio ≤ 3) already allowed it.

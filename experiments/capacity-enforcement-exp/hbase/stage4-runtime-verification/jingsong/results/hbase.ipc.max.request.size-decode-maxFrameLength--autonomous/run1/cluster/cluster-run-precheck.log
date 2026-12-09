@@ -1,0 +1,31 @@
+=== cluster-run.sh precheck start 2026-12-08 18:04:45 MST epoch 1796778285 host node4
++ cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/hbase
+rc=0
++ cp -r /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/hbase/conf /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/conf
+rc=0
+export HBASE_HEAPSIZE=2G
+export HBASE_OFFHEAPSIZE=6G
+export HBASE_LOG_DIR=/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/logs
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/pids
+export HBASE_MANAGES_ZK=true
+export HBASE_REGIONSERVER_OPTS="$HBASE_REGIONSERVER_OPTS -XX:NativeMemoryTracking=summary"
+hbase-site.xml for L=default:
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/data/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/data/zk</value></property>
++ javac -nowarn -cp /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/conf:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/hbase/bin/..:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-run1/cluster/hbase/bin/../lib/agrona-1.12.0.jar:/mydata/jingson
+rc=0
+total 24
+drwxr-xr-x 2 jason92 misconfiguration 4096 Dec  8 18:04 .
+drwxr-xr-x 7 jason92 misconfiguration 4096 Dec  8 18:04 ..
+-rw-r--r-- 1 jason92 misconfiguration 3933 Dec  8 18:04 BigPut.class
+-rw-r--r-- 1 jason92 misconfiguration 8275 Dec  8 18:04 SlowFrameSender.class
+HBase 2.6.7
+ports 2181/16000/16010/16020/16030 free
+/dev/mapper/emulab-node4--bs  753G   28G  687G   4% /mydata
+               total        used        free      shared  buff/cache   available
+Mem:             125           1          89           0          35         123
+--- java left: 0
+=== cluster-run.sh precheck end 2026-12-08 18:04:48 MST epoch 1796778288

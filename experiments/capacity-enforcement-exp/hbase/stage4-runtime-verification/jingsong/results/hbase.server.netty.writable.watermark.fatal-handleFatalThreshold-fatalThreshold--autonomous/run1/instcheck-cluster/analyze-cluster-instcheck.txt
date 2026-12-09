@@ -1,0 +1,23 @@
+READ ic-F0    counterDelta=0 warns=0 pend_read=38802640 (37.0 MiB) pend_max=37.0 MiB calls_read=37 dB=0.0 MiB dTotal=1.2 MiB
+READ ic-F16m  counterDelta=14 warns=14 pend_read=10487200 (10.0 MiB) pend_max=10.0 MiB calls_read=10 dB=0.2 MiB dTotal=1.8 MiB
+PASS ic-F0    validity: F confirmed on the RS (log line or /conf)                              confirmed=1 F=0
+PASS ic-F0    validity: client stopped (state T) at STOP                                       state=Tl
+PASS ic-F0    validity: client completed Gets before STOP (ok > 0)                             ok_before_stop=3993
+PASS ic-F0    validity: JMX base/after/read readable, >= 20 polls                              base=1 after=1 read=2 polls=47
+PASS ic-F0    validity: both histograms have [B and Total                                      
+PASS ic-F0    U1 no close: no WARN, counterDelta = 0                                           warns=0 cdelta=0
+PASS ic-F0    U2 pending at STOP+read in [24, 52] MiB                                          37.0 MiB
+PASS ic-F0    U3 live NettyServerCall at read >= 22                                            calls=37
+PASS ic-F0    U4 heap [B delta at read >= -20 MiB                                              0.0 MiB
+PASS ic-F16m  validity: F confirmed on the RS (log line or /conf)                              confirmed=1 F=16777216
+PASS ic-F16m  validity: client stopped (state T) at STOP                                       state=Tl
+PASS ic-F16m  validity: client completed Gets before STOP (ok > 0)                             ok_before_stop=3870
+PASS ic-F16m  validity: JMX base/after/read readable, >= 20 polls                              base=1 after=1 read=2 polls=47
+PASS ic-F16m  validity: both histograms have [B and Total                                      
+PASS ic-F16m  C1 DISALLOW+CAP: >= 1 close WARN, every X in [F, F+R_MAX), threshold = F         X=[16779544, 16779504, 16779507, 16779520, 16779520, 16779520]
+PASS ic-F16m  C2 counterDelta = number of close WARN lines                                     cdelta=14 warns=14
+PASS ic-F16m  C3 CAP: every JMX nettyMaxPendingOutboundBytes sample < F + R_MAX                max=10.00 MiB
+PASS ic-F16m  C4 RELEASE/CAP: live NettyServerCall at read <= ceil(F/1MiB)+8 = 24              calls=10
+PASS ic-F16m  C5 RELEASE/CAP: heap [B delta at read in [-20, +40] MiB                          0.2 MiB
+BANDS: 19 pass, 0 fail
+CLUSTER VERDICT: Confirmed — caps (B3g row 1)

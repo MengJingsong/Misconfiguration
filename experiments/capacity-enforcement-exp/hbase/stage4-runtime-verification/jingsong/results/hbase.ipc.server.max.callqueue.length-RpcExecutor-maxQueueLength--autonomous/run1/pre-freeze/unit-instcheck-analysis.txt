@@ -1,0 +1,57 @@
+CHECK jvm PASS - O53-JVM line: SBIG=65536 mode=instcheck
+CHECK sweep-1.queues PASS - queues=1 expected 1
+CHECK sweep-1.hard PASS - hard=250 expected 250 (= max(L, 250))
+CHECK sweep-1.soft PASS - soft=100 expected 100
+CHECK sweep-1.qsize PASS - qsize=100 accepted=100 expected 100
+CHECK sweep-1.bytes PASS - bytes=6553600 expected qsize*S=6553600
+CHECK sweep-1.dHeap PASS - dHeap=6565680 B = 100.184 S-units, band [90, 115] S-units
+CHECK sweep-1.ratio PASS - dHeap/(qsize*S)=1.0018 band [0.9, 1.15]
+CHECK sweep5.queues PASS - queues=1 expected 1
+CHECK sweep5.hard PASS - hard=250 expected 250 (= max(L, 250))
+CHECK sweep5.soft PASS - soft=5 expected 5
+CHECK sweep5.qsize PASS - qsize=5 accepted=5 expected 5
+CHECK sweep5.bytes PASS - bytes=327680 expected qsize*S=327680
+CHECK sweep5.dHeap PASS - dHeap=328656 B = 5.015 S-units, band [0, 15] S-units
+CHECK sweep100.queues PASS - queues=1 expected 1
+CHECK sweep100.hard PASS - hard=250 expected 250 (= max(L, 250))
+CHECK sweep100.soft PASS - soft=100 expected 100
+CHECK sweep100.qsize PASS - qsize=100 accepted=100 expected 100
+CHECK sweep100.bytes PASS - bytes=6553600 expected qsize*S=6553600
+CHECK sweep100.dHeap PASS - dHeap=6565808 B = 100.186 S-units, band [90, 115] S-units
+CHECK sweep100.ratio PASS - dHeap/(qsize*S)=1.0019 band [0.9, 1.15]
+CHECK sweep250.queues PASS - queues=1 expected 1
+CHECK sweep250.hard PASS - hard=250 expected 250 (= max(L, 250))
+CHECK sweep250.soft PASS - soft=250 expected 250
+CHECK sweep250.qsize PASS - qsize=250 accepted=250 expected 250
+CHECK sweep250.bytes PASS - bytes=16384000 expected qsize*S=16384000
+CHECK sweep250.dHeap PASS - dHeap=16421960 B = 250.579 S-units, band [225, 285] S-units
+CHECK sweep250.ratio PASS - dHeap/(qsize*S)=1.0023 band [0.9, 1.15]
+CHECK sweep400.queues PASS - queues=1 expected 1
+CHECK sweep400.hard PASS - hard=400 expected 400 (= max(L, 250))
+CHECK sweep400.soft PASS - soft=400 expected 400
+CHECK sweep400.qsize PASS - qsize=400 accepted=400 expected 400
+CHECK sweep400.bytes PASS - bytes=26214400 expected qsize*S=26214400
+CHECK sweep400.dHeap PASS - dHeap=26264736 B = 400.768 S-units, band [360, 455] S-units
+CHECK sweep400.ratio PASS - dHeap/(qsize*S)=1.0019 band [0.9, 1.15]
+CHECK control.queues PASS - queues=1 expected 1
+CHECK control.hard PASS - hard=100000 expected 100000 (= max(L, 250))
+CHECK control.soft PASS - soft=100000 expected 100000
+CHECK control.qsize PASS - qsize=300 accepted=300 expected 300
+CHECK control.bytes PASS - bytes=19660800 expected qsize*S=19660800
+CHECK control.dHeap PASS - dHeap=19696800 B = 300.549 S-units, band [270, 345] S-units
+CHECK control.ratio PASS - dHeap/(qsize*S)=1.0018 band [0.9, 1.15]
+CHECK control.moves PASS - control dHeap=300.549 S-units (void if < 30)
+CHECK sweep400.notflat PASS - sweep400 dHeap=400.768 S-units (harness defect if < 40 while the control moves)
+CHECK R5.1.f50 PASS - accepted=5 (exp 5) qsize=5 (exp 5) hard=250 (exp 250)
+CHECK R5.2.r200 PASS - soft=200 (exp 200) None=None (exp None) hard=250 (exp 250)
+CHECK R5.3.f400 PASS - accepted=195 (exp 195) qsize=200 (exp 200) hard=250 (exp 250)
+CHECK R5.4.r300 PASS - soft=200 (exp 200) qsize=200 (exp 200) hard=250 (exp 250)
+CHECK R5.5.f400 PASS - accepted=0 (exp 0) qsize=200 (exp 200) hard=250 (exp 250)
+CHECK R400.1.r300 PASS - soft=300 (exp 300) hard=400 (exp 400) hard=400 (exp 400)
+CHECK R400.2.f600 PASS - accepted=300 (exp 300) qsize=300 (exp 300) hard=400 (exp 400)
+CHECK warn PASS - 1 WARN lines; want exactly one containing 'Requested soft limit 300 exceeds queue hard limit/capacity 250': utor(464): Requested soft limit 300 exceeds queue hard limit/capacity 250. A region server restart is required to grow the underlying queue.
+CHECK conc.range PASS - qsizes [5, 5], band [5, 20] each
+CHECK conc.repeats PASS - 2 repeats, expected 2
+CHECK conc.hard PASS - hard 250 in every repeat
+SUMMARY pass=55 fail=0 missing=0
+UNIT VERDICT: Confirmed - caps

@@ -1,0 +1,8 @@
+INFO F=33554432 warns=27 values=[33559512, 33560904, 33559184, 33562537, 33566984, 33563584, 33560464, 33561784] counter=27 allMaxPending=0 idleDirect=16777216 idleB=70185512 histo={'idle1': 70185512, 'idle2': 70185512, 'stop+20': 70630232, 'stop+30': 70630232, 'stop+40': 70630232, 'stop+50': 70630232, 'post': 70607328} nmt={'idle': 44769280, 'stop+20': 263281664, 'stop+30': 263281664, 'stop+40': 263281664, 'stop+50': 263281664, 'post': 263318528} jmxSamples=103
+BAND C-warn F=33554432 PASS n=27 expect>=1, each value in [33554432,34613473)
+BAND C-ctr F=33554432 PASS counter=27 expect=WARN lines=27
+BAND C-op F=33554432 PASS max nettyMaxPendingOutboundBytes=0 expect<34613473
+BAND C-heapRel F=33554432 PASS d[B at stop+30/40/50=[444720, 444720, 444720] expect<=16777216
+BAND C-dirRel F=33554432 FAIL dInternal at stop+30/40/50=[218512384, 218512384, 218512384] expect<=12582912
+COUNTS pass=4 fail=1 missing=0
+CLUSTER VERDICT Refuted

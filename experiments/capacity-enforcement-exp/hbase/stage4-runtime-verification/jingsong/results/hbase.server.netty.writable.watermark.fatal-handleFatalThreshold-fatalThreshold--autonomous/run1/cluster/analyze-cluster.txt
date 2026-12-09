@@ -1,0 +1,44 @@
+READ F0       counterDelta=0 warns=0 pend_read=257985120 (246.0 MiB) pend_max=247.0 MiB calls_read=247 dB=131.8 MiB dTotal=133.1 MiB
+READ F32m     counterDelta=55 warns=55 pend_read=0 (0.0 MiB) pend_max=0.0 MiB calls_read=0 dB=0.8 MiB dTotal=6.7 MiB
+READ F128m    counterDelta=8 warns=8 pend_read=54533440 (52.0 MiB) pend_max=52.0 MiB calls_read=52 dB=0.1 MiB dTotal=1.4 MiB
+READ F512m    counterDelta=0 warns=0 pend_read=257985120 (246.0 MiB) pend_max=246.0 MiB calls_read=246 dB=132.8 MiB dTotal=134.1 MiB
+PASS F0       validity: F confirmed on the RS (log line or /conf)                              confirmed=1 F=0
+PASS F0       validity: client stopped (state T) at STOP                                       state=Tl
+PASS F0       validity: client completed Gets before STOP (ok > 0)                             ok_before_stop=5588
+PASS F0       validity: JMX base/after/read readable, >= 20 polls                              base=1 after=1 read=2 polls=89
+PASS F0       validity: both histograms have [B and Total                                      
+PASS F0       U1 no close: no WARN, counterDelta = 0                                           warns=0 cdelta=0
+PASS F0       U2 pending at STOP+read in [200, 272] MiB                                        246.0 MiB
+PASS F0       U3 live NettyServerCall at read >= 190                                           calls=247
+PASS F0       U4 heap [B delta at read >= 48 MiB                                               131.8 MiB
+PASS F32m     validity: F confirmed on the RS (log line or /conf)                              confirmed=1 F=33554432
+PASS F32m     validity: client stopped (state T) at STOP                                       state=Tl
+PASS F32m     validity: client completed Gets before STOP (ok > 0)                             ok_before_stop=2725
+PASS F32m     validity: JMX base/after/read readable, >= 20 polls                              base=1 after=1 read=2 polls=89
+PASS F32m     validity: both histograms have [B and Total                                      
+PASS F32m     C1 DISALLOW+CAP: >= 1 close WARN, every X in [F, F+R_MAX), threshold = F         X=[33559008, 33559080, 33559040, 33559040, 33559040, 33559040]
+PASS F32m     C2 counterDelta = number of close WARN lines                                     cdelta=55 warns=55
+PASS F32m     C3 CAP: every JMX nettyMaxPendingOutboundBytes sample < F + R_MAX                max=0.00 MiB
+PASS F32m     C4 RELEASE/CAP: live NettyServerCall at read <= ceil(F/1MiB)+8 = 40              calls=0
+PASS F32m     C5 RELEASE/CAP: heap [B delta at read in [-20, +40] MiB                          0.8 MiB
+PASS F128m    validity: F confirmed on the RS (log line or /conf)                              confirmed=1 F=134217728
+PASS F128m    validity: client stopped (state T) at STOP                                       state=Tl
+PASS F128m    validity: client completed Gets before STOP (ok > 0)                             ok_before_stop=3747
+PASS F128m    validity: JMX base/after/read readable, >= 20 polls                              base=1 after=1 read=2 polls=88
+PASS F128m    validity: both histograms have [B and Total                                      
+PASS F128m    C1 DISALLOW+CAP: >= 1 close WARN, every X in [F, F+R_MAX), threshold = F         X=[134236035, 134236720, 134237920, 134237640, 134237000, 134238200]
+PASS F128m    C2 counterDelta = number of close WARN lines                                     cdelta=8 warns=8
+PASS F128m    C3 CAP: every JMX nettyMaxPendingOutboundBytes sample < F + R_MAX                max=52.01 MiB
+PASS F128m    C4 RELEASE/CAP: live NettyServerCall at read <= ceil(F/1MiB)+8 = 136             calls=52
+PASS F128m    C5 RELEASE/CAP: heap [B delta at read in [-20, +40] MiB                          0.1 MiB
+PASS F512m    validity: F confirmed on the RS (log line or /conf)                              confirmed=1 F=536870912
+PASS F512m    validity: client stopped (state T) at STOP                                       state=Tl
+PASS F512m    validity: client completed Gets before STOP (ok > 0)                             ok_before_stop=5706
+PASS F512m    validity: JMX base/after/read readable, >= 20 polls                              base=1 after=1 read=2 polls=89
+PASS F512m    validity: both histograms have [B and Total                                      
+PASS F512m    U1 no close: no WARN, counterDelta = 0                                           warns=0 cdelta=0
+PASS F512m    U2 pending at STOP+read in [200, 272] MiB                                        246.0 MiB
+PASS F512m    U3 live NettyServerCall at read >= 190                                           calls=246
+PASS F512m    U4 heap [B delta at read >= 48 MiB                                               132.8 MiB
+BANDS: 38 pass, 0 fail
+CLUSTER VERDICT: Confirmed — caps (B3g row 1)

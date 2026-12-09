@@ -1,0 +1,181 @@
+=== cluster-run.sh precheck  start 2026-12-08 16:09:21 MST epoch 1796771361.732 host node3
+lock: jingsong-hbase-s4 o42 hbase.ipc.server.max.callqueue.length-offer-capacity Tue Dec  8 06:00:35 PM EST 2026
+[16:09:21 MST 1796771361.743] + cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase
+[16:09:22 MST 1796771362.234] rc=0
+HBase 2.6.7
+[16:09:23 MST 1796771363.142] conf: L=unset max.callqueue.size=4294967296 type=codel
+[16:09:23 MST 1796771363.333] + javac -source 8 -target 8 -cp /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cl
+[16:09:24 MST 1796771364.673] rc=0
+[16:09:24 MST 1796771364.676] + jar cf /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/lib/qtest-gate.jar -C /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/cp/cls qtest/GatePutObserver.class
+[16:09:24 MST 1796771364.777] rc=0
+META-INF/
+META-INF/MANIFEST.MF
+qtest/GatePutObserver.class
+SELFTEST case0 expect=tooBig got=tooBig OK
+SELFTEST case1 expect=tooBig got=tooBig OK
+SELFTEST case2 expect=tooBig got=tooBig OK
+SELFTEST case3 expect=dropped got=dropped OK
+SELFTEST case4 expect=other got=other OK
+SELFTEST case5 expect=other got=other OK
+SELFTEST ALL OK
+[16:09:25 MST 1796771365.055] java:
+[16:09:25 MST 1796771365.085] ports:
+               total        used        free      shared  buff/cache   available
+Mem:             125           1          92           0          32         123
+/dev/mapper/emulab-node3--bs  753G   24G  691G   4% /mydata
+[16:09:25 MST 1796771365.100] final java:
+=== cluster-run.sh precheck  end 2026-12-08 16:09:25 MST epoch 1796771365.125
+=== cluster-run.sh setup  start 2026-12-08 16:09:25 MST epoch 1796771365.136 host node3
+lock: jingsong-hbase-s4 o42 hbase.ipc.server.max.callqueue.length-offer-capacity Tue Dec  8 06:00:35 PM EST 2026
+[16:09:25 MST 1796771365.163] conf: L=unset max.callqueue.size=4294967296 type=codel
+[16:09:25 MST 1796771365.203] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/setup/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[16:09:26 MST 1796771366.224] rc=0
+[16:09:29 MST 1796771369.230] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/setup/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[16:09:30 MST 1796771370.256] rc=0
+[16:09:33 MST 1796771373.261] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-rs start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/setup/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[16:09:34 MST 1796771374.284] rc=0
+[16:09:49 MST 1796771389.336] master initialized (15 s)
+[16:09:55 MST 1796771395.804] regions online: 2 (6 s)
+hbase:001:0> create 'cq', {NAME => 'f'}, {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}
+Created table cq
+Took 1.6223 seconds
+=> Hbase::Table - cq
+hbase:002:0> alter 'cq', METHOD => 'table_att', 'coprocessor' => '|qtest.GatePutObserver|1073741823|'
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.2011 seconds
+hbase:003:0> describe 'cq'
+Table cq is ENABLED
+cq, {TABLE_ATTRIBUTES => {coprocessor$1 => '|qtest.GatePutObserver|1073741823|', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B
+
+1 row(s)
+Quota is disabled
+Took 0.0483 seconds
+hbase:004:0> list
+TABLE
+cq
+1 row(s)
+Took 0.0279 seconds
+=> ["cq"]
+hbase:005:0> 
+JMX epoch=1796771424.129 numCallsInGeneralQueue=0 queueSize=0 numActiveGeneralHandler=0 callQueueTooBig=0 numGeneralCallsDropped=0 numLifoModeSwitches=0 numOpenConnections=2 memStoreSize=3854 regionCount=3
+[16:10:24 MST 1796771424.154] stopping: master=417453 rs=417784 zk=417195
+[16:10:24 MST 1796771424.157] + timeout 180 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master master stop --shutDownCluster
+2026-12-08T23:10:25,519 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-08T23:10:25,525 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-08T23:10:25,525 INFO  [main] util.VersionInfo: Source code repository git://node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=edfe41319cfb84b93f3ed2d75b9d91da1b586218
+2026-12-08T23:10:25,525 INFO  [main] util.VersionInfo: Compiled by jason92 on Mon Dec  7 13:21:50 MST 2026
+2026-12-08T23:10:25,525 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-08T23:10:25,740 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-08T23:10:26,016 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-08T23:10:26,234 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-08T23:10:26,236 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-08T23:10:26,263 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: -annotations-1.3.9-1.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4
+2026-12-08T23:10:26,272 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/402107289@78ff7ebf
+2026-12-08T23:10:26,281 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-08T23:10:26,297 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-08T23:10:26,310 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-08T23:10:26,311 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-08T23:10:26,318 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:35830, server: localhost/127.0.0.1:2181
+2026-12-08T23:10:26,328 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x10068890eee0003, negotiated timeout = 90000
+2026-12-08T23:10:27,193 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+[16:10:27 MST 1796771427.342] rc=0
+[16:10:37 MST 1796771437.368] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/setup/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+[16:10:38 MST 1796771438.401] rc=0
+[16:10:40 MST 1796771440.408] java after stop:
+[16:10:40 MST 1796771440.436] ports after stop:
+[16:10:40 MST 1796771440.448] final java:
+=== cluster-run.sh setup  end 2026-12-08 16:10:40 MST epoch 1796771440.473
+=== cluster-run.sh instcheck  start 2026-12-08 16:10:40 MST epoch 1796771440.483 host node3
+lock: jingsong-hbase-s4 o42 hbase.ipc.server.max.callqueue.length-offer-capacity Tue Dec  8 06:00:35 PM EST 2026
+[16:10:40 MST 1796771440.511] conf: L=unset max.callqueue.size=4294967296 type=codel
+[16:10:40 MST 1796771440.557] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/instcheck/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[16:10:41 MST 1796771441.578] rc=0
+[16:10:44 MST 1796771444.584] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/instcheck/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[16:10:45 MST 1796771445.610] rc=0
+[16:10:48 MST 1796771448.616] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-rs start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/instcheck/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[16:10:49 MST 1796771449.639] rc=0
+[16:11:01 MST 1796771461.682] master initialized (12 s)
+[16:11:05 MST 1796771465.036] regions online: 3 (4 s)
+-XX:OnOutOfMemoryError=kill -9 %p -Xmx2G -XX:MaxDirectMemorySize=2G -XX:+UseConcMarkSweepGC -Xms2g -XX:NativeMemoryTracking=summary -Xloggc:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/instcheck/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps 
+2026-12-08T23:10:51,033 INFO  [main] ipc.RpcExecutor: Instantiated default.FPBQ.Codel with queueClass=class org.apache.hadoop.hbase.ipc.AdaptiveLifoCoDelCallQueue; numCallQueues=1, maxQueueLength=10, handlerCount=1
+2026-12-08T23:10:51,906 INFO  [main] ipc.NettyRpcServer: Using org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+<name>hbase.ipc.server.max.callqueue.length</name><value>(absent)</value>
+<name>hbase.ipc.server.callqueue.type</name><value>codel</value>
+<name>hbase.ipc.server.callqueue.codel.target.delay</name><value>3600000</value>
+<name>hbase.regionserver.handler.count</name><value>1</value>
+<name>hbase.ipc.server.callqueue.handler.factor</name><value>0.1</value>
+<name>hbase.ipc.server.max.callqueue.size</name><value>4294967296</value>
+<name>hbase.netty.rpcserver.allocator</name><value>unpooled</value>
+<name>hbase.netty.worker.count</name><value>(absent)</value>
+<name>test.gate.file</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hold</value>
+[16:11:10 MST 1796771470.271] VALID config L=10 codel
+QFILLRUN warm1 rc=0 args=[20 1024 Winstchecka- -1]
+QFILL location region=cq,,1796771415453.ca6f62c9ab0308cf5d69ee42468ba8b2., hostname=pc75.cloudlab.umass.edu,16020,1796771450269, seqNum=8
+QFILL SENT epoch=1.796771473084E9 t=0 sent=20 done_ok=19 rejected_tooBig=0 dropped=0 other=0 pending=1
+QFILL FINAL epoch=1.796771473088E9 t=0 sent=20 done_ok=20 rejected_tooBig=0 dropped=0 other=0 pending=0
+QFILL firstTooBig=
+QFILL firstOther=
+QFILLRUN warm2 rc=0 args=[2 1048576 Winstcheckb- -1]
+QFILL location region=cq,,1796771415453.ca6f62c9ab0308cf5d69ee42468ba8b2., hostname=pc75.cloudlab.umass.edu,16020,1796771450269, seqNum=8
+QFILL SENT epoch=1.796771476238E9 t=0 sent=2 done_ok=1 rejected_tooBig=0 dropped=0 other=0 pending=1
+QFILL FINAL epoch=1.79677147625E9 t=0 sent=2 done_ok=2 rejected_tooBig=0 dropped=0 other=0 pending=0
+QFILL firstTooBig=
+QFILL firstOther=
+[16:11:16 MST 1796771476.623] warm-up OK
+[16:11:31 MST 1796771491.630] sampler pid 420350
+MEM B0 epoch=1796771495.153 histTotal=29764232 bytesB=7186968 nmtInternalKB=14714 nmtTotalKB=2481091 vmrssKB=877972
+JMX epoch=1796771495.236 numCallsInGeneralQueue=0 queueSize=0 numActiveGeneralHandler=0 callQueueTooBig=0 numGeneralCallsDropped=0 numLifoModeSwitches=0 numOpenConnections=2 memStoreSize=2120284 regionCount=3 label=B0
+MARK GATE_ON epoch=1796771495.249
+MARK QFILL_START epoch=1796771495.255
+MEM P epoch=1796771528.324 histTotal=30022648 bytesB=7196672 nmtInternalKB=14763 nmtTotalKB=2484088 vmrssKB=885204
+JMX epoch=1796771528.400 numCallsInGeneralQueue=4 queueSize=5780 numActiveGeneralHandler=1 callQueueTooBig=0 numGeneralCallsDropped=0 numLifoModeSwitches=0 numOpenConnections=3 memStoreSize=2120284 regionCount=3 label=P
+[16:12:08 MST 1796771528.416] t+30: QFILL HOLD epoch=1.796771527977E9 t=30 sent=5 done_ok=0 rejected_tooBig=0 dropped=0 other=0 pending=5
+MARK GATE_OFF epoch=1796771535.259
+QFILL FINAL epoch=1.796771537977E9 t=40 sent=5 done_ok=5 rejected_tooBig=0 dropped=0 other=0 pending=0
+QFILL firstOther=
+JMX epoch=1796771535.759 numCallsInGeneralQueue=4 queueSize=5780 numActiveGeneralHandler=1 callQueueTooBig=0 numGeneralCallsDropped=0 numLifoModeSwitches=0 numOpenConnections=3 memStoreSize=2120284 regionCount=3
+JMX epoch=1796771536.751 numCallsInGeneralQueue=4 queueSize=5780 numActiveGeneralHandler=1 callQueueTooBig=0 numGeneralCallsDropped=0 numLifoModeSwitches=0 numOpenConnections=3 memStoreSize=2120284 regionCount=3
+JMX epoch=1796771537.752 numCallsInGeneralQueue=4 queueSize=5780 numActiveGeneralHandler=1 callQueueTooBig=0 numGeneralCallsDropped=0 numLifoModeSwitches=0 numOpenConnections=3 memStoreSize=2120284 regionCount=3
+[16:12:18 MST 1796771538.279] sampler stopped
+[16:12:18 MST 1796771538.290] softLimitWarnLines=0
+[16:12:18 MST 1796771538.316] stopping: master=419326 rs=419647 zk=419068
+[16:12:18 MST 1796771538.319] + timeout 180 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master master stop --shutDownCluster
+2026-12-08T23:12:19,676 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-08T23:12:19,682 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-08T23:12:19,682 INFO  [main] util.VersionInfo: Source code repository git://node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=edfe41319cfb84b93f3ed2d75b9d91da1b586218
+2026-12-08T23:12:19,682 INFO  [main] util.VersionInfo: Compiled by jason92 on Mon Dec  7 13:21:50 MST 2026
+2026-12-08T23:12:19,682 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-08T23:12:19,899 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-08T23:12:20,179 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-08T23:12:20,392 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-08T23:12:20,394 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-08T23:12:20,421 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: -annotations-1.3.9-1.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4
+2026-12-08T23:12:20,431 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/1165990493@7cde9013
+2026-12-08T23:12:20,439 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-08T23:12:20,455 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-08T23:12:20,468 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-08T23:12:20,469 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-08T23:12:20,476 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:47402, server: localhost/127.0.0.1:2181
+2026-12-08T23:12:20,486 INFO  [ReadOnlyZKClient-localhost:2181@0x20b12f8a-SendThread(localhost:2181) {myid=localhost:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x100688a35820005, negotiated timeout = 90000
+2026-12-08T23:12:21,380 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+[16:12:21 MST 1796771541.480] rc=0
+[16:12:31 MST 1796771551.504] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/conf-master stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-offer-capacity-run1/cluster/out/instcheck/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+[16:12:32 MST 1796771552.538] rc=0
+[16:12:34 MST 1796771554.545] java after stop:
+[16:12:34 MST 1796771554.574] ports after stop:
+[16:12:34 MST 1796771554.585] final java:
+=== cluster-run.sh instcheck  end 2026-12-08 16:12:34 MST epoch 1796771554.611

@@ -1,0 +1,38 @@
+PASS surefire TestCallQueueLengthCap              kind=validity   Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+PASS probe mode instcheck                         kind=validity   mode=instcheck
+PASS probe ran to END                             kind=validity   
+PASS U L=0 setup                                  kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=65536
+PASS U L=0 limit=0 hard=cap=250                   kind=count      currentQueueLimit=0 queueHardLimit=250 capacity=250
+PASS U L=0 counts (accepted 0, queue 0)           kind=count      accepted=0 rejected=60 queueLen=0 firstFalseAt=1 started=0
+PASS U L=0 queuedBytes                            kind=count      queuedBytes=0 exp=0
+PASS U L=0 heap                                   kind=memory     heapDelta=176 band=[-2097152,4194304] (176.0000 x payload per accepted)
+PASS U L=3 setup                                  kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=65536
+PASS U L=3 limit=3 hard=cap=250                   kind=count      currentQueueLimit=3 queueHardLimit=250 capacity=250
+PASS U L=3 counts (accepted 4, queue 3)           kind=count      accepted=4 rejected=56 queueLen=3 firstFalseAt=5 started=1
+PASS U L=3 queuedBytes                            kind=count      queuedBytes=196608 exp=196608
+PASS U L=3 heap                                   kind=memory     heapDelta=263280 band=[-1834944,4456512] (1.0043 x payload per accepted)
+PASS U L=unset setup                              kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=65536
+PASS U L=unset limit=10 hard=cap=250              kind=count      currentQueueLimit=10 queueHardLimit=250 capacity=250
+PASS U L=unset counts (accepted 11, queue 10)     kind=count      accepted=11 rejected=49 queueLen=10 firstFalseAt=12 started=1
+PASS U L=unset queuedBytes                        kind=count      queuedBytes=655360 exp=655360
+PASS U L=unset heap                               kind=memory     heapDelta=723032 band=[-1376080,4915376] (1.0030 x payload per accepted)
+PASS U L=20 setup                                 kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=65536
+PASS U L=20 limit=20 hard=cap=250                 kind=count      currentQueueLimit=20 queueHardLimit=250 capacity=250
+PASS U L=20 counts (accepted 21, queue 20)        kind=count      accepted=21 rejected=39 queueLen=20 firstFalseAt=22 started=1
+PASS U L=20 queuedBytes                           kind=count      queuedBytes=1310720 exp=1310720
+PASS U L=20 heap                                  kind=memory     heapDelta=1369552 band=[-720560,5570896] (0.9951 x payload per accepted)
+PASS C setup                                      kind=validity   
+PASS C L=5 queueLen in [5,12] x3                  kind=count      min=5 max=5
+PASS O1 fill at 100                               kind=count      accepted=101 queueLen=100
+PASS O2 lowered to 20: none admitted, none evicted kind=count      accepted=0 queueLen=100 limit=20
+PASS O3 drained, refill stops at 20               kind=count      afterDrain=0 accepted=21 queueLen=20
+PASS O4 400 refused (> hard 250): limit stays 20  kind=count      accepted=0 queueLen=20 limit=20
+PASS WARN 400 > 250 exactly once                  kind=count      n400=1 total=1
+PASS DC control (no blocked handler)              kind=control    accepted=60 rejected=0 ran=60 queueLen=0 heapDelta=440
+PASS PH L=20 setup                                kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=32768
+PASS PH L=20 limit=20 hard=cap=250                kind=count      currentQueueLimit=20 queueHardLimit=250 capacity=250
+PASS PH L=20 counts (accepted 21, queue 20)       kind=count      accepted=21 rejected=39 queueLen=20 firstFalseAt=22 started=1
+PASS PH L=20 queuedBytes                          kind=count      queuedBytes=655360 exp=655360
+PASS PH L=20 heap                                 kind=control    heapDelta=691432 band=[-1408688,4882768] (1.0048 x payload per accepted)
+PASS PH/U heap ratio in [0.45,0.55]               kind=control    ratio=0.5049
+VERDICT unit: Confirmed - caps  (fails: none)

@@ -1,0 +1,54 @@
+PASS surefire TestCallQueueLengthCap              kind=validity   Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+PASS surefire TestSimpleRpcScheduler              kind=validity   Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+PASS probe mode run                               kind=validity   mode=run
+PASS probe ran to END                             kind=validity   
+PASS U L=0 setup                                  kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=1048576
+PASS U L=0 limit=0 hard=cap=250                   kind=count      currentQueueLimit=0 queueHardLimit=250 capacity=250
+PASS U L=0 counts (accepted 0, queue 0)           kind=count      accepted=0 rejected=400 queueLen=0 firstFalseAt=1 started=0
+PASS U L=0 queuedBytes                            kind=count      queuedBytes=0 exp=0
+PASS U L=0 heap                                   kind=memory     heapDelta=112 band=[-2097152,4194304] (112.0000 x payload per accepted)
+PASS U L=5 setup                                  kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=1048576
+PASS U L=5 limit=5 hard=cap=250                   kind=count      currentQueueLimit=5 queueHardLimit=250 capacity=250
+PASS U L=5 counts (accepted 6, queue 5)           kind=count      accepted=6 rejected=394 queueLen=5 firstFalseAt=7 started=1
+PASS U L=5 queuedBytes                            kind=count      queuedBytes=5242880 exp=5242880
+PASS U L=5 heap                                   kind=memory     heapDelta=6293032 band=[4194400,10485856] (1.0003 x payload per accepted)
+PASS U L=unset setup                              kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=1048576
+PASS U L=unset limit=10 hard=cap=250              kind=count      currentQueueLimit=10 queueHardLimit=250 capacity=250
+PASS U L=unset counts (accepted 11, queue 10)     kind=count      accepted=11 rejected=389 queueLen=10 firstFalseAt=12 started=1
+PASS U L=unset queuedBytes                        kind=count      queuedBytes=10485760 exp=10485760
+PASS U L=unset heap                               kind=memory     heapDelta=11536264 band=[9437360,15728816] (1.0002 x payload per accepted)
+PASS U L=50 setup                                 kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=1048576
+PASS U L=50 limit=50 hard=cap=250                 kind=count      currentQueueLimit=50 queueHardLimit=250 capacity=250
+PASS U L=50 counts (accepted 51, queue 50)        kind=count      accepted=51 rejected=349 queueLen=50 firstFalseAt=52 started=1
+PASS U L=50 queuedBytes                           kind=count      queuedBytes=52428800 exp=52428800
+PASS U L=50 heap                                  kind=memory     heapDelta=53484744 band=[51381040,57672496] (1.0001 x payload per accepted)
+PASS U L=100 setup                                kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=1048576
+PASS U L=100 limit=100 hard=cap=250               kind=count      currentQueueLimit=100 queueHardLimit=250 capacity=250
+PASS U L=100 counts (accepted 101, queue 100)     kind=count      accepted=101 rejected=299 queueLen=100 firstFalseAt=102 started=1
+PASS U L=100 queuedBytes                          kind=count      queuedBytes=104857600 exp=104857600
+PASS U L=100 heap                                 kind=memory     heapDelta=105922088 band=[103810640,110102096] (1.0002 x payload per accepted)
+PASS U L=200 setup                                kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=1048576
+PASS U L=200 limit=200 hard=cap=250               kind=count      currentQueueLimit=200 queueHardLimit=250 capacity=250
+PASS U L=200 counts (accepted 201, queue 200)     kind=count      accepted=201 rejected=199 queueLen=200 firstFalseAt=202 started=1
+PASS U L=200 queuedBytes                          kind=count      queuedBytes=209715200 exp=209715200
+PASS U L=200 heap                                 kind=memory     heapDelta=210791784 band=[208669840,214961296] (1.0001 x payload per accepted)
+PASS U L=300 setup                                kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=1048576
+PASS U L=300 limit=300 hard=cap=300               kind=count      currentQueueLimit=300 queueHardLimit=300 capacity=300
+PASS U L=300 counts (accepted 301, queue 300)     kind=count      accepted=301 rejected=99 queueLen=300 firstFalseAt=302 started=1
+PASS U L=300 queuedBytes                          kind=count      queuedBytes=314572800 exp=314572800
+PASS U L=300 heap                                 kind=memory     heapDelta=315662736 band=[313529040,319820496] (1.0001 x payload per accepted)
+PASS C setup                                      kind=validity   
+PASS C L=50 queueLen in [50,57] x20               kind=count      min=50 max=51
+PASS O1 fill at 100                               kind=count      accepted=101 queueLen=100
+PASS O2 lowered to 20: none admitted, none evicted kind=count      accepted=0 queueLen=100 limit=20
+PASS O3 drained, refill stops at 20               kind=count      afterDrain=0 accepted=21 queueLen=20
+PASS O4 400 refused (> hard 250): limit stays 20  kind=count      accepted=0 queueLen=20 limit=20
+PASS WARN 400 > 250 exactly once                  kind=count      n400=1 total=1
+PASS DC control (no blocked handler)              kind=control    accepted=400 rejected=0 ran=400 queueLen=0 heapDelta=608
+PASS PH L=100 setup                               kind=validity   name=default.FPBQ.Fifo queues=1 handlers=1 S=524288
+PASS PH L=100 limit=100 hard=cap=250              kind=count      currentQueueLimit=100 queueHardLimit=250 capacity=250
+PASS PH L=100 counts (accepted 101, queue 100)    kind=count      accepted=101 rejected=299 queueLen=100 firstFalseAt=102 started=1
+PASS PH L=100 queuedBytes                         kind=count      queuedBytes=52428800 exp=52428800
+PASS PH L=100 heap                                kind=control    heapDelta=52967224 band=[50857552,57149008] (1.0003 x payload per accepted)
+PASS PH/U heap ratio in [0.45,0.55]               kind=control    ratio=0.5001
+VERDICT unit: Confirmed - caps  (fails: none)

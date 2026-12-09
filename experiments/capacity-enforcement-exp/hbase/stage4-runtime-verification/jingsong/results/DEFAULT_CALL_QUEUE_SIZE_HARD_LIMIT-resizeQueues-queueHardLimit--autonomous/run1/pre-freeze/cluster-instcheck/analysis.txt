@@ -1,0 +1,21 @@
+CHECK IC.instantiated PASS - want 'numCallQueues=3, maxQueueLength=100, handlerCount=30' in Instantiated line
+CHECK IC.allocator PASS - allocator line: org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+CHECK ic1.plateau PASS - max numCallsInGeneralQueue=300 expected 300 (40 valid samples, min 300)
+CHECK ic1.active PASS - max numActiveGeneralHandler=30 expected 30
+CHECK ic1.client.ok PASS - done_ok=330 expected 330
+CHECK ic1.client.rejected PASS - rejected_tooBig=70 expected 70
+CHECK ic1.client.bytecap PASS - tooBig_bytes=0 expected 0
+CHECK ic1.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK ic1.memory PASS - dInt=85.3 MiB band [29.1, 107.0] MiB, per held call 2.067 x VB (N=330); recorded only: dHistTotal=4.6 MiB
+CHECK ic2.reload PASS - reload lines 0 -> 1 (expected +1)
+CHECK ic2.warn PASS - refused value 1000: WARN lines 0 -> 1, text ,port=16020] ipc.RpcExecutor: Requested soft limit 1000 exceeds queue hard limit/capacity 250. A region server restart is required to grow the underlying queue.
+CHECK ic2.plateau PASS - max numCallsInGeneralQueue=300 expected 300 (40 valid samples, min 300)
+CHECK ic2.active PASS - max numActiveGeneralHandler=30 expected 30
+CHECK ic2.client.ok PASS - done_ok=330 expected 330
+CHECK ic2.client.rejected PASS - rejected_tooBig=70 expected 70
+CHECK ic2.client.bytecap PASS - tooBig_bytes=0 expected 0
+CHECK ic2.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK ic2.memory PASS - dInt=85.5 MiB band [29.1, 107.0] MiB, per held call 2.073 x VB (N=330); recorded only: dHistTotal=4.3 MiB
+CHECK rel.ic2~ic1 PASS - dInt 85.5 vs 85.3 MiB (allowed |diff| <= 25.1 MiB)
+SUMMARY pass=19 fail=0 missing=0
+CLUSTER VERDICT: Confirmed - caps

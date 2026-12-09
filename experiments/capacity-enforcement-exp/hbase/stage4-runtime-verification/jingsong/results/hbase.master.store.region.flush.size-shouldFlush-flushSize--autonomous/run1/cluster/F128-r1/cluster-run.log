@@ -1,0 +1,84 @@
+=== cluster-run.sh main F128-r1 F=134217728 alters=50 start 2026-12-08 20:26:20 MST epoch 1796786780 host node0
+HBASE_OPTS=-XX:+UseG1GC
+HBASE_MASTER_OPTS=-Xms1g -Xmx1g -XX:NativeMemoryTracking=summary -Xloggc:/mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/logs/master-gc.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps
+HBASE_HEAPSIZE=1g
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/zk</value></property>
+--
+  <property><name>hbase.master.store.region.flush.size</name><value>134217728</value></property>
+--
+  <property><name>hbase.master.store.region.flush.per.changes</name><value>1000000</value></property>
+  <property><name>hbase.master.store.region.flush.interval.ms</name><value>3600000</value></property>
+  <property><name>hbase.master.store.region.maxwals</name><value>1000</value></property>
+  <property><name>hbase.master.store.region.compact.min</name><value>100000</value></property>
+  <property><name>hbase.master.store.region.walroll.period.ms</name><value>3600000</value></property>
+  <!-- A7: completed procedures stay in memory for the whole arm (no eviction inside the window) -->
+  <property><name>hbase.procedure.cleaner.evict.ttl</name><value>3600000</value></property>
+  <property><name>hbase.procedure.cleaner.acked.evict.ttl</name><value>3600000</value></property>
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/logs/hbase-jason92-zookeeper-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/logs/hbase-jason92-master-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/logs/hbase-jason92-regionserver-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 10.52
+}
+pids master=3508866 rs=3509052 zk=3508574
+-Xloggc:/mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/logs/master-gc.log
+-Xms1g
+-Xmx1g
+-XX:NativeMemoryTracking=summary
+-XX:OnOutOfMemoryError=kill
+-XX:+PrintGCDateStamps
+-XX:+PrintGCDetails
+-XX:+UseG1GC
+2026-12-09T03:26:28,907 INFO  [master/pc91:16100:becomeActiveMaster] region.MasterRegionFlusherAndCompactor: Injected flushSize=134217728, flushPerChanges=1000000, flushIntervalMs=3600000
+2026-12-09T03:26:29,318 INFO  [master/pc91:16100:becomeActiveMaster] region.MasterRegionFlusherAndCompactor: Constructor flushSize=134217728, flushPerChanges=1000000, flushIntervalMs=3600000, compactMin=100000
+KNOB-OK flushSize=134217728
+--- shell create.rb start epoch 1796786800.477268775
+--- shell create.rb end epoch 1796786817.712319302 rc=0
+hbase:007:0> puts "CREATE-DONE #{Time.now.to_f}"
+CREATE-DONE 1796786817.29381
+--- baseline B epoch 1796786822.719125258
+{"pid":3508866,"epoch":1796786822.794,"seconds":1.041,"live_bytes":29821320,"live_instances":399438,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.KeyValue":{"instances":2,"bytes":64}}}
+sampler pid 3510030
+--- shell alter.rb start epoch 1796786823.849787424
+--- shell alter.rb end epoch 1796786920.549102402 rc=0
+hbase:004:0> puts "ALTERS-BEGIN n=#{n} #{Time.now.to_f}"
+ALTERS-BEGIN n=50 1796786834.8831718
+  puts "ALTER-DONE i=#{i} #{Time.now.to_f}"
+hbase:009:0> puts "ALTERS-END n=#{n} #{Time.now.to_f}"
+ALTERS-END n=50 1796786920.12544
+sampler stopped; samples 49 errors 0
+--- E1 epoch 1796786932.145414965
+{"pid":3508866,"epoch":1796786932.217,"seconds":0.658,"live_bytes":142526152,"live_instances":426767,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.KeyValue":{"instances":185,"bytes":5920}}}
+--- shell flushstore.rb start epoch 1796786932.889606283
+--- shell flushstore.rb end epoch 1796786944.659535892 rc=0
+  puts "FLUSHSTORE-DONE #{Time.now.to_f}"
+FLUSHSTORE-DONE 1796786944.217228
+--- E2 epoch 1796786947.664249982
+{"pid":3508866,"epoch":1796786947.737,"seconds":0.701,"live_bytes":46477960,"live_instances":425382,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.KeyValue":{"instances":2,"bytes":64}}}
+master region enc=1595e783b53d99cd5eef43b6debb2682
+store info: 1 files
+store proc: 3 files
+store rs: 1 files
+store state: 0 files
+365048196	/mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/wal/MasterData/WALs
+4096	/mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/wal/MasterData/oldWALs
+4096	/mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/root/archive
+--- stop epoch 1796786948.467840770
+master stop rc=0
+{
+ "seconds": 9.01
+}
+{
+ "seconds": 0.0
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.master.store.region.flush.size-shouldFlush-flushSize-run1/cluster/main/F128-r1/logs/hbase-jason92-zookeeper-node0.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+flush lines 9; too-busy 0; abort 0
+=== cluster-run.sh main F128-r1 end 2026-12-08 20:29:21 MST epoch 1796786961

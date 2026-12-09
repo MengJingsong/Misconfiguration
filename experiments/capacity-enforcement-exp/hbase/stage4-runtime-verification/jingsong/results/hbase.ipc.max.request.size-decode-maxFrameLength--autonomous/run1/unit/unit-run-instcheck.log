@@ -1,0 +1,50 @@
+=== unit-run.sh instcheck start 2026-12-08 18:03:43 MST epoch 1796778223 host node4
+lock: jingsong-hbase-s4 o48 hbase.ipc.max.request.size-decode-maxFrameLength Tue Dec  8 07:54:23 PM EST 2026
+openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (build 1.8.0_514-8u514-b01~us1-0ubuntu1~22.04.1-b01)
+OpenJDK 64-Bit Server VM (build 25.514-b01, mixed mode)
+[1mApache Maven 3.6.3[m
+Maven home: /usr/share/maven
+Java version: 1.8.0_514, vendor: Ubuntu, runtime: /usr/lib/jvm/java-8-openjdk-amd64/jre
+--- hbase-server TestMaxRequestSizeMemory -> instcheck start epoch 1796778224 01:03:44 UTC
+--- hbase-server TestMaxRequestSizeMemory -> instcheck end epoch 1796778270 01:04:30 UTC
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.19 s -- in org.apache.hadoop.hbase.ipc.TestMaxRequestSizeMemory
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+O48 lines: 33; WARN lines: 1; samples: 3
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.19 s -- in org.apache.hadoop.hbase.ipc.TestMaxRequestSizeMemory
+O48-JVM mode=instcheck maxHeap=2051014656 maxDirect=2051014656 gc=PS Scavenge;PS MarkSweep; args=[-enableassertions, -Dhbase.build.id=2026-12-09T01:03:45Z, -Xmx2200m, -Xms1000m, -Djava.security.egd=file:/dev/./urandom, -Djava.net.preferIPv4Stack=true, -Djava.awt.headless=true, -Djdk.net.URLClassPath.disableClassPathURLCheck=true, -Dorg.apache.hbase.thirdparty.io.netty.leakDetection.level=advanced,
+O48-KA chunkSize=4194304 directArenas=64 p0=0 u0=0 small2048:p=2048,u=4194304 huge24MiB:p=25165824,u=25165824 afterHugeRelease:p=2048,u=4194304 afterAllRelease:p=0,u=4194304 isDirect=true
+O48-SERVER idx=0 class=NettyRpcServer netty=true freshAllocator=true maxRequestSize=33554432 port=41537
+O48-CASE idx=0 tag=W L=33554432 F=8388608 K=1 hold=3 t_connect=1796778245490 requestTooBig0=0 receivedBytes0=0
+O48-SEND 1796778245491 runAll start F=8388608 K=1 hold=3 rate=200 shortfall=1048576
+O48-SEND 1796778245546 conn 0 header-written F=8388608 headerBytes=11
+O48-SEND 1796778245663 conn 0 sent 7340021 body bytes; holding
+O48-SEND 1796778248663 conn 0 hold-end
+O48-SEND 1796778248664 runAll done
+O48-SEND 1796778248664 conn 0 closed: java.net.SocketException: Socket closed
+O48-END idx=0 t_sender_done=1796778248664 requestTooBig1=0 receivedBytes1=367 dRequestTooBig=0 dReceivedBytes=367
+O48-STOPPED idx=0 t=1796778252671 pinned=0 used=4194304
+O48-SERVER idx=1 class=NettyRpcServer netty=true freshAllocator=true maxRequestSize=33554432 port=37485
+O48-CASE idx=1 tag=IC-acc L=33554432 F=25165824 K=1 hold=3 t_connect=1796778255212 requestTooBig0=0 receivedBytes0=367
+O48-SEND 1796778255212 runAll start F=25165824 K=1 hold=3 rate=200 shortfall=1048576
+O48-SEND 1796778255214 conn 0 header-written F=25165824 headerBytes=11
+O48-SEND 1796778255329 conn 0 sent 24117237 body bytes; holding
+O48-SEND 1796778258330 conn 0 hold-end
+O48-SEND 1796778258330 runAll done
+O48-SEND 1796778258330 conn 0 closed: java.net.SocketException: Socket closed
+O48-END idx=1 t_sender_done=1796778258330 requestTooBig1=0 receivedBytes1=734 dRequestTooBig=0 dReceivedBytes=367
+O48-STOPPED idx=1 t=1796778262337 pinned=0 used=4194304
+O48-SERVER idx=2 class=NettyRpcServer netty=true freshAllocator=true maxRequestSize=33554432 port=46559
+O48-CASE idx=2 tag=IC-rej L=33554432 F=50331648 K=1 hold=3 t_connect=1796778264881 requestTooBig0=0 receivedBytes0=734
+O48-SEND 1796778264881 runAll start F=50331648 K=1 hold=3 rate=200 shortfall=1048576
+O48-SEND 1796778264883 conn 0 header-written F=50331648 headerBytes=11
+O48-SEND 1796778264962 conn 0 response callId=1 exception=org.apache.hadoop.hbase.exceptions.RequestTooBigException
+O48-SEND 1796778264962 conn 0 closed: java.io.EOFException
+O48-SEND 1796778264962 conn 0 write failed after 2555904 body bytes: java.net.SocketException: Connection reset
+O48-SEND 1796778264962 runAll done
+O48-END idx=2 t_sender_done=1796778264962 requestTooBig1=1 receivedBytes1=1101 dRequestTooBig=1 dReceivedBytes=367
+O48-STOPPED idx=2 t=1796778268968 pinned=0 used=4194304
+O48-DONE cases=3
+--- java left: 0
+=== unit-run.sh instcheck end 2026-12-08 18:04:31 MST epoch 1796778271

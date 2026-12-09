@@ -66,6 +66,25 @@
    - It is ignored when watermarks are enabled and `F <= high` (`NettyRpcServer.java:252-259`).
    - With pooled (direct) cell blocks, closing returns buffers to the HBase pool rather than to the OS. Process direct memory does not shrink; pooled usage drops.
 
+> **Amendment A6 (stage-4 audit, 2026-12-08) — every retained copy of a pending response.** Traced in the pinned
+> source and in the bundled Netty (hbase-thirdparty 4.1.14 = Netty 4.1.131, read with `javap`):
+> - The operand per message is `readableBytes + 96`: `ChannelOutboundBuffer.addMessage` adds a fixed entry overhead
+>   of 96 B (`io.netty.transport.outboundBufferEntrySizeOverhead`). A `writeAndFlush` from a handler thread also adds
+>   `8 + 32 = 40` B per write task still queued on the event loop (unknown-size estimate 8 for an `RpcResponse`, plus
+>   `writeTaskSizeOverhead` 32), removed when the task runs.
+> - **Two copies of each pending response are held, not one.** (1) The response's heap buffers (header/PB and the cell
+>   block) stay reachable from the encoder's write listener (`NettyRpcServerResponseEncoder.java:48-49` captures `resp`
+>   and `buf`) until the write completes or fails. With the reservoir off the cell block is one heap `ByteBuffer` built
+>   by `ByteBufferOutputStream` (`CellBlockBuilder.buildCellBlock`, `ServerCall.java:307-322`): it grows by doubling from
+>   16 KiB or straight to the needed size, so 16 cells of 65,563 B end at exactly 1,049,008 B and one 1 MiB cell at
+>   exactly its encoded size. (2) The transport copies every heap `ByteBuf` into a **pooled direct** buffer when the
+>   message enters the outbound buffer (`AbstractEpollStreamChannel.filterOutboundMessage` /
+>   `UnixChannelUtil.isBufferCopyNeededForWrite` → `newDirectBuffer` with the channel's `PooledByteBufAllocator`), so
+>   the readable bytes also sit in a direct run (1,310,720 B for a ~1.0 MiB response, Netty's 1.25 MiB size class),
+>   inside 4 MiB pool chunks. The close releases both: the outbound buffer releases the direct copies and the failed
+>   promises run `resp.done()`.
+> - So held server memory per pending response is about 1 × operand on heap plus ≥ 1 × operand in direct memory.
+
 **A4. Other consumers.**
 - Requests waiting in the call queue are bounded separately (`hbase.ipc.server.max.callqueue.size` / `.length`).
 - Responses being built on handler threads.
@@ -106,6 +125,25 @@
   - `mvn -pl hbase-server test -Dtest=TestFatalWatermarkCap -Dhadoop.profile=3.0`
 - Surefire's default heap (from the pom's `argLine`) is enough: at most about 70 MiB of buffers are held.
 
+> **Amendment A1 (stage-4 audit, 2026-12-08) — unit runbook.** Executed from a per-case source copy on node `pc99`
+> (`/mydata/jingsong-s4-hbase/<stem>-run1/src`, made with `copy-source.sh`), with the HBase 2.6.7 modules already in
+> `~/.m2` (no `mvn install` from the copy). The test class is the stage-4 harness file
+> `TestFatalWatermarkCap.java`. It runs in two surefire invocations, because a `MediumTests` class has a 6-minute class
+> timeout (`HBaseJupiterExtension`):
+> `mvn -B -pl hbase-server test -Dtest=TestFatalWatermarkCap -Dhadoop.profile=3.0 -DfailIfNoTests=false -Ds4.mode=u1`
+> (K5, a discarded warm-up arm `u1(F=16 MiB)`, then U1 × 3 repeats) and the same with `-Ds4.mode=u2` (U2 × 3 repeats).
+> Surefire JVM: `-Xmx2200m -Xms1000m`, no GC flag (from `hbase-surefire.argLine`; not overridden).
+> Server `Configuration` additions, none of which touches the checked path:
+> - `hbase.ipc.server.max.callqueue.length = 1000`: `FifoRpcScheduler(conf, 1)` otherwise caps its queue at
+>   1 × 10 = 10 calls (`FifoRpcScheduler.java:49-50`), which would reject part of the 64 calls with
+>   `CallQueueTooBigException` and break the F = 0 control.
+> - `hbase.netty.worker.count = 1`: each in-JVM server gets its own small event-loop group (`stop()` does not shut it
+>   down); each server gets a unique name.
+> - `hbase.netty.rpcserver.allocator = TestFatalWatermarkCap$ServerAlloc`: a fresh `PooledByteBufAllocator(true)` per
+>   server, the same class and defaults as `PooledByteBufAllocator.DEFAULT` (the default for this key,
+>   `NettyRpcServer.java:314-316`). It isolates the server channel's direct buffers so that
+>   `pinnedDirectMemory()` (bytes of live pooled buffers) measures the server-side copies (A3).
+
 **B2b. Knobs.**
 - `conf.setInt(NettyRpcServer.CHANNEL_WRITABLE_FATAL_WATERMARK_KEY, F)` on the server `Configuration`, one fresh server per value. Values of F:
   - `0`: disabled; the uncapped baseline.
@@ -122,6 +160,16 @@
 - N = 64 concurrent async `echo` calls through `TestProtobufRpcServiceImpl.newStub(...)`.
 - Each call carries C = 16 cells. Each cell is a `KeyValue(row "r", fam "f", qual "q", value 65536 bytes)`. The echo service returns the same cells in the response cell block.
 - Response size arithmetic:
+  > **Amendment A2 (stage-4 audit, 2026-12-08) — echo service.** The server runs `ServerCellsEcho`, an implementation
+  > of the same `TestProtobufRpcProto` service whose `echo` returns 16 **server-made** heap `KeyValue`s (row `r`,
+  > `f:q`, 65,536-byte value) and the request's message; the client's requests carry **no cells** (message `hello`).
+  > Reason: `TestProtobufRpcServiceImpl.echo` returns the request's own cells, but `CallRunner.run` releases the request
+  > buffer (`call.cleanup()`, `CallRunner.java:156`) **before** `call.setResponse` builds the cell block
+  > (`CallRunner.java:160`). With 1 MiB of request cells in a pooled direct buffer this is a use-after-free: the
+  > pre-freeze harness check crashed the surefire JVM (SIGSEGV in `Unsafe.copyMemory` under
+  > `CellBlockBuilder.encodeCellsTo`, `hs_err` kept). The response cell block is unchanged (16 × 65,563 =
+  > 1,049,008 B), and without request cells no request frame stays retained beside the responses.
+
   - KeyValue length = 8 + key 15 + 65536 = 65559 bytes.
   - The KeyValueCodec adds a 4-byte length prefix, giving 65563 bytes per cell.
   - 16 cells give 1,049,008 bytes, plus about 30 bytes of header/PB/length.
@@ -201,6 +249,37 @@
   - the calls fail with a connection-closed error.
 - K5: `getWriteBufferFatalThreshold() == 0`, plus the WARN "…which is lower than the … ignoring".
 
+> **Amendment A3 (stage-4 audit, 2026-12-08) — frozen unit bands** (they replace the approximate figures above where
+> they differ; checked by `unit-parse.py`). `S'` = the per-write operand increment of the first accepted U1 write =
+> readable response + 96 (A6); band `S' ∈ [1,049,104, 1,049,168]` (cell block 1,049,008 + 96 + header/PB ≤ 64 B).
+> For every U1 run (F ∈ {0, 512 KiB, 4 MiB, 16 MiB, 32 MiB}, 3 repeats each, after one discarded warm-up arm):
+> - F = 0: accepted = 64; peak = 64·S' exactly; counter 0; no fatal WARN; 64 calls succeed after the manual flush;
+>   **memory M1:** server `pinnedDirectMemory` at the 64th write − its value before the calls ≥ 64·(S' − 96) (every
+>   pending response holds a direct copy at least its readable size; source predicts 64 × 1,310,720 = 83,886,080).
+> - F > 0: accepted = ceil(F/S') (= 1, 4, 16, 32); peak = accepted·S' and F ≤ peak < F + S'; exactly one fatal WARN
+>   whose value equals the rejected write's `before`, which equals the peak; every later write reads before = after = 0
+>   on a closed channel; counter 1; all 64 calls fail; **memory M2:** `pinnedDirectMemory` 2 s after the last write −
+>   its value before the calls ≤ 1,048,576 B (less than one response copy). The number of writes after the close is
+>   recorded only: requests the server had not read when it closed the connection never produce a write, so the test
+>   waits for the 64 client completions and 2 s without a new write instead of 64 writes.
+> - Peaks are identical across the 3 repeats of each F.
+> - U2 (3 repeats per F): F = 0: max sampled operand ≥ 64·1,049,104 − 4,194,304 (pc99 `tcp_wmem` max) − 262,144 (relay
+>   receive buffer, kernel-doubled, plus slack) = 62,686,208; counter 0 and no fatal WARN; 64 calls succeed after the
+>   gate opens. F = 16 MiB: exactly one fatal WARN with value in [F, F + 1,049,168 + 64·40); every 10-ms sample below
+>   that bound; counter 1; the last sample of the hold reads 0 (closed channel left `allChannels`); 64 calls fail;
+>   `pinnedDirectMemory` released (≤ 1,048,576 above its start). The 10-ms samples may miss the moment before the
+>   close, so they are not banded from below.
+> - K5: `getWriteBufferFatalThreshold() == 0` right after construction and the WARN line "…value of 16777216, which is
+>   lower than the hbase.server.netty.writable.watermark.high value of 16777216, ignoring." in the test output.
+> - Resolution: the U1 operand is read on the event loop, exact to the byte; `pinnedDirectMemory` counts live pooled
+>   runs exactly (allowance 1 MiB covers small pooled buffers such as a preamble); counters exact.
+> - The heap copy (A6, copy 1) is not measured at this tier (a gap, named): heap readings of the surefire JVM would
+>   mix the client's 64 MiB of received responses. The cluster tier measures heap and direct.
+> - **Unit verdict rule:** Confirmed — caps when every band passes. Refuted when any F > 0 run shows a peak ≥ F + S',
+>   a write accepted while `before` ≥ F, no close (counter 0) although the operand reached F, a WARN value at or above
+>   its bound, or memory not released after the close (M2). Partial when any other band fails or is missing. Not
+>   confirmed when no readings exist.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -259,6 +338,38 @@
   - `read W`: one `AsyncConnection`, which means one RPC channel to the RS. It keeps W outstanding `AsyncTable.get(new Get(row r(i % 64)))` calls using a `Semaphore(W)`, prints its PID once, and prints completed gets per second.
   - Client conf: `hbase.rpc.timeout=600000`, `hbase.client.operation.timeout=600000`, `hbase.client.retries.number=1`.
   - Client heap: `-Xmx1g`.
+
+> **Amendment A4 (stage-4 audit, 2026-12-08) — cluster runbook as executed** (scripts `cluster-run.sh`,
+> `cluster-seq.sh`, `SlowReader.java` in the harness). Node `pc99`; the shipped 2.6.7 distribution (built with
+> `-Dhadoop.profile=3.0`) copied into the run folder `/mydata/jingsong-s4-hbase/<stem>-run1/`; data, WAL, ZooKeeper,
+> logs and pids inside it. Pseudo-distributed with `hbase-daemon.sh start zookeeper|master|regionserver` (ssh to
+> localhost fails on these nodes, so `start-hbase.sh` is not used); stop with `hbase master stop --shutDownCluster`
+> and `hbase-daemon.sh stop zookeeper`, waiting for each JVM pid. Default ports (all free on pc99).
+> - `hbase-env.sh`: `HBASE_HEAPSIZE=2G` (all three daemons), `HBASE_OPTS="-XX:+UseG1GC"` set explicitly (`bin/hbase`
+>   adds CMS only when `HBASE_OPTS` is unset; G1 in `HBASE_REGIONSERVER_OPTS` alone would conflict with it), and
+>   `HBASE_REGIONSERVER_OPTS="-XX:NativeMemoryTracking=summary -Xloggc:… -XX:+PrintGCDetails -XX:+PrintGCDateStamps"`.
+> - `hbase-site.xml` as in the table above, plus **`hbase.netty.rpcserver.allocator = unpooled`**. Reason (the same as
+>   B3h's for the HBase pool): with the default `PooledByteBufAllocator.DEFAULT` the transport's direct copies (A6) live
+>   in 4 MiB pool chunks that the pool keeps after the buffers are released, per event-loop arena, so process direct
+>   memory cannot show what one connection holds. The pre-freeze instrument check (W = 64, pooled) showed it: after the
+>   F = 0 client was killed, `nettyDirectMemoryUsage` stayed 32 MiB above its idle value; at F = 16 MiB, with 77 closes
+>   and reconnects in 20 s, it rose from 16 MiB to 388 MiB (NMT `Internal` +373 MiB) while every close was in band and
+>   live heap was back to baseline. With `unpooled` each direct copy is a separate allocation freed when released, so
+>   NMT `Internal` (committed) measures it. One extra arm with the default pooled allocator (F = 32 MiB) is run at the
+>   end and **recorded only** (no band), to document that pool behaviour.
+> - Table `t1` is created with `SPLIT_POLICY => DisabledRegionSplitPolicy` (one region).
+> - `SlowReader` compiled against `hbase classpath`; client settings as above. In `read W` it prints one progress line
+>   per second and the first 3 failures, and keeps W calls outstanding whether a call succeeds or fails.
+> - Per F (restart for each): start, (first time only: create, load, flush), one arm, stop. One arm =
+>   (1) discarded warm-up: `SlowReader read 8 10` (8 outstanding, 10 s, then the client exits and its connection
+>   closes); (2) wait 12 s (JMX cache), `jcmd GC.run` twice, idle baseline: two `GC.class_histogram` (the second,
+>   `idle2`, is the baseline), NMT summary, one JMX read; (3) JMX poller every 1 s for the whole arm;
+>   (4) `SlowReader read 256`; after 20 s `kill -STOP`; histograms + NMT at STOP + 20, 30, 40, 50 s; `kill -9` at
+>   STOP + 60 s plus the histogram time (≈ 64 s); 20 s later `GC.run`, histogram + NMT (`post`); (5) the fatal WARN
+>   lines this arm added to the RS log are copied into the arm log. Epoch-second markers throughout (node shells are
+>   MST, logs are UTC/MST; ordering uses epoch only).
+> - Values: F ∈ {0, 134,217,728, 33,554,432}, W = 256, hold 60 s (then the recorded-only pooled arm, F = 33,554,432). The optional K4 and K5 runs are not done (K5 is
+>   covered by the unit tier; K4 is outside the claim's bands). The online `update_all_config` path is not used.
 
 **B3b. Knobs.**
 - Main values of F, each in `hbase-site.xml` with an RS restart (`stop-hbase.sh; start-hbase.sh`) for a clean heap baseline:
@@ -334,6 +445,33 @@ Duration: about 3 min per value.
 - K4: no close (each channel ≈ 96 MiB < 128 MiB); total pending ≈ 2×96 MiB − 2K > F. This shows the cap is per connection, not per process.
 - K5: startup WARN "…lower than … high … ignoring". The behaviour then matches F = 0: no close, plateau ≈ P0.
 
+> **Amendment A5 (stage-4 audit, 2026-12-08) — frozen cluster bands** (checked by `cluster-parse.py`; they replace the
+> figures above where they differ). Per-response operand `S_c` ≤ 1,048,605 (one 1 MiB cell: 4 + 8 + 17-byte key +
+> 1,048,576) + 4 (length) + 96 (header/PB allowance) + 96 (entry overhead) = 1,048,801 B; queued write tasks add at
+> most W·40 = 10,240 B. Bound `U(F) = F + 1,048,801 + 10,240`. Baselines are the `idle2` histogram `[B` bytes and the
+> idle NMT `Internal` committed bytes of the same arm (A4). Heap copy → live `[B`; direct copy → NMT `Internal`.
+> - **Steady state may already reach F.** If the client is slower than the RS, the RS outbound buffer holds most of the
+>   W outstanding responses before the SIGSTOP, so with F > 0 the connection can be closed (and the client reconnect
+>   and be closed again) during the 20 s of reading. "Exactly one WARN" is therefore replaced by: **≥ 1 fatal WARN,
+>   each value in [F, U(F)) with threshold F, and the JMX `maxOutboundBytesExceeded` at the end = the number of WARN
+>   lines.**
+> - F > 0 (each of 128 MiB and 32 MiB): the WARN band above; max `nettyMaxPendingOutboundBytes` over every 1-s sample
+>   of the arm < U(F); live `[B` at STOP + 30/40/50 s − baseline ≤ 16 MiB; NMT `Internal` at STOP + 30/40/50 s −
+>   baseline ≤ 12 MiB.
+> - F = 0: no fatal WARN and counter 0; the operand in [STOP + 15 s, KILL) stays ≥ U(128 MiB) = 135,276,769 at every
+>   sample (so the workload exceeds both F values); live `[B` at STOP + 30/40/50 s − baseline ≥ 0.85 × the median
+>   operand of that window (heap copy, A6); NMT `Internal` at STOP + 30/40/50 s − baseline ≥ 0.85 × the same median
+>   (direct copy, A6); after the kill, `[B` (post) − baseline ≤ 16 MiB and NMT `Internal` (post) − baseline ≤ 12 MiB.
+> - Allowances and resolutions: histograms are taken after a forced full GC (live bytes, TLAB-free), exact to the
+>   byte; 16 MiB covers RS background allocation that survives a full GC (metrics, chores, the RS report, the histogram
+>   itself), well below the smallest F (32 MiB). NMT `Internal` committed is reported in KB (resolution 1 KiB) and also
+>   holds other JVM-internal mallocs; 12 MiB covers their drift (the pre-freeze check moved +11 KB in 60 s with the client
+>   stopped). JMX values are cached for 10 s, so the operand window starts 15 s after the STOP; 0.85 covers that
+>   staleness and the drift of the plateau. The F = 0 heap and direct bands are lower bounds (the claim needs "large"),
+>   not point predictions.
+> - Recorded only (no band): the plateau range 200–256 MiB above, `nettyDirectMemoryUsage`, the GC log, total heap,
+>   client throughput and failures, the number of closes, and every reading of the pooled arm.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -343,6 +481,13 @@ Duration: about 3 min per value.
 | F>0: close happens but heap does not return to baseline | claim wrong for the resource: the operand is capped but the memory is not released |
 | F=0: P0 < 128 MiB | workload does not reach the limit; inconclusive for 128 MiB. Raise W (and `hbase.regionserver.handler.count` for the queue) or the value size |
 | K4: close on either channel at < F per channel | per-channel trace wrong |
+
+> **Amendment A5 (cont.), 2026-12-08 — cluster verdict rule.** Confirmed — caps when every A5 band passes in all three
+> arms. Refuted when an F > 0 arm shows the operand ≥ U(F) with no close, a WARN value ≥ U(F), or (with a close) the
+> heap or direct band not back within its allowance during the stop window. Partial when any other band fails or is
+> missing (for example the F = 0 operand below U(128 MiB): the 128 MiB arm is then not shown to be reachable). Not
+> confirmed when no arm produced readings. A row "F > 0: several closes, each in [F, U(F))" is the confirmed row as
+> amended above.
 
 **B3h. Controls.**
 - F = 0 is the positive control: the same workload, with usage known to grow when nothing binds.
@@ -393,4 +538,24 @@ Duration: about 3 min per value.
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4, run 1 (node `pc99`, autonomous worker, queue order 50).** Results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-2--autonomous.md`.
+Frozen version sha256 `3b7e0c252ed1635d7d40e82099e42e4396684a18f8ee1816d553347ff06f7287` (amendments A1–A6, all
+2026-12-08, before any reading; this section D was added after the verdict).
+- **Unit: Confirmed — caps.** 150/150 A3 bands. U1 peak = ceil(F/S')·S' with S' = 1,049,125 B at every F > 0
+  (1,049,125 / 4,196,500 / 16,786,000 / 33,572,000 B, identical ×3), WARN value = rejected `before`, counter 1, direct
+  memory released; F = 0 held 67,144,000 B (+83,886,080 B pooled direct). U2 WARN 16,786,000–16,786,440 B at F = 16 MiB;
+  F = 0 plateau 65,045,750 B. K5 confirmed.
+- **Cluster: Confirmed — caps.** 15/15 A5 bands. F = 128 MiB: 18 closes at F + 19,008…25,744 B; F = 32 MiB: 21 closes
+  at F + 4,752…12,656 B; heap (`[B`) and direct (NMT `Internal`) within 0.5 MB of baseline during the stop window;
+  F = 0 held 257,985,612 B with heap and direct copies each ≈ that, released after the kill.
+- **Effect:** caps. **Outcome class:** true positive (estimate positive, both tiers caps).
+- Runbook defect D1 (cluster-run.sh stop-window timing, case text unchanged): fixed and the cluster tier restarted.
+- Findings for this file's text: (1) the claim's "≈ F" is per copy: each pending response is held twice (heap
+  original + transport direct copy, A6), so memory per connection at the cap is ≈ 2F; (2) with the default pooled
+  Netty allocator the closed connection's direct copies return to Netty's arenas, not the OS: NMT `Internal` stayed
+  +218 MB after closes at F = 32 MiB and grew +373 MiB with reconnect churn at 16 MiB, so process direct memory is not
+  bounded by F; (3) a client slower than the RS reaches F in steady state, so the connection is closed every 0.1–2 s
+  and the client sees `RetriesExhaustedException`; (4) the cluster JMX operand (10-s cache) misses short-lived
+  over-F connections, so the WARN value is the operand evidence; (5) echoing request cells from a test service is a
+  use-after-free under `NettyRpcServer` (`CallRunner.java:156` before `:160`), see A2.

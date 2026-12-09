@@ -1,0 +1,43 @@
+2026-12-08T23:17:35,025 INFO  [main] hbase.HBaseJupiterExtension(119): Timeout for TestFifoRpcScheduler is PT3M, it should be finished before 2026-12-08T23:20:35.019Z
+2026-12-08T23:17:35.033Z main DEBUG AsyncLogger.ThreadNameStrategy=UNCACHED (user specified null, default is UNCACHED)
+2026-12-08T23:17:35.034Z main DEBUG org.apache.logging.log4j.core.util.SystemClock supports precise timestamps.
+2026-12-08T23:17:35,052 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for TestFifoRpcScheduler.constructor is PT2M59.967S
+2026-12-08T23:17:35,104 INFO  [main] hbase.ResourceChecker(147): before: testCallQueueInfo() Thread=9, OpenFileDescriptor=298, MaxFileDescriptor=1048576, SystemLoadAverage=266, ProcessCount=454, AvailableMemoryMB=95053
+2026-12-08T23:17:35,113 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for testCallQueueInfo().beforeEach is PT2M59.906S
+2026-12-08T23:17:35,357 INFO  [main] hbase.HBaseJupiterExtension(156): remaining timeout for testCallQueueInfo() is PT2M59.663S
+2026-12-08T23:17:35,358 INFO  [HBase-Test-TestFifoRpcScheduler-Main-Thread] ipc.FifoRpcScheduler(60): Using FifoRpcScheduler as user call queue; handlerCount=1; maxQueueLength=10
+2026-12-08T23:17:39,450 INFO  [main] hbase.ResourceChecker(175): after: testCallQueueInfo() Thread=13 (was 9)
+Potentially hanging thread: process reaper
+	sun.misc.Unsafe.park(Native Method)
+	java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:215)
+	java.util.concurrent.SynchronousQueue$TransferStack.awaitFulfill(SynchronousQueue.java:460)
+	java.util.concurrent.SynchronousQueue$TransferStack.transfer(SynchronousQueue.java:362)
+	java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:941)
+	java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1073)
+	java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1134)
+	java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	java.lang.Thread.run(Thread.java:750)
+
+Potentially hanging thread: Monitor thread for TaskMonitor
+	java.lang.Thread.sleep(Native Method)
+	org.apache.hadoop.hbase.monitoring.TaskMonitor$MonitorRunnable.run(TaskMonitor.java:325)
+	java.lang.Thread.run(Thread.java:750)
+
+Potentially hanging thread: FifoRpcScheduler.handler-pool-0
+	java.lang.Thread.sleep(Native Method)
+	org.apache.hadoop.hbase.ipc.TestFifoRpcScheduler$2.answer(TestFifoRpcScheduler.java:144)
+	org.apache.hadoop.hbase.ipc.TestFifoRpcScheduler$2.answer(TestFifoRpcScheduler.java:140)
+	org.mockito.internal.stubbing.StubbedInvocationMatcher.answer(StubbedInvocationMatcher.java:42)
+	org.mockito.internal.handler.MockHandlerImpl.handle(MockHandlerImpl.java:103)
+	org.mockito.internal.handler.NullResultGuardian.handle(NullResultGuardian.java:29)
+	org.mockito.internal.handler.InvocationNotifierHandler.handle(InvocationNotifierHandler.java:34)
+	org.mockito.internal.creation.bytebuddy.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:82)
+	org.mockito.internal.creation.bytebuddy.MockMethodAdvice.handle(MockMethodAdvice.java:134)
+	org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:91)
+	org.apache.hadoop.hbase.ipc.FifoRpcScheduler$1.run(FifoRpcScheduler.java:112)
+	java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	java.lang.Thread.run(Thread.java:750)
+
+Potentially hanging thread: Attach Listener
+ - Thread LEAK? -, OpenFileDescriptor=308 (was 298) - OpenFileDescriptor LEAK? -, MaxFileDescriptor=1048576 (was 1048576), SystemLoadAverage=253 (was 266), ProcessCount=454 (was 454), AvailableMemoryMB=94845 (was 95053)

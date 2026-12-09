@@ -1,0 +1,51 @@
+PASS L10 validity                             kind=validity instantiated/allocator/cmdline/worker.count
+PASS L10 warm-up                              kind=validity 
+PASS L10/main gate holds handler              kind=validity n=149 active=[1.0]
+PASS L10/main plateau in [10,10]              kind=count    window values=[10.0] max(all)=10.0
+PASS L10/main server tooBig=689               kind=count    deltas=[689.0]
+PASS L10/main client tooBig=689 pending=11    kind=count    lines=30 last={'t': '175', 'done_ok': '0', 'rejected_tooBig': '689', 'tooBig_bytes': '0', 'other': '0', 'pending': '11'}
+PASS L10/main queueSize                       kind=count    values=[2885113.0] band=[2883584,2894848]
+PASS L10/main dM                              kind=memory   dM=17451960 (16.6 MiB; heap 12.6 + Internal 4.0) band=[-13.2,38.0] MiB; 1.5130 MiB/slot
+PASS L100 validity                            kind=validity instantiated/allocator/cmdline/worker.count
+PASS L100 warm-up                             kind=validity 
+PASS L100/main gate holds handler             kind=validity n=149 active=[1.0]
+PASS L100/main plateau in [100,100]           kind=count    window values=[100.0] max(all)=100.0
+PASS L100/main server tooBig=599              kind=count    deltas=[599.0]
+PASS L100/main client tooBig=599 pending=101  kind=count    lines=30 last={'t': '175', 'done_ok': '0', 'rejected_tooBig': '599', 'tooBig_bytes': '0', 'other': '0', 'pending': '101'}
+PASS L100/main queueSize                      kind=count    values=[26490583.0] band=[26476544,26579968]
+PASS L100/main dM                             kind=memory   dM=63767008 (60.8 MiB; heap 56.8 + Internal 4.0) band=[9.2,87.6] MiB; 0.6021 MiB/slot
+PASS L250 validity                            kind=validity instantiated/allocator/cmdline/worker.count
+PASS L250 warm-up                             kind=validity 
+PASS L250/main gate holds handler             kind=validity n=149 active=[1.0]
+PASS L250/main plateau in [250,250]           kind=count    window values=[250.0] max(all)=250.0
+PASS L250/main server tooBig=449              kind=count    deltas=[449.0]
+PASS L250/main client tooBig=449 pending=251  kind=count    lines=30 last={'t': '175', 'done_ok': '0', 'rejected_tooBig': '449', 'tooBig_bytes': '0', 'other': '0', 'pending': '251'}
+PASS L250/main queueSize                      kind=count    values=[65833157.0] band=[65798144,66055168]
+PASS L250/main dM                             kind=memory   dM=143526072 (136.9 MiB; heap 132.9 + Internal 4.0) band=[46.8,170.1] MiB; 0.5453 MiB/slot
+PASS L400 validity                            kind=validity instantiated/allocator/cmdline/worker.count
+PASS L400 warm-up                             kind=validity 
+PASS L400/main gate holds handler             kind=validity n=149 active=[1.0]
+PASS L400/main plateau in [400,400]           kind=count    window values=[400.0] max(all)=400.0
+PASS L400/main server tooBig=299              kind=count    deltas=[299.0]
+PASS L400/main client tooBig=299 pending=401  kind=count    lines=30 last={'t': '175', 'done_ok': '0', 'rejected_tooBig': '299', 'tooBig_bytes': '0', 'other': '0', 'pending': '401'}
+PASS L400/main queueSize                      kind=count    values=[105175757.0] band=[105119744,105530368]
+PASS L400/main dM                             kind=memory   dM=219276848 (209.1 MiB; heap 205.1 + Internal 4.0) band=[84.2,252.6] MiB; 0.5215 MiB/slot
+PASS C5 slope/R2                              kind=memory   slope=0.4950 MiB/slot (band [0.25,0.55]) intercept=11.3 MiB R2=0.99989
+PASS L10/race gate holds handler              kind=validity n=39 active=[1.0]
+PASS L10/race plateau in [10,17]              kind=count    window values=[10.0] max(all)=10.0
+PASS L10/race server tooBig=689               kind=count    deltas=[689.0]
+PASS L10/race client tooBig=689 pending=11    kind=count    lines=8 last={'t': '55', 'done_ok': '0', 'rejected_tooBig': '689', 'tooBig_bytes': '0', 'other': '0', 'pending': '11'}
+PASS L250/race gate holds handler             kind=validity n=39 active=[1.0]
+PASS L250/race plateau in [250,250]           kind=count    window values=[250.0] max(all)=250.0
+PASS L250/race server tooBig=449              kind=count    deltas=[449.0]
+PASS L250/race client tooBig=449 pending=251  kind=count    lines=8 last={'t': '55', 'done_ok': '0', 'rejected_tooBig': '449', 'tooBig_bytes': '0', 'other': '0', 'pending': '251'}
+Traceback (most recent call last):
+  File "/users/jason92/writeup-hbase/s4/o43/harness/analyze.py", line 369, in <module>
+    unit(sys.argv[2]) if sys.argv[1] == "unit" else cluster(sys.argv[2])
+  File "/users/jason92/writeup-hbase/s4/o43/harness/analyze.py", line 358, in cluster
+    online(c, root)
+  File "/users/jason92/writeup-hbase/s4/o43/harness/analyze.py", line 308, in online
+    plateau(c, d, "L400", "on50", mk, ss, 30, 89, 50, 50, 50)
+  File "/users/jason92/writeup-hbase/s4/o43/harness/analyze.py", line 241, in plateau
+    "n=%d active=%s" % (len(w), sorted(set(act))))
+TypeError: '<' not supported between instances of 'NoneType' and 'float'

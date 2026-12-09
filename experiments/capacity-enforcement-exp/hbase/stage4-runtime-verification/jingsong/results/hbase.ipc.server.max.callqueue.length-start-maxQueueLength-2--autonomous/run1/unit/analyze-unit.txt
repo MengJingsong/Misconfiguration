@@ -1,0 +1,43 @@
+PASS U1 L=default maxQueueLength=10               kind=validity   maxQueueLength=10
+PASS U1 L=default counts                          kind=count      accepted=10 rejected=90 queueSize=10 execQueue=9 active=1 afterRelease=0 (exp 10/90/10/9/1/0)
+PASS U1 L=default held heap                       kind=memory     held=10488336 (10.002 MiB) band=[8.000,14.003] MiB; 1.0002 MiB/call
+PASS U1 L=default release                         kind=memory     released=1656 (0.002 MiB) band=[-3,3] MiB
+PASS U1 L=1 maxQueueLength=1                      kind=validity   maxQueueLength=1
+PASS U1 L=1 counts                                kind=count      accepted=1 rejected=99 queueSize=1 execQueue=0 active=1 afterRelease=0 (exp 1/99/1/0/1/0)
+PASS U1 L=1 held heap                             kind=memory     held=1056952 (1.008 MiB) band=[-1.000,5.000] MiB; 1.0080 MiB/call
+PASS U1 L=1 release                               kind=memory     released=8320 (0.008 MiB) band=[-3,3] MiB
+PASS U1 L=5 maxQueueLength=5                      kind=validity   maxQueueLength=5
+PASS U1 L=5 counts                                kind=count      accepted=5 rejected=95 queueSize=5 execQueue=4 active=1 afterRelease=0 (exp 5/95/5/4/1/0)
+PASS U1 L=5 held heap                             kind=memory     held=5244648 (5.002 MiB) band=[3.000,9.001] MiB; 1.0003 MiB/call
+PASS U1 L=5 release                               kind=memory     released=1400 (0.001 MiB) band=[-3,3] MiB
+PASS U1 L=20 maxQueueLength=20                    kind=validity   maxQueueLength=20
+PASS U1 L=20 counts                               kind=count      accepted=20 rejected=80 queueSize=20 execQueue=19 active=1 afterRelease=0 (exp 20/80/20/19/1/0)
+PASS U1 L=20 held heap                            kind=memory     held=20974728 (20.003 MiB) band=[18.000,24.005] MiB; 1.0002 MiB/call
+PASS U1 L=20 release                              kind=memory     released=1328 (0.001 MiB) band=[-3,3] MiB
+PASS U1 L=60 maxQueueLength=60                    kind=validity   maxQueueLength=60
+PASS U1 L=60 counts                               kind=count      accepted=60 rejected=40 queueSize=60 execQueue=59 active=1 afterRelease=0 (exp 60/40/60/59/1/0)
+PASS U1 L=60 held heap                            kind=memory     held=62921632 (60.007 MiB) band=[58.001,64.016] MiB; 1.0001 MiB/call
+PASS U1 L=60 release                              kind=memory     released=1352 (0.001 MiB) band=[-3,3] MiB
+PASS U1 L=200 maxQueueLength=200                  kind=validity   maxQueueLength=200
+PASS U1 L=200 counts                              kind=control    accepted=100 rejected=0 queueSize=100 execQueue=99 active=1 afterRelease=0 (exp 100/0/100/99/1/0)
+PASS U1 L=200 held heap                           kind=instrument held=104868456 (100.010 MiB) band=[98.002,104.026] MiB; 1.0001 MiB/call
+PASS U1 L=200 release                             kind=memory     released=1296 (0.001 MiB) band=[-3,3] MiB
+PASS U1 slope held vs accepted                    kind=memory     slope=1.0001 MiB/call intercept=0.003 MiB R2=1.000000 (band 0.8-1.2, R2>=0.99)
+PASS U2 L=default config                          kind=validity   maxQueueLength=40 rsReportMaxQueueLength=10
+PASS U2 L=default report path                     kind=count      mismatch: none
+PASS U2 L=5 config                                kind=validity   maxQueueLength=5 rsReportMaxQueueLength=5
+PASS U2 L=5 report path                           kind=count      mismatch: none
+INFO U0 (recorded only): O46-U0 L=0 start=threw_java.lang.IllegalArgumentException:_null
+PASS U3 L=5 config                                kind=validity   cfg={'L': '5', 'scheduler': 'MasterFifoRpcScheduler', 'handlerCount': '1', 'maxQueueLength': '5', 'rpcServer': 'NettyRpcServer', 'baseQueueSize': '0', 'baseCallQueueSizeInBytes': '0'} heapAllocatorLine=True
+PASS U3 L=5 sample 1                              kind=count      queueSize=5 bytes=20973441 band=[20971520,21057536] pending=5
+PASS U3 L=5 sample 2                              kind=count      queueSize=5 bytes=20973441 band=[20971520,21057536] pending=5
+PASS U3 L=5 sample 3                              kind=count      queueSize=5 bytes=20973441 band=[20971520,21057536] pending=5
+PASS U3 L=5 outcomes                              kind=count      held=5 tooBig=35 other=0 (exp 5/35/0)
+INFO U3 L=5 after release (recorded only): queueSize=0 callQueueSizeInBytes=0 tablesCreated=0
+PASS U3 L=20 config                               kind=validity   cfg={'L': '20', 'scheduler': 'MasterFifoRpcScheduler', 'handlerCount': '1', 'maxQueueLength': '20', 'rpcServer': 'NettyRpcServer', 'baseQueueSize': '0', 'baseCallQueueSizeInBytes': '0'} heapAllocatorLine=True
+PASS U3 L=20 sample 1                             kind=count      queueSize=20 bytes=83893786 band=[83886080,84033536] pending=20
+PASS U3 L=20 sample 2                             kind=count      queueSize=20 bytes=83893786 band=[83886080,84033536] pending=20
+PASS U3 L=20 sample 3                             kind=count      queueSize=20 bytes=83893786 band=[83886080,84033536] pending=20
+PASS U3 L=20 outcomes                             kind=count      held=20 tooBig=20 other=0 (exp 20/20/0)
+INFO U3 L=20 after release (recorded only): queueSize=0 callQueueSizeInBytes=0 tablesCreated=0
+VERDICT unit: Confirmed — caps  (fails: none)

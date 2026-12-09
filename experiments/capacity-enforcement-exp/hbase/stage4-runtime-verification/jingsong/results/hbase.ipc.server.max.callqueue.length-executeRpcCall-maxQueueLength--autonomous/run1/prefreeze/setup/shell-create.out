@@ -1,0 +1,25 @@
+hbase:001:0> create 'qtest', {NAME => 'f'}, {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}
+Created table qtest
+Took 1.7276 seconds
+=> Hbase::Table - qtest
+hbase:002:0> alter 'qtest', METHOD => 'table_att', 'coprocessor' => '|qtest.GateBypassObserver|1073741823|'
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.1635 seconds
+hbase:003:0> describe 'qtest'
+Table qtest is ENABLED
+qtest, {TABLE_ATTRIBUTES => {coprocessor$1 => '|qtest.GateBypassObserver|1073741823|', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0566 seconds
+hbase:004:0> list
+TABLE
+qtest
+1 row(s)
+Took 0.0251 seconds
+=> ["qtest"]
+hbase:005:0> 

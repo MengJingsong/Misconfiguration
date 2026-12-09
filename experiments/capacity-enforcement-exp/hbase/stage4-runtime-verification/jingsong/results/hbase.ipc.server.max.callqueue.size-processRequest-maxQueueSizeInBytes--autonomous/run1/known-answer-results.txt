@@ -1,0 +1,32 @@
+# known-answer runs before the freeze, 2026-12-08 22:08:01 EST
+KA-UNIT pass             expected=Confirmed - caps                                        got=Confirmed - caps -> OK
+KA-UNIT overshoot        expected=Refuted (operand exceeded                               got=Refuted (operand exceeded the cap) -> OK
+KA-UNIT malformed        expected=Not confirmed (missing/malformed                        got=Not confirmed (missing/malformed reading: U2) -> OK
+KA-UNIT missing          expected=Not confirmed (missing/malformed                        got=Not confirmed (missing/malformed reading: U3) -> OK
+KA-UNIT other            expected=Not confirmed (invalid run                              got=Not confirmed (invalid run: other failures) -> OK
+KA-UNIT flat             expected=Refuted (operand capped but held direct memory flat     got=Refuted (operand capped but held direct memory flat across caps) -> OK
+KA-UNIT control-rejects  expected=Not confirmed (control arm rejects                      got=Not confirmed (control arm rejects: does not discriminate) -> OK
+KA-UNIT drift            expected=Refuted (accounting drift                               got=Refuted (accounting drift: after != 0) -> OK
+KA-UNIT partial          expected=Partial - caps                                          got=Partial - caps (bands missed: U2:dPin in N*8MiB +- 1MiB [124780544,126877696]) -> OK
+KA-UNIT ALL OK
+KA-CLUSTER pass             expected=Confirmed - caps                                     got=Confirmed - caps -> OK
+KA-CLUSTER pass-oneNA       expected=Confirmed - caps                                     got=Confirmed - caps -> OK
+KA-CLUSTER pass-race        expected=Confirmed - caps                                     got=Confirmed - caps -> OK
+KA-CLUSTER overshoot        expected=Refuted (check does not bind                         got=Refuted (check does not bind as traced) -> OK
+KA-CLUSTER no-byte-reject   expected=Refuted (check does not bind                         got=Refuted (check does not bind as traced) -> OK
+KA-CLUSTER flat             expected=Refuted (queueSize capped but direct memory flat     got=Refuted (queueSize capped but direct memory flat) -> OK
+KA-CLUSTER missing-cqload   expected=Not confirmed (missing/failed reading                got=Not confirmed (missing/failed reading: C3) -> OK
+KA-CLUSTER all-NA           expected=Not confirmed (missing/failed reading                got=Not confirmed (missing/failed reading: C4) -> OK
+KA-CLUSTER other            expected=Not confirmed (interference                          got=Not confirmed (interference: other failures) -> OK
+KA-CLUSTER c5-not-seen      expected=Not confirmed (invalid: C5                           got=Not confirmed (invalid: C5 known count cap not seen) -> OK
+KA-CLUSTER warm-fail        expected=Not confirmed (invalid arm                           got=Not confirmed (invalid arm: config or warm-up) -> OK
+KA-CLUSTER c4-not-above-c3  expected=Not confirmed (C4 does not exceed C3                 got=Not confirmed (C4 does not exceed C3: does not discriminate) -> OK
+KA-CLUSTER partial          expected=Partial - caps                                       got=Partial - caps (bands missed: C2:dD in [adm*8MiB-8MiB, adm*8MiB+64MiB]) -> OK
+KA-CLUSTER ALL OK
+# real pre-freeze instcheck runs (end to end)
+## unit IC1 (L=16 MiB, K=8) IC2 (L=1 GiB, K=8)
+UNIT VERDICT: Confirmed - caps
+## cluster IC (48 MiB) ICN (2 GiB) ICC (2 GiB, length 8)
+CLUSTER VERDICT: Confirmed - caps
+## cluster IC-attempt1 (32 MiB, warm-up did not fit)
+CLUSTER VERDICT: Not confirmed (invalid arm: config or warm-up)

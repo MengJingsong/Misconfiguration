@@ -1,0 +1,34 @@
+CHECK surefire                     PASS [valid] counts=(1, 0, 0, 0)
+CHECK end-line                     PASS [valid] O54-END present
+CHECK S1                           PASS [side] numCallQueues=3 currentQueueLimit=100 queueHardLimit=250 (pred 3/100/250)
+CHECK S2.L5.count                  PASS [side] accepted=5 queueLen=5 hard=250 firstFalseAt=6 (pred 5/5/250/6)
+CHECK S2.L5.heap                   PASS [side] heapDeltaB=5243480 expected 5243280 +- 16 MiB (5.00 MiB vs 5.00)
+CHECK S2.L5.drain                  PASS [side] queueLen=0 drainDeltaB=360 (|.| <= 16 MiB)
+CHECK S2.L100.count                PASS [side] accepted=100 queueLen=100 hard=250 firstFalseAt=101 (pred 100/100/250/101)
+CHECK S2.L100.heap                 PASS [side] heapDeltaB=104865824 expected 104865600 +- 16 MiB (100.01 MiB vs 100.01)
+CHECK S2.L100.drain                PASS [side] queueLen=0 drainDeltaB=472 (|.| <= 16 MiB)
+CHECK S2.L300.count                PASS [side] accepted=300 queueLen=300 hard=300 firstFalseAt=301 (pred 300/300/300/301)
+CHECK S2.L300.heap                 PASS [side] heapDeltaB=314596864 expected 314596800 +- 16 MiB (300.02 MiB vs 300.02)
+CHECK S2.L300.drain                PASS [side] queueLen=0 drainDeltaB=7200 (|.| <= 16 MiB)
+CHECK S3.resize20                  PASS [claim] set 20 -> limit 20
+CHECK S3.resize400                 PASS [guard] set 400 -> limit 20 (pred stays 20)
+CHECK S3.resize240                 PASS [claim] set 240 -> limit 240
+CHECK S3.f.unset                   PASS [side] unset -> limit 240 (pred stays 240)
+CHECK S3.resize0                   PASS [claim] set 0 -> limit 0
+CHECK S3.a.count                   PASS [side] accepted=100 queueLen=100 (pred 100/100)
+CHECK S3.a.heap                    PASS [side] heapDeltaB=104865776 expected 104865600 +- 16 MiB (100.01 MiB vs 100.01)
+CHECK S3.b.count                   PASS [side] accepted=0 queueLen=100 (pred 0/100)
+CHECK S3.b.heap                    PASS [side] heapDeltaB=104866296 expected 104865600 +- 16 MiB (100.01 MiB vs 100.01)
+CHECK S3.c.count                   PASS [side] accepted=20 queueLen=20 (pred 20/20)
+CHECK S3.c.heap                    PASS [side] heapDeltaB=20974536 expected 20973120 +- 16 MiB (20.00 MiB vs 20.00)
+CHECK S3.d.count                   PASS [side] accepted=0 queueLen=20 (pred 0/20)
+CHECK S3.d.heap                    PASS [side] heapDeltaB=20974640 expected 20973120 +- 16 MiB (20.00 MiB vs 20.00)
+CHECK S3.e.count                   PASS [side] accepted=220 queueLen=240 (pred 220/240)
+CHECK S3.e.heap                    PASS [side] heapDeltaB=251679072 expected 251677440 +- 16 MiB (240.02 MiB vs 240.02)
+CHECK S3.g.count                   PASS [side] accepted=0 queueLen=0 (pred 0/0)
+CHECK S3.g.heap                    PASS [side] heapDeltaB=1904 expected 0 +- 16 MiB (0.00 MiB vs 0.00)
+CHECK S3.f.line                    PASS [side] step f {'currentQueueLimit': '240', 'queueLen': '240'}
+CHECK S4.race                      PASS [side] queueLens=[57, 50, 50, 50, 50, 50, 50, 51, 50, 54, 51, 50, 51, 51, 50, 50, 50, 50, 50, 50] in [50, 57]
+CHECK WARN400                      PASS [side] hard-limit WARN lines=1 (pred 1)
+SUMMARY checks=32 pass=32 fail=0
+VERDICT unit Confirmed - caps

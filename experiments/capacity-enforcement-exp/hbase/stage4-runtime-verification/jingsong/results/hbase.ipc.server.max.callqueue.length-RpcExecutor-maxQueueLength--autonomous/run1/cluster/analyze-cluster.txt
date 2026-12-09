@@ -1,0 +1,115 @@
+CHECK K0.instantiated PASS - want 'numCallQueues=1, maxQueueLength=100, handlerCount=10' in Instantiated line
+CHECK K0.allocator PASS - allocator line: org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+CHECK Munset.plateau PASS - max numCallsInGeneralQueue=100 expected [100, 100] (40 valid samples, min 100)
+CHECK Munset.flat PASS - min 100 == max 100 over the window (no growth while refusing)
+CHECK Munset.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK Munset.client.sent PASS - sent=400 expected 400
+CHECK Munset.client.ok PASS - done_ok=110 expected plateau+10=110
+CHECK Munset.client.refusals PASS - count refusals=290 expected sent-ok=290
+CHECK Munset.client.bytecap PASS - byte refusals=0 expected 0
+CHECK Munset.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK Munset.rising PASS - refusals 90 -> 290 across the second burst (expected +200)
+CHECK Munset.memory PASS - dM=115.0 MiB (dInt 110.0 + d[B 5.0) band [50, 150] MiB; recorded only: dHistTotal=5.5 MiB
+CHECK Munset.ratio PASS - dM/(plateau x V)=2.301 band [0.8, 3] (per held call 2.092 x V)
+CHECK K1.instantiated PASS - want 'numCallQueues=1, maxQueueLength=50, handlerCount=10' in Instantiated line
+CHECK K1.allocator PASS - allocator line: org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+CHECK M50.plateau PASS - max numCallsInGeneralQueue=50 expected [50, 50] (40 valid samples, min 50)
+CHECK M50.flat PASS - min 50 == max 50 over the window (no growth while refusing)
+CHECK M50.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK M50.client.sent PASS - sent=400 expected 400
+CHECK M50.client.ok PASS - done_ok=60 expected plateau+10=60
+CHECK M50.client.refusals PASS - count refusals=340 expected sent-ok=340
+CHECK M50.client.bytecap PASS - byte refusals=0 expected 0
+CHECK M50.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK M50.rising PASS - refusals 140 -> 340 across the second burst (expected +200)
+CHECK M50.memory PASS - dM=65.1 MiB (dInt 60.0 + d[B 5.0) band [25, 75] MiB; recorded only: dHistTotal=5.4 MiB
+CHECK M50.ratio PASS - dM/(plateau x V)=2.602 band [0.8, 3] (per held call 2.169 x V)
+CHECK O1.plateau PASS - max numCallsInGeneralQueue=50 expected [50, 50] (40 valid samples, min 50)
+CHECK O1.flat PASS - min 50 == max 50 over the window (no growth while refusing)
+CHECK O1.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK O1.client.sent PASS - sent=1000 expected 1000
+CHECK O1.client.ok PASS - done_ok=60 expected plateau+10=60
+CHECK O1.client.refusals PASS - count refusals=940 expected sent-ok=940
+CHECK O1.client.bytecap PASS - byte refusals=0 expected 0
+CHECK O1.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK O1.rising PASS - refusals 440 -> 940 across the second burst (expected +500)
+CHECK O1.memory PASS - dM=65.0 MiB (dInt 60.0 + d[B 5.0) band [25, 75] MiB; recorded only: dHistTotal=5.1 MiB
+CHECK O1.ratio PASS - dM/(plateau x V)=2.599 band [0.8, 3] (per held call 2.166 x V)
+CHECK O2.reload PASS - reload lines 0 -> 1 (expected +1)
+CHECK O2.nowarn PASS - accepted value 200: WARN lines 0 -> 0 (expected +0)
+CHECK O2.plateau PASS - max numCallsInGeneralQueue=200 expected [200, 200] (40 valid samples, min 200)
+CHECK O2.flat PASS - min 200 == max 200 over the window (no growth while refusing)
+CHECK O2.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK O2.client.sent PASS - sent=1000 expected 1000
+CHECK O2.client.ok PASS - done_ok=210 expected plateau+10=210
+CHECK O2.client.refusals PASS - count refusals=790 expected sent-ok=790
+CHECK O2.client.bytecap PASS - byte refusals=0 expected 0
+CHECK O2.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK O2.rising PASS - refusals 290 -> 790 across the second burst (expected +500)
+CHECK O2.memory PASS - dM=215.0 MiB (dInt 210.0 + d[B 5.0) band [80, 300] MiB; recorded only: dHistTotal=5.3 MiB
+CHECK O2.ratio PASS - dM/(plateau x V)=2.150 band [0.8, 3] (per held call 2.048 x V)
+CHECK O3.reload PASS - reload lines 1 -> 2 (expected +1)
+CHECK O3.warn PASS - refused value 400: WARN lines 0 -> 1, text 20] ipc.RpcExecutor: Requested soft limit 400 exceeds queue hard limit/capacity 250. A region server restart is required to grow the underlying queue.
+CHECK O3.plateau PASS - max numCallsInGeneralQueue=200 expected [200, 200] (40 valid samples, min 200)
+CHECK O3.flat PASS - min 200 == max 200 over the window (no growth while refusing)
+CHECK O3.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK O3.client.sent PASS - sent=1000 expected 1000
+CHECK O3.client.ok PASS - done_ok=210 expected plateau+10=210
+CHECK O3.client.refusals PASS - count refusals=790 expected sent-ok=790
+CHECK O3.client.bytecap PASS - byte refusals=0 expected 0
+CHECK O3.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK O3.rising PASS - refusals 290 -> 790 across the second burst (expected +500)
+CHECK O3.memory PASS - dM=215.0 MiB (dInt 210.0 + d[B 5.0) band [80, 300] MiB; recorded only: dHistTotal=8.5 MiB
+CHECK O3.ratio PASS - dM/(plateau x V)=2.150 band [0.8, 3] (per held call 2.048 x V)
+CHECK K2.instantiated PASS - want 'numCallQueues=1, maxQueueLength=250, handlerCount=10' in Instantiated line
+CHECK K2.allocator PASS - allocator line: org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+CHECK M250.plateau PASS - max numCallsInGeneralQueue=250 expected [250, 250] (40 valid samples, min 250)
+CHECK M250.flat PASS - min 250 == max 250 over the window (no growth while refusing)
+CHECK M250.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK M250.client.sent PASS - sent=800 expected 800
+CHECK M250.client.ok PASS - done_ok=260 expected plateau+10=260
+CHECK M250.client.refusals PASS - count refusals=540 expected sent-ok=540
+CHECK M250.client.bytecap PASS - byte refusals=0 expected 0
+CHECK M250.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK M250.rising PASS - refusals 140 -> 540 across the second burst (expected +400)
+CHECK M250.memory PASS - dM=265.5 MiB (dInt 260.0 + d[B 5.5) band [125, 375] MiB; recorded only: dHistTotal=12.9 MiB
+CHECK M250.ratio PASS - dM/(plateau x V)=2.124 band [0.8, 3] (per held call 2.043 x V)
+CHECK K3.instantiated PASS - want 'numCallQueues=1, maxQueueLength=1000, handlerCount=10' in Instantiated line
+CHECK K3.allocator PASS - allocator line: org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+CHECK M1000.plateau PASS - max numCallsInGeneralQueue=1000 expected [1000, 1000] (40 valid samples, min 1000)
+CHECK M1000.flat PASS - min 1000 == max 1000 over the window (no growth while refusing)
+CHECK M1000.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK M1000.client.sent PASS - sent=3200 expected 3200
+CHECK M1000.client.ok PASS - done_ok=1010 expected plateau+10=1010
+CHECK M1000.client.refusals PASS - count refusals=2190 expected sent-ok=2190
+CHECK M1000.client.bytecap PASS - byte refusals=0 expected 0
+CHECK M1000.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK M1000.rising PASS - refusals 590 -> 2190 across the second burst (expected +1600)
+CHECK M1000.memory PASS - dM=1015.1 MiB (dInt 1010.1 + d[B 5.0) band [500, 1500] MiB; recorded only: dHistTotal=6.7 MiB
+CHECK M1000.ratio PASS - dM/(plateau x V)=2.030 band [0.8, 3] (per held call 2.010 x V)
+CHECK C2.plateau PASS - max numCallsInGeneralQueue=290 expected [290, 290] (40 valid samples, min 290)
+CHECK C2.flat PASS - min 290 == max 290 over the window (no growth while refusing)
+CHECK C2.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK C2.client.sent PASS - sent=300 expected 300
+CHECK C2.client.ok PASS - done_ok=300 expected plateau+10=300
+CHECK C2.client.refusals PASS - refusals=0 expected 0 (offered load below the cap)
+CHECK C2.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK C2.memory PASS - dM=305.0 MiB (dInt 300.0 + d[B 5.0) band [145, 435] MiB; recorded only: dHistTotal=5.4 MiB
+CHECK C2.ratio PASS - dM/(plateau x V)=2.103 band [0.8, 3] (per held call 2.033 x V)
+CHECK K4.instantiated PASS - want 'numCallQueues=1, maxQueueLength=1000, handlerCount=10' in Instantiated line
+CHECK K4.allocator PASS - allocator line: org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+CHECK C1.plateau PASS - max numCallsInGeneralQueue=245 expected [243, 245] (40 valid samples, min 245)
+CHECK C1.flat PASS - min 245 == max 245 over the window (no growth while refusing)
+CHECK C1.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK C1.client.sent PASS - sent=3200 expected 3200
+CHECK C1.client.ok PASS - done_ok=255 expected plateau+10=255
+CHECK C1.client.refusals PASS - byte refusals=2945 expected 2945, count refusals=0 expected 0
+CHECK C1.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK C1.rising PASS - refusals 1345 -> 2945 across the second burst (expected +1600)
+CHECK C1.memory PASS - dM=260.0 MiB (dInt 255.0 + d[B 5.0) band [120, 375] MiB; recorded only: dHistTotal=5.6 MiB
+CHECK C1.ratio PASS - dM/(plateau x V)=2.123 band [0.8, 3] (per held call 2.039 x V)
+CHECK scale.M1000/M250 PASS - dM ratio 3.823 band [3, 5]
+CHECK rel.O3~O2 PASS - dM 215.0 vs 215.0 MiB
+CHECK flat.M1000-M50 PASS - dM(M1000)-dM(M50)=950.0 MiB (>= 25 expected); C2 dM=305.0 MiB
+SUMMARY pass=113 fail=0 missing=0
+CLUSTER VERDICT: Confirmed - caps

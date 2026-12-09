@@ -1,0 +1,57 @@
+=== cluster-run.sh setup  start 2026-12-08 19:55:38 MST epoch 1796784938.978 host node1
+lock: jingsong-hbase-s4 o45a2 hbase.ipc.server.max.callqueue.length-start-maxQueueLength attempt 2 Tue Dec  8 09:46:10 PM EST 2026
+[19:55:38 MST 1796784939.000] conf: L=16 max.callqueue.size=2147483648 allocator=heap
+[19:55:39 MST 1796784939.032] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/conf-master start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/out/setup/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:55:40 MST 1796784940.049] rc=0
+[19:55:43 MST 1796784943.054] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/conf-master start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/out/setup/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:55:44 MST 1796784944.070] rc=0
+[19:55:47 MST 1796784947.073] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/conf-rs start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/out/setup/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:55:48 MST 1796784948.090] rc=0
+[19:56:03 MST 1796784963.135] master initialized (15 s)
+[19:56:06 MST 1796784966.488] regions online: 2 (3 s)
+hbase:001:0> create 'gate', {NAME => 'f'}, {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}
+Created table gate
+Took 1.4617 seconds
+=> Hbase::Table - gate
+hbase:002:0> alter 'gate', METHOD => 'table_att', 'coprocessor' => '|o45.GateObserver|1001|'
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.1321 seconds
+hbase:003:0> balance_switch false
+Previous balancer state : true
+Took 0.0389 seconds
+=> true
+hbase:004:0> describe 'gate'
+Table gate is ENABLED
+gate, {TABLE_ATTRIBUTES => {coprocessor$1 => '|o45.GateObserver|1001|', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0662 seconds
+hbase:005:0> list
+TABLE
+gate
+1 row(s)
+Took 0.0400 seconds
+=> ["gate"]
+hbase:006:0> 
+JMX epoch=1796784991.087 numCallsInGeneralQueue=0 numActiveHandler=0 numActiveGeneralHandler=0 queueSize=0 callQueueTooBig=0 numOpenConnections=2 memStoreSize=3918 regionCount=3 bbaHeapAlloc=0 bbaPoolAlloc=865280
+[19:56:31 MST 1796784991.108] stopping: master=2664794 rs=2665050 zk=2664620
+[19:56:31 MST 1796784991.110] + timeout 180 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/hbase/bin/hbase --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/conf-master master stop --shutDownCluster
+2026-12-09T02:56:32,227 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T02:56:32,636 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+[19:56:33 MST 1796784993.630] rc=0
+[19:56:43 MST 1796785003.652] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/conf-master stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-start-maxQueueLength-attempt2/cluster/out/setup/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+[19:56:44 MST 1796785004.678] rc=0
+[19:56:46 MST 1796785006.684] java after stop:
+[19:56:46 MST 1796785006.705] ports after stop:
+[19:56:46 MST 1796785006.713] final java:
+=== cluster-run.sh setup  end 2026-12-08 19:56:46 MST epoch 1796785006.731

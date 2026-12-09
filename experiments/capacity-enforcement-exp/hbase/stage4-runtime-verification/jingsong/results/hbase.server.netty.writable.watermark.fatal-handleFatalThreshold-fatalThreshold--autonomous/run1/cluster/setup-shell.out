@@ -1,0 +1,14 @@
++ /mydata/jingsong-s4-hbase/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-run1/hbase/bin/hbase shell -n /mydata/jingsong-s4-hbase/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-run1/cluster/setup.rb
+hbase:001:0> create 't49', 'f'
+Created table t49
+Took 1.4473 seconds
+=> Hbase::Table - t49
+hbase:002:0> put 't49', 'r', 'f:q', 'x' * 1048576
+Took 0.3381 seconds
+hbase:003:0> flush 't49'
+Took 0.7303 seconds
+hbase:004:0> puts "VALUELEN=" + get_table('t49').table.get(org.apache.hadoop.hbase.client.Get.new('r'.to_java_bytes)).getValue('f'.to_java_bytes, 'q'.to_java_bytes).length.to_s
+Took 0.0008 seconds
+VALUELEN=1048576
+hbase:005:0> exit
+rc=0

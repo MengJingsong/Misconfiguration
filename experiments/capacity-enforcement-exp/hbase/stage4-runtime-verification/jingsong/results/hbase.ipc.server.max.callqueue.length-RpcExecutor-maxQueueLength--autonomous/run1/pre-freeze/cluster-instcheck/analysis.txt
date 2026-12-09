@@ -1,0 +1,29 @@
+CHECK IC.instantiated PASS - want 'numCallQueues=1, maxQueueLength=50, handlerCount=10' in Instantiated line
+CHECK IC.allocator PASS - allocator line: org.apache.hbase.thirdparty.io.netty.buffer.UnpooledByteBufAllocator for buffer allocation
+CHECK ic3.reload PASS - reload lines 1 -> 2 (expected +1)
+CHECK ic3.warn PASS - refused value 400: WARN lines 0 -> 1, text 20] ipc.RpcExecutor: Requested soft limit 400 exceeds queue hard limit/capacity 250. A region server restart is required to grow the underlying queue.
+CHECK ic1.plateau PASS - max numCallsInGeneralQueue=50 expected [50, 50] (40 valid samples, min 50)
+CHECK ic1.flat PASS - min 50 == max 50 over the window (no growth while refusing)
+CHECK ic1.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK ic1.client.sent PASS - sent=400 expected 400
+CHECK ic1.client.ok PASS - done_ok=60 expected plateau+10=60
+CHECK ic1.client.refusals PASS - count refusals=340 expected sent-ok=340
+CHECK ic1.client.bytecap PASS - byte refusals=0 expected 0
+CHECK ic1.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK ic1.rising PASS - refusals 140 -> 340 across the second burst (expected +200)
+CHECK ic1.memory PASS - dM=65.0 MiB (dInt 60.0 + d[B 5.0) band [25, 75] MiB; recorded only: dHistTotal=5.4 MiB
+CHECK ic1.ratio PASS - dM/(plateau x V)=2.602 band [0.8, 3] (per held call 2.168 x V)
+CHECK ic2.reload PASS - reload lines 0 -> 1 (expected +1)
+CHECK ic2.nowarn PASS - accepted value 200: WARN lines 0 -> 0 (expected +0)
+CHECK ic2.plateau PASS - max numCallsInGeneralQueue=117 expected [115, 117] (40 valid samples, min 117)
+CHECK ic2.flat PASS - min 117 == max 117 over the window (no growth while refusing)
+CHECK ic2.active PASS - max numActiveGeneralHandler=10 expected 10
+CHECK ic2.client.sent PASS - sent=1000 expected 1000
+CHECK ic2.client.ok PASS - done_ok=127 expected plateau+10=127
+CHECK ic2.client.refusals PASS - byte refusals=873 expected 873, count refusals=0 expected 0
+CHECK ic2.client.other PASS - dropped=0 other=0 expected 0/0
+CHECK ic2.rising PASS - refusals 373 -> 873 across the second burst (expected +500)
+CHECK ic2.memory PASS - dM=132.0 MiB (dInt 127.0 + d[B 5.0) band [47, 176] MiB; recorded only: dHistTotal=5.2 MiB
+CHECK ic2.ratio PASS - dM/(plateau x V)=2.257 band [0.8, 3] (per held call 2.079 x V)
+SUMMARY pass=27 fail=0 missing=0
+CLUSTER VERDICT: Confirmed - caps

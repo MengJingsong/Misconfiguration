@@ -1,0 +1,46 @@
+PASS surefire TestCallQueueHardLimit          kind=validity Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+PASS surefire TestSimpleRpcScheduler          kind=validity Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+PASS probe ran to END                         kind=validity 
+PASS N L=10 setup                             kind=validity limit=10 hard=250 cap=250
+PASS N L=10 counts (exp 10)                   kind=count    accepted=10 rejected=390 queueLen=10 firstFalseAt=11
+PASS N L=100 setup                            kind=validity limit=100 hard=250 cap=250
+PASS N L=100 counts (exp 100)                 kind=count    accepted=100 rejected=300 queueLen=100 firstFalseAt=101
+PASS N L=250 setup                            kind=validity limit=250 hard=250 cap=250
+PASS N L=250 counts (exp 250)                 kind=count    accepted=250 rejected=150 queueLen=250 firstFalseAt=251
+PASS N L=400 setup                            kind=validity limit=400 hard=400 cap=400
+PASS N L=400 counts (exp 400)                 kind=count    accepted=400 rejected=150 queueLen=400 firstFalseAt=401
+PASS H L=10 setup                             kind=validity limit=2147483647 hard=250 cap=250
+PASS H L=10 counts (exp 250)                  kind=count    accepted=250 rejected=150 queueLen=250 firstFalseAt=251
+PASS H L=100 setup                            kind=validity limit=2147483647 hard=250 cap=250
+PASS H L=100 counts (exp 250)                 kind=count    accepted=250 rejected=150 queueLen=250 firstFalseAt=251
+PASS H L=250 setup                            kind=validity limit=2147483647 hard=250 cap=250
+PASS H L=250 counts (exp 250)                 kind=count    accepted=250 rejected=150 queueLen=250 firstFalseAt=251
+PASS H L=400 setup                            kind=validity limit=2147483647 hard=400 cap=400
+PASS H L=400 counts (exp 400)                 kind=count    accepted=400 rejected=150 queueLen=400 firstFalseAt=401
+PASS R L=10 accepted in [10,25] x20           kind=count    min=10 max=11
+PASS R L=100 accepted in [100,115] x20        kind=count    min=100 max=101
+PASS R L=250 accepted in [250,250] x20        kind=count    min=250 max=250
+PASS R L=400 accepted in [400,400] x20        kind=count    min=400 max=400
+PASS M L=10 setup                             kind=validity 
+PASS M L=10 counts (exp 10)                   kind=count    accepted=10 rejected=390
+PASS M L=10 summaryBytes                      kind=count    summaryBytes=10485760 exp=10485760
+PASS M L=10 heap                              kind=memory   heapDelta=10487072 band=[8388768,14680224] (1.0001 MiB/call)
+PASS M L=100 setup                            kind=validity 
+PASS M L=100 counts (exp 100)                 kind=count    accepted=100 rejected=300
+PASS M L=100 summaryBytes                     kind=count    summaryBytes=104857600 exp=104857600
+PASS M L=100 heap                             kind=memory   heapDelta=104870584 band=[102762048,109053504] (1.0001 MiB/call)
+PASS M L=250 setup                            kind=validity 
+PASS M L=250 counts (exp 250)                 kind=count    accepted=250 rejected=150
+PASS M L=250 summaryBytes                     kind=count    summaryBytes=262144000 exp=262144000
+PASS M L=250 heap                             kind=memory   heapDelta=262176024 band=[260050848,266342304] (1.0001 MiB/call)
+PASS M L=400 setup                            kind=validity 
+PASS M L=400 counts (exp 400)                 kind=count    accepted=400 rejected=150
+PASS M L=400 summaryBytes                     kind=count    summaryBytes=419430400 exp=419430400
+PASS M L=400 heap                             kind=memory   heapDelta=419488616 band=[417339648,423631104] (1.0001 MiB/call)
+PASS MH L=10 setup                            kind=validity 
+PASS MH L=10 counts (exp 250)                 kind=count    accepted=250 rejected=150
+PASS MH L=10 summaryBytes                     kind=count    summaryBytes=262144000 exp=262144000
+PASS MH L=10 heap                             kind=memory   heapDelta=262176024 band=[260050848,266342304] (1.0001 MiB/call)
+PASS P0 payload control                       kind=control  accepted=400 summaryBytes=0 heapDelta=51232 band=[-2097152,4194304]
+PASS DR drain control                         kind=control  accepted=400 rejected=0 ran=400 queueAfter=0
+VERDICT unit: Confirmed - caps  (fails: none)

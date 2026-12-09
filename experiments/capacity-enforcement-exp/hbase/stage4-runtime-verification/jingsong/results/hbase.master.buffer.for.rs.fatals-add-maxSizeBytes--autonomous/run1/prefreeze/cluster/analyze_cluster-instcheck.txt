@@ -1,0 +1,38 @@
+== arm IC1 cap=1048576 n=50 predicted flood kept=1 warm-up kept=0 binding=True
+PASS V /conf value                                                  value=absent want=absent
+PASS V sender sent=n errors=0 rc=0                                  value=50/0/0 want=50/0/0
+PASS V master WARN lines == n                                       value=50 want=50
+PASS V warm-up report in buffer at baseline (LogMessage == 1)       value=1 want=1
+PASS V /dump section found and closed                               value=found/yes want=found/yes
+PASS K1 held LogMessage instances == kept (flood + warm-up)         value=1 want=1
+PASS K2 /dump fake headers == index lines == kept flood; warm-up headers value=1/1/0 want=1/1/0
+PASS K3 /dump FIFO: indices n-k..n-1 contiguous                     value=49..49 yes want=49..49 yes
+PASS H1 delta [B == k*1000056 +- 4 MiB                              value=1106864 want=999992 +- 4194304
+PASS H2 delta live Total == k*1000104 +- 8 MiB                      value=1244400 want=999992 +- 8388608
+== arm IC2 cap=33554432 n=100 predicted flood kept=33 warm-up kept=0 binding=True
+PASS V /conf value                                                  value=33554432 want=33554432
+PASS V sender sent=n errors=0 rc=0                                  value=100/0/0 want=100/0/0
+PASS V master WARN lines == n                                       value=100 want=100
+PASS V warm-up report in buffer at baseline (LogMessage == 1)       value=1 want=1
+PASS V /dump section found and closed                               value=found/yes want=found/yes
+PASS K1 held LogMessage instances == kept (flood + warm-up)         value=33 want=33
+PASS K2 /dump fake headers == index lines == kept flood; warm-up headers value=33/33/0 want=33/33/0
+PASS K3 /dump FIFO: indices n-k..n-1 contiguous                     value=67..99 yes want=67..99 yes
+PASS H1 delta [B == k*1000056 +- 4 MiB                              value=33115752 want=33001784 +- 4194304
+PASS H2 delta live Total == k*1000104 +- 8 MiB                      value=33256168 want=33003320 +- 8388608
+== arm IC3 cap=1073741824 n=100 predicted flood kept=100 warm-up kept=1 binding=False (control)
+PASS V /conf value                                                  value=1073741824 want=1073741824
+PASS V sender sent=n errors=0 rc=0                                  value=100/0/0 want=100/0/0
+PASS V master WARN lines == n                                       value=100 want=100
+PASS V warm-up report in buffer at baseline (LogMessage == 1)       value=1 want=1
+PASS V /dump section found and closed                               value=found/yes want=found/yes
+PASS K1 held LogMessage instances == kept (flood + warm-up)         value=101 want=101
+PASS K2 /dump fake headers == index lines == kept flood; warm-up headers value=100/100/1 want=100/100/1
+PASS K3 /dump FIFO: indices n-k..n-1 contiguous                     value=0..99 yes want=0..99 yes
+PASS H1 delta [B == k*1000056 +- 4 MiB                              value=100119568 want=100005600 +- 4194304
+PASS H2 delta live Total == k*1000104 +- 8 MiB                      value=100260640 want=100010400 +- 8388608
+CONTROL IC3 grows: True (delta Total 100260640 >= 91621792)
+REFUTE none
+MISSING/INVALID none
+FAILED none
+VERDICT Confirmed

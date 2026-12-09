@@ -1,0 +1,49 @@
+== arm C1 cap=1048576 n=400 predicted flood kept=1 warm-up kept=0 binding=True
+PASS V /conf value                                                  value=absent want=absent
+PASS V sender sent=n errors=0 rc=0                                  value=400/0/0 want=400/0/0
+PASS V master WARN lines == n                                       value=400 want=400
+PASS V warm-up report in buffer at baseline (LogMessage == 1)       value=1 want=1
+PASS V /dump section found and closed                               value=found/yes want=found/yes
+PASS K1 held LogMessage instances == kept (flood + warm-up)         value=1 want=1
+PASS K2 /dump fake headers == index lines == kept flood; warm-up headers value=1/1/0 want=1/1/0
+PASS K3 /dump FIFO: indices n-k..n-1 contiguous                     value=399..399 yes want=399..399 yes
+PASS H1 delta [B == k*1000056 +- 4 MiB                              value=1106928 want=999992 +- 4194304
+PASS H2 delta live Total == k*1000104 +- 8 MiB                      value=1279536 want=999992 +- 8388608
+== arm C2 cap=67108864 n=400 predicted flood kept=67 warm-up kept=0 binding=True
+PASS V /conf value                                                  value=67108864 want=67108864
+PASS V sender sent=n errors=0 rc=0                                  value=400/0/0 want=400/0/0
+PASS V master WARN lines == n                                       value=400 want=400
+PASS V warm-up report in buffer at baseline (LogMessage == 1)       value=1 want=1
+PASS V /dump section found and closed                               value=found/yes want=found/yes
+PASS K1 held LogMessage instances == kept (flood + warm-up)         value=67 want=67
+PASS K2 /dump fake headers == index lines == kept flood; warm-up headers value=67/67/0 want=67/67/0
+PASS K3 /dump FIFO: indices n-k..n-1 contiguous                     value=333..399 yes want=333..399 yes
+PASS H1 delta [B == k*1000056 +- 4 MiB                              value=67110624 want=67003688 +- 4194304
+PASS H2 delta live Total == k*1000104 +- 8 MiB                      value=67280312 want=67006856 +- 8388608
+== arm C3 cap=268435456 n=400 predicted flood kept=268 warm-up kept=0 binding=True
+PASS V /conf value                                                  value=268435456 want=268435456
+PASS V sender sent=n errors=0 rc=0                                  value=400/0/0 want=400/0/0
+PASS V master WARN lines == n                                       value=400 want=400
+PASS V warm-up report in buffer at baseline (LogMessage == 1)       value=1 want=1
+PASS V /dump section found and closed                               value=found/yes want=found/yes
+PASS K1 held LogMessage instances == kept (flood + warm-up)         value=268 want=268
+PASS K2 /dump fake headers == index lines == kept flood; warm-up headers value=268/268/0 want=268/268/0
+PASS K3 /dump FIFO: indices n-k..n-1 contiguous                     value=132..399 yes want=132..399 yes
+PASS H1 delta [B == k*1000056 +- 4 MiB                              value=268121880 want=268014944 +- 4194304
+PASS H2 delta live Total == k*1000104 +- 8 MiB                      value=268302648 want=268027760 +- 8388608
+== arm C4 cap=1073741824 n=400 predicted flood kept=400 warm-up kept=1 binding=False (control)
+PASS V /conf value                                                  value=1073741824 want=1073741824
+PASS V sender sent=n errors=0 rc=0                                  value=400/0/0 want=400/0/0
+PASS V master WARN lines == n                                       value=400 want=400
+PASS V warm-up report in buffer at baseline (LogMessage == 1)       value=1 want=1
+PASS V /dump section found and closed                               value=found/yes want=found/yes
+PASS K1 held LogMessage instances == kept (flood + warm-up)         value=401 want=401
+PASS K2 /dump fake headers == index lines == kept flood; warm-up headers value=400/400/1 want=400/400/1
+PASS K3 /dump FIFO: indices n-k..n-1 contiguous                     value=0..399 yes want=0..399 yes
+PASS H1 delta [B == k*1000056 +- 4 MiB                              value=400129336 want=400022400 +- 4194304
+PASS H2 delta live Total == k*1000104 +- 8 MiB                      value=400318424 want=400041600 +- 8388608
+CONTROL C4 grows: True (delta Total 400318424 >= 391652992)
+REFUTE none
+MISSING/INVALID none
+FAILED none
+VERDICT Confirmed

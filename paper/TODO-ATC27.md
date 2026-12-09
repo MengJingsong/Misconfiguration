@@ -75,6 +75,7 @@
     When a worker finds a script or procedure defect after a reading, it keeps frozen and corrected results side by side and files an owner call; the AI collects them with a suggestion (accept, or re-run the affected tier); you reply "accept" or "re-run". Each ruling goes into the results file and the retry list, and into the strict/lenient counts.
   - 进度 / Progress:
     - 2026-12-08：裁定 42–46、50（见上面"两条规则"）。/ Ruled on 42–46 and 50 (see the two rules above).
+    - 2026-12-08 23:10：待裁定——54 的三项（客户端堆不足、尚无读数时的第二次冻结；unpooled 分配器 + NMT 仪器；priority-100 updateConfiguration），AI 建议全部接受（后两项在冻结前，严格与宽松数相同）。/ Waiting: order 54's three calls (second freeze after a client-heap defect with no reading; unpooled allocator + NMT instrument; priority-100 updateConfiguration); the AI suggests accepting all three (the last two were before the freeze, so strict = lenient).
 
 - ⬜ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 不再等 A1，现在就可以做 / no longer waits on A1; can be done now
   - HBase 的 stage 5 在 stage 4 之前跑过（owner 2026-12-07），候选和 wave-1 前 10 名已在 `experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` 里，不依赖 stage 4 结果。AI 为前 10 名列出触发方式和预计节点时间，你决定跑哪些。这决定论文里 HBase 有没有 OOM 级别结果（W8）。
@@ -147,14 +148,15 @@
     - [x] 1–41 入库（TP 32、弱 TP 3、TN 2、弱 TN 1、未定 3；814366b48）/ Orders 1–41 filed (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; 814366b48)
     - [ ] 优先：wave-1 候选所在的 case 文件（OC-288、232、219、196、181、314、411、243、309、176 的来源；`phase1-oom-candidates.md`）/ First: the case files that hold the wave-1 candidates (sources of OC-288, 232, 219, 196, 181, 314, 411, 243, 309, 176; `phase1-oom-candidates.md`)
     - [ ] 其余 orders 排在 A5、A7、A11 之后用空闲节点跑；截稿前跑不完就停在已跑的样本上，论文按样本报告 / The rest run on free nodes after A5, A7 and A11; whatever is not run by the deadline stays unrun and the paper reports the sample
-    - [ ] 42 attempt 2：只重跑集群层（PC2 冻结在客户端的 CallQueueTooBigException 文本上；pc82）/ 42 attempt 2: cluster tier only (PC2 frozen on the client's CallQueueTooBigException text; pc82)
-    - [ ] 45 attempt 2：两层都重跑（单元层堆 + Netty 直接内存一起计；集群层按 epoch 选客户端那一行；pc85）/ 45 attempt 2: both tiers (unit tier counts heap + Netty direct memory; cluster tier picks the client line by epoch; pc85)
+    - [x] 42 attempt 2：只重跑集群层（PC2 冻结在客户端的 CallQueueTooBigException 文本上；pc82）/ 42 attempt 2: cluster tier only (PC2 frozen on the client's CallQueueTooBigException text; pc82)
+    - [x] 45 attempt 2：两层都重跑（单元层堆 + Netty 直接内存一起计；集群层按 epoch 选客户端那一行；pc85）/ 45 attempt 2: both tiers (unit tier counts heap + Netty direct memory; cluster tier picks the client line by epoch; pc85)
   - 每批结束：commit + push，更新 FLOWCHART 数字，汇总 owner call 给你（O3）。
     After each batch: commit and push, update the FLOWCHART numbers, and collect owner calls for you (O3).
   - 进度 / Progress:
     - 2026-12-08：1–41 入库；第二轮会话（≈17:55 起）在跑 42 起，42–50 已有读数，owner call 已裁定（见 O3），尚未入库。记录：`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/progress-2026-12-08.md`。
       Orders 1–41 filed; the second session (from ≈17:55) is running 42 onward; 42–50 have readings and their owner calls are ruled (O3), not yet filed. Log: `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/progress-2026-12-08.md`.
     - 2026-12-08：排程调整——降到 A5、A7、A11 之后，wave-1 来源 case 优先；正在跑的会话按原顺序跑完当前批次，新顺序从下一个会话起生效。/ Re-prioritised: after A5, A7 and A11, wave-1 source cases first; the session now running finishes its batch in the old order, and the new order applies from the next session.
+    - 2026-12-08 23:10：42–55、57、60 入库（全部 TP；43、44、46 按裁定，严格读为弱 TP）；42、45 attempt 2 均为 TP（42 只重跑集群层，45 两层），retry 第 9、10 行关闭；合计 57/112 已跑：TP 48、弱 TP 3、TN 2、弱 TN 1、未定 3。在跑 56、58、59、61–63（6 个 worker）。attempt 入库脚本 `jingsong/file-stage4-attempt.py`。/ Orders 42–55, 57, 60 filed (all TP; 43, 44, 46 by ruling, weak TP strictly); 42 and 45 attempt 2 both TP (42 cluster tier only, 45 both tiers), retry rows 9 and 10 closed; 57/112 run: TP 48, weak TP 3, TN 2, weak TN 1, undetermined 3. Running 56, 58, 59, 61–63 (6 workers). Attempt filing script `jingsong/file-stage4-attempt.py`.
 
 - ✅ **A2. measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**
   - 共享 JVM 测量库（`experiments/measure-lib/`）：以后的 case 用同一套验证过的测量方法，减少"读数后发现仪器缺陷"。

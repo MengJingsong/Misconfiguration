@@ -1,0 +1,33 @@
+# method counts of every request header the master received (RpcServer TRACE), diag arm (A timeline, L=5)
+     93 method_name: "CreateTable"
+      1 method_name: "IsMasterRunning"
+     59 method_name: "RegionServerReport"
+      1 method_name: "RegionServerStartup"
+      1 method_name: "ReportFileArchival"
+      3 method_name: "ReportRegionStateTransition"
+      1 method_name: "Shutdown"
+# every header other than CreateTable and RegionServerReport
+2026-12-09T01:07:44,455 TRACE [RS-EventLoopGroup-1-2] ipc.RpcServer: RequestHeader call_id: 0 trace_info { } method_name: "RegionServerStartup" request_param: true priority: 0 timeout: 10000 totalRequestSize: 51 bytes
+2026-12-09T01:07:49,152 TRACE [RS-EventLoopGroup-1-2] ipc.RpcServer: RequestHeader call_id: 2 trace_info { } method_name: "ReportRegionStateTransition" request_param: true priority: 0 timeout: 10000 totalRequestSize: 123 bytes
+2026-12-09T01:07:50,201 TRACE [RS-EventLoopGroup-1-2] ipc.RpcServer: RequestHeader call_id: 3 trace_info { } method_name: "ReportRegionStateTransition" request_param: true priority: 0 timeout: 10000 totalRequestSize: 133 bytes
+2026-12-09T01:09:44,800 TRACE [RS-EventLoopGroup-1-2] ipc.RpcServer: RequestHeader call_id: 42 trace_info { } method_name: "ReportFileArchival" request_param: true priority: 0 timeout: 10000 totalRequestSize: 196 bytes
+2026-12-09T01:10:37,926 TRACE [RS-EventLoopGroup-1-8] ipc.RpcServer: RequestHeader call_id: 0 trace_info { } method_name: "IsMasterRunning" request_param: true priority: 0 timeout: 60000 totalRequestSize: 31 bytes
+2026-12-09T01:10:37,961 TRACE [RS-EventLoopGroup-1-8] ipc.RpcServer: RequestHeader call_id: 1 trace_info { } method_name: "Shutdown" request_param: true priority: 200 timeout: 60000 totalRequestSize: 25 bytes
+2026-12-09T01:10:39,604 TRACE [RS-EventLoopGroup-1-2] ipc.RpcServer: RequestHeader call_id: 62 trace_info { } method_name: "ReportRegionStateTransition" request_param: true priority: 0 timeout: 10000 totalRequestSize: 144 bytes
+# RegionServer start and cleaner chore
+2026-12-09T01:07:44,744 INFO  [regionserver/pc72:16020] hbase.ChoreService: Chore ScheduledChore name=CompactedHFilesCleaner, period=120000, unit=MILLISECONDS is enabled.
+2026-12-09T01:07:44,806 INFO  [regionserver/pc72:16020] regionserver.HRegionServer: Serving as pc72.cloudlab.umass.edu,16020,1796778461830, RpcServer on pc72.cloudlab.umass.edu/198.22.255.83:16020, se
+2026-12-09T01:07:49,340 INFO  [regionserver/pc72:16020-shortCompactions-0] regionserver.CompactSplit: Completed compaction region=hbase:meta,,1.1588230740, storeName=1588230740/info, priority=13, star
+# marks
+QFILLRUN warm1 rc=0 args=[10 1024 WdiagAa -1]
+QFILLRUN warm2 rc=0 args=[3 8388608 WdiagAb -1]
+MARK B0 epoch=1796778508.407
+MARK HOLD_ON epoch=1796778508.411
+MARK QFILL_START epoch=1796778508.416
+MARK WIN_BEGIN epoch=1796778528.419
+MARK WIN_END epoch=1796778598.426
+MARK RELEASE epoch=1796778598.430
+MARK QFILL_EXIT epoch=1796778601.443
+SUMMARY N=80 S=8388608 held=5 tooBig=75 other=0 tooBigLen=75 tooBigSize=0 created=0
+callQueueTooBig=0
+callQueueTooBig=76

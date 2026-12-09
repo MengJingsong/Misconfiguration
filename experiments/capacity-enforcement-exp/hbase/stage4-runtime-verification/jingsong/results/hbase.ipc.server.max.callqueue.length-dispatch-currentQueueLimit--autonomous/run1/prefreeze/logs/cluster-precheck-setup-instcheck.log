@@ -1,0 +1,314 @@
+=== cluster-run.sh precheck  start 2026-12-08 19:18:10 MST epoch 1796782690.001 host node3
+lock: jingsong-hbase-s4 o52 hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit Tue Dec  8 09:09:01 PM EST 2026
+[19:18:10 MST 1796782690.011] + cp -a /mydata/jingsong-s4-hbase/hbase-2.6.7 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase
+[19:18:10 MST 1796782690.502] rc=0
+HBase 2.6.7
+[19:18:11 MST 1796782691.424] conf: L=10 max.callqueue.size=4294967296
+[19:18:11 MST 1796782691.508] + javac -source 8 -target 8 -cp /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-c
+[19:18:12 MST 1796782692.749] rc=0
+[19:18:12 MST 1796782692.751] + jar cf /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/cp/slowput.jar -C /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/cp/gate SlowPutGate.class
+[19:18:12 MST 1796782692.843] rc=0
+META-INF/
+META-INF/MANIFEST.MF
+SlowPutGate.class
+[19:18:12 MST 1796782692.924] + javac -source 8 -target 8 -cp /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-c
+[19:18:14 MST 1796782694.314] rc=0
+SELFTEST case0 expect=tooBig got=tooBig OK
+SELFTEST case1 expect=tooBig got=tooBig OK
+SELFTEST case2 expect=tooBig got=tooBig OK
+SELFTEST case3 expect=tooBigBytes got=tooBigBytes OK
+SELFTEST case4 expect=dropped got=dropped OK
+SELFTEST case5 expect=other got=other OK
+SELFTEST case6 expect=other got=other OK
+SELFTEST ALL OK
+[19:18:14 MST 1796782694.510] java:
+[19:18:14 MST 1796782694.535] ports:
+               total        used        free      shared  buff/cache   available
+Mem:             125           1          92           0          32         123
+/dev/mapper/emulab-node3--bs  753G   24G  691G   4% /mydata
+[19:18:14 MST 1796782694.548] final java:
+=== cluster-run.sh precheck  end 2026-12-08 19:18:14 MST epoch 1796782694.572
+=== cluster-run.sh setup  start 2026-12-08 19:18:14 MST epoch 1796782694.580 host node3
+lock: jingsong-hbase-s4 o52 hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit Tue Dec  8 09:09:01 PM EST 2026
+[19:18:14 MST 1796782694.609] conf: L=10 max.callqueue.size=4294967296
+[19:18:14 MST 1796782694.647] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master start zookeep
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/setup/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:18:15 MST 1796782695.670] rc=0
+[19:18:18 MST 1796782698.674] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/setup/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:18:19 MST 1796782699.698] rc=0
+[19:18:22 MST 1796782702.702] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-rs start regionserve
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/setup/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:18:23 MST 1796782703.719] rc=0
+[19:18:38 MST 1796782718.771] master initialized (15 s)
+[19:18:45 MST 1796782725.292] regions online: 2 (7 s)
+hbase:001:0> create 'cq', {NAME => 'f'}, {METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}
+Created table cq
+Took 1.4676 seconds
+=> Hbase::Table - cq
+hbase:002:0> alter 'cq', METHOD => 'table_att', 'coprocessor' => '|SlowPutGate|1001|gate.file=/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/gate'
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.2393 seconds
+hbase:003:0> describe 'cq'
+Table cq is ENABLED
+cq, {TABLE_ATTRIBUTES => {coprocessor$1 => '|SlowPutGate|1001|gate.file=/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/gate', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tr
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B
+
+1 row(s)
+Quota is disabled
+Took 0.0565 seconds
+hbase:004:0> put 'cq', 'warm', 'f:q', 'x'
+Took 0.1204 seconds
+hbase:005:0> get 'cq', 'warm'
+COLUMN  CELL
+0 row(s)
+Took 0.0142 seconds
+hbase:006:0> list
+TABLE
+cq
+1 row(s)
+Took 0.0307 seconds
+=> ["cq"]
+hbase:007:0> 
+JMX epoch=1796782754.217 numCallsInGeneralQueue=0 numActiveHandler=0 numActiveGeneralHandler=0 queueSize=0 callQueueTooBig=0 numOpenConnections=2 memStoreSize=3854 regionCount=3 bbaHeapAlloc=7151 bbaPoolAlloc=0
+[19:19:14 MST 1796782754.242] stopping: master=537797 rs=538092 zk=537575
+[19:19:14 MST 1796782754.245] + timeout 180 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master master stop
+[19:19:17 MST 1796782757.546] rc=0
+[19:19:26 MST 1796782766.567] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master stop zookeepe
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/setup/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:19:27 MST 1796782767.601] rc=0
+[19:19:29 MST 1796782769.608] java after stop:
+[19:19:29 MST 1796782769.636] ports after stop:
+[19:19:29 MST 1796782769.646] final java:
+=== cluster-run.sh setup  end 2026-12-08 19:19:29 MST epoch 1796782769.673
+=== cluster-run.sh instcheck  start 2026-12-08 19:19:29 MST epoch 1796782769.683 host node3
+lock: jingsong-hbase-s4 o52 hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit Tue Dec  8 09:09:01 PM EST 2026
+=== cluster-run.sh cluster IC start 2026-12-08 19:19:29 MST epoch 1796782769.698 host node3
+lock: jingsong-hbase-s4 o52 hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit Tue Dec  8 09:09:01 PM EST 2026
+[19:19:29 MST 1796782769.722] conf: L=5 max.callqueue.size=1073741824
+[19:19:29 MST 1796782769.763] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master start zookeep
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/IC/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:19:30 MST 1796782770.783] rc=0
+[19:19:33 MST 1796782773.789] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/IC/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:19:34 MST 1796782774.812] rc=0
+[19:19:37 MST 1796782777.817] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-rs start regionserve
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/IC/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:19:38 MST 1796782778.839] rc=0
+[19:19:50 MST 1796782790.884] master initialized (12 s)
+[19:19:54 MST 1796782794.255] regions online: 3 (4 s)
+-XX:OnOutOfMemoryError=kill -9 %p -Xmx3g -XX:+UseG1GC -Xms3g -Xmx3g -XX:+UseG1GC -XX:NativeMemoryTracking=summary -Xloggc:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/IC/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps 
+<name>hbase.ipc.server.max.callqueue.length</name><value>5</value>
+<name>hbase.regionserver.handler.count</name><value>10</value>
+<name>hbase.ipc.server.callqueue.handler.factor</name><value>0.1</value>
+<name>hbase.ipc.server.max.callqueue.size</name><value>1073741824</value>
+<name>hbase.rpc.server.impl</name><value>org.apache.hadoop.hbase.ipc.SimpleRpcServer</value>
+<name>hbase.server.allocator.pool.enabled</name><value>false</value>
+[19:19:59 MST 1796782799.525] VALID config L=5
+CQRUN warm1 rc=0 args=[20 1 1024 WICa- -1]
+CQ location conn=0 region=cq,,1796782745327.a48677f58df134d736c532249f1cc829., hostname=pc75.cloudlab.umass.edu,16020,1796782779488, seqNum=8
+CQ SENT epoch=1.796782802289E9 t=0 sent=20 done_ok=19 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=1
+CQ FINAL epoch=1.796782802292E9 t=0 sent=20 done_ok=20 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=
+CQ firstTooBigBytes=
+CQ firstOther=
+CQRUN warm2 rc=0 args=[2 1 1048576 WICb- -1]
+CQ location conn=0 region=cq,,1796782745327.a48677f58df134d736c532249f1cc829., hostname=pc75.cloudlab.umass.edu,16020,1796782779488, seqNum=8
+CQ SENT epoch=1.79678280556E9 t=0 sent=2 done_ok=1 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=1
+CQ FINAL epoch=1.796782805566E9 t=0 sent=2 done_ok=2 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=
+CQ firstTooBigBytes=
+CQ firstOther=
+[19:20:05 MST 1796782805.663] warm-up OK
+[19:20:20 MST 1796782820.669] sampler pid 540479
+[19:20:20 MST 1796782820.672] ----- sub-run main: 40 puts x 65536 B, 1 connection, hold 40 s
+MEM main.B0 epoch=1796782824.266 histTotal=26964072 bytesB=3792448 bytesC=5785760 nmtInternalKB=39879 nmtTotalKB=3693067 vmrssKB=978000
+JMX epoch=1796782824.349 numCallsInGeneralQueue=0 numActiveHandler=0 numActiveGeneralHandler=0 queueSize=0 callQueueTooBig=0 numOpenConnections=2 memStoreSize=1794 regionCount=3 bbaHeapAlloc=2131964 bbaPoolAlloc=0 label=main.B0
+MARK GATE_CLOSE_main epoch=1796782824.362
+MARK FLOOD_START_main epoch=1796782824.367
+[19:20:24 MST 1796782824.370] flood pid 540723
+MARK P_BEGIN_main epoch=1796782839.370
+MEM main.P epoch=1796782842.473 histTotal=28809728 bytesB=5442752 bytesC=5822840 nmtInternalKB=39998 nmtTotalKB=3695552 vmrssKB=1043692
+JMX epoch=1796782842.566 numCallsInGeneralQueue=5 numActiveHandler=10 numActiveGeneralHandler=10 queueSize=985125 callQueueTooBig=25 numOpenConnections=3 memStoreSize=1794 regionCount=3 bbaHeapAlloc=4759517 bbaPoolAlloc=0 label=main.P
+[19:20:42 MST 1796782842.582] t+15: CQ HOLD epoch=1.796782842194E9 t=15 sent=40 done_ok=0 rejected_tooBig=25 tooBig_bytes=0 dropped=0 other=0 pending=15
+MEM main.P2 epoch=1796782852.544 histTotal=28803888 bytesB=5442728 bytesC=5823984 nmtInternalKB=39965 nmtTotalKB=3694362 vmrssKB=1045620
+JMX epoch=1796782852.640 numCallsInGeneralQueue=5 numActiveHandler=10 numActiveGeneralHandler=10 queueSize=985125 callQueueTooBig=25 numOpenConnections=3 memStoreSize=1794 regionCount=3 bbaHeapAlloc=4759517 bbaPoolAlloc=0 label=main.P2
+[19:20:52 MST 1796782852.655] t+25: CQ HOLD epoch=1.796782852194E9 t=25 sent=40 done_ok=0 rejected_tooBig=25 tooBig_bytes=0 dropped=0 other=0 pending=15
+[19:21:04 MST 1796782864.374] t+40: CQ HOLD epoch=1.796782862194E9 t=35 sent=40 done_ok=0 rejected_tooBig=25 tooBig_bytes=0 dropped=0 other=0 pending=15
+MARK GATE_OPEN_main epoch=1796782864.378
+MARK FLOOD_EXIT_main epoch=1796782868.389
+CQ FINAL epoch=1.796782867195E9 t=40 sent=40 done_ok=15 rejected_tooBig=25 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T02:20:27.359Z, org.apache.hadoop.hbase.CallQueueTooBigException: Call queue is full on pc75.cloudlab.umass.edu,16020,1796782779488, too many items queued ? 
+CQ firstTooBigBytes=
+CQ firstOther=
+[19:21:12 MST 1796782872.674] general queue empty
+[19:21:17 MST 1796782877.680] ----- sub-run race: 40 puts x 65536 B, 8 connections, hold 30 s
+MEM race.B0 epoch=1796782880.893 histTotal=27318192 bytesB=3883288 bytesC=5899256 nmtInternalKB=40035 nmtTotalKB=3695822 vmrssKB=1066404
+JMX epoch=1796782880.969 numCallsInGeneralQueue=0 numActiveHandler=0 numActiveGeneralHandler=0 queueSize=0 callQueueTooBig=25 numOpenConnections=2 memStoreSize=1794 regionCount=3 bbaHeapAlloc=4759517 bbaPoolAlloc=0 label=race.B0
+MARK GATE_CLOSE_race epoch=1796782880.980
+MARK FLOOD_START_race epoch=1796782880.985
+MEM race.P epoch=1796782904.299 histTotal=29137744 bytesB=5569808 bytesC=5937288 nmtInternalKB=40562 nmtTotalKB=3704895 vmrssKB=1098076
+JMX epoch=1796782904.373 numCallsInGeneralQueue=5 numActiveHandler=10 numActiveGeneralHandler=10 queueSize=985080 callQueueTooBig=50 numOpenConnections=10 memStoreSize=1794 regionCount=3 bbaHeapAlloc=7390789 bbaPoolAlloc=0 label=race.P
+[19:21:44 MST 1796782904.387] t+20: CQ HOLD epoch=1.796782903966E9 t=20 sent=40 done_ok=0 rejected_tooBig=25 tooBig_bytes=0 dropped=0 other=0 pending=15
+MARK GATE_OPEN_race epoch=1796782910.990
+MARK FLOOD_EXIT_race epoch=1796782915.003
+CQ FINAL epoch=1.796782913967E9 t=30 sent=40 done_ok=15 rejected_tooBig=25 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T02:21:24.132Z, org.apache.hadoop.hbase.CallQueueTooBigException: Call queue is full on pc75.cloudlab.umass.edu,16020,1796782779488, too many items queued ? 
+CQ firstTooBigBytes=
+CQ firstOther=
+[19:22:01 MST 1796782921.364] general queue empty
+[19:22:06 MST 1796782926.403] servername pc75.cloudlab.umass.edu,16020,1796782779488
+[19:22:06 MST 1796782926.406] ----- sub-run on3: set L=3, update_config, 40 puts x 65536 B, hold 30 s
+<name>hbase.ipc.server.max.callqueue.length</name><value>3</value>
+MARK UPDATE_on3 epoch=1796782926.416
+MARK UPDATE_DONE_on3 epoch=1796782941.913
+Took 0.8122 seconds
+on3: 2026-12-09T02:22:21,351 INFO  [RpcServer.default.FPBQ.Fifo.handler=5,queue=0,port=16020] regionserver.HRegionServer: Reloading the configuration from disk.
+[19:22:36 MST 1796782956.935] on3: WARN lines so far: 0
+MEM on3.B0 epoch=1796782960.207 histTotal=27766536 bytesB=3928016 bytesC=5951432 nmtInternalKB=40533 nmtTotalKB=3705469 vmrssKB=1118496
+JMX epoch=1796782960.283 numCallsInGeneralQueue=0 numActiveHandler=0 numActiveGeneralHandler=0 queueSize=0 callQueueTooBig=50 numOpenConnections=0 memStoreSize=1794 regionCount=3 bbaHeapAlloc=7391224 bbaPoolAlloc=0 label=on3.B0
+MARK GATE_CLOSE_on3 epoch=1796782960.294
+MARK FLOOD_START_on3 epoch=1796782960.299
+MEM on3.P epoch=1796782983.538 histTotal=31164664 bytesB=5512176 bytesC=7719416 nmtInternalKB=40533 nmtTotalKB=3707448 vmrssKB=1121468
+JMX epoch=1796782983.614 numCallsInGeneralQueue=3 numActiveHandler=10 numActiveGeneralHandler=10 queueSize=853762 callQueueTooBig=77 numOpenConnections=1 memStoreSize=1794 regionCount=3 bbaHeapAlloc=10018736 bbaPoolAlloc=0 label=on3.P
+[19:23:03 MST 1796782983.628] t+20: CQ HOLD epoch=1.796782983089E9 t=20 sent=40 done_ok=0 rejected_tooBig=27 tooBig_bytes=0 dropped=0 other=0 pending=13
+MARK GATE_OPEN_on3 epoch=1796782990.304
+MARK FLOOD_EXIT_on3 epoch=1796782994.318
+CQ FINAL epoch=1.79678299309E9 t=30 sent=40 done_ok=13 rejected_tooBig=27 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T02:22:43.245Z, org.apache.hadoop.hbase.CallQueueTooBigException: Call queue is full on pc75.cloudlab.umass.edu,16020,1796782779488, too many items queued ? 
+CQ firstTooBigBytes=
+CQ firstOther=
+[19:23:14 MST 1796782994.411] general queue empty
+[19:23:19 MST 1796782999.417] ----- sub-run on400: set L=400, update_config, 40 puts x 65536 B, hold 30 s
+<name>hbase.ipc.server.max.callqueue.length</name><value>400</value>
+MARK UPDATE_on400 epoch=1796782999.553
+MARK UPDATE_DONE_on400 epoch=1796783016.243
+Took 0.7648 seconds
+on400: 2026-12-09T02:22:21,351 INFO  [RpcServer.default.FPBQ.Fifo.handler=5,queue=0,port=16020] regionserver.HRegionServer: Reloading the configuration from disk.
+on400: 2026-12-09T02:23:35,700 INFO  [RpcServer.default.FPBQ.Fifo.handler=4,queue=0,port=16020] regionserver.HRegionServer: Reloading the configuration from disk.
+[19:23:51 MST 1796783031.267] on400: WARN lines so far: 1
+MEM on400.B0 epoch=1796783034.474 histTotal=27817320 bytesB=3940264 bytesC=5977184 nmtInternalKB=40550 nmtTotalKB=3711665 vmrssKB=1125288
+JMX epoch=1796783034.549 numCallsInGeneralQueue=0 numActiveHandler=0 numActiveGeneralHandler=0 queueSize=0 callQueueTooBig=77 numOpenConnections=0 memStoreSize=1794 regionCount=3 bbaHeapAlloc=10019171 bbaPoolAlloc=0 label=on400.B0
+MARK GATE_CLOSE_on400 epoch=1796783034.559
+MARK FLOOD_START_on400 epoch=1796783034.564
+MEM on400.P epoch=1796783057.750 histTotal=29360912 bytesB=5450640 bytesC=5979896 nmtInternalKB=40553 nmtTotalKB=3714889 vmrssKB=1127848
+JMX epoch=1796783057.822 numCallsInGeneralQueue=3 numActiveHandler=10 numActiveGeneralHandler=10 queueSize=853788 callQueueTooBig=104 numOpenConnections=1 memStoreSize=1794 regionCount=3 bbaHeapAlloc=12646765 bbaPoolAlloc=0 label=on400.P
+[19:24:17 MST 1796783057.837] t+20: CQ HOLD epoch=1.796783057292E9 t=20 sent=40 done_ok=0 rejected_tooBig=27 tooBig_bytes=0 dropped=0 other=0 pending=13
+MARK GATE_OPEN_on400 epoch=1796783064.569
+MARK FLOOD_EXIT_on400 epoch=1796783068.581
+CQ FINAL epoch=1.796783067292E9 t=30 sent=40 done_ok=13 rejected_tooBig=27 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T02:23:57.457Z, org.apache.hadoop.hbase.CallQueueTooBigException: Call queue is full on pc75.cloudlab.umass.edu,16020,1796782779488, too many items queued ? 
+CQ firstTooBigBytes=
+CQ firstOther=
+[19:24:32 MST 1796783072.851] general queue empty
+[19:24:37 MST 1796783077.865] reload lines: 2
+[19:24:37 MST 1796783077.868] ----- sub-run drain (gate open, <= 5 in flight)
+MARK FLOOD_START_drain epoch=1796783077.870
+CQRUN drain rc=0 args=[40 1 65536 D- 0 5]
+CQ location conn=0 region=cq,,1796782745327.a48677f58df134d736c532249f1cc829., hostname=pc75.cloudlab.umass.edu,16020,1796782779488, seqNum=8
+CQ SENT epoch=1.796783080643E9 t=0 sent=40 done_ok=37 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=3
+CQ FINAL epoch=1.796783080645E9 t=0 sent=40 done_ok=40 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=
+CQ firstTooBigBytes=
+CQ firstOther=
+MARK FLOOD_EXIT_drain epoch=1796783080.749
+[19:24:40 MST 1796783080.846] general queue empty
+[19:24:45 MST 1796783085.852] ----- sub-run drainU (gate open, unpaced; recorded only)
+MARK FLOOD_START_drainU epoch=1796783085.855
+CQRUN drainU rc=0 args=[40 1 65536 DU- 0]
+CQ location conn=0 region=cq,,1796782745327.a48677f58df134d736c532249f1cc829., hostname=pc75.cloudlab.umass.edu,16020,1796782779488, seqNum=8
+CQ SENT epoch=1.796783088677E9 t=0 sent=40 done_ok=0 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=40
+CQ FINAL epoch=1.796783088688E9 t=0 sent=40 done_ok=40 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=
+CQ firstTooBigBytes=
+CQ firstOther=
+MARK FLOOD_EXIT_drainU epoch=1796783088.784
+[19:24:48 MST 1796783088.875] general queue empty
+[19:24:53 MST 1796783093.884] sampler stopped
+softLimitWarnLines=1
+[19:24:53 MST 1796783093.915] stopping: master=539521 rs=539814 zk=539299
+[19:24:53 MST 1796783093.918] + timeout 180 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master master stop
+[19:24:57 MST 1796783097.264] rc=0
+[19:25:06 MST 1796783106.286] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master stop zookeepe
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/IC/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:25:07 MST 1796783107.322] rc=0
+[19:25:09 MST 1796783109.328] java after stop:
+[19:25:09 MST 1796783109.356] ports after stop:
+[19:25:09 MST 1796783109.366] final java:
+=== cluster-run.sh cluster IC end 2026-12-08 19:25:09 MST epoch 1796783109.389
+=== cluster-run.sh cluster ICP start 2026-12-08 19:25:09 MST epoch 1796783109.399 host node3
+lock: jingsong-hbase-s4 o52 hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit Tue Dec  8 09:09:01 PM EST 2026
+[19:25:09 MST 1796783109.428] conf: L=200 max.callqueue.size=1100000
+[19:25:09 MST 1796783109.472] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master start zookeep
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/ICP/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:25:10 MST 1796783110.495] rc=0
+[19:25:13 MST 1796783113.500] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/ICP/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:25:14 MST 1796783114.524] rc=0
+[19:25:17 MST 1796783117.530] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-rs start regionserve
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/ICP/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:25:18 MST 1796783118.552] rc=0
+[19:25:30 MST 1796783130.597] master initialized (12 s)
+[19:25:34 MST 1796783134.021] regions online: 3 (4 s)
+-XX:OnOutOfMemoryError=kill -9 %p -Xmx3g -XX:+UseG1GC -Xms3g -Xmx3g -XX:+UseG1GC -XX:NativeMemoryTracking=summary -Xloggc:/mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/ICP/gc-rs.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps 
+<name>hbase.ipc.server.max.callqueue.length</name><value>200</value>
+<name>hbase.regionserver.handler.count</name><value>10</value>
+<name>hbase.ipc.server.callqueue.handler.factor</name><value>0.1</value>
+<name>hbase.ipc.server.max.callqueue.size</name><value>1100000</value>
+<name>hbase.rpc.server.impl</name><value>org.apache.hadoop.hbase.ipc.SimpleRpcServer</value>
+<name>hbase.server.allocator.pool.enabled</name><value>false</value>
+[19:25:39 MST 1796783139.258] VALID config L=200
+CQRUN warm1 rc=0 args=[20 1 1024 WICPa- -1]
+CQ location conn=0 region=cq,,1796782745327.a48677f58df134d736c532249f1cc829., hostname=pc75.cloudlab.umass.edu,16020,1796783119166, seqNum=11
+CQ SENT epoch=1.796783142126E9 t=0 sent=20 done_ok=19 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=1
+CQ FINAL epoch=1.796783142129E9 t=0 sent=20 done_ok=20 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=
+CQ firstTooBigBytes=
+CQ firstOther=
+CQRUN warm2 rc=0 args=[2 1 1048576 WICPb- -1]
+CQ location conn=0 region=cq,,1796782745327.a48677f58df134d736c532249f1cc829., hostname=pc75.cloudlab.umass.edu,16020,1796783119166, seqNum=11
+CQ SENT epoch=1.796783144985E9 t=0 sent=2 done_ok=1 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=1
+CQ FINAL epoch=1.79678314499E9 t=0 sent=2 done_ok=2 rejected_tooBig=0 tooBig_bytes=0 dropped=0 other=0 pending=0
+CQ firstTooBig=
+CQ firstTooBigBytes=
+CQ firstOther=
+[19:25:45 MST 1796783145.393] warm-up OK
+[19:26:00 MST 1796783160.398] sampler pid 545387
+[19:26:00 MST 1796783160.401] ----- sub-run main: 40 puts x 65536 B, 1 connection, hold 40 s
+MEM main.B0 epoch=1796783163.980 histTotal=26673600 bytesB=3759512 bytesC=5741160 nmtInternalKB=39874 nmtTotalKB=3692648 vmrssKB=965816
+JMX epoch=1796783164.068 numCallsInGeneralQueue=0 numActiveHandler=0 numActiveGeneralHandler=0 queueSize=0 callQueueTooBig=0 numOpenConnections=2 memStoreSize=1794 regionCount=3 bbaHeapAlloc=2135273 bbaPoolAlloc=0 label=main.B0
+MARK GATE_CLOSE_main epoch=1796783164.081
+MARK FLOOD_START_main epoch=1796783164.086
+[19:26:04 MST 1796783164.089] flood pid 545653
+MARK P_BEGIN_main epoch=1796783179.089
+MEM main.P epoch=1796783182.204 histTotal=28717888 bytesB=5475776 bytesC=5810008 nmtInternalKB=39994 nmtTotalKB=3696204 vmrssKB=1026404
+JMX epoch=1796783182.284 numCallsInGeneralQueue=6 numActiveHandler=10 numActiveGeneralHandler=10 queueSize=1050800 callQueueTooBig=24 numOpenConnections=3 memStoreSize=1794 regionCount=3 bbaHeapAlloc=4762826 bbaPoolAlloc=0 label=main.P
+[19:26:22 MST 1796783182.301] t+15: CQ HOLD epoch=1.796783181807E9 t=15 sent=40 done_ok=0 rejected_tooBig=24 tooBig_bytes=24 dropped=0 other=0 pending=16
+MEM main.P2 epoch=1796783192.147 histTotal=28713576 bytesB=5475752 bytesC=5811728 nmtInternalKB=39962 nmtTotalKB=3696030 vmrssKB=1027380
+JMX epoch=1796783192.229 numCallsInGeneralQueue=6 numActiveHandler=10 numActiveGeneralHandler=10 queueSize=1050800 callQueueTooBig=24 numOpenConnections=3 memStoreSize=1794 regionCount=3 bbaHeapAlloc=4762826 bbaPoolAlloc=0 label=main.P2
+[19:26:32 MST 1796783192.245] t+25: CQ HOLD epoch=1.796783191807E9 t=25 sent=40 done_ok=0 rejected_tooBig=24 tooBig_bytes=24 dropped=0 other=0 pending=16
+[19:26:44 MST 1796783204.093] t+40: CQ HOLD epoch=1.796783201808E9 t=35 sent=40 done_ok=0 rejected_tooBig=24 tooBig_bytes=24 dropped=0 other=0 pending=16
+MARK GATE_OPEN_main epoch=1796783204.097
+MARK FLOOD_EXIT_main epoch=1796783208.109
+CQ FINAL epoch=1.796783206808E9 t=40 sent=40 done_ok=16 rejected_tooBig=24 tooBig_bytes=24 dropped=0 other=0 pending=0
+CQ firstTooBig=
+CQ firstTooBigBytes=org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T02:26:06.966Z, org.apache.hadoop.hbase.CallQueueTooBigException: Call queue is full on pc75.cloudlab.umass.edu,16020,1796783119166, is hbase.ipc.server.max.callqueue.size too
+CQ firstOther=
+[19:26:52 MST 1796783212.390] general queue empty
+[19:26:57 MST 1796783217.399] sampler stopped
+softLimitWarnLines=0
+[19:26:57 MST 1796783217.427] stopping: master=544425 rs=544712 zk=544203
+[19:26:57 MST 1796783217.430] + timeout 180 /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master master stop
+[19:27:00 MST 1796783220.733] rc=0
+[19:27:09 MST 1796783229.758] + /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/hbase/bin/hbase-daemon.sh --config /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/conf-master stop zookeepe
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.server.max.callqueue.length-dispatch-currentQueueLimit-run1/cluster/out/ICP/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[19:27:10 MST 1796783230.791] rc=0
+[19:27:12 MST 1796783232.798] java after stop:
+[19:27:12 MST 1796783232.825] ports after stop:
+[19:27:12 MST 1796783232.835] final java:
+=== cluster-run.sh cluster ICP end 2026-12-08 19:27:12 MST epoch 1796783232.859
+[19:27:12 MST 1796783232.862] final java:
+=== cluster-run.sh instcheck  end 2026-12-08 19:27:12 MST epoch 1796783232.888

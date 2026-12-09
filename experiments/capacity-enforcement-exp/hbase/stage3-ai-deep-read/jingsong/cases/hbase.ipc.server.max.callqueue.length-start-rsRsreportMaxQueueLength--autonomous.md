@@ -93,6 +93,15 @@
 - Run: `mvn -pl hbase-server test -Dtest=TestMasterFifoRsReportQueueCap -Dhadoop.profile=3.0`.
 - JVM: surefire's default `-Xms1000m -Xmx2200m` (root `pom.xml:728-729, 739-743`) is enough; the largest case retains 100 MiB.
 
+> **A1 (2026-12-08, stage-4 audit, before any reading) — environment and procedure.** No `install` (the node's full build already put every `2.6.7` module in
+> `~/.m2`; a case copy never installs). The source copy is made with the stage-4 `copy-source.sh` into the run folder
+> on the node's local disk, and the test runs online: `mvn -B -pl hbase-server test -Dtest=TestMasterFifoRsReportQueueCap
+> -Dhadoop.profile=3.0 -DfailIfNoTests=false` (no `-DargLine`, so the module's `-Xmx2200m -Xms1000m`, Parallel GC on JDK 8, apply;
+> the test prints its own heap and GC). All arms run inside one `@Test`, in the fixed order W, U0, U1, U2, U3, U4, U5; the
+> B2f check is made for every arm after the last one (one `O47U-CHECK` line per arm), so a miss in one arm does not skip
+> the others; the test fails if any band misses. Harness: `harness/TestMasterFifoRsReportQueueCap.java`, `harness/unit-run.sh`.
+
+
 **B2b. Knobs.**
 - Constructor arguments `(conf, callHandlerCount, rsReportHandlerCount)` and `conf.setInt("hbase.ipc.server.max.callqueue.length", L)` on a fresh `HBaseConfiguration.create()` per case.
 - Cases (N = 100 dispatched RSReport tasks each):
@@ -130,6 +139,19 @@
 - Log one line per case: `case, accepted, rejected, counter, abqSize, inlineRuns, retainedPayloads, heapDeltaMiB`.
 - Cannot observe directly: anything from the real RPC server (frames, netty); that is covered in B3.
 
+> **A2 (2026-12-08, stage-4 audit, before any reading) — heap instrument and retained copies.** "Heap Δ" is the change of the **`[B` bytes of the live class
+> histogram** (`DiagnosticCommand.gcClassHistogram`, called in-process after `System.runFinalization()` + `System.gc()`
+> twice; the histogram itself forces a full GC and is TLAB-free), loaded minus baseline. `MemoryMXBean` used and the
+> histogram Total are **recorded only** (a reading of `MemoryMXBean` after `System.gc()` counts the reading thread's fresh
+> TLAB/eden and missed a frozen band by 13 MiB in order 26). Retained copies per retained task, from source: one
+> `byte[1 MiB]` payload (1,048,592 B with its 16-B header); `CallRunner(null, null)` adds no call size (`CallRunner.java:63-71`);
+> the `FifoCallRunner` wrapper (`FifoRpcScheduler.java:107-114`), the `ThreadPoolExecutor` worker and the queue slot hold
+> no `byte[]`. Band per arm: **`[B` Δ = retained × 1,048,592 B ± 3 MiB**; the ±3 MiB allows for other `byte[]` churn in the
+> test JVM (logging buffers, the per-thread `MonitoredRPCHandler` that `RpcServer.getStatus()` creates, `RpcServer.java:857-866`)
+> and is below 3 units of the 1 MiB-per-call slope, so it cannot hide a wrong cap. `retainedAfterRelease = 0` is banded;
+> the `[B` value after release is recorded only.
+
+
 **B2e. Procedure.** For each case, in its own `@Test`:
 1. Create a conf and set the key if needed; `sched = new TestSched(conf, Hc, Hr)`; `sched.start()`.
 2. Baseline GC and heap.
@@ -138,6 +160,13 @@
 5. `gate.countDown()`; wait until `rsReportQueueSize` is 0 (poll up to 10 s); GC; record `retainedAfterRelease` (expect 0).
 6. `sched.stop()`.
 - Assert the predictions in B2f, so the test fails loudly on a mismatch, and also print them.
+
+> **A3 (2026-12-08, stage-4 audit, before any reading) — warm-up and frame hygiene.** Before U0 the test runs a **discarded warm-up arm W** (key unset, H_call = 3,
+> H_rs = 1, N = 15: 11 retained, 4 inline), so the one-time allocations of a fresh JVM (class loading, the test thread's
+> `MonitoredRPCHandler`, logging) precede every baseline (lesson of order 7). Each task is created, registered and
+> dispatched inside a helper method, so no task reference stays in the test method's frame (the last dispatched task
+> would otherwise stay reachable and add one to `retained`). The handler-held count (`held`) is recorded only.
+
 
 **B2f. Predictions.** "retained" = handler-held + queued.
 
@@ -165,6 +194,15 @@
 | U1–U3 retained equal to each other regardless of L | the key does not set the cap (claim wrong) |
 | U4 retained < 100 | some other limit binds; instrument or setup problem; not confirmed |
 | Heap Δ ≪ retained × 1 MiB while weak-ref count matches | heap instrument broken (GC not run); use the weak-ref count |
+| *(A4 (2026-12-08, stage-4 audit, before any reading))* All count bands hold but a `[B` Δ band misses | **Partial** (instrument): does not settle the tier |
+| *(A4)* Any arm missing from the output | **Not confirmed** |
+
+> **A4 (2026-12-08, stage-4 audit, before any reading) — conclusions rows.** The row "Heap Δ ≪ retained × 1 MiB … use the weak-ref count" no longer applies (A2: the
+> `[B` histogram forces its own full GC); a `[B` miss with matching counts is Partial (row above). **Confirmed — caps**
+> needs every B2f band of U0–U5 to hold (counts exact, `[B` Δ within ±3 MiB, `retainedAfterRelease` = 0); Refuted needs the
+> retained count above the cap (U1 > 20, U2 > 50, U3 > 80) or equal across U1–U3; U4 < 100 is Not confirmed. The verdict is
+> computed by `harness/analyze.py unit` from the `O47U arm=` lines.
+
 
 **B2h. Controls.**
 - U4: the same workload with the cap above the load, so the instrument can see 100 retained payloads.
@@ -216,6 +254,36 @@
     - Classify each outcome by the exception text: `CallQueueTooBigException` → rejected; `YouAreDeadException` → answered; anything else → other. Calls still blocked count as pending.
     - Print `t, rejected, answered, other, pending` every second.
 
+> **A5 (2026-12-08, stage-4 audit, before any reading) — environment.** No build: the node's distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` (full build of
+> 2026-12-07, `-Dhadoop.profile=3.0`) is copied into the run folder `$RUN/cluster/hbase`; one conf dir is rewritten per arm
+> (the keys above plus `hbase.zookeeper.quorum=localhost`). `start-hbase.sh`/`stop-hbase.sh` need ssh to localhost, which
+> fails on these nodes, so ZooKeeper, master and RegionServer start with `bin/hbase-daemon.sh --config <conf> start …` and stop
+> with `bin/hbase --config <conf> master stop --shutDownCluster` and `hbase-daemon.sh stop zookeeper`, waiting on each
+> JVM's pid. `hbase-env.sh`: `HBASE_OPTS="-XX:+UseG1GC"` is set explicitly (with `HBASE_OPTS` unset, `bin/hbase:158-170`
+> adds CMS on JDK 8, which conflicts with G1); `HBASE_MASTER_OPTS="-Xms2g -Xmx2g -XX:+UseG1GC -javaagent:<byteman>=script:hold.btm"`
+> plus a GC log, without the JDWP agent (A6); `HBASE_REGIONSERVER_OPTS="-Xms1g -Xmx1g"`, `HBASE_ZOOKEEPER_OPTS="-Xmx512m"`;
+> `HBASE_CLASSPATH` = the `o47.Hold` jar. Data dirs are fresh for every arm. Harness: `harness/cluster-run.sh`.
+>
+> **A7 (2026-12-08, stage-4 audit, before any reading) — flood client.** `RsReportFlood` is compiled against `bin/hbase --internal-classpath classpath` (the default
+> `hbase classpath` is the shaded client and lacks `RpcClientFactory` and the shaded protobuf classes) and run with plain
+> `java -Xmx2g -XX:MaxDirectMemorySize=2g` on the conf dir + log4j jars + that classpath. It asks the master only for
+> `LIVE_SERVERS, MASTER, CLUSTER_ID`, releases its N threads together with a start barrier, and classifies each outcome as
+> `rejCount` (`CallQueueTooBigException` "too many items queued ?"), `rejBytes` (`CallQueueTooBigException` "…max.callqueue.size
+> too small?"), `rejOther`, `answered` (`YouAreDeadException`), `ok` (no exception) or `other`; `pending` = started − finished.
+> Its classifier has a `--selftest` on six known texts. Each arm first runs a **discarded warm-up** flood of 3 × 1 MiB with the
+> hold off (all 3 must be answered), so the master's RSReport handler thread, the connection path and the YouAreDead path
+> exist before the baseline.
+>
+> **A9 (2026-12-08, stage-4 audit, before any reading), from the pre-freeze instrument check — `hbase.regionserver.msginterval=150000` instead of 600000.** Since
+> HBASE-25032 the master places regions only on servers that have sent at least one `regionServerReport`
+> (`ServerManager.createDestinationServersList`, `ServerManager.java:1017-1026`), and the RegionServer sends its first report
+> one `msginterval` after registering (`HRegionServer.java:1172-1175`). With 600 s the master could not assign `hbase:meta`
+> and did not finish initializing ("No servers available; cannot place 1 unassigned regions", instcheck attempt 1, no claim
+> reading). With 150 s the first real report arrives before initialization ends and the next one ≥ 150 s later, after each
+> arm's held window (≈ 90 s after initialization). The ±1 allowance for a real report in B3f stays; the number of held
+> calls is recorded from the hold log.
+
+
 **B3b. Knobs.** Set in `hbase-site.xml`; a master restart is needed for every change (`bin/stop-hbase.sh && bin/start-hbase.sh`).
 
 | Case | `hbase.ipc.server.max.callqueue.length` | other | maxQueueLength | rsRsreportMaxQueueLength |
@@ -237,6 +305,20 @@
 - Arithmetic: 300 > 160, so every case except P1 reaches its cap. P1 holds 300 MiB, under the 1 GiB byte cap and the 2 GiB heap. P2's byte cap of 64 MiB is reached at ≈ 63 calls.
 - The handler is stalled by JDWP-suspending the single `MasterFifoRpcScheduler.RSReport.handler-pool-0` thread while it is idle (parked in `ArrayBlockingQueue.take`, holding no lock).
 - Client timeout: 300,000 ms. Each window lasts < 3 min.
+
+> **A6 (2026-12-08, stage-4 audit, before any reading) — how the handler is stalled.** The JDWP suspend of the idle `RSReport.handler-pool-0` thread is replaced by a
+> **Byteman flag-file hold**: rule `hold.btm` at entry of `MasterRpcServices.regionServerReport` calls `o47.Hold.hold(flag)`,
+> which sleeps (100 ms steps) only on a thread named `MasterFifoRpcScheduler.RSReport.handler-pool-*` and only while the flag
+> file exists; removing the flag releases it. Reason, from source: a thread suspended while parked in
+> `ArrayBlockingQueue.take` is moved to the queue lock's wait queue by the first `offer`'s signal; it can never take the lock,
+> and any other thread that has to queue for that `ReentrantLock` (the event loop in `offer`, the metrics thread in
+> `getGeneralQueueLength` → `ABQ.size()`, `MasterFifoRpcScheduler.java:102-104`) parks behind it for good (lesson of orders
+> 34–41: never JDWP-suspend a thread parked on a j.u.c. `Condition`). A sleeping handler holds no lock. Effect on the design:
+> the handler now takes the **first** flood call and holds it, as the unit tier's gated handler does, so the retained count is
+> 1 held + queued (B3f as amended by A8). Calls run inline by `CallerRunsPolicy` on a netty event-loop thread are never held.
+> Steps 4, 5 and 9 of B3e become: check the `O47 HOLD first-call` line after the warm-up; `touch $RUN/cluster/hold.flag` before
+> the flood; `rm` it to release. The JDWP port 5005 is not opened.
+
 
 **B3d. Observables and instruments.**
 - Master JMX: `curl -s 'http://localhost:16010/jmx?qry=Hadoop:service=HBase,name=Master,sub=IPC'`
@@ -278,6 +360,49 @@
 - Across C1–C3 the queued count equals L, and Δheap is linear in L with the same per-call slope as P1.
 - After resume, every remaining call is answered (`YouAreDeadException`), queued = 0, `queueSize` ≈ 0, and heap returns to the baseline within ±15 MiB.
 
+> **A8 (2026-12-08, stage-4 audit, before any reading) — predictions, instruments and bands as run (they replace the table above where they differ).**
+> *Corrections from source.* (i) With A6 the handler holds one call, so the retained count k = min(maxQueueLength,
+> 1 + rsRsreportMaxQueueLength) (the same formula as B1 with H_rs = 1). (ii) `numCallsInGeneralQueue` is
+> `getGeneralQueueLength()` = the two `ArrayBlockingQueue` sizes (`MasterFifoRpcScheduler.java:102-104`); it does not count the
+> call in the handler, so it reads k − 1. (iii) P2: the byte check admits a call while (size + `callQueueSizeInBytes`) ≤ 64 MiB
+> (`ServerRpcConnection.java:581-591`); with per-call size 1 MiB + δ (0 < δ ≤ 16 KiB) exactly 63 are admitted (1 held + 62 queued).
+>
+> | Arm | key | k retained | pending (held window) | rejected (type) | answered while held | qmax = max `numCallsInGeneralQueue` |
+> |---|---|---|---|---|---|---|
+> | C0 | unset (30 / 10) | 11 | 11 | 0 | 289 (inline) | 10 |
+> | C1 | 20 | 20 | 20 | 280 (count) | 0 | 19 |
+> | C2 | 80 | 80 | 80 | 220 (count) | 0 | 79 |
+> | C3 | 160 | 160 | 160 | 140 (count) | 0 | 159 |
+> | P1 | 1000 | 300 | 300 | 0 | 0 | 299 |
+> | P2 | 1000 + 64 MiB byte cap | 63 | 63 | 237 (bytes: "…max.callqueue.size too small?") | 0 | 62 |
+>
+> *Allowance for a real RegionServer report* (as filed, "+1"): pending ∈ [k − 1, k], rejected ∈ [r, r + 1], answered ∈ [a − 1, a];
+> `other` = `ok` = 0 while held. qmax is exact (a real report would sit in the same queue).
+> *Memory reading.* The live heap is read as the **`[B` bytes of `jcmd <master> GC.class_histogram`** (after `GC.run` twice),
+> median of three readings at each phase: baseline B1–B3 (after the warm-up), loaded L1–L3 (5 s apart, once all 300 calls are
+> started and `pending` has been unchanged for 10 s), after A1–A3 (10 s after the client exits). Total is recorded only.
+> Retained copies per held call, from source: the frame is a retained slice of the decoder's cumulation buffer
+> (`NettyRpcFrameDecoder.java:103`), whose capacity is the next power of two above the bytes cumulated (≈ 2 MiB for a 1 MiB frame);
+> the parsed request aliases it (`ServerRpcConnection.java:405-417`: array-backed `CodedInputStream` with aliasing, so the
+> Coprocessor name is a `ByteString` over the frame); nothing converts it before the hold point (`ServerMetricsBuilder.toServerMetrics`
+> runs after it). The master never runs the RegionServer report loop (`HMaster.waitForMasterActive`, `HMaster.java:714-722`), so the
+> task-monitor text copy of order 44 does not occur. With `allocator=heap` the buffers come from `HeapByteBufAllocator`, a
+> `PooledByteBufAllocator(preferDirect=false)` (`HeapByteBufAllocator.java:33-49`), so `[B` moves in pool-chunk units: **band
+> Δ`[B` ∈ [1.0 × k × S − 12 MiB, 2.2 × k × S + 12 MiB]**; the 12 MiB allowance covers a partly used chunk at baseline and at
+> load (2 × 4 MiB) plus 4 MiB of other `[B` noise in a live master (the instcheck's spread of three baselines is recorded in results §1).
+> *Slope:* the least-squares slope of Δ`[B` on k over C1, C2, C3, P1 must be in [1.0, 2.2] MiB per call (R² recorded only).
+> *After release:* client FINAL pending 0, rejected + answered = 300, other = ok = 0; the last JMX sample (after A3) reads
+> `numCallsInGeneralQueue` = 0 and `queueSize` = 0 (A10).
+> *Recorded only:* Δ`[B` after release (A10), `queueSize` while held, histogram Total, `callQueueTooBig`, the hold-log lines, R².
+>
+> **A10 (2026-12-08, stage-4 audit, from the pre-freeze instrument check, before any reading) — after-release check.** The
+> filed check "heap returns to the baseline within ±15 MiB" is replaced by the queue check above, and Δ`[B` after release
+> is recorded only: the frames come from a *pooled* heap allocator (A8), which keeps freed chunks (instcheck I1: +8.0 MiB
+> after 3 held calls were released and stayed so for 30 s, while the queue and `queueSize` read 0), so the after-release
+> heap measures the pool's retention policy, not the queue. The queue check still shows that the held calls were released.
+> Every band is computed by `harness/analyze.py cluster` (tested on known-answer inputs and on the instcheck output before the freeze).
+
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -289,6 +414,11 @@
 | P1 queued < 300 or Δheap flat | positive control failed (stall not effective, client not concurrent); not confirmed |
 | Answered > 0 in C1–C3 while stalled | handler not actually suspended; repeat |
 | P2 not ≈ 63 | byte instrument doubtful; recheck `queueSize` |
+| *(A8 (2026-12-08, stage-4 audit, before any reading))* All B3f bands (A8) hold, C1–C3 pending = L and Δ`[B` ∝ k with slope in [1.0, 2.2] MiB/call, P1 = 300 | **Confirmed — caps** (replaces the first row's "queued = L": the queue reads L − 1, A8 ii) |
+| *(A8)* C1, C2 or C3 pending ≥ 270 | **Refuted** (the key does not cap retention) |
+| *(A8)* Not refuted, control and hold effective, but some A8 band misses or reads NA | **Partial**: does not settle the tier |
+| *(A8)* C0 retained 11 with 289 answered inline | the line-79 capacity binds at defaults with H_rs < H_call (A8 table) |
+
 
 **B3h. Controls.**
 - P1 (no binding count cap) shows the same workload does move heap.
@@ -341,4 +471,21 @@
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-08 — stage 4 run 1 (autonomous file), node `pc75`.** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.ipc.server.max.callqueue.length-start-rsRsreportMaxQueueLength--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.ipc.server.max.callqueue.length-start-rsRsreportMaxQueueLength--autonomous.md).
+Amendments A1–A10 (2026-12-08, all before any reading); frozen sha256 `3f7c2e5b516d4c2a39e6e2aab6217087a475c60ad0babc606800b2b418f82f9b`.
+
+- **Unit (B2): Confirmed — caps.** Retained RSReport tasks 20 / 50 / 80 at L = 20 / 50 / 80 (100 offered, 80 / 50 / 20
+  rejected), 100 at L = 200; live `[B` + exactly 1,048,592 B per retained 1 MiB task; U0 (key unset, H 3/1): 11 retained,
+  89 run inline, 0 rejected; U5 (H 1/3): 10 retained (the general `maxQueueLength` binds), all as B2f.
+- **Cluster (B3, as amended A5–A10): Confirmed — caps.** Real HMaster, 300 concurrent 1 MiB `regionServerReport` calls with
+  the RSReport handler held: held calls 20 / 80 / 160 at L = 20 / 80 / 160 (280 / 220 / 140 rejected "too many items queued ?"),
+  300 at L = 1000 (control), 63 under a 64 MiB byte cap (237 rejected "max.callqueue.size too small?"), 11 at defaults with
+  289 answered inline (C0); live master `[B` +44 / +164 / +324 / +600 MiB, 1.9855 MiB per held call (R² 0.99998).
+- **Effect:** caps. **Outcome class: true positive** (estimate positive).
+- Notes for stage 3: (1) with the key set, the cap that binds is the general `maxQueueLength` check at `FifoRpcScheduler.java:103`
+  (L admitted = 1 running + L − 1 queued); the entry operand `rsRsreportMaxQueueLength` (line 79) binds only with the key unset and
+  H_rs < H_call, as A3 step 5 says. (2) `numCallsInGeneralQueue` excludes the running call (reads k − 1). (3) With
+  `allocator=heap` each held 1 MiB report pins a 2 MiB pooled heap buffer (power-of-two cumulation), and the pool keeps freed
+  chunks after release. (4) A long `hbase.regionserver.msginterval` delays master initialization by one interval (HBASE-25032:
+  no region placement before a server's first report) — the filed 600 s value could not run (A9).

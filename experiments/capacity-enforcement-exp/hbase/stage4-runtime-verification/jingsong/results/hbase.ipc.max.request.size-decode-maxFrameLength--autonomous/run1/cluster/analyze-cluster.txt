@@ -1,0 +1,19 @@
+SESSION L1G L=1073741824 (1024.00 MiB, set) sampler readings=219
+  RUN w1-n258 W1 n=258 (~258.01 MiB) BELOW-L | result=OK elapsedMs=7279 | warn=0 F=[] dRTB=0 dRecv=258.01 MiB | PASS
+  RUN w2-F128 W2 F=128.00 MiB K=4 ACCEPT | NMT Internal diff=528.05 MiB band [508.00, 544.00] (peak-poll d=752.05, recorded) | warn=0 dRTB=0 dRecv=1440 | c0:hold c1:hold c2:hold c3:hold | PASS
+  RUN w2-F384 W2 F=384.00 MiB K=4 ACCEPT | NMT Internal diff=1552.02 MiB band [1532.00, 1568.00] (peak-poll d=2984.02, recorded) | warn=0 dRTB=0 dRecv=1440 | c0:hold c1:hold c2:hold c3:hold | PASS
+  RUN w2-F48 W2 F=48.00 MiB K=4 ACCEPT | NMT Internal diff=208.04 MiB band [188.00, 224.00] (peak-poll d=224.04, recorded) | warn=0 dRTB=0 dRecv=1440 | c0:hold c1:hold c2:hold c3:hold | PASS
+SESSION L64 L=67108864 (64.00 MiB, set) sampler readings=193
+  RUN w1-n62 W1 n=62 (~62.00 MiB) BELOW-L | result=OK elapsedMs=3391 | warn=0 F=[] dRTB=0 dRecv=62.00 MiB | PASS
+  RUN w1-n66 W1 n=66 (~66.00 MiB) ABOVE-L | result=FAIL class=org.apache.hadoop.hbase.exceptions.RequestTooBigException elapsedMs=806 | warn=1 F=[69207639] dRTB=1 dRecv=0.00 MiB | PASS
+  RUN w2-F128 W2 F=128.00 MiB K=4 REJECT | Internal peak-poll d=16.02 MiB band < 64.00 (NMT diff at t_diff=16.02, recorded) | warn=4 dRTB=4 dRecv=1440 | c0:-,fail@2.44MiB c1:-,fail@2.44MiB c2:-,fail@2.44MiB c3:-,fail@2.44MiB | PASS
+  RUN w2-F384 W2 F=384.00 MiB K=4 REJECT | Internal peak-poll d=16.04 MiB band < 64.00 (NMT diff at t_diff=16.04, recorded) | warn=4 dRTB=4 dRecv=1440 | c0:-,fail@0.31MiB c1:-,fail@0.31MiB c2:-,fail@0.38MiB c3:-,fail@0.38MiB | PASS
+  RUN w2-F48 W2 F=48.00 MiB K=4 ACCEPT | NMT Internal diff=208.07 MiB band [188.00, 224.00] (peak-poll d=228.04, recorded) | warn=0 dRTB=0 dRecv=1440 | c0:hold c1:hold c2:hold c3:hold | PASS
+SESSION Ldef L=268435456 (256.00 MiB, key absent = default) sampler readings=214
+  RUN w1-n254 W1 n=254 (~254.01 MiB) BELOW-L | result=OK elapsedMs=6408 | warn=0 F=[] dRTB=0 dRecv=254.01 MiB | PASS
+  RUN w1-n258 W1 n=258 (~258.01 MiB) ABOVE-L | result=FAIL class=org.apache.hadoop.hbase.exceptions.RequestTooBigException elapsedMs=902 | warn=1 F=[270538809] dRTB=1 dRecv=0.00 MiB | PASS
+  RUN w2-F128 W2 F=128.00 MiB K=4 ACCEPT | NMT Internal diff=528.02 MiB band [508.00, 544.00] (peak-poll d=712.02, recorded) | warn=0 dRTB=0 dRecv=1440 | c0:hold c1:hold c2:hold c3:hold | PASS
+  RUN w2-F384 W2 F=384.00 MiB K=4 REJECT | Internal peak-poll d=16.04 MiB band < 64.00 (NMT diff at t_diff=16.04, recorded) | warn=4 dRTB=4 dRecv=1440 | c0:-,fail@2.44MiB c1:-,fail@2.44MiB c2:-,fail@2.44MiB c3:-,fail@2.44MiB | PASS
+  RUN w2-F48 W2 F=48.00 MiB K=4 ACCEPT | NMT Internal diff=208.06 MiB band [188.00, 224.00] (peak-poll d=228.06, recorded) | warn=0 dRTB=0 dRecv=1440 | c0:hold c1:hold c2:hold c3:hold | PASS
+BANDS: 0 band failures
+VERDICT cluster: Confirmed — caps (all bands met; same F flips with L, lifted-limit session included)

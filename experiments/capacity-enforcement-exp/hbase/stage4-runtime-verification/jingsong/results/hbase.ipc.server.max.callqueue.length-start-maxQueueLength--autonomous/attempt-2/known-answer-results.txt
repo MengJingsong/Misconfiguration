@@ -1,0 +1,31 @@
+KA unit-pass-direct                   expect=[Confirmed — caps] got=[VERDICT unit: Confirmed — caps  (fails: none)] OK
+KA unit-pass-heap                     expect=[Confirmed — caps] got=[VERDICT unit: Confirmed — caps  (fails: none)] OK
+KA unit-pass-mixed                    expect=[Confirmed — caps] got=[VERDICT unit: Confirmed — caps  (fails: none)] OK
+KA unit-attempt1-invisible            expect=[Not confirmed (a control failed] got=[VERDICT unit: Not confirmed (a control failed: workload or instrument)  (fails: U L=default held heap+direct (median), U L=100 held heap+direct (median), C1 L=100000 held] OK
+KA unit-overshoot                     expect=[Refuted (the cap overshoots] got=[VERDICT unit: Refuted (the cap overshoots: more calls held than L)  (fails: r2 U L=4 no overshoot, r2 U L=4 counts at HOLD, r2 U L=4 counts at FINAL)] OK
+KA unit-memflat                       expect=[Refuted for memory] got=[VERDICT unit: Refuted for memory (count capped, memory does not follow L)  (fails: U L=4 held heap+direct (median), U L=default held heap+direct (median), C2 L=100000 hel] OK
+KA unit-memflat-c1low                 expect=[Not confirmed (a control failed] got=[VERDICT unit: Not confirmed (a control failed: workload or instrument)  (fails: U L=100 held heap+direct (median), C1 L=100000 held heap+direct (median), C2 L=100000 held] OK
+KA unit-membandmiss                   expect=[Partial — caps] got=[VERDICT unit: Partial — caps (does not settle)  (fails: U L=100 held heap+direct (median), held memory monotonic in L)] OK
+KA unit-controlmiss                   expect=[Not confirmed (a control failed] got=[VERDICT unit: Not confirmed (a control failed: workload or instrument)  (fails: r3 C2 L=100000 counts at HOLD, r3 C2 L=100000 counts at FINAL)] OK
+KA unit-malformed                     expect=[Not confirmed (invalid setup)] got=[VERDICT unit: Not confirmed (invalid setup)  (fails: r1 U L=default readings parse, U L=default all reps)] OK
+KA unit-poolfail                      expect=[Not confirmed (invalid setup)] got=[VERDICT unit: Not confirmed (invalid setup)  (fails: r2 U L=100 setup)] OK
+KA unit-missingrep                    expect=[Not confirmed (invalid setup)] got=[VERDICT unit: Not confirmed (invalid setup)  (fails: rep3 lines.txt present, U L=4 all reps, U L=default all reps, U L=100 all reps, C1 L=100000 all reps, C2 L=100000 all] OK
+KA unit-countsoff                     expect=[Not confirmed (counts differ] got=[VERDICT unit: Not confirmed (counts differ from the prediction without overshoot)  (fails: r1 U L=100 counts at HOLD, r1 U L=100 counts at FINAL)] OK
+KA unit-line63                        expect=[Partial — caps] got=[VERDICT unit: Partial — caps (does not settle)  (fails: r1 Z L=0 start() throws IllegalArgumentException)] OK
+KA unit-ic-pass                       expect=[Confirmed — caps] got=[VERDICT unit: Confirmed — caps  (fails: none)] OK
+KA unit-ic-overshoot                  expect=[Refuted (the cap overshoots] got=[VERDICT unit: Refuted (the cap overshoots: more calls held than L)  (fails: r1 U L=4 no overshoot, r1 U L=4 counts at HOLD, r1 U L=4 counts at FINAL)] OK
+KA cluster-pass                       expect=[Confirmed — caps] got=[VERDICT cluster: Confirmed — caps  (fails: none)] OK
+KA cluster-pass-direct                expect=[Confirmed — caps] got=[VERDICT cluster: Confirmed — caps  (fails: none)] OK
+KA cluster-overshoot                  expect=[Refuted (the cap overshoots] got=[VERDICT cluster: Refuted (the cap overshoots: more calls held than L)  (fails: A no overshoot (JMX max held <= L), A JMX held calls in window, A client at last pre-gate H] OK
+KA cluster-client-bypass              expect=[Refuted (the cap overshoots] got=[VERDICT cluster: Refuted (the cap overshoots: more calls held than L)  (fails: D client: no put done/pending > L while gated, D client at last pre-gate HOLD line)] OK
+KA cluster-memflat                    expect=[Refuted for memory] got=[VERDICT cluster: Refuted for memory (count capped, memory does not follow L)  (fails: A d([B+NMT Internal)(P), A d([B+NMT Internal)(P2), D d([B+NMT Internal)(P), D d([B+N] OK
+KA cluster-controlmiss                expect=[Not confirmed (a control failed] got=[VERDICT cluster: Not confirmed (a control failed: workload or instrument)  (fails: C1 d([B+NMT Internal)(P), C1 d([B+NMT Internal)(P2), d(P) monotonic in L)] OK
+KA cluster-membandmiss                expect=[Partial — caps] got=[VERDICT cluster: Partial — caps (does not settle)  (fails: D d([B+NMT Internal)(P))] OK
+KA cluster-malformed                  expect=[Not confirmed (invalid setup)] got=[VERDICT cluster: Not confirmed (invalid setup)  (fails: B MEM P present)] OK
+KA cluster-nmt-na                     expect=[Not confirmed (invalid setup)] got=[VERDICT cluster: Not confirmed (invalid setup)  (fails: A MEM P present)] OK
+KA cluster-jmx-all-na                 expect=[Not confirmed (invalid setup)] got=[VERDICT cluster: Not confirmed (invalid setup)  (fails: C2 JMX window samples)] OK
+KA cluster-no-late-pregate-line       expect=[Not confirmed (invalid setup)] got=[VERDICT cluster: Not confirmed (invalid setup)  (fails: B client HOLD line before gate-off, late in window)] OK
+KA cluster-no-nmt-flag                expect=[Not confirmed (invalid setup)] got=[VERDICT cluster: Not confirmed (invalid setup)  (fails: C1 config (L=100000, Netty heap, 8 handlers, 6g, NMT))] OK
+KA cluster-ic-pass                    expect=[Confirmed — caps] got=[VERDICT cluster: Confirmed — caps  (fails: none)] OK
+KA cluster-ic-controlmiss             expect=[Not confirmed (a control failed] got=[VERDICT cluster: Not confirmed (a control failed: workload or instrument)  (fails: ICC2 JMX held calls in window, ICC2 client at last pre-gate HOLD line, ICC2 client FINA] OK
+KA ALL OK

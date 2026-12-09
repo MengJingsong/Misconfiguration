@@ -1,0 +1,3 @@
+#!/bin/bash
+H=/mydata/jingsong-s4-hbase/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-run1/harness
+$H/cluster-run.sh start && $H/cluster-run.sh instcheck; $H/cluster-run.sh stop; mkdir -p /mydata/jingsong-s4-hbase/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-run1/cluster-instcheck-logs; cp -r /mydata/jingsong-s4-hbase/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-run1/logs /mydata/jingsong-s4-hbase/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-run1/cluster-instcheck-logs/; $H/cluster-run.sh wipe; rm -rf /mydata/jingsong-s4-hbase/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold-run1/logs; echo CI-DONE
