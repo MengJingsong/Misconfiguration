@@ -1,0 +1,90 @@
+=== cluster-run.sh main P00 P=0.0 rows=800000 start 2026-12-08 21:48:48 MST epoch 1796791728 host node2
+HBASE_OPTS=-XX:+UseParallelGC
+HBASE_REGIONSERVER_OPTS=-Xms4g -Xmx4g -Xloggc:/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/logs/rs-gc.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps
+HBASE_HEAPSIZE=1g
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/zk</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.maxsize</name><value>0.0</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.initialsize</name><value>0.0</value></property>
+  <property><name>hbase.hregion.memstore.mslab.enabled</name><value>true</value></property>
+  <property><name>hbase.hregion.compacting.memstore.type</name><value>NONE</value></property>
+  <property><name>hbase.regionserver.global.memstore.size</name><value>0.4</value></property>
+  <property><name>hbase.hregion.memstore.flush.size</name><value>4294967296</value></property>
+  <property><name>hbase.regionserver.maxlogs</name><value>256</value></property>
+  <property><name>hbase.hstore.compactionThreshold</name><value>100</value></property>
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/logs/hbase-jason92-regionserver-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 12.53
+}
+pids master=922330 rs=922483 zk=922150
+-Xms4g
+-Xmx1g
+-Xmx4g
+-XX:+UseParallelGC
+MARK started 1796791750.192752242 186
+2026-12-09T04:48:59,585 INFO  [regionserver/pc72:16120] regionserver.ChunkCreator: data poolSizePercentage is less than 0. So not using pool
+2026-12-09T04:48:59,586 INFO  [regionserver/pc72:16120] regionserver.ChunkCreator: index poolSizePercentage is less than 0. So not using pool
+{"HeapMemoryUsage.committed":4116185088,"HeapMemoryUsage.init":4294967296,"HeapMemoryUsage.max":4116185088,"HeapMemoryUsage.used":821438488}
+--- PE rows=20000 start epoch 1796791750.984632332
+--- PE end epoch 1796791757.209824974 rc=0
+2026-12-09T04:49:16,799 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 1796ms at offset 0 for 20000 rows (10.96 MB/s)
+2026-12-09T04:49:16,800 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 1796ms over 20000 rows
+MARK warm-pe 1796791757.213651612 193
+--- flush start epoch 1796791757.219625607 finished-flush lines 0
+--- flush shell rc=0 epoch 1796791773.535088271
+--- flush end epoch 1796791773.538546071 finished-flush lines 1
+MARK warm-flush 1796791773.541237894 197
+attach warm-up rc=0
+--- live-heap B epoch 1796791779.482527222
+{"pid":922483,"epoch":1796791779.575,"seconds":0.848,"live_bytes":29990024,"live_instances":405450,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":3,"bytes":120}}}
+MARK heap-B 1796791780.440773325 197
+--- PE rows=800000 start epoch 1796791780.445536207
+--- PE end epoch 1796791805.612556303 rc=0
+2026-12-09T04:50:05,217 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 21517ms at offset 0 for 800000 rows (36.59 MB/s)
+2026-12-09T04:50:05,218 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 21517ms over 800000 rows
+MARK pe-r1 1796791805.616783889 221
+--- live-heap L1 epoch 1796791805.621916471
+{"pid":922483,"epoch":1796791805.715,"seconds":1.947,"live_bytes":928206368,"live_instances":2416934,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":405,"bytes":16200}}}
+MARK heap-L1 1796791807.677032745 224
+--- flush start epoch 1796791807.682640859 finished-flush lines 1
+--- flush shell rc=0 epoch 1796791826.709766412
+--- flush end epoch 1796791826.713307644 finished-flush lines 2
+MARK flush-r1 1796791826.716062855 228
+--- live-heap F1 epoch 1796791829.721464608
+{"pid":922483,"epoch":1796791829.813,"seconds":0.771,"live_bytes":30805064,"live_instances":414090,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":3,"bytes":120}}}
+MARK heap-F1 1796791830.601424059 228
+--- PE rows=800000 start epoch 1796791830.606199521
+--- PE end epoch 1796791853.191228143 rc=0
+2026-12-09T04:50:52,786 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 18905ms at offset 0 for 800000 rows (41.65 MB/s)
+2026-12-09T04:50:52,787 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 18905ms over 800000 rows
+MARK pe-r2 1796791853.195281937 275
+--- live-heap L2 epoch 1796791853.200662404
+{"pid":922483,"epoch":1796791853.294,"seconds":1.388,"live_bytes":928686232,"live_instances":2420148,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":405,"bytes":16200}}}
+MARK heap-L2 1796791854.699110478 275
+--- flush start epoch 1796791854.705261963 finished-flush lines 2
+--- flush shell rc=0 epoch 1796791875.518331905
+--- flush end epoch 1796791875.636118331 finished-flush lines 3
+MARK flush-r2 1796791875.640125459 279
+--- live-heap F2 epoch 1796791878.647612688
+{"pid":922483,"epoch":1796791878.742,"seconds":0.775,"live_bytes":31243632,"live_instances":416272,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":3,"bytes":120}}}
+MARK heap-F2 1796791879.533399823 279
+--- stop epoch 1796791879.538329736
+master stop rc=0
+{
+ "seconds": 25.54
+}
+{
+ "seconds": 0.0
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount-run1/cluster/main/P00/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+pool-full TRACE lines: 0
+=== cluster-run.sh main P00 end 2026-12-08 21:51:54 MST epoch 1796791914

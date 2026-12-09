@@ -169,6 +169,7 @@
     - 2026-12-09：按新规则入库 58（宽松 TP，严格弱 TP，"读数后改设计"例外，见 O3）；已跑 60/112（宽松 TP 51）。在跑 59、62–65，跑完直接入库，节点交 HBase phase 2 会话。/ Filed 58 under the new rule (lenient TP, strict weak TP; a "design changed after readings" exception, see O3); 60/112 run (lenient TP 51). 59, 62–65 running; filed when done, then their nodes go to the HBase phase-2 session.
     - 2026-12-09：59 入库（严格 = 宽松 = TP，无 call）；已跑 61/112（宽松 TP 52）；pc89 交 phase 2。/ Order 59 filed (strict = lenient = TP, no call); 61/112 run (lenient TP 52); pc89 handed to phase 2.
     - 2026-12-09：64 入库（真阴性，严格 = 宽松，无 call；边界情况：一次 C−2 字节的 put 让 RegionServer OOM 被杀，上游候选）；已跑 62/112；pc91 交 phase 2。/ Order 64 filed (true negative, strict = lenient, no call; edge case: one put of a C−2-byte cell OOM-killed the RegionServer, upstream candidate); 62/112 run; pc91 handed to phase 2.
+    - 2026-12-09：65 入库（TP，严格 = 宽松，无 call；发现：堆调节器调低池上限后被移出的 chunk 仍存活，上游候选）；已跑 63/112（宽松 TP 53）；pc72 交 phase 2。/ Order 65 filed (TP, strict = lenient, no call; finding: lowering the pool limit via the heap tuner keeps the removed chunks alive, upstream candidate); 63/112 run (lenient TP 53); pc72 handed to phase 2.
 
 - ✅ **A2. measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**
   - 共享 JVM 测量库（`experiments/measure-lib/`）：以后的 case 用同一套验证过的测量方法，减少"读数后发现仪器缺陷"。

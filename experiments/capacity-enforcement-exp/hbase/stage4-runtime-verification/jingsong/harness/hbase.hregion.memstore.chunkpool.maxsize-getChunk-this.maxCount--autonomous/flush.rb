@@ -1,0 +1,4 @@
+# order 65: flush TestTable (synchronous Admin.flush through the shell)
+flush 'TestTable'
+puts "FLUSH-DONE"
+exit
