@@ -44,6 +44,8 @@ If the user says "this is Yang" or "this is Jingsong" (any case) and asks about 
 
 [`paper/TODO-ATC27.md`](paper/TODO-ATC27.md) is the ATC '27 task list (numbered owner items O1…, AI items A1…) with a
 status mark per item. Any session that finishes, advances or blocks one of its items updates that item **in the same
-commit** as the work: status mark, ticked sub-items, one dated "Progress" line with the commit or file, the overview
-table and the "as of" date (rules at the top of that file). Edit only the lines of the item you worked on; never renumber.
+commit** as the work: status mark, ticked sub-items, the item's one "Latest" line (date + commit or file, no result
+numbers), the overview table and the "as of" date; and it appends one dated entry to that item's section of
+[`paper/TODO-ATC27-log.md`](paper/TODO-ATC27-log.md) (append only; details go there, not in the task list; since 2026-12-09).
+Rules at the top of the task list. Edit only the lines of the item you worked on; never renumber.
 If a commit touches none of its items, leave the file alone.

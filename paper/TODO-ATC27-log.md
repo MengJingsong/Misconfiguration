@@ -1,0 +1,197 @@
+# TODO-ATC27 进度日志 / Progress log
+
+*由 [`TODO-ATC27.md`](TODO-ATC27.md) 拆出（2026-12-09）：各项的带日期进度记录原样移到这里，主文件每项只留一行"最新"。*
+*Split out of [`TODO-ATC27.md`](TODO-ATC27.md) on 2026-12-09: each item's dated progress entries moved here verbatim; the main file keeps one "Latest" line per item.*
+
+- 每项一节，按编号排列；新记录追加在该节末尾，一条一个 bullet，带日期和 commit 或文件路径。没有小节的项，按编号顺序新建 `## <编号>` 一节。
+  One section per item, in number order; append new entries at the end of the item's section, one bullet each, with the date and the commit or file path. For an item with no section yet, add `## <number>` in number order.
+- 只追加，不改写旧记录。/ Append only; never rewrite earlier entries.
+
+---
+
+## O3
+
+**随时裁定 HBase stage 4 的 owner call / Rule on HBase stage-4 owner calls as they come**
+
+- 2026-12-08：裁定 42–46、50（见上面"两条规则"）。/ Ruled on 42–46 and 50 (see the two rules above).
+- 2026-12-08 23:10：待裁定——54 的三项（客户端堆不足、尚无读数时的第二次冻结；unpooled 分配器 + NMT 仪器；priority-100 updateConfiguration），AI 建议全部接受（后两项在冻结前，严格与宽松数相同）。/ Waiting: order 54's three calls (second freeze after a client-heap defect with no reading; unpooled allocator + NMT instrument; priority-100 updateConfiguration); the AI suggests accepting all three (the last two were before the freeze, so strict = lenient).
+- 2026-12-09：规则改变——HBase Phase 1 的 owner call 不再逐个裁定，按严格 + 宽松两套数报告；本项只剩审看"读数后改了 band 或判定映射"的例外（见上面"贯穿全程的规则"）。/ Rule change: HBase phase-1 owner calls are no longer ruled one by one but reported as strict + lenient; this item now covers only reviewing the "band or verdict mapping changed after readings" exceptions (see the rules above).
+- 2026-12-08 23:25：已裁定——54 的三项和 56 的 A6（RegionServer 堆 2→8 GiB，读数后改，集群层全部重跑）全部接受；严格读见各结果文件的"Owner ruling"一节。/ Ruled: order 54's three calls and order 56's A6 (RS heap 2→8 GiB after first readings, whole cluster tier re-run) all accepted; strict readings in each results file's "Owner ruling" section.
+- 2026-12-09 例外（读数后改设计）/ Exception (design changed after readings): **58** `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize` — A14 在集群层 attempt a 读数（冻结脚本判 Refuted）后，把冻结的平坦性规则（D'(S) ≥ ½ D'(5000)）限到 S = 20、200；该规则在 S = 1000 与设计自己的预测（0.499×）矛盾，差 0.09 %；band 未改，集群层整层重跑（attempt b，冻结脚本也判 Confirmed）。严格：弱真阳性；宽松：真阳性。/ A14, after cluster attempt a read Refuted under the frozen script, limited the frozen flatness rule (D'(S) ≥ ½ D'(5000)) to S = 20, 200; at S = 1000 the rule contradicted the design's own prediction (0.499×) and missed by 0.09 %; bands unchanged, the whole cluster tier re-ran (attempt b, Confirmed under the frozen script too). Strict: weak true positive; lenient: true positive.
+
+---
+
+## O4
+
+**批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1**
+
+- 2026-12-08：去掉对 A1 的依赖（整理排程）。/ Dependency on A1 removed (schedule review).
+- 2026-12-09：批准 triage 前 10 名 + OC-460（stage-4 o56 的线索）为第 11 名；最多 6 个同时跑、每节点一个、按排名补位；stage 4 不再开新 case，节点给 phase 2；由新开的专用会话执行。o48、o50、o51 的线索也加进候选（OC-461–463）。计划：`experiments/OOM-exp/hbase/wave1-plan.md`。/ Approved the triage top 10 + OC-460 (stage-4 o56 lead) as rank 11; up to 6 at once, one per node, refilled in rank order; stage 4 starts no new cases and its nodes go to phase 2; run by a new dedicated session. The o48, o50, o51 leads were added as candidates too (OC-461–463). Plan: `experiments/OOM-exp/hbase/wave1-plan.md`.
+
+---
+
+## O5
+
+**批准 Kerberos 环境搭建 / Approve the Kerberos setup**
+
+- 2026-12-08：批准，按推荐方案：KDC 用 Hadoop 自带的 `MiniKdc`（普通用户进程，不装 krb5 包、不改 `/etc`），单节点，范围 C1 → B32 → C5（U11 不跑：它的 Kerberos 组只能确认"任意 principal"）。节点 `pc26`：原定 `pc75`，但开工时 A1 刚占用它；`pc26` 空闲、没有其他实验在用。/ Approved as recommended: KDC = Hadoop's own `MiniKdc` (an ordinary user process; no krb5 packages, no `/etc` changes), one node, scope C1 → B32 → C5 (U11 dropped: its Kerberos arm could only confirm "any principal"). Node `pc26`: `pc75` was planned, but A1 had just taken it; `pc26` was idle and used by no other experiment.
+
+---
+
+## A1
+
+**完成 HBase stage 4（42–112），含 42/45 的 attempt 2 / Finish HBase stage 4 (orders 42–112), including attempt 2 of 42 and 45**
+
+- 2026-12-08：1–41 入库；第二轮会话（≈17:55 起）在跑 42 起，42–50 已有读数，owner call 已裁定（见 O3），尚未入库。记录：`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/progress-2026-12-08.md`。
+  Orders 1–41 filed; the second session (from ≈17:55) is running 42 onward; 42–50 have readings and their owner calls are ruled (O3), not yet filed. Log: `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/progress-2026-12-08.md`.
+- 2026-12-08：排程调整——降到 A5、A7、A11 之后，wave-1 来源 case 优先；正在跑的会话按原顺序跑完当前批次，新顺序从下一个会话起生效。/ Re-prioritised: after A5, A7 and A11, wave-1 source cases first; the session now running finishes its batch in the old order, and the new order applies from the next session.
+- 2026-12-08 23:10：42–55、57、60 入库（全部 TP；43、44、46 按裁定，严格读为弱 TP）；42、45 attempt 2 均为 TP（42 只重跑集群层，45 两层），retry 第 9、10 行关闭；合计 57/112 已跑：TP 48、弱 TP 3、TN 2、弱 TN 1、未定 3。在跑 56、58、59、61–63（6 个 worker）。attempt 入库脚本 `jingsong/file-stage4-attempt.py`。/ Orders 42–55, 57, 60 filed (all TP; 43, 44, 46 by ruling, weak TP strictly); 42 and 45 attempt 2 both TP (42 cluster tier only, 45 both tiers), retry rows 9 and 10 closed; 57/112 run: TP 48, weak TP 3, TN 2, weak TN 1, undetermined 3. Running 56, 58, 59, 61–63 (6 workers). Attempt filing script `jingsong/file-stage4-attempt.py`.
+- 2026-12-08 23:25：owner 决定停止启动新 case，节点让给 HBase phase 2（A5）；在跑的 58、59、62–65 跑完入库，66–112 本会话不跑（之后在 A5、A7、A11 之后用空闲节点跑）。已跑 59/112（56、61 新入库，均为 TP；TP 50）。56 的发现是 phase 2 线索：2 GiB 堆的 RegionServer 被一次被接受的 96 MiB put 打到 OOM 退出。/ Owner stopped new cases; nodes go to HBase phase 2 (A5); 58, 59, 62–65 finish and are filed; 66–112 not run in this session (later, after A5, A7, A11). 59/112 run (56, 61 newly filed, both TP; TP 50). Lead for phase 2 from 56: one accepted 96 MiB put OOM-killed a 2 GiB-heap RegionServer.
+- 2026-12-09：按新规则入库 58（宽松 TP，严格弱 TP，"读数后改设计"例外，见 O3）；已跑 60/112（宽松 TP 51）。在跑 59、62–65，跑完直接入库，节点交 HBase phase 2 会话。/ Filed 58 under the new rule (lenient TP, strict weak TP; a "design changed after readings" exception, see O3); 60/112 run (lenient TP 51). 59, 62–65 running; filed when done, then their nodes go to the HBase phase-2 session.
+- 2026-12-09：59 入库（严格 = 宽松 = TP，无 call）；已跑 61/112（宽松 TP 52）；pc89 交 phase 2。/ Order 59 filed (strict = lenient = TP, no call); 61/112 run (lenient TP 52); pc89 handed to phase 2.
+- 2026-12-09：64 入库（真阴性，严格 = 宽松，无 call；边界情况：一次 C−2 字节的 put 让 RegionServer OOM 被杀，上游候选）；已跑 62/112；pc91 交 phase 2。/ Order 64 filed (true negative, strict = lenient, no call; edge case: one put of a C−2-byte cell OOM-killed the RegionServer, upstream candidate); 62/112 run; pc91 handed to phase 2.
+- 2026-12-09：65 入库（TP，严格 = 宽松，无 call；发现：堆调节器调低池上限后被移出的 chunk 仍存活，上游候选）；已跑 63/112（宽松 TP 53）；pc72 交 phase 2。/ Order 65 filed (TP, strict = lenient, no call; finding: lowering the pool limit via the heap tuner keeps the removed chunks alive, upstream candidate); 63/112 run (lenient TP 53); pc72 handed to phase 2.
+- 2026-12-09：63 入库（TP，严格 = 宽松，无 call；发现：默认 60 s chore 下空间配额超出 L 的 111 %）；已跑 64/112（宽松 TP 54）；pc82 交 phase 2。/ Order 63 filed (TP, strict = lenient, no call; finding: at the default 60 s chores the space quota overshoots by 111 % of L); 64/112 run (lenient TP 54); pc82 handed to phase 2.
+- 2026-12-09 00:50：62 入库（TP，严格 = 宽松；冻结前 instcheck 调整不算例外）。本会话结束：42–65 共 24 个 + 42、45 的 attempt 2，已跑 65/112（宽松 TP 55、弱 TP 3、TN 3、弱 TN 1、未定 3；例外 1 个：58）。所有节点已交 HBase phase 2；下一个 order 66（排在 A5、A7、A11 之后）。/ Order 62 filed (TP, strict = lenient; pre-freeze instcheck changes are not an exception). Session end: orders 42–65 (24) + attempt 2 of 42 and 45; 65/112 run (lenient TP 55, weak TP 3, TN 3, weak TN 1, undetermined 3; one exception: 58). All nodes handed to HBase phase 2; next order 66 (after A5, A7, A11).
+
+---
+
+## A2
+
+**measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**
+
+- 2026-12-08：完成（fd84803f6）。/ Done (fd84803f6).
+
+---
+
+## A4
+
+**读各项目的安全政策页 / Read each project's security-policy page**
+
+- 2026-12-08：`paper/upstream-report/README.md` §4 已写 ASF 的通用规则（私下报给项目或 ASF 安全团队），各项目页面还没逐个读。/ `paper/upstream-report/README.md` §4 has the general ASF rule (report privately to the project or ASF security team); the per-project pages are not read yet.
+
+---
+
+## A5
+
+**HBase phase 2 第一波 / HBase phase 2, wave 1**
+
+- 2026-12-09：准备完成；wave 1 = 11 个候选，估计约 60–100 节点小时、6 台节点上约 12–18 小时（stage 2）。等专用会话启动。/ Prepared; wave 1 = 11 candidates, about 60–100 node-hours, about 12–18 h of wall clock on 6 nodes (stage 2). Waiting for the dedicated session to start.
+- 2026-12-09：专用会话启动；11 个设计全部冻结（B1 OC-288、B2 OC-232、B3 OC-219、B4 OC-196、U5 OC-181、B6 OC-314、C7 OC-411、S8 OC-243、B9 OC-309、C10 OC-176、B11 OC-460，`experiments/OOM-exp/hbase/cases/`，commit 97e7ef09d 起）；B1（pc75）、U5（pc89）、B6（pc99）、B2（pc91）、S8（pc72）、B3（pc82）stage 2 在跑，B4、C7、B9、C10、B11 等节点。/ Dedicated session started; all 11 designs frozen (B1 OC-288, B2 OC-232, B3 OC-219, B4 OC-196, U5 OC-181, B6 OC-314, C7 OC-411, S8 OC-243, B9 OC-309, C10 OC-176, B11 OC-460, `experiments/OOM-exp/hbase/cases/`, from commit 97e7ef09d); stage 2 running for B1 (pc75), U5 (pc89), B6 (pc99), B2 (pc91), S8 (pc72), B3 (pc82); B4, C7, B9, C10 and B11 waiting for a node.
+- 2026-12-09：**第一个 HBase 真阳性 B1**（OC-288，bypass，`verified-OOM · deployment`）：一次普通客户端 Append（k 个同列 1 字节 delta，作用于约 10 MiB 的 cell）在 2 GiB 和出厂默认 30 GiB 堆上都 3/3 把 RegionServer 打到堆 OOM 并 `kill -9`；3-a/3-b 在跑；B4 在 pc85 开跑。/ **First HBase true positive, B1** (OC-288, bypass, `verified-OOM · deployment`): one stock-client Append of k equal-column one-byte deltas on a ≈ 10 MiB cell kills the RegionServer (heap OOM, `kill -9`) 3/3 at 2 GiB and 3/3 at the shipped default 30 GiB heap; 3-a/3-b running; B4 started on pc85.
+- 2026-12-09：**第二个 HBase 真阳性 B6**（OC-314，bypass，`verified-OOM · deployment`）：连接头不带 VersionInfo 就跳过 100 MiB multi 上限，一个约 24 KB 的 2,400 个 Get 的 multi 在 2 GiB 上 4/4、30 个 multi 在出厂默认 30 GiB 上 3/3 把 RegionServer 打到堆 OOM；3-a/3-b 在跑；C7 在 pc75 开跑。/ **Second HBase true positive, B6** (OC-314, bypass, `verified-OOM · deployment`): a connection header without VersionInfo skips the 100 MiB multi cap; one ≈ 24 KB multi of 2,400 Gets kills a 2 GiB RS 4/4, 30 multis the shipped default 30 GiB heap 3/3; 3-a/3-b running; C7 started on pc75.
+- 2026-12-09：B1 的 3-a / 3-b 完成：3-a `new`（只有相关 issue，最近的是 HBASE-13073 Not A Problem；master、branch-2 未改；无文档）；3-b alone · unauthenticated network client [table writer]（加固后只需 WRITE，不需 READ；RegionServer 被杀，其上所有 region 受影响）。新建 `experiments/OOM-exp/hbase/stage3-jira-check/`、`stage3b-client-trigger/` 的 README；`paper/results.py` 加入 HBase 级别名。B6 的 3-a / 3-b 在跑。/ B1 stage 3-a and 3-b done: 3-a `new` (related issues only, the closest HBASE-13073 Not A Problem; master and branch-2 unchanged; not documented); 3-b alone · unauthenticated network client [table writer] (secured: WRITE only, no READ; RegionServer killed with all its regions). Added the HBase stage-3 READMEs; `paper/results.py` knows the HBase level name. B6 stage 3 running.
+- 2026-12-09：B6 的 3-b 完成：alone · unauthenticated network client [table reader]（Kerberos 下 SASL 之后才解析连接头，VersionInfo 仍可省略，代码判断；asynchbase 的 multi-get 是无意触发的形式，未跑）。B6 的 3-a 在跑。/ B6 stage 3-b done: alone · unauthenticated network client [table reader] (under Kerberos the header is parsed after SASL and VersionInfo is still optional, by code; asynchbase multi-get is the careless form, not run). B6 stage 3-a running.
+- 2026-12-09：B6 的 3-a 完成：`known-fixed (incomplete)`——HBASE-14946（exact，修复 48e217a7db 在 2.6.7 中）有意只给报告版本 ≥ 1.2 的客户端加上限，而 VersionInfo 是客户端自报的可选字段；HBASE-17408 partial（只在官方客户端限行数）；只在 release notes 中有说明（stage 1 曾判为 `new`、无文档，已更正）。两个真阳性的 3-a / 3-b 均已完成。/ B6 stage 3-a done: `known-fixed (incomplete)`: HBASE-14946 (exact; fix 48e217a7db in 2.6.7) caps only clients that report version ≥ 1.2, by design, and VersionInfo is an optional, self-declared field; HBASE-17408 partial (a stock-client row limit); documented in the release notes only (corrects stage 1's `new`, undocumented). Both true positives now have 3-a and 3-b.
+- 2026-12-09：**第三个 HBase 真阳性 B3**（OC-219，bypass，`verified-OOM · deployment`）：连接头指定 `DefaultCodec` 压缩，约 2 MB 的请求 cell block（zlib 炸弹）在 Netty event loop 上被解压到 2 GiB + 1 MiB，而所有上限都按压缩后的字节计；2 GiB 堆一次请求 3/3、出厂默认 30 GiB 堆 32 个并发连接 3/3 杀死 RegionServer，HMaster 同样被杀；对照和干预各 0/3。B9 的 stage 2 在 pc99 启动；B3 的 3-a / 3-b 在跑。/ Third HBase true positive B3 (OC-219, bypass): a header naming `DefaultCodec` makes the event loop inflate a ≈ 2 MB request cell block (zlib bomb) to 2 GiB + 1 MiB while every cap charges compressed bytes; RS killed 3/3 by one request at 2 GiB and 3/3 by 32 concurrent connections at the shipped 30 GiB default, HMaster the same way; controls and intervention 0/3 each. B9 stage 2 started on pc99; B3 3-a/3-b running.
+- 2026-12-09：B3 的 3-b 完成：alone · unauthenticated network client [any authenticated principal, no grant]——解压发生在 event loop 上、分派之前，早于所有 AccessController / quota 检查；Kerberos 下要先完成 SASL（不是 pre-auth，代码判断）；RegionServer 和 HMaster 都可被杀。"无授权的已认证主体"低于 ruling 8 的级别列表，待 owner 决定。B3 的 3-a 在跑。/ B3 stage 3-b done: alone · unauthenticated network client [any authenticated principal, no grant]: inflation on the event loop before dispatch, ahead of every AccessController/quota check; SASL first under Kerberos (not pre-auth, by code); RS and HMaster both killable. The no-grant level is below ruling 8's list (owner call). B3 3-a running.
+- 2026-12-09：B3 的 3-a 完成：`new`——32 个查询，解压炸弹、解压后大小相关查询 0 命中；只有相关 issue（HBASE-15212、HBASE-14598、HBASE-26604 等）；所有分支未改；无文档，且 `RELEASENOTES.md:9244` 称上限"在分配任何资源前"拒绝请求，只对线上字节成立。三个真阳性的 3-a / 3-b 均已完成。/ B3 stage 3-a done: `new`: 32 queries, 0 hits for a decompression bomb or decompressed size; related only (HBASE-15212, HBASE-14598, HBASE-26604, …); all branch heads unchanged; not documented, and `RELEASENOTES.md:9244` says the cap rejects "before allocating any resources", true only for wire bytes. All three true positives now have 3-a and 3-b.
+- 2026-12-09：**第四个 HBase 真阳性 U5**（OC-181，unprotected configuration，`verified-OOM · deployment`）：客户端只发请求不读 socket，RegionServer 保留每个响应，每个约 155 B 的响应占住一整块 66,560 B 的缓冲区（Netty 只计约 252 B），watermark 出厂为 0（关闭）；2 GiB 堆 3/3、出厂默认 30 GiB 堆 3/3 杀死 RegionServer；设置 watermark（干预）0/3，HBASE-27947 的可选控制无效。C10 的 stage 2 在 pc82 启动；U5 的 3-a / 3-b 在跑。/ Fourth HBase true positive U5 (OC-181, unprotected configuration): a client that never reads its socket makes the RS keep every response, each ≈ 155-B response pinning a whole 66,560-B buffer (Netty counts ≈ 252 B), watermarks ship 0 (off); RS killed 3/3 at 2 GiB and 3/3 at the shipped 30 GiB default; watermarks set (intervention) 0/3, HBASE-27947's opt-in controls do nothing. C10 stage 2 started on pc82; U5 3-a/3-b running.
+- 2026-12-09：U5 的 3-b 完成：alone · unauthenticated network client [any authenticated principal, no grant：对承载 hbase:meta 的 RegionServer 发 meta 的 Get（所有用户都可读 meta）；其他 RegionServer 需 table reader]；SASL 之后才排队响应（不是 pre-auth）；无意触发只在多个客户端同时卡住时可能。U5 的 3-a 在跑。/ U5 stage 3-b done: alone · unauthenticated network client [any authenticated principal, no grant: Gets on hbase:meta against its RegionServer (everyone may READ meta); table reader elsewhere]; responses queued only after SASL (not pre-auth); careless form only in aggregate. U5 3-a running.
+- 2026-12-09：U5 的 3-a 完成：`known-fixed (incomplete)`——HBASE-27947（exact，可选修复 29ecfc50e2 在 2.6.7 中）watermark 出厂为 0，开启后按 Netty 待发字节（每个响应约 253 B）而不是实际占用（约 67.7 kB）计，且只按 channel；HBASE-20303 exact、仍 open，全局上限从未实现；HBASE-16165 partial；只在 release notes 中有说明。待 owner 决定是否改为 `known-open`。四个真阳性的 3-a / 3-b 均已完成。/ U5 stage 3-a done: `known-fixed (incomplete)`: HBASE-27947 (exact; opt-in fix 29ecfc50e2 in 2.6.7) ships its watermarks at 0 and, when on, counts Netty's pending bytes (≈ 253 B per response) rather than the ≈ 67.7 kB held, per channel only; HBASE-20303 exact and open (global limit never built); HBASE-16165 partial; release notes only. Owner call: `known-open` instead. All four true positives now have 3-a and 3-b.
+- 2026-12-09：**第五个 HBase 真阳性 B2**（OC-232，bypass，`verified-OOM · deployment`，堆边界低于出厂默认）：一次伪造的约 256 MiB `reportRSFatalError` 在 HMaster 堆上被复制约 8 次（分配 13 N），而调用队列只按 N 计；2 GiB 堆 3/3 被杀；堆边界 3 GiB（单连接）/ 6 GiB（四连接，8 GiB 1/5）；出厂默认 30 GiB 两种负载都 0/3。B11 的 stage 2 在 pc89 启动，wave 1 全部开始；B2 的 3-a / 3-b 在跑。/ Fifth HBase true positive B2 (OC-232, bypass; heap boundary below the shipped default): one forged ≈ 256 MiB `reportRSFatalError` is copied ≈ 8× on the HMaster heap (13 N allocated) while the call queue charges N; HMaster killed 3/3 at 2 GiB; boundary 3 GiB (one connection) / 6 GiB (four; 8 GiB 1/5); the shipped 30 GiB default 0/3 with each load. B11 stage 2 started on pc89, all of wave 1 started; B2 3-a/3-b running.
+- 2026-12-09：B2 的 3-b 完成：given HMaster heap ≤ 6 GiB（单连接 ≤ 3 GiB）· unauthenticated network client [any authenticated principal, no grant]——masterregion 服务 ACL 出厂为 `*`，handler 不检查发送者或 server name，备用 master 同样可被杀；ruling 8 中"RegionServer principal，加固后排除"只在收紧 ACL 时成立（待 owner）；stage 2 攻击者用的是 daemon 用户，open-default 级别来自代码。B2 的 3-a 在跑。/ B2 stage 3-b done: given HMaster heap ≤ 6 GiB (≤ 3 GiB on one connection) · unauthenticated network client [any authenticated principal, no grant]: the masterregion service ACL ships `*`, the handler checks neither sender nor server name, backup masters too; ruling 8's "RegionServer principal, out once secured" holds only with a narrowed ACL (owner call); stage 2's attacker ran as the daemon user, so the open-default level is from code. B2 3-a running.
+- 2026-12-09：B2 的 3-a 完成：`new`——40 个查询，只有相关 issue（HBASE-19402 open：RegionServerStatusService RPC 不检查调用者；HBASE-4275、HBASE-18517、HBASE-30092）；所有分支未改；无文档。五个真阳性的 3-a / 3-b 均已完成。/ B2 stage 3-a done: `new`: 40 queries, related only (HBASE-19402 open: RegionServerStatusService RPCs do not check the caller; HBASE-4275, HBASE-18517, HBASE-30092); all branch heads unchanged; not documented. All five true positives now have 3-a and 3-b.
+- 2026-12-09：**第六个 HBase 真阳性 B9**（OC-309，bypass，`verified-OOM · deployment`，堆边界 4 GiB）：multi 上限触发后，其后每个 action 仍各自生成一对字符串化的 `MultiActionResultTooLarge`（每对 832 B）；一次普通客户端 250 万个 Get 的批量请求在 2 GiB 堆 3/3 杀死 RegionServer，4 GiB 1/1；8 GiB 和出厂默认 30 GiB 堆是 GC 服务丧失加 ZooKeeper 超时 abort（3/3），无 OOM。干预在去掉报告线程的请求渲染（B11 的 holder）后 0/3（修正 A1）。B9 的 3-a / 3-b 在跑。/ Sixth HBase true positive B9 (OC-309, bypass; heap boundary 4 GiB): after the multi cap trips, every further action still gets its own stringified `MultiActionResultTooLarge` pair (832 B each); one stock-client batch Get of 2.5 M actions kills a 2 GiB RS 3/3, 4 GiB 1/1; at 8 GiB and the shipped 30 GiB default, GC service loss and a ZooKeeper-expiry abort 3/3, no OOM. Intervention 0/3 once the report thread's request rendering (B11's holder) is patched out (amendment A1). B9 3-a/3-b running.
+- 2026-12-09：B9 的 3-b 完成：given RegionServer heap ≤ 4 GiB · unauthenticated network client [any authenticated principal, no grant（代码：指定不存在的 family 或无权读的 Get 通过计入的异常对触发上限）；实际运行用 table reader]；出厂 30 GiB 堆上无条件即可让 RegionServer 丧失服务（无 OOM）；普通客户端不拆分批量 Get，约 100 万 key 的批量在 ≤ 2–4 GiB 堆可无意触发。B9 的 3-a 在跑。/ B9 stage 3-b done: given RegionServer heap ≤ 4 GiB · unauthenticated network client [any authenticated principal, no grant (code: missing-family or denied Gets trip the cap through counted exception pairs); table reader as run]; at the shipped 30 GiB heap the RegionServer is lost alone, without OOM; the stock client does not split batch Gets, so a ≈ 1 M-key batch is a careless form at ≤ 2–4 GiB. B9 3-a running.
+- 2026-12-09：B9 的 3-a 完成：`known-open`——HBASE-17433（exact，2017 年起 open：multi 响应中每个 action 各带字符串化的异常，去重从未实现）；HBASE-19715（exact，Cannot Reproduce：拒绝分支每个 action 重建一对，缓存修复从未提交）；HBASE-17387/17445/17408 partial（已在 2.6.7，未覆盖触发上限后的部分）；所有分支未改；只有 release notes 的泛泛警告。六个真阳性的 3-a / 3-b 均已完成。/ B9 stage 3-a done: `known-open`: HBASE-17433 (exact, open since 2017: per-action stringified exceptions in multi responses, dedup never built); HBASE-19715 (exact, Cannot Reproduce: the refusal branch rebuilds a pair per action, the cache fix never committed); HBASE-17387/17445/17408 partial (in 2.6.7, not covering the post-trip pairs); all branch heads unchanged; release notes only, generic. All six true positives now have 3-a and 3-b.
+- 2026-12-09：**第七个 HBase 真阳性 C7**（OC-411，convergence，`verified-OOM · deployment`）：`hbase.table.max.rowsize`（1 GiB）按每次调用检查、从不跨调用累加，每个整行 Get 持有约 2 倍行大小；2 个并发的普通客户端 Get（合法的约 1 GiB 行）在 2 GiB 堆 3/3、30 个在出厂默认 30 GiB 堆 3/3 杀死 RegionServer（边界 17–20）；对照和干预（上限降到 256 MiB）0/12。无意触发（careless）。C7 的 3-a / 3-b 在跑。/ Seventh HBase true positive C7 (OC-411, convergence): `hbase.table.max.rowsize` (1 GiB) is checked per call and never summed, each whole-row Get holds ≈ 2 × the row; 2 concurrent stock-client Gets of legal ≈ 1 GiB rows kill a 2 GiB RS 3/3 and 30 kill the shipped 30 GiB default 3/3 (boundary 17–20); controls and the 256 MiB-cap intervention 0/12. Careless client. C7 3-a/3-b running.
+- 2026-12-09：C7 的 3-b 完成：alone · unauthenticated network client [table writer + reader（一张表的读写权，或 table creator）；table reader 需有可读的近上限行]；并发数是攻击者自选的量而非条件；无授权者在读之前被拒（代码）；宽行应用并发整行读取即可无意触发，客户端 60 s 重发会放大。stage 2 以 daemon 用户运行，open-default 级别来自代码。C7 的 3-a 在跑。/ C7 stage 3-b done: alone · unauthenticated network client [table writer + reader (RW on one table, or a table creator); table reader given near-cap rows it may read]; the concurrency is attacker-chosen volume, not a condition; no grant is denied before the read (code); careless form plausible (wide-row readers; the client's 60-s re-send amplifies). Stage 2 ran as the daemon user, so the open-default level is from code. C7 3-a running.
+- 2026-12-09：C7 的 3-a 完成：`known-wontfix / by design`——HBASE-26122（exact，Won't Fix）：可选的 Get 大小上限提交后次日即被回退，以"改用 hbase.table.max.rowsize"关闭，而该上限出厂仍是 1 GiB；HBASE-10925/15414/12930/6747 partial；所有分支未改；只在参考手册中有泛泛说明。`paper/results.py` 加入 playbook 已有的 `known-wontfix / by design` 和 `regression` 标签。七个真阳性的 3-a / 3-b 均已完成。/ C7 stage 3-a done: `known-wontfix / by design`: HBASE-26122 (exact, Won't Fix): an opt-in Get size limit was committed and reverted the next day, closed "to utilize hbase.table.max.rowsize instead", which still ships at 1 GiB; HBASE-10925/15414/12930/6747 partial; all branch heads unchanged; documented generically in the reference guide only. `paper/results.py` now knows the playbook's `known-wontfix / by design` and `regression` labels. All seven true positives now have 3-a and 3-b.
+- 2026-12-09：C10（OC-176）判为 **retry**（`verified-gap · deployment`）：停住的 256 MiB 半帧把 Netty 直接内存填满，2 GiB 和出厂 30 GiB 堆都 3/3 抛出并捕获 `OutOfDirectMemoryError`，RegionServer 仍在；但另一个用户的操作在所有保持阶段都 ≥ 94 % 成功，ruling 1 的终点 0/6。已写入 `experiments/OOM-exp/hbase/phase2-retry-list.md`（第一行）；stage 1 的 JIRA JSON 移入 case 文件夹 `jira/`。/ C10 (OC-176) **retry** (`verified-gap · deployment`): stalled 256 MiB partial frames fill Netty's direct memory; caught `OutOfDirectMemoryError` 3/3 at 2 GiB and at the shipped 30 GiB with the RS up, but another user stays ≥ 94 % successful in every hold, ruling-1 endpoint 0/6. First row of the HBase retry list; stage-1 JIRA JSON moved into the case folder's `jira/`.
+- 2026-12-09：**第八个 HBase 真阳性 S8**（OC-243，combo，`verified-OOM · deployment`）：每个被写入的 store 占住一块不计入的 2 MiB MSLAB chunk，而 memstore 计数只算 cell，所以全局上限从不触发 flush；每个 store 一次 50 B 的 Put，约 965 个 store 在 2 GiB 堆 3/3、约 15,076 个（6,100 region × 3 family）在出厂默认 30 GiB 堆 3/3 杀死 RegionServer；关 MSLAB 或给 chunk 计数的补丁可阻止。无意触发（careless）。S8 的 3-a / 3-b 在跑。/ Eighth HBase true positive S8 (OC-243, combo): each written store pins an uncharged 2 MiB MSLAB chunk while the memstore counter charges only the cell, so no flush ever triggers; one 50-B Put per store kills a 2 GiB RS at ≈ 965 stores 3/3 and the shipped 30 GiB default at ≈ 15,076 stores (6,100 regions × 3 families) 3/3; MSLAB off or a charge-the-chunk patch stops it. Careless client. S8 3-a/3-b running.
+- 2026-12-09：S8 的 3-b 完成：alone · unauthenticated network client [table creator；table writer 需已有布局]——建表者自定 region × family 数，默认配置下没有任何上限；新表 region 轮转分配，一次写入可同时打掉所有 RegionServer；无授权者在 prePut 被拒（代码）；无意触发对应 HBASE-21436 的现场报告。S8 的 3-a 在跑。/ S8 stage 3-b done: alone · unauthenticated network client [table creator; table writer given an existing layout]: the creator picks regions × families, capped by nothing at defaults; round-robin placement lets one write pass take down every RegionServer; no grant is denied in prePut (code); careless form matches HBASE-21436's field report. S8 3-a running.
+- 2026-12-09：S8 的 3-a 完成：`known-wontfix / by design`——HBASE-21436（exact）在 2022 年清理旧 issue 时以 Incomplete 关闭，未修复；HBASE-3680（Won't Fix）、HBASE-7092（Invalid）、HBASE-19959（open）、HBASE-16194 partial；所有分支未改；参考手册 `performance.mdx:83` 明确警告"数千个 region × MSLAB 极端情况下会 OOME"。八个真阳性的 3-a / 3-b 均已完成。/ S8 stage 3-a done: `known-wontfix / by design`: HBASE-21436 (exact) closed Incomplete unfixed in the 2022 stale sweep; HBASE-3680 (Won't Fix), HBASE-7092 (Invalid), HBASE-19959 (open), HBASE-16194 partial; all branch heads unchanged; the reference guide (`performance.mdx:83`) explicitly warns that thousands of regions × MSLAB can OOME. All eight true positives now have 3-a and 3-b.
+- 2026-12-09：**第九个 HBase 真阳性 B4**（OC-196，bypass，`verified-OOM · deployment`，RegionServer 堆边界在 16 GiB 以上、低于出厂默认）：RS/HMaster 在 Netty event loop 上解析请求的 protobuf param，空的重复 `QualifierValue` 每个 2 字节在堆上膨胀为 60 B（30×），而 1 GiB call-queue 上限在解析时完全看不到；一个未认证的 128 MB raw-RPC `Mutate` 在 2 GiB 时打死 RS 5/5、HMaster 3/3，RS 4 GiB、16 GiB 各 1/1；出厂默认 30 GiB 时 RS 只有服务中断没有 OOM（0/6），HMaster 退出 1/3；对照和干预（解析前按 32 × param 计费）0/3。3-a、3-b 在跑；B11 stage 2 仍在 pc89。/ Ninth HBase true positive B4 (parse-time 30× protobuf amplification; RS boundary above 16 GiB, below the default). `experiments/OOM-exp/hbase/cases/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes/`
+- 2026-12-09：B4 的 3-b 完成：given RS heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant]——param 在 event loop 上、派发之前解析，早于所有权限检查，不需要表、region 或合法请求；Kerberos 下不是认证前（先 SASL）；没有粗心客户端形式。出厂 30 GiB 时 RS 没有 OOM 但 6/6 被打掉（full GC 抖动后 ZooKeeper 过期或 YouAreDead 退出），HMaster 1/3 OOM 退出、其余 ZooKeeper 过期退出；已按日志更正索引 Result 和 case §4（判定不变）。/ B4 3-b done; shipped-heap outcome corrected from the run logs. `experiments/OOM-exp/hbase/stage3b-client-trigger/B4.md`
+- 2026-12-09：B4 的 3-a 完成：`known-fixed (incomplete)`，只有 partial——HBASE-5190（1 GiB call-queue 字节上限，修复在 2.6.7，按解析后的线上字节计费）、HBASE-3813（讨论过按解析后的 param 大小计费，只提交了调用数上限）、HBASE-11223（4 M 个小 Delete 的 batch 让 RS GC 崩溃，以重复关闭）；没有任何 issue 报告解析时约 30× 的膨胀或解析期间不计费；所有分支未改；未写入文档（参考手册 `important.mdx:38` 反而说该上限约束进行中的请求）。/ B4 3-a done. `experiments/OOM-exp/hbase/stage3-jira-check/B4.md`
+- 2026-12-09：**第十个 HBase 真阳性 B11**（OC-460，bypass，`verified-OOM · deployment`，默认堆上为 Mixed）：RS 心跳每 3 秒把每个运行中调用的 protobuf param 渲染成转义的 `TextFormat` 文本（二进制 Put 的 13.3×），1 GiB call-queue 上限从不计入；一次普通客户端 96 MiB put 在 2 GiB 上 3/3 打死 RS；出厂默认 30 GiB 堆在 memstore 和 block cache 达到出厂容量后，4 个并发 255 MiB put 3/3 打死 RS（无该负载时边界约 16 GiB，1/3）；对照和干预（只渲染类名）0/3。wave 1 的 stage 2 全部完成（10 真阳性、1 retry），勾选 V1–V7；B11 的 3-a、3-b 在跑。/ Tenth HBase true positive B11; wave-1 stage 2 complete. `experiments/OOM-exp/hbase/cases/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text/`
+- 2026-12-09：B11 的 3-b 完成：alone · unauthenticated network client [table writer；出厂堆上 table creator（自建预分区表即可搭出 Mixed 负载）；无授权者按代码也可，前提是堆 ≲ 5 GiB 或全局 memstore 阻塞写入——调用在 prePut 之前已是 RUNNING 并被渲染]；RS 被打掉，每台可重复；无意形式是 2 GiB 时一次普通 96 MiB 宽行 Put；web UI `/dump` 可按需触发渲染（仅记录）。/ B11 3-b done. `experiments/OOM-exp/hbase/stage3b-client-trigger/B11.md`
+- 2026-12-09：B11 的 3-a 完成：`known-open`——HBASE-30092（exact，Patch Available；PR #8489 只记录类名，2026-11-20 一次批准，11-23 有人反对去掉 UI 视图的 param，提议按大小截断，之后无进展；任何分支都未合入）；所有分支未改；未写入文档。**wave 1 完成**：11 个 case，10 个真阳性（bypass 7、convergence 1、combo 1、unprotected configuration 1），1 个 retry（C10）；3-a new 3、known 7；3-b alone 7、given a condition 3。owner calls 汇总交给 owner。/ B11 3-a done; wave 1 complete. `experiments/OOM-exp/hbase/stage3-jira-check/B11.md`
+- 2026-12-09：owner 对 wave 1 的 20 个 owner call 全部按建议裁定（"yes to all"）：ruling 9–12 写入 `node-requirements.md`（新增最低级别 any authenticated principal, no grant；默认堆以下的堆边界照算；B3、B4、B11 的 stage 2 在开放默认下算 confirmed；"documented" 的读法）；15 个重复候选关闭为 covered（OC-221 → B3；OC-369/382/384/388 → S8；OC-463 及 OC-137/144/148/153/162/167/180/189/206 → B4）；B11 的 wave-plan 措辞更正；stage-2/3 brief 更新；B1（pc75）和 B11（pc89）的 confirm run 已开始。全部裁定见 `experiments/OOM-exp/hbase/wave1-plan.md`「Owner rulings of 2026-12-09」。/ All wave-1 owner calls ruled; confirm runs for B1 and B11 started.
+- 2026-12-09：B1 的 confirm run 完成（pc75，AccessController + `simple`，无 KDC，2 GiB）：只有 W 的用户 Append 3/3 打死 RS（第一个 OOM 在 `reckonDeltasByStore`），只有 R 的用户 3/3 被拒、无 OOM；该用户读不到 owner 的 cell 也能触发。标签改为 alone · unauthenticated network client [table writer] (confirmed)。另更正 B1.md：默认的 `SecurityAuth.audit`（INFO）会记录每个连接的来源 IP 和用户。/ B1 confirm runs: table writer confirmed. `experiments/OOM-exp/hbase/stage3b-client-trigger/B1.md`
+- 2026-12-09：B11 的 confirm run 完成（pc89，AccessController + `simple`，无 KDC，2 GiB）：只有 W 的用户一次 96 MiB Put 3/3 打死 RS；**没有任何授权的用户**连续发 96 MiB 全零 Put，每个都在 prePut 被拒，但运行中已被心跳渲染，3/3 打死 RS（8–127 个 Put，8.6–37.6 s）。B11 标签记为 confirmed；无授权路径在出厂堆上（memstore 阻塞写入）仍只是代码推断。/ B11 confirm runs: table writer and no-grant both confirmed at 2 GiB. `experiments/OOM-exp/hbase/stage3b-client-trigger/B11.md`
+
+---
+
+## A6
+
+**W1：用出厂默认堆重跑 / W1: re-run at the shipped default heap**
+
+- 2026-12-08：并入 A11（排程整理）。/ Merged into A11 (schedule review).
+
+---
+
+## A7
+
+**W2：开安全认证重跑 C1、C5、U11（B32 只补有 KDC 的一组）/ W2: re-run C1, C5 and U11 with security on (B32: only the arm with a KDC)**
+
+- 2026-12-08：范围缩小（B32 已部分覆盖）。/ Scope narrowed (B32 partly covered already).
+- 2026-12-09：`pc26` 上的 Kerberos kit（MiniKdc；Kerberos、授权、块令牌、SASL 传输保护、HTTPS；冒烟 5/5；`experiments/OOM-exp/hadoop/kerberos/`）。设计和分析脚本都在计数运行前冻结。**C1** 确认：无凭证、SASL 认证字节，K-T2G 3/3（k = 15，NameNode 退出），K-NONE 1/1 被拒。**B32**：SASL 第一步无凭证 OOM，严格 5/6（未确认），owner call 1（一次攻击者 OOM 没有栈，冻结脚本判 False）若接受则宽松 5/5 确认；DataNode 6/6 退出。**C5** 确认"任意用户名"：普通 principal alice K-ANY 3/3（k = 116），无凭证 K-NOCRED 1/1 在分配前被拒。见各 `stage3b-client-trigger/<case>.md` 的 "Kerberos arm" 节。/ Kerberos kit on `pc26` (MiniKdc; Kerberos, authorization, block tokens, SASL data-transfer protection, HTTPS; smoke 5/5; `experiments/OOM-exp/hadoop/kerberos/`). Designs and analysis scripts frozen before the counted runs. **C1** confirmed: no credential, SASL auth byte, K-T2G 3/3 (k = 15, NameNode exits), K-NONE 1/1 refused. **B32**: SASL step-1 OOM with no credential, strict 5/6 (not confirmed); owner call 1 (one attacker OOM printed without a stack, read as False by the frozen script) would make it 5/5 confirmed (lenient); DataNode exited 6/6. **C5** confirmed "any user name": ordinary principal alice K-ANY 3/3 (k = 116), no-credential K-NOCRED 1/1 refused before the allocation. See the "Kerberos arm" section of each `stage3b-client-trigger/<case>.md`.
+- 2026-12-09：owner 接受 B32 的 owner call 1：宽松 5/5 确认，严格仍为 5/6（两套都报告）；`_INDEX.md` 的 C1、C5、B32 3-b 格写入 Kerberos 结果；`pc26` 上的运行数据（25 GB）和 Hadoop 编译结果（7 GB）按 owner 要求删除。/ Owner accepted B32 owner call 1: lenient 5/5 confirmed, strict stays 5/6 (both reported); the C1, C5 and B32 stage-3-b cells of `_INDEX.md` carry the Kerberos results; `pc26` run data (25 GB) and Hadoop build (7 GB) deleted at the owner's request.
+- 2026-12-09：旁证检索完成（C1、C5、B32、U11 各一个新 agent，只读，查询只含技术词）。判定标准见 `experiments/OOM-exp/hadoop/stage3-jira-check/README.md` 末节（T1 计入；T1? 列出不计；T2 类别级单列不计，owner 交 AI 决定）。**C1** 有 T1 旁证，但都在单帧上限（HADOOP-9676）之前、都是单个超大声明长度，无 Kerberos 集群的报告；**C5、B32、U11** 在 T1 都没有旁证。B32：外来流量确实会打到 DataNode 传输端口（含一个 Kerberos + SASL 集群），但都在 `vintPrefixed` 之前的版本号或 SASL magic 检查处被拒，触发需要手工构造的报文头。U11：大诊断信息在生产中常见，但表现为 ZooKeeper 状态存储失败而非 RM 堆。见 `stage3-jira-check/<case>-incidents.md`。 / Corroboration search done (one fresh agent each for C1, C5, B32, U11; read only, queries with technical terms only). Criteria in the last section of `experiments/OOM-exp/hadoop/stage3-jira-check/README.md` (T1 counted; T1? listed, not counted; T2 class-level, listed separately and not counted, decided by the AI at the owner's request). **C1** has T1 corroboration, all from before the per-frame cap (HADOOP-9676) and each a single huge declared length, none from a Kerberos cluster; **C5, B32, U11** are not corroborated at T1. B32: foreign traffic does reach the DataNode transfer port (one cluster with Kerberos + SASL), but it is refused at the version or SASL magic check before `vintPrefixed`, so the trigger needs a hand-crafted header. U11: large diagnostics are common in production but surfaced as ZooKeeper state-store failures, not RM heap. See `stage3-jira-check/<case>-incidents.md`.
+
+---
+
+## A8
+
+**对 29 个"新"标签做盲复核 / Blind re-check of the 29 "new" labels**
+
+- 2026-12-08：并入 A10（排程整理）。/ Merged into A10 (schedule review).
+
+---
+
+## A9
+
+**独立 agent 重跑（缩小版）/ Independent-agent re-runs (reduced)**
+
+- 2026-12-08：从"每个 3–5 次"缩为上面的规模（排程整理）。/ Reduced from "3–5 times each" to the scale above (schedule review).
+
+---
+
+## A10
+
+**双标注和一致率 / Dual labelling with an agreement rate**
+
+- 2026-12-08：并入 A8；删去与现行规则重复的子项（排程整理）。/ A8 merged in; the sub-item that repeated a standing rule removed (schedule review).
+
+---
+
+## A11
+
+**根因去重和三个新列 / Root-cause dedup and three new columns**
+
+- 2026-12-08：并入 A6；补跑部分有节点优先权（排程整理）。/ A6 merged in; its runs have node priority (schedule review).
+
+---
+
+## A12
+
+**CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation**
+
+- 2026-12-08：试点完成。/ Pilot done.
+- 2026-12-08：改为不依赖 O6（pipeline review §6：不动冻结设计时可留在订阅上）。/ No longer waits on O6 (pipeline review §6: it can stay on the subscription when the frozen design is unchanged).
+
+---
+
+## A13
+
+**CodeQL 重定位盲区：截稿前量化并写明，修复推迟 / CodeQL relocation blind spot: quantify and state it before the deadline, fix later**
+
+- 2026-12-08：修复和第二发现来源推迟到截稿后（排程整理）。/ Fix and second discovery source deferred past the deadline (schedule review).
+
+---
+
+## A15
+
+**粗判层 pilot / Coarse-judge layer pilot**
+
+- 2026-12-08：推迟到截稿后（排程整理：截稿前 6 周不开发新的流水线层）。/ Deferred past the deadline (schedule review: no new pipeline layer six weeks before the deadline).
+
+---
+
+## A16
+
+**HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2**
+
+- 2026-12-08：日志已覆盖 stage 1–5；stage 4 和 Phase 2 继续记。/ The log covers stages 1–5; stage 4 and phase 2 continue.
