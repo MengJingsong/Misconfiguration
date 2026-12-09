@@ -1,0 +1,26 @@
+VALID KA (1048576, 0, 1048576)
+VALID SERVER limit=8388608 ('NettyRpcServer', 8388608)
+VALID unpooled-allocator lines=1 servers=1
+READ M=8MiB S-under L=8388608 B=8388607 k=1 d_stable=12582912 (12.000 MiB) d_peak=12582912 (12.000 MiB) response=none written=8388611 warn=[] after=0
+CHECK M=8MiB S-under d_stable                12582912 in [8388608, 12845056]                              PASS
+CHECK M=8MiB S-under d_peak                  12582912 <= 25165824                                         PASS
+CHECK M=8MiB S-under response                none                                                         PASS
+CHECK M=8MiB S-under release                 |0| <= 262144                                                PASS
+READ M=8MiB S-over L=8388609 B=8388608 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555919 warn=[(8388609, 8388608)] after=0
+CHECK M=8MiB S-over d_peak                   2048 < 1048576                                               PASS
+CHECK M=8MiB S-over d_stable                 0 < 262144                                                   PASS
+CHECK M=8MiB S-over response not OK          EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=8MiB S-over WARN                     [(8388609, 8388608)] == [(8388609, 8388608)]                 PASS
+CHECK M=8MiB S-over release                  |0| <= 262144                                                PASS
+READ M=8MiB F-eq L=8388608 B=8388608 k=1 d_stable=0 (0.000 MiB) d_peak=12582912 (12.000 MiB) response=OK callId=1 written=8388612 warn=[] after=0
+CHECK M=8MiB F-eq response                   OK callId=1                                                  PASS
+CHECK M=8MiB F-eq release                    |0| <= 262144                                                PASS
+READ M=8MiB F-over L=8388609 B=8388609 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555925 warn=[(8388609, 8388608)] after=0
+CHECK M=8MiB F-over response not OK          EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=8MiB F-over WARN                     [(8388609, 8388608)] == [(8388609, 8388608)]                 PASS
+CHECK M=8MiB F-over release                  |0| <= 262144                                                PASS
+READ M=8MiB K4 L=8388608 B=8388607 k=4 d_stable=50331648 (48.000 MiB) d_peak=50331648 (48.000 MiB) response=none written=8388611 warn=[] after=0
+CHECK M=8MiB K4 d_stable                     50331648 in [33554432, 51380224]                             PASS
+CHECK M=8MiB K4 release                      |0| <= 262144                                                PASS
+SUMMARY band_fails=0 validity_fails=0 refuting=0
+VERDICT unit: Confirmed - caps

@@ -63,6 +63,8 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 57 | `hbase.master.store.region.flush.size-shouldFlush-flushSize--autonomous` | `pc91` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.master.store.region.flush.size-shouldFlush-flushSize--autonomous.md) |
 | 60 | `hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous` | `pc85` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes--autonomous.md) |
 | 42 (attempt 2) | `hbase.ipc.server.max.callqueue.length-offer-capacity--autonomous` | `pc82` | carried from attempt 1: Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.ipc.server.max.callqueue.length-offer-capacity--autonomous--attempt-2.md) |
+| 61 | `hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous` | `pc91` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous.md) |
+| 56 | `hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates

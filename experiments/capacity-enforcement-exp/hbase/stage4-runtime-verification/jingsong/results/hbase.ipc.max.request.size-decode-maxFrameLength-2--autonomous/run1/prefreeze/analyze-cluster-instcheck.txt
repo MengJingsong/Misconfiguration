@@ -1,0 +1,21 @@
+VALID IC site_key=33554432 start_flags=True
+READ IC w2a d_hold=40.029 MiB d_after=4.053 MiB warn=[]
+CHECK IC w2a d_hold                  41973760 in [33554432, 46137344]                                       PASS
+CHECK IC w2a d_after                 4249600 < 8388608                                                      PASS
+READ IC w2b d_hold=4.033 MiB d_after=4.034 MiB warn=[(33554433, 33554432)]
+CHECK IC w2b d_hold                  4229120 < 8388608                                                      PASS
+CHECK IC w2b WARN                    [(33554433, 33554432)] == [(33554433, 33554432)]                       PASS
+READ IC w2c d_hold=160.016 MiB d_after=16.035 MiB
+CHECK IC w2c d_hold                  167788544 in [134217728, 176160768]                                    PASS
+READ IC w1 puts=[(1, (24, 'ok', '')), (2, (40, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 41944085 received from 198.22.255.83 is gr'))]
+CHECK IC w1 n_under ok               ['ok']                                                                 PASS
+CHECK IC w1 n_over fail              ['fail']                                                               PASS
+CHECK IC w1 WARN                     [(41944085, 33554432)] (>= 1, max=33554432, len in [41943040, 42362470]) PASS
+READ IC w1 d_receivedBytes=25167609 d_requestTooBig=1
+CHECK IC w1 d_receivedBytes          25167609 in [25165824, 26466058]                                       PASS
+VALID ICD site_key=absent start_flags=True
+READ ICD w2d d_hold=56.012 MiB d_after=4.019 MiB warn=[]
+CHECK ICD w2d d_hold                 58732544 in [50331648, 62914560]                                       PASS
+CHECK ICD w2d WARN                   [] == []                                                               PASS
+SUMMARY band_fails=0 validity_fails=0 refuting=0
+VERDICT cluster: Confirmed - caps

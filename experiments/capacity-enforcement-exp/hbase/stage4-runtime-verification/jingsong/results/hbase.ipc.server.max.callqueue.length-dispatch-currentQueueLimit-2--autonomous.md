@@ -265,3 +265,7 @@ workload drives usage to a known cap. ΔInternal was 136,059 KB (133 MiB), about
 **Feedback filed:** case file section D filled in `case-amended.md` (2026-12-08; amendments A1–A9). The coordinator
 commits it.
 
+
+## Owner ruling (2026-12-08, Jingsong)
+
+All three accepted: (1) freeze 2 for the cluster tier after runbook defect D1 (the filed 3 GB PE client heap failed at thread start and sent no request; A9 raised it to 16 GB, nothing else changed, the tier restarted with no prior reading); (2) A7, the unpooled allocator + NMT Internal instrument instead of nettyDirectMemoryUsage (made before the freeze); (3) A6, the priority-100 updateConfiguration client (made before the freeze). Class true positive. Strict reading: (2) and (3) do not change it; under (1) the cluster tier as first frozen never produced a reading (unit tier only: weak true positive). Rule for the paper (owner, 2026-12-08, review item 9): report both the strict (literal frozen result) and the lenient (accepted correction) counts.

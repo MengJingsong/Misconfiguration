@@ -1,0 +1,34 @@
+hbase:001:0> java_import org.apache.hadoop.hbase.HBaseConfiguration
+=> [Java::OrgApacheHadoopHbase::HBaseConfiguration]
+hbase:002:0> java_import org.apache.hadoop.hbase.TableName
+=> [Java::OrgApacheHadoopHbase::TableName]
+hbase:003:0> java_import org.apache.hadoop.hbase.client.ConnectionFactory
+=> [Java::OrgApacheHadoopHbaseClient::ConnectionFactory]
+hbase:004:0> java_import org.apache.hadoop.hbase.client.Put
+=> [Java::OrgApacheHadoopHbaseClient::Put]
+hbase:005:0> java_import org.apache.hadoop.hbase.util.Bytes
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:006:0> n = ENV['NCELLS'].to_i
+=> 160
+hbase:007:0> conn = ConnectionFactory.createConnection(HBaseConfiguration.create)
+=> #<Java::OrgApacheHadoopHbaseClient::ConnectionImplementation:0x1de85972>
+hbase:008:0> t = conn.getTable(TableName.valueOf('o56'))
+=> #<Java::OrgApacheHadoopHbaseClient::HTable:0x1a89414e>
+hbase:009:0> val = Java::byte[1048576].new
+hbase:010:0> java.util.Random.new(42).nextBytes(val)
+hbase:011:0> p = Put.new(Bytes.toBytes("row-#{n}-#{java.lang.System.nanoTime}"))
+=> #<Java::OrgApacheHadoopHbaseClient::Put:0x311a0b3e>
+hbase:012:0> n.times { |i| p.addColumn(Bytes.toBytes('f'), Bytes.toBytes("q#{i}"), val) }
+=> 160
+hbase:013:0> t0 = java.lang.System.currentTimeMillis
+=> 1796789503042
+hbase:014:0> begin
+  t.put(p)
+  puts "RESULT ok ncells=#{n} ms=#{java.lang.System.currentTimeMillis - t0}"
+rescue java.lang.Throwable => e
+  puts "RESULT fail ncells=#{n} ms=#{java.lang.System.currentTimeMillis - t0} #{e.java_class.name}: #{e.message.to_s[0, 300]}"
+end
+RESULT fail ncells=160 ms=1445 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 167776026 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+hbase:020:0> t.close
+hbase:021:0> conn.close
+hbase:022:0> exit

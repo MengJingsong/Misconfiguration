@@ -1,0 +1,70 @@
+VALID KA (1048576, 0, 1048576)
+VALID SERVER limit=4194304 ('NettyRpcServer', 4194304)
+VALID SERVER limit=16777216 ('NettyRpcServer', 16777216)
+VALID SERVER limit=67108864 ('NettyRpcServer', 67108864)
+VALID unpooled-allocator lines=3 servers=3
+READ M=4MiB S-under L=4194304 B=4194303 k=1 d_stable=8388608 (8.000 MiB) d_peak=8388608 (8.000 MiB) response=none written=4194307 warn=[] after=0
+CHECK M=4MiB S-under d_stable                8388608 in [4194304, 8650752]                                PASS
+CHECK M=4MiB S-under d_peak                  8388608 <= 16777216                                          PASS
+CHECK M=4MiB S-under response                none                                                         PASS
+CHECK M=4MiB S-under release                 |0| <= 262144                                                PASS
+READ M=4MiB S-over L=4194305 B=4194304 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555919 warn=[(4194305, 4194304)] after=0
+CHECK M=4MiB S-over d_peak                   2048 < 1048576                                               PASS
+CHECK M=4MiB S-over d_stable                 0 < 262144                                                   PASS
+CHECK M=4MiB S-over response not OK          EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=4MiB S-over WARN                     [(4194305, 4194304)] == [(4194305, 4194304)]                 PASS
+CHECK M=4MiB S-over release                  |0| <= 262144                                                PASS
+READ M=4MiB F-eq L=4194304 B=4194304 k=1 d_stable=0 (0.000 MiB) d_peak=8454144 (8.062 MiB) response=OK callId=1 written=4194308 warn=[] after=0
+CHECK M=4MiB F-eq response                   OK callId=1                                                  PASS
+CHECK M=4MiB F-eq release                    |0| <= 262144                                                PASS
+READ M=4MiB F-over L=4194305 B=4194305 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555925 warn=[(4194305, 4194304)] after=0
+CHECK M=4MiB F-over response not OK          EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=4MiB F-over WARN                     [(4194305, 4194304)] == [(4194305, 4194304)]                 PASS
+CHECK M=4MiB F-over release                  |0| <= 262144                                                PASS
+READ M=4MiB K4 L=4194304 B=4194303 k=4 d_stable=33554432 (32.000 MiB) d_peak=33554432 (32.000 MiB) response=none written=4194307 warn=[] after=0
+CHECK M=4MiB K4 d_stable                     33554432 in [16777216, 34603008]                             PASS
+CHECK M=4MiB K4 release                      |0| <= 262144                                                PASS
+READ M=16MiB S-under L=16777216 B=16777215 k=1 d_stable=20971520 (20.000 MiB) d_peak=20971520 (20.000 MiB) response=none written=16777219 warn=[] after=0
+CHECK M=16MiB S-under d_stable               20971520 in [16777216, 21233664]                             PASS
+CHECK M=16MiB S-under d_peak                 20971520 <= 41943040                                         PASS
+CHECK M=16MiB S-under response               none                                                         PASS
+CHECK M=16MiB S-under release                |0| <= 262144                                                PASS
+READ M=16MiB S-over L=16777217 B=16777216 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555919 warn=[(16777217, 16777216)] after=0
+CHECK M=16MiB S-over d_peak                  2048 < 1048576                                               PASS
+CHECK M=16MiB S-over d_stable                0 < 262144                                                   PASS
+CHECK M=16MiB S-over response not OK         EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=16MiB S-over WARN                    [(16777217, 16777216)] == [(16777217, 16777216)]             PASS
+CHECK M=16MiB S-over release                 |0| <= 262144                                                PASS
+READ M=16MiB F-eq L=16777216 B=16777216 k=1 d_stable=0 (0.000 MiB) d_peak=20971520 (20.000 MiB) response=OK callId=1 written=16777220 warn=[] after=0
+CHECK M=16MiB F-eq response                  OK callId=1                                                  PASS
+CHECK M=16MiB F-eq release                   |0| <= 262144                                                PASS
+READ M=16MiB F-over L=16777217 B=16777217 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555925 warn=[(16777217, 16777216)] after=0
+CHECK M=16MiB F-over response not OK         EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=16MiB F-over WARN                    [(16777217, 16777216)] == [(16777217, 16777216)]             PASS
+CHECK M=16MiB F-over release                 |0| <= 262144                                                PASS
+READ M=16MiB K4 L=16777216 B=16777215 k=4 d_stable=83886080 (80.000 MiB) d_peak=83886080 (80.000 MiB) response=none written=16777219 warn=[] after=0
+CHECK M=16MiB K4 d_stable                    83886080 in [67108864, 84934656]                             PASS
+CHECK M=16MiB K4 release                     |0| <= 262144                                                PASS
+READ M=64MiB S-under L=67108864 B=67108863 k=1 d_stable=71303168 (68.000 MiB) d_peak=71303168 (68.000 MiB) response=none written=67108867 warn=[] after=0
+CHECK M=64MiB S-under d_stable               71303168 in [67108864, 71565312]                             PASS
+CHECK M=64MiB S-under d_peak                 71303168 <= 142606336                                        PASS
+CHECK M=64MiB S-under response               none                                                         PASS
+CHECK M=64MiB S-under release                |0| <= 262144                                                PASS
+READ M=64MiB S-over L=67108865 B=67108864 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555919 warn=[(67108865, 67108864)] after=0
+CHECK M=64MiB S-over d_peak                  2048 < 1048576                                               PASS
+CHECK M=64MiB S-over d_stable                0 < 262144                                                   PASS
+CHECK M=64MiB S-over response not OK         EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=64MiB S-over WARN                    [(67108865, 67108864)] == [(67108865, 67108864)]             PASS
+CHECK M=64MiB S-over release                 |0| <= 262144                                                PASS
+READ M=64MiB F-eq L=67108864 B=67108864 k=1 d_stable=0 (0.000 MiB) d_peak=71303168 (68.000 MiB) response=OK callId=1 written=67108868 warn=[] after=0
+CHECK M=64MiB F-eq response                  OK callId=1                                                  PASS
+CHECK M=64MiB F-eq release                   |0| <= 262144                                                PASS
+READ M=64MiB F-over L=67108865 B=67108865 k=1 d_stable=0 (0.000 MiB) d_peak=2048 (0.002 MiB) response=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException written=2555925 warn=[(67108865, 67108864)] after=0
+CHECK M=64MiB F-over response not OK         EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException PASS
+CHECK M=64MiB F-over WARN                    [(67108865, 67108864)] == [(67108865, 67108864)]             PASS
+CHECK M=64MiB F-over release                 |0| <= 262144                                                PASS
+READ M=64MiB K4 L=67108864 B=67108863 k=4 d_stable=285212672 (272.000 MiB) d_peak=285212672 (272.000 MiB) response=none written=67108867 warn=[] after=0
+CHECK M=64MiB K4 d_stable                    285212672 in [268435456, 286261248]                          PASS
+CHECK M=64MiB K4 release                     |0| <= 262144                                                PASS
+SUMMARY band_fails=0 validity_fails=0 refuting=0
+VERDICT unit: Confirmed - caps

@@ -5,6 +5,7 @@
 | Entry pointer | [`RpcServer.java:294`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java#L294) as given. Line 294 is not an if statement. It is the constructor assignment `this.maxRequestSize = conf.getInt(MAX_REQUEST_SIZE, DEFAULT_MAX_REQUEST_SIZE);`. The main enforcement point used for naming is the check in `NettyRpcFrameDecoder.decode`, [`NettyRpcFrameDecoder.java:78`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java#L78): `if (frameLength > maxFrameLength)`. That decoder is used by the default RPC server, `NettyRpcServer`. The equivalent check for the non-default `SimpleRpcServer` is [`SimpleServerRpcConnection.java:300`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/SimpleServerRpcConnection.java#L300), in `readAndProcess`. |
 | Pinned source | `rel/2.6.7` |
 | Session / date | autonomous agent, 2026-12-07 |
+| Stage-4 amendments | A1–A5, 2026-12-08 (stage-4 audit, order 56, before any reading of the run values; the file was frozen after them, sha256 in the results file). They change runbook steps, instruments and band edges for reasons traced in the source; B1's claim is unchanged. A6, 2026-12-08, after the freeze: a runbook defect found by the cluster tier's first attempt (RegionServer heap); no band, prediction or verdict mapping changes; the cluster tier restarted from its first session. |
 | Estimate | `positive`. The server compares the 4-byte length prefix of each RPC frame with the limit before it buffers the frame body. An oversized frame is rejected and its bytes are skipped, never accumulated. So the receive buffer a server holds for any one request is capped at about `hbase.ipc.max.request.size` (plus allocator rounding). The cap is per request, not per process: it does not limit the total across connections, and an optional RPC compressor can expand a request beyond it after the check. |
 | Ground | — |
 
@@ -85,6 +86,8 @@
 
 The claim is wrong if server memory grows with the body of an over-limit frame, or if a frame larger than the limit is accepted.
 
+> **A2/A4 (2026-12-08), what counts as disallow evidence.** The server's WARN line (both operands), together with the request not being accepted (a raw-sender reply that is not `OK`; an HBase client put that fails), is the direct evidence that the disallow branch fired. The *text* the raw sender reads back is recorded only: the server writes `RequestTooBigException`, turns auto-read off and closes while request bytes are still arriving, so a TCP reset can overtake the response (`NettyRpcFrameDecoder.java:150-154`). How far the sender's writes get before they stop (`WRITE_STOPPED after n`) is also recorded only: it measures the kernel socket buffers between the two ends (several MiB on loopback), not server memory.
+
 Both tiers use the raw-protocol sender in the Appendix (`O56StallSender`). It announces a frame of length `L`, sends only `B` bytes of it and holds the connection open. This makes the buffered amount deterministic and long-lived enough to sample.
 
 ### B2. Unit tier
@@ -99,6 +102,8 @@ Both tiers use the raw-protocol sender in the Appendix (`O56StallSender`). It an
   - `NettyRpcServer`, started via `RpcServerFactory.createRpcServer` with `TestProtobufRpcServiceImpl.SERVICE` and `FifoRpcScheduler(conf, 1)`, on `localhost:0`.
   - `hbase.netty.rpcserver.allocator=unpooled`, so the server channel uses `UnpooledByteBufAllocator.DEFAULT`, whose metric tracks exact bytes. Nothing else in the test JVM uses that allocator, because the client is a plain socket.
   - `hbase.netty.nativetransport=false`, so the NIO transport is used, for determinism.
+
+> **A1 (2026-12-08), unit runbook on the stage-4 nodes.** (1) Source copy: `copy-source.sh pc72:<run>/src` from the session node (the repository's pinned rel/2.6.7 source with a git baseline), not `rsync ~/hbase-2.6.7`. (2) **No `mvn install` from the case copy** (the shared `~/.m2` already holds every 2.6.7 module from the node's full build; an install would overwrite it): copy the two probe files, `mvn -B -pl hbase-server test-compile -Dhadoop.profile=3.0`, then run `mvn -B -pl hbase-server test -Dtest=TestO56MaxRequestSize -Dhadoop.profile=3.0 -Do56.limits=4,16,64 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false` (Maven online; module argLine as shipped, `-Xmx2200m`, no `-DargLine`). Readings are taken from the surefire counts (Tests run / Failures / Errors) and the `-output.txt`, not from Maven's exit code. (3) The optional SimpleRpcServer sub-arm (B2b, B2f last row, B2e step 5) is **not run**: B1's claim is about the default Netty server, and its instrument (heap used right after `System.gc()`) counts TLAB/eden the reading thread holds, so its band could not be read reliably. (4) Script: `harness/unit/unit-run.sh` (precheck = copy + test-compile; instcheck = `-Do56.limits=8`, a limit not in the run; run = the command above).
 
 **B2b. Knobs.**
 - `hbase.ipc.max.request.size` = 4 MiB (4194304), 16 MiB (16777216), 64 MiB (67108864).
@@ -128,6 +133,8 @@ Arithmetic: M ≤ 64 MiB, so S-under at the largest M holds about 64 MiB, and K4
 - **Cannot be observed directly:** the cumulation buffer's own capacity, which is inferred from the allocator metric, and the kernel socket buffers, which are not JVM memory and are bounded by the OS.
 - **Simple sub-arm:** heap used after `System.gc()` from `ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed()`.
 
+> **A2 (2026-12-08), unit instrument and retained copies.** `used()` = `UnpooledByteBufAllocator.DEFAULT.metric()` heap + direct counts the **capacity** of every live buffer from that allocator, exactly (resolution 1 byte; no pool, no chunks); an instrument known-answer line (`O56 KA`: a 1 MiB buffer moves it by exactly 1048576 and back to 0) runs first. Every copy of the measured bytes on the path, from source: (i) one cumulation buffer per held connection (`ByteToMessageDecoder` MERGE_CUMULATOR; the first read buffer becomes the cumulation and later reads are written into it); (ii) its capacity grows by `AbstractByteBufAllocator.calculateNewCapacity`: powers of two up to 4 MiB, then `floor(n / 4 MiB) * 4 MiB + 4 MiB`, so a connection holding `M + 3` bytes (S-under, K4: 4-byte prefix + `M − 1`) has capacity **exactly M + 4 MiB** for every M here (4, 16, 64 MiB are multiples of 4 MiB); (iii) the no-cleaner unpooled direct buffer grows by `Unsafe.reallocateMemory` and the metric moves by the capacity difference only, so there is no counted old + new copy (peak = stable); (iv) the read buffer (≤ 64 KiB) is released after each merge; (v) nothing is decoded for an incomplete frame (no request object, no param copy). So S-under Δ_stable = M + 4 MiB, K4 = 4M + 16 MiB, S-over ≤ one read buffer. Allowance: the filed edge `+ 256 KiB` per connection covers one unreleased read buffer; no JVM noise enters this instrument (nothing else in the fork uses the unpooled allocator: the client is a plain socket and responses are wrapped heap buffers). Harness additions (no change to the procedure): a unique server name per limit (`o56-<MiB>`), the `O56 KA`, `O56 LIMITS`, `O56 SERVER` lines and an `O56 ARM-START` marker per arm, so each WARN line is attributed to its arm (`harness/unit/TestO56MaxRequestSize.java`).
+
 **B2e. Procedure.**
 1. Build as in B2a.
 2. Run the test command from B2a. The output is in `$S4/src/hbase-server/target/surefire-reports/org.apache.hadoop.hbase.ipc.TestO56MaxRequestSize-output.txt`.
@@ -147,6 +154,8 @@ Arithmetic: M ≤ 64 MiB, so S-under at the largest M holds about 64 MiB, and K4
 | K4 | `4M ≤ Δ_stable ≤ 4(M + 4 MiB + 256 KiB)`. |
 | Simple sub-arm, 16 MiB | S-under: heap Δ ≈ 16 MiB already right after the prefix arrives, independent of B (check with a second run using `B` = 1 KiB). S-over: heap Δ < 1 MiB. |
 
+> **A2 (2026-12-08), frozen unit bands (the table above, restated; per M ∈ {4, 16, 64} MiB).** S-under: `M ≤ Δ_stable ≤ M + 4 MiB + 256 KiB`, `Δ_peak ≤ 2M + 8 MiB`, reply `none`. S-over: `Δ_peak < 1 MiB`, `Δ_stable < 256 KiB`, reply not `OK…`, exactly one WARN naming `M + 1` and `max allowed M`. F-eq: reply `OK callId=1`. F-over: reply not `OK…`, exactly one WARN naming `M + 1` and `M`. K4: `4M ≤ Δ_stable ≤ 4(M + 4 MiB + 256 KiB)`. Release (B2h): `|Δ after close| ≤ 256 KiB` for every arm. **Recorded only** (not banded): the exact reply text of S-over/F-over (`RequestTooBigException` or EOF/reset, see B1 note), `WRITE_STOPPED after n`, the ratio statements of the S-under row (they follow from the band), F-eq's Δ. Applied by `harness/analysis/analyze_unit.py` (frozen, A5).
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -158,6 +167,8 @@ Arithmetic: M ≤ 64 MiB, so S-under at the largest M holds about 64 MiB, and K4
 | S-under Δ ≈ 0 (no growth) | Instrument miss: the server channel is not using `UnpooledByteBufAllocator.DEFAULT`. Check the log line `Using …UnpooledByteBufAllocator for buffer allocation`. Not a refutation. |
 | S-under Δ well above M + 4 MiB + 256 KiB (stable) | Overshoot beyond the predicted allocator rounding. The claim holds only with a larger slack; report the factor. |
 | K4 Δ ≈ M rather than 4M | Something caps the total (not expected from the source). The trace of A4 is wrong. |
+
+> **A2 (2026-12-08), verdict mapping for the unit tier.** **Refuted** if any S-over or F-over reply is `OK…` (a frame over the limit was accepted) or any S-over `Δ_stable ≥ M/2` (the body of an over-limit frame is buffered). Otherwise **Confirmed — caps** if every band above and every validity check passes (KA exact; one NettyRpcServer per M with `maxRequestSize = M` and the unpooled allocator logged; every (M, arm) present once). Otherwise **Not confirmed** (this includes the rows "S-under Δ ≈ 0", "overshoot", "F-eq rejected" and "K4 ≈ M" above: each is a band miss the claim cannot absorb without a new prediction).
 
 **B2h. Controls.**
 - **Baseline:** taken after a warm-up connection, so event-loop and first-read buffers are already allocated.
@@ -196,12 +207,17 @@ Arithmetic: M ≤ 64 MiB, so S-under at the largest M holds about 64 MiB, and K4
   - `export HBASE_REGIONSERVER_OPTS="-Xms2g -Xmx2g -XX:MaxDirectMemorySize=1536m -XX:NativeMemoryTracking=summary"`
 
   `bin/hbase` puts `$HBASE_OPTS` (which includes the RegionServer opts, `bin/hbase:642`) after the heap settings (`bin/hbase:894`), so these flags win.
+
+> **A6 (2026-12-08, after the freeze; runbook defect found by the cluster tier's first attempt).** The RegionServer line is `export HBASE_REGIONSERVER_OPTS="-Xms8g -Xmx8g -XX:MaxDirectMemorySize=1536m -XX:NativeMemoryTracking=summary"` (heap 8 GiB instead of 2 GiB; the rest unchanged). **Why:** in attempt 1, session M = 128 MiB, the first accepted W1 put (n_under = 96 cells of 1 MiB) ended the RegionServer through the stock `-XX:OnOutOfMemoryError=kill -9 %p` (`.out`: `Killed`), so W1 could not finish. A recorded-only diagnostic on a fresh cluster with the same 2 GiB heap (`harness/cluster/diag-heap.sh`) accepted two 96-cell puts and died on the third, with about 1.1 GiB of `char[]` on the heap in the second before the kill (non-live class histograms, 1 s apart). B4's memory sum counted the direct buffer of the frame but not the heap copies and renderings the server makes of an *accepted* request, which the limit does not bound. **Unchanged:** every banded cluster reading is NMT `Internal` (direct buffers, outside the Java heap) or a put outcome already predicted (`RESULT ok` for n_under, `RESULT fail` for n_over); `MaxDirectMemorySize` is set explicitly, so the validity check on 1536m is the same; no band, prediction or verdict mapping changes. The cluster tier restarts from its first session on fresh data dirs; attempt 1's readings are reported as recorded only. Memory (B4): the peak becomes about 12 GiB on a 126 GiB node.
+
 - **Before starting:** check that the ports are free with `ss -ltn | egrep ':(12181|1700[0-9]|1701[0-9]|1702[0-9]|1703[0-9])\b'`, which should print nothing.
 - **Sender:** compile the Appendix A sender standalone:
   - `mkdir $S4/tool && cp O56StallSender.java $S4/tool/`
   - `cd $S4/tool && javac -cp "$($HB/bin/hbase classpath)" -d . O56StallSender.java`
   - Run with `java -cp "$($HB/bin/hbase classpath):$S4/tool" org.apache.hadoop.hbase.ipc.O56StallSender …`.
 - **Client-path workload:** the JRuby script `put_big.rb` (Appendix C), run with `$HB/bin/hbase shell -n put_big.rb`.
+
+> **A3 (2026-12-08), cluster runbook on the stage-4 nodes.** (1) No build from the case copy: copy the node's built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` (built with `-Dhadoop.profile=3.0`) into the run folder and use its `conf/` (environment.md §4); `hbase-env.sh` gets the six exports above, `hbase-site.xml` the properties above with literal paths under `<run>/cluster/`. (2) `start-hbase.sh`/`stop-hbase.sh` ssh to localhost, which fails on these nodes: start with `hbase-daemon.sh start zookeeper|master|regionserver`, stop with `hbase master stop --shutDownCluster` and `hbase-daemon.sh stop zookeeper`, then wait for each JVM pid to exit (not the pid file). (3) The sender is compiled and run against `hbase --internal-classpath classpath` (the default `hbase classpath` is the shaded client one) with the log4j jars prepended, and connects to `$(hostname -f)`: the RegionServer binds its RPC port to the host address, not to localhost. (4) `JAVA_HOME` exported to JDK 8, `hadoop` off `PATH`. Script: `harness/cluster/cluster-run.sh`.
 
 **B3b. Knobs.**
 - `hbase.ipc.max.request.size` ∈ {16777216 (16 MiB), 67108864 (64 MiB), 134217728 (128 MiB)}, plus unset (default 256 MiB) for the positive control.
@@ -224,6 +240,8 @@ Arithmetic: M ≤ 64 MiB, so S-under at the largest M holds about 64 MiB, and K4
   W2d is the same over-limit frame that W2b rejects at M = 64 MiB; it must now be buffered.
 - **Duration:** about 10 minutes per limit including restart.
 
+> **A3 (2026-12-08), workload details.** The table is created once with `{SPLIT_POLICY => DisabledRegionSplitPolicy, COMPACTION_ENABLED => false}` (one region for the ~470 MiB the accepted puts write, which would otherwise split at 256 MiB, and no compaction reading store files into pooled direct buffers during a later hold: B3h "quiet server"). The W2 sender uses `<host FQDN> 17020`. W1 uses `put_big.rb` as filed.
+
 **B3d. Observables and instruments.** On the RegionServer, sample every 100 ms with a curl loop writing timestamped lines to `$S4/samples-<M>-<arm>.txt`:
 - `nettyDirectMemoryUsage`, `exceptions.requestTooBig`, `requestSize_max`, `requestSize_num_ops` and `receivedBytes`, from `curl -s 'http://localhost:17030/jmx?qry=Hadoop:service=HBase,name=RegionServer,sub=IPC'`.
   - `nettyDirectMemoryUsage` is `PooledByteBufAllocator.DEFAULT.metric().usedDirectMemory()` (`DirectMemoryUtils.java:97-101`, `MetricsHBaseServerWrapperImpl.java:211`), which is the allocator the Netty RPC server uses by default.
@@ -238,6 +256,8 @@ Sampler parsing: `python3 -I -c 'import sys,json; b=json.load(sys.stdin)["beans"
 Cannot be observed directly:
 - The size of one request's buffer inside the pooled arena. Pooled chunks of up to 4 MiB stay resident after use, so W2 arms are read as Δ from a baseline taken after a warm-up.
 - W1 accepted requests are short-lived, so 100 ms sampling may miss their peak. W2 is the deterministic memory measurement; W1 primarily shows acceptance and rejection and `requestSize_max` on the real client path.
+
+> **A4 (2026-12-08), cluster instruments and retained copies.** **Banded memory instrument: NMT `Internal` committed of the RegionServer** (measure-lib `jvm.py direct <pid>`, from `jcmd VM.native_memory summary`, 1 KiB resolution, read on demand, not cached), as a **per-arm** Δ: `hold` (sender start + 20 s) − `base` (read just before the sender starts, after the previous arm's release reading), and `after` (sender exit + 10 s) − `base`. Netty's no-cleaner direct buffers (pooled chunks and huge allocations) are `Unsafe.allocateMemory`, which JDK 8 books under `Internal`. `nettyDirectMemoryUsage` (JMX, cached ~10 s, counts whole 4 MiB pool chunks), the BufferPool MBean and VmRSS / RssAnon (measure-lib `proc`) are **recorded only**; the JMX IPC bean is sampled every 1 s by measure-lib `poll` (a 100 ms curl loop adds nothing over a 10 s cache). Every copy on the path, from source (`PooledByteBufAllocator.DEFAULT`, chunk size 4 MiB): (i) per held connection one cumulation buffer of capacity **M + 4 MiB** (M + 3 bytes held, `calculateNewCapacity` as in A2; above the chunk size it is a huge allocation of exactly that size); (ii) per new connection up to one **4 MiB pool chunk** that stays: each accepted connection is registered on the next event-loop thread, whose thread cache leases the least-used direct arena, and the chunk that served its first small read buffer stays in the arena's `qInit` list after release; (iii) the growth steps of 2 and 4 MiB take whole chunks that are freed again (q000 chunks are destroyed when empty); (iv) a pooled reallocation holds old + new buffer for the copy, a transient that a reading 20 s into the hold does not see (recorded only, from the 1 s poll). With the filed per-limit baseline, W2a's and W2b's own retained chunks would stack into W2b and W2c; the per-arm baseline removes that. JVM/instrument noise: jcmd and the local JMX agent (started once, before the warm-up) add well under 1 MiB per reading. The measure-lib version is recorded with the freeze.
 
 **B3e. Procedure.**
 1. `mkdir -p $S4/{root,wal,tmp,zk,logs,pids,tool}`. Build and unpack (B3a). Write the config and compile the sender.
@@ -264,6 +284,21 @@ Cannot be observed directly:
 | W2c | `4M ≤ Δ ≤ 4M + 24 MiB`: 64, 256, 512 MiB. |
 | W2d | Default limit 256 MiB: `64 MiB ≤ Δ ≤ 76 MiB` for the frame that W2b rejected at M = 64 MiB, and no reply while held. |
 
+> **A4 (2026-12-08), frozen cluster bands** (per-arm Δ of NMT `Internal`; M = the session's limit).
+>
+> | Arm | Band | Predicted from A4 |
+> |---|---|---|
+> | W2a | `M ≤ Δ_hold ≤ M + 12 MiB`; release `Δ_after < 8 MiB` (as filed) | M + 4 MiB + (0 or 4 MiB chunk); after 0–4 MiB |
+> | W2b | `Δ_hold < 8 MiB` (as filed); exactly one WARN naming `M + 1` and `max allowed M` | 0–4 MiB chunk |
+> | W2c | `4M ≤ Δ_hold ≤ 4M + 40 MiB` (filed `4M + 24 MiB` is below the source arithmetic: 4 × 4 MiB rounding + up to 4 × 4 MiB chunks = 4M + 32 MiB; + 8 MiB allowance) | 4M + 16 … 4M + 32 MiB |
+> | W2d (key absent) | `64 MiB ≤ Δ_hold ≤ 76 MiB` (as filed); no WARN | 68 MiB + (0 or 4) |
+> | W1 n_under ×3 | every put `RESULT ok`; ΔreceivedBytes over the W1 window ∈ `[3 · n_under MiB, 1.01 · 3 · n_under MiB + 1 MiB]` | 3 · n_under MiB + ~60 B per cell + shell meta reads |
+> | W1 n_over ×3 | every put `RESULT fail`; ≥ 3 WARN lines in the window, each `max allowed M` and a data length in `[n_over MiB, 1.01 · n_over MiB]` | 3 WARN (more if a client retry resends after a reset) |
+>
+> `receivedBytes` (a monotone counter of the bytes of every *accepted* frame, `NettyRpcServerRequestDecoder`) read ≥ 12 s after quiet and 25 s after the last put replaces "`requestSize_max` ≈ n_under MiB ± 1%": the `RequestSize` histogram resets at every metrics snapshot and JMX serves a 10 s cache, so its max can be missed. **Recorded only:** `RequestSize_max`, the exact `exceptions.requestTooBig` count (a client that sees a reset instead of the response retries and resends, and each resend is counted), the client exception class and elapsed time, the peak `nettyDirectMemoryUsage` during W1 (a 10 s-cached gauge cannot attribute a peak to one put), VmRSS, the raw sender's reply text and `WRITE_STOPPED`, `requestSize_num_ops` during holds. Order per session: start, local JMX agent + poll, 20 s, warm-up W2b-type frame (hold 5 s, discarded), W2a, W2b, W2c, then W1 (W1's flushes then cannot fall into a hold); the W2d session has warm-up + W2d only. Applied by `harness/analysis/analyze_cluster.py` (frozen, A5).
+>
+> **A4 (2026-12-08), verdict mapping for the cluster tier.** **Refuted** if any W2b `Δ_hold ≥ M/2` or any n_over put succeeds. Otherwise **Not confirmed** if W2d `Δ_hold` < 32 MiB (the positive control did not move), or any band or validity check fails (site key = M, RS `MaxDirectMemorySize=1536m` and NMT on), or a reading is missing (NA). Otherwise **Confirmed — caps**.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -283,6 +318,8 @@ Cannot be observed directly:
 - **Release check:** W2a's Δ must return after close, so a slow leak is not mistaken for buffering.
 - **Independent memory reading:** VmRSS and NMT confirm `nettyDirectMemoryUsage` with a reading independent of Netty's own accounting.
 - **Quiet server:** no other client runs during W2; the `requestSize_num_ops` delta during a hold should be ~0 apart from internal RPCs.
+
+> **A5 (2026-12-08), analysis scripts frozen.** `harness/analysis/analyze_unit.py` and `analyze_cluster.py` turn the raw files into the band checks and the verdict; both were tested before the freeze on hand-made known-answer inputs for every verdict branch (`harness/known-answer/`, generators `known_answer_*.py`) and end to end on the pre-freeze instchecks (unit M = 8 MiB; cluster M = 32 MiB and key absent with a 48 MiB frame, values not in the run). Their sha256 is in the results file and `run1/FREEZE.txt`.
 
 **B4. Risks and cleanup.**
 - **Disk:** about 3 GiB for `~/.m2` and the build, plus about 1–2 GiB of data under `$S4`. Everything stays on the local disk under `$S4`; nothing goes to shared storage.
@@ -572,4 +609,14 @@ The client config needs `hbase.zookeeper.quorum=localhost` and `hbase.zookeeper.
 
 ## D. Stage-4 feedback
 
-none yet
+2026-12-08 (stage 4, order 56, node `pc72`). Results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md`.
+- **Unit tier: Confirmed — caps** (B2g row 1): S-under holds exactly M + 4 MiB (8 / 20 / 68 MiB at M = 4 / 16 / 64 MiB),
+  S-over 0 with one WARN (M + 1, M) and `RequestTooBigException`, F-eq accepted, F-over rejected, K4 = 4(M + 4 MiB).
+- **Cluster tier: Confirmed — caps** (B3g row 1): W2a M + 4 MiB (+ ≤ 4 MiB chunk), W2b +4.0 MiB at every M with one WARN,
+  W2c 4M + 32 MiB, every 1.25·M put fails with `RequestTooBigException`, W2d (default 256 MiB) +72 MiB.
+- **Outcome class: true positive** (estimate positive; both tiers cap).
+- Amendments A1–A5 before the freeze; **A6 after the freeze** (RegionServer heap 2 → 8 GiB): with the filed 2 GiB heap an
+  *accepted* 96 MiB put at M = 128 MiB ended the RegionServer by `OnOutOfMemoryError` (heap copies of an accepted request
+  are not bounded by this key); the cluster tier was restarted. For stage 3: count the 4-byte prefix and per-arena chunks
+  in pooled bands (W2c edge), and size the server heap for accepted requests near the limit.

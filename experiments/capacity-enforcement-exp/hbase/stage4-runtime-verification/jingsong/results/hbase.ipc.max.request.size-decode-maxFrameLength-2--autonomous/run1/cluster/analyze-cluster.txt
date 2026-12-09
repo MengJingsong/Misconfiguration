@@ -1,0 +1,51 @@
+VALID M16 site_key=16777216 start_flags=True
+READ M16 w2a d_hold=24.008 MiB d_after=4.031 MiB warn=[]
+CHECK M16 w2a d_hold                 25174016 in [16777216, 29360128]                                       PASS
+CHECK M16 w2a d_after                4227072 < 8388608                                                      PASS
+READ M16 w2b d_hold=4.013 MiB d_after=4.038 MiB warn=[(16777217, 16777216)]
+CHECK M16 w2b d_hold                 4207616 < 8388608                                                      PASS
+CHECK M16 w2b WARN                   [(16777217, 16777216)] == [(16777217, 16777216)]                       PASS
+READ M16 w2c d_hold=96.036 MiB d_after=16.034 MiB
+CHECK M16 w2c d_hold                 100701184 in [67108864, 109051904]                                     PASS
+READ M16 w1 puts=[(1, (12, 'ok', '')), (2, (12, 'ok', '')), (3, (12, 'ok', '')), (4, (20, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 20972105 received from 198.22.255.83 is gr')), (5, (20, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 20972105 received from 198.22.255.83 is gr')), (6, (20, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 20972105 received from 198.22.255.83 is gr'))]
+CHECK M16 w1 n_under ok              ['ok', 'ok', 'ok']                                                     PASS
+CHECK M16 w1 n_over fail             ['fail', 'fail', 'fail']                                               PASS
+CHECK M16 w1 WARN                    [(20972105, 16777216), (20972105, 16777216), (20972105, 16777216)] (>= 3, max=16777216, len in [20971520, 21181235]) PASS
+READ M16 w1 d_receivedBytes=37753925 d_requestTooBig=3
+CHECK M16 w1 d_receivedBytes         37753925 in [37748736, 39174799]                                       PASS
+VALID M64 site_key=67108864 start_flags=True
+READ M64 w2a d_hold=72.033 MiB d_after=4.040 MiB warn=[]
+CHECK M64 w2a d_hold                 75532288 in [67108864, 79691776]                                       PASS
+CHECK M64 w2a d_after                4236288 < 8388608                                                      PASS
+READ M64 w2b d_hold=4.029 MiB d_after=4.055 MiB warn=[(67108865, 67108864)]
+CHECK M64 w2b d_hold                 4225024 < 8388608                                                      PASS
+CHECK M64 w2b WARN                   [(67108865, 67108864)] == [(67108865, 67108864)]                       PASS
+READ M64 w2c d_hold=288.017 MiB d_after=16.016 MiB
+CHECK M64 w2c d_hold                 302007296 in [268435456, 310378496]                                    PASS
+READ M64 w1 puts=[(1, (48, 'ok', '')), (2, (48, 'ok', '')), (3, (48, 'ok', '')), (4, (80, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 83888045 received from 198.22.255.83 is gr')), (5, (80, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 83888045 received from 198.22.255.83 is gr')), (6, (80, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 83888045 received from 198.22.255.83 is gr'))]
+CHECK M64 w1 n_under ok              ['ok', 'ok', 'ok']                                                     PASS
+CHECK M64 w1 n_over fail             ['fail', 'fail', 'fail']                                               PASS
+CHECK M64 w1 WARN                    [(83888045, 67108864), (83888045, 67108864), (83888045, 67108864)] (>= 3, max=67108864, len in [83886080, 84724940]) PASS
+READ M64 w1 d_receivedBytes=151002617 d_requestTooBig=3
+CHECK M64 w1 d_receivedBytes         151002617 in [150994944, 153553469]                                    PASS
+VALID M128 site_key=134217728 start_flags=True
+READ M128 w2a d_hold=136.054 MiB d_after=4.061 MiB warn=[]
+CHECK M128 w2a d_hold                142662656 in [134217728, 146800640]                                    PASS
+CHECK M128 w2a d_after               4257792 < 8388608                                                      PASS
+READ M128 w2b d_hold=4.050 MiB d_after=4.055 MiB warn=[(134217729, 134217728)]
+CHECK M128 w2b d_hold                4246528 < 8388608                                                      PASS
+CHECK M128 w2b WARN                  [(134217729, 134217728)] == [(134217729, 134217728)]                   PASS
+READ M128 w2c d_hold=544.021 MiB d_after=16.021 MiB
+CHECK M128 w2c d_hold                570447872 in [536870912, 578813952]                                    PASS
+READ M128 w1 puts=[(1, (96, 'ok', '')), (2, (96, 'ok', '')), (3, (96, 'ok', '')), (4, (160, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 167776026 received from 198.22.255.83 is g')), (5, (160, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 167776026 received from 198.22.255.83 is g')), (6, (160, 'fail', 'org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 167776026 received from 198.22.255.83 is g'))]
+CHECK M128 w1 n_under ok             ['ok', 'ok', 'ok']                                                     PASS
+CHECK M128 w1 n_over fail            ['fail', 'fail', 'fail']                                               PASS
+CHECK M128 w1 WARN                   [(167776026, 134217728), (167776026, 134217728), (167776026, 134217728)] (>= 3, max=134217728, len in [167772160, 169449881]) PASS
+READ M128 w1 d_receivedBytes=302000876 d_requestTooBig=3
+CHECK M128 w1 d_receivedBytes        302000876 in [301989888, 306058362]                                    PASS
+VALID Mdef site_key=absent start_flags=True
+READ Mdef w2d d_hold=72.011 MiB d_after=4.018 MiB warn=[]
+CHECK Mdef w2d d_hold                75508736 in [67108864, 79691776]                                       PASS
+CHECK Mdef w2d WARN                  [] == []                                                               PASS
+SUMMARY band_fails=0 validity_fails=0 refuting=0
+VERDICT cluster: Confirmed - caps

@@ -1,0 +1,575 @@
+=== cluster-run.sh run start 2026-12-08 20:53:50 MST epoch 1796788430 host node2
+=== session M16 M=16777216 2026-12-08 20:53:50 MST epoch 1796788430
+hbase-site.xml for M=16777216:
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/zk</value></property>
+  <property><name>hbase.master.port</name><value>17000</value></property>
+  <property><name>hbase.master.info.port</name><value>17010</value></property>
+  <property><name>hbase.regionserver.port</name><value>17020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>17030</value></property>
+  <property><name>hbase.ipc.max.request.size</name><value>16777216</value></property>
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-regionserver-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
+cluster up after 1 status polls: 20:54:15 MST
+{ "seconds": 0.0}
+RS pid=882018
+-XX:InitialHeapSize=8589934592
+-XX:MaxDirectMemorySize=1610612736
+-XX:MaxHeapSize=8589934592
+-XX:NativeMemoryTracking=summary
+-XX:+UseConcMarkSweepGC
+-Xmx1G
+-Xms8g
+-Xmx8g
+-XX:MaxDirectMemorySize=1536m
+-XX:NativeMemoryTracking=summary
+Took 1.3803 seconds
+=> Hbase::Table - o56
+hbase:002:0> 
+o56, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B
+poll pid=884322
+--- warm-up (W2b-type, hold 5 s, discarded)
+--- W2 warmup L=16777217 B=16777216 K=1 hold=5 start 20:55:07 MST
+base Internal.committed=31798272
+after Internal.committed=36008960
+t_start=1796788508761
+t_sender_end=1796788514837 rc=0
+t_after=1796788524841
+warn lines n0=0 n1=1
+JMX ms=1796788507663 receivedBytes=5495 requestTooBig=0 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=25165824 numOpenConnections=2
+JMX ms=1796788526046 receivedBytes=5855 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+2026-12-09T03:55:09,808 WARN  [RS-EventLoopGroup-1-8] ipc.NettyRpcServer: RPC data length of 16777217 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+t=4 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+t=5 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+CLOSED
+WRITE_STOPPED after 2555918 bytes: java.net.SocketException: Connection reset
+--- W2 w2a L=16777216 B=16777215 K=1 hold=30 start 20:55:29 MST
+base Internal.committed=36065280
+hold Internal.committed=61239296
+after Internal.committed=40292352
+t_start=1796788530297
+t_hold=1796788550301
+t_sender_end=1796788561391 rc=0
+t_after=1796788571395
+warn lines n0=1 n1=1
+JMX ms=1796788529194 receivedBytes=5855 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+JMX ms=1796788572595 receivedBytes=6215 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=33554432 numOpenConnections=2
+t=29 c0:written=16777219,resp=none
+t=30 c0:written=16777219,resp=none
+CLOSED
+--- W2 w2b L=16777217 B=16777216 K=1 hold=30 start 20:56:15 MST
+base Internal.committed=40335360
+hold Internal.committed=44542976
+after Internal.committed=44569600
+t_start=1796788576833
+t_hold=1796788596837
+t_sender_end=1796788607917 rc=0
+t_after=1796788617920
+warn lines n0=1 n1=2
+JMX ms=1796788575746 receivedBytes=6215 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=33554432 numOpenConnections=2
+JMX ms=1796788619110 receivedBytes=6575 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=37748736 numOpenConnections=0
+2026-12-09T03:56:17,876 WARN  [RS-EventLoopGroup-1-10] ipc.NettyRpcServer: RPC data length of 16777217 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+t=29 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+t=30 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+CLOSED
+WRITE_STOPPED after 2555918 bytes: java.net.SocketException: Connection reset
+--- W2 w2c L=16777216 B=16777215 K=4 hold=30 start 20:57:02 MST
+base Internal.committed=44576768
+hold Internal.committed=145277952
+after Internal.committed=61389824
+t_start=1796788623363
+t_hold=1796788643367
+t_sender_end=1796788654439 rc=0
+t_after=1796788664442
+warn lines n0=2 n1=2
+JMX ms=1796788622256 receivedBytes=6575 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=37748736 numOpenConnections=0
+JMX ms=1796788665678 receivedBytes=8015 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=54525952 numOpenConnections=0
+t=29 c0:written=16777219,resp=none c1:written=16777219,resp=none c2:written=16777219,resp=none c3:written=16777219,resp=none
+t=30 c0:written=16777219,resp=none c1:written=16777219,resp=none c2:written=16777219,resp=none c3:written=16777219,resp=none
+CLOSED
+--- W1 n_under=12 n_over=20 x3 start 20:57:48 MST
+JMX ms=1796788680824 receivedBytes=8015 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=29 nettyDirectMemoryUsage=54525952 numOpenConnections=0
+RESULT ok ncells=12 ms=1000
+RESULT ok ncells=12 ms=1075
+RESULT ok ncells=12 ms=957
+RESULT fail ncells=20 ms=996 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 20972105 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+RESULT fail ncells=20 ms=985 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 20972105 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+RESULT fail ncells=20 ms=1035 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 20972105 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+JMX ms=1796788801225 receivedBytes=37761940 requestTooBig=5 RequestSize_max=0 RequestSize_num_ops=40 nettyDirectMemoryUsage=83886080 numOpenConnections=1
+2026-12-09T03:59:03,499 WARN  [RS-EventLoopGroup-1-18] ipc.NettyRpcServer: RPC data length of 20972105 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+2026-12-09T03:59:19,857 WARN  [RS-EventLoopGroup-1-20] ipc.NettyRpcServer: RPC data length of 20972105 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+2026-12-09T03:59:35,462 WARN  [RS-EventLoopGroup-1-21] ipc.NettyRpcServer: RPC data length of 20972105 received from 198.22.255.83 is greater than max allowed 16777216. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+ 884326 /usr/lib/jvm/java-8-openjdk-amd64/bin/java -cp /users/jason92/.cache/measure-lib/java-8-openjdk-amd64:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar JmxAttach 882018 poll 1000 1500 Hadoop:service=HBase,name=RegionServer,sub=IPC#nettyDirectMemoryUsage Hadoop:service=HBase,name=RegionServer,sub=IPC#exceptions.requestTooBig Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_max Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_num_ops Hadoop:service=HBase,name=RegionServer,sub=IPC#receivedBytes Hadoop:service=HBase,name=RegionServer,sub=IPC#numOpenConnections
+poll leftovers: kill
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase master stop --shutDownCluster
+2026-12-09T04:00:03,651 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-09T04:00:03,658 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-09T04:00:03,658 INFO  [main] util.VersionInfo: Source code repository git://node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=f60897318b6bb58ed64fd29780ff357a1d3e5271
+2026-12-09T04:00:03,658 INFO  [main] util.VersionInfo: Compiled by jason92 on Tue Dec  8 07:51:34 MST 2026
+2026-12-09T04:00:03,658 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-09T04:00:03,875 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T04:00:04,137 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T04:00:04,365 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T04:00:04,367 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T04:00:04,388 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T04:00:04,388 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:host.name=pc72.cloudlab.umass.edu
+2026-12-09T04:00:04,388 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T04:00:04,388 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T04:00:04,388 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: :/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T04:00:04,389 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T04:00:04,390 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster
+2026-12-09T04:00:04,390 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.free=931MB
+2026-12-09T04:00:04,390 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.max=989MB
+2026-12-09T04:00:04,390 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.total=989MB
+2026-12-09T04:00:04,398 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:12181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/187551934@7b384666
+2026-12-09T04:00:04,406 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T04:00:04,422 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T04:00:04,435 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:12181.
+2026-12-09T04:00:04,437 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T04:00:04,443 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:55694, server: localhost/127.0.0.1:12181
+2026-12-09T04:00:04,452 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:12181, session id = 0x100698d756f0011, negotiated timeout = 90000
+2026-12-09T04:00:05,394 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+rc=0
+java left: 0
+no HBase port listening
+=== session M64 M=67108864 2026-12-08 21:00:14 MST epoch 1796788814
+hbase-site.xml for M=67108864:
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/zk</value></property>
+  <property><name>hbase.master.port</name><value>17000</value></property>
+  <property><name>hbase.master.info.port</name><value>17010</value></property>
+  <property><name>hbase.regionserver.port</name><value>17020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>17030</value></property>
+  <property><name>hbase.ipc.max.request.size</name><value>67108864</value></property>
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-regionserver-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
+cluster up after 1 status polls: 21:00:38 MST
+{ "seconds": 0.0}
+RS pid=889054
+-XX:InitialHeapSize=8589934592
+-XX:MaxDirectMemorySize=1610612736
+-XX:MaxHeapSize=8589934592
+-XX:NativeMemoryTracking=summary
+-XX:+UseConcMarkSweepGC
+-Xmx1G
+-Xms8g
+-Xmx8g
+-XX:MaxDirectMemorySize=1536m
+-XX:NativeMemoryTracking=summary
+o56, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B
+poll pid=890323
+--- warm-up (W2b-type, hold 5 s, discarded)
+--- W2 warmup L=67108865 B=67108864 K=1 hold=5 start 21:01:15 MST
+base Internal.committed=31859712
+after Internal.committed=36066304
+t_start=1796788877038
+t_sender_end=1796788883108 rc=0
+t_after=1796788893112
+warn lines n0=0 n1=1
+JMX ms=1796788875943 receivedBytes=4236 requestTooBig=0 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=25165824 numOpenConnections=2
+JMX ms=1796788894291 receivedBytes=4596 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+2026-12-09T04:01:18,071 WARN  [RS-EventLoopGroup-1-8] ipc.NettyRpcServer: RPC data length of 67108865 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+t=4 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+t=5 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+CLOSED
+WRITE_STOPPED after 2555918 bytes: java.net.SocketException: Connection reset
+--- W2 w2a L=67108864 B=67108863 K=1 hold=30 start 21:01:37 MST
+base Internal.committed=36122624
+hold Internal.committed=111654912
+after Internal.committed=40358912
+t_start=1796788898490
+t_hold=1796788918495
+t_sender_end=1796788929576 rc=0
+t_after=1796788939580
+warn lines n0=1 n1=1
+JMX ms=1796788897436 receivedBytes=4596 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+JMX ms=1796788940764 receivedBytes=4956 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=33554432 numOpenConnections=2
+t=29 c0:written=67108867,resp=none
+t=30 c0:written=67108867,resp=none
+CLOSED
+--- W2 w2b L=67108865 B=67108864 K=1 hold=30 start 21:02:23 MST
+base Internal.committed=40379392
+hold Internal.committed=44604416
+after Internal.committed=44631040
+t_start=1796788945014
+t_hold=1796788965018
+t_sender_end=1796788976087 rc=0
+t_after=1796788986090
+warn lines n0=1 n1=2
+JMX ms=1796788943907 receivedBytes=4956 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=33554432 numOpenConnections=2
+JMX ms=1796788987291 receivedBytes=5316 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=37748736 numOpenConnections=0
+2026-12-09T04:02:26,052 WARN  [RS-EventLoopGroup-1-10] ipc.NettyRpcServer: RPC data length of 67108865 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+t=29 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+t=30 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+CLOSED
+WRITE_STOPPED after 2555918 bytes: java.net.SocketException: Connection reset
+--- W2 w2c L=67108864 B=67108863 K=4 hold=30 start 21:03:10 MST
+base Internal.committed=44639232
+hold Internal.committed=346646528
+after Internal.committed=61432832
+t_start=1796788991480
+t_hold=1796789011484
+t_sender_end=1796789022573 rc=0
+t_after=1796789032577
+warn lines n0=2 n1=2
+JMX ms=1796788990432 receivedBytes=5316 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=37748736 numOpenConnections=0
+JMX ms=1796789033756 receivedBytes=6756 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=54525952 numOpenConnections=0
+t=29 c0:written=67108867,resp=none c1:written=67108867,resp=none c2:written=67108867,resp=none c3:written=67108867,resp=none
+t=30 c0:written=67108867,resp=none c1:written=67108867,resp=none c2:written=67108867,resp=none c3:written=67108867,resp=none
+CLOSED
+--- W1 n_under=48 n_over=80 x3 start 21:03:56 MST
+JMX ms=1796789048899 receivedBytes=6756 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=54525952 numOpenConnections=0
+RESULT ok ncells=48 ms=1735
+RESULT ok ncells=48 ms=1425
+RESULT ok ncells=48 ms=1496
+RESULT fail ncells=80 ms=1249 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 83888045 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+RESULT fail ncells=80 ms=1189 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 83888045 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+RESULT fail ncells=80 ms=1161 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 83888045 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+JMX ms=1796789171575 receivedBytes=151009373 requestTooBig=5 RequestSize_max=0 RequestSize_num_ops=31 nettyDirectMemoryUsage=83886080 numOpenConnections=1
+2026-12-09T04:05:13,938 WARN  [RS-EventLoopGroup-1-18] ipc.NettyRpcServer: RPC data length of 83888045 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+2026-12-09T04:05:29,802 WARN  [RS-EventLoopGroup-1-19] ipc.NettyRpcServer: RPC data length of 83888045 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+2026-12-09T04:05:45,899 WARN  [RS-EventLoopGroup-1-21] ipc.NettyRpcServer: RPC data length of 83888045 received from 198.22.255.83 is greater than max allowed 67108864. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+ 890327 /usr/lib/jvm/java-8-openjdk-amd64/bin/java -cp /users/jason92/.cache/measure-lib/java-8-openjdk-amd64:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar JmxAttach 889054 poll 1000 1500 Hadoop:service=HBase,name=RegionServer,sub=IPC#nettyDirectMemoryUsage Hadoop:service=HBase,name=RegionServer,sub=IPC#exceptions.requestTooBig Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_max Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_num_ops Hadoop:service=HBase,name=RegionServer,sub=IPC#receivedBytes Hadoop:service=HBase,name=RegionServer,sub=IPC#numOpenConnections
+poll leftovers: kill
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase master stop --shutDownCluster
+2026-12-09T04:06:14,016 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-09T04:06:14,022 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-09T04:06:14,022 INFO  [main] util.VersionInfo: Source code repository git://node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=f60897318b6bb58ed64fd29780ff357a1d3e5271
+2026-12-09T04:06:14,022 INFO  [main] util.VersionInfo: Compiled by jason92 on Tue Dec  8 07:51:34 MST 2026
+2026-12-09T04:06:14,022 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-09T04:06:14,239 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T04:06:14,516 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T04:06:14,754 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T04:06:14,755 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T04:06:14,771 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T04:06:14,771 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:host.name=pc72.cloudlab.umass.edu
+2026-12-09T04:06:14,772 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T04:06:14,772 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T04:06:14,772 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T04:06:14,772 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: :/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-09T04:06:14,772 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T04:06:14,772 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T04:06:14,772 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.free=928MB
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.max=989MB
+2026-12-09T04:06:14,773 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.total=989MB
+2026-12-09T04:06:14,778 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:12181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/1058608067@121cde2a
+2026-12-09T04:06:14,785 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T04:06:14,797 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T04:06:14,807 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:12181.
+2026-12-09T04:06:14,808 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T04:06:14,815 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:46596, server: localhost/127.0.0.1:12181
+2026-12-09T04:06:14,823 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:12181, session id = 0x1006993509a0010, negotiated timeout = 90000
+2026-12-09T04:06:15,651 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+rc=0
+java left: 0
+no HBase port listening
+=== session M128 M=134217728 2026-12-08 21:06:26 MST epoch 1796789186
+hbase-site.xml for M=134217728:
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/zk</value></property>
+  <property><name>hbase.master.port</name><value>17000</value></property>
+  <property><name>hbase.master.info.port</name><value>17010</value></property>
+  <property><name>hbase.regionserver.port</name><value>17020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>17030</value></property>
+  <property><name>hbase.ipc.max.request.size</name><value>134217728</value></property>
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-regionserver-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
+cluster up after 1 status polls: 21:06:50 MST
+{ "seconds": 0.0}
+RS pid=895086
+-XX:InitialHeapSize=8589934592
+-XX:MaxDirectMemorySize=1610612736
+-XX:MaxHeapSize=8589934592
+-XX:NativeMemoryTracking=summary
+-XX:+UseConcMarkSweepGC
+-Xmx1G
+-Xms8g
+-Xmx8g
+-XX:MaxDirectMemorySize=1536m
+-XX:NativeMemoryTracking=summary
+o56, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B
+poll pid=896349
+--- warm-up (W2b-type, hold 5 s, discarded)
+--- W2 warmup L=134217729 B=134217728 K=1 hold=5 start 21:07:27 MST
+base Internal.committed=31857664
+after Internal.committed=36064256
+t_start=1796789248863
+t_sender_end=1796789254921 rc=0
+t_after=1796789264925
+warn lines n0=0 n1=1
+JMX ms=1796789247779 receivedBytes=4236 requestTooBig=0 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=25165824 numOpenConnections=2
+JMX ms=1796789266131 receivedBytes=4596 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+2026-12-09T04:07:29,887 WARN  [RS-EventLoopGroup-1-8] ipc.NettyRpcServer: RPC data length of 134217729 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+t=4 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+t=5 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+CLOSED
+WRITE_STOPPED after 2555918 bytes: java.net.SocketException: Connection reset
+--- W2 w2a L=134217728 B=134217727 K=1 hold=30 start 21:07:49 MST
+base Internal.committed=36099072
+hold Internal.committed=178761728
+after Internal.committed=40356864
+t_start=1796789270334
+t_hold=1796789290338
+t_sender_end=1796789301453 rc=0
+t_after=1796789311456
+warn lines n0=1 n1=1
+JMX ms=1796789269274 receivedBytes=4596 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+JMX ms=1796789312626 receivedBytes=4956 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=33554432 numOpenConnections=2
+t=29 c0:written=134217731,resp=none
+t=30 c0:written=134217731,resp=none
+CLOSED
+--- W2 w2b L=134217729 B=134217728 K=1 hold=30 start 21:08:35 MST
+base Internal.committed=40378368
+hold Internal.committed=44624896
+after Internal.committed=44630016
+t_start=1796789316859
+t_hold=1796789336863
+t_sender_end=1796789348062 rc=0
+t_after=1796789358067
+warn lines n0=1 n1=2
+JMX ms=1796789315769 receivedBytes=4956 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=33554432 numOpenConnections=2
+JMX ms=1796789359269 receivedBytes=5316 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=37748736 numOpenConnections=0
+2026-12-09T04:08:37,932 WARN  [RS-EventLoopGroup-1-10] ipc.NettyRpcServer: RPC data length of 134217729 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+t=29 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+t=30 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+CLOSED
+WRITE_STOPPED after 2555918 bytes: java.net.SocketException: Connection reset
+--- W2 w2c L=134217728 B=134217727 K=4 hold=30 start 21:09:22 MST
+base Internal.committed=44637184
+hold Internal.committed=615085056
+after Internal.committed=61435904
+t_start=1796789363525
+t_hold=1796789383529
+t_sender_end=1796789394613 rc=0
+t_after=1796789404617
+warn lines n0=2 n1=2
+JMX ms=1796789362410 receivedBytes=5316 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=37748736 numOpenConnections=0
+JMX ms=1796789405813 receivedBytes=6756 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=54525952 numOpenConnections=0
+t=29 c0:written=134217731,resp=none c1:written=134217731,resp=none c2:written=134217731,resp=none c3:written=134217731,resp=none
+t=30 c0:written=134217731,resp=none c1:written=134217731,resp=none c2:written=134217731,resp=none c3:written=134217731,resp=none
+CLOSED
+--- W1 n_under=96 n_over=160 x3 start 21:10:08 MST
+JMX ms=1796789420957 receivedBytes=6756 requestTooBig=2 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=54525952 numOpenConnections=0
+RESULT ok ncells=96 ms=2600
+RESULT ok ncells=96 ms=2372
+RESULT ok ncells=96 ms=2311
+RESULT fail ncells=160 ms=1248 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 167776026 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+RESULT fail ncells=160 ms=1445 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 167776026 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+RESULT fail ncells=160 ms=1115 org.apache.hadoop.hbase.exceptions.RequestTooBigException: RPC data length of 167776026 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+JMX ms=1796789545857 receivedBytes=302007632 requestTooBig=5 RequestSize_max=0 RequestSize_num_ops=31 nettyDirectMemoryUsage=83886080 numOpenConnections=1
+2026-12-09T04:11:27,822 WARN  [RS-EventLoopGroup-1-18] ipc.NettyRpcServer: RPC data length of 167776026 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+2026-12-09T04:11:44,269 WARN  [RS-EventLoopGroup-1-19] ipc.NettyRpcServer: RPC data length of 167776026 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+2026-12-09T04:12:00,089 WARN  [RS-EventLoopGroup-1-21] ipc.NettyRpcServer: RPC data length of 167776026 received from 198.22.255.83 is greater than max allowed 134217728. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+ 896353 /usr/lib/jvm/java-8-openjdk-amd64/bin/java -cp /users/jason92/.cache/measure-lib/java-8-openjdk-amd64:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar JmxAttach 895086 poll 1000 1500 Hadoop:service=HBase,name=RegionServer,sub=IPC#nettyDirectMemoryUsage Hadoop:service=HBase,name=RegionServer,sub=IPC#exceptions.requestTooBig Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_max Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_num_ops Hadoop:service=HBase,name=RegionServer,sub=IPC#receivedBytes Hadoop:service=HBase,name=RegionServer,sub=IPC#numOpenConnections
+poll leftovers: kill
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase master stop --shutDownCluster
+2026-12-09T04:12:28,308 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-09T04:12:28,314 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-09T04:12:28,314 INFO  [main] util.VersionInfo: Source code repository git://node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=f60897318b6bb58ed64fd29780ff357a1d3e5271
+2026-12-09T04:12:28,314 INFO  [main] util.VersionInfo: Compiled by jason92 on Tue Dec  8 07:51:34 MST 2026
+2026-12-09T04:12:28,314 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-09T04:12:28,530 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T04:12:28,801 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T04:12:29,043 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T04:12:29,045 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T04:12:29,067 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T04:12:29,067 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:host.name=pc72.cloudlab.umass.edu
+2026-12-09T04:12:29,067 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T04:12:29,067 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T04:12:29,068 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T04:12:29,068 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: :/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-09T04:12:29,068 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.free=923MB
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.max=989MB
+2026-12-09T04:12:29,069 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.total=989MB
+2026-12-09T04:12:29,077 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:12181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/1165990493@7cde9013
+2026-12-09T04:12:29,086 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T04:12:29,101 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T04:12:29,114 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:12181.
+2026-12-09T04:12:29,116 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T04:12:29,122 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:60564, server: localhost/127.0.0.1:12181
+2026-12-09T04:12:29,131 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:12181, session id = 0x1006998ffd90010, negotiated timeout = 90000
+2026-12-09T04:12:30,100 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+rc=0
+java left: 0
+no HBase port listening
+=== session Mdef M=default 2026-12-08 21:12:38 MST epoch 1796789558
+hbase-site.xml for M=default:
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/zk</value></property>
+  <property><name>hbase.master.port</name><value>17000</value></property>
+  <property><name>hbase.master.info.port</name><value>17010</value></property>
+  <property><name>hbase.regionserver.port</name><value>17020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>17030</value></property>
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-regionserver-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+rc=0
+cluster up after 1 status polls: 21:13:03 MST
+{ "seconds": 0.0}
+RS pid=901200
+-XX:InitialHeapSize=8589934592
+-XX:MaxDirectMemorySize=1610612736
+-XX:MaxHeapSize=8589934592
+-XX:NativeMemoryTracking=summary
+-XX:+UseConcMarkSweepGC
+-Xmx1G
+-Xms8g
+-Xmx8g
+-XX:MaxDirectMemorySize=1536m
+-XX:NativeMemoryTracking=summary
+o56, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B
+poll pid=902455
+--- warm-up (W2b-type, hold 5 s, discarded)
+--- W2 warmup L=268435457 B=268435456 K=1 hold=5 start 21:13:39 MST
+base Internal.committed=31907840
+after Internal.committed=36114432
+t_start=1796789621186
+t_sender_end=1796789627253 rc=0
+t_after=1796789637257
+warn lines n0=0 n1=1
+JMX ms=1796789620085 receivedBytes=4236 requestTooBig=0 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=25165824 numOpenConnections=2
+JMX ms=1796789638424 receivedBytes=4596 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+2026-12-09T04:13:42,214 WARN  [RS-EventLoopGroup-1-8] ipc.NettyRpcServer: RPC data length of 268435457 received from 198.22.255.83 is greater than max allowed 268435456. Set "hbase.ipc.max.request.size" on server to override this limit (not recommended)
+t=4 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+t=5 c0:written=2555918,resp=EXCEPTION org.apache.hadoop.hbase.exceptions.RequestTooBigException
+CLOSED
+WRITE_STOPPED after 2555918 bytes: java.net.SocketException: Connection reset
+--- W2 w2d L=67108865 B=67108864 K=1 hold=30 start 21:14:01 MST
+base Internal.committed=36144128
+hold Internal.committed=111652864
+after Internal.committed=40356864
+t_start=1796789642665
+t_hold=1796789662669
+t_sender_end=1796789673743 rc=0
+t_after=1796789683747
+warn lines n0=1 n1=1
+JMX ms=1796789641575 receivedBytes=4596 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=29360128 numOpenConnections=2
+JMX ms=1796789684940 receivedBytes=4956 requestTooBig=1 RequestSize_max=0 RequestSize_num_ops=20 nettyDirectMemoryUsage=33554432 numOpenConnections=2
+t=29 c0:written=67108868,resp=none
+t=30 c0:written=67108868,resp=none
+CLOSED
+ 902459 /usr/lib/jvm/java-8-openjdk-amd64/bin/java -cp /users/jason92/.cache/measure-lib/java-8-openjdk-amd64:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar JmxAttach 901200 poll 1000 1500 Hadoop:service=HBase,name=RegionServer,sub=IPC#nettyDirectMemoryUsage Hadoop:service=HBase,name=RegionServer,sub=IPC#exceptions.requestTooBig Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_max Hadoop:service=HBase,name=RegionServer,sub=IPC#RequestSize_num_ops Hadoop:service=HBase,name=RegionServer,sub=IPC#receivedBytes Hadoop:service=HBase,name=RegionServer,sub=IPC#numOpenConnections
+poll leftovers: kill
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase master stop --shutDownCluster
+2026-12-09T04:14:50,392 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-09T04:14:50,398 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-09T04:14:50,398 INFO  [main] util.VersionInfo: Source code repository git://node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=f60897318b6bb58ed64fd29780ff357a1d3e5271
+2026-12-09T04:14:50,398 INFO  [main] util.VersionInfo: Compiled by jason92 on Tue Dec  8 07:51:34 MST 2026
+2026-12-09T04:14:50,398 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-09T04:14:50,619 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T04:14:50,905 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T04:14:51,135 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T04:14:51,137 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T04:14:51,160 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T04:14:51,160 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:host.name=pc72.cloudlab.umass.edu
+2026-12-09T04:14:51,160 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T04:14:51,160 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T04:14:51,160 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T04:14:51,161 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: :/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-09T04:14:51,161 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T04:14:51,161 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T04:14:51,161 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T04:14:51,161 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T04:14:51,161 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T04:14:51,161 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T04:14:51,162 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T04:14:51,162 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T04:14:51,162 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster
+2026-12-09T04:14:51,162 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.free=925MB
+2026-12-09T04:14:51,162 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.max=989MB
+2026-12-09T04:14:51,162 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Client environment:os.memory.total=989MB
+2026-12-09T04:14:51,170 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ZooKeeper: Initiating client connection, connectString=localhost:12181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/1058608067@121cde2a
+2026-12-09T04:14:51,179 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T04:14:51,195 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T04:14:51,207 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:12181.
+2026-12-09T04:14:51,209 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T04:14:51,216 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:53364, server: localhost/127.0.0.1:12181
+2026-12-09T04:14:51,224 INFO  [ReadOnlyZKClient-localhost:12181@0x2e61d218-SendThread(localhost:12181) {myid=localhost:12181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:12181, session id = 0x100699eabf60004, negotiated timeout = 90000
+2026-12-09T04:14:52,166 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+rc=0
++ /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/hbase-2.6.7/bin/hbase-daemon.sh stop zookeeper
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.ipc.max.request.size-decode-maxFrameLength-2-run1/cluster/logs/hbase-jason92-zookeeper-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+rc=0
+java left: 0
+no HBase port listening
+--- java left: 0
+=== cluster-run.sh run end 2026-12-08 21:15:02 MST epoch 1796789702

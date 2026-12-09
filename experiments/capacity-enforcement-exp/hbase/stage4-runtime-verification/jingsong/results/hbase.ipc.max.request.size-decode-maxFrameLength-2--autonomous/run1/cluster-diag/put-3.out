@@ -1,0 +1,30 @@
+hbase:001:0> java_import org.apache.hadoop.hbase.HBaseConfiguration
+=> [Java::OrgApacheHadoopHbase::HBaseConfiguration]
+hbase:002:0> java_import org.apache.hadoop.hbase.TableName
+=> [Java::OrgApacheHadoopHbase::TableName]
+hbase:003:0> java_import org.apache.hadoop.hbase.client.ConnectionFactory
+=> [Java::OrgApacheHadoopHbaseClient::ConnectionFactory]
+hbase:004:0> java_import org.apache.hadoop.hbase.client.Put
+=> [Java::OrgApacheHadoopHbaseClient::Put]
+hbase:005:0> java_import org.apache.hadoop.hbase.util.Bytes
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:006:0> n = ENV['NCELLS'].to_i
+=> 96
+hbase:007:0> conn = ConnectionFactory.createConnection(HBaseConfiguration.create)
+=> #<Java::OrgApacheHadoopHbaseClient::ConnectionImplementation:0x1de85972>
+hbase:008:0> t = conn.getTable(TableName.valueOf('o56'))
+=> #<Java::OrgApacheHadoopHbaseClient::HTable:0x1a89414e>
+hbase:009:0> val = Java::byte[1048576].new
+hbase:010:0> java.util.Random.new(42).nextBytes(val)
+hbase:011:0> p = Put.new(Bytes.toBytes("row-#{n}-#{java.lang.System.nanoTime}"))
+=> #<Java::OrgApacheHadoopHbaseClient::Put:0x311a0b3e>
+hbase:012:0> n.times { |i| p.addColumn(Bytes.toBytes('f'), Bytes.toBytes("q#{i}"), val) }
+=> 96
+hbase:013:0> t0 = java.lang.System.currentTimeMillis
+=> 1796788178902
+hbase:014:0> begin
+  t.put(p)
+  puts "RESULT ok ncells=#{n} ms=#{java.lang.System.currentTimeMillis - t0}"
+rescue java.lang.Throwable => e
+  puts "RESULT fail ncells=#{n} ms=#{java.lang.System.currentTimeMillis - t0} #{e.java_class.name}: #{e.message.to_s[0, 300]}"
+end

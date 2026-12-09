@@ -1,0 +1,39 @@
+PASS PF-4M L=4194304 driver 0..64 payload 1024 ok=64 fail=0
+PASS PF-4M L=4194304 driver 0..250 payload 65536 ok=250 fail=0
+PASS PF-4M L=4194304 driver 250..500 payload 65536 ok=250 fail=0
+PASS PF-4M L=4194304 driver 500..750 payload 65536 ok=250 fail=0
+PASS PF-4M L=4194304 w0 live LogMessage instances 64 == 64
+PASS PF-4M L=4194304 w1 live LogMessage instances 63 == 63
+PASS PF-4M L=4194304 w1 dHeap 4075720 vs model 4063120 (diff +12600, allowance 2097152)
+PASS PF-4M L=4194304 w2 live LogMessage instances 63 == 63
+PASS PF-4M L=4194304 w2 dHeap 4088080 vs model 4063120 (diff +24960, allowance 2097152)
+PASS PF-4M L=4194304 w3 live LogMessage instances 63 == 63
+PASS PF-4M L=4194304 w3 dHeap 4211696 vs model 4063120 (diff +148576, allowance 2097152)
+PASS PF-4M L=4194304 instances w3 63 <= w2 63 (no growth after fill)
+PASS PF-4M L=4194304 dHeap w3-w2 +123616 <= 2097152 (flat)
+RECORDED PF-4M L=4194304 plateau dHeap w3 / model = 1.037
+RECORDED PF-4M L=4194304 logDirBytes growth w0->wN 842499
+PASS PF-4M L=4194304 /dump count at wN 63 == 63
+PASS PF-4M L=4194304 /dump first/last #687# #749# == #687# #749#
+RECORDED PF-4M L=4194304 /dump bytes 4812628
+PASS PF-64M L=67108864 driver 0..64 payload 1024 ok=64 fail=0
+PASS PF-64M L=67108864 driver 0..250 payload 65536 ok=250 fail=0
+PASS PF-64M L=67108864 driver 250..500 payload 65536 ok=250 fail=0
+PASS PF-64M L=67108864 driver 500..750 payload 65536 ok=250 fail=0
+PASS PF-64M L=67108864 w0 live LogMessage instances 64 == 64
+PASS PF-64M L=67108864 w1 live LogMessage instances 314 == 314
+PASS PF-64M L=67108864 w1 dHeap 16423896 vs model 16412000 (diff +11896, allowance 2097152)
+PASS PF-64M L=67108864 w2 live LogMessage instances 564 == 564
+PASS PF-64M L=67108864 w2 dHeap 32844096 vs model 32824000 (diff +20096, allowance 2097152)
+PASS PF-64M L=67108864 w3 live LogMessage instances 814 == 814
+PASS PF-64M L=67108864 w3 dHeap 49278376 vs model 49236000 (diff +42376, allowance 2097152)
+PASS PF-64M L=67108864 control instances w3 814 >= 750
+PASS PF-64M L=67108864 control dHeap w3 49278376 >= 39321600
+RECORDED PF-64M L=67108864 dHeap per wave (wN/N) 16426125 B; model 16412000
+RECORDED PF-64M L=67108864 logDirBytes growth w0->wN 842520
+PASS PF-64M L=67108864 /dump count at wN 814 == 814
+PASS PF-64M L=67108864 /dump first/last #w0# #749# == #w0# #749#
+RECORDED PF-64M L=67108864 /dump bytes 49951911
+RECORDED K0 (key = 0, recorded only): no session log
+SUMMARY bands PASS=30 FAIL=0 RECORDED=7
+VERDICT Confirmed - caps
