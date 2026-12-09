@@ -20,6 +20,11 @@ Cause: `copy-source.sh` finds the source with a fixed `../../../../../` path. Th
 `HADOOP_SRC=<repo>/systems/hadoop/source` and ran the same full build (no `-rf`). It is **not fixed in the repo**
 (other nodes need the same `HADOOP_SRC` until someone fixes it).
 
+**2026-12-09 (owner): everything on `pc26` was deleted** — `/mydata/jingsong-oom/kerberos/` (run data, keytabs, dumps) and
+`/mydata/jingsong-s4/` (the Hadoop build). To use the kit again on any node: run
+`experiments/capacity-enforcement-exp/hadoop/stage4-runtime-verification/setup-node.sh` (JDK 8 + Maven, full build, ≈ 30 min
+with an empty `~/.m2`), then `start-kdc.sh` and `start-hdfs.sh` as below.
+
 ## Layout
 
 Repo (this folder): `kit-env.sh` (sourced by all), `start-kdc.sh`, `make-conf.sh`, `start-hdfs.sh`, `kinit-as.sh`,

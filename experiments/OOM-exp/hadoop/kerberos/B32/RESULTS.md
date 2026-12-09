@@ -98,6 +98,7 @@ DataNode live at the end of each run (`nnlive.log`; its 630 s expiry was not rea
    a first-stripped fixture). The rest of KSASL1-2 matches the other runs (k = 15, the dump's 15 chunk lists, 14 jstack
    threads in step 1, all S2 criteria True). Strict: **MIXED 5/6 → not confirmed**; lenient: **PASS 5/5 counted (1 INVALID)
    → confirmed**. The three extra runs (KSASL1-4..6) were run under the frozen §5 MIXED rule, before the lenient scoring.
+   **Owner ruling (2026-12-09): accepted.** Lenient: confirmed (5/5 counted); strict: not confirmed (5/6); both are reported.
 2. **Instrument change before the freeze** (DESIGN §3.6, disclosed, not an owner call by itself): the stage-2 1 s DataNode JMX
    sampler was dropped because over HTTPS it pins ≈ 320 MiB of the 2 GiB heap (netty heap-arena chunks). With it, k would
    have been ≈ 12–13; the owner may want this noted for any HTTPS-era rerun of other DataNode cases.
