@@ -210,6 +210,7 @@
   - [x] 准备：`experiments/OOM-exp/hbase/`（README、`node-requirements.md`、`wave1-plan.md`、空 `_INDEX.md` 和 retry list）；HBase git 历史 `~/jira-s3/hbase-history.git`（会话节点）；stage-4 线索入候选清单 OC-460–463 / Prepared: `experiments/OOM-exp/hbase/` (README, `node-requirements.md`, `wave1-plan.md`, empty `_INDEX.md` and retry list); HBase git history `~/jira-s3/hbase-history.git` (session node); stage-4 leads added as OC-460–463
   - 进度 / Progress:
     - 2026-12-09：准备完成；wave 1 = 11 个候选，估计约 60–100 节点小时、6 台节点上约 12–18 小时（stage 2）。等专用会话启动。/ Prepared; wave 1 = 11 candidates, about 60–100 node-hours, about 12–18 h of wall clock on 6 nodes (stage 2). Waiting for the dedicated session to start.
+    - 2026-12-09：专用会话启动；5 个设计已冻结（B1 OC-288、B2 OC-232、B3 OC-219、U5 OC-181、B6 OC-314，`experiments/OOM-exp/hbase/cases/`）；B1（pc75）、U5（pc89）、B6（pc99）stage 2 在跑，B2、B3 等节点；rank 4、7、8 在设计。/ Dedicated session started; 5 designs frozen (B1 OC-288, B2 OC-232, B3 OC-219, U5 OC-181, B6 OC-314, `experiments/OOM-exp/hbase/cases/`); stage 2 running for B1 (pc75), U5 (pc89), B6 (pc99), B2 and B3 waiting for a node; ranks 4, 7, 8 in design.
 
 - ➖ **A6. W1：用出厂默认堆重跑 / W1: re-run at the shipped default heap** — 整改项 2；已并入 A11 / item 2; merged into A11
   - 多数 Hadoop case 和部分 Cassandra case 已有出厂默认堆的读数，所以先从已有数据填 A11 的"默认堆下是否 OOM"列，只给缺读数的 case 补跑。内容见 A11。
