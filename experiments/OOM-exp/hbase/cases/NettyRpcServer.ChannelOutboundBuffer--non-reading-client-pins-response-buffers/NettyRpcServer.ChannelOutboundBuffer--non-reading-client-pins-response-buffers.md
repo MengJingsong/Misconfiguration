@@ -7,13 +7,29 @@
 | Phase-1 case file | [`hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.server.netty.writable.watermark.fatal-handleFatalThreshold-fatalThreshold--autonomous.md) (order 49); twin order 50 (`…-fatalThreshold-2--autonomous`) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7` = `8b357a8a`, source copy `~/hbase-2.6.7`), shaded Netty `hbase-shaded-netty` 4.1.14 = Netty 4.1.131.Final; built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | malicious — one hand-framed RPC connection (stock client protobuf builders over a plain socket) that pipelines thousands of Gets and deliberately never reads its socket (owner rule 2026-12-08). A careless form (a stock async client whose process stalls) pins only its in-flight calls (stage 4: ≈ 250 responses), noted, not relied on |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc89` (22:01–01:51 MST): 29 runs plus a harness check, ≈ 3.8 h of node time; amendments A1–A4 in [`amendments.md`](amendments.md), each before the readings it affects |
+| Verdict | **true positive** — `verified-OOM · deployment` (Java heap OOM → shipped `kill -9` → RegionServer exit, 3/3 at 2 GiB and 3/3 at the 30 GiB default heap; condition L recorded for the owner) |
+| Client type | malicious — one hand-framed RPC connection (stock client protobuf builders over a plain socket) that pipelines thousands of Gets and deliberately never reads its socket (owner rule 2026-12-08). A careless form (a stock async client whose process stalls) pins only its in-flight calls (stage 4: ≈ 250 responses), noted, not relied on. *Checked 2026-12-09 (stage 2): the trigger ran as this row says (`harness/StallClient.java`, `noread`); unchanged.* |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2 has not run).
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). One TCP connection from a hand-framed client
+  (stock HBase protobuf builders over a plain socket, user name of its choice under the default `simple` auth) pipelines
+  109-byte Gets for a 100-byte cell at 2,000/s and never reads. The RegionServer answers every one and keeps each response
+  in the connection's `ChannelOutboundBuffer`, each pinning one whole 66,560-byte allocator buffer: **67.7 kB of heap per
+  held response** while Netty's pending counter charges 252.5 B (§3.1). At a 2 GiB heap the RS throws `Java heap space`
+  at +24 s with n ≈ 31,900 held responses (96.4–96.5 % of the heap in the holder) and the shipped
+  `-XX:OnOutOfMemoryError="kill -9 %p"` ends it (**3/3**, plus D-oom); at 4, 8 and 16 GiB the same (1/1 each); at the
+  **shipped 30.0 GiB default heap** after 5–6 min, n ≈ 462,000–469,000, with ≈ 70 s of back-to-back CMS full GCs first
+  (**3/3**). The region is unavailable to every client afterwards. A reading client with the same frames (CB 3/3) and
+  the shipped-but-off watermarks switched on (I1 3/3) never reach it; I2 shows the watermarks at 32/64 MiB do nothing
+  (≈ 253 B counted per 67.7 kB held). Condition L (1 MiB Gets): Netty `OutOfDirectMemoryError` with the RS up, an
+  established connection served 100 %, 20 % of new connections reset: recorded for the owner (Q3), not part of the verdict.
+- **Result:** a client that never reads its socket kills the RegionServer with a Java heap OOM (process exit) in 3/3 runs
+  at a 2 GiB heap (≈ 31,900 held responses, 24 s) and 3/3 at the shipped 30 GiB default heap (≈ 465,000, 5–6 min).
+- **Root cause:** unprotected configuration with an accumulation shape (backlog for a slow consumer): the per-channel
+  watermarks of HBASE-27947 ship as 0 (off), nothing aggregates across channels, and the allocator's
+  whole-buffer-per-response rule multiplies held memory ≈ 270 times over Netty's counter. Known open as HBASE-20303.
 - **Hypothesis under test (stage 1):** the RegionServer's Netty RPC server writes every finished response into the
   channel's `ChannelOutboundBuffer` and frees its buffers only when the write completes
   (`NettyRpcServerResponseEncoder.java:48-49`). At the shipped defaults nothing bounds that buffer: the low, high and
@@ -489,8 +505,194 @@ required arms (T-2G, T-def, CB, I1) and only if node time remains; its result is
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran on **2026-12-09** (EST; `pc89`'s clock, MST, shows 2026-12-08 22:00 to 2026-12-09 01:55) on `pc89` by a fresh
+OOM-agent session working as Jingsong. The freeze was checked first (sha256 of §1–§2 = `3f9f6ece…606f`, the stated hash);
+the node lock `/mydata/s4/NODE-LOCK` was taken at 22:01 MST (owner line `jingsong-hbase-oom U5 NettyRpcServer.ChannelOutboundBuffer--non-reading-client-pins-response-buffers …`)
+after checking that no java process and no listener on 2181/16000–16030 was up. One harness check (`hc1`, readings
+discarded) preceded R0. The batch ran unattended from 22:15 MST (`harness/batch.sh harness/spec.txt`): **29 runs**
+plus the check, ≈ 3.8 h of node time (lock 22:01, last run ended 01:50 MST) (budget ≤ 32 runs, ≤ 10 h). Amendments after the freeze: **A1–A4** in
+[`amendments.md`](amendments.md), each written before the readings it affects; k₁ = 31,912 was fixed after T-2G-2 (A4).
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom-hbase/U5/harness/`): `StallClient.java` (the
+attacker of §2.5, in package `o.a.h.h.ipc` to call the stock `IPCUtil.write`; preamble `HBas` 0 80, `ConnectionHeader`
+with user `attacker`, `KeyValueCodec` and `ProtobufUtil.getVersionInfo()`; 109-byte Get frames from
+`RequestConverter.buildGetRequest`; `noread`/`read`; `SO_RCVBUF` 4,096), `ControlProbe.java` (`HADOOP_USER_NAME=victim`,
+warm every 200 ms + cold every 10 s), `Setup.java` (tables and rows of §2.3), `run.sh` (one run: clean start of ZooKeeper
+1 GiB → HMaster 1 GiB → RegionServer at the arm heap with `hbase-daemon.sh`, data setup, RS `/conf` keys, `VM.flags`,
+sampler, probe, 60 s baseline with a forced histogram, attacker, the stopping budget of A2, 120 s window, teardown, endpoint
+extraction, dump analysis then deletion), `sampler.py` (the design's `sampler.sh`: JMX/`/proc` 1 s, `ss` 5 s, NMT 10 s,
+`jmap -histo` 15 s / 60 s, `jstat -gc` 1 s), `hprof.py` (the HPROF reader of §2.5), `analyze.py` / `table.py` /
+`gcheap.py` (per-run summary, heap after GC over a window), `k0.py`, `batch.sh` + `spec.txt`, `excerpt.sh`. Per-run
+excerpts are in [`logs/`](logs/)`<run>/` (summary, endpoint lines, histograms, dump analysis, client log head/tail);
+`logs/stage2-notes.md` is the running log.
+
+**Environment (recorded per run).** `pc89` (`pc89.cloudlab.umass.edu`; the RS registers as `pc89.cloudlab.umass.edu,16020`),
+Ubuntu 22.04.2, kernel `5.15.0-203-generic`, 32 cores, 125 GiB RAM, swap partition 8 GiB (0 used; RS `VmSwap` 0 kB in
+every run), RS cgroup `user.slice/…/session-*.scope` with `memory.max = max`. OpenJDK `1.8.0_514`; HBase 2.6.7 copy
+`/mydata/jingsong-oom-hbase/U5/hbase-2.6.7` of the node's build, `conf/hbase-env.sh` as shipped, `hbase-site.xml` = the
+bring-up settings of §2.3 only (plus the two watermark keys in the I arms). RS JVM: `-XX:+UseConcMarkSweepGC
+-XX:+UseParNewGC` (bin/hbase default, `HBASE_OPTS` unset), `-XX:OnOutOfMemoryError="kill -9 %p"`; `MaxHeapSize`
+2,147,483,648 (`MaxNewSize` 715,784,192) at 2 GiB and **32,210,157,568 B = 30.0 GiB** with no `HBASE_HEAPSIZE` (T-def;
+`MaxNewSize` 2,006,515,712 on this node); no `MaxDirectMemorySize` (JVM and Netty direct limit = `Runtime.maxMemory()`,
+Netty's reported max 2,075,918,336 B at 2 GiB). `rs-conf-keys.txt` of every run: watermark low/high/fatal unset (0),
+`hbase.netty.rpcserver.allocator` unset (pooled), allocator pool keys unset (pool on, 66,560 B, 1,860 buffers: gauge
+`ByteBuffAllocatorTotalBufferCount` 1,860), 30 handlers, call-queue keys unset (1 GiB, 10/handler, fifo), factor 0.1,
+read ratio 0, `hbase.netty.worker.count`/`nativetransport`/`tls.enabled` unset, `hbase.table.max.rowsize` 1 GiB,
+`hbase.security.authentication = simple`, authorization unset. Kernel buffers: `tcp_rmem` 4096 131072 6291456, `tcp_wmem`
+4096 16384 4194304, `rmem_max`/`wmem_max` 212992; the attacker socket had `rcvbuf` 4,096 (effective 8,192 in `ss`) and the
+server's send buffer autotuned to 2,626,560 B. Data: `Setup` read back one 100-byte cell (`row-000000`), one 1,048,576-byte
+cell (`big-000000`) and `oc181v`/`v-0` in every run. **B** (live heap after full GC at the start of the baseline) =
+**40.2–40.8 MB** at 2 GiB, 42.4 MB at the default heap.
+
+### 3.1 Runs and readings, condition S (small Gets)
+
+**n** = responses held on the attacker connection: live `NettyServerCall` in the dump at the OOM (2 GiB), or in a forced
+histogram (`GC.class_histogram`); at 30 GiB (no dump) n ≈ Netty's pending counter / 252.5 B (the per-response charge
+measured in R0) at its last refresh before the OOM, checked against the `ChannelOutboundBuffer$Entry` count of the last
+`jmap -histo`. Seconds are from the attacker's first frame. **Probe**: OK / attempts (warm; cold), during the attack and
+after the endpoint. **STW**: the worst 60-s window's summed pauses from `rs-gc.log`.
+
+| Run | Arm | Heap | Load reached | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | calibration (diagnostic) | 2 GiB | (a) 2,000 `read` at 2,000/s; (b0) 3,000 `noread` (A1); (b) **23,000** `noread` in 11.5 s, held 120 s; (c) close | none (by design) | (a) 2,000/2,000 responses, **r = 155 B** per frame (predicted 157 ± 2 %), first decodes to one cell with a 100-byte value (`cellBlockMetaLength` 136), `callQueueTooBig` Δ 0; (b0) all 3,000 responses were still in the kernel (server Send-Q 462,537 B; A1's k₀ reading saturated at the frames sent, see §3.4 note 2); (b) 60 s after the last frame: **12,597** live `NettyServerCall` (12,625 `ChannelOutboundBuffer$Entry`), live `[B` 728.1 MB (B: 17.6 MB), live total 769.5 MB (B 40.3 MB) → 10,737 heap `byte[66,560]` past the 1,860 pooled buffers = 714.8 MB of the 729.2 MB rise (98 %); **h = 67.7 kB** per held response past the pool (o = 1.1 kB; predicted 67.5–69.5 kB); **k₀ = 23,000 − 12,597 = 10,403** (server Send-Q plateau 1,617,849 B + client Recv-Q 5,031 B → 10,470; predicted ≤ 27,000); Netty pending counter 3,181,061 B = **252.5 B** per held response (predicted ≈ 253) against 57.9 kB of heap each (U/K ≈ 229); pool gauge 1,860; probe 815/815; 16/16; (c) after the close **40.5 MB** live (back to B) |
+| T-2G-1 | **T-2G** | 2 GiB | 54,700 frames sent when the connection was reset (+27.4 s) | **VM-raised `OutOfMemoryError` at +24.2 s** (detector; the `.out` text was then overwritten, A4), heap dump written (2,120,554,614 B), **`kill -9`: RS exit at +28.3 s** | dump lost to the `hprof.py` defect (A4); last `jmap -histo` (+14.4 s, no GC) 18,689 `NettyServerCall`; Netty pending 6,193,021 B at its last refresh; `callQueueTooBig` Δ 0; HMaster "Processing expiration" 0.4 s after the exit; probe warm 108/110 during the attack (first failure +22.6 s, during the last CMS full GCs), then 0/38 warm, 0/12 cold (`RetriesExhaustedException` ← `FailedServerException`/connection refused); STW 7.4 s |
+| D-oom | near-failure evidence (diagnostic) | 2 GiB | pauses at 10,000 and 20,000 frames (40 s each), then to the endpoint (52,680 sent) | **OOM `Java heap space` at +103.8 s, exit +106.9 s** | pause 10,000: **0** held (all within k₀), live 36.9 MB; pause 20,000: **9,602** held, live 565.2 MB → h = 67.9 kB (o = 1.3 kB); **dump at the OOM: n = 31,896** `NettyServerCall`, **30,031 `byte[66,560]` = 1,999.3 MB = 96.4 %** of the dump's 2,073.7 MB shallow heap (+ 31,9xx each of `BufferChain`, `ByteBufferListOutputStream`, `RequestHeader`, `RegionScannerImpl`, 31,144 `ChannelOutboundBuffer$Entry`, 29,287 `PooledUnsafeDirectByteBuf`); OOM thread **`RpcServer.default.FPBQ.Fifo.handler=29`**: `OutOfMemoryError.<init>` ← `HeapByteBuffer.<init>` ← `ByteBuffer.allocate` ← **`ByteBuffAllocator.allocateOnHeap(:297)`** ← `allocateOneBuffer(:292)` ← `ByteBufferListOutputStream.<init>(:53)` ← `CellBlockBuilder.buildCellBlockStream(:222)` ← `ServerCall.setResponse(:308)` ← `CallRunner.run(:160)`; probe 507/509 then 0/41; 0/12 |
+| T-2G-2 | T-2G | 2 GiB | 53,140 sent at the reset | **OOM `Java heap space` at +24.2 s** (`.out`: `Dumping heap …`, `Executing /bin/sh -c "kill -9 2054551"`), **exit +27.2 s** | **dump: n = 31,912 (= k₁)**, 30,048 `byte[66,560]` = 2,000.5 MB = **96.5 %**; OOM thread handler=29 in `ByteBuffAllocator.allocateOnHeap` (same stack as D-oom; handler=27 and `RS-EventLoopGroup-1-6` were also in allocation frames); pending 5,831,938 B; `callQueueTooBig` Δ 0; probe 106/108 then 0/36; 0/12; STW 7.6 s |
+| T-2G-3 | T-2G | 2 GiB | 52,220 sent at the reset | **OOM `Java heap space` at +24.2 s, exit +26.3 s** | **dump: n = 31,903**, 30,039 `byte[66,560]` = 1,999.9 MB = **96.4 %**; the OOM was thrown in a Jetty thread (`qtp899376395-166`, `ArrayTernaryTrie.<init>`: the info server answering the sampler's JMX poll), with the heap full of D1; probe 106/108 then 0/37; 0/12; STW 4.8 s |
+| T-def-1 | **T-def** shipped heap | 30.0 GiB | 567,653 sent at the reset | **OOM `Java heap space` at +315.3 s, exit +317.3 s** | n ≈ **468,800** (pending 118,380,355 B, 35 s before the OOM; `jmap -histo` 16 s before: 467,382 `Entry`, 473,304 `NettyServerCall`, `[B` 31.4 GB of 32.0 GB); CMS old gen full (29,495,739 K of 29,495,744 K) with back-to-back 1.4–10.4 s full GCs over the last ≈ 70 s, 5 concurrent-mode failures; STW 72.7 s in the worst 60 s window (≥ 90 %); `callQueueTooBig` Δ 0; probe warm 1,166/1,168 during the attack (first failure +301.8 s), cold 28/30, then 0/56; 0/12; RSS 32.4 GB, swap 0 |
+| T-def-2 | T-def | 30.0 GiB | 568,386 sent | **OOM `Java heap space` at +310.3 s, exit +311.3 s** | n ≈ **462,200** (pending 116,698,159 B; histo 450,532 `Entry` 60 s earlier); STW 66.6 s; 3 CMF; `callQueueTooBig` Δ 35 (of ≈ 490,000 requests, 0.007 %); probe 1,163/1,167 (first failure +230.5 s), cold 28/30, then 0/55; 0/12 |
+| T-def-3 | T-def | 30.0 GiB | 553,165 sent | **OOM `Java heap space` at +361.2 s, exit +362.2 s** | n ≈ **462,100** (pending 116,682,876 B; histo 459,069 `Entry`); STW 74.4 s; 7 CMF; `callQueueTooBig` Δ 0; probe 1,163/1,168 (first failure +230.6 s), cold 29/33, then 0/55; 0/12 |
+| CB-1..3 | **CB** matched reading client (V2) | 2 GiB | 150,000 frames at 2,000/s, **150,000/150,000** responses read (23,533,490 B) in 75 s, 0 exception responses | **none** 3/3 | Netty pending ≤ 653 B (max) and 0 at the end; heap after GC during the run 45.5–45.6 MB (≤ B + 50 MiB); live 38.2–38.3 MB 30 s after the close; `callQueueTooBig` Δ 0; probe 376–377/376–377 warm, 7/7 cold, 100 %; STW ≤ 0.9 s; the allocator gauge reached 513 (it counts pool buffers created, not in use: §3.4 note 4) |
+| CA-1 | **CA** below the endpoint (supporting) | 2 GiB | N = ⌊0.7 k₁⌋ + k₀ = **32,741** frames in 16.4 s, held 300 s | **none** | **22,343** held (live `NettyServerCall`; = 0.70 k₁); live heap **1,429.0 MB** 60 s after the last frame and **1,430.8 MB** at the hold end (predicted B + (22,338 − 1,860) × h = 1,431–1,433 MB); heap after GC over the hold 1,429.2 → 1,431.7 MB (0.5 MB/min, flat); CMS old gen at its 1,398 MB capacity, 147 CMS cycles, STW 3.5 s, no OOM; probe **1,584/1,584** warm, 32/32 cold; after the close **41.0 MB** (B ± 10 MiB); Netty direct 243 MB after the close (§3.4 note 5) |
+| I1-1..3 | **I1** backpressure on (V4; `.low` 524,288, `.high` 1,048,576) | 2 GiB | sending blocked after 44,136 / 44,161 / 44,180 frames (TCP: the server stopped reading); hold 300 s | **none** 3/3 | Netty pending max **1,048,824 / 1,053,360 / 1,048,824 B** (= the high watermark: autoRead off at ≈ 4,150 responses counted); the server read ≈ 15,800 attacker frames (`receivedBytes` Δ 1.90 MB, ≈ 0.18 MB of it the probe's calls; ≈ held + k₀) and then stopped reading; heap after GC over the hold **206.5–220.3 MB** (= B + 0.17–0.18 GB, i.e. ≈ 2,500 heap buffers past the 1,860 pooled ones: ≈ 4,400 held, matching the ≈ 4,150 counted; predicted ≤ ≈ 5,100 held, ≤ B + 230 MiB), flat apart from young-GC noise; `numOpenConnections` unchanged (no close); `callQueueTooBig` Δ 0; probe **1,764–1,765/1,764–1,765** warm, 35/35 cold; after the close 42.4–43.5 MB |
+| I1-CB | throughput under I1 | 2 GiB | as CB | **none** | **150,000/150,000** responses in 75 s, 0 exceptions; pending max 453 B; heap after GC 45.5 MB; probe 377/377, 7/7 |
+
+**Per-response slope (U vs K).** Live heap = B + (n − 1,860) × 66,576 B + n × o with o = 1.1–1.3 kB, measured at
+n = 9,602 (D-oom pause), 12,597 (R0), 22,343 (CA) and at the endpoint (31,896–31,912: `byte[66,560]` = 96.4–96.5 % of
+the dump's heap). Each held ≈ 155-byte response pins one whole 66,560-byte heap buffer (≈ 430 times its wire size); the
+server's own counters see ≈ 109 B received per request and **252.5 B of Netty pending bytes per held response** (6 MB at
+the 2 GiB OOM, 117–118 MB at the 30 GiB OOM against a full 29.5 GB old generation), and `sentBytes` stops once the kernel
+buffers (k₀ ≈ 10,400 responses) are full.
+
+### 3.2 Runs and readings, condition L (1 MiB Gets; secondary, ruling 1)
+
+Response frame **1,048,632 B** (first decodes to one cell with a 1,048,576-byte value, `cellBlockMetaLength` 1,048,612).
+Netty pending per held response 1,048,728 B (= frame + 96).
+
+| Run | Arm | Heap | Load reached | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| T-L-1..3 | **T-L** | 2 GiB | 6,000 frames at 100/s (60 s), hold 300 s from the endpoint, close | **Netty `OutOfDirectMemoryError` at +16.1 / +16.0 / +16.1 s, RS up** 3/3 | WARN `util.NettyFutureUtils: IO operation failed` in **`RS-EventLoopGroup-1-15`** with `OutOfDirectMemoryError: failed to allocate 4194304 byte(s) of direct memory (used: 2071987022, max: 2075918336)`; no VM-raised OOM, no exit; Netty pending **1,630,773,469–1,630,775,549 B = 1,555 held responses** (predicted n_dir 1,550–1,620), fixed for the whole hold; `nettyDirectMemoryUsage` 2,071,986,176 B (at the limit) for the whole hold; every later attacker response failed the same way and was freed (5,999 "IO operation failed" lines per run, the last ≈ 1,555 at the close); heap after GC **1,431.6–1,431.7 MB** over the hold (predicted ≈ B + 1.45 GiB); JDK direct (HBase pool) 128 MB; **warm probe 1,570–1,571/1,570–1,571 (100 %)** over attack and hold; **cold probe 24/30 over the hold (80 %)**, 25/31 over the attack: in every run exactly 6 new connections were reset (`Connection reset by peer`), in two bursts of three consecutive attempts at +3.4…+23.4 s and +183.4…+203.4 s after the OOM; all other new connections OK (p50 ≈ 30 ms); after the close Netty direct fell to **71 MB**, heap 41.8–42.5 MB, probes 12/12 and 602/602 |
+| CB-L-1..3 | **CB-L** matched reading client | 2 GiB | 6,000 frames at 100/s, **6,000/6,000** responses read (6,291,797,873 B), 0 exceptions | **none** 3/3 | pending max 0 / 1,048,729 / 0 B; heap after GC 56.5–56.9 MB; live 37.9–38.1 MB after the close; Netty direct 50 → 130–134 MB at the end (§3.4 note 5); probe 300–305/300–305, 6/6 |
+| I1-L-1..3 | **I1-L** backpressure on | 2 GiB | 6,000 frames sent (654 kB: they fit in the kernel buffers, so the attacker's sends never blocked); hold 300 s | **none** 3/3 | pending max **1,048,728 B = one response**; the server stopped reading after the first response was pending (`receivedBytes` Δ 301,782 B is the probe's ≈ 2,800 calls); heap after GC 46–51 MB over the hold; probe 1,803–1,808 warm, 36/36 cold (100 %) in each run |
+
+**Condition L reading (owner call, ruling 1; not decided here).** The predicted direct-first endpoint happened 3/3 at
+n = 1,555 held responses: Netty's direct counter at its limit, the daemon up, the attacker's later responses failing.
+Other users: an **established** connection was served throughout (warm 100 %, p99 ≤ 69 ms); **new** connections failed
+**6 of 30 (20 %)** over the 300 s hold, in two 30-s bursts, every one a `Connection reset by peer`. Neither O-L1 (warm
+≥ 90 % failed) nor O-L1c (cold ≥ 90 % failed over ≥ 60 s) holds; O-L3 ("both probes ≥ 90 % success") is missed only by the
+cold probe's 80 %. Recorded under its own label: **"direct OOM, daemon up; established connections served, 20 % of new
+connections reset"**. By the frozen rows condition L does not meet ruling 1; it does not affect the case verdict (§2.8).
+
+### 3.3 Optional arms (upward search, I2)
+
+All four optional arms ran within the stopping budget (A3). n at 4–16 GiB is Netty's pending counter / 252.5 B at its
+last refresh before the OOM (a lower bound: the counter refreshes every 10 s), checked against the last `jmap -histo`.
+No dumps (§2.8 takes them only in D-oom and T-2G).
+
+| Run | Arm | Heap | Load reached | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| T-4G | upward search | 4 GiB | 84,520 sent at the reset (N_cap 250,000) | **OOM `Java heap space`** (`.out`: `Executing /bin/sh -c "kill -9 …"`) after the last full GC at +41.8 s, **exit +42.6 s** | n ≈ **53,400** (pending 13,493,845 B; histo 13 s earlier 48,485 `NettyServerCall`, `[B` 3.12 GB); predicted n 52,000–63,300, 40–45 s; 22 full GCs, 4 CMF, STW 9.4 s; probe 176/178 warm, 3/4 cold, then 0/55, 0/12 |
+| T-8G | upward search | 8 GiB | 158,140 sent (N_cap 450,000) | **OOM `Java heap space`**, last full GC +77.5 s, **exit +79.4 s** | n ≈ **122,300** (pending 30,881,969 B; histo 20 s earlier 100,495); predicted 104,600–125,600, 65–75 s; STW 18.5 s; 3 CMF; probe 312/314, 7/8, then 0/55, 0/12 |
+| T-16G | upward search | 16 GiB | 332,606 sent (N_cap 800,000) | **OOM `Java heap space` at +171.3 s, exit +172.3 s** | n ≈ **229,000** (pending 57,834,277 B; histo 52 s earlier 228,559); predicted 209,600–250,300, 2.0–2.3 min; STW 47.9 s in the worst 60 s; 6 CMF; probe 611/613, 13/16 (first failure +139.3 s, call timeouts during full GCs), then 0/56, 0/12; RSS 17.4 GB, swap 0 |
+| I2 | opt-in control at 32/64 MiB (`.low` 33,554,432, `.high` 67,108,864; recorded, not a claim) | 2 GiB | 47,640 sent at the reset | **OOM `Java heap space`, exit +24.2 s** (as T-2G) | pending 6,218,321 B at the last refresh (≈ 24,600 held), never near the 64 MiB high watermark: the channel stayed writable and the server kept reading, as predicted (64 MiB counted ≈ 265,000 small responses ≈ 17 GiB held); probe 108/110, 2/2, then 0/55, 0/12 |
+
+Every budget from 2 GiB to the shipped 30 GiB reaches the endpoint (n ≈ 13–16 k held responses per GiB of heap: 31.9 k, ≥ 53.4 k, ≥ 122.3 k,
+≥ 229 k, 462–469 k), so the largest budget is the default heap and no boundary exists below it. I2 shows the opt-in control
+does nothing at a setting that sounds generous: Netty charges ≈ 253 B for each ≈ 67.7 kB held.
+
+### 3.4 Deviations from the design and notes
+
+1. **n at the endpoint at the top of the predicted range; f ≈ 1.** At 2 GiB n = 31,896–31,912 (predicted 25,800–32,100):
+   (n − 1,865) × 66,576 + n × o + B ≈ 2,000 + 37 + 40 MB = 2,077 MB, i.e. the whole `Runtime.maxMemory()` (heap minus one
+   survivor, 2,075.9 MB). At 30.0 GiB n ≈ 462,100–468,800 (predicted 393,500–468,600; T-def-1 at the bound within the
+   estimate's precision). Rows O1/O6: holder confirmed, arithmetic within its range; nothing corrected.
+2. **k₀ and A1.** k₀ = 10,403 (predicted ≤ 27,000): the server's send buffer autotuned to 2.6 MB but its Send-Q
+   plateaued at 1.62 MB against the attacker's 4,096-byte receive window. A1's b0 phase could not measure that plateau
+   (3,000 frames all fitted in the kernel: it read k₀ = 2,980, the frames sent), so R0(b) used N_b = 23,000 instead of the
+   ≈ 30,400 A1 intended; R0(b) still held 12,597 responses (≈ 0.4 of the endpoint), enough for h. D-oom's 10,000-frame
+   pause held nothing for the same reason (all within k₀); its 20,000-frame pause gave the second h point.
+3. **OOM thread.** VM-raised `Java heap space` in every S test run (rows O1; no O2 `exitIfOOME`/`halt` path seen). The
+   dumps show the throwing thread: an RPC handler in `ByteBuffAllocator.allocateOnHeap` building a cell block (D-oom,
+   T-2G-2, as predicted) or a Jetty info-server thread answering the harness's 1-s JMX poll (T-2G-3) with the heap full of
+   D1; T-2G-1's dump was lost (A4); at 30 GiB no dump was taken (§2.3), the `.out` names only the error.
+4. **Allocator gauge.** `ByteBuffAllocatorUsedBufferCount` counts pool buffers **created** (`ByteBuffAllocator.java:232`,
+   `:385-394`), not buffers in use; the CB prediction "pool used count < 100 at the end" read it as in-use. CB reached 513
+   (the pool's peak concurrency) and stays there; every attacker run reached 1,860. No reading depends on it.
+5. **Netty direct memory grows with the cold probe (OC-462 reading, recorded only).** In every run, from the baseline on,
+   `nettyDirectMemoryUsage` rose by ≈ 4 MiB per ≈ 10 s, in step with the cold probe's new connection every 10 s, and did
+   not fall when those connections closed (50 → 130–134 MB in the 5-min CB runs, → 243–264 MB in the 10-min CA/I1 runs);
+   after T-L's close it fell to 71 MB. This is the arena retention under connection churn of stage-4 order 50 (OC-462),
+   not this case's holder; it never approached a limit here.
+6. **Endpoint timing.** At 2 GiB the OOM followed within ≈ 1 s of the CMS concurrent-mode failures: no sustained thrash
+   (worst 60 s STW 4.8–7.6 s); at 30 GiB the CMS old generation was full for the last ≈ 70 s (back-to-back 1.4–10.4 s full
+   GCs, worst 60 s window 66.6–74.4 s summed, i.e. ≥ 90 % service loss) before the OOM at +310–361 s, not "minutes of
+   thrash" as §2.7 predicted. The HMaster logged "Processing expiration" of the RS 0.4 s after the exit (the ZooKeeper
+   session closed with the process), not after the session timeout.
+7. **Probe.** Warm probe ≥ 99 % until ≈ 1–2 s before the 2 GiB OOM (first failure +22.6–23.1 s, during the final full
+   GCs) and until +230–302 s at 30 GiB (≈ 80 s before the OOM), then 0 % (connection refused) for the rest of each run, as
+   predicted. T-def-2 had 35 `CallQueueTooBigException`s (0.007 % of requests; O7 needs > 1 %).
+8. **Harness defects (A4).** `hprof.py` CLASS DUMP offset (T-2G-1's dump lost); `hbase-daemon.sh` overwrites the
+   `.out`'s OOM lines (captured with `tail -F` from T-2G-2 on). The k₁ source moved to T-2G-2 (A4) before CA ran.
+9. **Dumps.** All analysed (except T-2G-1's) and deleted (§2.7); size and sha256 prefix in
+   [`logs/deleted-dumps.txt`](logs/deleted-dumps.txt).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md); a VM-raised heap OOM followed by
+  the shipped `OnOutOfMemoryError` kill, at a 2 GiB and at the shipped 30 GiB default heap).
+- **Protocol status (detail):** `verified-OOM · deployment` (condition S). Condition L is filed separately below and does
+  not enter the verdict (§2.8).
+
+| Criterion | Met? | Evidence (runs) |
+|---|---|---|
+| **V1** repetition | **yes** | T-2G **3/3** (heap OOM at +24.2 s, RS exit at +26.3–28.3 s) plus D-oom (OOM at +103.8 s after two pauses); T-def **3/3** at the shipped 30.0 GiB heap (OOM at +310–361 s, exit ≤ 2 s later); T-4G, T-8G, T-16G 1/1 each (exit at +42.6, +79.4, +172.3 s); every run from a clean start (fresh ZooKeeper, HBase root and table data) |
+| **V2** matched control | **yes** | CB **3/3**: the same 150,000 frames at the same pacing from a client that reads: 150,000/150,000 responses, heap after GC 45.5 MB, no OOM; CA: 22,343 held responses (0.7 k₁) sit flat at 1,429–1,431 MB for 300 s with no OOM and are released to 41.0 MB on close |
+| **V3** measurement | **yes** | U from HPROF dumps (31,896–31,912 `NettyServerCall`, 30,031–30,048 heap `byte[66,560]` = 96.4–96.5 % of the heap), forced and periodic histograms, GC log and NMT; K from the RS's own JMX: Netty `nettyTotalPendingOutboundBytes` = 252.5 B per held response (5.8–6.2 MB at the 2 GiB OOM, 117–118 MB at the 30 GiB OOM) and `receivedBytes` ≈ 109 B per request; held / counted ≈ 229–264 |
+| **V4** intervention | **yes** | I1 **3/3**: the shipped-but-off HBASE-27947 watermarks switched on (`.low` 512 KiB, `.high` 1 MiB): the server stops reading the attacker at the high watermark, ≈ 4,400 responses held, heap after GC 206–220 MB and flat, no OOM, no close, probes 100 %; I1-CB: a reading client still gets 150,000/150,000 under the same setting |
+| **V5** initiating failure | **yes** | `java.lang.OutOfMemoryError: Java heap space` in `RpcServer.default.FPBQ.Fifo.handler=29` at `ByteBuffAllocator.allocateOnHeap(:297)` ← `ByteBufferListOutputStream.<init>` ← `CellBlockBuilder.buildCellBlockStream` ← `ServerCall.setResponse` ← `CallRunner.run` (D-oom, T-2G-2; T-2G-3: a Jetty thread with the heap full of the same holder), then `Executing /bin/sh -c "kill -9 <pid>"`; dumps at the OOM show the claimed holder (D1) at 96.4–96.5 % of the heap |
+| **V6** default constraints | **yes** | `rs-conf-keys.txt` of every test run: watermarks low/high/fatal 0 (off), allocator pool as shipped (1,860 × 66,560 B), 30 handlers, call queue 1 GiB / 10 per handler, no `MaxDirectMemorySize`, `hbase-env.sh` as shipped; only the heap is set (2 GiB) or left at the JVM default (T-def); the watermark keys differ only in the I arms |
+| **V7** acceptable budget | **yes** | 2 GiB (the ideal) and the shipped default heap (`HBASE_HEAPSIZE` unset → 30.0 GiB on this 125 GiB node), the largest budget, both reach the endpoint, and so do 4, 8 and 16 GiB (§3.3); no heap boundary was found |
+| Condition L (secondary, ruling 1; owner call) | **recorded, not decided** | T-L 3/3: Netty `OutOfDirectMemoryError` at +16.0–16.1 s in an `RS-EventLoopGroup` thread at n = 1,555, RS up; other users: established connection served 100 % (warm 1,570–1,571/1,570–1,571), **new connections 24/30 (80 %)**, 6 resets per run in two bursts; label "direct OOM, daemon up; established connections served, 20 % of new connections reset" (§3.2). By the frozen rows: O-L1c needs ≥ 90 % cold failures and O-L3 ≥ 90 % cold success; neither holds. CB-L 3/3 and I1-L 3/3: no OOM, probes 100 % |
+
+- **Reason:** at the shipped defaults the RegionServer's Netty RPC server keeps reading and answering a client that never
+  reads its socket. Every finished response stays in the connection's `ChannelOutboundBuffer` until the write completes,
+  and the HBASE-27947 watermarks that would stop reading or close the channel all ship as 0 (off); the call-queue charge is
+  returned before the response exists. The allocator gives each small Get response one whole 66,560-byte buffer (the
+  first 1,860 from the direct pool, every later one a new heap `byte[66,560]`), so each ≈ 155-byte response pins ≈ 67.7 kB
+  of heap while Netty's pending-bytes counter charges 252.5 B for it. One connection from a hand-framed client sending
+  109-byte Gets at 2,000/s fills a 2 GiB heap in 24 s (n ≈ 31,900 held responses, 3/3 plus D-oom) and the shipped 30 GiB
+  default heap in 5–6 min (n ≈ 462,000–469,000, 3/3) after ≈ 70 s of back-to-back CMS full GCs; the VM-raised `Java heap
+  space` error triggers the shipped `kill -9`, the RegionServer exits, and its regions are unavailable to every client
+  (probe 0 % for the rest of each run; the HMaster expires the server at once; on this one-RS cluster nothing can take
+  the regions over). A reading client with the same frames (CB) and the
+  same server with the watermarks on (I1) never reach the endpoint, so the memory follows the unread backlog, not the
+  request volume. Interpretation: unprotected configuration with an accumulation shape (backlog for a slow consumer; clue
+  pattern CP-5, with CP-1 for the whole-buffer-per-response multiplier and CP-8 for the control that ships off); known
+  open upstream as HBASE-20303 (exact), with HBASE-27947's per-channel controls opt-in and off.
+- **For retry:** not applicable.
+- **Owner notes:** (a) Condition L (Q3, §2.9): the measured pattern matches neither the O-L1c nor the O-L3 row; the
+  design's recommendation would not count it; the owner decides whether "direct OOM, daemon up; established connections
+  served, 20 % of new connections reset" counts (it does not affect the case verdict). (b) n landed at the top of the
+  §2.4 range at both budgets (the heap is filled almost entirely by D1, f ≈ 1; §3.4 note 1); A1's b0 phase saturated
+  (§3.4 note 2) but R0(b) still calibrated h and k₀. (c) T-2G-1's dump was lost to a harness defect (A4), so V1/V5 at
+  2 GiB rest on T-2G-2, T-2G-3 and D-oom dumps plus T-2G-1's endpoint lines. (d) Netty direct memory grows ≈ 4 MiB per ≈ 10 s, in
+  step with the cold probe's new connection every 10 s, and is not returned while the RS runs (§3.4 note 5): the OC-462 shape, recorded only.
+  (e) Client type: the hand-framed attacker of the design ran as written (Q2): malicious; unchanged.
+- **Node state:** `pc89` after the last run (2026-12-09, checked 01:51 MST): no process of ours (no HBase or ZooKeeper
+  JVM, attacker, probe, sampler or batch driver), no listener on 2181 or 16000–16030; node lock `/mydata/s4/NODE-LOCK`
+  (owner line ours) removed; every heap dump analysed and deleted (four, size and sha256 prefix in
+  [`logs/deleted-dumps.txt`](logs/deleted-dumps.txt)). `/mydata/jingsong-oom-hbase/U5/` holds **134 MB**: `runs/` (30 run
+  folders incl. `hc1`: daemon logs, GC logs, histograms, samples; ZooKeeper, HBase root and table data deleted by
+  `run.sh`), `harness/`, `excerpts/` (= this folder's `logs/`), `batch.log`, `deleted-dumps.txt`, the per-run console
+  logs. The distribution copy `hbase-2.6.7` (406 MB) was deleted; it is a copy of `/mydata/jingsong-s4-hbase/hbase-2.6.7`
+  with the bring-up `hbase-site.xml` of §2.3. Nothing under `/mydata/jingsong-s4-hbase/` was touched.

@@ -1,0 +1,170 @@
+file /mydata/jingsong-oom-hbase/U5/runs/doom/java_pid2047822.hprof  id size 8  objects 1346621  approx shallow bytes 2073749096 (1977.7 MiB)
+--- class histogram (top 40 by bytes): bytes  count  class
+    2012960832      64769  byte[]
+       6334808      44321  [Ljava.lang.Object;
+       6315848      83131  char[]
+       4848192      31896  org.apache.hadoop.hbase.ipc.NettyServerCall
+       2893824      60288  java.nio.HeapByteBuffer
+       2577256      29287  org.apache.hbase.thirdparty.io.netty.buffer.PooledUnsafeDirectByteBuf
+       2551520      31894  org.apache.hadoop.hbase.regionserver.RegionScannerImpl
+       2041408      31897  org.apache.hadoop.hbase.shaded.protobuf.generated.RPCProtos$RequestHeader
+       1993216      31144  org.apache.hbase.thirdparty.io.netty.channel.ChannelOutboundBuffer$Entry
+       1976376      82349  java.lang.String
+       1786120      31895  org.apache.hadoop.hbase.regionserver.ScannerContext$LimitFields
+       1530720      31890  org.apache.hbase.thirdparty.io.netty.channel.DefaultChannelPromise
+       1498176      46818  java.util.concurrent.atomic.LongAdder
+       1453704       5206  int[]
+       1275760      31894  org.apache.hadoop.hbase.regionserver.ScannerContext$ProgressFields
+       1275760      31894  org.apache.hadoop.hbase.regionserver.ScannerContext
+       1275680      31892  org.apache.hadoop.hbase.SizeCachedNoTagsKeyValue
+       1131040      35345  java.util.concurrent.ConcurrentHashMap$Node
+       1021248      31914  org.apache.hadoop.hbase.nio.SingleByteBuff
+       1020544      31892  org.apache.hadoop.hbase.io.ByteBufferListOutputStream
+        815568      33982  java.util.ArrayList
+        798560      31911  [Ljava.nio.ByteBuffer;
+        786432      32768  org.apache.hadoop.hbase.regionserver.wal.RingBufferTruck
+        766080      31920  org.apache.hadoop.hbase.nio.RefCnt
+        765384      31891  org.apache.hadoop.hbase.ipc.BufferChain
+        747000      31125  org.apache.hbase.thirdparty.io.netty.util.concurrent.DefaultFutureListeners
+        747000      31125  [Lorg.apache.hbase.thirdparty.io.netty.util.concurrent.GenericFutureListener;
+        746904      31121  org.apache.hadoop.hbase.ipc.NettyRpcServerResponseEncoder$$Lambda$314
+        570688       1847  [Ljava.util.concurrent.ConcurrentHashMap$Node;
+        520272      32517  java.util.concurrent.atomic.AtomicInteger
+        510496      31906  io.opentelemetry.api.trace.PropagatedSpan
+        510336      31896  org.apache.hadoop.hbase.ipc.NettyServerRpcConnection$$Lambda$277
+        484736       7574  java.nio.DirectByteBuffer
+        446464      13952  java.util.HashMap$Node
+        375408       5214  org.apache.hbase.thirdparty.io.netty.buffer.PoolSubpage
+        350304      10947  java.util.Hashtable$Entry
+        238208       3722  org.apache.hbase.thirdparty.io.netty.buffer.UnpooledUnsafeDirectByteBuf
+        224272      14017  java.lang.Object
+        210864       8786  org.apache.hbase.thirdparty.io.netty.util.Recycler$DefaultHandle
+        186944       5842  java.util.concurrent.locks.ReentrantLock$NonfairSync
+--- byte[] lengths (top 12 by count): length count bytes
+        10      31973        1023136
+     66560      30031     1999343856
+         1        405           9720
+         4        138           3312
+        12        108           3456
+         8        107           2568
+         3         97           2328
+        13         96           3072
+        11         75           2400
+         5         74           1776
+        19         69           2760
+         9         69           2208
+byte[66560]: 30031 arrays, 1999343856 bytes (96.4% of approx shallow total)
+--- holder classes: count bytes
+org.apache.hadoop.hbase.ipc.NettyServerCall                                      31896        4848192
+org.apache.hadoop.hbase.ipc.BufferChain                                          31891         765384
+org.apache.hadoop.hbase.io.ByteBufferListOutputStream                            31892        1020544
+java.nio.HeapByteBuffer                                                          60288        2893824
+java.nio.DirectByteBuffer                                                         7574         484736
+org.apache.hbase.thirdparty.io.netty.channel.ChannelOutboundBuffer$Entry         31144        1993216
+org.apache.hbase.thirdparty.io.netty.buffer.PooledUnsafeDirectByteBuf            29287        2577256
+org.apache.hadoop.hbase.ipc.NettyServerRpcConnection                                 2            176
+org.apache.hadoop.hbase.ipc.RpcServer$CallCleanup                                    0              0
+--- threads (137); allocation-path threads first, top 14 frames
+[ALLOC] "RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020" frames=12
+      at java/lang/OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+      at java/nio/HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+      at java/nio/ByteBuffer.allocate(ByteBuffer.java:335)
+      at org/apache/hadoop/hbase/io/ByteBuffAllocator.allocateOnHeap(ByteBuffAllocator.java:297)
+      at org/apache/hadoop/hbase/io/ByteBuffAllocator.allocateOneBuffer(ByteBuffAllocator.java:292)
+      at org/apache/hadoop/hbase/io/ByteBufferListOutputStream.allocateNewBuffer(ByteBufferListOutputStream.java:61)
+      at org/apache/hadoop/hbase/io/ByteBufferListOutputStream.<init>(ByteBufferListOutputStream.java:53)
+      at org/apache/hadoop/hbase/ipc/CellBlockBuilder.buildCellBlockStream(CellBlockBuilder.java:222)
+      at org/apache/hadoop/hbase/ipc/ServerCall.setResponse(ServerCall.java:308)
+      at org/apache/hadoop/hbase/ipc/CallRunner.run(CallRunner.java:160)
+      at org/apache/hadoop/hbase/ipc/RpcHandler.run(RpcHandler.java:105)
+      at org/apache/hadoop/hbase/ipc/RpcHandler.run(RpcHandler.java:85)
+[-] "RS-EventLoopGroup-1-1" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-10" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-11" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-12" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-13" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-14" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-15" frames=40
+      at java/lang/Object.getClass(Object.java:-3)
+      at java/lang/StringCoding$StringDecoder.<init>(StringCoding.java:134)
+      at java/lang/StringCoding$StringDecoder.<init>(StringCoding.java:122)
+[-] "RS-EventLoopGroup-1-16" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-17" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-18" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-19" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-2" frames=8
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait0(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:193)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/EpollEventLoop.epollWait(EpollEventLoop.java:304)
+[-] "RS-EventLoopGroup-1-20" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-21" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-22" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-23" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-24" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-25" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-3" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-4" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-5" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-6" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:220)
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:213)
+[-] "RS-EventLoopGroup-1-7" frames=9
+      at org/apache/hbase/thirdparty/io/netty/channel/epoll/Native.epollWait(Native.java:-3)
