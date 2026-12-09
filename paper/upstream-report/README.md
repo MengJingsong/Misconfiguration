@@ -1,8 +1,11 @@
 # Upstream reports (W3 of the 2026-12-08 pipeline review) — preparation
 
-**Status (2026-12-08):** preparation only. **Nothing has been sent upstream.** The owner decided on 2026-12-08 to prepare
-as if the reports will be sent, and to confirm with the advisor on Thursday 2026-12-10 whether to send them and through
-which channel. Until then PAPER-PLAN §5 ("Report to upstream? — UNDECIDED") stands, and JIRA stays read-only.
+**Status (2026-12-10):** decided with the advisor (TODO O1; PAPER-PLAN §5): report as **OOM issues on public JIRA** from
+an account without the real name, no embargo. **Exception (owner, 2026-12-10):** the five cases that hold with the
+project's own security settings on and no credentials — Cassandra B9, B13, B19 and Hadoop C1, B32 — go **privately to
+`security@`** under the ASF process ([`security-policies.md`](security-policies.md) §2), reproductions private until a fix
+release. **Nothing has been sent upstream yet**; drafts per TODO A3. (Until 2026-12-10: preparation only, decision
+pending.)
 
 Why: the simulated ATC review ([`../pipeline-review-2026-12-08/README.en.md`](../pipeline-review-2026-12-08/README.en.md) §7)
 rates "no developer confirmation of the *new* cases" (W3) as the review point most likely to cause a reject, and
@@ -40,6 +43,10 @@ will ask about, and a project's security team is most likely to answer them quic
 | 6 | B32 — DataNode keeps never-finished op headers whole | B32 | Hadoop | unauthenticated client | known-fixed (incomplete) | new report (HDFS-10312 incomplete) |
 | 7 | C1 — NameNode IPC reader buffers × stalled connections | C1 | Hadoop | unauthenticated client | known-fixed (incomplete) | new report (HADOOP-9441 incomplete) |
 | 8 | U11 — RM keeps kill diagnostics of any length | U11 | Hadoop | unauthenticated client (`dr.who` over REST) | known-open (partial) | new report, linked |
+
+**Channel (2026-12-10):** rows 2, 3, 4, 6, 7 (B9, B13, B19, B32, C1) go privately to `security@`; rows 3 and 4 cite
+their existing issues in the private report instead of adding a reproduction to the public issue. The other rows go to
+public JIRA. A3 re-proposes the first wave on that basis.
 
 Second wave (after the first wave is acknowledged, or together with it if the owner prefers): the remaining `new` cases
 triggerable alone with a login and no grants (Cassandra B12, B28, R13, R20, U17) or any user name (Hadoop U2, U4), then

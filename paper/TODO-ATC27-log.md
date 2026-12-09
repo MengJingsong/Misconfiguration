@@ -14,6 +14,7 @@
 **周四（12-10）和导师定上报方式 / Thursday (12-10): decide the reporting approach with the advisor**
 
 - 2026-12-10：和导师讨论后决定：投 ATC '27；这些结果按 OOM 问题处理，不当作安全漏洞；通过公开 JIRA 上报；JIRA 上显示的是用户 ID，用不含真名的账号不影响双盲；不等披露期。第一批名单交 A3 重新提议。参考：`paper/upstream-report/security-policies.md`（A4）。/ Decided with the advisor: submit to ATC '27; treat the results as OOM issues, not security vulnerabilities; report through public JIRA; JIRA shows the user ID, so an account without the real name keeps double-blind; no embargo. A3 re-proposes the first wave. Background: `paper/upstream-report/security-policies.md` (A4).
+- 2026-12-10：owner 同意 AI 的建议，给渠道加一个例外：在项目自己的安全设置打开后、无凭证仍成立的 5 个 case 走 security@ 私下报告——Cassandra B9、B13（`PasswordAuthenticator` + `CassandraAuthorizer` 下未登录确认）、B19（按代码未认证可达），Hadoop C1（Kerberos 下无凭证 K-T2G 3/3）、B32（Kerberos + SASL 下无凭证，严格 5/6、宽松 5/5）。理由：ASF 和 HBase、Cassandra 的政策要求安全问题先私下报告，这几个在各项目威胁模型之内；公开 JIRA 等于公开未修复、无需认证的 DoS。私下报告同样有开发者回复，W3 证据不受影响。这 5 个按 ASF 流程，修复发布前不公开复现脚本；其余照旧（公开 JIRA、OOM 问题、无披露期）。依据 `paper/upstream-report/security-policies.md` §2。/ Owner accepted the AI's suggestion: exception to the channel — the 5 cases that hold with the project's own security settings on and no credentials (Cassandra B9, B13, B19; Hadoop C1, B32) go privately to security@ (ASF/HBase/Cassandra policies require private reporting; these are inside the threat models; developer replies still count for W3). Their reproductions stay private until a fix release; everything else unchanged.
 
 ---
 
@@ -85,6 +86,7 @@
 **起草第一批 8 份上报 / Draft the first wave of 8 reports**
 
 - 2026-12-10：O1 已定（公开 JIRA、按 OOM 问题报告），解除等待；第一批名单按此重新提议。/ O1 decided (public JIRA, OOM issues); unblocked; the first wave is re-proposed on that basis.
+- 2026-12-10：O1 加例外后，草稿分两类：B9、B13、B19、C1、B32 写成 security@ 私下报告（可附复现脚本；B13、B19 在报告里引用已有 issue，不在公开 issue 下补复现）；其余写成公开 JIRA 的 OOM 问题（不附无凭证 case 的利用代码）。/ After the O1 exception, drafts come in two kinds: B9, B13, B19, C1, B32 as private security@ reports (reproduction attached; B13 and B19 cite their existing issues instead of commenting on them publicly); the rest as public-JIRA OOM issues.
 
 ---
 

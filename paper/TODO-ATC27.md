@@ -73,14 +73,14 @@ This file is the single entry point for progress; other files link to the source
 
 - ✅ **O1. 周四（12-10）和导师定上报方式 / Thursday (12-10): decide the reporting approach with the advisor**
   - 要定的五件事 / Five decisions:
-    - [x] 上不上报：报，作为 OOM 问题（不是安全漏洞）/ Whether to report at all: yes, as OOM issues (not security vulnerabilities).
-    - [x] 渠道：公开 JIRA / Channel: public JIRA. —— 原问题：私下（security@ 或私有 JIRA）还是公开 JIRA / Channel: private (security@ or private JIRA) or public JIRA.
+    - [x] 上不上报：报，作为 OOM 问题（不是安全漏洞）；例外见下一项 / Whether to report at all: yes, as OOM issues (not security vulnerabilities); exception in the next line.
+    - [x] 渠道：公开 JIRA；例外（owner 2026-12-10）：在项目自己的安全设置打开后、无凭证仍成立的 5 个（Cassandra B9、B13、B19；Hadoop C1、B32）走 security@ 私下报告（`upstream-report/security-policies.md`）/ Channel: public JIRA; exception (owner, 2026-12-10): the 5 cases that hold with the project's own security settings on and no credentials (Cassandra B9, B13, B19; Hadoop C1, B32) go privately to security@. —— 原问题：私下（security@ 或私有 JIRA）还是公开 JIRA / Channel: private (security@ or private JIRA) or public JIRA.
     - [x] 双盲：JIRA 显示的是用户 ID，用不含真名的账号即可，不必推迟 / Double-blind: JIRA shows the user ID; an account without the real name is enough, no need to wait. —— 原问题：双盲期间怎么报（匿名账号，或推迟到投稿后）/ How to report during double-blind review (an account that hides the authors, or wait until after submission).
-    - [x] 是否等披露期：不等（不按安全漏洞处理）/ Embargo: none (not handled as security issues).
+    - [x] 是否等披露期：公开 JIRA 的不等；走 security@ 的 5 个按 ASF 流程，修复发布前不公开复现脚本 / Embargo: none for the public JIRA reports; the 5 security@ reports follow the ASF process, reproductions not published before a fix release.
     - [ ] 第一批发哪几个：由 A3 按"OOM 问题、公开 JIRA"重新提议，owner 在 O2 审定 / First wave: A3 proposes it again for public JIRA as OOM issues; the owner settles it in O2.
   - 候选：`paper/upstream-report/README.md` 第一批 8 个（按触发条件、所需权限、JIRA 标签排序，已按根因去重）。定下来之前 AI 只准备材料，不写最终措辞。
     Candidates: the first wave of 8 in `paper/upstream-report/README.md` (ranked by trigger, privilege and JIRA label; deduplicated by root cause). Until decided, the AI prepares material only, no final wording.
-  - 最新 / Latest: 2026-12-10：和导师定下——投 ATC；作为 OOM 问题（非安全漏洞）走公开 JIRA，用不含真名的账号；不等披露期。/ Decided with the advisor: submit to ATC; report as OOM issues (not security vulnerabilities) on public JIRA from an account without the real name; no embargo.
+  - 最新 / Latest: 2026-12-10：补充例外——5 个在安全设置打开后无凭证仍成立的 case（B9、B13、B19、C1、B32）走 security@ 私下报告，其余照旧走公开 JIRA。/ Exception added: the 5 cases that hold with security on and no credentials (B9, B13, B19, C1, B32) go privately to security@; the rest stay on public JIRA.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o1`](TODO-ATC27-log.md#o1)
 
 - ⏸ **O2. 审稿并从自己账号发出上报 / Review the reports and send them from your own account** — 等 O1、A3 / waits on O1, A3
@@ -197,7 +197,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 候选清单和流程准备（`paper/upstream-report/README.md`、`candidates.py`；d10b0fe5c）/ Candidate list and procedure prepared (d10b0fe5c)
   - [ ] 8 份草稿放 `paper/upstream-report/drafts/`，交你审（O2）/ 8 drafts in `paper/upstream-report/drafts/` for your review (O2)
   - AI 不发送。/ The AI sends nothing.
-  - 最新 / Latest: 2026-12-10：O1 定为公开 JIRA、按 OOM 问题报告，本项解除等待；第一批名单按此重新提议。/ O1 decided public JIRA, reported as OOM issues; this item is unblocked; the first wave is re-proposed on that basis.
+  - 最新 / Latest: 2026-12-10：草稿分两类：B9、B13、B19、C1、B32 按 security@ 私下报告写（可附复现脚本），其余按公开 JIRA 的 OOM 问题写（不附无凭证 case 的利用代码）。/ Drafts in two kinds: B9, B13, B19, C1, B32 as private security@ reports (reproduction attached); the rest as public-JIRA OOM issues (no exploit code for no-credential cases).
 
 - ✅ **A4. 读各项目的安全政策页 / Read each project's security-policy page** — 周四前 / before Thursday 12-10
   - [x] Apache Hadoop
