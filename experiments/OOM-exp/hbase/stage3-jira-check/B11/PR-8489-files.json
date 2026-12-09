@@ -1,0 +1,26 @@
+[
+  {
+    "sha": "9d4fd55bd58825ea41a4762418cbc93580a48c4d",
+    "filename": "hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java",
+    "status": "modified",
+    "additions": 3,
+    "deletions": 0,
+    "changes": 3,
+    "blob_url": "https://github.com/apache/hbase/blob/014172cd937f3e9ff4dbb066b0de3a038620409f/hbase-server%2Fsrc%2Fmain%2Fjava%2Forg%2Fapache%2Fhadoop%2Fhbase%2Fmonitoring%2FMonitoredRPCHandlerImpl.java",
+    "raw_url": "https://github.com/apache/hbase/raw/014172cd937f3e9ff4dbb066b0de3a038620409f/hbase-server%2Fsrc%2Fmain%2Fjava%2Forg%2Fapache%2Fhadoop%2Fhbase%2Fmonitoring%2FMonitoredRPCHandlerImpl.java",
+    "contents_url": "https://api.github.com/repos/apache/hbase/contents/hbase-server%2Fsrc%2Fmain%2Fjava%2Forg%2Fapache%2Fhadoop%2Fhbase%2Fmonitoring%2FMonitoredRPCHandlerImpl.java?ref=014172cd937f3e9ff4dbb066b0de3a038620409f",
+    "patch": "@@ -249,6 +249,9 @@ private Map<String, Object> generateCallInfoMap() {\n         paramList.add(Bytes.toStringBinary((byte[]) param));\n       } else if (param instanceof Operation) {\n         paramList.add(((Operation) param).toMap());\n+      } else if (param instanceof Message) {\n+        // Do not stringify protobufs, as large requests can OOM the monitoring path.\n+        paramList.add(param.getClass().getSimpleName());\n       } else {\n         paramList.add(param.toString());\n       }"
+  },
+  {
+    "sha": "8c8ccdf39503f4a255984d8d5d64c7a660029e8b",
+    "filename": "hbase-server/src/test/java/org/apache/hadoop/hbase/monitoring/TestTaskMonitor.java",
+    "status": "modified",
+    "additions": 20,
+    "deletions": 0,
+    "changes": 20,
+    "blob_url": "https://github.com/apache/hbase/blob/014172cd937f3e9ff4dbb066b0de3a038620409f/hbase-server%2Fsrc%2Ftest%2Fjava%2Forg%2Fapache%2Fhadoop%2Fhbase%2Fmonitoring%2FTestTaskMonitor.java",
+    "raw_url": "https://github.com/apache/hbase/raw/014172cd937f3e9ff4dbb066b0de3a038620409f/hbase-server%2Fsrc%2Ftest%2Fjava%2Forg%2Fapache%2Fhadoop%2Fhbase%2Fmonitoring%2FTestTaskMonitor.java",
+    "contents_url": "https://api.github.com/repos/apache/hbase/contents/hbase-server%2Fsrc%2Ftest%2Fjava%2Forg%2Fapache%2Fhadoop%2Fhbase%2Fmonitoring%2FTestTaskMonitor.java?ref=014172cd937f3e9ff4dbb066b0de3a038620409f",
+    "patch": "@@ -42,6 +42,11 @@\n import org.slf4j.Logger;\n import org.slf4j.LoggerFactory;\n \n+import org.apache.hbase.thirdparty.com.google.protobuf.ByteString;\n+\n+import org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos;\n+import org.apache.hadoop.hbase.shaded.protobuf.generated.FilterProtos;\n+\n @Tag(MiscTests.TAG)\n @Tag(SmallTests.TAG)\n public class TestTaskMonitor {\n@@ -289,6 +294,21 @@ public void testClone() throws Exception {\n     assertNotEquals(clone.toJSON(), monitor.toJSON());\n   }\n \n+  @Test\n+  public void testCloneDoesNotStringifyProtobufParams() {\n+    ClientProtos.ScanRequest request = ClientProtos.ScanRequest.newBuilder()\n+      .setScan(ClientProtos.Scan.newBuilder().setFilter(FilterProtos.Filter.newBuilder()\n+        .setName(\"large-filter\").setSerializedFilter(ByteString.copyFrom(new byte[64 * 1024]))))\n+      .build();\n+    MonitoredRPCHandlerImpl monitor = new MonitoredRPCHandlerImpl(\"test\");\n+    monitor.setRPC(\"Scan\", new Object[] { request }, 0);\n+    monitor.setRPCPacket(request);\n+\n+    Map<String, Object> rpcCall = (Map<String, Object>) monitor.clone().toMap().get(\"rpcCall\");\n+    assertEquals(List.of(\"ScanRequest\"), rpcCall.get(\"params\"));\n+    assertEquals((long) request.getSerializedSize(), rpcCall.get(\"packetlength\"));\n+  }\n+\n   private class TestParam {\n     public String param = null;\n "
+  }
+]

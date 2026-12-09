@@ -14,7 +14,7 @@
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 2 | 1 | 1 | 8 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 1 | 4 | 2 | 6 | 1 | 2 | 16 |
+| 二、AI 做的 / AI | 2 | 3 | 2 | 6 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -203,12 +203,12 @@
   - 进度 / Progress:
     - 2026-12-08：`paper/upstream-report/README.md` §4 已写 ASF 的通用规则（私下报给项目或 ASF 安全团队），各项目页面还没逐个读。/ `paper/upstream-report/README.md` §4 has the general ASF rule (report privately to the project or ASF security team); the per-project pages are not read yet.
 
-- 🔄 **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — O4 已批准；节点优先；专用会话执行 / O4 approved; node priority; run by a dedicated session
+- ✅ **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — O4 已批准；节点优先；专用会话执行 / O4 approved; node priority; run by a dedicated session
   - 按 OOM-exp 流程 / Through the OOM-exp flow:
     - [x] 设计 / Design
     - [x] V1–V7 验证 / V1–V7 verification
-    - [ ] 3-a JIRA 查重 / 3-a JIRA check
-    - [ ] 3-b 客户端触发 / 3-b client trigger
+    - [x] 3-a JIRA 查重 / 3-a JIRA check
+    - [x] 3-b 客户端触发 / 3-b client trigger
   - 目标：HBase 也有"普通客户端可把服务器打到 OOM"一级的结果。已有线索：请求大小上限按连接计算（o48）；池化直接内存不受 fatal 水位限制（o50）；有界内存约 2 × 250 × 队列数 × 请求大小（o51）。
     Goal: HBase results at the level of "an ordinary client can drive the server to OOM". Leads: the request-size cap is per connection (o48); pooled direct memory is not bounded by the fatal watermark (o50); bounded memory ≈ 2 × 250 × queues × request size (o51).
   - [x] 准备：`experiments/OOM-exp/hbase/`（README、`node-requirements.md`、`wave1-plan.md`、空 `_INDEX.md` 和 retry list）；HBase git 历史 `~/jira-s3/hbase-history.git`（会话节点）；stage-4 线索入候选清单 OC-460–463 / Prepared: `experiments/OOM-exp/hbase/` (README, `node-requirements.md`, `wave1-plan.md`, empty `_INDEX.md` and retry list); HBase git history `~/jira-s3/hbase-history.git` (session node); stage-4 leads added as OC-460–463
@@ -244,6 +244,7 @@
     - 2026-12-09：B4 的 3-a 完成：`known-fixed (incomplete)`，只有 partial——HBASE-5190（1 GiB call-queue 字节上限，修复在 2.6.7，按解析后的线上字节计费）、HBASE-3813（讨论过按解析后的 param 大小计费，只提交了调用数上限）、HBASE-11223（4 M 个小 Delete 的 batch 让 RS GC 崩溃，以重复关闭）；没有任何 issue 报告解析时约 30× 的膨胀或解析期间不计费；所有分支未改；未写入文档（参考手册 `important.mdx:38` 反而说该上限约束进行中的请求）。/ B4 3-a done. `experiments/OOM-exp/hbase/stage3-jira-check/B4.md`
     - 2026-12-09：**第十个 HBase 真阳性 B11**（OC-460，bypass，`verified-OOM · deployment`，默认堆上为 Mixed）：RS 心跳每 3 秒把每个运行中调用的 protobuf param 渲染成转义的 `TextFormat` 文本（二进制 Put 的 13.3×），1 GiB call-queue 上限从不计入；一次普通客户端 96 MiB put 在 2 GiB 上 3/3 打死 RS；出厂默认 30 GiB 堆在 memstore 和 block cache 达到出厂容量后，4 个并发 255 MiB put 3/3 打死 RS（无该负载时边界约 16 GiB，1/3）；对照和干预（只渲染类名）0/3。wave 1 的 stage 2 全部完成（10 真阳性、1 retry），勾选 V1–V7；B11 的 3-a、3-b 在跑。/ Tenth HBase true positive B11; wave-1 stage 2 complete. `experiments/OOM-exp/hbase/cases/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text/`
     - 2026-12-09：B11 的 3-b 完成：alone · unauthenticated network client [table writer；出厂堆上 table creator（自建预分区表即可搭出 Mixed 负载）；无授权者按代码也可，前提是堆 ≲ 5 GiB 或全局 memstore 阻塞写入——调用在 prePut 之前已是 RUNNING 并被渲染]；RS 被打掉，每台可重复；无意形式是 2 GiB 时一次普通 96 MiB 宽行 Put；web UI `/dump` 可按需触发渲染（仅记录）。/ B11 3-b done. `experiments/OOM-exp/hbase/stage3b-client-trigger/B11.md`
+    - 2026-12-09：B11 的 3-a 完成：`known-open`——HBASE-30092（exact，Patch Available；PR #8489 只记录类名，2026-11-20 一次批准，11-23 有人反对去掉 UI 视图的 param，提议按大小截断，之后无进展；任何分支都未合入）；所有分支未改；未写入文档。**wave 1 完成**：11 个 case，10 个真阳性（bypass 7、convergence 1、combo 1、unprotected configuration 1），1 个 retry（C10）；3-a new 3、known 7；3-b alone 7、given a condition 3。owner calls 汇总交给 owner。/ B11 3-a done; wave 1 complete. `experiments/OOM-exp/hbase/stage3-jira-check/B11.md`
 
 - ➖ **A6. W1：用出厂默认堆重跑 / W1: re-run at the shipped default heap** — 整改项 2；已并入 A11 / item 2; merged into A11
   - 多数 Hadoop case 和部分 Cassandra case 已有出厂默认堆的读数，所以先从已有数据填 A11 的"默认堆下是否 OOM"列，只给缺读数的 case 补跑。内容见 A11。
