@@ -66,6 +66,7 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 61 | `hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous` | `pc91` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.master.buffer.for.rs.fatals-add-maxSizeBytes-2--autonomous.md) |
 | 56 | `hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.ipc.max.request.size-decode-maxFrameLength-2--autonomous.md) |
 | 58 | `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous` | `pc75` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous.md) |
+| 59 | `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous` | `pc89` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates
