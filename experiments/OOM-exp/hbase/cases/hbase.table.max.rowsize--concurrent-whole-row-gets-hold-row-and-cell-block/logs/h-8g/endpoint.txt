@@ -1,0 +1,30 @@
+RUN=h-8g ARM=H HEAP=8g CONF=default ROWS=full-00,full-01,full-02,full-03,full-04,full-05,full-06,full-07,full-08 THEN= M=1 T_LATCH=1796802802198 RS_EXIT=1796802826303 RS_UP_AT_END=0
+RS exit after latch: 24105 ms (sampling resolution 0.5 s)
+--- RS VM output log (LogVMOutput) OOM / kill lines
+15-<args>
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx8g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/C7/runs/h-8g/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C7/runs/h-8g/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C7/runs/h-8g/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C7/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+17-</args>
+18-<command>
+19-org.apache.hadoop.hbase.regionserver.HRegionServer start
+--
+163-#
+164:# java.lang.OutOfMemoryError: Java heap space
+165:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+166:#   Executing /bin/sh -c &quot;kill -9 865925&quot;...
+--
+15-<args>
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xmx8g -Xloggc:/mydata/jingsong-oom-hbase/C7/runs/h-8g/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C7/runs/h-8g/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C7/runs/h-8g/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C7/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+17-</args>
+18-<command>
+19-org.apache.hadoop.hbase.zookeeper.ZKMainServer delete /hbase/rs/pc75.cloudlab.umass.edu,16020,1796802691490
+--- rs .out
+1:/mydata/jingsong-oom-hbase/C7/hbase/bin/hbase-daemon.sh: line 265: 865925 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- rs .log first OutOfMemoryError (with 45 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge (0)
+--- RowTooBig WARN (0)
+--- clients
+## /mydata/jingsong-oom-hbase/C7/runs/h-8g/client-main.log
+1796802802198 LATCH rows 9 m 1 gets 9
+--- probe
+before latch OK=155 ERR=0; after OK=30 ERR=289

@@ -1,0 +1,83 @@
+RUN=cal ARM=CAL HEAP=2g CONF=default ROWS=qtr-00 THEN=over-00 M=1 T_LATCH=1796801217640 RS_EXIT=none RS_UP_AT_END=1
+--- RS VM output log (LogVMOutput) OOM / kill lines
+15-<args>
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/C7/runs/cal/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C7/runs/cal/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C7/runs/cal/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C7/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+17-</args>
+18-<command>
+19-org.apache.hadoop.hbase.regionserver.HRegionServer start
+--- rs .out
+--- rs .log first OutOfMemoryError (with 45 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge (1)
+2026-12-09T07:26:58,359 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796801217675","responsesize":"260000916","method":"Get","param":"region= c7,qtr-00,1796799728753.ecc5b39b30845d43bcebb9c51531bc4b., row=qtr-00","processingtimems":676,"blockbytesscanned":"260000832","fsreadtime":"661","client":"198.22.255.86:34498","queuetimems":0,"class":"HRegionServer"}
+--- RowTooBig WARN (1)
+2026-12-09T07:27:11,579 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.StoreScanner: Max row size allowed: 1073741824, but the row is bigger than that, the row info: over-00/f:q107/1796799753282/Put/vlen=10000000/seqid=117, already have process row cells = 108, it belong to region = c7,over-00,1796799728753.a66fbfee2f5fdf282cfe722e91d1dec7.
+--- clients
+## /mydata/jingsong-oom-hbase/C7/runs/cal/client-main.log
+2026-12-09T07:26:55,532 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T07:26:55,844 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T07:26:56,015 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T07:26:56,017 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T07:26:56,029 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T07:26:56,029 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:host.name=pc75.cloudlab.umass.edu
+2026-12-09T07:26:56,029 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T07:26:56,029 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: rty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/log4j-core-2.25.4.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/findbugs-annotations-1.3.9-1.
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T07:26:56,030 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T07:26:56,031 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T07:26:56,031 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-oom-hbase/C7/runs/cal
+2026-12-09T07:26:56,031 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.memory.free=1456MB
+2026-12-09T07:26:56,031 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.memory.max=21845MB
+2026-12-09T07:26:56,031 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.memory.total=1930MB
+2026-12-09T07:26:56,035 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Initiating client connection, connectString=127.0.0.1:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$113/1891179286@249115f3
+2026-12-09T07:26:56,041 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T07:26:56,051 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T07:26:56,062 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T07:26:56,066 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T07:26:56,072 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:41598, server: localhost/127.0.0.1:2181
+2026-12-09T07:26:56,081 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a4cf0770004, negotiated timeout = 90000
+1796801217640 LATCH rows 1 m 1 gets 1
+1796801224889 GET qtr-00#0 start 1796801217640 end 1796801224889 dt_ms 7249 cells 26 valueBytes 260000000
+1796801224892 END all done ok 1 err 0 of 1
+## /mydata/jingsong-oom-hbase/C7/runs/cal/client-then.log
+2026-12-09T07:27:07,007 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T07:27:07,296 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T07:27:07,469 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T07:27:07,470 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T07:27:07,483 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T07:27:07,483 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:host.name=pc75.cloudlab.umass.edu
+2026-12-09T07:27:07,483 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T07:27:07,483 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T07:27:07,483 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T07:27:07,483 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: rty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/log4j-core-2.25.4.jar:/mydata/jingsong-oom-hbase/C7/hbase/lib/client-facing-thirdparty/findbugs-annotations-1.3.9-1.
+2026-12-09T07:27:07,483 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-oom-hbase/C7/runs/cal
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.memory.free=1456MB
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.memory.max=21845MB
+2026-12-09T07:27:07,484 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Client environment:os.memory.total=1930MB
+2026-12-09T07:27:07,489 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ZooKeeper: Initiating client connection, connectString=127.0.0.1:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$113/1891179286@249115f3
+2026-12-09T07:27:07,496 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T07:27:07,505 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T07:27:07,516 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T07:27:07,520 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T07:27:07,526 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:53388, server: localhost/127.0.0.1:2181
+2026-12-09T07:27:07,534 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x386f0da3-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a4cf0770005, negotiated timeout = 90000
+1796801229274 LATCH rows 1 m 1 gets 1
+1796801231749 ERR over-00#0 start 1796801229274 end 1796801231749 dt_ms 2475 org.apache.hadoop.hbase.regionserver.RowTooBigException: org.apache.hadoop.hbase.regionserver.RowTooBigException: Max row size allowed: 1073741824, but the row is bigger than that, the row info: over-00/f:q107/1796799753282/Put/vlen=10000000/seqid=117, already have process row cells = 108, it belong to region = c7,over-00,1796799728753.a66fbfee2f5fdf282cfe722e91d1dec7. 	at org.apache.hadoop.hbase.
+1796801231749 END all done ok 0 err 1 of 1
+--- probe
+before latch OK=155 ERR=0; after OK=678 ERR=0

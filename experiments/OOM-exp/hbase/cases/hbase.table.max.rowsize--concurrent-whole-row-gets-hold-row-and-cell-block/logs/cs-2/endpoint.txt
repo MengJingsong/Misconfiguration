@@ -1,0 +1,22 @@
+RUN=cs-2 ARM=C-S HEAP=2g CONF=default ROWS=qtr-00,qtr-01 THEN= M=1 T_LATCH=1796807603672 RS_EXIT=none RS_UP_AT_END=1
+--- RS VM output log (LogVMOutput) OOM / kill lines
+15-<args>
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/C7/runs/cs-2/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C7/runs/cs-2/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C7/runs/cs-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C7/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+17-</args>
+18-<command>
+19-org.apache.hadoop.hbase.regionserver.HRegionServer start
+--- rs .out
+--- rs .log first OutOfMemoryError (with 45 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge (2)
+2026-12-09T09:13:24,593 WARN  [RpcServer.default.FPBQ.Fifo.handler=28,queue=1,port=16020] ipc.RpcServer: (responseTooLarge): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796807603722","responsesize":"260000916","method":"Get","param":"region= c7,qtr-01,1796799728753.33c0dcb0b644128492b50c9845131964., row=qtr-01","processingtimems":863,"blockbytesscanned":"260000832","fsreadtime":"847","client":"198.22.255.86:37102","queuetimems":0,"class":"HRegionServer"}
+2026-12-09T09:13:24,687 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796807603722","responsesize":"260000916","method":"Get","param":"region= c7,qtr-00,1796799728753.ecc5b39b30845d43bcebb9c51531bc4b., row=qtr-00","processingtimems":964,"blockbytesscanned":"260000832","fsreadtime":"957","client":"198.22.255.86:37102","queuetimems":1,"class":"HRegionServer"}
+--- RowTooBig WARN (0)
+--- clients
+## /mydata/jingsong-oom-hbase/C7/runs/cs-2/client-main.log
+1796807603672 LATCH rows 2 m 1 gets 2
+1796807611413 GET qtr-01#0 start 1796807603673 end 1796807611413 dt_ms 7740 cells 26 valueBytes 260000000
+1796807611784 GET qtr-00#0 start 1796807603673 end 1796807611784 dt_ms 8111 cells 26 valueBytes 260000000
+1796807611784 END all done ok 2 err 0 of 2
+--- probe
+before latch OK=156 ERR=0; after OK=650 ERR=0

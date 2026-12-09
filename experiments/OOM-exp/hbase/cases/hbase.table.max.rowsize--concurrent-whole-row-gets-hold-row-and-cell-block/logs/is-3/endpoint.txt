@@ -1,0 +1,27 @@
+RUN=is-3 ARM=I-S HEAP=2g CONF=int ROWS=full-00,full-01 THEN=qtr-00 M=1 T_LATCH=1796808781961 RS_EXIT=none RS_UP_AT_END=1
+--- RS VM output log (LogVMOutput) OOM / kill lines
+15-<args>
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/C7/runs/is-3/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C7/runs/is-3/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C7/runs/is-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C7/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+17-</args>
+18-<command>
+19-org.apache.hadoop.hbase.regionserver.HRegionServer start
+--- rs .out
+--- rs .log first OutOfMemoryError (with 45 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge (1)
+2026-12-09T09:33:08,126 WARN  [RpcServer.default.FPBQ.Fifo.handler=28,queue=1,port=16020] ipc.RpcServer: (responseTooLarge): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796808787557","responsesize":"260000916","method":"Get","param":"region= c7,qtr-00,1796799728753.ecc5b39b30845d43bcebb9c51531bc4b., row=qtr-00","processingtimems":558,"blockbytesscanned":"260000832","fsreadtime":"1514","client":"198.22.255.86:55192","queuetimems":1,"class":"HRegionServer"}
+--- RowTooBig WARN (2)
+2026-12-09T09:33:02,965 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.StoreScanner: Max row size allowed: 268435456, but the row is bigger than that, the row info: full-00/f:q026/1796799736351/Put/vlen=10000000/seqid=30, already have process row cells = 27, it belong to region = c7,,1796799728753.e6ee43070a7a310ca49176394d8c8c43.
+2026-12-09T09:33:02,979 WARN  [RpcServer.default.FPBQ.Fifo.handler=28,queue=1,port=16020] regionserver.StoreScanner: Max row size allowed: 268435456, but the row is bigger than that, the row info: full-01/f:q026/1796799736251/Put/vlen=10000000/seqid=30, already have process row cells = 27, it belong to region = c7,full-01,1796799728753.22f555dda87868fe83d94e6f1b784c7c.
+--- clients
+## /mydata/jingsong-oom-hbase/C7/runs/is-3/client-main.log
+1796808781961 LATCH rows 2 m 1 gets 2
+1796808783162 ERR full-00#0 start 1796808781961 end 1796808783162 dt_ms 1201 org.apache.hadoop.hbase.regionserver.RowTooBigException: org.apache.hadoop.hbase.regionserver.RowTooBigException: Max row size allowed: 268435456, but the row is bigger than that, the row info: full-00/f:q026/1796799736351/Put/vlen=10000000/seqid=30, already have process row cells = 27, it belong to region = c7,,1796799728753.e6ee43070a7a310ca49176394d8c8c43. 	at org.apache.hadoop.hbase.regionserv
+1796808783162 ERR full-01#0 start 1796808781962 end 1796808783162 dt_ms 1200 org.apache.hadoop.hbase.regionserver.RowTooBigException: org.apache.hadoop.hbase.regionserver.RowTooBigException: Max row size allowed: 268435456, but the row is bigger than that, the row info: full-01/f:q026/1796799736251/Put/vlen=10000000/seqid=30, already have process row cells = 27, it belong to region = c7,full-01,1796799728753.22f555dda87868fe83d94e6f1b784c7c. 	at org.apache.hadoop.hbase.reg
+1796808783162 END all done ok 0 err 2 of 2
+## /mydata/jingsong-oom-hbase/C7/runs/is-3/client-then.log
+1796808787514 LATCH rows 1 m 1 gets 1
+1796808794816 GET qtr-00#0 start 1796808787514 end 1796808794816 dt_ms 7302 cells 26 valueBytes 260000000
+1796808794822 END all done ok 1 err 0 of 1
+--- probe
+before latch OK=156 ERR=0; after OK=672 ERR=0

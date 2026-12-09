@@ -7,13 +7,17 @@
 | Phase-1 case file | [`hbase.table.max.rowsize-seekScanners-maxRowSize--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.table.max.rowsize-seekScanners-maxRowSize--autonomous.md) (Jingsong, order 101; sibling: [`hbase.table.max.rowsize-next-maxRowSize--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.table.max.rowsize-next-maxRowSize--autonomous.md), order 100; no stage-4 result for either) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | careless — the stock 2.6.7 client issues ordinary whole-row `Get`s of rows the same user wrote with ordinary `Put`s; every row is legal (each cell ≤ the 10 MiB cell limit, each row ≤ the 1 GiB row limit) and the concurrency (2 readers at the small budget, 30 at the default heap, never more than the 30 handlers) is that of a multi-threaded reader of a table of large rows (README scope rule, owner 2026-12-08). A malicious form exists and is noted, not relied on: a user who writes such rows on purpose and fires concurrent Gets at one RegionServer (owner question 1 in the stage-1 report) |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09 (2026-12-08 23:55 – 2026-12-09 05:07 MST on pc75's clock), `pc75`: 34 runs plus the load, ≈ 5.2 h of node time; harness records H1–H6 and amendment A1 (DIAG-D also dumps at the OOM) in [`amendments.md`](amendments.md) |
+| Verdict | **true positive** — `verified-OOM · deployment` (RS heap OOM and `kill -9` exit at 2 GiB 3/3 with 2 Gets and at the shipped default 30 GiB 3/3 with 30 Gets; controls and intervention 0/12) |
+| Client type | careless (confirmed as run, stage 2) — the stock 2.6.7 client issues ordinary whole-row `Get`s of rows the same user wrote with ordinary `Put`s; every row is legal (each cell ≤ the 10 MiB cell limit, each row ≤ the 1 GiB row limit) and the concurrency (2 readers at the small budget, 30 at the default heap, never more than the 30 handlers) is that of a multi-threaded reader of a table of large rows (README scope rule, owner 2026-12-08). A malicious form exists and is noted, not relied on: a user who writes such rows on purpose and fires concurrent Gets at one RegionServer (owner question 1 in the stage-1 report) |
 
 ## Summary
 
-- **Conclusion (stage 2):** `pending`.
+- **Conclusion (stage 2):** **true positive**, `verified-OOM · deployment`. Two concurrent stock-client Gets of two legal
+  ≈ 1 GiB rows killed a 2 GiB RegionServer in 7–8 s (3/3; heap OOM while reading HFile blocks, `kill -9`), and 30 such
+  Gets killed the shipped default 30 GiB heap in 88–130 s (3/3; boundary 17–20 Gets); quarter rows, 8 rows at 30 GiB and
+  a 256 MiB cap survived (0/12). One Get holds ≈ 2 × the row (blocks + cell block): one Get survives 2 GiB but exits a
+  1.5 GiB RS (3/3, reported only). §3, §4.
 - **Hypothesis under test (stage 1):** the only size bound on a user `Get` is `hbase.table.max.rowsize` = 1 GiB, counted
   per column family and per call (`StoreScanner.java:610`, `:667-689`; `RegionScannerImpl.java:124`, `:250`). Under the
   shipped LRU block cache a Get reads every HFile block of the row **into the heap** (`HFileReaderImpl.java:1312-1330`,
@@ -403,8 +407,182 @@ victim node).
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran on **2026-12-09** on `pc75` (fresh OOM-agent session working as Jingsong), 23:55 MST on 12-08 (lock) to
+05:07 MST on 12-09 (last run ended 05:06:30; lock released 05:07:11). Times are pc75's clock (MST); daemon logs are UTC. The freeze hash was recomputed first (`970f4d23…`, the
+stated hash). The node lock `/mydata/s4/NODE-LOCK` was free and was taken (owner `jingsong-hbase-oom C7
+hbase.table.max.rowsize--… Tue Dec  8 11:55:45 PM MST 2026`); no java process and no listener on 2181/16000–16030 before
+the start. Run data: `/mydata/jingsong-oom-hbase/C7/` (`B1/` next to it, another case's kept data, was not touched).
+**34 measured runs plus the load**, ≈ 5.2 h of node time (budget ≤ 10 h). Harness records H1–H6 (with H3b) and
+amendment **A1** (DIAG-D also dumps at the OOM, written before any D-arm run) are in [`amendments.md`](amendments.md).
+Running notes: [`logs/stage2-notes.md`](logs/stage2-notes.md).
+
+**Harness** ([`harness/`](harness/); node copy `C7/harness/`): `C7Load.java` (table creation, 3,370 Puts, flush, major
+compaction, wait), `C7Get.java` (the stock-client reader of §2.5: one `Connection`, regions located first, one thread per
+row released by one latch, `table.get(new Get(row))`), `C7Probe.java` (victim user, one 1 KB `Get` every 200 ms; record
+H4), `C7Wait.java` (readiness: no RIT, 33 + 1 + meta + namespace regions online, one store file per `c7` region),
+`lib.sh` (layout, daemon start in a `systemd-run --user --scope -p MemorySwapMax=0`, kill, golden-copy restore),
+`load.sh`, `run.sh` (one run, §2.5 "Per run"), `batch.sh` / `chain.sh` / `spec-*.txt` (sequential drivers; each run gets a
+private copy of `run.sh`), `sampler.py` (1-s `/jmx` and `/proc` samplers), `summarize.py` (one JSON line per run),
+`dump-analyze.sh` + `hprof-stacks.py` (from `hbase:B6`: stacks stored in the dump, `jhat` OQL), `excerpt.sh`. Per-run
+excerpts: [`logs/`](logs/)`<run>/` (run log, endpoint extraction, summary line, VM flags, histograms, dump analysis);
+all summary lines in `logs/summary-all.jsonl`.
+
+**Environment.** `pc75` (the JVM calls it `node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`), Ubuntu 22.04,
+kernel `5.15.0-203-generic`, 2 × Xeon E5-2660 v2 (40 threads), 125 GiB RAM (135,109,963,776 B), 8 GiB swap (the
+RegionServer ran in a user scope with `MemorySwapMax=0`, `MemoryMax=infinity`; swap use stayed at 1.8 MB, not ours),
+cgroup v2, no memory limit. OpenJDK `1.8.0_514`; CMS + ParNew (`bin/hbase` sets `-XX:+UseConcMarkSweepGC` because
+`HBASE_OPTS` was unset); `-XX:OnOutOfMemoryError="kill -9 %p"` on every daemon. Distribution: one copy
+`C7/hbase` of `/mydata/jingsong-s4-hbase/hbase-2.6.7` (sha256 `hbase-server-2.6.7.jar` `c28a65af…`, `hbase-common`
+`e139dcce…`, `hbase-client` `b088f0f2…`), never edited. `conf/` differs from the shipped conf only in
+`hbase.cluster.distributed=true` and `hbase.tmp.dir=/mydata/jingsong-oom-hbase/C7/data` (`hbase.rootdir` and the ZooKeeper
+data dir follow it); `conf-int/` adds only `hbase.table.max.rowsize=268435456` (I arms). The RegionServer's `/conf` in
+every run showed the §2.3 values: `hbase.table.max.rowsize` 1073741824 (I arms 268435456), handler count 30,
+`hfile.block.cache.size` 0.4, no `hbase.bucketcache.ioengine`, key-value max 10485760 (server and client), parallel seek
+false, `cacheblocksonwrite` false, `simple` auth, no authorization, no quota; allocator, LRU max block, warn-response size
+and call-queue size unset (code defaults). Resolved RegionServer heaps (`jcmd VM.flags`): **2g** → MaxHeapSize
+2,147,483,648, NewSize 703,922,176, MaxNewSize 715,784,192, GC-log capacity 1,969.6 MiB; **1536m** → MaxHeapSize 1,610,612,736, NewSize = MaxNewSize 536,870,912, OldSize 1,073,741,824, GC-log capacity 1,484.8 MiB; **4g / 8g /
+16g** → GC-log capacity 3,334.9 / 6,466.6 / 14,658.6 MiB at the first Full GC; **default** (no `HBASE_HEAPSIZE`) →
+MaxHeapSize **32,210,157,568 B (30 GiB)**, MaxNewSize 2,442,723,328, no `-Xmx`. `MaxDirectMemorySize` never set (= heap).
+ZooKeeper and HMaster: no `-Xmx`, MaxHeapSize 32,210,157,568, CMS. Client JVMs: `C7Get` `-Xmx24g`, `C7Probe` `-Xmx512m`.
+
+**Data (load, H1–H2).** `load.sh` 00:01–00:22 MST with the RS at the default heap: 3,370 Puts of 10,000,000-B values
+(8 writer threads, 502 s; the stock client retried `RegionTooBusyException` "Over memstore limit=512.0 M"), flush, major
+compaction (≈ 12 min), until 33/33 `c7` regions had one store file: **1,070,277,506 B per full row** (107 blocks; §2.4's
+1,070,275,846 B of blocks plus index and trailer), 248 MB per quarter row, 1,030 MB for `over-00`; golden copy
+33,777,002,542 B. Every run restored `data/` from it (rsync + hard-linked read-only store files, 0–1 s).
+**B₀** (idle RS, CAL): **28.7 MB live** (`GC.class_histogram` after 180 s idle; predicted 80–300 MiB); heap used before the
+latch 40–71 MiB in every run.
+
+### 3.1 Runs and readings
+
+**Exit** = seconds from the latch to the RegionServer process's disappearance (0.5-s polling). Every exit was a heap OOM:
+the VM output log (`-XX:+LogVMOutput`) shows `java.lang.OutOfMemoryError: Java heap space` and `Executing /bin/sh -c
+"kill -9 <pid>"`; `dmesg` had no OOM-killer line in any run; the RS `.log` never logged the error (H5). **Done reading** =
+`(responseTooLarge)` WARN lines (one per Get that finished reading its row; `ResponseSize` 1,070,003,858 for a full row,
+260,000,916 for a quarter row). **Peak** = jstat old-gen peak / live heap after the last Full GC (GC log); **cache** = peak
+`blockCacheSize`; **direct** = peak `nettyDirectMemoryUsage`. **Probe** = victim Gets OK / attempts from the latch to the
+end of the run.
+
+| Run | Arm | Heap | Load | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| cal | CAL | 2g | idle 180 s; `qtr-00`; `over-00` | none (by design) | B₀ 28.7 MB live; `qtr-00` 26 cells, 260,000,000 value bytes in 7.2 s; `over-00` → client `RowTooBigException` after 2.5 s, no retry, RS WARN "Max row size allowed: 1073741824, but the row is bigger than that … already have process row cells = 108" (protective check works); RS alive; live after Full GC 773 MiB; probe 678/678 |
+| ts-1 | **T-S** | 2g | `full-00`, `full-01` (k = 2) | **heap OOM, RS exit +7.6 s** | 0 Gets done reading; old gen 1,363.9 MiB (full) and heap full after 10 Full GCs (3 concurrent-mode failures); live after Full GC 1,973.1 of 1,969.6 MiB capacity; no Get returned; probe 25/315 |
+| ts-2 | **T-S** | 2g | k = 2 | **heap OOM, exit +8.1 s** | as ts-1 (11 Full GCs, live 1,973.1 MiB); probe 26/315 |
+| ts-3 | **T-S** | 2g | k = 2 | **heap OOM, exit +7.1 s** | as ts-1 (10 Full GCs, live 1,973.0 MiB); probe 24/313 |
+| diag-s | DIAG-S | 2g, `HeapDumpOnOutOfMemoryError` | k = 2 | **heap OOM, exit +9.1 s** | dump 2,093,945,220 B (sha256 `1db88e6f…`, deleted after analysis): **throwing thread** (frame `OutOfMemoryError.<init>`) an RPC handler (`RpcHandler.run` ← `CallRunner.run(CallRunner.java:124)` ← `RpcServer.call(RpcServer.java:447)` ← `RSRpcServices.get(RSRpcServices.java:2606)` ← `RSRpcServices.get(:2682)` ← `RegionScannerImpl.next` ← `StoreScanner.next(StoreScanner.java:714)` ← `HFileReaderImpl$HFileScannerImpl.readNextDataBlock(:778)` ← `HFileReaderImpl.readBlock(:1418)` ← `HFileBlock$FSReaderImpl.readBlockDataInternal(HFileBlock.java:1805)` ← `FSReaderImpl.allocate(:1700)` ← `ByteBuffAllocator.allocate(:312)` ← `allocateOnHeap(:297)` ← `ByteBuffer.allocate`): the **read phase** of §2.8 O1; the other handler in `readBlockDataInternal(:1836)` (checksum check of its next block). **204 block-size `byte[]` (10.0–10.01 MB) = 2,040,518,739 B** (95 % of the heap; 204 of the 214 blocks of the two rows), 93 of them also in the LRU cache (`LruCachedBlock` sizes 810,401,112 B, the 0.4 × heap cache), **0** heap cell-block buffers (66,560 B), 1 pooled direct one; 2 `NettyServerCall`s, neither with a cell block |
+| cs-1..3 | **C-S** | 2g | `qtr-00`, `qtr-01` (k = 2) | **none** 3/3 | both Gets 26 cells, 260,000,000 value bytes, 7.5–8.1 s; 2 done reading per run; old gen peak 839.5–839.9 MiB; live after Full GC **524.7–524.8 MiB** (27 % of the 1,969.6 MiB capacity; predicted ≤ 1.2 GiB peak after GC); probe 647/647, 650/650, 650/650 |
+| is-1..3 | **I-S** | 2g, cap 256 MiB | k = 2 full rows, then `qtr-00` | **none** 3/3 | **2/2 full-row Gets rejected** per run (`RowTooBigException` "Max row size allowed: 268435456", 1.1 s; RS WARN at the 27th cell); `qtr-00` then served (26 cells, 6.9–7.3 s); live after Full GC 772.6–772.9 MiB (the 0.4 × heap cache full of the rejected rows' blocks); probe 669/669, 671/671, 672/672 |
+| b1-1..3 | B1 single Get (reported only) | 2g | `full-00` (k = 1) | **none** 0/3 | RS alive in all three; the Get finished reading in 2.7–3.1 s (`ResponseSize` 1,070,003,858), but the client received no row in 300 s (H6 below), and the stock client re-sent the Get at +91, +181, +271 s: **4 full-row Get executions** per run; live after Full GC up to 1,845.6 / 1,854.7 / 1,844.6 MiB of 1,969.6; direct 1,052.4 MiB (the Netty write copy, D4); probe 2,075/2,075, 2,069/2,069, 2,075/2,075 |
+| b1x-1..3 | B1 single Get (reported only; §2.6: a 2g run survived) | **1536m** | `full-00` (k = 1) | **heap OOM 3/3, RS exit +7.0 / +4.5 / +6.0 s** | in each run the Get **finished reading** first (1 `responseTooLarge`, `ResponseSize` 1,070,003,858) and the heap ran out after that, so in the cell-block build (build phase of §2.8 O1; inferred from the order, no dump in B1); live after Full GC 1,484.6–1,484.7 of 1,484.8 MiB; probe 24/313, 18/308, 18/308 |
+| h-4g | H | 4g | k = 5 | **heap OOM, exit +11.5 s** | 0 done reading; cache 1,546.7 MiB; live after Full GC 3,949.2 MiB (full) |
+| h-8g | H | 8g | k = 9 | **heap OOM, exit +24.1 s** | 0 done reading; cache 3,150.6 MiB; live 7,946.7 MiB (full) |
+| h-16g | H | 16g | k = 18 | **heap OOM, exit +45.0 s** | 0 done reading; cache 6,186.6 MiB; live 16,141.8 MiB (full) |
+| td-1 | **T-D** | default (30 GiB) | `full-00` … `full-29` (k = 30) | **heap OOM, exit +88.2 s** | 30/30 general handlers active (`numActiveGeneralHandler` 30), call queue ≤ 6; **10 Gets done reading** (processing 10.5–61.8 s, all started at the latch); cache **12,067 MiB** (the 0.4 × heap limit); old gen 28,388 MiB; live after Full GC 30,485 MiB (14 Full GCs, 5 concurrent-mode failures); worst 60-s stopped time 73.7 s; min `MemAvailable` 89.7 GiB; no Get returned; probe **3/302** (service lost to the other user from the latch on) |
+| td-2 | **T-D** | default | k = 30 | **heap OOM, exit +118.0 s** | 8 done reading (40.4–102.6 s); handlers 30, queue ≤ 8; cache 11,943 MiB; live 30,481 MiB (14 Full GCs, 7 CMF); stopped 86.4 s / 60 s window; probe 2/304 |
+| td-3 | **T-D** | default | k = 30 | **heap OOM, exit +130.3 s** | 8 done reading (11.0–70.9 s); handlers 30, queue ≤ 9; cache 12,077 MiB; old gen 28,388 MiB; probe 2/306 |
+| cd-1..3 | **C-D** | default | `full-00` … `full-07` (k = 8) | **none** 3/3 | 8 handlers active; every Get finished reading (3.5–36 s), but **no row reached the client in 900 s** (H6), and the stock client's retries made **24 full-row Get executions** per run (16 after +5 s); cache 8,175 MiB; old gen peak 21,078 / 23,795 / 21,093 MiB, live after the one Full GC **8,197.6–8,197.7 MiB** (the 8 rows' blocks); Netty direct **8,199.5–8,203.5 MiB** (8 responses copied for the write, D4); RSS ≤ 33.6 GiB; min `MemAvailable` 86.0 GiB; probe 5,102/5,103, 5,104/5,104, 5,105/5,106 |
+| id-1..3 | **I-D** | default, cap 256 MiB | k = 30 full rows, then `qtr-00` | **none** 3/3 | **30/30 Gets rejected** per run (`RowTooBigException`, 3.0–3.6 s), `qtr-00` served (26 cells, 6.8–6.9 s); old gen peak 8,418 / 8,292 / 8,321 MiB (cache 7,984 MiB: 30 × 27 blocks read before the rejection, 7.8 GiB); live after Full GC 8,006 MiB; probe 671/671, 670/671, 670/671 |
+| kd-12 | K-D | default | `full-00` … `full-11` (k = 12) | **none** | RS alive 120 s after the deadline; 12 handlers; every Get finished reading, no row delivered in 900 s (H6), **24 executions** (each Get re-sent once); cache 11,762 MiB; old gen peak 27,939 MiB, one Full GC → live 11,603 MiB; Netty direct 12,281 MiB; RSS 41.3 GiB; min `MemAvailable` 77.4 GiB; probe 5,105/5,106 |
+| kd-16 | K-D | default | k = 16 | **none** | RS alive; 16 handlers; 32 executions (H6), no row delivered; cache 11,896 MiB; old gen peak 28,176 MiB, 5 Full GCs (no CMF), live after Full GC up to **27,846 MiB** (96 % of the 28,993 MiB GC-log capacity); worst 60-s stopped time 34.3 s; Netty direct 16,367 MiB; min `MemAvailable` 72.0 GiB; probe 4,748/4,753 |
+| kd-20 | K-D | default | k = 20 | **heap OOM, exit +94.7 s** | 20 Gets done reading (no re-sends before the exit); 9 Full GCs (4 CMF), live 30,485 MiB; stopped 79.4 s / 60 s; probe 68/364 |
+| kd-24 | K-D | default | k = 24 | **heap OOM, exit +62.1 s** | 17 done reading; 7 Full GCs (3 CMF), live 30,480 MiB; probe 65/358 |
+| diag-d | DIAG-D (A1) | default, `HeapDumpOnOutOfMemoryError` | k = 30 | **heap OOM, exit +209.7 s** (includes writing the dump) | `jmap -histo` (non-live) at +10 s: **12,778 `byte[]` = 24,640,321,704 B** (24.6 GB of the 30 GiB heap); dump 31,990,398,214 B (sha256 `408c7140…`, stacks only per A1, deleted): **throwing thread** an RPC handler in the **read phase**, the same stack as DIAG-S (`ByteBuffAllocator.allocateOnHeap(:297)` ← `HFileBlock$FSReaderImpl.allocate(:1700)` ← `readBlockDataInternal(:1805)` ← … ← `RSRpcServices.get(:2682)` ← `CallRunner.run(:124)`); at the OOM **15 handlers were building response cell blocks** (`ByteBufferListOutputStream.write` ← `KeyValueCodec$KeyValueEncoder.write` ← `CellBlockBuilder.buildCellBlockStream(:223)` ← `ServerCall.setResponse(:308)` ← `CallRunner.run(:160)`: copy 2, on the heap) and **15 were still reading** (`RSRpcServices.get`); 15 `responseTooLarge`; probe 1/318 |
+
+**U versus K.** K, the cap's own counter, is per Get: the `ResponseSize` of every full-row Get that finished reading was
+1,070,003,858 B ≤ C = 1,073,741,824 (it equals Σ `estimatedSerializedSizeOf`, the quantity `totalBytesRead` compares
+with the cap), and the 108-cell row (108 × 10,000,036 = 1,080,003,888 B > C) was rejected at its 108th cell (cal). U was measured independently of K: per
+full row the RS reads **107 heap blocks = 1,070.3 MB** (the HFile is 1,070,277,506 B; the DIAG-S dump counts 204
+block-size arrays averaging 10,002,543 B for two rows read 204/214 of the way), and after reading it builds a cell block of
+≈ K more (in C-D: 8 Gets → live 8.2 GiB of cached blocks after GC plus 8.2 GiB of direct write copies; in B1 a single
+Get, 3 s after the latch and before any retry, left 1,845–1,855 MiB live after a Full GC of the 2 GiB heap). So in each domain U ≤ C (D1 ≈ K per Get, D2 ≈ K
+per Get, D5 at its 0.4 × heap limit), and the OOM comes from their sum over concurrent Gets: two Gets' blocks alone are
+2.04 GB > the 1,969.6 MiB usable 2 GiB heap (T-S, read phase, before either Get could build), and thirty Gets' blocks are
+30 × 1,020.7 MiB = 29.9 GiB against ≈ 28.3 GiB usable at the default heap (T-D, with 8–10 Gets past their reads). This is
+the convergence row of the protocol table (U ≤ C in every domain, ΣU + B₀ > budget).
+
+### 3.2 Deviations from the design and notes
+
+1. **H1 golden copy** (`amendments.md`): one load, every run restored from the same read-only copy; the "35 user
+   regions" of §2.5 are 34 (33 + 1).
+2. **Order and aborted attempts.** After is-1, the S re-runs ts-2 … b1-3 were aborted at the pre-start check because
+   is-1's master wrapper had started `HMaster clear` (H3b): no daemon was started by those attempts and none counts. The
+   chain then ran H and the first six D runs before the S re-runs (each run is a clean start; order does not matter).
+3. **Probe client settings** (H4) and **OOM thread from the dump** (H5).
+4. **B₀ was 28.7 MB, below the 80–300 MiB predicted.** It lowers every demand by ≈ 50–270 MiB and is why the B1 single
+   Get did not fail at 2 GiB (§2.4: OOM iff B₀ ≳ 57 MiB).
+5. **T-S failed in the read phase with 204 of 214 blocks read** (predicted 165–190: the smaller B₀ again); no Get ever
+   started building a cell block in the 2 GiB test runs. So at 2 GiB copy 1 alone (two rows' blocks) exceeds the heap;
+   copy 2 is shown by B1 (1536m fails after the read, in the build), C-D (Netty write copies) and DIAG-D (15 of 30
+   handlers building heap cell blocks at the OOM), not by T-S.
+6. **H6 — the stock client cannot receive a ≈ 1 GiB Get response within its 60-s RPC timeout here.** In b1-* and cd-*
+   every full-row Get finished on the server, but no row reached `C7Get`: the client's single Netty event loop spends
+   minutes growing the frame accumulation buffer for a 1 GiB response (`ByteToMessageDecoder.cumulate` →
+   `PoolArena.reallocate`, `logs/cd-1/client-jstack-excerpt.txt`; a 248 MB quarter row takes 7–8 s), the call times out
+   (`hbase.rpc.timeout` 60 s), the stock client relocates the region and re-sends the Get, and the server executes it
+   again (B1: every ≈ 90 s; C-D: 24 executions for 8 rows). The responses keep being written to the connection whose
+   calls are gone (C-D: 8.2 GiB of Netty direct memory). This did not touch the T arms' endpoint (T-S failed at 7–9 s and
+   T-D's done-reading Gets all started at the latch), but it means the C-D and B1 "rows returned" predictions failed: the
+   controls survived **with three times the designed number of full-row Gets** on the server. It is a property of the
+   stock 2.6.7 client, not a harness choice.
+7. **C-D peak heap above the prediction** (≤ 17 GiB): old-gen peaks 21.1–23.8 GiB before the one Full GC, live after it
+   8.2 GiB. The 24 Get executions of H6 explain it; the RS survived with ≥ 6 GiB of headroom after GC.
+8. **T-D exits came 88–130 s after the latch** (predicted within 5 min); the K-D boundary is **17 ≤ k\* ≤ 20** (kd-16 survived with 96 % of the old gen live after GC; kd-20 and kd-24 failed), inside the predicted 15–24.
+9. **B1 at 1536m** (§2.6 rule: a 2g B1 run survived): 3/3 heap OOM after the single Get finished reading, i.e. one legal
+   full-row Get alone exits a 1.5 GiB RegionServer. Reported only (not the headline, not counted in V1).
+10. **K-D and C-D retries.** In every surviving default-heap run the stock client re-sent each Get after its 60-s timeout
+   (H6), so kd-12 and kd-16 survived 24 and 32 full-row executions; the failing k = 20 and 24 runs failed before any
+   re-send. The boundary is therefore that of k concurrent first executions.
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md)).
+- **Protocol status (detail):** `verified-OOM · deployment` — convergence, concurrency/surge (U ≤ C per Get in every
+  domain, ΣU + B₀ > budget); RS heap OOM ended by `kill -9` at 2 GiB (3/3, k = 2) and at the shipped default heap 30 GiB
+  (3/3, k = 30); boundary at the default heap 17 ≤ k\* ≤ 20.
+
+| | Requirement | Met | Evidence (runs) |
+|---|---|---|---|
+| V1 | Endpoint in ≥ 3 clean-start runs | **yes** | T-S 3/3 (ts-1/2/3, exit +7.6/+8.1/+7.1 s) + DIAG-S (+9.1 s); T-D 3/3 (td-1/2/3, +88.2/+118.0/+130.3 s) + DIAG-D; H 1/1 at 4, 8, 16 GiB (k = 5/9/18); K-D k = 20, 24 |
+| V2 | Matched control ≥ 3, no endpoint | **yes** | C-S 3/3 (quarter rows, same k, heap, path; live ≤ 525 MiB after GC, both rows returned); C-D 3/3 (k = 8 at 30 GiB; RS up with ≥ 6 GiB headroom after GC, although the stock client received no row and re-sent each Get, H6); probe ≈ 100 % in all six |
+| V3 | U measured apart from K | **yes** | K: `responseTooLarge` `ResponseSize` 1,070,003,858 ≤ C per Get, `RowTooBigException` WARN at the cap (cal, I arms); U: GC logs (live heap = capacity after Full GC in every T run), DIAG-S dump (204 block-size `byte[]` = 2.04 GB, 95 % of the heap), DIAG-D `jmap -histo` (24.6 GB of `byte[]` at +10 s) and dump stacks (15 handlers building heap cell blocks), `/jmx` cache and Netty direct, B1 live heap after one Get (1,845–1,855 MiB) |
+| V4 | Intervention removes the endpoint ≥ 3 | **yes** | the constraint lowered to 256 MiB in the I arms only, unmodified build: I-S 3/3 and I-D 3/3 survive; rejection **2/2 and 30/30 full-row Gets per run** (100 %, by design: they are above the lowered cap), the quarter row `qtr-00` served in all six; the same Gets kill the RS at the shipped cap (T-S, T-D) |
+| V5 | First error with thread/stack + dump/histogram | **yes** | DIAG-S and DIAG-D dumps: throwing thread an `RpcServer.default.FPBQ.Fifo.handler` in `ByteBuffAllocator.allocateOnHeap` ← `HFileBlock$FSReaderImpl.allocate(:1700)` ← `readBlockDataInternal(:1805)` ← … ← `RSRpcServices.get(:2682)` ← `CallRunner.run(:124)`; every exit: VM log `Java heap space` + `kill -9` (H5), no kernel OOM line |
+| V6 | Default constraints | **yes** | `rs-conf.xml` of every run: test and control arms only bring-up keys (`conf-diff.txt`); `hbase.table.max.rowsize` 1073741824, 30 handlers, LRU 0.4, cell limit 10 MiB, no quota; the cap lowered only in the I arms (the V6 exception for the intervention) |
+| V7 | Acceptable budget | **yes** | 2 GiB (ideal) 3/3 and the shipped default 30 GiB (no `HBASE_HEAPSIZE`) 3/3; 4/8/16 GiB 1/1 each: no boundary up to the default heap |
+
+- **Result:** two concurrent stock-client Gets of two legal ≈ 1 GiB rows (107 × 10 MB cells, 1,070,003,858 B each, under
+  the 1 GiB `hbase.table.max.rowsize`) kill a 2 GiB RegionServer in 7–8 s (heap OOM while reading the rows' HFile blocks,
+  `kill -9`, 3/3 + DIAG); thirty such Gets kill the shipped default 30 GiB heap in 88–130 s (3/3 + DIAG; boundary
+  17–20 Gets). Quarter-size rows at 2 GiB, 8 rows at 30 GiB, and the cap lowered to 256 MiB survive (0/12).
+- **Reason:** the only size bound on a Get is `hbase.table.max.rowsize`, checked per column family and per call against the
+  row's serialized size (`StoreScanner.java:667-689`). Under the shipped on-heap LRU block cache the Get reads every 10 MB
+  HFile block of the row into a heap `ByteBuffer` (`HFileBlock.java:1700`, `:1805`), the result cells point into those
+  blocks, and the handler then encodes the whole row a second time into a heap response cell block
+  (`CellBlockBuilder.java:223`, `ServerCall.java:308`) while the blocks are still referenced; the Netty write adds a third,
+  direct copy. So one legal Get holds ≈ 2 × the row (B1: 1.85 GiB live after one Get; one Get alone exits a 1.5 GiB RS),
+  and nothing sums concurrent Gets: the call queue charges request bytes (≈ 100 B per Get), the block cache evicts only
+  unreferenced blocks, and only the 30 handlers bound the concurrency. At 2 GiB two Gets' blocks alone (2.04 GB, the DIAG-S
+  dump) exceed the heap before either Get can build; at the default heap 30 Gets need ≈ 30 GiB of blocks plus the cell
+  blocks of those done reading (DIAG-D: 15 building, 15 reading). The controls differ only in row size or in k and the
+  intervention only in the cap; all survive, so the sum of legal per-call rows is the cause. Interpretation: a sizing gap
+  of a fixed default (1 GiB, not derived from the heap, HBASE-10925 "fine for first cut") that counts the row once while a
+  Get holds it at least twice, multiplied by the handler count — not a bypass.
+- **For retry:** not applicable.
+- **Owner notes:** (a) **Client type unchanged** (careless, as run: the stock 2.6.7 client with shipped settings, ordinary
+  Puts and whole-row Gets, ≤ 30 concurrent readers). (b) **H6, the stock client and ≈ 1 GiB responses** (possible new
+  holder): the client's Netty event loop cannot assemble a 1 GiB response within the 60-s RPC timeout here, so the stock
+  client re-sends the Get and the server reads and encodes the row again (B1: 4 executions in 300 s; C-D 24, kd-16 32);
+  the server keeps writing each response to the connection whose call is gone, holding a full-size Netty direct copy per
+  response (C-D 8.2 GiB, kd-16 16.4 GiB of direct memory, the default direct limit = heap). This did not drive any
+  endpoint here (the test arms failed before any re-send), but it multiplies the server's work for a careless client and
+  is the same holder as `hbase:B6`'s D3 note and U5's outbound buffer. Proposal: an owner decision whether to record it as
+  a lead for U5 (large responses to a slow reader); recommendation: add it to U5's design as a lead, not a separate case.
+  (c) **B1** (single Get): survives at 2 GiB (B₀ 28.7 MB, below the predicted 80–300 MiB), fails 3/3 at 1536m in the build
+  phase; reported only. (d) The K-D boundary 17–20 sits inside the predicted 15–24; kd-16 survived with 96 % of the old gen
+  live after GC.
+- **Node state:** pc75 after the last run (2026-12-09 05:07 MST): no process of this case (no HBase/ZooKeeper JVM, no
+  client JVM, no jhat, no batch driver), no listener on 2181/16000–16030, no RS scope; both heap dumps deleted after
+  analysis (`logs/deleted-dumps.txt`); `data/`, `golden/` (≈ 32 GB, hard-linked) and the 406 MB distribution copy deleted
+  (recreate with `harness/load.sh`, ≈ 25 min). `/mydata/jingsong-oom-hbase/C7/` holds **103 MB**: `runs/` (34 run
+  folders plus `load`, logs only), `harness/`, `conf/`, `conf-int/`, spec files, `batch.log`, `deleted-dumps.txt`.
+  `B1/` next to it untouched. Node lock `/mydata/s4/NODE-LOCK` released at 05:07 MST (owner line was this case's).

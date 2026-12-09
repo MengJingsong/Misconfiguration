@@ -1,0 +1,38 @@
+RUN=td-3 ARM=T-D HEAP=default CONF=default ROWS=full-00,full-01,full-02,full-03,full-04,full-05,full-06,full-07,full-08,full-09,full-10,full-11,full-12,full-13,full-14,full-15,full-16,full-17,full-18,full-19,full-20,full-21,full-22,full-23,full-24,full-25,full-26,full-27,full-28,full-29 THEN= M=1 T_LATCH=1796811172549 RS_EXIT=1796811302808 RS_UP_AT_END=0
+RS exit after latch: 130259 ms (sampling resolution 0.5 s)
+--- RS VM output log (LogVMOutput) OOM / kill lines
+15-<args>
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/C7/runs/td-3/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C7/runs/td-3/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C7/runs/td-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C7/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+17-</args>
+18-<command>
+19-org.apache.hadoop.hbase.regionserver.HRegionServer start
+--
+163-#
+164:# java.lang.OutOfMemoryError: Java heap space
+165:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+166:#   Executing /bin/sh -c &quot;kill -9 923812&quot;...
+--
+15-<args>
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xloggc:/mydata/jingsong-oom-hbase/C7/runs/td-3/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C7/runs/td-3/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C7/runs/td-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C7/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+17-</args>
+18-<command>
+19-org.apache.hadoop.hbase.zookeeper.ZKMainServer delete /hbase/rs/pc75.cloudlab.umass.edu,16020,1796811061430
+--- rs .out
+1:/mydata/jingsong-oom-hbase/C7/hbase/bin/hbase-daemon.sh: line 265: 923812 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- rs .log first OutOfMemoryError (with 45 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge (8)
+2026-12-09T10:13:32,454 WARN  [RpcServer.default.FPBQ.Fifo.handler=3,queue=0,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811173187","responsesize":"1070003858","method":"Get","param":"region= c7,full-04,1796799728753.fdbf2e342534171304c1852d53458356., row=full-04","processingtimems":39257,"blockbytesscanned":"1070003531","fsreadtime":"39210","client":"198.22.255.86:58550","queuetimems":59,"class":"HRegionServer"}
+2026-12-09T10:13:32,455 WARN  [RpcServer.default.FPBQ.Fifo.handler=7,queue=1,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811173188","responsesize":"1070003858","method":"Get","param":"region= c7,full-01,1796799728753.22f555dda87868fe83d94e6f1b784c7c., row=full-01","processingtimems":10950,"blockbytesscanned":"1070003531","fsreadtime":"10848","client":"198.22.255.86:58550","queuetimems":63,"class":"HRegionServer"}
+2026-12-09T10:13:32,500 WARN  [RpcServer.default.FPBQ.Fifo.handler=16,queue=1,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811172759","responsesize":"1070003858","method":"Get","param":"region= c7,full-18,1796799728753.ee764a409ccf0b1ff7463fefcd0d71d8., row=full-18","processingtimems":39740,"blockbytesscanned":"1070003531","fsreadtime":"39617","client":"198.22.255.86:58550","queuetimems":1,"class":"HRegionServer"}
+2026-12-09T10:13:32,969 WARN  [RpcServer.default.FPBQ.Fifo.handler=12,queue=0,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811173127","responsesize":"1070003858","method":"Get","param":"region= c7,full-25,1796799728753.b24fade1d73a200994e2770a327b5817., row=full-25","processingtimems":39842,"blockbytesscanned":"1070003531","fsreadtime":"39708","client":"198.22.255.86:58550","queuetimems":0,"class":"HRegionServer"}
+2026-12-09T10:13:33,003 WARN  [RpcServer.default.FPBQ.Fifo.handler=19,queue=1,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811172755","responsesize":"1070003858","method":"Get","param":"region= c7,full-11,1796799728753.ca8ef4a65b7b7cecf5dfdaebf4ea7af3., row=full-11","processingtimems":40247,"blockbytesscanned":"1070003531","fsreadtime":"39802","client":"198.22.255.86:58550","queuetimems":29,"class":"HRegionServer"}
+2026-12-09T10:13:50,886 WARN  [RpcServer.default.FPBQ.Fifo.handler=20,queue=2,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811172686","responsesize":"1070003858","method":"Get","param":"region= c7,full-16,1796799728753.5b1e71d5a6b8ebf40d21810914fe1806., row=full-16","processingtimems":58198,"blockbytesscanned":"1070003531","fsreadtime":"57886","client":"198.22.255.86:58550","queuetimems":0,"class":"HRegionServer"}
+2026-12-09T10:13:50,923 WARN  [RpcServer.default.FPBQ.Fifo.handler=10,queue=1,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811173188","responsesize":"1070003858","method":"Get","param":"region= c7,full-20,1796799728753.3bb42865ba17af9a9ba96cdb5fb75f6a., row=full-20","processingtimems":57735,"blockbytesscanned":"1070003531","fsreadtime":"57672","client":"198.22.255.86:58550","queuetimems":64,"class":"HRegionServer"}
+2026-12-09T10:14:03,755 WARN  [RpcServer.default.FPBQ.Fifo.handler=15,queue=0,port=16020] ipc.RpcServer: (responseTooLarge & TooSlow): {"call":"Get(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$GetRequest)","starttimems":"1796811172805","responsesize":"1070003858","method":"Get","param":"region= c7,full-14,1796799728753.f7f2bd5b3ae72b7f344e50a906e69c4c., row=full-14","processingtimems":70948,"blockbytesscanned":"1070003531","fsreadtime":"70495","client":"198.22.255.86:58550","queuetimems":46,"class":"HRegionServer"}
+--- RowTooBig WARN (0)
+--- clients
+## /mydata/jingsong-oom-hbase/C7/runs/td-3/client-main.log
+1796811172549 LATCH rows 30 m 1 gets 30
+--- probe
+before latch OK=157 ERR=0; after OK=2 ERR=304
