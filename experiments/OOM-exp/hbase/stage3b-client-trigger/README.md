@@ -11,12 +11,12 @@ Analysis by a fresh agent per case; confirm runs only on the owner's word. Vocab
 
 | Reach · lowest level | Cases |
 |---|---|
-| True positives / analysed | 2 / 2 (B1, B6 on 2026-12-09) |
-| **Client-triggerable alone** | 2 — unauthenticated network client 2 (B1, secured: table writer, no READ needed; B6, secured: table reader, the header check is the same after SASL) |
+| True positives / analysed | 3 / 3 (B1, B6, B3 on 2026-12-09) |
+| **Client-triggerable alone** | 3 — unauthenticated network client 3 (B1, secured: table writer, no READ needed; B6, secured: table reader, the header check is the same after SASL; B3, secured: any authenticated principal with no grant, a level below ruling 8's list, owner call) |
 | **Given a condition** | 0 |
 | Not client-triggerable | 0 |
-| Blast radius | RegionServer killed (all its regions, `hbase:meta` when co-hosted), repeatable on every RegionServer 2 (B1, B6) |
-| Confirm runs | 0 run. Recommended, not run 2 (B1: AccessController under `simple` auth, WRITE-only principal expects the OOM, READ-only expects denied; B6 optional: asynchbase `get(List)` careless form at 2 GiB, a Kerberos arm only to mark the bracketed level confirmed; owner calls) |
+| Blast radius | RegionServer killed (all its regions, `hbase:meta` when co-hosted), repeatable on every RegionServer 3 (B1, B6, B3; B3 also the HMaster, so the whole cluster can be taken down) |
+| Confirm runs | 0 run. Recommended, not run 2 (B1: AccessController under `simple` auth, WRITE-only principal expects the OOM, READ-only expects denied; B6 optional: asynchbase `get(List)` careless form at 2 GiB, a Kerberos arm only to mark the bracketed level confirmed; B3 optional: a no-KDC arm with AccessController and the service ACL on and a no-grant user, one frame at 2 GiB × 3, or a Kerberos arm; owner calls) |
 
 ## Per case
 
@@ -24,3 +24,4 @@ Analysis by a fresh agent per case; confirm runs only on the owner's word. Vocab
 |---|---|---|---|
 | [B1](B1.md) | alone | unauthenticated network client [table writer] | alone · unauthenticated network client [table writer]; RegionServer killed (all its regions, `hbase:meta` when co-hosted), repeatable on every RegionServer; no READ needed, own or another tenant's large cell (code; stage 2 ran the open default) |
 | [B6](B6.md) | alone | unauthenticated network client [table reader] | alone · unauthenticated network client [table reader]; RegionServer killed (2 GiB: one ≈ 24 KB multi; shipped 30 GiB: 30 multis), repeatable on every RegionServer; Kerberos parses the header after SASL with VersionInfo still optional (code); careless form via asynchbase multi-get (code) |
+| [B3](B3.md) | alone | unauthenticated network client [any authenticated principal, no grant] | alone · unauthenticated network client [any authenticated principal, no grant]; RegionServer killed (2 GiB: one ≈ 2 MB `GetServerInfo` frame; shipped 30 GiB: 8–32 connections), repeatable on every RegionServer and the HMaster, no table or data; inflation before dispatch, so before every AccessController/quota check; not pre-auth under Kerberos (code); careless form not plausible at the shipped heap |
