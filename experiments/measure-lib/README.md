@@ -11,8 +11,9 @@ BufferPool MBean, a pid file removed before the JVM exits, leftover `tail -f` pr
 is tested on known answers, so a worker writes a workload, not an instrument.
 
 **Status:** validated on known answers with JDK 8 (pc85) and JDK 11 (pc82), 12/12 live checks and 10/10 parser checks each
-(`tests/results/`), and against a real Hadoop 3.4.2 NameNode on pc85 (below). **Not yet** wired into the stage-4 worker
-prompt and not yet run against an HBase or Cassandra daemon; both are the next steps below.
+(`tests/results/`), against a real Hadoop 3.4.2 NameNode on pc85 and a real HBase 2.6.7 RegionServer on pc91 (below).
+**Wired into the HBase stage-4 worker prompt on 2026-12-08** (owner-approved; orders started after that use it). Not yet
+run against a Cassandra daemon.
 
 ## Functions (CLI `python3 jvm.py <cmd>`; or `import jvm`)
 
@@ -70,6 +71,17 @@ metrics2 cache: `FilesTotal` still read **1 for ≈ 4 s** after the client had f
 HBase orders 10–12, reproduced. `wait-exit` and `leftovers` (ports 8020, 9870) clean after `--daemon stop`. Output:
 `tests/results/pc85-2026-12-08/daemon-hadoop-namenode.txt`.
 
+**Real daemon, HBase 2.6.7 RegionServer** (`tests/daemon_check_hbase.sh`, pseudo-distributed, JDK 8, 2 GiB RS heap, NMT
+on). First run on pc89 (2026-12-08) failed three ways, all fixed: `ready` waited on `localhost`, but HBase binds its RPC
+ports to the host address (now tries the FQDN and localhost, and reports which answered); `jmx get` raised
+`InstanceNotFoundException` because metrics2 unregisters and re-registers the `sub=Server` bean when a new table's region
+metrics appear (now retries up to 30 s); `poll` died on the same exception (now writes `NA` for that sample, never the
+previous value). Re-run on pc91 (2026-12-08): `ready` passed via `pc91.cloudlab.umass.edu`; after `create 't'` the known
+answer held — live `HRegion` **3** (meta, namespace, t), `regionCount` **3** by `jmx` and by `http-jmx`. The 1 s `poll`
+read 1 → 2 → 3 with ≈ 10 s steps (metrics2 cache) and one `NA` at the re-registration, then 3 for the remaining 43 s.
+`wait-exit` and `leftovers` clean. Output: `tests/results/pc91-2026-12-08/daemon-hbase-regionserver.txt` (pc89's failing
+run kept beside it).
+
 ## Using it in a harness
 
 ```bash
@@ -85,8 +97,6 @@ python3 $LIB/jvm.py leftovers --ports 16000,16010,16020,16030,2181 || echo "NOT 
 
 ## Next steps
 
-1. Run once against an HBase RegionServer (on an HBase node between cases) and a Cassandra node (pc82); the Hadoop
-   NameNode check is done.
-2. Then add one paragraph to the stage-4 worker prompts (HBase `~/writeup-hbase/s4/PROMPT-s4.txt`, and the phase-2 stage-2
-   prompt) saying "use measure-lib for heap, direct, readiness, exit and leftover readings; record `jvm.py version`". Owner's
-   go needed: it changes how stage 4 measures (FLOWCHART design change).
+1. Run once against a Cassandra node (pc82); the Hadoop NameNode and HBase RegionServer checks are done.
+2. Add the same paragraph to the phase-2 stage-2 prompt and the Hadoop stage-4 prompt when those run again (the HBase
+   stage-4 worker prompt has it since 2026-12-08).

@@ -43,6 +43,13 @@ Hadoop Node table, and the Hadoop build `/mydata/jingsong-s4/hadoop-base` (3.4.2
 | `pc75` | `node3` | 40 | `/mydata` (753 GB, ~692 GB free) | `/dev/sda3` 63 GB, ~53 GB free | 2026-12-07, 289 s (Maven 04:46 min), BUILD SUCCESS |
 | `pc99` | `node4` | 32 | `/mydata` (753 GB, ~688 GB free) | `/dev/sda3` 63 GB, ~54 GB free | 2026-12-07, 250 s (Maven 04:08 min), BUILD SUCCESS |
 | `pc72` (added 2026-12-08) | `node2` | 40 | `/mydata` (753 GB, ~701 GB free) | `/dev/sda3` 63 GB, ~53 GB free | 2026-12-08, 302 s (Maven 05:00 min), BUILD SUCCESS |
+| `pc82` (added 2026-12-08) | `node1` | 40 | `/mydata` (753 GB, ~655 GB free) | `/dev/sda3` 63 GB, ~53 GB free | 2026-12-08, 289 s (Maven 04:47 min), BUILD SUCCESS |
+| `pc91` (added 2026-12-08) | `node0` | 32 | `/mydata` (753 GB, ~663 GB free) | `/dev/sda3` 63 GB, ~53 GB free | 2026-12-08, 361 s (Maven 05:59 min), BUILD SUCCESS |
+| `pc85` (added 2026-12-08) | `node1` of `jason92-330682` | 32 | `/mydata` (753 GB, ~705 GB free) | `/dev/sda3` 63 GB, ~54 GB free | 2026-12-08, 361 s (Maven 05:59 min), BUILD SUCCESS |
+| `pc89` (added 2026-12-08) | `node2` of `jason92-330682` | 32 | `/mydata` (753 GB, ~705 GB free) | `/dev/sda3` 63 GB, ~53 GB free | 2026-12-08, 251 s (Maven 04:09 min), BUILD SUCCESS |
+
+`pc85` and `pc89` are in a second CloudLab experiment, `jason92-330682` (same image, kernel and user); the owner approved
+the four added nodes and up to 6 stage-4 workers at once on 2026-12-08.
 
 Disk used by this setup on each node:
 
@@ -126,6 +133,10 @@ Outputs:
 | `pc75` (2026-12-07) | BUILD SUCCESS, 289 s (Maven wall clock 04:46 min), 53 reactor modules; `HBase 2.6.7`; 272 `lib/` entries, Hadoop 3.4.3 jars |
 | `pc99` (2026-12-07) | BUILD SUCCESS, 250 s (Maven wall clock 04:08 min), 53 reactor modules; `HBase 2.6.7`; 272 `lib/` entries, Hadoop 3.4.3 jars |
 | `pc72` (2026-12-08) | BUILD SUCCESS, 302 s (Maven wall clock 05:00 min), 53 reactor modules; `HBase 2.6.7`; 272 `lib/` entries, Hadoop 3.4.3 jars |
+| `pc82` (2026-12-08) | BUILD SUCCESS, 289 s (Maven wall clock 04:47 min); 272 `lib/` entries |
+| `pc85` (2026-12-08) | BUILD SUCCESS, 361 s (Maven wall clock 05:59 min); 272 `lib/` entries |
+| `pc89` (2026-12-08) | BUILD SUCCESS, 251 s (Maven wall clock 04:09 min); 272 `lib/` entries |
+| `pc91` (2026-12-08) | BUILD SUCCESS, 361 s (Maven wall clock 05:59 min); 272 `lib/` entries |
 
 All modules are in `~/.m2/repository` as `2.6.7` on each node, so a per-case copy can run
 `mvn -pl <module> test -Dtest=<Class>#<method> -Dhadoop.profile=3.0` without a full build. Pass the same profile, or

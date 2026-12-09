@@ -1,0 +1,90 @@
+ready master: {"error":"notreadyafter180.0s"}
+ready regionserver: {"error":"notreadyafter180.0s"}
+{"seconds":0.0}
+rs pid 1235733 (pid file 1235733)
+shell exit 0
+Exception in thread "main" javax.management.InstanceNotFoundException: Hadoop:service=HBase,name=RegionServer,sub=Server
+	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.getMBean(DefaultMBeanServerInterceptor.java:1095)
+	at com.sun.jmx.interceptor.DefaultMBeanServerInterceptor.getAttribute(DefaultMBeanServerInterceptor.java:643)
+	at com.sun.jmx.mbeanserver.JmxMBeanServer.getAttribute(JmxMBeanServer.java:678)
+	at javax.management.remote.rmi.RMIConnectionImpl.doOperation(RMIConnectionImpl.java:1445)
+	at javax.management.remote.rmi.RMIConnectionImpl.access$300(RMIConnectionImpl.java:76)
+	at javax.management.remote.rmi.RMIConnectionImpl$PrivilegedOperation.run(RMIConnectionImpl.java:1309)
+	at javax.management.remote.rmi.RMIConnectionImpl.doPrivilegedOperation(RMIConnectionImpl.java:1401)
+	at javax.management.remote.rmi.RMIConnectionImpl.getAttribute(RMIConnectionImpl.java:639)
+	at sun.reflect.GeneratedMethodAccessor18.invoke(Unknown Source)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at sun.rmi.server.UnicastServerRef.dispatch(UnicastServerRef.java:357)
+	at sun.rmi.transport.Transport$1.run(Transport.java:200)
+	at sun.rmi.transport.Transport$1.run(Transport.java:197)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at sun.rmi.transport.Transport.serviceCall(Transport.java:196)
+	at sun.rmi.transport.tcp.TCPTransport.handleMessages(TCPTransport.java:573)
+	at sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run0(TCPTransport.java:834)
+	at sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.lambda$run$0(TCPTransport.java:688)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at sun.rmi.transport.tcp.TCPTransport$ConnectionHandler.run(TCPTransport.java:687)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+	at java.lang.Thread.run(Thread.java:750)
+	at sun.rmi.transport.StreamRemoteCall.exceptionReceivedFromServer(StreamRemoteCall.java:303)
+	at sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:279)
+	at sun.rmi.server.UnicastRef.invoke(UnicastRef.java:164)
+	at com.sun.jmx.remote.internal.PRef.invoke(Unknown Source)
+	at javax.management.remote.rmi.RMIConnectionImpl_Stub.getAttribute(Unknown Source)
+	at javax.management.remote.rmi.RMIConnector$RemoteMBeanServerConnection.getAttribute(RMIConnector.java:905)
+	at JmxAttach.main(JmxAttach.java:68)
+--- poll regionCount 1 s x 25 s (create issued at the start)
+epoch_ms	Hadoop:service=HBase,name=RegionServer,sub=Server#regionCount
+1796784107265	2
+1796784108265	2
+1796784109265	2
+1796784110265	2
+1796784111265	2
+1796784112265	2
+1796784113265	2
+1796784114265	2
+1796784115266	2
+1796784116265	2
+1796784117265	2
+1796784118265	2
+1796784119265	2
+1796784120265	2
+1796784121265	2
+1796784122265	2
+1796784123265	2
+--- jmx get
+Traceback (most recent call last):
+  File "/proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py", line 438, in <module>
+    sys.exit(main())
+  File "/proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py", line 419, in main
+    elif o.cmd == 'jmx': r = jmx(o.pid, o.object, *o.attrs)
+  File "/proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py", line 198, in jmx
+    out = _run(_helper_cmd(pid) + ['get', object_name] + list(attrs), timeout=120)
+  File "/proj/misconfiguration-PG0/git-repos/Misconfiguration/experiments/measure-lib/jvm.py", line 45, in _run
+    raise RuntimeError('%s failed (%d): %s' % (' '.join(argv[:4]), r.returncode, (r.stderr or r.stdout)[-500:]))
+RuntimeError: /usr/lib/jvm/java-8-openjdk-amd64/bin/java -cp /users/jason92/.cache/measure-lib/java-8-openjdk-amd64:/usr/lib/jvm/java-8-openjdk-amd64/lib/tools.jar JmxAttach failed (1): .StreamRemoteCall.exceptionReceivedFromServer(StreamRemoteCall.java:303)
+	at sun.rmi.transport.StreamRemoteCall.executeCall(StreamRemoteCall.java:279)
+	at sun.rmi.server.UnicastRef.invoke(UnicastRef.java:164)
+	at com.sun.jmx.remote.internal.PRef.invoke(Unknown Source)
+	at javax.management.remote.rmi.RMIConnectionImpl_Stub.getAttribute(Unknown Source)
+	at javax.management.remote.rmi.RMIConnector$RemoteMBeanServerConnection.getAttribute(RMIConnector.java:905)
+	at JmxAttach.main(JmxAttach.java:46)
+
+
+--- http-jmx regionCount
+3
+--- snapshot
+live_bytes 29286816 HRegion 3 HStore 5 nmt_internal 35261440 bufferpool_direct 3285444 RssAnon 872271872 hist_s 0.699
+wait-exit master: {"seconds":9.01}
+wait-exit regionserver: {"seconds":0.0}
+wait-exit zookeeper: {"seconds":0.0}
+--- leftovers (not piped)
+exit 0
+{
+ "user": "jason92",
+ "processes": [],
+ "listening": [],
+ "clean": true
+}

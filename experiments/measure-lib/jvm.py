@@ -332,13 +332,27 @@ def wait_exit(pid, timeout=300):
     return _wait(gone, timeout)
 
 
-def ready(system, role, host='localhost', timeout=300):
+def ready(system, role, host=None, timeout=300):
+    """Wait for a role's shipped ports (and HTTP check). host=None tries the node's FQDN and localhost and accepts
+    either: HBase binds its RPC/info ports to the host address, not localhost (lesson HBase o48, measure-lib pc89)."""
     spec = json.load(open(os.path.join(LIB, 'systems.json')))[system]['roles'][role]
-    t = {}
+    hosts = [host] if host else [socket.getfqdn(), 'localhost']
+    t = {'host': None}
+
+    def port_on_any(p):
+        for h in hosts:
+            try:
+                socket.create_connection((h, int(p)), timeout=2).close()
+                t['host'] = t['host'] or h
+                return True
+            except OSError:
+                pass
+        return False
     for p in spec.get('ports', []):
-        t['port %d' % p] = wait_port(host, p, timeout)
+        t['port %d' % p] = _wait(lambda: port_on_any(p), timeout)
     if spec.get('http'):
-        t['http'] = wait_http(spec['http'].replace('{host}', host), timeout)
+        h = t['host'] or hosts[0]
+        t['http'] = wait_http(spec['http'].replace('{host}', h), timeout)
     return t
 
 
@@ -403,7 +417,7 @@ def main(argv=None):
     a = sp.add_parser('wait-log'); a.add_argument('file'); a.add_argument('regex'); a.add_argument('--timeout', type=float, default=300)
     a.add_argument('--from-end', action='store_true')
     a = sp.add_parser('wait-exit'); a.add_argument('pid', type=int); a.add_argument('--timeout', type=float, default=300)
-    a = sp.add_parser('ready'); a.add_argument('system'); a.add_argument('role'); a.add_argument('--host', default='localhost')
+    a = sp.add_parser('ready'); a.add_argument('system'); a.add_argument('role'); a.add_argument('--host', default=None)
     a.add_argument('--timeout', type=float, default=300)
     a = sp.add_parser('leftovers'); a.add_argument('--ports', default=''); a.add_argument('--ignore')
     o = ap.parse_args(argv)

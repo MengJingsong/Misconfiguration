@@ -7,7 +7,9 @@
 //   JmxAttach <pid> query <objectNamePattern>
 //
 // Output: get   -> one line per value "<attr>[.<key>]\t<value>"
-//         poll  -> TSV: header "epoch_ms\t<spec>...", then one row per sample; stops early when the JVM goes away
+//         poll  -> TSV: header "epoch_ms\t<spec>...", then one row per sample; stops early when the JVM goes away;
+//                  a sample whose bean/attribute cannot be read is written as NA (reason on stderr)
+//         get retries a missing bean (InstanceNotFound) for up to 30 s (metrics2 re-registration)
 //         query -> one ObjectName per line
 // Side effect: starts the target's LOCAL management agent once (a few threads, ~1-2 MB). Do it during warm-up,
 // before any baseline (README.md "Perturbation").
@@ -43,7 +45,18 @@ public class JmxAttach {
         if (a[1].equals("get")) {
             ObjectName on = new ObjectName(a[2]);
             List<String[]> out = new ArrayList<String[]>();
-            for (int i = 3; i < a.length; i++) flatten(a[i], m.getAttribute(on, a[i]), out);
+            // Hadoop/HBase metrics2 unregisters and re-registers its MBeans when sources are added (e.g. a new
+            // table's region metrics): a bean can be missing for a moment. Retry InstanceNotFound for up to 30 s.
+            for (int i = 3; i < a.length; i++) {
+                for (int tries = 0; ; tries++) {
+                    try { flatten(a[i], m.getAttribute(on, a[i]), out); break; }
+                    catch (InstanceNotFoundException e) {
+                        if (tries >= 30) throw e;
+                        System.err.println("not registered (yet/again), retry " + (tries + 1) + ": " + on);
+                        Thread.sleep(1000);
+                    }
+                }
+            }
             for (String[] kv : out) System.out.println(kv[0] + "\t" + kv[1]);
         } else if (a[1].equals("query")) {
             for (ObjectName on : new TreeSet<ObjectName>(m.queryNames(new ObjectName(a[2]), null))) System.out.println(on);
@@ -65,8 +78,15 @@ public class JmxAttach {
                     for (int i = 0; i < n; i++) {
                         String attr = at[i], key = null; int d = attr.indexOf('.');
                         if (d > 0) { key = attr.substring(d + 1); attr = attr.substring(0, d); }
-                        Object v = m.getAttribute(on[i], attr);
-                        if (key != null && v instanceof CompositeData) v = ((CompositeData) v).get(key);
+                        Object v;
+                        try {
+                            v = m.getAttribute(on[i], attr);
+                            if (key != null && v instanceof CompositeData) v = ((CompositeData) v).get(key);
+                        } catch (JMException | RuntimeException miss) {
+                            // e.g. a metrics2 bean re-registering: this sample is NA, never the previous value
+                            System.err.println("NA at " + System.currentTimeMillis() + " " + a[4 + i] + ": " + miss);
+                            v = "NA";
+                        }
                         row.append('\t').append(v);
                     }
                 } catch (java.io.IOException gone) { System.err.println("JVM gone: " + gone); break; }
