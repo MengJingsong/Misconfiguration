@@ -39,3 +39,11 @@ If the user says "this is Yang" or "this is Jingsong" (any case) and asks about 
    before `git push origin main` (both people push to `main`). Report the commit hash.
    In the same commit, refresh the result numbers in `experiments/FLOWCHART.md` (arrow labels and §5.1) that the
    batch changed, per `experiments/CLAUDE.md` ("Keep `FLOWCHART.md` current"); a design change updates it too.
+
+## Keep `paper/TODO-ATC27.md` current (rule, owner; 2026-12-08)
+
+[`paper/TODO-ATC27.md`](paper/TODO-ATC27.md) is the ATC '27 task list (owner items O1–O10, AI items A1–A14) with a
+status mark per item. Any session that finishes, advances or blocks one of its items updates that item **in the same
+commit** as the work: status mark, ticked sub-items, one dated "Progress" line with the commit or file, the overview
+table and the "as of" date (rules at the top of that file). Edit only the lines of the item you worked on; never renumber.
+If a commit touches none of its items, leave the file alone.
