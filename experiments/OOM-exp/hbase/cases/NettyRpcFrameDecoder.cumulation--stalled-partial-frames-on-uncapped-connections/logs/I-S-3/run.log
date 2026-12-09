@@ -1,0 +1,69 @@
+1796812187058 10:29:47 RUN=I-S-3 HEAP=2g BUILD=patched MODE=test KC=0 NMAX=16 HISTO=0 ATO=1500 host=pc82.cloudlab.umass.edu
+1796812187616 10:29:47 hbase-server jar sha256 ec44818e4db110b6 (BUILD=patched)
+1796812193699 10:29:53 RS scope: MemoryMax=infinity MemorySwapMax=0 
+1796812195709 10:29:55 pids zk=1620885 master=1621142 rs=1621363
+1796812209775 10:30:09 master initialized after 15s
+1796812214052 10:30:14 setup: READY setup in 2832 ms
+1796812215464 10:30:15 FLAGS -XX:MaxHeapSize=2147483648 -XX:MaxNewSize=715784192 -XX:NativeMemoryTracking=summary -XX:NewSize=703922176 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796812215470 10:30:15 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796812215782 10:30:15 D(HeapMemoryUsage.max)=2075918336 B(nettyDirectMemoryUsage)=16777216 nofile_soft=1048576 fds_at_start=564 C_max=628807 E=2xnproc=80 (EventLoop threads now: 5)
+1796812215787 10:30:15 PRED D=2075918336 (1979.8 MiB) B=16777216 (16.0 MiB) c=0 MiB -> N_held=6, first OOM on #7;D=2075918336 (1979.8 MiB) B=16777216 (16.0 MiB) c=320 MiB -> N_held=5, first OOM on #6;
+1796812215961 10:30:15 control client started; baseline window B (60 s) from T_B=1796812215959
+1796812275969 10:31:15 attacker start T_A=1796812275967
+1796812365986 10:32:45 bulk end: held=1 opened=16
+1796812906526 10:41:46 hold start T_H=1796812906282 (held=6)
+1796812996685 10:43:16 H+90 NMT diff
+1796813086490 10:44:46 attacker ended (exit 0); closed all sockets; recovery window R (60 s) from T_C=1796813086488
+1796813146882 10:45:46 R end; RS alive=1
+1796813147086 10:45:47 EventLoop threads at end: 80
+== I-S-3  HEAP=2g BUILD=patched MODE=test D=1979.8 MiB B=16.0 MiB CMAX=628807 E=80
+   windows (s from T_A): B -60..0  A 0..630.3  H ..810.4  C 810.5  excluded(histo) -
+   RS_EXIT=none RS_UP_AT_END=1
+   --- OutOfDirectMemoryError lines: 0
+   --- 'failed to allocate' lines: 0
+   --- 'caught unexpected downstream exception' lines: 0
+   --- 'OutOfMemoryError: Direct buffer memory' lines: 0
+   --- C10-PATCH lines: 2172
+   attacker: bulk: held=16,closed-later=16; ladder-67108864: held=154,closed-later=154; ladder-16777216: held=287,closed-later=287; ladder-4194304: held=295,closed-later=295; ladder-1048576: held=297,closed-later=297; ladder-262144: held=298,closed-later=298; ladder-65536: held=298,closed-later=298; topup-16777216: held=288,closed-later=288; topup-4194304: held=245,closed-later=239
+   bulk first non-held: #1 state=closed-later sent=255.0 MiB at +5.7 s err=
+   BULK-END +89.6 s held=1 opened=16
+   LADDER-END +630.3 s held=6
+   HOLD-START +630.3 s held=6
+   HOLD-END +810.4 s held=6
+   CLOSED-ALL +810.4 s n=6
+     RUNG-END +179.6 s ladder F=67108864 tried=154 why=90s held_total=4
+     RUNG-END +269.8 s ladder F=16777216 tried=287 why=90s held_total=7
+     RUNG-END +359.8 s ladder F=4194304 tried=295 why=90s held_total=7
+     RUNG-END +449.9 s ladder F=1048576 tried=297 why=90s held_total=7
+     RUNG-END +540.1 s ladder F=262144 tried=298 why=90s held_total=7
+     RUNG-END +630.3 s ladder F=65536 tried=298 why=90s held_total=7
+     HOLD-TICK +645.3 s held=0 closed_since_last=6
+     RUNG-END +735.6 s topup F=16777216 tried=288 why=90s held_total=7
+     RUNG-END +810.4 s topup F=4194304 tried=245 why=deadline held_total=7
+     HOLD-TICK +810.4 s held=6 closed_since_last=527
+     RUNG-END +810.4 s topup F=16777216 tried=0 why=deadline held_total=6
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+     HOLD-TICK +810.4 s held=6 closed_since_last=0
+   held connections later closed by the server: 2172 (first at +89.6 s)
+   jmx pre(B): nettyDirect max 64.0 MiB min 16.0; conns max 3; queueSize max 0; nio direct max 4.8 MiB; heap used max 410 MiB; fds max 566; numRS min 1
+   jmx A: nettyDirect max 616.0 MiB min 100.0; conns max 9; queueSize max 167; nio direct max 4.9 MiB; heap used max 687 MiB; fds max 576; numRS min 1
+   jmx H: nettyDirect max 432.0 MiB min 320.0; conns max 8; queueSize max 0; nio direct max 5.7 MiB; heap used max 595 MiB; fds max 576; numRS min 1
+   jmx R: nettyDirect max 348.0 MiB min 320.0; conns max 8; queueSize max 0; nio direct max 5.7 MiB; heap used max 714 MiB; fds max 569; numRS min 1
+   NMT Internal committed base 75 MB; delta max in A 572, H 366, R 254 MB; Total delta max A 601 H 465 MB
+   NMT Internal delta at first sample after bulk end: 260 MB
+   RSS base 839 MiB, max 1584 MiB; VmSwap max 0 kB
+   control client (ok/n, p99 ms) per window:
+     B: warm.get1k 58/58 (100%, p99 929); warm.put1k 58/58 (100%, p99 47); warm.scan1m 58/58 (100%, p99 37); warm.put256k 58/58 (100%, p99 14); cold.get1k 12/12 (100%, p99 929); cold.scan1m 12/12 (100%, p99 35)
+     A: warm.get1k 631/631 (100%, p99 8); warm.put1k 631/631 (100%, p99 6); warm.scan1m 631/631 (100%, p99 20); warm.put256k 631/631 (100%, p99 12); cold.get1k 126/126 (100%, p99 60); cold.scan1m 126/126 (100%, p99 15)
+     H: warm.get1k 180/180 (100%, p99 4); warm.put1k 180/180 (100%, p99 5); warm.scan1m 180/180 (100%, p99 17); warm.put256k 180/180 (100%, p99 10); cold.get1k 36/36 (100%, p99 22); cold.scan1m 36/36 (100%, p99 18)
+     R: warm.get1k 60/60 (100%, p99 2); warm.put1k 60/60 (100%, p99 3); warm.scan1m 60/60 (100%, p99 13); warm.put256k 60/60 (100%, p99 4); cold.get1k 12/12 (100%, p99 16); cold.scan1m 12/12 (100%, p99 9)
+   recovery: last failing op start after T_C: none
+1796813186551 10:46:26 run done; folder 2.0M

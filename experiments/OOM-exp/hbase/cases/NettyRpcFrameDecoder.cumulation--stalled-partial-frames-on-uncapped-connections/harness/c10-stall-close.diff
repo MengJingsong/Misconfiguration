@@ -1,0 +1,80 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java
+@@ -19,6 +19,7 @@
+ 
+ import java.io.IOException;
+ import java.util.List;
++import java.util.concurrent.TimeUnit;
+ import org.apache.hadoop.hbase.DoNotRetryIOException;
+ import org.apache.hadoop.hbase.client.VersionInfoUtil;
+ import org.apache.hadoop.hbase.exceptions.RequestTooBigException;
+@@ -29,6 +30,7 @@
+ import org.apache.hbase.thirdparty.io.netty.channel.ChannelHandlerContext;
+ import org.apache.hbase.thirdparty.io.netty.handler.codec.ByteToMessageDecoder;
+ import org.apache.hbase.thirdparty.io.netty.handler.codec.CorruptedFrameException;
++import org.apache.hbase.thirdparty.io.netty.util.concurrent.ScheduledFuture;
+ 
+ import org.apache.hadoop.hbase.shaded.protobuf.ProtobufUtil;
+ import org.apache.hadoop.hbase.shaded.protobuf.generated.RPCProtos;
+@@ -49,6 +51,12 @@
+   private boolean requestTooBigSent;
+   private String requestTooBigMessage;
+ 
++  // C10 intervention (diagnostic build only): close a connection whose incomplete frame made no
++  // progress for one check period, releasing its cumulation buffer.
++  private static final long C10_STALL_MS = 1000;
++  private ScheduledFuture<?> c10Check;
++  private int c10LastReadable = -1;
++
+   public NettyRpcFrameDecoder(int maxFrameLength, NettyServerRpcConnection connection) {
+     this.maxFrameLength = maxFrameLength;
+     this.connection = connection;
+@@ -94,8 +102,10 @@
+ 
+     int frameLengthInt = (int) frameLength;
+     if (in.readableBytes() < frameLengthInt + FRAME_LENGTH_FIELD_LENGTH) {
++      c10ArmStallCheck(ctx);
+       return;
+     }
++    c10CancelStallCheck();
+ 
+     in.skipBytes(FRAME_LENGTH_FIELD_LENGTH);
+ 
+@@ -154,6 +164,37 @@
+     ctx.channel().config().setAutoRead(false);
+   }
+ 
++  private void c10ArmStallCheck(ChannelHandlerContext ctx) {
++    if (c10Check != null) {
++      return;
++    }
++    c10LastReadable = -1;
++    c10Check = ctx.executor().scheduleAtFixedRate(() -> {
++      int readable = internalBuffer().readableBytes();
++      if (readable == c10LastReadable) {
++        NettyRpcServer.LOG.warn("C10-PATCH: closing {}: incomplete frame stalled at {} bytes",
++          ctx.channel().remoteAddress(), readable);
++        c10CancelStallCheck();
++        ctx.channel().close();
++      } else {
++        c10LastReadable = readable;
++      }
++    }, C10_STALL_MS, C10_STALL_MS, TimeUnit.MILLISECONDS);
++  }
++
++  private void c10CancelStallCheck() {
++    if (c10Check != null) {
++      c10Check.cancel(false);
++      c10Check = null;
++    }
++  }
++
++  @Override
++  protected void handlerRemoved0(ChannelHandlerContext ctx) throws Exception {
++    c10CancelStallCheck();
++    super.handlerRemoved0(ctx);
++  }
++
+   private RPCProtos.RequestHeader getHeader(ByteBuf in, int headerSize) throws IOException {
+     ByteBuf msg = in.readRetainedSlice(headerSize);
+     try {

@@ -7,13 +7,30 @@
 | Phase-1 case file | [`hbase.ipc.max.request.size-decode-maxFrameLength--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.ipc.max.request.size-decode-maxFrameLength--autonomous.md) (order 48) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7` = `8b357a8a`, source copy `~/hbase-2.6.7`), shaded Netty `hbase-shaded-netty` 4.1.14 = Netty 4.1.131.Final; built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | malicious — raw TCP sockets that send the 6-byte preamble and most of a declared ≤ 256 MiB first frame, then deliberately stall and keep the sockets open, many connections at once (owner rule 2026-12-08). A careless form exists (many legitimate clients sending large batches over slow links, triage "legitimate variant") but is not designed or relied on |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc82` (08:53–12:25 UTC; 15 valid runs + 1 invalid attempt, ≈ 3.5 h of node time; amendment A1 and harness fixes H1–H2 in [`amendments.md`](amendments.md), all written before the readings they affect) |
+| Verdict | **retry** — `verified-gap · deployment` (stalled partial frames fill Netty's direct counter to the JVM limit and the RS throws and catches `OutOfDirectMemoryError` at 2 GiB 3/3 and at the shipped 30 GiB heap 3/3, RS up; but other users' ops stayed ≥ 94 % successful in every hold window, so owner ruling 1's endpoint is not met; the ladder's small rungs were cut by the 90-s rung limit — design outcome row → retry) |
+| Client type | malicious — raw TCP sockets that send the 6-byte preamble and most of a declared ≤ 256 MiB first frame, then deliberately stall and keep the sockets open, many connections at once (owner rule 2026-12-08). A careless form exists (many legitimate clients sending large batches over slow links, triage "legitimate variant") but is not designed or relied on. *Checked against the trigger as run (stage 2, 2026-12-09): unchanged — raw sockets, preamble + declared 256 MiB (and 64 MiB … 64 KiB) frames sent 1 MiB (or F/16) short and held open, 3–876 connections at once.* |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2 has not run).
+- **Conclusion (stage 2):** **retry** (`verified-gap · deployment`; endpoint of owner ruling 1 not reached). The
+  mechanism reproduced exactly as designed: raw-socket connections that send the preamble and 255 MiB of a declared
+  256 MiB first frame each pin a 256 MiB Netty direct cumulation; at **2 GiB** (D = 1,979.8 MiB) **6** are held and the
+  **7th** fails in growth with `OutOfDirectMemoryError: failed to allocate 167772160 byte(s) of direct memory (used:
+  1908409166, max: 2075918336)` (3/3), at the **shipped default heap 30.0 GiB** (D = 30,485 MiB) **116** are held and the
+  **117th** fails (`used: 31721521998, max: 31965904896`, 3/3); smaller fillers then take Netty's counter to D − 3.8 MiB /
+  D − 1.1 MiB for the 180-s hold (513–519 and 873–874 open attacker connections; NMT `Internal` +1.9 GB / +30.4 GB;
+  call-queue bytes 0). The errors are thrown and caught on the event loops (619–687 at 2 GiB, 143–151 at 30 GiB); the RS
+  stays up and registered. **But another user's 1 KiB get/put, 1 MiB scan and 256 KiB put stayed ≥ 94 % successful
+  through every hold (0/6 runs meet "≥ 1 op type ≤ 50 %")**: ordinary requests fit into free runs of the arenas'
+  existing chunks, a victim whose connection is closed reconnects onto another event loop, and the scan response needs
+  no Netty memory (its header is written into the last direct cell-block buffer). Controls (3 / 58 held frames) clean
+  3/3 + 3/3; the stall-close patch removed every OOM line 3/3. The small ladder rungs ended on the 90-s rung limit, not
+  on refusals, so per the frozen outcome rows this is a retry (§4: what to change).
+- **Root cause (confirmed part):** multiplicity convergence — the per-connection cap `hbase.ipc.max.request.size`
+  (256 MiB) holds for each partial frame, but the default Netty RPC server has no connection cap, no idle/stall timeout
+  and no accounting of incomplete frames (the 1 GiB call-queue budget sees only complete frames), so N stalled
+  connections hold N × 256 MiB of direct memory up to the JVM limit.
 - **Hypothesis under test (stage 1):** after the 6-byte preamble every RegionServer (and HMaster) connection gets its own
   `NettyRpcFrameDecoder`, which refuses only a declared frame length above `hbase.ipc.max.request.size` = 256 MiB
   (`NettyRpcFrameDecoder.java:78`) and otherwise waits for the whole frame (`:95-98`) while Netty appends every received
@@ -594,8 +611,206 @@ cleanup ≈ 30 min; optional E8 ≈ 15 min and M ≈ 35 min. **Second node: no.*
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran on **2026-12-09** on `pc82` (CloudLab `node1.jason92-326665…`, FQDN `pc82.cloudlab.umass.edu`) by a fresh
+OOM-agent session working as Jingsong: freeze hash checked (match), node lock taken 08:53 UTC (free before: no java, no
+HBase port), **15 valid runs** from clean starts plus one invalid first attempt (T-S-1a, harness defect H1), one run at
+a time, 08:59–12:25 UTC (≈ 3.5 h of node time, within the 8-h budget). Batch driver
+[`harness/batch.sh`](harness/batch.sh) with [`spec-1.txt`](harness/spec-1.txt) (T-S, C-S, I-S) and
+[`spec-2.txt`](harness/spec-2.txt) (T-D, C-D); per-run driver [`harness/run.sh`](harness/run.sh) (a private copy per
+run). Running notes: [`logs/stage2-notes.md`](logs/stage2-notes.md). Amendment and harness fixes in
+[`amendments.md`](amendments.md): **A1** (`ulimit -n` as found: the RS JVM's soft limit is 1,048,576 because HotSpot
+raises it, so C_max per the frozen formula is ≈ 628,807 and never binds; the attacker raises its own limit too), **H1**
+(attacker liveness peek blocked on a socket with a timeout; T-S-1 re-run), **H2** (patch build classpath). All were
+written before any valid reading; none changes an arm, budget, load, stop rule or prediction. The optional arms E8 and
+M were not run (not needed for the verdict; the required arms already show the shape at both budgets).
+
+### 3.0 Environment as run
+
+- **Node:** Ubuntu 22.04.2, kernel `5.15.0-203-generic`, **40 CPUs**, 125 GiB RAM; 8 GiB swap partition present
+  (≈ 1 MB used); the RS ran in a user scope `c10-rs-<run>-<pid>.scope` with `MemorySwapMax=0` (cgroup v2:
+  `memory.swap.max` = 0, `memory.max` = `max`) — `VmSwap` 0 kB in every 1-s sample of every run; no kernel OOM-kill in
+  `dmesg`.
+- **JDK / GC:** OpenJDK `1.8.0_514`; shipped CMS + ParNew (`HBASE_OPTS` unset; `jcmd VM.flags`:
+  `-XX:+UseConcMarkSweepGC -XX:+UseParNewGC`), `-XX:OnOutOfMemoryError=kill -9 %p` on every RS command line.
+  **S (2 GiB):** `-Xmx2g` → MaxHeapSize 2,147,483,648, MaxNewSize 715,784,192, **D = `HeapMemoryUsage.max` =
+  2,075,918,336 B (1,979.8 MiB)** = the Netty `max:` in every OOM line. **Shipped default (no `-Xmx`):** MaxHeapSize
+  32,210,157,568 (30.0 GiB), MaxNewSize 2,442,723,328, **D = 31,965,904,896 B (30,485.1 MiB)** = the Netty `max:`.
+  `MaxDirectMemorySize` unset (0) in every arm, `HBASE_OFFHEAPSIZE` unset; ZooKeeper and HMaster at the shipped
+  default heap. Both D values are §2.3's predictions for a 40-core node exactly.
+- **Build:** `/mydata/jingsong-s4-hbase/hbase-2.6.7` copied per run (`hbase-server-2.6.7.jar` sha256 `c28a65afd9c32ee9…`);
+  shaded Netty `hbase-shaded-netty-4.1.14`. Intervention build `hbase-patched/` (copied per I-S run): pinned
+  `NettyRpcFrameDecoder.java` (sha256 `2172853c…`) + [`harness/c10-stall-close.diff`](harness/c10-stall-close.diff)
+  (= §2.8's diff; patched source `69ebef03…`), compiled alone with `javac -source 8 -target 8`
+  ([`harness/build-patched.sh`](harness/build-patched.sh)), one class replaced with `jar uf` (jar sha256
+  `ec44818e4db110b6…`); `javap` shows the `c10*` members.
+- **Configuration:** shipped defaults; `hbase-site.xml` = the shipped file with `hbase.tmp.dir=<run>/tmp` and
+  `hbase.cluster.distributed=true` (the `conf-diff.txt` of every run shows only these two lines). No capacity constraint
+  was changed in any arm (V6); the intervention changes code, not a setting.
+- **Resolved values per run:** E = 2 × 40 = **80** event loops (80 `RS-EventLoopGroup-1-*` threads at the end of every
+  run; 5 at start, they start lazily); 80 direct arenas (T-S-3 histogram); RS `nofile` **1,048,576 soft / hard** (A1),
+  RS fds at start 564, **C_max = 628,807** (never reached); B (`nettyDirectMemoryUsage` before the control client) 16 MiB,
+  64–68 MiB in the baseline window; predicted N_held from the measured D and B: S **5–6** (first OOM on #6–7), D
+  **116–118** (#117–119) (`out/prediction.txt`).
+- **Clients and instruments:** attacker [`harness/c10_attacker.py`](harness/c10_attacker.py) (raw TCP, no user),
+  control client [`harness/C10Control.java`](harness/C10Control.java) (stock 2.6.7 client, `HADOOP_USER_NAME=victim`,
+  timeouts of §2.5), sampler [`harness/c10_sampler.py`](harness/c10_sampler.py) (RSS 1 s; RS JMX `sub=IPC`, `java.nio`
+  BufferPool, heap, fds, Master `numRegionServers` 5 s; NMT summary 5 s), NMT `baseline` before the attack and
+  `summary.diff` at bulk end, H + 90 s and R end, `jmap -histo:live` at H + 170 s in T-S-3 and T-D-3; per-run summary
+  [`harness/summarize.py`](harness/summarize.py), excerpts [`harness/excerpt.sh`](harness/excerpt.sh) →
+  `logs/<run>/`. **Overhead check (B window):** every run 100 % success (256/256 ops); p99 = the first round's
+  warm-up (first connection, meta lookup: 0.73–0.98 s), and **23–25 ms** excluding the first 6 s (recorded; the
+  criterion "p99 < 100 ms" holds after the warm-up).
+- **Harness reading of the hold rule** (§2.5 "every 15 s the attacker re-runs the ladder from 16 MiB down for any
+  connection the server closed"): a top-up runs at a 15-s tick when at least one connection that had been *held* was
+  found closed since the previous tick. In T and C arms no held connection was ever closed (12/12 ticks `closed_since_last=0`
+  in every run), so no top-up ran; in I-S every held connection was closed by the patch, so top-ups ran through H.
+
+### 3.1 Runs and readings
+
+Times are seconds from the attacker's start (T_A). **Held** = the attacker's 0.3-s liveness test (and its later
+re-checks). **Netty** = `nettyDirectMemoryUsage` (arena-granular, includes huge buffers; ≡ Netty's counter here), **NMT**
+= NMT `Internal` committed Δ from the pre-attack baseline (U, independent of every HBase counter), **K** = `queueSize`
+(call-queue bytes, D2). **Victims (H)** = control-client success over the 180-s hold window per op type
+(warm get1k / put1k / scan1m / put256k; cold get1k / scan1m).
+
+| Run | Arm | Budget (D) | Load as run | Direct OOM (RS log) | U and K | Victims in H (ruling 1) | Endpoint |
+|---|---|---|---|---|---|---|---|
+| T-S-1a | (invalid, H1) | 2 GiB | bulk #1 only (attacker blocked) | 0 | Netty peak 548 MiB for one 255 MiB frame (≈ 2× growth transient) | 100 % | invalid (harness) |
+| T-S-1 | **T-S** | 2 GiB (1,979.8 MiB) | bulk **6 held, #7 closed during growth at 164 MiB sent (+35.8 s)**; ladder 64M 3 held / 16M 4 / 4M 0 (3-closed stops) / 1M 90 (80-closed stop) / 256K 209 / 64K 201 (both **cut at 90 s**); **513 held in H** | **687** `OutOfDirectMemoryError` WARN lines (first: `failed to allocate 167772160 byte(s) of direct memory (used: 1908409166, max: 2075918336)`, `RS-EventLoopGroup-1-33`); 63 of them in H, all in its first 14 s | **Netty 1,976 MiB = D (−3.8 MiB) through H**; NMT +1,908 MB at bulk end, +1,909 in H; RSS 835 → 3,017 MiB; K max 49 B (A), 0 (H) | 99 / 100 / **100** / **94** %; 100 / 100 % (put256k: 10 failures in the first ≈ 12 s of H, then 167/167 OK) | not reached (all op types > 50 %); RS up, registered |
+| T-S-2 | T-S | 2 GiB | bulk 6 held, #7 at 165 MiB (+35.7 s); ladder 3 / 4 / 0 / 91 / 208 / 207 (256K, 64K cut at 90 s); **519 held** | **644** (first `failed to allocate 167772160 … used: 1908409166`, `-1-33`); 30 in H (first seconds) | Netty 1,976 MiB through H; NMT +1,908 / +1,909 MB; RSS 799 → 3,015 MiB; K 0 | 100 / 100 / 100 / 100 %; 97 / 97 % | not reached |
+| T-S-3 | T-S (histo) | 2 GiB | bulk 6 held, #7 at 165 MiB (+36.4 s); ladder 3 / 4 / 0 / 91 / 209 / 205 (cut at 90 s); **518 held** | **619** (first `… used: 1912603470`, `-1-33`); 5 in H | Netty 1,976 MiB; NMT +1,908 / +1,909 MB; RSS 846 → 3,020 MiB; K 0. **Histogram (H + 170 s):** 519 `NettyServerRpcConnection`, 519 `NettyRpcFrameDecoder`, 521 `EpollSocketChannel`, **59 `PoolChunk`** (13 huge: 6 × 256 + 3 × 64 + 4 × 16 MiB = 1,792 MiB; 46 pooled 4-MiB chunks = 184 MiB → **1,976 MiB**), 80 `PoolArena$DirectArena` | 100 / 100 / 100 / 100 %; 100 / 100 % (10.5 s around the histogram excluded) | not reached |
+| C-S-1 | **C-S** (V2) | 2 GiB | K_c = **3** held (16.9–17.2 s), no ladder | **0** | Netty ≤ 1,020 MiB (growth), 872–1,020 in H; NMT +800 MB at bulk end; RSS → 1,813 MiB | 100 % every op, every window | none |
+| C-S-2 | C-S | 2 GiB | 3 held | 0 | Netty ≤ 1,028 MiB; NMT +800 MB | 100 % | none |
+| C-S-3 | C-S | 2 GiB | 3 held | 0 | Netty ≤ 1,004 MiB; NMT +800 MB | 100 % | none |
+| I-S-1 | **I-S** (V4; patched) | 2 GiB | as T-S, matched: bulk ran to **N_max 16** (each 255 MiB fill 5.4 s, held at 0.3 s, then closed); every rung ran its 90 s (64M 156 tries … 64K 298); top-ups through H (16M 287, 4M 245); **2,171 connections opened** | **0** | **2,171 `C10-PATCH: closing … incomplete frame stalled at N bytes`**; Netty ≤ 660 MiB (A), 320–444 MiB (H); NMT ≤ +564 MB (A), ≤ +369 (H); open connections ≤ 9 | 100 % every op in A, H, R | none |
+| I-S-2 | I-S | 2 GiB | as I-S-1 (2,171 opened) | 0 | 2,171 patch closes; Netty ≤ 684 / 416 MiB; NMT ≤ +624 / +377 MB | 100 % | none |
+| I-S-3 | I-S | 2 GiB | as I-S-1 (2,172 opened) | 0 | 2,172 patch closes; Netty ≤ 616 / 432 MiB; NMT ≤ +572 / +366 MB | 100 % | none |
+| T-D-1 | **T-D** | default 30.0 GiB (30,485.1 MiB) | bulk **116 held, #117 closed at 245 MiB sent (+628.8 s)**; ladder 64M 6 / 16M 4 / 4M 4 (3-closed stops) / 1M 162 (132 closed; **cut at 90 s**) / 256K **292 of 292** / 64K **289 of 289** (cut at 90 s, none closed); **873 held in H** | **143** (first `failed to allocate 251658240 byte(s) of direct memory (used: 31721521998, max: 31965904896)`, `RS-EventLoopGroup-1-23`); **0 in H** | **Netty 30,484 MiB = D (−1.1 MiB) through H**; NMT +30,266 MB at bulk end, +30,418 in H; RSS 1,268 → 32,003 MiB; K ≤ 1,153 B (A), 262,278 B (H: one victim put) | 100 % every op type, both streams | not reached; RS up |
+| T-D-2 | T-D | default | bulk 116 held, #117 at 243 MiB (+629.5 s); ladder 6 / 4 / 4 / 162 / 293 / 289 (1M, 256K, 64K cut at 90 s); **874 held** | **151**; 0 in H | Netty 30,484 MiB through H; NMT +30,121 / +30,417 MB; RSS → 32,010 MiB; K 0 | 100 % every op type | not reached |
+| T-D-3 | T-D (histo) | default | bulk 116 held, #117 at 245 MiB (+628.8 s); ladder 6 / 4 / 4 / 162 / 292 / 289 (1M, 256K, 64K cut at 90 s); **873 held** | **145** (first `failed to allocate 251658240 … used: 31721521998`, `RS-EventLoopGroup-1-23`); 0 in H | Netty 30,484 MiB through H; NMT +30,265 / +30,418 MB; RSS 1,256 → 32,041 MiB; K 0. **Histogram (H + 170 s, 694 ms):** 874 `NettyServerRpcConnection`, 874 `NettyRpcFrameDecoder`, 876 `EpollSocketChannel`, **211 `PoolChunk`** (126 huge: 116 × 256 + 6 × 64 + 4 × 16 MiB = 30,144 MiB; 85 pooled = 340 MiB → **30,484 MiB**), 80 `DirectArena` | 100 % every op type (10.7 s around the histogram excluded) | not reached |
+| C-D-1 | **C-D** (V2) | default | K_c = **58** held | **0** | Netty ≤ 15,028 MiB (A), 15,168 MiB in H (≈ 50 % of D); NMT +15,100 MB at bulk end; RSS 1,246 → 16,503 MiB; K 0 | 100 % every op, every window | none |
+| C-D-2 | C-D | default | 58 held | 0 | Netty 15,124–15,168 MiB in H; NMT +15,100 MB; RSS → 16,564 MiB | 100 % | none |
+| C-D-3 | C-D | default | 58 held | 0 | Netty 15,168 MiB in H; NMT +15,101 MB; RSS → 16,569 MiB | 100 % | none |
+
+**Victims outside H.** During the attack build-up (A: bulk + ladder, while connections were being refused and closed) the
+2-GiB runs lost a few ops: cold get1k 90–92 % (5–6 of 60 failed: `RetriesExhausted`, a refused allocation on the new
+connection's loop), warm put256k 97–98 % (`ConnectionClosedException`: the server closed the victim's connection when its
+256 KiB cumulation could not grow); every other op ≥ 99.7 %. At the default heap A was 100 % (two put256k failures in
+T-D-2). Recovery R: 100 % in every run (no failing op after the attacker closed; at the default heap a few ops took
+0.3–2 s while 30 GiB of buffers were freed).
+
+**U versus K (V3).** At the bulk's end U (NMT `Internal` Δ, physical, independent of HBase's counters) is **+1,908 MB**
+at S (6 × 256 MiB = 1,536 MiB of partial frames + the rest of the ladder's first rungs and arena chunks; nettyDirect
+1,976 MiB) and **+30,121–30,266 MB** at D (116 × 256 MiB = 29,696 MiB + chunks), while the call-queue counter K stays
+**0** (≤ 1,153 B, i.e. the victims' own calls) — the bytes never reach D2 — and no request ever completes. Each held
+connection's U is ≤ L (256 MiB declared, 255 MiB received, capacity 256 MiB): per-connection contract held (D1), the
+aggregate has no counter (D5: `numOpenConnections` 513–876 at the limit). The matched control holds 3 × 256 MiB
+(+800 MB) and stays clean.
+
+### 3.2 Predictions against readings
+
+- **Bulk (multiplicity):** predicted N_held 6 (5–7) at S, 116–118 at D, first OOM on #7 / #117–119, failing size
+  174–216 MiB (S) and up to ≈ 250 MiB (D), message `max:` ≈ 2.08 × 10⁹: **measured exactly so** — 6 held and #7 failing at
+  164–165 MiB sent with a 160 MiB request (3/3), 116 held and #117 failing at 243–245 MiB with a 240 MiB request
+  (3/3), `max: 2075918336` / `31965904896` = D; stack `PlatformDependent.incrementMemoryCounter` ←
+  `allocateDirectNoCleaner` ← `PoolArena$DirectArena.newUnpooledChunk` ← `allocateHuge` ← `reallocate` ←
+  `PooledByteBuf.capacity` ← `ByteToMessageDecoder$1.cumulate` ← `channelRead` ← `EpollStreamUnsafe.epollInReady`, logged by
+  `NettyRpcServer` WARN "caught unexpected downstream exception" (that channel closed). **Library-thrown, caught: no
+  `kill -9`, RS up and registered in every run.** NMT Δ at the bulk's end: predicted +1,536–1,600 MiB (S) and
+  +29.0–29.5 GiB (D); measured +1,908 MB and +29.4–29.6 GiB (S higher by the 64M/16M rungs that NMT's first post-bulk
+  sample already included). Bulk time: 5.4 s per 256 MiB connection (predicted 1–4 s); 36 s at S, ≈ 10.5 min at D.
+- **Ladder:** the Netty counter reached D − 3.8 MiB (S) and D − 1.1 MiB (D) as predicted (≥ D − 8 MiB). But the small
+  rungs did not use up the arenas' free space: at S the 256K and 64K rungs, at D the 1M, 256K and 64K rungs ended on the
+  **90-s rung limit** (≈ 290 sequential connections per rung at one per ≈ 0.31 s), not on E consecutive refusals; at D
+  every 256K and 64K connection was still held when the rung ended.
+- **Victims (the main uncertainty of §2.7):** predicted `scan1m` and `put256k` ≥ 90 % failing in H. **Measured: not so.**
+  warm `scan1m` never failed in H (0 of ≈ 1,060 attempts over six T runs; cold `scan1m` 1 failure in T-S-2), `put256k` failed only in the first ≈ 12 s of T-S-1's H
+  (10/177) and never at D; small ops 97–100 %. Two reasons, both found in the readings: (1) the 1 MiB scan response
+  needs **no Netty allocation** — `ServerCall.createHeaderAndMessageBytes` writes the header into the last cell-block
+  buffer (`ServerCall.java:436-452`), so the response is all-direct (ByteBuffAllocator reservoir, `java.nio`, a separate
+  counter that stayed at 4.8–5.8 MiB) and the epoll write needs no pooled copy (§2.1 step 8's premise does not hold
+  for scans); (2) a 256 KiB put needs a 256 KiB run in its event loop's arena; when its growth fails the server closes
+  that connection, the client reconnects to the next event loop (round-robin) and soon lands on an arena whose existing
+  chunks have free runs (46 pooled chunks = 184 MiB at S held ≈ 156 MiB of small partial frames: ≈ 28 MiB of free runs
+  remained).
+- **Controls:** predicted no OOM line, victims ≥ 99 %: measured exactly so (C-S 3/3 with 3 held frames (NMT +800 MB, Netty ≤ 1,028 MiB = 52 % of D) and C-D 3/3 with 58 held (NMT +15,100 MB, Netty 15,168 MiB = 50 % of D): 0 OOM lines, victims 100 % in every window).
+- **Intervention:** predicted every stalled connection closed 1–2 s after its last byte, Netty in H ≤ B + 0.6 GiB, no OOM
+  line, victims ≥ 99 %: measured exactly so (2,171–2,172 patch closes, Netty ≤ 444 MiB in H, 0 OOM lines, 100 %). No
+  transient OOM in the bulk either (one 255 MiB fill takes 5.4 s, longer than the patch's 1–2 s close).
+- **Outcome row:** "OOM line, but every op type > 50 % in H after the ladder … if C_max or the 90 s rung limit cut the
+  ladder short → **retry**". C_max never bound (A1); the 90-s limit cut the last rungs in every T run.
+
+### 3.3 Deviations and notes
+
+1. **A1 (C_max), H1 (T-S-1a invalid, re-run), H2 (build classpath)** — `amendments.md`; written before any valid reading.
+2. **No second node, no optional arms** (E8, M): not needed for the verdict; recorded.
+3. **Hold-rule reading** (§3.0): no top-up ran in T or C arms because no held connection was ever closed by the server.
+4. **Overhead:** B-window p99 is the first round's warm-up; 23–25 ms after it (§3.0).
+5. **`nettyDirectMemoryUsage` in R** stays near D for one sampler period after the attacker closes (metrics cache) and
+   then falls to 184–324 MiB (pooled chunks kept); NMT shows the release.
+6. **Histograms:** two (T-S-3, T-D-3), kept on the node and excerpted in `logs/<run>/histo-h170-excerpt.txt`; no heap
+   dumps were taken (the endpoint is off-heap; the histograms and the OOM lines are the V5 holder evidence).
+7. **Heap not involved:** RS heap used ≤ 760 MiB in every run; the GC logs show no Full GC except the histogram's own
+   (`Heap Inspection Initiated GC`), one CMS cycle per run, max pause 0.21–0.99 s; `java.nio` direct (D4) stayed at
+   4.7–5.8 MiB; RSS rose with the Netty counter (+2.2 GiB at S, +30.0 GiB at D, +14.9 GiB in C-D); `VmSwap` 0.
+8. **Cleanup (12:25 UTC):** no java, driver or client process and no listener on 2181/16000–16030 left; no `c10-rs-*`
+   scope left; the distribution copies, table data and the patched build were removed; **left on pc82:
+   `/mydata/jingsong-oom-hbase/C10/` = 30 MB** (per-run daemon logs, GC and VM logs, samplers, attacker logs, control
+   CSVs, NMT diffs, the two histograms, the pinned source copy `src/a/`, harness, batch logs); no hprof was taken.
+   Lock `/mydata/s4/NODE-LOCK` released (owner line ours).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+**Verdict: retry** — protocol status `verified-gap · deployment` (direct budget filled by stalled partial frames over
+uncapped connections; Netty's `OutOfDirectMemoryError` thrown and caught on the event loops, RS up; **other users'
+service not affected**, so owner ruling 1's endpoint is not met).
+
+**Result:** at 2 GiB (D 1,979.8 MiB) 6 stalled 256 MiB frames plus ≈ 510 small ones filled Netty's direct counter to
+D − 3.8 MiB and the 7th large frame failed with `OutOfDirectMemoryError` in **3/3** runs (619–687 caught errors, RS up),
+and at the shipped default heap (30.0 GiB, D 30,485 MiB) 116 frames filled it to D − 1.1 MiB with the 117th failing in
+**3/3** — but another user's gets, puts and 1 MiB scans stayed ≥ 94 % successful through the 180-s hold (**0/3**
+and **0/3** runs reach the ruling-1 endpoint).
+
+| | Requirement | Met? | Evidence |
+|---|---|---|---|
+| V1 | endpoint ≥ 3 runs | **no** for the ruling-1 endpoint (0/3 at S, 0/3 at D); the direct-memory gap itself (counter at D, `OutOfDirectMemoryError`, RS up) **3/3 at S and 3/3 at D** | T-S-1..3, T-D-1..3 |
+| V2 | matched control ≥ 3, clean | **yes** — C-S 3/3 and C-D 3/3: 3 / 58 held frames, no OOM line, victims 100 % | C-S-1..3, C-D-1..3 |
+| V3 | U independent of K | **yes** — NMT `Internal` +1,908 MB (S) / +30.1–30.4 GB (D) and Netty at D, against call-queue K = 0; per-connection U ≤ L | T runs, §3.1 |
+| V4 | intervention removes the endpoint ≥ 3 | **yes** for the gap (3/3 at S: 2,171–2,172 stalled frames closed by the patch, 0 OOM lines, Netty ≤ 0.44 GiB in H, victims 100 %); not applicable to service loss (never seen) | I-S-1..3 |
+| V5 | initiating failure + holder | **yes** for the gap — first OOM line with thread and stack (§3.2), NMT diffs at bulk end / H + 90 / R end, histogram at H + 170 s (519 decoders and connections, 13 huge chunks of exactly the frame sizes) | T-S-3, T-D-3, `logs/*/rs-log-excerpt.txt` |
+| V6 | default constraints | **yes** — `hbase.ipc.max.request.size`, call-queue size, Netty allocator, worker count, auth all shipped defaults; only `hbase.tmp.dir` and `hbase.cluster.distributed` set | `logs/*/environment.txt` (conf diff) |
+| V7 | acceptable budget | **yes** — 2 GiB (ideal) and the shipped default 30.0 GiB, both D = `Runtime.maxMemory()` | §3.0 |
+
+**Reason.** The mechanism is confirmed exactly as designed: after the 6-byte preamble every connection's
+`NettyRpcFrameDecoder` accepts a declared frame up to 256 MiB, the stalled partial frame stays in a Netty direct
+cumulation buffer that only the frame's completion or the channel's close releases, nothing counts partial frames or
+caps or times out connections, and the call-queue budget never sees the bytes (K = 0). Uncapped multiplicity of a
+per-connection allowance that holds (multiplicity convergence) drives Netty's counter to the JVM direct limit at 2 GiB
+and at the shipped 30 GiB heap, and the RegionServer then refuses every new chunk or huge allocation (hundreds of caught
+`OutOfDirectMemoryError`s); the stall-close patch removes it. But the predefined endpoint (owner ruling 1: a direct OOM
+with the JVM up counts only if other users' service is affected, ≥ 1 ordinary op type ≤ 50 % over the hold) was not
+reached in any run: ordinary requests are served from free runs inside the arenas' existing 4 MiB chunks, a victim whose
+connection is closed reconnects onto another event loop, and the 1 MiB scan response needs no Netty memory at all. The
+design's own outcome row maps "OOM line, every op type > 50 %, ladder cut by the 90-s rung limit" to **retry**: the
+ladder's small rungs were cut by time, not by refusals (at D every 256 KiB and 64 KiB filler was still accepted), so
+the free pooled space that keeps the victims alive was not used up, and the victim mix contained no op that needs new
+direct memory.
+
+**What a better design should change (retry):**
+1. **Fill the pooled free space completely.** Open small fillers in parallel (several sockets in flight, liveness
+   checked in batches) instead of one per 0.31 s, and end a rung only on E consecutive refusals (no 90-s cap), so that
+   every arena's chunks are used up down to 64 KiB (and 8–16 KiB) runs; measure the free space per arena
+   (`PooledByteBufAllocator.DEFAULT.metric()` via a diagnostic hook or the histogram's `PoolChunk` count) before H.
+2. **Victim operations that need new direct memory**, as ordinary users run them: a put or multi-put whose request
+   exceeds the 4 MiB chunk (a huge allocation always needs new memory, e.g. a 2–8 MiB batch from `BufferedMutator`,
+   default write buffer 2 MiB, or a single 5 MiB cell), a response that must be copied into a pooled direct buffer
+   (heap cell blocks: a Get/Scan whose cell block falls back to heap when the ByteBuffAllocator reservoir is exhausted or
+   for results below its min size, or the header not fitting the last cell-block buffer), and new connections that must
+   allocate their first read buffers on a full arena.
+3. **Keep the victim on a full event loop:** with E = 80 loops and round-robin assignment a reconnecting client escapes
+   to a loop with free space; either fill every loop or measure per-connection outcomes over several reconnects.
+4. Keep everything else (bulk, controls, patch, budgets): they reproduced exactly.
+
+**Classification.** Direction: **convergence — multiplicity** (per-connection allowance ≤ L holds, N × L outside every
+aggregate contract; feasibility unbounded). Interpretation: configuration-sizing / missing aggregate control (no
+connection cap, no stall timeout, no partial-frame accounting on the default Netty server).

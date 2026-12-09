@@ -1,0 +1,102 @@
+RUN=T-D-2 HEAP=default BUILD=base MODE=test T_B=1796814506103 T_A=1796814566110 T_H=1796815474292 T_C=1796815654520 T_HISTO= RS_EXIT=none RS_UP_AT_END=1 D=31965904896 BN=16777216 CMAX=628807 E=80
+--- OutOfDirectMemoryError lines: 151
+--- 'failed to allocate' lines: 151
+--- 'caught unexpected downstream exception' lines: 151
+--- 'OutOfMemoryError: Direct buffer memory' lines: 0
+--- C10-PATCH lines: 0
+--- first OutOfDirectMemoryError with context
+229-
+230-2026-12-09T11:19:15,095 INFO  [regionserver/pc82:16020.logRoller] wal.AbstractFSWAL: Rolled WAL /mydata/jingsong-oom-hbase/C10/runs/T-D-2/tmp/hbase/WALs/pc82.cloudlab.umass.edu,16020,1796814483741/pc82.cloudlab.umass.edu%2C16020%2C1796814483741.1796815022726 with entries=256, filesize=32.15 MB; new WAL /mydata/jingsong-oom-hbase/C10/runs/T-D-2/tmp/hbase/WALs/pc82.cloudlab.umass.edu,16020,17968
+231-2026-12-09T11:19:55,591 WARN  [RS-EventLoopGroup-1-23] ipc.NettyRpcServer: Connection /198.22.255.93:39128; caught unexpected downstream exception.
+232:org.apache.hbase.thirdparty.io.netty.util.internal.OutOfDirectMemoryError: failed to allocate 251658240 byte(s) of direct memory (used: 31721521998, max: 31965904896)
+233-	at org.apache.hbase.thirdparty.io.netty.util.internal.PlatformDependent.incrementMemoryCounter(PlatformDependent.java:880)
+234-	at org.apache.hbase.thirdparty.io.netty.util.internal.PlatformDependent.allocateDirectNoCleaner(PlatformDependent.java:809)
+235-	at org.apache.hbase.thirdparty.io.netty.buffer.PoolArena$DirectArena.allocateDirect(PoolArena.java:718)
+236-	at org.apache.hbase.thirdparty.io.netty.buffer.PoolArena$DirectArena.newUnpooledChunk(PoolArena.java:707)
+237-	at org.apache.hbase.thirdparty.io.netty.buffer.PoolArena.allocateHuge(PoolArena.java:224)
+238-	at org.apache.hbase.thirdparty.io.netty.buffer.PoolArena.allocate(PoolArena.java:142)
+239-	at org.apache.hbase.thirdparty.io.netty.buffer.PoolArena.reallocate(PoolArena.java:317)
+240-	at org.apache.hbase.thirdparty.io.netty.buffer.PooledByteBuf.capacity(PooledByteBuf.java:123)
+241-	at org.apache.hbase.thirdparty.io.netty.buffer.AbstractByteBuf.ensureWritable0(AbstractByteBuf.java:305)
+242-	at org.apache.hbase.thirdparty.io.netty.buffer.AbstractByteBuf.ensureWritable(AbstractByteBuf.java:280)
+243-	at org.apache.hbase.thirdparty.io.netty.buffer.AbstractByteBuf.writeBytes(AbstractByteBuf.java:1103)
+244-	at org.apache.hbase.thirdparty.io.netty.handler.codec.ByteToMessageDecoder$1.cumulate(ByteToMessageDecoder.java:107)
+245-	at org.apache.hbase.thirdparty.io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:294)
+246-	at org.apache.hbase.thirdparty.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)
+247-	at org.apache.hbase.thirdparty.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+248-	at org.apache.hbase.thirdparty.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)
+249-	at org.apache.hbase.thirdparty.io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1357)
+250-	at org.apache.hbase.thirdparty.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440)
+251-	at org.apache.hbase.thirdparty.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)
+252-	at org.apache.hbase.thirdparty.io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:868)
+253-	at org.apache.hbase.thirdparty.io.netty.channel.epoll.AbstractEpollStreamChannel$EpollStreamUnsafe.epollInReady(AbstractEpollStreamChannel.java:805)
+254-	at org.apache.hbase.thirdparty.io.netty.channel.epoll.AbstractEpollChannel$AbstractEpollUnsafe$1.run(AbstractEpollChannel.java:425)
+255-	at org.apache.hbase.thirdparty.io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+256-	at org.apache.hbase.thirdparty.io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+257-	at org.apache.hbase.thirdparty.io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:472)
+258-	at org.apache.hbase.thirdparty.io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:405)
+259-	at org.apache.hbase.thirdparty.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+260-	at org.apache.hbase.thirdparty.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+261-	at org.apache.hbase.thirdparty.io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+262-	at java.lang.Thread.run(Thread.java:750)
+--- threads of WARN lines (downstream exception)
+      3 RS-EventLoopGroup-1-9
+      3 RS-EventLoopGroup-1-7
+      3 RS-EventLoopGroup-1-41
+      3 RS-EventLoopGroup-1-39
+      3 RS-EventLoopGroup-1-33
+      3 RS-EventLoopGroup-1-32
+      3 RS-EventLoopGroup-1-25
+      3 RS-EventLoopGroup-1-24
+      3 RS-EventLoopGroup-1-20
+      3 RS-EventLoopGroup-1-18
+      3 RS-EventLoopGroup-1-13
+      2 RS-EventLoopGroup-1-80
+      2 RS-EventLoopGroup-1-8
+      2 RS-EventLoopGroup-1-78
+      2 RS-EventLoopGroup-1-77
+      2 RS-EventLoopGroup-1-76
+      2 RS-EventLoopGroup-1-74
+      2 RS-EventLoopGroup-1-73
+      2 RS-EventLoopGroup-1-72
+      2 RS-EventLoopGroup-1-71
+--- other exception classes after WARN
+    151 org.apache.hbase.thirdparty.io.netty.util.internal.OutOfDirectMemoryError:
+--- FATAL / ABORTING / STOPPED
+--- RS .out / vm log OOM lines
+--- Too many open files
+0
+--- attacker phases
+PHASE	START	1796814566158	nofile=(1048576, 1048576) mode=test nmax=240 kc=0 cmax=628807 E=80 hold=180
+PHASE	BULK-START	1796814566158	nmax=240
+PHASE	BULK-END	1796815195594	held=116 opened=117
+PHASE	LADDER-START	1796815195595	
+PHASE	RUNG-END	1796815199564	ladder F=67108864 tried=9 why=3-consecutive-closed held_total=122
+PHASE	RUNG-END	1796815201775	ladder F=16777216 tried=7 why=3-consecutive-closed held_total=126
+PHASE	RUNG-END	1796815203918	ladder F=4194304 tried=7 why=3-consecutive-closed held_total=130
+PHASE	RUNG-END	1796815293940	ladder F=1048576 tried=294 why=90s held_total=292
+PHASE	RUNG-END	1796815384220	ladder F=262144 tried=293 why=90s held_total=585
+PHASE	RUNG-END	1796815474281	ladder F=65536 tried=289 why=90s held_total=874
+PHASE	LADDER-END	1796815474292	held=874
+PHASE	HOLD-START	1796815474292	held=874
+PHASE	HOLD-TICK	1796815489304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815504304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815519304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815534304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815549304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815564304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815579304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815594304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815609304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815624304	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815639303	held=874 closed_since_last=0
+PHASE	HOLD-TICK	1796815654304	held=874 closed_since_last=0
+PHASE	HOLD-END	1796815654315	held=874
+PHASE	CLOSED-ALL	1796815654335	n=874
+SUMMARY	1796815654335	opened=1016
+--- attacker conn states
+      1 bulk closed-during-send
+    116 bulk held
+    138 ladder closed-after
+      3 ladder closed-during-send
+    758 ladder held

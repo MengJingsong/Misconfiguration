@@ -1,0 +1,50 @@
+== I-S-1  HEAP=2g BUILD=patched MODE=test D=1979.8 MiB B=16.0 MiB CMAX=628807 E=80
+   windows (s from T_A): B -60..0  A 0..632.8  H ..812.9  C 813.2  excluded(histo) -
+   RS_EXIT=none RS_UP_AT_END=1
+   --- OutOfDirectMemoryError lines: 0
+   --- 'failed to allocate' lines: 0
+   --- 'caught unexpected downstream exception' lines: 0
+   --- 'OutOfMemoryError: Direct buffer memory' lines: 0
+   --- C10-PATCH lines: 2171
+   attacker: bulk: held=16,closed-later=16; ladder-67108864: held=156,closed-later=156; ladder-16777216: held=286,closed-later=286; ladder-4194304: held=294,closed-later=294; ladder-1048576: held=297,closed-later=297; ladder-262144: held=298,closed-later=298; ladder-65536: held=298,closed-later=298; topup-16777216: held=287,closed-later=287; topup-4194304: held=245,closed-later=239
+   bulk first non-held: #1 state=closed-later sent=255.0 MiB at +5.7 s err=
+   BULK-END +91.5 s held=1 opened=16
+   LADDER-END +632.8 s held=6
+   HOLD-START +632.8 s held=6
+   HOLD-END +812.9 s held=6
+   CLOSED-ALL +812.9 s n=6
+     RUNG-END +182.0 s ladder F=67108864 tried=156 why=90s held_total=4
+     RUNG-END +272.1 s ladder F=16777216 tried=286 why=90s held_total=7
+     RUNG-END +362.2 s ladder F=4194304 tried=294 why=90s held_total=7
+     RUNG-END +452.3 s ladder F=1048576 tried=297 why=90s held_total=7
+     RUNG-END +542.6 s ladder F=262144 tried=298 why=90s held_total=7
+     RUNG-END +632.8 s ladder F=65536 tried=298 why=90s held_total=7
+     HOLD-TICK +647.8 s held=0 closed_since_last=6
+     RUNG-END +738.0 s topup F=16777216 tried=287 why=90s held_total=7
+     RUNG-END +812.9 s topup F=4194304 tried=245 why=deadline held_total=7
+     HOLD-TICK +812.9 s held=6 closed_since_last=526
+     RUNG-END +812.9 s topup F=16777216 tried=0 why=deadline held_total=6
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+     HOLD-TICK +812.9 s held=6 closed_since_last=0
+   held connections later closed by the server: 2171 (first at +91.5 s)
+   jmx pre(B): nettyDirect max 64.0 MiB min 16.0; conns max 3; queueSize max 0; nio direct max 4.7 MiB; heap used max 427 MiB; fds max 566; numRS min 1
+   jmx A: nettyDirect max 660.0 MiB min 120.0; conns max 9; queueSize max 262278; nio direct max 4.9 MiB; heap used max 683 MiB; fds max 576; numRS min 1
+   jmx H: nettyDirect max 444.0 MiB min 320.0; conns max 8; queueSize max 0; nio direct max 4.9 MiB; heap used max 615 MiB; fds max 575; numRS min 1
+   jmx R: nettyDirect max 320.0 MiB min 320.0; conns max 2; queueSize max 0; nio direct max 4.9 MiB; heap used max 730 MiB; fds max 569; numRS min 1
+   NMT Internal committed base 75 MB; delta max in A 564, H 369, R 253 MB; Total delta max A 620 H 467 MB
+   NMT Internal delta at first sample after bulk end: 364 MB
+   RSS base 811 MiB, max 1577 MiB; VmSwap max 0 kB
+   control client (ok/n, p99 ms) per window:
+     B: warm.get1k 58/58 (100%, p99 983); warm.put1k 58/58 (100%, p99 41); warm.scan1m 58/58 (100%, p99 37); warm.put256k 58/58 (100%, p99 98); cold.get1k 12/12 (100%, p99 983); cold.scan1m 12/12 (100%, p99 27)
+     A: warm.get1k 633/633 (100%, p99 6); warm.put1k 633/633 (100%, p99 4); warm.scan1m 633/633 (100%, p99 17); warm.put256k 633/633 (100%, p99 7); cold.get1k 127/127 (100%, p99 30); cold.scan1m 127/127 (100%, p99 18)
+     H: warm.get1k 180/180 (100%, p99 4); warm.put1k 180/180 (100%, p99 4); warm.scan1m 180/180 (100%, p99 17); warm.put256k 180/180 (100%, p99 7); cold.get1k 36/36 (100%, p99 25); cold.scan1m 36/36 (100%, p99 14)
+     R: warm.get1k 60/60 (100%, p99 2); warm.put1k 60/60 (100%, p99 3); warm.scan1m 60/60 (100%, p99 16); warm.put256k 60/60 (100%, p99 5); cold.get1k 12/12 (100%, p99 16); cold.scan1m 12/12 (100%, p99 11)
+   recovery: last failing op start after T_C: none

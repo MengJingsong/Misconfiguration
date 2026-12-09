@@ -1,0 +1,38 @@
+D=2075918336 (1979.8 MiB) B=16777216 (16.0 MiB) c=0 MiB -> N_held=6, first OOM on #7
+D=2075918336 (1979.8 MiB) B=16777216 (16.0 MiB) c=320 MiB -> N_held=5, first OOM on #6
+Limit                     Soft Limit           Hard Limit           Units     
+Max cpu time              unlimited            unlimited            seconds   
+Max file size             unlimited            unlimited            bytes     
+Max data size             unlimited            unlimited            bytes     
+Max stack size            8388608              unlimited            bytes     
+Max core file size        0                    unlimited            bytes     
+Max resident set          unlimited            unlimited            bytes     
+Max processes             515082               515082               processes 
+Max open files            1048576              1048576              files     
+Max locked memory         16888741888          16888741888          bytes     
+Max address space         unlimited            unlimited            bytes     
+Max file locks            unlimited            unlimited            locks     
+Max pending signals       515082               515082               signals   
+Max msgqueue size         819200               819200               bytes     
+Max nice priority         0                    0                    
+Max realtime priority     0                    0                    
+Max realtime timeout      unlimited            unlimited            us        
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/c10-rs-C-S-3-1571423.scope
+memory.max=max
+memory.swap.max=0
+1571944:
+-XX:CICompilerCount=15 -XX:InitialHeapSize=2111832064 -XX:LogFile=/mydata/jingsong-oom-hbase/C10/runs/C-S-3/logs/rs-vm-%p.log -XX:+LogVMOutput -XX:MaxHeapSize=2147483648 -XX:MaxNewSize=715784192 -XX:MaxTenuringThreshold=6 -XX:MinHeapDeltaBytes=196608 -XX:NativeMemoryTracking=summary -XX:NewSize=703922176 -XX:OldPLABSize=16 -XX:OldSize=1407909888 -XX:OnOutOfMemoryError=kill -9 %p -XX:+PrintGC -XX:+PrintGCApplicationStoppedTime -XX:+PrintGCDateStamps -XX:+PrintGCDetails -XX:+PrintGCTimeStamps -XX:+UnlockDiagnosticVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseConcMarkSweepGC -XX:+UseFastUnorderedTimeStamps -XX:+UseParNewGC 
+/usr/lib/jvm/java-8-openjdk-amd64/bin/java -Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -XX:NativeMemoryTracking=summary -Xloggc:/mydata/jingsong-oom-hbase/C10/runs/C-S-3/logs/rs-gc-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/C10/runs/C-S-3/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/C10/runs/C-S-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/C10/runs/C-S-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS org.apache.hadoop.hbase.regionserver.HRegionServer start
+diff -r /mydata/jingsong-s4-hbase/hbase-2.6.7/conf/hbase-site.xml /mydata/jingsong-oom-hbase/C10/runs/C-S-3/conf/hbase-site.xml
+44c44
+<     <value>false</value>
+---
+>     <value>true</value>
+48c48
+<     <value>./tmp</value>
+---
+>     <value>/mydata/jingsong-oom-hbase/C10/runs/C-S-3/tmp</value>
+/mydata/jingsong-oom-hbase/C10/runscripts/run-C-S-3.sh: line 58: swapon: command not found
+               total        used        free      shared  buff/cache   available
+Mem:          128850        3975       70694           4       54180      123837
+Swap:           8192           1        8191

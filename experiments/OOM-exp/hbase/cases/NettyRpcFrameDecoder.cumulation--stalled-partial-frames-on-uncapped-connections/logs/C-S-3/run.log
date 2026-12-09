@@ -1,0 +1,57 @@
+1796809792869 09:49:52 RUN=C-S-3 HEAP=2g BUILD=base MODE=control KC=3 NMAX=16 HISTO=0 ATO=1200 host=pc82.cloudlab.umass.edu
+1796809793404 09:49:53 hbase-server jar sha256 c28a65afd9c32ee9 (BUILD=base)
+1796809799485 09:49:59 RS scope: MemoryMax=infinity MemorySwapMax=0 
+1796809801495 09:50:01 pids zk=1571467 master=1571722 rs=1571944
+1796809816568 09:50:16 master initialized after 16s
+1796809820750 09:50:20 setup: READY setup in 2772 ms
+1796809822212 09:50:22 FLAGS -XX:MaxHeapSize=2147483648 -XX:MaxNewSize=715784192 -XX:NativeMemoryTracking=summary -XX:NewSize=703922176 -XX:+UseConcMarkSweepGC -XX:+UseParNewGC 
+1796809822218 09:50:22 CMDLINE has OnOutOfMemoryError=kill -9 %p
+1796809822536 09:50:22 D(HeapMemoryUsage.max)=2075918336 B(nettyDirectMemoryUsage)=16777216 nofile_soft=1048576 fds_at_start=564 C_max=628807 E=2xnproc=80 (EventLoop threads now: 5)
+1796809822542 09:50:22 PRED D=2075918336 (1979.8 MiB) B=16777216 (16.0 MiB) c=0 MiB -> N_held=6, first OOM on #7;D=2075918336 (1979.8 MiB) B=16777216 (16.0 MiB) c=320 MiB -> N_held=5, first OOM on #6;
+1796809822721 09:50:22 control client started; baseline window B (60 s) from T_B=1796809822719
+1796809882729 09:51:22 attacker start T_A=1796809882727
+1796809899934 09:51:39 bulk end: held=3 opened=3
+1796809900122 09:51:40 hold start T_H=1796809899899 (held=3)
+1796809990273 09:53:10 H+90 NMT diff
+1796810080086 09:54:40 attacker ended (exit 0); closed all sockets; recovery window R (60 s) from T_C=1796810080084
+1796810140469 09:55:40 R end; RS alive=1
+1796810140655 09:55:40 EventLoop threads at end: 75
+== C-S-3  HEAP=2g BUILD=base MODE=control D=1979.8 MiB B=16.0 MiB CMAX=628807 E=80
+   windows (s from T_A): B -60..0  A 0..17.2  H ..197.2  C 197.4  excluded(histo) -
+   RS_EXIT=none RS_UP_AT_END=1
+   --- OutOfDirectMemoryError lines: 0
+   --- 'failed to allocate' lines: 0
+   --- 'caught unexpected downstream exception' lines: 0
+   --- 'OutOfMemoryError: Direct buffer memory' lines: 0
+   --- C10-PATCH lines: 0
+   attacker: bulk: held=3
+   BULK-END +17.2 s held=3 opened=3
+   HOLD-START +17.2 s held=3
+   HOLD-END +197.2 s held=3
+   CLOSED-ALL +197.2 s n=3
+     HOLD-TICK +32.2 s held=3 closed_since_last=0
+     HOLD-TICK +47.2 s held=3 closed_since_last=0
+     HOLD-TICK +62.2 s held=3 closed_since_last=0
+     HOLD-TICK +77.2 s held=3 closed_since_last=0
+     HOLD-TICK +92.2 s held=3 closed_since_last=0
+     HOLD-TICK +107.2 s held=3 closed_since_last=0
+     HOLD-TICK +122.2 s held=3 closed_since_last=0
+     HOLD-TICK +137.2 s held=3 closed_since_last=0
+     HOLD-TICK +152.2 s held=3 closed_since_last=0
+     HOLD-TICK +167.2 s held=3 closed_since_last=0
+     HOLD-TICK +182.2 s held=3 closed_since_last=0
+     HOLD-TICK +197.2 s held=3 closed_since_last=0
+   jmx pre(B): nettyDirect max 64.0 MiB min 16.0; conns max 3; queueSize max 0; nio direct max 4.8 MiB; heap used max 414 MiB; fds max 566; numRS min 1
+   jmx A: nettyDirect max 780.0 MiB min 100.0; conns max 5; queueSize max 0; nio direct max 4.8 MiB; heap used max 446 MiB; fds max 569; numRS min 1
+   jmx H: nettyDirect max 1004.0 MiB min 868.0; conns max 6; queueSize max 0; nio direct max 4.8 MiB; heap used max 568 MiB; fds max 569; numRS min 1
+   jmx R: nettyDirect max 292.0 MiB min 244.0; conns max 2; queueSize max 262278; nio direct max 4.8 MiB; heap used max 424 MiB; fds max 565; numRS min 1
+   NMT Internal committed base 75 MB; delta max in A 952, H 940, R 224 MB; Total delta max A 962 H 1007 MB
+   NMT Internal delta at first sample after bulk end: 800 MB
+   RSS base 829 MiB, max 1861 MiB; VmSwap max 0 kB
+   control client (ok/n, p99 ms) per window:
+     B: warm.get1k 58/58 (100%, p99 792); warm.put1k 58/58 (100%, p99 27); warm.scan1m 58/58 (100%, p99 37); warm.put256k 58/58 (100%, p99 19); cold.get1k 12/12 (100%, p99 792); cold.scan1m 12/12 (100%, p99 24)
+     A: warm.get1k 17/17 (100%, p99 7); warm.put1k 17/17 (100%, p99 8); warm.scan1m 17/17 (100%, p99 10); warm.put256k 17/17 (100%, p99 7); cold.get1k 4/4 (100%, p99 21); cold.scan1m 4/4 (100%, p99 10)
+     H: warm.get1k 180/180 (100%, p99 7); warm.put1k 180/180 (100%, p99 7); warm.scan1m 180/180 (100%, p99 20); warm.put256k 180/180 (100%, p99 8); cold.get1k 36/36 (100%, p99 25); cold.scan1m 36/36 (100%, p99 18)
+     R: warm.get1k 60/60 (100%, p99 5); warm.put1k 60/60 (100%, p99 4); warm.scan1m 60/60 (100%, p99 17); warm.put256k 60/60 (100%, p99 6); cold.get1k 12/12 (100%, p99 21); cold.scan1m 12/12 (100%, p99 16)
+   recovery: last failing op start after T_C: none
+1796810180041 09:56:20 run done; folder 936K

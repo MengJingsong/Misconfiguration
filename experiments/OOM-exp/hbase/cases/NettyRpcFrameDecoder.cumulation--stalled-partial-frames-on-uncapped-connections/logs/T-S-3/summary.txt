@@ -1,0 +1,49 @@
+== T-S-3  HEAP=2g BUILD=base MODE=test D=1979.8 MiB B=16.0 MiB CMAX=628807 E=80
+   windows (s from T_A): B -60..0  A 0..296.8  H ..476.8  C 477.0  excluded(histo) 461.9..472.4
+   RS_EXIT=none RS_UP_AT_END=1
+   --- OutOfDirectMemoryError lines: 619
+   --- 'failed to allocate' lines: 619
+   --- 'caught unexpected downstream exception' lines: 619
+   --- 'OutOfMemoryError: Direct buffer memory' lines: 0
+   --- C10-PATCH lines: 0
+   attacker: bulk: held=6,closed-during-send=1; ladder-67108864: held=3,closed-during-send=3; ladder-16777216: held=4,closed-during-send=3; ladder-4194304: closed-during-send=3; ladder-1048576: closed-after=161,held=91; ladder-262144: closed-after=86,held=209; ladder-65536: closed-after=87,held=205
+   bulk first non-held: #7 state=closed-during-send sent=165.0 MiB at +36.4 s err=ConnectionResetError(104, 'Connection reset by peer')
+   BULK-END +36.4 s held=6 opened=7
+   LADDER-END +296.8 s held=518
+   HOLD-START +296.8 s held=518
+   HOLD-END +476.8 s held=518
+   CLOSED-ALL +476.8 s n=518
+     RUNG-END +38.7 s ladder F=67108864 tried=6 why=3-consecutive-closed held_total=9
+     RUNG-END +40.0 s ladder F=16777216 tried=7 why=3-consecutive-closed held_total=13
+     RUNG-END +40.0 s ladder F=4194304 tried=3 why=3-consecutive-closed held_total=13
+     RUNG-END +116.6 s ladder F=1048576 tried=252 why=80-consecutive-closed held_total=104
+     RUNG-END +206.8 s ladder F=262144 tried=295 why=90s held_total=313
+     RUNG-END +296.8 s ladder F=65536 tried=292 why=90s held_total=518
+     HOLD-TICK +311.8 s held=518 closed_since_last=0
+     HOLD-TICK +326.8 s held=518 closed_since_last=0
+     HOLD-TICK +341.8 s held=518 closed_since_last=0
+     HOLD-TICK +356.8 s held=518 closed_since_last=0
+     HOLD-TICK +371.8 s held=518 closed_since_last=0
+     HOLD-TICK +386.8 s held=518 closed_since_last=0
+     HOLD-TICK +401.8 s held=518 closed_since_last=0
+     HOLD-TICK +416.8 s held=518 closed_since_last=0
+     HOLD-TICK +431.8 s held=518 closed_since_last=0
+     HOLD-TICK +446.8 s held=518 closed_since_last=0
+     HOLD-TICK +461.8 s held=518 closed_since_last=0
+     HOLD-TICK +476.8 s held=518 closed_since_last=0
+   jmx pre(B): nettyDirect max 64.0 MiB min 16.0; conns max 3; queueSize max 262278; nio direct max 4.8 MiB; heap used max 405 MiB; fds max 566; numRS min 1
+   jmx A: nettyDirect max 1976.0 MiB min 120.0; conns max 516; queueSize max 0; nio direct max 4.8 MiB; heap used max 569 MiB; fds max 1079; numRS min 1
+   jmx H: nettyDirect max 1976.0 MiB min 1976.0; conns max 520; queueSize max 0; nio direct max 4.9 MiB; heap used max 612 MiB; fds max 1085; numRS min 1
+   jmx R: nettyDirect max 1976.0 MiB min 192.0; conns max 519; queueSize max 0; nio direct max 4.9 MiB; heap used max 207 MiB; fds max 569; numRS min 1
+   NMT Internal committed base 75 MB; delta max in A 1909, H 1909, R 169 MB; Total delta max A 2011 H 2023 MB
+   NMT Internal delta at first sample after bulk end: 1908 MB
+   RSS base 846 MiB, max 3020 MiB; VmSwap max 0 kB
+   control client (ok/n, p99 ms) per window:
+     B: warm.get1k 58/58 (100%, p99 933); warm.put1k 58/58 (100%, p99 39); warm.scan1m 58/58 (100%, p99 24); warm.put256k 58/58 (100%, p99 11); cold.get1k 12/12 (100%, p99 933); cold.scan1m 12/12 (100%, p99 25)
+     A: warm.get1k 295/296 (100%, p99 14); warm.put1k 296/296 (100%, p99 10); warm.scan1m 296/296 (100%, p99 19); warm.put256k 290/296 (98%, p99 332); cold.get1k 54/60 (90%, p99 2352); cold.scan1m 60/60 (100%, p99 1295)
+     H: warm.get1k 170/170 (100%, p99 7); warm.put1k 170/170 (100%, p99 5); warm.scan1m 170/170 (100%, p99 29); warm.put256k 170/170 (100%, p99 10); cold.get1k 34/34 (100%, p99 819); cold.scan1m 33/33 (100%, p99 16)
+     R: warm.get1k 60/60 (100%, p99 4); warm.put1k 60/60 (100%, p99 6); warm.scan1m 60/60 (100%, p99 18); warm.put256k 60/60 (100%, p99 13); cold.get1k 12/12 (100%, p99 22); cold.scan1m 13/13 (100%, p99 12)
+     fail A cold.get1k: RetriesExhaustedException>RetriesExhaustedException>IOExcept x6
+     fail A warm.get1k: RetriesExhaustedException>RetriesExhaustedException>IOExcept x1
+     fail A warm.put256k: RetriesExhaustedException>ConnectionClosedException>Connecti x4; RetriesExhaustedException>IOException>IOException x1; RetriesExhaustedException>RetriesExhaustedException>IOExcept x1
+   recovery: last failing op start after T_C: none
