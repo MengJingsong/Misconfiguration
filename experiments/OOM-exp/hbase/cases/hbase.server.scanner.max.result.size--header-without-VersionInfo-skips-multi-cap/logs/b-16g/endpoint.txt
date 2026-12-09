@@ -1,0 +1,49 @@
+RUN=b-16g ARM=B HEAP=16g VI=none N=1900 K=13 M=1 BUILD=base T_MULTI=1796796654025 RS_EXIT=1796796691728 RS_UP_AT_END=0
+--- rs .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B6/runs/b-16g/hbase/bin/hbase-daemon.sh: line 265: 14245 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge
+212:2026-12-09T06:10:54,766 WARN  [RpcServer.default.FPBQ.Fifo.handler=22,queue=1,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796796654566","method":"Multi","processingtimems":195,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"1992366478","param":"region= b6,,1796796621803.ddfd3283cd198b4f888d55a1b9f6866a., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:50050","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+213:2026-12-09T06:10:54,766 WARN  [RpcServer.default.FPBQ.Fifo.handler=17,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796796654567","method":"Multi","processingtimems":198,"fsreadtime":"0","queuetimems":1,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"1992366478","param":"region= b6,,1796796621803.ddfd3283cd198b4f888d55a1b9f6866a., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:50022","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+214:2026-12-09T06:10:54,766 WARN  [RpcServer.default.FPBQ.Fifo.handler=27,queue=0,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796796654566","method":"Multi","processingtimems":189,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"1992366478","param":"region= b6,,1796796621803.ddfd3283cd198b4f888d55a1b9f6866a., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:50046","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+215:2026-12-09T06:10:54,766 WARN  [RpcServer.default.FPBQ.Fifo.handler=18,queue=0,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796796654566","method":"Multi","processingtimems":194,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"1992366478","param":"region= b6,,1796796621803.ddfd3283cd198b4f888d55a1b9f6866a., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:49988","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+216:2026-12-09T06:10:54,766 WARN  [RpcServer.default.FPBQ.Fifo.handler=24,queue=0,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796796654566","method":"Multi","processingtimems":190,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"1992366478","param":"region= b6,,1796796621803.ddfd3283cd198b4f888d55a1b9f6866a., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:49992","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+--- audit (connection versions)
+2026-12-09T06:10:54,424 INFO  [RS-EventLoopGroup-1-18] hbase.Server: Connection from 198.22.255.110:50046, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:10:54,424 INFO  [RS-EventLoopGroup-1-16] hbase.Server: Connection from 198.22.255.110:50034, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:10:54,424 INFO  [RS-EventLoopGroup-1-19] hbase.Server: Connection from 198.22.255.110:50050, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:10:54,424 INFO  [RS-EventLoopGroup-1-17] hbase.Server: Connection from 198.22.255.110:50036, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:10:54,424 INFO  [RS-EventLoopGroup-1-20] hbase.Server: Connection from 198.22.255.110:50062, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796796654349 +0.080 start host=pc99.cloudlab.umass.edu port=16020 n=1900 k=13 m=1 vi=none user=mallory holdS=0 regionName=b6,,1796796621803.ddfd3283cd198b4f888d55a1b9f6866a. connHeaderBytes=71
+1796796654532 +0.263 all 13 connections set up; releasing barrier
+1796796654533 +0.264 conn 9 sent 1 multi(s), request frame bytes 18955 each
+1796796654533 +0.264 conn 4 sent 1 multi(s), request frame bytes 18955 each
+1796796654533 +0.264 conn 5 sent 1 multi(s), request frame bytes 18955 each
+1796796654533 +0.264 conn 10 sent 1 multi(s), request frame bytes 18955 each
+1796796654534 +0.265 conn 1 sent 1 multi(s), request frame bytes 18954 each
+1796796654534 +0.265 conn 12 sent 1 multi(s), request frame bytes 18955 each
+1796796654534 +0.265 conn 2 sent 1 multi(s), request frame bytes 18955 each
+1796796654534 +0.265 conn 7 sent 1 multi(s), request frame bytes 18955 each
+1796796654535 +0.266 conn 0 sent 1 multi(s), request frame bytes 18954 each
+1796796654535 +0.266 conn 3 sent 1 multi(s), request frame bytes 18955 each
+1796796654535 +0.266 conn 8 sent 1 multi(s), request frame bytes 18955 each
+1796796654535 +0.266 conn 11 sent 1 multi(s), request frame bytes 18955 each
+1796796654536 +0.267 conn 6 sent 1 multi(s), request frame bytes 18955 each
+1796796691466 +37.197 conn 10 ERROR java.io.EOFException
+1796796691466 +37.197 conn 3 ERROR java.io.EOFException
+1796796691466 +37.197 conn 0 ERROR java.io.EOFException
+1796796691467 +37.198 conn 12 ERROR java.io.EOFException
+1796796691467 +37.198 conn 2 ERROR java.io.EOFException
+1796796691467 +37.198 conn 1 ERROR java.io.EOFException
+1796796691467 +37.198 conn 7 ERROR java.io.EOFException
+1796796691468 +37.199 conn 9 ERROR java.io.EOFException
+1796796691468 +37.199 conn 8 ERROR java.io.EOFException
+1796796691468 +37.199 conn 4 ERROR java.io.EOFException
+1796796691469 +37.200 conn 5 ERROR java.io.EOFException
+1796796691469 +37.200 conn 6 ERROR java.io.EOFException
+1796796691469 +37.200 conn 11 ERROR java.io.EOFException
+1796796691469 +37.200 END okCalls=0 failedConns=13 results=0 exceptions=0 cellBlockBytes=0
+--- probe
+before multi OK=141 ERR=0; after OK=38 ERR=232

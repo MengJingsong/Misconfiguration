@@ -1,0 +1,18 @@
+RUN=cal-2000 ARM=CAL HEAP=2g VI=none N=2000 K=1 M=1 BUILD=base T_MULTI=1796793331958 RS_EXIT=none RS_UP_AT_END=1
+--- rs .out (OOM / kill lines)
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge
+212:2026-12-09T05:15:32,632 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796793332397","method":"Multi","processingtimems":222,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":2000,"responsesize":"2097227878","param":"region= b6,,1796793294417.09428cd5ba11a0b48d6c24867ab8adac., for 2000 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:37732","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+--- audit (connection versions)
+2026-12-09T05:14:54,260 INFO  [RS-EventLoopGroup-1-5] hbase.Server: Connection from 198.22.255.110:52094, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=ClientService
+2026-12-09T05:15:04,082 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:38200, version=2.6.7, sasl=false, ugi=victim (auth:SIMPLE), service=ClientService
+2026-12-09T05:15:14,756 INFO  [RS-EventLoopGroup-1-16] hbase.Server: Connection from 198.22.255.110:43048, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=RegionServerStatusService
+2026-12-09T05:15:32,338 INFO  [RS-EventLoopGroup-1-8] hbase.Server: Connection from 198.22.255.110:37732, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T05:19:49,397 INFO  [RS-EventLoopGroup-1-9] hbase.Server: Connection from 198.22.255.110:41848, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=ClientService
+--- attacker
+1796793332271 +0.080 start host=pc99.cloudlab.umass.edu port=16020 n=2000 k=1 m=1 vi=none user=mallory holdS=0 regionName=b6,,1796793294417.09428cd5ba11a0b48d6c24867ab8adac. connHeaderBytes=71
+1796793332384 +0.193 all 1 connections set up; releasing barrier
+1796793332384 +0.193 conn 0 sent 1 multi(s), request frame bytes 19954 each
+--- probe
+before multi OK=140 ERR=0; after OK=2103 ERR=0

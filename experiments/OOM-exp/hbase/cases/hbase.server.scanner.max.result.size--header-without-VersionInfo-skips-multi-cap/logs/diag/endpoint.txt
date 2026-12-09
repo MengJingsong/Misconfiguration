@@ -1,0 +1,21 @@
+RUN=diag ARM=DIAG HEAP=2g VI=none N=2400 K=1 M=1 BUILD=base T_MULTI=1796795933833 RS_EXIT=1796795941383 RS_UP_AT_END=0
+--- rs .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B6/runs/diag/hbase/bin/hbase-daemon.sh: line 265:  4208 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge
+212:2026-12-09T05:58:54,543 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796795934301","method":"Multi","processingtimems":229,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":2400,"responsesize":"2516673478","param":"region= b6,,1796795901595.172ffbfceaf119d7430149f78203e737., for 2400 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:37456","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+--- audit (connection versions)
+2026-12-09T05:58:16,779 INFO  [RS-EventLoopGroup-1-4] hbase.Server: Connection from 198.22.255.110:43416, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=ClientService
+2026-12-09T05:58:21,441 INFO  [RS-EventLoopGroup-1-5] hbase.Server: Connection from 198.22.255.110:43428, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=ClientService
+2026-12-09T05:58:26,007 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:56040, version=2.6.7, sasl=false, ugi=victim (auth:SIMPLE), service=ClientService
+2026-12-09T05:58:42,440 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:54790, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=RegionServerStatusService
+2026-12-09T05:58:54,238 INFO  [RS-EventLoopGroup-1-8] hbase.Server: Connection from 198.22.255.110:37456, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796795934169 +0.085 start host=pc99.cloudlab.umass.edu port=16020 n=2400 k=1 m=1 vi=none user=mallory holdS=0 regionName=b6,,1796795901595.172ffbfceaf119d7430149f78203e737. connHeaderBytes=71
+1796795934286 +0.202 all 1 connections set up; releasing barrier
+1796795934286 +0.202 conn 0 sent 1 multi(s), request frame bytes 23954 each
+1796795941120 +7.036 conn 0 ERROR java.io.EOFException
+1796795941121 +7.037 END okCalls=0 failedConns=1 results=0 exceptions=0 cellBlockBytes=0
+--- probe
+before multi OK=140 ERR=0; after OK=12 ERR=232

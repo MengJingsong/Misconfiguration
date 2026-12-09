@@ -1,0 +1,59 @@
+RUN=cd-1 ARM=C-D HEAP=default VI=2.6.7 N=1900 K=30 M=1 BUILD=base T_MULTI=1796797203261 RS_EXIT=none RS_UP_AT_END=1
+--- rs .out (OOM / kill lines)
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge
+211:2026-12-09T06:20:04,312 WARN  [RpcServer.default.FPBQ.Fifo.handler=8,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796797203802","method":"Multi","processingtimems":494,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"106216678","param":"region= b6,,1796797170804.4d39d26eb2b32643c756f5ef01679f76., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:57822","multi.service_calls":0,"class":"HRegionServer","multi.mutations":0
+212:2026-12-09T06:20:04,313 WARN  [RpcServer.default.FPBQ.Fifo.handler=12,queue=0,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796797203801","method":"Multi","processingtimems":498,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"106216678","param":"region= b6,,1796797170804.4d39d26eb2b32643c756f5ef01679f76., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:57758","multi.service_calls":0,"class":"HRegionServer","multi.mutations":
+213:2026-12-09T06:20:04,313 WARN  [RpcServer.default.FPBQ.Fifo.handler=16,queue=1,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796797203801","method":"Multi","processingtimems":498,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"106216678","param":"region= b6,,1796797170804.4d39d26eb2b32643c756f5ef01679f76., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:57630","multi.service_calls":0,"class":"HRegionServer","multi.mutations":
+214:2026-12-09T06:20:04,312 WARN  [RpcServer.default.FPBQ.Fifo.handler=5,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796797203803","method":"Multi","processingtimems":496,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"106216678","param":"region= b6,,1796797170804.4d39d26eb2b32643c756f5ef01679f76., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:57698","multi.service_calls":0,"class":"HRegionServer","multi.mutations":0
+215:2026-12-09T06:20:04,315 WARN  [RpcServer.default.FPBQ.Fifo.handler=20,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796797203801","method":"Multi","processingtimems":501,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1900,"responsesize":"106216678","param":"region= b6,,1796797170804.4d39d26eb2b32643c756f5ef01679f76., for 1900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:57776","multi.service_calls":0,"class":"HRegionServer","multi.mutations":
+--- audit (connection versions)
+2026-12-09T06:20:03,684 INFO  [RS-EventLoopGroup-1-33] hbase.Server: Connection from 198.22.255.110:57808, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:20:03,684 INFO  [RS-EventLoopGroup-1-34] hbase.Server: Connection from 198.22.255.110:57816, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:20:03,685 INFO  [RS-EventLoopGroup-1-35] hbase.Server: Connection from 198.22.255.110:57822, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:20:03,685 INFO  [RS-EventLoopGroup-1-36] hbase.Server: Connection from 198.22.255.110:57814, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T06:20:03,685 INFO  [RS-EventLoopGroup-1-37] hbase.Server: Connection from 198.22.255.110:57832, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796797203770 +0.257 conn 22 sent 1 multi(s), request frame bytes 18955 each
+1796797203770 +0.257 conn 17 sent 1 multi(s), request frame bytes 18955 each
+1796797203771 +0.258 conn 6 sent 1 multi(s), request frame bytes 18955 each
+1796797203771 +0.258 conn 20 sent 1 multi(s), request frame bytes 18955 each
+1796797203771 +0.258 conn 10 sent 1 multi(s), request frame bytes 18955 each
+1796797203771 +0.258 conn 25 sent 1 multi(s), request frame bytes 18955 each
+1796797203771 +0.258 conn 4 sent 1 multi(s), request frame bytes 18955 each
+1796797203772 +0.259 conn 13 sent 1 multi(s), request frame bytes 18955 each
+1796797203772 +0.259 conn 2 sent 1 multi(s), request frame bytes 18955 each
+1796797206283 +2.770 conn 7 call 0 callId=701 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.179 done_s=2.52 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206284 +2.771 conn 26 call 0 callId=2601 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.175 done_s=2.521 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206289 +2.776 conn 27 call 0 callId=2701 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.147 done_s=2.526 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206291 +2.778 conn 6 call 0 callId=601 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.185 done_s=2.529 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206293 +2.780 conn 15 call 0 callId=1501 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.151 done_s=2.53 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206297 +2.784 conn 24 call 0 callId=2401 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.181 done_s=2.534 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206304 +2.791 conn 20 call 0 callId=2001 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.141 done_s=2.542 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206314 +2.801 conn 0 call 0 callId=1 frameTotal=106216691 cellBlock=104860300 ttfb_s=2.15 done_s=2.552 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206322 +2.809 conn 9 call 0 callId=901 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.183 done_s=2.56 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206323 +2.810 conn 12 call 0 callId=1201 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.185 done_s=2.561 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206324 +2.811 conn 3 call 0 callId=301 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.181 done_s=2.562 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206325 +2.812 conn 29 call 0 callId=2901 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.184 done_s=2.562 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206332 +2.819 conn 1 call 0 callId=101 frameTotal=106216691 cellBlock=104860300 ttfb_s=2.17 done_s=2.57 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206334 +2.821 conn 25 call 0 callId=2501 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.188 done_s=2.572 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206334 +2.821 conn 2 call 0 callId=201 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.155 done_s=2.572 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206338 +2.825 conn 4 call 0 callId=401 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.18 done_s=2.576 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206339 +2.826 conn 13 call 0 callId=1301 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.181 done_s=2.576 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206339 +2.826 conn 22 call 0 callId=2201 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.178 done_s=2.577 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206340 +2.827 conn 14 call 0 callId=1401 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.16 done_s=2.578 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206343 +2.830 conn 23 call 0 callId=2301 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.141 done_s=2.581 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206344 +2.831 conn 16 call 0 callId=1601 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.17 done_s=2.582 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206345 +2.832 conn 5 call 0 callId=501 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.207 done_s=2.583 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206347 +2.834 conn 28 call 0 callId=2801 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.164 done_s=2.585 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206348 +2.835 conn 8 call 0 callId=801 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.212 done_s=2.586 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206349 +2.836 conn 19 call 0 callId=1901 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.172 done_s=2.586 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206350 +2.837 conn 10 call 0 callId=1001 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.185 done_s=2.588 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206354 +2.841 conn 11 call 0 callId=1101 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.18 done_s=2.592 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206355 +2.842 conn 18 call 0 callId=1801 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.183 done_s=2.592 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206357 +2.844 conn 17 call 0 callId=1701 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.183 done_s=2.595 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206367 +2.854 conn 21 call 0 callId=2101 frameTotal=106216692 cellBlock=104860300 ttfb_s=2.182 done_s=2.605 results=100 exceptions=1800 {org.apache.hadoop.hbase.MultiActionResultTooLarge=1800} multiResponseBytes=1356378
+1796797206367 +2.854 END okCalls=30 failedConns=0 results=3000 exceptions=54000 cellBlockBytes=3145809000
+--- probe
+before multi OK=140 ERR=0; after OK=615 ERR=0

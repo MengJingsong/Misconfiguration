@@ -1,0 +1,11 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java (rel/2.6.7)
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java (B6 intervention)
+@@ -821,7 +821,7 @@
+         Result r = null;
+         long blockBytesScannedBefore = context != null ? context.getBlockBytesScanned() : 0;
+         if (
+-          context != null && context.isRetryImmediatelySupported()
++          context != null /* B6 diagnostic patch: isRetryImmediatelySupported() conjunct removed */
+             && (context.getResponseCellSize() > maxQuotaResultSize
+               || blockBytesScannedBefore + context.getResponseExceptionSize() > maxQuotaResultSize)
+         ) {

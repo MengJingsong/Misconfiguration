@@ -1,0 +1,20 @@
+RUN=cal-1500 ARM=CAL HEAP=2g VI=none N=1500 K=1 M=1 BUILD=base T_MULTI=1796793107159 RS_EXIT=none RS_UP_AT_END=1
+--- rs .out (OOM / kill lines)
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- responseTooLarge
+212:2026-12-09T05:11:47,815 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796793107602","method":"Multi","processingtimems":200,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":1500,"responsesize":"1572920877","param":"region= b6,,1796793069321.d6cf353be1f2f5c7592c7bb5f674d382., for 1500 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:56836","multi.service_calls":0,"class":"HRegionServer","multi.mutations"
+--- audit (connection versions)
+2026-12-09T05:11:04,486 INFO  [RS-EventLoopGroup-1-4] hbase.Server: Connection from 198.22.255.110:37212, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=ClientService
+2026-12-09T05:11:09,154 INFO  [RS-EventLoopGroup-1-5] hbase.Server: Connection from 198.22.255.110:58948, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=ClientService
+2026-12-09T05:11:19,275 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:55074, version=2.6.7, sasl=false, ugi=victim (auth:SIMPLE), service=ClientService
+2026-12-09T05:11:28,987 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:51448, version=2.6.7, sasl=false, ugi=jason92 (auth:SIMPLE), service=RegionServerStatusService
+2026-12-09T05:11:47,548 INFO  [RS-EventLoopGroup-1-8] hbase.Server: Connection from 198.22.255.110:56836, version=UNKNOWN, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796793107479 +0.083 start host=pc99.cloudlab.umass.edu port=16020 n=1500 k=1 m=1 vi=none user=mallory holdS=0 regionName=b6,,1796793069321.d6cf353be1f2f5c7592c7bb5f674d382. connHeaderBytes=71
+1796793107594 +0.198 all 1 connections set up; releasing barrier
+1796793107594 +0.198 conn 0 sent 1 multi(s), request frame bytes 14952 each
+1796793110310 +2.914 conn 0 call 0 callId=1 frameTotal=1572920890 cellBlock=1572904500 ttfb_s=2.236 done_s=2.716 results=1500 exceptions=0 {} multiResponseBytes=16377
+1796793110311 +2.915 END okCalls=1 failedConns=0 results=1500 exceptions=0 cellBlockBytes=1572904500
+--- probe
+before multi OK=141 ERR=0; after OK=620 ERR=0
