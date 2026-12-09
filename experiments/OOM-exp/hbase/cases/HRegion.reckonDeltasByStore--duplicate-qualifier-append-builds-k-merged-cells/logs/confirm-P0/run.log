@@ -1,0 +1,72 @@
+RUN confirm-P0 perm=premise dump=0 sampler=1 k=0 heap=2g start=1796833470578 Wed Dec  9 09:24:30 AM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/confirm-P0/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/confirm-P0/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1c-rs-confirm-P0-965786.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/confirm-P0/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796833490334 after 17s RSPID=966356
+ADMIN t=1796833494906 tries=1
+1796833491687 USER jason92 mode=nsgrant
+1796833493144 NSGRANT default owner C ok
+1796833493710 USER jason92 mode=nsgrant
+1796833494845 NSGRANT default victim C ok
+SETUP done t=1796833497957 rc=0
+1796833495471 USER owner mode=setup
+1796833497271 SETUP created t
+1796833497696 PUT row=r len=10485700 ok
+1796833497702 PUT row=c len=1024 ok
+1796833497884 GET row=r len=10485700
+1796833497889 GET row=c len=1024
+1796833503741 USER owner mode=grant
+1796833504885 GRANT t attacker W ok
+1796833510726 USER owner mode=revoke
+1796833511867 REVOKE t attacker W ok
+1796833512430 USER owner mode=grant
+1796833513513 GRANT t attacker R ok
+1796833519360 USER owner mode=perms
+1796833520615 PERM UserPermission: user=owner, [TablePermission: table=t, family=null, qualifier=null, actions=READ,WRITE,EXEC,CREATE,ADMIN]
+1796833520615 PERM UserPermission: user=attacker, [TablePermission: table=t, family=null, qualifier=null, actions=READ]
+1796833520615 PERMS n=2
+1796833501479 USER attacker mode=probe
+1796833502780 PROBE nogrant [get r] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=851 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'attacker' (table=t, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security.access.AccessController.preGetOp(AccessController.java:1379) 	at org.apache.hadoop.hbase.regionserver.RegionCoprocessorHost$19.call(Re
+1796833502784 PROBE nogrant [get c] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=4 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'attacker' (table=t, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security.access.AccessController.preGetOp(AccessController.java:1379) 	at org.apache.hadoop.hbase.regionserver.RegionCoprocessorHost$19.call(Re
+1796833502857 PROBE nogrant [append c k=1] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=73 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=attacker, scope=default:t, family=f:q, params=[table=default:t,family=f:q],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.preAppend(AccessController.java:1650) 	at org.apache.hadoop.hbase.coprocessor.RegionObserver.preAppend(RegionObserver.java:1094) 	at org.apache.hadoop.hbase.region
+1796833502862 PROBE nogrant [put p] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=4 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=attacker, scope=default:t, family=f:q, params=[table=default:t,family=f:q],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessController.java:1409) 	at org.apache.hadoop.hbase.coprocessor.RegionObserver.prePut(RegionObserver.java:423) 	at org.apache.hadoop.hbase.regionserver.
+1796833508456 USER attacker mode=probe
+1796833509746 PROBE W [get r] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=837 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'attacker' (table=t, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security.access.AccessController.preGetOp(AccessController.java:1379) 	at org.apache.hadoop.hbase.regionserver.RegionCoprocessorHost$19.call(Re
+1796833509750 PROBE W [get c] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=4 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'attacker' (table=t, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security.access.AccessController.preGetOp(AccessController.java:1379) 	at org.apache.hadoop.hbase.regionserver.RegionCoprocessorHost$19.call(Re
+1796833509835 PROBE W [append c k=1] ALLOWED cells=1 ms=85
+1796833509841 PROBE W [put p] ALLOWED ok ms=6
+1796833517073 USER attacker mode=probe
+1796833518315 PROBE R [get r] ALLOWED len=10485700 ms=792
+1796833518320 PROBE R [get c] ALLOWED len=1025 ms=4
+1796833518472 PROBE R [append c k=1] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=151 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=attacker, scope=default:t, family=f:q, params=[table=default:t,family=f:q],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.preAppend(AccessController.java:1650) 	at org.apache.hadoop.hbase.coprocessor.RegionObserver.preAppend(RegionObserver.java:1094) 	at org.apache.hadoop.hbase.region
+1796833518479 PROBE R [put p] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=6 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=attacker, scope=default:t, family=f:q, params=[table=default:t,family=f:q],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessController.java:1409) 	at org.apache.hadoop.hbase.coprocessor.RegionObserver.prePut(RegionObserver.java:423) 	at org.apache.hadoop.hbase.regionserver.
+1796833521176 USER nobody mode=probe
+1796833522446 PROBE nobody [get r] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=799 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'nobody' (table=t, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security.access.AccessController.preGetOp(AccessController.java:1379) 	at org.apache.hadoop.hbase.regionserver.RegionCoprocessorHost$19.call(Regi
+1796833522450 PROBE nobody [get c] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=3 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions for user 'nobody' (table=t, action=READ) 	at org.apache.hadoop.hbase.security.access.AccessController.internalPreRead(AccessController.java:1372) 	at org.apache.hadoop.hbase.security.access.AccessController.preGetOp(AccessController.java:1379) 	at org.apache.hadoop.hbase.regionserver.RegionCoprocessorHost$19.call(Regi
+1796833522523 PROBE nobody [append c k=1] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=73 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=nobody, scope=default:t, family=f:q, params=[table=default:t,family=f:q],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.preAppend(AccessController.java:1650) 	at org.apache.hadoop.hbase.coprocessor.RegionObserver.preAppend(RegionObserver.java:1094) 	at org.apache.hadoop.hbase.regionse
+1796833522529 PROBE nobody [put p] DENIED org.apache.hadoop.hbase.security.AccessDeniedException ms=5 msg=org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=nobody, scope=default:t, family=f:q, params=[table=default:t,family=f:q],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessController.java:1409) 	at org.apache.hadoop.hbase.coprocessor.RegionObserver.prePut(RegionObserver.java:423) 	at org.apache.hadoop.hbase.regionserver.Re
+HISTO_POST t=1796833523393 Total        442461       55967128
+RS alive at end
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+== RS VM tty log (per pid)
+/mydata/jingsong-oom-hbase/B1/runs/confirm-P0/logs/rs-vm-pid966356.log:16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/confirm-P0/logs/gc-regionserver-%p.log -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/confirm-P0/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/confirm-P0/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/confirm-P0/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== RS log: AccessController / denials
+139:2026-12-09T16:24:39,506 INFO  [regionserver/pc75:16020] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+170:2026-12-09T16:24:44,175 INFO  [RS_OPEN_META-regionserver/pc75:16020-0] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+185:2026-12-09T16:24:49,774 INFO  [RS_OPEN_PRIORITY_REGION-regionserver/pc75:16020-0] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+193:2026-12-09T16:24:50,443 INFO  [RS_OPEN_PRIORITY_REGION-regionserver/pc75:16020-1] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+201:2026-12-09T16:24:57,001 INFO  [RS_OPEN_REGION-regionserver/pc75:16020-0] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+203:2026-12-09T16:24:57,005 INFO  [RS_OPEN_REGION-regionserver/pc75:16020-1] coprocessor.CoprocessorHost: System coprocessor org.apache.hadoop.hbase.security.access.AccessController loaded, priority=536870911.
+== RS log OOM/abort
+== master: RS expiry
+171:2026-12-09T16:24:39,109 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+491:2026-12-09T16:25:28,906 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796833474871]
+493:2026-12-09T16:25:28,919 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=18 for pc75.cloudlab.umass.edu,16020,1796833474871 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796833474871/CRASHED/regionCount=5/lock=java.util.concurrent.locks.Reentran
+494:2026-12-09T16:25:28,924 INFO  [PEWorker-3] procedure.ServerCrashProcedure: Start pid=18, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796833474871, splitWal=true, meta=true
+495:2026-12-09T16:25:28,925 INFO  [PEWorker-3] procedure.ServerCrashProcedure: Splitting WALs pid=18, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796833474871, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+END confirm-P0 t=1796833535616 Wed Dec  9 09:25:35 AM MST 2026 size=1.3M
