@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-09（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
+- **进度更新于 / Progress as of：** 2026-12-10（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
 ## 从哪里看什么 / Where to look
 
@@ -27,8 +27,8 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 3 | 1 | 1 | 7 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 4 | 3 | 2 | 5 | 1 | 2 | 17 |
+| 一、你做的 / Owner | 4 | 1 | 1 | 6 | 0 | 0 | 12 |
+| 二、AI 做的 / AI | 4 | 3 | 1 | 6 | 1 | 2 | 17 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -71,16 +71,17 @@ This file is the single entry point for progress; other files link to the source
 
 ## 一、你做的部分（按顺序）/ Part 1 — What you do (in order)
 
-- ⬜ **O1. 周四（12-10）和导师定上报方式 / Thursday (12-10): decide the reporting approach with the advisor**
+- ✅ **O1. 周四（12-10）和导师定上报方式 / Thursday (12-10): decide the reporting approach with the advisor**
   - 要定的五件事 / Five decisions:
-    - [ ] 上不上报 / Whether to report at all.
-    - [ ] 渠道：私下（security@ 或私有 JIRA）还是公开 JIRA / Channel: private (security@ or private JIRA) or public JIRA.
-    - [ ] 双盲期间怎么报（匿名账号，或推迟到投稿后）/ How to report during double-blind review (an account that hides the authors, or wait until after submission).
-    - [ ] 是否等披露期（embargo）/ Whether to wait out an embargo.
-    - [ ] 第一批发哪几个 / Which reports go in the first wave.
+    - [x] 上不上报：报，作为 OOM 问题（不是安全漏洞）/ Whether to report at all: yes, as OOM issues (not security vulnerabilities).
+    - [x] 渠道：公开 JIRA / Channel: public JIRA. —— 原问题：私下（security@ 或私有 JIRA）还是公开 JIRA / Channel: private (security@ or private JIRA) or public JIRA.
+    - [x] 双盲：JIRA 显示的是用户 ID，用不含真名的账号即可，不必推迟 / Double-blind: JIRA shows the user ID; an account without the real name is enough, no need to wait. —— 原问题：双盲期间怎么报（匿名账号，或推迟到投稿后）/ How to report during double-blind review (an account that hides the authors, or wait until after submission).
+    - [x] 是否等披露期：不等（不按安全漏洞处理）/ Embargo: none (not handled as security issues).
+    - [ ] 第一批发哪几个：由 A3 按"OOM 问题、公开 JIRA"重新提议，owner 在 O2 审定 / First wave: A3 proposes it again for public JIRA as OOM issues; the owner settles it in O2.
   - 候选：`paper/upstream-report/README.md` 第一批 8 个（按触发条件、所需权限、JIRA 标签排序，已按根因去重）。定下来之前 AI 只准备材料，不写最终措辞。
     Candidates: the first wave of 8 in `paper/upstream-report/README.md` (ranked by trigger, privilege and JIRA label; deduplicated by root cause). Until decided, the AI prepares material only, no final wording.
-  - 最新 / Latest: —
+  - 最新 / Latest: 2026-12-10：和导师定下——投 ATC；作为 OOM 问题（非安全漏洞）走公开 JIRA，用不含真名的账号；不等披露期。/ Decided with the advisor: submit to ATC; report as OOM issues (not security vulnerabilities) on public JIRA from an account without the real name; no embargo.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o1`](TODO-ATC27-log.md#o1)
 
 - ⏸ **O2. 审稿并从自己账号发出上报 / Review the reports and send them from your own account** — 等 O1、A3 / waits on O1, A3
   - 逐份检查 / Check each report:
@@ -140,7 +141,7 @@ This file is the single entry point for progress; other files link to the source
 - ⬜ **O10. 全文写作和最终决定 / Writing the paper and the final calls**
   - [ ] 摘要和贡献点 / Abstract and contributions
   - [ ] 哪些结果进正文、哪些放附录 / Main text vs appendix
-  - [ ] 是否按时投稿 / Whether to submit on time
+  - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
   - 最新 / Latest: —
@@ -190,13 +191,13 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-08：完成（fd84803f6）。/ Done (fd84803f6).
   - 进度日志 / Log: [`TODO-ATC27-log.md#a2`](TODO-ATC27-log.md#a2)
 
-- ⏸ **A3. 起草第一批 8 份上报 / Draft the first wave of 8 reports** — 等 O1 / waits on O1
+- ⬜ **A3. 起草第一批 8 份上报 / Draft the first wave of 8 reports** — O1 已定（2026-12-10），可以开始 / O1 decided (2026-12-10), can start
   - 按 O1 定的渠道和格式，每份含：受影响版本、配置项、最小复现（命令和预期输出）、观察到的内存或资源后果、建议的修复。
     In the channel and format decided in O1; each draft has: affected versions, the setting, a minimal reproduction (commands and expected output), the observed memory or resource consequence, a suggested fix.
   - [x] 候选清单和流程准备（`paper/upstream-report/README.md`、`candidates.py`；d10b0fe5c）/ Candidate list and procedure prepared (d10b0fe5c)
   - [ ] 8 份草稿放 `paper/upstream-report/drafts/`，交你审（O2）/ 8 drafts in `paper/upstream-report/drafts/` for your review (O2)
   - AI 不发送。/ The AI sends nothing.
-  - 最新 / Latest: —
+  - 最新 / Latest: 2026-12-10：O1 定为公开 JIRA、按 OOM 问题报告，本项解除等待；第一批名单按此重新提议。/ O1 decided public JIRA, reported as OOM issues; this item is unblocked; the first wave is re-proposed on that basis.
 
 - ✅ **A4. 读各项目的安全政策页 / Read each project's security-policy page** — 周四前 / before Thursday 12-10
   - [x] Apache Hadoop

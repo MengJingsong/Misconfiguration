@@ -9,6 +9,14 @@
 
 ---
 
+## O1
+
+**周四（12-10）和导师定上报方式 / Thursday (12-10): decide the reporting approach with the advisor**
+
+- 2026-12-10：和导师讨论后决定：投 ATC '27；这些结果按 OOM 问题处理，不当作安全漏洞；通过公开 JIRA 上报；JIRA 上显示的是用户 ID，用不含真名的账号不影响双盲；不等披露期。第一批名单交 A3 重新提议。参考：`paper/upstream-report/security-policies.md`（A4）。/ Decided with the advisor: submit to ATC '27; treat the results as OOM issues, not security vulnerabilities; report through public JIRA; JIRA shows the user ID, so an account without the real name keeps double-blind; no embargo. A3 re-proposes the first wave. Background: `paper/upstream-report/security-policies.md` (A4).
+
+---
+
 ## O3
 
 **随时裁定 HBase stage 4 的 owner call / Rule on HBase stage-4 owner calls as they come**
@@ -69,6 +77,14 @@
 **measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**
 
 - 2026-12-08：完成（fd84803f6）。/ Done (fd84803f6).
+
+---
+
+## A3
+
+**起草第一批 8 份上报 / Draft the first wave of 8 reports**
+
+- 2026-12-10：O1 已定（公开 JIRA、按 OOM 问题报告），解除等待；第一批名单按此重新提议。/ O1 decided (public JIRA, OOM issues); unblocked; the first wave is re-proposed on that basis.
 
 ---
 

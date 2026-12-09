@@ -96,10 +96,9 @@ Pipeline review, simulated ATC review and merged remediation list (2026-12-08, E
 
 ## 5. Open decisions
 
-- **Report to upstream? — UNDECIDED**, to be settled with the advisor on 2026-12-10 (TODO O1; the five
-  sub-decisions and the candidates are listed there). It decides whether the "new" cases (29 by stage 3-a:
-  Cassandra 25, Hadoop 4; `paper/results.py`) can carry developer-confirmed weight (W3) or rest on the V1–V7 evidence
-  alone.
+- **Report to upstream? — DECIDED 2026-12-10** (owner with the advisor; TODO O1): yes, as **OOM issues, not security
+  vulnerabilities**, through **public JIRA** from an account without the real name (JIRA shows the user ID, so
+  double-blind holds); no embargo. **Venue: ATC '27.** Developer replies to these reports are the W3 evidence.
 
 ---
 
