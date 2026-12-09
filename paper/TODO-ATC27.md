@@ -7,6 +7,20 @@
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
 - **进度更新于 / Progress as of：** 2026-12-09（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
+## 从哪里看什么 / Where to look
+
+本文件是进度的统一入口；其他文件只链接到下列来源，不再重抄进度或数字。
+This file is the single entry point for progress; other files link to the sources below instead of restating progress or numbers.
+
+| 想知道 / To find | 看这里 / Look here |
+|---|---|
+| 论文冲刺的整体进度 / Progress of the ATC push | 本文件；每项的历史在 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / this file; each item's history in the log |
+| 结果数字（严格和宽松）/ Result numbers (strict and lenient) | [`paper/results.py`](results.py)（由各 `_INDEX.md` 生成，不手抄 / generated from the `_INDEX.md` files, never copied by hand） |
+| 流水线每一步的产出和还剩什么 / Each pipeline step: output and what is left | [`experiments/FLOWCHART.md`](../experiments/FLOWCHART.md) §5.1、§5.2 |
+| 单个 case / A single case | `_INDEX.md` 和 case 文件：phase 1 在 `experiments/capacity-enforcement-exp/<system>/stage3-ai-deep-read/…`，phase 2 在 `experiments/OOM-exp/<system>/cases/` |
+| 论文规划和叙述决定 / Paper plan and framing | [`paper/PAPER-PLAN.md`](PAPER-PLAN.md) |
+| 新会话怎么开始 / How a new session starts | [`HANDOFF.md`](../HANDOFF.md)、`HANDOFF-<Name>.md`（操作说明，不是当前状态 / how-to, not current status） |
+
 **图例 / Legend：** ✅ 完成 done · 🔄 进行中 in progress · ⏸ 等前置项 waiting on another item · ⬜ 未开始 not started · ⏭ 推迟到截稿后 deferred past the deadline · ➖ 已并入他项 merged into another item
 
 ## 进度总览 / Progress overview

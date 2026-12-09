@@ -6,7 +6,7 @@ complete, and the framing decisions reached so far, so that experiments can be
 designed against a clear target. Dates and counts here are a snapshot — update
 them as the work moves.
 
-**Last updated:** 2026-12-08 (venue section collapsed to the ATC decision; tasks moved to `TODO-ATC27.md`; CodeQL reframed; HBase phase-1 status, portability logs, stage-4 coverage from `paper/stage4-coverage.py`; result numbers from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
+**Last updated:** 2026-12-09 (§3–§4: hand-copied numbers and progress replaced by links to `paper/results.py`, FLOWCHART §5 and `TODO-ATC27.md`; old text in Appendix A); 2026-12-08 (venue section collapsed to the ATC decision; tasks moved to `TODO-ATC27.md`; CodeQL reframed; HBase phase-1 status, portability logs, stage-4 coverage from `paper/stage4-coverage.py`; result numbers from `paper/results.py`) · **Owner:** Jingsong Meng (OSU)
 
 ---
 
@@ -39,11 +39,16 @@ needs the disclosure decision first), CCS 2027 cycle 2 (CFP not posted).
 
 ## 3. Case-count goals
 
-| System | Status | Target for submission |
+Counts are **not copied here** (2026-12-09): result numbers come from [`paper/results.py`](results.py), generated from
+the `_INDEX.md` files; per-step results are in [`experiments/FLOWCHART.md`](../experiments/FLOWCHART.md) §5.1; task
+progress is in [`TODO-ATC27.md`](TODO-ATC27.md). This section's text as of 2026-12-09, with its hand-copied numbers, is
+kept in [Appendix A](#appendix-a-3-and-4-as-of-2026-12-09-archived).
+
+| System | Where it stands (counts in `paper/results.py`) | Target for submission |
 |---|---|---|
-| **Cassandra** | **55 true positives** (Phase 2 stage 2, V1–V7; U18, B30 and B31 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
-| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 19 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34, B32, B33) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
-| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 orders 1–41 run 2026-12-07/08 on `pc75`, `pc99`, `pc72` (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; orders 42–112 not run); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage applied after the owner rulings of 2026-12-08 (256 open in 30 holders, 203 skipped; + OC-460–463 from stage-4 findings 2026-12-09, 260 open in 32 holders); **Phase 2 prepared 2026-12-09, wave 1 approved** (triage top 10 + OC-460; `experiments/OOM-exp/hbase/wave1-plan.md`); **wave 1 started 2026-12-09: 11 case files (all designs frozen), 10 true positives** (B1, B6, B3, B2, B9, B4, B11 bypass, U5 unprotected configuration, C7 convergence, S8 combo, `verified-OOM · deployment`; B2's, B9's and B4's heap boundaries below the default (B4: no RS OOM, RS lost 6/6 to GC thrash and an expiry abort, HMaster exit 1/3 there); 1 retry (C10); B11 at the default heap Mixed (memstore and block cache at shipped capacity); B11 3-b alone · unauthenticated network client [table writer; table creator at the shipped heap], 3-a `known-open` (HBASE-30092 exact, fix unmerged); B4 3-b given RS heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant], 3-a `known-fixed (incomplete)` (partial only); 3-a: B1, B3, B2 `new`, B6, U5, B4 `known-fixed (incomplete)`, B9, B11 `known-open`, C7, S8 `known-wontfix / by design`; 3-b alone · unauthenticated network client for B1, B6, B3, U5, B2 given HMaster heap ≤ 6 GiB, B9 given RegionServer heap ≤ 4 GiB, C7, S8 alone) (`paper/results.py`) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **Cassandra** | Phase 2 done; broad subsystem coverage. Cases: [`OOM-exp/cassandra/cases/_INDEX.md`](../experiments/OOM-exp/cassandra/cases/_INDEX.md) | Done; this is the anchor. |
+| **Hadoop** | Phase 1 stages 1–5 run; Phase 2 true positives with stage 3-a/3-b done; Kerberos arm done (TODO A7). Cases: [`OOM-exp/hadoop/cases/_INDEX.md`](../experiments/OOM-exp/hadoop/cases/_INDEX.md) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **HBase** | Phase 1 stages 1–3 and 5 done, stage 4 partly run and frozen (TODO A1); Phase 2 wave 1 done with stage 3-a/3-b (TODO A5). Cases: [`OOM-exp/hbase/cases/_INDEX.md`](../experiments/OOM-exp/hbase/cases/_INDEX.md); rulings: [`wave1-plan.md`](../experiments/OOM-exp/hbase/wave1-plan.md) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
 - **Mechanism parity** — show that the four mechanism classes (convergence,
@@ -52,97 +57,34 @@ needs the disclosure decision first), CCS 2027 cycle 2 (CFP not posted).
 - **Portability cost, recorded as it happens** — for Cassandra→Hadoop and
   Cassandra→HBase: how many prompts / CodeQL queries changed, how many days,
   how many tokens. This is the evidence for the "portable method" claim and is
-  very hard to reconstruct after the fact. **HBase** is logged live in
-  `experiments/capacity-enforcement-exp/hbase/portability-log.md` (from 2026-12-07);
-  **Hadoop** was not, and is reconstructed from git history in
-  `experiments/capacity-enforcement-exp/hadoop/portability-log.md` (2026-12-08:
-  commit times as upper bounds, line counts, no token counts). Both ports changed
-  **0 lines of CodeQL query logic**; Hadoop rewrote the system-specific passages of
-  the stage-3 playbook (+137 / −82 lines) and used every other method doc unchanged.
+  very hard to reconstruct after the fact. Logs: HBase live in
+  [`hbase/portability-log.md`](../experiments/capacity-enforcement-exp/hbase/portability-log.md) (from 2026-12-07);
+  Hadoop reconstructed from git history in
+  [`hadoop/portability-log.md`](../experiments/capacity-enforcement-exp/hadoop/portability-log.md) (no token counts).
 
 ---
 
 ## 4. What's still missing before the paper is complete
 
-State of each piece of evidence. **Who does what, in which order, and the progress of each task is in
-[`TODO-ATC27.md`](TODO-ATC27.md)** (item numbers O… / A… cited below); this section does not repeat it.
+State of each piece of evidence, one line each. Figures live in the linked files; who does what and the progress of
+each task is in [`TODO-ATC27.md`](TODO-ATC27.md) (item numbers O… / A…). Text as of 2026-12-09 in
+[Appendix A](#appendix-a-3-and-4-as-of-2026-12-09-archived).
 
-- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 19 true positives (as of 2026-12-08),
-      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 19 (as of 2026-12-08): 3-a new 4, known-open 5, known-fixed (incomplete) 10 (incl. U31, a regression of HADOOP-8986); 3-b alone 14, given a condition 5.
-- [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
-      (112 case files, 103 positive / 9 negative); stage 4 starts no new cases from 2026-12-09 (owner; its last
-      running orders finish, counts in FLOWCHART §5.1) and stage 5 done with the triage applied (2026-12-08).
-      **Phase 2 prepared 2026-12-09 and wave 1 approved** (11 candidates: triage top 10 + OC-460 from stage-4 order
-      56; `experiments/OOM-exp/hbase/`), run by a dedicated session with node priority (TODO O4, A5). Still the
-      biggest risk; if HBase has no phase-2 true positive by 2027-01-05 it is framed as portability evidence (TODO O12).
-      Wave 1 started 2026-12-09: 11 case files, all designs frozen (B1 OC-288, B2 OC-232, B3 OC-219, B4 OC-196, U5 OC-181, B6 OC-314, C7 OC-411, S8 OC-243, B9 OC-309, C10 OC-176, B11 OC-460); wave 1 finished 2026-12-09 and all its owner calls were ruled as recommended (15 duplicate
-      candidates closed as covered by B3, S8, B4; confirm runs for B1 and B11 approved);
-      **10 true positives** (B1, bypass: one stock-client Append of equal-column deltas on a ≈ 10 MiB cell kills the RS at 2 GiB
-      and at the shipped default 30 GiB heap; B6, bypass: a header without VersionInfo skips the multi cap, RS killed at 2 GiB and
-      at the default heap; B3, bypass: a client-named compressor makes the RS inflate a ≈ 2 MB request cell block to ≈ 2 GiB,
-      charged at its compressed size, RS killed at 2 GiB by one request and at the default heap by 32; U5, unprotected configuration:
-      a client that never reads its socket makes the RS keep every response, each pinning a 66,560-B buffer, watermarks ship off,
-      RS killed at 2 GiB and at the default heap; B2, bypass: one forged ≈ 256 MiB `reportRSFatalError` is copied ≈ 8× on the
-      HMaster heap, HMaster killed at 2 GiB, boundary 3–6 GiB, the default heap survives; B9, bypass: after the multi cap trips,
-      every further action gets its own stringified refusal, RS killed at 2 GiB by one stock-client batch Get, boundary 4 GiB,
-      GC service loss without OOM at the default heap; C7, convergence: the 1 GiB row-size limit is per call, never summed, so 2
-      concurrent stock-client Gets of legal ≈ 1 GiB rows kill a 2 GiB RS and 30 the default heap; S8, combo: each written store
-      pins an uncharged 2 MiB MSLAB chunk, one small Put per store kills a 2 GiB RS at ≈ 965 stores and the default heap at
-      ≈ 15,076 stores; B4, bypass: repeated empty protobuf sub-messages expand 30× while the event loop parses a request
-      param the call-queue cap never sees, one raw-RPC 128 MB `Mutate` kills a 2 GiB RS and a 2 GiB HMaster, RS boundary above 16 GiB,
-      at the default heap no RS OOM, but the RS is lost 6/6 to GC thrash and a ZooKeeper-expiry abort, HMaster exit 1/3; B11, bypass: the RS heartbeat renders a running call's param as escaped text, 13.3× a binary Put and
-      never counted, one stock-client 96 MiB put kills a 2 GiB RS, 4 concurrent 255 MiB puts the default heap once memstore and
-      block cache are full (Mixed)); 1 retry (C10: Netty direct
-      memory exhausted with the RS up, but another user unaffected, so ruling 1 not met); B1 3-a `new` (related only, HBASE-13073 Not A Problem the closest), 3-b alone ·
-      unauthenticated network client [table writer]; B6 3-a `known-fixed (incomplete)` (HBASE-14946 exact: its cap exempts clients that do not report
-      version ≥ 1.2, by design), 3-b alone · unauthenticated network client [table reader]; B3 3-b alone · unauthenticated network client
-      [any authenticated principal, no grant], 3-a `new` (0 JIRA hits for a decompression bomb; the release note of
-      HBASE-15212 says the request cap rejects "before allocating any resources"); U5 3-b alone · unauthenticated network client [no grant against
-      the RegionServer carrying hbase:meta; table reader elsewhere], 3-a `known-fixed (incomplete)` (HBASE-27947 exact: its
-      opt-in watermarks ship off and count Netty's pending bytes, not the held buffers); B2 3-b given HMaster heap ≤ 6 GiB · unauthenticated network client [any
-      authenticated principal, no grant], 3-a `new` (related only, HBASE-19402 open: no sender check); B9 3-b given RegionServer heap ≤ 4 GiB · unauthenticated network client [any authenticated
-      principal, no grant], RegionServer lost without OOM at the default heap, 3-a `known-open` (HBASE-17433 exact, open since 2017); C7 3-b alone · unauthenticated network client [table writer + reader], 3-a `known-wontfix / by design`
-      (HBASE-26122 exact: an opt-in Get size limit was committed, reverted and closed in favour of the 1 GiB row cap); S8 3-b alone · unauthenticated network client [table creator], 3-a `known-wontfix / by design`
-      (HBASE-21436 exact, closed unfixed; the reference guide warns of the OOME and says to disable MSLAB); B4 3-b given RegionServer heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant],
-      RegionServer lost without OOM at the default heap, 3-a `known-fixed (incomplete)` (partial only: HBASE-5190's byte cap charges wire bytes after
-      the parse; HBASE-3813 discussed sizing the parsed param and committed only a count limit; no issue on the ≈30× amplification); B11 3-b alone ·
-      unauthenticated network client [table writer; table creator at the shipped heap], careless form one wide-row Put at ≤ 2 GiB, 3-a `known-open` (HBASE-30092 exact, Patch Available, the fix unmerged on every branch) (as of 2026-12-09, `paper/results.py`).
-- [ ] **Portability-cost data** — HBase logged live
-      (`experiments/capacity-enforcement-exp/hbase/portability-log.md`, from 2026-12-07);
-      Hadoop reconstructed from git history on 2026-12-08
-      (`experiments/capacity-enforcement-exp/hadoop/portability-log.md`; **tokens not
-      recoverable**, times are commit times). Open: keep the HBase log through stage 4/5
-      and Phase 2 (TODO A16); decide how the paper reports Hadoop's missing token figure (TODO O12).
-- [ ] **CodeQL-preprocessing ablation** — show accuracy/cost with vs. without the
-      CodeQL + preprocessing stage, so the method is more than "we used an AI."
-      **Design frozen and pilot run 2026-12-08** (`paper/ablation-codeql/`): pilot on
-      Hadoop nfs3 — a plain source-reading discovery agent (condition b) found 8/8
-      capacity checks, the existing pipeline 3/8 (≤ 5/8 once completed); tokens per
-      check found: b 266 k, discovery alone 26 k, pipeline ≥ 713 k (completed). One
-      scope only, so rough; **risk to the "CodeQL saves cost" claim at subsystem
-      scale**. Found a stage-1 blind spot: relocated Guava cache limits (Hadoop, HBase)
-      are never matched. Full run ≈ 95 agents, 14 M tokens, 1.5–2 days. **Open: owner
-      decisions D1–D8** (DESIGN.md §11), incl. framing if (b) wins. Full run: TODO A12; the relocation
-      blind spot is quantified and stated before the deadline, fixed after it (TODO A13).
-- [ ] **A local recall / ground-truth check** — pick one subsystem (e.g.
-      memtable), enumerate its capacity checks by hand, and report a local recall
-      so the paper can speak honestly about false negatives. (Full-codebase
-      ground truth is not realistic; a scoped one is.) **First pass done 2026-12-08**
-      (`paper/recall-memtable/`): Cassandra memtable + allocators, 30 files; reference
-      set 32 checks (21 clear, 11 borderline) from two blind enumerations and a blind
-      adjudication. Recall all/clear: stage 1 78 %/90 %, banded A–C 69 %/76 %, read at
-      stage 3 56 %/71 % (lenient 72 %/81 %), stage 4 50 %/62 %, stage 5 47 %/57 %.
-      Misses: 2 query gaps, 4 by query design (counted loops, null checks), band-D
-      cut-off 3, extension band C not yet read 4. **Open: owner spot-check** of the
-      borderline items (README there), which can change the denominator (TODO O11).
-- [x] **Phase 1 stage-4 coverage number** (`paper/stage4-coverage.py`, 2026-12-08) —
-      of the 52 Cassandra true positives, **49** came from a phase-1 case file with a
-      stage-4 run (46 with every origin file run; in 47 the run was committed before
-      the phase-2 case, 2 the same day) and **3** (U7, U8, U17) only from a stage-3
-      estimate (`none`-type files awaiting the owner's stage-4 decision); Hadoop 13 of 13.
-      Plain phase-1 coverage: Cassandra 301 / 344 case files, Hadoop 66 / 66, HBase 0 / 112.
-      A phase-1 stage-4 run tests whether the constraint caps, not the OOM (origin run:
-      caps 32, does not cap 12, both 4, unsettled 1 of the 49).
+- [ ] **Hadoop OOM experiments** (Phase 2) — true positives filed with stage 3-a/3-b; Kerberos arm and corroboration
+      done (TODO A7); default-heap column, dedup and severity columns open (TODO A11).
+- [ ] **HBase** — Phase 1 stage 4 partly run, frozen (TODO A1); Phase 2 wave 1 done (TODO O4, A5); HBase's role in the
+      paper decided on 2027-01-05 (TODO O12).
+- [ ] **Portability-cost data** — logs linked in §3; open: keep the HBase log through Phase 2 (TODO A16); how the paper
+      reports Hadoop's missing token figure (TODO O12).
+- [ ] **CodeQL-preprocessing ablation** — design frozen and pilot run 2026-12-08
+      ([`ablation-codeql/`](ablation-codeql/), pilot results in `pilot-2026-12-08.md`); the pilot puts the "CodeQL saves
+      cost" claim at risk at subsystem scale. Open: owner decisions D1–D8 (`DESIGN.md` §11), full run (TODO A12),
+      relocation blind spot (TODO A13).
+- [ ] **A local recall / ground-truth check** — first pass 2026-12-08 on the Cassandra memtable
+      ([`recall-memtable/README.md`](recall-memtable/README.md), recall figures there). Open: owner spot-check of the
+      borderline items, which can change the denominator (TODO O11).
+- [x] **Phase 1 stage-4 coverage number** — [`stage4-coverage.py`](stage4-coverage.py) (2026-12-08). A phase-1 stage-4
+      run tests whether the constraint caps, not the OOM, so it is not a second OOM verification (§6.1).
 - [ ] **Upstream-report decision** (§5; TODO O1–O2, A3–A4).
 - [ ] **Paper draft** — the Cassandra half can be drafted now; it need not wait
       for Hadoop/HBase (TODO O9, O10).
@@ -300,3 +242,123 @@ From `experiments/OOM-exp/hadoop/cases/_INDEX.md` (Hadoop 3.4.2, shipped default
   - **B33** (bypass; was U33, renamed 2026-12-08) — U12's holder after completion: each killed or finished app keeps its whole AM launch context in the stale PB `proto` YARN-65's fix does not clear (≈ 181.6 MB per app; the 1,000-app cap counts apps, not bytes); one job submitter alone: ResourceManager OOM at k = 8 completed apps (2 GiB, 3/3, caught) … 137 (default 30 GiB heap, 3/3: two OOM exits, one ≈ 37-min full-GC service loss); rebuilding the proto at completion fixes it; 3-a known-fixed (incomplete) (exact YARN-65), 3-b alone · job submitter.
 - **Mechanism coverage so far:** convergence 3, unprotected accumulation 9, bypass 6, combo 1.
 - **Stage 3-a / 3-b** (all 19, as of 2026-12-08): 3-a **new 4** (U2, U3, U4, C5), known-open 5 (U6, B8, B10, U11, U34), known-fixed (incomplete) 10 (C1, C7, B9, S1, B30, U12, B13, U31 — a regression of HADOOP-8986, B32, B33); 3-b alone 14 (unauthenticated client 4: C1, C5, U11, B32; any user name 6: U2, U4, U6, C7, S1, U31; job submitter 4: U3, B10, U12, B33), given a condition 5 (B8, B9, B30, B13: heap boundary; U34: NameNode restart). Owner flags on 11 borderline labels in `OOM-exp/hadoop/stage3-jira-check/README.md`.
+
+---
+
+## Appendix A. §3 and §4 as of 2026-12-09 (archived)
+
+The text of §3 and §4 before they were reduced to links (2026-12-09), kept verbatim for the record. **Not maintained:**
+its numbers are hand-copied snapshots; current numbers are in [`paper/results.py`](results.py).
+
+### A.3 Case-count goals (as of 2026-12-09)
+
+| System | Status | Target for submission |
+|---|---|---|
+| **Cassandra** | **55 true positives** (Phase 2 stage 2, V1–V7; U18, B30 and B31 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
+| **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 19 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34, B32, B33) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 orders 1–41 run 2026-12-07/08 on `pc75`, `pc99`, `pc72` (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; orders 42–112 not run); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage applied after the owner rulings of 2026-12-08 (256 open in 30 holders, 203 skipped; + OC-460–463 from stage-4 findings 2026-12-09, 260 open in 32 holders); **Phase 2 prepared 2026-12-09, wave 1 approved** (triage top 10 + OC-460; `experiments/OOM-exp/hbase/wave1-plan.md`); **wave 1 started 2026-12-09: 11 case files (all designs frozen), 10 true positives** (B1, B6, B3, B2, B9, B4, B11 bypass, U5 unprotected configuration, C7 convergence, S8 combo, `verified-OOM · deployment`; B2's, B9's and B4's heap boundaries below the default (B4: no RS OOM, RS lost 6/6 to GC thrash and an expiry abort, HMaster exit 1/3 there); 1 retry (C10); B11 at the default heap Mixed (memstore and block cache at shipped capacity); B11 3-b alone · unauthenticated network client [table writer; table creator at the shipped heap], 3-a `known-open` (HBASE-30092 exact, fix unmerged); B4 3-b given RS heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant], 3-a `known-fixed (incomplete)` (partial only); 3-a: B1, B3, B2 `new`, B6, U5, B4 `known-fixed (incomplete)`, B9, B11 `known-open`, C7, S8 `known-wontfix / by design`; 3-b alone · unauthenticated network client for B1, B6, B3, U5, B2 given HMaster heap ≤ 6 GiB, B9 given RegionServer heap ≤ 4 GiB, C7, S8 alone) (`paper/results.py`) | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+
+**More important than raw count:**
+- **Mechanism parity** — show that the four mechanism classes (convergence,
+  bypass, unprotected accumulation, combo) each appear in the other two systems,
+  i.e. the taxonomy is general, not a Cassandra artifact.
+- **Portability cost, recorded as it happens** — for Cassandra→Hadoop and
+  Cassandra→HBase: how many prompts / CodeQL queries changed, how many days,
+  how many tokens. This is the evidence for the "portable method" claim and is
+  very hard to reconstruct after the fact. **HBase** is logged live in
+  `experiments/capacity-enforcement-exp/hbase/portability-log.md` (from 2026-12-07);
+  **Hadoop** was not, and is reconstructed from git history in
+  `experiments/capacity-enforcement-exp/hadoop/portability-log.md` (2026-12-08:
+  commit times as upper bounds, line counts, no token counts). Both ports changed
+  **0 lines of CodeQL query logic**; Hadoop rewrote the system-specific passages of
+  the stage-3 playbook (+137 / −82 lines) and used every other method doc unchanged.
+
+---
+
+### A.4 What's still missing (as of 2026-12-09)
+
+State of each piece of evidence. **Who does what, in which order, and the progress of each task is in
+[`TODO-ATC27.md`](TODO-ATC27.md)** (item numbers O… / A… cited below); this section does not repeat it.
+
+- [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 19 true positives (as of 2026-12-08),
+      all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 19 (as of 2026-12-08): 3-a new 4, known-open 5, known-fixed (incomplete) 10 (incl. U31, a regression of HADOOP-8986); 3-b alone 14, given a condition 5.
+- [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
+      (112 case files, 103 positive / 9 negative); stage 4 starts no new cases from 2026-12-09 (owner; its last
+      running orders finish, counts in FLOWCHART §5.1) and stage 5 done with the triage applied (2026-12-08).
+      **Phase 2 prepared 2026-12-09 and wave 1 approved** (11 candidates: triage top 10 + OC-460 from stage-4 order
+      56; `experiments/OOM-exp/hbase/`), run by a dedicated session with node priority (TODO O4, A5). Still the
+      biggest risk; if HBase has no phase-2 true positive by 2027-01-05 it is framed as portability evidence (TODO O12).
+      Wave 1 started 2026-12-09: 11 case files, all designs frozen (B1 OC-288, B2 OC-232, B3 OC-219, B4 OC-196, U5 OC-181, B6 OC-314, C7 OC-411, S8 OC-243, B9 OC-309, C10 OC-176, B11 OC-460); wave 1 finished 2026-12-09 and all its owner calls were ruled as recommended (15 duplicate
+      candidates closed as covered by B3, S8, B4; confirm runs for B1 and B11 approved);
+      **10 true positives** (B1, bypass: one stock-client Append of equal-column deltas on a ≈ 10 MiB cell kills the RS at 2 GiB
+      and at the shipped default 30 GiB heap; B6, bypass: a header without VersionInfo skips the multi cap, RS killed at 2 GiB and
+      at the default heap; B3, bypass: a client-named compressor makes the RS inflate a ≈ 2 MB request cell block to ≈ 2 GiB,
+      charged at its compressed size, RS killed at 2 GiB by one request and at the default heap by 32; U5, unprotected configuration:
+      a client that never reads its socket makes the RS keep every response, each pinning a 66,560-B buffer, watermarks ship off,
+      RS killed at 2 GiB and at the default heap; B2, bypass: one forged ≈ 256 MiB `reportRSFatalError` is copied ≈ 8× on the
+      HMaster heap, HMaster killed at 2 GiB, boundary 3–6 GiB, the default heap survives; B9, bypass: after the multi cap trips,
+      every further action gets its own stringified refusal, RS killed at 2 GiB by one stock-client batch Get, boundary 4 GiB,
+      GC service loss without OOM at the default heap; C7, convergence: the 1 GiB row-size limit is per call, never summed, so 2
+      concurrent stock-client Gets of legal ≈ 1 GiB rows kill a 2 GiB RS and 30 the default heap; S8, combo: each written store
+      pins an uncharged 2 MiB MSLAB chunk, one small Put per store kills a 2 GiB RS at ≈ 965 stores and the default heap at
+      ≈ 15,076 stores; B4, bypass: repeated empty protobuf sub-messages expand 30× while the event loop parses a request
+      param the call-queue cap never sees, one raw-RPC 128 MB `Mutate` kills a 2 GiB RS and a 2 GiB HMaster, RS boundary above 16 GiB,
+      at the default heap no RS OOM, but the RS is lost 6/6 to GC thrash and a ZooKeeper-expiry abort, HMaster exit 1/3; B11, bypass: the RS heartbeat renders a running call's param as escaped text, 13.3× a binary Put and
+      never counted, one stock-client 96 MiB put kills a 2 GiB RS, 4 concurrent 255 MiB puts the default heap once memstore and
+      block cache are full (Mixed)); 1 retry (C10: Netty direct
+      memory exhausted with the RS up, but another user unaffected, so ruling 1 not met); B1 3-a `new` (related only, HBASE-13073 Not A Problem the closest), 3-b alone ·
+      unauthenticated network client [table writer]; B6 3-a `known-fixed (incomplete)` (HBASE-14946 exact: its cap exempts clients that do not report
+      version ≥ 1.2, by design), 3-b alone · unauthenticated network client [table reader]; B3 3-b alone · unauthenticated network client
+      [any authenticated principal, no grant], 3-a `new` (0 JIRA hits for a decompression bomb; the release note of
+      HBASE-15212 says the request cap rejects "before allocating any resources"); U5 3-b alone · unauthenticated network client [no grant against
+      the RegionServer carrying hbase:meta; table reader elsewhere], 3-a `known-fixed (incomplete)` (HBASE-27947 exact: its
+      opt-in watermarks ship off and count Netty's pending bytes, not the held buffers); B2 3-b given HMaster heap ≤ 6 GiB · unauthenticated network client [any
+      authenticated principal, no grant], 3-a `new` (related only, HBASE-19402 open: no sender check); B9 3-b given RegionServer heap ≤ 4 GiB · unauthenticated network client [any authenticated
+      principal, no grant], RegionServer lost without OOM at the default heap, 3-a `known-open` (HBASE-17433 exact, open since 2017); C7 3-b alone · unauthenticated network client [table writer + reader], 3-a `known-wontfix / by design`
+      (HBASE-26122 exact: an opt-in Get size limit was committed, reverted and closed in favour of the 1 GiB row cap); S8 3-b alone · unauthenticated network client [table creator], 3-a `known-wontfix / by design`
+      (HBASE-21436 exact, closed unfixed; the reference guide warns of the OOME and says to disable MSLAB); B4 3-b given RegionServer heap ≤ 16 GiB · unauthenticated network client [any authenticated principal, no grant],
+      RegionServer lost without OOM at the default heap, 3-a `known-fixed (incomplete)` (partial only: HBASE-5190's byte cap charges wire bytes after
+      the parse; HBASE-3813 discussed sizing the parsed param and committed only a count limit; no issue on the ≈30× amplification); B11 3-b alone ·
+      unauthenticated network client [table writer; table creator at the shipped heap], careless form one wide-row Put at ≤ 2 GiB, 3-a `known-open` (HBASE-30092 exact, Patch Available, the fix unmerged on every branch) (as of 2026-12-09, `paper/results.py`).
+- [ ] **Portability-cost data** — HBase logged live
+      (`experiments/capacity-enforcement-exp/hbase/portability-log.md`, from 2026-12-07);
+      Hadoop reconstructed from git history on 2026-12-08
+      (`experiments/capacity-enforcement-exp/hadoop/portability-log.md`; **tokens not
+      recoverable**, times are commit times). Open: keep the HBase log through stage 4/5
+      and Phase 2 (TODO A16); decide how the paper reports Hadoop's missing token figure (TODO O12).
+- [ ] **CodeQL-preprocessing ablation** — show accuracy/cost with vs. without the
+      CodeQL + preprocessing stage, so the method is more than "we used an AI."
+      **Design frozen and pilot run 2026-12-08** (`paper/ablation-codeql/`): pilot on
+      Hadoop nfs3 — a plain source-reading discovery agent (condition b) found 8/8
+      capacity checks, the existing pipeline 3/8 (≤ 5/8 once completed); tokens per
+      check found: b 266 k, discovery alone 26 k, pipeline ≥ 713 k (completed). One
+      scope only, so rough; **risk to the "CodeQL saves cost" claim at subsystem
+      scale**. Found a stage-1 blind spot: relocated Guava cache limits (Hadoop, HBase)
+      are never matched. Full run ≈ 95 agents, 14 M tokens, 1.5–2 days. **Open: owner
+      decisions D1–D8** (DESIGN.md §11), incl. framing if (b) wins. Full run: TODO A12; the relocation
+      blind spot is quantified and stated before the deadline, fixed after it (TODO A13).
+- [ ] **A local recall / ground-truth check** — pick one subsystem (e.g.
+      memtable), enumerate its capacity checks by hand, and report a local recall
+      so the paper can speak honestly about false negatives. (Full-codebase
+      ground truth is not realistic; a scoped one is.) **First pass done 2026-12-08**
+      (`paper/recall-memtable/`): Cassandra memtable + allocators, 30 files; reference
+      set 32 checks (21 clear, 11 borderline) from two blind enumerations and a blind
+      adjudication. Recall all/clear: stage 1 78 %/90 %, banded A–C 69 %/76 %, read at
+      stage 3 56 %/71 % (lenient 72 %/81 %), stage 4 50 %/62 %, stage 5 47 %/57 %.
+      Misses: 2 query gaps, 4 by query design (counted loops, null checks), band-D
+      cut-off 3, extension band C not yet read 4. **Open: owner spot-check** of the
+      borderline items (README there), which can change the denominator (TODO O11).
+- [x] **Phase 1 stage-4 coverage number** (`paper/stage4-coverage.py`, 2026-12-08) —
+      of the 52 Cassandra true positives, **49** came from a phase-1 case file with a
+      stage-4 run (46 with every origin file run; in 47 the run was committed before
+      the phase-2 case, 2 the same day) and **3** (U7, U8, U17) only from a stage-3
+      estimate (`none`-type files awaiting the owner's stage-4 decision); Hadoop 13 of 13.
+      Plain phase-1 coverage: Cassandra 301 / 344 case files, Hadoop 66 / 66, HBase 0 / 112.
+      A phase-1 stage-4 run tests whether the constraint caps, not the OOM (origin run:
+      caps 32, does not cap 12, both 4, unsettled 1 of the 49).
+- [ ] **Upstream-report decision** (§5; TODO O1–O2, A3–A4).
+- [ ] **Paper draft** — the Cassandra half can be drafted now; it need not wait
+      for Hadoop/HBase (TODO O9, O10).
+
+Pipeline review, simulated ATC review and merged remediation list (2026-12-08, English and Chinese):
+[`pipeline-review-2026-12-08/`](pipeline-review-2026-12-08/README.en.md).

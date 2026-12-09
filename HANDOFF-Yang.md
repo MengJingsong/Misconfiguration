@@ -1,5 +1,8 @@
 # If-Check Exp — Handoff for Yang (set B)
 
+> **当前状态 / Current status (2026-12-09):** 本文件是操作说明，其中的状态记录可能已过时。当前进度看 [`paper/TODO-ATC27.md`](paper/TODO-ATC27.md)，结果数字看 [`paper/results.py`](paper/results.py)，各步产出看 [`experiments/FLOWCHART.md`](experiments/FLOWCHART.md) §5。
+> This file is a how-to; status notes in it may be stale. Current progress: `paper/TODO-ATC27.md`; numbers: `paper/results.py`; per-step output: `experiments/FLOWCHART.md` §5.
+
 > **Paths.** This file is Cassandra `capacity-enforcement-exp` work. Paths starting `cassandra/stage…` are
 > relative to `experiments/capacity-enforcement-exp/`. Bare `cases/`, `_INDEX.md` and `writeup-set-*.csv` are in
 > `experiments/capacity-enforcement-exp/cassandra/stage3-ai-deep-read/`; bare `harness/`, `results/`,
