@@ -1,0 +1,28 @@
+== RS .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B1/runs/T-4G/hbase/bin/hbase-daemon.sh: line 265: 818580 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== RS VM tty log (H1)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx4g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/T-4G/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.gc -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-4G/logs/rs-vm-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-4G/dump/ -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/T-4G/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/T-4G/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+158:java.lang.OutOfMemoryError: Java heap space
+159:Dumping heap to /mydata/jingsong-oom-hbase/B1/runs/T-4G/dump/java_pid818580.hprof ...
+160:Heap dump file created [4158842759 bytes in 5.852 secs]
+163:# java.lang.OutOfMemoryError: Java heap space
+164:# -XX:OnOutOfMemoryError="kill -9 %p"
+165:#   Executing /bin/sh -c "kill -9 818580"...
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xmx4g -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-4G/logs/rs-vm-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-4G/dump/ -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/T-4G/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/T-4G/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== RS log tail
+2026-12-09T06:06:59,459 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T06:06:59,471 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T06:06:59,472 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T06:06:59,478 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:42370, server: localhost/127.0.0.1:2181
+2026-12-09T06:06:59,489 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a069aee0005, negotiated timeout = 30000
+== RS log OOM/abort
+32:2026-12-09T06:06:13,979 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-4G/logs/rs-vm-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-4G/dump/
+64:2026-12-09T06:06:13,983 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/T-4G/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg
+== master: RS expiry
+171:2026-12-09T06:06:18,665 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+336:2026-12-09T06:06:59,501 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796796374040]
+338:2026-12-09T06:06:59,521 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796796374040 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796796374040/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+339:2026-12-09T06:06:59,529 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796796374040, splitWal=true, meta=true
+340:2026-12-09T06:06:59,531 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796796374040, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)

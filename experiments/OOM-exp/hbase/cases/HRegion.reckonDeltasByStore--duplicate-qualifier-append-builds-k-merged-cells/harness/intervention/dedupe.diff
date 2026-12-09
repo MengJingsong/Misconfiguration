@@ -1,0 +1,14 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java
+@@ -4078,6 +4078,11 @@
+         int currentValuesIndex = 0;
+         for (int i = 0; i < deltas.size(); i++) {
+           Cell delta = deltas.get(i);
++          // OOM-exp hbase:B1 diagnostic: equal qualifiers follow "last edit wins" (HBASE-12948), so reckon only
++          // the last delta of a run of equal qualifiers; the earlier merged copies are dropped by the memstore anyway.
++          if (i < (deltas.size() - 1) && CellUtil.matchingQualifier(delta, deltas.get(i + 1))) {
++            continue;
++          }
+           Cell currentValue = null;
+           if (
+             currentValuesIndex < currentValues.size()

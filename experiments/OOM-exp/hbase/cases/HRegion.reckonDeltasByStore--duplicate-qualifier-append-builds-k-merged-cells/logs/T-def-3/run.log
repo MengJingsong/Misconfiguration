@@ -1,0 +1,115 @@
+RUN T-def-3 heap=default dist=base dump=1 wait=1800 load=[append r 6000] start=1796797443878 Tue Dec  8 11:24:03 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1-rs-T-def-3-829528.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796797463618 after 17s RSPID=830098
+SETUP done t=1796797467515 rc=0
+1796797466844 SETUP created atk
+1796797467291 PUT row=r len=10485700 ok
+1796797467299 PUT row=c len=1024 ok
+1796797467459 GET row=r cells=1 len=10485700 lastByte=65
+1796797467464 GET row=c cells=1 len=1024 lastByte=65
+HISTO_PRE t=1796797478640 Total        413131       49160816
+STEP 1/1 [append r 6000] t=1796797478644
+RS_GONE t=1796797681953 during step 1
+STEP_END 1 t=1796797682459
+1796797479734 APPEND_SEND row=r k=6000 deltas=6000 mutationProtoBytes=108038
+1796797681846 APPEND_FAIL ms=202112 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T06:28:01.823Z, RpcRetryingCaller{globalStartTime=2026-12-09T06:24:39.813Z, pause=100, maxAttempts=1}, org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed 
+1796797681846   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+1796797681846   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+OBSERVE start t=1796797682462 (120 s)
+RS dead at end (gone t=1796797681953)
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B1/runs/T-def-3/hbase/bin/hbase-daemon.sh: line 265: 830098 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== RS VM tty log (H1)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.gc -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/rs-vm-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/dump/ -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+159:java.lang.OutOfMemoryError: Java heap space
+160:Dumping heap to /mydata/jingsong-oom-hbase/B1/runs/T-def-3/dump/java_pid830098.hprof ...
+161:Heap dump file created [31981345966 bytes in 117.606 secs]
+164:# java.lang.OutOfMemoryError: Java heap space
+165:# -XX:OnOutOfMemoryError="kill -9 %p"
+166:#   Executing /bin/sh -c "kill -9 830098"...
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/rs-vm-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/dump/ -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== RS log tail
+2026-12-09T06:28:03,113 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T06:28:03,125 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T06:28:03,125 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T06:28:03,131 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:58686, server: localhost/127.0.0.1:2181
+2026-12-09T06:28:03,270 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a16fee30005, negotiated timeout = 30000
+== RS log OOM/abort
+32:2026-12-09T06:24:08,144 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/rs-vm-%p.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/dump/
+63:2026-12-09T06:24:08,149 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/T-def-3/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration
+== master: RS expiry
+171:2026-12-09T06:24:12,404 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+338:2026-12-09T06:27:20,457 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796797448197]
+340:2026-12-09T06:27:20,676 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796797448197 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796797448197/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+341:2026-12-09T06:27:20,684 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796797448197, splitWal=true, meta=true
+342:2026-12-09T06:27:20,686 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796797448197, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+DUMP /mydata/jingsong-oom-hbase/B1/runs/T-def-3/dump/java_pid830098.hprof size=31981345966 sha256=5a3c3cf3739cc374
+file=/mydata/jingsong-oom-hbase/B1/runs/T-def-3/dump/java_pid830098.hprof idsize=8 objects=429321
+approx shallow bytes: instances=10,726,600 objarrays=5,138,488 primarrays=31,939,759,848 total=31,955,624,936
+byte[10,485,701] (merged cell value (old+1)): count=3043 bytes=31,908,045,960 share=99.9%
+byte[10,485,700] (old value): count=0 bytes=0 share=0.0%
+byte[10,485,723] (KeyValue array of old value): count=1 bytes=10,485,744 share=0.0%
+largest byte[] lengths (len: count): 19,825:1, 23,738:1, 25,297:1, 32,768:15, 65,536:4, 2,097,152:5, 10,485,701:3043, 10,485,723:1
+all byte[] >= 1 MiB: 3049 arrays, 31,929,017,544 bytes (99.9%)
+
+== threads with HBase region/RPC frames (name; frames top first)
+-- thread serial 44 name='regionserver/pc75:16020' frames=34 inReckon=False
+     org.apache.hbase.thirdparty.com.google.protobuf.GeneratedMessage$FieldAccessorTable$SingularFieldAccessor$ReflectionInvoker.get(2514)
+     org.apache.hbase.thirdparty.com.google.protobuf.GeneratedMessage$FieldAccessorTable$SingularFieldAccessor.get(2591)
+     org.apache.hbase.thirdparty.com.google.protobuf.GeneratedMessage.getField(242)
+     org.apache.hbase.thirdparty.com.google.protobuf.GeneratedMessage.getAllFieldsMutable(171)
+     org.apache.hbase.thirdparty.com.google.protobuf.GeneratedMessage.getAllFields(210)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(794)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(401)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(657)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(851)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(503)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(795)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(401)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(657)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(851)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(503)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(795)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(401)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(657)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(851)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(507)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(795)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(401)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(386)
+     org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printToString(683)
+     org.apache.hbase.thirdparty.com.google.protobuf.AbstractMessage.toString(95)
+     org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.generateCallInfoMap(253)
+     org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.clone(57)
+     org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.clone(35)
+     org.apache.hadoop.hbase.monitoring.TaskMonitor.processTasks(229)
+     org.apache.hadoop.hbase.monitoring.TaskMonitor.getTasks(198)
+     org.apache.hadoop.hbase.monitoring.TaskMonitor.getTasks(183)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.buildServerLoad(1580)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.tryRegionServerReport(1379)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.run(1174)
+-- thread serial 64 name='RpcServer.priority.RWQ.Fifo.read.handler=13,queue=4,port=16020' frames=20 inReckon=False
+     org.apache.hadoop.hbase.regionserver.RegionCoprocessorHost.preStoreScannerOpen(1402)
+     org.apache.hadoop.hbase.regionserver.HStore.getScanner(1723)
+     org.apache.hadoop.hbase.regionserver.RegionScannerImpl.initializeScanners(173)
+     org.apache.hadoop.hbase.regionserver.RegionScannerImpl.<init>(149)
+     org.apache.hadoop.hbase.regionserver.ReversedRegionScannerImpl.<init>(39)
+     org.apache.hadoop.hbase.regionserver.HRegion.instantiateRegionScanner(3172)
+     org.apache.hadoop.hbase.regionserver.HRegion.lambda$getScanner$5(3159)
+     org.apache.hadoop.hbase.regionserver.HRegion$$Lambda$422.call(-1)
+     org.apache.hadoop.hbase.trace.TraceUtil.trace(216)
+     org.apache.hadoop.hbase.regionserver.HRegion.getScanner(3145)
+     org.apache.hadoop.hbase.regionserver.HRegion.getScanner(3140)
+     org.apache.hadoop.hbase.regionserver.HRegion.getScanner(3134)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.newRegionScanner(3249)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.checkQuotaAndGetRegionScannerContext(4263)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.scan(3649)
+DUMP deleted
+END T-def-3 t=1796798002091 Tue Dec  8 11:33:22 PM MST 2026 size=1.4M

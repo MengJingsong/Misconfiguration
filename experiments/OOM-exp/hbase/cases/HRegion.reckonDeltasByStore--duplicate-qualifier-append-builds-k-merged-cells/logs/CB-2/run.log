@@ -1,0 +1,44 @@
+RUN CB-2 heap=2g dist=base dump=0 wait=900 load=[append r 10; get r] start=1796795332529 Tue Dec  8 10:48:52 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/CB-2/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/CB-2/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1-rs-CB-2-805110.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/CB-2/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796795352231 after 17s RSPID=805678
+SETUP done t=1796795356000 rc=0
+1796795355422 SETUP created atk
+1796795355812 PUT row=r len=10485700 ok
+1796795355819 PUT row=c len=1024 ok
+1796795355952 GET row=r cells=1 len=10485700 lastByte=65
+1796795355958 GET row=c cells=1 len=1024 lastByte=65
+HISTO_PRE t=1796795366444 Total        409041       48728136
+STEP 1/2 [append r 10] t=1796795366447
+STEP_END 1 t=1796795370483
+STEP 2/2 [get r] t=1796795370486
+STEP_END 2 t=1796795373009
+1796795367469 APPEND_SEND row=r k=10 deltas=10 mutationProtoBytes=217
+1796795370290 APPEND_OK cells=10 firstLen=10485701 lastLen=10485701 lastByte=9 ms=2812
+1796795372221 GET row=r cells=1 len=10485701 lastByte=9
+OBSERVE start t=1796795373012 (120 s)
+HISTO_POST t=1796795493487 Total        419424       66783072
+RS alive at end
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+== RS VM tty log (H1)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/CB-2/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.gc -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/CB-2/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/CB-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/CB-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== RS log tail
+    java.util.Formatter$FormatSpecifier.print(Formatter.java:2753)
+    java.util.Formatter.format(Formatter.java:2520)
+    java.util.Formatter.format(Formatter.java:2455)
+    java.lang.String.format(String.java:2940)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:97)
+== RS log OOM/abort
+== master: RS expiry
+171:2026-12-09T05:49:00,997 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+338:2026-12-09T05:51:38,974 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796795336705]
+340:2026-12-09T05:51:38,991 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796795336705 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796795336705/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+341:2026-12-09T05:51:38,998 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796795336705, splitWal=true, meta=true
+342:2026-12-09T05:51:38,999 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796795336705, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+END CB-2 t=1796795505711 Tue Dec  8 10:51:45 PM MST 2026 size=1.7M

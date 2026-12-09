@@ -1,0 +1,44 @@
+RUN CA-def-3 heap=default dist=base dump=0 wait=1800 load=[append c 6000; get c] start=1796798348448 Tue Dec  8 11:39:08 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/CA-def-3/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/CA-def-3/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1-rs-CA-def-3-836883.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/CA-def-3/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796798369192 after 18s RSPID=837451
+SETUP done t=1796798373243 rc=0
+1796798372438 SETUP created atk
+1796798372770 PUT row=r len=10485700 ok
+1796798372775 PUT row=c len=1024 ok
+1796798372880 GET row=r cells=1 len=10485700 lastByte=65
+1796798372886 GET row=c cells=1 len=1024 lastByte=65
+HISTO_PRE t=1796798383931 Total        409031       48807712
+STEP 1/2 [append c 6000] t=1796798383935
+STEP_END 1 t=1796798386458
+STEP 2/2 [get c] t=1796798386461
+STEP_END 2 t=1796798388478
+1796798385026 APPEND_SEND row=c k=6000 deltas=6000 mutationProtoBytes=108038
+1796798386174 APPEND_OK cells=6000 firstLen=1025 lastLen=1025 lastByte=111 ms=1148
+1796798388142 GET row=c cells=1 len=1025 lastByte=111
+OBSERVE start t=1796798388481 (120 s)
+HISTO_POST t=1796798509153 Total        410049       49578736
+RS alive at end
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+== RS VM tty log (H1)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/CA-def-3/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.gc -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/CA-def-3/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/CA-def-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/CA-def-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== RS log tail
+    org.apache.hadoop.conf.Configuration.getTimeDuration(Configuration.java:1885)
+    org.apache.hadoop.util.ShutdownHookManager.getShutdownTimeout(ShutdownHookManager.java:183)
+    org.apache.hadoop.util.ShutdownHookManager.shutdownExecutor(ShutdownHookManager.java:145)
+    org.apache.hadoop.util.ShutdownHookManager.access$300(ShutdownHookManager.java:65)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:102)
+== RS log OOM/abort
+== master: RS expiry
+171:2026-12-09T06:39:16,983 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+338:2026-12-09T06:41:54,639 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796798352657]
+340:2026-12-09T06:41:54,656 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796798352657 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796798352657/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+341:2026-12-09T06:41:54,663 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796798352657, splitWal=true, meta=true
+342:2026-12-09T06:41:54,665 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796798352657, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+END CA-def-3 t=1796798521371 Tue Dec  8 11:42:01 PM MST 2026 size=1.7M

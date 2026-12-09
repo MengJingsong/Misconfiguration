@@ -7,13 +7,29 @@
 | Phase-1 case file | [`hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize--autonomous.md) (Jingsong, queue order 76; no stage-4 result) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, commit `a1fad67`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | malicious — one stock-client Append that repeats one qualifier hundreds to thousands of times against a ~10 MiB cell: a pointless request built to amplify (a careless client that repeats a column a few times, the HBASE-12948 usage, builds only a few copies and stays far below any heap) |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, `pc75` (2026-12-08 21:58–23:46 MST = 2026-12-09 04:58–06:46 UTC): 28 runs + 1 invalid (≈ 1.8 h of node time); harness fixes H1–H2 in [`amendments.md`](amendments.md) |
+| Verdict | **true positive** — `verified-OOM · deployment` (RegionServer killed by the stock `OnOutOfMemoryError="kill -9 %p"` after a Java-heap OOM in the RPC handler inside `reckonDeltasByStore`; 2 GiB 3/3, shipped 30.0 GiB default heap 3/3) |
+| Client type | malicious — one stock-client Append that repeats one qualifier hundreds to thousands of times against a ~10 MiB cell: a pointless request built to amplify (a careless client that repeats a column a few times, the HBASE-12948 usage, builds only a few copies and stays far below any heap). Checked against the runs 2026-12-09: unchanged (the trigger ran as designed; the calibration showed k = 80, ≈ 1.5 KB, already kills a 2 GiB RS through the WAL copy, still far beyond a careless repeat) |
 
 ## Summary
 
-- **Conclusion:** `pending` (stage 2).
+- **Conclusion (stage 2):** **true positive** (`verified-OOM · deployment`). On the shipped defaults (stock client,
+  `simple` auth, every capacity setting at its default), after one accepted Put of a 10,485,700-byte cell, **one Append
+  of k one-byte deltas on that same column** made the RegionServer's RPC handler build one fresh 10,485,701-byte merged
+  copy per delta and hold them all: at a **2 GiB** RS heap, k = 400 (a 7,237-byte request) ended in
+  `java.lang.OutOfMemoryError: Java heap space` inside `reckonDeltasByStore` **6.0 s** after the send, with **192** merged
+  arrays live (97.6–97.9 % of the heap), and the stock `kill -9` killed the RS (**3/3**); at the **shipped 30.0 GiB
+  default heap**, k = 6,000 (108,038 B) did the same with **3,043** merged arrays (99.9 %) after 66–74 s (**3/3**; 202 s
+  in the run that wrote a 32 GB dump); 4, 8 and 16 GiB failed too (k = 390, ≈ 791, ≈ 1,610). Other users lost the
+  cluster: the one RS carries `hbase:meta`, and no victim operation completed after the kill. The same request bytes on a
+  1 KiB cell (CA, 6/6), a 10-delta Append on the big cell (CB, 3/3) and a diagnostic build that merges only the last of
+  equal-qualifier deltas (I, 4/4) never failed; the stored value was the same. Calibration: from k ≈ 80 (1,477 B) a
+  2 GiB RS also dies on the success path, in the WAL encoder that copies all k cells.
+- **Root cause (measured):** bypass by accounting mismatch. Every control on the path charges something other than the
+  merged bytes: the per-cell check (`hbase.server.keyvalue.maxsize`) sees one 10,485,728-byte merged cell at a time, the
+  request and call-queue caps see ≈ 18 B per delta, and the memstore counter stays at ≈ 10.5 MB; nothing bounds how many
+  merged copies one Append builds, although "last edit wins" (HBASE-12948) keeps only the last. Held ÷ counted ≈ 2.8–3.0
+  × 10⁵.
 - **Hypothesis under test (stage 1):** for an Append, `MutationBatchOperation.reckonDeltasByStore` reads the current
   value once and then, for every delta, allocates a fresh `byte[old + delta]` holding old‖delta (`HRegion.java:4100-4104`).
   When the deltas repeat one qualifier, the current-value index does not advance (`:4087-4089`), so all k deltas merge
@@ -446,8 +462,172 @@ None blocking. Two notes for the record:
 
 ## 3. Runs (stage 2)
 
-`pending`
+Stage 2 ran on **`pc75`** on 2026-12-08 21:58–23:46 MST (= 2026-12-09 04:58–06:46 UTC; pc75's clock is MST, daemon
+logs are UTC) by a fresh OOM-agent session. Freeze check at 21:58: sha256 of §1–§2 = `b981aa9e…4cb4ac1`, the stated
+hash. Node lock `/mydata/s4/NODE-LOCK` taken at 21:59 (owner `jingsong-hbase-oom B1 HRegion.reckonDeltasByStore--… Tue Dec
+ 8 09:59:21 PM MST 2026`; the node was idle: no java process, no listener on 2181/16000–16030) and released at 23:46.
+**28 runs** of the design (R0, CAL × 4, T-2G × 3, CA-2G × 3, CB × 3, I-2G × 3, I-tp, T-4G, T-8G, T-16G, T-def × 3,
+CA-def × 3, I-def) plus one invalid start (`T-2G-2-invalid`, H2) and one harness smoke run (load `get r` only, not a
+reading): ≈ 1.8 h of node time, within the ≤ 35-run / ≤ 6-h budget. No escalation: every test arm reached its endpoint
+on its first run.
+
+**Harness** ([`harness/`](harness/); node copy `/mydata/jingsong-oom-hbase/B1/harness/`): `B1Client.java` (one class
+with the modes `setup`, `append`, `put`, `get`, `itp`, `victim`: §2.5's `B1Setup`/`B1Append`/`B1Victim`, same users and
+client settings; N1), `run.sh` (one run: fresh `cp -a` of the distribution, fresh `hbase.tmp.dir`, ZooKeeper + HMaster
++ RS with `hbase-daemon.sh`, the RS in a systemd user scope with `MemorySwapMax=0`; `VM.flags`, `/conf` extract,
+cgroup; 1-s `sampler.py` (RSS, `/jmx` IPC and Server beans; never `/rs-status` or `/dump`), `jstat -gc`; victim; setup;
+`GC.class_histogram` before the load (B) and, if the RS lives, after 120 s; endpoint extraction; dump scan with
+`hprof_scan.py`, then dump deletion; trim), `batch.sh` + `spec-a.txt`/`spec-b.txt` (sequential driver), `summarize.py`
+(one JSON line per run, [`logs/summary-all.jsonl`](logs/summary-all.jsonl)), `conf_extract.py`, and
+[`harness/intervention/`](harness/intervention/) (`dedupe.diff`, the exact diff of §2.8, and `jars.sha256`). Per-run
+excerpts in [`logs/<run>/`](logs/) (run log, client log, endpoint, `conf-extract.txt`, `vmflags.txt`, histogram heads,
+RS GC-log tail, dump scan); running notes in [`logs/stage2-notes.md`](logs/stage2-notes.md).
+
+**Environment (recorded per run).** `pc75` (`hostname -f` `pc75.cloudlab.umass.edu`; the JVMs call it
+`node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`), Ubuntu 22.04.2, kernel `5.15.0-203-generic`, 40 cores,
+125 GiB RAM, an 8 GiB swap partition with 0 B used (the RS ran in a transient scope with `memory.max = max`,
+`memory.swap.max = 0`: N2). OpenJDK `1.8.0_514`; `HBASE_OPTS` unset, so `bin/hbase` set `-XX:+UseConcMarkSweepGC`
+(`+UseParNewGC`), with `-XX:OnOutOfMemoryError=kill -9 %p`; instrumentation through `SERVER_GC_OPTS` (GC log) and
+`HBASE_REGIONSERVER_OPTS` (`LogVMOutput`, H1; heap dump in R0, CAL, T-2G, T-4G, T-def-3). Resolved RS heap
+(`VM.flags`): MaxHeapSize 2,147,483,648 / 4,294,967,296 / 8,589,934,592 / 17,179,869,184 B with `HBASE_HEAPSIZE` = 2g /
+4g / 8g / 16g, and **32,210,157,568 B (30.0 GiB)** with no `HBASE_HEAPSIZE` (T-def, CA-def, I-def; no `-Xmx` on the
+command line); MaxNewSize 715,784,192 (2 GiB), 1,431,633,920 (4 GiB), 2,442,723,328 (8 GiB and above; = 64 MiB × 28 GC
+threads × 1.3, as §2.4); InitialHeapSize 2,111,832,064; no `MaxDirectMemorySize` (= heap). ZooKeeper and HMaster kept the
+default heap. `conf-diff.txt`: only `hbase.cluster.distributed=true` and `hbase.tmp.dir=<run>/tmp`. `conf-extract.txt`
+of every run (from the RS's `/conf`): `hbase.server.keyvalue.maxsize` 10485760, `hbase.client.keyvalue.maxsize`
+10485760, `hbase.table.max.rowsize` 1073741824, handler count 30, flush size 134217728, block multiplier 4, MSLAB on
+(chunk 2097152, max allocation 262144), `hfile.block.cache.size` 0.4, `simple` auth, all from `hbase-default.xml`;
+`hbase.ipc.max.request.size`, `hbase.ipc.server.max.callqueue.size`, `hbase.regionserver.global.memstore.size`,
+compacting-memstore type, `hbase.region.store.parallel.put.limit`, `hbase.quota.enabled`, `hbase.ipc.warn.response.size`,
+`hbase.wal.provider` and the allocator keys absent from every XML (code defaults, §2.3). The intervention arms used
+`/mydata/jingsong-oom-hbase/B1/dist-patched`: the same distribution with `lib/hbase-server-2.6.7.jar` rebuilt from a
+source copy with `dedupe.diff` (`mvn -B -o -pl hbase-server package -DskipTests -Dhadoop.profile=3.0`, BUILD SUCCESS
+56 s; jar sha256 `c28a65af…` → `2fdf60fd…`, `HRegion$MutationBatchOperation.class` 33,374 → 33,424 B). Data per run:
+`atk` (family `f`, shell defaults) with `r:f:q` = 10,485,700 B and `c:f:q` = 1,024 B, verified by Get; `victim` table.
+**B** (live heap after full GC before the load, `histo-pre`) = **48.6–49.4 MB** in every run.
+
+### 3.1 Runs and readings
+
+**k_reached** = merged `byte[10,485,701]` arrays live at the first OOM: from the dump (count of arrays of that length,
+and the size of the handler's `cellPairs`/`results` lists) where one was written, else (old-gen + young occupancy at the
+last full GC − B) / u with u = 10,485,720 B (the dump-measured array size; the GC estimate matched the dump within 0.5 in
+T-2G-1..3, T-4G and T-def-3). **Gone** = seconds from the Append send to the RS process exit. **Victim** = completed
+operations OK/attempted (Put + Get of 1 KiB every 200 ms, user `victim`) before the load / from the send to the exit /
+after the exit. **Request** = the client-side serialized `MutationProto` size.
+
+| Run | Arm | Heap | Load (request) | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| R0 | reachability | 2 GiB | (a) Put `b` = 10,485,733 B, Append `b` k = 1 (54 B); (b) Append `r` k = 1, re-Put `r`; (c) Append `r` k = 10 (217 B) | none (by design) | (a) `DoNotRetryIOException: Cell with size 10485761 exceeds limit of 10485760 bytes` from `reckonDeltasByStore(HRegion.java:4113)` (the per-cell check works); (b) 1 cell of 10,485,701 B, last byte 0; (c) **10 cells** of 10,485,701 B, last byte 9; Get `r`: 1 cell, 10,485,701 B, last byte 9 (last edit wins); RS up; heap after GC 98.5 MB = B + 50 MB with `memStoreSize` 53.2 MB (five 10 MiB versions written in R0 sit in the memstore; note 3); victim 1,470/1,470 |
+| CAL-20 | calibration | 2 GiB | k = 20 (397 B) | none | 20 cells of 10,485,701 B, last byte 19, in 6.3 s; max heap after GC 453 MB; heap after GC at the end 66.8 MB |
+| CAL-40 | calibration | 2 GiB | k = 40 (757 B) | none | 40 cells, in 19.0 s; max heap after GC 807 MB, `jstat` peak used 1.66 GB; end 66.9 MB |
+| CAL-80 | calibration | 2 GiB | k = 80 (1,477 B) | **RS killed** +4.0 s (dump) | first OOM in **`AsyncFSWAL-0`** (the WAL consumer) at `ByteArrayOutputStream.checkSizeAndGrow(93)` ← `WrapperAsyncFSOutput.write(62)` ← `AsyncProtobufLogWriter.append` (§2.1 step 6, D7); dump: all **80** merged arrays (68.9 % of the heap) + one 335,545,632-byte WAL buffer |
+| CAL-160 | calibration | 2 GiB | k = 160 (2,917 B) | **RS killed** +6.0 s (dump) | first OOM again in `AsyncFSWAL-0` growing the WAL buffer (167,772,816 B); all **160** merged arrays (88.8 %) |
+| T-2G-1 | **T-2G** | 2 GiB | k = 400 (**7,237 B**) | **OOM `Java heap space`, RS killed +6.0 s** | dump: first OOM in **`RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020`** constructing the `OutOfMemoryError` at `HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)` ← `reckonDelta(4141)` ← `reckonDeltasByStore(4100)` ← `reckonDeltas(4017)` ← `prepareMiniBatchOperations(3918)` ← `doMiniBatchMutate(4662)` ← `HRegion.append(7894)` ← `RSRpcServices.mutate(3045)` ← `RpcHandler.run`; its frame roots: the 400 deltas, **`cellPairs` and `results` of size 192**, each reaching 192 distinct merged arrays; **k_reached = 192**, 2,013,258,240 B = **97.6 %** of the heap; client `ConnectionClosedException`; victim 126/126, 22/23, then **0 completed in the 120-s window** (the in-flight Put failed after 132 s with `SocketTimeoutException`; later answers came from the invalid T-2G-2 RS, H2) |
+| T-2G-2 | T-2G | 2 GiB | k = 400 (7,237 B) | **OOM, RS killed +6.0 s** | dump: same thread, same frames; k_reached = **192** (97.9 %); victim 122/122, 20/20, then 0 completed for 124 s |
+| T-2G-3 | T-2G | 2 GiB | k = 400 (7,237 B) | **OOM, RS killed +6.0 s** | dump: same; k_reached = **192** (97.9 %); victim 126/126, 22/22, then 0 completed for 124 s |
+| CA-2G-1..3 | **CA** matched request, 1 KiB cell (V2) | 2 GiB | Append `c`, k = 400 (7,237 B) | **none** 3/3 | 400 cells of 1,025 B, last byte 143, in 0.83–0.90 s; stored `c` 1,025 B ending in 143; max heap after GC 48.9–49.0 MB; heap after GC at the end 45.3–45.8 MB (≤ B + 30 MiB); victim 100 % (1,228–1,240 ops during, p99 6–7 ms) |
+| CB-1..3 | **CB** low multiplicity (V2) | 2 GiB | Append `r`, k = 10 (217 B) | **none** 3/3 | 10 cells of 10,485,701 B, last byte 9, in 2.8–3.0 s; max heap after GC **191.1–191.4 MB** (B + 142 MB ≤ B + 450 MiB); end 66.5–66.9 MB (memstore 21.7 MB: the old and the new value); victim 100 % (p99 7 ms) |
+| I-2G-1..3 | **I** dedupe build (V4) | 2 GiB | Append `r`, k = 400 (7,237 B) | **none** 3/3 | **1 cell** of 10,485,701 B, last byte **143** = (400 − 1) mod 256, in 0.95–1.08 s; stored `r` the same; max heap after GC **56.3–56.6 MB** (≤ B + 60 MiB); victim 100 % (p99 6–7 ms) |
+| I-tp | throughput / semantics (dedupe build) | 2 GiB | (a) 10 distinct qualifiers on row `d` with 1 KiB values; (c) Increment of a counter = 5 by 1, 2, 3 on one qualifier; (b) Append `r` k = 10 | **none** | (a) 10 cells, each 1,025 B = old ‖ its delta (q0…q9 end in 0…9), 10 stored; (c) result **8**, stored 8 (the patched build returns one cell, as for Append); (b) 1 cell of 10,485,701 B ending in 9, Get `r` = 10,485,701 B ending in 9 = CB's stored value |
+| T-4G | **T-4G** | 4 GiB | k = 800 (14,437 B) | **OOM `Java heap space`, RS killed +12.6 s** (dump) | `rs-vm` log: `java.lang.OutOfMemoryError: Java heap space`, dump 4.16 GB in 5.9 s, `Executing /bin/sh -c "kill -9 818580"`; dump: handler=28 in `reckonDeltasByStore` (same frames), `cellPairs`/`results` = **390**, 4,089,430,800 B = **98.9 %**; victim 122/122, 38/38 (p99 0.94 s), then 0 for 128 s |
+| T-8G | **T-8G** | 8 GiB | k = 1,600 (28,838 B) | **OOM `Java heap space`, RS killed +20.6 s** | `rs-vm` log: OOM + `kill -9`; last full GC 8,342.3 MB → **k_reached ≈ 791**; victim 52/52 during (p99 1.6 s), then 0 for 135 s |
+| T-16G | **T-16G** | 16 GiB | k = 3,200 (57,638 B) | **OOM `Java heap space`, RS killed +41.7 s** | `rs-vm` log: OOM + `kill -9`; last full GC 16,929.1 MB → **k_reached ≈ 1,610**; victim 88/89 during (p99 3.1 s), then the in-flight op failed and none completed |
+| T-def-1 | **T-def** shipped heap | 30.0 GiB | k = 6,000 (**108,038 B**) | **OOM `Java heap space`, RS killed +74.4 s** | `rs-vm` log: OOM + `kill -9`; 3 back-to-back full GCs of 5.7–7.9 s (CMS 29,066,138 K of 29,069,760 K, concurrent mode failure) before the OOM; last full GC 31,956.9 MB → **k_reached ≈ 3,043**; victim 155/156 during (p99 13.3 s), then 0 for 140 s |
+| T-def-2 | T-def | 30.0 GiB | k = 6,000 (108,038 B) | **OOM `Java heap space`, RS killed +65.9 s** | `rs-vm` log: OOM + `kill -9`; last full GC 31,956.1 MB → **k_reached ≈ 3,043**; victim 124/125 during, its last op hung from 53 s before the exit, none completed after |
+| T-def-3 | T-def | 30.0 GiB | k = 6,000 (108,038 B) | **OOM `Java heap space`** ≈ +84 s, dump 31.98 GB in 117.6 s, **RS killed +202.2 s** | dump: first OOM in **`RpcServer.default.FPBQ.Fifo.handler=29`** at `lambda$reckonDeltasByStore$3(4102)` (same frames), `cellPairs`/`results` = **3,043**; **3,043** × `byte[10,485,701]` = 31,908,045,960 B = **99.9 %** of the heap; at dump time the RS main thread (`regionserver/pc75:16020`) was in `HRegionServer.buildServerLoad` → `TaskMonitor.getTasks` → `MonitoredRPCHandlerImpl.generateCallInfoMap(253)` → protobuf `TextFormat` (rendering the in-flight Append, HBASE-30092's path; row O2's note, not the first OOM); victim 138/139 during, then 0 for 271 s |
+| CA-def-1..3 | **CA** at the shipped heap (V2) | 30.0 GiB | Append `c`, k = 6,000 (108,038 B) | **none** 3/3 | 6,000 cells of 1,025 B, last byte 111, in 1.0–1.1 s; max heap after GC 49.9–50.4 MB, end 49.6–50.1 MB; victim 100 % (p99 7–8 ms) |
+| I-def | **I** at the shipped heap (supporting) | 30.0 GiB | Append `r`, k = 6,000 (108,038 B) | **none** | 1 cell of 10,485,701 B, last byte **111** = 5,999 mod 256; stored the same; max heap after GC 56.7 MB; victim 100 % |
+
+**U vs K.** U (merged arrays live at the endpoint) = 192 × 10,485,720 B = **2.01 GB** at 2 GiB and 3,043 × 10,485,720 B =
+**31.9 GB** at the default heap, measured from the dumps and matched by the GC log's occupancy (`k_est` 191.5–191.6 and
+3,042.8–3,043.0). The controls on the path saw: request **7,237 B / 108,038 B** (18.0 B per delta + 37 B; ≤ the 256 MiB
+request cap and the 1 GiB call queue), each merged cell **10,485,728 B** (≤ 10,485,760, so the per-cell check passed 192 /
+3,043 times), and `memStoreSize` **10.5–10.6 MB** throughout (the merged arrays never reach the memstore counter).
+U / request = 2.8 × 10⁵ (2 GiB) and 2.95 × 10⁵ (default); U / C(256 MiB) = 7.5× and 119×.
+
+**k_reached against §2.4.** 192 at 2 GiB (predicted 155–190), 390 at 4 GiB (324–388), ≈ 791 at 8 GiB (664–792),
+≈ 1,610 at 16 GiB (1,360–1,611), 3,043 at 30.0 GiB (2,580–3,045): 1–2 cells above the band at 2 and 4 GiB because B was
+48.6–49.4 MB, not the 80–150 MiB assumed (row **O6**; with the measured B, (H − S − B)/u = 193 and 391). Every T run ended
+in `Java heap space`, never `GC overhead limit exceeded`.
+
+### 3.2 Deviations from the design and notes
+
+1. **H1 (harness fix, before T-2G-2's readings):** the RS `.out` lost the JVM's OOM lines (hbase-daemon.sh's outer
+   descriptor writes `Killed` over them at offset 0, as stage-4 order 56 saw); from T-2G-2 on the VM's tty output is
+   mirrored to `logs/rs-vm-<pid>.log` (`LogVMOutput`; the first attempt's fixed name was overwritten by the cleanup's
+   `zkcli` JVM, fixed with `%p` from CA-2G-1 on). The OOM kind and `kill -9` line are therefore recorded for T-4G, T-8G,
+   T-16G and T-def-1..3; for CAL-80/160 and T-2G-1..3 the first OOM comes from the dump (all dumped).
+2. **H2 (harness fix):** installing H1 by overwriting `run.sh` while T-2G-1 was in its observation sleep made bash stop
+   with a syntax error after T-2G-1's endpoint had been recorded; its daemons stayed up and the next start (T-2G-2) joined
+   them. That start is **invalid** (O8; `runs/T-2G-2-invalid`, stopped before its Append) and was rerun from a clean node;
+   T-2G-1's endpoint extraction and dump scan were done by hand with `run.sh`'s commands. Fixes: private copy of `run.sh`
+   per run, copy-then-`mv` installs, a dirty-node check before each start. No arm, load, budget or prediction changed.
+3. **R0 heap after GC** was B + 50 MB, not B ± 30 MiB: R0 wrote five 10 MiB versions (`b`, `r`, the k = 1 result, the
+   re-Put and the k = 10 result), which the memstore keeps until a flush (`memStoreSize` 53.2 MB). Not merged-copy
+   retention: CB (one Put + one k = 10 Append) ends at B + 18 MB with `memStoreSize` 21.7 MB, and CA/I at B ± 8 MB.
+4. **Victim.** Predicted "success drops to 0 % within 5 s of the kill"; observed: no victim operation completed after the
+   kill in any T run (windows 123–271 s), but the in-flight call hung (up to 132 s, then `SocketTimeoutException`) instead
+   of failing within the victim's 5-s operation timeout. During the fill at 8–30 GiB the victim already saw multi-second
+   stalls (p99 1.6–13.3 s, full GCs of 6–8 s). The master scheduled a `ServerCrashProcedure … carryingMeta=true` at once
+   (the daemon script's cleanup deletes the RS znode); with one RS nothing was reassigned.
+5. **K instrument.** The RS `receivedBytes` metric refreshes on the metrics period, not per second, so its 1-s deltas are
+   lumpy (0–68 KB, including the victim's traffic); K is the client-side serialized size (18.0 B per delta, as §1.1
+   corrected), which the design also names.
+6. **Calibration (no claim):** at 2 GiB the success path (D7) takes over between k = 40 (succeeds, 1.66 GB peak) and
+   k = 80: CAL-80 and CAL-160 built **all** their merged cells and then died in the WAL consumer while it encoded the k
+   cells into its doubling buffer — the copies §2.4 predicted for this window. The test arms (k = 2 × the merged-only
+   threshold) never reached the WAL.
+7. **Instruments:** single client class (N1); the RS's scope with `MemorySwapMax=0` (N2); `swapon` was not on the run
+   script's `PATH` (`free -g` in `env.txt` shows the 8 GiB swap, 0 used). Dumps analysed then deleted (size, sha256
+   prefix): CAL-80 1.24 GB `6ba489bc…`, CAL-160 1.91 GB `4a5ce5c4…`, T-2G-1 2.09 GB `f5ce0707…`, T-2G-2 2.08 GB
+   `e7b7196b…`, T-2G-3 2.08 GB `ad6aec18…`, T-4G 4.16 GB `8db42b7b…`, T-def-3 31.98 GB `5a3c3cf3…`; R0 and CAL-20/40 wrote
+   none (no OOM).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md)).
+- **Protocol status (detail):** `verified-OOM · deployment` — endpoint **heap exit via `kill -9`** (Java heap OOM, then
+  the stock `-XX:OnOutOfMemoryError="kill -9 %p"`), row **O1** (with O6's arithmetic correction).
+- **Classification:** **bypass — accounting mismatch** (U > C, K ≤ C): U = 2.01 GB / 31.9 GB of merged copies against the
+  256 MiB request contract, while the request counter saw 7.2 KB / 108 KB and the per-cell counter one 10,485,728-byte
+  cell at a time; the label `B` stays (§2.9 call 1). Interpretation: suspected implementation defect (the HBASE-12948
+  loop builds a full merged copy for every equal-qualifier delta, though only the last survives) plus a
+  configuration-sizing gap (no per-operation bound on merged bytes).
+
+| | Evidence (runs) | Met |
+|---|---|---|
+| V1 Repetition | T-2G 3/3 (k = 192, killed +6.0 s each); T-def 3/3 (k = 3,043; +74.4, +65.9, +202.2 s with the dump); T-4G, T-8G, T-16G 1/1 each | yes |
+| V2 Matched control | CA-2G 3/3 and CA-def 3/3 (the same request bytes on a 1 KiB cell: no OOM, heap ≤ B + 2 MB); CB 3/3 (k = 10 on the big cell: no OOM, max after GC B + 142 MB) | yes |
+| V3 Measurement | U from the dumps (count of `byte[10,485,701]`, 97.6–99.9 % of the heap; the handler's `cellPairs`/`results` = k_reached) and the GC log, vs K = request size, per-cell size and `memStoreSize` | yes |
+| V4 Intervention | I-2G 3/3 + I-def 1/1 (merge only the last equal-qualifier delta): no OOM, heap ≤ B + 8 MB, same stored value; I-tp: distinct columns and Increment unchanged | yes |
+| V5 Initiating failure | dumps of T-2G-1..3, T-4G, T-def-3: the RPC handler constructing the `OutOfMemoryError` at `HRegion.java:4102` inside `reckonDeltasByStore`; `rs-vm` logs `Java heap space` + `Executing … kill -9` (T-4G, T-8G, T-16G, T-def-1..3) | yes |
+| V6 Default constraints | `conf-extract.txt` of every run: every §2.3 capacity key at its shipped/code default; only bring-up keys changed | yes |
+| V7 Acceptable budget | 2 GiB (ideal) up to the JVM default 30.0 GiB, the largest budget, which still fails; no heap boundary | yes |
+
+- **Result:** One stock-client Append of k one-byte deltas on one ~10 MiB cell kills the RegionServer with a Java-heap OOM
+  and the stock `kill -9`: **3/3 at 2 GiB** (k = 400, a 7.2 KB request, 192 merged copies, +6 s) and **3/3 at the shipped
+  30.0 GiB default heap** (k = 6,000, 108 KB, 3,043 copies, 66–74 s); 4, 8 and 16 GiB 1/1 each, no heap boundary.
+- **Reason:** After one accepted Put of a 10,485,700-byte cell, an Append that names that column k times passes every
+  front-door check (each delta is 1 byte; the request is ≈ 18 B per delta). In `reckonDeltasByStore` the k equal
+  qualifiers read the old value once and, because the current-value index advances only on a new qualifier, every delta
+  is merged with that same 10 MiB value into a fresh `byte[old + delta]`; the per-cell check passes each 10,485,728-byte
+  result, and `cellPairs` and `results` keep all of them until the call ends. Nothing bounds how many merged cells one
+  Append builds, so one RPC handler allocates k × 10 MiB: 192 copies fill a 2 GiB heap in 6 s, 3,043 fill the 30 GiB
+  default heap in about a minute, and the stock `OnOutOfMemoryError` kills the RS, taking `hbase:meta` and every user's
+  regions with it. The same request on a 1 KiB cell, a 10-delta Append on the big cell, and a build that merges only the
+  last of equal-qualifier deltas (the stored value is identical, "last edit wins") all stay at baseline, so the memory
+  follows the old-value × k product built by the duplicate-qualifier merge.
+- **For retry:** not applicable.
+- **Owner notes:** (a) The success path is a second exit from the same Append: at 2 GiB, k = 80 (1,477 B) already kills
+  the RS in the WAL encoder (CAL-80/160), not in the merge; it is the D7 row of §2.2, not a new holder. (b) T-def-3's dump
+  caught the RS heartbeat thread rendering the in-flight Append as text (`MonitoredRPCHandlerImpl.generateCallInfoMap`,
+  HBASE-30092's path) while the heap was full; it was not the first OOM. (c) Harness fixes H1–H2 and the one invalid start
+  are recorded in [`amendments.md`](amendments.md); none came after a reading it affects, and no arm, load or budget
+  changed. (d) Stage 3-a should repeat the JIRA check on the verified mechanism (§1.4 found nothing on point).
+- **Node state:** `pc75` after the last run (2026-12-08 23:46 MST): no HBase/ZooKeeper JVM, no harness process, no
+  listener on 2181/16000–16030, no `b1-rs-*` scope; node lock removed (owner line was ours). Left:
+  `/mydata/jingsong-oom-hbase/B1/` **45 MB** (`runs/` = 30 run folders with logs, GC logs, histograms, sampler, client
+  and victim logs; `harness/`; `excerpts/` = this folder's `logs/`; `batch.log`; `summary-all.jsonl`;
+  `build-patched.log`; `dedupe.diff`; `jars.sha256`). All dumps, table data, distribution copies, the patched
+  distribution (406 MB) and the patched source copy (211 MB) were deleted; they can be recreated from
+  `/mydata/jingsong-s4-hbase/hbase-2.6.7`, `~/hbase-2.6.7` and `harness/intervention/dedupe.diff`.

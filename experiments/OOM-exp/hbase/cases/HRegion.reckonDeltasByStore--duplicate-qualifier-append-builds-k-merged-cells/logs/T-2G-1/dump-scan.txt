@@ -1,0 +1,99 @@
+file=/mydata/jingsong-oom-hbase/B1/runs/T-2G-1/dump/java_pid789092.hprof idsize=8 objects=374515
+approx shallow bytes: instances=8,845,848 objarrays=4,611,736 primarrays=2,048,373,376 total=2,061,830,960
+byte[10,485,701] (merged cell value (old+1)): count=192 bytes=2,013,258,240 share=97.6%
+byte[10,485,700] (old value): count=0 bytes=0 share=0.0%
+byte[10,485,723] (KeyValue array of old value): count=1 bytes=10,485,744 share=0.5%
+largest byte[] lengths (len: count): 19,825:1, 23,738:1, 25,018:1, 32,768:2, 65,536:4, 2,097,152:5, 10,485,701:192, 10,485,723:1
+all byte[] >= 1 MiB: 198 arrays, 2,034,229,824 bytes (98.7%)
+
+== threads with HBase region/RPC frames (name; frames top first)
+-- thread serial 34 name='regionserver/pc75:16020' frames=4 inReckon=False
+     java.lang.Object.wait(-3)
+     org.apache.hadoop.hbase.util.Sleeper.sleep(81)
+     org.apache.hadoop.hbase.util.Sleeper.sleep(64)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.run(1178)
+** thread serial 68 is constructing an OutOfMemoryError (the first-OOM thread)
+-- thread serial 68 name='RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020' frames=25 inReckon=True
+     java.lang.OutOfMemoryError.<init>(48)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(4102)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation$$Lambda$470.apply(-1)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDelta(4141)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(4017)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$prepareMiniBatchOperations$0(3918)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation$$Lambda$434.visit(-1)
+     org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.visitBatchOperations(3359)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.prepareMiniBatchOperations(3873)
+     org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(4662)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4601)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4523)
+     org.apache.hadoop.hbase.regionserver.HRegion.mutate(5016)
+     org.apache.hadoop.hbase.regionserver.HRegion.lambda$append$28(7900)
+     org.apache.hadoop.hbase.regionserver.HRegion$$Lambda$468.call(-1)
+     org.apache.hadoop.hbase.trace.TraceUtil.trace(216)
+     org.apache.hadoop.hbase.regionserver.HRegion.append(7894)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.append(758)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.mutate(3045)
+     org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(45706)
+     org.apache.hadoop.hbase.ipc.RpcServer.call(447)
+     org.apache.hadoop.hbase.ipc.CallRunner.run(124)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(105)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(85)
+   frame roots of this thread (ArrayList / Object[] sizes; distinct byte[10,485,701] within 4 refs):
+     frame#1 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(4102) -> org/apache/hadoop/hbase/IndividualBytesFieldCell size=None merged-reach=0
+     frame#1 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(4102) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#2 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation$$Lambda$470.apply(-1) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#3 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDelta(4141) -> org/apache/hadoop/hbase/IndividualBytesFieldCell size=None merged-reach=0
+     frame#3 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDelta(4141) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=400 merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=192 merged-reach=192
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=192 merged-reach=192
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=1 merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> org/apache/hadoop/hbase/IndividualBytesFieldCell size=None merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#5 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(4017) -> java/util/ArrayList size=192 merged-reach=192
+     frame#5 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(4017) -> java/util/ArrayList size=400 merged-reach=0
+     frame#6 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$prepareMiniBatchOperations$0(3918) -> java/util/ArrayList size=192 merged-reach=192
+     frame#9 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.prepareMiniBatchOperations(3873) -> java/util/ArrayList size=1 merged-reach=0
+     frame#10 org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(4662) -> java/util/ArrayList size=1 merged-reach=0
+     frame#12 org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4523) -> Object[1] merged-reach=0
+-- thread serial 69 name='RpcServer.default.FPBQ.Fifo.handler=28,queue=1,port=16020' frames=29 inReckon=False
+     sun.misc.Unsafe.park(-3)
+     java.util.concurrent.locks.LockSupport.parkNanos(215)
+     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(2163)
+     org.apache.hadoop.hbase.regionserver.wal.SyncFuture.get(169)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL.blockOnSync(877)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncFSWAL.doSync(691)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL.lambda$sync$3(603)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL$$Lambda$377.run(-1)
+     org.apache.hadoop.hbase.trace.TraceUtil.trace(187)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL.sync(603)
+     org.apache.hadoop.hbase.regionserver.HRegion.sync(8388)
+     org.apache.hadoop.hbase.regionserver.HRegion.doWALAppend(7961)
+     org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(4676)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4601)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4523)
+     org.apache.hadoop.hbase.regionserver.HRegion.mutate(5016)
+     org.apache.hadoop.hbase.regionserver.HRegion.mutate(5010)
+     org.apache.hadoop.hbase.regionserver.HRegion.mutate(5006)
+     org.apache.hadoop.hbase.regionserver.HRegion.lambda$put$9(3298)
+     org.apache.hadoop.hbase.regionserver.HRegion$$Lambda$428.call(-1)
+     org.apache.hadoop.hbase.trace.TraceUtil.trace(216)
+     org.apache.hadoop.hbase.regionserver.HRegion.put(3287)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.put(3091)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.mutate(3054)
+     org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(45706)
+     org.apache.hadoop.hbase.ipc.RpcServer.call(447)
+     org.apache.hadoop.hbase.ipc.CallRunner.run(124)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(105)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(85)
+-- thread serial 112 name='main' frames=8 inReckon=False
+     java.lang.Object.wait(-3)
+     java.lang.Thread.join(1257)
+     java.lang.Thread.join(1331)
+     org.apache.hadoop.hbase.regionserver.HRegionServerCommandLine.start(65)
+     org.apache.hadoop.hbase.regionserver.HRegionServerCommandLine.run(91)
+     org.apache.hadoop.util.ToolRunner.run(82)
+     org.apache.hadoop.hbase.util.ServerCommandLine.doMain(140)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.main(3467)
+idle RPC handler threads (no HRegion frame): 52; threads total: 112

@@ -1,0 +1,48 @@
+RUN T-def-1 heap=default dist=base dump=0 wait=1800 load=[append r 6000] start=1796796971747 Tue Dec  8 11:16:11 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1-rs-T-def-1-824710.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796796991502 after 17s RSPID=825278
+SETUP done t=1796796995329 rc=0
+1796796994747 SETUP created atk
+1796796995122 PUT row=r len=10485700 ok
+1796796995128 PUT row=c len=1024 ok
+1796796995282 GET row=r cells=1 len=10485700 lastByte=65
+1796796995288 GET row=c cells=1 len=1024 lastByte=65
+HISTO_PRE t=1796797006024 Total        409048       48724976
+STEP 1/1 [append r 6000] t=1796797006028
+STEP_END 1 t=1796797081469
+RS_GONE t=1796797081471 after step 1
+1796797007084 APPEND_SEND row=r k=6000 deltas=6000 mutationProtoBytes=108038
+1796797081107 APPEND_FAIL ms=74023 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T06:18:01.087Z, RpcRetryingCaller{globalStartTime=2026-12-09T06:16:47.158Z, pause=100, maxAttempts=1}, org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed 
+1796797081107   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+1796797081107   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+OBSERVE start t=1796797081473 (120 s)
+RS dead at end (gone t=1796797081471)
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B1/runs/T-def-1/hbase/bin/hbase-daemon.sh: line 265: 825278 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== RS VM tty log (H1)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.gc -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+157:# java.lang.OutOfMemoryError: Java heap space
+158:# -XX:OnOutOfMemoryError="kill -9 %p"
+159:#   Executing /bin/sh -c "kill -9 825278"...
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs/rs-vm-%p.log -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/T-def-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== RS log tail
+2026-12-09T06:18:02,415 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T06:18:02,427 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T06:18:02,427 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T06:18:02,434 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:57714, server: localhost/127.0.0.1:2181
+2026-12-09T06:18:02,445 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a0fcad20005, negotiated timeout = 30000
+== RS log OOM/abort
+== master: RS expiry
+171:2026-12-09T06:16:20,201 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+338:2026-12-09T06:18:02,459 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796796976022]
+340:2026-12-09T06:18:02,480 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796796976022 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796796976022/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+341:2026-12-09T06:18:02,487 INFO  [PEWorker-7] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796796976022, splitWal=true, meta=true
+342:2026-12-09T06:18:02,489 INFO  [PEWorker-7] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796796976022, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+END T-def-1 t=1796797210661 Tue Dec  8 11:20:10 PM MST 2026 size=1.3M

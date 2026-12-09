@@ -1,0 +1,106 @@
+RUN CAL-160 heap=2g dist=base dump=1 wait=900 load=[append r 160; get r] start=1796793806519 Tue Dec  8 10:23:26 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/CAL-160/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/CAL-160/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1-rs-CAL-160-786464.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/CAL-160/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796793827225 after 18s RSPID=787032
+SETUP done t=1796793830832 rc=0
+1796793830345 SETUP created atk
+1796793830679 PUT row=r len=10485700 ok
+1796793830686 PUT row=c len=1024 ok
+1796793830783 GET row=r cells=1 len=10485700 lastByte=65
+1796793830787 GET row=c cells=1 len=1024 lastByte=65
+HISTO_PRE t=1796793841530 Total        408941       48723968
+STEP 1/2 [append r 160] t=1796793841534
+RS_GONE t=1796793848584 during step 1
+STEP_END 1 t=1796793849090
+1796793842568 APPEND_SEND row=r k=160 deltas=160 mutationProtoBytes=2917
+1796793848575 APPEND_FAIL ms=6007 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T05:24:08.557Z, RpcRetryingCaller{globalStartTime=2026-12-09T05:24:02.644Z, pause=100, maxAttempts=1}, org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed 
+1796793848575   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+1796793848575   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+OBSERVE start t=1796793849093 (120 s)
+RS dead at end (gone t=1796793848584)
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B1/runs/CAL-160/hbase/bin/hbase-daemon.sh: line 265: 787032 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== RS log tail
+2026-12-09T05:24:09,919 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T05:24:09,931 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T05:24:09,932 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T05:24:09,938 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:38744, server: localhost/127.0.0.1:2181
+2026-12-09T05:24:09,949 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x10069df7e860005, negotiated timeout = 30000
+== RS log OOM/abort
+32:2026-12-09T05:23:30,684 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/CAL-160/dump/
+64:2026-12-09T05:23:30,688 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/CAL-160/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration
+== master: RS expiry
+171:2026-12-09T05:23:35,510 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+336:2026-12-09T05:24:09,963 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796793810737]
+338:2026-12-09T05:24:09,984 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796793810737 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796793810737/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+339:2026-12-09T05:24:09,992 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796793810737, splitWal=true, meta=true
+340:2026-12-09T05:24:09,994 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796793810737, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+DUMP /mydata/jingsong-oom-hbase/B1/runs/CAL-160/dump/java_pid787032.hprof size=1913366929 sha256=4a5ce5c4030bf9e2
+file=/mydata/jingsong-oom-hbase/B1/runs/CAL-160/dump/java_pid787032.hprof idsize=8 objects=375189
+approx shallow bytes: instances=8,903,264 objarrays=4,627,768 primarrays=1,875,349,584 total=1,888,880,616
+byte[10,485,701] (merged cell value (old+1)): count=160 bytes=1,677,715,200 share=88.8%
+byte[10,485,700] (old value): count=0 bytes=0 share=0.0%
+byte[10,485,723] (KeyValue array of old value): count=1 bytes=10,485,744 share=0.6%
+largest byte[] lengths (len: count): 12,046:1, 25,297:1, 32,768:2, 65,536:4, 2,097,152:5, 10,485,701:160, 10,485,723:1, 167,772,816:1
+all byte[] >= 1 MiB: 167 arrays, 1,866,459,616 bytes (98.8%)
+
+== threads with HBase region/RPC frames (name; frames top first)
+** thread serial 18 is constructing an OutOfMemoryError (the first-OOM thread)
+-- thread serial 18 name='AsyncFSWAL-0-file:/mydata/jingsong-oom-hbase/B1/runs/CAL-160/tmp/hbase-prefix:pc75.cloudlab.umass.edu,16020,1796793810737' frames=18 inReckon=False
+     java.lang.OutOfMemoryError.<init>(48)
+     org.apache.hadoop.hbase.io.ByteArrayOutputStream.checkSizeAndGrow(93)
+     org.apache.hadoop.hbase.io.ByteArrayOutputStream.write(74)
+     org.apache.hadoop.hbase.io.asyncfs.WrapperAsyncFSOutput.write(62)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncProtobufLogWriter$OutputStreamWrapper.write(105)
+     org.apache.hadoop.hbase.ExtendedCell.write(57)
+     org.apache.hadoop.hbase.KeyValueUtil.oswrite(737)
+     org.apache.hadoop.hbase.regionserver.wal.WALCellCodec$EnsureKvEncoder.write(400)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncProtobufLogWriter.append(142)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncFSWAL.doAppend(820)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncFSWAL.doAppend(127)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL.appendEntry(1146)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncFSWAL.appendAndSync(499)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncFSWAL.consume(602)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncFSWAL$$Lambda$253.run(-1)
+     java.util.concurrent.ThreadPoolExecutor.runWorker(1149)
+     java.util.concurrent.ThreadPoolExecutor$Worker.run(624)
+     java.lang.Thread.run(750)
+-- thread serial 35 name='regionserver/pc75:16020' frames=4 inReckon=False
+     java.lang.Object.wait(-3)
+     org.apache.hadoop.hbase.util.Sleeper.sleep(81)
+     org.apache.hadoop.hbase.util.Sleeper.sleep(64)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.run(1178)
+-- thread serial 69 name='RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020' frames=27 inReckon=False
+     sun.misc.Unsafe.park(-3)
+     java.util.concurrent.locks.LockSupport.parkNanos(215)
+     java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(2163)
+     org.apache.hadoop.hbase.regionserver.wal.SyncFuture.get(169)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL.blockOnSync(877)
+     org.apache.hadoop.hbase.regionserver.wal.AsyncFSWAL.doSync(691)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL.lambda$sync$3(603)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL$$Lambda$377.run(-1)
+     org.apache.hadoop.hbase.trace.TraceUtil.trace(187)
+     org.apache.hadoop.hbase.regionserver.wal.AbstractFSWAL.sync(603)
+     org.apache.hadoop.hbase.regionserver.HRegion.sync(8388)
+     org.apache.hadoop.hbase.regionserver.HRegion.doWALAppend(7961)
+     org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(4676)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4601)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4523)
+     org.apache.hadoop.hbase.regionserver.HRegion.mutate(5016)
+     org.apache.hadoop.hbase.regionserver.HRegion.lambda$append$28(7900)
+     org.apache.hadoop.hbase.regionserver.HRegion$$Lambda$468.call(-1)
+     org.apache.hadoop.hbase.trace.TraceUtil.trace(216)
+     org.apache.hadoop.hbase.regionserver.HRegion.append(7894)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.append(758)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.mutate(3045)
+     org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(45706)
+     org.apache.hadoop.hbase.ipc.RpcServer.call(447)
+     org.apache.hadoop.hbase.ipc.CallRunner.run(124)
+DUMP deleted
+END CAL-160 t=1796793991331 Tue Dec  8 10:26:31 PM MST 2026 size=1.2M

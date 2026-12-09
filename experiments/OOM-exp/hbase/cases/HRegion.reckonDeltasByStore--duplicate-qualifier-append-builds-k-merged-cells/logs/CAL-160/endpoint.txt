@@ -1,0 +1,19 @@
+== RS .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B1/runs/CAL-160/hbase/bin/hbase-daemon.sh: line 265: 787032 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== RS log tail
+2026-12-09T05:24:09,919 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T05:24:09,931 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T05:24:09,932 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T05:24:09,938 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:38744, server: localhost/127.0.0.1:2181
+2026-12-09T05:24:09,949 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x10069df7e860005, negotiated timeout = 30000
+== RS log OOM/abort
+32:2026-12-09T05:23:30,684 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/CAL-160/dump/
+64:2026-12-09T05:23:30,688 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/CAL-160/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration
+== master: RS expiry
+171:2026-12-09T05:23:35,510 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+336:2026-12-09T05:24:09,963 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796793810737]
+338:2026-12-09T05:24:09,984 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796793810737 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796793810737/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+339:2026-12-09T05:24:09,992 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796793810737, splitWal=true, meta=true
+340:2026-12-09T05:24:09,994 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796793810737, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)

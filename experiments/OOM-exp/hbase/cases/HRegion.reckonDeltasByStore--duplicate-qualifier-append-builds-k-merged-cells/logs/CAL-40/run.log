@@ -1,0 +1,44 @@
+RUN CAL-40 heap=2g dist=base dump=1 wait=900 load=[append r 40; get r] start=1796793439502 Tue Dec  8 10:17:19 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/CAL-40/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/CAL-40/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1-rs-CAL-40-782148.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/CAL-40/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796793459224 after 17s RSPID=782714
+SETUP done t=1796793463016 rc=0
+1796793462501 SETUP created atk
+1796793462837 PUT row=r len=10485700 ok
+1796793462844 PUT row=c len=1024 ok
+1796793462951 GET row=r cells=1 len=10485700 lastByte=65
+1796793462956 GET row=c cells=1 len=1024 lastByte=65
+HISTO_PRE t=1796793473429 Total        408965       48748392
+STEP 1/2 [append r 40] t=1796793473432
+STEP_END 1 t=1796793493582
+STEP 2/2 [get r] t=1796793493585
+STEP_END 2 t=1796793496108
+1796793474467 APPEND_SEND row=r k=40 deltas=40 mutationProtoBytes=757
+1796793493484 APPEND_OK cells=40 firstLen=10485701 lastLen=10485701 lastByte=39 ms=19012
+1796793495377 GET row=r cells=1 len=10485701 lastByte=39
+OBSERVE start t=1796793496111 (120 s)
+HISTO_POST t=1796793616511 Total        421717       66893944
+RS alive at end
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+== RS log tail
+    org.apache.hadoop.conf.Configuration.getTimeDuration(Configuration.java:1885)
+    org.apache.hadoop.util.ShutdownHookManager.getShutdownTimeout(ShutdownHookManager.java:183)
+    org.apache.hadoop.util.ShutdownHookManager.shutdownExecutor(ShutdownHookManager.java:145)
+    org.apache.hadoop.util.ShutdownHookManager.access$300(ShutdownHookManager.java:65)
+    org.apache.hadoop.util.ShutdownHookManager$1.run(ShutdownHookManager.java:102)
+== RS log OOM/abort
+32:2026-12-09T05:17:23,635 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/CAL-40/dump/
+64:2026-12-09T05:17:23,639 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/CAL-40/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-
+== master: RS expiry
+171:2026-12-09T05:17:28,001 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+338:2026-12-09T05:20:22,050 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796793443687]
+340:2026-12-09T05:20:22,069 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796793443687 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796793443687/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+341:2026-12-09T05:20:22,079 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796793443687, splitWal=true, meta=true
+342:2026-12-09T05:20:22,081 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796793443687, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+END CAL-40 t=1796793628780 Tue Dec  8 10:20:28 PM MST 2026 size=1.7M

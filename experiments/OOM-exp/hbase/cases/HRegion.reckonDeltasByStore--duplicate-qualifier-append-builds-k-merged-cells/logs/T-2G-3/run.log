@@ -1,0 +1,108 @@
+RUN T-2G-3 heap=2g dist=base dump=1 wait=900 load=[append r 400] start=1796794460516 Tue Dec  8 10:34:20 PM MST 2026
+running zookeeper, logging to /mydata/jingsong-oom-hbase/B1/runs/T-2G-3/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-oom-hbase/B1/runs/T-2G-3/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+Running scope as unit: b1-rs-T-2G-3-794459.scope
+running regionserver, logging to /mydata/jingsong-oom-hbase/B1/runs/T-2G-3/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+READY t=1796794480220 after 17s RSPID=795029
+SETUP done t=1796794484185 rc=0
+1796794483400 SETUP created atk
+1796794483679 PUT row=r len=10485700 ok
+1796794483684 PUT row=c len=1024 ok
+1796794483823 GET row=r cells=1 len=10485700 lastByte=65
+1796794483827 GET row=c cells=1 len=1024 lastByte=65
+HISTO_PRE t=1796794494740 Total        409105       48759576
+STEP 1/1 [append r 400] t=1796794494743
+RS_GONE t=1796794501797 during step 1
+STEP_END 1 t=1796794502304
+1796794495756 APPEND_SEND row=r k=400 deltas=400 mutationProtoBytes=7237
+1796794501734 APPEND_FAIL ms=5978 org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=1, exceptions: 2026-12-09T05:35:01.719Z, RpcRetryingCaller{globalStartTime=2026-12-09T05:34:55.830Z, pause=100, maxAttempts=1}, org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed 
+1796794501734   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Call to address=pc75.cloudlab.umass.edu:16020 failed on local exception: org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+1796794501734   cause org.apache.hadoop.hbase.exceptions.ConnectionClosedException: Connection closed
+OBSERVE start t=1796794502306 (120 s)
+RS dead at end (gone t=1796794501797)
+LEFT java: 
+LEFT listeners: 
+== RS .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/hbase/bin/hbase-daemon.sh: line 265: 795029 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+== RS VM tty log (H1)
+16:-Dproc_zkcli -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/logs/rs-vm.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/dump/ -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/logs -Dhbase.log.file=hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+== RS log tail
+2026-12-09T05:35:03,046 INFO  [main] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T05:35:03,058 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T05:35:03,058 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T05:35:03,064 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:50562, server: localhost/127.0.0.1:2181
+2026-12-09T05:35:03,074 INFO  [main-SendThread(127.0.0.1:2181)] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x10069e9795d0005, negotiated timeout = 30000
+== RS log OOM/abort
+32:2026-12-09T05:34:24,664 INFO  [main] util.ServerCommandLine: env:HBASE_REGIONSERVER_OPTS=-XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/logs/rs-vm.log -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/dump/
+64:2026-12-09T05:34:24,669 INFO  [main] util.ServerCommandLine: env:HBASE_OPTS=-XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -verbose:gc -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -Xloggc:/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-
+== master: RS expiry
+171:2026-12-09T05:34:29,113 INFO  [master/pc75:16000:becomeActiveMaster] master.RegionServerTracker: Upgrading RegionServerTracker to active master mode; 0 have existingServerCrashProcedures, 0 possibly 'live' servers, and 0 'splitting'.
+336:2026-12-09T05:35:03,091 INFO  [RegionServerTracker-0] master.RegionServerTracker: RegionServer ephemeral node deleted, processing expiration [pc75.cloudlab.umass.edu,16020,1796794464716]
+338:2026-12-09T05:35:03,120 INFO  [RegionServerTracker-0] assignment.AssignmentManager: Scheduled ServerCrashProcedure pid=15 for pc75.cloudlab.umass.edu,16020,1796794464716 (carryingMeta=true) pc75.cloudlab.umass.edu,16020,1796794464716/CRASHED/regionCount=4/lock=java.util.concurrent.locks.Reentran
+339:2026-12-09T05:35:03,127 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Start pid=15, state=RUNNABLE:SERVER_CRASH_START, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796794464716, splitWal=true, meta=true
+340:2026-12-09T05:35:03,129 INFO  [PEWorker-15] procedure.ServerCrashProcedure: Splitting WALs pid=15, state=RUNNABLE:SERVER_CRASH_SPLIT_META_LOGS, locked=true; ServerCrashProcedure pc75.cloudlab.umass.edu,16020,1796794464716, splitWal=true, meta=true, isMeta: true
+== dmesg
+(no kernel OOM line)
+DUMP /mydata/jingsong-oom-hbase/B1/runs/T-2G-3/dump/java_pid795029.hprof size=2080946328 sha256=ad6aec18654a321b
+file=/mydata/jingsong-oom-hbase/B1/runs/T-2G-3/dump/java_pid795029.hprof idsize=8 objects=376878
+approx shallow bytes: instances=8,958,776 objarrays=4,625,160 primarrays=2,042,864,432 total=2,056,448,368
+byte[10,485,701] (merged cell value (old+1)): count=192 bytes=2,013,258,240 share=97.9%
+byte[10,485,700] (old value): count=0 bytes=0 share=0.0%
+byte[10,485,723] (KeyValue array of old value): count=1 bytes=10,485,744 share=0.5%
+largest byte[] lengths (len: count): 12,046:1, 19,825:1, 25,018:1, 32,768:2, 65,536:4, 2,097,152:5, 10,485,701:192, 10,485,723:1
+all byte[] >= 1 MiB: 198 arrays, 2,034,229,824 bytes (98.9%)
+
+== threads with HBase region/RPC frames (name; frames top first)
+-- thread serial 34 name='regionserver/pc75:16020' frames=4 inReckon=False
+     java.lang.Object.wait(-3)
+     org.apache.hadoop.hbase.util.Sleeper.sleep(81)
+     org.apache.hadoop.hbase.util.Sleeper.sleep(64)
+     org.apache.hadoop.hbase.regionserver.HRegionServer.run(1178)
+** thread serial 68 is constructing an OutOfMemoryError (the first-OOM thread)
+-- thread serial 68 name='RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020' frames=25 inReckon=True
+     java.lang.OutOfMemoryError.<init>(48)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(4102)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation$$Lambda$470.apply(-1)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDelta(4141)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(4017)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$prepareMiniBatchOperations$0(3918)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation$$Lambda$434.visit(-1)
+     org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.visitBatchOperations(3359)
+     org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.prepareMiniBatchOperations(3873)
+     org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(4662)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4601)
+     org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4523)
+     org.apache.hadoop.hbase.regionserver.HRegion.mutate(5016)
+     org.apache.hadoop.hbase.regionserver.HRegion.lambda$append$28(7900)
+     org.apache.hadoop.hbase.regionserver.HRegion$$Lambda$468.call(-1)
+     org.apache.hadoop.hbase.trace.TraceUtil.trace(216)
+     org.apache.hadoop.hbase.regionserver.HRegion.append(7894)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.append(758)
+     org.apache.hadoop.hbase.regionserver.RSRpcServices.mutate(3045)
+     org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(45706)
+     org.apache.hadoop.hbase.ipc.RpcServer.call(447)
+     org.apache.hadoop.hbase.ipc.CallRunner.run(124)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(105)
+     org.apache.hadoop.hbase.ipc.RpcHandler.run(85)
+   frame roots of this thread (ArrayList / Object[] sizes; distinct byte[10,485,701] within 4 refs):
+     frame#1 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(4102) -> org/apache/hadoop/hbase/IndividualBytesFieldCell size=None merged-reach=0
+     frame#1 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(4102) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#2 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation$$Lambda$470.apply(-1) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#3 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDelta(4141) -> org/apache/hadoop/hbase/IndividualBytesFieldCell size=None merged-reach=0
+     frame#3 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDelta(4141) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=400 merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=192 merged-reach=192
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=192 merged-reach=192
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> java/util/ArrayList size=1 merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> org/apache/hadoop/hbase/IndividualBytesFieldCell size=None merged-reach=0
+     frame#4 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(4100) -> org/apache/hadoop/hbase/KeyValue size=None merged-reach=0
+     frame#5 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(4017) -> java/util/ArrayList size=192 merged-reach=192
+     frame#5 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(4017) -> java/util/ArrayList size=400 merged-reach=0
+     frame#6 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$prepareMiniBatchOperations$0(3918) -> java/util/ArrayList size=192 merged-reach=192
+     frame#9 org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.prepareMiniBatchOperations(3873) -> java/util/ArrayList size=1 merged-reach=0
+     frame#10 org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(4662) -> java/util/ArrayList size=1 merged-reach=0
+     frame#12 org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(4523) -> Object[1] merged-reach=0
+-- thread serial 112 name='main' frames=8 inReckon=False
+DUMP deleted
+END T-2G-3 t=1796794645477 Tue Dec  8 10:37:25 PM MST 2026 size=1.2M
