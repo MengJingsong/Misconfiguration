@@ -21,7 +21,7 @@ deployment and what counts as an endpoint in [`node-requirements.md`](node-requi
 | 8 | OC-243 | RS | S: each lightly written store takes an uncounted 2 MiB MSLAB chunk; no flush fires | careless | 500–2,000 stores at 1–4 GiB; ≈ 15,000 at the default heap | pre-split table | 10–16 h |
 | 9 | OC-309 | RS | B: after the multi cap trips, each further action adds a stringified exception (~1.6 GB, estimate) | malicious | one 1M-Get multi; seconds | stock client | 4–6 h |
 | 10 | OC-176 | RS (HMaster) | C: raw TCP connections each hold up to 256 MiB of partial frame in direct memory; no connection cap or idle timeout | malicious | 4–16 connections at small budgets, ≈ 120 at the default (direct = heap) | raw TCP; control client | 5–8 h |
-| 11 | **OC-460** | RS | C/B (stage 1 fixes the class): an *accepted* request within `hbase.ipc.max.request.size` costs > 10× its size in heap; concurrent connections multiply it | malicious | one accepted 96 MiB put OOM-killed a 2 GiB RS (stage-4 order 56); ≈ 25 concurrent at the default heap | stock client | 5–8 h |
+| 11 | **OC-460** | RS | C/B (stage 1 fixes the class): an *accepted* request within `hbase.ipc.max.request.size` costs > 10× its size in heap; concurrent connections multiply it | malicious | one accepted 96 MiB put OOM-killed a 2 GiB RS (stage-4 order 56); at the default heap ~~≈ 25 concurrent~~ (corrected 2026-12-09: the call queue admits at most 4 max-size calls; stage 2 killed the default heap with 4 concurrent 255 MiB puts once memstore and block cache were full) | stock client | 5–8 h |
 
 **Node-time basis.** Hadoop wave 1 took 4–8 h of node time per case for stage 2 (designs frozen 13:50–14:30, verdicts
 18:17–08:22 the next day on 5 nodes; B30 and U31 about 5 h each), 12–18 h for cases slow at the default heap. V1–V7 need
@@ -56,3 +56,31 @@ Start a new session (owner decision 2026-12-09: a dedicated "HBase phase 2" sess
 > one per node, a fresh agent per stage per case. Do not start a node that holds a lock; HBase phase-1 stage 4 is
 > finishing its last cases on the same nodes. Commit and push after each verdict, with the FLOWCHART, PAPER-PLAN and
 > TODO-ATC27 updates the rules require. Bring owner calls to me together, with a recommendation each.
+
+## Owner rulings of 2026-12-09
+
+Wave 1 finished 2026-12-09 (10 true positives, 1 retry). The owner (Jingsong) ruled every wave-1 owner call as recommended
+("yes to all", 2026-12-09). The general rulings are 9–12 in [`node-requirements.md`](node-requirements.md#what-counts-as-an-endpoint).
+
+| # | Call | Ruling |
+|---|---|---|
+| 1 | Lowest secured level | Add "any authenticated principal, no grant" to ruling 8 (B3, U5, B2, B9, B4, B11); reword the RegionServer-principal example (ruling 9) |
+| 2 | Heap boundary below the shipped default | Counts (B2, B9, B4); the Result line names the default-heap outcome (ruling 10) |
+| 3 | Confirm runs | Run B1's (WRITE-only / READ-only, no KDC) and B11's arms a–b (WRITE-only / no grant, no KDC); the others stay optional, not run |
+| 4 | Stage 2 as `(confirmed)` at the open default | Yes for B3, B4, B11 (ruling 11) |
+| 5 | Harness fixes | GC log name with `%p` and a per-pid VM-output log are standard in the stage-2 brief |
+| 6 | Reference-guide path | Fixed in the stage-3 brief and `node-requirements.md` |
+| 7 | "Documented" | Release notes count; generic guide text counts for C7; not for B4, B11 (ruling 12) |
+| 8 | Duplicates | Closed as covered: OC-221 → B3; OC-369, 382, 384, 388 → S8; OC-463, 137, 144, 148, 153, 162, 167, 180, 189, 206 → B4 (queued form untested); OC-233–235 (B2) and OC-159, 195 stay open |
+| 9 | B11's holder in B2's and B9's dumps | No new candidate; B11 covers it |
+| 10 | B1 | Bypass, not U; the one-cell intervention accepted; the 132 s victim hang recorded as service loss; HBASE-13073 related only |
+| 11 | B2 | Both boundaries reported (3 GiB one connection, 6 GiB four; 8 GiB 1/5 a tail); malicious client |
+| 12 | B3 | Three trigger forms accepted; the 32-connection default-heap kill counts; side findings recorded only |
+| 13 | U5 | Proceed despite HBASE-27947; label `known-fixed (incomplete)`; condition L (20 % of new connections reset) not counted |
+| 14 | B6 | cal-2000 not counted; malicious client; meta-read route optional |
+| 15 | C7 | Careless client; the row-size intervention accepted; level named "table writer + reader" |
+| 16 | S8 | HBASE-21436's Incomplete counts as won't fix; duplicates merged; careless at ≈ 6,100 regions |
+| 17 | B9 | V4 on the A1 pair accepted; default heap recorded as service loss without OOM |
+| 18 | C10 | Ruling 1 kept (retry stays open); a victim put over 4 MiB is ordinary traffic; `ulimit -n` 1,048,576 recorded as found |
+| 19 | B4 | RS boundary "≤ 16 GiB as run"; `known-fixed (incomplete)` kept; the header-attribute forms recorded as untested relatives; stage-2 lesson: a no-sampler run when V5 needs the OOM thread |
+| 20 | B11 | Label B with Mixed at the default heap; careless at 2 GiB, malicious at the default heap; the "≈ 25 concurrent" wording corrected above; plain boundary as measured (16 GiB 1/3); controls accepted as run; `/dump` a note; `known-open` kept, re-check PR #8489 when the paper's numbers are frozen |

@@ -75,7 +75,8 @@ State of each piece of evidence. **Who does what, in which order, and the progre
       **Phase 2 prepared 2026-12-09 and wave 1 approved** (11 candidates: triage top 10 + OC-460 from stage-4 order
       56; `experiments/OOM-exp/hbase/`), run by a dedicated session with node priority (TODO O4, A5). Still the
       biggest risk; if HBase has no phase-2 true positive by 2027-01-05 it is framed as portability evidence (TODO O12).
-      Wave 1 started 2026-12-09: 11 case files, all designs frozen (B1 OC-288, B2 OC-232, B3 OC-219, B4 OC-196, U5 OC-181, B6 OC-314, C7 OC-411, S8 OC-243, B9 OC-309, C10 OC-176, B11 OC-460);
+      Wave 1 started 2026-12-09: 11 case files, all designs frozen (B1 OC-288, B2 OC-232, B3 OC-219, B4 OC-196, U5 OC-181, B6 OC-314, C7 OC-411, S8 OC-243, B9 OC-309, C10 OC-176, B11 OC-460); wave 1 finished 2026-12-09 and all its owner calls were ruled as recommended (15 duplicate
+      candidates closed as covered by B3, S8, B4; confirm runs for B1 and B11 approved);
       **10 true positives** (B1, bypass: one stock-client Append of equal-column deltas on a ≈ 10 MiB cell kills the RS at 2 GiB
       and at the shipped default 30 GiB heap; B6, bypass: a header without VersionInfo skips the multi cap, RS killed at 2 GiB and
       at the default heap; B3, bypass: a client-named compressor makes the RS inflate a ≈ 2 MB request cell block to ≈ 2 GiB,
