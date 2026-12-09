@@ -1,0 +1,377 @@
+dump /mydata/jingsong-oom-hbase/B9/runs/diag/rs-oom.hprof size 1881306224 sha256 801727f9f38cb04e
+--- stacks (hprof-stacks.py; MATCH = refusal loop / response build / CallRunner)
+trace 37 thread-serial 36 thread-obj 0xab8c4bb8 frames 39 MATCH
+    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    at java.util.Arrays.copyOf(Arrays.java:3332)
+    at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+    at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:472)
+    at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:486)
+    at java.lang.StringBuilder.append(StringBuilder.java:171)
+    at java.lang.StringBuilder.append(StringBuilder.java:81)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$TextGenerator.print(TextFormat.java:1073)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:837)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:507)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(TextFormat.java:657)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:851)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:507)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(TextFormat.java:657)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:851)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:503)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printFieldValue(TextFormat.java:657)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printSingleField(TextFormat.java:851)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printField(TextFormat.java:503)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printMessage(TextFormat.java:795)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:401)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.print(TextFormat.java:386)
+    at org.apache.hbase.thirdparty.com.google.protobuf.TextFormat$Printer.printToString(TextFormat.java:683)
+    at org.apache.hbase.thirdparty.com.google.protobuf.AbstractMessage.toString(AbstractMessage.java:95)
+    at org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.generateCallInfoMap(MonitoredRPCHandlerImpl.java:253)
+    at org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.clone(MonitoredRPCHandlerImpl.java:57)
+    at org.apache.hadoop.hbase.monitoring.MonitoredRPCHandlerImpl.clone(MonitoredRPCHandlerImpl.java:35)
+    at org.apache.hadoop.hbase.monitoring.TaskMonitor.processTasks(TaskMonitor.java:229)
+    at org.apache.hadoop.hbase.monitoring.TaskMonitor.getTasks(TaskMonitor.java:198)
+    at org.apache.hadoop.hbase.monitoring.TaskMonitor.getTasks(TaskMonitor.java:183)
+    at org.apache.hadoop.hbase.regionserver.HRegionServer.buildServerLoad(HRegionServer.java:1580)
+    at org.apache.hadoop.hbase.regionserver.HRegionServer.tryRegionServerReport(HRegionServer.java:1379)
+    at org.apache.hadoop.hbase.regionserver.HRegionServer.run(HRegionServer.java:1174)
+trace 38 thread-serial 37 thread-obj 0xab8c0870 frames 9
+--
+trace 47 thread-serial 46 thread-obj 0xab93a878 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 48 thread-serial 47 thread-obj 0xabbc7518 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 49 thread-serial 48 thread-obj 0xabbc29d0 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 50 thread-serial 49 thread-obj 0xabbc4e58 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 51 thread-serial 50 thread-obj 0xab772870 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 52 thread-serial 51 thread-obj 0xabbc34d8 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 53 thread-serial 52 thread-obj 0xaba476b0 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 54 thread-serial 53 thread-obj 0xab860460 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 55 thread-serial 54 thread-obj 0xabbcddc0 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 56 thread-serial 55 thread-obj 0xab8605f8 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 57 thread-serial 56 thread-obj 0xaba47848 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 58 thread-serial 57 thread-obj 0xab772a08 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 59 thread-serial 58 thread-obj 0xab860790 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 60 thread-serial 59 thread-obj 0xaba479e0 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 61 thread-serial 60 thread-obj 0xab772ba0 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 62 thread-serial 61 thread-obj 0xabbcc298 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 63 thread-serial 62 thread-obj 0xabbc5b98 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 64 thread-serial 63 thread-obj 0xabbc3670 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 65 thread-serial 64 thread-obj 0xaba47b78 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 66 thread-serial 65 thread-obj 0xab860928 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 67 thread-serial 66 thread-obj 0xabbc3808 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 68 thread-serial 67 thread-obj 0xabbca918 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 69 thread-serial 68 thread-obj 0xab860ac0 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 70 thread-serial 69 thread-obj 0xabbc8400 frames 6 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)
+    at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.getCallRunner(RpcHandler.java:71)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 71 thread-serial 70 thread-obj 0xabbc7a10 frames 12 MATCH
+    at java.security.AccessController.doPrivileged(AccessController.java:-3)
+    at java.io.PrintWriter.<init>(PrintWriter.java:116)
+    at java.io.PrintWriter.<init>(PrintWriter.java:100)
+    at org.apache.hadoop.util.StringUtils.stringifyException(StringUtils.java:102)
+    at org.apache.hadoop.hbase.shaded.protobuf.ResponseConverter.buildException(ResponseConverter.java:303)
+    at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(RSRpcServices.java:848)
+    at org.apache.hadoop.hbase.regionserver.RSRpcServices.multi(RSRpcServices.java:2934)
+    at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45720)
+    at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)
+    at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 72 thread-serial 71 thread-obj 0xabbd1140 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 73 thread-serial 72 thread-obj 0xab93aa20 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 74 thread-serial 73 thread-obj 0xab93abc8 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 75 thread-serial 74 thread-obj 0xabbc9d80 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 76 thread-serial 75 thread-obj 0xab93a380 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 77 thread-serial 76 thread-obj 0xab93a528 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 78 thread-serial 77 thread-obj 0xabbc7bb8 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+    at java.util.concurrent.Semaphore.acquire(Semaphore.java:312)
+    at org.apache.hadoop.hbase.ipc.FastPathRpcHandler.getCallRunner(FastPathRpcHandler.java:55)
+    at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+trace 79 thread-serial 78 thread-obj 0xab93a6d0 frames 8 MATCH
+    at sun.misc.Unsafe.park(Unsafe.java:-3)
+    at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.parkAndCheckInterrupt(AbstractQueuedSynchronizer.java:836)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.doAcquireSharedInterruptibly(AbstractQueuedSynchronizer.java:997)
+    at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1304)
+--- class histogram (hprof-histo.py)
+dump /mydata/jingsong-oom-hbase/B9/runs/diag/rs-oom.hprof ids 8; classes 3713; objects 13703338; estimated shallow total 1564859600 B (1492.4 MiB)
+         bytes        count  class
+     602472752       834507  byte[]
+     307212344        48887  char[]
+     200000080      2500001  org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$Get
+     120000048      2500001  org.apache.hadoop.hbase.shaded.protobuf.generated.HBaseProtos$TimeRange
+     120000048      2500001  org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$Action
+      80000672      2500021  org.apache.hbase.thirdparty.com.google.protobuf.ByteInputByteString
+      46576376       831721  org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ResultOrException
+      33264840       831621  org.apache.hadoop.hbase.shaded.protobuf.generated.HBaseProtos$NameBytesPair
+      21354632        10124  [Ljava.lang.Object;
+      19967064       831961  org.apache.hbase.thirdparty.com.google.protobuf.ByteString$LiteralByteString
+       3323816         4161  int[]
+       1473024        46032  java.util.concurrent.atomic.LongAdder
+       1156032        48168  java.lang.String
+       1005856        31433  java.util.concurrent.ConcurrentHashMap$Node
+        786432        32768  org.apache.hadoop.hbase.regionserver.wal.RingBufferTruck
+        441472        13796  java.util.HashMap$Node
+        387040         1589  [Ljava.util.concurrent.ConcurrentHashMap$Node;
+        362232         5031  org.apache.hbase.thirdparty.io.netty.buffer.PoolSubpage
+        247168         7724  java.util.Hashtable$Entry
+        219216        13701  java.lang.Object
+        192224         6007  java.util.concurrent.locks.ReentrantLock$NonfairSync
+        183400          175  [Ljava.util.concurrent.atomic.LongAdder;
+        182464         1262  [Ljava.util.HashMap$Node;
+        168064         3653  [Ljava.lang.String;
+        143528         1631  java.lang.reflect.Method
+        114176         1784  java.util.concurrent.ConcurrentHashMap
+         93168         1294  org.apache.hbase.thirdparty.com.google.protobuf.DescriptorProtos$FieldDescriptorProto
+         93096         1293  org.apache.hbase.thirdparty.com.google.protobuf.Descriptors$FieldDescriptor
+         92656         5791  java.util.concurrent.locks.ReentrantLock
+         83064           81  boolean[]
+         77376         2418  javax.management.MBeanAttributeInfo
+         74880          130  org.apache.hbase.thirdparty.io.netty.util.internal.shaded.org.jctools.queues.MpscUnboundedArrayQueue
+         68640         1430  org.apache.hbase.thirdparty.com.google.common.cache.LocalCache$StrongAccessEntry
+         63696         2654  java.util.ArrayList
+         59240         1481  java.util.LinkedHashMap$Entry
+         58096          108  [Ljava.util.Hashtable$Entry;
+         57504         1198  java.util.HashMap
+         56712         2363  javax.management.Attribute
+         56680         1417  java.lang.ref.SoftReference
+         46480         1162  java.util.TreeMap$Entry
+         44856         1862  [Ljava.lang.Class;
+         43200          540  org.apache.hbase.thirdparty.com.google.protobuf.DescriptorProtos$DescriptorProto
+         43120          539  org.apache.hbase.thirdparty.com.google.protobuf.Descriptors$Descriptor
+         42680         1067  java.lang.invoke.MethodType
+         42632           73  org.apache.hbase.thirdparty.io.netty.util.internal.shaded.org.jctools.queues.MpscChunkedArrayQueue
+         42240         1760  org.apache.hadoop.metrics2.impl.MetricGaugeLong
+         39232          613  java.net.URL
+         36976          135  [Lorg.apache.hbase.thirdparty.io.netty.buffer.PoolSubpage;
+         36864          768  org.apache.hbase.thirdparty.io.netty.buffer.PoolChunkList
+         36704         1147  java.lang.invoke.MemberName
+--- byte[] lengths, top 20 by total bytes (length count total_shallow_B)
+690 831620 592113440
+2097152 4 8388672
+1048599 1 1048616
+65536 4 262208
+8192 22 180576
+32768 4 131136
+24460 1 24480
+23738 1 23760
+1 583 13992
+4096 2 8224
+644 12 7968
+328 20 6880
+408 15 6360
+312 16 5248
+388 12 4896
+256 16 4352
+404 10 4240
+324 12 4128
+308 12 3936
+248 14 3696
+analysis done after 31 s

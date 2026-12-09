@@ -1,0 +1,63 @@
+RUN=tr-d-1 ARM=TR-D HEAP=default CLIENT=raw N=2500000 K=30 BUILD=render T_MULTI=1796816022537 RS_EXIT=1796816251340 RS_UP_AT_END=0
+--- rs .out (OOM / kill lines)
+--- rs VM output log (rs-vm.log)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B9/runs/tr-d-1/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B9/runs/tr-d-1/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B9/runs/tr-d-1/logs -Dhbase.log.file=hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B9/runs/tr-d-1/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+273:2026-12-09T11:36:53,406 ERROR [zk-event-processor-pool-0] regionserver.HRegionServer: ***** ABORTING region server pc99.cloudlab.umass.edu,16020,1796815972155: regionserver:16020-0x1006b319cc00001, quorum=127.0.0.1:2181, baseZNode=/hbase regionserver:16020-0x1006b319cc00001 received expired from ZooKeeper, aborting *****
+--- Large batch operation detected
+30
+2026-12-09T11:34:03,460 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796815990284.a640fef3beb51677eb14d14bec300e9a.
+2026-12-09T11:34:03,472 WARN  [RpcServer.default.FPBQ.Fifo.handler=28,queue=1,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796815990284.a640fef3beb51677eb14d14bec300e9a.
+2026-12-09T11:34:03,518 WARN  [RpcServer.default.FPBQ.Fifo.handler=27,queue=0,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796815990284.a640fef3beb51677eb14d14bec300e9a.
+--- responseTooLarge (count, first 3)
+0
+--- audit (connection versions)
+2026-12-09T11:33:43,330 INFO  [RS-EventLoopGroup-1-34] hbase.Server: Connection from 198.22.255.110:39936, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T11:33:43,331 INFO  [RS-EventLoopGroup-1-31] hbase.Server: Connection from 198.22.255.110:39904, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T11:33:43,333 INFO  [RS-EventLoopGroup-1-37] hbase.Server: Connection from 198.22.255.110:39964, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T11:33:43,333 INFO  [RS-EventLoopGroup-1-35] hbase.Server: Connection from 198.22.255.110:39942, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T11:33:43,334 INFO  [RS-EventLoopGroup-1-36] hbase.Server: Connection from 198.22.255.110:39956, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796816023558 +0.821 conn 12 sent multi, 27886420 B in 0.249 s
+1796816023560 +0.823 conn 29 sent multi, 27886420 B in 0.252 s
+1796816023560 +0.823 conn 4 sent multi, 27886420 B in 0.252 s
+1796816023562 +0.825 conn 28 sent multi, 27886420 B in 0.254 s
+1796816023563 +0.826 conn 9 sent multi, 27886420 B in 0.255 s
+1796816023575 +0.838 conn 0 sent multi, 27886420 B in 0.267 s
+1796816023580 +0.843 conn 23 sent multi, 27886420 B in 0.271 s
+1796816023598 +0.861 conn 22 sent multi, 27886420 B in 0.289 s
+1796816023607 +0.870 conn 14 sent multi, 27886420 B in 0.299 s
+1796816249422 +226.685 conn 1 ERROR java.io.EOFException
+1796816249423 +226.686 conn 12 ERROR java.io.EOFException
+1796816249423 +226.686 conn 17 ERROR java.io.EOFException
+1796816249424 +226.687 conn 26 ERROR java.io.EOFException
+1796816249424 +226.687 conn 21 ERROR java.io.EOFException
+1796816249424 +226.687 conn 10 ERROR java.io.EOFException
+1796816249424 +226.687 conn 16 ERROR java.io.EOFException
+1796816249424 +226.687 conn 9 ERROR java.io.EOFException
+1796816249425 +226.688 conn 25 ERROR java.io.EOFException
+1796816249425 +226.688 conn 20 ERROR java.io.EOFException
+1796816249426 +226.689 conn 27 ERROR java.io.EOFException
+1796816249426 +226.689 conn 28 ERROR java.io.EOFException
+1796816249426 +226.689 conn 18 ERROR java.io.EOFException
+1796816249426 +226.689 conn 3 ERROR java.io.EOFException
+1796816249427 +226.690 conn 22 ERROR java.io.EOFException
+1796816249427 +226.690 conn 24 ERROR java.io.EOFException
+1796816249427 +226.690 conn 0 ERROR java.io.EOFException
+1796816249427 +226.690 conn 5 ERROR java.io.EOFException
+1796816249427 +226.690 conn 23 ERROR java.io.EOFException
+1796816249428 +226.691 conn 2 ERROR java.io.EOFException
+1796816249428 +226.691 conn 4 ERROR java.io.EOFException
+1796816249428 +226.691 conn 19 ERROR java.io.EOFException
+1796816249429 +226.692 conn 8 ERROR java.io.EOFException
+1796816249429 +226.692 conn 14 ERROR java.io.EOFException
+1796816249429 +226.692 conn 13 ERROR java.io.EOFException
+1796816249429 +226.692 conn 29 ERROR java.io.EOFException
+1796816249430 +226.693 conn 15 ERROR java.io.EOFException
+1796816249430 +226.693 conn 6 ERROR java.io.EOFException
+1796816249430 +226.693 conn 7 ERROR java.io.EOFException
+1796816249430 +226.693 conn 11 ERROR java.io.EOFException
+1796816249431 +226.694 END okCalls=0 failedConns=30 results=0 exceptions=0 cellBlockBytes=0
+--- probe
+before attack OK=140 ERR=0; after OK=86 ERR=85

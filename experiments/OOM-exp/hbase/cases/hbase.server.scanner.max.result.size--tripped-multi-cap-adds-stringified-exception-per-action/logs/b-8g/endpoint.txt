@@ -1,0 +1,31 @@
+RUN=b-8g ARM=B HEAP=8g CLIENT=raw N=2500000 K=6 BUILD=base T_MULTI=1796808858403 RS_EXIT=none RS_UP_AT_END=1
+--- rs .out (OOM / kill lines)
+--- rs VM output log (rs-vm.log)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx8g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B9/runs/b-8g/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B9/runs/b-8g/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B9/runs/b-8g/logs -Dhbase.log.file=hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B9/runs/b-8g/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- Large batch operation detected
+6
+2026-12-09T09:34:23,427 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796808826315.86d904833fe804d8e6a0a583744cc753.
+2026-12-09T09:34:23,433 WARN  [RpcServer.default.FPBQ.Fifo.handler=28,queue=1,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796808826315.86d904833fe804d8e6a0a583744cc753.
+2026-12-09T09:34:23,463 WARN  [RpcServer.default.FPBQ.Fifo.handler=27,queue=0,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796808826315.86d904833fe804d8e6a0a583744cc753.
+--- responseTooLarge (count, first 3)
+0
+--- audit (connection versions)
+2026-12-09T09:34:19,145 INFO  [RS-EventLoopGroup-1-12] hbase.Server: Connection from 198.22.255.110:51624, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T09:34:19,144 INFO  [RS-EventLoopGroup-1-10] hbase.Server: Connection from 198.22.255.110:51592, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T09:34:19,144 INFO  [RS-EventLoopGroup-1-8] hbase.Server: Connection from 198.22.255.110:51590, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T09:34:19,144 INFO  [RS-EventLoopGroup-1-9] hbase.Server: Connection from 198.22.255.110:51596, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T09:34:19,145 INFO  [RS-EventLoopGroup-1-13] hbase.Server: Connection from 198.22.255.110:51636, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796808858680 +0.082 start host=pc99.cloudlab.umass.edu port=16020 n=2500000 k=6 vi=2.6.7 user=mallory regionName=b9,,1796808826315.86d904833fe804d8e6a0a583744cc753. connHeaderBytes=120
+1796808859070 +0.472 request frame bytes 27886420 (11.15 B per action); k x frame = 167318520
+1796808859142 +0.544 all 6 connections set up; releasing barrier
+1796808859199 +0.601 conn 2 sent multi, 27886420 B in 0.056 s
+1796808859207 +0.609 conn 4 sent multi, 27886420 B in 0.064 s
+1796808859208 +0.610 conn 0 sent multi, 27886420 B in 0.065 s
+1796808859209 +0.611 conn 3 sent multi, 27886420 B in 0.066 s
+1796808859216 +0.618 conn 1 sent multi, 27886420 B in 0.073 s
+1796808859220 +0.622 conn 5 sent multi, 27886420 B in 0.077 s
+--- probe
+before attack OK=141 ERR=0; after OK=443 ERR=61

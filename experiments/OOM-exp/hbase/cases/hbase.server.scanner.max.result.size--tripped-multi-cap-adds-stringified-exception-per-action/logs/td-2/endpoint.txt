@@ -1,0 +1,56 @@
+RUN=td-2 ARM=T-D HEAP=default CLIENT=raw N=2500000 K=30 BUILD=base T_MULTI=1796812134606 RS_EXIT=none RS_UP_AT_END=1
+--- rs .out (OOM / kill lines)
+--- rs VM output log (rs-vm.log)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B9/runs/td-2/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B9/runs/td-2/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B9/runs/td-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B9/runs/td-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+303:2026-12-09T10:34:52,553 ERROR [zk-event-processor-pool-0] regionserver.HRegionServer: ***** ABORTING region server pc99.cloudlab.umass.edu,16020,1796812084461: regionserver:16020-0x1006af64a7d0001, quorum=127.0.0.1:2181, baseZNode=/hbase regionserver:16020-0x1006af64a7d0001 received expired from ZooKeeper, aborting *****
+--- Large batch operation detected
+30
+2026-12-09T10:29:15,111 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796812102423.7e39fac308fccf103cc100786f1fa3e3.
+2026-12-09T10:29:15,148 WARN  [RpcServer.default.FPBQ.Fifo.handler=28,queue=1,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796812102423.7e39fac308fccf103cc100786f1fa3e3.
+2026-12-09T10:29:15,149 WARN  [RpcServer.default.FPBQ.Fifo.handler=27,queue=0,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796812102423.7e39fac308fccf103cc100786f1fa3e3.
+--- responseTooLarge (count, first 3)
+0
+--- audit (connection versions)
+2026-12-09T10:28:55,378 INFO  [RS-EventLoopGroup-1-34] hbase.Server: Connection from 198.22.255.110:36140, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T10:28:55,377 INFO  [RS-EventLoopGroup-1-33] hbase.Server: Connection from 198.22.255.110:36134, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T10:28:55,378 INFO  [RS-EventLoopGroup-1-35] hbase.Server: Connection from 198.22.255.110:36146, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T10:28:55,380 INFO  [RS-EventLoopGroup-1-36] hbase.Server: Connection from 198.22.255.110:36154, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+2026-12-09T10:28:55,380 INFO  [RS-EventLoopGroup-1-37] hbase.Server: Connection from 198.22.255.110:36160, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796812134877 +0.080 start host=pc99.cloudlab.umass.edu port=16020 n=2500000 k=30 vi=2.6.7 user=mallory regionName=b9,,1796812102423.7e39fac308fccf103cc100786f1fa3e3. connHeaderBytes=120
+1796812135240 +0.443 request frame bytes 27886420 (11.15 B per action); k x frame = 836592600
+1796812135343 +0.546 all 30 connections set up; releasing barrier
+1796812135516 +0.719 conn 22 sent multi, 27886420 B in 0.172 s
+1796812135525 +0.728 conn 9 sent multi, 27886420 B in 0.181 s
+1796812135538 +0.741 conn 8 sent multi, 27886420 B in 0.194 s
+1796812135555 +0.758 conn 29 sent multi, 27886420 B in 0.21 s
+1796812135558 +0.761 conn 10 sent multi, 27886420 B in 0.214 s
+1796812135568 +0.771 conn 23 sent multi, 27886420 B in 0.224 s
+1796812135578 +0.781 conn 0 sent multi, 27886420 B in 0.235 s
+1796812135578 +0.781 conn 16 sent multi, 27886420 B in 0.235 s
+1796812135580 +0.783 conn 11 sent multi, 27886420 B in 0.236 s
+1796812135580 +0.783 conn 26 sent multi, 27886420 B in 0.236 s
+1796812135582 +0.785 conn 6 sent multi, 27886420 B in 0.239 s
+1796812135582 +0.785 conn 18 sent multi, 27886420 B in 0.238 s
+1796812135585 +0.788 conn 24 sent multi, 27886420 B in 0.242 s
+1796812135586 +0.789 conn 3 sent multi, 27886420 B in 0.242 s
+1796812135588 +0.791 conn 15 sent multi, 27886420 B in 0.245 s
+1796812135589 +0.792 conn 19 sent multi, 27886420 B in 0.245 s
+1796812135589 +0.792 conn 14 sent multi, 27886420 B in 0.245 s
+1796812135590 +0.793 conn 12 sent multi, 27886420 B in 0.246 s
+1796812135590 +0.793 conn 2 sent multi, 27886420 B in 0.246 s
+1796812135592 +0.795 conn 7 sent multi, 27886420 B in 0.249 s
+1796812135593 +0.796 conn 17 sent multi, 27886420 B in 0.249 s
+1796812135593 +0.796 conn 13 sent multi, 27886420 B in 0.25 s
+1796812135595 +0.798 conn 20 sent multi, 27886420 B in 0.251 s
+1796812135596 +0.799 conn 21 sent multi, 27886420 B in 0.252 s
+1796812135596 +0.799 conn 27 sent multi, 27886420 B in 0.251 s
+1796812135597 +0.800 conn 4 sent multi, 27886420 B in 0.253 s
+1796812135597 +0.800 conn 5 sent multi, 27886420 B in 0.253 s
+1796812135598 +0.801 conn 28 sent multi, 27886420 B in 0.254 s
+1796812135621 +0.824 conn 25 sent multi, 27886420 B in 0.277 s
+1796812135633 +0.836 conn 1 sent multi, 27886420 B in 0.289 s
+--- probe
+before attack OK=140 ERR=0; after OK=78 ERR=150

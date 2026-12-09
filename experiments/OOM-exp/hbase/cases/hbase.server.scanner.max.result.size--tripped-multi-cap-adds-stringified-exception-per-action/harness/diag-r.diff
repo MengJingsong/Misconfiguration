@@ -1,0 +1,11 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java (rel/2.6.7)
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java (B9 diagnostic R)
+@@ -250,7 +250,7 @@
+       } else if (param instanceof Operation) {
+         paramList.add(((Operation) param).toMap());
+       } else {
+-        paramList.add(param.toString());
++        paramList.add(param.getClass().getName()); // B9 diagnostic patch R: was param.toString() (full TextFormat)
+       }
+     }
+     return map;

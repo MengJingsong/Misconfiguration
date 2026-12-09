@@ -1,0 +1,27 @@
+RUN=raw-s ARM=RAW-S HEAP=2g CLIENT=raw N=2500000 K=1 BUILD=base T_MULTI=1796804836442 RS_EXIT=1796805063792 RS_UP_AT_END=0
+--- rs .out (OOM / kill lines)
+1:/mydata/jingsong-oom-hbase/B9/runs/raw-s/hbase/bin/hbase-daemon.sh: line 265: 135437 Killed                  nice -n $HBASE_NICENESS "$HBASE_HOME"/bin/hbase --config "${HBASE_CONF_DIR}" $command "$@" start >> ${HBASE_LOGOUT} 2>&1
+--- rs VM output log (rs-vm.log)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B9/runs/raw-s/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B9/runs/raw-s/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B9/runs/raw-s/logs -Dhbase.log.file=hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B9/runs/raw-s/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+161:# java.lang.OutOfMemoryError: Java heap space
+162:# -XX:OnOutOfMemoryError=&quot;kill -9 %p&quot;
+163:#   Executing /bin/sh -c &quot;kill -9 135437&quot;...
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- Large batch operation detected
+1
+2026-12-09T08:27:18,848 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796804804202.aca50cced9630cd4da312dac78a57d60.
+--- responseTooLarge (count, first 3)
+0
+--- audit (connection versions)
+2026-12-09T08:26:48,620 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:54998, version=2.6.7, sasl=false, ugi=victim (auth:SIMPLE), service=ClientService
+2026-12-09T08:27:17,140 INFO  [RS-EventLoopGroup-1-8] hbase.Server: Connection from 198.22.255.110:34158, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+1796804836721 +0.080 start host=pc99.cloudlab.umass.edu port=16020 n=2500000 k=1 vi=2.6.7 user=mallory regionName=b9,,1796804804202.aca50cced9630cd4da312dac78a57d60. connHeaderBytes=120
+1796804837078 +0.437 request frame bytes 27886420 (11.15 B per action); k x frame = 27886420
+1796804837138 +0.497 all 1 connections set up; releasing barrier
+1796804837198 +0.557 conn 0 sent multi, 27886420 B in 0.06 s
+1796805063598 +226.957 conn 0 ERROR java.io.EOFException
+1796805063598 +226.957 END okCalls=0 failedConns=1 results=0 exceptions=0 cellBlockBytes=0
+--- probe
+before attack OK=140 ERR=0; after OK=451 ERR=56

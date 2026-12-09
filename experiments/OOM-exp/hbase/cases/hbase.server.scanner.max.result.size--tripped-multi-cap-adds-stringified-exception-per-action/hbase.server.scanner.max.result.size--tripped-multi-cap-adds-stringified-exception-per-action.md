@@ -7,13 +7,22 @@
 | Phase-1 case file | [`hbase.server.scanner.max.result.size-doNonAtomicRegionMutation-maxQuotaResultSize--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/hbase.server.scanner.max.result.size-doNonAtomicRegionMutation-maxQuotaResultSize--autonomous.md) (Jingsong, order 82; no stage-4 result) — the same phase-1 case as `hbase:B6` |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7`, `~/hbase-2.6.7`); built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` on the HBase stage-4 nodes; OpenJDK 8 |
 | Stage 1 (design) | fresh OOM agent (stage 1), 2026-12-09 |
-| Stage 2 (verify) | `pending` |
-| Verdict | `pending` |
-| Client type | malicious — one batch of 2.5 M Gets of the same row aimed at one RegionServer (deliberate volume; the 2 GiB arm uses the stock client's `Table.get(List)`, the default-heap arm a raw-RPC sender of the same request shape) (README scope rule, owner 2026-12-08). A careless form exists and is noted, not relied on: a legitimate batch Get of ≥ 0.5–1 M keys served by one RegionServer whose results pass 100 MiB trips the cap and builds the same pairs, again on every immediate retry |
+| Stage 2 (verify) | fresh OOM agent (stage 2), 2026-12-09, pc99 |
+| Verdict | **true positive** — `verified-OOM · deployment` at a 2 GiB RS heap (boundary 4 GiB); at the default 30 GiB heap `verified-gap · service-loss · deployment` with a ZooKeeper-expiry abort, no OOM (§4) |
+| Client type | malicious — one batch of 2.5 M Gets of the same row aimed at one RegionServer (deliberate volume; the 2 GiB arm uses the stock client's `Table.get(List)`, the default-heap arm a raw-RPC sender of the same request shape) (README scope rule, owner 2026-12-08). A careless form exists and is noted, not relied on: a legitimate batch Get of ≥ 0.5–1 M keys served by one RegionServer whose results pass 100 MiB trips the cap and builds the same pairs, again on every immediate retry. *Checked against the runs (stage 2, 2026-12-09): unchanged — the 2 GiB arms used the stock client's `Table.get(List)` (one multi of 2.5 M Gets, refused remainder resent at once), the default-heap arms the raw sender (VersionInfo 2.6.7, the same request shape), both as user `mallory`* |
 
 ## Summary
 
-- **Conclusion (stage 2):** `pending`.
+- **Conclusion (stage 2):** **true positive**, `verified-OOM · deployment` (V4 via the amendment-A1 pair; §4). At a 2 GiB
+  RS heap one stock-client batch Get of 2.5 M actions trips the multi cap after 100 Gets and then holds 832 B per refused
+  action (two heap dumps: 0.83 M and 1.68 M pairs) until `Java heap space` kills the RS, 3/3 (+22–80 s); 250 k Gets survive
+  3/3 (753.9 B serialized per refusal); one short reused pair survives 3/3 once a second holder is removed (IR-S vs TR-S
+  3/3), 3/6 with it. The endpoint stays an OOM up to 4 GiB (b-4g); at 8 GiB and the default 30 GiB the heap fills with
+  pairs (5.5 / 18.3 GB) plus the parsed requests and the RS spends ≥ 96 % of the time in Full GC without an OOM in 20 min;
+  at 30 GiB its ZooKeeper session expires and it aborts, 3/3 (C-D, I-D 0/3). Root cause as claimed: the refusal path of
+  `doNonAtomicRegionMutation` allocates a fresh stringified-exception pair per refused action with no bound on the
+  number of actions. New co-resident holder found (D10: the RS report thread renders every running handler's request as
+  text every 3 s), proposed separately.
 - **Hypothesis under test (stage 1):** the per-call multi response cap (`hbase.server.scanner.max.result.size` = 100 MiB,
   check `RSRpcServices.java:823-827`) does trip for a normal 2.6.7 client, but its refusal path does not stop the response
   from growing: for **every** remaining action it calls `ResponseConverter.buildException(sizeIOE)` again
@@ -397,8 +406,206 @@ heap + ≤ 10 GiB direct, stock client 8 GiB (S only), raw client 2 GiB: fits th
 
 ## 3. Runs (stage 2)
 
-`pending`
+Fresh OOM agent (stage 2), 2026-12-09, node **pc99** (32 cores, 125 GiB RAM, 8 GiB swap, ≈ 688 GB free on `/mydata`).
+Node lock `/mydata/s4/NODE-LOCK` taken 00:38:49 MST (pc99 clock; owner line `jingsong-hbase-oom hbase:B9 <stem> …`); before
+the first run no Java process and no listener on 2181/16000–16030. Freeze check: sha256 of §1–§2 = `36188f82…` = stated.
+Harness in [`harness/`](harness/) (copied to `/mydata/jingsong-oom-hbase/B9/harness/`), excerpts per run in [`logs/`](logs/),
+running notes [`logs/stage2-notes.md`](logs/stage2-notes.md), amendment **A1** in [`amendments.md`](amendments.md).
+
+### 3.0 Environment (as run)
+
+- **Deployment:** pseudo-distributed ZooKeeper + HMaster + RegionServer via `hbase-daemon.sh`, a fresh copy of
+  `/mydata/jingsong-s4-hbase/hbase-2.6.7` per run (base, or a patched copy for the I/diagnostic arms), fresh conf and data
+  dir, `hbase.rootdir` on the local FS; `conf-diff.txt` of every run shows only `hbase.cluster.distributed=true` and
+  `hbase.tmp.dir` changed (plus `hbase.rpc.rows.size.threshold.reject=true` in the optional I2-S run only). JDK
+  1.8.0_514 (`JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64`), `HADOOP_HOME` unset, `HBASE_OPTS` unset → **CMS + ParNew**
+  (`bin/hbase:158-170`). The RS ran in `systemd-run --user --scope -p MemorySwapMax=0` (MemoryMax infinity); ZooKeeper and
+  HMaster shipped (no `-Xmx`).
+- **RS budgets (resolved, `jcmd VM.flags`):** `HBASE_HEAPSIZE=2g` → MaxHeapSize 2,147,483,648, NewSize 703,922,176,
+  OldSize 1,407,909,888 (GC log: old 1,398,144 K, young 629,120 K); `4g`, `8g` as set; **default (unset) → MaxHeapSize
+  32,210,157,568 (30.0 GiB)**, MaxNewSize 2,006,515,712. Direct limit unset (= heap) in every arm. RS diagnostics only in
+  `HBASE_REGIONSERVER_OPTS`: `-Xloggc:…/gc-rs-%p.log`, PrintGCDetails/DateStamps/ApplicationStoppedTime, NMT summary,
+  `-XX:+LogVMOutput -XX:LogFile=…/rs-vm-%p.log` (the VM's own OOM banner, which `hbase-daemon.sh` loses from `.out`), and
+  `-XX:+HeapDumpOnOutOfMemoryError` in `diag` and `tr-s-3` only.
+- **Data:** `B9Setup` (stock client): table `b9` (family `f`, shipped attributes), one row `r`, one cell `f:q` of 1,048,576
+  random bytes (in the memstore: `storeFileCount` 0); table `victim`, 100 rows of 1 KB. B₀ (idle RS live heap, `cal-500k`)
+  **36.5 MB**.
+- **Clients:** `B9Stock` (`HADOOP_USER_NAME=mallory`, stock shaded 2.6.7 client, default client conf: `hbase.rpc.timeout`
+  60,000, retries 15, operation timeout 1,200,000; one `table.get(List<Get>)` of N × `Get("r")`; client `-Xmx8g`). `B9Raw`
+  (raw socket, ConnectionHeader with VersionInfo 2.6.7 **always**, one Multi of N Gets per connection, the same
+  27,886,420-B request frame on all k connections = **11.15 B per action**; streaming response reader; `-Xmx2g`). Stock
+  request ≈ 31 B per action (`queueSize` 74.3 MiB for N = 2.5 M). `VictimProbe` as B6 (user `victim`, one Get every 200 ms,
+  3-s RPC timeout). Every server connection is in the audit log as `version=2.6.7 … ugi=mallory` / `ugi=victim`.
+- **Instruments:** `/jmx` + RSS every 1 s, `jstat -gcutil` 500 ms, NMT every 5 s, **`jstack` every 2 s (S) / 5 s (B, D)**,
+  GC log, VM-output log; `GC.class_histogram` before the attack in CAL runs (B₀) and after the window in surviving runs;
+  heap dumps analysed offline (`hprof-stacks.py`, `hprof-histo.py`; the hprofs were deleted after analysis, size and sha256
+  prefix in `logs/deleted-dumps.txt`).
+- **Patched builds** (separate copies; base `hbase-server-2.6.7.jar` sha256 `c28a65af…`): `patched` = §2.6 intervention
+  ([`intervention.diff`](harness/intervention.diff), `d85d2a4f…`; javap: 2 `buildException` calls in
+  `doNonAtomicRegionMutation` in base, 1 here), `diagb` = DIAG-B ([`diag-b.diff`](harness/diag-b.diff), `4b50d8ac…`; 2 calls,
+  one inside the once-per-region-action branch), and, by **A1**, `render` = base + diagnostic patch R
+  ([`diag-r.diff`](harness/diag-r.diff): `MonitoredRPCHandlerImpl.generateCallInfoMap` stores the param's class name instead
+  of `param.toString()`, `9f69b03a…`) and `patchedrender` = intervention + R (`42c0e1f5…`).
+- **Run window:** the attack phase ends at WINDOW s from the attack start (S tests 300 s, C/I/CAL 120 s, B and T-D 1,200 s,
+  C-D/I-D 180 s) or 30 s after the RS process is gone; then the attacker is killed and the RS checked.
+
+### 3.1 Runs and readings
+
+Seconds are from the attacker's start (`T_MULTI`; the stock client spends ≈ 11–13 s building and sending 2.5 M Gets before
+the RS's `Large batch operation detected … Requested Number of Rows: 2500000` WARN). **Exit** = RS process gone; every exit
+except tr-d-1 (a ZooKeeper-expiry abort, its row) was the VM's own `# java.lang.OutOfMemoryError: Java heap space` + `-XX:OnOutOfMemoryError="kill -9 %p"  Executing … kill -9`
+(VM-output log) and `Killed` in `.out`; no kernel OOM-killer line in any run. **Live** = heap after the last Full GC.
+**Probe** = victim Gets OK / total after the attack start (before it 140–141 / 140–141 in every run). `responsesize` = the
+RS's `(responseTooLarge)` WARN (pb + cell block), logged only when a loop completed.
+
+| Run | Arm | Heap | Build · client · N × k | Endpoint | Key readings |
+|---|---|---|---|---|---|
+| cal-500k | CAL | 2 GiB | base · stock · 500 k | none (RS up 120 s) | 6 client rounds (≈ 25 s apart; RS processing 2.9–4.2 s each), `responsesize` 481,769,596 (round 1) = 104,860,300 cells + **376,909,296 pb = 753.97 B per refused action** (499,900), then 499,800 … ; live after Full GC ≤ 821 MiB; probe 597/597; B₀ 36.5 MB |
+| cal-1m | CAL | 2 GiB | base · stock · 1 M | **heap OOM → exit +23.6 s** (O1b) | the loop **completed** (`responseTooLarge & TooSlow`, processing 13,954 ms, `responsesize` 858,769,596 = cells + 753,909,296 pb), then `Java heap space` while the response was being built/serialized (jstack: no handler in the loop at +21 s; report thread rendering); live 1,320 MiB; probe 69/130 |
+| ts-1 | **T-S** | 2 GiB | base · stock · 2.5 M | **heap OOM → exit +34.2 s** | loop in every jstack from +13 s; no `responseTooLarge` (loop not completed); live 1,522 MiB; probe 95/157 |
+| ts-2 | T-S | 2 GiB | same | **heap OOM → exit +79.9 s** | live **1,726.6 MiB**, 39 Full GCs, worst 60 s 58.7 s stopped; probe 153/214 |
+| ts-3 | T-S | 2 GiB | same | **heap OOM → exit +22.1 s** | live 1,389 MiB; probe 78/140 |
+| diag | DIAG | 2 GiB | same + `HeapDumpOnOutOfMemoryError` | **heap OOM → exit +38.2 s** | dump 1,881,306,224 B (`801727f9…`): see V5 / §3.2 note 1 — **OOM raised by `regionserver/pc99:16020` (report thread, D10)** while the handler was in `buildException` ← `doNonAtomicRegionMutation:848` with **831,620 refusal pairs** (byte[690] 592,113,440 B + `NameBytesPair` 33,264,840 + `ResultOrException` 46,576,376 + `LiteralByteString` 19,967,064 = 691.9 MB, **832.0 B per pair**), D5 (2.5 M each of `Get`, `TimeRange`, `Action`, `ByteInputByteString`) 520.0 MB = 208 B/action, `char[]` 307.2 MB (the rendering) |
+| cs-1, cs-2, cs-3 | **C-S** | 2 GiB | base · stock · 250 k | **none** 3/3 | 13 rounds each in 120 s, `responsesize` 293,269,595 (round 1) = cells + **188,409,295 pb = 753.9 B per refusal** (249,900), then 249,800 … ; live after Full GC 32–89 MiB; histogram after the window 33 MB; RS up; probe 609/609, 604/604, 610/610 (p99 ≤ 152 ms) |
+| is-1, is-2, is-4 | **I-S** | 2 GiB | patched · stock · 2.5 M | **none** | 6 rounds each, `responsesize` 257,741,743 = cells + **152,881,443 pb = 61.2 B per refusal**; live ≤ 835 MiB; RS up; probe 596/596, 608/608, 601/601 |
+| is-3 | I-S | 2 GiB | same | **heap OOM → exit +96.0 s** | 5 complete rounds; died in round 6 with the report thread rendering the request while the handler waited on the status lock in `CallRunner.run:154` (`markComplete`); live 976.8 MiB (§3.2 note 1) |
+| is-5, is-6 | I-S | 2 GiB | same | **heap OOM → exit +19.6 / +19.1 s** | round 1: the loop **completed** (358 / 385 ms; `responseTooLarge` 257,741,743), then the handler blocked in `markComplete` behind the report thread rendering (jstack +13.3, +15.5 s), `Java heap space`; live 976.4 MiB |
+| raw-s | RAW-S | 2 GiB | base · raw · 2.5 M × 1 | **heap OOM → exit +227.4 s** | GC thrash first (128 Full GCs, 64 CMF, worst 60 s 54.8 s stopped; probe 451/507, p99 1.6 s); request 27,886,420 B; attacker `EOFException` |
+| diag-b | DIAG-B | 2 GiB | diagb · stock · 2.5 M | **heap OOM → exit +15.1 s** (O1b) | loop with one reused pair done in 374 ms, `responsesize` **1,990,172,444** (= cells + 1,885,312,144 pb, 754.2 B per refusal), then `Java heap space` building the serialized copy (U2 alone); not counted |
+| i2-s | I2-S | 2 GiB | base + reject flag · stock · 2.5 M | none | `Rejecting large batch operation … Requested Number of Rows: 2500000 , Size Threshold: 5000` (10 rejections, client retries every ≈ 10 s, `operationsToReplay=2500000`): **useful work stops**; RS up; probe 601/601; not counted |
+| tr-s-1, tr-s-2 | **TR-S** (A1) | 2 GiB | render · stock · 2.5 M | **heap OOM → exit +198.5 / +199.1 s** | handler in `buildException` in every jstack; GC thrash from ≈ +60 s (96 / 104 Full GCs, worst 60 s ≥ 61 s), live = capacity (1,979.6 MiB); no `responseTooLarge`; probe 280/341, 283/346 |
+| tr-s-3 | TR-S (A1) | 2 GiB | same + heap dump | **heap OOM → exit +223.2 s** | dump 2,494,331,178 B (`241e38c0…`): **1,682,897 refusal pairs** (byte[690] 1,198,222,664 + `NameBytesPair` 67,315,920 + `ResultOrException` 94,247,888 + `LiteralByteString` 40,397,520 = **1.400 GB, 832.0 B per pair**), D5 2.96 M × `Get`/`TimeRange`/`Action`/`ByteInputByteString` 616.6 MB, `char[]` only 5.8 MB (no rendering); estimated shallow total 1,978 MiB (= the heap); first OOM raised by a Jetty thread serving the `/jmx` sampler |
+| ir-s-1, ir-s-2, ir-s-3 | **IR-S** (A1) | 2 GiB | patchedrender · stock · 2.5 M | **none** 3/3 | 6 rounds each, `responsesize` 257,741,743 (61.2 B per refusal); live 834.2–834.4 MiB; RS up; probe 600/600, 600/600, 601/601 |
+| b-4g | **B** | 4 GiB | base · raw · 2.5 M × 3 | **heap OOM → exit +959.8 s** | GC thrash (257 Full GCs, 129 CMF, worst 60 s 64.6 s); live 3,959 MiB = capacity; 3/3 connections `EOFException`; probe 409/504 (p99 7.0 s) |
+| b-8g | B | 8 GiB | base · raw · 2.5 M × 6 | **no endpoint in the 1,200-s budget** (O4) | GC thrash from ≈ +100 s: 161 Full GCs, 1,108 s of 1,226 s in Full GC; probe 443/504 (p99 12.9 s); histogram at the window end (RS up): **6,644,225 byte[] = 4.74 GB** + 6.64 M `ResultOrException`/`NameBytesPair`/`LiteralByteString` = **5.54 GB of refusal pairs**, D5 15.0 M raw `Get`/`Action`/`ByteInputByteString` 2.40 GB (160 B/action), `char[]` 0.31 GB; total live 8.38 GB; the VM raised `Java heap space` ≈ 1.5 min after the window, during the harness stop (not counted) |
+| b-16g | B | 16 GiB | — | not run | §2.9: the search stops at the first budget that does not fail (b-8g) |
+| td-1, td-2, td-3 | **T-D** | 30 GiB (default) | base · raw · 2.5 M × 30 | **no OOM in the 1,200-s budget; GC service loss (O4) and ZooKeeper-expiry abort (O5)** 3/3 | all 30 handlers in `buildException` ← `doNonAtomicRegionMutation` in every jstack; GC stopped **≥ 96.9 % of +60…+1,200 s** (1,105–1,107 s), a 60-s window ≥ 90 % from +27–30 s; 34/35/36 Full GCs (19 CMF each), 34–36 pauses of 20–69 s each; live after Full GC 30,173–30,226 MiB of 30,527; the master expired the RS (`Processing expiration` + `ServerCrashProcedure`, carrying `hbase:meta`) at **+189.5 / +349.2 / +377.8 s**, the RS logged `***** ABORTING region server … received expired from ZooKeeper` at **+212.7 / +357.9 / +422.4 s** (negotiated session timeout 90,000 ms) and `STOPPED`, but its JVM kept thrashing with the handlers in the loops to the window end; 0/30 responses; histogram at the window end (td-3): **22.0 M byte[] 15.67 GB + `ResultOrException` 1.23 + `NameBytesPair` 0.88 + `LiteralByteString` 0.53 = 18.3 GB of refusal pairs**, D5 75.0 M raw `Get`/`Action`/`ByteInputByteString` 12.0 GB (160 B/action), `char[]` 0.80 GB, total 31.7 GB (td-1, td-2 the same within 0.1 GB); probe 92/240, 78/228, 85/233 |
+| cd-1, cd-2, cd-3 | **C-D** | 30 GiB | base · raw · 250 k × 30 | **none** 3/3 | 30/30 responses each (all by +22.4–23.4 s): 100 results + 104,860,300-B cell block + 249,900 refusals, value 690 B, **753.9 B pb per refusal**; peak heap 16.4–16.7 GiB, 1 Full GC; RS up at 180 s; probe 808/810, 796/800, 808/810 |
+| id-1, id-2, id-3 | **I-D** | 30 GiB | patched · raw · 2.5 M × 30 | **none** 3/3 | 30/30 responses each (by +64.6–69.5 s): 100 results + 2,499,900 refusals, value 0 B, **61.2 B pb per refusal** (`responsesize` 257,741,743); peak heap 23.6–25.7 GiB, 1–2 Full GCs; RS up at 180 s; probe 723/725, 686/690, 689/692 |
+| tr-d-1 | **TR-D** (A1) | 30 GiB | render · raw · 2.5 M × 30 | **no OOM; ZooKeeper-expiry abort, RS exit +228.8 s** (O5 after O4) | handlers in `buildException` in every jstack; GC stopped 116 s of +60…+180 s (each 60-s window ≥ 90 % from +53 s), 3 Full GCs (2 CMF), old generation full at the last GC (29,495,743 K of 29,495,744 K); master `Processing expiration` +145.3 s, RS `***** ABORTING … received expired from ZooKeeper` +190.9 s, `Region server exiting … HRegionServer Aborted` and the shutdown hook +226.9 s; **no `OutOfMemoryError`** in the RS log, `.out` or VM-output log; 30/30 connections `EOFException`; probe 86/171. A1 predicted a heap OOM: not met; with D10 removed the default-heap outcome is the same as T-D |
+
+**U against K and C.** C = 104,857,600 B of result cells + one action (the cap holds: every completed loop returned
+exactly 100 results and a 104,860,300-B cell block). K (`responseCellSize` + `responseExceptionSize`) exceeds C after the
+100th Get in every arm and only re-trips the same check. U, measured apart from K: **per refused action 832.0 B retained
+(U1, two heap dumps: `diag`, `tr-s-3`) + 753.9–754.2 B serialized (U2, `responsesize` of cal-500k, cal-1m, C-S, C-D,
+diag-b; the raw reader's pb bytes / refusals in C-D)**, against the design's 837 + 754 B; the first pair's text is 690 B
+(raw reader, C-D). In the test arms U1 alone reached 0.69 GB (diag, with D10 co-resident), 1.40 GB (tr-s-3, 2 GiB),
+5.54 GB (b-8g, 8 GiB) and 18.3 GB (td-1/2/3, 30 GiB): **U > C with K > C** — "Bypass — enforcement failure" as designed.
+With the pair reused or shortened, the same multi's responses are 1,885,312,144 B (DIAG-B, U2 alone; still an OOM at
+2 GiB) or 152,881,443 B (I arms, 61.2 B per refusal), and after every surviving run the RS's live heap is ≈ 33 MB.
+
+**Co-resident holders (recorded, not counted as B9's).** D5 (the parsed request, `hbase:B4`'s holder): 208 B per stock Get
+action (`Get` 80 + `TimeRange` 48 + `Action` 48 + `ByteInputByteString` 32; diag) and 160 B per raw Get action (b-8g,
+td-1/2/3), i.e. 0.52 GB per stock 2.5 M-Get call and 12.0 GB for the 30 raw calls of T-D. **D10 (new, A1):** the RS report
+thread's text rendering of every in-flight RPC param (below and §3.2 note 1): 0.31 GB of `char[]` in the diag dump and
+0.73–0.80 GB in the td-1/2/3 histograms; it raised the OOM in diag and is the only allocator seen at the OOM in is-3, is-5
+and is-6.
+
+### 3.2 Deviations from the design and notes
+
+1. **A co-resident holder the design did not name (D10; amendment A1, 01:30, before the readings it affects).** Every
+   3 s (`hbase.regionserver.msginterval`, default) `HRegionServer.run` → `tryRegionServerReport` → `buildServerLoad:1580`
+   → `TaskMonitor.getTasks` clones each RPC handler's status; for a RUNNING handler `MonitoredRPCHandlerImpl.clone:57` →
+   `generateCallInfoMap:253` calls `param.toString()`, i.e. protobuf `TextFormat` of the whole in-flight `MultiRequest`
+   (2.5 M actions → hundreds of MB of `char[]` with `StringBuilder` doubling), holding the handler's status monitor while
+   it renders. jstack shows it rendering in every sample in which a handler is in the refusal loop (cal-1m, ts-1..3, diag,
+   b-8g: 157 of 166 samples, td-1/2), and in is-3/5/6 while the handler, its loop already finished, waited for that monitor
+   in `CallRunner.run:154`. It raised the first OOM in diag (dump) and is the only plausible allocator in is-3/5/6 (live
+   ≈ 976 MiB, no handler allocating). A1 therefore expanded I-S to 6 runs and added the render-removed pair TR-S / IR-S
+   (build `render` / `patchedrender`) and one TR-D run; the frozen arms ran unchanged and are counted as designed.
+2. **n\* (refusals at the OOM) and D5.** With D10 present the 2 GiB heap failed at 0.83 M refusals (diag; predicted
+   1.38–1.98 M); with D10 removed at **1.68 M** (tr-s-3), inside the prediction. D5 per stock action 208 B (predicted
+   150–250); per raw action **160 B** (predicted 80–150), so the D arm's parsed requests (12.0 GB) took more of the heap than
+   the design's 30 × (0.19–0.35) GB.
+3. **Time to the endpoint.** T-S exits at +22–80 s (≤ 2 min as predicted). Without D10 (TR-S) and with the raw client
+   (RAW-S) the 2 GiB RS first thrashed in back-to-back Full GCs (O4) for ≈ 2–3 min and exited at +198–227 s. At 4 GiB
+   (k = 3) the exit came at +960 s after 15 min of thrash; at 8 GiB (k = 6) and at the default 30 GiB (k = 30) the RS
+   was still thrashing at the 1,200-s budget (O4, no OOM): the heap was full of live pairs and parsed requests, each Full
+   GC (20–69 s at 30 GiB) recovered only the per-action transients (D7), and the loops advanced a few refusals per GC
+   cycle. The design predicted an OOM within 10 min at 30 GiB; it did not come within the 20-min stopping budget.
+   Instead, at 30 GiB the back-to-back pauses expired the RS's ZooKeeper session (negotiated 90 s): the master declared
+   the RS dead and scheduled its `ServerCrashProcedure` (it carried `hbase:meta`) at +189.5 / +349.2 / +377.8 s and the
+   RS logged `ABORTING … received expired from ZooKeeper` at +212.7 / +357.9 / +422.4 s (td-1/2/3; O5, which §2.8 records
+   as its own outcome, not an OOM). In T-D the aborted JVM kept thrashing with its handlers in the loops to the window
+   end; in TR-D (A1) it completed the abort and exited at +228.8 s. No run at 4 GiB or 8 GiB, and no C or I run, lost its
+   session.
+4. **b-16g not run.** §2.9 stops the search at the first budget that does not fail (b-8g). The chain driver was stopped
+   with its STOP file after b-8g and restarted with the D spec only (no run was interrupted). In b-8g the VM raised
+   `Java heap space` ≈ 1.5 min **after** the window (during the harness stop, after the attacker was killed and the
+   histogram taken); outside the budget, not counted.
+5. **Harness fixes (no frozen item changed):** `-XX:LogFile=…%p` expands to `rs-vm-pid<N>.log`, so the `rs-vm.log` link
+   and the endpoint grep missed the VM banner in cal-1m and ts-1; fixed in `run.sh` (copy + rename) before cs-1, the two
+   links repaired by hand and their banners read from the files (both `Java heap space` + `kill -9`). The summary regex
+   missed the `(responseTooLarge & TooSlow)` form of the WARN (cal-1m, C-D); those lines were read directly. Each run
+   executed a private copy of `run.sh`.
+6. **Run windows.** C-D and I-D used a 180-s window (the design asks for the RS up 120 s; 180 s is stricter and lets all
+   30 responses finish); B and T-D 1,200 s (§2.9's 20 min).
+7. **Stock-client rounds.** In surviving stock arms the client resent the refused remainder at once (N − 100 per round, as
+   §2.1 step 7 says): cal-500k 6 rounds, C-S 13, I-S/IR-S 6 per 120 s; a round took ≈ 9–25 s, mostly on the client
+   (building and parsing ≥ 250 k exceptions; client heap up to 5.6 GiB of its 8 GiB).
+8. **Optional arms.** DIAG-B ran (U2 alone is an OOM at 2 GiB: one 1.89 GB serialized copy); I2-S ran (the reject flag
+   stops the multi before any action, the RS survives and the client's batch never completes: useful work stops);
+   D-2BIG (optional, last) was not run: the D arm already showed the default-heap outcome (GC thrash, no OOM in 20 min) at 30 × 2.5 M, and the node budget went to the A1 runs.
+9. **Victim probe.** Every exit was followed by probe errors to the end of the run; in the GC-thrash phases the probe
+   mostly failed on its 3-s timeout (td-1/2/3: 92/240, 78/228, 85/233 OK after the start; b-8g p99 12.9 s); in every C, I, IR and
+   CAL-500k run ≥ 99.7 % succeeded.
+10. **Memstore metric.** `memStoreSize` read 0 at setup (the region metrics refresh every 10 s), `storeFileCount` 0: the
+    1 MiB row was in the memstore, as designed (the 100 executed Gets returned it).
+11. **A1 predictions against the readings.** TR-S: heap OOM 3/3 as predicted and n = 1.68 M (tr-s-3) inside the predicted
+    1.2–1.9 M, but the exits came at +198–223 s after ≈ 2 min of GC thrash (predicted ≤ 2 min), and the first OOM in the
+    tr-s-3 dump was raised by a Jetty thread serving the harness's `/jmx` sampler, not by the handler (with the heap full of
+    live pairs, whichever thread allocates next raises it). IR-S: survives 3/3 as predicted. TR-D: predicted a heap OOM;
+    it ended like T-D instead (GC service loss, ZooKeeper-expiry abort, no OOM). I-D had no failure, so no IR-D run was
+    needed. The A1 runs used the frozen loads, heap, client and window; only the build differs (patch R).
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+**Verdict: true positive.** Protocol status **`verified-OOM · deployment`** at the 2 GiB RegionServer heap (stock client),
+heap boundary **4 GiB** (b-4g OOM; b-8g GC service loss without OOM within the 20-min budget); at the shipped default heap
+(30 GiB) the same request shape ends in **`verified-gap · service-loss · deployment`** with the RegionServer aborted by
+ZooKeeper session expiry (O4 + O5), not an OOM (§2.8: O5 is recorded as its own outcome). V4 at 2 GiB rests on the
+amendment-A1 pair (see the table and owner question 1).
+
+| | Requirement | Met? | Evidence (runs) |
+|---|---|---|---|
+| V1 Repetition | ≥ 3 failing runs from clean starts | **yes** | 2 GiB: T-S **3/3** heap OOM (ts-1/2/3, +34.2/+79.9/+22.1 s); also diag, TR-S 3/3, RAW-S, b-4g. Default heap: T-D **3/3** GC service loss + ZooKeeper-expiry abort (td-1/2/3), no OOM in 1,200 s |
+| V2 Matched control | nearest control ≥ 3, same budget/build, no endpoint | **yes** | C-S **0/3** (cs-1/2/3: 250 k Gets, 13 rounds each, 753.9 B per refusal, live ≤ 89 MiB, probe 100 %); C-D **0/3** (cd-1/2/3: 30 × 250 k, peak heap 16.4–16.7 GiB, 30/30 responses each, probe ≥ 99.5 %) |
+| V3 Measurement | U apart from K | **yes** | U1 832.0 B retained per refused action from two heap dumps (diag 831,620 pairs; tr-s-3 1,682,897 pairs = 1.40 GB) and the b-8g / td histograms (5.54 GB, 18.3 GB of pairs); U2 753.9–754.2 B per refusal from `responsesize` (cal-500k, cal-1m, C-S, diag-b) and the raw reader (C-D); K = 100 results / 104,860,300-B cell block in every completed loop (C held) |
+| V4 Intervention | intervention removes the endpoint ≥ 3 runs at matched load | **yes, by the A1 pair** (qualified) | Designed I-S (shortened pair): **3/6** survive (is-1/2/4); is-3/5/6 died with B9's loop finished (handler waiting in `markComplete`) and the RS report thread rendering the 2.5 M-action request (co-resident holder D10, §3.2 note 1). With D10 removed by diagnostic patch R: **TR-S 3/3 OOM vs IR-S 0/3** (same N, heap, client; 1.68 M pairs in the tr-s-3 dump). Default heap: I-D **0/3** endpoints (id-1/2/3: 30/30 responses, 61.2 B per refusal, peak heap 23.6–25.7 GiB) against T-D 3/3; TR-D (D10 removed) ended like T-D |
+| V5 Initiating failure | first error + thread/stack; histogram/dump with the holder | **yes** | Every 2 GiB and 4 GiB exit: VM `java.lang.OutOfMemoryError: Java heap space` + `-XX:OnOutOfMemoryError="kill -9 %p"` (VM-output log) with the handler in `buildException` ← `doNonAtomicRegionMutation:848` in the last jstack; the raising thread is whichever allocates when the heap is full of live pairs (diag dump: the report thread, D10; tr-s-3 dump: a Jetty `/jmx` thread; ts-1/2/3 not dumped), and the dumps show the refusal pairs as the largest holder (tr-s-3: 1.40 GB of a 1.98 GB heap). Default heap: GC log over the window (td-1/2/3: 96.9–97.1 % of +60…+1,200 s stopped; tr-d-1 97 % of +60…+180 s), histograms with 18.3 GB of pairs (td-1/2/3) and the RS's `ABORTING … received expired from ZooKeeper` |
+| V6 Default constraints | every capacity constraint at its default | **yes** | `conf-diff.txt` of every test run: only `hbase.cluster.distributed`, `hbase.tmp.dir`; the multi cap 100 MiB, call queue 1 GiB, max request 256 MiB, reject flag `false` at their defaults (§2.3, as run) |
+| V7 Acceptable budget | ≥ 512 MiB; 2 GiB ideal; search upward | **yes** | 2 GiB (ideal) OOM 3/3; 4 GiB OOM (b-4g, k = 3); 8 GiB (k = 6) and the default 30 GiB (k = 30): GC service loss without OOM within the 20-min budget → heap boundary 4 GiB |
+
+**Result:** At a 2 GiB RegionServer heap one stock-client batch Get of 2.5 M actions kills the RegionServer with `Java
+heap space` 3/3 (+22–80 s; 0.8–1.7 M refusal pairs at 832 B each), the 250 k control survives 3/3 and the shortened-pair
+build survives 3/3 once the report thread's request rendering is removed; up to 4 GiB the endpoint is an OOM. At the
+default 30 GiB heap 30 raw multis of 2.5 M Gets fill it with ≈ 18 GB of pairs and the RegionServer is lost 3/3 to GC
+thrash (≥ 96.9 % stopped) and a ZooKeeper-expiry abort (+213/+358/+422 s) without an OOM, control and intervention 0/3.
+
+**Reason.** The multi response cap does trip after the 100th Get (K > C in every arm; the 100 results and their
+104,860,300-B cell block are exactly C), but the refusal path keeps allocating: for every remaining action it rebuilds a
+`NameBytesPair` with the 690-B stringified stack (832 B retained per action, measured in two dumps) and the serialized
+response holds another 754 B per action, and nothing bounds the number of actions (the 5,000-row threshold only warns).
+One 2.5 M-action multi from the stock client is therefore enough to exhaust a 2 GiB heap (T-S 3/3), while the same path at
+one tenth of the actions survives (C-S 0/3), and replacing the per-action pair with one 0-B-value pair removes the
+endpoint (IR-S 0/3 vs TR-S 3/3; I-D 0/3 vs T-D at 30 GiB). The designed I-S arm alone is 3/6 because a second holder,
+the RegionServer report thread's text rendering of every in-flight RPC param (D10, every 3 s), co-allocates with the
+2.5 M-action request even after B9's pairs are gone; that holder is not B9's claim and is proposed separately. At the
+default heap the pairs (18 GB) plus the parsed requests (12 GB, B4's holder) fill the heap; CMS then runs back-to-back
+20–69 s full collections that recover only the per-action transients, the ZooKeeper session expires and the master
+starts crash recovery for the RS, so the outcome there is service loss and loss of the RegionServer, not an OOM.
+
+**Owner questions.** (1) Accept V4 on the A1 pair (TR-S 3/3 vs IR-S 0/3 at 2 GiB, plus I-D 0/3 at 30 GiB) with the
+designed I-S at 3/6 attributed to D10? *Recommendation: yes; the failing I-S runs died with B9's loop finished (is-5/6:
+`responseTooLarge` at 61.2 B per refusal logged before the OOM) and the report thread rendering, and the status stays
+`deployment` because patch R is used only in attribution arms, never in the test arm.* (2) Record the default-heap
+outcome as `verified-gap · service-loss` with the ZooKeeper-expiry abort (O5) noted, and the Result phrase naming the
+4 GiB boundary? *Recommendation: yes (§2.8 lists O5 as its own outcome; the design's predicted 30 GiB OOM did not come in
+20 min).* (3) Add D10 (report-thread `param.toString()` of every running handler's request in
+`MonitoredRPCHandlerImpl.generateCallInfoMap`) as a new HBase holder/candidate? *Recommendation: yes, as its own
+candidate (careless-client reachable, string rendering of a value built whole: CP-12); not part of B9.*
+
+**Node state after stage 2:** all processes stopped (no HBase/ZooKeeper/harness JVM, no listener on 2181/16000–16030, no
+`b9-rs-*` scope); the patched distribution copies deleted; kept `/mydata/jingsong-oom-hbase/B9/` (304 MB: `runs/` with GC,
+daemon, VM-output, jstack, jmx and probe logs and histograms; `harness/` with the patched sources; `excerpts/`); no hprof
+kept (`logs/deleted-dumps.txt`). Node lock `/mydata/s4/NODE-LOCK` released 2026-12-09 04:40:47 MST.

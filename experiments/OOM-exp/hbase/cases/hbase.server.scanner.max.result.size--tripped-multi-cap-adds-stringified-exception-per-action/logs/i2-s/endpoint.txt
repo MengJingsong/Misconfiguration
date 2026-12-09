@@ -1,0 +1,61 @@
+RUN=i2-s ARM=I2-S HEAP=2g CLIENT=stock N=2500000 K=1 BUILD=base T_MULTI=1796805329551 RS_EXIT=none RS_UP_AT_END=1
+--- rs .out (OOM / kill lines)
+--- rs VM output log (rs-vm.log)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B9/runs/i2-s/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B9/runs/i2-s/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B9/runs/i2-s/logs -Dhbase.log.file=hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B9/runs/i2-s/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- Large batch operation detected
+10
+2026-12-09T08:35:41,147 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796805297385.0248cc3a945f9d2ce802074215583c0c.
+2026-12-09T08:35:44,811 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796805297385.0248cc3a945f9d2ce802074215583c0c.
+2026-12-09T08:35:48,590 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 2500000 Client: mallory//198.22.255.110 first region in multi=b9,,1796805297385.0248cc3a945f9d2ce802074215583c0c.
+--- responseTooLarge (count, first 3)
+0
+--- audit (connection versions)
+2026-12-09T08:35:01,698 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:35994, version=2.6.7, sasl=false, ugi=victim (auth:SIMPLE), service=ClientService
+2026-12-09T08:35:31,817 INFO  [RS-EventLoopGroup-1-8] hbase.Server: Connection from 198.22.255.110:50500, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+	at org.apache.hadoop.hbase.regionserver.RSRpcServices.multi(RSRpcServices.java:2767)
+	at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45720)
+	at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)
+	... 3 more
+ on pc99.cloudlab.umass.edu,16020,1796805279399, tracking started null, retrying after=2013ms, operationsToReplay=2500000
+2026-12-09T08:36:29,194 INFO  [hconnection-0x53142455-shared-pool-0] client.AsyncRequestFutureImpl: ver.java:514)
+	at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+Caused by: org.apache.hbase.thirdparty.com.google.protobuf.ServiceException: Rejecting large batch operation for current batch with firstRegionName: b9,,1796805297385.0248cc3a945f9d2ce802074215583c0c. , Requested Number of Rows: 2500000 , Size Threshold: 5000
+	at org.apache.hadoop.hbase.regionserver.RSRpcServices.checkBatchSizeAndLogLargeSize(RSRpcServices.java:2731)
+	at org.apache.hadoop.hbase.regionserver.RSRpcServices.multi(RSRpcServices.java:2767)
+	at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45720)
+	at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)
+	... 3 more
+ on pc99.cloudlab.umass.edu,16020,1796805279399, tracking started null, retrying after=4022ms, operationsToReplay=2500000
+2026-12-09T08:36:31,522 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Session: 0x1006a8e74680004 closed
+2026-12-09T08:36:31,522 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c-EventThread] zookeeper.ClientCnxn: EventThread shut down for session: 0x1006a8e74680004
+2026-12-09T08:36:37,231 INFO  [hconnection-0x53142455-shared-pool-0] client.AsyncRequestFutureImpl: er.java:514)
+	at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+Caused by: org.apache.hbase.thirdparty.com.google.protobuf.ServiceException: Rejecting large batch operation for current batch with firstRegionName: b9,,1796805297385.0248cc3a945f9d2ce802074215583c0c. , Requested Number of Rows: 2500000 , Size Threshold: 5000
+	at org.apache.hadoop.hbase.regionserver.RSRpcServices.checkBatchSizeAndLogLargeSize(RSRpcServices.java:2731)
+	at org.apache.hadoop.hbase.regionserver.RSRpcServices.multi(RSRpcServices.java:2767)
+	at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45720)
+	at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)
+	... 3 more
+ on pc99.cloudlab.umass.edu,16020,1796805279399, tracking started null, retrying after=10019ms, operationsToReplay=2500000
+2026-12-09T08:36:54,442 INFO  [hconnection-0x53142455-shared-pool-0] client.AsyncRequestFutureImpl: er.java:514)
+	at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)
+	at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85)
+Caused by: org.apache.hbase.thirdparty.com.google.protobuf.ServiceException: Rejecting large batch operation for current batch with firstRegionName: b9,,1796805297385.0248cc3a945f9d2ce802074215583c0c. , Requested Number of Rows: 2500000 , Size Threshold: 5000
+	at org.apache.hadoop.hbase.regionserver.RSRpcServices.checkBatchSizeAndLogLargeSize(RSRpcServices.java:2731)
+	at org.apache.hadoop.hbase.regionserver.RSRpcServices.multi(RSRpcServices.java:2767)
+	at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45720)
+	at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)
+	... 3 more
+ on pc99.cloudlab.umass.edu,16020,1796805279399, tracking started null, retrying after=10096ms, operationsToReplay=2500000
+1796805421436 +91.687 heartbeat clientHeapUsedMiB=5411
+1796805447364 +117.615 heartbeat clientHeapUsedMiB=5640
+--- probe
+before attack OK=140 ERR=0; after OK=601 ERR=0

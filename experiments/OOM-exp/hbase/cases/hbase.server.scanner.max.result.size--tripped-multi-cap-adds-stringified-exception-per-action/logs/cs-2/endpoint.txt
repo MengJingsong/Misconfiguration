@@ -1,0 +1,58 @@
+RUN=cs-2 ARM=C-S HEAP=2g CLIENT=stock N=250000 K=1 BUILD=base T_MULTI=1796803607841 RS_EXIT=none RS_UP_AT_END=1
+--- rs .out (OOM / kill lines)
+--- rs VM output log (rs-vm.log)
+16:-Dproc_regionserver -XX:OnOutOfMemoryError=kill -9 %p -Xmx2g -XX:+UseConcMarkSweepGC -Djava.util.logging.config.class=org.apache.hadoop.hbase.logging.JulToSlf4jInitializer -Xloggc:/mydata/jingsong-oom-hbase/B9/runs/cs-2/logs/gc-rs-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=/mydata/jingsong-oom-hbase/B9/runs/cs-2/logs/rs-vm-%p.log -Dhbase.log.dir=/mydata/jingsong-oom-hbase/B9/runs/cs-2/logs -Dhbase.log.file=hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log -Dhbase.home.dir=/mydata/jingsong-oom-hbase/B9/runs/cs-2/hbase/bin/.. -Dhbase.id.str=jason92 -Dhbase.root.logger=INFO,RFA -Dhbase.security.logger=INFO,RFAS 
+--- rs .log first OutOfMemoryError (with 40 lines)
+--- rs .log FATAL / abort
+--- Large batch operation detected
+13
+2026-12-09T08:06:50,892 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 250000 Client: mallory//198.22.255.110 first region in multi=b9,,1796803575277.4e91c6a344618d8fdb7049fb3de63899.
+2026-12-09T08:07:03,308 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 249900 Client: mallory//198.22.255.110 first region in multi=b9,,1796803575277.4e91c6a344618d8fdb7049fb3de63899.
+2026-12-09T08:07:13,160 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] regionserver.RSRpcServices: Large batch operation detected (greater than 5000) (HBASE-18023). Requested Number of Rows: 249800 Client: mallory//198.22.255.110 first region in multi=b9,,1796803575277.4e91c6a344618d8fdb7049fb3de63899.
+--- responseTooLarge (count, first 3)
+13
+2026-12-09T08:06:53,143 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796803610890","method":"Multi","processingtimems":2184,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":250000,"responsesize":"293269595","param":"region= b9,,1796803575277.4e91c6a344618d8fdb7049fb3de63899., for 250000 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:58384","multi.service_calls":0,"class":"HRegionServer","multi.mutations":0}
+2026-12-09T08:07:05,049 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796803623308","method":"Multi","processingtimems":1716,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":249900,"responsesize":"293194395","param":"region= b9,,1796803575277.4e91c6a344618d8fdb7049fb3de63899., for 249900 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:58384","multi.service_calls":0,"class":"HRegionServer","multi.mutations":0}
+2026-12-09T08:07:15,119 WARN  [RpcServer.default.FPBQ.Fifo.handler=29,queue=2,port=16020] ipc.RpcServer: (responseTooLarge): {"starttimems":"1796803633160","method":"Multi","processingtimems":1945,"fsreadtime":"0","queuetimems":0,"call":"Multi(org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$MultiRequest)","multi.gets":249800,"responsesize":"293119123","param":"region= b9,,1796803575277.4e91c6a344618d8fdb7049fb3de63899., for 249800 action(s) and 1st row key=r","blockbytesscanned":"0","client":"198.22.255.110:58384","multi.service_calls":0,"class":"HRegionServer","multi.mutations":0}
+--- audit (connection versions)
+2026-12-09T08:06:20,018 INFO  [RS-EventLoopGroup-1-6] hbase.Server: Connection from 198.22.255.110:49216, version=2.6.7, sasl=false, ugi=victim (auth:SIMPLE), service=ClientService
+2026-12-09T08:06:50,085 INFO  [RS-EventLoopGroup-1-8] hbase.Server: Connection from 198.22.255.110:58384, version=2.6.7, sasl=false, ugi=mallory (auth:SIMPLE), service=ClientService
+--- attacker
+2026-12-09T08:06:49,044 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+1796803609102 +1.048 start n=250000 user=mallory hbase.rpc.timeout=60000 retries=15 operation.timeout=1200000
+2026-12-09T08:06:49,164 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T08:06:49,297 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T08:06:49,298 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:host.name=pc99.cloudlab.umass.edu
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: rty/slf4j-api-1.7.33.jar:/mydata/jingsong-oom-hbase/B9/runs/cs-2/hbase/lib/client-facing-thirdparty/log4j-slf4j-impl-2.25.4.jar:/mydata/jingsong-oom-hbase/B9/runs/cs-2/hbase/lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-oom-hbase/B9/runs/cs-2/hbase/lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-oom-hbase/B9/runs/cs-2/hbase/lib/client-facing-thirdpa
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T08:06:49,312 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:user.dir=/mydata/jingsong-oom-hbase/B9/runs/cs-2
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:os.memory.free=1446MB
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:os.memory.max=7282MB
+2026-12-09T08:06:49,313 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Client environment:os.memory.total=1930MB
+2026-12-09T08:06:49,318 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Initiating client connection, connectString=127.0.0.1:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$113/1415413285@31cea629
+2026-12-09T08:06:49,324 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T08:06:49,334 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T08:06:49,343 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T08:06:49,346 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T08:06:49,350 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:37656, server: localhost/127.0.0.1:2181
+2026-12-09T08:06:49,355 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1006a742d290004, negotiated timeout = 90000
+1796803610132 +2.078 region region=b9,,1796803575277.4e91c6a344618d8fdb7049fb3de63899., hostname=pc99.cloudlab.umass.edu,16020,1796803557203, seqNum=2
+1796803610169 +2.115 calling table.get(list of 250000 Gets)
+2026-12-09T08:07:49,797 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c-EventThread] zookeeper.ClientCnxn: EventThread shut down for session: 0x1006a742d290004
+2026-12-09T08:07:49,797 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x2631f68c] zookeeper.ZooKeeper: Session: 0x1006a742d290004 closed
+1796803720540 +112.486 heartbeat clientHeapUsedMiB=3098
+1796803725540 +117.486 heartbeat clientHeapUsedMiB=2975
+--- probe
+before attack OK=140 ERR=0; after OK=604 ERR=0

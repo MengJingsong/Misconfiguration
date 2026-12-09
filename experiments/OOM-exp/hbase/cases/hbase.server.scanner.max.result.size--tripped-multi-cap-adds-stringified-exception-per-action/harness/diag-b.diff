@@ -1,0 +1,27 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java (rel/2.6.7)
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java (B9 DIAG-B)
+@@ -811,6 +811,7 @@
+     List<ClientProtos.Action> mutations = null;
+     long maxQuotaResultSize = Math.min(maxScannerResultSize, quota.getMaxResultSize());
+     IOException sizeIOE = null;
++    NameBytesPair sizePair = null; // B9 diagnostic patch (diag-b)
+     ClientProtos.ResultOrException.Builder resultOrExceptionBuilder =
+       ResultOrException.newBuilder();
+     boolean hasResultOrException = false;
+@@ -839,13 +840,15 @@
+             // Only report the exception once since there's only one request that
+             // caused the exception. Otherwise this number will dominate the exceptions count.
+             rpcServer.getMetrics().exception(sizeIOE);
++            // B9 DIAG-B: the full stringified pair built once per region action, reused
++            sizePair = ResponseConverter.buildException(sizeIOE);
+           }
+ 
+           // Now that there's an exception is known to be created
+           // use it for the response.
+           //
+           // This will create a copy in the builder.
+-          NameBytesPair pair = ResponseConverter.buildException(sizeIOE);
++          NameBytesPair pair = sizePair; // B9 diagnostic patch: was ResponseConverter.buildException(sizeIOE)
+           resultOrExceptionBuilder.setException(pair);
+           context.incrementResponseExceptionSize(pair.getSerializedSize());
+           resultOrExceptionBuilder.setIndex(action.getIndex());
