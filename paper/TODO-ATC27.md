@@ -131,7 +131,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **O8. 写相关工作 / Write the related work** — 整改项 11（W9）/ item 11 (W9)
   - [x] AI 用论文检索给候选清单和每篇一句话摘要 / The AI gives a candidate list from a paper search, one line each
   - [ ] 你决定比较哪些、怎么定位并行文 / You decide what to compare, the positioning and the text
-  - 最新 / Latest: 2026-12-10：第二轮：最接近的 5 篇读了全文并修正，补了三组检索，新增高威胁项（SmartConf、DR.D；修复方案方面 ITask 和生产中的字节记账），见 `paper/related-work/README.md`。/ Round 2: the 5 closest papers read in full and corrected, three more search topics, new high-threat rows (SmartConf, DR.D; for the fix, ITask and production byte accountants) in `paper/related-work/README.md`.
+  - 最新 / Latest: 2026-12-10：第三轮：DR.D、VulCloud、Retro、SafeLoad 读了全文；owner 同意定位建议第 3、4 条；见 `paper/related-work/README.md`。/ Round 3: DR.D, VulCloud, Retro, SafeLoad read in full; owner agreed to positioning points 3 and 4; see `paper/related-work/README.md`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o8`](TODO-ATC27-log.md#o8)
 
 - ⬜ **O9. 起草 Cassandra 那一半 / Draft the Cassandra half**
