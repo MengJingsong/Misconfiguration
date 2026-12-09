@@ -13,8 +13,8 @@
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 1 | 1 | 1 | 9 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 1 | 3 | 3 | 6 | 1 | 2 | 16 |
+| 一、你做的 / Owner | 2 | 1 | 1 | 8 | 0 | 0 | 12 |
+| 二、AI 做的 / AI | 1 | 4 | 2 | 6 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -91,12 +91,13 @@
     - 2026-12-08：去掉对 A1 的依赖（整理排程）。/ Dependency on A1 removed (schedule review).
     - 2026-12-09：批准 triage 前 10 名 + OC-460（stage-4 o56 的线索）为第 11 名；最多 6 个同时跑、每节点一个、按排名补位；stage 4 不再开新 case，节点给 phase 2；由新开的专用会话执行。o48、o50、o51 的线索也加进候选（OC-461–463）。计划：`experiments/OOM-exp/hbase/wave1-plan.md`。/ Approved the triage top 10 + OC-460 (stage-4 o56 lead) as rank 11; up to 6 at once, one per node, refilled in rank order; stage 4 starts no new cases and its nodes go to phase 2; run by a new dedicated session. The o48, o50, o51 leads were added as candidates too (OC-461–463). Plan: `experiments/OOM-exp/hbase/wave1-plan.md`.
 
-- ⬜ **O5. 批准 Kerberos 环境搭建 / Approve the Kerberos setup**
+- ✅ **O5. 批准 Kerberos 环境搭建 / Approve the Kerberos setup**
   - W2 质疑没开安全认证时的结果。需在节点上搭 KDC、给 Hadoop/HBase 开 Kerberos，再重跑 C1、C5、U11、B32（见 A7）。会改节点系统软件和配置（krb5 包、principal、keytab）。
     W2 questions results without security. It needs a KDC, Kerberos for Hadoop/HBase, and re-runs of C1, C5, U11, B32 (see A7). It changes system software and configuration on the nodes (krb5 packages, principals, keytabs).
-  - [ ] 批准 / Approve
-  - [ ] 选定节点 / Choose the nodes
-  - 进度 / Progress: —
+  - [x] 批准 / Approve
+  - [x] 选定节点 / Choose the nodes
+  - 进度 / Progress:
+    - 2026-12-08：批准，按推荐方案：KDC 用 Hadoop 自带的 `MiniKdc`（普通用户进程，不装 krb5 包、不改 `/etc`），单节点，范围 C1 → B32 → C5（U11 不跑：它的 Kerberos 组只能确认"任意 principal"）。节点 `pc26`：原定 `pc75`，但开工时 A1 刚占用它；`pc26` 空闲、没有其他实验在用。/ Approved as recommended: KDC = Hadoop's own `MiniKdc` (an ordinary user process; no krb5 packages, no `/etc` changes), one node, scope C1 → B32 → C5 (U11 dropped: its Kerberos arm could only confirm "any principal"). Node `pc26`: `pc75` was planned, but A1 had just taken it; `pc26` was idle and used by no other experiment.
 
 - ⬜ **O6. 领取 API 额度并创建 key（自己保管）/ Claim the API credit and create the key (keep it yourself)** — 可选；只有 A15 必须用，而 A15 已推迟到截稿后，所以截稿前纯属可选 / optional; only A15 requires it, and A15 is deferred past the deadline, so before the deadline it is purely optional
   - 主要作用是减轻订阅的 5 小时用量窗口压力，让测评和对照不和 A1 抢窗口。原则（pipeline review §6）：探索性的重活走订阅，范围明确、可脚本化的测评和对照走 API。必须走 API 的只有 A15；A8、A10、A12 可走 API 也可走订阅；A9 的瓶颈是节点时间，走订阅。
@@ -224,14 +225,15 @@
   - 进度 / Progress:
     - 2026-12-08：并入 A11（排程整理）。/ Merged into A11 (schedule review).
 
-- ⏸ **A7. W2：开安全认证重跑 C1、C5、U11（B32 只补有 KDC 的一组）/ W2: re-run C1, C5 and U11 with security on (B32: only the arm with a KDC)** — 整改项 3；等 O5 / item 3; waits on O5
-  - [ ] 在选定节点搭 KDC / Set up a KDC on the chosen nodes
-  - [ ] 给相关服务开 Kerberos（Hadoop 另开 SASL 和 block token）/ Enable Kerberos (plus SASL and block tokens for Hadoop)
-  - [ ] 重跑 C1、C5、U11，说明认证打开后触发条件是否仍成立（例如是否需要已认证用户）/ Re-run C1, C5, U11; report whether the trigger still holds with authentication on (e.g. needs an authenticated user)
-  - [ ] B32：block token 和 SASL 下已 OOM（2026-12-08 的 B32-sec confirm run，无 KDC）；只补有 KDC 的一组 / B32 already OOMs with block tokens and SASL on (B32-sec confirm run of 2026-12-08, no KDC); only the arm with a KDC is added
+- 🔄 **A7. W2：开安全认证重跑 C1、C5、U11（B32 只补有 KDC 的一组）/ W2: re-run C1, C5 and U11 with security on (B32: only the arm with a KDC)** — 整改项 3 / item 3
+  - [x] 在选定节点搭 KDC / Set up a KDC on the chosen nodes
+  - [x] 给相关服务开 Kerberos（Hadoop 另开 SASL 和 block token）/ Enable Kerberos (plus SASL and block tokens for Hadoop)
+  - [x] 重跑 C1、C5、U11，说明认证打开后触发条件是否仍成立（例如是否需要已认证用户）/ Re-run C1, C5, U11; report whether the trigger still holds with authentication on (e.g. needs an authenticated user) — U11 按 owner 2026-12-08 决定不跑 / U11 dropped by the owner on 2026-12-08
+  - [x] B32：block token 和 SASL 下已 OOM（2026-12-08 的 B32-sec confirm run，无 KDC）；只补有 KDC 的一组 / B32 already OOMs with block tokens and SASL on (B32-sec confirm run of 2026-12-08, no KDC); only the arm with a KDC is added
   - [ ] 找生产事故或用户报告作旁证 / Find production incidents or user reports as supporting evidence
   - 进度 / Progress:
     - 2026-12-08：范围缩小（B32 已部分覆盖）。/ Scope narrowed (B32 partly covered already).
+    - 2026-12-09：`pc26` 上的 Kerberos kit（MiniKdc；Kerberos、授权、块令牌、SASL 传输保护、HTTPS；冒烟 5/5；`experiments/OOM-exp/hadoop/kerberos/`）。设计和分析脚本都在计数运行前冻结。**C1** 确认：无凭证、SASL 认证字节，K-T2G 3/3（k = 15，NameNode 退出），K-NONE 1/1 被拒。**B32**：SASL 第一步无凭证 OOM，严格 5/6（未确认），owner call 1（一次攻击者 OOM 没有栈，冻结脚本判 False）若接受则宽松 5/5 确认；DataNode 6/6 退出。**C5** 确认"任意用户名"：普通 principal alice K-ANY 3/3（k = 116），无凭证 K-NOCRED 1/1 在分配前被拒。见各 `stage3b-client-trigger/<case>.md` 的 "Kerberos arm" 节。/ Kerberos kit on `pc26` (MiniKdc; Kerberos, authorization, block tokens, SASL data-transfer protection, HTTPS; smoke 5/5; `experiments/OOM-exp/hadoop/kerberos/`). Designs and analysis scripts frozen before the counted runs. **C1** confirmed: no credential, SASL auth byte, K-T2G 3/3 (k = 15, NameNode exits), K-NONE 1/1 refused. **B32**: SASL step-1 OOM with no credential, strict 5/6 (not confirmed); owner call 1 (one attacker OOM printed without a stack, read as False by the frozen script) would make it 5/5 confirmed (lenient); DataNode exited 6/6. **C5** confirmed "any user name": ordinary principal alice K-ANY 3/3 (k = 116), no-credential K-NOCRED 1/1 refused before the allocation. See the "Kerberos arm" section of each `stage3b-client-trigger/<case>.md`.
 
 - ➖ **A8. 对 29 个"新"标签做盲复核 / Blind re-check of the 29 "new" labels** — 已并入 A10 / merged into A10
   - phase 2 里 29 个 case 标为 JIRA 上没有的新问题。新 agent 在看不到原标签时重新查 JIRA 和邮件列表，与原标签比对，报告一致率并列出不一致的 case。回应"新颖性是作者自己判的"。

@@ -1,0 +1,39 @@
+victim=alive
+--- first OOM in DN log (with 30 lines)
+--- marker counts
+OutOfMemoryError: 0
+DataXceiver error processing WRITE_BLOCK: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Incorrect value for packet payload size: 0
+SocketTimeoutException: 0
+exceeds the limit of concurrent xceivers: 0
+GC overhead limit exceeded: 0
+Java heap space: 0
+Failed to read expected SASL data transfer protection handshake: 8
+Block token verification failed: 0
+DataXceiver error processing unknown: 8
+Login successful for user dn/: 1
+--- marker lines (first 25)
+744:2026-12-09 06:31:33,442 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+746:SHUTDOWN_MSG: Shutting down DataNode at node1.jason92-331069.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.36
+--- OOM thread lines (Exception in thread) in .out
+--- NN SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for dn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      5 Auth successful for nn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- NN hdfs-audit (ugi cmd counts)
+      6 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=getfileinfo
+      3 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=mkdirs
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=safemode_get
+      2 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=setOwner
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=setPermission
+     51 ugi=victim@EXAMPLE.COM (auth:KERBEROS) cmd=create
+     51 ugi=victim@EXAMPLE.COM (auth:KERBEROS) cmd=delete
+     51 ugi=victim@EXAMPLE.COM (auth:KERBEROS) cmd=open
+--- dumps
+-rw------- 1 jason92 misconfiguration 31650984 Dec  8 23:30 /mydata/jingsong-oom/kerberos/C5/runs/KNOCRED-1/nocred-live.hprof
+--- dmesg oom

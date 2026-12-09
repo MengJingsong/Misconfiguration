@@ -1,0 +1,131 @@
+victim=alive
+--- first OOM in DN log (with 30 lines)
+--- marker counts
+OutOfMemoryError: 0
+DataXceiver error processing WRITE_BLOCK: 0
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Incorrect value for packet payload size: 0
+SocketTimeoutException: 0
+exceeds the limit of concurrent xceivers: 0
+GC overhead limit exceeded: 0
+Java heap space: 0
+Failed to read expected SASL data transfer protection handshake: 4
+Block token verification failed: 0
+DataXceiver error processing unknown: 4
+Login successful for user dn/: 1
+--- marker lines (first 25)
+452:2026-12-09 06:24:05,104 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+454:SHUTDOWN_MSG: Shutting down DataNode at node1.jason92-331069.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.36
+--- OOM thread lines (Exception in thread) in .out
+--- NN SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for dn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      5 Auth successful for nn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- NN hdfs-audit (ugi cmd counts)
+      2 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=getfileinfo	src=/tmp	dst=null	perm=null	proto=rpc
+      2 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=getfileinfo	src=/user/alice	dst=null	perm=null	proto=rpc
+      2 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=getfileinfo	src=/user/victim	dst=null	perm=null	proto=rpc
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=mkdirs	src=/tmp	dst=null	perm=jason92:supergroup:rwxr-xr-x	proto=rpc
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=mkdirs	src=/user/alice	dst=null	perm=jason92:supergroup:rwxr-xr-x	proto=rpc
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=mkdirs	src=/user/victim	dst=null	perm=jason92:supergroup:rwxr-xr-x	proto=rpc
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=safemode_get	src=null	dst=null	perm=null	proto=rpc
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=setOwner	src=/user/alice	dst=null	perm=alice:supergroup:rwxr-xr-x	proto=rpc
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=setOwner	src=/user/victim	dst=null	perm=victim:supergroup:rwxr-xr-x	proto=rpc
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=setPermission	src=/tmp	dst=null	perm=jason92:supergroup:rwxrwxrwt	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p0	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p10	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p11	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p12	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p13	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p14	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p15	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p16	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p17	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p18	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p19	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p1	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p20	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p21	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p22	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p23	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p24	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p25	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p26	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p27	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p28	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p29	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p2	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p3	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p4	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p5	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p6	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p7	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p8	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=create	src=/user/victim/p9	dst=null	perm=victim:supergroup:rw-r--r--	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p0	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p10	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p11	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p12	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p13	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p14	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p15	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p16	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p17	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p18	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p19	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p1	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p20	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p21	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p22	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p23	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p24	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p25	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p26	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p27	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p28	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p29	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p2	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p3	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p4	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p5	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p6	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p7	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p8	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=delete	src=/user/victim/p9	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p0	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p10	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p11	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p12	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p13	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p14	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p15	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p16	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p17	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p18	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p19	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p1	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p20	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p21	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p22	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p23	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p24	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p25	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p26	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p27	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p28	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p29	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p2	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p3	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p4	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p5	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p6	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p7	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p8	dst=null	perm=null	proto=rpc
+      1 ugi=victim@EXAMPLE.COM (auth:KERBEROS)	ip=/198.22.255.36	cmd=open	src=/user/victim/p9	dst=null	perm=null	proto=rpc
+--- dumps
+-rw------- 1 jason92 misconfiguration 31576825 Dec  8 23:23 /mydata/jingsong-oom/kerberos/C5/runs/PILOT-NOCRED/nocred-live.hprof
+--- dmesg oom

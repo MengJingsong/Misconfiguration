@@ -1,0 +1,76 @@
+diff -r /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2/etc/hadoop/core-site.xml /mydata/jingsong-oom/kerberos/C5/runs/PILOT-KANY/conf/core-site.xml
+1,18c1
+< <?xml version="1.0" encoding="UTF-8"?>
+< <?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+< <!--
+<   Licensed under the Apache License, Version 2.0 (the "License");
+<   you may not use this file except in compliance with the License.
+<   You may obtain a copy of the License at
+< 
+<     http://www.apache.org/licenses/LICENSE-2.0
+< 
+<   Unless required by applicable law or agreed to in writing, software
+<   distributed under the License is distributed on an "AS IS" BASIS,
+<   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+<   See the License for the specific language governing permissions and
+<   limitations under the License. See accompanying LICENSE file.
+< -->
+< 
+< <!-- Put site-specific property overrides in this file. -->
+< 
+---
+> <?xml version="1.0"?>
+19a3,15
+> <!-- bring-up (as the stage-2 harnesses) -->
+> <property><name>fs.defaultFS</name><value>hdfs://pc26.cloudlab.umass.edu:8020</value></property>
+> <property><name>hadoop.tmp.dir</name><value>/mydata/jingsong-oom/kerberos/C5/runs/PILOT-KANY/tmp</value></property>
+> <!-- security (Kerberos kit) -->
+> <property><name>hadoop.security.authentication</name><value>kerberos</value></property>
+> <property><name>hadoop.security.authorization</name><value>true</value></property>
+> <property><name>hadoop.rpc.protection</name><value>authentication</value></property>
+> <property><name>hadoop.security.auth_to_local</name><value>
+> RULE:[2:$1/$2@$0]([nd]n/.*@EXAMPLE\.COM)s/.*/jason92/
+> RULE:[2:$1/$2@$0](HTTP/.*@EXAMPLE\.COM)s/.*/jason92/
+> DEFAULT
+> </value></property>
+> 
+diff -r /mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2/etc/hadoop/hdfs-site.xml /mydata/jingsong-oom/kerberos/C5/runs/PILOT-KANY/conf/hdfs-site.xml
+1,18c1
+< <?xml version="1.0" encoding="UTF-8"?>
+< <?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+< <!--
+<   Licensed under the Apache License, Version 2.0 (the "License");
+<   you may not use this file except in compliance with the License.
+<   You may obtain a copy of the License at
+< 
+<     http://www.apache.org/licenses/LICENSE-2.0
+< 
+<   Unless required by applicable law or agreed to in writing, software
+<   distributed under the License is distributed on an "AS IS" BASIS,
+<   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+<   See the License for the specific language governing permissions and
+<   limitations under the License. See accompanying LICENSE file.
+< -->
+< 
+< <!-- Put site-specific property overrides in this file. -->
+< 
+---
+> <?xml version="1.0"?>
+19a3,17
+> <!-- bring-up (as the stage-2 harnesses) -->
+> <property><name>dfs.namenode.name.dir</name><value>/mydata/jingsong-oom/kerberos/C5/runs/PILOT-KANY/name</value></property>
+> <property><name>dfs.datanode.data.dir</name><value>/mydata/jingsong-oom/kerberos/C5/runs/PILOT-KANY/data</value></property>
+> <property><name>dfs.replication</name><value>1</value></property>
+> <!-- security (Kerberos kit); DataNode ports stay the shipped non-privileged 9866/9865/9867 -->
+> <property><name>dfs.block.access.token.enable</name><value>true</value></property>
+> <property><name>dfs.namenode.kerberos.principal</name><value>nn/_HOST@EXAMPLE.COM</value></property>
+> <property><name>dfs.namenode.keytab.file</name><value>/mydata/jingsong-oom/kerberos/keytabs/all.keytab</value></property>
+> <property><name>dfs.namenode.kerberos.internal.spnego.principal</name><value>HTTP/_HOST@EXAMPLE.COM</value></property>
+> <property><name>dfs.datanode.kerberos.principal</name><value>dn/_HOST@EXAMPLE.COM</value></property>
+> <property><name>dfs.datanode.keytab.file</name><value>/mydata/jingsong-oom/kerberos/keytabs/all.keytab</value></property>
+> <property><name>dfs.web.authentication.kerberos.principal</name><value>HTTP/_HOST@EXAMPLE.COM</value></property>
+> <property><name>dfs.web.authentication.kerberos.keytab</name><value>/mydata/jingsong-oom/kerberos/keytabs/all.keytab</value></property>
+> <property><name>dfs.data.transfer.protection</name><value>authentication</value></property>
+> <property><name>dfs.http.policy</name><value>HTTPS_ONLY</value></property>
+Only in /mydata/jingsong-oom/kerberos/C5/runs/PILOT-KANY/conf: ssl-client.xml
+Only in /mydata/jingsong-oom/kerberos/C5/runs/PILOT-KANY/conf: ssl-server.xml

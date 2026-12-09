@@ -1,0 +1,94 @@
+victim=exited
+--- first OOM in DN log (with 40 lines)
+278-  getBlockURI()     = file:/mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data/current/BP-562332631-198.22.255.36-1796794764310/current/finalized/subdir0/subdir0/blk_1073741842 on volume /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data for deletion
+279-2026-12-09 05:40:38,207 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc26.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.36:57028 dst: /198.22.255.36:9866
+280:java.lang.OutOfMemoryError: GC overhead limit exceeded
+281-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+282-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+283-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+284-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$Builder.mergeFrom(DataTransferProtos.java:1285)
+285-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1931)
+286-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1923)
+287-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+288-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+289-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+290-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+291-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+292-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto.parseFrom(DataTransferProtos.java:960)
+293-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessage(DataTransferSaslUtil.java:212)
+294-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessageWithHandshakeSecret(DataTransferSaslUtil.java:287)
+295-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.doSaslHandshake(SaslDataTransferServer.java:379)
+296-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.getSaslStreams(SaslDataTransferServer.java:309)
+297-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.receive(SaslDataTransferServer.java:136)
+298-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:236)
+299-	at java.lang.Thread.run(Thread.java:750)
+300-2026-12-09 05:40:38,208 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-562332631-198.22.255.36-1796794764310:blk_1073741843_1019 src: /198.22.255.36:57030 dest: /198.22.255.36:9866
+301-2026-12-09 05:40:38,207 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-562332631-198.22.255.36-1796794764310 blk_1073741842_1018 URI file:/mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data/current/BP-562332631-198.22.255.36-1796794764310/curren
+302-2026-12-09 05:40:38,219 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.36:57030, dest: /198.22.255.36:9866, volume: /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-633022185_1, offset: 0, srvID
+303-2026-12-09 05:40:38,219 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-562332631-198.22.255.36-1796794764310:blk_1073741843_1019, type=LAST_IN_PIPELINE terminating
+304-2026-12-09 05:40:38,256 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-562332631-198.22.255.36-1796794764310:blk_1073741844_1020 src: /198.22.255.36:59504 dest: /198.22.255.36:9866
+305-2026-12-09 05:40:38,268 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.36:59504, dest: /198.22.255.36:9866, volume: /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-633022185_1, offset: 0, srvID
+306-2026-12-09 05:40:38,268 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-562332631-198.22.255.36-1796794764310:blk_1073741844_1020, type=LAST_IN_PIPELINE terminating
+307-2026-12-09 05:40:40,257 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-562332631-198.22.255.36-1796794764310:blk_1073741845_1021 src: /198.22.255.36:59524 dest: /198.22.255.36:9866
+308-2026-12-09 05:40:40,266 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.36:59524, dest: /198.22.255.36:9866, volume: /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_-633022185_1, offset: 0, srvID
+309-2026-12-09 05:40:40,267 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-562332631-198.22.255.36-1796794764310:blk_1073741845_1021, type=LAST_IN_PIPELINE terminating
+310-2026-12-09 05:40:41,211 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741843_1019 replica FinalizedReplica, blk_1073741843_1019, FINALIZED
+311-  getNumBytes()     = 65536
+312-  getBytesOnDisk()  = 65536
+313-  getVisibleLength()= 65536
+314-  getVolume()       = /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data
+315-  getBlockURI()     = file:/mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data/current/BP-562332631-198.22.255.36-1796794764310/current/finalized/subdir0/subdir0/blk_1073741843 on volume /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data for deletion
+316-2026-12-09 05:40:41,211 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741844_1020 replica FinalizedReplica, blk_1073741844_1020, FINALIZED
+317-  getNumBytes()     = 65536
+318-  getBytesOnDisk()  = 65536
+319-  getVisibleLength()= 65536
+320-  getVolume()       = /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/data
+--- marker counts
+OutOfMemoryError: 8
+Java heap space: 0
+GC overhead limit exceeded: 8
+DataXceiver error processing READ_BLOCK: 0
+DataXceiver error processing unknown: 6
+DataNode is out of memory: 0
+Unexpected exception in block pool: 1
+Ending block pool service: 1
+Exiting Datanode: 1
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+SocketTimeoutException: 0
+InvalidProtocolBufferException: 0
+InvalidMagicNumberException: 0
+Failed to read expected SASL data transfer protection handshake: 0
+Block token verification failed: 0
+doSaslHandshake: 2
+getSaslStreams: 2
+Login successful for user dn/: 1
+--- OOM / marker lines (first 40)
+280:java.lang.OutOfMemoryError: GC overhead limit exceeded
+868:java.lang.OutOfMemoryError: GC overhead limit exceeded
+897:java.lang.OutOfMemoryError: GC overhead limit exceeded
+900:java.lang.OutOfMemoryError: GC overhead limit exceeded
+903:java.lang.OutOfMemoryError: GC overhead limit exceeded
+905:java.lang.OutOfMemoryError: GC overhead limit exceeded
+906:2026-12-09 05:42:42,957 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Unexpected exception in block pool Block pool BP-562332631-198.22.255.36-1796794764310 (Datanode Uuid b43121a6-0c6d-460d-9aae-0c8ab2495124) service to pc26.cloudlab.umass.edu/198.22.255.36:8020
+907:java.lang.OutOfMemoryError: GC overhead limit exceeded
+914:2026-12-09 05:42:43,026 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Ending block pool service for: Block pool BP-562332631-198.22.255.36-1796794764310 (Datanode Uuid b43121a6-0c6d-460d-9aae-0c8ab2495124) service to pc26.cloudlab.umass.edu/198.22.255.36:8020
+920:java.lang.OutOfMemoryError: GC overhead limit exceeded
+927:2026-12-09 05:42:46,312 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Exiting Datanode
+928:2026-12-09 05:42:48,148 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+930:SHUTDOWN_MSG: Shutting down DataNode at node1.jason92-331069.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.36
+--- Exception in thread (.out)
+18:java.lang.OutOfMemoryError: GC overhead limit exceeded
+21:Exception in thread "SSL Certificates Store Monitor" java.lang.OutOfMemoryError: GC overhead limit exceeded
+22:Exception in thread "BP-562332631-198.22.255.36-1796794764310 heartbeating to pc26.cloudlab.umass.edu/198.22.255.36:8020" java.lang.OutOfMemoryError: GC overhead limit exceeded
+23:Exception in thread "IPC Server handler 3 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+24:Exception in thread "IPC Server handler 1 on default port 9867" Exception in thread "IPC Server handler 4 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+25:java.lang.OutOfMemoryError: GC overhead limit exceeded
+26:Exception in thread "Thread-2" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for dn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      5 Auth successful for nn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- dumps
+-rw------- 1 jason92 misconfiguration 1987919382 Dec  8 22:40 /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-4/java_pid110983.hprof
+--- dmesg oom

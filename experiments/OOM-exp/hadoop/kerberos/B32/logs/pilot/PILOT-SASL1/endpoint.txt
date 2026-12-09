@@ -1,0 +1,79 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+295-2026-12-09 05:03:42,870 INFO http.requests.datanode: 127.0.0.1 - - [09/Dec/2026:05:03:42 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1523 "-" "curl/7.81.0"
+296-2026-12-09 05:03:45,690 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc26.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.36:59144 dst: /198.22.255.36:9866
+297:java.lang.OutOfMemoryError: Java heap space
+298-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+299-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+300-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+301-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$Builder.mergeFrom(DataTransferProtos.java:1285)
+302-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1931)
+303-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1923)
+304-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+305-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+306-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+307-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+308-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+309-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto.parseFrom(DataTransferProtos.java:960)
+310-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessage(DataTransferSaslUtil.java:212)
+311-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessageWithHandshakeSecret(DataTransferSaslUtil.java:287)
+312-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.doSaslHandshake(SaslDataTransferServer.java:379)
+313-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.getSaslStreams(SaslDataTransferServer.java:309)
+314-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.receive(SaslDataTransferServer.java:136)
+315-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:236)
+316-	at java.lang.Thread.run(Thread.java:750)
+317-2026-12-09 05:03:45,695 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741839_1015 replica FinalizedReplica, blk_1073741839_1015, FINALIZED
+318-  getNumBytes()     = 65536
+319-  getBytesOnDisk()  = 65536
+320-  getVisibleLength()= 65536
+321-  getVolume()       = /mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/data
+322-  getBlockURI()     = file:/mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/data/current/BP-1551939315-198.22.255.36-1796792561206/current/finalized/subdir0/subdir0/blk_1073741839 on volume /mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/data for deletion
+323-2026-12-09 05:03:45,694 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1551939315-198.22.255.36-1796792561206:blk_1073741840_1016 src: /198.22.255.36:59146 dest: /198.22.255.36:9866
+324-2026-12-09 05:03:45,698 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1551939315-198.22.255.36-1796792561206 blk_1073741839_1015 URI file:/mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/data/current/BP-1551939315-198.22.255.36-1796792561206/
+325-2026-12-09 05:03:45,727 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.36:59146, dest: /198.22.255.36:9866, volume: /mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_2058969043_1, offset: 0, s
+326-2026-12-09 05:03:45,728 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1551939315-198.22.255.36-1796792561206:blk_1073741840_1016, type=LAST_IN_PIPELINE terminating
+327-2026-12-09 05:03:45,734 INFO http.requests.datanode: 127.0.0.1 - - [09/Dec/2026:05:03:45 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1523 "-" "curl/7.81.0"
+328-2026-12-09 05:03:46,183 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1551939315-198.22.255.36-1796792561206:blk_1073741841_1017 src: /198.22.255.36:42150 dest: /198.22.255.36:9866
+329-2026-12-09 05:03:46,193 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.36:42150, dest: /198.22.255.36:9866, volume: /mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_2058969043_1, offset: 0, s
+330-2026-12-09 05:03:46,193 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1551939315-198.22.255.36-1796792561206:blk_1073741841_1017, type=LAST_IN_PIPELINE terminating
+331-2026-12-09 05:03:46,788 INFO http.requests.datanode: 127.0.0.1 - - [09/Dec/2026:05:03:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4635 "-" "curl/7.81.0"
+332-2026-12-09 05:03:46,814 INFO http.requests.datanode: 127.0.0.1 - - [09/Dec/2026:05:03:46 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1524 "-" "curl/7.81.0"
+333-2026-12-09 05:03:47,867 INFO http.requests.datanode: 127.0.0.1 - - [09/Dec/2026:05:03:47 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeActivity-* HTTP/1.1" 200 4635 "-" "curl/7.81.0"
+334-2026-12-09 05:03:47,893 INFO http.requests.datanode: 127.0.0.1 - - [09/Dec/2026:05:03:47 +0000] "GET /jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo HTTP/1.1" 200 1524 "-" "curl/7.81.0"
+335-2026-12-09 05:03:48,185 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1551939315-198.22.255.36-1796792561206:blk_1073741842_1018 src: /198.22.255.36:42158 dest: /198.22.255.36:9866
+336-2026-12-09 05:03:48,193 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.36:42158, dest: /198.22.255.36:9866, volume: /mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_2058969043_1, offset: 0, s
+337-2026-12-09 05:03:48,194 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1551939315-198.22.255.36-1796792561206:blk_1073741842_1018, type=LAST_IN_PIPELINE terminating
+--- marker counts
+OutOfMemoryError: 1
+Java heap space: 1
+GC overhead limit exceeded: 0
+DataXceiver error processing READ_BLOCK: 0
+DataXceiver error processing unknown: 13
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+SocketTimeoutException: 0
+InvalidProtocolBufferException: 24
+InvalidMagicNumberException: 0
+Failed to read expected SASL data transfer protection handshake: 0
+Block token verification failed: 0
+doSaslHandshake: 13
+getSaslStreams: 13
+Login successful for user dn/: 1
+--- OOM / marker lines (first 40)
+297:java.lang.OutOfMemoryError: Java heap space
+1170:2026-12-09 05:05:10,258 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+1172:SHUTDOWN_MSG: Shutting down DataNode at node1.jason92-331069.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.36
+--- Exception in thread (.out)
+18:java.lang.OutOfMemoryError: Java heap space
+--- NN SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for dn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      5 Auth successful for nn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- dumps
+-rw------- 1 jason92 misconfiguration 440053551 Dec  8 22:03 /mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/java_pid72555.hprof
+-rw------- 1 jason92 misconfiguration 123341059 Dec  8 22:05 /mydata/jingsong-oom/kerberos/B32/pilot/PILOT-SASL1/r-end.hprof
+--- dmesg oom

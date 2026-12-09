@@ -1,0 +1,90 @@
+victim=exited
+--- first OOM in DN log (with 40 lines)
+268-2026-12-09 05:57:49,636 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1703095349-198.22.255.36-1796795796723 blk_1073741841_1017 URI file:/mydata/jingsong-oom/kerberos/B32/runs/KSASL1-6/data/current/BP-1703095349-198.22.255.36-1796795796723/curr
+269-2026-12-09 05:57:49,638 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc26.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.36:43902 dst: /198.22.255.36:9866
+270:java.lang.OutOfMemoryError: Java heap space
+271-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.<init>(CodedInputStream.java:2017)
+272-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.<init>(CodedInputStream.java:1993)
+273-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream.newInstance(CodedInputStream.java:70)
+274-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream.newInstance(CodedInputStream.java:58)
+275-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:191)
+276-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+277-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+278-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+279-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+280-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto.parseFrom(DataTransferProtos.java:960)
+281-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessage(DataTransferSaslUtil.java:212)
+282-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessageAndNegotiationCipherOptions(DataTransferSaslUtil.java:250)
+283-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.doSaslHandshake(SaslDataTransferServer.java:399)
+284-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.getSaslStreams(SaslDataTransferServer.java:309)
+285-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.receive(SaslDataTransferServer.java:136)
+286-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:236)
+287-	at java.lang.Thread.run(Thread.java:750)
+288-2026-12-09 05:57:49,639 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741842_1018 replica FinalizedReplica, blk_1073741842_1018, FINALIZED
+289-  getNumBytes()     = 65536
+290-  getBytesOnDisk()  = 65536
+291-  getVisibleLength()= 65536
+292-  getVolume()       = /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-6/data
+293-  getBlockURI()     = file:/mydata/jingsong-oom/kerberos/B32/runs/KSASL1-6/data/current/BP-1703095349-198.22.255.36-1796795796723/current/finalized/subdir0/subdir0/blk_1073741842 on volume /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-6/data for deletion
+294-2026-12-09 05:57:49,638 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc26.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.36:32958 dst: /198.22.255.36:9866
+295-java.lang.OutOfMemoryError: Java heap space
+296-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+297-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+298-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+299-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$Builder.mergeFrom(DataTransferProtos.java:1285)
+300-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1931)
+301-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1923)
+302-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+303-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+304-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+305-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+306-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+307-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto.parseFrom(DataTransferProtos.java:960)
+308-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessage(DataTransferSaslUtil.java:212)
+309-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessageWithHandshakeSecret(DataTransferSaslUtil.java:287)
+310-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.doSaslHandshake(SaslDataTransferServer.java:379)
+--- marker counts
+OutOfMemoryError: 8
+Java heap space: 6
+GC overhead limit exceeded: 2
+DataXceiver error processing READ_BLOCK: 1
+DataXceiver error processing unknown: 7
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 1
+Exiting Datanode: 1
+SHUTDOWN_MSG: 2
+Likely the client has stopped reading: 0
+SocketTimeoutException: 0
+InvalidProtocolBufferException: 0
+InvalidMagicNumberException: 0
+Failed to read expected SASL data transfer protection handshake: 0
+Block token verification failed: 0
+doSaslHandshake: 2
+getSaslStreams: 2
+Login successful for user dn/: 1
+--- OOM / marker lines (first 40)
+270:java.lang.OutOfMemoryError: Java heap space
+295:java.lang.OutOfMemoryError: Java heap space
+880:java.lang.OutOfMemoryError: Java heap space
+892:java.lang.OutOfMemoryError: Java heap space
+895:java.lang.OutOfMemoryError: GC overhead limit exceeded
+897:java.lang.OutOfMemoryError: GC overhead limit exceeded
+900:java.lang.OutOfMemoryError: Java heap space
+902:java.lang.OutOfMemoryError: Java heap space
+903:2026-12-09 05:59:55,993 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Ending block pool service for: Block pool BP-1703095349-198.22.255.36-1796795796723 (Datanode Uuid 65906cd7-5150-4805-a6f2-fb536884f171) service to pc26.cloudlab.umass.edu/198.22.255.36:8020
+913:2026-12-09 05:59:59,072 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Exiting Datanode
+914:2026-12-09 06:00:00,529 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: SHUTDOWN_MSG: 
+916:SHUTDOWN_MSG: Shutting down DataNode at node1.jason92-331069.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.36
+--- Exception in thread (.out)
+18:java.lang.OutOfMemoryError: Java heap space
+21:Exception in thread "PacketResponder: BP-1703095349-198.22.255.36-1796795796723:blk_1073741902_1078, type=LAST_IN_PIPELINE" java.lang.OutOfMemoryError: GC overhead limit exceeded
+22:Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10fde30a" java.lang.OutOfMemoryError: GC overhead limit exceeded
+23:Exception in thread "Thread-2" java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- NN SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for dn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      5 Auth successful for nn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- dumps
+-rw------- 1 jason92 misconfiguration 1987928910 Dec  8 22:57 /mydata/jingsong-oom/kerberos/B32/runs/KSASL1-6/java_pid125230.hprof
+--- dmesg oom

@@ -1,0 +1,98 @@
+victim=alive
+--- first OOM in DN log (with 30 lines)
+521-2026-12-09 06:41:55,920 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block 1073741972 has not released the reserved bytes. Releasing 33554432 bytes as part of close.
+522-2026-12-09 06:41:55,922 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc26.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.36:40376 dst: /198.22.255.36:9866
+523:java.lang.OutOfMemoryError: Java heap space
+524-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+525-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+526-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.reallocPacketBuf(PacketReceiver.java:282)
+527-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.doRead(PacketReceiver.java:173)
+528-	at org.apache.hadoop.hdfs.protocol.datatransfer.PacketReceiver.receiveNextPacket(PacketReceiver.java:119)
+529-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receivePacket(BlockReceiver.java:553)
+530-	at org.apache.hadoop.hdfs.server.datanode.BlockReceiver.receiveBlock(BlockReceiver.java:1011)
+531-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.writeBlock(DataXceiver.java:920)
+532-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.opWriteBlock(Receiver.java:176)
+533-	at org.apache.hadoop.hdfs.protocol.datatransfer.Receiver.processOp(Receiver.java:110)
+534-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:299)
+535-	at java.lang.Thread.run(Thread.java:750)
+536-2026-12-09 06:41:55,923 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-134827396-198.22.255.36-1796798412921:blk_1073741973_1149 src: /198.22.255.36:40384 dest: /198.22.255.36:9866
+537-2026-12-09 06:41:55,923 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-134827396-198.22.255.36-1796798412921:blk_1073741974_1150 src: /198.22.255.36:40386 dest: /198.22.255.36:9866
+538-2026-12-09 06:41:55,923 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741969_1145 replica FinalizedReplica, blk_1073741969_1145, FINALIZED
+539-  getNumBytes()     = 65536
+540-  getBytesOnDisk()  = 65536
+541-  getVisibleLength()= 65536
+542-  getVolume()       = /mydata/jingsong-oom/kerberos/C5/runs/KANY-2/data
+543-  getBlockURI()     = file:/mydata/jingsong-oom/kerberos/C5/runs/KANY-2/data/current/BP-134827396-198.22.255.36-1796798412921/current/finalized/subdir0/subdir0/blk_1073741969 on volume /mydata/jingsong-oom/kerberos/C5/runs/KANY-2/data for deletion
+544-2026-12-09 06:41:55,923 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741961_1137 replica FinalizedReplica, blk_1073741961_1137, FINALIZED
+545-  getNumBytes()     = 65536
+546-  getBytesOnDisk()  = 65536
+547-  getVisibleLength()= 65536
+548-  getVolume()       = /mydata/jingsong-oom/kerberos/C5/runs/KANY-2/data
+549-  getBlockURI()     = file:/mydata/jingsong-oom/kerberos/C5/runs/KANY-2/data/current/BP-134827396-198.22.255.36-1796798412921/current/finalized/subdir0/subdir0/blk_1073741961 on volume /mydata/jingsong-oom/kerberos/C5/runs/KANY-2/data for deletion
+550-2026-12-09 06:41:56,263 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-134827396-198.22.255.36-1796798412921:blk_1073741973_1149, type=LAST_IN_PIPELINE: Thread is interrupted.
+551-2026-12-09 06:41:56,263 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-134827396-198.22.255.36-1796798412921 blk_1073741969_1145 URI file:/mydata/jingsong-oom/kerberos/C5/runs/KANY-2/data/current/BP-134827396-198.22.255.36-1796798412921/current/f
+552-2026-12-09 06:41:56,263 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-134827396-198.22.255.36-1796798412921:blk_1073741973_1149, type=LAST_IN_PIPELINE terminating
+553-2026-12-09 06:41:56,264 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block 1073741973 has not released the reserved bytes. Releasing 33554432 bytes as part of close.
+--- marker counts
+OutOfMemoryError: 61
+DataXceiver error processing WRITE_BLOCK: 176
+DataNode is out of memory: 0
+Unexpected exception in block pool: 0
+Ending block pool service: 0
+Exiting Datanode: 0
+SHUTDOWN_MSG: 2
+Incorrect value for packet payload size: 0
+SocketTimeoutException: 0
+exceeds the limit of concurrent xceivers: 0
+GC overhead limit exceeded: 0
+Java heap space: 61
+Failed to read expected SASL data transfer protection handshake: 0
+Block token verification failed: 0
+DataXceiver error processing unknown: 0
+Login successful for user dn/: 1
+--- marker lines (first 25)
+523:java.lang.OutOfMemoryError: Java heap space
+555:java.lang.OutOfMemoryError: Java heap space
+599:java.lang.OutOfMemoryError: Java heap space
+635:java.lang.OutOfMemoryError: Java heap space
+661:java.lang.OutOfMemoryError: Java heap space
+697:java.lang.OutOfMemoryError: Java heap space
+730:java.lang.OutOfMemoryError: Java heap space
+757:java.lang.OutOfMemoryError: Java heap space
+772:java.lang.OutOfMemoryError: Java heap space
+791:java.lang.OutOfMemoryError: Java heap space
+817:java.lang.OutOfMemoryError: Java heap space
+853:java.lang.OutOfMemoryError: Java heap space
+886:java.lang.OutOfMemoryError: Java heap space
+908:java.lang.OutOfMemoryError: Java heap space
+941:java.lang.OutOfMemoryError: Java heap space
+977:java.lang.OutOfMemoryError: Java heap space
+1003:java.lang.OutOfMemoryError: Java heap space
+1039:java.lang.OutOfMemoryError: Java heap space
+1072:java.lang.OutOfMemoryError: Java heap space
+1094:java.lang.OutOfMemoryError: Java heap space
+1127:java.lang.OutOfMemoryError: Java heap space
+1163:java.lang.OutOfMemoryError: Java heap space
+1189:java.lang.OutOfMemoryError: Java heap space
+1225:java.lang.OutOfMemoryError: Java heap space
+1258:java.lang.OutOfMemoryError: Java heap space
+--- OOM thread lines (Exception in thread) in .out
+--- NN SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for alice@EXAMPLE.COM
+      1 Auth successful for dn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      5 Auth successful for nn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- NN hdfs-audit (ugi cmd counts)
+    176 ugi=alice@EXAMPLE.COM (auth:KERBEROS) cmd=create
+      6 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=getfileinfo
+      3 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=mkdirs
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=safemode_get
+      2 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=setOwner
+      1 ugi=nn/pc26.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) cmd=setPermission
+    212 ugi=victim@EXAMPLE.COM (auth:KERBEROS) cmd=create
+    212 ugi=victim@EXAMPLE.COM (auth:KERBEROS) cmd=delete
+    212 ugi=victim@EXAMPLE.COM (auth:KERBEROS) cmd=open
+--- dumps
+-rw------- 1 jason92 misconfiguration 1966168756 Dec  8 23:41 /mydata/jingsong-oom/kerberos/C5/runs/KANY-2/java_pid162776.hprof
+-rw------- 1 jason92 misconfiguration   30493189 Dec  8 23:48 /mydata/jingsong-oom/kerberos/C5/runs/KANY-2/r-end.hprof
+--- dmesg oom

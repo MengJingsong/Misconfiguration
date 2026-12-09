@@ -1,0 +1,33 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+224:java.lang.OutOfMemoryError: Java heap space
+225-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+226-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+227-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+228-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+229-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+230-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+231-2026-12-09 04:48:44,574 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+232-2026-12-09 04:48:45,440 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+233-/************************************************************
+234-SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-331069.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.36
+235-************************************************************/
+--- markers
+223:2026-12-09 04:48:44,515 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+224:java.lang.OutOfMemoryError: Java heap space
+231:2026-12-09 04:48:44,574 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+232:2026-12-09 04:48:45,440 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+234:SHUTDOWN_MSG: Shutting down NameNode at node1.jason92-331069.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.36
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/jingsong-oom/kerberos/C1/runs/KT2G-3/java_pid60398.hprof ...
+Heap dump file created [1964782676 bytes in 1.613 secs]
+--- auth: SIMPLE refusals in NN log
+0
+--- auth: SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for dn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      7 Auth successful for nn/pc26.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- dumps
+-rw------- 1 jason92 misconfiguration 1964782676 Dec  8 21:48 /mydata/jingsong-oom/kerberos/C1/runs/KT2G-3/java_pid60398.hprof
+--- dmesg oom

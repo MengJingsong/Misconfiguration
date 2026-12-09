@@ -6,8 +6,8 @@
 # Usage: copy-source.sh <dest-dir>     (dest must not exist yet; put it on local disk, e.g. /mydata)
 set -euo pipefail
 DEST=${1:?usage: copy-source.sh <dest-dir>}
-HERE=$(cd "$(dirname "$0")" && pwd)
-SRC=${HADOOP_SRC:-$HERE/../../../../../systems/hadoop/source}
+HERE=$(cd "$(dirname "$0")" && pwd -P)   # -P: jingsong/ and yang/ are links to this folder
+SRC=${HADOOP_SRC:-$HERE/../../../../systems/hadoop/source}
 [ -f "$SRC/pom.xml" ] || { echo "no Hadoop source at $SRC" >&2; exit 1; }
 grep -q '<version>3.4.2</version>' "$SRC/pom.xml" || { echo "$SRC is not 3.4.2" >&2; exit 1; }
 [ ! -e "$DEST" ] || { echo "$DEST already exists" >&2; exit 1; }
