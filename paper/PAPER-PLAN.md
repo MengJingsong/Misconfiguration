@@ -99,6 +99,10 @@ Pipeline review, simulated ATC review and merged remediation list (2026-12-08, E
 - **Report to upstream? — DECIDED 2026-12-10** (owner with the advisor; TODO O1): yes, as **OOM issues, not security
   vulnerabilities**, through **public JIRA** from an account without the real name (JIRA shows the user ID, so
   double-blind holds); no embargo. **Venue: ATC '27.** Developer replies to these reports are the W3 evidence.
+- **Generic solution — DECIDED 2026-12-10** (owner; TODO A18): add a fix-pattern analysis (from every true positive's
+  verified intervention) **and a prototype** node-wide memory accountant that charges the actually held bytes, shown on
+  2–3 cases per system with overhead measured. It strengthens the paper beyond a bug study; if overhead data are not
+  credible by 2027-01-05, the paper reports the fix patterns only and the mechanism as future work.
 
 ---
 

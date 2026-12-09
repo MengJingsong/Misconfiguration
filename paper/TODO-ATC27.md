@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 1 | 1 | 6 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 4 | 3 | 1 | 6 | 1 | 2 | 17 |
+| 二、AI 做的 / AI | 4 | 3 | 1 | 7 | 1 | 2 | 18 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -40,8 +40,8 @@ This file is the single entry point for progress; other files link to the source
     [`TODO-ATC27-log.md`](TODO-ATC27-log.md): append one dated entry (with the commit or file path) at the end of the item's section, append only; if the item has no section yet, add `## <number>` in number order and add the "Log" link under the item here.
 - 只改自己那一项的几行，不重排、不改写别人的项，减少两人同时推送时的冲突；推送前 `git pull --rebase --autostash origin main`。
   Edit only the lines of your item; do not reorder or rewrite other items, so concurrent pushes rarely conflict. `git pull --rebase --autostash origin main` before pushing.
-- 新任务加在对应部分的末尾，编号顺延（O13、A18 …），不改已有编号（其他文件按编号引用）。
-  New tasks go at the end of their part with the next number (O13, A18, …); existing numbers never change, because other files cite them.
+- 新任务加在对应部分的末尾，编号顺延（O13、A19 …），不改已有编号（其他文件按编号引用）。
+  New tasks go at the end of their part with the next number (O13, A19, …); existing numbers never change, because other files cite them.
 
 ## 贯穿全程的规则 / Rules that hold throughout
 
@@ -318,3 +318,19 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 只给上报候选和论文例子里的关键 Cassandra case 在 31,744 MiB 补跑（需节点时间）/ Re-run at 31,744 MiB only the key Cassandra cases (report candidates, paper examples); needs node time
   - 最新 / Latest: 2026-12-09：A11 默认堆初稿中发现，已核对源码；owner 决定三项都做，暂不开始。/ Found in A11's default-heap draft and checked against the source; owner decided to do all three, not now.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a17`](TODO-ATC27-log.md#a17)
+
+- ⬜ **A18. 通用修复：修复模式分析 + 原型 / Generic solution: fix-pattern analysis + a prototype** — owner 2026-12-10 选方案 B；在新会话中开始 / owner chose option B on 2026-12-10; to start in a new session; 回应"只是找 bug"（ATC CFP："propose and implement a compelling solution … demonstrate the practicality and benefits"）
+  - 思路：四类机制对应同一个修复原则——**按内存实际被持有的量计费，并计入全节点的统一预算**（convergence：各上限不合计 → 全局预算；bypass：计费的量 ≠ 持有的量 → 在持有处按实际占用计费；unprotected accumulation：无上限 → 加上限或计入全局预算）。
+    Idea: the four mechanism classes point to one fix principle: **charge memory where and as it is actually held, against one node-wide budget** (convergence: limits never summed → a global budget; bypass: charged quantity ≠ held quantity → charge the real footprint at the holder; unprotected accumulation: no limit → a limit or a charge to the global budget).
+  - 第一步，修复模式分析 / Step 1, fix patterns (≈ 2–3 天 / days):
+    - [ ] 从每个真阳性已验证的干预（V1–V7 要求干预 ×3 或论证不可行；见各 case 文件和 `_INDEX.md`）归纳出几种修复模式，统计每种覆盖多少 case（按 `candidates.py` 的根因去重后计）/ From each true positive's verified intervention (V1–V7 require intervention ×3 or an argued infeasibility; see the case files and `_INDEX.md`), derive a few fix patterns and count the cases each covers (after `candidates.py`'s root-cause merge)
+    - [ ] 结果放 `paper/fix-patterns/`，由脚本从 case 文件生成，不手抄 / Results in `paper/fix-patterns/`, generated from the case files, not typed by hand
+  - 第二步，原型 / Step 2, prototype (≈ 2–3 周 / weeks):
+    - [ ] 实现一个"按实际持有量计费的全节点内存账本"（可做成共享 Java 库或 JVM agent），先写设计并冻结评估方案（与 V1–V7 同样：冻结预测和分析脚本）/ Build a node-wide memory accountant that charges the actually held bytes (a shared Java library or a JVM agent); write and freeze the design and the evaluation plan first (as in V1–V7: frozen predictions and analysis scripts)
+    - [ ] 每个系统选 2–3 个代表 case，覆盖不同机制；在原 case 的冻结设计下证明原型挡住 OOM / 2–3 representative cases per system, covering different mechanisms; show the prototype stops the OOM under each case's frozen design
+    - [ ] 测开销：正常负载下的吞吐和延迟（有、无原型对比），以及会不会误拒正常请求 / Measure overhead: throughput and latency under a normal workload, with vs. without the prototype, and whether it refuses legitimate requests
+    - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
+  - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
+    Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
+  - 最新 / Latest: 2026-12-10：owner 选方案 B（修复模式分析 + 原型），记入本项，在新会话中开始。/ Owner chose option B (fix patterns + prototype); recorded here; to start in a new session.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)

@@ -232,3 +232,12 @@
 **改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases**
 
 - 2026-12-09：A11 默认堆初稿（`paper/a11-columns/default-heap-draft.md`）发现 `systems.json` 的 Cassandra 默认堆（15,872 MiB）有误；对照 `cassandra-src`（cassandra-5.0.9）核实：`cassandra-env.sh:53-56` 在未用 CMS 时上限为 31,744 MiB，`jvm11-server.options:63` 出厂启用 G1。owner 决定：改正配置、如实标注已有读数、只补跑关键 case；三项都做，但暂不开始。/ A11's default-heap draft found the Cassandra default heap in `systems.json` (15,872 MiB) wrong; checked against `cassandra-src` (cassandra-5.0.9): `cassandra-env.sh:53-56` caps at 31,744 MiB without CMS and `jvm11-server.options:63` ships G1. Owner decision: correct the config, label existing readings, re-run only key cases; all three, not started yet.
+
+---
+
+## A18
+
+**通用修复：修复模式分析 + 原型 / Generic solution: fix-pattern analysis + a prototype**
+
+- 2026-12-10：导师会后 owner 提出"能否找到 generic solution"；AI 给出三个方案（A 只做修复模式分析；B 修复模式 + 原型；C 完整通用机制，截稿前做不完），推荐 A。owner 选 **B**，在新会话中开始。理由（AI 的分析）：ATC 的 CFP 看重"提出并实现方案、展示实用性"，纯实证研究易被评为"只是找 bug"；风险是开销与通用性质疑、与写作抢时间。/ After the advisor meeting the owner asked whether a generic solution can be found; the AI offered three options (A fix patterns only; B fix patterns + a prototype; C a fully general mechanism, not feasible before the deadline) and recommended A. The owner chose **B**, to start in a new session. Reasoning (the AI's): ATC's CFP values "propose and implement a solution, demonstrate practicality", and a pure empirical study risks "just bug finding"; risks are overhead and generality questions and the time taken from writing.
+
