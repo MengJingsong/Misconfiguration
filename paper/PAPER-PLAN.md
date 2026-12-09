@@ -199,6 +199,16 @@ accordingly, and write the intro in this order:
   positives. This pre-empts the "you just misconfigured it" reviewer objection,
   but it also keeps the custom-regime reproduced-OOMs (R2, R3, R4) out of the
   headline results.
+- **Strict and lenient counts for every owner call** (owner, 2026-12-08; review
+  remediation item 9, answering W6 "author as judge"). Wherever an outcome rests on
+  an owner ruling about a correction made after a reading (an analysis-script fix,
+  a runbook fix with a re-run, a changed reading), the paper reports two counts
+  side by side: **strict** = the literal result of the frozen design, **lenient** =
+  with the owner-accepted corrections. Rulings of 2026-12-08 (HBase phase-1 stage 4):
+  orders 43, 44, 46, 50 accepted (43, 44, 46: weak true positive strict, true
+  positive lenient; 50: true positive in both, no band changed); orders 42 and 45
+  not accepted as deciding evidence: the affected tiers are re-run with the
+  corrected design as attempt 2, so their class comes from new readings.
 
 ---
 
