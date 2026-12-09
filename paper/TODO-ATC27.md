@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-08
+- **进度更新于 / Progress as of：** 2026-12-09
 
 **图例 / Legend：** ✅ 完成 done · 🔄 进行中 in progress · ⏸ 等前置项 waiting on another item · ⬜ 未开始 not started · ⏭ 推迟到截稿后 deferred past the deadline · ➖ 已并入他项 merged into another item
 
@@ -13,8 +13,8 @@
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 0 | 1 | 1 | 10 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 1 | 2 | 4 | 6 | 1 | 2 | 16 |
+| 一、你做的 / Owner | 1 | 1 | 1 | 9 | 0 | 0 | 12 |
+| 二、AI 做的 / AI | 1 | 3 | 3 | 6 | 1 | 2 | 16 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -78,11 +78,12 @@
     - 2026-12-08 23:10：待裁定——54 的三项（客户端堆不足、尚无读数时的第二次冻结；unpooled 分配器 + NMT 仪器；priority-100 updateConfiguration），AI 建议全部接受（后两项在冻结前，严格与宽松数相同）。/ Waiting: order 54's three calls (second freeze after a client-heap defect with no reading; unpooled allocator + NMT instrument; priority-100 updateConfiguration); the AI suggests accepting all three (the last two were before the freeze, so strict = lenient).
     - 2026-12-08 23:25：已裁定——54 的三项和 56 的 A6（RegionServer 堆 2→8 GiB，读数后改，集群层全部重跑）全部接受；严格读见各结果文件的"Owner ruling"一节。/ Ruled: order 54's three calls and order 56's A6 (RS heap 2→8 GiB after first readings, whole cluster tier re-run) all accepted; strict readings in each results file's "Owner ruling" section.
 
-- ⬜ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 不再等 A1，现在就可以做 / no longer waits on A1; can be done now
+- ✅ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 2026-12-09 批准 / approved 2026-12-09
   - HBase 的 stage 5 在 stage 4 之前跑过（owner 2026-12-07），候选和 wave-1 前 10 名已在 `experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` 里，不依赖 stage 4 结果。AI 为前 10 名列出触发方式和预计节点时间，你决定跑哪些。这决定论文里 HBase 有没有 OOM 级别结果（W8）。
     HBase stage 5 ran before stage 4 (owner 2026-12-07); the candidates and the wave-1 top 10 are in `experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` and do not depend on stage-4 results. The AI lists each top-10 candidate's trigger and expected node time; you decide which run. This decides whether the paper has OOM-level HBase results (W8).
   - 进度 / Progress:
     - 2026-12-08：去掉对 A1 的依赖（整理排程）。/ Dependency on A1 removed (schedule review).
+    - 2026-12-09：批准 triage 前 10 名 + OC-460（stage-4 o56 的线索）为第 11 名；最多 6 个同时跑、每节点一个、按排名补位；stage 4 不再开新 case，节点给 phase 2；由新开的专用会话执行。o48、o50、o51 的线索也加进候选（OC-461–463）。计划：`experiments/OOM-exp/hbase/wave1-plan.md`。/ Approved the triage top 10 + OC-460 (stage-4 o56 lead) as rank 11; up to 6 at once, one per node, refilled in rank order; stage 4 starts no new cases and its nodes go to phase 2; run by a new dedicated session. The o48, o50, o51 leads were added as candidates too (OC-461–463). Plan: `experiments/OOM-exp/hbase/wave1-plan.md`.
 
 - ⬜ **O5. 批准 Kerberos 环境搭建 / Approve the Kerberos setup**
   - W2 质疑没开安全认证时的结果。需在节点上搭 KDC、给 Hadoop/HBase 开 Kerberos，再重跑 C1、C5、U11、B32（见 A7）。会改节点系统软件和配置（krb5 包、principal、keytab）。
@@ -189,7 +190,7 @@
   - 进度 / Progress:
     - 2026-12-08：`paper/upstream-report/README.md` §4 已写 ASF 的通用规则（私下报给项目或 ASF 安全团队），各项目页面还没逐个读。/ `paper/upstream-report/README.md` §4 has the general ASF rule (report privately to the project or ASF security team); the per-project pages are not read yet.
 
-- ⏸ **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — 等 O4（不再等 A1）；节点优先 / waits on O4 (not on A1); node priority
+- 🔄 **A5. HBase phase 2 第一波 / HBase phase 2, wave 1** — O4 已批准；节点优先；专用会话执行 / O4 approved; node priority; run by a dedicated session
   - 按 OOM-exp 流程 / Through the OOM-exp flow:
     - [ ] 设计 / Design
     - [ ] V1–V7 验证 / V1–V7 verification
@@ -197,7 +198,9 @@
     - [ ] 3-b 客户端触发 / 3-b client trigger
   - 目标：HBase 也有"普通客户端可把服务器打到 OOM"一级的结果。已有线索：请求大小上限按连接计算（o48）；池化直接内存不受 fatal 水位限制（o50）；有界内存约 2 × 250 × 队列数 × 请求大小（o51）。
     Goal: HBase results at the level of "an ordinary client can drive the server to OOM". Leads: the request-size cap is per connection (o48); pooled direct memory is not bounded by the fatal watermark (o50); bounded memory ≈ 2 × 250 × queues × request size (o51).
-  - 进度 / Progress: —
+  - [x] 准备：`experiments/OOM-exp/hbase/`（README、`node-requirements.md`、`wave1-plan.md`、空 `_INDEX.md` 和 retry list）；HBase git 历史 `~/jira-s3/hbase-history.git`（会话节点）；stage-4 线索入候选清单 OC-460–463 / Prepared: `experiments/OOM-exp/hbase/` (README, `node-requirements.md`, `wave1-plan.md`, empty `_INDEX.md` and retry list); HBase git history `~/jira-s3/hbase-history.git` (session node); stage-4 leads added as OC-460–463
+  - 进度 / Progress:
+    - 2026-12-09：准备完成；wave 1 = 11 个候选，估计约 60–100 节点小时、6 台节点上约 12–18 小时（stage 2）。等专用会话启动。/ Prepared; wave 1 = 11 candidates, about 60–100 node-hours, about 12–18 h of wall clock on 6 nodes (stage 2). Waiting for the dedicated session to start.
 
 - ➖ **A6. W1：用出厂默认堆重跑 / W1: re-run at the shipped default heap** — 整改项 2；已并入 A11 / item 2; merged into A11
   - 多数 Hadoop case 和部分 Cassandra case 已有出厂默认堆的读数，所以先从已有数据填 A11 的"默认堆下是否 OOM"列，只给缺读数的 case 补跑。内容见 A11。

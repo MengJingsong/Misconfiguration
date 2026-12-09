@@ -16,7 +16,7 @@ disk and checks whether usage follows each one (stages 1–4), then reads every 
 could lead to OOM** and writes them as **OOM candidates** (stage 5).
 [`entry-restriction-exp/`](entry-restriction-exp/README.md) is a paused phase-1 supplement.
 
-**Phase 2, [`OOM-exp/`](OOM-exp/README.md)** (Target 3; Cassandra, and Hadoop since 2026-12-03). An **OOM agent** picks
+**Phase 2, [`OOM-exp/`](OOM-exp/README.md)** (Target 3; Cassandra, Hadoop since 2026-12-03, and HBase prepared 2026-12-09 with wave 1 approved). An **OOM agent** picks
 candidates (and earlier cases worth a retry), writes a case file with a design that should lead to OOM
 (stage 1), then a fresh OOM-agent session runs that design and concludes **true positive**, **false
 positive** or **retry** (stage 2). Every true positive is then checked read-only against Apache JIRA (stage 3-a) and
@@ -64,6 +64,7 @@ Only default constraints are considered (rule 2026-11-23).
 | A true positive whose shape no pattern covers becomes a new clue pattern | phase 2 → 1 | `oom-clue-patterns.md` |
 | A new holder a stage-2 run revealed but did not claim becomes a candidate row (owner-approved, Agent `phase-2 (<ID>)`) | phase 2 → 1 | candidate list |
 | Each phase-2 case names its phase-1 case file | phase 2 → 1 | case file §1, `_INDEX.md` |
+| A holder a phase-1 stage-4 run recorded beyond its verdict becomes a candidate row (owner-approved, Agent `stage-4 (o<order>)`; from 2026-12-09, first HBase OC-460–463) | stage 4 → candidate list | candidate list |
 
 ## 5. Flowchart
 
@@ -100,7 +101,7 @@ flowchart TD
 
   subgraph P2["Phase 2: OOM-exp"]
     RL[("Phase 2 retry list")]
-    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 220/26/256, open retries 2/0"]
+    O1["Stage 1: OOM agent, pick and design<br/>left: open candidates 220/26/260, open retries 2/0"]
     CASE[("Phase-2 case files")]
     O2["Stage 2: OOM agent, verify"]
     TP["True positive"]
@@ -129,7 +130,8 @@ flowchart TD
   S5A -->|"candidates: 323/117/174"| CL
   S5G -->|"candidates: 350/145/285"| CL
 
-  CL -->|"candidates: 740/270/459, open 220/26/256, picked 0/0/0, true positive 102/19/0"| O1
+  S4 -.->|"new holder (owner): 0/0/4"| CL
+  CL -->|"candidates: 740/270/463, open 220/26/260, picked 0/0/0, true positive 102/19/0"| O1
   RL -->|"retry rows: 26/0, open 2/0, deferred 1/0, picked again 0/0"| O1
   O1 --> CASE
   CASE -->|"cases: 82/19"| O2
@@ -301,9 +303,12 @@ HBase: **112** case files = autonomous 112 = positive 103 + negative 9 (Jingsong
   crash first 12 (WAL split, ruling 6), small 3, operator/disk input 3, too slow 2); open 256 rows (30 holders: 21 need no ruling, 9 open
   on a ruling: MOB/BASIC compaction, bulk load, replication peers OC-419/OC-420 reopened, victim clients OC-7/OC-66 as malicious user);
   client type 19 holders malicious, 11 careless; wave-1 top 10 unchanged (OC-288, 232, 219, 196, 181, 314, 411, 243, 309, 176); the
-  FIFO-scheduler call is still open.
+  FIFO-scheduler call is still open. **Added 2026-12-09** (owner-approved, from stage-4 findings, Agent `stage-4 (o<order>)`): OC-460
+  (o56, new holder, wave-1 rank 11), OC-462 (o50, new holder, wave 2), OC-461 (o48, OC-176's group), OC-463 (o51, OC-196's group):
+  **candidates 463 = open 260 (32 holders) + skipped 203.** Wave 1 approved 2026-12-09: the top 10 + OC-460
+  (`OOM-exp/hbase/wave1-plan.md`).
 
-#### Phase 2 — `OOM-exp` (Cassandra; Hadoop started 2026-12-03)
+#### Phase 2 — `OOM-exp` (Cassandra; Hadoop started 2026-12-03; HBase prepared 2026-12-09, no case yet)
 
 **Inputs:** candidates 740 (open 220, picked 0, above). **Retry list** (`OOM-exp/cassandra/phase2-retry-list.md`): **26
 rows = closed 23 + picked again 0 + open 2 + deferred 1** (open: U16, R25, both 2026-11-24; deferred: B31, larger heaps, retried only if more instances are needed, owner 2026-12-08). Closed 23 = re-tried → true positive 9 (+ B22 →
@@ -384,7 +389,7 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | JIRA OOM report | nothing | — | `jira-oom-report.md` |
 | OOM clue patterns | nothing | — | `oom-clue-patterns.md` |
 | Stage 5 — clue find | case files not yet read **0/1/0** (C: none; H: Yang's 1 of 2026-11-06; HBase: all 112 read 2026-12-08) | **queue** (after their stage 4) | `coverage.csv` |
-| Candidate list | open **220/26/256** (C: OC-738, OC-739 true positives B30, B31; H: OC-268, OC-269, OC-270 true positives U34, B32, B33, 2026-12-08; HBase: 256 open (30 holders), 203 skipped (52 holders), triage applied 2026-12-08 after the owner rulings; the FIFO-scheduler call is still open (§4.1 of `hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md`), and so are the OC-418/OC-422 replication-quota groups (kept skipped; may join OC-419); C: OC-417 and OC-86 re-opened, OC-738–740 added 2026-12-07; H: OC-22 re-opened, OC-268–270 added, OC-267 picked as U31, OC-238/OC-237 and OC-198 closed as true positives U11 and U12, 2026-12-07; OC-251 as B13, 2026-12-08; earlier: one row per distinct holder after the triages of 2026-12-03 and 2026-12-06, both applied 2026-12-06: 20 of OC-1–187, of which wave 1 = ranks 3–10, + 14 of OC-188–262 (JobHistory server in scope, owner 2026-12-06) + 3 phase-2 rows OC-263–265; 2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; C rows not yet checked for holders already in the list); picked, at phase-2 stage 1 0/8 (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks); **owner** (HBase triage) | `phase1-oom-candidates.md`, `hadoop/stage5-oom-clue-find/runs/triage-2026-12-06.md`, `hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` |
+| Candidate list | open **220/26/260** (HBase 2026-12-09: + OC-460–463 from stage 4, wave 1 = top 10 + OC-460 approved, `OOM-exp/hbase/wave1-plan.md`; C: OC-738, OC-739 true positives B30, B31; H: OC-268, OC-269, OC-270 true positives U34, B32, B33, 2026-12-08; HBase: 256 open (30 holders), 203 skipped (52 holders), triage applied 2026-12-08 after the owner rulings; the FIFO-scheduler call is still open (§4.1 of `hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md`), and so are the OC-418/OC-422 replication-quota groups (kept skipped; may join OC-419); C: OC-417 and OC-86 re-opened, OC-738–740 added 2026-12-07; H: OC-22 re-opened, OC-268–270 added, OC-267 picked as U31, OC-238/OC-237 and OC-198 closed as true positives U11 and U12, 2026-12-07; OC-251 as B13, 2026-12-08; earlier: one row per distinct holder after the triages of 2026-12-03 and 2026-12-06, both applied 2026-12-06: 20 of OC-1–187, of which wave 1 = ranks 3–10, + 14 of OC-188–262 (JobHistory server in scope, owner 2026-12-06) + 3 phase-2 rows OC-263–265; 2026-11-29/12-02: C OC-644–737 from 64, 70, 145, 137, 167, 169, 172, 173, 180, 202, 208, 181, 219, 205, 207, 239, 237, 238, 236; C rows not yet checked for holders already in the list); picked, at phase-2 stage 1 0/8 (wave 7 wrote back all 23 on 2026-11-25); the 2026-11-18 / 2026-11-20 triage lists and B18's rows are closed (2026-11-24) | **queue** (OOM agent picks); **owner** (HBase triage) | `phase1-oom-candidates.md`, `hadoop/stage5-oom-clue-find/runs/triage-2026-12-06.md`, `hbase/stage5-oom-clue-find/runs/triage-2026-12-08.md` |
 
 **Phase 2 — `OOM-exp`** (Cassandra; Hadoop started 2026-12-03)
 
@@ -431,3 +436,4 @@ the chart); **queue** = ordinary work for whoever runs that queue; **node** = a 
 | 2026-12-08 | HBase stage 4: orders 1–41 filed (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; retry list 7 open); `pc72` added as a third HBase stage-4 node (owner); stage-4 arrows gain the HBase number. |
 | 2026-12-08 | Stage 4 (HBase first; pipeline review items 3, 8, 9 and change 7): **analysis scripts are frozen with the design** (known-answer inputs per verdict branch incl. an all-NA sample, an end-to-end run on a real pre-freeze instcheck, sha256 in the results file; a change after a reading runs beside the frozen script and becomes an owner call); **owner calls record the strict literal outcome next to the accepted correction**, and the paper reports strict and lenient counts (PAPER-PLAN §6.1); retry attempts use a stage 4-R + stage 4 brief per row (42, 45 attempt 2); readings use the shared `experiments/measure-lib/` (validated on known answers, a Hadoop NameNode and an HBase RegionServer); HBase stage 4 runs on 7 nodes (pc82, pc85, pc89, pc91 added), up to 6 workers. No step or arrow changed. |
 | 2026-12-08 | ATC '27 schedule (owner, `paper/TODO-ATC27.md`): until the deadline phase 1 only closes out — Jingsong's stage-3 queues paused (Yang's is Yang's call), the guided stage-3 agent not pushed further, Cassandra and Hadoop stage 4-R frozen with open owner calls reported as strict + lenient counts; HBase phase 2 wave 1 does not wait for the rest of HBase stage 4 and has node priority over it. Chart notes that repeated 5.1 removed. No step, arrow or result number changed. |
+| 2026-12-09 | **New lead source and HBase phase 2 prepared** (owner, 2026-12-09): a holder a phase-1 stage-4 run recorded beyond its verdict may become a candidate row with the owner's approval (Agent `stage-4 (o<order>)`; needed for HBase, whose stage 5 ran before stage 4); new §4 row and dotted arrow S4 → CL; first rows `hbase:OC-460`–`OC-463`. `OOM-exp/hbase/` created (README, `node-requirements.md`: shipped 2.6.7 defaults, open `simple` auth, two-level stage 3-b; `wave1-plan.md`: top 10 + OC-460, ≤ 6 at once; empty `_INDEX.md` and retry list). HBase stage 4 starts no new cases; its nodes go to phase 2 (owner). |

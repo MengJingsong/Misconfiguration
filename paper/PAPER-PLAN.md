@@ -43,7 +43,7 @@ needs the disclosure decision first), CCS 2027 cycle 2 (CFP not posted).
 |---|---|---|
 | **Cassandra** | **55 true positives** (Phase 2 stage 2, V1–V7; U18, B30 and B31 added 2026-12-08: forged internode peer, no credentials), broad subsystem coverage | Done; this is the anchor. |
 | **Hadoop** | Phase 1 stages 1–5 run for Jingsong's orders 1–65; **Phase 2 started 2026-12-03: 19 true positives** (C1, U2, U3, C5, U6, U4, B8, C7, B9, B10, S1 combo, U11, U12, B30, B13, U31, U34, B32, B33) — see §7 | ~10–15 real, run-confirmed true positives; a few genuinely new. |
-| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 orders 1–41 run 2026-12-07/08 on `pc75`, `pc99`, `pc72` (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; orders 42–112 not run); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage applied after the owner rulings of 2026-12-08 (256 open in 30 holders, 203 skipped); Phase 2 not started | ~10–15 real, run-confirmed true positives; a few genuinely new. |
+| **HBase** | **Phase 1 started 2026-12-07** (HBase 2.6.7): stages 1–2 done (10,441 units; band A 130), stage 3 done for band A — **112 case files, 103 positive / 9 negative** (orders 1–112); stage 4 orders 1–41 run 2026-12-07/08 on `pc75`, `pc99`, `pc72` (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; orders 42–112 not run); stage 5 (clue find over the 112 files) done 2026-12-08: 459 candidates (`hbase:OC-1..459`), triage applied after the owner rulings of 2026-12-08 (256 open in 30 holders, 203 skipped; + OC-460–463 from stage-4 findings 2026-12-09, 260 open in 32 holders); **Phase 2 prepared 2026-12-09, wave 1 approved** (triage top 10 + OC-460; `experiments/OOM-exp/hbase/wave1-plan.md`), no case run yet | ~10–15 real, run-confirmed true positives; a few genuinely new. |
 
 **More important than raw count:**
 - **Mechanism parity** — show that the four mechanism classes (convergence,
@@ -70,9 +70,10 @@ State of each piece of evidence. **Who does what, in which order, and the progre
 - [ ] **Hadoop OOM experiments** (Phase 2) — in progress: 19 true positives (as of 2026-12-08),
       all four mechanism classes covered (first combo: S1); stage 3-a/3-b done for all 19 (as of 2026-12-08): 3-a new 4, known-open 5, known-fixed (incomplete) 10 (incl. U31, a regression of HADOOP-8986); 3-b alone 14, given a condition 5.
 - [ ] **HBase** — in progress: Phase 1 stages 1–3 done for band A on 2026-12-07
-      (112 case files, 103 positive / 9 negative); stage 4 orders 1–41 filed (2026-12-08; 42 on running, not filed)
-      and stage 5 done with the triage applied (2026-12-08). Phase 2 wave 1 does not wait for the rest of stage 4
-      (its candidates come from stage 5, which ran first) and has node priority over it (TODO O4, A5, A1). Still the
+      (112 case files, 103 positive / 9 negative); stage 4 starts no new cases from 2026-12-09 (owner; its last
+      running orders finish, counts in FLOWCHART §5.1) and stage 5 done with the triage applied (2026-12-08).
+      **Phase 2 prepared 2026-12-09 and wave 1 approved** (11 candidates: triage top 10 + OC-460 from stage-4 order
+      56; `experiments/OOM-exp/hbase/`), run by a dedicated session with node priority (TODO O4, A5). Still the
       biggest risk; if HBase has no phase-2 true positive by 2027-01-05 it is framed as portability evidence (TODO O12).
 - [ ] **Portability-cost data** — HBase logged live
       (`experiments/capacity-enforcement-exp/hbase/portability-log.md`, from 2026-12-07);
