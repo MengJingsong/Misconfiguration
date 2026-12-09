@@ -1,0 +1,127 @@
+ENV t0EpochMs=1796791089563 mode=run java=1.8.0_514 maxHeap=2051014656 quotaEnabled=true report=1000 observer=1000 refresher=1000 fsChore=1000 blockingStoreFiles=1000 fs=hdfs://localhost:37239
+TABLE sync2m t=0.968 regions=1 desc='sync2m', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START sync2m mode=sync L=2097152 maxBatches=48 t=1.043
+CSV sync2m,sync,2097152,1,1024000,1030245,1030245,2097152,false,false t=2.577 syncWaitMs=238 hfileAfterWait=1030245
+CSV sync2m,sync,2097152,2,2048000,2060490,2060490,2097152,false,false t=7.790 syncWaitMs=1023 hfileAfterWait=2060490
+CSV sync2m,sync,2097152,3,3072000,3090735,3090735,2097152,true,false t=12.788 syncWaitMs=817 hfileAfterWait=3090735
+CSV sync2m,sync,2097152,4,3072000,3090735,3090735,2097152,true,true t=15.853 quota=true
+REJ sync2m b=4 t=15.853 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doBatchOp(RSRpcServices.java:1064) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicBatchOp(RSRpcServices.java:997) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(RSRpcServices.java:962) 	at org.apache.hadoop.hbase.regions
+FINAL sync2m mode=sync L=2097152 t=21.192 acceptedValueBytes=3072000 hfileBytes=3090735 fsBytes=3090735 fsFiles=3 snap=3090735,2097152,true
+TABLE sync8m t=23.962 regions=1 desc='sync8m', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START sync8m mode=sync L=8388608 maxBatches=48 t=23.980
+CSV sync8m,sync,8388608,1,1024000,1030245,1030245,8388608,false,false t=25.758 syncWaitMs=614 hfileAfterWait=1030245
+CSV sync8m,sync,8388608,2,2048000,2060490,2060490,8388608,false,false t=30.736 syncWaitMs=815 hfileAfterWait=2060490
+CSV sync8m,sync,8388608,3,3072000,3090735,3090735,8388608,false,false t=35.724 syncWaitMs=815 hfileAfterWait=3090735
+CSV sync8m,sync,8388608,4,4096000,4120980,4120980,8388608,false,false t=40.713 syncWaitMs=814 hfileAfterWait=4120980
+CSV sync8m,sync,8388608,5,5120000,5151225,5151225,8388608,false,false t=45.689 syncWaitMs=814 hfileAfterWait=5151225
+CSV sync8m,sync,8388608,6,6144000,6181470,6181470,8388608,false,false t=50.667 syncWaitMs=814 hfileAfterWait=6181470
+CSV sync8m,sync,8388608,7,7168000,7211715,7211715,8388608,false,false t=55.618 syncWaitMs=814 hfileAfterWait=7211715
+CSV sync8m,sync,8388608,8,8192000,8241960,8241960,8388608,false,false t=60.589 syncWaitMs=814 hfileAfterWait=8241960
+CSV sync8m,sync,8388608,9,9216000,9272205,9272205,8388608,true,false t=64.744 syncWaitMs=2 hfileAfterWait=9272205
+CSV sync8m,sync,8388608,10,9216000,9272205,9272205,8388608,true,true t=67.769 quota=true
+REJ sync8m b=10 t=67.769 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doBatchOp(RSRpcServices.java:1064) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicBatchOp(RSRpcServices.java:997) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(RSRpcServices.java:962) 	at org.apache.hadoop.hbase.regions
+FINAL sync8m mode=sync L=8388608 t=73.104 acceptedValueBytes=9216000 hfileBytes=9272205 fsBytes=9272205 fsFiles=9 snap=9272205,8388608,true
+TABLE sync32m t=75.771 regions=1 desc='sync32m', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START sync32m mode=sync L=33554432 maxBatches=48 t=75.783
+CSV sync32m,sync,33554432,1,1024000,1030245,1030245,33554432,false,false t=77.752 syncWaitMs=814 hfileAfterWait=1030245
+CSV sync32m,sync,33554432,2,2048000,2060490,2060490,33554432,false,false t=82.717 syncWaitMs=812 hfileAfterWait=2060490
+CSV sync32m,sync,33554432,3,3072000,3090735,3090735,33554432,false,false t=87.680 syncWaitMs=811 hfileAfterWait=3090735
+CSV sync32m,sync,33554432,4,4096000,4120980,4120980,33554432,false,false t=92.633 syncWaitMs=811 hfileAfterWait=4120980
+CSV sync32m,sync,33554432,5,5120000,5151225,5151225,33554432,false,false t=97.597 syncWaitMs=812 hfileAfterWait=5151225
+CSV sync32m,sync,33554432,6,6144000,6181470,6181470,33554432,false,false t=102.770 syncWaitMs=1015 hfileAfterWait=6181470
+CSV sync32m,sync,33554432,7,7168000,7211715,7211715,33554432,false,false t=107.736 syncWaitMs=813 hfileAfterWait=7211715
+CSV sync32m,sync,33554432,8,8192000,8241960,8241960,33554432,false,false t=112.709 syncWaitMs=814 hfileAfterWait=8241960
+CSV sync32m,sync,33554432,9,9216000,9272205,9272205,33554432,false,false t=117.678 syncWaitMs=812 hfileAfterWait=9272205
+CSV sync32m,sync,33554432,10,10240000,10302450,10302450,33554432,false,false t=122.641 syncWaitMs=811 hfileAfterWait=10302450
+CSV sync32m,sync,33554432,11,11264000,11332695,11332695,33554432,false,false t=127.616 syncWaitMs=811 hfileAfterWait=11332695
+CSV sync32m,sync,33554432,12,12288000,12362940,12362940,33554432,false,false t=132.783 syncWaitMs=1014 hfileAfterWait=12362940
+CSV sync32m,sync,33554432,13,13312000,13393185,13393185,33554432,false,false t=137.747 syncWaitMs=813 hfileAfterWait=13393185
+CSV sync32m,sync,33554432,14,14336000,14423430,14423430,33554432,false,false t=142.711 syncWaitMs=811 hfileAfterWait=14423430
+CSV sync32m,sync,33554432,15,15360000,15453675,15453675,33554432,false,false t=147.675 syncWaitMs=812 hfileAfterWait=15453675
+CSV sync32m,sync,33554432,16,16384000,16483920,16483920,33554432,false,false t=152.622 syncWaitMs=811 hfileAfterWait=16483920
+CSV sync32m,sync,33554432,17,17408000,17514165,17514165,33554432,false,false t=157.590 syncWaitMs=813 hfileAfterWait=17514165
+CSV sync32m,sync,33554432,18,18432000,18544410,18544410,33554432,false,false t=162.558 syncWaitMs=811 hfileAfterWait=18544410
+CSV sync32m,sync,33554432,19,19456000,19574655,19574655,33554432,false,false t=166.717 syncWaitMs=3 hfileAfterWait=19574655
+CSV sync32m,sync,33554432,20,20480000,20604900,20604900,33554432,false,false t=171.679 syncWaitMs=811 hfileAfterWait=20604900
+CSV sync32m,sync,33554432,21,21504000,21635145,21635145,33554432,false,false t=176.644 syncWaitMs=811 hfileAfterWait=21635145
+CSV sync32m,sync,33554432,22,22528000,22665390,22665390,33554432,false,false t=181.807 syncWaitMs=1012 hfileAfterWait=22665390
+CSV sync32m,sync,33554432,23,23552000,23695635,23695635,33554432,false,false t=186.567 syncWaitMs=609 hfileAfterWait=23695635
+CSV sync32m,sync,33554432,24,24576000,24725880,24725880,33554432,false,false t=190.721 syncWaitMs=2 hfileAfterWait=24725880
+CSV sync32m,sync,33554432,25,25600000,25756125,25756125,33554432,false,false t=195.681 syncWaitMs=811 hfileAfterWait=25756125
+CSV sync32m,sync,33554432,26,26624000,26786370,26786370,33554432,false,false t=200.644 syncWaitMs=810 hfileAfterWait=26786370
+CSV sync32m,sync,33554432,27,27648000,27816615,27816615,33554432,false,false t=205.606 syncWaitMs=811 hfileAfterWait=27816615
+CSV sync32m,sync,33554432,28,28672000,28846860,28846860,33554432,false,false t=210.568 syncWaitMs=811 hfileAfterWait=28846860
+CSV sync32m,sync,33554432,29,29696000,29877105,29877105,33554432,false,false t=214.719 syncWaitMs=2 hfileAfterWait=29877105
+CSV sync32m,sync,33554432,30,30720000,30907350,30907350,33554432,false,false t=219.679 syncWaitMs=810 hfileAfterWait=30907350
+CSV sync32m,sync,33554432,31,31744000,31937595,31937595,33554432,false,false t=224.645 syncWaitMs=811 hfileAfterWait=31937595
+CSV sync32m,sync,33554432,32,32768000,32967850,32967850,33554432,false,false t=229.612 syncWaitMs=812 hfileAfterWait=32967850
+CSV sync32m,sync,33554432,33,33792000,33998105,33998105,33554432,true,false t=234.574 syncWaitMs=810 hfileAfterWait=33998105
+CSV sync32m,sync,33554432,34,33792000,33998105,33998105,33554432,true,true t=237.596 quota=true
+REJ sync32m b=34 t=237.596 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doBatchOp(RSRpcServices.java:1064) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicBatchOp(RSRpcServices.java:997) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(RSRpcServices.java:962) 	at org.apache.hadoop.hbase.regions
+FINAL sync32m mode=sync L=33554432 t=242.924 acceptedValueBytes=33792000 hfileBytes=33998105 fsBytes=33998105 fsFiles=33 snap=33998105,33554432,true
+TABLE free8m t=245.572 regions=1 desc='free8m', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START free8m mode=free L=8388608 maxBatches=48 t=245.586
+CSV free8m,free,8388608,1,1024000,1030245,1030245,8388608,false,false t=247.732
+CSV free8m,free,8388608,2,2048000,2060490,2060490,8388608,false,false t=249.878
+CSV free8m,free,8388608,3,3072000,3090735,3090735,8388608,false,false t=252.027
+CSV free8m,free,8388608,4,4096000,4120980,4120980,8388608,false,false t=254.174
+CSV free8m,free,8388608,5,5120000,5151225,5151225,8388608,false,false t=256.321
+CSV free8m,free,8388608,6,6144000,6181470,6181470,8388608,false,false t=258.468
+CSV free8m,free,8388608,7,7168000,7211715,7211715,8388608,false,false t=260.618
+CSV free8m,free,8388608,8,8192000,8241960,8241960,8388608,false,false t=262.765
+CSV free8m,free,8388608,9,9216000,9272205,9272205,8388608,true,false t=264.913
+CSV free8m,free,8388608,10,10240000,10302450,10302450,8388608,true,false t=267.060
+CSV free8m,free,8388608,11,10240000,10302450,10302450,8388608,true,true t=267.083 quota=true
+REJ free8m b=11 t=267.083 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doBatchOp(RSRpcServices.java:1064) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicBatchOp(RSRpcServices.java:997) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(RSRpcServices.java:962) 	at org.apache.hadoop.hbase.regions
+FINAL free8m mode=free L=8388608 t=272.409 acceptedValueBytes=10240000 hfileBytes=10302450 fsBytes=10302450 fsFiles=10 snap=10302450,8388608,true
+TABLE none t=275.035 regions=1 desc='none', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START none mode=none L=0 maxBatches=48 t=275.037
+CSV none,none,0,1,1024000,1030245,-,-,-,false t=279.187
+CSV none,none,0,2,2048000,2060490,-,-,-,false t=283.334
+CSV none,none,0,3,3072000,3090735,-,-,-,false t=287.484
+CSV none,none,0,4,4096000,4120980,-,-,-,false t=291.637
+CSV none,none,0,5,5120000,5151225,-,-,-,false t=295.785
+CSV none,none,0,6,6144000,6181470,-,-,-,false t=299.932
+CSV none,none,0,7,7168000,7211715,-,-,-,false t=304.078
+CSV none,none,0,8,8192000,8241960,-,-,-,false t=308.225
+CSV none,none,0,9,9216000,9272205,-,-,-,false t=312.373
+CSV none,none,0,10,10240000,10302450,-,-,-,false t=316.520
+CSV none,none,0,11,11264000,11332695,-,-,-,false t=320.665
+CSV none,none,0,12,12288000,12362940,-,-,-,false t=324.811
+CSV none,none,0,13,13312000,13393185,-,-,-,false t=328.958
+CSV none,none,0,14,14336000,14423430,-,-,-,false t=333.102
+CSV none,none,0,15,15360000,15453675,-,-,-,false t=337.252
+CSV none,none,0,16,16384000,16483920,-,-,-,false t=341.396
+CSV none,none,0,17,17408000,17514165,-,-,-,false t=345.543
+CSV none,none,0,18,18432000,18544410,-,-,-,false t=349.688
+CSV none,none,0,19,19456000,19574655,-,-,-,false t=353.835
+CSV none,none,0,20,20480000,20604900,-,-,-,false t=357.981
+CSV none,none,0,21,21504000,21635145,-,-,-,false t=362.128
+CSV none,none,0,22,22528000,22665390,-,-,-,false t=366.272
+CSV none,none,0,23,23552000,23695635,-,-,-,false t=370.414
+CSV none,none,0,24,24576000,24725880,-,-,-,false t=374.558
+CSV none,none,0,25,25600000,25756125,-,-,-,false t=378.702
+CSV none,none,0,26,26624000,26786370,-,-,-,false t=382.850
+CSV none,none,0,27,27648000,27816615,-,-,-,false t=386.999
+CSV none,none,0,28,28672000,28846860,-,-,-,false t=391.145
+CSV none,none,0,29,29696000,29877105,-,-,-,false t=395.285
+CSV none,none,0,30,30720000,30907350,-,-,-,false t=399.431
+CSV none,none,0,31,31744000,31937595,-,-,-,false t=403.575
+CSV none,none,0,32,32768000,32967850,-,-,-,false t=407.722
+CSV none,none,0,33,33792000,33998105,-,-,-,false t=411.867
+CSV none,none,0,34,34816000,35028360,-,-,-,false t=416.015
+CSV none,none,0,35,35840000,36058615,-,-,-,false t=420.165
+CSV none,none,0,36,36864000,37088870,-,-,-,false t=424.309
+CSV none,none,0,37,37888000,38119125,-,-,-,false t=428.454
+CSV none,none,0,38,38912000,39149380,-,-,-,false t=432.601
+CSV none,none,0,39,39936000,40179635,-,-,-,false t=436.746
+CSV none,none,0,40,40960000,41209890,-,-,-,false t=440.893
+CSV none,none,0,41,41984000,42240145,-,-,-,false t=445.043
+CSV none,none,0,42,43008000,43270400,-,-,-,false t=449.187
+CSV none,none,0,43,44032000,44300655,-,-,-,false t=453.331
+CSV none,none,0,44,45056000,45330910,-,-,-,false t=457.474
+CSV none,none,0,45,46080000,46361165,-,-,-,false t=461.619
+CSV none,none,0,46,47104000,47391420,-,-,-,false t=465.763
+CSV none,none,0,47,48128000,48421675,-,-,-,false t=469.105
+CSV none,none,0,48,49152000,49451930,-,-,-,false t=473.250
+FINAL none mode=none L=0 t=478.577 acceptedValueBytes=49152000 hfileBytes=49451930 fsBytes=49451930 fsFiles=48 snap=-,-,-

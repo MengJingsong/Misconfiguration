@@ -1,0 +1,47 @@
+[2026-12-08 21:17:29 MST | 04:17:29 UTC | 1796789849] mode instcheck; node node1; lock: jingsong-hbase-s4 o63 SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes Tue Dec  8 11:06:48 PM EST 2026
+[2026-12-08 21:17:30 MST | 04:17:30 UTC | 1796789850] which hadoop: none; java: openjdk version "1.8.0_514"; [1mApache Maven 3.6.3[m
+61fea83349fd165cda8f03685eabbe8d03e293da54c60ef310311c718599b20b  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/TestSpaceQuotaCapS4.java
+9f4f86e921b565433679fe8be321f549c35448bb66da072b1b2ababae0f3250b  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/cluster-run.sh
+b3e9b37b0fbd9ac28136bdedcf8c08daec0fedf14cd951ff3579b4f721be1bff  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/unit-run.sh
+0bdd9d92b609515efc359bd08b2d13c9256db9c09abe9a268476c570f633e7e0  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/analyze.py
+?? hbase-server/src/test/java/org/apache/hadoop/hbase/quotas/TestSpaceQuotaCapS4.java
+[2026-12-08 21:17:30 MST | 04:17:30 UTC | 1796789850] step0 mvn start
+[2026-12-08 21:17:59 MST | 04:17:59 UTC | 1796789879] step0 mvn exit 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.346 s -- in org.apache.hadoop.hbase.quotas.TestTableQuotaViolationStore
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[2026-12-08 21:17:59 MST | 04:17:59 UTC | 1796789879] class mvn start (S4_MODE=instcheck)
+[2026-12-08 21:19:36 MST | 04:19:36 UTC | 1796789976] class mvn exit 0
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 70.79 s -- in org.apache.hadoop.hbase.quotas.TestSpaceQuotaCapS4
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+-rw-r--r--  1 jason92 misconfiguration 429937 Dec  8 21:19 org.apache.hadoop.hbase.quotas.TestSpaceQuotaCapS4-output.txt
+-rw-r--r--  1 jason92 misconfiguration    350 Dec  8 21:19 org.apache.hadoop.hbase.quotas.TestSpaceQuotaCapS4.txt
+-rw-r--r--  1 jason92 misconfiguration 446321 Dec  8 21:19 TEST-org.apache.hadoop.hbase.quotas.TestSpaceQuotaCapS4.xml
+22 /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/unit/instcheck/unit-lines.txt
+ENV t0EpochMs=1796789919879 mode=instcheck java=1.8.0_514 maxHeap=2051014656 quotaEnabled=true report=1000 observer=1000 refresher=1000 fsChore=1000 blockingStoreFiles=1000 fs=hdfs://localhost:40779
+START ic_sync1m mode=sync L=1048576 maxBatches=48 t=1.052
+REJ ic_sync1m b=3 t=10.555 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:
+FINAL ic_sync1m mode=sync L=1048576 t=15.895 acceptedValueBytes=2048000 hfileBytes=2060490 fsBytes=2060490 fsFiles=2 snap=2060490,1048576,true
+START ic_free1m mode=free L=1048576 maxBatches=48 t=17.559
+REJ ic_free1m b=3 t=21.105 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:
+FINAL ic_free1m mode=free L=1048576 t=26.452 acceptedValueBytes=2048000 hfileBytes=2060490 fsBytes=2060490 fsFiles=2 snap=2060490,1048576,true
+START ic_none mode=none L=0 maxBatches=4 t=29.158
+FINAL ic_none mode=none L=0 t=51.176 acceptedValueBytes=4096000 hfileBytes=4120980 fsBytes=4120980 fsFiles=4 snap=-,-,-
+BAND S0 PASS surefire=Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.346 s -- in org.apache.h
+BAND U1 ic_sync1m PASS accepted=2 rejectedBatch=3 quotaText=true firstSyncedRowUsage>L=2 rej=REJ ic_sync1m b=3 t=10.555 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoI
+BAND U2 ic_sync1m PASS U_final=2060490 L=1048576 b_last=1030245 overshoot=1011914 U_final/L=1.9650
+BAND U3 ic_sync1m PASS rows=2 inconsistent=[]
+BAND U4 ic_sync1m PASS rows=2 mismatched=[] maxSyncWaitMs=816
+BAND U5 ic_sync1m PASS fsBytes=2060490 hfileBytes=2060490 files=2
+BAND U6 ic_sync1m PASS k=2 expected=2 b_mean=1030245.0 b_in_[1024000,1048576)=True
+REC ic_sync1m per-batch b = [1030245, 1030245]... finalSnap=2060490,1048576,true
+BAND F1 ic_free1m PASS accepted=2 rejectedBatch=3 quotaText=true
+BAND F2 ic_free1m PASS U_final=2060490 L=1048576 b_mean=1030245.0 bound=7230046 overshoot=1011914 overshootBatches=0.98
+BAND F3 ic_free1m PASS overshoot_free=1011914 overshoot_ic_sync1m=1011914
+REC ic_free1m rows(batch,usage,inViolation)=[(1, 1030245, 'false'), (2, 2060490, 'true'), (3, 2060490, 'true')]
+BAND C1 ic_none PASS accepted=4 of 4 rejected=0
+BAND C2 ic_none PASS hfileBytes=4120980 fsBytes=4120980 floor=4096000 (3.930 MiB)
+UNIT ALL BANDS PASS failed=[]
+[2026-12-08 21:19:36 MST | 04:19:36 UTC | 1796789976] java left: []
+[2026-12-08 21:19:36 MST | 04:19:36 UTC | 1796789976] unit instcheck done

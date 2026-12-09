@@ -69,6 +69,7 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 59 | `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous` | `pc89` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-2--autonomous.md) |
 | 64 | `hbase.hregion.memstore.mslab.chunksize-alloc-data.capacity()--autonomous` | `pc91` | Confirmed — does not cap | Confirmed — does not cap | true negative | [results](results/hbase.hregion.memstore.mslab.chunksize-alloc-data.capacity()--autonomous.md) |
 | 65 | `hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount--autonomous.md) |
+| 63 | `SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes--autonomous` | `pc82` | Confirmed — caps | Confirmed — caps | true positive | [results](results/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates

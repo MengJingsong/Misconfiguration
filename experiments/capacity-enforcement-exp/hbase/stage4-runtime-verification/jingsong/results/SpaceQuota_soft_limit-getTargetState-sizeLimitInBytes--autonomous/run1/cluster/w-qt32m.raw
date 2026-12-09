@@ -1,0 +1,47 @@
+hbase:001:0> java_import org.apache.hadoop.hbase.HBaseConfiguration
+=> [Java::OrgApacheHadoopHbase::HBaseConfiguration]
+hbase:002:0> java_import org.apache.hadoop.hbase.TableName
+=> [Java::OrgApacheHadoopHbase::TableName]
+hbase:003:0> java_import org.apache.hadoop.hbase.client.ConnectionFactory
+=> [Java::OrgApacheHadoopHbaseClient::ConnectionFactory]
+hbase:004:0> java_import org.apache.hadoop.hbase.client.Put
+=> [Java::OrgApacheHadoopHbaseClient::Put]
+hbase:005:0> java_import org.apache.hadoop.hbase.util.Bytes
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:006:0> tn = TableName.valueOf(ENV['TBL']); maxb = ENV['MAX_BATCHES'].to_i; per = ENV['PERIOD_S'].to_f
+=> 4.0
+hbase:007:0> conn = ConnectionFactory.createConnection(HBaseConfiguration.create)
+=> #<Java::OrgApacheHadoopHbaseClient::ConnectionImplementation:0x6c830ebd>
+hbase:008:0> table = conn.getTable(tn); admin = conn.getAdmin; rnd = java.util.Random.new(42); row = 0
+=> 0
+hbase:009:0> fam = Bytes.toBytes('f'); q = Bytes.toBytes('q')
+=> #<Java::byte[1]: [113]>
+hbase:010:0> (1..maxb).each do |b|
+hbase:011:1*   t0 = Time.now; list = java.util.ArrayList.new
+  40.times { v = Java::byte[102400].new; rnd.nextBytes(v)
+             p = Put.new(Bytes.toBytes(format('%012d', row))); p.addColumn(fam, q, v); list.add(p); row += 1 }
+  begin
+    table.put(list); admin.flush(tn)
+    puts "#{Time.now.to_f},#{b},#{b * 4096000},ok"
+  rescue Java::JavaLang::Exception => e
+    puts "#{Time.now.to_f},#{b},#{(b - 1) * 4096000},REJECTED #{e.toString[0, 300]}"; break
+  end
+  s = per - (Time.now - t0); sleep(s) if s > 0
+end
+1796791687.881474,1,4096000,ok
+1796791690.599258,2,8192000,ok
+1796791694.5881631,3,12288000,ok
+1796791698.551274,4,16384000,ok
+1796791702.557536,5,20480000,ok
+1796791706.5721421,6,24576000,ok
+1796791710.977194,7,28672000,ok
+1796791714.568527,8,32768000,ok
+1796791718.546497,9,36864000,ok
+1796791722.551896,10,40960000,ok
+1796791726.5453491,11,45056000,ok
+1796791730.359375,12,45056000,REJECTED org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 40 actions: NO_INSERTS Puts are disallowed due to a space quota.
+	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50)
+	at org.apache.hadoop.hbase.
+hbase:022:0> table.close; conn.close
+hbase:023:0> 
+hbase:001:0> 

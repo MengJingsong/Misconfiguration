@@ -1,0 +1,250 @@
+[2026-12-08 21:20:47 MST | 04:20:47 UTC | 1796790047] mode instcheck; node node1; lock: jingsong-hbase-s4 o63 SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes Tue Dec  8 11:06:48 PM EST 2026; ulimit -n 65536
+[2026-12-08 21:20:47 MST | 04:20:47 UTC | 1796790047] which hadoop: none; java: openjdk version "1.8.0_514"
+/dev/mapper/emulab-node1--bs 807902732288 65000652800 701788045312   9% /mydata
+/dev/mapper/emulab-node1--bs  753G   61G  654G   9% /mydata
+9f4f86e921b565433679fe8be321f549c35448bb66da072b1b2ababae0f3250b  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/cluster-run.sh
+b3e9b37b0fbd9ac28136bdedcf8c08daec0fedf14cd951ff3579b4f721be1bff  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/unit-run.sh
+ee51b8e11d94d8aa304c9b730ceb07f13ba511a734b4953c47a676b6d37efdd4  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/writer.rb
+0bdd9d92b609515efc359bd08b2d13c9256db9c09abe9a268476c570f633e7e0  /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/analyze.py
+{
+ "jvm.py": "7905186297cf042449a9bee60a49bd4584b0bd46621e74e31b4aa9916d2ab287",
+ "JmxAttach.java": "1a1f993cd3661acab4b865c569588f243e97b691c0113da712d74542420978ee",
+ "systems.json": "d1dc3ac19df646dde4b7f55591b2ce4c6741539d816bf3f4b174a6bac0cdf813"
+}
+[2026-12-08 21:20:47 MST | 04:20:47 UTC | 1796790047] conf (fast):
+<?xml version="1.0"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/root</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.quota.enabled</name><value>true</value></property>
+  <property><name>hbase.hstore.blockingStoreFiles</name><value>1000</value></property>
+  <property><name>hbase.regionserver.quotas.region.size.reporting.chore.period</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.region.size.reporting.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.master.quotas.observer.chore.period</name><value>5000</value></property>
+  <property><name>hbase.master.quotas.observer.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.policy.refresher.chore.period</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.policy.refresher.chore.delay</name><value>5000</value></property>
+</configuration>
+export HBASE_HEAPSIZE=2g
+export HBASE_LOG_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/logs
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/pids
+logger.o63quotas.name = org.apache.hadoop.hbase.quotas
+logger.o63quotas.level = DEBUG
+logger.o63chore.name = org.apache.hadoop.hbase.quotas.QuotaObserverChore
+logger.o63chore.level = TRACE
+logger.o63rsq.name = org.apache.hadoop.hbase.quotas.RegionServerSpaceQuotaManager
+logger.o63rsq.level = TRACE
+[2026-12-08 21:20:47 MST | 04:20:47 UTC | 1796790047] start-hbase.sh (fast; master log lines before: 0)
+running master, logging to /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 21:21:11 MST | 04:21:11 UTC | 1796790071] master pid 1258157; init: 2026-12-09T04:21:10,840 INFO  [master/pc82:16000:becomeActiveMaster] master.HMaster: Master has comp
+[2026-12-08 21:21:27 MST | 04:21:27 UTC | 1796790087] MaxHeapSize: -XX:MaxHeapSize=2147483648
+[2026-12-08 21:21:27 MST | 04:21:27 UTC | 1796790087] open files limit: Max open files            65536                65536                files     
+[2026-12-08 21:21:27 MST | 04:21:27 UTC | 1796790087] === RUN qic8m LIMIT=8M MAX_BATCHES=200 PERIOD_S=4 wait=60
+/dev/mapper/emulab-node1--bs 807902732288 65001181184 701787516928   9% /mydata
+[2026-12-08 21:21:43 MST | 04:21:43 UTC | 1796790103] shell create-qic8m rc=0
+hbase:001:0> create 'qic8m', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qic8m
+Took 1.4225 seconds
+=> Hbase::Table - qic8m
+hbase:002:0> describe 'qic8m'
+Table qic8m is ENABLED
+qic8m, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.4983 seconds
+hbase:003:0> 
+[2026-12-08 21:21:59 MST | 04:21:59 UTC | 1796790119] shell setquota-qic8m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qic8m', LIMIT => '8M', POLICY => NO_INSERTS
+Took 0.7272 seconds
+hbase:002:0> 
+[2026-12-08 21:22:30 MST | 04:22:30 UTC | 1796790150] shell snapwait-qic8m rc=0
+hbase:001:0> list_quota_snapshots({TABLE => 'qic8m'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+0 row(s)
+Took 0.7653 seconds
+hbase:002:0> 
+[2026-12-08 21:22:30 MST | 04:22:30 UTC | 1796790150] WRITER start qic8m
+[2026-12-08 21:23:01 MST | 04:23:01 UTC | 1796790181] WRITER exit 0 qic8m
+[2026-12-08 21:23:01 MST | 04:23:01 UTC | 1796790181] writer lines: 5; last: 1796790180.954693,5,16384000,REJECTED org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 40 actions: NO_INSERTS Puts are disallowed due to a space quota.
+[2026-12-08 21:23:01 MST | 04:23:01 UTC | 1796790181] wait 60 s (sampling)
+[2026-12-08 21:24:17 MST | 04:24:17 UTC | 1796790257] shell flush-qic8m rc=0
+hbase:001:0> flush 'qic8m'
+Took 1.1609 seconds
+hbase:002:0> 
+[2026-12-08 21:24:17 MST | 04:24:17 UTC | 1796790257] READ final qic8m data_bytes=16425119 nfiles=4 all_table_bytes=16425622 crc_files=0 archive_bytes=0 wals=16406558 oldwals=4096 df_used=65034199040 master_fds=844
+[2026-12-08 21:24:17 MST | 04:24:17 UTC | 1796790257] JMX final qic8m [{table=qic8m, usage=16425119, limit=8388608}] nviol=1
+[2026-12-08 21:24:17 MST | 04:24:17 UTC | 1796790257] LOGCLOCK final epoch=1796790257.485 lastMasterLogLine=2026-12-09T04:24:16,778
+[2026-12-08 21:24:33 MST | 04:24:33 UTC | 1796790273] shell final-qic8m rc=0
+hbase:001:0> list_quota_snapshots({TABLE => 'qic8m'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ qic8m 16425119 8388608 true NO_INSERTS
+1 row(s)
+Took 0.7769 seconds
+hbase:002:0> 
+[2026-12-08 21:24:51 MST | 04:24:51 UTC | 1796790291] shell drop-qic8m rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qic8m', LIMIT => NONE
+Took 0.6175 seconds
+hbase:002:0> disable 'qic8m'
+Took 0.5903 seconds
+hbase:003:0> drop 'qic8m'
+Took 0.3976 seconds
+hbase:004:0> 
+[2026-12-08 21:24:51 MST | 04:24:51 UTC | 1796790291] === RUN qicnone LIMIT=none MAX_BATCHES=4 PERIOD_S=4 wait=60
+/dev/mapper/emulab-node1--bs 807902732288 65034231808 701754466304   9% /mydata
+[2026-12-08 21:25:07 MST | 04:25:07 UTC | 1796790307] shell create-qicnone rc=0
+hbase:001:0> create 'qicnone', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qicnone
+Took 1.3228 seconds
+=> Hbase::Table - qicnone
+hbase:002:0> describe 'qicnone'
+Table qicnone is ENABLED
+qicnone, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3911 seconds
+hbase:003:0> 
+[2026-12-08 21:25:07 MST | 04:25:07 UTC | 1796790307] WRITER start qicnone
+[2026-12-08 21:25:39 MST | 04:25:39 UTC | 1796790339] WRITER exit 0 qicnone
+[2026-12-08 21:25:39 MST | 04:25:39 UTC | 1796790339] writer lines: 4; last: 1796790335.46842,4,16384000,ok
+[2026-12-08 21:25:39 MST | 04:25:39 UTC | 1796790339] wait 60 s (sampling)
+[2026-12-08 21:26:55 MST | 04:26:55 UTC | 1796790415] shell flush-qicnone rc=0
+hbase:001:0> flush 'qicnone'
+Took 1.1181 seconds
+hbase:002:0> 
+[2026-12-08 21:26:55 MST | 04:26:55 UTC | 1796790415] READ final qicnone data_bytes=16425119 nfiles=4 all_table_bytes=16425626 crc_files=0 archive_bytes=16425119 wals=32803073 oldwals=4096 df_used=65067290624 master_fds=845
+[2026-12-08 21:26:55 MST | 04:26:55 UTC | 1796790415] JMX final qicnone [{table=qic8m, usage=16425119, limit=8388608}] nviol=0
+[2026-12-08 21:26:55 MST | 04:26:55 UTC | 1796790415] LOGCLOCK final epoch=1796790415.407 lastMasterLogLine=2026-12-09T04:26:54,698
+[2026-12-08 21:27:11 MST | 04:27:11 UTC | 1796790431] shell final-qicnone rc=0
+hbase:001:0> list_quota_snapshots({TABLE => 'qicnone'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+0 row(s)
+Took 0.7289 seconds
+hbase:002:0> 
+[2026-12-08 21:27:28 MST | 04:27:28 UTC | 1796790448] shell drop-qicnone rc=0
+hbase:001:0> 
+hbase:002:0> disable 'qicnone'
+Took 1.1275 seconds
+hbase:003:0> drop 'qicnone'
+Took 0.1613 seconds
+hbase:004:0> 
+[2026-12-08 21:27:28 MST | 04:27:28 UTC | 1796790448] stop-hbase.sh (master pid 1258157)
+stopping hbase
+{
+ "seconds": 23.54
+}
+[2026-12-08 21:27:53 MST | 04:27:53 UTC | 1796790473] wait-exit rc=0
+[2026-12-08 21:27:53 MST | 04:27:53 UTC | 1796790473] pid 1258157 still alive -> kill
+[2026-12-08 21:28:08 MST | 04:28:08 UTC | 1796790488] java left: []
+[2026-12-08 21:28:08 MST | 04:28:08 UTC | 1796790488] conf (default):
+<?xml version="1.0"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/root</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.quota.enabled</name><value>true</value></property>
+  <property><name>hbase.hstore.blockingStoreFiles</name><value>1000</value></property>
+</configuration>
+export HBASE_HEAPSIZE=2g
+export HBASE_LOG_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/logs
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/pids
+logger.o63quotas.name = org.apache.hadoop.hbase.quotas
+logger.o63quotas.level = DEBUG
+logger.o63chore.name = org.apache.hadoop.hbase.quotas.QuotaObserverChore
+logger.o63chore.level = TRACE
+logger.o63rsq.name = org.apache.hadoop.hbase.quotas.RegionServerSpaceQuotaManager
+logger.o63rsq.level = TRACE
+[2026-12-08 21:28:08 MST | 04:28:08 UTC | 1796790488] start-hbase.sh (default; master log lines before: 0)
+running master, logging to /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/cluster/instcheck/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 21:28:25 MST | 04:28:25 UTC | 1796790505] master pid 1267897; init: 2026-12-09T04:28:23,406 INFO  [master/pc82:16000:becomeActiveMaster] master.HMaster: Master has comp
+[2026-12-08 21:28:41 MST | 04:28:41 UTC | 1796790521] MaxHeapSize: -XX:MaxHeapSize=2147483648
+[2026-12-08 21:28:41 MST | 04:28:41 UTC | 1796790521] open files limit: Max open files            65536                65536                files     
+[2026-12-08 21:28:41 MST | 04:28:41 UTC | 1796790521] === RUN qic8d LIMIT=8M MAX_BATCHES=200 PERIOD_S=4 wait=150
+/dev/mapper/emulab-node1--bs 807902732288 65067724800 701720973312   9% /mydata
+[2026-12-08 21:28:58 MST | 04:28:58 UTC | 1796790538] shell create-qic8d rc=0
+hbase:001:0> create 'qic8d', {NAME => 'f', COMPRESSION => 'NONE', DATA_BLOCK_ENCODING => 'NONE'}, {COMPACTION_ENABLED => false, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+Created table qic8d
+Took 1.4555 seconds
+=> Hbase::Table - qic8d
+hbase:002:0> describe 'qic8d'
+Table qic8d is ENABLED
+qic8d, {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.5202 seconds
+hbase:003:0> 
+[2026-12-08 21:29:13 MST | 04:29:13 UTC | 1796790553] shell setquota-qic8d rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qic8d', LIMIT => '8M', POLICY => NO_INSERTS
+Took 0.7600 seconds
+hbase:002:0> 
+[2026-12-08 21:29:44 MST | 04:29:44 UTC | 1796790584] shell snapwait-qic8d rc=0
+hbase:001:0> list_quota_snapshots({TABLE => 'qic8d'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+0 row(s)
+Took 0.6901 seconds
+hbase:002:0> 
+[2026-12-08 21:29:44 MST | 04:29:44 UTC | 1796790584] WRITER start qic8d
+[2026-12-08 21:32:35 MST | 04:32:35 UTC | 1796790755] WRITER exit 0 qic8d
+[2026-12-08 21:32:35 MST | 04:32:35 UTC | 1796790755] writer lines: 40; last: 1796790755.045123,40,159744000,REJECTED org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 40 actions: NO_INSERTS Puts are disallowed due to a space quota.
+[2026-12-08 21:32:35 MST | 04:32:35 UTC | 1796790755] wait 150 s (sampling)
+[2026-12-08 21:35:21 MST | 04:35:21 UTC | 1796790921] shell flush-qic8d rc=0
+hbase:001:0> flush 'qic8d'
+Took 1.0741 seconds
+hbase:002:0> 
+[2026-12-08 21:35:21 MST | 04:35:21 UTC | 1796790921] READ final qic8d data_bytes=160145232 nfiles=39 all_table_bytes=160145735 crc_files=0 archive_bytes=32850238 wals=122954731 oldwals=69684743 df_used=65388232704 master_fds=888
+[2026-12-08 21:35:21 MST | 04:35:21 UTC | 1796790921] JMX final qic8d [{table=qic8d, usage=160145232, limit=8388608}] nviol=1
+[2026-12-08 21:35:21 MST | 04:35:21 UTC | 1796790921] LOGCLOCK final epoch=1796790921.184 lastMasterLogLine=2026-12-09T04:35:20,475
+[2026-12-08 21:35:36 MST | 04:35:36 UTC | 1796790936] shell final-qic8d rc=0
+hbase:001:0> list_quota_snapshots({TABLE => 'qic8d'})
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ qic8d 160145232 8388608 true NO_INSERTS
+1 row(s)
+Took 0.7749 seconds
+hbase:002:0> 
+[2026-12-08 21:35:54 MST | 04:35:54 UTC | 1796790954] shell drop-qic8d rc=0
+hbase:001:0> set_quota TYPE => SPACE, TABLE => 'qic8d', LIMIT => NONE
+Took 0.6361 seconds
+hbase:002:0> disable 'qic8d'
+Took 0.5374 seconds
+hbase:003:0> drop 'qic8d'
+Took 0.3893 seconds
+hbase:004:0> 
+[2026-12-08 21:35:54 MST | 04:35:54 UTC | 1796790954] stop-hbase.sh (master pid 1267897)
+stopping hbase
+{
+ "seconds": 13.02
+}
+[2026-12-08 21:36:09 MST | 04:36:09 UTC | 1796790969] wait-exit rc=0
+[2026-12-08 21:36:09 MST | 04:36:09 UTC | 1796790969] java left: []
+[2026-12-08 21:36:09 MST | 04:36:09 UTC | 1796790969] leftovers rc=1 {  "user": "jason92",  "processes": [   {    "pid": 1257827,    "etime": "15:22",    "comm": "bash",    "args": "bash /mydata/jingsong-s4-hbase/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes-run1/harness/cluster-run.sh instcheck"   },   {    "pid": 1257829,    "etime": "15:22",    "comm": "te
+BAND K1 qic8m PASS lastOk=4 rejectedAt=5 text= org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 40 actions: NO_INSERTS Puts are disallowed due to a space quota.
+BAND K2 qic8m PASS U_final=16425119 L=8388608 bound=33388608 overshoot=8036511 (8.037 MB)
+BAND K3 qic8m PASS jmxUsage=16425119 jmxLimit=8388608 U_final=16425119
+BAND K4 qic8m PASS chores=24 firstInViolation=('2026-12-09T04:22:56,215', 12318839) inconsistent=0 []
+BAND K5 qic8m PASS masterDecision=1796790176.22 lastOkBatchTime=1796790177.140957 limit=decision+12s lastOkMinusDecision=0.920957088470459 rsEnforce-decision=4.516999959945679
+REC qic8m lastAcceptedBatch=4 firstBatchWithValueBytes>L=3 rejectAt=1796790180.954693 decision=1796790176.22 rsEnforce=1796790180.737 movedLine=2026-12-09T04:22:56,220 DEBUG [master/pc82:16000.Chore.1] quotas.QuotaObserverChore: qic8m moved into violation of table space quota with policy of NO_INSERTS read={'data_bytes': '16425119', 'nfiles': '4', 'all_table_bytes': '16425622', 'crc_files': '0', 'archive_bytes': '0', 'wals': '16406558', 'oldwals': '4096', 'df_used': '65034199040', 'master_fds': '844'}
+BAND KC1 qicnone PASS okLines=4 lastOk=(1796790335.46842, 4, 16384000) rejected=None
+BAND KC2 qicnone PASS U_final=16425119 floor=16384000 (16.425 MB)
+BAND KD1 qic8d PASS lastOk=39 rejectedAt=40 text= org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 40 actions: NO_INSERTS Puts are disallowed due to a space quota.
+BAND KD2 qic8d PASS U_final=160145232 L=8388608 bound=218388608 overshoot=151756624 (151.757 MB)
+REC qic8d jmxUsage=160145232 jmxLimit=8388608 U_final=160145232
+BAND KD4 qic8d PASS chores=5 firstInViolation=('2026-12-09T04:31:39,966', 53381637) inconsistent=0 []
+BAND KD5 qic8d PASS masterDecision=1796790699.986 lastOkBatchTime=1796790751.214784 limit=decision+122s lastOkMinusDecision=51.22878384590149 rsEnforce-decision=52.98099994659424
+REC qic8d lastAcceptedBatch=39 firstBatchWithValueBytes>L=3 rejectAt=1796790755.045123 decision=1796790699.986 rsEnforce=1796790752.967 movedLine=2026-12-09T04:31:39,986 DEBUG [master/pc82:16000.Chore.1] quotas.QuotaObserverChore: qic8d moved into violation of table space quota with policy of NO_INSERTS read={'data_bytes': '160145232', 'nfiles': '39', 'all_table_bytes': '160145735', 'crc_files': '0', 'archive_bytes': '32850238', 'wals': '122954731', 'oldwals': '69684743', 'df_used': '65388232704', 'master_fds': '888'}
+BAND KD3 qic8d PASS overshoot_default=151756624 overshoot_fast_qic8m=8036511 ratio=18.883396538622296
+REC overshoots (bytes) {'qic8m': 8036511, 'qic8d': 151756624}
+CLUSTER ALL BANDS PASS failed=[]
+[2026-12-08 21:36:09 MST | 04:36:09 UTC | 1796790969] cluster instcheck done

@@ -1,0 +1,22 @@
+ENV t0EpochMs=1796789919879 mode=instcheck java=1.8.0_514 maxHeap=2051014656 quotaEnabled=true report=1000 observer=1000 refresher=1000 fsChore=1000 blockingStoreFiles=1000 fs=hdfs://localhost:40779
+TABLE ic_sync1m t=0.962 regions=1 desc='ic_sync1m', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START ic_sync1m mode=sync L=1048576 maxBatches=48 t=1.052
+CSV ic_sync1m,sync,1048576,1,1024000,1030245,1030245,1048576,false,false t=2.493 syncWaitMs=642 hfileAfterWait=1030245
+CSV ic_sync1m,sync,1048576,2,2048000,2060490,2060490,1048576,true,false t=7.490 syncWaitMs=816 hfileAfterWait=2060490
+CSV ic_sync1m,sync,1048576,3,2048000,2060490,2060490,1048576,true,true t=10.555 quota=true
+REJ ic_sync1m b=3 t=10.555 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doBatchOp(RSRpcServices.java:1064) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicBatchOp(RSRpcServices.java:997) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(RSRpcServices.java:962) 	at org.apache.hadoop.hbase.regions
+FINAL ic_sync1m mode=sync L=1048576 t=15.895 acceptedValueBytes=2048000 hfileBytes=2060490 fsBytes=2060490 fsFiles=2 snap=2060490,1048576,true
+TABLE ic_free1m t=17.541 regions=1 desc='ic_free1m', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START ic_free1m mode=free L=1048576 maxBatches=48 t=17.559
+CSV ic_free1m,free,1048576,1,1024000,1030245,1030245,1048576,false,false t=18.907
+CSV ic_free1m,free,1048576,2,2048000,2060490,2060490,1048576,true,false t=21.074
+CSV ic_free1m,free,1048576,3,2048000,2060490,2060490,1048576,true,true t=21.104 quota=true
+REJ ic_free1m b=3 t=21.105 text=org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 10 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doBatchOp(RSRpcServices.java:1064) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicBatchOp(RSRpcServices.java:997) 	at org.apache.hadoop.hbase.regionserver.RSRpcServices.doNonAtomicRegionMutation(RSRpcServices.java:962) 	at org.apache.hadoop.hbase.regions
+FINAL ic_free1m mode=free L=1048576 t=26.452 acceptedValueBytes=2048000 hfileBytes=2060490 fsBytes=2060490 fsFiles=2 snap=2060490,1048576,true
+TABLE ic_none t=29.154 regions=1 desc='ic_none', {TABLE_ATTRIBUTES => {METADATA => {'COMPACTION_ENABLED' => 'false', 'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}}}, {NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+START ic_none mode=none L=0 maxBatches=4 t=29.158
+CSV ic_none,none,0,1,1024000,1030245,-,-,-,false t=33.332
+CSV ic_none,none,0,2,2048000,2060490,-,-,-,false t=37.497
+CSV ic_none,none,0,3,3072000,3090735,-,-,-,false t=41.667
+CSV ic_none,none,0,4,4096000,4120980,-,-,-,false t=45.842
+FINAL ic_none mode=none L=0 t=51.176 acceptedValueBytes=4096000 hfileBytes=4120980 fsBytes=4120980 fsFiles=4 snap=-,-,-

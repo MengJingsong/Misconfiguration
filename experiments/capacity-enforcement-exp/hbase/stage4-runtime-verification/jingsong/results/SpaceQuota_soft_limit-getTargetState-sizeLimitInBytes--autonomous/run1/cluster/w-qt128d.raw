@@ -1,0 +1,105 @@
+hbase:001:0> java_import org.apache.hadoop.hbase.HBaseConfiguration
+=> [Java::OrgApacheHadoopHbase::HBaseConfiguration]
+hbase:002:0> java_import org.apache.hadoop.hbase.TableName
+=> [Java::OrgApacheHadoopHbase::TableName]
+hbase:003:0> java_import org.apache.hadoop.hbase.client.ConnectionFactory
+=> [Java::OrgApacheHadoopHbaseClient::ConnectionFactory]
+hbase:004:0> java_import org.apache.hadoop.hbase.client.Put
+=> [Java::OrgApacheHadoopHbaseClient::Put]
+hbase:005:0> java_import org.apache.hadoop.hbase.util.Bytes
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:006:0> tn = TableName.valueOf(ENV['TBL']); maxb = ENV['MAX_BATCHES'].to_i; per = ENV['PERIOD_S'].to_f
+=> 4.0
+hbase:007:0> conn = ConnectionFactory.createConnection(HBaseConfiguration.create)
+=> #<Java::OrgApacheHadoopHbaseClient::ConnectionImplementation:0x43d3995f>
+hbase:008:0> table = conn.getTable(tn); admin = conn.getAdmin; rnd = java.util.Random.new(42); row = 0
+=> 0
+hbase:009:0> fam = Bytes.toBytes('f'); q = Bytes.toBytes('q')
+=> #<Java::byte[1]: [113]>
+hbase:010:0> (1..maxb).each do |b|
+hbase:011:1*   t0 = Time.now; list = java.util.ArrayList.new
+  40.times { v = Java::byte[102400].new; rnd.nextBytes(v)
+             p = Put.new(Bytes.toBytes(format('%012d', row))); p.addColumn(fam, q, v); list.add(p); row += 1 }
+  begin
+    table.put(list); admin.flush(tn)
+    puts "#{Time.now.to_f},#{b},#{b * 4096000},ok"
+  rescue Java::JavaLang::Exception => e
+    puts "#{Time.now.to_f},#{b},#{(b - 1) * 4096000},REJECTED #{e.toString[0, 300]}"; break
+  end
+  s = per - (Time.now - t0); sleep(s) if s > 0
+end
+1796793802.396299,1,4096000,ok
+1796793805.080952,2,8192000,ok
+1796793809.065164,3,12288000,ok
+1796793813.050951,4,16384000,ok
+1796793817.032686,5,20480000,ok
+1796793821.037077,6,24576000,ok
+1796793825.043067,7,28672000,ok
+1796793829.182726,8,32768000,ok
+1796793833.0327082,9,36864000,ok
+1796793837.0246038,10,40960000,ok
+1796793841.025787,11,45056000,ok
+1796793845.033127,12,49152000,ok
+1796793849.001179,13,53248000,ok
+1796793853.0121331,14,57344000,ok
+1796793857.02209,15,61440000,ok
+1796793861.023199,16,65536000,ok
+1796793865.023874,17,69632000,ok
+1796793869.0014498,18,73728000,ok
+1796793873.020746,19,77824000,ok
+1796793877.0348449,20,81920000,ok
+1796793881.0268111,21,86016000,ok
+1796793885.022476,22,90112000,ok
+1796793889.0214858,23,94208000,ok
+1796793893.009383,24,98304000,ok
+1796793897.012433,25,102400000,ok
+1796793901.0137901,26,106496000,ok
+1796793905.0146198,27,110592000,ok
+1796793909.009777,28,114688000,ok
+1796793913.014613,29,118784000,ok
+1796793917.0183108,30,122880000,ok
+1796793921.016329,31,126976000,ok
+1796793925.011962,32,131072000,ok
+1796793929.007865,33,135168000,ok
+1796793933.0508249,34,139264000,ok
+1796793937.010812,35,143360000,ok
+1796793941.007454,36,147456000,ok
+1796793945.0188768,37,151552000,ok
+1796793949.0053642,38,155648000,ok
+1796793953.003625,39,159744000,ok
+1796793957.0041358,40,163840000,ok
+1796793961.0067651,41,167936000,ok
+1796793964.9820302,42,172032000,ok
+1796793969.006469,43,176128000,ok
+1796793973.010827,44,180224000,ok
+1796793977.012794,45,184320000,ok
+1796793981.010688,46,188416000,ok
+1796793985.0162451,47,192512000,ok
+1796793989.012186,48,196608000,ok
+1796793993.0051482,49,200704000,ok
+1796793996.9832,50,204800000,ok
+1796794001.005202,51,208896000,ok
+1796794005.007539,52,212992000,ok
+1796794009.020273,53,217088000,ok
+1796794012.995215,54,221184000,ok
+1796794016.9962192,55,225280000,ok
+1796794021.0050712,56,229376000,ok
+1796794024.996324,57,233472000,ok
+1796794029.0121682,58,237568000,ok
+1796794033.006879,59,241664000,ok
+1796794037.003696,60,245760000,ok
+1796794041.017495,61,249856000,ok
+1796794045.007004,62,253952000,ok
+1796794049.004718,63,258048000,ok
+1796794053.003894,64,262144000,ok
+1796794057.0034,65,266240000,ok
+1796794061.0079489,66,270336000,ok
+1796794065.002692,67,274432000,ok
+1796794069.008143,68,278528000,ok
+1796794073.001195,69,282624000,ok
+1796794076.821285,70,282624000,REJECTED org.apache.hadoop.hbase.client.RetriesExhaustedWithDetailsException: Failed 40 actions: NO_INSERTS Puts are disallowed due to a space quota.
+	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(NoInsertsViolationPolicyEnforcement.java:50)
+	at org.apache.hadoop.hbase.
+hbase:022:0> table.close; conn.close
+hbase:023:0> 
+hbase:001:0> 
