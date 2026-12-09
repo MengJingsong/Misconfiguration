@@ -1,0 +1,61 @@
+hbase:001:0> # B3c writer, as filed, run with `hbase shell -n writer.rb`.
+hbase:002:0> # env: NS, ROUNDS, CHUNK_MB, SLEEP_S, OUT; RATE_S (A6: optional; the filed "rate-held" variant: each round is
+hbase:003:0> # padded to RATE_S seconds by `sleep([RATE_S - (Time.now.to_f - t0), 0].max)` before the snapshot line).
+hbase:004:0> # Changes from the filed text (A6): the RATE_S option above; the first field is epoch seconds with 3 decimals
+hbase:005:0> # (Time.now.to_f) instead of Time.now.to_i. Nothing else.
+hbase:006:0> java_import org.apache.hadoop.hbase.HBaseConfiguration
+=> [Java::OrgApacheHadoopHbase::HBaseConfiguration]
+hbase:007:0> java_import org.apache.hadoop.hbase.client.ConnectionFactory
+=> [Java::OrgApacheHadoopHbaseClient::ConnectionFactory]
+hbase:008:0> java_import org.apache.hadoop.hbase.client.Put
+=> [Java::OrgApacheHadoopHbaseClient::Put]
+hbase:009:0> java_import org.apache.hadoop.hbase.TableName
+=> [Java::OrgApacheHadoopHbase::TableName]
+hbase:010:0> java_import org.apache.hadoop.hbase.util.Bytes
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:011:0> ns = ENV['NS']; rounds = ENV['ROUNDS'].to_i; sleep_s = ENV['SLEEP_S'].to_f
+=> 25.0
+hbase:012:0> rate_s = (ENV['RATE_S'] || '0').to_f
+=> 0.0
+hbase:013:0> per_round = ENV['CHUNK_MB'].to_i * 64          # 64 x 16 KiB = 1 MiB
+=> 512
+hbase:014:0> conn = ConnectionFactory.createConnection(HBaseConfiguration.create)
+=> #<Java::OrgApacheHadoopHbaseClient::ConnectionImplementation:0xe06ec83>
+hbase:015:0> admin = conn.getAdmin
+=> #<Java::OrgApacheHadoopHbaseClient::HBaseAdmin:0x687b0ddc>
+hbase:016:0> tables = %w[t1 t2].map { |t| TableName.valueOf("#{ns}:#{t}") }
+=> [#<Java::OrgApacheHadoopHbase::TableName:0x393ae7a0>, #<Java::OrgApacheHadoopHbase::TableName:0x3e04abc5>]
+hbase:017:0> rnd = java.util.Random.new(42); row = 0
+=> 0
+hbase:018:0> out = File.open(ENV['OUT'], 'a')
+=> #<File:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/out-run/w-capns64.csv>
+hbase:019:0> (1..rounds).each do |r|
+hbase:020:1*   t0 = Time.now.to_f; acc = 0; rej = 0; why = ''
+  (per_round / 64).times do |b|
+hbase:022:2*     list = java.util.ArrayList.new
+    64.times do
+hbase:024:3*       v = Java::byte[16384].new; rnd.nextBytes(v)
+      p = Put.new(Bytes.toBytes(format('%08d', row).reverse)); row += 1
+      p.addColumn(Bytes.toBytes('f'), Bytes.toBytes('q'), v); list.add(p)
+    end
+    t = conn.getTable(tables[b % 2])
+    begin
+      t.put(list); acc += 64
+    rescue Java::JavaIo::IOException => e
+      rej += 64; why = e.getMessage.to_s.gsub(/[,\n]/, ' ')[0, 160]
+    ensure
+hbase:034:3*       t.close
+    end
+  end
+  tables.each { |tn| admin.flush(tn) }
+  sleep([rate_s - (Time.now.to_f - t0), 0].max) if rate_s > 0
+  s = admin.getCurrentSpaceQuotaSnapshot(ns)
+  out.puts [Time.now.to_f.round(3), r, acc, rej, (Time.now.to_f - t0).round(2),
+hbase:041:2*             s ? s.getUsage : -1, s ? s.getLimit : -1,
+hbase:042:2*             s ? s.getQuotaStatus.isInViolation : '', why].join(',')
+  out.flush
+  sleep(sleep_s) if sleep_s > 0
+end
+=> 1..13
+hbase:046:0> out.close; admin.close; conn.close
+hbase:047:0> exit

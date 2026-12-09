@@ -1,0 +1,22 @@
+hbase:001:0> create_namespace 'freens'
+Took 0.4918 seconds
+hbase:002:0> create 'freens:t1', 'f', SPLITS => ['2','4','6','8']
+Created table freens:t1
+Took 0.6611 seconds
+=> Hbase::Table - freens:t1
+hbase:003:0> create 'freens:t2', 'f', SPLITS => ['2','4','6','8']
+Created table freens:t2
+Took 0.6373 seconds
+=> Hbase::Table - freens:t2
+hbase:004:0> describe 'freens:t1'
+Table freens:t1 is ENABLED
+freens:t1, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+
+QUOTAS
+0 row(s)
+Took 0.3472 seconds
+hbase:005:0> 

@@ -1,0 +1,15 @@
+PASS V1 icns8 quota active (JMX limit == L): JMX [{namespace=icns8,usage=8611688,limit=8388608}]
+PASS K1 icns8 rounds 1..A accepted, all later rejected (NO_INSERTS), A = crossing round: A=4; later rounds 3 all rejected with NO_INSERTS: True; H*(A-1)/A=6.160 MiB <= L=8 MiB < H=8.213 MiB: True
+PASS K2 icns8 final H in (L, L+8.15 MiB]: H=8611688 overshoot=0.213 MiB (nfiles 40)
+PASS K3 icns8 du -sb - H in [0, 1 MiB]: du_b=8797072 du_alloc=8949760 du_b-H=185384 B
+PASS K4 icns8 Master usage (JMX) == H within 0.1%: jmx_usage=8611688 H=8611688
+PASS K5 icns8 Master decision NO_INSERTS between round A-1 end and first rejected round end: decision epoch 1796789696.436, window (1796789669.354, 1796789711.004]
+PASS R2 icns8 accepted rounds after a violation snapshot < 2: first writer line with inViolation=true: round 5; accepted rounds after it: 0
+PASS R3 icns8 final H <= L + 2c' (16.3 MiB): overshoot 0.213 MiB
+PASS R5 icns8 not rejected below L: H=8611688 L=8388608
+PASS KC icfree all 2 rounds accepted, final H >= 4 MiB: rounds 2, all accepted True, H=4305844 (4.106 MiB), du_b-H=185396
+FAIL R1 quota finals below the control: finals {'icns8': 8611688} vs control 4305844
+PASS KT1 iclag8 rejected, overshoot <= 1.02*R*18s, H < attempted: R=0.995 MiB/s; first NO_INSERTS round 9; H=17223376 overshoot=8.425 MiB, bound 18.274 MiB; accepted rounds 8 of 15
+PASS R3 iclag8 overshoot within the lag bound: overshoot 8.425 MiB vs 18.274
+PASS K4 iclag8 Master usage (JMX) == H within 0.1%: jmx_usage=17223376 H=17223376
+VERDICT (instcheck): Refuted

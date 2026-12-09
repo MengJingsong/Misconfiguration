@@ -1,0 +1,574 @@
+[2026-12-08 21:32:18 MST | 04:32:18 UTC | 1796790738] mode run; node node1; lock: jingsong-hbase-s4 o62 SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes Tue Dec  8 11:01:35 PM EST 2026; ulimit -n 65536
+[2026-12-08 21:32:18 MST | 04:32:18 UTC | 1796790738] which hadoop: none; java: openjdk version "1.8.0_514"
+ec057ee35ef45d15c77f050f09d113b7  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/amend.py
+0442371a7c18b2e311e22794a609c8b6  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/analyze_cluster.py
+7fdb843b691ffaef74f8c5420e10a4fb  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/analyze_unit.py
+f6f73f130cfca73763ea5e4a1fb07cc3  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/chain.sh
+ead28fa0490aa8f8be5f83c33d3756d0  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/cluster-run.sh
+md5sum: /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/known-answer: Is a directory
+0e09ec25e330d0d8c7d6401f39d9171b  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/measure-lib.version
+552a7f798e4abc66535d314ac5e07188  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/TestNamespaceSpaceQuotaCapProbe.java
+8582f8e98f009924b6f5221ff842e6ff  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/unit-run.sh
+754a3aa4eccdfffed6430e0c3d63db1b  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/writer.rb
+/dev/mapper/emulab-node1--bs  753G   11G  705G   2% /mydata
+[2026-12-08 21:32:18 MST | 04:32:18 UTC | 1796790738] wipe data dirs
+[2026-12-08 21:32:18 MST | 04:32:18 UTC | 1796790738] conf (5s):
+<?xml version="1.0"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.quota.enabled</name><value>true</value></property>
+  <property><name>hbase.regionserver.quotas.region.size.reporting.chore.period</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.region.size.reporting.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.master.quotas.observer.chore.period</name><value>5000</value></property>
+  <property><name>hbase.master.quotas.observer.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.policy.refresher.chore.period</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.policy.refresher.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.fs.utilization.chore.period</name><value>5000</value></property>
+  <property><name>hbase.regionserver.quotas.fs.utilization.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.master.quotas.snapshot.chore.period</name><value>5000</value></property>
+  <property><name>hbase.master.quotas.snapshot.chore.delay</name><value>5000</value></property>
+  <property><name>hbase.regionserver.compaction.enabled</name><value>false</value></property>
+  <property><name>hbase.regionserver.region.split.policy</name><value>org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy</value></property>
+</configuration>
+export HBASE_HEAPSIZE=1g
+export HBASE_MANAGES_ZK=true
+export HBASE_LOG_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/pids
+logger.o62quotas.name = org.apache.hadoop.hbase.quotas
+logger.o62quotas.level = DEBUG
+logger.o62chore.name = org.apache.hadoop.hbase.quotas.QuotaObserverChore
+logger.o62chore.level = TRACE
+[2026-12-08 21:32:18 MST | 04:32:18 UTC | 1796790738] hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 21:32:21 MST | 04:32:21 UTC | 1796790741] hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 21:32:24 MST | 04:32:24 UTC | 1796790744] hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "host": "pc85.cloudlab.umass.edu",
+ "port 16000": 0.0,
+ "port 16010": 0.0,
+ "http": 0.08
+}
+{
+ "host": "pc85.cloudlab.umass.edu",
+ "port 16020": 0.0,
+ "port 16030": 0.0,
+ "http": 0.25
+}
+[2026-12-08 21:32:39 MST | 04:32:39 UTC | 1796790759] hbase:quota exists: 1
+[2026-12-08 21:32:39 MST | 04:32:39 UTC | 1796790759] zookeeper pid 2741127 MaxHeapSize: -XX:MaxHeapSize=1073741824 open files: 65536
+[2026-12-08 21:32:40 MST | 04:32:40 UTC | 1796790760] master pid 2741368 MaxHeapSize: -XX:MaxHeapSize=1073741824 open files: 65536
+[2026-12-08 21:32:40 MST | 04:32:40 UTC | 1796790760] regionserver pid 2741682 MaxHeapSize: -XX:MaxHeapSize=1073741824 open files: 65536
+user.timezone=Etc/UTC offset=+0000
+[2026-12-08 21:32:40 MST | 04:32:40 UTC | 1796790760] === RUN capns64 LIMIT=64M ROUNDS=13 CHUNK_MB=8 SLEEP_S=25 RATE_S=0
+[2026-12-08 21:32:53 MST | 04:32:53 UTC | 1796790773] shell create-capns64 rc=0
+hbase:001:0> create_namespace 'capns64'
+Took 0.5399 seconds
+hbase:002:0> create 'capns64:t1', 'f', SPLITS => ['2','4','6','8']
+Created table capns64:t1
+Took 0.7456 seconds
+=> Hbase::Table - capns64:t1
+hbase:003:0> create 'capns64:t2', 'f', SPLITS => ['2','4','6','8']
+Created table capns64:t2
+Took 0.6545 seconds
+=> Hbase::Table - capns64:t2
+hbase:004:0> describe 'capns64:t1'
+Table capns64:t1 is ENABLED
+capns64:t1, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.4569 seconds
+hbase:005:0> 
+[2026-12-08 21:33:05 MST | 04:33:05 UTC | 1796790785] shell setquota-capns64 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'capns64', LIMIT => '64M', POLICY => NO_INSERTS
+Took 0.5340 seconds
+hbase:002:0> 
+[2026-12-08 21:33:05 MST | 04:33:05 UTC | 1796790785] wait 15 s
+[2026-12-08 21:33:20 MST | 04:33:20 UTC | 1796790800] WRITER start capns64
+[2026-12-08 21:39:11 MST | 04:39:11 UTC | 1796791151] WRITER exit 0 capns64; lines 13
+1796791074.117,11,0,512,0.94,67715649,67108864,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796791100.113,12,0,512,1.0,67715649,67108864,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796791126.061,13,0,512,0.94,67715649,67108864,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+[2026-12-08 21:39:11 MST | 04:39:11 UTC | 1796791151] wait 30 s
+[2026-12-08 21:39:41 MST | 04:39:41 UTC | 1796791181] FINAL ns=capns64 L=67108864 H=67715649 nfiles=80 crc_b=0 du_b=67901057 du_alloc=67997696 wal_b=68037886 archive_b=4096 ns=[{namespace=capns64,usage=67715649,limit=67108864}] nviol=1
+[2026-12-08 21:39:53 MST | 04:39:53 UTC | 1796791193] shell final-capns64 rc=0
+hbase:001:0> list_quota_snapshots
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ capns64:t1 67715649 67108864 true NO_INSERTS
+ capns64:t2 67715649 67108864 true NO_INSERTS
+2 row(s)
+Took 0.6979 seconds
+hbase:002:0> 
+[2026-12-08 21:40:08 MST | 04:40:08 UTC | 1796791208] shell drop-capns64 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'capns64', LIMIT => NONE
+Took 0.5002 seconds
+hbase:002:0> disable 'capns64:t1'
+Took 0.5535 seconds
+hbase:003:0> drop 'capns64:t1'
+Took 0.2296 seconds
+hbase:004:0> disable 'capns64:t2'
+Took 0.3254 seconds
+hbase:005:0> drop 'capns64:t2'
+Took 0.1345 seconds
+hbase:006:0> drop_namespace 'capns64'
+Took 0.0434 seconds
+hbase:007:0> 
+[2026-12-08 21:40:08 MST | 04:40:08 UTC | 1796791208] wait 15 s
+[2026-12-08 21:40:23 MST | 04:40:23 UTC | 1796791223] === RUN capns128 LIMIT=128M ROUNDS=21 CHUNK_MB=8 SLEEP_S=25 RATE_S=0
+[2026-12-08 21:40:37 MST | 04:40:37 UTC | 1796791237] shell create-capns128 rc=0
+hbase:001:0> create_namespace 'capns128'
+Took 0.6260 seconds
+hbase:002:0> create 'capns128:t1', 'f', SPLITS => ['2','4','6','8']
+Created table capns128:t1
+Took 0.6939 seconds
+=> Hbase::Table - capns128:t1
+hbase:003:0> create 'capns128:t2', 'f', SPLITS => ['2','4','6','8']
+Created table capns128:t2
+Took 0.6416 seconds
+=> Hbase::Table - capns128:t2
+hbase:004:0> describe 'capns128:t1'
+Table capns128:t1 is ENABLED
+capns128:t1, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3876 seconds
+hbase:005:0> 
+[2026-12-08 21:40:48 MST | 04:40:48 UTC | 1796791248] shell setquota-capns128 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'capns128', LIMIT => '128M', POLICY => NO_INSERTS
+Took 0.5945 seconds
+hbase:002:0> 
+[2026-12-08 21:40:48 MST | 04:40:48 UTC | 1796791248] wait 15 s
+[2026-12-08 21:41:03 MST | 04:41:03 UTC | 1796791263] WRITER start capns128
+[2026-12-08 21:50:20 MST | 04:50:20 UTC | 1796791820] WRITER exit 0 capns128; lines 21
+1796791743.093,19,0,512,0.97,135431296,134217728,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796791769.016,20,0,512,0.92,135431296,134217728,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796791794.954,21,0,512,0.94,135431296,134217728,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+[2026-12-08 21:50:20 MST | 04:50:20 UTC | 1796791820] wait 30 s
+[2026-12-08 21:50:50 MST | 04:50:50 UTC | 1796791850] FINAL ns=capns128 L=134217728 H=135431296 nfiles=160 crc_b=0 du_b=135616716 du_alloc=135761920 wal_b=203477377 archive_b=67818049 ns=[{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864}] nviol=1
+[2026-12-08 21:51:02 MST | 04:51:02 UTC | 1796791862] shell final-capns128 rc=0
+hbase:001:0> list_quota_snapshots
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ capns128:t2 135431296 134217728 true NO_INSERTS
+ capns128:t1 135431296 134217728 true NO_INSERTS
+2 row(s)
+Took 0.6316 seconds
+hbase:002:0> 
+[2026-12-08 21:51:18 MST | 04:51:18 UTC | 1796791878] shell drop-capns128 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'capns128', LIMIT => NONE
+Took 0.5764 seconds
+hbase:002:0> disable 'capns128:t1'
+Took 0.5231 seconds
+hbase:003:0> drop 'capns128:t1'
+Took 0.1541 seconds
+hbase:004:0> disable 'capns128:t2'
+Took 0.3382 seconds
+hbase:005:0> drop 'capns128:t2'
+Took 0.1337 seconds
+hbase:006:0> drop_namespace 'capns128'
+Took 0.0277 seconds
+hbase:007:0> 
+[2026-12-08 21:51:18 MST | 04:51:18 UTC | 1796791878] wait 15 s
+[2026-12-08 21:51:33 MST | 04:51:33 UTC | 1796791893] === RUN capns256 LIMIT=256M ROUNDS=37 CHUNK_MB=8 SLEEP_S=25 RATE_S=0
+[2026-12-08 21:51:47 MST | 04:51:47 UTC | 1796791907] shell create-capns256 rc=0
+hbase:001:0> create_namespace 'capns256'
+Took 0.5121 seconds
+hbase:002:0> create 'capns256:t1', 'f', SPLITS => ['2','4','6','8']
+Created table capns256:t1
+Took 0.6740 seconds
+=> Hbase::Table - capns256:t1
+hbase:003:0> create 'capns256:t2', 'f', SPLITS => ['2','4','6','8']
+Created table capns256:t2
+Took 0.6408 seconds
+=> Hbase::Table - capns256:t2
+hbase:004:0> describe 'capns256:t1'
+Table capns256:t1 is ENABLED
+capns256:t1, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3884 seconds
+hbase:005:0> 
+[2026-12-08 21:51:58 MST | 04:51:58 UTC | 1796791918] shell setquota-capns256 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'capns256', LIMIT => '256M', POLICY => NO_INSERTS
+Took 0.5209 seconds
+hbase:002:0> 
+[2026-12-08 21:51:58 MST | 04:51:58 UTC | 1796791918] wait 15 s
+[2026-12-08 21:52:13 MST | 04:52:13 UTC | 1796791933] WRITER start capns256
+[2026-12-08 22:08:22 MST | 05:08:22 UTC | 1796792902] WRITER exit 0 capns256; lines 37
+1796792825.597,35,0,512,0.93,270869755,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796792851.419,36,0,512,0.82,270869755,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796792877.293,37,0,512,0.87,270869755,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+[2026-12-08 22:08:22 MST | 05:08:22 UTC | 1796792902] wait 30 s
+[2026-12-08 22:08:52 MST | 05:08:52 UTC | 1796792932] FINAL ns=capns256 L=268435456 H=270869755 nfiles=320 crc_b=0 du_b=271055175 du_alloc=271290368 wal_b=373029099 archive_b=4096 ns=[{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864},{namespace=capns256,usage=270869755,limit=268435456}] nviol=1
+[2026-12-08 22:09:04 MST | 05:09:04 UTC | 1796792944] shell final-capns256 rc=0
+hbase:001:0> list_quota_snapshots
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ capns256:t1 270869755 268435456 true NO_INSERTS
+ capns256:t2 270869755 268435456 true NO_INSERTS
+2 row(s)
+Took 0.6219 seconds
+hbase:002:0> 
+[2026-12-08 22:09:17 MST | 05:09:17 UTC | 1796792957] shell drop-capns256 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'capns256', LIMIT => NONE
+Took 0.4804 seconds
+hbase:002:0> disable 'capns256:t1'
+Took 0.5031 seconds
+hbase:003:0> drop 'capns256:t1'
+Took 0.1924 seconds
+hbase:004:0> disable 'capns256:t2'
+Took 0.3347 seconds
+hbase:005:0> drop 'capns256:t2'
+Took 0.1295 seconds
+hbase:006:0> drop_namespace 'capns256'
+Took 0.1188 seconds
+hbase:007:0> 
+[2026-12-08 22:09:17 MST | 05:09:17 UTC | 1796792957] wait 15 s
+[2026-12-08 22:09:32 MST | 05:09:32 UTC | 1796792972] === RUN freens LIMIT=none ROUNDS=37 CHUNK_MB=8 SLEEP_S=25 RATE_S=0
+[2026-12-08 22:09:46 MST | 05:09:46 UTC | 1796792986] shell create-freens rc=0
+hbase:001:0> create_namespace 'freens'
+Took 0.4918 seconds
+hbase:002:0> create 'freens:t1', 'f', SPLITS => ['2','4','6','8']
+Created table freens:t1
+Took 0.6611 seconds
+=> Hbase::Table - freens:t1
+hbase:003:0> create 'freens:t2', 'f', SPLITS => ['2','4','6','8']
+Created table freens:t2
+Took 0.6373 seconds
+=> Hbase::Table - freens:t2
+hbase:004:0> describe 'freens:t1'
+Table freens:t1 is ENABLED
+freens:t1, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3472 seconds
+hbase:005:0> 
+[2026-12-08 22:09:46 MST | 05:09:46 UTC | 1796792986] wait 15 s
+[2026-12-08 22:10:01 MST | 05:10:01 UTC | 1796793001] WRITER start freens
+[2026-12-08 22:26:10 MST | 05:26:10 UTC | 1796793970] WRITER exit 0 freens; lines 37
+1796793893.521,35,512,0,0.82,-1,-1,,
+1796793919.348,36,512,0,0.83,-1,-1,,
+1796793945.174,37,512,0,0.82,-1,-1,,
+[2026-12-08 22:26:10 MST | 05:26:10 UTC | 1796793970] wait 30 s
+[2026-12-08 22:26:40 MST | 05:26:40 UTC | 1796794000] FINAL ns=freens L=0 H=313195113 nfiles=370 crc_b=0 du_b=313380509 du_alloc=313643008 wal_b=382651181 archive_b=4096 ns=[{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864},{namespace=capns256,usage=270869755,limit=268435456}] nviol=0
+[2026-12-08 22:26:52 MST | 05:26:52 UTC | 1796794012] shell final-freens rc=0
+hbase:001:0> list_quota_snapshots
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+0 row(s)
+Took 0.5716 seconds
+hbase:002:0> 
+[2026-12-08 22:26:53 MST | 05:26:53 UTC | 1796794013] === RUN caplag5 LIMIT=256M ROUNDS=200 CHUNK_MB=4 SLEEP_S=0 RATE_S=2.0
+[2026-12-08 22:27:06 MST | 05:27:06 UTC | 1796794026] shell create-caplag5 rc=0
+hbase:001:0> create_namespace 'caplag5'
+Took 0.6283 seconds
+hbase:002:0> create 'caplag5:t1', 'f', SPLITS => ['2','4','6','8']
+Created table caplag5:t1
+Took 0.6867 seconds
+=> Hbase::Table - caplag5:t1
+hbase:003:0> create 'caplag5:t2', 'f', SPLITS => ['2','4','6','8']
+Created table caplag5:t2
+Took 0.6380 seconds
+=> Hbase::Table - caplag5:t2
+hbase:004:0> describe 'caplag5:t1'
+Table caplag5:t1 is ENABLED
+caplag5:t1, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.3518 seconds
+hbase:005:0> 
+[2026-12-08 22:27:18 MST | 05:27:18 UTC | 1796794038] shell setquota-caplag5 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'caplag5', LIMIT => '256M', POLICY => NO_INSERTS
+Took 0.4717 seconds
+hbase:002:0> 
+[2026-12-08 22:27:18 MST | 05:27:18 UTC | 1796794038] wait 15 s
+[2026-12-08 22:27:33 MST | 05:27:33 UTC | 1796794053] WRITER start caplag5
+[2026-12-08 22:34:25 MST | 05:34:25 UTC | 1796794465] WRITER exit 0 caplag5; lines 200
+1796794461.017,198,0,256,2.0,285218684,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796794463.019,199,0,256,2.0,285218684,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796794465.021,200,0,256,2.0,285218684,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+[2026-12-08 22:34:25 MST | 05:34:25 UTC | 1796794465] wait 30 s
+[2026-12-08 22:34:55 MST | 05:34:55 UTC | 1796794495] FINAL ns=caplag5 L=268435456 H=285218684 nfiles=670 crc_b=0 du_b=285404092 du_alloc=286740480 wal_b=401258538 archive_b=288523 ns=[{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864},{namespace=capns256,usage=270869755,limit=268435456},{namespace=caplag5,usage=285218684,limit=268435456}] nviol=1
+[2026-12-08 22:35:07 MST | 05:35:07 UTC | 1796794507] shell final-caplag5 rc=0
+hbase:001:0> list_quota_snapshots
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ caplag5:t2 285218684 268435456 true NO_INSERTS
+ caplag5:t1 285218684 268435456 true NO_INSERTS
+2 row(s)
+Took 0.6616 seconds
+hbase:002:0> 
+[2026-12-08 22:35:21 MST | 05:35:21 UTC | 1796794521] shell drop-caplag5 rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'caplag5', LIMIT => NONE
+Took 0.5265 seconds
+hbase:002:0> disable 'caplag5:t1'
+Took 0.4682 seconds
+hbase:003:0> drop 'caplag5:t1'
+Took 0.1505 seconds
+hbase:004:0> disable 'caplag5:t2'
+Took 0.3285 seconds
+hbase:005:0> drop 'caplag5:t2'
+Took 0.1220 seconds
+hbase:006:0> drop_namespace 'caplag5'
+Took 0.0351 seconds
+hbase:007:0> 
+[2026-12-08 22:35:21 MST | 05:35:21 UTC | 1796794521] wait 15 s
+   546 /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/out-run/master-decisions-5s.txt
+   512 /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/out-run/master-processing-5s.txt
+  1058 total
+[2026-12-08 22:35:36 MST | 05:35:36 UTC | 1796794536] stop: hbase master stop --shutDownCluster (master 2741368, rs 2741682, zk 2741127)
+2026-12-09T05:35:37,452 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-09T05:35:37,456 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-09T05:35:37,456 INFO  [main] util.VersionInfo: Source code repository git://node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=39972d8ca3ef98f2edcc2a85a6e8b4167217087b
+2026-12-09T05:35:37,457 INFO  [main] util.VersionInfo: Compiled by jason92 on Tue Dec  8 19:31:40 MST 2026
+2026-12-09T05:35:37,457 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-09T05:35:37,625 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T05:35:37,854 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T05:35:38,047 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T05:35:38,049 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T05:35:38,067 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T05:35:38,067 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:host.name=pc85.cloudlab.umass.edu
+2026-12-09T05:35:38,067 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T05:35:38,067 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T05:35:38,067 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T05:35:38,068 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: 4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jackson-jaxrs-base-2.21.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jackson-jaxrs-json-provider-2.21.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jackson-module-jaxb-annotations-2.21.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jakarta.activation-1.2.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jakarta.inject-2.6.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jakarta.validation-api-2.0.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javassist-3.30.2-GA.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.activation-api-1.2.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.annotation-api-1.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.inject-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.servlet-api-3.1.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.servlet.jsp-api-2.3.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.websocket-api-1.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.websocket-client-api-1.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax-websocket-client-impl-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax-websocket-server-impl-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jaxb-api-2.3.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jaxb-impl-2.2.3-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jaxb-impl-2.3.9.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jcip-annotations-1.0-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jcodings-1.0.58.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jersey-json-1.22.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jettison-1.5.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-annotations-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-client-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-http-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-io-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-jndi-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-plus-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-security-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-server-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-servlet-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-util-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-util-ajax-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-webapp-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-xml-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jline-3.9.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jna-5.2.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/joni-2.2.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jsch-0.1.55.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jsonschema2pojo-core-1.0.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-jupiter-api-5.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-jupiter-engine-5.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-jupiter-params-5.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-platform-commons-1.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-platform-engine-1.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-platform-launcher-1.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-admin-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-client-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-common-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-core-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-crypto-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-identity-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-server-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-simplekdc-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-util-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-asn1-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-config-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-pkix-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-util-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-xdr-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/leveldbjni-all-1.8.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/lz4-java-1.11.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/metrics-core-3.2.6.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/mssql-jdbc-6.2.1.jre7.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/native-linux-x86_64-1.11.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-all-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-buffer-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-dns-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-haproxy-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-http2-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-http-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-memcache-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-mqtt-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-redis-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-smtp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-socks-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-stomp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-xml-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-common-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-handler-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-handler-proxy-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-handler-ssl-ocsp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-classes-macos-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-native-macos-4.1.131.Final-osx-aarch_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-native-macos-4.1.131.Final-osx-x86_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-classes-epoll-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-classes-kqueue-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final-linux-aarch_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final-linux-riscv64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final-linux-x86_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-kqueue-4.1.131.Final-osx-aarch_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-kqueue-4.1.131.Final-osx-x86_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-unix-common-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-rxtx-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-sctp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-udt-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/nimbus-jose-jwt-10.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/objenesis-3.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentest4j-1.3.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/protobuf-java-2.5.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/re2j-1.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/service-1.11.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/snappy-java-1.1.10.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/spymemcached-2.12.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/stax2-api-4.2.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/stax2-api-4.2.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/token-provider-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/tomcat-el-api-9.0.110.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/tomcat-jasper-9.0.110.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/tomcat-jasper-el-9.0.110.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-api-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-client-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-common-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-server-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-servlet-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/woodstox-core-5.4.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/woodstox-core-6.5.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/zookeeper-3.8.6.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/zookeeper-jute-3.8.6.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/zstd-jni-1.5.7-2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/audience-annotations-0.13.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/findbugs-annotations-1.3.9-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.dir=/users/jason92
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.free=931MB
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.max=989MB
+2026-12-09T05:35:38,069 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.total=989MB
+2026-12-09T05:35:38,076 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Initiating client connection, connectString=127.0.0.1:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/1412529272@c66cf30
+2026-12-09T05:35:38,083 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T05:35:38,096 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T05:35:38,107 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T05:35:38,108 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T05:35:38,114 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:42664, server: localhost/127.0.0.1:2181
+2026-12-09T05:35:38,121 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1000acd143d001f, negotiated timeout = 90000
+2026-12-09T05:35:38,926 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+{
+ "seconds": 19.53
+}
+{
+ "seconds": 0.0
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+[2026-12-08 22:35:59 MST | 05:35:59 UTC | 1796794559] java left: []
+[2026-12-08 22:35:59 MST | 05:35:59 UTC | 1796794559] conf (default):
+<?xml version="1.0"?>
+<configuration>
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.quota.enabled</name><value>true</value></property>
+  <property><name>hbase.regionserver.compaction.enabled</name><value>false</value></property>
+  <property><name>hbase.regionserver.region.split.policy</name><value>org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy</value></property>
+</configuration>
+export HBASE_HEAPSIZE=1g
+export HBASE_MANAGES_ZK=true
+export HBASE_LOG_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs
+export HBASE_PID_DIR=/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/pids
+logger.o62quotas.name = org.apache.hadoop.hbase.quotas
+logger.o62quotas.level = DEBUG
+logger.o62chore.name = org.apache.hadoop.hbase.quotas.QuotaObserverChore
+logger.o62chore.level = TRACE
+[2026-12-08 22:35:59 MST | 05:35:59 UTC | 1796794559] hbase-daemon.sh start zookeeper
+running zookeeper, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 22:36:02 MST | 05:36:02 UTC | 1796794562] hbase-daemon.sh start master
+running master, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-master-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+[2026-12-08 22:36:05 MST | 05:36:05 UTC | 1796794565] hbase-daemon.sh start regionserver
+running regionserver, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-regionserver-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "host": "pc85.cloudlab.umass.edu",
+ "port 16000": 0.0,
+ "port 16010": 0.0,
+ "http": 0.07
+}
+{
+ "host": "pc85.cloudlab.umass.edu",
+ "port 16020": 0.0,
+ "port 16030": 0.0,
+ "http": 0.15
+}
+[2026-12-08 22:36:20 MST | 05:36:20 UTC | 1796794580] hbase:quota exists: 1
+[2026-12-08 22:36:20 MST | 05:36:20 UTC | 1796794580] zookeeper pid 2777610 MaxHeapSize: -XX:MaxHeapSize=1073741824 open files: 65536
+[2026-12-08 22:36:21 MST | 05:36:21 UTC | 1796794581] master pid 2777856 MaxHeapSize: -XX:MaxHeapSize=1073741824 open files: 65536
+[2026-12-08 22:36:21 MST | 05:36:21 UTC | 1796794581] regionserver pid 2778167 MaxHeapSize: -XX:MaxHeapSize=1073741824 open files: 65536
+user.timezone=Etc/UTC offset=+0000
+[2026-12-08 22:36:21 MST | 05:36:21 UTC | 1796794581] === RUN caplagdef LIMIT=256M ROUNDS=200 CHUNK_MB=4 SLEEP_S=0 RATE_S=2.0
+[2026-12-08 22:36:35 MST | 05:36:35 UTC | 1796794595] shell create-caplagdef rc=0
+hbase:001:0> create_namespace 'caplagdef'
+Took 0.5943 seconds
+hbase:002:0> create 'caplagdef:t1', 'f', SPLITS => ['2','4','6','8']
+Created table caplagdef:t1
+Took 0.7763 seconds
+=> Hbase::Table - caplagdef:t1
+hbase:003:0> create 'caplagdef:t2', 'f', SPLITS => ['2','4','6','8']
+Created table caplagdef:t2
+Took 0.6490 seconds
+=> Hbase::Table - caplagdef:t2
+hbase:004:0> describe 'caplagdef:t1'
+Table caplagdef:t1 is ENABLED
+caplagdef:t1, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+QUOTAS
+0 row(s)
+Took 0.4719 seconds
+hbase:005:0> 
+[2026-12-08 22:36:47 MST | 05:36:47 UTC | 1796794607] shell setquota-caplagdef rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'caplagdef', LIMIT => '256M', POLICY => NO_INSERTS
+Took 0.5466 seconds
+hbase:002:0> 
+[2026-12-08 22:36:47 MST | 05:36:47 UTC | 1796794607] wait 15 s
+[2026-12-08 22:37:02 MST | 05:37:02 UTC | 1796794622] WRITER start caplagdef
+[2026-12-08 22:43:55 MST | 05:43:55 UTC | 1796795035] WRITER exit 0 caplagdef; lines 200
+1796795030.741,198,0,256,2.0,534294432,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796795032.744,199,0,256,2.0,534294432,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+1796795034.746,200,0,256,2.0,534294432,268435456,true,Failed 64 actions: NO_INSERTS Puts are disallowed due to a space quota. 	at org.apache.hadoop.hbase.quotas.policies.NoInsertsViolationPolicyEnforcement.check(No
+[2026-12-08 22:43:55 MST | 05:43:55 UTC | 1796795035] wait 30 s
+[2026-12-08 22:44:25 MST | 05:44:25 UTC | 1796795065] FINAL ns=caplagdef L=268435456 H=534294432 nfiles=1260 crc_b=0 du_b=534561784 du_alloc=537022464 wal_b=929190462 archive_b=285601415 ns=[{namespace=caplagdef,usage=534294432,limit=268435456}] nviol=1
+[2026-12-08 22:44:37 MST | 05:44:37 UTC | 1796795077] shell final-caplagdef rc=0
+hbase:001:0> list_quota_snapshots
+ TABLE USAGE LIMIT IN_VIOLATION POLICY
+ caplagdef:t1 534294432 268435456 true NO_INSERTS
+ caplagdef:t2 534294432 268435456 true NO_INSERTS
+2 row(s)
+Took 0.6340 seconds
+hbase:002:0> 
+[2026-12-08 22:44:51 MST | 05:44:51 UTC | 1796795091] shell drop-caplagdef rc=0
+hbase:001:0> set_quota TYPE => SPACE, NAMESPACE => 'caplagdef', LIMIT => NONE
+Took 0.5064 seconds
+hbase:002:0> disable 'caplagdef:t1'
+Took 0.5251 seconds
+hbase:003:0> drop 'caplagdef:t1'
+Took 0.1644 seconds
+hbase:004:0> disable 'caplagdef:t2'
+Took 0.3243 seconds
+hbase:005:0> drop 'caplagdef:t2'
+Took 0.1331 seconds
+hbase:006:0> drop_namespace 'caplagdef'
+Took 0.0213 seconds
+hbase:007:0> 
+[2026-12-08 22:44:51 MST | 05:44:51 UTC | 1796795091] wait 15 s
+   560 /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/out-run/master-decisions-default.txt
+   519 /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/out-run/master-processing-default.txt
+  1079 total
+[2026-12-08 22:45:06 MST | 05:45:06 UTC | 1796795106] stop: hbase master stop --shutDownCluster (master 2777856, rs 2778167, zk 2777610)
+2026-12-09T05:45:07,391 INFO  [main] master.HMaster: STARTING service HMaster
+2026-12-09T05:45:07,396 INFO  [main] util.VersionInfo: HBase 2.6.7
+2026-12-09T05:45:07,396 INFO  [main] util.VersionInfo: Source code repository git://node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu/mydata/jingsong-s4-hbase/hbase-base revision=39972d8ca3ef98f2edcc2a85a6e8b4167217087b
+2026-12-09T05:45:07,396 INFO  [main] util.VersionInfo: Compiled by jason92 on Tue Dec  8 19:31:40 MST 2026
+2026-12-09T05:45:07,396 INFO  [main] util.VersionInfo: From source with checksum 921665ba2f538b86f26ba78178db3759c35ea95fa6ce2c17ecd0f169b96f253410e26f21df8ead16bcd2c0e3e8e1a335343bb6e04f5158a7eeb5563ca6e620f5
+2026-12-09T05:45:07,564 WARN  [main] util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-09T05:45:07,788 INFO  [main] Configuration.deprecation: hbase.client.pause.cqtbe is deprecated. Instead, use hbase.client.pause.server.overloaded
+2026-12-09T05:45:07,980 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-09T05:45:07,981 WARN  [main] client.ZKConnectionRegistry: ZKConnectionRegistry is deprecated. See https://hbase.apache.org/docs/architecture/client#rpc-connection-registry-new-as-of-250
+2026-12-09T05:45:07,999 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:zookeeper.version=3.8.6-6df26081269769c160c8c3a24929c60c91cd19c3, built on 2026-01-28 20:28 UTC
+2026-12-09T05:45:07,999 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:host.name=pc85.cloudlab.umass.edu
+2026-12-09T05:45:07,999 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.version=1.8.0_514
+2026-12-09T05:45:07,999 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.vendor=Ubuntu
+2026-12-09T05:45:07,999 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.home=/usr/lib/jvm/java-8-openjdk-amd64/jre
+2026-12-09T05:45:07,999 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: 4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jackson-jaxrs-base-2.21.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jackson-jaxrs-json-provider-2.21.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jackson-module-jaxb-annotations-2.21.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jakarta.activation-1.2.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jakarta.inject-2.6.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jakarta.validation-api-2.0.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javassist-3.30.2-GA.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.activation-api-1.2.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.annotation-api-1.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.inject-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.servlet-api-3.1.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.servlet.jsp-api-2.3.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.websocket-api-1.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax.websocket-client-api-1.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax-websocket-client-impl-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/javax-websocket-server-impl-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jaxb-api-2.3.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jaxb-impl-2.2.3-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jaxb-impl-2.3.9.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jcip-annotations-1.0-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jcodings-1.0.58.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jersey-json-1.22.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jettison-1.5.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-annotations-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-client-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-http-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-io-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-jndi-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-plus-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-security-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-server-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-servlet-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-util-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-util-ajax-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-webapp-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jetty-xml-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jline-3.9.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jna-5.2.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/joni-2.2.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jsch-0.1.55.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/jsonschema2pojo-core-1.0.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-jupiter-api-5.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-jupiter-engine-5.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-jupiter-params-5.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-platform-commons-1.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-platform-engine-1.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/junit-platform-launcher-1.13.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-admin-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-client-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-common-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-core-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-crypto-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-identity-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-server-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-simplekdc-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerb-util-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-asn1-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-config-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-pkix-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-util-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/kerby-xdr-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/leveldbjni-all-1.8.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/lz4-java-1.11.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/metrics-core-3.2.6.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/mssql-jdbc-6.2.1.jre7.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/native-linux-x86_64-1.11.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-all-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-buffer-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-dns-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-haproxy-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-http2-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-http-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-memcache-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-mqtt-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-redis-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-smtp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-socks-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-stomp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-codec-xml-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-common-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-handler-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-handler-proxy-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-handler-ssl-ocsp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-classes-macos-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-native-macos-4.1.131.Final-osx-aarch_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-resolver-dns-native-macos-4.1.131.Final-osx-x86_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-classes-epoll-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-classes-kqueue-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final-linux-aarch_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final-linux-riscv64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-epoll-4.1.131.Final-linux-x86_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-kqueue-4.1.131.Final-osx-aarch_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-kqueue-4.1.131.Final-osx-x86_64.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-native-unix-common-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-rxtx-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-sctp-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/netty-transport-udt-4.1.131.Final.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/nimbus-jose-jwt-10.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/objenesis-3.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/opentest4j-1.3.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/protobuf-java-2.5.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/re2j-1.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/service-1.11.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/snappy-java-1.1.10.4.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/spymemcached-2.12.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/stax2-api-4.2.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/stax2-api-4.2.2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/token-provider-2.0.3.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/tomcat-el-api-9.0.110.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/tomcat-jasper-9.0.110.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/tomcat-jasper-el-9.0.110.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-api-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-client-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-common-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-server-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/websocket-servlet-9.4.57.v20241219.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/woodstox-core-5.4.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/woodstox-core-6.5.1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/zookeeper-3.8.6.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/zookeeper-jute-3.8.6.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/zstd-jni-1.5.7-2.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/audience-annotations-0.13.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/findbugs-annotations-1.3.9-1.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jcl-over-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/jul-to-slf4j-1.7.33.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-api-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-context-1.49.0.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/opentelemetry-semconv-1.29.0-alpha.jar:/mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/hbase/bin/../lib/client-facing-thirdparty/slf4j-api-1.7.33.jar
+2026-12-09T05:45:08,000 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.library.path=/usr/java/packages/lib/amd64:/usr/lib/x86_64-linux-gnu/jni:/lib/x86_64-linux-gnu:/usr/lib/x86_64-linux-gnu:/usr/lib/jni:/lib:/usr/lib
+2026-12-09T05:45:08,000 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.io.tmpdir=/tmp
+2026-12-09T05:45:08,000 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:java.compiler=<NA>
+2026-12-09T05:45:08,000 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.name=Linux
+2026-12-09T05:45:08,000 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.arch=amd64
+2026-12-09T05:45:08,001 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.version=5.15.0-203-generic
+2026-12-09T05:45:08,001 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.name=jason92
+2026-12-09T05:45:08,001 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.home=/users/jason92
+2026-12-09T05:45:08,001 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:user.dir=/users/jason92
+2026-12-09T05:45:08,001 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.free=928MB
+2026-12-09T05:45:08,001 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.max=989MB
+2026-12-09T05:45:08,001 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Client environment:os.memory.total=989MB
+2026-12-09T05:45:08,007 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ZooKeeper: Initiating client connection, connectString=127.0.0.1:2181 sessionTimeout=90000 watcher=org.apache.hadoop.hbase.zookeeper.ReadOnlyZKClient$$Lambda$117/1215397891@63e0076a
+2026-12-09T05:45:08,015 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ClientCnxnSocket: jute.maxbuffer value is 1048575 Bytes
+2026-12-09T05:45:08,028 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a] zookeeper.ClientCnxn: zookeeper.request.timeout value is 0. feature enabled=false
+2026-12-09T05:45:08,038 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Opening socket connection to server localhost/127.0.0.1:2181.
+2026-12-09T05:45:08,040 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: SASL config status: Will not attempt to authenticate using SASL (unknown error)
+2026-12-09T05:45:08,045 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Socket connection established, initiating session, client: /127.0.0.1:46224, server: localhost/127.0.0.1:2181
+2026-12-09T05:45:08,052 INFO  [ReadOnlyZKClient-127.0.0.1:2181@0x20b12f8a-SendThread(127.0.0.1:2181) {myid=127.0.0.1:2181}] zookeeper.ClientCnxn: Session establishment complete on server localhost/127.0.0.1:2181, session id = 0x1000b0764e70009, negotiated timeout = 90000
+2026-12-09T05:45:08,820 INFO  [main] client.ConnectionImplementation: Closing master protocol: MasterService
+{
+ "seconds": 8.51
+}
+{
+ "seconds": 0.0
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/cluster/logs/hbase-jason92-zookeeper-node1.jason92-330682.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+[2026-12-08 22:45:18 MST | 05:45:18 UTC | 1796795118] java left: []
+PASS V1 capns64 quota active (JMX limit == L): JMX [{namespace=capns64,usage=67715649,limit=67108864}]
+PASS K1 capns64 rounds 1..A accepted, all later rejected (NO_INSERTS), A = crossing round: A=8; later rounds 5 all rejected with NO_INSERTS: True; H*(A-1)/A=56.506 MiB <= L=64 MiB < H=64.579 MiB: True
+PASS K2 capns64 final H in (L, L+8.15 MiB]: H=67715649 overshoot=0.579 MiB (nfiles 80)
+PASS K3 capns64 du -sb - H in [0, 1 MiB]: du_b=67901057 du_alloc=67997696 du_b-H=185408 B
+PASS K4 capns64 Master usage (JMX) == H within 0.1%: jmx_usage=67715649 H=67715649
+PASS K5 capns64 Master decision NO_INSERTS between round A-1 end and first rejected round end: decision epoch 1796791002.571, window (1796790969.942, 1796791022.154]
+PASS R2 capns64 accepted rounds after a violation snapshot < 2: first writer line with inViolation=true: round 9; accepted rounds after it: 0
+PASS R3 capns64 final H <= L + 2c' (16.3 MiB): overshoot 0.579 MiB
+PASS R5 capns64 not rejected below L: H=67715649 L=67108864
+PASS V1 capns128 quota active (JMX limit == L): JMX [{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864}]
+PASS K1 capns128 rounds 1..A accepted, all later rejected (NO_INSERTS), A = crossing round: A=16; later rounds 5 all rejected with NO_INSERTS: True; H*(A-1)/A=121.085 MiB <= L=128 MiB < H=129.157 MiB: True
+PASS K2 capns128 final H in (L, L+8.15 MiB]: H=135431296 overshoot=1.157 MiB (nfiles 160)
+PASS K3 capns128 du -sb - H in [0, 1 MiB]: du_b=135616716 du_alloc=135761920 du_b-H=185420 B
+PASS K4 capns128 Master usage (JMX) == H within 0.1%: jmx_usage=135431296 H=135431296
+PASS K5 capns128 Master decision NO_INSERTS between round A-1 end and first rejected round end: decision epoch 1796791672.554, window (1796791639.180, 1796791691.154]
+PASS R2 capns128 accepted rounds after a violation snapshot < 2: first writer line with inViolation=true: round 17; accepted rounds after it: 0
+PASS R3 capns128 final H <= L + 2c' (16.3 MiB): overshoot 1.157 MiB
+PASS R5 capns128 not rejected below L: H=135431296 L=134217728
+PASS V1 capns256 quota active (JMX limit == L): JMX [{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864},{namespace=capns256,usage=270869755,limit=268435456}]
+PASS K1 capns256 rounds 1..A accepted, all later rejected (NO_INSERTS), A = crossing round: A=32; later rounds 5 all rejected with NO_INSERTS: True; H*(A-1)/A=250.249 MiB <= L=256 MiB < H=258.322 MiB: True
+PASS K2 capns256 final H in (L, L+8.15 MiB]: H=270869755 overshoot=2.322 MiB (nfiles 320)
+PASS K3 capns256 du -sb - H in [0, 1 MiB]: du_b=271055175 du_alloc=271290368 du_b-H=185420 B
+PASS K4 capns256 Master usage (JMX) == H within 0.1%: jmx_usage=270869755 H=270869755
+PASS K5 capns256 Master decision NO_INSERTS between round A-1 end and first rejected round end: decision epoch 1796792752.600, window (1796792722.003, 1796792773.815]
+PASS R2 capns256 accepted rounds after a violation snapshot < 2: first writer line with inViolation=true: round 33; accepted rounds after it: 0
+PASS R3 capns256 final H <= L + 2c' (16.3 MiB): overshoot 2.322 MiB
+PASS R5 capns256 not rejected below L: H=270869755 L=268435456
+PASS KC freens all 37 rounds accepted, final H >= 296 MiB: rounds 37, all accepted True, H=313195113 (298.686 MiB), du_b-H=185396
+PASS R1 quota finals below the control: finals {'capns64': 67715649, 'capns128': 135431296, 'capns256': 270869755} vs control 313195113
+PASS R1 final follows L (not flat): finals {'capns64': 67715649, 'capns128': 135431296, 'capns256': 270869755}
+PASS KT1 caplag5 rejected, overshoot <= 1.02*R*18s, H < attempted: R=1.996 MiB/s; first NO_INSERTS round 68; H=285218684 overshoot=16.006 MiB, bound 36.646 MiB; accepted rounds 67 of 200
+PASS R3 caplag5 overshoot within the lag bound: overshoot 16.006 MiB vs 36.646
+PASS K4 caplag5 Master usage (JMX) == H within 0.1%: jmx_usage=285218684 H=285218684
+PASS KT2 caplagdef rejected, overshoot <= 1.02*R*183s, H < attempted: R=1.987 MiB/s; first NO_INSERTS round 126; H=534294432 overshoot=253.543 MiB, bound 370.929 MiB; accepted rounds 126 of 200
+PASS R3 caplagdef overshoot within the lag bound: overshoot 253.543 MiB vs 370.929
+PASS R4 default-chore overshoot > 5 s-chore overshoot: 253.543 MiB vs 16.006 MiB
+VERDICT (run): Confirmed - caps
+[2026-12-08 22:45:18 MST | 05:45:18 UTC | 1796795118] leftovers rc=1 {  "user": "jason92",  "processes": [   {    "pid": 2741012,    "etime": "01:13:01",    "comm": "bash",    "args": "bash /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/cluster-run.sh run"   },   {    "pid": 2741013,    "etime": "01:13:01",    "comm": "
+[2026-12-08 22:45:18 MST | 05:45:18 UTC | 1796795118] cluster done; ports: []

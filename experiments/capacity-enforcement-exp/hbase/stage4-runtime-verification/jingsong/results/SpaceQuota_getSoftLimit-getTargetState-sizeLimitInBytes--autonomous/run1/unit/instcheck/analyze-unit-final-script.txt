@@ -1,0 +1,12 @@
+PASS P0 parse: 0 malformed line(s)
+PASS U0 icns2 synced: Master snapshot == direct within 30 s in 7/7 rounds
+PASS U1 icns2 rejection starts at k*+1: k*=2 (first round with direct>L); rounds 1..k* accepted 64/64: True; 5 later rounds rejected 64/64 with NO_INSERTS: True; per-round increments 1101080..1101080 B
+PASS R2 icns2 accepted rounds after violation <= 2: first round with target inViolation=true: 2; rounds with accepted puts after it: 0
+PASS U2 icns2 final in (L, L+1.08 MiB]: final direct=2202160 snap=2202160 target.sum=2202160; overshoot=105008 B (0.100 MiB)
+PASS R4 icns2 final <= L+2c': final-L = 0.100 MiB (refuted above 2.160 MiB)
+PASS U3 icns2 target consistent (viol == sum>L, limit==L): 7 rounds; inconsistent: []
+PASS U4 icns2 fsLen - direct in [0, 1%]: max fsLen-direct = 1064 B; failing rounds []
+PASS C1 icfree all 5 rounds accepted, final >= 5 MiB: rounds=5 accepted-all=True final direct=5505400 (5.250 MiB)
+PASS U4 icfree fsLen - direct in [0, 1%]: failing rounds []
+PASS R3 final usage below control: finals {'icns2': 2202160} vs control 5505400
+VERDICT (instcheck): Confirmed - caps

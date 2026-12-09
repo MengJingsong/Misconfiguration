@@ -1,0 +1,37 @@
+PASS V1 capns64 quota active (JMX limit == L): JMX [{namespace=capns64,usage=67715649,limit=67108864}]
+PASS K1 capns64 rounds 1..A accepted, all later rejected (NO_INSERTS), A = crossing round: A=8; later rounds 5 all rejected with NO_INSERTS: True; H*(A-1)/A=56.506 MiB <= L=64 MiB < H=64.579 MiB: True
+PASS K2 capns64 final H in (L, L+8.15 MiB]: H=67715649 overshoot=0.579 MiB (nfiles 80)
+PASS K3 capns64 du -sb - H in [0, 1 MiB]: du_b=67901057 du_alloc=67997696 du_b-H=185408 B
+PASS K4 capns64 Master usage (JMX) == H within 0.1%: jmx_usage=67715649 H=67715649
+PASS K5 capns64 Master decision NO_INSERTS between round A-1 end and first rejected round end: decision epoch 1796791002.571, window (1796790969.942, 1796791022.154]
+PASS R2 capns64 accepted rounds after a violation snapshot < 2: first writer line with inViolation=true: round 9; accepted rounds after it: 0
+PASS R3 capns64 final H <= L + 2c' (16.3 MiB): overshoot 0.579 MiB
+PASS R5 capns64 not rejected below L: H=67715649 L=67108864
+PASS V1 capns128 quota active (JMX limit == L): JMX [{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864}]
+PASS K1 capns128 rounds 1..A accepted, all later rejected (NO_INSERTS), A = crossing round: A=16; later rounds 5 all rejected with NO_INSERTS: True; H*(A-1)/A=121.085 MiB <= L=128 MiB < H=129.157 MiB: True
+PASS K2 capns128 final H in (L, L+8.15 MiB]: H=135431296 overshoot=1.157 MiB (nfiles 160)
+PASS K3 capns128 du -sb - H in [0, 1 MiB]: du_b=135616716 du_alloc=135761920 du_b-H=185420 B
+PASS K4 capns128 Master usage (JMX) == H within 0.1%: jmx_usage=135431296 H=135431296
+PASS K5 capns128 Master decision NO_INSERTS between round A-1 end and first rejected round end: decision epoch 1796791672.554, window (1796791639.180, 1796791691.154]
+PASS R2 capns128 accepted rounds after a violation snapshot < 2: first writer line with inViolation=true: round 17; accepted rounds after it: 0
+PASS R3 capns128 final H <= L + 2c' (16.3 MiB): overshoot 1.157 MiB
+PASS R5 capns128 not rejected below L: H=135431296 L=134217728
+PASS V1 capns256 quota active (JMX limit == L): JMX [{namespace=capns128,usage=135431296,limit=134217728},{namespace=capns64,usage=67715649,limit=67108864},{namespace=capns256,usage=270869755,limit=268435456}]
+PASS K1 capns256 rounds 1..A accepted, all later rejected (NO_INSERTS), A = crossing round: A=32; later rounds 5 all rejected with NO_INSERTS: True; H*(A-1)/A=250.249 MiB <= L=256 MiB < H=258.322 MiB: True
+PASS K2 capns256 final H in (L, L+8.15 MiB]: H=270869755 overshoot=2.322 MiB (nfiles 320)
+PASS K3 capns256 du -sb - H in [0, 1 MiB]: du_b=271055175 du_alloc=271290368 du_b-H=185420 B
+PASS K4 capns256 Master usage (JMX) == H within 0.1%: jmx_usage=270869755 H=270869755
+PASS K5 capns256 Master decision NO_INSERTS between round A-1 end and first rejected round end: decision epoch 1796792752.600, window (1796792722.003, 1796792773.815]
+PASS R2 capns256 accepted rounds after a violation snapshot < 2: first writer line with inViolation=true: round 33; accepted rounds after it: 0
+PASS R3 capns256 final H <= L + 2c' (16.3 MiB): overshoot 2.322 MiB
+PASS R5 capns256 not rejected below L: H=270869755 L=268435456
+PASS KC freens all 37 rounds accepted, final H >= 296 MiB: rounds 37, all accepted True, H=313195113 (298.686 MiB), du_b-H=185396
+PASS R1 quota finals below the control: finals {'capns64': 67715649, 'capns128': 135431296, 'capns256': 270869755} vs control 313195113
+PASS R1 final follows L (not flat): finals {'capns64': 67715649, 'capns128': 135431296, 'capns256': 270869755}
+PASS KT1 caplag5 rejected, overshoot <= 1.02*R*18s, H < attempted: R=1.996 MiB/s; first NO_INSERTS round 68; H=285218684 overshoot=16.006 MiB, bound 36.646 MiB; accepted rounds 67 of 200
+PASS R3 caplag5 overshoot within the lag bound: overshoot 16.006 MiB vs 36.646
+PASS K4 caplag5 Master usage (JMX) == H within 0.1%: jmx_usage=285218684 H=285218684
+PASS KT2 caplagdef rejected, overshoot <= 1.02*R*183s, H < attempted: R=1.987 MiB/s; first NO_INSERTS round 126; H=534294432 overshoot=253.543 MiB, bound 370.929 MiB; accepted rounds 126 of 200
+PASS R3 caplagdef overshoot within the lag bound: overshoot 253.543 MiB vs 370.929
+PASS R4 default-chore overshoot > 5 s-chore overshoot: 253.543 MiB vs 16.006 MiB
+VERDICT (run): Confirmed - caps

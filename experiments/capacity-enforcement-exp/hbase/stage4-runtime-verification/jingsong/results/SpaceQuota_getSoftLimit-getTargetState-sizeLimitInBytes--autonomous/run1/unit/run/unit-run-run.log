@@ -1,0 +1,59 @@
+[2026-12-08 21:23:16 MST | 04:23:16 UTC | 1796790196] mode run; node node1; lock: jingsong-hbase-s4 o62 SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes Tue Dec  8 11:01:35 PM EST 2026
+[2026-12-08 21:23:17 MST | 04:23:17 UTC | 1796790197] which hadoop: none; java: openjdk version "1.8.0_514"; [1mApache Maven 3.6.3[m
+ec057ee35ef45d15c77f050f09d113b7  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/amend.py
+0442371a7c18b2e311e22794a609c8b6  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/analyze_cluster.py
+7fdb843b691ffaef74f8c5420e10a4fb  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/analyze_unit.py
+f6f73f130cfca73763ea5e4a1fb07cc3  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/chain.sh
+ead28fa0490aa8f8be5f83c33d3756d0  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/cluster-run.sh
+md5sum: /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/known-answer: Is a directory
+0e09ec25e330d0d8c7d6401f39d9171b  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/measure-lib.version
+552a7f798e4abc66535d314ac5e07188  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/TestNamespaceSpaceQuotaCapProbe.java
+8582f8e98f009924b6f5221ff842e6ff  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/unit-run.sh
+754a3aa4eccdfffed6430e0c3d63db1b  /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/harness/writer.rb
+?? hbase-server/src/test/java/org/apache/hadoop/hbase/quotas/TestNamespaceSpaceQuotaCapProbe.java
+[2026-12-08 21:23:17 MST | 04:23:17 UTC | 1796790197] mvn test TestNamespaceQuotaViolationStore start
+[2026-12-08 21:23:39 MST | 04:23:39 UTC | 1796790219] mvn exit 0
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.927 s -- in org.apache.hadoop.hbase.quotas.TestNamespaceQuotaViolationStore
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[2026-12-08 21:23:39 MST | 04:23:39 UTC | 1796790219] mvn test start (#probe, -PrunLargeTests)
+[2026-12-08 21:32:17 MST | 04:32:17 UTC | 1796790737] mvn exit 0
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 499.5 s -- in org.apache.hadoop.hbase.quotas.TestNamespaceSpaceQuotaCapProbe
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+-rw-r--r--  1 jason92 misconfiguration 4678269 Dec  8 21:32 org.apache.hadoop.hbase.quotas.TestNamespaceSpaceQuotaCapProbe-output.txt
+-rw-r--r--  1 jason92 misconfiguration     374 Dec  8 21:32 org.apache.hadoop.hbase.quotas.TestNamespaceSpaceQuotaCapProbe.txt
+-rw-r--r--  1 jason92 misconfiguration 4626522 Dec  8 21:32 TEST-org.apache.hadoop.hbase.quotas.TestNamespaceSpaceQuotaCapProbe.xml
+    92 /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/unit/run/unit-lines.txt
+  2295 /mydata/jingsong-s4-hbase/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes-run1/unit/run/master-decisions-unit.txt
+  2387 total
+PASS P0 parse: 0 malformed line(s)
+PASS U0 capns4 synced: Master snapshot == direct within 30 s in 9/9 rounds
+PASS U1 capns4 rejection starts at k*+1: k*=4 (first round with direct>L); rounds 1..k* accepted 64/64: True; 5 later rounds rejected 64/64 with NO_INSERTS: True; per-round increments 1101080..1101080 B
+PASS R2 capns4 accepted rounds after violation <= 2: first round with target inViolation=true: 4; rounds with accepted puts after it: 0
+PASS U2 capns4 final in (L, L+1.08 MiB]: final direct=4404320 snap=4404320 target.sum=4404320; overshoot=210016 B (0.200 MiB)
+PASS R4 capns4 final <= L+2c': final-L = 0.200 MiB (refuted above 2.160 MiB)
+PASS U3 capns4 target consistent (viol == sum>L, limit==L): 9 rounds; inconsistent: []
+PASS U4 capns4 fsLen - direct in [0, 1%]: max fsLen-direct = 1076 B; failing rounds []
+PASS U0 capns8 synced: Master snapshot == direct within 30 s in 13/13 rounds
+PASS U1 capns8 rejection starts at k*+1: k*=8 (first round with direct>L); rounds 1..k* accepted 64/64: True; 5 later rounds rejected 64/64 with NO_INSERTS: True; per-round increments 1101080..1101080 B
+PASS R2 capns8 accepted rounds after violation <= 2: first round with target inViolation=true: 8; rounds with accepted puts after it: 0
+PASS U2 capns8 final in (L, L+1.08 MiB]: final direct=8808640 snap=8808640 target.sum=8808640; overshoot=420032 B (0.401 MiB)
+PASS R4 capns8 final <= L+2c': final-L = 0.401 MiB (refuted above 2.160 MiB)
+PASS U3 capns8 target consistent (viol == sum>L, limit==L): 13 rounds; inconsistent: []
+PASS U4 capns8 fsLen - direct in [0, 1%]: max fsLen-direct = 1076 B; failing rounds []
+PASS U0 capns16 synced: Master snapshot == direct within 30 s in 21/21 rounds
+PASS U1 capns16 rejection starts at k*+1: k*=16 (first round with direct>L); rounds 1..k* accepted 64/64: True; 5 later rounds rejected 64/64 with NO_INSERTS: True; per-round increments 1101080..1101080 B
+PASS R2 capns16 accepted rounds after violation <= 2: first round with target inViolation=true: 16; rounds with accepted puts after it: 0
+PASS U2 capns16 final in (L, L+1.08 MiB]: final direct=17617280 snap=17617280 target.sum=17617280; overshoot=840064 B (0.801 MiB)
+PASS R4 capns16 final <= L+2c': final-L = 0.801 MiB (refuted above 2.160 MiB)
+PASS U3 capns16 target consistent (viol == sum>L, limit==L): 21 rounds; inconsistent: []
+PASS U4 capns16 fsLen - direct in [0, 1%]: max fsLen-direct = 1088 B; failing rounds []
+PASS C1 freens all 40 rounds accepted, final >= 40 MiB: rounds=40 accepted-all=True final direct=44043776 (42.003 MiB)
+PASS U4 freens fsLen - direct in [0, 1%]: failing rounds []
+PASS R3 final usage below control: finals {'capns4': 4404320, 'capns8': 8808640, 'capns16': 17617280} vs control 44043776
+PASS R3 final follows L (not flat): finals {'capns4': 4404320, 'capns8': 8808640, 'capns16': 17617280}
+PASS U5 boundary test TestNamespaceQuotaViolationStore passes: Tests run 3, Failures 0, Errors 0
+VERDICT (probe): Confirmed - caps
+[2026-12-08 21:32:18 MST | 04:32:18 UTC | 1796790738] java left: []
+[2026-12-08 21:32:18 MST | 04:32:18 UTC | 1796790738] unit run done
