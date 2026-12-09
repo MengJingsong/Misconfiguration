@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 3 | 1 | 1 | 7 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 4 | 3 | 2 | 4 | 1 | 2 | 16 |
+| 二、AI 做的 / AI | 4 | 3 | 2 | 5 | 1 | 2 | 17 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -40,8 +40,8 @@ This file is the single entry point for progress; other files link to the source
     [`TODO-ATC27-log.md`](TODO-ATC27-log.md): append one dated entry (with the commit or file path) at the end of the item's section, append only; if the item has no section yet, add `## <number>` in number order and add the "Log" link under the item here.
 - 只改自己那一项的几行，不重排、不改写别人的项，减少两人同时推送时的冲突；推送前 `git pull --rebase --autostash origin main`。
   Edit only the lines of your item; do not reorder or rewrite other items, so concurrent pushes rarely conflict. `git pull --rebase --autostash origin main` before pushing.
-- 新任务加在对应部分的末尾，编号顺延（O13、A17 …），不改已有编号（其他文件按编号引用）。
-  New tasks go at the end of their part with the next number (O13, A17, …); existing numbers never change, because other files cite them.
+- 新任务加在对应部分的末尾，编号顺延（O13、A18 …），不改已有编号（其他文件按编号引用）。
+  New tasks go at the end of their part with the next number (O13, A18, …); existing numbers never change, because other files cite them.
 
 ## 贯穿全程的规则 / Rules that hold throughout
 
@@ -262,6 +262,7 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 新列：所需最低权限 / New column: lowest privilege needed
   - [ ] 新列：默认堆下是否 OOM——先从已有读数填，只给缺读数的关键 case 用各系统出厂默认堆（`experiments/measure-lib/systems.json`）补跑（原 A6）/ New column: OOM at the default heap — filled from existing readings first; only key cases without one are run at the shipped default heap (`experiments/measure-lib/systems.json`) (was A6)
   - [ ] 主表同时报告默认堆和 2 GiB；只在收紧预算下成立的 case 单独分组（W1）/ Main table reports both the default heap and 2 GiB; cases that hold only under a tightened budget grouped separately (W1)
+  - [ ] owner 待定：有前提的权限级别是否提高一级（B11 的"无授权"只在 RS 堆 ≲ 5 GiB 时成立；S8 的"表写权限"要求布局已存在），现按较低级别排 / Owner to decide: rank conditional privilege levels one tier higher? (B11 no-grant only at RS heap ≲ 5 GiB; S8 table writer only given an existing layout); ranked at the lower tier for now
   - 最新 / Latest: 2026-12-09：去重扩到三个系统（`upstream-report/candidates.py`，含 HBase 的最低权限级别）；默认堆一列初稿 `paper/a11-columns/default-heap-draft.md`，待人工核对；发现 Cassandra 出厂默认堆应为 31,744 MiB（G1），不是 `systems.json` 写的 15,872 MiB。/ Dedup covers all three systems (`candidates.py`, incl. HBase privilege tiers); default-heap column drafted in `paper/a11-columns/default-heap-draft.md`, to be checked by hand; found that Cassandra's shipped default heap is 31,744 MiB under G1, not the 15,872 MiB in `systems.json`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
   - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
@@ -307,3 +308,12 @@ This file is the single entry point for progress; other files link to the source
     `experiments/capacity-enforcement-exp/hbase/portability-log.md` (logged live since 2026-12-07): for stage 4, stage 5 and HBase phase 2, which prompts/queries changed and how many days and tokens each took. This is the evidence for the "portable method" claim and cannot be rebuilt afterwards (Hadoop lacks its token figure). Propose to O12 how to report Hadoop's token figure.
   - 最新 / Latest: 2026-12-09：Hadoop token 估算完成 `experiments/capacity-enforcement-exp/hadoop/token-estimate.md`（Phase 1 两倍误差内、Phase 2 三倍误差内）；HBase Phase 2 wave 1 的 token 仍未记录。/ Hadoop token estimate done in `hadoop/token-estimate.md` (phase 1 within 2×, phase 2 within 3×); HBase phase-2 wave-1 tokens still unrecorded.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a16`](TODO-ATC27-log.md#a16)
+
+- ⬜ **A17. 改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases** — owner 2026-12-09 决定三项都做，暂不开始 / owner decided on 2026-12-09 to do all three, not started yet; W1
+  - Cassandra 5.0.9 出厂用 G1（`jvm11-server.options:63`），`cassandra-env.sh` 在 G1 下的堆上限是 31,744 MiB；`experiments/measure-lib/systems.json` 写的 15,872 MiB 只在 CMS 下成立（在 125 GiB 节点上它恰是默认 direct memory 上限）。不少 Cassandra"默认堆"读数实际跑在 15,872 MiB。
+    Cassandra 5.0.9 ships G1 (`jvm11-server.options:63`), under which `cassandra-env.sh` caps the heap at 31,744 MiB; the 15,872 MiB in `experiments/measure-lib/systems.json` holds only under CMS (on 125 GiB nodes it is the default direct-memory limit). Many Cassandra "default heap" readings ran at 15,872 MiB.
+  - [ ] 改正 `systems.json`（改动测量配置，按 FLOWCHART 规则同一 commit 记一行）/ Correct `systems.json` (a measurement-config change; one FLOWCHART change-log line in the same commit)
+  - [ ] 已在 15,872 MiB 跑的读数，在 A11 默认堆一列和论文中如实标为"低于出厂默认"/ Label readings taken at 15,872 MiB as "below the shipped default" in A11's column and the paper
+  - [ ] 只给上报候选和论文例子里的关键 Cassandra case 在 31,744 MiB 补跑（需节点时间）/ Re-run at 31,744 MiB only the key Cassandra cases (report candidates, paper examples); needs node time
+  - 最新 / Latest: 2026-12-09：A11 默认堆初稿中发现，已核对源码；owner 决定三项都做，暂不开始。/ Found in A11's default-heap draft and checked against the source; owner decided to do all three, not now.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#a17`](TODO-ATC27-log.md#a17)
