@@ -99,6 +99,14 @@
 
 ---
 
+## A3
+
+**起草第一批 8 份上报 / Draft the first wave of 8 reports**
+
+- 2026-12-09：每份一个新 agent，只读该 case 的文件（`drafts/BRIEF.md`）；全部源码行在固定版本核对。私下 security@：Cassandra B9、B13、B19，Hadoop B32、C1；公开 JIRA：Cassandra 伪造节点（B31、B30、U18 合一份）、Hadoop C5、U11。正文已扫描姓名、主机、路径和内部标签，无。改正两处：B19 开认证一组有 1/1 实测（不是"代码推断"）；C1 的 HADOOP-9441 仍开放，已发布的是 HADOOP-9676 的单帧上限。共性待定问题在 `drafts/README.md`。owner 确认仓库为私有后入库。/ One fresh agent per report (`drafts/BRIEF.md`); source lines checked at the pinned tag. Private: B9, B13, B19, B32, C1; public JIRA: forged peer (B31+B30+U18), C5, U11. Bodies scanned for identity leaks: none. Fixed: B19 auth-on arm run 1/1; C1's shipped fix is HADOOP-9676. Shared questions in `drafts/README.md`. Committed after the owner confirmed the repository is private.
+
+---
+
 ## A4
 
 **读各项目的安全政策页 / Read each project's security-policy page**

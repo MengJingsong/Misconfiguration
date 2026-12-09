@@ -4,7 +4,7 @@
 an account without the real name, no embargo. **Exception (owner, 2026-12-10):** the five cases that hold with the
 project's own security settings on and no credentials — Cassandra B9, B13, B19 and Hadoop C1, B32 — go **privately to
 `security@`** under the ASF process ([`security-policies.md`](security-policies.md) §2), reproductions private until a fix
-release. **Nothing has been sent upstream yet**; drafts per TODO A3. (Until 2026-12-10: preparation only, decision
+release. **Nothing has been sent upstream yet**; the 8 first-wave drafts are in [`drafts/`](drafts/README.md) (TODO A3, 2026-12-09), for the owner's review (O2). (Until 2026-12-10: preparation only, decision
 pending.)
 
 Why: the simulated ATC review ([`../pipeline-review-2026-12-08/README.en.md`](../pipeline-review-2026-12-08/README.en.md) §7)
@@ -41,7 +41,7 @@ will ask about, and a project's security team is most likely to answer them quic
 | 4 | B19 — v3/v4 LZ4 body: declared length allocated before any check (form T2) | B19 | Cassandra | pre-auth | known-open (exact) | reproduction added to the existing issue |
 | 5 | C5 — DataNode `PacketReceiver` buffer per trickling write | C5 | Hadoop | unauthenticated client (no block token) | new | new report |
 | 6 | B32 — DataNode keeps never-finished op headers whole | B32 | Hadoop | unauthenticated client | known-fixed (incomplete) | new report (HDFS-10312 incomplete) |
-| 7 | C1 — NameNode IPC reader buffers × stalled connections | C1 | Hadoop | unauthenticated client | known-fixed (incomplete) | new report (HADOOP-9441 incomplete) |
+| 7 | C1 — NameNode IPC reader buffers × stalled connections | C1 | Hadoop | unauthenticated client | known-fixed (incomplete) | new report (HADOOP-9441 is still open; the shipped per-frame cap HADOOP-9676 does not bound the total — corrected 2026-12-09) |
 | 8 | U11 — RM keeps kill diagnostics of any length | U11 | Hadoop | unauthenticated client (`dr.who` over REST) | known-open (partial) | new report, linked |
 
 **Channel (2026-12-10):** rows 2, 3, 4, 6, 7 (B9, B13, B19, B32, C1) go privately to `security@`; rows 3 and 4 cite
@@ -59,7 +59,7 @@ B32 first) settle which reports stand under Kerberos; send the Hadoop reports wi
 
 ## 3. What each report contains (the AI drafts, the owner sends)
 
-One Markdown draft per report in `drafts/<system>-<case>.md` (not written yet — waits for the go), built from the phase-2
+One Markdown draft per report in `drafts/<system>-<case>.md` (written 2026-12-09, TODO A3; index and open questions in [`drafts/README.md`](drafts/README.md)), built from the phase-2
 case file and the stage 3-a file only:
 
 1. Title: component, what is unbounded, the effect (for example "DataNode: one per-connection packet buffer per

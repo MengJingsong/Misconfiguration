@@ -28,7 +28,7 @@ The proposed first wave (`README.md` §2) was chosen on 2026-12-08, before the H
 | # | Report | Holds with the project's security settings on? | Likely reception on the security list |
 |---|---|---|---|
 | 1 | Cassandra forged internode peer (B31, B30, U18) | **No** under the model's baseline: `internode_encryption: all` + `require_client_auth: true` (or `MutualTlsInternodeAuthenticator`) refuses the peer (`stage3b-client-trigger/B30.md`); holds with TLS but no client auth, and with `dc`/`rack` | likely **rejected as out of scope**; better as a public JIRA on the **insecure default** (AllowAll internode, no TLS) |
-| 2–4 | Cassandra B9, B13, B19 (pre-auth) | **Yes**: B9 and B13 confirmed with `PasswordAuthenticator` + `CassandraAuthorizer` by a client that never logs in; B19 pre-auth by code with that arm described | strongest candidates: an unauthenticated actor exploiting the network stack is inside the model |
+| 2–4 | Cassandra B9, B13, B19 (pre-auth) | **Yes**: B9 and B13 confirmed with `PasswordAuthenticator` + `CassandraAuthorizer` by a client that never logs in; B19 confirmed 1/1 the same way (3-b confirm of 2026-11-23, `stage3b-client-trigger/B19.md`; corrected 2026-12-09 — this line first said "by code") | strongest candidates: an unauthenticated actor exploiting the network stack is inside the model |
 | 5 | Hadoop C5 | needs any Kerberos principal (K-ANY 3/3; no credential refused) | authenticated-user DoS; Hadoop states no scope, so uncertain |
 | 6 | Hadoop B32 | **yes**, no credential under Kerberos + SASL (strict 5/6, lenient 5/5) | strong |
 | 7 | Hadoop C1 | **yes**, no credential under Kerberos (K-T2G 3/3) | strong |

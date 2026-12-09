@@ -27,8 +27,8 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 2 | 1 | 5 | 0 | 0 | 12 |
-| 二、AI 做的 / AI | 4 | 3 | 1 | 7 | 1 | 2 | 18 |
+| 一、你做的 / Owner | 4 | 2 | 0 | 6 | 0 | 0 | 12 |
+| 二、AI 做的 / AI | 5 | 3 | 1 | 6 | 1 | 2 | 18 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -83,7 +83,7 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-10：补充例外——5 个在安全设置打开后无凭证仍成立的 case（B9、B13、B19、C1、B32）走 security@ 私下报告，其余照旧走公开 JIRA。/ Exception added: the 5 cases that hold with security on and no credentials (B9, B13, B19, C1, B32) go privately to security@; the rest stay on public JIRA.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o1`](TODO-ATC27-log.md#o1)
 
-- ⏸ **O2. 审稿并从自己账号发出上报 / Review the reports and send them from your own account** — 等 O1、A3 / waits on O1, A3
+- ⬜ **O2. 审稿并从自己账号发出上报 / Review the reports and send them from your own account** — O1、A3 已完成，可以开始 / O1 and A3 done, can start
   - 逐份检查 / Check each report:
     - [ ] 复现步骤能照做 / Reproduction steps can be followed as written.
     - [ ] 措辞准确、不夸大 / Wording accurate, not overstated.
@@ -192,13 +192,14 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-08：完成（fd84803f6）。/ Done (fd84803f6).
   - 进度日志 / Log: [`TODO-ATC27-log.md#a2`](TODO-ATC27-log.md#a2)
 
-- ⬜ **A3. 起草第一批 8 份上报 / Draft the first wave of 8 reports** — O1 已定（2026-12-10），可以开始 / O1 decided (2026-12-10), can start
+- ✅ **A3. 起草第一批 8 份上报 / Draft the first wave of 8 reports** — O1 已定（2026-12-10），可以开始 / O1 decided (2026-12-10), can start
   - 按 O1 定的渠道和格式，每份含：受影响版本、配置项、最小复现（命令和预期输出）、观察到的内存或资源后果、建议的修复。
     In the channel and format decided in O1; each draft has: affected versions, the setting, a minimal reproduction (commands and expected output), the observed memory or resource consequence, a suggested fix.
   - [x] 候选清单和流程准备（`paper/upstream-report/README.md`、`candidates.py`；d10b0fe5c）/ Candidate list and procedure prepared (d10b0fe5c)
-  - [ ] 8 份草稿放 `paper/upstream-report/drafts/`，交你审（O2）/ 8 drafts in `paper/upstream-report/drafts/` for your review (O2)
+  - [x] 8 份草稿放 `paper/upstream-report/drafts/`，交你审（O2）/ 8 drafts in `paper/upstream-report/drafts/` for your review (O2)
   - AI 不发送。/ The AI sends nothing.
-  - 最新 / Latest: 2026-12-10：草稿分两类：B9、B13、B19、C1、B32 按 security@ 私下报告写（可附复现脚本），其余按公开 JIRA 的 OOM 问题写（不附无凭证 case 的利用代码）。/ Drafts in two kinds: B9, B13, B19, C1, B32 as private security@ reports (reproduction attached); the rest as public-JIRA OOM issues (no exploit code for no-credential cases).
+  - 最新 / Latest: 2026-12-09：8 份草稿完成（`paper/upstream-report/drafts/`，索引和共性问题见其 README）；5 份 security@、3 份公开 JIRA；交 O2 审。/ 8 drafts done (`drafts/`, index and shared questions in its README); 5 security@, 3 public JIRA; to the owner for O2.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#a3`](TODO-ATC27-log.md#a3)
 
 - ✅ **A4. 读各项目的安全政策页 / Read each project's security-policy page** — 周四前 / before Thursday 12-10
   - [x] Apache Hadoop
