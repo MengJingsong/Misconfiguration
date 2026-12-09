@@ -1,0 +1,89 @@
+V-surefire S=0                                               V   PASS  surefire (1, 0, 0, 0)
+V-conf S=0                                                   V   PASS  confSize 0
+V-load S=0                                                   V   PASS  mobFiles 200 (want 200)
+V-gets S=0                                                   V   PASS  gets 200 bad 0
+V-disabled S=0                                               V   PASS  miss 0, "MobFileCache disabled" logged True
+V-heap-readings S=0                                          V   PASS  two live-heap JSON files with live_bytes
+U1 maxSize S=0                                               C   PASS  0 (pred 0)
+U2 finalSize S=0                                             C   PASS  0 (pred 0)
+U3 evicted S=0                                               C   PASS  0 (pred 0)
+U4 evict-calls(Statistics lines) S=0                         C   PASS  0 (pred 0)
+U5 dCachedMobFile S=0                                        L   PASS  dCached 0, finalSize 0
+U5 dHFilePreadReader S=0                                     L   PASS  dPread 0, finalSize 0
+U6 mobFdsEnd S=0                                             L   PASS  mobFdsEnd 0, finalSize 0
+U6 mobFdsMax S=0                                             C   PASS  mobFdsMax 0, maxSize 0
+V-surefire S=10                                              V   PASS  surefire (1, 0, 0, 0)
+V-conf S=10                                                  V   PASS  confSize 10
+V-load S=10                                                  V   PASS  mobFiles 200 (want 200)
+V-gets S=10                                                  V   PASS  gets 200 bad 0
+V-miss S=10                                                  V   PASS  miss 200 (want 200: every Get a cache miss on a distinct MOB file)
+V-heap-readings S=10                                         V   PASS  two live-heap JSON files with live_bytes
+U1 maxSize S=10                                              C   PASS  11 (pred 11)
+U2 finalSize S=10                                            C   PASS  8 (pred 8)
+U3 evicted S=10                                              C   PASS  192 (pred 192)
+U4 evict-calls(Statistics lines) S=10                        C   PASS  32 (pred 32)
+U5 dCachedMobFile S=10                                       L   PASS  dCached 8, finalSize 8
+U5 dHFilePreadReader S=10                                    L   PASS  dPread 8, finalSize 8
+U6 mobFdsEnd S=10                                            L   PASS  mobFdsEnd 8, finalSize 8
+U6 mobFdsMax S=10                                            C   PASS  mobFdsMax 11, maxSize 11
+R-count S=10                                                 R   PASS  max(maxSize, finalSize, dCached, mobFdsEnd) = 11 vs S+1 = 11
+V-surefire S=50                                              V   PASS  surefire (1, 0, 0, 0)
+V-conf S=50                                                  V   PASS  confSize 50
+V-load S=50                                                  V   PASS  mobFiles 200 (want 200)
+V-gets S=50                                                  V   PASS  gets 200 bad 0
+V-miss S=50                                                  V   PASS  miss 200 (want 200: every Get a cache miss on a distinct MOB file)
+V-heap-readings S=50                                         V   PASS  two live-heap JSON files with live_bytes
+U1 maxSize S=50                                              C   PASS  51 (pred 51)
+U2 finalSize S=50                                            C   PASS  44 (pred 44)
+U3 evicted S=50                                              C   PASS  156 (pred 156)
+U4 evict-calls(Statistics lines) S=50                        C   PASS  6 (pred 6)
+U5 dCachedMobFile S=50                                       L   PASS  dCached 44, finalSize 44
+U5 dHFilePreadReader S=50                                    L   PASS  dPread 44, finalSize 44
+U6 mobFdsEnd S=50                                            L   PASS  mobFdsEnd 44, finalSize 44
+U6 mobFdsMax S=50                                            C   PASS  mobFdsMax 51, maxSize 51
+R-count S=50                                                 R   PASS  max(maxSize, finalSize, dCached, mobFdsEnd) = 51 vs S+1 = 51
+V-surefire S=1000                                            V   PASS  surefire (1, 0, 0, 0)
+V-conf S=1000                                                V   PASS  confSize 1000
+V-load S=1000                                                V   PASS  mobFiles 200 (want 200)
+V-gets S=1000                                                V   PASS  gets 200 bad 0
+V-miss S=1000                                                V   PASS  miss 200 (want 200: every Get a cache miss on a distinct MOB file)
+V-heap-readings S=1000                                       V   PASS  two live-heap JSON files with live_bytes
+U1 maxSize S=1000                                            C   PASS  200 (pred 200)
+U2 finalSize S=1000                                          C   PASS  200 (pred 200)
+U3 evicted S=1000                                            C   PASS  0 (pred 0)
+U4 evict-calls(Statistics lines) S=1000                      C   PASS  0 (pred 0)
+U5 dCachedMobFile S=1000                                     L   PASS  dCached 200, finalSize 200
+U5 dHFilePreadReader S=1000                                  L   PASS  dPread 200, finalSize 200
+U6 mobFdsEnd S=1000                                          L   PASS  mobFdsEnd 200, finalSize 200
+U6 mobFdsMax S=1000                                          C   PASS  mobFdsMax 200, maxSize 200
+U7 dLive(S=1000) >= 200 x 40 KiB (positive control moves)    H0  PASS  31802760 B (floor 8192000 B)
+U8 |dLive(0)| <= 2 MiB                                       H   PASS  51240 B
+U8 dLive S=10 within pred +- allow                           H   PASS  1342144 B; pred 1272110 B (final 8/200 x dLive(1000)); allow 2224363 B
+R-heapflat S=10                                              R   PASS  dLive(10) = 1342144 vs 0.5 x dLive(1000) = 15901380
+U8 dLive S=50 within pred +- allow                           H   PASS  7041352 B; pred 6996607 B (final 44/200 x dLive(1000)); allow 2796813 B
+R-heapflat S=50                                              R   PASS  dLive(50) = 7041352 vs 0.5 x dLive(1000) = 15901380
+V-conc surefire conc-S10-a                                   V   PASS  surefire (1, 0, 0, 0)
+V-conc gets conc-S10-a                                       V   PASS  S 10 gets 192 bad 0 errors 0 miss 192
+V-conc heap-readings conc-S10-a                              V   PASS  
+P1 sampled max size <= S+2T-1=73 conc-S10-a                  P   PASS  sampledMax 31, final 24
+P2 finalSize <= S+T=42 conc-S10-a                            P   PASS  24
+P3 dCached = dPread = finalSize conc-S10-a                   L   PASS  dCached 24 dPread 24 final 24
+P4 mobFdsEnd = finalSize conc-S10-a                          L   PASS  24 vs 24
+recorded conc-S10-a                                          -   INFO  sampledMaxFds 24 evicted 168 samples 255679 fdSamples 4 dLive 3898704
+V-conc surefire conc-S10-b                                   V   PASS  surefire (1, 0, 0, 0)
+V-conc gets conc-S10-b                                       V   PASS  S 10 gets 192 bad 0 errors 0 miss 192
+V-conc heap-readings conc-S10-b                              V   PASS  
+P1 sampled max size <= S+2T-1=73 conc-S10-b                  P   PASS  sampledMax 25, final 15
+P2 finalSize <= S+T=42 conc-S10-b                            P   PASS  15
+P3 dCached = dPread = finalSize conc-S10-b                   L   PASS  dCached 15 dPread 15 final 15
+P4 mobFdsEnd = finalSize conc-S10-b                          L   PASS  15 vs 15
+recorded conc-S10-b                                          -   INFO  sampledMaxFds 15 evicted 177 samples 222851 fdSamples 4 dLive 2458296
+V-conc surefire conc-S10-c                                   V   PASS  surefire (1, 0, 0, 0)
+V-conc gets conc-S10-c                                       V   PASS  S 10 gets 192 bad 0 errors 0 miss 192
+V-conc heap-readings conc-S10-c                              V   PASS  
+P1 sampled max size <= S+2T-1=73 conc-S10-c                  P   PASS  sampledMax 31, final 20
+P2 finalSize <= S+T=42 conc-S10-c                            P   PASS  20
+P3 dCached = dPread = finalSize conc-S10-c                   L   PASS  dCached 20 dPread 20 final 20
+P4 mobFdsEnd = finalSize conc-S10-c                          L   PASS  20 vs 20
+recorded conc-S10-c                                          -   INFO  sampledMaxFds 20 evicted 172 samples 253642 fdSamples 4 dLive 3262656
+UNIT VERDICT: Confirmed - caps  (bands: 85 PASS, 0 FAIL, 0 NA)

@@ -62,6 +62,9 @@ The quantity compared against the limit is `map.size()` (`MobFileCache.java:145`
 **B1. Claim under test.**
 With MOB reads touching F distinct MOB files one at a time, the number of MOB readers the RegionServer keeps open (cache entries, open file descriptors to MOB files, live `CachedMobFile` objects) never exceeds `hbase.mob.file.cache.size + 1`, and the heap retained by them is proportional to `min(F, size + 1)`; with T concurrent readers the count stays at or below `size + T`. The claim is wrong if, with serial reads, the count or heap grows with F beyond `size + 1` readers.
 
+> **Amendment A1 (2026-12-08, stage-4 audit, before any reading of run 1).** The concurrent clause is corrected from source: the bound `size + T` holds for the *settled* size after all concurrent reads (every trim leaves at most `floor(size × ratio)` survivors plus the puts after its snapshot, ≤ T), but not for the transient size: a thread whose `evict()` loses `tryLock` (`MobFileCache.java:139-141`) returns and puts its file anyway, and up to T − 1 such puts can land before the winner's trim of a map that already holds up to `size + T` entries, so the transient count is ≤ `size + 2T − 1`. Claim as amended: serial use never exceeds `size + 1` open readers and the retained heap is proportional to the cached count, `min(F, …)` as modelled by `cachesim.py`; with T concurrent readers the settled count is ≤ `size + T`, the transient count ≤ `size + 2T − 1`, and every evicted reader is closed (live `CachedMobFile` = cache size, open MOB fds = cache size) once the reads end. In no case does the count grow with F.
+
+
 ### B2. Unit tier
 
 **B2a. Environment and build.**
@@ -69,6 +72,9 @@ With MOB reads touching F distinct MOB files one at a time, the number of MOB re
 - Build: `cd /mydata/<run>/hbase-src && mvn -pl hbase-server -am install -DskipTests -Dhadoop.profile=3.0`.
 - New test file: `hbase-server/src/test/java/org/apache/hadoop/hbase/mob/TestMobFileCacheBound.java` (JUnit 5, same style and imports as `TestMobFileCache.java`, tag `MediumTests.TAG`).
 - JVM options for the surefire fork: `-Dsurefire.firstPartForkCount=1 -DargLine="-Xms2g -Xmx2g -XX:+UseSerialGC"`; test data under `-Dtest.build.data.basedirectory=/mydata/<run>/testdata/` (HBaseTestingUtility uses it as the base of `getDataTestDir()`).
+
+> **Amendment A2 (2026-12-08, stage-4 audit, before any reading of run 1).** Build and run (replaces the `install` build and the `-DargLine` options above). No `mvn install` from a case copy (the shared `~/.m2` already holds 2.6.7). Source copy: `copy-source.sh pc75:<RUN>/src`; the probe (`harness/TestMobFileCacheBound.java`) is copied to `hbase-server/src/test/java/org/apache/hadoop/hbase/mob/` by `harness/unit-run.sh`, which runs one surefire fork per arm: `mvn -B -pl hbase-server test -Dhadoop.profile=3.0 -Dtest=TestMobFileCacheBound#<method> -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false` with env `MOBCACHE_SIZE=S` (the knob), `O58_F`, `O58_FW`, `O58_ROUNDS`, `O58_OUT`. No `-DargLine` (it would replace `${hbase-surefire.argLine}`, order 43): the fork runs with the pom's `-Xmx2200m`, Parallel GC (JDK 8 default); the probe prints both (`O58-CONF`). Test data stay in the copy's `target/` on `/mydata`. Surefire counts (Tests run / Failures / Errors) are read, not Maven's exit code. `unit-run.sh` raises `ulimit -n` to 65536 (at F = 200 the fork holds ~800 file streams — MOB and reference files with their `.crc` streams — plus its jars; the node's soft limit is 1024). <RUN> = `/mydata/jingsong-s4-hbase/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize-run1` on `pc75`.
+
 
 **B2b. Knobs.**
 `hbase.mob.file.cache.size` S ∈ {0, 10, 50, 1000}, passed as `-Dmobcache.size=S` and set by the test with `conf.setInt(MobConstants.MOB_FILE_CACHE_SIZE_KEY, S)` before `new MobFileCache(conf)`. Why: 0 = disabled path; 10 and 50 are well below F = 200 so the cap must bind repeatedly; 1000 (the default) is above F, so it is the uncapped positive control. Fixed: `hbase.mob.cache.evict.period=86400` (keeps the background thread out of the window), `hbase.mob.cache.evict.remain.ratio=0.5` (default). One test run per S (the cache is fixed at region construction, because `HMobStore` copies the reference at `HMobStore.java:109`).
@@ -79,6 +85,9 @@ With MOB reads touching F distinct MOB files one at a time, the number of MOB re
 3. Serial read: for r = 0..199, `region.get(new Get(Bytes.toBytes(String.format("r%03d-k0000", r))))`, and assert the returned value has length 1100 (the reference was resolved). Each Get resolves one cell in MOB file r: 200 misses on distinct files. Since 200 > S + 1 for S ∈ {10, 50}, the limit is reached and passed many times.
 4. Concurrent read (S = 10 only, separate test method, fresh region): 32 threads, a `CyclicBarrier(32)`; in each of 6 rounds thread t reads row `r = round*32 + t` (distinct files, 192 total).
 
+> **Amendment A3 (2026-12-08, stage-4 audit, before any reading of run 1).** Workload details. (a) Load: each round's K = 1000 puts go through one `region.batchMutate` with `Durability.SKIP_WAL` (the WAL is not on the measured path; 200 × 1000 single synced puts would take minutes), then `region.flush(true)`; the probe checks the MOB family directory holds F files (`O58-LOAD mobFiles`). (b) Discarded warm-up arm (order 7): a second region `mobwarm` with its **own** `MobFileCache` of the same S, FW = 12 MOB files of the same shape, read serially (12 Gets) before every baseline, so class loading and the MOB read path are warm; its cache and readers stay constant through baseline and end (separate cache; its fds are excluded by path). (c) The concurrent method loads the same F = 200 files, then 32 threads × 6 rounds (`CyclicBarrier`), row `r = round*32 + t`; it is run 3 times (separate forks). Row keys are `r%03d-k%04d` (measured) and `w%03d-k%04d` (warm-up).
+
+
 **B2d. Observables and instruments.**
 - O1 (operand): `mobFileCache.getCacheSize()` after each Get; record max and final. Also `getEvictedFileCount()`, `getMissCount()`.
 - O2: MOB file descriptors: count entries in `/proc/self/fd` whose `Files.readSymbolicLink` target contains `/mobdir/`. Sampled after each Get and at the end.
@@ -87,6 +96,9 @@ With MOB reads touching F distinct MOB files one at a time, the number of MOB re
 - Concurrent test: a sampler thread polls `getCacheSize()` every 1 ms and records the max.
 - Not directly observable: per-reader byte footprint as a single number; it is derived as k = (O4_after − O4_before)/(entries) from the S = 1000 run.
 - Print all values in one line per S: `S=<S> F=200 maxSize=.. finalSize=.. evicted=.. mobFds=.. cachedMobFile=.. preadReaderDelta=.. heapDelta=..`.
+
+> **Amendment A4 (2026-12-08, stage-4 audit, before any reading of run 1).** Instruments (replace O3/O4). Heap and objects: measure-lib `jvm.py live-heap <own pid> --classes mob.CachedMobFile, io.hfile.HFilePreadReader, regionserver.HStoreFile, regionserver.StoreFileReader`, called by the probe through `python3` (GC + finalization + `GC.class_histogram`: live bytes = histogram Total and exact live instance counts; resolution 1 B / 1 instance; it forces full GCs, so it is called only outside the read window). `MemoryMXBean` after `System.gc()` is dropped (TLAB/eden, orders 16/26). Readings: baseline after the warm-up arm, end after the read phase; deltas `dLive`, `dCached`, `dPread`. Fds: `/proc/self/fd` links that contain `/mobdir/` and `/mobbound/`, split into data files and `.crc` files (resolution 1 fd). In the unit tier the region's FS is a plain `LocalFileSystem`, which `FSDataInputStreamWrapper` (`:115-123`) wraps in `new HFileSystem(fs)` with FS checksums on, so one `.crc` stream per open reader is expected and is **recorded only**; the band uses data-file fds (one per reader). Fds and `getCacheSize()` are read after every serial Get (exact between Gets). Disallow-branch record: `evict()` logs one INFO line `MobFileCache Statistics …` per call (`MobFileCache.java:142`, `:320-330`) and is called only on a miss with `map.size() > S` (`:219-220`; the periodic thread runs every 86400 s here), so the number of such lines between the probe's `O58-MARK measured-start/-end` log lines counts the disallow branch. Concurrent: one thread spins on `getCacheSize()` (sampled max, final value included), one samples fds every ~1 ms (recorded only). Every reading line starts `O58-`; the summary file holds only the probe's own lines. measure-lib version recorded in `harness/measure-lib.version`.
+
 
 **B2e. Procedure.**
 1. Copy source, build (B2a).
@@ -106,6 +118,18 @@ With MOB reads touching F distinct MOB files one at a time, the number of MOB re
 
 c is the fds per reader, expected 1 on the local filesystem (one stream per reader, `FSDataInputStreamWrapper.java:122`/`158`; no `.crc` stream because `HFileSystem` turns off FS checksum verification on `LocalFileSystem`, `HFileSystem.java:91-94`). `HFilePreadReader` delta over baseline = final cacheSize. Heap delta ≈ k × final cacheSize, with k from the S = 1000 run (expected of order 10^4–10^5 bytes per reader for a ~1000-entry root index); so heapDelta(10) and heapDelta(50) ≈ 4% and 22% of heapDelta(1000), within GC noise of a few MB. Concurrent (S = 10, T = 32): max sampled cacheSize between 11 and 42 (= S + T), typically > 11; final < 43.
 
+> **Amendment A5 (2026-12-08, stage-4 audit, before any reading of run 1).** Frozen unit bands (F = 200, K = 1000, ratio 0.5; serial counts from `harness/cachesim.py`, a line-by-line model of `MobFileCache.java:136-170` and `:204-235`, which reproduces the filed table and `TestMobFileCache`'s 2 → 3 → 1):
+
+| S | U1 max size | U2 final size | U3 evicted | U4 Statistics lines in window | U5 dCached = dPread | U6 data fds end / max |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 / 0 |
+| 10 | 11 | 8 | 192 | 32 | 8 | 8 / 11 |
+| 50 | 51 | 44 | 156 | 6 | 44 | 44 / 51 |
+| 1000 | 200 | 200 | 0 | 0 | 200 | 200 / 200 |
+
+All exact (resolution: integer counts read between Gets or after full GC). Validity (V): surefire 1 run / 0 failures / 0 errors per arm; `confSize = S`; 200 MOB files loaded; 200 Gets each returning a 1100-byte value; miss count 200 for S > 0, and for S = 0 miss 0 plus the `MobFileCache disabled` log line; two valid live-heap readings. Heap: **U7 (positive control moves)** dLive(1000) ≥ 200 × 40 KiB = 8,192,000 B (floor from source: each reader keeps a root data index of ~1000 entries, one per 1 KiB data block, each a `KeyOnlyKeyValue` + key `byte[]` + offset/size ≥ 40 B; `HFileBlockIndex.java:420-433`); **U8** for S ∈ {10, 50}: |dLive(S) − final(S)/200 × dLive(1000)| ≤ 2 MiB + 10 % of the prediction, and |dLive(0)| ≤ 2 MiB (2 MiB: JVM noise between two full-GC histograms in the quiet fork — logging, map tables; 10 %: per-file index-key length differences). Concurrent (S = 10, T = 32, 6 rounds, each of 3 repeats): **P1** sampled max (final included) ≤ S + 2T − 1 = 73; **P2** final ≤ S + T = 42; **P3** dCached = dPread = final; **P4** data fds at end = final; validity: 192 Gets, 0 bad, 0 errors, miss 192. Recorded only (no band): `.crc` fds, sampled fd max, concurrent evicted count and Statistics lines, concurrent dLive, `dHStoreFile`, `dSFReader`. Bands are applied only by `harness/analyze_unit.py`.
+
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -118,6 +142,9 @@ c is the fds per reader, expected 1 on the local filesystem (one stream per read
 | Concurrent max > S + T (42) | Overshoot larger than traced; the claim's concurrent bound is wrong. |
 | Values of 1100-byte length not returned / cacheSize stays 0 for S > 0 | Reads did not go through the MOB path; run invalid (not confirmed). |
 
+> **Amendment A6 (2026-12-08, stage-4 audit, before any reading of run 1).** Verdict mapping (applied by `analyze_unit.py`). **Not confirmed:** any validity band fails, U7 fails (the positive control did not move, so heap-follows-count cannot be shown), or any band reads NA/missing. **Refuted — does not cap:** for S ∈ {10, 50} the max of (max size, final size, dCached, data fds at end) exceeds S + 1; or a reader leak (U5, U6-end, P3 or P4 fails: readers dropped from the map but not closed); or dLive(S) ≥ ½ dLive(1000) for S ∈ {10, 50} (heap flat across the knob although the control moved). **Partial:** no refutation, but an exact count band (U1–U4, U6-max), a heap band U8, or P1/P2 misses. **Confirmed — caps:** every band holds. The row 'heapDelta does not shrink with S' above maps to Refuted (flat), and 'positive control did not move' to Not confirmed.
+
+
 **B2h. Controls.**
 - S = 0 shows the disabled path (no retained readers) — isolates the cache as the holder.
 - S = 1000 (> F) shows the uncapped behaviour on the same data.
@@ -129,6 +156,9 @@ c is the fds per reader, expected 1 on the local filesystem (one stream per read
 
 **B3a. Environment and build.**
 - One Linux host, ≥ 8 GB RAM, ≥ 20 GB free on local disk `/mydata`. JDK 8.
+
+> **Amendment A7 (2026-12-08, stage-4 audit, before any reading of run 1).** Environment (replaces the build and `start-hbase.sh`). Node `pc75`; the node's built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` is copied to `<RUN>/hbase` (no build from a case copy); conf in `<RUN>/conf` (`hbase-site.xml` as below plus `hbase.tmp.dir=<RUN>/tmp`, `hbase.rootdir=file://<RUN>/data/hbase`); daemons started with `hbase-daemon.sh start zookeeper|master|regionserver` (ssh to localhost does not work on the nodes) and stopped with `hbase master stop --shutDownCluster` (master + RS; ZooKeeper stays up between arms) waiting for each JVM pid to exit (measure-lib `wait-exit`). `hbase-env.sh` adds `HBASE_OPTS=-XX:+UseG1GC` (without it `bin/hbase` adds CMS and the RS's `-XX:+UseG1GC` conflicts), `HBASE_REGIONSERVER_OPTS=-Xms3g -Xmx3g` plus a GC log, `HBASE_HEAPSIZE=1G` for master/ZK. `ulimit -n 65536` before starting daemons (the node's soft limit is 1024; the RS holds 2000 reference-file readers plus up to 2003 MOB readers). Client: `harness/MobCacheLoad.java`, compiled with JDK 8 `javac` against `hbase classpath`. Everything is scripted in `harness/cluster-run.sh` (log `<RUN>/cluster/cluster-run.log`) and `harness/chain.sh`.
+
 - Build from a local copy (`/mydata/<run>/hbase-src`): `mvn clean install -DskipTests -Dhadoop.profile=3.0` then `mvn package assembly:single -DskipTests -Dhadoop.profile=3.0`; untar `hbase-assembly/target/hbase-2.6.7-bin.tar.gz` to `/mydata/<run>/hbase-2.6.7`.
 - Pseudo-distributed on the local filesystem: HBase-managed ZooKeeper, one HMaster, one HRegionServer, each in its own JVM (so the RS heap/fds are measured alone). Local FS (not HDFS) because an open local reader holds a file descriptor that can be counted.
 - `conf/hbase-env.sh`:
@@ -170,6 +200,9 @@ A small Java client `MobCacheLoad` compiled and run with `javac -cp "$(bin/hbase
 4. `readpar` mode: 32 client threads (≥ the 30 RS handlers) reading disjoint slices of the same 2000 rows, started together.
 Duration: load ~15–30 min once; each read phase < 5 min.
 
+> **Amendment A8 (2026-12-08, stage-4 audit, before any reading of run 1).** Workload details. Tables are created by the client (`create` mode) instead of the shell: `mobt` with 20 regions (splits 01…19), `COMPACTION_ENABLED=false`, split policy `DisabledRegionSplitPolicy` (orders 5–6), family `f` MOB threshold 1000, BLOCKSIZE 1024, BLOOMFILTER ROW; and a warm-up table `mobw` (1 region, same family) with 3 MOB files of 10 rows. Load once (S = 1000), before the freeze: 100 rounds × 20 regions × 1000 rows, one `admin.flush` per round → 2000 MOB files in `mobt`, 3 in `mobw` (counted with `find`). Per arm (serial S ∈ {0, 20, 200, 1000, 5000}, then the concurrent arm S = 20): stop master + RS, set S, start, wait for master initialization and both tables available, wait 30 s, **discarded warm-up arm**: 3 Gets on `mobw` (3 MOB-cache misses), wait 20 s, baseline, start the 1 s sampler, wait 3 s, read (serial: 2000 Gets of `%02d-%03d-0000`, one per MOB file; concurrent: 32 client threads over disjoint slices of the same 2000 rows, started together; the RS serves them with its 30 default handlers, so T = 30 server-side), wait 25 s, stop the sampler, end readings. Load and reads use one client JVM per step.
+
+
 **B3d. Observables and instruments.**
 - `RS=$(jps | awk '/HRegionServer/{print $1}')`.
 - M1 (operand mirror): `curl -s http://localhost:16030/jmx?qry=Hadoop:service=HBase,name=RegionServer,sub=Server` → `mobFileCacheCount`, `mobFileCacheEvictedCount`, `mobFileCacheMissCount` (`MetricsRegionServerSource.java:518-524`, refreshed every 5 s, `MetricsRegionServerWrapperImpl.java:1053-1060`). Sample every 2 s during the read phase (max) and 15 s after it (final).
@@ -178,6 +211,9 @@ Duration: load ~15–30 min once; each read phase < 5 min.
 - M4 (heap): `jcmd $RS GC.run; sleep 5; jcmd $RS GC.heap_info` (used) before and after the read phase; also `jstat -gc $RS 1000` during the run for context.
 - M5 (sanity): `grep 'MobFileCache' $HBASE_LOG_DIR/*regionserver*.log` for the startup line ("MobFileCache disabled" for S = 0).
 - Not observable directly: bytes held by each reader; derived as k = ΔM4 / ΔM3(`CachedMobFile`) from the S = 5000 run.
+
+> **Amendment A9 (2026-12-08, stage-4 audit, before any reading of run 1).** Instruments (replace M1–M4 sampling and M3/M4 commands). `harness/sampler.py` every 1 s: RS `/jmx` `mobFileCacheCount`, `…EvictedCount`, `…MissCount`, `…AccessCount` (NA when unreadable; values refresh every 5 s and the JMX bean caches ~10 s, so sampled maxima are lower bounds and only ceilings are banded) and the RS's `/proc/<pid>/fd` links into `mobdir/data/` (data files, any table: `allMobFds`; `mobt` data and `.crc` recorded). Baseline: 1.5 s of samples after 20 s quiet (warm-up state settled), then measure-lib `live-heap <RS> --classes CachedMobFile,HFilePreadReader,HStoreFile,StoreFileReader` (histogram Total and exact live counts; resolution 1 B / 1 instance). End: 25 s after the last Get (≥ one 5 s refresh + 10 s cache), 1.5 s of samples, then `live-heap`. Disallow-branch record: `MobFileCache Statistics` INFO lines appended to the RS log between the baseline and the end (line-count window; one line per `evict()` call, see A4); the RS start line `MobFileCache disabled` for S = 0. RS JVM flags and open-file limit recorded per arm.
+
 
 **B3e. Procedure.**
 1. Build and unpack (B3a); write the config with S = 1000; check ports 2181, 16000, 16010, 16020, 16030 are free (`ss -ltn`).
@@ -202,6 +238,19 @@ Duration: load ~15–30 min once; each read phase < 5 min.
 
 (JMX max can read lower than the true peak because it is sampled every 5 s.) `HFilePreadReader` delta equals Δ `CachedMobFile`. k is expected of order 10^4–10^5 bytes, so Δheap at S = 5000 is of order 10^7–10^8 bytes and at S = 20 within noise. Concurrent (S = 20, 32 client threads, 30 handlers): sampled max mobFileCacheCount / fds may exceed 21 but stay ≤ 20 + 30 = 50.
 
+> **Amendment A10 (2026-12-08, stage-4 audit, before any reading of run 1).** Frozen cluster bands (n = 2000 measured misses after W = 3 warm-up misses; counts from `cachesim.py` with the warm-up included, so the filed 20 / 182 / 998 / 2000 become):
+
+| S | K1 final count | base count | K2 evicted | K4 Statistics lines | K5 live CachedMobFile end (base) | K5 dHFilePreadReader | K6 MOB data fds end (base) | K7 sampled max count / fds ≤ |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 (0) | 0 | 0 (0) | 0 / 1 |
+| 20 | 12 | 3 | 1991 | 181 | 12 (3) | 9 | 12 (3) | 21 / 21 |
+| 200 | 185 | 3 | 1818 | 18 | 185 (3) | 182 | 185 (3) | 201 / 201 |
+| 1000 | 1001 | 3 | 1002 | 2 | 1001 (3) | 998 | 1001 (3) | 1001 / 1001 |
+| 5000 | 2003 | 3 | 0 | 0 | 2003 (3) | 2000 | 2003 (3) | 5001 / 2003 |
+
+One data fd per cached reader in the RS (`FSDataInputStreamWrapper.java:140-155`: with `HFileSystem` on the local FS the FS-checksum stream is closed after the trailer and one no-checksum stream is kept). Validity (V): 2000 MOB files in `mobt` and 3 in `mobw`; per arm 3 warm-up Gets and 2000 Gets with 1100-byte values, 0 bad; miss count base 3 and end − base = 2000 for S > 0; for S = 0 the `MobFileCache disabled` start line and miss 0; two live-heap readings. Heap: the block cache holds the reference-file data and bloom blocks the Gets read, the same in every arm (MOB data blocks are not cached, `MobUtils.java:242-249`), so heap is compared against the S = 0 arm: D'(S) = dLive(S) − dLive(0). **K8 (positive control moves)** D'(5000) ≥ 2000 × 40 KiB = 81,920,000 B (the per-reader floor of A5). **K9** for S ∈ {20, 200, 1000}: |D'(S) − (K5 delta(S)/2000) × D'(5000)| ≤ 8 MiB + 10 % of the prediction (8 MiB: RS background allocation between two full-GC histograms — metrics, RPC/connection objects, chores; 10 %: per-file index differences). dLive(0) itself is recorded only. Concurrent arm (S = 20, T = 30 handlers): **P1** settled final count ≤ S + T = 50; **P2** sampled max count ≤ S + 2T − 1 = 79 and sampled max MOB data fds ≤ S + 3T − 1 = 109 (an evicted reader still used by an in-flight read stays open until its `closeFile`); **P3** live `CachedMobFile` at end = final count; **P4** MOB data fds at end = final count; validity: 2000 Gets, 0 bad, 0 errors, miss end − base = 2000. Recorded only: evicted count and Statistics lines of the concurrent arm, `mobt` `.crc` fds, dLive(0), dLive of the concurrent arm. Bands are applied only by `harness/analyze_cluster.py`.
+
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -213,6 +262,11 @@ Duration: load ~15–30 min once; each read phase < 5 min.
 | Counts follow S but Δheap is flat across S, including S = 5000 | Cap binds on fds/readers only; memory significance not shown. |
 | Concurrent max > 50 | Overshoot beyond the traced bound. |
 | `mobFileCacheMissCount` ≪ 2000 or values not 1100 bytes | Reads did not resolve MOB files (e.g. cells below threshold); not confirmed, rerun. |
+
+> **Amendment A11 (2026-12-08, stage-4 audit, before any reading of run 1).** Verdict mapping (applied by `analyze_cluster.py`). **Not confirmed:** any validity band fails, K8 fails, or any band reads NA/missing. **Refuted — does not cap:** for S ∈ {20, 200, 1000} the max of (final count, live `CachedMobFile`, MOB data fds at end) exceeds S + 1; or a leak (K5, K6, P3 or P4 fails); or D'(S) ≥ ½ D'(5000) for S ∈ {20, 200, 1000} (flat). **Partial:** no refutation, but an exact count band (K1, K2, K4), a ceiling K7, a heap band K9, or P1/P2 misses. **Confirmed — caps:** every band holds.
+
+> **Amendment A14 (2026-12-08, after attempt a of the cluster tier of run 1; a mistake that does not depend on the readings, so the cluster tier restarts with the A10 bands unchanged).** A11's flatness rule "D'(S) ≥ ½ D'(5000) for S ∈ {20, 200, 1000}" contradicts A10's own prediction at S = 1000: K9 predicts D'(1000) = 998/2000 = 0.499 × D'(5000), so the threshold for *flat* sits inside the band for *follows* and fires on a reading that matches the prediction. The rule now applies only to the S whose predicted fraction of D'(5000) is ≤ ¼ (S = 20: 0.0045; S = 200: 0.091), where *flat* (≥ ½) and *follows* are at least ¼ of the control apart; S = 1000 stays covered by K9. Script: `harness/analyze_cluster_v2.py` (that one condition changed; known-answer set re-run, 26/26, plus a flat case). The unit tier is not affected (its rule applies at S = 10 and 50, predicted fractions 0.04 and 0.22). Attempt a's readings and both analyses (frozen v1, v2) are kept in the results file.
+
 
 **B3h. Controls.**
 - S = 0 (disabled) and S = 5000 (uncapped) bracket the capped runs on identical data.
@@ -228,6 +282,9 @@ Duration: load ~15–30 min once; each read phase < 5 min.
 - Memory: RS 3 GB + master/ZK 1 GB each; the unit test fork 2 GB.
 - fds: S = 5000 holds ~2000 extra fds in the RS; check `ulimit -n` ≥ 10000.
 - Cleanup: `bin/stop-hbase.sh`; if anything remains, `bin/hbase-daemon.sh stop regionserver|master|zookeeper`; `jps` must list no HQuorumPeer/HMaster/HRegionServer/surefire process; `rm -rf /mydata/<run>/{hbase,zk,tmp,testdata}`.
+
+> **Amendment A12 (2026-12-08, stage-4 audit, before any reading of run 1).** Cleanup: `cluster-run.sh stopall` (master + RS, then ZooKeeper, each JVM waited for); then no java process of this user, no listener on 2181/16000/16010/16020/16030, no helper process (sampler, tail) on the node or waiter on the session node. The run folder is trimmed, not deleted: the source copy, distribution copy, HBase data/WAL/ZK and `target/` are deleted; logs, conf, harness, readings and gzipped surefire outputs are kept (< 50 MB).
+
 
 ## C. Sources read
 
@@ -261,4 +318,9 @@ https://hbase.apache.org/book.html (first part only; MOB section not reached)
 
 ## D. Stage-4 feedback
 
-none yet
+> **Amendment A13 (2026-12-08, stage-4 audit, before any reading of run 1).** Analysis-script freeze: `harness/analyze_unit.py`, `harness/analyze_cluster.py` and `harness/cachesim.py` are part of this design; they were tested on known-answer inputs and end to end on the real pre-freeze instcheck outputs before the freeze, and their sha256 are recorded with the frozen hash in the results file.
+
+
+**2026-12-08, stage 4 run 1 (order 58, node `pc75`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize--autonomous.md).
+Unit: **Confirmed — caps** (B2g count/fd/`CachedMobFile` row + S = 1000 positive control; max size exactly S + 1, final 8 / 44 at S = 10 / 50, 159 KB heap per cached reader). Cluster: **Confirmed — caps** (B3g "Counts follow the table and Δheap scales with the final count" + S = 5000 positive control; final count = live `CachedMobFile` = MOB fds = 12 / 185 / 1001 / 2003 at S = 20 / 200 / 1000 / 5000, 150 KB heap per reader). Effect: caps. Outcome class: **true positive**. Amendments A1–A14 (dated above); frozen sha256 `06f1e1f704215f93b2830ec90586cda2e442b01ed552efcdb69a049fd58564a4` (A1–A13; unit tier, cluster attempt a) and `0bdd06538a9a498afa1ae857a7d0c1c7ee04b2f74c57984fd33a0b23e60e7f9b` (A14, after cluster attempt a; cluster attempt b is the filed run). Owner call: accept the A14 restart of the cluster tier (attempt a under the frozen A11 flatness rule read Refuted at S = 1000 only because the rule's threshold sat inside K9's own prediction). Stage-3 notes: in the unit tier each MOB reader also holds a `.crc` stream (B2f's "c = 1" holds only in the RegionServer); hbase-default.xml describes the key only in file handles, while each cached reader also holds ~150 KB of heap with small-block MOB files.

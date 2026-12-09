@@ -1,0 +1,52 @@
+V-data MOB files mobt=2000 mobw=3                              V   PASS  last load count ('2000', '3')
+V-gets S=0                                                     V   PASS  client {'gets': 60, 'bad': 0, 'ms': 1416, 'epochMs': 1796788143743}
+V-warm S=0                                                     V   PASS  warm {'gets': 3, 'bad': 0, 'epochMs': 1796788114684}
+V-disabled S=0                                                 V   PASS  disabled line True, miss 0
+V-heap S=0                                                     V   PASS  two live-heap readings
+K1 final mobFileCacheCount S=0                                 C   PASS  0 (pred 0); base 0 (pred 0)
+K2 evicted S=0                                                 C   PASS  0 (pred 0)
+K4 evict-calls (Statistics lines in window) S=0                C   PASS  0 (pred 0)
+K5 live CachedMobFile end = final, base = base S=0             L   PASS  end 0 (pred 0) base 0 (pred 0)
+K5 dHFilePreadReader = final - base S=0                        L   PASS  0 (pred 0)
+K6 MOB data fds end = final, base = base S=0                   L   PASS  end 0 base 0
+K7 sampled max JMX count <= 0 S=0                              C   PASS  sampled max 0 (31 samples)
+K7 sampled max MOB data fds <= 1 S=0                           C   PASS  sampled max 0
+V-gets S=10                                                    V   PASS  client {'gets': 60, 'bad': 0, 'ms': 1308, 'epochMs': 1796788269479}
+V-warm S=10                                                    V   PASS  warm {'gets': 3, 'bad': 0, 'epochMs': 1796788240520}
+V-miss S=10 (end - base = n)                                   V   PASS  base 3 end 63
+V-heap S=10                                                    V   PASS  two live-heap readings
+K1 final mobFileCacheCount S=10                                C   PASS  9 (pred 9); base 3 (pred 3)
+K2 evicted S=10                                                C   PASS  54 (pred 54)
+K4 evict-calls (Statistics lines in window) S=10               C   PASS  9 (pred 9)
+K5 live CachedMobFile end = final, base = base S=10            L   PASS  end 9 (pred 9) base 3 (pred 3)
+K5 dHFilePreadReader = final - base S=10                       L   PASS  6 (pred 6)
+K6 MOB data fds end = final, base = base S=10                  L   PASS  end 9 base 3
+K7 sampled max JMX count <= 11 S=10                            C   PASS  sampled max 9 (31 samples)
+K7 sampled max MOB data fds <= 11 S=10                         C   PASS  sampled max 9
+R-count S=10                                                   R   PASS  max(final, live CachedMobFile, fds) = 9 vs S+1 = 11
+V-gets S=5000                                                  V   PASS  client {'gets': 60, 'bad': 0, 'ms': 1380, 'epochMs': 1796788395235}
+V-warm S=5000                                                  V   PASS  warm {'gets': 3, 'bad': 0, 'epochMs': 1796788366457}
+V-miss S=5000 (end - base = n)                                 V   PASS  base 3 end 63
+V-heap S=5000                                                  V   PASS  two live-heap readings
+K1 final mobFileCacheCount S=5000                              C   PASS  63 (pred 63); base 3 (pred 3)
+K2 evicted S=5000                                              C   PASS  0 (pred 0)
+K4 evict-calls (Statistics lines in window) S=5000             C   PASS  0 (pred 0)
+K5 live CachedMobFile end = final, base = base S=5000          L   PASS  end 63 (pred 63) base 3 (pred 3)
+K5 dHFilePreadReader = final - base S=5000                     L   PASS  60 (pred 60)
+K6 MOB data fds end = final, base = base S=5000                L   PASS  end 63 base 3
+K7 sampled max JMX count <= 5001 S=5000                        C   PASS  sampled max 63 (31 samples)
+K7 sampled max MOB data fds <= 63 S=5000                       C   PASS  sampled max 63
+recorded dLive(S=0) (reference: block cache etc.)              -   INFO  441064 B
+K8 D'(S=5000) = dLive - dLive(0) >= 60 x 40 KiB                H0  PASS  9013408 B (floor 2457600 B)
+K9 D'(S=10) within pred +- allow                               H   PASS  1327064 B; pred 901341 B; allow 8478742 B
+R-heapflat S=10                                                R   PASS  D'(10) = 1327064 vs 0.5 x D'(5000) = 4506704
+V-par gets                                                     V   PASS  client {'gets': 60, 'bad': 0, 'errors': 0, 'ms': 1048, 'epochMs': 1796788520536}
+V-par miss (end - base = n)                                    V   PASS  base 3 end 63
+V-par heap                                                     V   PASS  
+P1 settled final count <= S+T = 40                             P   PASS  12
+P2 sampled max JMX count <= S+2T-1 = 69                        P   PASS  12
+P2 sampled max MOB data fds <= S+3T-1 = 99                     P   PASS  12
+P3 live CachedMobFile end = final count                        L   PASS  12 vs 12
+P4 MOB data fds end = final count                              L   PASS  12 vs 12
+recorded par                                                   -   INFO  evicted 51 stats lines 8 dLive 2353032
+CLUSTER VERDICT: Confirmed - caps  (bands: 49 PASS, 0 FAIL, 0 NA)
