@@ -1,0 +1,52 @@
+o102 freeze record
+freeze time: 2026-12-10 03:29:38 EST / 2026-12-10T08:29:38Z (node pc72 clock 01:29:38 MST)
+case-as-filed sha256: 3f9f9898507c8dabe4c81cc1e62179d026fcf48ad86ade14d772799f59bd5d30
+case-amended (FROZEN) sha256: b734f537489977672d3768db1837c51170aa437a55f004377b553d63fde4ddc5
+repo HEAD: 3636f2d5f
+
+Analysis scripts and harness at freeze (sha256):
+477625deccc137b727e8d3ea8bf8d039fb6970ab160c6bdc2840fb35ef7aa170  TestStoreFileListFileMaxSize.java
+9de467b22867dba7d7936fb46ffdb47bc4a5e930af27daaccbb0536c61abff16  run-unit.sh
+94e23f625cef7fb1909a6044d2efabebbd4095270c9a6ec5c0aee27729f924ef  check-unit.py
+5f765db2ec7c0285d0a8bdc0d6403f6e14e9eacbb361cf8cb69e350bfdc295cf  run-cluster.sh
+70078a931e04f8a154e1104f58d04e243b5ee884401f33d0680ef4558ddd4e5e  jfr-loads.py
+f8cda73bae79ad86fac96f49208052cbf1b7dd64a4a93466bfadd0fd8714a3ca  check-cluster.py
+d9e12656a7cee6ab2a882efea47a911e7f6c9c7b1a930afeb49c72dc9e868b5c  build-patched.sh
+b131da3dda742acd7908acef5b71e89e123029dacbe3c804a7675101a315e021  chain.sh
+202cd7be038e75658521775da16e2cf3c3bdf05cec235e8e587787211eb524ea  measure-lib.version
+
+Known-answer results before the freeze:
+check-unit.py: real unit instcheck -> Confirmed — caps (I1-I8 PASS); synthetic run-mode inputs:
+## boundary-C4-rejected.txt
+VERDICT: Refuted — caps (boundary not where traced)
+## control-P2-no-oom.txt
+VERDICT: Not confirmed — positive control did not move
+## malformed.txt
+VERDICT: Invalid — run not valid (see validity line)
+## missing-done.txt
+VERDICT: Invalid — run not valid (see validity line)
+## partial-C2-high.txt
+VERDICT: Partial — cap side holds, a below-cap band missed
+## pass.txt
+VERDICT: Confirmed — caps
+## refuted-C5-alloc.txt
+VERDICT: Refuted — does not cap
+## w-update-threw.txt
+VERDICT: Confirmed — caps
+check-cluster.py: real cluster instcheck (I4M, I20M, I24Mp, I1250Mp) -> VERDICT: Confirmed — caps; synthetic:
+## invalid-jfr-unreadable/
+VERDICT: Invalid — run not valid (see validity / JFR lines)
+## invalid-missing-trial/
+VERDICT: Invalid — run not valid (see validity / JFR lines)
+## notconf-below-noevent/
+VERDICT: Not confirmed — trigger did not reach the reader (no below-cap allocation event)
+## notconf-control-alive/
+VERDICT: Not confirmed — positive control (C-patch) did not move
+## partial-below-count/
+VERDICT: Partial — cap side and controls hold, a below-cap band missed
+## pass/
+VERDICT: Confirmed — caps
+## refuted-above-alloc/
+VERDICT: Refuted — does not cap
+jfr-loads.py: real I4M recording -> jfr_ok=1	events_total=71	big_total=1	load_events=1	load_sizes=4194320	load_lines=117	load_big_events=1	load_big_sizes=4194320	load_big_lines=117; unreadable JSON -> jfr_ok=0	events_total=NA	big_t
+Readings before the freeze: none of the frozen arms (only instcheck values I1-I8 and I4M/I20M/I24Mp/I1250Mp).

@@ -1,0 +1,69 @@
+== 2026-12-10T08:30:17.784Z run-cluster.sh mode=run host=node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu
+c28a65afd9c32ee98a955ba1dbbeaa1f5e64c02b6a7d4ae5b8d0d6b65cf7a507  /mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/hbase/lib/hbase-server-2.6.7.jar
+c28a65afd9c32ee98a955ba1dbbeaa1f5e64c02b6a7d4ae5b8d0d6b65cf7a507  /mydata/jingsong-s4-hbase/hbase-2.6.7/lib/hbase-server-2.6.7.jar
+-- 2026-12-10T08:30:17.879Z start-hbase
+running master, logging to /mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/cluster-run/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+-- 2026-12-10T08:30:37.332Z master pid=2021751 ready_after=18s
+-- 2026-12-10T08:30:53.094Z load 1000 rows
+load exit 0
+hbase:1002:0> flush 'sftcap'
+Took 0.7119 seconds
+hbase:1003:0> exit
+D=/mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/cluster-run/tmp/hbase/data/default/sftcap/14c8f8eff635e2abbd1aaac0f199dcc7/f/.filelist
+total 12
+drwxr-xr-x 2 jason92 misconfiguration 4096 Dec 10 01:31 .
+drwxr-xr-x 3 jason92 misconfiguration 4096 Dec 10 01:31 ..
+-rw-r--r-- 1 jason92 misconfiguration   57 Dec 10 01:31 f1.1796891467771
+hbase:001:0> count 'sftcap'
+Current count: 1000, row: r999
+1000 row(s)
+Took 1.0144 seconds
+=> 1000
+hbase:002:0> 
+-- 2026-12-10T08:31:31.273Z trial L8M L=8388608 expect=open pid=2021751
+disable exit 0
+enable exit 0 after 16.033740151 s
+L8M	L=8388608	expect=open	enable_exit=0	alive=1	invalid_lines=0	oom_lines=0	count=1000	sft_exit=2	live_heap=53620856	jfr_ok=1	events_total=174	big_total=1	load_events=1	load_sizes=8388624	load_lines=117	load_big_events=1	load_big_sizes=8388624	load_big_lines=117
+-- 2026-12-10T08:32:24.982Z trial L16M L=16777216 expect=open pid=2021751
+disable exit 0
+enable exit 0 after 15.821567370 s
+L16M	L=16777216	expect=open	enable_exit=0	alive=1	invalid_lines=0	oom_lines=0	count=1000	sft_exit=2	live_heap=54305376	jfr_ok=1	events_total=80	big_total=1	load_events=1	load_sizes=16777232	load_lines=117	load_big_events=1	load_big_sizes=16777232	load_big_lines=117
+-- 2026-12-10T08:33:18.160Z trial L16Mp1 L=16777217 expect=reject pid=2021751
+disable exit 0
+enable exit 124 after 90.418821370 s
+L16Mp1	L=16777217	expect=reject	enable_exit=124	alive=1	invalid_lines=40	oom_lines=0	count=NA	sft_exit=2	live_heap=54511328	jfr_ok=1	events_total=229	big_total=0	load_events=0	load_sizes=-	load_lines=-	load_big_events=0	load_big_sizes=-	load_big_lines=-
+-- 2026-12-10T08:35:11.133Z recover: wait up to 120 s for the region to reopen
+recovered=1
+-- 2026-12-10T08:36:01.026Z trial L1536M L=1610612736 expect=reject pid=2021751
+disable exit 0
+enable exit 124 after 90.398728065 s
+L1536M	L=1610612736	expect=reject	enable_exit=124	alive=1	invalid_lines=40	oom_lines=0	count=NA	sft_exit=2	live_heap=55425240	jfr_ok=1	events_total=204	big_total=0	load_events=1	load_sizes=200	load_lines=114	load_big_events=0	load_big_sizes=-	load_big_lines=-
+-- 2026-12-10T08:37:53.716Z recover: wait up to 120 s for the region to reopen
+recovered=1
+-- 2026-12-10T08:38:42.494Z stop-hbase pid=2021751
+stopping hbase
+{
+ "seconds": 11.52
+}
+f22dcb4083052068f4cb7e0818227ba81e4e15228c20f984239c0c1063a533bf  /mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/hbase/lib/hbase-server-2.6.7.jar
+  private static final int MAX_FILE_SIZE = 2147483647;
+-- 2026-12-10T08:38:55.925Z start-hbase
+running master, logging to /mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/cluster-run/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+-- 2026-12-10T08:39:11.375Z master pid=2030567 ready_after=14s
+hbase:001:0> is_enabled 'sftcap'
+true
+Took 0.6953 seconds
+=> true
+hbase:002:0> 
+-- 2026-12-10T08:39:41.621Z trial CP32M L=33554432 expect=open pid=2030567
+disable exit 0
+enable exit 0 after 16.119755274 s
+CP32M	L=33554432	expect=open	enable_exit=0	alive=1	invalid_lines=0	oom_lines=0	count=1000	sft_exit=2	live_heap=49064280	jfr_ok=1	events_total=157	big_total=1	load_events=1	load_sizes=33554448	load_lines=117	load_big_events=1	load_big_sizes=33554448	load_big_lines=117
+-- 2026-12-10T08:40:35.885Z trial CP1536M L=1610612736 expect=oom pid=2030567
+disable exit 0
+enable exit 124 after 90.398370872 s
+/mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/harness/run-cluster.sh: line 95: 2033938 Killed                  HBASE_HEAPSIZE=256m timeout 120 "$H/bin/hbase" sft -f "file://$D/f1.9999999999999" > "$T/sft.txt" 2>&1
+CP1536M	L=1610612736	expect=oom	enable_exit=124	alive=0	invalid_lines=0	oom_lines=1	count=NA	sft_exit=137	live_heap=NA	NA
+c28a65afd9c32ee98a955ba1dbbeaa1f5e64c02b6a7d4ae5b8d0d6b65cf7a507  /mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/hbase/lib/hbase-server-2.6.7.jar
+== 2026-12-10T08:42:26.872Z cluster run done
+leftovers exit 1

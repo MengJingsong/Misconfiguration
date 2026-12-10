@@ -1,0 +1,23 @@
+mode=run done=True surefire=(1, 0, 0, 0) maxMemory=771751936 threadAlloc=true
+PASS validity (DONE line, thread allocation on, 700 MiB <= maxMemory < 1.5 GiB, test ran once without error, no malformed line)
+PASS C1 L=1,048,576 payload: outcome='org.apache.hbase.thirdparty.com.google.protobuf.InvalidProtocolBufferException: Protocol message contained an invalid tag (zero).' delta=1136744 {'L': '1048576', 'fileLen': '1048584'}
+PASS C2 L=8,388,608 payload: outcome='org.apache.hbase.thirdparty.com.google.protobuf.InvalidProtocolBufferException: Protocol message contained an invalid tag (zero).' delta=8476776 {'L': '8388608', 'fileLen': '8388616'}
+PASS C3 L=16,777,215 payload: outcome='org.apache.hbase.thirdparty.com.google.protobuf.InvalidProtocolBufferException: Protocol message contained an invalid tag (zero).' delta=16863592 {'L': '16777215', 'fileLen': '16777223'}
+PASS C4 L=16,777,216 payload: outcome='org.apache.hbase.thirdparty.com.google.protobuf.InvalidProtocolBufferException: Protocol message contained an invalid tag (zero).' delta=16863488 {'L': '16777216', 'fileLen': '16777224'}
+PASS C5 L=16,777,217 payload: outcome='java.io.IOException: Invalid file length 16777217, either less than 0 or greater then max allowed size 16777216' delta=86968 {'L': '16777217', 'fileLen': '16777225'}
+PASS C6 L=33,554,432 payload: outcome='java.io.IOException: Invalid file length 33554432, either less than 0 or greater then max allowed size 16777216' delta=86968 {'L': '33554432', 'fileLen': '33554440'}
+PASS T1 L=16,777,216 header only: outcome='java.io.EOFException: null' delta=16863392 {'L': '16777216', 'fileLen': '4'}
+PASS T2 L=1,610,612,736 header only: outcome='java.io.IOException: Invalid file length 1610612736, either less than 0 or greater then max allowed size 16777216' delta=86520 {'L': '1610612736', 'fileLen': '4'}
+PASS T3 L=2,147,483,647 header only: outcome='java.io.IOException: Invalid file length 2147483647, either less than 0 or greater then max allowed size 16777216' delta=86360 {'L': '2147483647', 'fileLen': '4'}
+PASS T4 L=0: outcome='java.io.IOException: Invalid file length 0, either less than 0 or greater then max allowed size 16777216' delta=86288 {'L': '0', 'fileLen': '8'}
+PASS T5 L=-1: outcome='java.io.IOException: Invalid file length -1, either less than 0 or greater then max allowed size 16777216' delta=86296 {'L': '-1', 'fileLen': '4'}
+PASS B1-update N=399,457: outcome='OK' delta=123050712 {'N': '399457', 'files': '1', 'file': 'f1.1796891411628', 'fileLen': '16777211', 'header': '16777203'}
+PASS B1-load N=399,457: outcome='OK entries=399457' delta=89663264 {'N': '399457', 'L': '16777203', 'fileLen': '16777211'}
+PASS B2-update N=399,458: outcome='OK' delta=123048952 {'N': '399458', 'files': '1', 'file': 'f1.1796891413748', 'fileLen': '16777253', 'header': '16777245'}
+PASS B2-load N=399,458: outcome='java.io.IOException: Invalid file length 16777245, either less than 0 or greater then max allowed size 16777216' delta=176792 {'N': '399458', 'L': '16777245', 'fileLen': '16777253'}
+PASS W-update N=450,000: outcome='OK' delta=138542176 {'N': '450000', 'files': '1', 'file': 'f1.1796891415822', 'fileLen': '18900017', 'header': '18900009'}
+PASS W-load N=450,000: outcome='java.io.IOException: Invalid file length 18900009, either less than 0 or greater then max allowed size 16777216' delta=177464 {'N': '450000', 'L': '18900009', 'fileLen': '18900017'}
+PASS P1 unguarded L=268,435,456: outcome='java.io.EOFException: null' delta=268521632 {'L': '268435456', 'fileLen': '4'}
+PASS P2 unguarded L=1,610,612,736: outcome='java.lang.OutOfMemoryError: Java heap space' delta=85456 {'L': '1610612736', 'fileLen': '4'}
+VERDICT: Confirmed — caps
+SECONDARY: write side not capped: confirmed (W update() wrote > 16,777,224 B, reload rejected)

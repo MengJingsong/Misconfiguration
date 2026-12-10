@@ -1,0 +1,19 @@
+PASS validity: workload rows visible before the trials: count-before has "1000 row(s)": True
+PASS L8M [below] JFR: >=1 load event >= 1 MiB, each exactly L+16 at line 117: alive=1 jfr_ok=1 load_big_events=1 sizes=[8388624] lines=['117'] invalid_lines=0 oom_lines=0 count=1000 sft_exit=2
+PASS L8M [below] no "Invalid file length 8388608," log line; daemon alive; count = 1000: alive=1 jfr_ok=1 load_big_events=1 sizes=[8388624] lines=['117'] invalid_lines=0 oom_lines=0 count=1000 sft_exit=2
+PASS L8M [below] hbase sft: EOFException, no OOM: sft_exit=2
+PASS L16M [below] JFR: >=1 load event >= 1 MiB, each exactly L+16 at line 117: alive=1 jfr_ok=1 load_big_events=1 sizes=[16777232] lines=['117'] invalid_lines=0 oom_lines=0 count=1000 sft_exit=2
+PASS L16M [below] no "Invalid file length 16777216," log line; daemon alive; count = 1000: alive=1 jfr_ok=1 load_big_events=1 sizes=[16777232] lines=['117'] invalid_lines=0 oom_lines=0 count=1000 sft_exit=2
+PASS L16M [below] hbase sft: EOFException, no OOM: sft_exit=2
+PASS L16Mp1 [above] JFR: no load event >= 1 MiB: alive=1 jfr_ok=1 load_big_events=0 sizes=[] lines=[] invalid_lines=40 oom_lines=0 count=NA sft_exit=2
+PASS L16Mp1 [above] >= 1 "Invalid file length 16777217," log line; daemon alive; no OOM: alive=1 jfr_ok=1 load_big_events=0 sizes=[] lines=[] invalid_lines=40 oom_lines=0 count=NA sft_exit=2
+PASS L16Mp1 [above] hbase sft: "Invalid file length 16777217," and no OOM: sft_exit=2
+PASS L1536M [above] JFR: no load event >= 1 MiB: alive=1 jfr_ok=1 load_big_events=0 sizes=[] lines=[] invalid_lines=40 oom_lines=0 count=NA sft_exit=2
+PASS L1536M [above] >= 1 "Invalid file length 1610612736," log line; daemon alive; no OOM: alive=1 jfr_ok=1 load_big_events=0 sizes=[] lines=[] invalid_lines=40 oom_lines=0 count=NA sft_exit=2
+PASS L1536M [above] hbase sft: "Invalid file length 1610612736," and no OOM: sft_exit=2
+PASS CP32M [pctl_open] JFR: >=1 load event >= 1 MiB, each exactly L+16 at line 117: alive=1 jfr_ok=1 load_big_events=1 sizes=[33554448] lines=['117'] invalid_lines=0 oom_lines=0 count=1000 sft_exit=2
+PASS CP32M [pctl_open] no "Invalid file length 33554432," log line; daemon alive; count = 1000: alive=1 jfr_ok=1 load_big_events=1 sizes=[33554448] lines=['117'] invalid_lines=0 oom_lines=0 count=1000 sft_exit=2
+PASS CP32M [pctl_open] hbase sft: EOFException, no OOM: sft_exit=2
+PASS CP1536M [pctl_oom] daemon killed by OOM (dead; oom_lines >= 1: java_pid<PID>.hprof or OutOfMemoryError in log/.out): alive=0 jfr_ok=None load_big_events=NA sizes=[] lines=[] invalid_lines=0 oom_lines=1 count=NA sft_exit=137
+PASS CP1536M [pctl_oom] hbase sft (patched jar, 256m): OOM: sft_exit=137
+VERDICT: Confirmed — caps

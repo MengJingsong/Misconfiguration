@@ -74,6 +74,16 @@
 ### B2. Unit tier
 
 **B2a. Environment and build.**
+
+> **A1 (2026-12-10, stage-4 audit, before any reading; runbook).** Replaces the build and run commands of B2a/B2e step 4.
+> No `mvn install` (shared `~/.m2` already holds `2.6.7`, environment.md §3). Source: a per-case copy made with
+> `copy-source.sh pc72:/mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1/src`; the test class is
+> copied in by `harness/run-unit.sh`, which runs
+> `mvn -B -pl hbase-server test -Dtest=TestStoreFileListFileMaxSize -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.Xmx=768m -Dsurefire.Xms=768m -Do102.mode=run`.
+> `-Dsurefire.Xms=768m` is added because the root pom sets `surefire.Xms=1000m` (pom.xml:729, 739-740): with only
+> `-Dsurefire.Xmx=768m` the fork would get `-Xms1000m -Xmx768m` and not start. The test prints the heap it got
+> (`ENV maxMemory=…`, input arguments, collectors: Parallel GC) and that line is a validity check (A4). JDK 8 (1.8.0_514).
+
 - JDK 8 and Maven ≥ 3.5, on Linux.
 - Copy the source to local disk first and never build in the shared tree:
   ```
@@ -119,6 +129,20 @@
 - **Not observable directly:** the timing of collection of the `data` array. Δ counts allocation, not retention.
 
 **B2e. Procedure.**
+
+> **A2 (2026-12-10, before any reading; runbook exactness).** The harness is `harness/TestStoreFileListFileMaxSize.java`:
+> one `@Test testAll()` (tags RegionServerTests, SmallTests) that (1) writes `ENV` lines; (2) runs a **discarded warm-up arm**:
+> three rounds of every branch at small size (valid 4 KiB payload, 4 KiB header-only, `Integer.MAX_VALUE`, 0, unguarded 4 KiB,
+> production N = 10); (3) runs the cases in the fixed order C1–C6, T1–T5, B1, B2, W, P1, P2. Before every measured call:
+> `System.gc(); System.runFinalization(); System.gc()`. Δ = `com.sun.management.ThreadMXBean.getThreadAllocatedBytes(current thread)`
+> after − before the single call (exact on JDK 8: it includes the used part of the current TLAB). Crafted files go through
+> `FileSystem.get(conf)` = `LocalFileSystem` (checksummed). The production cases (B1, B2, W) record `update()` (Δ, file name,
+> on-disk length, the header int read back) and then a **fresh** tracker's `load(true)`; the header read back replaces the
+> `getSerializedSize` assertion as the arithmetic check. The test asserts nothing about readings: it writes
+> `RESULT case=<id> … outcome=<class: message> delta=<Δ>` lines to `hbase-server/target/o102-readings-run.txt`, and
+> `harness/check-unit.py` applies the A3 bands and the A4 verdict mapping. `-Do102.mode=instcheck` runs other values
+> (I1–I8: 2 MiB, 20 MiB, 4 MiB header-only, 1 GiB, −5, N = 1000, unguarded 64 MiB and 1 GiB) used only before the freeze.
+
 1. Write `TestStoreFileListFileMaxSize` with `@Tag(RegionServerTests.TAG) @Tag(SmallTests.TAG)`. Copy the mocked-`HRegionFileSystem` `create()` pattern from `TestStoreFileListFile.java:67-73`.
 2. Add these helpers:
    - `craft(Path p, int L, int payloadLen)`: writes the header, `payloadLen` zero bytes, and the CRC only if `payloadLen == L`.
@@ -136,6 +160,25 @@
 
 **B2f. Predictions** (before any run; Δ tolerances cover stream buffers and exception objects, under 1 MiB).
 
+> **A3 (2026-12-10, before any reading; bands from a retained-copy/allocation audit).** Every allocation on the measured path
+> of `load(fs, path)` (:108-140): `fs.open` on `LocalFileSystem` (ChecksumFileSystem: `FSInputChecker` chunk/checksum buffers,
+> the `.crc` sidecar stream, `BufferedFSInputStream` 4 KiB; fixed, tens of KiB), `readInt`, **`new byte[length]` (:117), the only
+> allocation proportional to L**, `readFully` (large reads go straight into `data`; `FileInputStream` uses a native buffer),
+> CRC32 (no allocation), `parseFrom(data)` (array decoder, no copy; fails at the first zero tag for C1–C4), the exception and its
+> stack trace. JVM/instrument allowance: **1 MiB** covers those fixed buffers, the exception, the MXBean call and any residual
+> class initialisation after the warm-up (the counter itself is byte-exact). Frozen bands (check-unit.py):
+> - C1–C4: outcome `InvalidProtocolBufferException` (not "Invalid file length"), **L ≤ Δ ≤ L + 1 MiB**.
+> - C5, C6, T2–T5, B2-load: outcome starts `java.io.IOException: Invalid file length <L>,`, **Δ < 1 MiB**; T2/T3 no OOM.
+> - T1: `java.io.EOFException`, Δ ≥ 16,777,216. P1: `EOFException`, Δ ≥ 268,435,456. P2: `java.lang.OutOfMemoryError: Java heap space`.
+> - B1: update OK, header 16,777,203, file 16,777,211 B; load OK with exactly 399,457 entries, Δ ≥ 16,777,203 (no upper band:
+>   the parsed list adds an amount the claim does not need). B2: update OK, header 16,777,245, file 16,777,253 B.
+>   W: update OK, header 18,900,009, file 18,900,017 B, update Δ ≥ 18,900,009 (`toByteArray`); reload "Invalid file length 18900009,".
+>   (Sizes: 42 B per entry + 9 B; the timestamp is a 6-byte varint for any ms value in [2^35, 2^42).)
+> - Recorded only (no band): Δ of the B1/B2 `update()` calls and of the W reload; the warm-up lines.
+> - Validity: `DONE` line, thread-allocation measurement enabled, 700 MiB ≤ `maxMemory` < 1,610,612,736 (P2 needs the heap
+>   below 1.5 GiB), surefire `Tests run: 1, Failures: 0, Errors: 0`, no malformed `RESULT` line.
+
+
 | Case | Outcome | Δ |
 |---|---|---|
 | C1-C4 (L ≤ 16,777,216, payload present) | Passes the check, then fails at parse with `InvalidProtocolBufferException`, because the payload is all zero bytes (tag 0). **Not** "Invalid file length". | L ≤ Δ ≤ L + 1 MiB |
@@ -150,6 +193,18 @@
 | P2 (1,610,612,736, unguarded) | `OutOfMemoryError: Java heap space` | — |
 
 **B2g. Readings.**
+
+> **A4 (2026-12-10, before any reading; verdict mapping, as `harness/check-unit.py`).** In this order:
+> **Invalid** — a validity check fails. **Refuted — does not cap** — any guarded case with L > 16,777,216 (C5, C6, T2, T3,
+> B2-load) has Δ ≥ L or an OOM. **Refuted — caps (boundary not where traced)** — C4 or B1 rejected, or C5 or B2 accepted.
+> **Not confirmed** — P1 or P2 band missed (control did not move). **Confirmed — caps** — every A3 band of C1–C6, T1–T5, B1-load,
+> B2-load, P1, P2 holds. **Partial** — all cap-side bands (C5, C6, T2–T5, B2-load) and both controls hold, a below-cap band misses.
+> Otherwise **Not confirmed**. The secondary claim (W) is reported beside the verdict ("write side not capped: confirmed /
+> refuted") and does not change the tier verdict or the Effect: the write path never consults the constant and allocates a
+> different buffer (`toByteArray`), as A2/A4 of this file already scope it. Effect: Confirmed/Partial → `caps`; Refuted — does
+> not cap → `does not cap`; otherwise `undetermined`. There is no read path that bypasses the check (`StoreFileListFilePrettyPrinter`
+> and `load(Path)` both call `load(fs, path)`), so `caps` and not `caps only on some paths`.
+
 
 | Observation | Meaning |
 |---|---|
@@ -172,6 +227,24 @@
 ### B3. Cluster tier
 
 **B3a. Environment and build.**
+
+> **A5 (2026-12-10, before any reading; runbook).** Replaces B3a's build, JDK and configuration and B3e's commands; the
+> whole tier is `harness/run-cluster.sh run` (logged with `tee`). No source build: a copy of the node's built distribution
+> (`/mydata/jingsong-s4-hbase/hbase-2.6.7` → `<run>/hbase`, environment.md §4). **JDK 8** (1.8.0_514, the node's HBase JDK)
+> runs HBase; JFR is started with the JDK 8 `jcmd` and the recordings are printed with JDK 11's
+> `/usr/lib/jvm/java-11-openjdk-amd64/bin/jfr print --json` (both checked in the pre-freeze instcheck). `HBASE_HEAPSIZE=1g`
+> (explicit, as filed; the shipped default would be 30 GiB), `HBASE_OPTS` unset (bin/hbase adds CMS), `HBASE_CONF_DIR`,
+> `HBASE_LOG_DIR`, `HBASE_PID_DIR` in the run folder. `hbase-site.xml` written by the script: `hbase.cluster.distributed=false`,
+> `hbase.tmp.dir=<run>/cluster-run/tmp` (rootdir and ZK data follow it), `hbase.unsafe.stream.capability.enforce=false`, ports
+> 2281/16100/16110/16120/16130. Store directory `D=<run>/cluster-run/tmp/hbase/data/default/sftcap/*/f/.filelist`. The 1000
+> puts and the flush run as one `hbase shell -n load.rb` script (same commands as B3c). Per trial (B3e step 3), in this order:
+> `disable`; write the 4-byte file; record the master log/`.out` byte offsets; `jcmd JFR.start name=<label> settings=profile`;
+> `timeout 90 … enable`; 3 s; liveness (`kill -0`); `JFR.dump` + `JFR.stop`; master log window; for an "open" trial `count`
+> (40 s timeout); measure-lib `live-heap` (recorded only; replaces `jstat`); `HBASE_HEAPSIZE=256m hbase sft -f file://…`;
+> remove the crafted file; for a rejected trial wait for the region to reopen (3 × `count` with 40 s timeout, 10 s apart) and
+> otherwise restart HBase (stop with measure-lib `wait-exit` on the JVM pid). measure-lib `direct` is called once after the
+> load (starts the local JMX agent before any reading) and `leftovers` at the end. Order: L8M, L16M, L16Mp1, L1536M, then A6.
+
 - **Host and daemon:** one Linux host. HBase in standalone mode: one `HMaster` JVM that also hosts the RegionServer and ZooKeeper, with `hbase.cluster.distributed=false` and the local filesystem.
 - **JDK:** build with JDK 8 and run on JDK 11, because the `jfr` CLI ships with JDK 11. JDK 8u262+ with JDK 11's `jfr` for printing also works.
 - **Distribution:**
@@ -199,6 +272,15 @@
 - The FILE tracker is enabled only on the test table, through its table attribute, so `hbase:meta` and `master:store` keep the default tracker.
 
 **B3b. Knobs.**
+
+> **A6 (2026-12-10, before any reading; positive control made a run step and extended).** The C-patch control (B3e step 4) is
+> run, not optional, with two trials. Jar: a second case copy (`<run>/src-patched`), :90 changed to `Integer.MAX_VALUE`
+> (`harness/build-patched.sh`, `mvn -pl hbase-server package -Dmaven.test.skip=true`, no install), copied over
+> `<run>/hbase/lib/hbase-server-2.6.7.jar` (original kept as `.orig` and restored at the end). Trials: **CP32M**, L = 33,554,432
+> (above the cap, fits the 1 GiB heap: the same JFR instrument must show the above-cap allocation once the check is gone,
+> which rules out "no event because JFR misses big arrays"), and **CP1536M**, L = 1,610,612,736 (as filed: OOM, HMaster
+> killed by `-XX:OnOutOfMemoryError`). The CP1536M trial is last; the daemon is not restarted after it.
+
 - Header length `L` of an extra, newest tracker file `f1.9999999999999` placed in the test store's `.filelist`. It sorts first (:170) and is read first at the next region open.
 - The file is header-only (4 bytes), so:
   - if `L` ≤ cap: the reader allocates `L`, hits `EOFException`, ignores it and opens the region from the real older file (:230-238);
@@ -269,6 +351,28 @@
 
 **B3f. Predictions.**
 
+> **A7 (2026-12-10, before any reading; bands and verdict mapping, as `harness/jfr-loads.py` + `harness/check-cluster.py`).**
+> JFR events counted: `jdk.ObjectAllocationOutsideTLAB` **and** `jdk.ObjectAllocationInNewTLAB` (an array could open a new
+> TLAB), whose stack has a `StoreFileListFile.load` frame and `allocationSize` ≥ 1 MiB ("load events"). A `byte[L]` is
+> exactly **L + 16** bytes (12-byte header + 4-byte length with compressed oops; every L here is a multiple of 8). The filed "one
+> event" becomes "≥ 1 event" (a retried open reads the file again; one open is expected, the count is recorded).
+> - L8M, L16M (unpatched) and CP32M (patched): ≥ 1 load event, each exactly L + 16 at line 117; no `Invalid file length <L>,`
+>   line in the trial's master-log window; HMaster alive; `count` = 1000; `hbase sft`: `java.io.EOFException`, no OOM.
+> - L16Mp1, L1536M (unpatched): **0** load events (JFR recording read successfully); ≥ 1 `Invalid file length <L>,` line;
+>   HMaster alive; no `OutOfMemoryError`; `hbase sft` prints `Invalid file length <L>,` and no OOM.
+> - CP1536M (patched): HMaster dead and an OOM witness: the heap dump `java_pid<PID>.hprof` that
+>   `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=<run>/cluster-run/oom` (set through `HBASE_MASTER_OPTS`, which keeps
+>   bin/hbase's CMS default) writes before `-XX:OnOutOfMemoryError="kill -9 %p"` runs, or `OutOfMemoryError` in the log/`.out`
+>   window. (The pre-freeze instcheck showed the daemon `.out` cannot hold the JVM's OOM text: hbase-daemon.sh's wrapper
+>   rewrites it from offset 0 when the JVM dies.) `hbase sft` (patched jar, 256 MiB): OOM (text or exit 137).
+> - Recorded only (no band): live heap after each trial, enable exit code and duration, JFR event totals, recovery time.
+> - Validity: `count` before the trials = 1000; every trial line present; JFR readable for every trial with a live daemon.
+> Verdict, in this order: **Invalid** (validity fails); **Refuted — does not cap** (an unpatched above-cap trial has a load
+> event ≥ L, an OOM, or a dead HMaster); **Not confirmed** (no load event in an unpatched below-cap trial, or a C-patch band
+> missed); **Confirmed — caps** (every band holds); **Partial** (above-cap bands and controls hold, a below-cap band misses);
+> otherwise Not confirmed. Effect mapping as A4.
+
+
 | L | Log "Invalid file length"? | JFR `byte[]` event from `StoreFileListFile.load` | Region / process | `hbase sft -f` |
 |---|---|---|---|---|
 | 8,388,608 | no | one event, allocationSize ≈ 8,388,624 (L + 16-byte array header) | region opens, `count` = 1000 | `EOFException` |
@@ -294,6 +398,12 @@
 - The `hbase sft` tool reproduces the same outcome in a separate client JVM, which rules out daemon-specific effects.
 
 **B4. Risks and cleanup.**
+
+> **A8 (2026-12-10, before any reading; paths).** `$WORK` is `/mydata/jingsong-s4-hbase/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE-run1`
+> on pc72 under the node lock; nothing is written on `/proj`. At the end: no java process, ports 2281/16100-16130 free (measure-lib
+> `leftovers`), then the source copies, the distribution copy, data dirs and `target/` are deleted; logs, conf, JFR summaries and
+> readings stay.
+
 - **Disk:** under 1 GB under `$WORK` (data, WAL, logs, JFR files of a few MB each). The 32 MiB and 19 MB unit-test files go in `hbase-server/target/test-data` of the local copy.
 - **Shared storage:** nothing goes on shared storage or into the shared source tree.
 - **Ports:** shifted to 2281 and 16100-16130. Check they are free with `ss -ltn` before starting.
@@ -333,4 +443,19 @@
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-10, stage 4 run 1 (node `pc72`)** — results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE--autonomous.md`.
+Amendments A1–A8 (2026-12-10, before any reading); frozen sha256 `b734f537489977672d3768db1837c51170aa437a55f004377b553d63fde4ddc5`
+(this section added after the freeze).
+- **Unit (B2): Confirmed — caps.** All 19 bands and validity hold: C1–C4 and T1 allocate L + 86–88 KB; C5, C6, T2–T5 and B2 are rejected
+  with "Invalid file length <L>" after 86–177 KB; B1 (399,457 entries, 16,777,203 B) loads, B2 (one entry more) is rejected;
+  controls P1 (Δ 268,521,632 B) and P2 (OOM at 768 MiB) moved. Secondary claim held: the write side is not capped (W wrote
+  18,900,017 B; its reload is rejected).
+- **Cluster (B3): Confirmed — caps.** All 17 bands and validity hold: one JFR allocation of exactly L + 16 B at `StoreFileListFile.java:117`
+  for L = 8 MiB and 16 MiB (region opens, count 1000); none for L = 16 MiB + 1 and 1.5 GiB (each open fails with
+  "Invalid file length", 20 retries in 90 s, HMaster alive); C-patch moved (33,554,448 B event at 32 MiB; OOM kill at 1.5 GiB).
+- **Effect:** caps. **Outcome class:** true positive (estimate `positive`).
+- Runbook notes for stage 3: the pom's `surefire.Xms=1000m` needs `-Dsurefire.Xms` with a smaller `-Dsurefire.Xmx`; HBase's
+  local rootdir writes no `.crc` sidecar for tracker files (B3e step 2 expected one); the HMaster's `.out` cannot hold the JVM's
+  OOM text (use `-XX:+HeapDumpOnOutOfMemoryError` as the witness).
+
