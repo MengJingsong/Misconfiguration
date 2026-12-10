@@ -29,3 +29,33 @@ bodies were scanned for names, hosts, paths and internal labels (none found; 202
 5. **Versions:** only 5.0.9 / 3.4.2 were run; older branches are written as "probably affected".
 6. **Length:** drafts run 2,000–3,000 words; a security team may prefer a one-page summary with the rest attached.
 7. **Before sending:** re-check that each cited issue's status and trunk are unchanged.
+
+## Public-JIRA replacement candidates (2026-12-09, after the OOM-issue framing)
+
+With the results reported as OOM issues, the public part of the first wave is re-chosen for **developer confirmation
+that a case is a real, new bug** (W3): `new`, triggerable alone with an ordinary login or user name, and a **documented
+setting that claims to bound the memory but does not**. One fresh agent per candidate vetted it on seven criteria and
+drafted a one-page public JIRA issue ([`BRIEF-public-1b.md`](BRIEF-public-1b.md)); each file's notes hold the vetting
+table, the verdict and the open questions. Report bodies scanned for identity leaks: none. Nothing has been sent.
+
+| Draft | Verdict | Default heap OOM | Documented bound | By-design risk | Main reason |
+|---|---|---|---|---|---|
+| [`hbase-B1.md`](hbase-B1.md) | **RECOMMEND** | yes (3/3) | strong (`hbase.server.keyvalue.maxsize` "protect the server from OOM") | medium | per-cell cap passes, one Append builds k merged copies; one-line fix tested |
+| [`hbase-B3.md`](hbase-B3.md) | **RECOMMEND** | yes (3/3, ≥ 8 connections) | medium (`hbase.ipc.max.request.size` "before allocating any resources", compressed size only) | low–medium | cell-block decompression unbounded before any permission check; fix tested |
+| [`hadoop-U4.md`](hadoop-U4.md) | **RECOMMEND** (weak D) | yes (3/3) | weak (ACL entry count, not name length) | medium–low | ACL names never freed, even after removeAcl and delete; 255-char cap tested |
+| [`hadoop-U2.md`](hadoop-U2.md) | second wave (strongest) | yes (3/3), caught, NameNode stays up | weak (`ipc.maximum.data.length` "to avoid possible OOMs") | medium | audit StringBuilder never shrinks; only a config workaround tested |
+| [`cassandra-U17.md`](cassandra-U17.md) | second wave | no: GC service loss at 31,744 MiB (1 run) | medium (vector "maximum dimension of 8K", not enforced) | medium–high | parser ≈ 84× expansion; diagnostic fix only |
+| [`cassandra-R20.md`](cassandra-R20.md) | second wave | not run (≤ 16 GiB) | weak | low–medium | every lexer error message kept; two-line fix tested |
+| [`cassandra-B12.md`](cassandra-B12.md) | second wave | not run (≤ 4 GiB) | none (`paxos_cache_size` undocumented) | medium | Paxos cache weigher ignores key bytes |
+| [`cassandra-R13.md`](cassandra-R13.md) | second wave | not run (≤ 8 GiB; 16 GiB 1/3) | weak (in-flight limit undocumented) | medium–high | only a config remedy tested; CASSANDRA-20166 partly addresses it in 6.0 |
+| [`cassandra-B28.md`](cassandra-B28.md) | second wave | not run (≤ 8 GiB; 12 GiB survives) | none | medium–high | queued trace mutations escape the in-flight limit |
+
+**Proposed public first wave (owner decides in O2):** HBase B1, HBase B3, Hadoop U4, plus Hadoop C5 (already drafted).
+Hadoop U11 (`simple` only) and the forged-peer report move to the second wave. The Cassandra login-role cases would
+qualify only after a run at the shipped 31,744 MiB heap (none is in A17's re-run list; R20 and U17 are the best bets).
+
+Leads found while vetting, not checked against JIRA and not run (owner to decide whether to follow up):
+- HBase: before SASL completes, the SASL frame decoder accepts frames up to `Integer.MAX_VALUE`
+  (`NettyRpcServerPreambleHandler.java:83-84`) — a possible no-credential lead on a Kerberos cluster, i.e. a
+  `security@` candidate (`hbase-B3.md` notes).
+- Cassandra: any login role can read all `system_traces` rows, including other users' query text (`cassandra-B28.md`).

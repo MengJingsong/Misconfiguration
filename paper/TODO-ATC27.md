@@ -204,7 +204,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 候选清单和流程准备（`paper/upstream-report/README.md`、`candidates.py`；d10b0fe5c）/ Candidate list and procedure prepared (d10b0fe5c)
   - [x] 8 份草稿放 `paper/upstream-report/drafts/`，交你审（O2）/ 8 drafts in `paper/upstream-report/drafts/` for your review (O2)
   - AI 不发送。/ The AI sends nothing.
-  - 最新 / Latest: 2026-12-09：8 份草稿完成（`paper/upstream-report/drafts/`，索引和共性问题见其 README）；5 份 security@、3 份公开 JIRA；交 O2 审。/ 8 drafts done (`drafts/`, index and shared questions in its README); 5 security@, 3 public JIRA; to the owner for O2.
+  - 最新 / Latest: 2026-12-09：按 OOM 问题定位重选公开 JIRA 部分，9 个替换候选逐个核对并起草一页版；建议名单见 `drafts/README.md` 末节，交 O2 定。/ Public part re-chosen for the OOM-issue framing: 9 replacement candidates vetted and drafted as one-pagers; proposed list at the end of `drafts/README.md`, for O2.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a3`](TODO-ATC27-log.md#a3)
 
 - ✅ **A4. 读各项目的安全政策页 / Read each project's security-policy page** — 周四前 / before Thursday 12-10
