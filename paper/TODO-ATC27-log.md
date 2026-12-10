@@ -29,6 +29,7 @@
 - 2026-12-09 例外（读数后改设计）/ Exception (design changed after readings): **58** `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize` — A14 在集群层 attempt a 读数（冻结脚本判 Refuted）后，把冻结的平坦性规则（D'(S) ≥ ½ D'(5000)）限到 S = 20、200；该规则在 S = 1000 与设计自己的预测（0.499×）矛盾，差 0.09 %；band 未改，集群层整层重跑（attempt b，冻结脚本也判 Confirmed）。严格：弱真阳性；宽松：真阳性。/ A14, after cluster attempt a read Refuted under the frozen script, limited the frozen flatness rule (D'(S) ≥ ½ D'(5000)) to S = 20, 200; at S = 1000 the rule contradicted the design's own prediction (0.499×) and missed by 0.09 %; bands unchanged, the whole cluster tier re-ran (attempt b, Confirmed under the frozen script too). Strict: weak true positive; lenient: true positive.
 
 - 2026-12-10：owner 同意例外 58 的处理：严格数记弱真阳性，宽松数记真阳性（重跑在原冻结脚本下也判"确认"），论文脚注写明"读数后改了平坦性规则"。/ Owner accepted exception 58: strict weak TP, lenient TP (the re-run is Confirmed under the frozen script too), footnoted in the paper.
+- 2026-12-10：owner 同意 order 103（`replication.total.buffer.quota`）的两个 call：(1) 冻结的单元层带"L16M 的 WARN 行 > 0"与源码矛盾（队列满时 reader 阻塞在 `entryBatchQueue.put`，走不到打印 WARN 的 `checkBufferQuota`），删去后单元层确认限住，宽松记真阳性；(2) 冻结前误跑的五个冻结 case 输出未读即隔离、冻结后全部重跑，视为无害。严格数按字面冻结结果保持"未定"（同 58 的做法），不重跑。/ Owner accepted order 103's two calls: (1) the frozen unit band "WARN lines at L16M > 0" contradicts the source and is dropped, unit tier Confirmed, lenient TP; (2) the pre-freeze run of the five frozen cases (quarantined unread, all re-run) is harmless. The strict count keeps the literal result (undetermined), as for 58; no re-run.
 ---
 
 ## O4

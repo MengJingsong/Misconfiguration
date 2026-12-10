@@ -268,3 +268,11 @@ backlog; when L is above the structural per-reader bound, that bound sets the pl
 - **Design changed after readings:** no
 
 Owner calls (not ruled, phase 1 frozen): (1) the frozen unit band 'WARN lines with label L16M > 0' read 0 in 3/3 repetitions; the source shows why (a reader whose batch closes at the quota while its queue is full blocks in entryBatchQueue.put, ReplicationSourceWALReader.java:183, and never reaches checkBufferQuota, :149, which prints the WARN). Strict: unit Not confirmed, class undetermined; lenient (band dropped): unit Confirmed — caps, class true positive. The cluster tier is Confirmed — caps under the frozen bands. (2) The first unit instcheck ran the five frozen cases before the freeze by mistake; its output was quarantined unread until after the freeze and every case was rerun after it.
+
+## Owner ruling (2026-12-10)
+
+The owner accepted both calls: (1) the frozen unit band "WARN lines with label L16M > 0" is dropped as contradicted by
+the source (the reader blocks in `entryBatchQueue.put` and never reaches `checkBufferQuota`), so the unit tier reads
+Confirmed — caps and the case is a **true positive**; (2) the pre-freeze run of the five frozen cases (output quarantined
+unread, every case re-run after the freeze) is harmless. The strict count keeps the literal frozen result
+(undetermined), as for order 58; the lenient (ruled) count is true positive. No re-run.

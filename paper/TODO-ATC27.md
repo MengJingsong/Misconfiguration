@@ -96,7 +96,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **O3. 随时裁定 HBase stage 4 的 owner call / Rule on HBase stage-4 owner calls as they come** — 持续项 / ongoing until A1 ends
   - worker 读数后发现分析脚本或流程缺陷时，并排保留冻结结果和修正结果并提交 owner call；AI 汇总并给建议（接受或重跑受影响的层），你回复"接受"或"重跑"。每次裁定记进结果文件和 retry list，并进入严格/宽松两套数字。
     When a worker finds a script or procedure defect after a reading, it keeps frozen and corrected results side by side and files an owner call; the AI collects them with a suggestion (accept, or re-run the affected tier); you reply "accept" or "re-run". Each ruling goes into the results file and the retry list, and into the strict/lenient counts.
-  - 最新 / Latest: 2026-12-10：例外 58 已裁定（owner 同意：严格记弱真阳性、宽松记真阳性，论文脚注说明）；A1 结束前若有新例外再审。/ Exception 58 ruled (strict weak TP, lenient TP, footnoted); new exceptions reviewed until A1 ends.
+  - 最新 / Latest: 2026-12-10：order 103 的两个 call 已裁定（owner 同意：删去与源码矛盾的 WARN 带，宽松记真阳性，严格仍为未定）；A1 已结束（见 `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/`）。/ Order 103's two calls ruled (owner accepted: band dropped, lenient TP, strict stays undetermined); A1 has ended.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o3`](TODO-ATC27-log.md#o3)
 
 - ✅ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 2026-12-09 批准 / approved 2026-12-09
