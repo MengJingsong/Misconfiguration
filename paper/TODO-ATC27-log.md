@@ -80,6 +80,14 @@
 - 2026-12-10：`paper/model-cost/model-cost.py` 完成（标准库，只读会话记录；`--until 2026-12-10T07:28:00Z` 与 pc26 备份结果一致；与 Claude Code 自记成本对比差 −0.9 %，是略偏低的下界）。数字见其 README。主要限制：记录最早 2026-12-07，73 % 的提交更早；Cassandra phase 1、Hadoop phase 1 和大部分 Cassandra phase 2 没有记录，只有 HBase 两个阶段完整。/ USD model-usage script done (reproducible against the backup; −0.9 % vs Claude Code's own cost record). Transcripts start 2026-12-07: only HBase phases 1 and 2 are fully covered.
 ---
 
+## O14
+
+**待你回答的问题（汇总）/ Open questions waiting for the owner (collected)**
+
+- 2026-12-10：新建（owner 问"这些待解决的问题都有记录下来吗"：原先分散在各草稿注记、日志和脚本 README 里，节点分配一条没有记录）；汇总 7 条。/ Created: the open questions were scattered across draft notes, the log and script READMEs (the node question nowhere); seven collected.
+
+---
+
 ## A1
 
 **完成 HBase stage 4（42–112），含 42/45 的 attempt 2 / Finish HBase stage 4 (orders 42–112), including attempt 2 of 42 and 45**

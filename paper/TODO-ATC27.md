@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 3 | 0 | 6 | 0 | 0 | 13 |
+| 一、你做的 / Owner | 4 | 3 | 0 | 7 | 0 | 0 | 14 |
 | 二、AI 做的 / AI | 7 | 3 | 1 | 5 | 1 | 2 | 19 |
 
 ## 如何更新本文件 / How to update this file
@@ -165,6 +165,17 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-10：owner 定成本指标：迁移成本按流水线改动程度，模型用量按 API 价折美元，人工介入 = 严格与宽松判定不同的个数；`paper/human-changes/`、`paper/model-cost/` 两个脚本完成；会话记录只覆盖最近 3.5 天，早期成本待定。/ Both scripts done; transcripts cover only the last 3.5 days.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o13`](TODO-ATC27-log.md#o13)
 
+
+- ⬜ **O14. 待你回答的问题（汇总）/ Open questions waiting for the owner (collected)** — 2026-12-10 起；答一条勾一条，决定记进对应项的日志 / answered ones are ticked, the decision goes to that item's log
+  - [ ] U12 是否发 security@（草稿 `paper/upstream-report/drafts/hbase-U12.md`）；3-a 用 `regression` 并在正文这样写；HMaster 不补跑、写"同一段代码，未实测"；Put 1 KiB 105/112 照实写；RPC TLS 是否补跑（约半天，一台空闲节点）（A19）/ U12: send to security@?; keep `regression` and use it in the body; no HMaster run; state the 105/112; run RPC TLS?
+  - [ ] forged-peer 报告（`drafts/cassandra-B31-B30-U18.md`）是否提前到第一批，走 security@ 还是公开 JIRA（U18、B30 出厂堆 3/3）（A3）/ Move the forged-peer report to wave 1, and which channel?
+  - [ ] 只有服务中断、没有 OOM 的案例（B23、R20、U17）是否作为第二批可用性问题上报（A3）/ Report the service-loss-only cases as availability issues in wave 2?
+  - [ ] 成本是否以 HBase 为主报，写明早期会话记录缺失（`paper/model-cost/README.md`）（O13）/ Report cost mainly from HBase, stating the missing early transcripts?
+  - [ ] 49 条无法机械归类的记录是否按区间报（确定 40，最多 89）（`paper/human-changes/README.md`）（O13）/ Report human changes as a range (40 certain, at most 89)?
+  - [ ] Hadoop H 48、H 57（读数后的修正，未标为例外）是否像 58 一样过目（O3）/ Review Hadoop H 48 and H 57 like exception 58?
+  - [ ] 空闲节点 pc26、pc34、pc85、pc89、pc91 接什么任务（AI 建议：HBase stage 4 剩余 orders，A1）/ What the five free nodes take on
+  - 最新 / Latest: 2026-12-10：汇总 7 条待答问题。/ Seven open questions collected.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o14`](TODO-ATC27-log.md#o14)
 ---
 
 ## 二、AI 做的部分（按顺序）/ Part 2 — What the AI does (in order)
