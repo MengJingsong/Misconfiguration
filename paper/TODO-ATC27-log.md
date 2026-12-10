@@ -72,6 +72,7 @@
 
 - 2026-12-09：O12 改定（论文不报 token）后新增。两个待定问题：是否用天数和改动行数代替；CodeQL 消融（A12）不用 token 时怎么报成本。owner 之后决定。/ Added after O12's revision (no tokens in the paper). Two open questions: report days and lines changed instead; how the CodeQL ablation (A12) reports cost without tokens. The owner decides later.
 
+- 2026-12-10：owner 同意迁移成本按流水线改动程度报（按 stage 的行数和占比，CodeQL 逻辑 0 行，加用时）。运行成本按时间和数量报的方案 owner 有疑问（机器和数量不同结果差别大），另议。/ Owner agreed: migration cost by degree of pipeline change. Running cost by time and counts questioned (hardware-dependent); under discussion.
 ---
 
 ## A1
@@ -117,6 +118,7 @@
 - 2026-12-10：O1 已定（公开 JIRA、按 OOM 问题报告），解除等待；第一批名单按此重新提议。/ O1 decided (public JIRA, OOM issues); unblocked; the first wave is re-proposed on that basis.
 - 2026-12-10：O1 加例外后，草稿分两类：B9、B13、B19、C1、B32 写成 security@ 私下报告（可附复现脚本；B13、B19 在报告里引用已有 issue，不在公开 issue 下补复现）；其余写成公开 JIRA 的 OOM 问题（不附无凭证 case 的利用代码）。/ After the O1 exception, drafts come in two kinds: B9, B13, B19, C1, B32 as private security@ reports (reproduction attached; B13 and B19 cite their existing issues instead of commenting on them publicly); the rest as public-JIRA OOM issues.
 
+- 2026-12-10：owner 定：C1、B32 照现有证据发（报告写明 Kerberos 组只在 2 GiB 下跑过，出厂堆的结果在 simple 认证下），开发者若质疑堆太小再补跑；Cassandra pre-auth 案例不补跑客户端证书 TLS，报告写明未测，反馈要求时再补；私下报告的复现脚本准备清理版（进行中，`drafts/attachments/`）。/ Owner: send C1, B32 on current evidence (state that the Kerberos arm ran at 2 GiB), re-run only if developers object; no client-cert TLS run for the Cassandra pre-auth cases unless asked; scrubbed attachments being prepared.
 ---
 
 ## A3
@@ -289,6 +291,7 @@
 - 2026-12-10：owner 同意把 R20、U17 加进补跑清单（第 7、8 个，上报候选；R20 优先），`f79122232`；已通知运行 A17 的会话。/ Owner agreed to add R20 and U17 to the re-run list (orders 7, 8; report candidates; R20 first), `f79122232`; the A17 session was notified.
 - 2026-12-10：U15 在 31,744 MiB 下 D-T 3/3 堆 OOM（W+658–681 s，与 stage 2 同一链条：两次 flush 失败、32 个 MutationStage 线程全部停住、约 22,200 个排队的 1 MiB 写占堆 74 %），D-C 0/1，类别"是"；commit log 到 8,256 MiB（超过 8 GiB 上限），触发的 flush 只落在系统表上，停滞不解除。一个 owner call 仅为记录（DT-1 后改了只复制文件的 `excerpt.sh`，读数和判定不变）。下一个：B25（pc91）。/ U15 at 31,744 MiB: D-T 3/3 heap OOM at W+658–681 s (same chain as stage 2), D-C 0/1, category yes; the commit log reached 8,256 MiB, the flushes it set off hit only system tables. One owner call for the record only (excerpt.sh, a file-copy script, fixed after DT-1; no reading changed). Next: B25 (pc91).
 
+- 2026-12-10：owner 同意把 U18、B30 的多帧运行加进补跑清单（第 9、10 个）：VM-limit 裁定后，它们在出厂堆下的堆 OOM 只靠各 1 次探索性运行，补到 3/3 并加匹配对照。已通知 A17 会话。/ Owner added U18 and B30 multi-frame runs (orders 9, 10) to bring the shipped-heap heap OOM to 3/3 with a matched control.
 ---
 
 ## A18
