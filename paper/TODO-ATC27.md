@@ -349,6 +349,6 @@ This file is the single entry point for progress; other files link to the source
   - [x] 代码和 JIRA 核查（`experiments/OOM-exp/hbase/leads/sasl-preauth-frame.md`）/ Code and JIRA check
   - [x] Kerberos kit（MiniKdc，单节点安全 HBase）和冻结设计（stage 1）/ Kerberos kit (MiniKdc, single-node secured HBase) and frozen design (stage 1)：U12（`OOM-exp/hbase/kerberos/`）/ U12
   - [x] 新 agent 按冻结设计实测（stage 2），给出判定 / Counted runs by a fresh agent from the frozen design (stage 2), verdict
-  - [ ] 成立则起草 security@ 报告交 O2 / If confirmed, draft a security@ report for O2
-  - 最新 / Latest: 2026-12-10：U12 stage 2 完成，判定真阳性（`e77af89d0`）；下一步 3-a/3-b 和 security@ 草稿，待 owner 定是否上报。/ U12 stage 2 done, true positive; next 3-a/3-b and a security@ draft, owner decides on disclosure.
+  - [x] 成立则起草 security@ 报告交 O2 / If confirmed, draft a security@ report for O2
+  - 最新 / Latest: 2026-12-10：U12 真阳性，3-a、3-b 完成，security@ 草稿 `drafts/hbase-U12.md`（`2814b474a`）；待 owner 定是否上报及几个开放问题。/ U12 TP; 3-a, 3-b and the security@ draft done; owner decides on disclosure.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a19`](TODO-ATC27-log.md#a19)
