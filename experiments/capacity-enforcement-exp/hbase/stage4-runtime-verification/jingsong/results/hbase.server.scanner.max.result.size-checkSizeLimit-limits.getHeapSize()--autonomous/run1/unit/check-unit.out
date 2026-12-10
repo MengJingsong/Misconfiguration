@@ -1,0 +1,59 @@
+INFO ENV mode=run maxMemory=2051014656 gcs=[PS Scavenge, PS MarkSweep] java=1.8.0_514
+INFO CONF serverKey=104857600 clientKey=2097152 preadMaxBytes=null mslab=true flushSize=134217728 quota=null
+INFO LOADED table=capProbe rows=2000 cells=2000 regions=1 storeFiles=0 memstoreDataSize=20548000
+INFO LOADED table=capProbeWide rows=1 cells=500 regions=1 storeFiles=0 memstoreDataSize=5138500
+INFO LIMIT at=start serverL=104857600
+INFO CELLCLASSES [org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue:10312, org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue:10312]
+INFO LIMIT at=end serverL=104857600
+INFO END table=capProbe storeFiles=0 memstoreDataSize=20548000
+INFO END table=capProbeWide storeFiles=0 memstoreDataSize=5138500
+INFO PROBLEMS []
+PASS validity: one region per table, no store file (memstore only)
+PASS U1 all cells returned (2000): cells=2000
+PASS U1 server L read back = set L (during and after the scan): reflected=65536/65536
+INFO U1 L=65536 h=10312 k=7 calls=286 cells/call=[7, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, '...'] rpcCalls(client)=286 bytesInResults=20556000 sumHeap=20624000
+PASS U1 cap: every call heap < L + h (75848): max heap=72184
+PASS U1 every non-final call except the pread-switch call: exactly k=7 cells, heap in [L, L + h): middle calls=284, switch call idx=[1], outside=[]
+PASS U2 all cells returned (2000): cells=2000
+PASS U2 server L read back = set L (during and after the scan): reflected=1048576/1048576
+INFO U2 L=1048576 h=10312 k=102 calls=21 cells/call=[13, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, '...'] rpcCalls(client)=21 bytesInResults=20556000 sumHeap=20624000
+PASS U2 cap: every call heap < L + h (1058888): max heap=1051824
+PASS U2 every non-final call except the pread-switch call: exactly k=102 cells, heap in [L, L + h): middle calls=19, switch call idx=[0], outside=[]
+PASS U3 all cells returned (2000): cells=2000
+PASS U3 server L read back = set L (during and after the scan): reflected=8388608/8388608
+INFO U3 L=8388608 h=10312 k=814 calls=4 cells/call=[13, 814, 814, 359] rpcCalls(client)=4 bytesInResults=20556000 sumHeap=20624000
+PASS U3 cap: every call heap < L + h (8398920): max heap=8393968
+PASS U3 every non-final call except the pread-switch call: exactly k=814 cells, heap in [L, L + h): middle calls=2, switch call idx=[0], outside=[]
+PASS U4 all cells returned (2000): cells=2000
+PASS U4 server L read back = set L (during and after the scan): reflected=104857600/104857600
+INFO U4 L=104857600 h=10312 k=10169 calls=2 cells/call=[13, 1987] rpcCalls(client)=2 bytesInResults=20556000 sumHeap=20624000
+PASS U4 L > table: 2 calls, the first ends at the pread switch (cum 12-14), the second carries the rest (>= 1986 cells): cells/call=[13, 1987]
+PASS U5 all cells returned (2000): cells=2000
+PASS U5 server L read back = set L (during and after the scan): reflected=104857600/104857600
+INFO U5 L=65536 h=10312 k=7 calls=286 cells/call=[7, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, '...'] rpcCalls(client)=286 bytesInResults=20556000 sumHeap=20624000
+PASS U5 cap: every call heap < L + h (75848): max heap=72184
+PASS U5 every non-final call except the pread-switch call: exactly k=7 cells, heap in [L, L + h): middle calls=284, switch call idx=[1], outside=[]
+PASS U6 all cells returned (2000): cells=2000
+PASS U6 server L read back = set L (during and after the scan): reflected=104857600/104857600
+INFO U6 L=1048576 h=10312 k=102 calls=21 cells/call=[13, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, '...'] rpcCalls(client)=21 bytesInResults=20556000 sumHeap=20624000
+PASS U6 cap: every call heap < L + h (1058888): max heap=1051824
+PASS U6 every non-final call except the pread-switch call: exactly k=102 cells, heap in [L, L + h): middle calls=19, switch call idx=[0], outside=[]
+PASS U7 all cells returned (2000): cells=2000
+PASS U7 server L read back = set L (during and after the scan): reflected=104857600/104857600
+INFO U7 L=8388608 h=10312 k=814 calls=4 cells/call=[13, 814, 814, 359] rpcCalls(client)=4 bytesInResults=20556000 sumHeap=20624000
+PASS U7 cap: every call heap < L + h (8398920): max heap=8393968
+PASS U7 every non-final call except the pread-switch call: exactly k=814 cells, heap in [L, L + h): middle calls=2, switch call idx=[0], outside=[]
+PASS U8 all cells returned (500): cells=500
+PASS U8 server L read back = set L (during and after the scan): reflected=65536/65536
+INFO U8 L=65536 h=10312 k=7 calls=72 cells/call=[7, 7, 7, 5, 7, 7, 7, 7, 7, 7, 7, 7, '...'] rpcCalls(client)=72 bytesInResults=5140500 sumHeap=5156000
+PASS U8 cap: every call heap < L + h (75848): max heap=72184
+PASS U8 every non-final call except the pread-switch call: exactly k=7 cells, heap in [L, L + h): middle calls=70, switch call idx=[3], outside=[]
+PASS U9 all cells returned (500): cells=500
+PASS U9 server L read back = set L (during and after the scan): reflected=65536/65536
+INFO U9 L=65536 h=10312 k=7 calls=1 cells/call=[500] rpcCalls(client)=1 bytesInResults=5140500 sumHeap=5156000
+PASS U9 row filter: one call carrying the whole 500-cell row (heap >= L + h): calls=1 cells=500 heap=5156000
+PASS U5 cells per call == U1 cells per call: 286 vs 286 calls
+PASS U6 cells per call == U2 cells per call: 21 vs 21 calls
+PASS U7 cells per call == U3 cells per call: 4 vs 4 calls
+SUMMARY bands=38 pass=38 miss=0 malformed=0
+VERDICT Confirmed — caps only on some paths (bypass)

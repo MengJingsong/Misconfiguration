@@ -161,6 +161,17 @@
 - The claim is wrong if an RPC carries materially more than `L + h` (outside the documented
   whole-row case), or if RS heap use per scan does not fall as L is lowered below the table size.
 
+> **A8 (stage-4 audit, 2026-12-10, before any reading).** Scope of B1, from source: (1) the first scan RPC of a
+> region does not follow the per-RPC rule: with the default read type `StoreScanner` returns as soon as it has
+> scanned more than `hbase.storescanner.pread.max.bytes` (4 × block size = 262,144 B) and the RPC loop breaks on
+> `returnImmediately` (`StoreScanner.java:617-645`, `RSRpcServices.java:3533-3538`); rows of one cell are scanned
+> twice at each row boundary, so with 10,278-byte serialized cells the first RPC ends after row 13 (cumulative), and
+> in the wide single-row table after cell 26. It only lowers usage. (2) With flushed data the server key also caps
+> the HFile **block** bytes read per RPC (`maxBlockSize = maxQuotaResultSize`, `RSRpcServices.java:3430-3444`; a
+> block is counted once, at its first scanned cell, `HFileReaderImpl.java:445-450`), so an RPC may end up to one
+> block (< 76,000 B) plus one cell below L; the client's own limit has no block component. The claim's cap
+> (`< L + h`) is unchanged.
+
 ### B2. Unit tier
 
 **B2a. Environment and build.**
@@ -184,6 +195,16 @@
 - Surefire's default fork JVM options are fine (about 20 MB of data).
 - Set `java.io.tmpdir` / `test.build.data.basedirectory` to local disk if the tree's `target/`
   is not local; under `/mydata` it is.
+
+> **A1 (stage-4 audit, 2026-12-10, before any reading).** B2a as run: no `mvn install` (the shared `~/.m2` already
+> holds the 2.6.7 build; never install from a case copy). Per-case copy with `copy-source.sh
+> pc72:<run>/src`; the test class
+> `org.apache.hadoop.hbase.regionserver.TestServerScannerMaxResultSizeCap` (harness file of the same name) is
+> copied into `hbase-server/src/test/java/org/apache/hadoop/hbase/regionserver/` and run with
+> `mvn -B -pl hbase-server test -Dtest=TestServerScannerMaxResultSizeCap -Dhadoop.profile=3.0 -DfailIfNoTests=false
+> -Dsurefire.failIfNoSpecifiedTests=false` (Maven online, JDK 8). JUnit 5 with `@Tag(MediumTests.TAG)` instead of
+> `LargeTests` + `-PrunAllTests` (a Medium test runs with `-Dtest`); the surefire fork keeps HBase's default
+> `hbase-surefire.argLine` (`-Xmx2200m`, Parallel GC; no `-DargLine`). Driver: `harness/run-unit.sh run`.
 
 **B2b. Knobs.**
 - Server L, applied online in the same mini cluster:
@@ -253,6 +274,21 @@
    - assert the RPC metric `exceptions.multiResponseTooLarge` increased (as `TestMultiRespectsLimits`).
 6. `@AfterAll`: `shutdownMiniCluster()`.
 
+> **A2 (stage-4 audit, 2026-12-10, before any reading).** B2b–B2e as run. Readings go to `target/sms-readings.txt`
+> (lines `RUN`, `CALL` per observer call with the cumulative cell count, `LOADED`, `LIMIT`); every arm runs before
+> the only assertion (all cells returned and the reflected field equal to the set L in every arm), so one miss does
+> not stop the sweep. Arms, in order: **U1–U4** server L = 65,536 / 1,048,576 / 8,388,608 / 104,857,600 with client
+> M = 2^40 (test 1); **U5–U7** server L = 104,857,600 with client M = 65,536 / 1,048,576 / 8,388,608 (test 2);
+> **U8** `capProbeWide` without filter and **U9** with `SingleColumnValueFilter(f, q000, EQUAL, <q000's value>)`,
+> `setFilterIfMissing(true)`, both at server L = 65,536 (test 3). The server L is set before every arm with
+> `onConfigurationChange` on a copy of the RS configuration and read back by reflection before and after the scan;
+> after U9 the RS configuration is restored. Tables are created with `DisabledRegionSplitPolicy`; the wide row's
+> qualifiers are `q000`…`q499` (500 cells, written in puts of 100 cells). Data are left in the memstore (no
+> flush): `LOADED`/`END` lines record 0 store files. Test 4 (multi, optional) and the optional flushed repeat
+> (B2h) are **not run**: the multi path is the subject of its own case file
+> (`hbase.server.scanner.max.result.size-doNonAtomicRegionMutation-maxQuotaResultSize--autonomous`).
+> `CAPPROBE_MODE=instcheck` runs a pre-freeze instrument check (200 rows, 60-cell wide row, arms U1, U4, U5, U8, U9).
+
 **B2f. Predictions.** With `h ≈ 10,320 B` (use the measured value):
 
 | Server L | Non-final RPC heap operand | RPCs with results | Max serialized per RPC |
@@ -272,6 +308,25 @@
 - Refutation: any non-final RPC in tests 1 or 2 with operand ≥ L + h, or a count that does not
   shrink as L grows.
 
+> **A3 (stage-4 audit, 2026-12-10, before any reading) — replaces the predictions above where they differ.**
+> From source: memstore cells are `NoTagByteBufferChunkKeyValue` on on-heap MSLAB chunks, `heapSize =
+> align(FIXED_OVERHEAD 32 + 10,274) = 10,312 B` (`ByteBufferKeyValue.java:40-41, 263-268`), serialized
+> `estimatedSerializedSizeOf` = 10,278 B; so h = 10,312 and k = ⌈L/h⌉ = **7 / 102 / 814** for 64 KiB / 1 MiB / 8 MiB
+> (heap trips before data). A8's first-RPC rule ends the RPC that contains cumulative row 13 (row cell 26 in the
+> wide row). Predicted call lists (cells per observer call): **U1** 7, 6, then 7 each, last 7: 286 calls; **U2** 13,
+> then 102 each, last 49: 21 calls; **U3** 13, 814, 814, 359: 4 calls; **U4** (L above the 20.6 MB table) 13, 1,987:
+> **2 calls** (the filed "1 RPC" missed the first-RPC rule); **U5–U7** identical to U1–U3; **U8** 7, 7, 7, 5, then
+> 7 each, last 5: 72 calls; **U9** one call of 500 cells (5,156,000 B ≈ 79 L).
+> **Frozen bands** (checked by `harness/check-unit.py`; h and k from the observer's own `maxCellHeap`):
+> (a) cap: every call of U1–U3, U5–U8 has heap < L + h; (b) every non-final call except the one pread-switch call
+> (the first call ending at cumulative cell 12–14, or 25–27 in the wide row, with fewer than k cells) has exactly k
+> cells and heap in [L, L + h); (c) U4: exactly 2 calls, the first ending at cumulative cell 12–14, the second
+> carrying ≥ 1,986 cells; (d) U9: one call with all 500 cells and heap ≥ L + h; (e) U5/U6/U7 cell lists equal
+> U1/U2/U3's; validity: every arm returns all cells (2,000 or 500), the reflected field equals the set L before and
+> after each scan, one region and no store file per table. Client `countOfRPCcalls`, `countOfBytesInResults`, the
+> `Switch to stream read` log lines and data ≤ heap are recorded only. Instrument resolution: the observer reads the
+> check's own operand exactly (no allowance needed).
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -281,6 +336,13 @@
 | Server-L sweep identical to 100 MiB (1 RPC) while the client-Lc control chunks | The server key was not applied: the reload did not take effect, or the field was not read. Either way the claim is refuted for the online path. Retry with a mini cluster started with L in its conf before concluding. |
 | Client-Lc control does not chunk either | Instrument or workload problem (not confirmed). |
 | SCVF case returns the whole 5 MB row in one RPC | Expected documented bypass; it does not refute B1, which excludes filterRow scans. |
+
+> **A4 (stage-4 audit, 2026-12-10, before any reading) — unit verdict table** (applied by `check-unit.py` in this
+> order): any validity miss → **Invalid**; a band of U5–U7 missed (the client-Lc control did not chunk as
+> predicted) → **Not confirmed**; band (a) missed in U1–U3 or U8 (an RPC at a server L carried ≥ L + h without a
+> filterRow filter, including "server sweep looks like U4": the key was not applied) → **Refuted**, Effect does not
+> cap; all bands hold → **Confirmed**, Effect **caps only on some paths (bypass)** when U9 shows the whole-row RPC
+> (band d), **caps** otherwise; anything else (cap holds, another band missed) → **Partial** (does not settle).
 
 **B2h. Controls.**
 - Reflection read of the field rules out a reload that did not apply.
@@ -403,6 +465,29 @@
 7. `$H/bin/stop-hbase.sh`. Then `jps` must list no HMaster, HRegionServer or HQuorumPeer; kill
    any leftover with `kill <pid>`, then `kill -9` if needed.
 
+> **A5 (stage-4 audit, 2026-12-10, before any reading) — B3a–B3e as run.** No source build (environment.md §4): the
+> distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7` is copied to `<run>/hbase`; data, WAL, tmp, ZooKeeper and
+> logs under `<run>` (run folder `…/hbase.server.scanner.max.result.size-checkSizeLimit-limits.getHeapSize-run1`,
+> "()" dropped). Daemons start one by one with `hbase-daemon.sh` (ssh to localhost fails on the nodes) and stop with
+> `hbase master stop --shutDownCluster` + `hbase-daemon.sh stop zookeeper`, waiting for each JVM to exit. Conf as the
+> B3a table plus `hbase.zookeeper.quorum=localhost`, `hbase.coprocessor.region.classes=HoldObserver`,
+> `capprobe.dir=<run>/cp`; `hbase-env.sh` as filed plus `HBASE_OPTS=-Djava.net.preferIPv4Stack=true` (set
+> explicitly: with `HBASE_OPTS` unset `bin/hbase` adds CMS, which conflicts with the RS's `-XX:+UseParallelGC`),
+> `HBASE_ZOOKEEPER_OPTS=-Xmx512m`, `HBASE_CLASSPATH=<run>/cpjar/holdobserver.jar`; the GC log goes to
+> `<run>/logs/hbase/rs-gc.log`. Probe `ScanProbe.java` (harness) as filed, run with `java -Xmx4g` (the 2 GiB arm
+> receives one ≈ 308 MB response); `load` writes 30,000 rows and flushes; the runner then major-compacts and checks
+> one region and **one** store file (`hbase hfile -m` recorded). A RegionServer coprocessor `HoldObserver.java`
+> (harness) logs every scan RPC's own operand (Σ `cell.heapSize()`, cells) at `postScannerNext` and, while a flag
+> file holds `2`, holds the handler on the scan's 2nd cell-bearing RPC (≤ 30 s, lock-free sleep) so the RS keeps
+> that RPC's results and the blocks they reference while the runner reads the live heap. Procedure
+> (`harness/run-cluster.sh run`): one discarded warm-up scan W0 at the startup value; then per value three scans,
+> the first held ("a", live heap read before the scan and during the hold) and two plain ("b", "c"):
+> 8 MiB (startup) A8a–c; online 1 MiB A1a–c; 100 MiB A100a–c; 2 GiB A2Ga–c; positive control at 2 GiB with client
+> 8 MiB PCa (held), PCb; the not-capped reference again REF (client 4 GiB); back to 8 MiB online B8a–c. Each online
+> change edits `<run>/conf/hbase-site.xml`, runs `update_all_config`, and reads the value back from the RS `/conf`
+> servlet (recorded per arm). The filed three repetitions per value are kept (a, b, c); the filed jstat/ΔOU/peak
+> sampling is replaced (A6).
+
 **B3f. Predictions.**
 
 | Server L | Non-final per-RPC serialized bytes | RPCs | ΔOU per run | Peak used − baseline |
@@ -424,6 +509,37 @@
 - Refutation: a non-final RPC above L + 75 KiB at 1 MiB or 8 MiB, or ΔOU at 8 MiB within 100 MB
   of the 2 GiB case.
 
+> **A6 (stage-4 audit, 2026-12-10, before any reading) — B3d/B3f instruments and frozen bands; replaces the table
+> above where they differ.** Instruments: (1) the RS per-RPC operand from `HoldObserver` (`rpc.log`: heap, cells per
+> RPC), cross-checked against the probe's per-`onNext` cells; (2) **RS memory held by one scan RPC**: measure-lib
+> `jvm.py live-heap <RS> --classes '[B,…SizeCachedNoTagsKeyValue,…Result'` (GC + finalization + class histogram,
+> TLAB-free; resolution: whole live objects) taken on the idle RS just before the scan and again while
+> `HoldObserver` holds RPC 2; the reading is Δ`[B` (held − base). It replaces jstat ΔOU / peak used, which mix
+> eden garbage and TLABs with live data and cannot see a response that lives for milliseconds (lessons o14, o16,
+> o26). Why Δ`[B` ≈ the RPC's operand: with `hbase.server.allocator.pool.enabled=false` HFile blocks are read into
+> heap arrays and the returned cells are `SizeCachedNoTagsKeyValue` views on the block array
+> (`HFileReaderImpl.java:806-817`), so the held RPC pins its ≈ ⌈cells/7⌉ + 1 blocks (≈ 10,287 B of array per
+> 10,312-B cell, ≤ 2 partially used blocks at the ends). (3) recorded only: JMX `ScanSize_max`,
+> `ScanSize_num_ops` (sub=Server), `ResponseSize_max`, `sentBytes` (sub=IPC) by `jvm.py poll` every 1 s; the GC log;
+> Δ live Total and Δ `SizeCachedNoTagsKeyValue` instances; RPC counts. **Not observed (gap):** the response cellblock
+> (a second ≈ L heap copy built after `postScannerNext`, `ServerCall.java:314-320`) lives for the send only; the
+> recorded `ResponseSize_max` shows its size.
+> **Frozen bands** (`harness/check-cluster.py`; h from the observer's `maxCellHeap`, B = 76,000 B one block,
+> F = 4 MiB live-heap noise allowance between two idle-RS histograms — metrics, RPC and log buffers; stated, not
+> fitted): (C-a) cap: every RPC of every arm with L below the table has operand < L + h (L = min(server L, client
+> M)); (C-b) every RPC except the first two and the last has operand in [L − B − h, L + h) when the server key binds,
+> in [M, M + h) for the client-8 MiB positive control (its block limit is the 2 GiB server key). RPC 1 ends at the
+> pread switch (A8); RPC 2 follows the re-open of the file scanners at the switch (`StoreScanner.java:1132-1180`),
+> whose block accounting the source does not pin down — the pre-freeze instcheck showed RPC 2 with 92 cells at
+> 1 MiB, 948,704 B < L − B − h — so only the cap (C-a) applies to it. (C-c) uncapped reference (server 2 GiB,
+> client 4 GiB): one RPC carries all but the first ≤ 14 rows (≥ 29,986 cells, ≈ 309 MB). (C-d) held memory, every
+> held arm: Δ`[B` ∈ [0.99 · Hop − F, Hop + 2B + F], Hop = the held RPC's operand. Validity: one region and one store
+> file; `/conf` shows the intended server L in every arm; every probe returns 30,000 cells without error and its
+> per-response cells equal the RS per-RPC cells; the hold is on RPC 2 and released once. Expected numbers (h =
+> 10,312): RPCs ≈ 296 at 1 MiB, ≈ 38 at 8 MiB, 4 at 100 MiB, 2 at 2 GiB (recorded only); Hop ≈ 0.95–1.05 MB,
+> 8.30–8.39 MB, 104.8 MB, 309.3 MB; Δ`[B` the same within the band. Relation (implied by C-a–C-d): held RS memory
+> per RPC rises with L and stops at the table (≈ 8 MB at 8 MiB vs ≈ 309 MB at 2 GiB).
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -434,6 +550,14 @@
 | Online change had no effect (8 MiB pattern at every L) but the startup 8 MiB run was capped | The online reload path is broken; the cap itself holds. Repeat with restarts. |
 | Positive control (client 8 MiB) not capped | Instrument problem; not confirmed. |
 | 2 GiB run fails with `OutOfMemoryError` in the RS log | Consistent with the claim (the uncapped response exhausted the heap). Record it, and rerun with N = 20,000. |
+
+> **A7 (stage-4 audit, 2026-12-10, before any reading) — cluster verdict table** (applied by `check-cluster.py` in
+> this order): a validity miss → **Invalid**; the positive control's C-a/C-b missed → **Not confirmed**
+> (instrument); C-a missed at a server-capped arm → **Refuted** (Effect does not cap) — except when every missing
+> arm is an online 1 MiB/100 MiB arm whose middle RPCs follow the 8 MiB startup value while A8 holds → **Partial**
+> (online reload broken, cap holds at startup); C-a/C-b hold but C-c or C-d missed (per-RPC capped, held RS memory
+> or the uncapped reference does not follow) → **Not confirmed**; all bands hold → **Confirmed**, Effect **caps**;
+> anything else → **Partial**. An `OutOfMemoryError` at 2 GiB would make the probe fail (validity) and is recorded.
 
 **B3h. Controls.**
 - The client-side cap is the known binding positive control.
@@ -508,4 +632,20 @@
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-10 — stage 4 run 1 (Jingsong's HBase share, queue order 83, node `pc72`).** Results:
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/hbase.server.scanner.max.result.size-checkSizeLimit-limits.getHeapSize()--autonomous.md`.
+Amendments A1–A8 (2026-12-10) applied before any reading; frozen sha256
+`0014a11e69132552d28c1cbaa3a795ac69ad4393da8349c785eb3b64d864b55f`.
+
+- **Unit: Confirmed — caps only on some paths (bypass).** Every middle scan RPC ends at the first cell that reaches the
+  server key: exactly 7 / 102 / 814 cells (operand in [L, L + h), h = 10,312 B) at 64 KiB / 1 MiB / 8 MiB, the same call
+  lists as the client-M control; the default key returns the 20.6 MB table in 2 RPCs; a `SingleColumnValueFilter`
+  returns the 500-cell (5.2 MB) row in one RPC at 64 KiB.
+- **Cluster: Confirmed — caps.** On a 309 MB one-HFile region the RS per-RPC operand stays < L + h at 1 MiB, 8 MiB
+  (startup and online) and 100 MiB; the RS heap pinned by one held RPC is 1.09 / 8.44–8.60 / 104.7 MB, and 308.7 MB with
+  the key at 2 GiB (whole table in one RPC). 80/80 frozen bands.
+- **Outcome class: true positive** (strict = lenient).
+- Findings: the server key also caps block bytes per RPC (the client key does not), so RPCs end up to one block below
+  L; the RPC after the pread→stream switch is ≈ 1.1–1.4 blocks short; the first RPC is 13 one-cell rows whatever the
+  key (filed U4 "1 RPC" corrected to 2 in A3); `update_all_config` reloads region coprocessors.
+- Prose slip in A3: U1's last call is 6 cells, not 7 (count 286 right; no band reads it).
