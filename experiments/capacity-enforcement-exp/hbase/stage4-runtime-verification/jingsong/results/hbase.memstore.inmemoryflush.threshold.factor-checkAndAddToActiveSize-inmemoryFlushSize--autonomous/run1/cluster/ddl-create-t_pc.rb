@@ -1,0 +1,3 @@
+create 't_pc', {NAME => 'f', IN_MEMORY_COMPACTION => 'BASIC'}, MEMSTORE_FLUSHSIZE => '16777216'
+puts "CREATE-DONE"
+exit

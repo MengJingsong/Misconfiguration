@@ -90,6 +90,9 @@ Drive an `HRegion` with a `CompactingMemStore` subclass in one JVM, using `HBase
 
 **B2a. Environment and build.**
 
+> **[A2, stage-4 audit 2026-12-10]** Runbook as run (2026-12-10): the source copy is made with the stage-4 `copy-source.sh` into `/mydata/jingsong-s4-hbase/<stem>-run1/src` on the node; **no `mvn install`** from the copy (the node's `~/.m2` already holds every `2.6.7` module from the node build, environment.md §3). The probe file is the harness copy `TestInMemoryFlushThresholdProbe.java` (the B2a class with A1, A3, A4 marked). Run: `mvn -B -pl hbase-server test -Dtest=TestInMemoryFlushThresholdProbe -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.firstPartForkCount=1 -Dsurefire.secondPartForkCount=1` (`-PrunMediumTests` is not needed with `-Dtest`); the JVM options are the module's `hbase-surefire.argLine` (no `-DargLine`). N is read from `-Dprobe.n` (default 50,000 = the frozen value; only the pre-freeze instcheck uses a smaller N). Script: `harness/unit-run.sh`.
+
+
 - **Host.** Linux, JDK 8 and Maven ≥ 3.5, about 6 GB of free local disk, about 4 GB of RAM free.
 - **Source copy.** Copy the source to local disk; never build in the shared tree. Below, `$RUN` is a run directory on local disk, for example `/mydata/<user>-s4/o71`:
   ```
@@ -289,6 +292,11 @@ There are two further conditions:
 
 **B2d. Observables and instruments.**
 
+> **[A3, stage-4 audit 2026-12-10]** Added outputs and assertions, no change to the claim: `thresholdSweep` also asserts T against the B2b table and `maxActiveAfterPut = ⌊T/c⌋·c` (the B2f column); every `PROBE` line also prints `Sdist` (each distinct pushed S with its count), `hpcMin`/`hpcMax` (heap per cell over every pushed segment) and N. Note: at the moment `flushInMemory` records a segment, the last admitted cell is reserved (data size) but not yet in the cell set, so `getCellsCount()` is n − 1 and the heap excludes that cell; heap per cell is computed on the same n − 1 cells.
+
+> **[A4, stage-4 audit 2026-12-10]** Runbook defect found in the pre-freeze instcheck (2026-12-10): `createRegionAndWAL` failed in all three tests with `StreamLacksCapabilityException: hflush` (the WAL is on the local filesystem). Fix, as B3a already does for the cluster: the probe sets `hbase.unsafe.stream.capability.enforce=false` on its `Configuration`. The tests use SKIP_WAL, so nothing measured depends on the WAL.
+
+
 - **Per segment.** `ProbeMemStore.flushInMemory(MutableSegment)` records `getDataSize()`, `getHeapSize()` and `getCellsCount()` of each segment exactly when it is pushed to the pipeline. At that moment no further cell can be admitted, because size > T.
 - **Per run.** `getInmemoryFlushSize()` gives T. The count of recorded segments gives F. After every Put, `getActive().getDataSize()` is sampled.
 - **Output.** `PROBE` lines on stdout, in `hbase-server/target/surefire-reports/*-output.txt`.
@@ -321,7 +329,13 @@ There are two further conditions:
 - **Concurrent writers** (factor 0.01): every S lies in (1,342,177, 1,343,233]. F ≈ 39.
 - **WAL replay on:** F = 0 and the active segment = 52,800,000 B, 39× T. After `stopReplayingFromWAL`, one more cell gives F = 1 with S = 52,801,056.
 
+> **[A1, stage-4 audit 2026-12-10]** Source-reading correction (no reading involved). After `stopReplayingFromWAL` the active segment holds N·c = 52,800,000 B > T, so the next writer's check at CompactingMemStore.java:430 fails (`successAdd = false`), and the branch at line 444 pushes the **over-T replay segment** to the pipeline (`tryFlushInMemoryAndCompactingAsync`); `preUpdate` returns false and `doAddOrUpsert` (AbstractMemStore.java:138-153) retries the cell on the new, empty active segment. So the prediction is **F = 1 with S = N·c = 52,800,000** (not 52,801,056) and **active = c = 1,056** after the extra cell. The test's assertion `(N + 1) * c` is replaced by `N * c`, plus `assertEquals(c, active)` (harness `TestInMemoryFlushThresholdProbe.java`, marked A1).
+
+
 **B2g. Readings.**
+
+> **[A9, stage-4 audit 2026-12-10]** Frozen bands and verdict mapping for both tiers: see **B5** (added at the end of section B).
+
 
 | Observation | Meaning |
 |---|---|
@@ -344,6 +358,9 @@ There are two further conditions:
 A standalone HBase from a distribution built from the tag: HMaster, RegionServer and ZooKeeper in one JVM, on the local filesystem. The workload goes through the Java client API. The tier measures the RS's own per-segment accounting in its logs, plus region memstore metrics through `/jmx`. An optional heap dump measures real heap.
 
 **B3a. Environment and build.**
+
+> **[A5, stage-4 audit 2026-12-10]** Runbook as run (2026-12-10): no rebuild. The node's distribution, built from the same tag with `-Dhadoop.profile=3.0` (environment.md §3), is copied into the run folder (`$RUN/hbase`, environment.md §4). `$RUN` = `/mydata/jingsong-s4-hbase/<stem>-run1/cluster/<phase>`; `hbase-site.xml` is the B3a file with literal paths; the B3a log4j2 lines are appended to the run's copy of `conf/log4j2.properties`; instead of editing `hbase-env.sh`, `HBASE_CONF_DIR`, `HBASE_LOG_DIR`, `HBASE_PID_DIR` and `HBASE_HEAPSIZE=4G` are exported (same effect); `HBASE_OPTS` is left unset, so `bin/hbase` uses CMS on JDK 8. Standalone start/stop with `start-hbase.sh`/`stop-hbase.sh --config`. Every DDL and load runs through `hbase shell -n <file>`; `harness/regions.rb` lists each table's encoded region name (to select its log lines and /jmx key). Script: `harness/cluster-run.sh` (one boot for all tables, the B3e order).
+
 
 - **Host.** One Linux host with ≥ 8 GB RAM and ≥ 10 GB free on local disk under `$RUN`. JDK 8. Ports 2181, 16000, 16010, 16020 and 16030 must be free; check with `ss -ltn | egrep ':(2181|1600[0-9]|16010|16020|16030)\b'`.
 - **Build:**
@@ -422,6 +439,9 @@ Each table has one region (no pre-split), so numStores = 1 and memstoreFlushSize
 - **F, in-memory flushes.** TRACE `IN-MEMORY FLUSH: Pushing active segment into compaction pipeline` (CompactingMemStore.java:485). Count the lines before and after each load.
 - **S, segment size at push.** DEBUG `Compaction pipeline segment type=CSLMImmutableSegment, … cellSize=<S>, totalHeapSize=<H> … flattened` (CompactionPipeline.java:248, Segment.java:418-427). It is logged for each segment that BASIC flattens; merges show instead in the `Suffix data size=…` lines (CompactionPipeline.java:163). Only tables with in-memory compaction emit these lines; system tables use DefaultMemStore.
 - **Store total.** `curl -s 'http://localhost:16010/jmx?qry=Hadoop:service=HBase,name=RegionServer,sub=Regions'`, metric `Namespace_default_table_<t>_region_<enc>_metric_memStoreSize`. Read it after each load.
+
+> **[A6, stage-4 audit 2026-12-10]** The per-region `memStoreSize` is computed by `MetricsRegionWrapperImpl` every 45 s (MetricsRegionWrapperImpl.java:45, 80, 295-296: the sum of store **data** sizes) and /jmx values are cached ~10 s, so it is read **≥ 65 s after the load ends** (B3e step 2.9), after step 2.5's `sleep 10`. Log windows: the T INFO line is taken from the lines written by `create` (before L0); F and the flattened lines from L0 to the end of the `sleep 10` (L1); `t_pc`'s `Finished flush of … <enc>` lines from L0 to the /jmx read. The flattened DEBUG line prints the CSLM segment (`Segment.toString`, Segment.java:418-427) after `waitForUpdates`, so its `cellSize` is the pushed S of one in-memory-flushed segment; segments merged without being flattened are not printed (counted only in F).
+
 - **Disk flushes** (`t_pc`): `Finished flush of dataSize` lines (HRegion.java:3099) for the `t_pc` region, and `du -sb $RUN/data/hbase/data/default/t_pc`.
 - **Heap.** `jcmd <pid> GC.heap_info` before and after each load, for context only.
 - **Optional, real heap of one active segment.**
@@ -454,6 +474,9 @@ Each table has one region (no pre-split), so numStores = 1 and memstoreFlushSize
    10. `flush '<t>'`, then `disable '<t>'; drop '<t>'` before the next table.
 3. **Positive control.** Create `t_pc`. Load 50,000 cells as above. Count `Finished flush of dataSize` lines for its encoded region, and the in-memory flush and flattened lines. Read memStoreSize. Then drop it.
 4. **Optional WAL-replay bypass.**
+
+> **[A8, stage-4 audit 2026-12-10]** Run in run 1 (after `t_pc`), on a new `t_f001` (factor 0.01). The wait in step 4.3 is for the region's first `Finished flush of … <enc>` line after the restart (≤ 600 s). Band (only if a `Replaying edits from …<enc>` line exists): 0 `IN-MEMORY FLUSH` lines between it and the region's next `Finished flush`. No `Replaying edits` line → "not tested" (B3g), which leaves the cluster verdict unchanged. The extra 100 cells of step 4.5 are recorded only (100 < 1,272 cells per segment, so 0 in-memory flushes are expected). **Step 5 (heap dump) is not run**: there is no Eclipse MAT on the nodes and the step is optional; the real heap of one active segment stays unmeasured (gap named in results §1.1).
+
    1. Create `t_f001` again and load 50,000 cells without flushing.
    2. Record L0 and `kill -9 $PID`, simulating a crash.
    3. `$HBASE_HOME/bin/start-hbase.sh`. Wait for `t_f001` to be online.
@@ -482,6 +505,9 @@ Each table has one region (no pre-split), so numStores = 1 and memstoreFlushSize
 - **Store total does not follow T.** memStoreSize is about the same (52.8 MB ± 2%) for all T.
 - **Positive control `t_pc`.**
   - At least 3 `Finished flush` lines.
+
+> **[A7, stage-4 audit 2026-12-10]** Arithmetic correction (no reading involved): a disk flush is requested when the region's memstore **heap** exceeds 16 MiB (HRegion.java:5225-5226), and each flush cycle also takes the batch in flight; 50,000 cells are ≈ 52.8 MB of data and ≈ 57–60 MB of heap, i.e. 2–3 cycles, so 3 is not guaranteed. Band: **≥ 2** `Finished flush` lines for the `t_pc` region between L0 and the /jmx read (none = the positive control did not move). Flattened S for `t_pc`: at least one = 2,097,216, every other one < T (a segment pushed by `snapshot()` at a disk flush has any size below T, CompactingMemStore.java:197-221) and none > T + 1,056.
+
   - memStoreSize after the load is < 16,777,216 + 2,097,216.
   - Flattened S still = 2,097,216, because the factor-0 branch does not depend on the flush size.
 - **Optional replay:** 0 in-memory flushes during replay, then about one per 1,272 new cells after it.
@@ -518,6 +544,34 @@ Each table has one region (no pre-split), so numStores = 1 and memstoreFlushSize
 - **`kill -9` in the optional replay step.** It can leave a stale ZooKeeper or pid file in `$RUN/zk` or `$RUN/pids`. Remove them if the restart fails.
 - **Cleanup.** Archive the logs and `PROBE` output, then `rm -rf $RUN/data $RUN/zk $RUN/tmp $RUN/*.hprof $RUN/src/hbase-server/target/test-data`.
 
+**B5. Frozen bands and verdict mapping** (**A9**, stage-4 audit 2026-12-10, added before any reading of run 1). Every band is on a quantity the claim needs; side observations are recorded only. Instruments and their resolution: unit — the probe's reads of HBase's own segment accounting (`getDataSize`, `getHeapSize`, `getCellsCount`, `getInmemoryFlushSize`), exact (1 B / 1 cell); cluster — the T INFO line (printed with 2 decimals of its unit: ±5,243 B at MB), the TRACE `IN-MEMORY FLUSH` line count (exact), the flattened DEBUG line's `cellSize` (exact bytes), /jmx `memStoreSize` (exact bytes, 45 s refresh, A6), `Finished flush of` line count (exact). No band is a JVM heap reading, so no JVM/instrument noise allowance is needed. Retained copies: the compared quantity is HBase's data-size counter, which counts each admitted cell once (`Cell.getSerializedSize`, 1,056 B), whatever the MSLAB copy or the RPC buffer; no other copy enters it.
+
+Unit tier (`analyze_unit.py`), N = 50,000, c = 1,056, n = ⌊T/c⌋ + 1:
+
+| Band | Reading | Pass if |
+|---|---|---|
+| U0 validity | every PROBE line, surefire counts | all 7 PROBE lines present, c = 1,056 and N = 50,000 on each, 3 tests ran |
+| U1 T (×4) | `T=` of each sweep line | = 2,097,148 / 1,342,177 / 6,710,886 / 13,421,772 |
+| U2 S and F (×4) | `Sdist` | exactly {n·c : ⌊N/n⌋} = {2,097,216: 25} / {1,343,232: 39} / {6,711,936: 7} / {13,422,816: 3} |
+| U3 max active (×4) | `maxActiveAfterPut` | = (n − 1)·c = 2,096,160 / 1,342,176 / 6,710,880 / 13,421,760 |
+| U4 heap per cell | `hpcMin`, `hpcMax` over the 4 sweep lines | max/min ≤ 1.02 |
+| U5 concurrent | `concurrent` line | T = 1,342,177, every S in (1,342,177, 1,343,233], F = 39 ± 1 |
+| U6 replay | `replay-on`, `replay-off+1` | on: F = 0, active = 52,800,000; off+1: F = 1, Sdist = {52,800,000: 1}, active = 1,056 (A1) |
+
+Cluster tier (`analyze_cluster.py`), N = 50,000 per table:
+
+| Band | Reading | Pass if |
+|---|---|---|
+| C1 T (t_def, t_f001, t_f005, t_f010) | last `Store=f, in-memory flush size threshold=` line in the create window | within ±0.005 of its printed unit of 2,097,148 / 1,342,177 / 6,710,886 / 13,421,772 |
+| C2 F (same 4) | `IN-MEMORY FLUSH` lines, L0–L1 | 25 / 39 / 7 / 3, ± 1 |
+| C3 S (same 4) | flattened `cellSize` values, L0–L1 | 1 ≤ count ≤ F, every one = 2,097,216 / 1,343,232 / 6,711,936 / 13,422,816 |
+| C4 store total (t_none + the 4) | /jmx `memStoreSize` ≥ 65 s after the load | 52,800,000 ± 2 % |
+| C5 t_none | its windows | 0 `IN-MEMORY FLUSH`, 0 flattened, no T line |
+| C6 t_pc | its windows and /jmx | ≥ 2 `Finished flush` (A7), memStoreSize < 18,874,432, flattened S as in A7 |
+| R replay (optional) | A8 | 0 `IN-MEMORY FLUSH` between `Replaying edits` and the next `Finished flush` of the region; not tested if no `Replaying edits` line |
+
+Verdict mapping (each analyzer, applied in this order): (1) **Not confirmed** if the data are invalid or incomplete (U0 fails; a PROBE line, mark, region name, T INFO line of a BASIC table or /jmx reading is missing), F = 0 for a compacting store (B2g/B3g "store not a CompactingMemStore"), `t_none` shows in-memory or flattened lines, or `t_pc` shows no disk flush. (2) **Refuted** if any pushed/flattened S > T + c (any arm), if T or S does not move with the factor (U1 fails, or the four T or S values are not all distinct), or (cluster) a BASIC table's memStoreSize ≤ 2T and < N·c/2 (the store total tracks T, B3g). (3) **Confirmed — caps** if every band passes (R passes or is not tested). (4) Otherwise **Partial**, naming the failed bands (for example U6/R failing = B2g/B3g "bypass not as traced"). Partial and Not confirmed do not settle the tier (tier rule 2026-12-07).
+
 ## C. Sources read
 
 - hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/CompactingMemStore.java
@@ -552,4 +606,9 @@ Each table has one region (no pre-split), so numStores = 1 and memstoreFlushSize
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-10, stage 4 run 1 (node `pc99`), results: [`../../../stage4-runtime-verification/jingsong/results/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize--autonomous.md).**
+Audit amendments A1–A9 (dated above; frozen sha256 `07df1df3ff4c603c6ba2af6602a7fce4cb2e9b7fdf0a83b4c36c4ef54a475ce3`). A1 corrects B2f: after WAL replay the extra cell gives F = 1 with S = N·c = 52,800,000 (the over-T replay segment is pushed by the next writer's failed check), not 52,801,056.
+
+- **Unit: Confirmed — caps.** Every pushed active segment S = (⌊T/c⌋+1)·c and F = ⌊N/n⌋ exactly for T = 2,097,148 / 1,342,177 / 6,710,886 / 13,421,772 B (25 / 39 / 7 / 3 segments); 8 concurrent writers: S = 1,343,232 × 39; WAL replay: F = 0, active 52,800,000 B (39× T).
+- **Cluster: Not confirmed (frozen); Confirmed — caps (lenient, owner call 1).** Logged T 2.00 / 1.28 / 6.40 / 12.80 MB; F 25 / 39 / 7 / 3; every flattened cellSize = n·c; store total 52,800,000 B for every T and for `t_none`; replay 0 in-memory flushes. The positive-control table `t_pc` (MEMSTORE_FLUSHSIZE 16 MiB) **split** near the end of its load (split size 2 × 16 MiB), so the frozen analyzer found no /jmx reading for its listed region. Design note for stage 3: create `t_pc` with `DisabledRegionSplitPolicy`.
+- **Effect:** caps (the active segment, at T + one cell; bypass: WAL replay). **Outcome class:** true positive (lenient) / weak true positive (strict).

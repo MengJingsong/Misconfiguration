@@ -1,0 +1,29 @@
+READ t_none enc=03d1f76046b48931dc1cae55de8e16d2 T-line=None F=0 flattened=0 S-distinct=[] finished-flush(load+wait)=0 memStoreSize=21120000
+READ t_def enc=ab412439a05beb736298bd96c03f0ca6 T-line='Store=f, in-memory flush size threshold=2.00 MB' F=10 flattened=6 S-distinct=[2097216] finished-flush(load+wait)=0 memStoreSize=21120000
+READ t_f001 enc=59aeb9972e6ac7f27f99dc5ade70f7b4 T-line='Store=f, in-memory flush size threshold=1.28 MB' F=15 flattened=6 S-distinct=[1343232] finished-flush(load+wait)=0 memStoreSize=21120000
+READ t_f005 enc=c095ff3714aa752ef9e0955948752eba T-line='Store=f, in-memory flush size threshold=6.40 MB' F=3 flattened=2 S-distinct=[6711936] finished-flush(load+wait)=0 memStoreSize=21120000
+READ t_f010 enc=e270e22a2e62c64acc14602b10440466 T-line='Store=f, in-memory flush size threshold=12.80 MB' F=1 flattened=1 S-distinct=[13422816] finished-flush(load+wait)=0 memStoreSize=21120000
+READ t_pc enc=a7b203bf5b08b85fd0ef25883dd7880c T-line='Store=f, in-memory flush size threshold=2.00 MB' F=9 flattened=6 S-distinct=[2097216] finished-flush(load+wait)=1 memStoreSize=3301056
+PASS C1-T[t_def] 'Store=f, in-memory flush size threshold=2.00 MB' -> 2097152 B, expected 2097148 +- 5243 B (2-decimal print)
+PASS C2-F[t_def] F=10 expected 10 +-1
+PASS C3-S[t_def] 6 flattened, cellSize values [2097216], expected every = 2097216 and 1 <= count <= F
+PASS C4-memStoreSize[t_def] 21120000 expected 21120000 +- 2%
+PASS C1-T[t_f001] 'Store=f, in-memory flush size threshold=1.28 MB' -> 1342177 B, expected 1342177 +- 5243 B (2-decimal print)
+PASS C2-F[t_f001] F=15 expected 15 +-1
+PASS C3-S[t_f001] 6 flattened, cellSize values [1343232], expected every = 1343232 and 1 <= count <= F
+PASS C4-memStoreSize[t_f001] 21120000 expected 21120000 +- 2%
+PASS C1-T[t_f005] 'Store=f, in-memory flush size threshold=6.40 MB' -> 6710886 B, expected 6710886 +- 5243 B (2-decimal print)
+PASS C2-F[t_f005] F=3 expected 3 +-1
+PASS C3-S[t_f005] 2 flattened, cellSize values [6711936], expected every = 6711936 and 1 <= count <= F
+PASS C4-memStoreSize[t_f005] 21120000 expected 21120000 +- 2%
+PASS C1-T[t_f010] 'Store=f, in-memory flush size threshold=12.80 MB' -> 13421773 B, expected 13421772 +- 5243 B (2-decimal print)
+PASS C2-F[t_f010] F=1 expected 1 +-1
+PASS C3-S[t_f010] 1 flattened, cellSize values [13422816], expected every = 13422816 and 1 <= count <= F
+PASS C4-memStoreSize[t_f010] 21120000 expected 21120000 +- 2%
+PASS C5-t_none F=0 flattened=0 T-line=None (want 0, 0, none)
+PASS C4-memStoreSize[t_none] 21120000 expected 21120000 +- 2%
+FAIL C6-t_pc finished flushes=1 (>= 2), memStoreSize=3301056 (< 18874432), flattened [2097216] (>= 1 = 2097216, others < 2097148)
+PASS R-replay 0 IN-MEMORY FLUSH lines between Replaying edits and the next Finished flush of 82d48d3bb6924b5d713aa19e6eb9a9cf (flush found)
+RECORDED replay +100 cells: 0 IN-MEMORY FLUSH lines
+REPLAY 0 IN-MEMORY FLUSH lines between Replaying edits and the next Finished flush of 82d48d3bb6924b5d713aa19e6eb9a9cf (flush found)
+VERDICT Partial (failed: C6-t_pc)

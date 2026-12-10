@@ -1,0 +1,217 @@
+=== cluster-run.sh main N=50000 replay=replay start 2026-12-09 23:18:20 MST epoch 1796883500 host node4
+HBASE_HEAPSIZE=4G HBASE_OPTS=unset
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-run1/cluster/main/data/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-run1/cluster/main/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-run1/cluster/main/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+
+# order 71, B3a as filed
+logger.cms.name = org.apache.hadoop.hbase.regionserver.CompactingMemStore
+logger.cms.level = TRACE
+logger.cpl.name = org.apache.hadoop.hbase.regionserver.CompactionPipeline
+logger.cpl.level = DEBUG
+running master, logging to /mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-run1/cluster/main/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 14.53
+}
+pid master(standalone)=454905
+-Xmx4G
+-XX:+UseConcMarkSweepGC
+MARK started 1796883517.053333588 407
+##### table t_none (t_none) 23:18:37
+MARK pre-t_none 1796883517.060202387 407
+--- shell create-t_none rc=0 epoch 1796883530.013860086
+hbase:002:0> puts "CREATE-DONE"
+CREATE-DONE
+--- shell regions-t_none rc=0 epoch 1796883542.121190534
+hbase:004:0> rs.each { |r| puts "REGION #{ENV['TABLE']} #{r.getEncodedName}" }
+REGION t_none a7a21b4021decf547db62fbcd08f7a5c
+hbase:005:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 1
+MARK created-t_none 1796883542.125381045 441
+--- shell load-t_none rc=0 epoch 1796883556.183440655
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 50000 into t_none
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_none start=1796883553.294314 end=1796883555.785609 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK loaded-t_none 1796883556.187072090 442
+MARK settled-t_none 1796883566.191720554 444
+jmx rc=0 memStoreSize keys: table_t_none_region_a7a21b4021decf547db62fbcd08f7a5c_metric_memStoreSize": 52800000
+MARK jmx-t_none 1796883621.609353668 444
+--- shell drop-t_none rc=0 epoch 1796883635.507761214
+hbase:004:0> puts "DROP-DONE"
+DROP-DONE
+MARK dropped-t_none 1796883635.510687769 482
+##### table t_def (t_def) 23:20:35
+MARK pre-t_def 1796883635.516798267 482
+--- shell create-t_def rc=0 epoch 1796883648.191974010
+hbase:002:0> puts "CREATE-DONE"
+CREATE-DONE
+--- shell regions-t_def rc=0 epoch 1796883660.305294984
+hbase:004:0> rs.each { |r| puts "REGION #{ENV['TABLE']} #{r.getEncodedName}" }
+REGION t_def a7585dfe93bdf9aff4b150eaefc3a59e
+hbase:005:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 1
+MARK created-t_def 1796883660.311445580 518
+--- shell load-t_def rc=0 epoch 1796883674.631211745
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 50000 into t_def
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_def start=1796883671.514217 end=1796883674.2269652 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK loaded-t_def 1796883674.635083339 606
+MARK settled-t_def 1796883684.640735424 606
+jmx rc=0 memStoreSize keys: table_t_def_region_a7585dfe93bdf9aff4b150eaefc3a59e_metric_memStoreSize": 52800000
+MARK jmx-t_def 1796883739.892911804 606
+--- shell drop-t_def rc=0 epoch 1796883753.358968600
+hbase:004:0> puts "DROP-DONE"
+DROP-DONE
+MARK dropped-t_def 1796883753.361322689 646
+##### table t_f001 (t_f001) 23:22:33
+MARK pre-t_f001 1796883753.366373519 646
+--- shell create-t_f001 rc=0 epoch 1796883766.495024869
+hbase:002:0> puts "CREATE-DONE"
+CREATE-DONE
+--- shell regions-t_f001 rc=0 epoch 1796883778.538395347
+hbase:004:0> rs.each { |r| puts "REGION #{ENV['TABLE']} #{r.getEncodedName}" }
+REGION t_f001 3b37946ce60caf90b75dfd11999b7cd7
+hbase:005:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 1
+MARK created-t_f001 1796883778.543129636 682
+--- shell load-t_f001 rc=0 epoch 1796883792.553056382
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 50000 into t_f001
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_f001 start=1796883789.6905072 end=1796883792.141055 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK loaded-t_f001 1796883792.558078494 809
+MARK settled-t_f001 1796883802.563129116 809
+jmx rc=0 memStoreSize keys: table_t_f001_region_3b37946ce60caf90b75dfd11999b7cd7_metric_memStoreSize": 52800000
+MARK jmx-t_f001 1796883857.812356589 814
+--- shell drop-t_f001 rc=0 epoch 1796883871.323534804
+hbase:004:0> puts "DROP-DONE"
+DROP-DONE
+MARK dropped-t_f001 1796883871.326471376 862
+##### table t_f005 (t_f005) 23:24:31
+MARK pre-t_f005 1796883871.332520741 862
+--- shell create-t_f005 rc=0 epoch 1796883884.597089111
+hbase:002:0> puts "CREATE-DONE"
+CREATE-DONE
+--- shell regions-t_f005 rc=0 epoch 1796883897.280573016
+hbase:004:0> rs.each { |r| puts "REGION #{ENV['TABLE']} #{r.getEncodedName}" }
+REGION t_f005 25dd28cb19350f65ca266afc20fc6c21
+hbase:005:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 1
+MARK created-t_f005 1796883897.284916549 902
+--- shell load-t_f005 rc=0 epoch 1796883910.939149768
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 50000 into t_f005
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_f005 start=1796883908.472024 end=1796883910.528903 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK loaded-t_f005 1796883910.943510492 930
+MARK settled-t_f005 1796883920.949188966 930
+jmx rc=0 memStoreSize keys: table_t_f005_region_25dd28cb19350f65ca266afc20fc6c21_metric_memStoreSize": 52800000
+MARK jmx-t_f005 1796883975.195508116 930
+--- shell drop-t_f005 rc=0 epoch 1796883989.000158987
+hbase:004:0> puts "DROP-DONE"
+DROP-DONE
+MARK dropped-t_f005 1796883989.002442985 971
+##### table t_f010 (t_f010) 23:26:29
+MARK pre-t_f010 1796883989.007756209 971
+--- shell create-t_f010 rc=0 epoch 1796884001.851216527
+hbase:002:0> puts "CREATE-DONE"
+CREATE-DONE
+--- shell regions-t_f010 rc=0 epoch 1796884013.827505922
+hbase:004:0> rs.each { |r| puts "REGION #{ENV['TABLE']} #{r.getEncodedName}" }
+REGION t_f010 9eee224a764737ac770df5b25d21d920
+hbase:005:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 1
+MARK created-t_f010 1796884013.831915341 1007
+--- shell load-t_f010 rc=0 epoch 1796884027.892253486
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 50000 into t_f010
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_f010 start=1796884024.8145568 end=1796884027.492963 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK loaded-t_f010 1796884027.895233641 1020
+MARK settled-t_f010 1796884037.900085575 1020
+jmx rc=0 memStoreSize keys: table_t_f010_region_9eee224a764737ac770df5b25d21d920_metric_memStoreSize": 52800000
+MARK jmx-t_f010 1796884092.138397043 1020
+--- shell drop-t_f010 rc=0 epoch 1796884105.528316539
+hbase:004:0> puts "DROP-DONE"
+DROP-DONE
+MARK dropped-t_f010 1796884105.531546720 1060
+##### table t_pc (t_pc) 23:28:25
+MARK pre-t_pc 1796884105.538416252 1060
+--- shell create-t_pc rc=0 epoch 1796884118.091929910
+hbase:002:0> puts "CREATE-DONE"
+CREATE-DONE
+--- shell regions-t_pc rc=0 epoch 1796884130.178309459
+hbase:004:0> rs.each { |r| puts "REGION #{ENV['TABLE']} #{r.getEncodedName}" }
+REGION t_pc 4eee70f8c718b6ccbcb63d89483dd742
+hbase:005:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 1
+MARK created-t_pc 1796884130.182702719 1099
+--- shell load-t_pc rc=0 epoch 1796884144.950876207
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 50000 into t_pc
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_pc start=1796884141.466949 end=1796884144.544474 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK loaded-t_pc 1796884144.954874749 1273
+MARK settled-t_pc 1796884154.959884940 1273
+jmx rc=0 memStoreSize keys: table_t_pc_region_f7986693cc29a481aa43813a2adba51b_metric_memStoreSize": 2582976
+table_t_pc_region_1b753ed8e48c3c6fdfe11e12de115c78_metric_memStoreSize": 0
+MARK jmx-t_pc 1796884209.208328078 1274
+--- shell drop-t_pc rc=0 epoch 1796884222.199181393
+hbase:004:0> puts "DROP-DONE"
+DROP-DONE
+MARK dropped-t_pc 1796884222.201535128 1326
+##### optional WAL-replay step (B3e.4)
+##### table t_f001 (replay) 23:30:22
+MARK pre-replay 1796884222.208219015 1326
+--- shell create-replay rc=0 epoch 1796884235.026583902
+hbase:002:0> puts "CREATE-DONE"
+CREATE-DONE
+--- shell regions-replay rc=0 epoch 1796884247.490492458
+hbase:004:0> rs.each { |r| puts "REGION #{ENV['TABLE']} #{r.getEncodedName}" }
+REGION t_f001 cf8bd1aabb19cdfc59dd6379b02163af
+hbase:005:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 1
+MARK created-replay 1796884247.495084668 1362
+--- shell load-replay rc=0 epoch 1796884261.594622463
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 50000 into t_f001
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_f001 start=1796884258.723633 end=1796884261.176048 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK loaded-replay 1796884261.598707366 1489
+MARK settled-replay 1796884271.604160793 1489
+jmx rc=0 memStoreSize keys: table_t_f001_region_cf8bd1aabb19cdfc59dd6379b02163af_metric_memStoreSize": 52800000
+MARK jmx-replay 1796884326.846199488 1489
+replay region cf8bd1aabb19cdfc59dd6379b02163af
+MARK prekill-replay 1796884326.970215035 1489
+--- kill -9 454905 epoch 1796884326.973338815
+{
+ "seconds": 0.0
+}
+running master, logging to /mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-run1/cluster/main/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+pid master after restart=464784
+{
+ "seconds": 6.54
+}
+replaying-edits lines for region: 3
+MARK reopened-replay 1796884342.834230257 2060
+--- shell load-replay-plus100 rc=0 epoch 1796884355.632653287
+hbase:016:0> puts "LOADED #{n} into #{t}"
+LOADED 100 into t_f001
+hbase:017:0> puts "LOAD-TIME #{t} start=#{t0} end=#{Time.now.to_f} mutator=#{m.java_class.name rescue m.class}"
+LOAD-TIME t_f001 start=1796884354.0917852 end=1796884355.2034972 mutator=org.apache.hadoop.hbase.client.BufferedMutatorImpl
+MARK plus100-replay 1796884365.637968787 2060
+--- shell drop-replay rc=0 epoch 1796884379.134632736
+hbase:004:0> puts "DROP-DONE"
+DROP-DONE
+MARK dropped-replay 1796884379.137636976 2100
+--- stop epoch 1796884379.141324775
+stop-hbase rc=0
+{
+ "seconds": 11.02
+}
+leftovers rc=0 (0 = clean apart from this script)
+=== cluster-run.sh main end 2026-12-09 23:33:14 MST epoch 1796884394
