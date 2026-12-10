@@ -278,7 +278,9 @@
 - 2026-12-09：B19 在 31,744 MiB（出厂 G1）下 D-T 0/3、D-C 0/1，类别"不 OOM"：单帧最多请求 2³¹−3 B，1.9 GiB 数组在大堆里放得下，只在 2 GiB 级堆上 OOM；README 里"15,872 MiB 下 OOM"来自 stage 2 的诊断臂 `S_vm`（VM 上限错误），不是 T2。影响 B19 的上报措辞（A3/O2）。下一个：R22（pc89）。/ B19 at 31,744 MiB (shipped G1): D-T 0/3, D-C 0/1, no – survives: one frame asks at most 2³¹−3 B, so the 1.9 GiB array fits and the OOM is 2 GiB-class only; the README's '15,872 MiB OOM' came from stage 2's diagnostic S_vm arm (VM-limit error), not T2. Affects the wording of the B19 report (A3/O2). Next: R22 (pc89).
 - 2026-12-10：B13 在 31,744 MiB 堆 / 15,872 MiB direct 下 D-T 3/3 直接内存 OOM（285 s，首个错误与 stage 2 相同），D-C 0/1，类别"是"；终点是 direct，direct 上限两种堆下相同，所以结果不变。下一个：U15（pc91）。/ B13 at 31,744 MiB heap / 15,872 MiB direct: D-T 3/3 direct OOM at 285 s (same first error as stage 2), D-C 0/1, category yes; the endpoint is direct memory, whose limit is the same at both heaps. Next: U15 (pc91).
 
+- 2026-12-10：R22 在 31,744 MiB 下 D-T 3/3 堆 OOM（W+507–524 s，与 15,872 MiB 时差不多快，排队的 blob 多一倍），D-C 0/1，类别"是"。下一个：B23（pc89）。/ R22 at 31,744 MiB: D-T 3/3 heap OOM at W+507–524 s (about as fast as at 15,872 MiB, twice the queued blobs), D-C 0/1, category yes. Next: B23 (pc89).
 - 2026-12-10：owner 同意把 R20、U17 加进补跑清单（第 7、8 个，上报候选；R20 优先），`f79122232`；已通知运行 A17 的会话。/ Owner agreed to add R20 and U17 to the re-run list (orders 7, 8; report candidates; R20 first), `f79122232`; the A17 session was notified.
+
 ---
 
 ## A18
