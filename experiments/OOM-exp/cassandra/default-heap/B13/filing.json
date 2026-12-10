@@ -1,0 +1,25 @@
+{
+ "case": "B13",
+ "node": "pc91",
+ "budget": "heap 31,744 MiB / direct 15,872 MiB (jcmd VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272, G1; cassandra-env.sh resolved, no overrides)",
+ "dt": "3/3 JVM direct-buffer OOM (NIO-NET, Flusher.flushLargeMessage -> BufferPool.allocate:238 on the event loop) at 285.3-285.5 s; then forced heap OOM and kill -9 12-16 s later",
+ "dc": "0/1: NONE through the 853 s cap; 2,480 held responses, U_F flat at 8,637 MiB (54 % of D), K 128 MiB, probe 854/854 ok",
+ "category": "yes",
+ "index_note": "31,744 MiB heap / 15,872 MiB direct (shipped G1 default): direct OOM 3/3 at 285 s, control 0/1",
+ "frozen_sha256": "4de04db786a87192d59468bd52fbcde2f5dc8930d4401705e1de7f0eea6f808b",
+ "owner_calls": [],
+ "findings": [
+  "The OOM holds at the real shipped default: same first error and stack, K = 128 MiB, U_F 15,815-15,823 MiB, 131,076-131,142 ChannelOutboundBuffer$Entry at failure",
+  "Time to endpoint is set by the direct limit only: 285.3-285.5 s at heap 31,744 MiB vs 286.0 s at heap 2,048 MiB with the same 15,872 MiB direct (stage 2 BA_r1)",
+  "The heap plays no part: heap after young GC 115-169 MiB in every run; later 16-25 GiB heap readings are JVMStabilityInspector's forced heap OOM",
+  "Exit path unchanged: ReadStage direct allocation -> forced heap OOM -> kill -9, 12.1-16.1 s after the first OOM line; probe lost service from the endpoint on"
+ ],
+ "lessons": [
+  "A default-budget Cassandra JVM reaches ~48 GiB (pre-touched 31 GiB heap + 15.5 GiB direct): stage 2's 48 GiB safety scope would bind; use >= 80 GiB",
+  "pc91 has no user linger: use a system scope (sudo systemd-run --scope --uid) instead of systemd-run --user",
+  "Calibrate the system.log time zone per run instead of assuming UTC",
+  "Report heap after GC before the endpoint; heap after a direct OOM includes the deliberate forced heap fill"
+ ],
+ "left_on_node": "/mydata/jingsong-oom/a17-B13 (13 MB: harness h/, runs/ logs and readings, gc/launch/debug logs and samples.csv gzipped; distribution copy, template, data deleted); nothing running (jvm.py leftovers clean, no listener on 9042/7313/7000); NODE-LOCK untouched",
+ "wall_minutes": 45
+}
