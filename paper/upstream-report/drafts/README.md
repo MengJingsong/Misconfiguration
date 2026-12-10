@@ -15,6 +15,7 @@ bodies were scanned for names, hosts, paths and internal labels (none found; 202
 | [`cassandra-B31-B30-U18.md`](cassandra-B31-B30-U18.md) | public JIRA CASSANDRA | 14433, 12005, 3017 |
 | [`hadoop-C5.md`](hadoop-C5.md) | public JIRA HDFS | HDFS-47, -2452, -4475, … (related) |
 | [`hadoop-U11.md`](hadoop-U11.md) | public JIRA YARN | YARN-1551 (open) |
+| [`hbase-U12.md`](hbase-U12.md) (2026-12-10) | private, `security@apache.org` | HBASE-15212 (cap undone for this frame by HBASE-27185, 2.6.0); no-credential pre-auth SASL frame on a Kerberos RS: direct-memory service loss at the shipped heap, RS kill at heap ≤ 3 GiB; DoS in neither list of the Security Model (notes) |
 
 ## Cross-cutting questions for the owner
 

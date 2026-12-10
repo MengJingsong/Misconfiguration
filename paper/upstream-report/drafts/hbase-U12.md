@@ -1,0 +1,122 @@
+# HBase U12 — pre-authentication SASL frame of up to 2 GiB on a Kerberos-secured RegionServer  (DRAFT, not sent)
+
+## Notes for the owner (not part of the report)
+
+- **Channel and address:** private email to `security@apache.org` (HBase SECURITY.md and Security Model:
+  "Please do not use JIRA or any public channel for security reports"; `security-policies.md` §1). Not public JIRA.
+- **Is it in scope of the HBase Security Model?** (hbase.apache.org/security-model, read 2026-12-10.) *For:* it needs
+  **no insecure configuration** — it holds with Kerberos + AccessController on, the setting the model requires
+  ("Vulnerability reports that assume or require an insecure configuration … are not valid" does not apply); and it
+  contradicts the model's own client boundary, "Authentication (Kerberos/SASL) verifies client identity before any
+  operations are permitted … Unauthenticated clients are rejected": here an unauthenticated peer makes the server buffer
+  up to 2 GiB per connection before it is rejected. *Against:* denial of service is **in neither list** — the "considered a
+  vulnerability" list names authentication/authorization bypass, data corruption, cross-user access, RCE and credential
+  exposure; the "not considered" list does not name DoS either. The model also assumes a trusted network perimeter
+  ("should not be directly exposed to the public internet"), so the attacker is an untrusted host or compromised process
+  *inside* it. The team may answer "hardening, please file in JIRA" (the model sends hardening reports to JIRA). The
+  email ends by offering exactly that, so a redirect costs nothing. My reading: send privately (no credential, security
+  on, RS kill at small heaps), but expect a possible redirect.
+- **Built from:** the case file
+  `experiments/OOM-exp/hbase/cases/NettyHBaseSaslRpcServerHandler.preauth-frame--no-credential-sasl-token-up-to-2GiB/…md`
+  (Summary, §2.1, §2.3–§2.4, §2.8, §3.1, §3.3, §3.5, §4) and its `harness/u12-sasl-cap.diff`;
+  `experiments/OOM-exp/hbase/stage3-jira-check/U12.md`; `experiments/OOM-exp/hbase/stage3b-client-trigger/U12.md`;
+  `experiments/OOM-exp/hbase/leads/sasl-preauth-frame.md`; `paper/upstream-report/README.md` §0; source `~/hbase-2.6.7`
+  and the history clone (every cited line re-read at `rel/2.6.7`).
+- **Reporting standard (README §0):** met by the **direct-memory form** at the shipped default heap (≈ 30 GiB, 3/3):
+  service loss for other users' larger writes, **not** a process exit. The **heap kill** holds only at RS heap ≤ 3 GiB with
+  a direct limit set above heap + 2 GiB (2 GiB/8 GiB 3/3, 3 GiB 1/1, 4 GiB 0/1); it rides along, stated plainly as such.
+- **Claims to double-check before sending:**
+  - Heap form: fill 274–278 s, RS gone 2.9–3.4 s after the last byte, `Java heap space` at
+    `NettyHBaseSaslRpcServerHandler.java:58` (heap-dump stack) — case §3.3 heap table; 3 GiB 1/1, 4 GiB 0/1 — §3.5.
+  - Direct form: S (4/4 GiB) 1,209–1,231 connections, 4.07 GB, ≈ 11 min; shipped default (D = 29.81 GiB) 1,267–1,280
+    connections, 31.6–31.7 GB, 26–28 min; Put 256 KiB and Put 5 MiB 0/112–0/180, every other op 100 % (one run had
+    Put 1 KiB at 105/112); recovery 100 % in R — §3.3 direct table. The report says "small operations unaffected";
+    the 105/112 is the only exception — keep or mention?
+  - Controls: 8 × 256 MiB frames 0/3; SIMPLE byte 0/6; patched build 0/6 (I-H at X, I-D at S only; **not run at the
+    shipped default**) — §3.3, §4 V2/V4.
+  - DIGEST byte 82 the same (1/1, optional arm) — §3.5.
+  - **Versions** (stage 3-a, by code from git): uncapped decoder since HBASE-27185 (2.6.0, 3.0.0-alpha-4); 2.4.x and 2.5.x
+    (to 2.5.16) cap the frame at 256 MiB. Only 2.6.7 was run. Re-check the four branch heads on the send date
+    (2026-12-08/09 snapshot: unchanged).
+  - Test machine: one 32-core, 125 GiB x86-64 node, OpenJDK 8u514 (CMS, `bin/hbase`'s default), MiniKdc. Stated generically.
+- **Open questions for the owner:**
+  - Stage 3-a label is `regression` (HBASE-15212's cap undone for this frame by HBASE-27185). The report names both
+    issues neutrally ("since the 2.6 rewrite"); confirm you want the regression framing in the text.
+  - HMaster (port 16000) runs the same code but was **not run**; the report says "by code, not tested". Run arm M first?
+  - RPC TLS was not configured. By code: with TLS on and `hbase.server.netty.tls.supportplaintext=false` + client auth
+    `NEED` (the default mode) a peer without a certificate is refused at the handshake; with the shipped
+    `supportplaintext=true` it is not. The report states this as code reading. Run it?
+  - The audit line on refused frames prints the handler object, not the client address (`clientIP = this.toString()`,
+    `NettyHBaseSaslRpcServerHandler.java:90`). Left out of the report (logging, not memory); add one line?
+  - Disclosure timing (README §4 "Embargo"): the email offers coordination; add a date if you want one.
+- **Attachments to prepare (private report):** a scrubbed copy of `harness/u12_attacker.py` (docstring says "OOM-exp
+  hbase:U12", "design §2.5", "stage 2", "A2", arm names T-D/C-D/I-H; reduce to the `complete` and `hold` modes with a
+  neutral docstring) and `harness/u12-sasl-cap.diff` with the "U12 intervention (diagnostic build only)" comment removed;
+  a short `README.txt` (how to run against a test cluster). Do **not** attach `run.sh`, `batch.sh`, `spec.txt`,
+  `analyze.py` or the Kerberos kit (node names, paths, run layout). Not prepared yet.
+
+---
+
+**To:** security@apache.org
+**Subject:** Apache HBase 2.6.x: unauthenticated client can make a Kerberos-secured RegionServer buffer a SASL frame of up to 2 GiB (memory exhaustion before authentication)
+
+Hello,
+
+I would like to report a memory-exhaustion problem in the HBase RPC server that a client **with no credentials** can
+trigger on a Kerberos-secured cluster.
+
+**Summary.** After the 6-byte connection preamble with the GSSAPI (or DIGEST) auth byte, which is accepted without any
+credential (`ServerRpcConnection.processPreamble`), the first SASL frame is decoded by
+`LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, 0, 4, 0, 4)`
+([`NettyRpcServerPreambleHandler.java#L82-L85`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcServerPreambleHandler.java#L82-L85)).
+`hbase.ipc.max.request.size` (256 MiB) is applied only by the decoder installed after SASL. Netty buffers the declared
+frame (up to ≈ 2 GiB) in direct memory, and on completion it is copied into a heap `byte[]`
+([`NettyHBaseSaslRpcServerHandler.java#L57-L59`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyHBaseSaslRpcServerHandler.java#L57-L59))
+before the SASL server rejects it. There is no connection limit and no idle timeout before authentication.
+
+Until 2.5.x this frame went through `NettyRpcFrameDecoder(maxRequestSize)` (HBASE-15212's cap); the 2.6 rewrite of the Netty request decoding
+(HBASE-27185) gave it its own uncapped decoder. Unchanged on master, branch-3, branch-2 and branch-2.6 as of 2026-12-09.
+
+**Tested.** HBase 2.6.7, one RegionServer, Kerberos (`hbase.security.authentication=kerberos`) + AccessController, every
+capacity setting at its default, OpenJDK 8. The client held no principal, ticket or token.
+
+**Impact, by heap.**
+
+1. *Shipped default heap* (no `HBASE_HEAPSIZE`; JVM default ≈ 30 GiB on a 125 GiB machine, direct limit = heap): about
+   1,270 connections that each stop inside a declared 2 GiB frame fill Netty's direct memory to the JVM limit
+   (`OutOfDirectMemoryError`, ≈ 27 minutes from one client host). The RegionServer stays up, but **another authenticated
+   user's** operations that need new direct memory fail for as long as the connections are held: Put of a 256 KiB cell
+   and Put of a 5 MiB cell **0 %** success (3/3 runs). The same user's Get 1 KiB, Put 1 KiB, Scan 1 MiB and new
+   connections with Get/Scan kept working. Everything recovered when the attacker closed its connections. Same at
+   heap 4 GiB / direct 4 GiB (3/3, ≈ 11 minutes).
+2. *Small heap with a larger direct limit* (heap 2 GiB, `HBASE_OFFHEAPSIZE=8g`): **one** connection completing one
+   2,147,483,632-byte frame → `OutOfMemoryError: Java heap space` on an RPC event-loop thread, and the shipped
+   `-XX:OnOutOfMemoryError="kill -9 %p"` kills the RegionServer about 3 s later; all operations of all users on it fail
+   (3/3; also at heap 3 GiB, 1/1). At heap 4 GiB the copy fits and the server survives, so this form needs RS heap
+   ≤ 3 GiB and a direct limit above heap + 2 GiB.
+
+Controls: the same 2 GiB sent as eight 256 MiB frames (0/3), and the same program with the SIMPLE auth byte (refused
+at the preamble, 0/6), caused no error and no impact. The DIGEST byte behaves like GSSAPI (1/1). The HMaster uses the
+same code (not tested).
+
+**Suggested fix (tested).** Bound the pre-authentication frame, e.g. by the existing request-size limit (or a much
+smaller SASL-specific limit, since real tokens are a few KiB):
+
+```diff
+-        new LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, 0, 4, 0, 4);
++        new LengthFieldBasedFrameDecoder(rpcServer.maxRequestSize, 0, 4, 0, 4);
+```
+
+With this change the 2 GiB declaration is refused as soon as the length is read (`TooLongFrameException`): 0/3 for the
+heap form and 0/3 for the direct form (at 4 GiB), all other users' operations 100 %. Stalled frames *below* the cap
+remain bounded only by the connection count; a timeout for unauthenticated connections would close that too (not
+tested).
+
+**Related issues:** HBASE-15212 (request-size cap), HBASE-27185 (Netty decoder rewrite), HBASE-26708 (post-auth SASL
+buffering). None reports the pre-authentication frame.
+
+A reproduction script (Python, standard library) and the patch are attached. If you consider this hardening rather than
+a vulnerability under the HBase security model, I am happy to file it in JIRA instead; I can also coordinate on
+disclosure timing.
+
+Best regards,
