@@ -1,0 +1,13 @@
+U0 validity: PASS  tests=(2, 0, 0) single=[(1, 0), (1, 1), (1, 2), (1, 4), (1, 8), (2, 4)] concurrent=True
+U1 cap F=1MiB m=1: PASS  B=1048576 hFinal=1048784 lastDelta=1136 over=208 rejected=100/100 hAfterRejects=1048784 msg='Over memstore limit=1.0 M, regionName=ca'
+U1 cap F=1MiB m=2: PASS  B=2097152 hFinal=2097312 lastDelta=1136 over=160 rejected=100/100 hAfterRejects=2097312 msg='Over memstore limit=2.0 M, regionName=7f'
+U1 cap F=1MiB m=4: PASS  B=4194304 hFinal=4194368 lastDelta=1136 over=64 rejected=100/100 hAfterRejects=4194368 msg='Over memstore limit=4.0 M, regionName=c8'
+U1 cap F=1MiB m=8: PASS  B=8388608 hFinal=8389616 lastDelta=1136 over=1008 rejected=100/100 hAfterRejects=8389616 msg='Over memstore limit=8.0 M, regionName=b5'
+U1 cap F=2MiB m=4: PASS  B=8388608 hFinal=8389616 lastDelta=1136 over=1008 rejected=100/100 hAfterRejects=8389616 msg='Over memstore limit=8.0 M, regionName=25'
+U2 h constant: PASS  lastDelta values [1136]
+U3 accepted doubles with m: PASS  accepted [923, 1846, 3692, 7385] ratios ['2.0000', '2.0000', '2.0003']
+U4 product F x m: PASS  accepted(2, 4)-accepted(1, 8)=0 hFinal 8389616 vs 8389616
+U5 flush lifts the block: PASS  hAfterFlush [256, 256, 256, 256, 256] acceptedAfterFlush ['true', 'true', 'true', 'true', 'true']
+U6 m=0: PASS  accepted=0 h0=256 hFinal=256 rejected=100/100 acceptedAfterFlush=false msg='Over memstore limit=0, regionN'
+U7 concurrent: PASS  hFinal=4430656 over=236352 limit B+8*100*h=5103104 busyThreads=8
+VERDICT: Confirmed — caps

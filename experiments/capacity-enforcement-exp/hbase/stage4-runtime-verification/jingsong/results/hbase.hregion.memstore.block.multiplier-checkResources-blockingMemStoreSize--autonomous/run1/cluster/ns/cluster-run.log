@@ -1,0 +1,86 @@
+=== cluster-run.sh main ns DUR=300 start 2026-12-10 00:29:16 MST epoch 1796887756 host node4
+arm=ns MULT=2 FS=8388608 STALL=0 B=16777216
+  <property><name>hbase.cluster.distributed</name><value>true</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/root</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/tmp</value></property>
+  <property><name>hbase.zookeeper.quorum</name><value>localhost</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.hregion.memstore.block.multiplier</name><value>2</value></property>
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/logs/hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 10.52
+}
+pids zk=496847 master=497049 rs=497325
+      1 -Dhbase.home.dir=/mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/hbase/bin/..
+      1 -Dhbase.log.dir=/mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/logs
+      1 -Xms2g
+      1 -Xmx1G
+      1 -Xmx2g
+      2 -XX:+UseG1GC
+MARK started 1796887776.567058783
+--- shell create rc=0 epoch 1796887790.391259713
+hbase:005:0> puts "CREATE-DONE"
+CREATE-DONE
+MARK created 1796887790.394249917
+--- shell warmup rc=0 epoch 1796887807.467014785
+hbase:006:0> # Added output (A6): a FIRSTBUSY line printed at the moment of the first rejection (the harness times its plateau
+hbase:007:0> # readings from it), a START line, and stdout unbuffered.
+hbase:028:0> puts "START table=#{tname} epoch=#{start.to_f} duration=#{duration} maxputs=#{maxputs}"
+START table=wu epoch=1796887801.533815 duration=120 maxputs=1500
+        puts "FIRSTBUSY epoch=#{Time.now.to_f} t=#{first_busy[0]} ok=#{ok} #{first_busy[2]}"
+      other += 1; puts "OTHER #{s[0, 300]}"
+hbase:051:0> puts "RESULT ok=#{ok} busy=#{busy} other=#{other} first_busy=#{first_busy.inspect} end_epoch=#{Time.now.to_f}"
+RESULT ok=1500 busy=0 other=0 first_busy=nil end_epoch=1796887806.9812949
+--- shell wuflush rc=0 epoch 1796887820.196073040
+hbase:002:0> puts 'WUFLUSH-DONE'
+WUFLUSH-DONE
+MARK warmed 1796887820.199256465
+--- shell seed rc=0 epoch 1796887839.503424104
+hbase:006:0> puts "SEED-DONE"
+SEED-DONE
+FILES blk store files after seeding: 2
+MARK seeded 1796887844.516335567
+base1 rc=0
+MARK base1 1796887846.387774053
+base2 rc=0
+MARK base2 1796887857.127020190
+sampler pid 499241
+MARK writer-start 1796887857.128582008
+writer pid 499247
+writer START epoch 1796887868.0850751
+MARK t0 1796887868.166438215
+MARK p1 1796887958.179152923
+p1 rc=0
+MARK p2 1796887988.115896576
+p2 rc=0
+MARK p3 1796887998.095092763
+p3 rc=0
+writer rc=0 RESULT ok=366048 busy=0 other=0 first_busy=nil end_epoch=1796888168.121783
+MARK writer-end 1796888168.556756196
+--- shell drop rc=0 epoch 1796888187.723204134
+hbase:003:0> puts 'DROP-DONE'
+DROP-DONE
+MARK dropped 1796888187.726801160
+--- stop epoch 1796888187.728248195
+master stop rc=0
+{
+ "seconds": 7.51
+}
+{
+ "seconds": 0.0
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize-run1/cluster/main/ns/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+too many store files: 0
+Region is too busy: 0
+Blocking updates: 0
+Finished flush of: 55
+=== cluster-run.sh main ns end 2026-12-10 00:36:42 MST epoch 1796888202

@@ -107,6 +107,7 @@
 - 2026-12-10：70 入库：真阴性（不限制），严格 = 宽松（发现：在线调低 memstore 后被裁掉的池 chunk 从不移出 chunkIdMap；2 GiB 的 RS 调到 102 个 chunk 上限后仍钉住约 818 MiB，上游候选，参见 HBASE-22929）。pc82 接 79。A17 加入 U18、B30（owner 经上报会话，2026-12-10；VM 上限错误不算堆 OOM，已写进 A17 worker 提示词）。/ 70 filed: TN (does not cap), strict = lenient (finding: an online memstore decrease never removes the trimmed pool chunks from chunkIdMap; a 2 GiB RS tuned to 102 chunks kept ≈ 818 MiB pinned; upstream candidate, cf. HBASE-22929). pc82 takes 79. A17 gains U18, B30 (owner via the report session; the VM-limit error is not a heap OOM, written into the A17 worker brief). 已跑 75/112。/ 75/112 run.
 - 2026-12-10：74 入库（代表：keyvalue.maxsize checkCellSizeLimit）：真阳性，严格 = 宽松（发现：一个超限 cell 会让同一服务器批次里的所有 put 都被拒；上限只按单个 cell，不限 memstore、WAL 或磁盘总量）。pc75 接 80。/ 74 filed (representative): TP, strict = lenient (findings: one over-limit cell rejects every put in the same server batch; the cap is per cell only). pc75 takes 80. 已跑 76/112。/ 76/112 run.
 - 2026-12-10：77 入库（代表：memstore.flush.size）：真阳性，严格 = 宽松（发现：RS memstore 指标按 1 s 采样，默认臂下峰值低读约 2 倍；"Finished flush" 日志行给出精确字节数）。pc72 接 83。/ 77 filed (representative): TP, strict = lenient (findings: the RS memstore gauge sampled at 1 s under-read the peak ≈ 2× in the default arm; the 'Finished flush' log line gives exact bytes). pc72 takes 83. 已跑 77/112。/ 77/112 run.
+- 2026-12-10：第三轮会话：order 75（hbase.hregion.memstore.block.multiplier）立案为真阳性，strict = lenient；发现：multiplier ≤ 0 时连第一次写也被阻塞；chunk pool 保留已释放的 chunk。85 在 pc99 开始。/ Third session: order 75 (hbase.hregion.memstore.block.multiplier) filed true positive, strict = lenient; findings: a multiplier ≤ 0 blocks every write including the first; the chunk pool keeps freed chunks. 85 started on pc99. 已跑 78/112。/ 78/112 run.
 
 ---
 
@@ -293,6 +294,8 @@
 - 2026-12-10：U15 在 31,744 MiB 下 D-T 3/3 堆 OOM（W+658–681 s，与 stage 2 同一链条：两次 flush 失败、32 个 MutationStage 线程全部停住、约 22,200 个排队的 1 MiB 写占堆 74 %），D-C 0/1，类别"是"；commit log 到 8,256 MiB（超过 8 GiB 上限），触发的 flush 只落在系统表上，停滞不解除。一个 owner call 仅为记录（DT-1 后改了只复制文件的 `excerpt.sh`，读数和判定不变）。下一个：B25（pc91）。/ U15 at 31,744 MiB: D-T 3/3 heap OOM at W+658–681 s (same chain as stage 2), D-C 0/1, category yes; the commit log reached 8,256 MiB, the flushes it set off hit only system tables. One owner call for the record only (excerpt.sh, a file-copy script, fixed after DT-1; no reading changed). Next: B25 (pc91).
 
 - 2026-12-10：owner 同意把 U18、B30 的多帧运行加进补跑清单（第 9、10 个）：VM-limit 裁定后，它们在出厂堆下的堆 OOM 只靠各 1 次探索性运行，补到 3/3 并加匹配对照。已通知 A17 会话。/ Owner added U18 and B30 multi-frame runs (orders 9, 10) to bring the shipped-heap heap OOM to 3/3 with a matched control.
+- 2026-12-10：pc34 装好用于 A17（JDK 11 + 8、ant，cassandra-base 从 pc89 复制，G1 已确认），R20 在 pc34 开始。/ pc34 set up for A17 (JDK 11 + 8, ant, cassandra-base copied from pc89, G1 confirmed); R20 started on pc34.
+
 ---
 
 ## A18

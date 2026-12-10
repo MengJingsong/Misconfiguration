@@ -83,6 +83,7 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 70 | `hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-2--autonomous` | `pc82` | Confirmed — does not cap | Confirmed — does not cap | true negative | [results](results/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-2--autonomous.md) |
 | 74 | `hbase.server.keyvalue.maxsize-checkCellSizeLimit-r.maxCellSize--autonomous` | `pc75` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.server.keyvalue.maxsize-checkCellSizeLimit-r.maxCellSize--autonomous.md) |
 | 77 | `hbase.hregion.memstore.flush.size-isFlushSize-getMemStoreFlushSize--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.hregion.memstore.flush.size-isFlushSize-getMemStoreFlushSize--autonomous.md) |
+| 75 | `hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize--autonomous` | `pc99` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.hregion.memstore.block.multiplier-checkResources-blockingMemStoreSize--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates

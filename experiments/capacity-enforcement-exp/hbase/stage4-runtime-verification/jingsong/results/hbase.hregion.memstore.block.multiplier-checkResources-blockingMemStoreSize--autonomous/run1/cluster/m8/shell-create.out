@@ -1,0 +1,24 @@
+hbase:001:0> puts status
+1 active master, 0 backup masters, 1 servers, 0 dead, 2.0000 average load
+Took 0.6919 seconds
+
+hbase:002:0> create 'blk', {NAME => 'f', VERSIONS => 1}, MEMSTORE_FLUSHSIZE => '8388608', SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'
+Created table blk
+Took 0.7541 seconds
+=> Hbase::Table - blk
+hbase:003:0> create 'wu', {NAME => 'f', VERSIONS => 1}, SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'
+Created table wu
+Took 0.6625 seconds
+=> Hbase::Table - wu
+hbase:004:0> describe 'blk'
+Table blk is ENABLED
+blk, {TABLE_ATTRIBUTES => {MEMSTORE_FLUSHSIZE => '8388608 B (8MB)', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.3014 seconds
+hbase:005:0> puts "CREATE-DONE"
+CREATE-DONE
+hbase:006:0> exit

@@ -1,0 +1,27 @@
+recorded only: ns live-heap delta p2-base2 = 11.24 MiB
+C0 m2 validity: PASS  start=True FIRSTBUSY=True seedfiles=2 counts={'too many store files': 1, 'Region is too busy': 1029, 'Blocking updates': 0, 'Finished flush of': 7} region_heap=16777840 base2=32658832 p2=48707760 result=(14769, 343, 0)
+C1 m2 message: PASS  'Over memstore limit=16.0 M' expected 'Over memstore limit=16.0 M'
+C2 m2 plateau region memStoreHeapSize: PASS  16777840 (B=16777216, over=624, band (B, B+2048])
+C3 m2 no write accepted after the cap: PASS  ok at FIRSTBUSY=14769 ok at end=14769 busy=343 other=0
+C4 m2 live-heap delta: PASS  p2-base2=16048928 (15.31 MiB), band [8.20, 21.32] MiB; p1-base2=16047128
+C0 m4 validity: PASS  start=True FIRSTBUSY=True seedfiles=2 counts={'too many store files': 1, 'Region is too busy': 969, 'Blocking updates': 0, 'Finished flush of': 6} region_heap=33555424 base2=32446136 p2=64441544 result=(29538, 323, 0)
+C1 m4 message: PASS  'Over memstore limit=32.0 M' expected 'Over memstore limit=32.0 M'
+C2 m4 plateau region memStoreHeapSize: PASS  33555424 (B=33554432, over=992, band (B, B+2048])
+C3 m4 no write accepted after the cap: PASS  ok at FIRSTBUSY=29538 ok at end=29538 busy=323 other=0
+C4 m4 live-heap delta: PASS  p2-base2=31995408 (30.51 MiB), band [23.40, 37.64] MiB; p1-base2=32000024
+C0 m8 validity: PASS  start=True FIRSTBUSY=True seedfiles=2 counts={'too many store files': 1, 'Region is too busy': 867, 'Blocking updates': 0, 'Finished flush of': 6} region_heap=67109456 base2=32686608 p2=97893224 result=(59075, 289, 0)
+C1 m8 message: PASS  'Over memstore limit=64.0 M' expected 'Over memstore limit=64.0 M'
+C2 m8 plateau region memStoreHeapSize: PASS  67109456 (B=67108864, over=592, band (B, B+2048])
+C3 m8 no write accepted after the cap: PASS  ok at FIRSTBUSY=59075 ok at end=59075 busy=289 other=0
+C4 m8 live-heap delta: PASS  p2-base2=65206616 (62.19 MiB), band [53.80, 70.28] MiB; p1-base2=65204456
+C0 pc validity: PASS  start=True FIRSTBUSY=True seedfiles=2 counts={'too many store files': 1, 'Region is too busy': 1035, 'Blocking updates': 0, 'Finished flush of': 7} region_heap=16777840 base2=32665808 p2=48707816 result=(14769, 345, 0)
+C1 pc message: PASS  'Over memstore limit=16.0 M' expected 'Over memstore limit=16.0 M'
+C2 pc plateau region memStoreHeapSize: PASS  16777840 (B=16777216, over=624, band (B, B+2048])
+C3 pc no write accepted after the cap: PASS  ok at FIRSTBUSY=14769 ok at end=14769 busy=345 other=0
+C4 pc live-heap delta: PASS  p2-base2=16042008 (15.30 MiB), band [8.20, 21.32] MiB; p1-base2=16039792
+X1 dose-response of live heap: PASS  slope=0.979 (band 0.85-1.2), delta(m8)-delta(m2)=46.88 MiB (band 40-56)
+X2 product control vs m2 live heap: PASS  delta pc=15.30 MiB m2=15.31 MiB diff=-0.01 (band +-4)
+N1 ns never blocks: PASS  busy=0 FIRSTBUSY=False too-busy WARN=0 ok=366048
+N2 ns region memStoreHeapSize <= 10 MiB: PASS  5411024 (5.16 MiB)
+N3 ns flushes keep up (>= 3 blk flushes > 1 MB): PASS  blk flushes > 1 MB: 49
+VERDICT: Confirmed — caps
