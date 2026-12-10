@@ -1,0 +1,23 @@
+u-pass             expected=Confirmed          actual=Confirmed          MATCH  | Confirmed - caps (B2g rows 1 and 6 with control row 9)
+u-main-noraise     expected=Refuted-main       actual=Refuted-main       MATCH  | Refuted (main claim: P025 line 444 did not raise maxCount; P025 overshoot)
+u-main-overshoot   expected=Refuted-main       actual=Refuted-main       MATCH  | Refuted (main claim: P050 overshoot)
+u-sec-freed        expected=Refuted-secondary  actual=Refuted-secondary  MATCH  | Refuted (secondary clause: P025 decrease freed chunks (mapped 100 -> 32)) - main claim holds, effect caps
+u-malformed        expected=Not                actual=Not                MATCH  | Not confirmed (missing or malformed readings)
+u-missing          expected=Not                actual=Not                MATCH  | Not confirmed (missing or malformed readings)
+u-na               expected=Not                actual=Not                MATCH  | Not confirmed (missing or malformed readings)
+u-heap             expected=Not                actual=Not                MATCH  | Not confirmed (B2g row 8: heap not explained by the counters)
+u-control          expected=Not                actual=Not                MATCH  | Not confirmed (harness error: P000 shows a pool at U1-flushed)
+u-band             expected=Not                actual=Not                MATCH  | Not confirmed (bands failed: UC)
+c-pass             expected=Confirmed          actual=Confirmed          MATCH  | Confirmed - caps (B3g rows 1 and 8 with control row 9)
+c-main-notraised   expected=Refuted-main       actual=Refuted-main       MATCH  | Refuted (main claim: P010: R_FC=44 <= R_FA+A=50 (raised cap not honoured))
+c-main-no444line   expected=Refuted-main       actual=Refuted-main       MATCH  | Refuted (main claim: P010: tune applied but no increased line (line 444 not reached))
+c-main-overshoot   expected=Refuted-main       actual=Refuted-main       MATCH  | Refuted (main claim: P010: R_FC=200 > maxCount+A=85 (overshoot))
+c-sec-freed        expected=Refuted-secondary  actual=Refuted-secondary  MATCH  | Refuted (secondary clause: P010: R_T2=59 < R_FC-A=73 (decrease freed chunks)) - main claim holds, effect caps
+c-malformed        expected=Not                actual=Not                MATCH  | Not confirmed (missing/NA: P010 heap-T3)
+c-na               expected=Not                actual=Not                MATCH  | Not confirmed (missing/NA: P000 heap-FE)
+c-notune           expected=Not                actual=Not                MATCH  | Not confirmed (tuner did not run: P000 up1; P000 down; P000 up2)
+c-heap             expected=Not                actual=Not                MATCH  | Not confirmed (heap not explained by kept chunks)
+c-notrace          expected=Not                actual=Not                MATCH  | Not confirmed (bands failed: C4)
+c-sec-regrew       expected=Refuted-secondary  actual=Refuted-secondary  MATCH  | Refuted (secondary clause: P010: E pool-full lines 25 < sim 57 - A (pool queue regrew)) - main claim holds, effect caps
+c-control          expected=Not                actual=Not                MATCH  | Not confirmed (bands failed: C3)
+22/22 MATCH
