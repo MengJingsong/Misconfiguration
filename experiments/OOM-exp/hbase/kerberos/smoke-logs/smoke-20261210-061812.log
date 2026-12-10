@@ -1,0 +1,58 @@
+== 2026-12-10 06:18:12 UTC smoke on pc85.cloudlab.umass.edu, KDC port 38135, RS pid 3361146
+-- (a) setup as hbase
+LOGIN hbase/pc85.cloudlab.umass.edu@EXAMPLE.COM (auth:KERBEROS) auth=KERBEROS hasKerberosCredentials=true
+SETUP-OK table kitsmoke granted RW to victim: [UserPermission: user=victim, [TablePermission: table=kitsmoke, family=null, qualifier=null, actions=READ,WRITE], UserPermission: user=hbase, [TablePermission: table=kitsmoke, family=null, qualifier=null, actions=READ,WRITE,EXEC,CREATE,ADMIN]]
+-- (b) victim put/get
+LOGIN victim@EXAMPLE.COM (auth:KERBEROS) auth=KERBEROS hasKerberosCredentials=true
+PUTGET-OK put 723 ms, get 18 ms, 1024 B
+-- (b2) victim put/get again (second connection)
+LOGIN victim@EXAMPLE.COM (auth:KERBEROS) auth=KERBEROS hasKerberosCredentials=true
+PUTGET-OK put 628 ms, get 18 ms, 1024 B
+-- (c) alice (no grant) put/get
+LOGIN alice@EXAMPLE.COM (auth:KERBEROS) auth=KERBEROS hasKerberosCredentials=true
+FAILED putget: org.apache.hadoop.hbase.security.AccessDeniedException: org.apache.hadoop.hbase.security.AccessDeniedException: Insufficient permissions (user=alice@EXAMPLE.COM, scope=default:kitsmoke, family=f:q, params=[table=default:kitsmoke,family=f:q],action=WRITE) 	at org.apache.hadoop.hbase.security.access.AccessController.prePut(AccessController.java:1409) 	at org.apache.hadoop.hbase.coproc
+-- (c2) no ticket at all (KRB5CCNAME -> missing file)
+LOGIN jason92 (auth:SIMPLE) auth=SIMPLE hasKerberosCredentials=false
+FAILED putget: org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=3, exceptions: 2026-12-10T06:18:29.696Z, RpcRetryingCaller{globalStartTime=2026-12-10T06:18:28.039Z, pause=100, maxAttempts=3}, org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=3, exceptions: 2026-12-10T06:18:29.381Z, RpcRetryingCaller{globalStartTime=2026-12-10T06:18:29.38
+-- (d) SIMPLE client as victim
+SIMPLE-REFUSED after 3341 ms: org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=3, exceptions: 2026-12-10T06:18:34.111Z, RpcRetryingCaller{globalStartTime=2026-12-10T06:18:32.280Z, pause=100, maxAttempts=3}, org.apache.hadoop.hbase.client.RetriesExhaustedException: Failed after attempts=3, exceptions: 2026-12-10T06:18:33.789Z, RpcRetryingCaller{globalStartTime=2026-12
+-- (e) raw sockets, no credentials
+AUTH=81 sent=26B token_len=16 reply=64B closed_by_server=True after=11ms
+  first-int(status)=1
+  hex=00000001000000216a617661782e73656375726974792e7361736c2e5361736c457863657074696f6e0000001347535320696e697469617465206661696c6564
+  str: !javax.security.sasl.SaslException
+  str: GSS initiate failed
+AUTH=82 sent=26B token_len=16 reply=89B closed_by_server=True after=21ms
+  first-int(status)=1
+  hex=00000001000000216a617661782e73656375726974792e7361736c2e5361736c457863657074696f6e0000002c4449474553542d4d4435206d757374206e6f74206861766520616e20696e697469616c20726573706f6e7365
+  str: !javax.security.sasl.SaslException
+  str: ,DIGEST-MD5 must not have an initial response
+AUTH=80 sent=6B token_len=0 reply=99B closed_by_server=True after=3ms
+  first-int(status)=95
+  hex=0000005f5e08ffffffff0f12560a366f72672e6170616368652e6861646f6f702e68626173652e73656375726974792e41636365737344656e696564457863657074696f6e121a41757468656e7469636174696f6e2069732072657175697265
+  str: 6org.apache.hadoop.hbase.security.AccessDeniedException
+  str: Authentication is required(
+AUTH=81 sent=6B token_len=0 reply=0B closed_by_server=False after=3003ms
+  first-int(status)=n/a
+  hex=
+-- (f) RS log since 2026-12-10T06:18:35 (SASL / auth lines)
+2026-12-10T06:18:35,529 ERROR [RS-EventLoopGroup-1-27] ipc.NettyHBaseSaslRpcServerHandler: Error when doing SASL handshade, provider=org.apache.hadoop.hbase.security.provider.GssSaslServerAuthenticationProvider@2f8818e7
+javax.security.sasl.SaslException: GSS initiate failed [Caused by GSSException: Defective token detected (Mechanism level: GSSHeader did not find the right tag)]
+	at com.sun.security.sasl.gsskerb.GssKrb5Server.evaluateResponse(GssKrb5Server.java:199)
+	at org.apache.hadoop.hbase.security.HBaseSaslRpcServer.evaluateResponse(HBaseSaslRpcServer.java:60)
+	at org.apache.hadoop.hbase.ipc.NettyHBaseSaslRpcServerHandler.channelRead0(NettyHBaseSaslRpcServerHandler.java:60)
+	at org.apache.hadoop.hbase.ipc.NettyHBaseSaslRpcServerHandler.channelRead0(NettyHBaseSaslRpcServerHandler.java:38)
+	at com.sun.security.sasl.gsskerb.GssKrb5Server.evaluateResponse(GssKrb5Server.java:167)
+2026-12-10T06:18:35,591 ERROR [RS-EventLoopGroup-1-28] ipc.NettyHBaseSaslRpcServerHandler: Error when doing SASL handshade, provider=org.apache.hadoop.hbase.security.provider.DigestSaslServerAuthenticationProvider@4c14342a
+javax.security.sasl.SaslException: DIGEST-MD5 must not have an initial response
+	at com.sun.security.sasl.digest.DigestMD5Server.evaluateResponse(DigestMD5Server.java:199)
+	at org.apache.hadoop.hbase.security.HBaseSaslRpcServer.evaluateResponse(HBaseSaslRpcServer.java:60)
+	at org.apache.hadoop.hbase.ipc.NettyHBaseSaslRpcServerHandler.channelRead0(NettyHBaseSaslRpcServerHandler.java:60)
+	at org.apache.hadoop.hbase.ipc.NettyHBaseSaslRpcServerHandler.channelRead0(NettyHBaseSaslRpcServerHandler.java:38)
+2026-12-10T06:18:23,295 INFO  [RS-EventLoopGroup-1-10] hbase.Server: Connection from 198.22.255.96:34096, version=2.6.7, sasl=true, ugi=victim@EXAMPLE.COM (auth:KERBEROS), service=ClientService
+2026-12-10T06:18:25,949 INFO  [RS-EventLoopGroup-1-11] hbase.Server: Auth successful for alice@EXAMPLE.COM (auth:KERBEROS)
+2026-12-10T06:18:25,967 INFO  [RS-EventLoopGroup-1-11] hbase.Server: Connection from 198.22.255.96:34102, version=2.6.7, sasl=true, ugi=alice@EXAMPLE.COM (auth:KERBEROS), service=ClientService
+2026-12-10T06:18:35,533 WARN  [RS-EventLoopGroup-1-27] hbase.Server: Auth failed for  org.apache.hadoop.hbase.ipc.NettyHBaseSaslRpcServerHandler@30280781: Unknown
+2026-12-10T06:18:35,592 WARN  [RS-EventLoopGroup-1-28] hbase.Server: Auth failed for  org.apache.hadoop.hbase.ipc.NettyHBaseSaslRpcServerHandler@1d0cf245: Unknown
+-- RS still up: yes; authenticationFailures: {'authenticationSuccesses': 8, 'authenticationFailures': 2, 'authenticationFallbacks': 0}
+== 2026-12-10 06:18:39 UTC smoke done; log /mydata/jingsong-oom-hbase/U12/kit/smoke/smoke-20261210-061812.log

@@ -1,0 +1,15 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcServerPreambleHandler.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcServerPreambleHandler.java
+@@ -80,8 +80,11 @@
+     // resp == PreambleResponse.SUCCEED
+     ChannelPipeline p = ctx.pipeline();
+     if (conn.useSasl) {
++      // U12 intervention (diagnostic build only): bound the pre-authentication SASL frame by the same
++      // hbase.ipc.max.request.size that NettyRpcFrameDecoder applies after SASL (failFast: refused when the
++      // 4-byte length is read, before any body byte is buffered).
+       LengthFieldBasedFrameDecoder decoder =
+-        new LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, 0, 4, 0, 4);
++        new LengthFieldBasedFrameDecoder(rpcServer.maxRequestSize, 0, 4, 0, 4);
+       decoder.setSingleDecode(true);
+       p.addBefore(NettyRpcServerResponseEncoder.NAME, NettyHBaseSaslRpcServerHandler.DECODER_NAME,
+         decoder).addBefore(NettyRpcServerResponseEncoder.NAME, null,
