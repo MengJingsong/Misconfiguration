@@ -235,6 +235,7 @@
 
 - 2026-12-10：owner 同意（上报会话的建议）：默认堆按机器内存规格报告——出厂堆随内存变化，每个 case 报"出厂配置下仍 OOM 的最大内存规格"，配合触发代价列；"只有 GC 停顿"单独一类；未在默认堆跑过的 case 按换算归组，不全部补跑。起因：替换候选核对显示 Cassandra 登录类 case 多只在 2–16 GiB 手设堆下证明过 OOM（`paper/upstream-report/drafts/README.md`）。/ Owner agreed: report the default heap by machine size (largest RAM at which shipped defaults still OOM), with the trigger-cost column; GC-stall-only a separate class; unrun cases grouped by the mapping. Prompted by the replacement-candidate vetting (Cassandra login-role cases shown only at hand-set 2–16 GiB heaps).
 - 2026-12-10：owner 定：有前提的权限级别提高一级。`candidates.py` 新增 RAISED（HBase B11：无授权只在 RS 堆 ≲ 5 GiB 或全局 memstore 阻塞写入时成立；S8：表写权限只在已有布局时成立），排序按高一级计，标签注明"conditional"；第一波建议名单不受影响。/ Owner: conditional privilege levels ranked one tier higher; `candidates.py` RAISED (HBase B11, S8), label marked conditional; the first-wave proposal is unaffected.
+- 2026-12-10：owner 裁定"Requested array size exceeds VM limit"不算堆 OOM、结果保留并标注真实部署的应对；逐案分析 `paper/a11-columns/vm-limit-cases.md`：U18、B30（Cassandra）、U3、U34（Hadoop）四个都在出厂部署下丢失进程（kill -9 / halt / terminate），都标 FLAG；U18、B30 改用略小于上限的帧在出厂堆下也有真正的堆 OOM（各 1/1 探索性运行）；C10 不属此类。A11 默认堆一列需按此改（U3、U34 出厂堆下没有堆 OOM 读数）；待 owner 同意后改 `_INDEX` 注释和 `default-heap.py`。/ VM-limit cases analysed: U18, B30, U3, U34 all lose the process at the shipped deployment (FLAG); U18 and B30 also reach a real heap OOM at the shipped heap with sub-limit frames (1/1 exploratory each); the A11 default-heap column needs correcting; index annotations pending the owner's go.
 ---
 
 ## A12
