@@ -1,0 +1,36 @@
+PASS CORE-REFUTE IK262144 dataSize                                value=30729600 band=== 30729600
+PASS CORE-REFUTE IK262144 rejected                                value=0 band=== 0
+PASS SIDE        IK262144 S (serialized size)                     value=102432 band=== 102432
+PASS CORE-VALID  IK262144 labChunks                               value=15 band=== 15
+PASS SIDE        IK262144 mappedDelta                             value=15 band=== 15
+PASS SIDE        IK262144 dHeld (pred 31457520)                   value=31485960 band=[30933232, 32506096]
+PASS CORE-PC     IK262144 dAfterFlush <= 5 MiB                    value=5160 band=[-524288, 5242880]
+PASS CORE-REFUTE IK4096 dataSize                                  value=30729600 band=== 30729600
+PASS CORE-REFUTE IK4096 rejected                                  value=0 band=== 0
+PASS SIDE        IK4096 S (serialized size)                       value=102432 band=== 102432
+PASS CORE-FIRED  IK4096 labChunks                                 value=0 band=== 0
+PASS SIDE        IK4096 mappedDelta                               value=0 band=== 0
+PASS SIDE        IK4096 dHeld (pred 30734400)                     value=30758792 band=[30210112, 31782976]
+PASS CORE-PC     IK4096 dAfterFlush <= 5 MiB                      value=4296 band=[-524288, 5242880]
+PASS CORE-REFUTE IKOFF dataSize                                   value=30729600 band=== 30729600
+PASS CORE-REFUTE IKOFF rejected                                   value=0 band=== 0
+PASS SIDE        IKOFF S (serialized size)                        value=102432 band=== 102432
+PASS SIDE        IKOFF labChunks                                  value=-1 band=== -1
+PASS SIDE        IKOFF mappedDelta                                value=0 band=== 0
+PASS SIDE        IKOFF dHeld (pred 30734400)                      value=30760432 band=[30210112, 31782976]
+PASS CORE-PC     IKOFF dAfterFlush <= 5 MiB                       value=5608 band=[-524288, 5242880]
+PASS CORE-REFUTE IPC dataSize                                     value=40972800 band=== 40972800
+PASS CORE-REFUTE IPC rejected                                     value=0 band=== 0
+PASS SIDE        IPC S (serialized size)                          value=102432 band=== 102432
+PASS SIDE        IPC labChunks                                    value=0 band=== 0
+PASS SIDE        IPC mappedDelta                                  value=0 band=== 0
+PASS CORE-PC     IPC emulated flushes                             value=3 band=[2, 4]
+PASS CORE-PC     IPC dHeld <= flush + 1 MiB                       value=9334904 band=[-524288, 11534336]
+PASS CORE-PC     IPC dAfterFlush <= 5 MiB                         value=6680 band=[-524288, 5242880]
+REC  RECORDED    IK4194304 construct (knob > chunksize)           value=FAILED root=java.lang.IllegalArgumentException msg=hbase.hregion.memstore.mslab.max.allocation_must_be_less_than_hbase.hregion.memstore.mslab.chunksize band=recorded only
+PASS SIDE        IK4096 heapSizeAcct / IK262144                   value=1.00016 band=[0.99, 1.01]
+PASS SIDE        IKOFF heapSizeAcct / IK262144                    value=1.00016 band=[0.99, 1.01]
+PASS CORE-RATIO  ratio dHeld IK4096 / IK262144                    value=0.97691 band=[0.93, 1.02]
+PASS CORE-RATIO  ratio dHeld IKOFF / IK262144                     value=0.97696 band=[0.93, 1.02]
+SUMMARY pass=33 fail=0 na=0
+VERDICT Confirmed (B2g rows 1 and 4: flat across maxAlloc, route 50 -> 0 chunks, controls move)

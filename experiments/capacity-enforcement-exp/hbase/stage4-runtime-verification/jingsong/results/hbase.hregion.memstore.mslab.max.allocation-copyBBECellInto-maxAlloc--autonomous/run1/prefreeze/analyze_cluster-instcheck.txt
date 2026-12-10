@@ -1,0 +1,48 @@
+PASS CORE-VALID  IC262144 RS /conf max.allocation                               value=262144 band=[262144, 262144]
+PASS CORE-VALID  IC262144 PE rows finished                                      value=200 band=[200, 200]
+PASS CORE-VALID  IC262144 PE did not recreate the table (0 = not recreated)     value=0 band=[0, 0]
+PASS CORE-VALID  IC262144 RS alive at N1                                        value=1 band=[1, 1]
+PASS CORE-VALID  IC262144 TestTable flushes at B                                value=0 band=[0, 0]
+PASS CORE-VALID  IC262144 TestTable flushes during load (B->N1)                 value=0 band=[0, 0]
+PASS CORE-REFUTE IC262144 dMemStoreSize N1-B (pred 20490400)                    value=20490400 band=[20285496, 20695304]
+PASS CORE-VALID  IC262144 dOnheapChunk N1-B (pred 10)                           value=10 band=[8, 11]
+PASS SIDE        IC262144 dLive N1-B (pred 20971680)                            value=21257704 band=[18874528, 27263136]
+REC  RECORDED    IC262144 memStoreSize 1 s poll max during load (90 samples)    value=20494099 band=recorded only
+REC  RECORDED    IC262144 dMemStoreSize N1-B                                    value=20490400 band=recorded only
+REC  RECORDED    IC262144 dLive F-B (after flush)                               value=21701960 band=recorded only
+REC  RECORDED    IC262144 dOnheapChunk F-B (after flush)                        value=10 band=recorded only
+REC  RECORDED    IC262144 memStoreSize at F                                     value=3699 band=recorded only
+REC  RECORDED    IC262144 flushes TestTable at F                                value=1 band=recorded only
+PASS CORE-VALID  IC4096 RS /conf max.allocation                                 value=4096 band=[4096, 4096]
+PASS CORE-VALID  IC4096 PE rows finished                                        value=200 band=[200, 200]
+PASS CORE-VALID  IC4096 PE did not recreate the table (0 = not recreated)       value=0 band=[0, 0]
+PASS CORE-VALID  IC4096 RS alive at N1                                          value=1 band=[1, 1]
+PASS CORE-VALID  IC4096 TestTable flushes at B                                  value=0 band=[0, 0]
+PASS CORE-VALID  IC4096 TestTable flushes during load (B->N1)                   value=0 band=[0, 0]
+PASS CORE-REFUTE IC4096 dMemStoreSize N1-B (pred 20490400)                      value=20490400 band=[20285496, 20695304]
+PASS CORE-FIRED  IC4096 dOnheapChunk N1-B                                       value=0 band=[-1, 1]
+PASS SIDE        IC4096 dLive N1-B (pred 20494400)                              value=20772760 band=[18397248, 26785856]
+REC  RECORDED    IC4096 memStoreSize 1 s poll max during load (90 samples)      value=20494099 band=recorded only
+REC  RECORDED    IC4096 dMemStoreSize N1-B                                      value=20490400 band=recorded only
+REC  RECORDED    IC4096 dLive F-B (after flush)                                 value=727744 band=recorded only
+REC  RECORDED    IC4096 dOnheapChunk F-B (after flush)                          value=0 band=recorded only
+REC  RECORDED    IC4096 memStoreSize at F                                       value=3699 band=recorded only
+REC  RECORDED    IC4096 flushes TestTable at F                                  value=1 band=recorded only
+PASS CORE-VALID  ICPC RS /conf max.allocation                                   value=4096 band=[4096, 4096]
+PASS CORE-VALID  ICPC PE rows finished                                          value=200 band=[200, 200]
+PASS CORE-VALID  ICPC PE did not recreate the table (0 = not recreated)         value=0 band=[0, 0]
+PASS CORE-VALID  ICPC RS alive at N1                                            value=1 band=[1, 1]
+PASS CORE-VALID  ICPC TestTable flushes at B                                    value=0 band=[0, 0]
+PASS CORE-PC     ICPC TestTable flushes during load (B->N1) >= 2                value=2 band=[2, 1000000]
+PASS CORE-PC     ICPC dMemStoreSize N1-B < flush + 8 MiB                        value=3278464 band=[-1048576, 16777215]
+PASS CORE-PC     ICPC dLive N1-B < flush + 13 MiB                               value=3791712 band=[-2097152, 22020095]
+PASS SIDE        ICPC dOnheapChunk N1-B                                         value=0 band=[-1, 1]
+REC  RECORDED    ICPC memStoreSize 1 s poll max during load (90 samples)        value=3282163 band=recorded only
+REC  RECORDED    ICPC dMemStoreSize N1-B                                        value=3278464 band=recorded only
+REC  RECORDED    ICPC dLive F-B (after flush)                                   value=794072 band=recorded only
+REC  RECORDED    ICPC dOnheapChunk F-B (after flush)                            value=0 band=recorded only
+REC  RECORDED    ICPC memStoreSize at F                                         value=3699 band=recorded only
+REC  RECORDED    ICPC flushes TestTable at F                                    value=3 band=recorded only
+PASS CORE-RATIO  ratio dLive IC4096 / IC262144                                  value=0.97719 band=[0.93, 1.03]
+SUMMARY pass=28 fail=0 na=0
+VERDICT Confirmed (B3g rows 1 and 4: flat across maxAlloc, OnheapChunk +50 -> 0, flush-size control bounds the same memory)
