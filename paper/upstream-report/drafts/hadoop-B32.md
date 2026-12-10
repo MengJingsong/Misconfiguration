@@ -51,12 +51,7 @@
     arm ENC", "B32 Kerberos arm (A7)", `U32_MAX_VINT_PREFIXED_LEN`, "OOM-exp case U32"). Strip these before attaching.
     `run.sh`/`batch.sh` contain node paths and user names: do **not** attach them; the prose steps replace them.
   - Disclosure timing/embargo vs. the paper (README §4) is not addressed in the body; add a sentence if you agree dates with them.
-- **Attachments to prepare (private report only), after scrubbing comments:**
-  - `experiments/OOM-exp/hadoop/kerberos/B32/harness/HeaderStall.java` (the client; modes `stall`, `uf`, `enc`; the
-    Kerberos arm used `enc`). Plain JDK, no Hadoop classes needed for these three modes.
-  - `experiments/OOM-exp/hadoop/kerberos/B32/harness/DnProbe.java` (optional: the victim workload).
-  - `experiments/OOM-exp/hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/harness/i1/pbhelperclient-i1.diff`
-    (the tested cap; rename the `U32_*` identifiers and drop the instrument log line, or paste a cleaned version).
+- **Attachments to prepare (private report only), after scrubbing comments:** prepared 2026-12-10 in [`attachments/hadoop-B32/`](attachments/hadoop-B32/): scrubbed `HeaderStall.java` (modes `stall`, `uf`, `enc` only), optional `suggested-mitigation-PBHelperClient.java.diff` (was `i1/pbhelperclient-i1.diff`, `U32_*` renamed, instrument line dropped), and `README.txt`; `SCRUB-NOTES.md` there is **not** to be attached. `DnProbe.java` not prepared; dropped from the report body (2026-12-10). The "complete op headers" control is described but not runnable from the scrubbed program.
 
 ---
 
@@ -162,8 +157,8 @@ Nothing persists on disk; a DataNode restart recovers it.
 **Reproduction (a reproduction program is attached)**
 
 Attached: `HeaderStall.java` (a stand-alone JDK client; modes `enc` for the SASL step-1 message, `stall` for a plain
-`READ_BLOCK` op header, `uf` for the unknown-field variant), optionally `DnProbe.java` (a victim workload using the HDFS
-client).
+`READ_BLOCK` op header, `uf` for the unknown-field variant). Any HDFS client that writes and reads a small file serves as the legitimate
+workload.
 
 1. Start a NameNode and one DataNode from the 3.4.2 distribution, all capacity settings at default. For the secure case,
    use the Kerberos + `dfs.data.transfer.protection=authentication` settings listed above; heap 2 GiB

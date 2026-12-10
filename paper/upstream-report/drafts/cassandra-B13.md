@@ -44,15 +44,11 @@
   - **Test machine:** stage 2 and 3-b ran on aarch64 nodes (8 cores, 64 GiB RAM). Described generically; no x86_64 run
     of the OOM endpoint exists (the phase-1 stage-4 x86 run saw the held frames but never approached the limit).
   - **Identity in the attachments:** the scripts carry internal labels (case ID `B13` in docstrings and environment
-    variable names, "stage-4", "3-b confirm", "case 9c", a default `~/cassandra-run3` path in `drv.py`). Strip or rename
+    variable names, "stage-4", "3-b confirm", "case 9c", a default `~/cassandra-run3` path in `driver_path.py`). Strip or rename
     them before attaching.
   - Whether to mention CASSANDRA-19535 at all (closed Cannot Reproduce; only "possibly" the same mechanism). The draft
     mentions it once, hedged.
-- **Attachments to prepare (private report only):** from `experiments/OOM-exp/cassandra/stage3b-client-trigger/logs/B13/harness/`:
-  `stall5.py` (16 non-reading v5 connections; modes: logged-in role, or `PREAUTH=1` never answering AUTHENTICATE),
-  `preauth5.py` (single-connection check of the pre-auth refusal), `drv.py` (loads the Python driver bundled in the
-  Cassandra distribution, used for frame encoding). Optional: `victim.py` (the other-tenant client). The tested patch is
-  quoted in the case file §2.8 (`harness/intervention.diff` there); the report quotes its idea, not the file.
+- **Attachments to prepare (private report only):** prepared 2026-12-10 in [`attachments/cassandra-B13/`](attachments/cassandra-B13/): scrubbed `v5_nonreading_client.py` (was `v5_nonreading_client.py`), `v5_preauth_check.py` (was `v5_preauth_check.py`), `driver_path.py` (was `driver_path.py`) and `README.txt`; `SCRUB-NOTES.md` there lists every change and is **not** to be attached. Rename the files in the report body to match.
 
 ---
 
@@ -134,8 +130,8 @@ Under the shipped `AllowAllAuthenticator` the same holds for every client.
 4. Watch JDK direct `MemoryUsed` and the networking pool's `OverflowSize` climb; at the direct limit the node logs
    `OutOfMemoryError: Direct buffer memory` from `BufferPool.allocate` on an event loop, then is killed.
 
-A reproduction script is attached (`stall5.py` with its helper `drv.py`, which loads the Python driver bundled in the
-Cassandra distribution; `preauth5.py` shows the refusal on a single connection). With a login role, sending large
+A reproduction script is attached (`v5_nonreading_client.py` with its helper `driver_path.py`, which loads the Python driver bundled in the
+Cassandra distribution; `v5_preauth_check.py` shows the refusal on a single connection). With a login role, sending large
 reads instead of refused queries reaches the same point much sooner.
 
 Matched control (default authentication, 3.5 MiB responses): the same 16 non-reading clients sending 320 instead of

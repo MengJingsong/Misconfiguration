@@ -87,12 +87,7 @@ not merge, it is **SECOND WAVE**: 5.0.10 may simply ship first.
   - The stage 3-a / 3-b files are outdated on CASSANDRA-21756 (now fixed, 5.0.10). They are not changed here (I write
     only this file). Someone should update them and the `_INDEX.md` row text.
   - Sending account (double-blind, README §4).
-- **Attachments to prepare:** `experiments/OOM-exp/cassandra/stage3b-client-trigger/logs/U2/harness/stall_client.py`
-  (standard library only). Optionally attach `preauth_probe.py` (it shows that OPTIONS is answered before STARTUP and
-  that the partial frame gets no response). **Scrub first:** line 1 of `stall_client.py` and the docstring of
-  `preauth_probe.py` name internal case IDs and stages ("U2 stage 2", "3-b confirm", "case §2.5"). Do not attach
-  `run3b.sh`, `queue1.sh` or `victim.py` unscrubbed (paths, R13 references). Add a two-line README:
-  `stall_client.py partial <host> 9042 <k_max> 16777207 10 60`.
+- **Attachments to prepare:** prepared 2026-12-10, shared with B9, in [`attachments/cassandra-B9-U2/`](attachments/cassandra-B9-U2/): scrubbed `prelogin_stall_client.py`, optional `v4_preauth_probe.py`, plus B9's client, and `README.txt` (step 3 has the command); `SCRUB-NOTES.md` there is **not** to be attached. Report body renamed to match (2026-12-10).
 
 ---
 
@@ -137,7 +132,7 @@ held, but about 1 Gbit/s (2 GiB direct) to 9 Gbit/s (15.5 GiB) of client upload 
 small cap to every opcode until the connection is READY would close this gap. 4.0.21 and 4.1.12 have the same uncapped
 initial decoder and the same escalation (by code).
 
-A reproduction script is attached (`stall_client.py`, Python standard library).
+A reproduction script is attached (`prelogin_stall_client.py`, Python standard library).
 
 **Related:** CASSANDRA-8086 (connection limit, off by default); CASSANDRA-12034 (direct OOM escalated by design).
 

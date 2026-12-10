@@ -36,12 +36,7 @@
     only the half-sent-frame variant (n = 1) reached the auto limit (15,872 MiB). The report says so; fine to lead with
     the half-sent variant as the main finding?
   - Sending from a non-identifying address (README §4, double-blind): confirm which account sends.
-- **Attachments to prepare (private report only):** from
-  `experiments/OOM-exp/cassandra/stage3b-client-trigger/logs/B9/harness/`: `atk.py` (no-credential raw v4 client:
-  burst, half-sent and probe modes), `cql4.py` (protocol helpers it imports), optionally `victim.py` + `admin.py`
-  (victim role setup and service measurement). **Scrub before attaching:** their docstrings name internal case IDs and
-  steps ("B9 3-b confirm", "stage 2", "from R13's victim.py"), and `run3b.sh` / `ctl.sh` contain a hostname and local
-  paths — do not attach those two, or rewrite them. Add a short README with the commands of the report's three steps.
+- **Attachments to prepare (private report only):** prepared 2026-12-10, shared with U2, in [`attachments/cassandra-B9-U2/`](attachments/cassandra-B9-U2/): scrubbed `v4_frames_client.py`, `cql_v4.py`, `prelogin_stall_client.py`, optional `v4_preauth_probe.py`, and `README.txt`; `SCRUB-NOTES.md` there lists every change and is **not** to be attached. Report body renamed to match (2026-12-10).
 
 ---
 
@@ -111,7 +106,7 @@ At the automatic direct limit the full burst of 128 complete frames did not fail
 did. Untested: a node with exactly the `cassandra-env.sh` defaults of a small machine (e.g. 2,048 MiB direct on 8 GiB
 RAM), and more than one node.
 
-A reproduction script is attached (`atk.py` with its helper `cql4.py`, Python standard library only; modes for the
+A reproduction script is attached (`v4_frames_client.py` with its helper `cql_v4.py`, Python standard library only; modes for the
 burst, the half-sent frames and single-connection probes). I have not included it in this message body.
 
 **Impact**

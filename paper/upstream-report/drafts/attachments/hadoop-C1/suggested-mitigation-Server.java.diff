@@ -1,0 +1,23 @@
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java
+@@ -2541,12 +2541,18 @@
+           dataLength = dataLengthBuffer.getInt();
+           checkDataLength(dataLength);
+           // Set buffer for reading EXACTLY the RPC-packet length and no more.
+-          data = ByteBuffer.allocate(dataLength);
++          data = ByteBuffer.allocate(Math.min(dataLength, 65536)); // allocate at most 64 KiB up front
++        }
++        if (data.remaining() == 0 && data.capacity() < dataLength) { // grow only as bytes arrive
++          ByteBuffer grown = ByteBuffer.allocate((int) Math.min((long) dataLength, 2L * data.capacity()));
++          data.flip();
++          grown.put(data);
++          data = grown;
+         }
+         // Now read the RPC packet
+         count = channelRead(channel, data);
+         
+-        if (data.remaining() == 0) {
++        if (data.remaining() == 0 && data.capacity() == dataLength) { // frame complete
+           dataLengthBuffer.clear(); // to read length of future rpc packets
+           data.flip();
+           ByteBuffer requestData = data;

@@ -7,7 +7,7 @@
 - **Built from:** `paper/upstream-report/drafts/BRIEF.md`; `paper/upstream-report/README.md` §2–§3;
   `paper/upstream-report/security-policies.md`; `experiments/OOM-exp/hadoop/cases/_INDEX.md` (C1 row);
   `experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md`
-  (design §2, runs §3, conclusion §4) and its `harness/` (`stall.py`, `i2/server-i2.diff`);
+  (design §2, runs §3, conclusion §4) and its `harness/` (`ipc_stalled_frames.py`, `i2/server-i2.diff`);
   `experiments/OOM-exp/hadoop/kerberos/C1/RESULTS.md` (+ `DESIGN.md` §2 for the Kerberos configuration list);
   `experiments/OOM-exp/hadoop/stage3-jira-check/C1.md`; `experiments/OOM-exp/hadoop/stage3-jira-check/C1-incidents.md`;
   `experiments/OOM-exp/hadoop/stage3b-client-trigger/C1.md`; source `systems/hadoop/source` (pom version 3.4.2), every
@@ -40,7 +40,7 @@
   - The 2 GiB main heap is an explicit choice (the shipped `hadoop-env.sh` sets none); the default-heap run is the
     shipped setting. Phrased that way; check.
   - Anonymity: the attachment scripts contain no host names, user names or paths (grep checked), but
-    `kerberos/C1/harness/stall.py`'s docstring says "C1 attacker" and "Kerberos arm (2026-12-08) change from the stage-2
+    `kerberos/C1/harness/ipc_stalled_frames.py`'s docstring says "C1 attacker" and "Kerberos arm (2026-12-08) change from the stage-2
     copy", and it has diagnostic options (`--histo-at`, `--histo-cmd`, `--pid`). Suggest stripping the docstring to one
     neutral line and dropping those options before attaching. Do not attach `run.sh`/`batch.sh` (they name the run
     layout and node paths).
@@ -48,12 +48,7 @@
     email offers coordination; add your preferred date if any.
   - Related-incident material (`C1-incidents.md`: 0.19 production NameNode OOM at the same allocation, HDFS-4940 heap
     dump) is left out to keep the report short; add one sentence if you want to show the path fails in the wild.
-- **Attachments to prepare (private report):**
-  - `experiments/OOM-exp/hadoop/kerberos/C1/harness/stall.py` (the client; `--auth -33` = SASL byte, `--auth 0` = NONE;
-    trimmed as above). One file covers both the Kerberos and the `simple` case.
-  - Optional: `experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/harness/i2/server-i2.diff`
-    (the tested mitigation patch), if you want to show the suggestion concretely; strip the `C1-I2` comment tags.
-  - Optional: `experiments/OOM-exp/hadoop/kerberos/C1/harness/NnProbe.java` (victim probe) — not needed to reproduce.
+- **Attachments to prepare (private report):** prepared 2026-12-10 in [`attachments/hadoop-C1/`](attachments/hadoop-C1/): scrubbed `ipc_stalled_frames.py` (diagnostic options removed), optional `suggested-mitigation-Server.java.diff` (was `i2/server-i2.diff`, tags stripped), and `README.txt`; `SCRUB-NOTES.md` there is **not** to be attached. `NnProbe.java` not prepared (not needed). Report body renamed to match (2026-12-10).
 
 ---
 
@@ -124,7 +119,7 @@ JobHistoryServer use the same code but were not tested. The fatal log line names
 
 **Reproduction**
 
-A reproduction script is attached (`stall.py`, Python 3 standard library only). Steps:
+A reproduction script is attached (`ipc_stalled_frames.py`, Python 3 standard library only). Steps:
 
 1. Start a NameNode (Kerberos or simple) with default IPC settings and a fixed heap, e.g. `HADOOP_HEAPSIZE_MAX=2g`.
 2. Run the script against the NameNode RPC port with `--auth -33` (SASL byte; for a Kerberos NameNode) or `--auth 0`
