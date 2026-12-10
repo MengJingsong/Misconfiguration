@@ -1,0 +1,12 @@
+java rc=1 java.lang.OutOfMemoryError: Java heap space
+B19 byte[]  ==D(32MiB):       12 arrays     384.0 MiB
+B19 byte[]      >=1MiB:       17 arrays     394.0 MiB
+B19 byte[] >=1MiB sizes (MiB, count): [(2.0, 5), (32.0, 12)]
+OOME-initiating thread: trace serial 2, thread serial 1
+    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    at KAHprof.kaAllocate(KAHprof.java:5)
+    at KAHprof.main(KAHprof.java:9)
+PASS hprofhist ==D bucket 12 arrays 384.0 MiB
+PASS hprof_oome_thread KAHprof.kaAllocate on the OOME thread
+truncated dump: hprofhist rc=0 (org.apache.cassandra.service.pager.AggregationQueryPager: 0); hprof_oome_thread rc=0 (no trace with a leading OutOfMemoryError.<init> frame found)
+PASS truncated dump does not reproduce the full answer (error exit or partial)

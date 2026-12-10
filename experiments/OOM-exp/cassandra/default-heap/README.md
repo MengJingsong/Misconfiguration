@@ -16,9 +16,9 @@ the real shipped default.
 
 | Order | Case | Why it is key | Reading so far at the default | Node |
 |---|---|---|---|---|
-| 1 | B19 | first-wave report (security@) | OOM at 15,872 MiB only | pc89 |
+| 1 | B19 | first-wave report (security@) | OOM at 15,872 MiB only — that reading was stage 2's diagnostic `S_vm` arm (VM-limit error), not T2 (found by the re-run) | pc89 |
 | 2 | B13 | first-wave report (security@) | OOM at 15,872 MiB only (direct endpoint) | pc91 |
-| 3 | R22 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | next free |
+| 3 | R22 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | pc89 |
 | 4 | U15 | OOM read only at 15,872 MiB | OOM at 15,872 MiB | next free |
 | 5 | B23 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | next free |
 | 6 | B25 | OOM read only at 15,872 MiB | OOM up to 15,872 MiB | next free |
@@ -42,3 +42,4 @@ first run. Per case: `<case>/DESIGN.md`, `<case>/RESULTS.md`, `<case>/harness/`.
 
 | Case | D-T (OOM n/3) | D-C | A11 category at 31,744 MiB | Node, date | Files |
 |---|---|---|---|---|---|
+| B19 | 0/3 (one frame's 1.9 GiB request fits; LZ4 fails, connection reset, node alive) | alive 0/1 | no – survives (a single frame cannot ask more than 2³¹−3 B: 2 GiB-class only) | pc89, 2026-12-09 | [`B19/RESULTS.md`](B19/RESULTS.md) |

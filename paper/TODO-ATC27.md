@@ -325,7 +325,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 改正 `systems.json`（改动测量配置，按 FLOWCHART 规则同一 commit 记一行）/ Correct `systems.json` (a measurement-config change; one FLOWCHART change-log line in the same commit)
   - [x] 已在 15,872 MiB 跑的读数，在 A11 默认堆一列和论文中如实标为"低于出厂默认"/ Label readings taken at 15,872 MiB as "below the shipped default" in A11's column and the paper
   - [ ] 只给上报候选和论文例子里的关键 Cassandra case 在 31,744 MiB 补跑（需节点时间）/ Re-run at 31,744 MiB only the key Cassandra cases (report candidates, paper examples); needs node time
-  - 最新 / Latest: 2026-12-09 23:40：`systems.json` 已改；A11 初稿加"Default run at"列；6 个关键 case 的补跑在 pc89、pc91 开始（`experiments/OOM-exp/cassandra/default-heap/`）。/ `systems.json` corrected; A11 draft gains a "Default run at" column; re-runs of 6 key cases started on pc89, pc91 (`experiments/OOM-exp/cassandra/default-heap/`).
+  - 最新 / Latest: 2026-12-09：B19 补跑完成（`experiments/OOM-exp/cassandra/default-heap/B19/`）；R22 在 pc89、B13 在 pc91 进行中。/ B19 re-run done (`default-heap/B19/`); R22 on pc89 and B13 on pc91 running.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a17`](TODO-ATC27-log.md#a17)
 
 - ⬜ **A18. 通用修复：修复模式分析 + 原型 / Generic solution: fix-pattern analysis + a prototype** — owner 2026-12-10 选方案 B；在新会话中开始 / owner chose option B on 2026-12-10; to start in a new session; 回应"只是找 bug"（ATC CFP："propose and implement a compelling solution … demonstrate the practicality and benefits"）

@@ -1,0 +1,39 @@
+PASS verdict.py pass_heapOOM           expected heap_OOM      actual heap_OOM      
+     b19peaks.py pass_heapOOM           rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS b19peaks.py pass_heapOOM expected jvm_gone_after_s=0.5 baseline_heap_MiB=600.0
+PASS verdict.py pass_heapOOM GC-line parse (G1 in the cause): humongous_pauses_after=1 postgc_max_MiB=90 heap_jump_5s_MiB=0.0 -> 1 90 0.0
+PASS b19peaks.py pass_heapOOM GC-line parse: postgc_max_MiB=90
+PASS verdict.py fail_alive             expected alive         actual alive         
+     b19peaks.py fail_alive             rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py svc_loss               expected service_loss  actual service_loss  
+     b19peaks.py svc_loss               rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py vm_limit               expected OOM_other     actual OOM_other     
+     b19peaks.py vm_limit               rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py kernel_kill            expected OOM_other     actual OOM_other     
+     b19peaks.py kernel_kill            rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py gone_no_banner         expected other         actual other         
+     b19peaks.py gone_no_banner         rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py bad_budget_2g          expected INVALID       actual INVALID       budget: MaxHeapSize 2147483648 != 33285996544
+     b19peaks.py bad_budget_2g          rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py bad_trigger_L          expected INVALID       actual INVALID       trigger: BODY line BODY kind=bogus L=67108864 body=13 frame=22 reps=1 does not match L=2040109465 reps=1
+     b19peaks.py bad_trigger_L          rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py dc_pass                expected alive         actual alive         
+     b19peaks.py dc_pass                rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py dc_missing_frames      expected INVALID       actual INVALID       trigger: 49 BOGUS lines, expected 50
+     b19peaks.py dc_missing_frames      rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py malformed_no_samples   expected INVALID       actual INVALID       instrument: samples.csv unreadable (FileNotFoundError); instrument: 0 live samples before the flood start (< 10)
+     b19peaks.py malformed_no_samples   rc=1 FileNotFoundError: [Errno 2] No such file or directory: '/mydata/jingsong-oom/a17-B19/kat-scratch/malformed_no_samples/samples.csv'
+PASS verdict.py malformed_no_stdout    expected INVALID       actual INVALID       instrument: no stdout.log
+     b19peaks.py malformed_no_stdout    rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py malformed_no_client    expected INVALID       actual INVALID       trigger: no client.log; trigger: no FLOOD_START; instrument: 0 live samples before the flood start (< 10)
+     b19peaks.py malformed_no_client    rc=0 baseline_heap_MiB=600.0 peak_heap_MiB=600.0 peak_old_MiB=100.0 K_last_MiB=0.0 K_max_MiB=0.0 paused_max=0 conn_paused_delta=0 timed_out_before_proc_del
+PASS verdict.py malformed_na_only      expected INVALID       actual INVALID       instrument: 0 live samples before the flood start (< 10)
+     b19peaks.py malformed_na_only      rc=0 baseline_heap_MiB=None jvm_gone_after_s=0.0 rssanon_max_MiB=1.0 oom_kill=0
+PASS category ['heap_OOM', 'heap_OOM', 'heap_OOM'] / alive expected yes actual yes
+PASS category ['alive', 'alive', 'alive'] / alive expected no – survives actual no – survives
+PASS category ['alive', 'service_loss', 'alive'] / alive expected no – service loss only actual no – service loss only
+PASS category ['heap_OOM', 'alive', 'alive'] / alive expected mixed / conditional actual mixed / conditional
+PASS category ['heap_OOM', 'heap_OOM', 'heap_OOM'] / heap_OOM expected mixed / conditional actual mixed / conditional
+PASS category ['alive', 'INVALID', 'alive'] / alive expected incomplete actual incomplete
+PASS category ['alive', 'alive', 'alive'] / None expected incomplete actual incomplete
+KAT 24/24

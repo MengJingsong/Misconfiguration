@@ -1,0 +1,25 @@
+{
+ "case": "B19",
+ "node": "pc89",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (MaxHeapSize 33285996544, MaxDirectMemorySize 16642998272; shipped G1, cassandra-env.sh)",
+ "dt": "0/3 heap OOM: one 22-byte frame declaring 2,040,109,465 B; 1.9 GiB array allocated (old gen +1,952 MiB), LZ4 Malformed input, reset in 0.47 s; node alive 30 s, 3/3",
+ "dc": "0/1 OOM: 50 frames declaring 64 MiB, all reset; alive (old gen max 4,332 MiB, post-GC 423 MiB)",
+ "category": "no – survives",
+ "index_note": "31,744 MiB (shipped G1 default): OOM 0/3, control 0/1; one frame's 1.9 GiB request fits (2 GiB-only OOM; 15,872 MiB entry was S_vm)",
+ "frozen_sha256": "b5a80391de89f5cdcecb759bdba5b5e5cb02a7184297b0abe7dcaea286d85b81",
+ "owner_calls": [],
+ "findings": [
+  "T2's endpoint does not hold at the shipped default: at 31,744 MiB the single heapBuffer(2,040,109,465) (122 of 1,984 G1 regions) succeeds, LZ4 then fails at Compressor.java:188 and the node survives 3/3; K = 0 throughout.",
+  "A single frame cannot request more than 2^31-3 bytes as heap (L >= 2^31-2 is the VM-limit OOM), so T2 cannot be scaled to a 31 GiB heap; the verified result is 2 GiB-class only.",
+  "The README's 'OOM at 15,872 MiB only' for B19 is stage 2's diagnostic S_vm arm (Requested array size exceeds VM limit), not T2 and not budget exhaustion.",
+  "Not tested (each a new arm, owner call): several concurrent 1.9 GiB frames on distinct event loops; S_vm at 31,744 MiB; condition T at the default."
+ ],
+ "lessons": [
+  "Record a request's own size ceiling beside its verified budget: allocation-before-check OOMs from one request do not scale past 2 GiB.",
+  "Trace README/A11 'OOM at <budget>' cells to the arm that produced them before re-running.",
+  "pc89's JDK 11 is a JRE (PATH jcmd/javac are JDK 8): JDK 8 jcmd attaches to JDK 11, but measure-lib jvm.py snapshot/direct/live-heap refuse.",
+  "Stage 2's b19peaks.py GC regex dropped pauses whose cause contains a digit (G1 ...); caught by a known-answer fixture."
+ ],
+ "left_on_node": "pc89:/mydata/jingsong-oom/a17-B19/ 20 MB (runs/ logs and readings, h/ harness, srcdiff/, measure-lib copy; no dist, data or dumps); nothing running, ports free, jvm.py leftovers clean",
+ "wall_minutes": 20
+}
