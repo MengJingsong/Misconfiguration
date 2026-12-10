@@ -96,6 +96,7 @@
 - 2026-12-10：68 入库：真阳性，严格 = 宽松（发现：堆调节器调低上限时被移出池的 chunk 泄漏，之后调高不再回填；一次降/升后保留的堆超过之前的峰值需求，上游候选，只在非默认调节器开启时）。pc99 接 71。/ 68 filed: TP, strict = lenient (finding: a tuner decrease leaks the chunks it removes from the pool and a later raise does not refill it; after one down/up cycle the kept heap exceeded the earlier peak demand, upstream candidate, non-default tuner only). pc99 takes 71. 已跑 70/112。/ 70/112 run.
 - 2026-12-10：67 入库：真阳性，严格 = 宽松（发现：调低上限后池的 created 计数停在旧值）。pc72 接 72。/ 67 filed: TP, strict = lenient (finding: after a tune-down the pool's created count stays at the old value). pc72 takes 72. 已跑 71/112。/ 71/112 run.
 - 2026-12-10：69 入库：真阴性（不限制），严格 = 宽松（发现：堆调节器调低池上限时被裁掉的 chunk 仍存活，调用中的 chunk 也泄漏；池的 chunk 计数只增不减；每个池的统计线程从不关闭）。pc75 接 73。/ 69 filed: TN (does not cap), strict = lenient (findings: chunks trimmed by a tuner decrease stay live, in-use chunks leak too; the pool's chunk count never decreases; each pool's stats executor is never shut down). pc75 takes 73. 已跑 72/112。/ 72/112 run.
+- 2026-12-10：owner 决定（"按建议跑这 12 个代表 case"）：66–72 之后只给每个尚无 stage-4 样本的约束族跑一个代表（该族最小的 order：74、75、77、79、80、83、85、102、103、105、107、110），然后停；73 与 71、72 同族，已取消。pc75 接 74。/ Owner decision: after 66–72 run only one representative per constraint family without a stage-4 sample (lowest order: 74, 75, 77, 79, 80, 83, 85, 102, 103, 105, 107, 110), then stop; 73 (same family as 71, 72) dropped. pc75 takes 74. 已跑 72/112。/ 72/112 run.
 
 ---
 
