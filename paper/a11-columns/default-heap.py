@@ -125,6 +125,35 @@ VM_LIMIT = {
 }
 
 
+# A17 shipped-heap re-runs (owner 2026-12-09/10): key Cassandra cases re-run at the shipped 31,744 MiB with a frozen
+# design and a matched control, 3 counted runs each. Their category (column "A11 category at 31,744 MiB" of
+# experiments/OOM-exp/cassandra/default-heap/README.md, frozen category before any owner call) replaces every other
+# source for that case, including VM_LIMIT (U18 and B30 reached a real heap OOM 3/3 there). Parsed, not copied.
+A17_README = os.path.join(OOM, 'cassandra', 'default-heap', 'README.md')
+
+
+def a17_results():
+    out = {}
+    if not os.path.isfile(A17_README):
+        return out
+    lines = open(A17_README).read().split('\n')
+    try:
+        start = next(i for i, l in enumerate(lines) if l.startswith('| Case | D-T'))
+    except StopIteration:
+        return out
+    for n, l in enumerate(lines[start + 2:], start + 3):
+        if not l.startswith('| '):
+            break
+        c = [x.strip() for x in l.strip().strip('|').split(' | ')]
+        cid, dt, dc, cat = c[0], c[1], c[2], c[3]
+        cat = re.split(r'\s*[(;]', cat)[0].strip()
+        assert cat in CATS, (cid, cat)
+        out[cid] = (cat, words('A17 re-run at 31,744 MiB: D-T ' + dt + ' · control ' + dc),
+                    '%s:%d' % (os.path.relpath(A17_README, ROOT_DIR), n), '31,744 MiB')
+    return out
+
+
+
 def git_head():
     return subprocess.run(['git', '-C', ROOT_DIR, 'rev-parse', '--short', 'HEAD'],
                           capture_output=True, text=True).stdout.strip() or '?'
@@ -311,6 +340,8 @@ def boundary_text(text):
 
 
 def collect():
+    global A17
+    A17 = a17_results()
     sysj = json.load(open(os.path.join(ROOT_DIR, 'experiments', 'measure-lib', 'systems.json')))
     rows_out = []
     for system in SYSTEMS:
@@ -350,7 +381,10 @@ def collect():
             cat_s, clear_s, set_s = decide(s3b_found)
             disagree = ''
             used = []  # findings of the source the category came from
-            if (system, cid) in VM_LIMIT:
+            if system == 'cassandra' and cid in A17:
+                cat, ev, src, ran = A17[cid]
+                clear = True; reasons.append('A17 shipped-heap re-run (frozen category)')
+            elif (system, cid) in VM_LIMIT:
                 cat, ev, src, ran = VM_LIMIT[(system, cid)]
                 clear = False; reasons.append('VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "%s"'
                                               % (cat_i or cat_c or cat_s))
@@ -400,7 +434,7 @@ def collect():
                 ev = words(bt + ' · ' + ev)
             elif cat == 'no – service loss only' and bt and re.search(r'GiB|MiB', bt):
                 reasons.append('also states a heap boundary (%s)' % bt)
-            if system == 'cassandra' and (system, cid) not in VM_LIMIT:
+            if system == 'cassandra' and (system, cid) not in VM_LIMIT and cid not in A17:
                 toks = {f['tok'] for f in used if f['cat']}
                 num = [t for t in toks if re.search(r'\d', t)]
                 if num and all(re.match(r'15,?872', t) for t in num):

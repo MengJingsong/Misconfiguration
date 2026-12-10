@@ -89,7 +89,10 @@ for developers to confirm). Report bodies scanned for identity leaks: none (two 
   31,744 MiB gave no heap OOM (0/3), only service loss (≥ 90 % stop-the-world GC for ~700 s, no responses; 2026-12-10,
   `../../../experiments/OOM-exp/cassandra/default-heap/R20/RESULTS.md`). Owner to decide whether a service-loss-only case
   can go as a second-wave availability report (not an OOM report).
-- **second wave:** Hadoop U2, C7, U11; HBase U5; Cassandra U17 (A17 re-run queued), R13, B12, B28; the forged-peer report.
+- **second wave:** Hadoop U2, C7, U11; HBase U5; Cassandra U17, R13, B12, B28; the forged-peer report.
+  A17 results 2026-12-10 (shipped 31,744 MiB): U17 no heap OOM 0/3 (GC service loss; frozen category mixed / conditional);
+  the forged-peer cases U18 and B30 now meet the reporting standard (3/3 `Java heap space` + kill -9 with a control), so
+  [`cassandra-B31-B30-U18.md`](cassandra-B31-B30-U18.md) can move up once its text cites those runs (owner to decide).
 
 Facts fixed 2026-12-10 (owner go; found by the U2 agent): the Cassandra stage 3-a / 3-b files and the U2 case file
 said CASSANDRA-21756 was open; each now carries a dated correction (resolved, fixed 5.0.10 / 6.0-alpha3, unreleased). The `_INDEX.md` row does not name 21756.

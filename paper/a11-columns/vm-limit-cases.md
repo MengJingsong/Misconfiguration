@@ -32,6 +32,13 @@ diagnostic `S_vm` arm, and two Hadoop case files (B32 `DataTransfer.vintPrefixed
 that each state the VM-limit flavour is **not** reachable there. The HBase C10 and `NettyHBaseSaslRpcServerHandler`
 (untracked) hits are "JVM limit" (Netty's direct-memory limit), not this error.
 
+**Update 2026-12-10 (A17 re-runs):** at the shipped 31,744 MiB heap, with a frozen design and a matched control,
+U18 (17 forged-peer frames of 1.90 GiB) and B30 (two frames declaring n = 2,147,483,645) each gave **3/3
+`Java heap space`** followed by the shipped `kill -9`, with no VM-limit line
+(`../../experiments/OOM-exp/cassandra/default-heap/U18/`, `.../B30/`). Their real heap OOM at the default no longer rests
+on one exploratory run; `default-heap.py` now takes their category from the A17 table ("yes"). The U18 and B30 sections
+below describe the state before these runs.
+
 ## The rulings
 
 - **Hadoop, 2026-12-06** ([`experiments/OOM-exp/hadoop/node-requirements.md`](../../experiments/OOM-exp/hadoop/node-requirements.md)

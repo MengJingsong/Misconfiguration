@@ -142,6 +142,7 @@
 - 2026-12-10：owner 定：C1、B32 照现有证据发（报告写明 Kerberos 组只在 2 GiB 下跑过，出厂堆的结果在 simple 认证下），开发者若质疑堆太小再补跑；Cassandra pre-auth 案例不补跑客户端证书 TLS，报告写明未测，反馈要求时再补；私下报告的复现脚本准备清理版（进行中，`drafts/attachments/`）。/ Owner: send C1, B32 on current evidence (state that the Kerberos arm ran at 2 GiB), re-run only if developers object; no client-cert TLS run for the Cassandra pre-auth cases unless asked; scrubbed attachments being prepared.
 - 2026-12-10：security@ 报告的清理版复现脚本准备好（B13、B9+U2、C1、B32），在 `paper/upstream-report/drafts/attachments/`；每个文件夹有 `README.txt` 和不随报告发送的 `SCRUB-NOTES.md`；泄漏扫描 0 命中（复查一致）；报文字节与原脚本一致；草稿正文中的脚本名已改为新名，B32 去掉 `DnProbe.java`。/ Scrubbed reproduction attachments for the security@ reports prepared; leak scan clean; frames byte-identical to the originals; draft bodies renamed to the new file names.
 - 2026-12-10：A17 的 R20 出厂堆补跑 0/3 无堆 OOM，只有服务中断（≥ 90 % 时间停在 GC，约 700 s 无响应）；按上报标准 R20 不进第一批，草稿和名单已标注，是否作为"服务中断"报告进第二批待 owner 决定。/ R20 at the shipped heap: no OOM 0/3, service loss only; not added to wave 1; owner to decide on a service-loss report.
+- 2026-12-10：A17 结果对上报的影响：U18、B30 在出厂堆下 3/3 堆 OOM，forged-peer 报告（B31-B30-U18）现在符合上报标准，可否提前由 owner 定；U17 0/3，只有服务中断。/ U18 and B30 now meet the reporting standard (forged-peer report may move up, owner to decide); U17 no OOM.
 ---
 
 ## A4
@@ -251,6 +252,7 @@
 - 2026-12-10：owner 定：有前提的权限级别提高一级。`candidates.py` 新增 RAISED（HBase B11：无授权只在 RS 堆 ≲ 5 GiB 或全局 memstore 阻塞写入时成立；S8：表写权限只在已有布局时成立），排序按高一级计，标签注明"conditional"；第一波建议名单不受影响。/ Owner: conditional privilege levels ranked one tier higher; `candidates.py` RAISED (HBase B11, S8), label marked conditional; the first-wave proposal is unaffected.
 - 2026-12-10：owner 裁定"Requested array size exceeds VM limit"不算堆 OOM、结果保留并标注真实部署的应对；逐案分析 `paper/a11-columns/vm-limit-cases.md`：U18、B30（Cassandra）、U3、U34（Hadoop）四个都在出厂部署下丢失进程（kill -9 / halt / terminate），都标 FLAG；U18、B30 改用略小于上限的帧在出厂堆下也有真正的堆 OOM（各 1/1 探索性运行）；C10 不属此类。A11 默认堆一列需按此改（U3、U34 出厂堆下没有堆 OOM 读数）；待 owner 同意后改 `_INDEX` 注释和 `default-heap.py`。/ VM-limit cases analysed: U18, B30, U3, U34 all lose the process at the shipped deployment (FLAG); U18 and B30 also reach a real heap OOM at the shipped heap with sub-limit frames (1/1 exploratory each); the A11 default-heap column needs correcting; index annotations pending the owner's go.
 - 2026-12-10：VM-limit 裁定落实（owner 同意）：Cassandra U18、B30 和 Hadoop U3、U34 的 `_INDEX.md` 行加注释（判定不变；`results.py`、`candidates.py` 输出前后一致）；`default-heap.py` 新增两类（"出厂堆下只有 1 次多帧探索性运行的堆 OOM"、"出厂堆下进程丢失但非堆 OOM"），草稿重新生成；Hadoop、HBase 的 node-requirements 规则加"2026-12-10 起被取代"说明。/ VM-limit ruling applied: index annotations for U18, B30, U3, U34 (verdicts unchanged, scripts' output identical); two new categories in `default-heap.py`, draft regenerated; rule texts in Hadoop/HBase node-requirements marked superseded.
+- 2026-12-10：A17 十个出厂堆补跑并入默认堆列：`default-heap.py` 直接解析 `experiments/OOM-exp/cassandra/default-heap/README.md` 的结果表（冻结类别优先于其他来源，包括 VM_LIMIT），草稿重新生成；B19、B23、R20 不再算"出厂堆 OOM"，U18、B30 由"仅一次探索性多帧运行"升为 3/3；`vm-limit-cases.md` 加更新说明。/ A17 re-runs folded into the default-heap column (parsed from the A17 table); draft regenerated; U18/B30 now 3/3 at the shipped heap.
 ---
 
 ## A12
