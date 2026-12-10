@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 3 | 0 | 6 | 0 | 0 | 13 |
-| 二、AI 做的 / AI | 6 | 4 | 1 | 5 | 1 | 2 | 19 |
+| 二、AI 做的 / AI | 7 | 3 | 1 | 5 | 1 | 2 | 19 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -319,13 +319,13 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-09：论文不报告 token（O12 改定），HBase Phase 1 不再重测；日志此后只记改动和用时。wave 1 实测见 `experiments/OOM-exp/hbase/token-usage.md`。/ No tokens in the paper (O12 revised), HBase phase 1 not re-measured; the log now records only changes and time. Wave-1 measurement in `OOM-exp/hbase/token-usage.md`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a16`](TODO-ATC27-log.md#a16)
 
-- 🔄 **A17. 改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases** — owner 2026-12-09 决定三项都做，同日开始 / owner decided on 2026-12-09 to do all three, started the same day; W1
+- ✅ **A17. 改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases** — owner 2026-12-09 决定三项都做，同日开始 / owner decided on 2026-12-09 to do all three, started the same day; W1
   - Cassandra 5.0.9 出厂用 G1（`jvm11-server.options:63`），`cassandra-env.sh` 在 G1 下的堆上限是 31,744 MiB；`experiments/measure-lib/systems.json` 写的 15,872 MiB 只在 CMS 下成立（在 125 GiB 节点上它恰是默认 direct memory 上限）。不少 Cassandra"默认堆"读数实际跑在 15,872 MiB。
     Cassandra 5.0.9 ships G1 (`jvm11-server.options:63`), under which `cassandra-env.sh` caps the heap at 31,744 MiB; the 15,872 MiB in `experiments/measure-lib/systems.json` holds only under CMS (on 125 GiB nodes it is the default direct-memory limit). Many Cassandra "default heap" readings ran at 15,872 MiB.
   - [x] 改正 `systems.json`（改动测量配置，按 FLOWCHART 规则同一 commit 记一行）/ Correct `systems.json` (a measurement-config change; one FLOWCHART change-log line in the same commit)
   - [x] 已在 15,872 MiB 跑的读数，在 A11 默认堆一列和论文中如实标为"低于出厂默认"/ Label readings taken at 15,872 MiB as "below the shipped default" in A11's column and the paper
-  - [ ] 只给上报候选和论文例子里的关键 Cassandra case 在 31,744 MiB 补跑（需节点时间）/ Re-run at 31,744 MiB only the key Cassandra cases (report candidates, paper examples); needs node time
-  - 最新 / Latest: 2026-12-10：10 个中 9 个补跑完成（`experiments/OOM-exp/cassandra/default-heap/`）；最后一个 U17 在 pc89 进行中。/ 9 of 10 re-runs done; the last, U17, running on pc89.
+  - [x] 只给上报候选和论文例子里的关键 Cassandra case 在 31,744 MiB 补跑（需节点时间）/ Re-run at 31,744 MiB only the key Cassandra cases (report candidates, paper examples); needs node time
+  - 最新 / Latest: 2026-12-10：完成：10 个补跑全部入库（`experiments/OOM-exp/cassandra/default-heap/README.md` 结果表）；并入 A11 默认堆一列由上报会话做；节点释放。/ Done: all 10 re-runs filed (results table in that README); folding them into A11's default-heap column is the report session's; nodes freed.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a17`](TODO-ATC27-log.md#a17)
 
 - ⬜ **A18. 通用修复：修复模式分析 + 原型 / Generic solution: fix-pattern analysis + a prototype** — owner 2026-12-10 选方案 B；在新会话中开始 / owner chose option B on 2026-12-10; to start in a new session; 回应"只是找 bug"（ATC CFP："propose and implement a compelling solution … demonstrate the practicality and benefits"）

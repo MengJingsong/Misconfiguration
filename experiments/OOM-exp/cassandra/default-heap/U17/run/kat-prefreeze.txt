@@ -1,0 +1,30 @@
+PASS heap OOM at 1350 :: {"endpoint": "heap_OOM", "t_endpoint_s": 1350.0, "oom_by_1200": false, "in_parse_max": 32}
+PASS heap OOM at 900 :: heap_OOM 900.0
+PASS heap OOM, no banner file (death time) :: 700.0
+PASS service loss (thrash 40-1800 s) :: service_loss longest=1861 max60=98
+PASS gctrend slope 0.30 MiB/s, after@600 ~ 31334+0.3*560 :: {"load_t0": 1797000000.0, "n_full": 521, "first_full_s": 40.0, "after_at": {"300": 31411, "600": 31501, "900": 31591, "1200": 31681, "1500": 31771, "1800": 31861, "2100": 31861, "2400": 31861}, "max_after_mib": 31861, "capacity_mib": 31744, "min_headroom_mib": -117, "slope_last600_mib_s": 0.3009, "mean_full_ms": 3300.0, "last_full_s": 1797.6}
+PASS alive, light GC -> none :: none 0
+PASS 40 s of thrash only -> none :: none longest=0
+PASS 15,872 MiB heap flags -> INVALID :: INVALID
+PASS no vm.flags -> INVALID :: INVALID
+PASS INVALID not-ready :: {"load_t0": 1797000000.0, "n_full": 0, "first_full_s": null, "after_at": null, "max_after_mib": null, "capacity_mib": null, "min_headroom_mib": null, "slope_last600_mib_s": null, "mean_full_ms": null}
+PASS INVALID budget outcome :: INVALID
+PASS VM-limit only -> vm_limit (not heap OOM) :: vm_limit
+PASS VM-limit and heap space -> heap_OOM :: heap_OOM
+PASS direct OOM -> OOM_other :: OOM_other
+PASS CompileCommand line is not an OOM :: none
+PASS dead without OOM -> dead_other :: dead_other
+PASS malformed/NA inputs -> none with nulls :: {"label": "malformed", "outcome_line": "SURVIVED wall=1800s", "max_heap_b": "33285996544", "max_direct_b": "16642998272", "gc_full": null, "stw_max60_pct": null, "stw90_longest_s": null, "gctrend": {"
+PASS no gc.log -> none, n_full 0 :: none
+PASS category oom1350+oom900+oomdeathonly+alive :: yes (want yes)
+PASS category alive+alive+alive+alive :: no – survives (want no – survives)
+PASS category thrash+thrash+alive+alive :: no – service loss only (want no – service loss only)
+PASS category thrash+thrash+thrash+thrash :: no – service loss only (want no – service loss only)
+PASS category thrash+vmlimit+thrash+alive :: no – service loss only (want no – service loss only)
+PASS category oom1350+thrash+thrash+alive :: mixed / conditional (want mixed / conditional)
+PASS category oom1350+oom900+oom900+oom900 :: mixed / conditional (want mixed / conditional)
+PASS category thrash+deadno+thrash+alive :: mixed / conditional (want mixed / conditional)
+PASS category oom1350+oom900+flags15+alive :: incomplete (want incomplete)
+PASS category oom1350+oom900+oom900+- :: incomplete (want incomplete)
+PASS category oom1350+oom900+oom900+notready :: incomplete (want incomplete)
+KAT 29/29

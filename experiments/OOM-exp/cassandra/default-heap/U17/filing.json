@@ -1,0 +1,29 @@
+{
+ "case": "U17",
+ "node": "pc89",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (VM.flags MaxHeapSize 33285996544, MaxDirectMemorySize 16642998272; shipped G1 via cassandra-env.sh, MAX_HEAP_SIZE/HEAP_NEWSIZE/MAX_DIRECT_MEMORY_SIZE unset)",
+ "dt": "0/3 heap OOM within 2,400 s (N = 32 concurrent 13 MB vector-literal INSERTs); 3/3 GC service loss (>= 90 % STW from L+17 s for >= 2,665 s, Full GC every ~3.2 s, live after Full 31,661-31,696 MiB of 31,744 at the cap); 0 of 32 requests answered",
+ "dc": "D-C-1 (frozen, HEX N = 32 time-bounded): heap OOM at L+1,361 s through a different holder (MutationStage backlog of 13 MB blob writes, byte[] 23.8 GB, CommonToken <= 5,184); supporting D-C-R5 (stage 2's C1, 5 rounds): no OOM, 160/160 written",
+ "category": "mixed / conditional",
+ "index_note": "31,744 MiB (shipped G1 default): OOM 0/3, GC service loss 3/3 in 2,400 s; control OOM via another holder (write backlog)",
+ "frozen_sha256": "3e26d6945a124c6e9cba05c7b71770959252d0fcde5c066d11a8f916b9ff157e",
+ "owner_calls": [
+  "Frozen mapping gives 'mixed / conditional' only because the time-bounded HEX control D-C-1 reached a heap OOM through a different holder (byte[] blob write backlog in MutationStage, no parse objects). Proposed: treat D-C-1 as a different-holder result and use the post-reading supporting control D-C-R5 (stage 2's 5-round C1 shape, 0 OOM) -> category 'no – service loss only'. Not applied; frozen output kept (run/category.json).",
+  "Added arm D-C-R5 (not in the frozen design) after D-C-1's reading, to separate the control shape from the budget; stated in RESULTS.md §3."
+ ],
+ "findings": [
+  "The U17 holder fills the shipped heap: 32 concurrent parses hold 324.6 M CommonToken (15.6 GB) + 162 M String/byte[]/Constants$Literal = 27.7 GB (87 % of the heap) at the cap; 32/32 NTR threads in Cql_Parser.listLiteral for 40 min.",
+  "The endpoint does not come: 0/3 'Java heap space' in 2,400 s; G1 compacts every ~3.2 s (749-758 Full GCs per run), live after Full creeps 0.03-0.08 MiB/s to 46-67 MiB headroom; the node answers nothing (service loss 3/3).",
+  "Stage 2's B31 (pc75, n = 1, 600 s) reading is confirmed at n = 3 and 4x the time; the largest failing budget stays 8 GiB (3/3).",
+  "Hypothesis (source arithmetic, not measured): every token list already has capacity 13,845,150 >= 13.0 M tokens, so no large ArrayList.grow (the 2 GiB OOM site) remains; only small allocations, which each Full GC can satisfy.",
+  "The time-bounded 13 MB HEX control OOMed at L+1,361 s on pc89 via a MutationStage write backlog (pending 3,615) on a slow rotational disk, a humongous allocation failing with 25 GB of 31 GB in use: an R22-class holder, not U17's.",
+  "README's 31,744 MiB reading traces to stage 2's budget-search run B31 of the test load (N(H) = 32, R = 3), not a diagnostic arm."
+ ],
+ "lessons": [
+  "A time-bounded control of a large-write workload is not neutral: on a slow disk it becomes its own heap test. When the test requests never complete, match the control on requests sent or a bounded round count.",
+  "Extrapolating the after-Full-GC creep from one 600 s run over-predicted the OOM time; the creep slows as headroom shrinks. OOM at 8 GiB does not imply OOM at 31 GiB.",
+  "JDK 8 jcmd works for VM.flags, Thread.print and GC.class_histogram -all on pc89's JDK 11 JRE JVM; a -all histogram of a full 31 GiB heap takes ~20-30 s."
+ ],
+ "left_on_node": "pc89:/mydata/jingsong-oom/a17-U17/ 60 MB (logs gzipped, conf, harness, excerpts; no distribution copy, data, commit logs or dumps); nothing running, no listening ports (jvm.py leftovers clean)",
+ "wall_minutes": 190
+}

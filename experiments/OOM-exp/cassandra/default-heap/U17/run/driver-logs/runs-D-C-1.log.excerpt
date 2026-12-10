@@ -1,0 +1,102 @@
+[2026-12-10 03:45:21 EST] ARM D-C-1 arm=A heap=default payload=HEX N=32 R=1000000 D=6500000 CAP=2400
+[2026-12-10 03:45:23 EST] started D-C-1 pid 2887919 cgroup /user.slice/user-20001.slice/user@20001.service/app.slice/a17u17-D-C-1-1796892322.scope
+[2026-12-10 03:46:03 EST] ready D-C-1
+-XX:+HeapDumpOnOutOfMemoryError -XX:+AlwaysPreTouch -XX:+UseG1GC -XX:G1HeapRegionSize=16m -XX:G1NewSizePercent=50 -XX:MaxGCPauseMillis=300 -XX:InitiatingHeapOccupancyPercent=70 -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/jingsong-oom/a17-U17/runs/D-C-1/cassandra-179
+-XX:ConcGCThreads=32 -XX:G1HeapRegionSize=16777216 -XX:-HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=16642998272 -XX:MaxHeapSize=33285996544 -XX:ParallelGCThreads=32 -XX:+UseG1GC 
+[2026-12-10 03:46:03 EST] VM.flags MaxHeapSize=33285996544 MaxDirectMemorySize=16642998272
+ddl ok D=6500000
+[2026-12-10 03:46:35 EST] client pid 2888559; load start 1796892395
+[2026-12-10 03:48:59 EST] heap used 28483131984 >= 85 %: GC.class_histogram -all
+hist,at85,1796892540091,el=128,[C=633/1664170928;[B=105579/1534066680;[Ljava.lang.Object;=34176/12929032;java.lang.String=97800/2347200;java.nio.HeapByteBuffer=874/41952;org.antlr.runtime.CommonToken=
+[2026-12-10 03:53:43 EST] periodic histogram at +428s
+hist,p428,1796892825108,el=428,[B=127319/10019454120;[C=3926/5825065512;[Ljava.lang.Object;=50668/15464808;java.lang.String=106130/2547120;java.nio.HeapByteBuffer=7711/370128;org.antlr.runtime.CommonT
+[2026-12-10 03:58:43 EST] periodic histogram at +728s
+hist,p728,1796893123989,el=728,[B=142923/6228778968;[C=7355/4161996584;[Ljava.lang.Object;=58727/17110736;java.lang.String=110551/2653224;java.nio.HeapByteBuffer=7385/354480;org.antlr.runtime.CommonTo
+[2026-12-10 04:03:43 EST] periodic histogram at +1028s
+hist,p1028,1796893423863,el=1028,[B=115147/18238184776;[C=1514/5174386952;[Ljava.lang.Object;=51277/18872880;java.lang.String=100462/2411088;java.nio.HeapByteBuffer=9975/478800;org.antlr.runtime.Commo
+[2026-12-10 04:08:53 EST] periodic histogram at +1328s
+hist,p1328,1796893734113,el=1328,[B=104556/23821922072;[C=527/1482144472;[Ljava.lang.Object;=40384/21059032;java.lang.String=93914/2253936;java.nio.HeapByteBuffer=12787/613776;org.antlr.runtime.Common
+[2026-12-10 04:09:16 EST] OOM banner at +1361s
+[2026-12-10 04:09:16 EST] VICTIM DEAD at +1361s
+/mydata/jingsong-oom/a17-U17/harness/victim-ctl.sh: line 51: 2887919 Killed                  env -u MAX_HEAP_SIZE -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE CASSANDRA_CONF=$R/conf CASSANDRA_LOG_DIR=$R/logs CASSANDRA_HEAPDUMP_DIR=$R JVM_EXTRA_OPTS="$XO" setsid nohup systemd-run --user --scope --unit="
+SUMMARY completed=5446 errors=6526 timeouts=14 down=true wall_s=1363.4
+[2026-12-10 04:09:18 EST] OOM/GC check
+#
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 2887919"...
+pauses=426 full_gcs=61 total_pause=33s max60=21% longest>=90%win=0s - service_loss(all STW)=not met oom_marks=none
+[2026-12-10 04:09:20 EST] stopped D-C-1
+OOM type="java.lang.OutOfMemoryError: Java heap space" at+1361s completed=5446 errors=6526 codes=[   6494 0x00,0x1100    5446 0x08,      32 io_error,      14 timeout, ]
+{
+ "label": "D-C-1",
+ "outcome_line": "OOM type=\"java.lang.OutOfMemoryError: Java heap space\" at+1361s completed=5446 errors=6526 codes=[   6494 0x00,0x1100    5446 0x08,      32 io_error,      14 timeout, ]",
+ "max_heap_b": "33285996544",
+ "max_direct_b": "16642998272",
+ "gc_full": 61.0,
+ "stw_max60_pct": 21,
+ "stw90_longest_s": 0,
+ "gctrend": {
+  "load_t0": 1796892395.0,
+  "n_full": 61,
+  "first_full_s": 1150.5,
+  "after_at": {
+   "300": null,
+   "600": null,
+   "900": null,
+   "1200": 19214,
+   "1500": 25048,
+   "1800": 25048,
+   "2100": 25048,
+   "2400": 25048
+  },
+  "max_after_mib": 25154,
+  "capacity_mib": 31744,
+  "min_headroom_mib": 6590,
+  "slope_last600_mib_s": 39.1534,
+  "mean_full_ms": 246.7,
+  "last_full_s": 1359.7
+ },
+ "in_parse_max": 30,
+ "histograms": [
+  {
+   "tag": "at85",
+   "el": 128,
+   "CommonToken_n": 854,
+   "CommonToken_b": 40992
+  },
+  {
+   "tag": "p428",
+   "el": 428,
+   "CommonToken_n": 5184,
+   "CommonToken_b": 248832
+  },
+  {
+   "tag": "p728",
+   "el": 728,
+   "CommonToken_n": 3456,
+   "CommonToken_b": 165888
+  },
+  {
+   "tag": "p1028",
+   "el": 1028,
+   "CommonToken_n": 4320,
+   "CommonToken_b": 207360
+  },
+  {
+   "tag": "p1328",
+   "el": 1328,
+   "CommonToken_n": 568,
+   "CommonToken_b": 27264
+  }
+ ],
+ "vm_limit_seen": false,
+ "alive_at_1200": true,
+ "endpoint": "heap_OOM",
+ "t_endpoint_s": 1361.0,
+ "oom_by_600": false,
+ "oom_by_1200": false,
+ "oom_by_1800": true,
+ "oom_by_2400": true
+}
+[2026-12-10 04:09:36 EST] END D-C-1 OOM type="java.lang.OutOfMemoryError: Java heap space" at+1361s completed=5446 errors=6526 codes=[   6494 0x00,0x1100    5446 0x08,      32 io_error,      14 timeout, ]
