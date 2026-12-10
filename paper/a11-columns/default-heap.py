@@ -39,8 +39,12 @@ CATS = ['yes', 'no – service loss only', 'no – survives', 'boundary below de
 # (heap_limit / 2, cassandra-env.sh:60). Several case files call 31,744 MiB "the shipped heap" (U18, B30, B26, B16,
 # C10 stage-3-b files) while R22/B23 call 15,872 MiB "cassandra-env's heap". Both are accepted as "at the default"
 # here; a row whose only default run is 15,872 MiB is marked "check".
-CASSANDRA_NOTE = ('systems.json gives 15,872 MiB, but cassandra-env.sh:51-56 + jvm11-server.options:63 (G1) resolve '
-                  '31,744 MiB on 125 GiB nodes (15,872 MiB is the CMS cap and the auto direct limit there); on nodes '
+# 2026-12-09 (TODO A17, owner): systems.json corrected to 31,744 MiB; a row whose only default-heap run is 15,872 MiB
+# is labelled "below the shipped default" in the "Default run at" column (A17 step 2), and keeps its category.
+BELOW = '15,872 MiB only: below the shipped default'
+CASSANDRA_NOTE = ('the shipped heap is 31,744 MiB on 125 GiB nodes: cassandra-env.sh:51-56 + jvm11-server.options:63 '
+                  '(G1); systems.json said 15,872 MiB until 2026-12-09 (TODO A17), the CMS cap and the auto direct '
+                  'limit there; on nodes '
                   'with ≈ 31 GiB RAM half of RAM is ≈ 15,872 MiB (e.g. B20 case file:440, ms0640), so which value is '
                   '"the default" depends on the node each case ran on')
 
@@ -277,7 +281,7 @@ def collect():
         idx = os.path.join(OOM, system, 'cases', '_INDEX.md')
         idx_rel = os.path.relpath(idx, ROOT_DIR)
         dh = sysj[system]['default_heap']
-        heap_cell = dh.split(';')[-1].strip() if system == 'cassandra' else re.sub(r'^JVM default: ', 'JVM default ', dh)
+        heap_cell = '31,744 MiB on the 125 GiB nodes (G1)' if system == 'cassandra' else re.sub(r'^JVM default: ', 'JVM default ', dh)
         heap_cell = re.sub(r'\s*\(HBASE_HEAPSIZE unset\)', '', heap_cell)
         heap_cell += ' (all daemons)' if system != 'cassandra' else ' †'
         for r in R.rows(idx):
@@ -291,6 +295,7 @@ def collect():
             m = re.search(r'\(([BCURS]\d+(?:-[A-Z]+)?)\b', r['Case'])
             cid = m.group(1) if m else R.case_id(r)
             reasons = []
+            ran = ''
             idx_line = line_of(idx, '| ' + r['Case'] + ' |') or line_of(idx, r['Case'])
             res_text = r['Result (one line)'] + ' · ' + r['Status']
             lm = re.search(r'\]\(([^)]+\.md)', r['Link'])
@@ -361,6 +366,10 @@ def collect():
                 if num and all(re.match(r'15,?872', t) for t in num):
                     reasons.append('only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB)')
                     clear = False
+                    if cat != 'not run at default':
+                        ran = BELOW
+                elif num and cat != 'not run at default':
+                    ran = '31,744 MiB' if any(re.match(r'31', t) for t in num) else ''
             if DIRECT_ENDPOINT.search(r['Status'] + ' ' + r['Result (one line)'][:200]):
                 reasons.append('direct-memory endpoint: the default direct limit (heap/2) matters too')
                 clear = False
@@ -369,7 +378,7 @@ def collect():
             if disagree:
                 clear = False
             src = src.replace('experiments/OOM-exp/', '…/')
-            rows_out.append(dict(system=system, case=cid, heap=heap_cell, cat=cat, ev=ev.replace('|', '\\|'),
+            rows_out.append(dict(system=system, case=cid, heap=heap_cell, cat=cat, ran=ran, ev=ev.replace('|', '\\|'),
                                  src=src, check='✔' if clear and not reasons else 'check',
                                  reasons=reasons, disagree=disagree,
                                  others='; '.join('%s: %s' % (n, ', '.join(sorted(c))) for n, c in
@@ -396,24 +405,26 @@ def main():
              'by hand — fix the source and rerun.** Categories are keyword-extracted from the clause that names the '
              'default heap; "check" marks every row where that extraction is not unambiguous (reasons in the last '
              'table).\n' % (datetime.date.today(), git_head()))
-    L.append('† Cassandra: %s. A run at either value is read as "at the default"; rows run only at 15,872 MiB '
-             'are marked "check".\n' % CASSANDRA_NOTE)
+    L.append('† Cassandra: %s. The category reads a run at either value; the "Default run at" column marks a row '
+             'whose only default run is 15,872 MiB as "%s" (TODO A17; re-runs at 31,744 MiB only for key cases). '
+             'Such rows are also marked "check".\n' % (CASSANDRA_NOTE, BELOW))
     L.append('## Summary\n')
-    L.append('| System | True positives | ' + ' | '.join(CATS) + ' | marked "check" |')
-    L.append('|---' * (len(CATS) + 3) + '|')
+    L.append('| System | True positives | ' + ' | '.join(CATS) + ' | marked "check" | default run only at 15,872 MiB |')
+    L.append('|---' * (len(CATS) + 4) + '|')
     tot = collections.Counter()
     for s in SYSTEMS:
         n = sum(by[s].values())
-        L.append('| %s | %d | %s | %d |' % (s, n, ' | '.join(str(by[s][c]) for c in CATS), chk[s]))
-        tot.update(by[s]); tot['_n'] += n
-    L.append('| **all** | **%d** | %s | **%d** |\n' % (tot['_n'], ' | '.join('**%d**' % tot[c] for c in CATS),
-                                                       sum(chk.values())))
+        nb = sum(1 for r in rows if r['system'] == s and r['ran'] == BELOW)
+        L.append('| %s | %d | %s | %d | %d |' % (s, n, ' | '.join(str(by[s][c]) for c in CATS), chk[s], nb))
+        tot.update(by[s]); tot['_n'] += n; tot['_below'] += nb
+    L.append('| **all** | **%d** | %s | **%d** | **%d** |\n' % (tot['_n'], ' | '.join('**%d**' % tot[c] for c in CATS),
+                                                       sum(chk.values()), tot['_below']))
     L.append('## Rows\n')
-    L.append('| System | Case | Default heap | OOM at default heap? | Evidence | Source | Check? |')
-    L.append('|---|---|---|---|---|---|---|')
+    L.append('| System | Case | Default heap | OOM at default heap? | Default run at | Evidence | Source | Check? |')
+    L.append('|---|---|---|---|---|---|---|---|')
     for r in rows:
-        L.append('| %s | %s | %s | %s | %s | `%s` | %s |' % (r['system'], r['case'], r['heap'], r['cat'], r['ev'],
-                                                             r['src'], r['check']))
+        L.append('| %s | %s | %s | %s | %s | %s | `%s` | %s |' % (r['system'], r['case'], r['heap'], r['cat'],
+                                                                  r['ran'] or '–', r['ev'], r['src'], r['check']))
     L.append('\n## Why "check"\n')
     L.append('| System | Case | Reasons | Other sources read |')
     L.append('|---|---|---|---|')

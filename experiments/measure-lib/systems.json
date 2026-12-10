@@ -1,7 +1,7 @@
 {
  "_note": "Shipped default ports and readiness checks per role. A harness that moves ports (e.g. HBase o1 used 22181, 26000-26030) passes its own; 'ready' only checks what is listed here. Default heaps are recorded for W1 (pipeline review): every result should say which heap it ran at.",
  "cassandra": {
-  "version": "5.0.9", "jdk": "11", "default_heap": "cassandra-env.sh: min(1/2 RAM, 31 GiB) capped by its own formula; 15,872 MiB on the 125 GiB nodes",
+  "version": "5.0.9", "jdk": "11", "default_heap": "cassandra-env.sh:51-56: min(1/2 RAM, 31,744 MiB) under the shipped G1 (jvm11-server.options:63; 15,872 MiB only under CMS); 31,744 MiB heap and 15,872 MiB MaxDirectMemorySize on the 125 GiB nodes (corrected 2026-12-09, TODO A17; earlier text said 15,872 MiB heap)",
   "roles": {
    "node": {"main_class": "org.apache.cassandra.service.CassandraDaemon", "ports": [9042, 7000, 7199],
             "log_ready": "Starting listening for CQL clients"}

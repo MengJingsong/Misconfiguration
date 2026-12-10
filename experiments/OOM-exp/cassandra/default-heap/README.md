@@ -1,0 +1,44 @@
+# Cassandra at the shipped default heap (TODO A17, W1)
+
+*Started 2026-12-09 (Jingsong, owner go of 2026-12-09: "A17 补跑关键 Cassandra case"). Task:
+[`paper/TODO-ATC27.md`](../../../../paper/TODO-ATC27.md) A17; column: [`paper/a11-columns/`](../../../../paper/a11-columns/).*
+
+## Why
+
+Cassandra 5.0.9 ships G1 (`conf/jvm11-server.options:63`), under which `cassandra-env.sh:51-56` resolves the heap to
+min(½ RAM, **31,744 MiB**) and the direct-memory limit to half of that (15,872 MiB). On the 125 GiB pc nodes the shipped
+heap is therefore 31,744 MiB. Until 2026-12-09 `experiments/measure-lib/systems.json` gave 15,872 MiB (the CMS cap), and
+several cases ran their "default heap" arm at 15,872 MiB. Those readings are labelled "15,872 MiB only: below the shipped
+default" in the A11 draft (`default-heap-draft.md`, column "Default run at"). This folder re-runs only the key cases at
+the real shipped default.
+
+## Which cases (key cases = upstream-report candidates and cases with an OOM read only at 15,872 MiB)
+
+| Order | Case | Why it is key | Reading so far at the default | Node |
+|---|---|---|---|---|
+| 1 | B19 | first-wave report (security@) | OOM at 15,872 MiB only | pc89 |
+| 2 | B13 | first-wave report (security@) | OOM at 15,872 MiB only (direct endpoint) | pc91 |
+| 3 | R22 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | next free |
+| 4 | U15 | OOM read only at 15,872 MiB | OOM at 15,872 MiB | next free |
+| 5 | B23 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | next free |
+| 6 | B25 | OOM read only at 15,872 MiB | OOM up to 15,872 MiB | next free |
+
+Not re-run: B9 and B29 (survive at 15,872 MiB; a larger heap cannot make them OOM sooner, so they stay "no – survives"
+with the 15,872 MiB label); B21 and U13 (mixed at 15,872 MiB; to the owner if needed); the first-wave cases B30, B31, U18
+already name a 31,744 MiB run; the 35 Cassandra rows never run at any default stay "not run at default" (W1 is answered
+by grouping them, A11).
+
+## How
+
+One fresh agent per case, which did not design or run the case's stage 2, on one node under `/mydata/s4/NODE-LOCK`
+(owner line `jingsong-a17 <case>`), run data `/mydata/jingsong-oom/a17-<case>/`. The only change from the case's verified
+stage-2 test arm is the budget: no `MAX_HEAP_SIZE`/`HEAP_NEWSIZE` override, so `cassandra-env.sh` resolves 31,744 MiB heap
+and 15,872 MiB direct (checked in the running JVM's flags); any load that scales with the heap is scaled by a formula
+written in the design before the first run. Arms: **D-T** test ×3 and **D-C** matched control ×1 (the same shape as the
+W2 Kerberos arms, `../../hadoop/kerberos/`). Design and analysis scripts frozen (sha256, known-answer inputs) before the
+first run. Per case: `<case>/DESIGN.md`, `<case>/RESULTS.md`, `<case>/harness/`.
+
+## Results
+
+| Case | D-T (OOM n/3) | D-C | A11 category at 31,744 MiB | Node, date | Files |
+|---|---|---|---|---|---|

@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 2 | 0 | 7 | 0 | 0 | 13 |
-| 二、AI 做的 / AI | 5 | 3 | 1 | 6 | 1 | 2 | 18 |
+| 二、AI 做的 / AI | 5 | 4 | 1 | 5 | 1 | 2 | 18 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -183,7 +183,7 @@ This file is the single entry point for progress; other files link to the source
     - [x] 45 attempt 2：两层都重跑（单元层堆 + Netty 直接内存一起计；集群层按 epoch 选客户端那一行；pc85）/ 45 attempt 2: both tiers (unit tier counts heap + Netty direct memory; cluster tier picks the client line by epoch; pc85)
   - 每批结束：commit + push，更新 FLOWCHART 数字，汇总 owner call 给你（O3）。
     After each batch: commit and push, update the FLOWCHART numbers, and collect owner calls for you (O3).
-  - 最新 / Latest: 2026-12-09 00:50：已跑到 order 65，所有节点交 HBase phase 2；下一个 order 66（排在 A5、A7、A11 之后）。计数见 `experiments/FLOWCHART.md` §5.1。/ Run through order 65; all nodes handed to HBase phase 2; next is order 66 (after A5, A7, A11). Counts in `experiments/FLOWCHART.md` §5.1.
+  - 最新 / Latest: 2026-12-09 23:36：第三轮会话开始（owner 同意），pc75、pc99、pc72、pc82 最多 4 个 worker；先跑 wave-1 来源 76、82、101，再从 66 起。/ Third session started (owner go): up to 4 workers on pc75, pc99, pc72, pc82; wave-1 sources 76, 82, 101 first, then from 66.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a1`](TODO-ATC27-log.md#a1)
 
 - ✅ **A2. measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**
@@ -319,13 +319,13 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-09：论文不报告 token（O12 改定），HBase Phase 1 不再重测；日志此后只记改动和用时。wave 1 实测见 `experiments/OOM-exp/hbase/token-usage.md`。/ No tokens in the paper (O12 revised), HBase phase 1 not re-measured; the log now records only changes and time. Wave-1 measurement in `OOM-exp/hbase/token-usage.md`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a16`](TODO-ATC27-log.md#a16)
 
-- ⬜ **A17. 改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases** — owner 2026-12-09 决定三项都做，暂不开始 / owner decided on 2026-12-09 to do all three, not started yet; W1
+- 🔄 **A17. 改正 Cassandra 出厂默认堆并补跑关键 case / Correct Cassandra's shipped default heap and re-run key cases** — owner 2026-12-09 决定三项都做，同日开始 / owner decided on 2026-12-09 to do all three, started the same day; W1
   - Cassandra 5.0.9 出厂用 G1（`jvm11-server.options:63`），`cassandra-env.sh` 在 G1 下的堆上限是 31,744 MiB；`experiments/measure-lib/systems.json` 写的 15,872 MiB 只在 CMS 下成立（在 125 GiB 节点上它恰是默认 direct memory 上限）。不少 Cassandra"默认堆"读数实际跑在 15,872 MiB。
     Cassandra 5.0.9 ships G1 (`jvm11-server.options:63`), under which `cassandra-env.sh` caps the heap at 31,744 MiB; the 15,872 MiB in `experiments/measure-lib/systems.json` holds only under CMS (on 125 GiB nodes it is the default direct-memory limit). Many Cassandra "default heap" readings ran at 15,872 MiB.
-  - [ ] 改正 `systems.json`（改动测量配置，按 FLOWCHART 规则同一 commit 记一行）/ Correct `systems.json` (a measurement-config change; one FLOWCHART change-log line in the same commit)
-  - [ ] 已在 15,872 MiB 跑的读数，在 A11 默认堆一列和论文中如实标为"低于出厂默认"/ Label readings taken at 15,872 MiB as "below the shipped default" in A11's column and the paper
+  - [x] 改正 `systems.json`（改动测量配置，按 FLOWCHART 规则同一 commit 记一行）/ Correct `systems.json` (a measurement-config change; one FLOWCHART change-log line in the same commit)
+  - [x] 已在 15,872 MiB 跑的读数，在 A11 默认堆一列和论文中如实标为"低于出厂默认"/ Label readings taken at 15,872 MiB as "below the shipped default" in A11's column and the paper
   - [ ] 只给上报候选和论文例子里的关键 Cassandra case 在 31,744 MiB 补跑（需节点时间）/ Re-run at 31,744 MiB only the key Cassandra cases (report candidates, paper examples); needs node time
-  - 最新 / Latest: 2026-12-09：A11 默认堆初稿中发现，已核对源码；owner 决定三项都做，暂不开始。/ Found in A11's default-heap draft and checked against the source; owner decided to do all three, not now.
+  - 最新 / Latest: 2026-12-09 23:40：`systems.json` 已改；A11 初稿加"Default run at"列；6 个关键 case 的补跑在 pc89、pc91 开始（`experiments/OOM-exp/cassandra/default-heap/`）。/ `systems.json` corrected; A11 draft gains a "Default run at" column; re-runs of 6 key cases started on pc89, pc91 (`experiments/OOM-exp/cassandra/default-heap/`).
   - 进度日志 / Log: [`TODO-ATC27-log.md#a17`](TODO-ATC27-log.md#a17)
 
 - ⬜ **A18. 通用修复：修复模式分析 + 原型 / Generic solution: fix-pattern analysis + a prototype** — owner 2026-12-10 选方案 B；在新会话中开始 / owner chose option B on 2026-12-10; to start in a new session; 回应"只是找 bug"（ATC CFP："propose and implement a compelling solution … demonstrate the practicality and benefits"）
