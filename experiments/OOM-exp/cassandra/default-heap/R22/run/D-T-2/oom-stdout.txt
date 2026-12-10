@@ -1,0 +1,38 @@
+2148-INFO  [Service Thread] 2026-12-10T05:37:54,438 StatusLogger.java:121 - system.prepared_statements               2,232
+2149-INFO  [Service Thread] 2026-12-10T05:37:55,524 GCInspector.java:286 - G1 Old Generation GC in 896ms.  G1 Old Gen: 33083082712 -> 32546113976; G1 Survivor Space: 16777216 -> 0; 
+2150:java.lang.OutOfMemoryError: Java heap space
+2151-Dumping heap to /dev/shm/r22a/dump-D-T-2/cassandra-1796880386-pid2673236.hprof ...
+2152-ERROR [MutationStage-9] 2026-12-10T05:38:03,003 JVMStabilityInspector.java:70 - Exception in thread Thread[MutationStage-9,10,SharedPool]
+2153:java.lang.OutOfMemoryError: Java heap space
+2154-	at java.base/java.util.Arrays.copyOf(Arrays.java:3817)
+2155-	at org.apache.cassandra.db.RangeTombstoneList.copy(RangeTombstoneList.java:111)
+2156-	at org.apache.cassandra.db.MutableDeletionInfo.mutableCopy(MutableDeletionInfo.java:83)
+2157-	at org.apache.cassandra.db.partitions.BTreePartitionUpdater.merge(BTreePartitionUpdater.java:120)
+2158-	at org.apache.cassandra.db.partitions.BTreePartitionUpdater.makeMergedPartition(BTreePartitionUpdater.java:82)
+2159-	at org.apache.cassandra.db.partitions.AtomicBTreePartition$Updater.tryUpdateData(AtomicBTreePartition.java:184)
+2160-	at org.apache.cassandra.db.partitions.AtomicBTreePartition$Updater.addAll(AtomicBTreePartition.java:165)
+2161-	at org.apache.cassandra.db.partitions.AtomicBTreePartition.addAll(AtomicBTreePartition.java:122)
+2162-	at org.apache.cassandra.db.memtable.SkipListMemtable.put(SkipListMemtable.java:130)
+2163-	at org.apache.cassandra.db.ColumnFamilyStore.apply(ColumnFamilyStore.java:1477)
+2164-	at org.apache.cassandra.db.CassandraTableWriteHandler.write(CassandraTableWriteHandler.java:38)
+2165-	at org.apache.cassandra.db.Keyspace.applyInternal(Keyspace.java:653)
+2166-	at org.apache.cassandra.db.Keyspace.apply(Keyspace.java:510)
+2167-	at org.apache.cassandra.db.Mutation.apply(Mutation.java:249)
+2168-	at org.apache.cassandra.db.Mutation.apply(Mutation.java:269)
+2169-	at org.apache.cassandra.service.StorageProxy$$Lambda$1678/0x000000084084fc40.run(Unknown Source)
+2170-	at org.apache.cassandra.service.StorageProxy$4.runMayThrow(StorageProxy.java:1682)
+2171-	at org.apache.cassandra.service.StorageProxy$LocalMutationRunnable$1.runMayThrow(StorageProxy.java:2651)
+2172-	at org.apache.cassandra.service.StorageProxy$HintRunnable.run(StorageProxy.java:2721)
+2173-	at org.apache.cassandra.concurrent.FutureTask$2.call(FutureTask.java:124)
+2174-	at org.apache.cassandra.concurrent.FutureTask.call(FutureTask.java:61)
+2175-	at org.apache.cassandra.concurrent.FutureTaskWithResources.call(FutureTaskWithResources.java:54)
+2176-	at org.apache.cassandra.concurrent.FutureTask.run(FutureTask.java:71)
+2177-	at org.apache.cassandra.concurrent.SEPWorker.run(SEPWorker.java:143)
+2178-	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+2179-	at java.base/java.lang.Thread.run(Thread.java:829)
+2180-INFO  [MutationStage-9] 2026-12-10T05:38:03,873 HeapUtils.java:61 - Trying to log the heap histogram using jcmd
+2181-Heap dump file created [33548202768 bytes in 32.291 secs]
+2182-#
+2183:# java.lang.OutOfMemoryError: Java heap space
+2184-# -XX:OnOutOfMemoryError="kill -9 %p"
+2185-#   Executing /bin/sh -c "kill -9 2673236"...

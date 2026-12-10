@@ -20,7 +20,7 @@ the real shipped default.
 | 2 | B13 | first-wave report (security@) | OOM at 15,872 MiB only (direct endpoint) | pc91 |
 | 3 | R22 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | pc89 |
 | 4 | U15 | OOM read only at 15,872 MiB | OOM at 15,872 MiB | pc91 |
-| 5 | B23 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | next free |
+| 5 | B23 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | pc89 |
 | 6 | B25 | OOM read only at 15,872 MiB | OOM up to 15,872 MiB | next free |
 | 7 | R20 | public-JIRA report candidate (owner 2026-12-10): qualifies for the first public wave if it OOMs at the shipped heap | never run above 16 GiB (OOM 3/3 at 4 and 8 GiB, 1/1 at 16 GiB; at 16 GiB only the second trigger wave OOMed) | next free |
 | 8 | U17 | public-JIRA report candidate (owner 2026-12-10); lower odds | one run at 31,744 MiB (32 connections): GC service loss, no OOM in 600 s — the design must state before the first run how connections and window scale with the heap | next free |
@@ -46,3 +46,4 @@ first run. Per case: `<case>/DESIGN.md`, `<case>/RESULTS.md`, `<case>/harness/`.
 |---|---|---|---|---|---|
 | B19 | 0/3 (one frame's 1.9 GiB request fits; LZ4 fails, connection reset, node alive) | alive 0/1 | no – survives (a single frame cannot ask more than 2³¹−3 B: 2 GiB-class only) | pc89, 2026-12-09 | [`B19/RESULTS.md`](B19/RESULTS.md) |
 | B13 | 3/3 direct-buffer OOM (NIO-NET) at 285.3–285.5 s, same first error as stage 2; heap after GC < 170 MiB | 0/1 (flat at 54 % of direct up to 853 s) | yes (direct endpoint: the 15,872 MiB direct limit is the same at both heaps) | pc91, 2026-12-10 | [`B13/RESULTS.md`](B13/RESULTS.md) |
+| R22 | 3/3 heap OOM at W+507–524 s (≈ as fast as at 15,872 MiB, twice the queued blobs: 1,755–1,763 × 12 MiB in the MutationStage backlog) | 0/1 (backlog 0 for 655 s) | yes | pc89, 2026-12-10 | [`R22/RESULTS.md`](R22/RESULTS.md) |

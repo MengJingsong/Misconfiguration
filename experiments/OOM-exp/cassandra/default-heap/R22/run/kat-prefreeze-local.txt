@@ -1,0 +1,28 @@
+PASS T_oom            want=heap_OOM         got=heap_OOM         t=480 analyze_rc=0
+PASS T_oom_gcgap      want=heap_OOM         got=heap_OOM         t=470.5 analyze_rc=0
+PASS T_alive          want=none             got=none             t=None analyze_rc=0 mu=2.0 blobapp=0.5 peak=6300
+PASS T_flush          want=protective_flush got=protective_flush t=None analyze_rc=0
+PASS T_sl             want=service_loss     got=service_loss     t=None analyze_rc=0 stw60=0.955
+PASS T_noentry        want=INVALID          got=INVALID          t=None analyze_rc=0
+PASS T_budget         want=INVALID          got=INVALID          t=None analyze_rc=0
+PASS T_memlimit       want=INVALID          got=INVALID          t=None analyze_rc=0
+PASS T_fillswitch     want=INVALID          got=INVALID          t=None analyze_rc=0
+PASS T_vmlimit        want=OOM_other        got=OOM_other        t=400 analyze_rc=0
+PASS T_deadnobanner   want=dead_other       got=dead_other       t=None analyze_rc=0
+PASS T_hung           want=hung             got=hung             t=None analyze_rc=0
+PASS T_na_rows        want=none             got=none             t=None analyze_rc=0
+PASS T_nogc           want=none             got=none             t=None analyze_rc=0
+PASS T_nodone         want=INVALID          got=INVALID          t=None analyze_rc=0
+PASS T_budgetdone     want=INVALID          got=INVALID          t=None analyze_rc=0
+PASS C_alive          want=none             got=none             t=None analyze_rc=0
+PASS C_flush          want=protective_flush got=protective_flush t=None analyze_rc=0
+PASS C_storage        want=none             got=none             t=None analyze_rc=0
+PASS category T_oom+T_oom+T_oom+C_alive -> want yes got yes
+PASS category T_alive+T_flush+T_alive+C_alive -> want no – survives got no – survives
+PASS category T_alive+T_sl+T_flush+C_alive -> want no – service loss only got no – service loss only
+PASS category T_oom+T_alive+T_alive+C_alive -> want mixed / conditional got mixed / conditional
+PASS category T_oom+T_oom+T_oom+T_vmlimit -> want incomplete got incomplete
+PASS category T_oom+T_oom+T_noentry+C_alive -> want incomplete got incomplete
+PASS category T_oom+T_oom+T_oom -> want incomplete got incomplete
+PASS category T_oom+T_oom+T_oom+C_oom -> want mixed / conditional got mixed / conditional
+TOTAL 0 FAIL

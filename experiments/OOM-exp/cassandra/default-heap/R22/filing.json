@@ -1,0 +1,27 @@
+{
+ "case": "R22",
+ "node": "pc89",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (MaxHeapSize 33285996544, MaxDirectMemorySize 16642998272; shipped G1, cassandra-env.sh, MAX_HEAP_SIZE unset)",
+ "dt": "3/3 Java heap OOM (MutationStage local-write backlog, 1,755-1,763 queued 12 MiB blobs) at W+507-524 s",
+ "dc": "0/1 OOM: 1,000-partition control alive 655 s (W_CI), backlog 0, STW60 0.002, live 2.5 GiB",
+ "category": "yes",
+ "index_note": "31,744 MiB (shipped G1 default): OOM 3/3 at W+507-524 s, control 0/1",
+ "frozen_sha256": "6305185e017889ef99a61d0c9c7113734e13cbade7c0ae6bd3bd59c6ad949124",
+ "owner_calls": [],
+ "findings": [
+  "Verified arm T reaches Java heap OOM 3/3 at the shipped 31,744 MiB default (W+518, 507, 524 s), as fast as at 15,872 MiB (446-580 s): K0 scales with the heap, so the hot partition doubles (2.46 M tombstones) and the thrash slows to 1.5 hot / 0.4 blob applies per s; ~90% of blobs queue.",
+  "Dumps: 1,755-1,763 byte[12 MiB] (20.6 GiB) + 1,832-1,844 humongous-tail fillers, 7,557-7,643 queued Mutation/StorageProxy$4, 1,353-2,548 re-submitted LocalMutationRunnable$1; D-T-2 logged a MutationStage OOM in RangeTombstoneList.copy on a HintRunnable re-submission.",
+  "Commit log 3.0-3.3 GiB at OOM: the non-scaled 8 GiB commit-log cap (protective flush) was not approached.",
+  "D-C (same K0 over 1,000 partitions) applied both streams as offered for 655 s; its r22.rt COMMITLOG_DIRTY switches were predicted and harmless.",
+  "README's 15,872 MiB reading traces to the verified T arm (stage 2 exported MAX_HEAP_SIZE=15872M); not a diagnostic arm.",
+  "Not run: I (intervention), S512, B8, 3-b auth/victim variant at this budget."
+ ],
+ "lessons": [
+  "A stall source sized from a heap-scaled fill deepens with the heap; a larger default heap need not delay the OOM.",
+  "Size storage for a time-scaled control before the run (C fills 63 GiB tmpfs in ~20 min; pc89 /mydata writes ~33 MB/s direct).",
+  "Keep added instruments in their own files: a 3-column rss.log silently dropped analyze.py's RssAnon in the instcheck.",
+  "pc89: JDK 11 is a JRE; JDK 8 jcmd attaches; jvm.py proc/leftovers work, snapshot does not."
+ ],
+ "left_on_node": "pc89:/mydata/jingsong-oom/a17-R22/ 31 MB (per-run logs/hist, excerpts, harness; no dist, data, commit logs or dumps); /dev/shm empty; nothing running, ports free, jvm.py leftovers clean",
+ "wall_minutes": 70
+}
