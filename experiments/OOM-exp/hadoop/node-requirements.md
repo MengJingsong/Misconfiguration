@@ -48,6 +48,11 @@ A case that needs a non-default capacity setting is out of scope (false positive
   This settles U2's open call.
 - **A single allocation the JVM refuses counts as an OOM endpoint** (U3): both flavours, labelled — `Requested array size
   exceeds VM limit` (any heap) and `Java heap space` for one oversized request.
+  **Superseded 2026-12-10 (owner) for the VM-limit flavour:** `Requested array size exceeds VM limit` is no longer
+  counted as a heap OOM; cases that end in it keep their verdicts, annotated with how the shipped deployment responds,
+  and are flagged where the process is lost or a real heap OOM is reachable (U3, U34; analysis and annotations in
+  [`paper/a11-columns/vm-limit-cases.md`](../../../paper/a11-columns/vm-limit-cases.md)). The `Java heap space` half
+  (one oversized request) is unchanged. The text above is kept as the 2026-12-06 ruling.
 - **Crafted client input is in scope:** a job submitter's own tokens blob (U3) and index files a job's own task writes
   into its own appcache (B10, also OC-184's planted file) are job-submitter capabilities, not corrupt or hostile input.
   **Widened 2026-12-07 (owner): malicious users are in scope** (README scope rule): a malformed or abnormal request

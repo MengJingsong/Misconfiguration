@@ -80,6 +80,11 @@ HBase by the owner, 2026-12-09):
   endpoint and is reported when it happens. With `OnOutOfMemoryError=kill -9` most heap OOMs end in an exit.
 - A single allocation the JVM refuses counts, both flavours labelled (`Requested array size exceeds VM limit`,
   `Java heap space` for one oversized request).
+  **Superseded 2026-12-10 (owner) for the VM-limit flavour:** `Requested array size exceeds VM limit` is no longer
+  counted as a heap OOM; a case that ends in it keeps its verdict, annotated with how the shipped deployment responds,
+  and is flagged where the process is lost or a real heap OOM is reachable (no HBase true positive relies on it; see
+  [`paper/a11-columns/vm-limit-cases.md`](../../../paper/a11-columns/vm-limit-cases.md)). The `Java heap space` half
+  is unchanged; the line above is kept as the carried-over ruling.
 - A heap boundary below the JVM default still counts (V7); the Result line names the boundary.
 - Malicious users are in scope; harm to others only (the endpoint is the RS, the HMaster or other users' work, never
   only the attacker's own client); every case states its client type (malicious or careless).

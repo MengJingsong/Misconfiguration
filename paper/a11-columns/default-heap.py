@@ -18,6 +18,9 @@ whenever the extraction is not unambiguous: clauses disagree, the category came 
 file rather than the index, the default is only implied, a later source disagrees with the earlier one, the endpoint
 is direct memory, or (Cassandra) only 15,872 MiB was run (see CASSANDRA_NOTE).
 
+VM-limit rows (owner ruling 2026-12-10: `Requested array size exceeds VM limit` is not a heap OOM) are classified from
+paper/a11-columns/vm-limit-cases.md through the VM_LIMIT table, not by the keyword rules, and are marked "check".
+
 Usage: python3 paper/a11-columns/default-heap.py   (prints the summary; writes the draft)
 """
 import importlib.util, json, os, re, collections, datetime, subprocess
@@ -30,8 +33,12 @@ OOM = os.path.join(ROOT_DIR, 'experiments', 'OOM-exp')
 OUT = os.path.join(HERE, 'default-heap-draft.md')
 SYSTEMS = ('cassandra', 'hadoop', 'hbase')
 
-CATS = ['yes', 'no – service loss only', 'no – survives', 'boundary below default', 'mixed / conditional',
-        'not run at default']
+# The two VM-limit categories (owner ruling 2026-12-10, `OutOfMemoryError: Requested array size exceeds VM limit` is not
+# a heap OOM) are set only through VM_LIMIT below, never by the keyword rules.
+YES_MULTI = 'yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit'
+LOST_VM = 'no – process lost at default, not a heap OOM (VM limit)'
+CATS = ['yes', YES_MULTI, 'no – service loss only', LOST_VM, 'no – survives', 'boundary below default',
+        'mixed / conditional', 'not run at default']
 
 # Cassandra: systems.json says 15,872 MiB, but conf/cassandra-env.sh:51-56 (cassandra-5.0.9) sets the heap cap to
 # 15,872 MiB only under CMS and 31,744 MiB otherwise; conf/jvm11-server.options:63 ships -XX:+UseG1GC (CMS commented
@@ -86,6 +93,35 @@ OVERRIDE = {
                         '…/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-'
                         'capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-'
                         'capacity-kept.md:587'),
+}
+
+# VM-limit cases (owner ruling 2026-12-10): rows whose default-heap reading ends in `OutOfMemoryError: Requested array
+# size exceeds VM limit`, which is no longer counted as a heap OOM. The index text of these rows says "kill -9 ... 3/3
+# at the shipped 31,744 MiB" / "status 255 / exit 1 ... at the JVM-default 30.0 GiB", which the keyword rules above read
+# as "yes"; the classification here is the one of paper/a11-columns/vm-limit-cases.md (section 4 "Class" and section 5
+# "Annotation" of each case). Keyed by (system, case): Hadoop also has a B30 and Cassandra a U3, which are not affected.
+# (system, case) -> (category, evidence, source, "Default run at")
+VM_LIMIT = {
+    # U18 §2-§5: one frame at 31,744 MiB = VM limit -> kill -9 3/3; real heap OOM at 31,744 MiB only with 17 concurrent
+    # 1.90 GiB frames (OMULTI_r1, 1/1, exploratory); one 1.90 GiB frame survives at 31,744 MiB (THEAPDEF_r1, 1/1).
+    ('cassandra', 'U18'): (YES_MULTI, 'single frame: VM limit → shipped kill -9 3/3 at 31,744 MiB (not a heap OOM); '
+                           '17 concurrent 1.90 GiB frames → Java heap space + kill 1/1 (exploratory); one 1.90 GiB '
+                           'frame alive 1/1', 'paper/a11-columns/vm-limit-cases.md (U18 §2–§5)', '31,744 MiB'),
+    # B30 §2-§5: n = 2^31-1 at 31,744 MiB = VM limit -> kill -9 3/3; one n = 2,147,483,645 frame survives (THEAPDEF_r1);
+    # two such frames -> Java heap space + kill (OMULTI_r1, 1/1, exploratory).
+    ('cassandra', 'B30'): (YES_MULTI, 'single frame n = 2³¹ − 1: VM limit → shipped kill -9 3/3 at 31,744 MiB (not a '
+                           'heap OOM); one n = 2,147,483,645 frame survives 1/1; two such frames → Java heap space + '
+                           'kill 1/1 (exploratory)', 'paper/a11-columns/vm-limit-cases.md (B30 §2–§5)', '31,744 MiB'),
+    # U3 §2-§5: VM limit -> YarnUncaughtExceptionHandler halt, RM exit 255 3/3 at the JVM-default 30.0 GiB; real heap OOM
+    # (2 GiB claim) only at <= 3 GiB; concurrent launches by code only, not run.
+    ('hadoop', 'U3'): (LOST_VM, 'VM limit → RM halts (YarnUncaughtExceptionHandler), exit 255, 3/3 at the JVM-default '
+                       '30.0 GiB; real heap OOM (2 GiB claim) only at ≤ 3 GiB (run); concurrent launches not run',
+                       'paper/a11-columns/vm-limit-cases.md (U3 §2–§5)', ''),
+    # U34 §2-§5: VM limit -> NameNode.main terminate(1), 9/9 starts at the JVM-default 30.0 GiB; the outage does not need
+    # the OOM (I1: still 9/9 failed starts); real heap OOM only with 2^30-1 keys at 2 GiB (3/3), none at 8 GiB.
+    ('hadoop', 'U34'): (LOST_VM, 'VM limit → NameNode exits 1 at every start, 9/9 at the JVM-default 30.0 GiB (outage '
+                        'does not need the OOM); real heap OOM only with 2³⁰ − 1 keys at 2 GiB (3/3), none at 8 GiB',
+                        'paper/a11-columns/vm-limit-cases.md (U34 §2–§5)', ''),
 }
 
 
@@ -314,7 +350,11 @@ def collect():
             cat_s, clear_s, set_s = decide(s3b_found)
             disagree = ''
             used = []  # findings of the source the category came from
-            if (system, cid) in OVERRIDE:
+            if (system, cid) in VM_LIMIT:
+                cat, ev, src, ran = VM_LIMIT[(system, cid)]
+                clear = False; reasons.append('VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "%s"'
+                                              % (cat_i or cat_c or cat_s))
+            elif (system, cid) in OVERRIDE:
                 cat, ev, src = OVERRIDE[(system, cid)]
                 clear = False; reasons.append('hand override')
             elif cat_i:
@@ -360,7 +400,7 @@ def collect():
                 ev = words(bt + ' · ' + ev)
             elif cat == 'no – service loss only' and bt and re.search(r'GiB|MiB', bt):
                 reasons.append('also states a heap boundary (%s)' % bt)
-            if system == 'cassandra':
+            if system == 'cassandra' and (system, cid) not in VM_LIMIT:
                 toks = {f['tok'] for f in used if f['cat']}
                 num = [t for t in toks if re.search(r'\d', t)]
                 if num and all(re.match(r'15,?872', t) for t in num):
@@ -405,6 +445,10 @@ def main():
              'by hand — fix the source and rerun.** Categories are keyword-extracted from the clause that names the '
              'default heap; "check" marks every row where that extraction is not unambiguous (reasons in the last '
              'table).\n' % (datetime.date.today(), git_head()))
+    L.append('VM-limit rows (owner ruling 2026-12-10: `OutOfMemoryError: Requested array size exceeds VM limit` is '
+             'not counted as a heap OOM): Cassandra U18, B30 and Hadoop U3, U34 are classified from '
+             '[`vm-limit-cases.md`](vm-limit-cases.md) (table `VM_LIMIT` in the script) as "%s" or "%s".\n'
+             % (YES_MULTI, LOST_VM))
     L.append('† Cassandra: %s. The category reads a run at either value; the "Default run at" column marks a row '
              'whose only default run is 15,872 MiB as "%s" (TODO A17; re-runs at 31,744 MiB only for key cases). '
              'Such rows are also marked "check".\n' % (CASSANDRA_NOTE, BELOW))

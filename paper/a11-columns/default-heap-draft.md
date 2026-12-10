@@ -1,17 +1,19 @@
 # A11 draft — OOM at the shipped default heap? (W1)
 
-Generated 2026-12-09 by [`default-heap.py`](default-heap.py) from the `_INDEX.md` files at `68c603871`, the case files and `experiments/measure-lib/systems.json`. **First draft for the owner to check by hand; do not edit by hand — fix the source and rerun.** Categories are keyword-extracted from the clause that names the default heap; "check" marks every row where that extraction is not unambiguous (reasons in the last table).
+Generated 2026-12-10 by [`default-heap.py`](default-heap.py) from the `_INDEX.md` files at `2f931de80`, the case files and `experiments/measure-lib/systems.json`. **First draft for the owner to check by hand; do not edit by hand — fix the source and rerun.** Categories are keyword-extracted from the clause that names the default heap; "check" marks every row where that extraction is not unambiguous (reasons in the last table).
+
+VM-limit rows (owner ruling 2026-12-10: `OutOfMemoryError: Requested array size exceeds VM limit` is not counted as a heap OOM): Cassandra U18, B30 and Hadoop U3, U34 are classified from [`vm-limit-cases.md`](vm-limit-cases.md) (table `VM_LIMIT` in the script) as "yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit" or "no – process lost at default, not a heap OOM (VM limit)".
 
 † Cassandra: the shipped heap is 31,744 MiB on 125 GiB nodes: cassandra-env.sh:51-56 + jvm11-server.options:63 (G1); systems.json said 15,872 MiB until 2026-12-09 (TODO A17), the CMS cap and the auto direct limit there; on nodes with ≈ 31 GiB RAM half of RAM is ≈ 15,872 MiB (e.g. B20 case file:440, ms0640), so which value is "the default" depends on the node each case ran on. The category reads a run at either value; the "Default run at" column marks a row whose only default run is 15,872 MiB as "15,872 MiB only: below the shipped default" (TODO A17; re-runs at 31,744 MiB only for key cases). Such rows are also marked "check".
 
 ## Summary
 
-| System | True positives | yes | no – service loss only | no – survives | boundary below default | mixed / conditional | not run at default | marked "check" | default run only at 15,872 MiB |
-|---|---|---|---|---|---|---|---|---|---|
-| cassandra | 55 | 11 | 1 | 3 | 0 | 5 | 35 | 27 | 10 |
-| hadoop | 19 | 14 | 0 | 0 | 3 | 1 | 1 | 4 | 0 |
-| hbase | 10 | 6 | 1 | 0 | 1 | 2 | 0 | 3 | 0 |
-| **all** | **84** | **31** | **2** | **3** | **4** | **8** | **36** | **34** | **10** |
+| System | True positives | yes | yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit | no – service loss only | no – process lost at default, not a heap OOM (VM limit) | no – survives | boundary below default | mixed / conditional | not run at default | marked "check" | default run only at 15,872 MiB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| cassandra | 55 | 9 | 2 | 1 | 0 | 3 | 0 | 5 | 35 | 29 | 10 |
+| hadoop | 19 | 12 | 0 | 0 | 2 | 0 | 3 | 1 | 1 | 6 | 0 |
+| hbase | 10 | 6 | 0 | 1 | 0 | 0 | 1 | 2 | 0 | 3 | 0 |
+| **all** | **84** | **27** | **2** | **2** | **2** | **3** | **4** | **8** | **36** | **38** | **10** |
 
 ## Rows
 
@@ -69,12 +71,12 @@ Generated 2026-12-09 by [`default-heap.py`](default-heap.py) from the `_INDEX.md
 | cassandra | B27 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: largest tested) · verified-OOM · deployment | `…/cassandra/cases/_INDEX.md:169` | ✔ |
 | cassandra | B28 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: 12 GiB survives at the 1000-task ca | `…/cassandra/cases/_INDEX.md:170` | ✔ |
 | cassandra | B29 | 31,744 MiB on the 125 GiB nodes (G1) † | no – survives | 15,872 MiB only: below the shipped default | … (all answered); OOM up to 12 GiB (Q 48), 15,872 MiB survives via the 5 s read deadline; byte read thresholds on: still OOM · … | `…/cassandra/cases/_INDEX.md:171` | check |
-| cassandra | U18 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | … GiB, 1/1 at 8 GiB, 3/3 at the shipped 31,744 MiB (2–7 s), message charged 16 B; 1.90 GiB declared: heap OOM 3/3 at 2,032 … | `…/cassandra/cases/_INDEX.md:172` | ✔ |
-| cassandra | B30 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | … MiB, 1/1 at 8,192 MiB, 3/3 at the shipped 31,744 MiB (3–7 s); the per-peer counters never count the message; secondary sites (`CUSTOM_MAP`, `SNAPSHOT_RANGES`, gossip … | `…/cassandra/cases/_INDEX.md:173` | ✔ |
+| cassandra | U18 | 31,744 MiB on the 125 GiB nodes (G1) † | yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit | 31,744 MiB | single frame: VM limit → shipped kill -9 3/3 at 31,744 MiB (not a heap OOM); 17 concurrent 1.90 GiB frames → Java heap space + kill 1/1 (exploratory); one 1.90 GiB frame alive 1/1 | `paper/a11-columns/vm-limit-cases.md (U18 §2–§5)` | check |
+| cassandra | B30 | 31,744 MiB on the 125 GiB nodes (G1) † | yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit | 31,744 MiB | single frame n = 2³¹ − 1: VM limit → shipped kill -9 3/3 at 31,744 MiB (not a heap OOM); one n = 2,147,483,645 frame survives 1/1; two such frames → Java heap space + kill 1/1 (exploratory) | `paper/a11-columns/vm-limit-cases.md (B30 §2–§5)` | check |
 | cassandra | B31 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | … peers, still rising (V7 at 2,048 MiB only; the shipped heap not run: `Collections.min` over all peers per handshake slows the attack as 1/N, an … | `…/cassandra/cases/_INDEX.md:174` | ✔ |
 | hadoop | C1 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … ≈ 117 (16 GiB), ≈ 206–209 3/3 at the shipped default heap (30.0 GiB; predicted 215–251, row O7); 8 GiB: Reader dies, process stays up … | `…/hadoop/cases/_INDEX.md:13` | ✔ |
 | hadoop | U2 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … 8, 16 GiB), k = 10–14 3/3 at the JVM-default 30.0 GiB (6–7 handlers holding a builder; predicted 4–5 / 8–11, row O7); `ipc.Server` catches … | `…/hadoop/cases/_INDEX.md:14` | ✔ |
-| hadoop | U3 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … at 4, 8 and 16 GiB, 3/3 at the JVM-default 30.0 GiB; a 2 GiB claim gives `Java heap space` 3/3 at 2 GiB and … | `…/hadoop/cases/_INDEX.md:15` | ✔ |
+| hadoop | U3 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | no – process lost at default, not a heap OOM (VM limit) | – | VM limit → RM halts (YarnUncaughtExceptionHandler), exit 255, 3/3 at the JVM-default 30.0 GiB; real heap OOM (2 GiB claim) only at ≤ 3 GiB (run); concurrent launches not run | `paper/a11-columns/vm-limit-cases.md (U3 §2–§5)` | check |
 | hadoop | U4 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … GiB), **278 / 278 / 307** 3/3 at the JVM-default 30.0 GiB (all inside the predicted bands), caught: the NameNode stays up with the table … | `…/hadoop/cases/_INDEX.md:16` | ✔ |
 | hadoop | C5 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … 415 (8 GiB), 738 (16 GiB), 1,277/1,297/1,278 at the shipped default 30.0 GiB (predicted 1,626–1,860; the arrays fill only the old generation, row O7); the … | `…/hadoop/cases/_INDEX.md:17` | check |
 | hadoop | U6 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … ≈ 16,717 (16 GiB), ≈ 31,320 2/2 at the shipped default heap (30.0 GiB, after 5–9 min of full-GC thrash; all 1.5–4 % below the … | `…/hadoop/cases/_INDEX.md:18` | check |
@@ -89,7 +91,7 @@ Generated 2026-12-09 by [`default-heap.py`](default-heap.py) from the `_INDEX.md
 | hadoop | B13 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | not run at default | – | Tail dropped for the 8 h cap: T7S-def (17:53), X245 (19:50) and I3 at T7S load (the Summary line 43 default-heap "→ OOM" is the stage-1 prediction) | `…/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md:587` | check |
 | hadoop | U12 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … exit 1), 136 / 137 / 137 at the JVM-default 30.0 GiB 3/3 (caught; exit 1; Reader OOM with the shutdown wedged 39 min); A-ENV … | `…/hadoop/cases/_INDEX.md:28` | ✔ |
 | hadoop | B33 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | mixed / conditional | – | … → "Bug in read selector!", exit 1); at the JVM-default 30.0 GiB k_done = 137 / 137 / 137 — 2/3 OOM (Reader OOM → … | `…/hadoop/cases/_INDEX.md:29` | check |
-| hadoop | U34 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … **9/9 starts at 2 GiB and 9/9 at the JVM-default 30.0 GiB** (3 runs × 3 starts each; no fallback to the older image); recovery … | `…/hadoop/cases/_INDEX.md:30` | ✔ |
+| hadoop | U34 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | no – process lost at default, not a heap OOM (VM limit) | – | VM limit → NameNode exits 1 at every start, 9/9 at the JVM-default 30.0 GiB (outage does not need the OOM); real heap OOM only with 2³⁰ − 1 keys at 2 GiB (3/3), none at 8 GiB | `paper/a11-columns/vm-limit-cases.md (U34 §2–§5)` | check |
 | hadoop | B32 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … GiB (1/1 each); **k = 183–185 3/3 at the JVM-default 30.0 GiB** (≈ 24.8 GB, ≈ 100 % STW minutes, probe timeouts) — no boundary … | `…/hadoop/cases/_INDEX.md:31` | ✔ |
 | hbase | B1 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … = 390 / ≈ 791 / ≈ 1,610), shipped 30.0 GiB default heap 3/3 (k = 6,000, 108 KB, 3,043 copies = 99.9 %, 66–74 … | `…/hbase/cases/_INDEX.md:13` | ✔ |
 | hbase | B2 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | boundary below default | – | heap boundary 3 GiB · … connections (B4c-6G 3/3, 8 GiB 1/5, 12 GiB 0/3); shipped default 30.0 GiB 0/3 with each load; controls (273 … | `…/hbase/cases/_INDEX.md:14` | ✔ |
@@ -133,10 +135,14 @@ Generated 2026-12-09 by [`default-heap.py`](default-heap.py) from the `_INDEX.md
 | cassandra | B25 | only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB) | case: no – survives, yes |
 | cassandra | B26 | hand override | case: no – survives, yes; 3-b: yes |
 | cassandra | B29 | only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB) | case: no – survives, yes |
+| cassandra | U18 | VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "yes" | case: no – survives, yes; 3-b: yes |
+| cassandra | B30 | VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "yes" | case: no – survives, yes; 3-b: yes |
+| hadoop | U3 | VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "yes" | case: yes; 3-b: yes |
 | hadoop | C5 | index clauses ambiguous or disagree (no – service loss only, yes) | case: no – service loss only, yes; 3-b: no – service loss only, yes |
 | hadoop | U6 | index clauses ambiguous or disagree (no – service loss only, yes) | case: no – service loss only, yes |
 | hadoop | B13 | hand override | case: no – survives, yes |
 | hadoop | B33 | index clauses ambiguous or disagree (mixed / conditional) | case: mixed / conditional, no – service loss only, no – survives, yes; 3-b: mixed / conditional, not run at default, yes |
+| hadoop | U34 | VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "yes" | case: yes; 3-b: yes |
 | hbase | B4 | index clauses ambiguous or disagree (no – service loss only, no – survives) | case: no – service loss only, no – survives, yes; 3-b: mixed / conditional, no – service loss only, no – survives, yes |
 | hbase | B9 | also states a heap boundary (heap boundary 4 GiB) | case: no – service loss only, no – survives, yes; 3-b: no – service loss only, yes |
 | hbase | B11 | index clauses ambiguous or disagree (no – survives, yes) | case: no – survives, yes; 3-b: no – survives, yes |
