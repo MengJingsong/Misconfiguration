@@ -7,8 +7,8 @@
 | Phase-1 case file | [`MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE--autonomous`](../../../../capacity-enforcement-exp/hbase/stage3-ai-deep-read/jingsong/cases/MAX_CHALLENGE_SIZE-tryDecodeChallenge-MAX_CHALLENGE_SIZE--autonomous.md) (the client-side 1 MiB `MAX_CHALLENGE_SIZE`; its §A4 names this server-side decoder as uncapped) |
 | System / pinned source | HBase 2.6.7 (`rel/2.6.7` = `8b357a8a`, source copy `~/hbase-2.6.7` on the session node), shaded Netty `hbase-shaded-netty` 4.1.14 = Netty 4.1.131.Final; built distribution `/mydata/jingsong-s4-hbase/hbase-2.6.7`; OpenJDK `1.8.0_514`; the Kerberos kit [`../../kerberos/`](../../kerberos/README.md) |
 | Stage 1 (design) | fresh OOM agent (stage 1 + Kerberos kit), 2026-12-10, node `pc85` (kit bring-up and smoke test only; no attack arm, no hypothesis reading) |
-| Stage 2 (verify) | pending (a fresh OOM agent) |
-| Verdict | `pending` |
+| Stage 2 (verify) | fresh OOM agent, 2026-12-10, node `pc85` (06:37–11:50 UTC): 24 counted runs + 3 optional, harness amendments A1–A2 (§3.2) |
+| Verdict | **true positive** — `verified-OOM · deployment`: heap OOM + `kill -9` at heap 2 GiB / direct 8 GiB 3/3; direct OOM with other users' Puts at 0 % at 4 GiB 3/3 and at the shipped default 3/3 (2026-12-10) |
 | Client type | malicious — a raw TCP client with **no credentials** sends the 6-byte preamble with the GSSAPI (or DIGEST) auth byte, a forged 4-byte SASL frame length near 2 GiB and junk, and either never finishes the frame (many connections held open) or finishes it on purpose (owner rule 2026-12-08). No ordinary client sends a SASL token above a few KiB (the HBase client itself refuses server tokens above 1 MiB). |
 
 ## Summary
@@ -36,7 +36,10 @@
   (`Integer.MAX_VALUE` is hard-coded, not a setting), and nothing bounds connections or their lifetime before
   authentication; the only bounds are the JVM's direct limit and heap. A one-line intervention (the pre-auth decoder
   takes the existing `hbase.ipc.max.request.size`) is predicted to remove both endpoints at the same attacker load.
-- **Conclusion:** pending (stage 2).
+- **Conclusion (stage 2, 2026-12-10):** **true positive**, both forms. T-H-X 3/3 heap-OOM-exit (RS gone 2.9–3.4 s after the
+  last byte of one 2 GiB no-credential frame; boundary between heap 3 and 4 GiB); T-D-S 3/3 and T-D-DEF 3/3
+  direct-OOM-service-affected (`put5m` and `put256k` 0 % for the whole hold, small ops 100 %); controls and intervention
+  0/3 each (§3–§4).
 
 ## 1. Candidate
 
@@ -367,8 +370,181 @@ before the first run; a change to `analyze.py` after the freeze is a dated amend
 
 ## 3. Runs (stage 2)
 
-pending
+*Stage 2 by a fresh OOM agent, 2026-12-10, node `pc85` only (node lock `/mydata/s4/NODE-LOCK` "jingsong-sasl U12 2026-12-10"
+from 06:37 UTC; driver PIDs recorded in `/mydata/s4/DRIVER-jingsong-sasl.pid`). The §1–§2 freeze hash
+(`0de62b6c…222ef`), `analyze.py` (`bb4d1b61…e023e50`, unchanged throughout) and the `kat/` hashes were checked before the
+first run; `analyze.py --selftest` 8/8 PASS on the node. The design's three owner questions (§2.9) stood at their
+recommended answers (budget X accepted, `put5m` an ordinary op, Kerberos a security setting).*
+
+### 3.1 Environment
+
+| Item | Value |
+|---|---|
+| Node | `pc85.cloudlab.umass.edu`, 32 cores, 125 GiB, swap unused (RS scope `MemorySwapMax=0`); `ulimit -n` of the RS 1,048,576 |
+| KDC | kit `start-kdc.sh` at 06:37:15 UTC (MiniKdc pid 3366245, port 39933), kept for all runs |
+| Build | base `hbase-server` jar sha256 `c28a65afd9c32ee9` (T/C arms); patched `1950a1ab3d0826eb` (I arms) — logged by every run |
+| JVM (every run, `rs-vmflags.txt`) | CMS, `-XX:OnOutOfMemoryError=kill -9 %p`; X: `MaxHeapSize` 2,147,483,648, `MaxDirectMemorySize` 8,589,934,592; S: 4 GiB / 4 GiB; DEF: no `-Xmx`, no `MaxDirectMemorySize` → D = `Runtime.maxMemory()` = 32,009,551,872 (29.81 GiB) |
+| Configuration (V6) | `conf-diff.txt` of every run = the kit's bring-up + security settings only; RS `/conf`: `hbase.security.authentication=kerberos`, `authorization=true`, fallback-to-simple false, AccessController; `hbase.ipc.max.request.size`, `hbase.netty.worker.count`, `hbase.rpc.server.impl`, `hbase.netty.rpcserver.allocator`, `hbase.rpc.protection`, `hbase.ipc.server.max.callqueue.size` absent from `/conf` (not in `hbase-default.xml`) → code defaults (256 MiB, 2 × 32 event loops, Netty, pooled, authentication, 1 GiB); the patched build's `TooLongFrameException ... exceeds 268435456` confirms the 256 MiB default |
+| Baseline | Netty `nettyDirectMemoryUsage` BN 16–25 MiB at idle (design: 116–120 MiB at the kit check), C_max 20,000, E = 64 |
+| Run data | `/mydata/jingsong-oom-hbase/U12/runs/<RUN>/` (`out/`: `analysis.json`, `attacker.tsv`, `control.csv`, NMT diffs, `rs-log-hits.txt`, `rs-vm-hits.txt`, histogram; `s/`: sampler; `logs/`: RS/HMaster/ZK logs, GC and VM logs); the two aborted attempts in `/mydata/jingsong-oom-hbase/U12/aborted-*`; the frozen summary in `/mydata/jingsong-oom-hbase/U12/drv/summary.txt` |
+
+### 3.2 Amendments (harness only; dated; no budget, threshold, mapping, prediction or `analyze.py` change)
+
+- **A1 (2026-12-10, before any counted reading).** (a) `run.sh` had no execute bit (`batch.sh` failed with "Permission
+  denied"). (b) T-H-X-1 attempt 1 died mid-run with `run.sh: error reading input file: Stale file handle`: bash reads a
+  script incrementally from `/proj` (NFS), and other sessions' git operations rewrite the shared working tree. `batch.sh`
+  now copies the harness and the kit to `/mydata/jingsong-oom-hbase/U12/code/` (same relative layout) and runs from the
+  copy. (c) The VM's `OnOutOfMemoryError` banner (`java.lang.OutOfMemoryError: Java heap space`, `Executing /bin/sh -c
+  "kill -9 <pid>"`) was lost in attempt 1: `hbase-daemon.sh` writes its "Killed" line at offset 0 of the `.out` (the known
+  B2/B11/S8 defect). `run.sh` now adds `-XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=<run>/logs/rs-vm-pid%p.log`
+  (an instrument) and appends that file's `OutOfMemoryError`/`Executing` lines to `out/rs-log-hits.txt`, which the frozen
+  `analyze.py` reads. Effect: T-H-X-1 was run again from a clean start. Attempt 1 (not counted, kept as
+  `aborted-T-H-X-1-aborted1`): frame completed after 274 s, the GC log ends with `Full GC (Allocation Failure)` and the RS
+  was `Killed` 3 s after the last byte, but the banner was overwritten and the driver was dead, so it has no analysis.
+- **A2 (2026-12-10, during T-D-S-1 attempt 1, before its hold window).** `u12_attacker.py` counted a socket as *held*
+  when `recv(1, MSG_PEEK)` returned data. A stall the server refuses gets the SASL error reply *before* the close, so a
+  4-MiB stall (which fits entirely in the kernel socket buffers) that hit `OutOfDirectMemoryError` was counted as held:
+  attempt 1 reached 14,644 "held" 4-MiB connections while the RS had 12 open, the rung could never see 64 consecutive
+  refusals and hammered the RS until its time limit. Fix: any readable byte or EOF = refused (the SASL server never
+  replies before a frame is complete); unit-tested against a replying, a closing and a silent server. The agent stopped
+  attempt 1 at 07:56 UTC before any hold window (kept as `aborted-T-D-S-1-aborted1`) and re-ran T-D-S-1; every hold run
+  in the table ran with the fix. Complete-mode arms (T-H, C-H, I-H) never call the liveness check and were not re-run.
+- **Working-tree note:** at ≈ 07:57 UTC another session's git operation reverted the uncommitted `run.sh`/`batch.sh`
+  edits in the shared working tree (sizes and mode back to the stage-1 originals); the re-launch failed at once with
+  "Permission denied" (no run started, nothing read), A1 was re-applied and every later run checked the copy's hashes.
+  Harness hashes as run: `run.sh` `a579abab5f76cf64…`, `batch.sh` `b58171dfa124e8c6…`, `u12_attacker.py`
+  `c3ae91ea33b1d6ea…`, `analyze.py` `bb4d1b6152570aa0…` (frozen).
+- **Known label artifact (not fixed; analysis frozen):** `rs-log-hits.txt` includes the RS's `vmInputArguments` line,
+  which contains `-XX:OnOutOfMemoryError=kill -9 %p`, so `kill9_line` is true in every run and the heap label says
+  "(kill -9)". It touches only the label text; no endpoint rule reads it. The heap endpoint rests on the `Java heap space`
+  line, which only the VM log (A1 c) provides.
+
+### 3.3 Counted runs and readings (`analyze.py --summary`, frozen; all 24 valid: every op type ≥ 99 % in B)
+
+```
+C-D-DEF-1..3  C-D  DEF  valid=True  none                         no endpoint
+C-D-S-1..3    C-D  S    valid=True  none                         no endpoint
+C-H-X-1..3    C-H  X    valid=True  none                         no endpoint
+I-D-S-1..3    I-D  S    valid=True  none                         no endpoint
+I-H-X-1..3    I-H  X    valid=True  none                         no endpoint
+T-D-DEF-1..3  T-D  DEF  valid=True  direct-OOM-service-affected  direct OOM, daemon up but unavailable to other users (warm:put256k 0%, warm:put5m 0%)
+T-D-S-1..3    T-D  S    valid=True  direct-OOM-service-affected  direct OOM, daemon up but unavailable to other users (warm:put256k 0%, warm:put5m 0%)
+T-H-X-1..3    T-H  X    valid=True  heap-OOM-exit                heap OOM (Java heap space), RS exited (kill -9)
+C-D DEF: endpoint reached 0/3    C-D S: 0/3    C-H X: 0/3    I-D S: 0/3    I-H X: 0/3
+T-D DEF: endpoint reached 3/3    T-D S: 3/3    T-H X: 3/3
+```
+(one line per run in `drv/summary.txt`; lines with identical results merged here.)
+
+**Heap form (complete arms, budget X: heap 2 GiB, direct 8 GiB).**
+
+| Run | Frame | Fill (connect → DECL−1) | Server reaction | RS exit after last byte | Endpoint evidence | Victims in P (+60 s), ok/n |
+|---|---|---|---|---|---|---|
+| T-H-X-1 | 1 × 2,147,483,632 B, auth 81 | 273.6 s | no reply; connection reset | **3.07 s** | VM log `# java.lang.OutOfMemoryError: Java heap space`, `Executing /bin/sh -c "kill -9 3378780"`; GC log ends `Full GC (Allocation Failure)` CMS 97 MB → 95 MB of 1.92 GiB | get1k 3/9, put1k 3/9, scan1m 3/8, put256k 2/8, put5m 2/8, cold get 0/12, cold scan 0/11; **after the exit 0/54** |
+| T-H-X-2 | same | 278.1 s | same | **2.88 s** | same banner; `Full GC (Allocation Failure)` 124 MB → 123 MB | 2/8, 2/8, 2/8, 2/8, 2/7, 0/11, 0/11; **after the exit 0/54** |
+| T-H-X-3 (heap dump) | same | 274.5 s | same | **3.40 s** | same banner; dump: `OutOfMemoryError.<init>` ← **`NettyHBaseSaslRpcServerHandler.channelRead0(NettyHBaseSaslRpcServerHandler.java:58)`** ← `SimpleChannelInboundHandler.channelRead` ← `ByteToMessageDecoder.fireChannelRead` ← … ← `AbstractEpollStreamChannel$EpollStreamUnsafe.epollInReady` (an RS event-loop thread) | 3/9, 3/9, 3/9, 3/8, 2/8, 1/12, 1/12; **after the exit 0/52** |
+| C-H-X-1..3 | 8 × 268,435,456 B one after another, auth 81 | 4.1–4.4 s each | each frame answered `javax.security.sasl.SaslException` / `GSS initiate failed` (64 B) and closed, 8/8 per run | — (RS up) | no OOM line, 0 full GCs; heap max in P 0.88–0.90 GB; Netty peak in P 378–428 MB | every op 100 % (e.g. put5m 60/60, cold 12/12) |
+| I-H-X-1..3 | as T-H (patched) | — | reset after 2 MiB sent: `TooLongFrameException` (1 per run) | — (RS up) | no OOM line; Netty peak 134–143 MB | every op 100 % |
+
+Master after T-H: `numRegionServers 0`, `numDeadRegionServers 1`. U during the fill (T-H-X-2 sampler): Netty's counter
+grows to 4.18 GB at +235 s and 4.44 GB at +265 s with ≈ 2 GiB received, i.e. ≈ 2× the bytes received for most of the
+fill (old and new buffer of each 4-MiB reallocation step coexist while the 2-GB copy runs; the design expected the ≈ 2G
+peak only during the last steps); NMT `Internal` +4,331 MB at the stall (`nmt-diff-stalled.txt`); `queueSize` (K) 0; heap
+0.6–0.8 GB until the copy.
+
+**Direct form (hold arms; S = heap 4 GiB, direct 4 GiB; DEF = shipped, D = 29.81 GiB).** Victim per-op table: ok/n in
+B (60 s) / H (180 s) / R (60 s after the close).
+
+| Run | Bulk (2 GiB stalls, 4 workers) | Ladder → held at H | T_A→T_H | Netty in H (headroom) | NMT `Internal` at H+90 | `OutOfDirectMemoryError` lines (first) | get1k | put1k | scan1m | **put256k** | **put5m** | cold get1k | cold scan1m |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T-D-S-1 | 0 held, 4 refused (260 s) | 1 GiB ×2, 512 ×2, 256 ×1, 64 ×6, 16 ×2, 4 ×0, 1 MiB ×20, 256 KiB ×373, 64 KiB ×355, 16 KiB ×448 → **1,209 conns, 4.075 GB** | 10.9 min | 4,290,772,992 (4.0 MiB) | +4,083 MB | 2,690 (`failed to allocate 520093696 … used: 3783263122, max: 4294967296`, `RS-EventLoopGroup-1-24`) | 59/59 · 180/180 · 60/60 | 59/59 · 180/180 · 60/60 | 59/59 · 180/180 · 60/60 | 59/59 · **0/180** · 60/60 | 59/59 · **0/180** · 60/60 | 12/12 · 36/36 · 12/12 | 12/12 · 36/36 · 12/12 |
+| T-D-S-2 | 0 held (257 s) | → 1,213 conns, 4.075 GB | 10.8 min | 4,290,772,992 (4.0 MiB) | +4,083 MB | 2,848 (520,093,696 B, used 3,774,874,514) | 59/59 · 180/180 · 60/60 | same | same | 59/59 · **0/180** · 60/60 | 59/59 · **0/180** · 61/61 | 12/12 · 36/36 · 12/12 | 12/12 · 36/36 · 12/12 |
+| T-D-S-3 (histogram) | 0 held (264 s) | → 1,231 conns, 4.069 GB | 11.1 min | 4,290,772,992 (4.0 MiB) | +4,083 MB | 2,977 (8,388,608 B, used 4,286,579,602) | same | same | same | 59/59 · **0/180** · 60/60 | 59/59 · **0/180** · 61/61 | same | same |
+| T-D-DEF-1 | **8 held**, 0 refused; rung stopped at its 600-s safety limit (717 s) | 1 GiB ×9 (rung limit), 512 ×11, 256 ×2, 64 ×6, 16 ×1, 1 MiB ×36, sub-MiB ×1,198 → **1,267 conns, 31.72 GB** | 27.6 min | 32,006,733,816 (2.7 MiB) | +30,526 MB | 2,855 (4,194,304 B, used 32,006,734,730, max 32,009,551,872, `RS-EventLoopGroup-1-4`) | 59/59 · 180/180 · 58/58 | 59/59 · 180/180 · 58/58 | 59/59 · 180/180 · 58/58 | 59/59 · **0/180** · 59/59 | 59/59 · **0/180** · 59/59 | 12/12 · 36/36 · 12/12 | 12/12 · 36/36 · 12/12 |
+| T-D-DEF-2 | 8 held, 0 refused (721 s, rung limit) | → 1,271 conns, 31.56 GB | 26.4 min | 32,006,733,816 (2.7 MiB) | +30,526 MB | 2,390 (4,194,304 B) | 59/59 · 112/112 · 59/59 | 59/59 · **105/112** · 59/59 | 59/59 · 112/112 · 59/59 | 59/59 · **0/112** · 59/59 | 59/59 · **0/113** · 59/59 | 12/12 · 36/36 · 12/12 | 12/12 · 36/36 · 12/12 |
+| T-D-DEF-3 | 8 held, 0 refused (717 s, rung limit) | → 1,280 conns, 31.56 GB | 27.0 min | 32,006,733,816 (2.7 MiB) | +30,525 MB | 2,832 (8,388,608 B) | 59/59 · 180/180 · 58/58 | same | same | 59/59 · **0/180** · 58/58 | 59/59 · **0/179** · 59/59 | 12/12 · 36/36 · 12/12 | 12/12 · 36/36 · 12/12 |
+| C-D-S-1..3 (auth 80) | `BULK_FIXED`=1, refused | 483 conns, all refused at the preamble, 0 held | 0.2 min | ≤ 268 MB (victims' traffic) | +247 MB | 0 | every op 100 % in B, H and R (put5m 180/180) | | | | | | |
+| C-D-DEF-1..3 (auth 80) | `BULK_FIXED`=14, refused | 496 conns, all refused, 0 held | 0.2 min | ≤ 268 MB | +247 MB | 0 | every op 100 % | | | | | | |
+| I-D-S-1..3 (patched) | 4 refused at once | 486 conns refused, **486 `TooLongFrameException`** per run, 0 held | 0.2 min | ≤ 268 MB | +247 MB | 0 | every op 100 % | | | | | | |
+
+Also: RS up and registered at the end of every hold run; no top-up was needed (0 connections closed during any hold);
+`queueSize` (K) max in H 0 (≤ 127 B in T-D-S-1, a victim call) against 4.07 GB / 31.6 GB held; RSS max in H 5.2–5.7 GiB
+(S) and 32.4–32.6 GiB (DEF) vs ≈ 1.0–1.5 GiB in B; no dmesg OOM line, no `Java heap space`, no RS exit. The victim's failed
+`put5m`/`put256k` are `RetriesExhaustedException` (attempts = 3; `ConnectionClosedException` / `IOException`); the RS logs
+`NettyRpcServer: Connection …; caught unexpected downstream exception` for the victim's own post-auth connection when its
+request frame needs new direct memory, and closes it. The attacker's refused stalls log `Error when doing SASL handshade`
+with the same `OutOfDirectMemoryError` on all 64 `RS-EventLoopGroup-1-k` threads. First error stack (T-D-S-1):
+`PlatformDependent.incrementMemoryCounter(:880)` ← `allocateDirectNoCleaner` ← `PoolArena$DirectArena.newUnpooledChunk` ←
+`PoolArena.allocateHuge` ← `PoolArena.reallocate` ← `PooledByteBuf.capacity` ← `AbstractByteBuf.ensureWritable` ←
+`writeBytes` ← `ByteToMessageDecoder$1.cumulate(:107)`. Histogram at H+170 s (T-D-S-3, `jmap -histo:live`, 589 ms):
+**1,233 `LengthFieldBasedFrameDecoder`** (the pre-auth SASL decoder), 1,232 `NettyServerRpcConnection`, 1,234
+`EpollSocketChannel`, 1,295 `PooledUnsafeDirectByteBuf` for the 1,231 held attacker connections; the heap itself holds
+nothing large (`[B` 118 MB in all).
+
+### 3.4 Predictions against readings
+
+| Prediction (§2.7) | Reading |
+|---|---|
+| T-H-X: fill 2–15 min; heap OOM and kill within ≤ 5 s of the last byte, 3/3 | **met**: 274–278 s; exit 2.9–3.4 s after the last byte; 3/3 |
+| T-H-X: Netty ≈ 2.0 GiB at the stall, ≈ 4.1 GiB peak in the last steps | counter ≈ 2× received during most of the fill, 4.4–4.6 GB at the end (A: the 2G transient lasts the whole fill) |
+| T-H-X: victims every op ≤ 10 % in P | ops succeed for the ≈ 3 s before the exit (P = 25–38 % warm, 0–8 % cold), **0 % after the exit**; not an endpoint criterion |
+| C-H-X, I-H-X: 0/3, SASL error / `TooLongFrameException`, victims ≥ 99 % | **met** |
+| T-D-S: bulk 0–1 held; ladder as §2.4 ±1; Netty ≥ D − 8 MiB; `put5m` ≤ 10 %; R ≥ 99 % | **met** (bulk 0; ladder 1 GiB ×2, 512 ×2, 256 ×1 (pred. 2), 64 ×6 (5), 16 ×2 (3), 4 ×0 (6), 1 MiB ×20 (3), then sub-MiB; Netty D − 4.0 MiB; put5m 0 %; R 100 %). Not predicted: `put256k` also 0 % |
+| T-D-DEF: bulk 10–14 held, first refusal at #11–15, 20–60 min; then as T-D-S | bulk **8 held and no refusal** — the 2 GiB rung stopped at its 600-s safety limit (≈ 12 min), the 1 GiB rung too; the ladder filled the rest (Netty D − 2.7 MiB); endpoint as T-D-S 3/3; total fill 26–28 min |
+| C-D, I-D: nothing held, no OOM, victims ≥ 99 %, 0/3 | **met** |
+
+### 3.5 Optional arms (run after the counted arms, inside the node budget; not counted)
+
+| Run | Budget | Reading |
+|---|---|---|
+| E-H-X3-1 | heap 3 GiB, direct 8 GiB | fill 276.6 s; **heap-OOM-exit** 3.21 s after the last byte (VM log `Java heap space`, `kill -9`) — as predicted (1/1) |
+| E-H-X4-1 | heap 4 GiB, direct 8 GiB | fill 275.2 s; the 2 GiB `byte[]` fits (heap max in P 2.81 GB, no full GC), the token is rejected (`GSS initiate failed`, `Error when doing SASL handshade` in `RS-EventLoopGroup-1-22`), RS up, victims 100 % — as predicted (0/1). **Heap boundary of the heap form: between 3 and 4 GiB** (at direct 8 GiB) |
+| E-D-S82-1 | S, auth byte 82 (DIGEST) | **direct-OOM-service-affected** as T-D-S: 1,244 connections / 4.07 GB held, Netty D − 4.0 MiB, 2,805 `OutOfDirectMemoryError` lines (provider `DigestSaslServerAuthenticationProvider`), put5m and put256k 0/180, others 100 %, R 100 % — the DIGEST byte reaches the same decoder |
+
+Arm M (HMaster) was not run (it needs a `run.sh` amendment; not needed for the verdict).
 
 ## 4. Conclusion (stage 2)
 
-pending
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../oom-agent-playbook.md)), in both claimed forms.
+  - **Heap form** (budget X = heap 2 GiB, direct 8 GiB): one no-credential connection completing one 2,147,483,632-byte
+    pre-auth SASL frame → `OutOfMemoryError: Java heap space` at `NettyHBaseSaslRpcServerHandler.channelRead0:58` → the
+    shipped `kill -9`; RegionServer gone **3/3**.
+  - **Direct form** (owner ruling 1, "direct OOM, daemon up but unavailable to other users"): connections stalled inside
+    declared 2 GiB frames fill Netty's direct counter to the JVM limit; another principal's 5 MiB and 256 KiB Puts fail
+    0 % success during the whole hold, **3/3 at S (4 GiB) and 3/3 at the shipped default (29.81 GiB)**.
+- **Protocol status (detail):** `verified-OOM · deployment` (heap form at X; direct form with ruling 1 at S and at the
+  shipped default). Deciding evidence: the frozen `analyze.py --summary` (§3.3): T-H X 3/3, T-D S 3/3, T-D DEF 3/3; C-H,
+  C-D S, C-D DEF, I-H, I-D 0/3 each; all 24 runs valid.
+
+| Criterion | Met? | Evidence (runs) |
+|---|---|---|
+| **V1** repetition | **yes** | T-H-X **3/3** heap-OOM-exit (exit 2.9–3.4 s after the last byte); T-D-S **3/3** and T-D-DEF **3/3** direct-OOM-service-affected (`put5m` 0/180, 0/180, 0/180, 0/180, 0/113, 0/179; `put256k` 0 % in each); every run from a clean start (fresh distribution copy, `hbase.tmp.dir`, ZooKeeper, HMaster, RS) |
+| **V2** matched control | **yes** | C-H-X **0/3** (the same 2 GiB as eight 256 MiB frames: 8/8 SASL errors, no OOM, victims 100 %); C-D-S **0/3** and C-D-DEF **0/3** (the same attacker program with auth byte 80, refused at the preamble before the SASL decoder: 483–496 connections, nothing held, no OOM line, victims 100 %) |
+| **V3** measurement | **yes** | U independent of K: NMT `Internal` (+4,331 MB at the T-H stall; +4,083 MB at S, +30,525 MB at DEF in H), Netty `nettyDirectMemoryUsage` (4.29 GB = D − 4 MiB; 32.01 GB = D − 2.7 MiB), RSS (5.2–5.7 / 32.4–32.6 GiB), the attacker's held bytes (4.07 / 31.6 GB); K = `queueSize` 0 throughout (no call is ever decoded); the pre-auth frame limit is `Integer.MAX_VALUE` (hard-coded); D2 (heap copy) from the GC log and the dump |
+| **V4** intervention | **yes** | I-H-X **0/3** and I-D-S **0/3** with the one-line patch (pre-auth decoder bound by `hbase.ipc.max.request.size`): the 2 GiB declaration is refused at the length field (`TooLongFrameException`, 1 per I-H run, 486 per I-D run), nothing held, no OOM, every victim op 100 % (useful work not stopped). Not run at DEF (design: I-D at S only) |
+| **V5** initiating failure | **yes** | Heap: the VM log `java.lang.OutOfMemoryError: Java heap space` + `Executing /bin/sh -c "kill -9 <pid>"` (3/3), GC log `Full GC (Allocation Failure)` with ≈ 0.1 GB live in a 1.92 GiB heap, and the T-H-X-3 dump stack at `NettyHBaseSaslRpcServerHandler.channelRead0(NettyHBaseSaslRpcServerHandler.java:58)` on an RS epoll event-loop thread. Direct: the first `OutOfDirectMemoryError` (`failed to allocate … used … max …`) on an `RS-EventLoopGroup-1-k` thread in `ByteToMessageDecoder$1.cumulate` ← `PoolArena.reallocate`, NMT diffs, and the H+170 s histogram with 1,233 `LengthFieldBasedFrameDecoder` for 1,231 held connections |
+| **V6** default constraints | **yes** | every capacity setting on the path at its shipped/code default in every T and C run (§3.1, `conf-diff.txt`, RS `/conf`); the pre-auth limit is not a setting; Kerberos + AccessController are security settings (owner question 3, recommended answer); only the I arms differ (the patch) |
+| **V7** acceptable budget | **yes** | X: heap 2 GiB (the ideal), direct 8 GiB (owner question 1, recommended answer: accept; both ≥ 512 MiB); S: 4 GiB / 4 GiB; DEF: the shipped default (heap and direct ≈ 29.8–30 GiB, the largest budget), direct form reached there. The heap form is not reachable at D = heap (§2.4 arithmetic: it needs D ≳ heap + 2 GiB); the optional upward search puts the heap-form boundary between heap 3 GiB (1/1) and 4 GiB (0/1) at direct 8 GiB (§3.5) |
+
+- **Reason:** on a Kerberos-secured RegionServer the first frame after the 6-byte preamble goes to
+  `LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, 0, 4, 0, 4)`, and auth byte 81 (GSSAPI) reaches it without any
+  credential. Nothing bounds that frame (the 256 MiB `hbase.ipc.max.request.size` is wired only to the post-auth decoder),
+  the number of such connections, or their lifetime. A raw client that completes one 2 GiB frame makes the RS buffer it in
+  direct memory (≈ 4.5 min of 4-MiB-step reallocations) and then copy it into `new byte[2147483632]`; on a 2 GiB heap that
+  is a `Java heap space` error on the event loop and the shipped `kill -9`: the RegionServer is gone 3 s later and every
+  user's operations on it fail (0/52–54 after the exit). Clients that stop inside declared 2 GiB frames instead fill Netty's
+  direct counter to the JVM limit (4 GiB at S, the shipped ≈ 30 GiB default) with ≈ 1,200–1,280 connections in 11 min (S)
+  or 27 min (DEF); the RS stays up and still serves small operations, but every request of another, authenticated user that
+  needs new direct memory (a 256 KiB or 5 MiB Put) fails for the whole hold (0/112–0/180) and recovers when the attacker
+  closes. Bounded frames (C-H), the protected preamble path (C-D) and the one-line cap (I-H, I-D) never reach either
+  endpoint, so the memory follows the uncapped pre-auth frame.
+- **Result line:** pc85, Kerberos + AccessController, every capacity setting at its default: a client **with no
+  credentials** completes one 2 GiB pre-auth SASL frame → RS `Java heap space` at `NettyHBaseSaslRpcServerHandler:58` and
+  `kill -9`, heap 2 GiB / direct 8 GiB 3/3; stalled 2 GiB frames fill direct memory to the limit, RS up but another
+  principal's 256 KiB and 5 MiB Puts 0 % during the hold, 4 GiB 3/3 and the shipped default (29.8 GiB) 3/3; controls 0/9,
+  `hbase.ipc.max.request.size` on the pre-auth decoder 0/6.
+- **Client type:** malicious (unchanged): a raw TCP client sending a forged frame length with no credentials.
+- **For stage 3-a/3-b:** level `n/a at the open default (the decoder exists only with SASL) [no credentials (pre-auth), secured cluster]` —
+  below every secured role of ruling 8/9; confirmed by these runs. A confirmed pre-auth RS kill on a secured cluster is a
+  private security@ candidate (§1.4); nothing was reported.
+- **Write-back:** `_INDEX.md` row added (true positive). No retry-list row. The candidate-list rows (OC-63, and OC-64,
+  OC-178 and OC-222 as same-holder rows) are left to the coordinator.

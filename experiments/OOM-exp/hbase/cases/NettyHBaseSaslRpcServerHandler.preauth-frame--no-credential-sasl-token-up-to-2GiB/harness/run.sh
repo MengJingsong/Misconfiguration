@@ -39,6 +39,10 @@ cp -a "$SRC" "$HB"
 note "hbase-server jar sha256 $(sha256sum "$HB/lib/hbase-server-2.6.7.jar" | cut -c1-16) (BUILD=$BUILD)"
 mkdir -p "$R/logs"
 GCF="-XX:NativeMemoryTracking=summary -Xloggc:$R/logs/rs-gc-%p.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps -XX:+PrintGCApplicationStoppedTime"
+# A1 (stage 2, 2026-12-10): the VM's OnOutOfMemoryError banner ("java.lang.OutOfMemoryError: Java heap space",
+# "Executing /bin/sh -c kill -9 ...") is overwritten in the .out by hbase-daemon.sh's "Killed" line (seen in T-H-X-1
+# attempt 1; known from B2/B11/S8); log the VM output to its own file and add its OOM lines to rs-log-hits.txt.
+GCF="$GCF -XX:+UnlockDiagnosticVMOptions -XX:+LogVMOutput -XX:LogFile=$R/logs/rs-vm-pid%p.log"
 [ "$DIAG" = 1 ] && [ "$KIND" = complete ] && GCF="$GCF -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=$R/dump/"
 export RS_OPTS="$GCF" RS_WRAP="systemd-run --user --scope -q -p MemorySwapMax=0 --unit=u12-rs-$RUN-$$ --"
 FRESH=1 "$KIT/start-hbase.sh" > "$R/out/start-hbase.txt" 2>&1 || { note "ABORT: start-hbase failed: $(tail -3 "$R/out/start-hbase.txt")"; exit 1; }
@@ -145,6 +149,8 @@ echo "RUN=$RUN ARM=$ARM KIND=$KIND BUDGET=$BUDGET BUILD=$BUILD T_B=$T_B T_A=$T_A
 RSLOG=$(ls "$R"/logs/hbase-$USER-regionserver-*.log | head -1); RSOUT=$(ls "$R"/logs/hbase-$USER-regionserver-*.out | head -1)
 cp "$RSOUT" "$R/out/rs.out" 2>/dev/null
 grep -n -E 'OutOfDirectMemoryError|OutOfMemoryError|TooLongFrameException|Error when doing SASL handshade|Auth failed for|ABORTING|FATAL' "$RSLOG" | cut -c1-600 > "$R/out/rs-log-hits.txt"
+for f in "$R"/logs/rs-vm-pid*.log; do [ -f "$f" ] && grep -E 'java\.lang\.OutOfMemoryError|Executing /bin/sh' "$f" | sed "s#^#$(basename "$f"): #" | cut -c1-600; done > "$R/out/rs-vm-hits.txt"
+cat "$R/out/rs-vm-hits.txt" >> "$R/out/rs-log-hits.txt"   # A1
 if [ "$DIAG" = 1 ] && ls "$R"/dump/*.hprof >/dev/null 2>&1; then
   python3 -I "$HS/hprof-stacks.py" "$R"/dump/*.hprof 'NettyHBaseSaslRpcServerHandler|ByteToMessageDecoder' > "$R/out/hprof-stacks.txt" 2>&1; fi
 python3 -I "$HS/analyze.py" --run "$R" > "$R/out/analysis.json" 2> "$R/out/analysis.err"

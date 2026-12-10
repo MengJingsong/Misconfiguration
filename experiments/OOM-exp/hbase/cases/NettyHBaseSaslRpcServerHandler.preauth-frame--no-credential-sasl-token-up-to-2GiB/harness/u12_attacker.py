@@ -5,8 +5,8 @@ Every connection: connect, send the 6-byte preamble b'HBas' + [0, AUTH] (81 GSSA
 the C-D control), then the 4-byte big-endian SASL frame length DECL (default 2,147,483,632 = 0x7FFFFFF0), then junk.
 
 mode hold (T-D, C-D, I-D): every connection streams G bytes of the frame body (G < DECL, so the frame never completes),
-  then stops sending and keeps the socket open; 0.5 s later liveness = recv(1, MSG_PEEK|MSG_DONTWAIT): b''/ECONNRESET =
-  closed by the server ("refused"), EAGAIN = held.
+  then stops sending and keeps the socket open; 0.5 s later liveness = recv(1, MSG_PEEK|MSG_DONTWAIT): b''/ECONNRESET/any
+  reply byte = refused by the server (A2), EAGAIN = held.
   BULK   G = DECL - 1 MiB, W_bulk parallel workers; stops launching at the first refusal (or --bulk-fixed attempts).
   LADDER rungs G = 1 GiB, 512, 256, 64, 16, 4, 1 MiB, 256, 64, 16 KiB; G >= 64 MiB: 1 worker, rung ends after 2
          consecutive refusals; G < 64 MiB: 16 workers, rung ends after E consecutive refusals (E = event loops).
@@ -54,8 +54,12 @@ class A:
 
     @staticmethod
     def alive(s):
+        # A2 (stage 2, 2026-12-10): a stalled pre-auth frame gets no reply while the server holds it; any readable byte
+        # is the server's error reply sent before its close (OutOfDirectMemoryError -> SASL error), so data = not held.
+        # Before A2 a peeked reply byte counted as "held" (T-D-S-1 attempt 1: 14,644 "held" 4-MiB stalls, 12 open on the RS).
         try:
-            return s.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT) != b''
+            s.recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT)
+            return False
         except BlockingIOError:
             return True
         except OSError:
