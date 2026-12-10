@@ -64,3 +64,30 @@ Leads found while vetting, not checked against JIRA and not run (owner to decide
   **Not a case (checked 2026-12-10):** deliberate — `ClientState.java:87` "make system_traces readable by all or else
   tracing will require explicit grants"; an information-exposure question, outside the memory scope of the study.
   Not followed up.
+
+## Second batch: cases that already OOM at the shipped heap (2026-12-10)
+
+Owner asked (2026-12-10) to vet, with the same brief, the candidates that already OOM at a shipped default heap,
+including `known-fixed (incomplete)` ones (an earlier fix that misses part of the defect is the easiest kind of report
+for developers to confirm). Report bodies scanned for identity leaks: none (two false hits on class names).
+
+| Draft | Channel | Verdict (agent) | Default heap OOM | Label | By-design risk | Main reason |
+|---|---|---|---|---|---|---|
+| [`cassandra-B16.md`](cassandra-B16.md) | public JIRA | **RECOMMEND** | yes (31,744 MiB, 3/3) | new | medium | range-tombstone bounds not counted by `local_read_size_fail_threshold` ("size … as defined by heap size"); OOM 3/3 even with the tracker on; two-line fix tested; data role, confirmed with auth on |
+| [`hadoop-S1.md`](hadoop-S1.md) (covers B30) | public JIRA | **RECOMMEND** | yes (30.0 GiB, 3/3) | known-fixed (incomplete): HDFS-5788 | medium | batched listing restarts HDFS-5788's location budget per path; one budget per call tested 0/3 |
+| [`hadoop-U31.md`](hadoop-U31.md) | public JIRA | second wave by the 1b criteria; **coordinator: first wave** | yes (30.0 GiB, 3/3) | regression of HADOOP-8986 (by HDFS-13665) | low | IPC Responder keeps the last response per connection; one-line fix `call.rv = null` tested 0/3 |
+| [`cassandra-U2.md`](cassandra-U2.md) | **security@** | RECOMMEND **merged with B9** (alone: second wave) | yes (auto budget, 3/3) | known-fixed, not released: CASSANDRA-21755 / 21756 (5.0.10, unreleased) | low | pre-auth, confirmed with auth on; asks to release the fix and backport to 4.0/4.1; an after-STARTUP gap by code only |
+| [`hadoop-C7.md`](hadoop-C7.md) | public JIRA | second wave | yes (30.0 GiB, 3/3) | known-fixed (incomplete): HDFS-2006 / 8900 | medium–high | per-inode xattr limits, no total; HDFS-2006 review accepted the total |
+| [`hbase-U5.md`](hbase-U5.md) | public JIRA | second wave | yes (30.0 GiB, 3/3) | known-fixed (incomplete): HBASE-27947 (exact), HBASE-20303 open | medium–high | watermarks ship off and, when on, count ≈ 1/270 of the held memory; follow-up to 27947 |
+
+**Proposed first wave after both batches (owner decides in O2):**
+
+- **security@ (private):** Cassandra B13; Cassandra B9 + U2 in one thread; Hadoop C1, B32. Cassandra B19: A17 found
+  **no OOM at the shipped 31,744 MiB** (0/3; a single frame is 2 GiB-class only, `../../../experiments/OOM-exp/cassandra/default-heap/B19/`),
+  and B9 survived 15,872 MiB — both must say plainly at which heaps they hold; owner to decide whether B19 stays in wave 1.
+- **public JIRA:** HBase B1, B3; Hadoop C5, U4, S1 (+B30), U31; Cassandra B16. Add Cassandra R20 if its A17 re-run at
+  31,744 MiB gives OOM 3/3.
+- **second wave:** Hadoop U2, C7, U11; HBase U5; Cassandra U17 (A17 re-run queued), R13, B12, B28; the forged-peer report.
+
+Facts to fix elsewhere before sending (found by the U2 agent, not changed here): the Cassandra stage 3-a / 3-b files and
+the `_INDEX.md` row of U2 still say CASSANDRA-21756 is open; it was resolved for 5.0.10 / 6.0-alpha3 (unreleased).
