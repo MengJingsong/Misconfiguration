@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 3 | 0 | 6 | 0 | 0 | 13 |
-| 二、AI 做的 / AI | 5 | 5 | 1 | 5 | 1 | 2 | 19 |
+| 二、AI 做的 / AI | 6 | 4 | 1 | 5 | 1 | 2 | 19 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -169,7 +169,7 @@ This file is the single entry point for progress; other files link to the source
 
 ## 二、AI 做的部分（按顺序）/ Part 2 — What the AI does (in order)
 
-- 🔄 **A1. 完成 HBase stage 4（42–112），含 42/45 的 attempt 2 / Finish HBase stage 4 (orders 42–112), including attempt 2 of 42 and 45**
+- ✅ **A1. 完成 HBase stage 4（42–112），含 42/45 的 attempt 2 / Finish HBase stage 4 (orders 42–112), including attempt 2 of 42 and 45**
   - 7 台节点（pc75、pc99、pc72、pc82、pc85、pc89、pc91）上最多 6 个 worker，一个节点一次一个 case。每个 case：
     Up to 6 workers on 7 nodes (pc75, pc99, pc72, pc82, pc85, pc89, pc91), one case per node at a time. Per case:
     - 冻结设计和分析脚本（先跑已知答案输入，再在真实小规模运行上端到端跑一遍）/ Freeze the design and analysis scripts (known-answer inputs, then an end-to-end real small run)
@@ -178,12 +178,12 @@ This file is the single entry point for progress; other files link to the source
   - 子项 / Sub-items:
     - [x] 1–41 入库（TP 32、弱 TP 3、TN 2、弱 TN 1、未定 3；814366b48）/ Orders 1–41 filed (TP 32, weak TP 3, TN 2, weak TN 1, undetermined 3; 814366b48)
     - [x] 优先：wave-1 候选所在的 case 文件（OC-288、232、219、196、181、314、411、243、309、176 的来源；`phase1-oom-candidates.md`）/ First: the case files that hold the wave-1 candidates (sources of OC-288, 232, 219, 196, 181, 314, 411, 243, 309, 176; `phase1-oom-candidates.md`)
-    - [ ] 其余 orders：owner 2026-12-10 决定只跑 66–72，再给每个尚无样本的约束族跑一个代表（该族最小的 order：74、75、77、79、80、83、85、102、103、105、107、110），然后停；论文写明这个抽样规则 / The rest: owner decided on 2026-12-10 to run 66–72 plus one representative per constraint family without a sample (its lowest order: 74, 75, 77, 79, 80, 83, 85, 102, 103, 105, 107, 110), then stop; the paper states this sampling rule
+    - [x] 其余 orders：owner 2026-12-10 决定只跑 66–72，再给每个尚无样本的约束族跑一个代表（该族最小的 order：74、75、77、79、80、83、85、102、103、105、107、110），然后停；论文写明这个抽样规则 / The rest: owner decided on 2026-12-10 to run 66–72 plus one representative per constraint family without a sample (its lowest order: 74, 75, 77, 79, 80, 83, 85, 102, 103, 105, 107, 110), then stop; the paper states this sampling rule
     - [x] 42 attempt 2：只重跑集群层（PC2 冻结在客户端的 CallQueueTooBigException 文本上；pc82）/ 42 attempt 2: cluster tier only (PC2 frozen on the client's CallQueueTooBigException text; pc82)
     - [x] 45 attempt 2：两层都重跑（单元层堆 + Netty 直接内存一起计；集群层按 epoch 选客户端那一行；pc85）/ 45 attempt 2: both tiers (unit tier counts heap + Netty direct memory; cluster tier picks the client line by epoch; pc85)
   - 每批结束：commit + push，更新 FLOWCHART 数字，汇总 owner call 给你（O3）。
     After each batch: commit and push, update the FLOWCHART numbers, and collect owner calls for you (O3).
-  - 最新 / Latest: 2026-12-10：第三轮会话：已跑 86/112，在跑 107。计数见 `experiments/FLOWCHART.md` §5.1。/ Third session: 86/112 run, running 107. Counts in FLOWCHART §5.1.
+  - 最新 / Latest: 2026-12-10：完成：抽样的 12 个代表全部入库（第三轮会话，最后 107、110；`bf8133df2` 之后的提交），其余 25 个按 owner 抽样决定不跑，节点释放。计数见 `experiments/FLOWCHART.md` §5.1。/ Done: all 12 sampled representatives filed (third session, last 107 and 110); the other 25 are not run per the owner's sampling decision; nodes freed. Counts in FLOWCHART §5.1.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a1`](TODO-ATC27-log.md#a1)
 
 - ✅ **A2. measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**

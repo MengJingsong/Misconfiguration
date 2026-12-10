@@ -92,6 +92,7 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 105 | `replication.source.nb.batches-ReplicationSourceWALReader-batchCount--autonomous` | `pc82` | Confirmed — caps | Confirmed — caps | true positive | [results](results/replication.source.nb.batches-ReplicationSourceWALReader-batchCount--autonomous.md) |
 | 103 | `replication.total.buffer.quota-checkBufferQuota-totalBufferLimit--autonomous` | `pc75` | Not confirmed (strict: frozen band 'WARN lines > 0' for L16M missed, 0 lines in 3/3 repetitions; every other band held) | lenient: Confirmed — caps | Confirmed — caps | true positive | [results](results/replication.total.buffer.quota-checkBufferQuota-totalBufferLimit--autonomous.md) |
 | 110 | `hbase.regionserver.hlog.splitlog.buffersize-getChunkToWrite-maxHeapUsage--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.regionserver.hlog.splitlog.buffersize-getChunkToWrite-maxHeapUsage--autonomous.md) |
+| 107 | `replication.source.size.capacity-addEntryToBatch-replicationBatchSizeCapacity--autonomous` | `pc99` | Confirmed — caps | Confirmed — caps | true positive | [results](results/replication.source.size.capacity-addEntryToBatch-replicationBatchSizeCapacity--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates
