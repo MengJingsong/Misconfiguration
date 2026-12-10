@@ -206,7 +206,7 @@ accordingly, and write the intro in this order:
 ## 7. Current results
 
 Result numbers are **not copied here** (2026-12-09). Run [`paper/results.py`](results.py) (add `--check` to list rows
-it cannot classify): it computes every count, strict and lenient, from `experiments/OOM-exp/<system>/cases/_INDEX.md`.
+it cannot classify): it computes every phase-2 count from `experiments/OOM-exp/<system>/cases/_INDEX.md` (it has no strict/lenient split; phase-2 indexes record none). Strict vs lenient counts for both phases, i.e. the verdicts a human call changed, come from [`paper/human-changes/human-changes.py`](human-changes/human-changes.py) (2026-12-10).
 Per-case detail: those `_INDEX.md` files and the case folders; per-step results: [`experiments/FLOWCHART.md`](../experiments/FLOWCHART.md) §5.1.
 The Cassandra and Hadoop snapshots that stood here (as of 2026-12-08/09) are kept in
 [Appendix A](#appendix-a-archived-snapshots-3-4-7-7b-2026-12-09).

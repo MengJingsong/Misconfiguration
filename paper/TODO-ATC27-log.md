@@ -76,6 +76,7 @@
 - 2026-12-10：owner 同意迁移成本按流水线改动程度报（按 stage 的行数和占比，CodeQL 逻辑 0 行，加用时）。运行成本按时间和数量报的方案 owner 有疑问（机器和数量不同结果差别大），另议。/ Owner agreed: migration cost by degree of pipeline change. Running cost by time and counts questioned (hardware-dependent); under discussion.
 - 2026-12-10：owner 定：(1) 每个 case 的模型用量按 API 价格折成美元（主指标）；(2) 人工介入不按分钟或主观分类计，只报"严格与宽松判定不同的个数"（可由记录机械重算），外加"读数后改设计"例外列表；节点小时为次要指标并注明硬件。AI 开始写统计脚本 `paper/human-changes/`。/ Owner decided: model usage per case priced in USD; human intervention = number of verdicts where strict ≠ lenient (mechanically recomputable) plus the exception list; node-hours secondary with hardware stated. Counting script started.
 - 2026-12-10：会话记录备份（owner 同意）：`~/.claude/projects` 716 MB → `pc26:/mydata/jingsong-backup/claude-transcripts-20261210T0728Z.tar.zst`（130 MB，sha256 `3c4af7ff…e1d0`，传输后校验一致；不进 git）。开始写模型用量折美元的统计脚本 `paper/model-cost/`。/ Transcripts backed up to pc26 (checksum verified, not in git); USD model-usage script started.
+- 2026-12-10：`paper/human-changes/human-changes.py` 完成（只读仓库记录，标准库；Hadoop、Cassandra 的散文记录逐条引用文件、行号和片段，记录挪动即报错）。数字见其 README；另列出无法机械归类的记录（phase 1 有 34 条，phase 2 有 15 条）待 owner 决定是否补记严格/宽松。发现 `results.py` 实际不算严格/宽松，PAPER-PLAN §7 和本文件的索引行已更正。/ Human-changes script done (numbers in its README; unclassified records listed for the owner). `results.py` has no strict/lenient split; PAPER-PLAN §7 and the index row corrected.
 ---
 
 ## A1

@@ -15,7 +15,7 @@ This file is the single entry point for progress; other files link to the source
 | 想知道 / To find | 看这里 / Look here |
 |---|---|
 | 论文冲刺的整体进度 / Progress of the ATC push | 本文件；每项的历史在 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / this file; each item's history in the log |
-| 结果数字（严格和宽松）/ Result numbers (strict and lenient) | [`paper/results.py`](results.py)（由各 `_INDEX.md` 生成，不手抄 / generated from the `_INDEX.md` files, never copied by hand） |
+| 结果数字（严格和宽松）/ Result numbers (strict and lenient) | [`paper/results.py`](results.py)（由各 `_INDEX.md` 生成，不手抄 / generated from the `_INDEX.md` files, never copied by hand）；严格 ≠ 宽松（人工改判定）/ strict ≠ lenient (human changes): [`paper/human-changes/human-changes.py`](human-changes/human-changes.py) |
 | 流水线每一步的产出和还剩什么 / Each pipeline step: output and what is left | [`experiments/FLOWCHART.md`](../experiments/FLOWCHART.md) §5.1、§5.2 |
 | 单个 case / A single case | `_INDEX.md` 和 case 文件：phase 1 在 `experiments/capacity-enforcement-exp/<system>/stage3-ai-deep-read/…`，phase 2 在 `experiments/OOM-exp/<system>/cases/` |
 | 论文规划和叙述决定 / Paper plan and framing | [`paper/PAPER-PLAN.md`](PAPER-PLAN.md) |
@@ -162,7 +162,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **O13. 不报 token 之后，论文怎么报流水线成本 / With no token counts, how the paper reports pipeline cost** — owner 之后决定 / owner decides later
   - [ ] 是否用天数和改动行数代替（portability log 已有：每个 stage 的用时、prompt/查询改动行数；Hadoop 和 HBase 都改了 0 行 CodeQL 查询逻辑）/ Report days and lines changed instead? (already in the portability logs: time per stage, prompt/query lines changed; both ports changed 0 lines of CodeQL query logic)
   - [ ] CodeQL 消融（A12）原本以 token 衡量成本：改用召回率 + agent 数 / 用时，还是只报召回率 / The CodeQL ablation (A12) measured cost in tokens: switch to recall + agents / time, or report recall only
-  - 最新 / Latest: 2026-12-10：owner 定成本指标：迁移成本按流水线改动程度，模型用量按 API 价折美元，人工介入 = 严格与宽松判定不同的个数；统计脚本 `paper/human-changes/` 进行中。/ Metrics decided; the counting script `paper/human-changes/` is in progress.
+  - 最新 / Latest: 2026-12-10：owner 定成本指标：迁移成本按流水线改动程度，模型用量按 API 价折美元，人工介入 = 严格与宽松判定不同的个数；人工改判定脚本 `paper/human-changes/` 完成，折美元脚本进行中。/ Metrics decided; human-changes script done, USD script in progress.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o13`](TODO-ATC27-log.md#o13)
 
 ---
