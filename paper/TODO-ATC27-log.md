@@ -28,6 +28,7 @@
 - 2026-12-08 23:25：已裁定——54 的三项和 56 的 A6（RegionServer 堆 2→8 GiB，读数后改，集群层全部重跑）全部接受；严格读见各结果文件的"Owner ruling"一节。/ Ruled: order 54's three calls and order 56's A6 (RS heap 2→8 GiB after first readings, whole cluster tier re-run) all accepted; strict readings in each results file's "Owner ruling" section.
 - 2026-12-09 例外（读数后改设计）/ Exception (design changed after readings): **58** `hbase.mob.file.cache.size-openFile-mobFileMaxCacheSize` — A14 在集群层 attempt a 读数（冻结脚本判 Refuted）后，把冻结的平坦性规则（D'(S) ≥ ½ D'(5000)）限到 S = 20、200；该规则在 S = 1000 与设计自己的预测（0.499×）矛盾，差 0.09 %；band 未改，集群层整层重跑（attempt b，冻结脚本也判 Confirmed）。严格：弱真阳性；宽松：真阳性。/ A14, after cluster attempt a read Refuted under the frozen script, limited the frozen flatness rule (D'(S) ≥ ½ D'(5000)) to S = 20, 200; at S = 1000 the rule contradicted the design's own prediction (0.499×) and missed by 0.09 %; bands unchanged, the whole cluster tier re-ran (attempt b, Confirmed under the frozen script too). Strict: weak true positive; lenient: true positive.
 
+- 2026-12-10：owner 同意例外 58 的处理：严格数记弱真阳性，宽松数记真阳性（重跑在原冻结脚本下也判"确认"），论文脚注写明"读数后改了平坦性规则"。/ Owner accepted exception 58: strict weak TP, lenient TP (the re-run is Confirmed under the frozen script too), footnoted in the paper.
 ---
 
 ## O4
@@ -73,6 +74,7 @@
 - 2026-12-09：O12 改定（论文不报 token）后新增。两个待定问题：是否用天数和改动行数代替；CodeQL 消融（A12）不用 token 时怎么报成本。owner 之后决定。/ Added after O12's revision (no tokens in the paper). Two open questions: report days and lines changed instead; how the CodeQL ablation (A12) reports cost without tokens. The owner decides later.
 
 - 2026-12-10：owner 同意迁移成本按流水线改动程度报（按 stage 的行数和占比，CodeQL 逻辑 0 行，加用时）。运行成本按时间和数量报的方案 owner 有疑问（机器和数量不同结果差别大），另议。/ Owner agreed: migration cost by degree of pipeline change. Running cost by time and counts questioned (hardware-dependent); under discussion.
+- 2026-12-10：owner 定：(1) 每个 case 的模型用量按 API 价格折成美元（主指标）；(2) 人工介入不按分钟或主观分类计，只报"严格与宽松判定不同的个数"（可由记录机械重算），外加"读数后改设计"例外列表；节点小时为次要指标并注明硬件。AI 开始写统计脚本 `paper/human-changes/`。/ Owner decided: model usage per case priced in USD; human intervention = number of verdicts where strict ≠ lenient (mechanically recomputable) plus the exception list; node-hours secondary with hardware stated. Counting script started.
 ---
 
 ## A1

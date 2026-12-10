@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 2 | 0 | 7 | 0 | 0 | 13 |
+| 一、你做的 / Owner | 4 | 3 | 0 | 6 | 0 | 0 | 13 |
 | 二、AI 做的 / AI | 5 | 5 | 1 | 5 | 1 | 2 | 19 |
 
 ## 如何更新本文件 / How to update this file
@@ -96,7 +96,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **O3. 随时裁定 HBase stage 4 的 owner call / Rule on HBase stage-4 owner calls as they come** — 持续项 / ongoing until A1 ends
   - worker 读数后发现分析脚本或流程缺陷时，并排保留冻结结果和修正结果并提交 owner call；AI 汇总并给建议（接受或重跑受影响的层），你回复"接受"或"重跑"。每次裁定记进结果文件和 retry list，并进入严格/宽松两套数字。
     When a worker finds a script or procedure defect after a reading, it keeps frozen and corrected results side by side and files an owner call; the AI collects them with a suggestion (accept, or re-run the affected tier); you reply "accept" or "re-run". Each ruling goes into the results file and the retry list, and into the strict/lenient counts.
-  - 最新 / Latest: 2026-12-09：规则改为严格 + 宽松两套数，本项只审"读数后改设计"的例外；目前一个：58。/ Rule changed to strict + lenient counts; this item now reviews only "design changed after readings" exceptions; one so far: 58.
+  - 最新 / Latest: 2026-12-10：例外 58 已裁定（owner 同意：严格记弱真阳性、宽松记真阳性，论文脚注说明）；A1 结束前若有新例外再审。/ Exception 58 ruled (strict weak TP, lenient TP, footnoted); new exceptions reviewed until A1 ends.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o3`](TODO-ATC27-log.md#o3)
 
 - ✅ **O4. 批准 HBase phase 2 第一波 / Approve HBase phase 2, wave 1** — 2026-12-09 批准 / approved 2026-12-09
@@ -159,10 +159,10 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-09：owner 改定——论文不报告 token 数（Hadoop 没有记录；HBase 日志记的是最终上下文大小而非消耗，见 A16）；HBase 写进主结果不变。/ Revised by the owner: the paper reports no token counts (Hadoop's were never logged; the HBase log recorded final context size, not consumption, see A16); HBase in the main results unchanged.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o12`](TODO-ATC27-log.md#o12)
 
-- ⬜ **O13. 不报 token 之后，论文怎么报流水线成本 / With no token counts, how the paper reports pipeline cost** — owner 之后决定 / owner decides later
+- 🔄 **O13. 不报 token 之后，论文怎么报流水线成本 / With no token counts, how the paper reports pipeline cost** — owner 之后决定 / owner decides later
   - [ ] 是否用天数和改动行数代替（portability log 已有：每个 stage 的用时、prompt/查询改动行数；Hadoop 和 HBase 都改了 0 行 CodeQL 查询逻辑）/ Report days and lines changed instead? (already in the portability logs: time per stage, prompt/query lines changed; both ports changed 0 lines of CodeQL query logic)
   - [ ] CodeQL 消融（A12）原本以 token 衡量成本：改用召回率 + agent 数 / 用时，还是只报召回率 / The CodeQL ablation (A12) measured cost in tokens: switch to recall + agents / time, or report recall only
-  - 最新 / Latest: 2026-12-09：记下待定，owner 之后决定。/ Recorded as pending; the owner decides later.
+  - 最新 / Latest: 2026-12-10：owner 定成本指标：迁移成本按流水线改动程度，模型用量按 API 价折美元，人工介入 = 严格与宽松判定不同的个数；统计脚本 `paper/human-changes/` 进行中。/ Metrics decided; the counting script `paper/human-changes/` is in progress.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o13`](TODO-ATC27-log.md#o13)
 
 ---
