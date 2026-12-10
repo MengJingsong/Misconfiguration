@@ -129,6 +129,7 @@ VM_LIMIT = {
 # design and a matched control, 3 counted runs each. Their category (column "A11 category at 31,744 MiB" of
 # experiments/OOM-exp/cassandra/default-heap/README.md, frozen category before any owner call) replaces every other
 # source for that case, including VM_LIMIT (U18 and B30 reached a real heap OOM 3/3 there). Parsed, not copied.
+# A phase-2 owner ruling written in that cell (bold category, e.g. U17 2026-12-10) is used; the frozen output stays there.
 A17_README = os.path.join(OOM, 'cassandra', 'default-heap', 'README.md')
 
 
@@ -146,7 +147,8 @@ def a17_results():
             break
         c = [x.strip() for x in l.strip().strip('|').split(' | ')]
         cid, dt, dc, cat = c[0], c[1], c[2], c[3]
-        cat = re.split(r'\s*[(;]', cat)[0].strip()
+        ruled = 'owner ruling' in cat
+        cat = re.split(r'\s*[(;]', cat)[0].strip().strip('*').strip()
         assert cat in CATS, (cid, cat)
         out[cid] = (cat, words('A17 re-run at 31,744 MiB: D-T ' + dt + ' · control ' + dc),
                     '%s:%d' % (os.path.relpath(A17_README, ROOT_DIR), n), '31,744 MiB')
