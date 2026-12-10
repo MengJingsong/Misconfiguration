@@ -1,0 +1,91 @@
+=== cluster-run.sh main M  start 2026-12-09 23:08:50 MST epoch 1796882930 host node3
+HBASE_OPTS=-XX:+UseParallelGC RS_OPTS=-Xms2g -Xmx2g -XX:+UseParallelGC
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/data/root</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/data/zk</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.maxsize</name><value>1.0</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.initialsize</name><value>1.0</value></property>
+  <property><name>hbase.regionserver.global.memstore.size</name><value>0.4</value></property>
+  <property><name>hbase.regionserver.global.memstore.size.min.range</name><value>0.1</value></property>
+  <property><name>hbase.regionserver.global.memstore.size.max.range</name><value>0.4</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.3</value></property>
+  <!-- A5: max.range 0.35, not 0.3: with min = max = size for the block cache HeapMemoryManager.doInit sets
+       tuneOn=false (HeapMemoryManager.java:185-190). The scripted tuner always asks for 0.3, so the cache is unchanged. -->
+  <property><name>hfile.block.cache.size.min.range</name><value>0.3</value></property>
+  <property><name>hfile.block.cache.size.max.range</name><value>0.35</value></property>
+  <property><name>hbase.regionserver.heapmemory.tuner.period</name><value>10000</value></property>
+  <property><name>hbase.regionserver.heapmemory.tuner.class</name><value>s4.FileScriptedTuner</value></property>
+  <property><name>s4.tuner.file</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/tuner-target</value></property>
+  <property><name>hbase.hregion.memstore.flush.size</name><value>268435456</value></property>
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/logs/hbase-jason92-regionserver-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 14.53
+}
+pids master=1058443 rs=1058695 zk=1058264
+      1 -Xms2g
+      1 -Xmx2g
+      2 -XX:+UseParallelGC
+MARK started 1796882954.179980407 188
+2026-12-10T06:09:03,287 INFO  [regionserver/pc75:26020] regionserver.HeapMemoryManager: Starting, tuneOn=true
+2026-12-10T06:09:03,293 INFO  [regionserver/pc75:26020] regionserver.ChunkCreator: Allocating data MemStoreChunkPool with chunk size 2 MB, max count 353, initial count 353
+2026-12-10T06:09:03,600 INFO  [regionserver/pc75:26020] regionserver.ChunkCreator: Allocating index MemStoreChunkPool with chunk size 204.80 KB, max count 392, initial count 392
+{"HeapMemoryUsage.committed":2058354688,"HeapMemoryUsage.init":2147483648,"HeapMemoryUsage.max":2058354688,"HeapMemoryUsage.used":1152578976}
+attach warm-up rc=0
+MARK tune-0.4-0.3 1796883020.977813824 194
+--- tuner-target '0.4 0.3' epoch 1796883020.982505141
+MARK tuned-0.4 1796883061.136006688 198
+MARK noop 1796883061.141556929 198
+decreased lines after no-op: 0
+--- live-heap M0 epoch 1796883091.149610889
+{"pid":1058695,"epoch":1796883091.244,"seconds":0.952,"live_bytes":844907584,"live_instances":385868,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":745,"bytes":29800},"java.nio.HeapByteBuffer":{"instances":919,"bytes":44112}}}
+MARK heap-M0 1796883092.214720618 201
+"memStoreSize":1364, "memStoreHeapSize":3448,  (M0)
+MARK tune-0.25-0.3 1796883092.409734394 201
+--- tuner-target '0.25 0.3' epoch 1796883092.413632658
+2026-12-10T06:11:33,294 INFO  [regionserver/pc75:26020.Chore.1] regionserver.ChunkCreator: data max count for chunks decreased from 353 to 220
+2026-12-10T06:11:33,295 INFO  [regionserver/pc75:26020.Chore.1] regionserver.ChunkCreator: index max count for chunks decreased from 392 to 245
+MARK tuned-0.25 1796883093.425906832 205
+--- live-heap M1a epoch 1796883123.432700427
+{"pid":1058695,"epoch":1796883123.525,"seconds":1.641,"live_bytes":845352712,"live_instances":389555,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":745,"bytes":29800},"java.nio.HeapByteBuffer":{"instances":922,"bytes":44256}}}
+MARK heap-M1a 1796883125.184973153 208
+MARK tune-0.1-0.3 1796883125.193992856 208
+--- tuner-target '0.1 0.3' epoch 1796883125.198008494
+2026-12-10T06:12:13,955 INFO  [regionserver/pc75:26020.Chore.1] regionserver.ChunkCreator: data max count for chunks decreased from 220 to 88
+2026-12-10T06:12:13,955 INFO  [regionserver/pc75:26020.Chore.1] regionserver.ChunkCreator: index max count for chunks decreased from 245 to 98
+MARK tuned-0.1 1796883134.239319059 212
+--- live-heap M1 epoch 1796883164.246287303
+{"pid":1058695,"epoch":1796883164.341,"seconds":0.942,"live_bytes":845345936,"live_instances":389287,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":745,"bytes":29800},"java.nio.HeapByteBuffer":{"instances":922,"bytes":44256}}}
+MARK heap-M1 1796883165.301699445 215
+"memStoreSize":1364, "memStoreHeapSize":3448,  (M1)
+--- wait data stats line (now 0) epoch 1796883165.339255464
+2026-12-10T06:14:03,600 DEBUG [regionserver/pc75:26020-MemStoreChunkPool Statistics] regionserver.ChunkCreator: data stats (chunk size=2097152): current pool size=88, created chunk count=353, reused chunk count=3, reuseRatio=0.84%
+2026-12-10T06:14:03,613 DEBUG [regionserver/pc75:26020-MemStoreChunkPool Statistics] regionserver.ChunkCreator: index stats (chunk size=209715): current pool size=98, created chunk count=392, reused chunk count=0, reuseRatio=0.00%
+MARK stats-M2 1796883244.627588767 228
+--- live-heap M2 epoch 1796883244.632316023
+{"pid":1058695,"epoch":1796883244.727,"seconds":0.947,"live_bytes":845421152,"live_instances":389710,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":745,"bytes":29800},"java.nio.HeapByteBuffer":{"instances":926,"bytes":44448}}}
+MARK heap-M2 1796883245.692893081 228
+MARK tune-0.4-0.3 1796883245.702222112 228
+--- tuner-target '0.4 0.3' epoch 1796883245.706141213
+2026-12-10T06:14:13,821 INFO  [regionserver/pc75:26020.Chore.1] regionserver.ChunkCreator: data max count for chunks increased from 88 to 353
+2026-12-10T06:14:13,821 INFO  [regionserver/pc75:26020.Chore.1] regionserver.ChunkCreator: index max count for chunks increased from 98 to 392
+MARK tuned-0.4 1796883254.746664036 234
+--- live-heap M3 epoch 1796883284.753144010
+{"pid":1058695,"epoch":1796883284.846,"seconds":0.923,"live_bytes":845552056,"live_instances":390359,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":745,"bytes":29800},"java.nio.HeapByteBuffer":{"instances":927,"bytes":44496}}}
+MARK heap-M3 1796883285.786086316 237
+--- stop epoch 1796883285.791178043
+master stop rc=0
+{
+ "seconds": 8.51
+}
+{
+ "seconds": 0.0
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount-run1/cluster/main/M/logs/hbase-jason92-zookeeper-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+=== cluster-run.sh main M end 2026-12-09 23:14:58 MST epoch 1796883298

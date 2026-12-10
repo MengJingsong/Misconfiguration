@@ -162,6 +162,24 @@ public class TestChunkPoolShrinkS4 {
 
 If Mockito cannot mock `HeapMemoryManager` in this setup, use this fallback: pass `null` for `hmm` and obtain the observer with `HeapMemoryTuneObserver pool = cc.getDataChunksPool();` (an assignment to the accessible interface type). If javac rejects that because the declared type is private, get it by reflection: `ChunkCreator.class.getDeclaredMethod("getDataChunksPool")`, call `setAccessible(true)`, invoke it, and cast the result to `HeapMemoryTuneObserver`.
 
+> **A1 (stage 4, 2026-12-10) — unit instrument.** Live heap is read with the shared measurement library, not with
+> `MemoryMXBean` after `System.gc()` (which counts the reading thread's TLAB/eden; HBase orders 16, 26): the probe runs
+> `python3 jvm.py live-heap <own pid> --classes org.apache.hadoop.hbase.regionserver.OnheapChunk,java.nio.HeapByteBuffer`
+> as a child process (jcmd `GC.run` + `GC.run_finalization` + `GC.class_histogram`; `live_bytes` = the histogram Total,
+> resolution a few KiB; live `OnheapChunk` instances exact). The filed `MemoryMXBean` value is still printed (`mxb.*`),
+> recorded only.
+>
+> **A2 (stage 4, 2026-12-10) — no Mockito.** The probe uses the filed fallback: `hmm` = `null`, observer =
+> `getDataChunksPool()` by reflection. A Mockito mock keeps every invocation's arguments (here the pool, hence the
+> creator and its `chunkIdMap`) reachable, which would hide a release in control B.
+>
+> **A3 (stage 4, 2026-12-10) — warm-up and per-method baseline.** Each test method first builds and discards a small
+> warm-up creator (8 pre-filled 1 MiB chunks, shrunk to 0, `clearChunkIds`) and takes one live-heap reading, then its
+> baseline (`A.base` / `B.base`). All heap readings are deltas to the method's own baseline. Reason (pre-freeze run, not
+> a claim reading): a creator from an earlier method of the same JVM stays reachable through its pool's never-stopped
+> statistics executor (`ChunkCreator.java:345-348`), so a baseline taken before the first method does not hold for the
+> second. The probe as run is `harness/TestChunkPoolShrinkS4.java`.
+
 **B2b. Knobs.**
 - **Varied:** the post-tune memstore size passed to `onHeapMemoryTune`, `S4_TARGET_MB` ∈ {256, 192, 64, 0}, one JVM per value. This gives `newMaxCount` = 256 (no change, a no-op control), 192, 64 and 0.
 - **Fixed:**
@@ -191,6 +209,11 @@ If Mockito cannot mock `HeapMemoryManager` in this setup, use this fallback: pas
    Then `grep '^S4 ' hbase-server/target/surefire-reports/*TestChunkPoolShrinkS4-output.txt > $WORK/s4-unit-T$T.txt`.
 3. Repeat the whole set twice to check stability.
 
+> **A4 (stage 4, 2026-12-10) — procedure as run.** `harness/unit-run.sh arm main <rep> <T>` on the node: one
+> `mvn -B -pl hbase-server test -Dtest=TestChunkPoolShrinkS4 -Dhadoop.profile=3.0` per T (both methods, one forked JVM,
+> module-default argLine `-Xmx2200m`, Parallel GC), T in 256, 192, 64, 0, two repetitions (`a`, `b`): 8 JVMs. The
+> `S4 ` lines are copied to `<rep>-T<T>/s4-lines.txt`; `harness/analyze_unit.py` gives the bands and the row.
+
 **B2f. Predictions.** "Delta" means heap after GC minus the baseline. Tolerance is ±8 MiB.
 
 | T | after.poolSize | after.maxCount | after.mapped | after.leaked | after.heapDeltaMB | cleared.heapDeltaMB | B.after.poolSize | B.after.heapDeltaMB |
@@ -202,6 +225,15 @@ If Mockito cannot mock `HeapMemoryManager` in this setup, use this fallback: pas
 
 `before.*` is the same for every T: poolSize 256, maxCount 256, mapped 256, heapDeltaMB ≈ 256. `B.before.heapDeltaMB` ≈ 256 and `B.before.fromPool` = 256.
 
+> **A4 (stage 4, 2026-12-10) — frozen bands (`analyze_unit.py`).** Per arm (T, N = 256): counters exact —
+> `before.poolSize/maxCount/mapped` = N, `after.poolSize` = `after.maxCount` = T, `after.mapped` = N, `after.leaked` = N − T,
+> `cleared.poolSize` = T, `cleared.mapped` = 0, `B.before.fromPool` = N, `B.tuned.maxCount` = T, `B.tuned.poolSize` = 0,
+> `B.after.poolSize` = `B.after.mapped` = T. Live `OnheapChunk` instance deltas to the method baseline, exact:
+> A.before +N, A.after +N, A.cleared +T, B.before +N, B.after +T. Live-byte deltas (histogram Total) in MiB, ±8 MiB (the
+> filed tolerance; allowance for chunk headers, ~200 B × 256, and probe/JUnit objects, a few hundred KiB): A.before N,
+> A.after N, A.cleared T, B.before N, B.after T. The retained copies on the measured path are the `OnheapChunk`, its
+> `HeapByteBuffer` and its 1 MiB `byte[]`, one per chunk; nothing else copies chunk bytes.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -211,6 +243,12 @@ If Mockito cannot mock `HeapMemoryManager` in this setup, use this fallback: pas
 | `after.heapDeltaMB` ≈ 256 but `B.after.heapDeltaMB` also ≈ 256, or `cleared.heapDeltaMB` ≈ 256 | **Not confirmed.** The heap measurement cannot see releases (GC not run, or an unrelated reference); fix the harness before concluding. |
 | `after.poolSize` stays 256 for T < 256 | Not confirmed: the limit was never applied (wrong observer captured, or the call did not reach L452). |
 | `before.heapDeltaMB` ≪ 256 | Pre-fill did not allocate; check `chunkPoolDisabled` and `initialCountPercentage`. |
+
+> **A4 (stage 4, 2026-12-10) — row mapping per arm and tier, as `analyze_unit.py` applies it.** *Refuted*: T < 256 and
+> A.after's byte delta within 8 MiB of T, or its `OnheapChunk` delta = T, or `after.mapped` = T. *Not confirmed*: a heap
+> reading NA; or (T < 256) B.after's or A.cleared's byte delta within 8 MiB of N, or `after.poolSize` = N; or A.before's
+> byte delta < N/2. *Confirmed*: every band holds (T = 256 is the no-op control). Otherwise *Partial*. Tier: Confirmed
+> if all 8 arms are confirmed; Not confirmed if any arm is; else Refuted if any arm is; else Partial.
 
 **B2h. Controls.**
 - T = 256 is a no-op control (L437 false): it shows the measurement is stable with no shrink.
@@ -270,9 +308,19 @@ If Mockito cannot mock `HeapMemoryManager` in this setup, use this fallback: pas
   - `hbase.regionserver.heapmemory.tuner.class`=`s4.FileScriptedTuner`
   - `s4.tuner.file`=`$S4/tuner-target`
   - `hbase.hregion.memstore.flush.size`=`268435456` (run P: no per-region flush during the load)
+  - > **A5 (stage 4, 2026-12-10) — design defect fixed before any run of the claim.** `hfile.block.cache.size.max.range`
+    > = `0.35`, not `0.3`. With the block cache's size = min = max, `HeapMemoryManager.doInit` returns `tuningEnabled =
+    > false` (`HeapMemoryManager.java:186-191`), so as filed the tuner never runs and no shrink happens. The scripted
+    > tuner always asks for 0.3, so the cache size is still unchanged. Limits: 0.4 + 0.3 ≤ 0.8 and 0.1 + 0.35 ≤ 0.8.
   - The limit checks pass: 0.4 + 0.3 + 0.2 free ≤ 1 and 0.1 + 0.3 + 0.2 ≤ 1 (`HeapMemoryManager.java:193-196`, `HConstants.java:1095`).
 - **`conf-rs/log4j2.properties`:** append `logger.s4chunk.name = org.apache.hadoop.hbase.regionserver.ChunkCreator` and `logger.s4chunk.level = DEBUG`. This turns on the pool statistics line every 300 s (L325, L412-L421).
 - **`hbase-env.sh` in both directories:** `export HBASE_LOG_DIR=$S4/logs`, `export HBASE_PID_DIR=$S4/pids`, `export HBASE_MANAGES_ZK=false`, leave `HBASE_HEAPSIZE` unset, `export HBASE_MASTER_OPTS="-Xmx1g"`, `export HBASE_ZOOKEEPER_OPTS="-Xmx256m"`, `export HBASE_REGIONSERVER_OPTS="-Xms2g -Xmx2g -XX:+UseParallelGC"`.
+
+> **A6 (stage 4, 2026-12-10) — runbook.** `export HBASE_OPTS="-XX:+UseParallelGC"` as well: with `HBASE_OPTS` unset,
+> `bin/hbase` adds `-XX:+UseConcMarkSweepGC` on JDK 8 and the RegionServer JVM would get two collectors. Ports as filed
+> (22181, 26000-26030). ChunkCreator and HeapMemoryManager loggers at DEBUG in `conf-rs`. The PE client and shell run
+> with `HBASE_HEAPSIZE=1G`. Everything runs from `harness/cluster-run.sh <phase> M|P` (one boot per arm, empty data
+> dirs) with the tuner built by `harness/build-tuner.sh` into the run's distribution copy.
 
 **B3b. Knobs.**
 - **Varied:** the tuned memstore fraction written to `$S4/tuner-target`:
@@ -307,6 +355,13 @@ Let H be the RegionServer's heap max (JMX `java.lang:type=Memory` `HeapMemoryUsa
 - **Memstore size:** `curl -s 'http://localhost:26030/jmx?qry=Hadoop:service=HBase,name=RegionServer,sub=Server' | grep -i memStoreSize`, to confirm 0 in run M and ≈ 400 MiB then ≈ 0 in run P.
 - **Not observable directly:** which map holds the chunks. An optional `jmap -dump:live,format=b,file=$S4/rs.hprof $PID` (about 2 GiB of disk) opened in Eclipse MAT would show the `OnheapChunk` objects retained via `ChunkCreator.chunkIdMap`.
 
+> **A7 (stage 4, 2026-12-10) — cluster instrument.** Each sample is `python3 jvm.py live-heap <RS pid> --classes
+> org.apache.hadoop.hbase.regionserver.OnheapChunk,java.nio.HeapByteBuffer` (GC + finalization + live histogram:
+> `OnheapChunk` instances exact, `live_bytes` = Total, TLAB-free), replacing the `jcmd`/`jstat` pair. `jvm.py direct`
+> is called once after start (starts the local JMX agent before any sample). `memStoreSize` is read from
+> `http://localhost:26030/jmx` (validity only). No heap dump. Data and index chunks are not split by the histogram; the
+> bands use the logged counts.
+
 **B3e. Procedure.** All commands run from `$HBASE_HOME`.
 1. Run `mkdir -p $S4/{data,logs,pids}` and `rm -f $S4/tuner-target`.
 2. Start the daemons:
@@ -330,6 +385,14 @@ Let H be the RegionServer's heap max (JMX `java.lang:type=Memory` `HeapMemoryUsa
    4. Take sample P1 at once and sample P2 after the next stats line.
    5. Stop all daemons as in step 4.
 
+> **A8 (stage 4, 2026-12-10) — procedure as run.** Run M: start; 60 s; "0.4 0.3" (no-op), wait 40 s for no line, 30 s,
+> **M0**; "0.25 0.3" (added third knob value), wait for both "decreased" lines, 30 s, **M1a**; "0.1 0.3", lines, 30 s,
+> **M1**; wait for the next `data stats` line, **M2**; "0.4 0.3", "increased" lines, 30 s, **M3** (recorded only); stop.
+> Run P: start; **Pbase** (recorded only); PE as filed plus `--writeToWAL=false` (no WAL-count-triggered flush during
+> the load); 5 s, **P0**; "0.1 0.3", "decreased" line; `flush 's4t'` (`harness/flush.rb`); poll `/jmx` until
+> `memStoreSize` < 1 MiB (≤ 120 s); 3 s, **P1**; next `data stats` line, **P2**; stop. Marks with RS-log line counts in
+> `marks.txt`.
+
 **B3f. Predictions** (with H = 1900 MiB; recompute from the logged Nd, Ni, nd, ni).
 - **M0** (before the shrink): live `OnheapChunk` = Nd + Ni ≈ 722 (+ ≤ 5 for `hbase:meta`/namespace memstores). Heap after GC ≈ 760 MiB + base (about 100-200 MiB).
 - **M1 and M2:** the log shows "data … decreased from 342 to 85" and "index … decreased from 380 to 95", and the stats line shows `current pool size=85` / `95`.
@@ -338,6 +401,21 @@ Let H be the RegionServer's heap max (JMX `java.lang:type=Memory` `HeapMemoryUsa
 - **M3** (optional re-increase): "increased" is logged. The chunk count stays ≈ 722 and does not rise, because `created` ≥ `maxCount` (L369).
 - **P0:** live `OnheapChunk` ≈ 205 (±10). The data stats line shows `created chunk count`≈205.
 - **P1 and P2:** live `OnheapChunk` ≈ nd = 85 (±10). Heap after GC is about 230 MiB below P0 ((205−85) × 2 MiB), and `current pool size=85`. This is usage following the decreased cap.
+
+> **A9 (stage 4, 2026-12-10) — frozen bands with the real H (`analyze_cluster.py`).** On pc75 the RS heap max is
+> 2,058,354,688 B (H = 1963 MiB), so Nd = ⌊0.4H·0.9/2 MiB⌋ = 353 and Ni = ⌊0.4H·0.1/209715⌋ = 392; 0.25 gives
+> nd = 220, ni = 245; 0.1 gives nd2 = 88, ni2 = 98 (the bands use the logged values). *Validity* (fails →
+> Not confirmed): M: `tuneOn=true`; both pools pre-filled (initial = max count); no "decreased" line before the first
+> shrink; two data and two index "decreased" lines; M0 count ≥ 0.9 (Nd + Ni); no heap-occupancy alarm. P: `tuneOn=true`;
+> data initial count 0; a data "decreased" line; no `Finished flush of` line between the start of PE and P0;
+> `memStoreSize` < 1 MiB at P1. *Bands*: M-B1 M0 `OnheapChunk` in [Nd+Ni, Nd+Ni+5] (pre-filled pool; meta/namespace
+> memstores take chunks from the queue, not new ones); M-B2 M1a, M1, M2 count within ±5 of M0; M-B3 their live bytes
+> within ±32 MiB of M0 (allowance for RS background objects between samples); M-B4 the last `data stats` line before M2:
+> current pool size in [nd2−5, nd2], `index stats` in [ni2−5, ni2]. P-B5 P0 count in [195, 215] (filed 205 ± 10: 1,052-B
+> cells, 1,993 per chunk, 4 regions × ⌈100,000/1,993⌉ = 204 data chunks, plus ≤ 5 in use by meta/namespace); P-B6 P1, P2
+> count in [nd−10, nd+10]; P-B7 P1 live bytes ≤ P0 live bytes − (P0 count − P1 count) × 2 MiB + 32 MiB (the chunks freed,
+> less an allowance; the memstore's cell index is freed too, which only lowers P1); P-B8 the last `data stats` line
+> before P2: pool size in [nd−5, nd]. M3 and Pbase are recorded only.
 
 **B3g. Readings.**
 
@@ -348,6 +426,34 @@ Let H be the RegionServer's heap max (JMX `java.lang:type=Memory` `HeapMemoryUsa
 | M flat **and** P flat (count stays ≈ 205 after the flush) | **Not confirmed.** The instrument or flush did not work (check memStoreSize ≈ 0, that the histogram is live, and that the flush completed). |
 | No "decreased" log line in M | **Not confirmed.** The limit was never applied: check `tuneOn=true` in "Starting, tuneOn=" (L202), the plugin class load, and whether "heapOccupancyPercent … above heap occupancy alarm watermark" was logged (L289-L304). |
 | M0 count ≪ 722 | The pre-fill did not happen (`initialsize` not picked up from `conf-rs`); fix the setup. |
+
+> **A9 (stage 4, 2026-12-10) — row mapping as `analyze_cluster.py` applies it.** *Refuted*: M1 or M2 count ≤ M0 − 0.5 ×
+> ((Nd−nd2)+(Ni−ni2)), or a live-byte drop ≥ 0.5 × the trimmed bytes. *Not confirmed*: a validity check fails or a
+> reading is NA; or M flat (M-B2, M-B3) while P did not move (Pn1 count ≤ nd, or P1 count > Pn1 − 0.5 (Pn1 − nd), or
+> P-B7 fails; as amended by A10). *Confirmed*: every band holds. Otherwise *Partial*.
+
+> **A10 (stage 4, 2026-12-10) — run P redesigned before the freeze (source ordering; supersedes run P in B3c, B3e,
+> B3f, B3g and the P bands of A9).** As filed, run P loads 400 MiB, then lowers the memstore to 0.1. But
+> `HeapMemoryManager` calls `memStoreFlusher.setGlobalMemStoreLimit(newMemstoreSize)` (`HeapMemoryManager.java:408`)
+> *before* the observers (L409-L412), and `setGlobalMemStoreLimit` runs `reclaimMemStoreMemory()`
+> (`MemStoreFlusher.java:835-837`), which blocks the tuner thread while the memstore is above the new limit
+> (L709-L724). The regions flushed in that wait return their chunks at the **old** `maxCount`, so they enter the queue,
+> and the trim that follows (L452-L456) drops them from the queue without freeing them: the filed P exercises the
+> claimed leak too, and cannot serve as a positive control. (Found in the pre-freeze instcheck `instcheck2/P`: three
+> regions flushed before the "decreased" line, live chunks 207 → 156 = 3 + 88 + 65 trimmed; then traced in source.)
+> Amended run P, same workload and knob, with the decrease first: **P** — `initialsize` 0; Pbase; "0.1 0.3" on the
+> empty pool (L452 false, nothing trimmed); 5 s; PE as filed (`--writeToWAL=false`; the flusher flushes under the 0.1
+> limit during the load); `flush 's4t'`; `memStoreSize` < 1 MiB; **P1**; next `data stats` line, **P2**. Every s4t chunk
+> reaches `putbackChunks` after the decrease, which keeps ≤ nd (L390-L398) and removes the rest; the pool also creates
+> no chunk beyond nd (L369). **Pn** (reference, no tuning, no tuner-target file): same start, PE, flush; **Pn1**. **Pf**
+> (the filed order: PE, Pf0, "0.1 0.3", flush, Pf1): recorded only. Bands replacing A9's P bands: P-B5 Pn1 count in
+> [195, 215] (204 s4t chunks kept by a pool with maxCount 353, + ≤ 5 meta/namespace); P-B6 P1, P2 count in [nd−10,
+> nd+10]; P-B7 P1 live bytes ≤ Pn1 live bytes − (Pn1 count − P1 count) × 2 MiB + 32 MiB; P-B8 the last `data stats`
+> line before P2: pool size in [nd−5, nd]. Validity: P: `tuneOn=true`, data initial 0, the data "decreased" line
+> before PE starts, `memStoreSize` < 1 MiB at P1; Pn: data initial 0, no "decreased" line, `memStoreSize` < 1 MiB at
+> Pn1. P moved = Pn1 count > nd, P1 count ≤ Pn1 − 0.5 (Pn1 − nd), and P-B7. B3g's rows read with P1 for "P after the
+> flush" and Pn1 for "P0": Confirmed = M flat (the claim) and P following nd; Not confirmed = M flat and P not moved.
+> Arm order in run 1: M, P, Pn, Pf (`harness/chain.sh`); analysis `harness/analyze_cluster.py M P Pn Pf`.
 
 **B3h. Controls.**
 - The "0.4 0.3" write before the shrink is a no-op tuning (L437 false). It shows the count and heap are stable without a decrease.
@@ -399,4 +505,11 @@ Let H be the RegionServer's heap max (JMX `java.lang:type=Memory` `HeapMemoryUsa
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-12-10, stage 4 run 1 (node `pc75`):** results
+  [`../../../stage4-runtime-verification/jingsong/results/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount--autonomous.md).
+  Unit **Confirmed — does not cap** (T = 192/64/0: queue trimmed to T, live chunks stay +256 / 256.05 MiB; control B
+  falls to T). Cluster **Confirmed — does not cap** (run M: 745 live chunks / 806 MiB at memstore 0.4, 0.25 and 0.1 while
+  the pools log 88/98; amended run P 88 chunks vs. no-tuning reference 207). **Outcome class: true negative.**
+  Amendments A1–A10 before the freeze (frozen sha256 in the results file). Two design defects for stage 3: the block
+  cache range as filed disabled the tuner (A5), and the filed positive control P exercised the leak itself because
+  `setGlobalMemStoreLimit` flushes before the observers run (A10; recorded-only arm Pf: 207 → 156 live chunks).

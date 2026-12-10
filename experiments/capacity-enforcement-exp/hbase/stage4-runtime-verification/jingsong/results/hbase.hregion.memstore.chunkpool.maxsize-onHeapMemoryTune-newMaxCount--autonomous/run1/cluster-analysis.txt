@@ -1,0 +1,35 @@
+M: tuneOn=True data(max,init)=(353, 353) index(max,init)=(392, 392) data-decreased=[(353, 220), (220, 88)] index-decreased=[(392, 245), (245, 98)] alarm=False
+M: Nd=353 Ni=392 nd(0.25)=220 ni(0.25)=245 nd2=88 ni2=98 trimmed=559 chunks 588.8 MiB
+P: tuneOn=True data(max,init)=(353, 0) data-decreased=[(353, 88)] (log line 190, pe-start line 192) memStoreSize@P1=6922
+Pn: data(max,init)=(353, 0) data-decreased=[] memStoreSize@Pn1=6922
+P: nd=88
+  [valid   ] M tuneOn=true                                  True                   expect True               ok
+  [valid   ] M pools pre-filled                             True                   expect True               ok
+  [valid   ] M no decreased line before first shrink        True                   expect True               ok
+  [valid   ] M two data + two index decreased lines         True                   expect True               ok
+  [valid   ] M no heap-occupancy alarm                      True                   expect True               ok
+  [valid   ] M0 count >= 0.9 (Nd+Ni)                        True                   expect True               ok
+  [band    ] M-B1 M0 OnheapChunk                            745                    expect 745..750           ok
+  [band    ] M-B2 M1a OnheapChunk - M0                      0                      expect -5..5              ok
+  [band    ] M-B3 M1a live MiB - M0                         0.42                   expect -32..32            ok
+  [band    ] M-B2 M1 OnheapChunk - M0                       0                      expect -5..5              ok
+  [band    ] M-B3 M1 live MiB - M0                          0.42                   expect -32..32            ok
+  [band    ] M-B2 M2 OnheapChunk - M0                       0                      expect -5..5              ok
+  [band    ] M-B3 M2 live MiB - M0                          0.49                   expect -32..32            ok
+  [band    ] M-B4 data stats pool size                      88                     expect 83..88             ok
+  [band    ] M-B4 index stats pool size                     98                     expect 93..98             ok
+  [recorded] M3 OnheapChunk / live MiB / data increased lines (745, 806.4)           expect -                  [(88, 353)]
+  [valid   ] P tuneOn=true                                  True                   expect True               ok
+  [valid   ] P data initial count 0                         True                   expect True               ok
+  [valid   ] P data decreased line before PE start          True                   expect True               ok
+  [valid   ] P memStoreSize < 1 MiB at P1                   True                   expect True               ok
+  [valid   ] Pn data initial count 0                        True                   expect True               ok
+  [valid   ] Pn no decreased line                           True                   expect True               ok
+  [valid   ] Pn memStoreSize < 1 MiB at Pn1                 True                   expect True               ok
+  [band    ] P-B5 Pn1 OnheapChunk (no tuning)               207                    expect 195..215           ok
+  [band    ] P-B6 P1 OnheapChunk                            88                     expect 78..98             ok
+  [band    ] P-B6 P2 OnheapChunk                            88                     expect 78..98             ok
+  [band    ] P-B7 P1 live MiB <= limit                      201.03                 expect -1e+18..232.79     ok
+  [band    ] P-B8 data stats pool size                      85                     expect 83..88             ok
+  [recorded] Pf (filed order) OnheapChunk Pf0 -> Pf1, decreased (207, 156)             expect -                  [(353, 88)]
+CLUSTER TIER: Confirmed  (valid=True flat=True control_moved=True misses=[] na=[])
