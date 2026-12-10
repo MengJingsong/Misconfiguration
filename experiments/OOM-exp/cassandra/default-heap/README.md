@@ -22,6 +22,8 @@ the real shipped default.
 | 4 | U15 | OOM read only at 15,872 MiB | OOM at 15,872 MiB | pc91 |
 | 5 | B23 | OOM read only at 15,872 MiB | OOM 3/3 at 15,872 MiB | next free |
 | 6 | B25 | OOM read only at 15,872 MiB | OOM up to 15,872 MiB | next free |
+| 7 | R20 | public-JIRA report candidate (owner 2026-12-10): qualifies for the first public wave if it OOMs at the shipped heap | never run above 16 GiB (OOM 3/3 at 4 and 8 GiB, 1/1 at 16 GiB; at 16 GiB only the second trigger wave OOMed) | next free |
+| 8 | U17 | public-JIRA report candidate (owner 2026-12-10); lower odds | one run at 31,744 MiB (32 connections): GC service loss, no OOM in 600 s — the design must state before the first run how connections and window scale with the heap | next free |
 
 Not re-run: B9 and B29 (survive at 15,872 MiB; a larger heap cannot make them OOM sooner, so they stay "no – survives"
 with the 15,872 MiB label); B21 and U13 (mixed at 15,872 MiB; to the owner if needed); the first-wave cases B30, B31, U18
