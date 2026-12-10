@@ -2,6 +2,10 @@
 
 ## Notes for the owner (not part of the report)
 
+- **2026-12-10, A17 re-run at the shipped 31,744 MiB heap:** no heap OOM (0/3); the node spends ≥ 90 % of 702–708 s in
+  stop-the-world GC with 99.3 % of the heap live and answers nothing until the client stops (`../../../experiments/OOM-exp/cassandra/default-heap/R20/RESULTS.md`).
+  Under the reporting standard this draft cannot say "OOM at the default"; if sent, reword as a service-loss report.
+
 - **Channel and address / JIRA project:** public Apache JIRA, project **CASSANDRA**, `Bug`. Not a `security@` case: the
   holder needs a logged-in connection (stage 3-b confirm: a QUERY before `AUTH_RESPONSE` is refused with `0x000A` without
   lexing), so it does not hold with security settings on and no credentials.

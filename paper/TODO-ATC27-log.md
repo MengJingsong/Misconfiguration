@@ -141,6 +141,7 @@
 - 2026-12-10：O1 加例外后，草稿分两类：B9、B13、B19、C1、B32 写成 security@ 私下报告（可附复现脚本；B13、B19 在报告里引用已有 issue，不在公开 issue 下补复现）；其余写成公开 JIRA 的 OOM 问题（不附无凭证 case 的利用代码）。/ After the O1 exception, drafts come in two kinds: B9, B13, B19, C1, B32 as private security@ reports (reproduction attached; B13 and B19 cite their existing issues instead of commenting on them publicly); the rest as public-JIRA OOM issues.
 - 2026-12-10：owner 定：C1、B32 照现有证据发（报告写明 Kerberos 组只在 2 GiB 下跑过，出厂堆的结果在 simple 认证下），开发者若质疑堆太小再补跑；Cassandra pre-auth 案例不补跑客户端证书 TLS，报告写明未测，反馈要求时再补；私下报告的复现脚本准备清理版（进行中，`drafts/attachments/`）。/ Owner: send C1, B32 on current evidence (state that the Kerberos arm ran at 2 GiB), re-run only if developers object; no client-cert TLS run for the Cassandra pre-auth cases unless asked; scrubbed attachments being prepared.
 - 2026-12-10：security@ 报告的清理版复现脚本准备好（B13、B9+U2、C1、B32），在 `paper/upstream-report/drafts/attachments/`；每个文件夹有 `README.txt` 和不随报告发送的 `SCRUB-NOTES.md`；泄漏扫描 0 命中（复查一致）；报文字节与原脚本一致；草稿正文中的脚本名已改为新名，B32 去掉 `DnProbe.java`。/ Scrubbed reproduction attachments for the security@ reports prepared; leak scan clean; frames byte-identical to the originals; draft bodies renamed to the new file names.
+- 2026-12-10：A17 的 R20 出厂堆补跑 0/3 无堆 OOM，只有服务中断（≥ 90 % 时间停在 GC，约 700 s 无响应）；按上报标准 R20 不进第一批，草稿和名单已标注，是否作为"服务中断"报告进第二批待 owner 决定。/ R20 at the shipped heap: no OOM 0/3, service loss only; not added to wave 1; owner to decide on a service-loss report.
 ---
 
 ## A4

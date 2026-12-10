@@ -45,7 +45,7 @@ table, the verdict and the open questions. Report bodies scanned for identity le
 | [`hadoop-U4.md`](hadoop-U4.md) | **RECOMMEND** (weak D) | yes (3/3) | weak (ACL entry count, not name length) | medium–low | ACL names never freed, even after removeAcl and delete; 255-char cap tested |
 | [`hadoop-U2.md`](hadoop-U2.md) | second wave (strongest) | yes (3/3), caught, NameNode stays up | weak (`ipc.maximum.data.length` "to avoid possible OOMs") | medium | audit StringBuilder never shrinks; only a config workaround tested |
 | [`cassandra-U17.md`](cassandra-U17.md) | second wave | no: GC service loss at 31,744 MiB (1 run) | medium (vector "maximum dimension of 8K", not enforced) | medium–high | parser ≈ 84× expansion; diagnostic fix only |
-| [`cassandra-R20.md`](cassandra-R20.md) | second wave | not run (≤ 16 GiB) | weak | low–medium | every lexer error message kept; two-line fix tested |
+| [`cassandra-R20.md`](cassandra-R20.md) | second wave | no OOM 0/3, service loss only (A17, 2026-12-10) | weak | low–medium | every lexer error message kept; two-line fix tested |
 | [`cassandra-B12.md`](cassandra-B12.md) | second wave | not run (≤ 4 GiB) | none (`paxos_cache_size` undocumented) | medium | Paxos cache weigher ignores key bytes |
 | [`cassandra-R13.md`](cassandra-R13.md) | second wave | not run (≤ 8 GiB; 16 GiB 1/3) | weak (in-flight limit undocumented) | medium–high | only a config remedy tested; CASSANDRA-20166 partly addresses it in 6.0 |
 | [`cassandra-B28.md`](cassandra-B28.md) | second wave | not run (≤ 8 GiB; 12 GiB survives) | none | medium–high | queued trace mutations escape the in-flight limit |
@@ -85,8 +85,10 @@ for developers to confirm). Report bodies scanned for identity leaks: none (two 
 - **security@ (private):** Cassandra B13; Cassandra B9 + U2 in one thread; Hadoop C1, B32. Cassandra B19: A17 found
   **no OOM at the shipped 31,744 MiB** (0/3; a single frame is 2 GiB-class only, `../../../experiments/OOM-exp/cassandra/default-heap/B19/`),
   and B9 survived 15,872 MiB — both must say plainly at which heaps they hold; owner to decide whether B19 stays in wave 1.
-- **public JIRA:** HBase B1, B3; Hadoop C5, U4, S1 (+B30), U31; Cassandra B16. Add Cassandra R20 if its A17 re-run at
-  31,744 MiB gives OOM 3/3.
+- **public JIRA:** HBase B1, B3; Hadoop C5, U4, S1 (+B30), U31; Cassandra B16. Cassandra R20 is **not** added: its A17 re-run at
+  31,744 MiB gave no heap OOM (0/3), only service loss (≥ 90 % stop-the-world GC for ~700 s, no responses; 2026-12-10,
+  `../../../experiments/OOM-exp/cassandra/default-heap/R20/RESULTS.md`). Owner to decide whether a service-loss-only case
+  can go as a second-wave availability report (not an OOM report).
 - **second wave:** Hadoop U2, C7, U11; HBase U5; Cassandra U17 (A17 re-run queued), R13, B12, B28; the forged-peer report.
 
 Facts fixed 2026-12-10 (owner go; found by the U2 agent): the Cassandra stage 3-a / 3-b files and the U2 case file
