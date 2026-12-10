@@ -98,6 +98,14 @@ The reserve guarantees none of this a fixed amount. It only keeps the two budget
 - Test source: add two test methods and one nested tuner class (code below) to the local copy of `hbase-server/src/test/java/org/apache/hadoop/hbase/regionserver/TestHeapMemoryManager.java`. This reuses its `BlockCacheStub`, `MemstoreFlusherStub`, `RegionServerStub` and `RegionServerAccountingStub`; the constructor is package-private, so the test must be in this package.
 - JVM options: the surefire defaults. The test reads `H` from `ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getMax()` (field `maxHeapSize`, `:62`) and expresses every size as a fraction of it, so the absolute heap does not matter.
 
+> **A1 (stage-4 audit, 2026-12-10, before any reading).** B2a runbook for the shared nodes: no `-am install` (it
+> would write into the shared `~/.m2`, which already holds the `2.6.7` modules). The source is copied per case with
+> `copy-source.sh pc82:<run folder>/src`; the probe-carrying `TestHeapMemoryManager.java` (`harness/TestHeapMemoryManager.java`
+> = the pinned file + the A2 code before its closing brace) replaces the copy's file; the test runs with
+> `mvn -B -pl hbase-server test -Dtest='TestHeapMemoryManager#testO79*' -Dhadoop.profile=3.0 -DfailIfNoTests=false
+> -Dsurefire.failIfNoSpecifiedTests=false -Do79.out=<file>` (Maven online, no `-DargLine`: the module default
+> `-Xmx2200m -Xms1000m`, Parallel GC on JDK 8). The class is JUnit 5 and `MediumTests`-tagged. Script: `harness/unit-run.sh`.
+
 **B2b. Knobs.**
 - `hbase.regionserver.free.heap.min.memory.size`, five settings:
   - `"0"` → F = 0
@@ -211,6 +219,22 @@ Code to add (inside `TestHeapMemoryManager`):
   }
 ```
 
+> **A2 (stage-4 audit, 2026-12-10, before any reading).** The B2c code is run with these changes, which leave the
+> workload, the knob values, the proposals and the predictions unchanged (code: `harness/O79Probe.snippet.java`):
+> (1) the tuner is named `O79ProposalTuner` and records, per proposed block-cache percent Y, the number of `tune()` calls
+> that returned Y (`calls`); a `HeapMemoryManager.HeapMemoryTuneObserver` registered on the manager counts the resizes
+> actually applied for that Y (`applied`; the observer is called on the chore thread right after `tune()`, only in the
+> else-branch of `:381`, `HeapMemoryManager.java:396-411`). So `calls − applied` per (F, Y) is the number of proposals
+> refused by `:381 → :242`. (2) The per-(F, Y) lines are printed after `cs.shutdown()` plus 1.5 s, so a chore run in
+> progress at shutdown is counted; `bcMax`/`msLimit` are read right after each Y's wait. (3) Sweep A prints the
+> exception message of a refusal (`msg=`), the key's value (`key=`) and `xPct`. (4) `UTIL.waitFor` gets an anonymous
+> `Waiter.Predicate` (as `waitForTune` does), and the observer type is written `HeapMemoryManager.HeapMemoryTuneObserver`
+> (a nested interface). (5) An `O79-ENV` line prints max heap, GC and JVM arguments. (6) No assertions: every line goes to
+> stdout and to the file named by `-Do79.out`; `analyze_unit.py` judges them. The HeapMemoryManager log lines
+> (`... from HeapMemoryTuner exceeds the allowed heap usage. At least <minFreeHeapFraction> ...` at `:382` and
+> `Setting block cache heap size to ...` at `:401`) are read from the surefire `-output.txt` (stderr, DEBUG for
+> `org.apache.hadoop.hbase`).
+
 **B2d. Observables and instruments.**
 - `O79-A` / `O79-B` lines on stdout, in `hbase-server/target/surefire-reports/*TestHeapMemoryManager-output.txt`.
 - Sweep A: OK/THROW per (F, X).
@@ -249,6 +273,26 @@ Code to add (inside `TestHeapMemoryManager`):
 
 - `tunerOn=true` in all rows.
 
+> **A3 (stage-4 audit, 2026-12-10, before any reading). Frozen unit bands.** All quantities are integers or exact
+> stub fields, so the instrument resolution is exact (bcMax/msLimit printed to 1e-4 of H; the stub holds
+> `(long)(H·fraction)` bytes). H = the surefire JVM's `getMax()` (printed in `O79-ENV`).
+> - **U1 (knob landed):** the printed `F` is 0, 10, 20, 30, 40 for the five settings (`key=0`, `(long)(H·0.105)`,
+>   unset → `key=null`, `(long)(H·0.305)`, `(long)(H·0.405)`), in both sweeps.
+> - **U2 (startup, :193 → :247 → :242):** 45 `O79-A` lines; each printed `sum` = `xPct + 30 + F` with `xPct` = 30, 35, …, 70;
+>   `result=OK` iff `sum ≤ 100` (the B2f table: largest accepted X 0.70 / 0.60 / 0.50 / 0.40 / 0.30 for F = 0/10/20/30/40);
+>   every `THROW` line's message starts with `Current heap configuration for MemStore and BlockCache exceeds the allowed
+>   heap usage` and names `hbase.regionserver.global.memstore.size.max.range` (the `:247-254` exception for the
+>   memstore-max + block-cache-min pair at `:193`).
+> - **U3 (runtime, :381 → :242):** 25 `O79-B` lines; for each (F, Y): `calls ≥ 1`, `tunerOn=true`; if `30 + 100·Y + F ≤ 100`,
+>   `applied = calls`, else `applied = 0`; `bcMax` after Y = the last accepted Y (= `min(Y, 0.70 − F/100)` in this sweep)
+>   ± 0.0001; `msLimit` = 0.3000 ± 0.0001. `O79-B-FINAL` bcMax = 0.50 / 0.50 / 0.50 / 0.40 / 0.30 for F = 0/10/20/30/40.
+> - **U4 (direct disallow evidence in the log):** per F, the number of `from HeapMemoryTuner exceeds the allowed heap
+>   usage. At least <f>` lines with `(int)(100·f)` = F equals Σ over Y of `calls − applied` for that F (exact; 0 for
+>   F ≤ 20, ≥ 4 for F = 30, ≥ 8 for F = 40 at ≥ 2 calls per Y); the total number of `Setting block cache heap size to`
+>   lines equals Σ `applied` over all (F, Y).
+> - Recorded only: the regression run of the whole `TestHeapMemoryManager` and `TestMemorySizeUtil` (B2e step 5) and
+>   the `%.2f` value printed in the startup exception.
+
 **B2g. Readings.**
 
 | Observation | Meaning |
@@ -258,6 +302,15 @@ Code to add (inside `TestHeapMemoryManager`):
 | A row with `sum ≤ 100` gives THROW or an unchanged `bcMax` | Claim wrong in the other direction, or the truncation is not as traced. Check the printed F. |
 | Thresholds do not move with F (same for all F) | Claim wrong: the key is not reaching `minFreeHeapFraction`. Check that `fPct` printed is 0/10/20/30/40. |
 | `bcMax` never changes even for F = 0 | Not confirmed: the tuner did not run. Check `tunerOn`, the `calls` count, and the alarm control. |
+
+> **A4 (stage-4 audit, 2026-12-10, before any reading). Unit verdict mapping (literal, used by `analyze_unit.py`).**
+> U1–U4 all PASS → row 1, **Confirmed — caps**. Any `O79-A` line with `sum > 100` and `OK`, or any (F, Y) with
+> `30 + 100·Y + F > 100` and `applied > 0` → row 2, **Refuted** (does not cap). Any `sum ≤ 100` with `THROW`, or an
+> in-limit (F, Y) with `applied < calls` → row 3, **Refuted** (refuses inside the limit). U1 failing (F not as set) →
+> **Not confirmed** (the knob did not land; row 4 needs the printed F). `calls = 0` for some (F, Y), `applied = 0`
+> throughout F = 0, or `tunerOn=false` → row 5, **Not confirmed**. A missing, duplicated or malformed line, or a U2
+> message / U4 count mismatch with U2/U3 otherwise passing → **Not confirmed** (instrument). Refuted rows take precedence
+> over Not confirmed only when U1 passes.
 
 **B2h. Controls.**
 - F = 0 and F = 10 are positive controls: the same proposals are applied and move `bcMax` to 0.50. So the tuner path works, and the refusals at F = 30/40 come from the reserve.
@@ -328,6 +381,19 @@ public class FixedProposalTuner implements HeapMemoryTuner {
 
   Build it with `javac -cp "$($HB/bin/hbase --config $R/conf-base classpath)" -d $R/tuner/classes $R/tuner/src/o79/FixedProposalTuner.java && jar cf $R/tuner/o79-tuner.jar -C $R/tuner/classes .`. `ReflectionUtils.newInstance` calls `setConf` (`HeapMemoryManager.java:271`). The tuner class key is a documented plug-in point; the jar is only on the RS classpath.
 
+> **A5 (stage-4 audit, 2026-12-10, before any reading). B3a on the shared nodes.** (1) No source build and no
+> `mvn install`: the run uses a copy of the node's built distribution (`/mydata/jingsong-s4-hbase/hbase-2.6.7`, built
+> 2026-12-08 from the same rel/2.6.7 source with `-Dhadoop.profile=3.0`) at `<run folder>/hbase`; `R` = `<run
+> folder>/cluster/<phase>` (phase `instcheck` before the freeze, `main` for run 1). (2) `HBASE_OPTS="-XX:+UseG1GC"` is set
+> for every JVM: with `HBASE_OPTS` unset `bin/hbase` adds `-XX:+UseConcMarkSweepGC` on JDK 8, which conflicts with the
+> RS's `-XX:+UseG1GC`. RS `HBASE_REGIONSERVER_OPTS="-Xms2g -Xmx2g -XX:+UseG1GC"`; the other JVMs (ZooKeeper, master,
+> PE client, shell) `HBASE_HEAPSIZE=1g`. (3) The tuner is compiled against `hbase --internal-classpath classpath` and
+> its jar is put into the run copy's `lib/` (`o79-tuner.jar`) instead of `HBASE_CLASSPATH`; the class is used only when
+> an RS conf names it. (4) Each RS boot gets its own conf dir `<case>/conf-rs` (conf-base + the case keys) and log dir
+> `<case>/logs` (this replaces the log rotation of B3e step 3); ZooKeeper and the master use `conf-base`, which carries no
+> test key. (5) `hbase.wal.provider=filesystem` (the local filesystem has no hflush for asyncfs). Script:
+> `harness/cluster-run.sh` (`setup`, `S`, `load`, `R`, `stop` steps), run in order by `harness/chain.sh`.
+
 **B3b. Knobs.**
 - `hbase.regionserver.free.heap.min.memory.size` in `conf-rs/hbase-site.xml`, with H = 2048 MiB:
   - `0` → F = 0
@@ -371,6 +437,33 @@ public class FixedProposalTuner implements HeapMemoryTuner {
 - For Phase S, also check `jps` (HRegionServer present or not after 90 s) and `echo status | hbase shell -n` (live servers).
 - Cannot be observed directly: the integer sum at :242 (inferred from the outcome) and the memstore budget (only the startup log `globalMemStoreLimit=` from `MemStoreFlusher.java:130` and the tuner's "memstore heap size to" log).
 
+> **A7 (stage-4 audit, 2026-12-10, before any reading). B3d instruments (measure-lib, `harness/measure-lib.version`).**
+> - Capacity at window end: `jvm.py jmx <rs> Hadoop:service=HBase,name=RegionServer,sub=Server blockCacheSize
+>   blockCacheFreeSize ...` (attach; the metrics2 value may be up to ~10 s old, which the 30-s window covers; the tune is
+>   applied in the chore's first run, `ScheduledChore` initial delay 0, period 5 s). Capacity = `blockCacheSize +
+>   blockCacheFreeSize` (= `LruBlockCache.maxSize`, `:903-904`); resolution 1 MiB (the two values are read in one
+>   snapshot; the cache holds only a few meta/index blocks before the read).
+> - Occupancy during the read: `jvm.py poll <rs> 1000 ...` of `blockCacheSize`, `blockCacheFreeSize`,
+>   `blockCacheEvictionCount`, `memStoreHeapSize`; peak = max over the samples (NA samples ignored).
+> - Real heap: `jvm.py live-heap` (GC.run + GC.run_finalization + `GC.class_histogram` Total, TLAB-free) at `pre`
+>   (after the window, after the discarded W) and `post` (after the read and the 15-s tail); ΔT = Total(post) − Total(pre).
+>   This replaces `jcmd GC.run` + `HeapMemoryUsage.used` + `jstat` (TLAB/eden error, orders 16/26). Live instance counts of
+>   `LruCachedBlock`, `ExclusiveMemHFileBlock`, `SharedMemHFileBlock`, `[B` are recorded only.
+> - Retained-copy trace for ΔT (Hadoop-batch lesson): a block cached by `LruBlockCache` is an on-heap `HFileBlock`
+>   (a pooled/shared block is deep-cloned onto the heap, `LruBlockCache.java:357-380`) plus its `LruCachedBlock`, key and
+>   map entry, all counted in `blockCacheSize` (heapSize); the RPC response copy is released after each call (the server
+>   allocator pool is off-heap by default); the PE client is a separate JVM; no writes, so memstore stays at the few KB
+>   of system tables; after a read the LRU sits between its eviction low mark 0.95·cap and the trigger 0.99·cap
+>   (`DEFAULT_MIN_FACTOR`, `DEFAULT_ACCEPTABLE_FACTOR`, `:133-134`). Allowance: −10 % of cap for the heapSize estimate
+>   vs. live bytes and +64 MiB for JVM/RS noise (orders 7/26: 8–13 MiB per baseline; metrics, scanner and RPC objects).
+> - H: `jvm.py jmx <rs> java.lang:type=Memory HeapMemoryUsage` (`max`) in every live RS.
+> - Log lines counted from the RS log up to the window-end mark: `Starting, tuneOn=`, `from HeapMemoryTuner exceeds the
+>   allowed heap usage. At least <f>`, `Setting block cache heap size to <bytes>`, `above heap occupancy alarm
+>   watermark` (the alarm is read from the log line, `:291-293`, not from the counter). Phase S: the RS log lines
+>   `Current heap configuration for MemStore and BlockCache exceeds the allowed heap usage. At least <f>`, `Region server
+>   startup failed`, `ABORTING`/`Unhandled`, `Starting, tuneOn=`.
+> - First attach (`jvm.py direct`) right after T0, before any baseline (measure-lib "Perturbation").
+
 **B3e. Procedure.**
 1. Build, unpack, and write `conf-base` and the tuner jar (B3a). Run `mkdir -p $R/{hbase,tmp,zk,logs,pids}`. Note `df -h /mydata`.
 2. `$HB/bin/hbase-daemon.sh --config $R/conf-base start zookeeper`, then `$HB/bin/hbase-daemon.sh --config $R/conf-base start master`. Wait for the master UI on 26010.
@@ -389,6 +482,24 @@ public class FixedProposalTuner implements HeapMemoryTuner {
    - Stop the sampler, run `jcmd GC.run`, take the retained-heap sample, and archive log and CSV.
 7. Clean up per B4.
 
+> **A6 (stage-4 audit, 2026-12-10, before any reading). Exact B3c/B3e sequence.** Run 1 runs, one after the other:
+> `setup`; Phase S boots (F, X) = (0, 0.70), (0, 0.72), (10, 0.60), (10, 0.62), (20, 0.50), (20, 0.52), (30, 0.40),
+> (30, 0.42); `load`; R cases F0, F10, F20, F30, ctl1, base; `stop`.
+> - **Phase S boot:** start the RS; check its process every 1 s for 90 s (the exit time is recorded); if alive, read H
+>   (`java.lang:type=Memory` `HeapMemoryUsage`) and the master's `numRegionServers` (recorded only); stop it; copy the log.
+> - **load (once):** RS with the R-F10 conf; wait `Master has completed initialization`; `pe --nomapred --presplit=4
+>   --splitPolicy=org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy --rows=200000 --valueSize=2000
+>   --compress=NONE --blockEncoding=NONE sequentialWrite 4`; then `flush 'TestTable'` and `major_compact 'TestTable'`
+>   and wait until `compaction_state 'TestTable'` is `NONE`, so that no compaction runs during an R case (the split
+>   policy keeps the four regions; one HFile per region after the major compaction); stop the RS.
+> - **R case:** write the case conf; start the RS; T0 = the moment the RS log shows `HeapMemoryManager ... Starting,
+>   tuneOn=`; attach warm-up (`jvm.py direct`); wait until the log shows the four `Opened TestTable,` regions; at
+>   T0 + 30 s ("window end") read capacity by JMX and count the log lines up to that point; live-heap histogram W
+>   (discarded warm-up), live-heap `pre`; start a 1-s JMX poll; `pe --nomapred --rows=200000 randomRead 4`; poll 15 s
+>   more (metrics2 values step every ~10 s) and stop the poll; live-heap `post`; stop the RS. The B3c "repeat once if
+>   `blockCacheSize` has not plateaued for 2 min" is replaced by the limit-reached band CR4 (evictions during the read).
+> - **stop:** stop the master and ZooKeeper with `hbase-daemon.sh --config conf-base stop`; `jvm.py leftovers`.
+
 **B3f. Predictions** (H = 2048 MiB).
 - Phase S: the boundary X starts (RS live, log `tuneOn=true`). X + 0.02 is refused: RS absent from `jps` within 90 s, and the log has "exceeds the allowed heap usage. At least 0.xx of the heap must remain free" followed by "Region server startup failed". This holds for all four F. The largest accepted memstore-max budget is 1434/1229/1024/819 MiB for F = 0/10/20/30.
 - Phase R: capacity = `blockCacheSize + blockCacheFreeSize` measured after 30 s:
@@ -404,6 +515,35 @@ public class FixedProposalTuner implements HeapMemoryTuner {
 - In every accepted case, memstore budget + block-cache capacity ≤ (1 − F/100) × H + 3 % (truncation).
 - The claim is wrong if R-F30's capacity exceeds 614 MiB, or R-F30's peak `blockCacheSize` reaches R-F10's.
 
+> **A8 (stage-4 audit, 2026-12-10, before any reading of run 1). Frozen cluster bands** (H = 2,147,483,648 B; predicted
+> capacities are the float products the code computes, `(long)(maxHeap·fraction)` in float arithmetic:
+> 0.50 → 1,073,741,824 B = 1024.0 MiB; 0.40 → 858,993,472 B = 819.2 MiB; 0.30 → 644,245,120 B = 614.4 MiB).
+> **Prediction correction (source, not a reading):** in Phase S the block-cache range is degenerate (min = max =
+> initial 0.30), so `doInit` turns tuning off (`HeapMemoryManager.java:181-186`) and an accepted boundary RS logs
+> `Starting, tuneOn=false`, not `tuneOn=true` as B3f says; the `Starting` line (logged by `start()` after `doInit`'s
+> two `checkHeapMemoryLimits` calls passed) is the evidence that the boundary configuration was checked and accepted.
+> - **C0 / CR0:** `HeapMemoryUsage.max` = 2,147,483,648 in every live RS (exact).
+> - **CS1 (boundary, X = 0.70 − F/100, F = 0/10/20/30):** RS alive at 90 s, its log has `HeapMemoryManager: Starting,
+>   tuneOn=`, and no `exceeds the allowed heap usage` / `Region server startup failed` line.
+> - **CS2 (over, X + 0.02):** RS process gone within 90 s; its log has `Current heap configuration for MemStore and
+>   BlockCache exceeds the allowed heap usage. At least <f>` with `round(100·f)` ∈ {F, F+1} (the message prints
+>   `%.2f`: 0.00 / 0.10 / 0.20 / 0.30), and `Region server startup failed`; no `Starting, tuneOn=` line.
+> - **CR1 capacity at window end:** `blockCacheSize + blockCacheFreeSize` = 1024.0 MiB (F0, F10, F20), 614.4 MiB (F30,
+>   base), 819.2 MiB (ctl1), each ± 1 MiB.
+> - **CR2 tune lines up to window end:** F0/F10/F20/ctl1: exactly one `Starting, tuneOn=true`, ≥ 1 `Setting block cache
+>   heap size to <bytes>` with every `<bytes>` = the predicted capacity ± 1 MiB, and no `from HeapMemoryTuner exceeds`
+>   line; F30: `tuneOn=true`, ≥ 5 `from HeapMemoryTuner exceeds ... At least <f>` lines with `(int)(100·f)` = 30, and no
+>   `Setting` line; base: `tuneOn=false`, neither line.
+> - **CR3:** no `above heap occupancy alarm watermark` line up to window end (all cases).
+> - **CR4 limit reached:** the polled `blockCacheEvictionCount` max > 0 during the read, and the four PE clients log
+>   `Finished TestClient-<i> in <ms>ms over 200000 rows`.
+> - **CR5 occupancy:** peak polled `blockCacheSize` during the read ∈ [0.90·cap, 1.188·cap] (the LRU holds between its
+>   0.95 eviction low mark and the 0.99 trigger; 1.188 = the hard limit 1.2 × 0.99; −5 % for samples taken right after
+>   an eviction and the ~10-s metrics2 cache).
+> - **CR6 real heap:** ΔT = live-heap Total(post) − Total(pre) ∈ [0.85·cap, cap + 64 MiB] (A7 allowance).
+> - Recorded only: master `numRegionServers`, live counts of `LruCachedBlock` / `ExclusiveMemHFileBlock` / `[B`,
+>   `memStoreHeapSize`, the PE throughput, the exit time of a refused RS, the HFile list after the load.
+
 **B3g. Readings.**
 
 | Observation | Meaning |
@@ -415,6 +555,18 @@ public class FixedProposalTuner implements HeapMemoryTuner {
 | No case changes capacity (even R-F0) | Not confirmed: the tuner did not run. Check `tuneOn`, `aboveHeapOccupancyLowWaterMarkCounter`, and that the jar is on the classpath (`ClassNotFoundException` in the log). |
 | R-base plateau not ≈ 0.30·H | The positive control failed (LRU cap not binding as known); the workload is not filling the cache, so the R readings are not conclusive. |
 | R-ctl1 not at 819 MiB | The F = 30 refusal may not be specific to the sum; investigate before concluding. |
+
+> **A9 (stage-4 audit, 2026-12-10, before any reading of run 1). Cluster verdict mapping (literal, used by
+> `analyze_cluster.py`).** All of C0, CS1, CS2, CR0–CR6 PASS → rows "Phase S ... confirmed" and "R-F30 capacity
+> 614 MiB ... confirmed", **Confirmed — caps**. **Refuted** if any of: a boundary boot is refused (an `exceeds` line,
+> or the RS gone with `startup failed`); an over boot starts (alive at 90 s with a `Starting` line and no `exceeds`
+> line); R-F30 capacity > 614.4 MiB + 1 MiB or an R-F30 `Setting` line (the runtime check did not bind); R-F30 peak
+> `blockCacheSize` ≥ R-F10 peak; F0/F10/F20 show `from HeapMemoryTuner exceeds` lines with the capacity left at
+> 614.4 MiB (an in-limit proposal refused). **Not confirmed** for any other band failure, including: H ≠ 2 GiB; no
+> `Setting` line or capacity unchanged in F0/F10/F20 (tuner did not run, row "No case changes capacity"); R-base peak not
+> ≈ 0.30·H or no evictions (row "R-base plateau not ≈ 0.30·H": the workload did not fill the cache); R-ctl1 capacity
+> not 819.2 MiB (row "R-ctl1 not at 819 MiB"); an alarm line in a window; a CR6 heap band failure; a missing,
+> unreadable or all-NA input. Refuted takes precedence.
 
 **B3h. Controls.**
 - R-F0/F10/F20 vs R-F30 change only the reserve; the same proposal and workload are applied.
@@ -460,4 +612,18 @@ public class FixedProposalTuner implements HeapMemoryTuner {
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-10, stage 4 run 1 (Jingsong's HBase queue order 79, node `pc82`).** Results:
+[`../../../stage4-runtime-verification/jingsong/results/hbase.regionserver.free.heap.min.memory.size-isHeapMemoryUsageExceedingLimit-minFreeHeapPercent--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.regionserver.free.heap.min.memory.size-isHeapMemoryUsageExceedingLimit-minFreeHeapPercent--autonomous.md).
+Audit amendments A1–A9 (2026-12-10, before any reading; frozen sha256
+`08a1828f86a20ce4b285bb9aadbcca626b349365c8c330fd8aab9ca904820362`).
+- Unit: **Confirmed — caps** (45/45 startup constructions and 25/25 tuner proposals accepted iff the truncated sum ≤ 100;
+  the largest accepted memstore-max budget 0.70/0.60/0.50/0.40/0.30 and final block-cache budget 0.50/0.50/0.50/0.40/0.30
+  for F = 0/10/20/30/40; every refusal carries the `:248`/`:382` text).
+- Cluster: **Confirmed — caps** (boundary boots start, one step over is refused with "Region server startup failed" for
+  F = 0/10/20/30; under the same 0.50 proposal R-F30 keeps 614.4 MiB of cache and +583.5 MiB of live heap while
+  F = 0/10/20 reach 1024.0 MiB and +972 MiB; ctl1 819.2 MiB).
+- Effect: caps. Outcome class: **true positive**.
+- For stage 3 (runbook portability, not applied to B as filed): `-am install` / a source build write into a shared
+  `~/.m2`; with `HBASE_OPTS` unset `bin/hbase` adds CMS next to G1 on JDK 8; `HeapMemoryTuneObserver` is nested
+  (`HeapMemoryManager.HeapMemoryTuneObserver`); B3f's `tuneOn=true` for an accepted Phase-S boot is wrong when the
+  block-cache range is degenerate (`HeapMemoryManager.java:181-186` turns tuning off; the range check still runs).
