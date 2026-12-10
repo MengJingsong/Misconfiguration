@@ -1,0 +1,116 @@
+{
+ "run": "U2-CN-1",
+ "case": "u2",
+ "arm": "cn",
+ "attack_start_ms": 1796888655117,
+ "first_oom_ms": 1796888738503,
+ "first_oom_class": "NETTY-ODM",
+ "first_oom_line": "ERROR [epollEventLoopGroup-5-77] 2026-12-10T07:45:38,503 ExceptionHandlers.java:271 - Unexpected exception during request; channel = [id: 0x891091c9, L:/127.0.0.1:9042 - R:/127.0.0.1:44076] || io.netty.util.internal.OutOfDirectMemoryError: failed to allocate 16777216 byte(s) of direct memory (used: 16642998272, max: 16642998272)",
+ "t_first_error_s": 83.4,
+ "t_process_gone_s": 99.5,
+ "first_oom_top_frames": [
+  "at io.netty.util.internal.PlatformDependent.incrementMemoryCounter(PlatformDependent.java:880)",
+  "at io.netty.util.internal.PlatformDependent.allocateDirectNoCleaner(PlatformDependent.java:809)",
+  "at io.netty.buffer.PoolArena$DirectArena.allocateDirect(PoolArena.java:718)",
+  "at io.netty.buffer.PoolArena$DirectArena.newChunk(PoolArena.java:693)",
+  "at io.netty.buffer.PoolArena.allocateNormal(PoolArena.java:213)",
+  "at io.netty.buffer.PoolArena.tcacheAllocateNormal(PoolArena.java:195)",
+  "at io.netty.buffer.PoolArena.allocate(PoolArena.java:137)",
+  "at io.netty.buffer.PoolArena.reallocate(PoolArena.java:317)"
+ ],
+ "probe": {
+  "before": {
+   "n": 30,
+   "ok": 30,
+   "rate": 1.0,
+   "p50_ms": 195.1,
+   "p99_ms": 200.5,
+   "fail_kinds": {}
+  },
+  "attack_to_first_oom": {
+   "n": 84,
+   "ok": 84,
+   "rate": 1.0,
+   "p50_ms": 191.1,
+   "p99_ms": 202.6,
+   "fail_kinds": {}
+  },
+  "first_oom_to_end": {
+   "n": 33,
+   "ok": 0,
+   "rate": 0.0,
+   "p50_ms": null,
+   "p99_ms": null,
+   "fail_kinds": {
+    "tcp+tls:ConnectionRefusedError(N; 'Connection refused')": 30,
+    "tcp+tls:TimeoutError('_ssl.c:N: The handshake operation timed out')": 2,
+    "tcp+tls:ConnectionResetError(N; 'Connection reset by peer')": 1
+   }
+  },
+  "first_oom_to_gone": {
+   "n": 3,
+   "ok": 0,
+   "rate": 0.0,
+   "p50_ms": null,
+   "p99_ms": null,
+   "fail_kinds": {
+    "tcp+tls:TimeoutError('_ssl.c:N: The handshake operation timed out')": 2,
+    "tcp+tls:ConnectionResetError(N; 'Connection reset by peer')": 1
+   }
+  },
+  "after_gone": {
+   "n": 30,
+   "ok": 0,
+   "rate": 0.0,
+   "p50_ms": null,
+   "p99_ms": null,
+   "fail_kinds": {
+    "tcp+tls:ConnectionRefusedError(N; 'Connection refused')": 30
+   }
+  }
+ },
+ "jmx": {
+  "samples": 150,
+  "direct_idle_mib": 56.2,
+  "direct_peak_before_oom_mib": 57.1,
+  "direct_peak_minus_idle_mib": 0.9,
+  "net_overflow_peak_mib": 0.0,
+  "heap_used_peak_before_oom_mib": 1024.0,
+  "last_sample_before_oom": {
+   "epoch_ms": 1796888738162.0,
+   "direct_used": 59840782.0,
+   "net_size": 8388608.0,
+   "net_overflow": 0.0,
+   "heap_used": 1073741824.0
+  }
+ },
+ "rss": {
+  "rss_anon_idle_mib": 33211.5,
+  "rss_anon_peak_before_oom_mib": 48426.4,
+  "rss_anon_growth_mib": 15214.9,
+  "oom_kill": 0
+ },
+ "ss": {
+  "srv_conns_max_attack": 825,
+  "srv_sendq_sum_max_mib": 0.0
+ },
+ "client": {
+  "attempted": 856,
+  "ok": 834,
+  "ok_before_first_oom": 833,
+  "err_kinds": {
+   "stage=connect sent=N ConnectionRefusedError(111, 'Connection refused')": 20,
+   "stage=handshake sent=N TimeoutError('_ssl.c:990: The handshake operation timed out')": 1,
+   "stage=handshake sent=N ConnectionResetError(104, 'Connection reset by peer')": 1
+  },
+  "max_bytes_sent_on_failed_conn": 0,
+  "tls": "tls TLSv1.3 TLS_AES_256_GCM_SHA384",
+  "holding": "holding 834 of 856 after 99.3 s",
+  "alive": null,
+  "stop": null
+ },
+ "hprof_bytes": [
+  13108212072
+ ],
+ "outcome": "REPRODUCED"
+}

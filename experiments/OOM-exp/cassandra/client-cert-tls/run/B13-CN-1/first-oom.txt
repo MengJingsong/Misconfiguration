@@ -1,0 +1,66 @@
+INFO  [Service Thread] 2026-12-10T09:01:58,411 StatusLogger.java:71 - StatusPropagationExecutor            0         0              0         0                 0
+INFO  [Service Thread] 2026-12-10T09:01:58,411 StatusLogger.java:71 - MemtableFlushWriter                  0         0              5         0                 0
+INFO  [Service Thread] 2026-12-10T09:01:58,411 StatusLogger.java:71 - MemtablePostFlush                    0         0              6         0                 0
+INFO  [Service Thread] 2026-12-10T09:01:58,411 StatusLogger.java:71 - PerDiskMemtableFlushWriter_0         0         0              3         0                 0
+WARN  [epollEventLoopGroup-5-50] 2026-12-10T09:01:56,885 AbstractEventExecutor.java:168 - A task raised an exception. Task: org.apache.cassandra.transport.Flusher$ImmediateFlusher@69bb8cbc
+java.lang.OutOfMemoryError: Direct buffer memory
+	at java.base/java.nio.Bits.reserveMemory(Bits.java:175)
+	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:118)
+	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:317)
+	at org.apache.cassandra.utils.memory.BufferPool.allocate(BufferPool.java:238)
+	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.get(BufferPool.java:923)
+	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.getAtLeast(BufferPool.java:901)
+	at org.apache.cassandra.utils.memory.BufferPool.getAtLeast(BufferPool.java:219)
+	at org.apache.cassandra.net.FrameEncoder$Payload.<init>(FrameEncoder.java:64)
+	at org.apache.cassandra.net.FrameEncoderCrc.lambda$static$0(FrameEncoderCrc.java:41)
+	at org.apache.cassandra.transport.Flusher$FlushBuffer.allocate(Flusher.java:279)
+	at org.apache.cassandra.transport.Flusher$FlushBuffer.finish(Flusher.java:299)
+	at org.apache.cassandra.transport.Flusher.flushWrittenChannels(Flusher.java:233)
+	at org.apache.cassandra.transport.Flusher$ImmediateFlusher.run(Flusher.java:373)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:472)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:405)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+INFO  [Service Thread] 2026-12-10T09:01:58,411 StatusLogger.java:71 - Sampler                              0         0              0         0                 0
+INFO  [Service Thread] 2026-12-10T09:01:58,411 StatusLogger.java:71 - ValidationExecutor                   0         0              0         0                 0
+INFO  [Service Thread] 2026-12-10T09:01:58,980 StatusLogger.java:71 - ViewBuildExecutor                    0         0              0         0                 0
+INFO  [Service Thread] 2026-12-10T09:01:58,981 StatusLogger.java:71 - CacheCleanupExecutor                 0         0              0         0                 0
+INFO  [Service Thread] 2026-12-10T09:01:58,983 StatusLogger.java:81 - CompactionManager                 0         0
+INFO  [Service Thread] 2026-12-10T09:01:58,988 StatusLogger.java:93 - MessagingService                n/a       0/0
+INFO  [Service Thread] 2026-12-10T09:01:58,988 StatusLogger.java:103 - Cache Type                     Size                 Capacity               KeysToSave
+INFO  [Service Thread] 2026-12-10T09:01:58,988 StatusLogger.java:105 - KeyCache                       1384                104857600                      all
+INFO  [Service Thread] 2026-12-10T09:01:58,988 StatusLogger.java:111 - RowCache                          0                        0                      all
+INFO  [Service Thread] 2026-12-10T09:01:58,988 StatusLogger.java:118 - Table                       Memtable ops,data
+ERROR [epollEventLoopGroup-5-46] 2026-12-10T09:01:58,989 ExceptionHandlers.java:271 - Unexpected exception during request; channel = [id: 0x9de25137, L:/127.0.0.1:9042 - R:/127.0.0.1:43884]
+java.lang.OutOfMemoryError: Direct buffer memory
+	at java.base/java.nio.Bits.reserveMemory(Bits.java:175)
+	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:118)
+	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:317)
+	at org.apache.cassandra.utils.memory.BufferPool.allocate(BufferPool.java:238)
+	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.get(BufferPool.java:923)
+	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.getAtLeast(BufferPool.java:901)
+	at org.apache.cassandra.utils.memory.BufferPool.getAtLeast(BufferPool.java:219)
+	at org.apache.cassandra.net.BufferPoolAllocator.getAtLeast(BufferPoolAllocator.java:75)
+	at org.apache.cassandra.net.BufferPoolAllocator.newDirectBuffer(BufferPoolAllocator.java:63)
+	at io.netty.buffer.AbstractByteBufAllocator.directBuffer(AbstractByteBufAllocator.java:188)
+	at io.netty.buffer.AbstractByteBufAllocator.directBuffer(AbstractByteBufAllocator.java:179)
+	at io.netty.channel.unix.PreferredDirectByteBufAllocator.ioBuffer(PreferredDirectByteBufAllocator.java:53)
+	at io.netty.channel.DefaultMaxMessagesRecvByteBufAllocator$MaxMessageHandle.allocate(DefaultMaxMessagesRecvByteBufAllocator.java:120)
+	at io.netty.channel.epoll.EpollRecvByteAllocatorHandle.allocate(EpollRecvByteAllocatorHandle.java:75)
+	at io.netty.channel.epoll.AbstractEpollStreamChannel$EpollStreamUnsafe.epollInReady(AbstractEpollStreamChannel.java:790)
+	at io.netty.channel.epoll.AbstractEpollChannel$AbstractEpollUnsafe$1.run(AbstractEpollChannel.java:425)
+	at io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:173)
+	at io.netty.util.concurrent.AbstractEventExecutor.safeExecute(AbstractEventExecutor.java:166)
+	at io.netty.util.concurrent.SingleThreadEventExecutor.runAllTasks(SingleThreadEventExecutor.java:472)
+	at io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:405)
+	at io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:998)
+	at io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+INFO  [Service Thread] 2026-12-10T09:01:58,989 StatusLogger.java:121 - system_auth.identity_to_role                 0,0
+INFO  [Service Thread] 2026-12-10T09:01:58,989 StatusLogger.java:121 - system_auth.roles                         0,0
+INFO  [Service Thread] 2026-12-10T09:01:58,989 StatusLogger.java:121 - system_auth.cidr_permissions                 0,0

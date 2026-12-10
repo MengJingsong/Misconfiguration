@@ -1,0 +1,109 @@
+{
+ "run": "B13-CN-1",
+ "case": "b13",
+ "arm": "cn",
+ "attack_start_ms": 1796890615066,
+ "first_oom_ms": 1796893316885,
+ "first_oom_class": "NIO-DIRECT(BufferPool)",
+ "first_oom_line": "WARN  [epollEventLoopGroup-5-50] 2026-12-10T09:01:56,885 AbstractEventExecutor.java:168 - A task raised an exception. Task: org.apache.cassandra.transport.Flusher$ImmediateFlusher@69bb8cbc || java.lang.OutOfMemoryError: Direct buffer memory",
+ "t_first_error_s": 2701.8,
+ "t_process_gone_s": 2727.9,
+ "first_oom_top_frames": [
+  "at java.base/java.nio.Bits.reserveMemory(Bits.java:175)",
+  "at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:118)",
+  "at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:317)",
+  "at org.apache.cassandra.utils.memory.BufferPool.allocate(BufferPool.java:238)",
+  "at org.apache.cassandra.utils.memory.BufferPool$LocalPool.get(BufferPool.java:923)",
+  "at org.apache.cassandra.utils.memory.BufferPool$LocalPool.getAtLeast(BufferPool.java:901)",
+  "at org.apache.cassandra.utils.memory.BufferPool.getAtLeast(BufferPool.java:219)",
+  "at org.apache.cassandra.net.FrameEncoder$Payload.<init>(FrameEncoder.java:64)"
+ ],
+ "probe": {
+  "before": {
+   "n": 30,
+   "ok": 30,
+   "rate": 1.0,
+   "p50_ms": 192.6,
+   "p99_ms": 347.8,
+   "fail_kinds": {}
+  },
+  "attack_to_first_oom": {
+   "n": 2697,
+   "ok": 2695,
+   "rate": 0.9993,
+   "p50_ms": 184.5,
+   "p99_ms": 198.1,
+   "fail_kinds": {
+    "startup+auth:TimeoutError('The read operation timed out')": 2
+   }
+  },
+  "first_oom_to_end": {
+   "n": 34,
+   "ok": 0,
+   "rate": 0.0,
+   "p50_ms": null,
+   "p99_ms": null,
+   "fail_kinds": {
+    "tcp+tls:ConnectionRefusedError(N; 'Connection refused')": 30,
+    "tcp+tls:TimeoutError('_ssl.c:N: The handshake operation timed out')": 3,
+    "tcp+tls:ConnectionResetError(N; 'Connection reset by peer')": 1
+   }
+  },
+  "first_oom_to_gone": {
+   "n": 4,
+   "ok": 0,
+   "rate": 0.0,
+   "p50_ms": null,
+   "p99_ms": null,
+   "fail_kinds": {
+    "tcp+tls:TimeoutError('_ssl.c:N: The handshake operation timed out')": 3,
+    "tcp+tls:ConnectionResetError(N; 'Connection reset by peer')": 1
+   }
+  },
+  "after_gone": {
+   "n": 30,
+   "ok": 0,
+   "rate": 0.0,
+   "p50_ms": null,
+   "p99_ms": null,
+   "fail_kinds": {
+    "tcp+tls:ConnectionRefusedError(N; 'Connection refused')": 30
+   }
+  }
+ },
+ "jmx": {
+  "samples": 2763,
+  "direct_idle_mib": 56.2,
+  "direct_peak_before_oom_mib": 15871.9,
+  "direct_peak_minus_idle_mib": 15815.7,
+  "net_overflow_peak_mib": 15024.1,
+  "heap_used_peak_before_oom_mib": 19691.1,
+  "last_sample_before_oom": {
+   "epoch_ms": 1796893310297.0,
+   "direct_used": 16642864048.0,
+   "net_size": 15887767264.0,
+   "net_overflow": 15753893675.0,
+   "heap_used": 930238328.0
+  }
+ },
+ "rss": {
+  "rss_anon_idle_mib": 33200.6,
+  "rss_anon_peak_before_oom_mib": 49413.8,
+  "rss_anon_growth_mib": 16213.1,
+  "oom_kill": 0
+ },
+ "ss": {
+  "srv_conns_max_attack": 17,
+  "srv_sendq_sum_max_mib": 38.8
+ },
+ "client": {
+  "ready": "READY 16 TLS sockets; TLSv1.3 TLS_AES_256_GCM_SHA384; SO_RCVBUF 131072; cert /mydata/jingsong-oom/client-cert-tls/pki/attacker.pem; auth PREAUTH (AUTHENTICATE unanswered); handshakes 0.8 s; query 'SEL",
+  "last_wave_sent_total": 259200000,
+  "sent_by_first_oom": 259200000,
+  "end": "SEND_ERROR SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:2437)') 1796893342773 260094000"
+ },
+ "hprof_bytes": [
+  9681937489
+ ],
+ "outcome": "REPRODUCED"
+}

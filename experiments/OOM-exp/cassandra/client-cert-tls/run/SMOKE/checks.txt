@@ -1,0 +1,11 @@
+CHECK A0 AUTH_OK default superuser login after 6 tries: AUTHENTICATE>AUTH_SUCCESS
+CHECK A1 AUTH_OK AUTHENTICATE>AUTH_SUCCESS; CREATE ROLE IF NOT EXISTS probe WITH PASSWORD = '<redacted>' AND LOGIN = true AND SUPERUSER = false -> RESULT .... | LIST ROLES -> RESULT ..............system_auth..roles..role....super....login....options.!......datacenters..........cassandra......................ALL....probe......................ALL | LIST ALL PERMISSIONS -> RESULT ..............system_auth..permissions..role....username....resource....permission..........cassandra....cassandra....<role probe>....ALTER....cassandra....cassandra....<role probe>....DROP....cassandra....cassandra....<role probe>....AUTHORIZE....cassandra....cassandra....<role probe>....DESCRIBE
+CHECK P0 NO_CQL_REPLY recv error ConnectionResetError(104, 'Connection reset by peer')
+CHECK P1 REFUSED TLSv1.3 handshake ok on client side, then: SSLError(1, '[SSL: TLSV13_ALERT_CERTIFICATE_REQUIRED] tlsv13 alert certificate required (_ssl.c:2589)')
+CHECK P2 REFUSED TLSv1.3 handshake ok on client side, then: SSLError(1, '[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:2589)')
+CHECK P3 SUPPORTED tls TLSv1.3 TLS_AES_256_GCM_SHA384
+CHECK P4 ERROR AUTHENTICATE(unanswered); QUERY -> .....1Unexpected message QUERY, expecting SASL_RESPONSE
+CHECK P5 ERROR STARTUP v5 -> AUTHENTICATE; QUERY (61 B) -> .....1Unexpected message QUERY, expecting SASL_RESPONSE; again after 2 s -> ERROR .....1Unexpected message QUERY, expecting SASL_RESPONSE
+CHECK P6 AUTH_FAIL RuntimeError("auth failed: ERROR b'\\x00\\x00\\x01\\x00\\x009Provided username cassandra and/or password are incorrect'")
+CHECK P7 AUTH_OK AUTHENTICATE>AUTH_SUCCESS; SELECT release_version FROM system.local -> RESULT ..............system..local..release_version..........5.0.9
+CHECK P8 AUTH_FAIL RuntimeError("auth failed: ERROR b'\\x00\\x00\\x01\\x00\\x008Provided username attacker and/or password are incorrect'")
