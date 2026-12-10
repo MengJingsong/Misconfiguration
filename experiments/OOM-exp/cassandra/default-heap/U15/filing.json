@@ -1,0 +1,27 @@
+{
+ "case": "U15",
+ "node": "pc91",
+ "budget": "heap 31,744 MiB / direct 15,872 MiB (jcmd VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272, G1; cassandra-env.sh resolved, no overrides)",
+ "dt": "3/3 Java heap OOM at W+658-681 s (stall at W+166 after two failed 70,000-B flushes; 22,184-22,209 queued StorageProxy$4 1 MiB writes, 74 % of heap)",
+ "dc": "0/1: no OOM within the 900 s cap; 65,000-B bound, 17/17 flushes completed, no stall, 43,152/43,152 writes ok, Old after GC <= 918 MiB",
+ "category": "yes",
+ "index_note": "31,744 MiB (shipped G1 default): heap OOM 3/3 at 658-681 s, control 0/1",
+ "frozen_sha256": "e884b031f40900c65835ae9e40339cc9c2f9b66886d0bf6eb456d72ccfb1a1e1",
+ "owner_calls": [
+  "excerpt.sh (packaging script, not analysis) fixed after DT-1: an A17 copy line lacked its destination, so vmflags/jvm.py/flushes files were missing from excerpts; destination added and excerpts regenerated from full logs; no reading, band or verdict changed; frozen copy kept in run/frozen-copies/excerpt.sh.frozen"
+ ],
+ "findings": [
+  "The OOM holds at the real shipped default: same mechanism and first error as stage 2 (two MEMTABLE_LIMIT flushes fail with the 70,000-B AssertionError at StatsMetadata.java:436, no third flush, 32 MutationStage threads parked in SubAllocator.allocate, local writes queue to Java heap OOM)",
+  "Times and backlog scale with the heap at the fixed load: stall W+166 s and OOM W+658-681 s vs W+83 s and W+340-359 s at 15,872 MiB; queued writes 22,184-22,209 vs 11,062-11,073; share of heap 74 % in both",
+  "New at this budget: the commit log reaches 8,256 MiB > commitlog_total_space 8,192 MiB; the COMMITLOG_DIRTY flushes hit only system tables, not u15.t, so the stall stands",
+  "GC service loss (>= 90 % STW over 60 s) not reached before the OOM (max 86.3 %); pool K 7,936.7 MiB vs 7,451-7,470 MiB of 1 MiB values outside the queue (0.94, as stage 2)"
+ ],
+ "lessons": [
+  "A 31 GiB heap dump writes to tmpfs in 15-19 s and hprofhist.py reads it in ~10 s: read in place and delete",
+  "At the default heap, fixed-rate accumulation cases can push the commit log past its 8 GiB cap; predict the COMMITLOG_DIRTY flushes and whether they reach the stalled table",
+  "Scaling stage-2 time caps linearly from the largest stage-2 budget (x2) predicted the OOM time within band",
+  "A 1 MiB-write control at this budget fills tmpfs at ~47 MiB/s of sstables; cap W_C by tmpfs size"
+ ],
+ "left_on_node": "pc91:/mydata/jingsong-oom/a17-U15 (17 MB: harness h/, runs/ logs and readings with large logs gzipped, excerpts/; distribution copy, tmpfs data and all heap dumps deleted); nothing running (jvm.py leftovers clean, no listener on 7720/7721/9752/7809); NODE-LOCK untouched",
+ "wall_minutes": 70
+}

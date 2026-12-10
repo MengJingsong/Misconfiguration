@@ -282,6 +282,7 @@
 - 2026-12-10：B13 在 31,744 MiB 堆 / 15,872 MiB direct 下 D-T 3/3 直接内存 OOM（285 s，首个错误与 stage 2 相同），D-C 0/1，类别"是"；终点是 direct，direct 上限两种堆下相同，所以结果不变。下一个：U15（pc91）。/ B13 at 31,744 MiB heap / 15,872 MiB direct: D-T 3/3 direct OOM at 285 s (same first error as stage 2), D-C 0/1, category yes; the endpoint is direct memory, whose limit is the same at both heaps. Next: U15 (pc91).
 - 2026-12-10：R22 在 31,744 MiB 下 D-T 3/3 堆 OOM（W+507–524 s，与 15,872 MiB 时差不多快，排队的 blob 多一倍），D-C 0/1，类别"是"。下一个：B23（pc89）。/ R22 at 31,744 MiB: D-T 3/3 heap OOM at W+507–524 s (about as fast as at 15,872 MiB, twice the queued blobs), D-C 0/1, category yes. Next: B23 (pc89).
 - 2026-12-10：owner 同意把 R20、U17 加进补跑清单（第 7、8 个，上报候选；R20 优先），`f79122232`；已通知运行 A17 的会话。/ Owner agreed to add R20 and U17 to the re-run list (orders 7, 8; report candidates; R20 first), `f79122232`; the A17 session was notified.
+- 2026-12-10：U15 在 31,744 MiB 下 D-T 3/3 堆 OOM（W+658–681 s，与 stage 2 同一链条：两次 flush 失败、32 个 MutationStage 线程全部停住、约 22,200 个排队的 1 MiB 写占堆 74 %），D-C 0/1，类别"是"；commit log 到 8,256 MiB（超过 8 GiB 上限），触发的 flush 只落在系统表上，停滞不解除。一个 owner call 仅为记录（DT-1 后改了只复制文件的 `excerpt.sh`，读数和判定不变）。下一个：B25（pc91）。/ U15 at 31,744 MiB: D-T 3/3 heap OOM at W+658–681 s (same chain as stage 2), D-C 0/1, category yes; the commit log reached 8,256 MiB, the flushes it set off hit only system tables. One owner call for the record only (excerpt.sh, a file-copy script, fixed after DT-1; no reading changed). Next: B25 (pc91).
 
 ---
 
