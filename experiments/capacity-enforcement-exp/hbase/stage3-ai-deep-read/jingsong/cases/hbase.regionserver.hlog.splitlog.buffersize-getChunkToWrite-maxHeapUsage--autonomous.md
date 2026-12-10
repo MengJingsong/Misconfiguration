@@ -97,6 +97,7 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
 - Run it with `mvn -pl hbase-server test -Dtest=TestBoundedEntryBuffersCap -Dhadoop.profile=3.0 -Dsurefire.failIfNoSpecifiedTests=false`.
 - JVM: the module's surefire defaults. The largest data set (≈ 75 MB) fits in them.
 - Add `org.apache.hadoop.hbase.wal.EntryBuffers` at DEBUG in `hbase-server/src/test/resources/log4j2.properties` of the copy (`logger.eb.name=org.apache.hadoop.hbase.wal.EntryBuffers`, `logger.eb.level=DEBUG`) to also capture the `Used N bytes…` lines.
+- **A1 (stage-4 audit, 2026-12-10; runbook, B2a/B2d/B2e).** Build and run: no `mvn install` from the case copy (it would overwrite the shared `~/.m2`); the per-case copy `/mydata/jingsong-s4-hbase/<stem>-run1/src` resolves the other modules as `2.6.7` from `~/.m2`, so the step is `mvn -B -pl hbase-server test -Dtest=TestBoundedEntryBuffersCap -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Denforcer.skip=true` (the enforcer's banned-imports rule rejects the test's direct log4j import). `hbase-server` has no `src/test/resources/log4j2.properties` (HBase's test log config already sets `org.apache.hadoop.hbase` to DEBUG), so instead of editing a file the test attaches a log4j appender to the `EntryBuffers` logger that records the exact long parameter of every `Used {} bytes of buffered edits` event. **maxTB** := max(sampler reading, every logged `Used N`). In `realSplit` the sampler reads `totalBuffered` under `controller.dataAvailable` obtained by reflection (`EntryBuffers.controller`). Each test runs one discarded warm-up arm first (mechanism: bounded 1 MiB, 0 ms; realSplit: 256 MiB). `realSplit` uses a 1-DataNode MiniDFSCluster, the WAL provider `filesystem` (as `TestWALSplit`), 10 regions `r0..r9`, sequence ids `i+1`, and syncs every 4,096 entries. Harness: `harness/TestBoundedEntryBuffersCap.java`, `run-unit.sh`, `check-unit.py`.
 
 **B2b. Knobs.**
 - `maxHeapUsage` (the key's value):
@@ -159,6 +160,14 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
 - Bounded `tbAtTake` is ≥ about cap − (2 chunks) for most takes.
 - In bounded mode, `maxTB` against cap has slope 1 (within e) for cap < C.
 - `realSplit` gives the same `maxTB` ranges as the bounded row.
+- **A2 (stage-4 audit, 2026-12-10; B2f bands frozen).** e is exactly **1,128 B** (`WALEdit.heapSize()` = 40 + 1,072 for the 1,026-B KeyValue, + 16), so C = 65,536 × 1,128 = **73,924,608 B** (70.5 MiB; > 32 MiB, < 256 MiB). Frozen bands, checked by `check-unit.py` (resolution 1 B: both readings are the exact long):
+  - **U1** bounded mechanism, cap ∈ {1, 8, 32} MiB, delay ∈ {0, 2} ms: cap ≤ maxTB ≤ cap + e, and chunksBeforeEnd > 0.
+  - **U2** bounded mechanism, cap 256 MiB, both delays: maxTB = C exactly, chunksBeforeEnd = 0 and no `Used` event (direct evidence that the target check returned null throughout: the reader's `notifyAll` after every append wakes the writers, and none got a chunk below the limit).
+  - **U3** realSplit, cap ∈ {1, 8, 32} MiB: cap ≤ maxTB ≤ cap + e, and the output counts sum to M.
+  - **U4** realSplit, 256 MiB: maxTB = C exactly, no `Used` event, output counts = M.
+  - **U0** validity: every arm present once, e uniform, C = M·e, realSplit corrupt=false finished=true with `BoundedEntryBuffers`.
+  - The plain-`EntryBuffers` columns of the table above and the `tbAtTake` line are expectations, **recorded only** (no band): they are contrasts, and B2g already reads "plain 0 ms ≈ cap" as not refuting B1.
+  - Verdict mapping: all of U0–U4 pass → B2g row 1; maxTB > cap + e → row 2; maxTB < cap/2 → row 3; U2 chunksBeforeEnd > 0 → row 5; any other failure → Not confirmed.
 
 **B2g. Readings.**
 
@@ -187,6 +196,7 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
   - `cd $WORK/hbase-src && mvn clean install -DskipTests -Dhadoop.profile=3.0 && mvn package assembly:single -DskipTests -Dhadoop.profile=3.0`
   - `tar xzf hbase-assembly/target/hbase-2.6.7-bin.tar.gz -C $WORK`, giving `$HB=$WORK/hbase-2.6.7`.
 - **HDFS:** Apache Hadoop 3.4.3 (the pom's `hadoop-three.version`, `pom.xml:551`) binary tarball from `archive.apache.org`, unpacked to `$HD=$WORK/hadoop-3.4.3`. Pseudo-distributed.
+- **A3 (stage-4 audit, 2026-12-10; B3a, runbook).** HDFS is **not** used: `hbase.rootdir=file://$R/data/hbase` on the node's local disk, as every HBase stage-4 run on these nodes (environment.md §4: HDFS for HBase is "not tried" there, and the Hadoop build on the node belongs to other work). Why the claim is unaffected: the measured path (WAL reader → `EntryBuffers` → recovered-edits writers) is the same `WALSplitter` code on any `FileSystem`; `kill -9` ends only the RS process, so WAL bytes already written to the OS (the async WAL's `hflush` on a local stream flushes to the OS) survive in the page cache; local FS has no lease, so lease recovery is skipped (not on the measured path). Whether all edits survived is checked by validity band V (A7). The WAL provider the RS uses is recorded (pre-freeze check: `AsyncFSWALProvider`).
   - `core-site.xml`: `fs.defaultFS=hdfs://localhost:8020`, `hadoop.tmp.dir=$WORK/hadoop-tmp`.
   - `hdfs-site.xml`: `dfs.replication=1`, `dfs.namenode.name.dir=$WORK/dfs/name`, `dfs.datanode.data.dir=$WORK/dfs/data`.
   - `hadoop-env.sh`: `HADOOP_LOG_DIR=$WORK/logs/hadoop`, `HADOOP_PID_DIR=$WORK/pids`.
@@ -216,6 +226,8 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
 
 **B3b. Knobs.** `hbase.regionserver.hlog.splitlog.buffersize` in `hbase-site.xml`. Edit it after the kill and before the RS restart; the restarted RS that performs the split reads it at split time.
 
+- **A5 (stage-4 audit, 2026-12-10; B3a/B3e/B4, runbook).** Daemons are started and stopped one by one with `hbase-daemon.sh` (ssh to localhost does not work on these nodes, so `start-hbase.sh`/`stop-hbase.sh` cannot run in pseudo-distributed mode); every stop waits for the JVM pid itself (`jvm.py wait-exit`). Reset = stop all, delete `$R/data` (rootdir, tmp, ZooKeeper), write `hbase-site.xml` afresh (B3a table plus `hbase.rootdir`, `hbase.tmp.dir`, ZooKeeper dir and the shipped `hbase.unsafe.stream.capability.enforce=false`), append the `EntryBuffers` DEBUG logger to `log4j2.properties`. Heaps: `HBASE_HEAPSIZE=1G` (master, ZooKeeper), RS `-Xms4g -Xmx4g` + GC log via `HBASE_REGIONSERVER_OPTS`; `HBASE_OPTS` unset, so CMS (bin/hbase default on JDK 8). Default ports 2181/16000/16010/16020/16030 (checked free). The buffersize line is appended to `hbase-site.xml` after the kill, as written. After the `kill -9` the run waits for the RS's `hbase-daemon.sh` wrapper process to exit before restarting: the shipped wrapper's `cleanAfterRun` removes the pid file and deletes the dead RS's ZooKeeper znode (`hbase zkcli delete`), and if it runs after the restart it removes the new RS's pid file (seen in a pre-freeze check). Script: `harness/run-cluster.sh <phase> <run> <bytes> <bounded> <rowsPerClient> <clients> <valueSize>`.
+
 | run | buffersize | bounded | purpose |
 |---|---|---|---|
 | R1 | `33554432` (32 MiB) | true | limit ≪ C |
@@ -227,6 +239,7 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
 
 **B3c. Workload.**
 - Command: `$HB/bin/hbase pe --nomapred --presplit=8 --valueSize=10240 --rows=80000 --autoFlush=true sequentialWrite 1`.
+- **A4 (stage-4 audit, 2026-12-10; B3c workload, before any reading).** Replace `sequentialWrite 1` with **`randomWrite 4` and `--rows=20000`** (4 clients × 20,000 = 80,000 puts, one Put per RPC, so still one cell per WAL entry): `hbase pe --nomapred --presplit=8 --valueSize=10240 --rows=20000 --autoFlush=true randomWrite 4`. Reason (source, not data): `EntryBuffers.getChunkToWrite` hands a writer the single **largest** region buffer (`EntryBuffers.java:93-111`), and a sequential load fills the 8 pre-split regions one after another, so the WAL holds one region per stretch, one buffer holds nearly all of `totalBuffered`, and each take drains it to ≈ 0: the live heap would swing between 0 and the limit and a 1 s sample could not show the level the key sets. Random rows interleave the regions as the unit tier's round robin does, so a take removes about 1/8 and the buffered heap stays near the limit. R5: `--valueSize=100 --rows=100000 … randomWrite 8` (800,000 puts). The arithmetic below is unchanged (same count and size of cells); duplicates of a random row are separate WAL entries.
 - With `--autoFlush=true` each Put is its own RPC, so each WAL entry is one cell and e ≈ 10.4 KB.
 - Arithmetic:
   - KeyValue length ≈ 10,240 + ~50 B key → heap per KeyValue ≈ 10.35 KB;
@@ -239,6 +252,7 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
 - Duration: about 2–5 min to write, and seconds to about a minute to split.
 
 **B3d. Observables and instruments.**
+- **A6 (stage-4 audit, 2026-12-10; B3d instruments).** (i) The histogram sampler is `run-cluster.sh` step 6: JDK 8 `jcmd <pid> GC.class_histogram` (a full-GC live reading, TLAB-free) once per iteration with a 0.2 s sleep (denser than B3e's 1 s so that the non-binding control R4 gets samples during `OutputSink.close()`, which a pre-freeze 80 MB check at 1 s missed; each histogram is itself a full GC of ≈ 0.3–0.5 s, a timing perturbation only), keeping the `KeyValue`, `WALKeyImpl` and `[B` lines and **always the `Total` line** (no `head`; a failed attach writes `NOHIST`, which the checker counts as unreadable). Before and after each histogram it counts, in the RS log written after the restart, the user-WAL (non-`.meta`) `Splitting` and `Processed` lines; a sample is **in the split window** iff `Splitting` was present before it started and `Processed` was absent after it ended. (ii) **Buffered-cell heap H** = peak in-window live `KeyValue` count × h, where h = `KeyValue.heapSize()` of the PE cell computed by HBase's own code (`harness/Calc.java`, `calc.out`): **h = 10,344 B** (10,240-B value; accounted e = 10,392 B per entry) and **200 B** (100-B value; e = 248 B). Each WAL-decoded KeyValue owns its own array (A2 of section A), and the histogram's `KeyValue` line counts only the 32-B shells, so the count, not the line's bytes, is the reading. Resolution: count exact; non-split KeyValues in the RS (meta/namespace) counted at 10,344 B each are inside the 4 MiB allowance of A7 (pre-freeze instcheck: 0–2 outside the window). (iii) `Used N` lines are taken by log order between the user-WAL `Splitting` and `Processed` lines after the restart offset, not by timestamp. (iv) measure-lib (`jvm.py version` in `harness/measure-lib.version`) is used for `wait-exit` and `leftovers`; its `live-heap` (GC.run + finalization + histogram, up to 3 full GCs) is not used inside the split window because it would slow sampling 2–3×; `GC.class_histogram` alone already forces the full GC, and KeyValue has no finalizer. Analysis: `harness/check-cluster.py`.
 - **Operand in the daemon:** the maximum N over `Used N bytes of buffered edits` DEBUG lines in `$WORK/logs/hbase-*-regionserver-*.log` during the split window. The line appears only when the reader blocks, so there are no lines in R4 and few in R6.
 - **Live heap of buffered cells:** `jcmd <rs-pid> GC.class_histogram` every 1 s during the split window.
   - Record `#instances` of `org.apache.hadoop.hbase.KeyValue` and `org.apache.hadoop.hbase.wal.WALKeyImpl`, `#bytes` of `[B`, and the `Total` line.
@@ -296,6 +310,13 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
 
 - Over R1–R3, the peak buffered heap has slope ≈ 1 against the key: a ×16 limit gives ×16 heap.
 - All runs show `Processed 80000 edits … skipped=0` (800,000 for R5).
+- **A7 (stage-4 audit, 2026-12-10; B3f bands frozen; B3g mapping).** `Processed N … skipped=S` counts every WAL entry, including the region-open markers that recovered-edits sinks skip (`keepRegionEvent` keeps only compaction markers, `AbstractRecoveredEditsOutputSink.java:206-214`) and a few `hbase:namespace` edits, so "N = 80,000, skipped = 0" cannot hold as written. Frozen bands (MiB = 1,048,576 B), checked by `check-cluster.py`:
+  - **V** (every run): user-WAL `Processed` line with corrupted=false, cancelled=false; rows ≤ N − S ≤ rows + 100 and S ≤ 100 (a pre-kill flush would skip whole regions); exactly one non-meta WAL and 0 TestTable HFiles before the kill; run parameters as the run table.
+  - **C1** (R1, R2, R3, R5): ≥ 1 `Used` line and cap ≤ max `Used N` ≤ cap + 16,384 (one entry ≤ 10,392 B; the log prints the exact long).
+  - **C2** (R1, R2, R3): ≥ 1 in-window sample and 0.5 × cap ≤ H ≤ cap + 4 MiB. Lower side: with 8 interleaved regions and 3 writers, a take removes about 1/8 of the buffer and in-flight chunks stay referenced, so the live level stays above ≈ 5/8 of the limit once it is reached; 0.5 allows for the 1 s sampling. Upper side: limit + one entry + ≤ 400 non-split KeyValues.
+  - **C3** (R4 control): 0 `Used` lines, ≥ 1 in-window sample and 0.95 × 80,000 × h ≤ H ≤ 80,000 × h + 4 MiB (= [786,144,000, 831,714,304] B): below the limit all buffers stay referenced until `OutputSink.close()` has written them (`writeRemainingEntryBuffers` iterates `entryBuffers.buffers` without removing, `BoundedRecoveredEditsOutputSink.java:97-123`), so samples during the close hold C.
+  - **Recorded only:** R5's H, Total and live delta (overhead finding, B3g row 6), everything of R6 except V (B3g row 7 does not refute B1), slope ratios (implied by C2), sample counts, split ms, pre-kill JMX.
+  - Mapping: all pass → B3g row 1 (Confirmed — caps); V fails → row 8 (that run invalid); R1–R3 max `Used` > cap + 16,384 or H > 1.2 × cap → row 2 (Refuted); H(R3) < 2 × H(R1) → row 3 (Refuted); H < 0.5 × cap with V holding → row 4 (Not confirmed); R4 `Used` lines or H < 0.95 C → row 5 (invalid); any other failure → Not confirmed.
 
 **B3g. Readings.**
 
@@ -366,4 +387,10 @@ The claim is wrong if the peak does not scale with the limit, or if it exceeds t
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-12-10, stage 4 (Jingsong's HBase share, queue order 110, node `pc72`):** results file
+  [`../../../stage4-runtime-verification/jingsong/results/hbase.regionserver.hlog.splitlog.buffersize-getChunkToWrite-maxHeapUsage--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.regionserver.hlog.splitlog.buffersize-getChunkToWrite-maxHeapUsage--autonomous.md).
+  Audit amendments A1–A7 (2026-12-10) applied before the freeze (frozen sha256 `f32b112a9034fc446fd462834b272520986614d58aab0828a0bee93ca52ad4c7`).
+  - **Unit (B2): Confirmed — caps** (B2g row 1): bounded maxTB = cap + 464 / + 328 / + 184 B at 1 / 8 / 32 MiB (≤ e = 1,128 B) in the mechanism test (0 and 2 ms) and in a real `splitWAL`; = C = 73,924,608 B with no chunk taken below the limit at 256 MiB.
+  - **Cluster (B3): Confirmed — caps** (B3g row 1): max `Used N` = limit + 1,616 / 5,624 / 872 B and live buffered KeyValues 0.9967 / 0.9957 / 0.9955 × limit at 32 MiB / 128 MiB / 512 MiB (slope 3.996, 15.981); 2 GiB control held all 80,000 cells (= C); plain-mode control R6 held ≈ 52 KB.
+  - **Effect: caps. Outcome class: true positive** (estimate positive).
+  - Recorded: for 100-B cells the live heap of the split was 2.16 × the accounted bytes (1.63 × the limit), the uncounted per-entry overhead of A3 5b.
