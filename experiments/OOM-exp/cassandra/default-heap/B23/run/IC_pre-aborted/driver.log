@@ -1,0 +1,54 @@
+1796883556.451 01:19:16 start label=IC_pre n1heap=default arm=T N=20000 size=64000 threads=200 n1home=/mydata/jingsong-oom/a17-B23/cassandra cap=1200 oomwait=2400 sdwin=120 hung=360 shmstop=49152MiB
+1796883556.455 01:19:16 lock: jingsong-a17 B23 Wed Dec  9 11:10:40 PM MST 2026
+               total        used        free      shared  buff/cache   available
+Mem:          128850         880      111757           4       16212      126931
+Swap:           8192           0        8192
+Filesystem                   1M-blocks  Used Available Use% Mounted on
+tmpfs                            64426     0     64426   0% /dev/shm
+/dev/mapper/emulab-node2--bs    770477 10406    720862   2% /mydata
+1796883572.715 01:19:32 n2 native up=1 pid=2725370
+1796883631.459 01:20:31 n3 native up=1 pid=2725713
+n1 env: MAX_HEAP_SIZE=<unset> HEAP_NEWSIZE=<unset> MAX_DIRECT_MEMORY_SIZE=<unset>
+1796883692.336 01:21:32 n1 native up=1 pid=2726283
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load        Tokens  Owns (effective)  Host ID                               Rack 
+UN  127.0.0.31  79.75 KiB   1       0.0%              e66e69b3-3ede-4774-9b4e-55ecf47c8705  rack1
+UN  127.0.0.32  119.49 KiB  1       100.0%            6699db73-07d4-43d3-b720-3cba0fe36125  rack1
+UN  127.0.0.33  79.73 KiB   1       100.0%            660aa5ed-c05b-427f-90f8-6c3b541492ee  rack1
+
+-XX:+UseG1GC -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M -XX:ParallelGCThreads=32 -XX:HeapDumpPath=/mydata/jingsong-oom/a17-B23/IC_pre/dump/cassandra-1796883631-pid2726283.hprof 
+G1HeapRegionSize=16777216 MaxDirectMemorySize=16642998272 MaxHeapSize=33285996544 ParallelGCThreads=32 UseG1GC 
+n2 MaxHeapSize=8589934592
+n3 MaxHeapSize=8589934592
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r03ca630d7c1f4ca7a348ac43ed3ed64f.scope
+1796883694.360 01:21:34 schema: stress write n=1000
+type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .95,     .99,    .999,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+Op rate                   :    1,692 op/s  [WRITE: 1,692 op/s]
+Total partitions          :      1,000 [WRITE: 1,000]
+Total errors              :          0 [WRITE: 0]
+1796883705.664 01:21:45 stopping n3 (nodetool stopdaemon)
+Cassandra has shutdown.
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load        Tokens  Owns (effective)  Host ID                               Rack 
+UN  127.0.0.31  114.55 KiB  1       0.0%              e66e69b3-3ede-4774-9b4e-55ecf47c8705  rack1
+UN  127.0.0.32  119.49 KiB  1       100.0%            6699db73-07d4-43d3-b720-3cba0fe36125  rack1
+DN  127.0.0.33  114.53 KiB  1       100.0%            660aa5ed-c05b-427f-90f8-6c3b541492ee  rack1
+
+1796883718.243 01:21:58 n1 hints dir before load: 4096 B, files 0
+1796883721.262 01:22:01 MaxHintsInProgress: MaxHintsInProgress=4096
+1796883721.270 01:22:01 load start N=20000
+1796883721.776 01:22:01 stress pids 2728204
+1796883722.784 01:22:02 OOM banner in n1 stdout at L+1: CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+1796883732.015 01:22:12 L+10 K=7741 pending=7709 old=810480 old_coll=0 unavail=0 wr_done=26250 shm=691MiB
+1796883733.030 01:22:13 stress done at L+12 K=7741
+1796883741.195 01:22:21 L+20 K=7218 pending=7186 old=810480 old_coll=0 unavail=0 wr_done=26250 shm=1373MiB
+1796883751.384 01:22:31 L+30 K=0 pending=0 old=810480 old_coll=0 unavail=0 wr_done=26250 shm=1373MiB
+1796883761.575 01:22:41 L+40 K=0 pending=0 old=810480 old_coll=0 unavail=0 wr_done=26250 shm=1373MiB
+1796883771.773 01:22:51 L+50 K=0 pending=0 old=810480 old_coll=0 unavail=0 wr_done=26250 shm=1373MiB
+1796883781.945 01:23:01 L+60 K=0 pending=0 old=810480 old_coll=0 unavail=0 wr_done=26250 shm=1373MiB

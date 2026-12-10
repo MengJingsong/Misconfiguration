@@ -1,0 +1,29 @@
+{
+ "case": "B23",
+ "node": "pc89",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (MaxHeapSize 33285996544, MaxDirectMemorySize 16642998272; shipped G1, cassandra-env.sh, MAX_HEAP_SIZE unset); MaxHintsInProgress 4,096 (32 cores)",
+ "dt": "0/3 heap OOM within 1,200 s; 3/3 GC service loss (STW >= 99 % for 6-17 min, heap after Full GC 99.6 %, K 257.7-259.6 k = 63 x C, 0 refusals); n1 recovers after the client's 850 k ops end",
+ "dc": "0/1 OOM: alive at the tmpfs storage stop (L+53 s, 424,328 writes acked), K <= 2, old gen after GC 0 MiB, STW60 0.004",
+ "category": "no – service loss only",
+ "index_note": "31,744 MiB (shipped G1 default): OOM 0/3, GC service loss 3/3 (heap 99.6 %, 63 x hint limit), control 0/1",
+ "frozen_sha256": "9929edc668af82ddb18e219bf7e06ccbbe79ced96216bcdae33f946e87bb2493",
+ "owner_calls": [],
+ "findings": [
+  "The bypass holds at the shipped heap: K (TotalHintsInProgress) passed C = 4,096 at L+8-9 s with 0 refusals and reached 257.7-259.6 k queued hint tasks (U/C ~63); the heap filled (old gen after GC 31,567-31,617 MiB) within ~1 min, 3/3.",
+  "The endpoint does not: no OutOfMemoryError in 3/3. n1 stayed at 99.6 % heap in continuous ~0.41 s Full GCs (STW >= 0.99 per minute for 11 / 17 / 6 min), each freeing 50-100 MiB, so no allocation failed; stage 2 at 15,872 MiB on pc75 threw the OOM at L+285-359 s.",
+  "The client load collapsed once n1 stalled: the driver failed ~66 % of the 850,000 operations instantly (NoHostAvailable, no host tried); acked writes stopped at 280-284 k by ~L+90; after stress finished (L+408-1,115 s) the hint writer drained the backlog at ~400 tasks/s and n1 recovered.",
+  "Service loss is real: thousands of client timeouts, n1's gossip marked the live replica n2 DOWN for 10-35 s (780 / 355 Unavailables in D-T-1/2), 0 hints refused.",
+  "D-C-1 (all replicas up): 424,328 writes in 53 s, K <= 2, old gen after GC 0, until the planned tmpfs storage stop; 10,747 hints created (2.5 %, untraced, as stage 2's C).",
+  "README's 15,872 MiB reading is stage 2's budget search of the verified arm T (B15872M-1..3), not a diagnostic arm; budget and node (pc75 -> pc89: 40 -> 32 cores, hint disk 130 -> ~28-100 MB/s) are not separated: the 15,872 MiB T arm was not re-run on pc89.",
+  "Not run: a client that keeps retrying or a longer load (would keep the pressure past the scaled N), I and X arms, 15,872 MiB on pc89."
+ ],
+ "lessons": [
+  "A heap-scaled operation count can end the attack: the driver fast-fails most operations once the coordinator stalls, so N, not time, decides how long pressure lasts.",
+  "A full heap need not throw: at 31 GiB the backlog sat at 99.6 % in ~0.4 s Full GCs for > 10 min without an allocation failure; OOM at B does not imply OOM at 2B.",
+  "grep for java.lang.OutOfMemoryError must be -F: Cassandra's stdout has a CompileCommand line with Ljava/lang/OutOfMemoryError (caught by the instcheck).",
+  "With -Xlog:gc*=info, grep -c 'Pause Full' counts start and end lines (2 x the pauses).",
+  "pc89 /mydata fsync'd writes ~28 MB/s: a 31 GiB dump there would take ~20 min; size dump time into stop rules."
+ ],
+ "left_on_node": "pc89:/mydata/jingsong-oom/a17-B23/ 44 MB (per-run logs, conf, readings, harness; stress/GC/debug logs gzipped; no dist, data, commit logs, hints or dumps); /dev/shm/b23a removed; nothing running, ports free, jvm.py leftovers clean",
+ "wall_minutes": 95
+}

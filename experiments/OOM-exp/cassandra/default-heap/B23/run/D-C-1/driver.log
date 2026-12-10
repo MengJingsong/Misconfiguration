@@ -1,0 +1,48 @@
+1796885609.670 01:53:29 start label=D-C-1 n1heap=default arm=C N=800000 size=64000 threads=200 n1home=/mydata/jingsong-oom/a17-B23/cassandra cap=1200 oomwait=2400 sdwin=120 hung=360 shmstop=49152MiB
+1796885609.674 01:53:29 lock: jingsong-a17 B23 Wed Dec  9 11:10:40 PM MST 2026
+               total        used        free      shared  buff/cache   available
+Mem:          128850         941      111507           4       16401      126870
+Swap:           8192           0        8192
+Filesystem                   1M-blocks  Used Available Use% Mounted on
+tmpfs                            64426     0     64426   0% /dev/shm
+/dev/mapper/emulab-node2--bs    770477 10575    720693   2% /mydata
+1796885625.952 01:53:45 n2 native up=1 pid=2780312
+1796885684.698 01:54:44 n3 native up=1 pid=2780665
+n1 env: MAX_HEAP_SIZE=<unset> HEAP_NEWSIZE=<unset> MAX_DIRECT_MEMORY_SIZE=<unset>
+1796885745.487 01:55:45 n1 native up=1 pid=2781226
+Datacenter: datacenter1
+=======================
+Status=Up/Down
+|/ State=Normal/Leaving/Joining/Moving
+--  Address     Load        Tokens  Owns (effective)  Host ID                               Rack 
+UN  127.0.0.31  79.75 KiB   1       0.0%              c9ca7233-75ae-4313-b4d5-401b5043f1e4  rack1
+UN  127.0.0.32  119.48 KiB  1       100.0%            abe58d4a-6fb6-4dab-8af8-23cbc2e0e514  rack1
+UN  127.0.0.33  79.74 KiB   1       100.0%            5cee0e40-c59a-4326-8338-88c07903cdbd  rack1
+
+-XX:+UseG1GC -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M -XX:ParallelGCThreads=32 -XX:HeapDumpPath=/mydata/jingsong-oom/a17-B23/D-C-1/dump/cassandra-1796885684-pid2781226.hprof 
+G1HeapRegionSize=16777216 MaxDirectMemorySize=16642998272 MaxHeapSize=33285996544 ParallelGCThreads=32 UseG1GC 
+n2 MaxHeapSize=8589934592
+n3 MaxHeapSize=8589934592
+0::/user.slice/user-20001.slice/user@20001.service/app.slice/run-r3457d17aa1bb4c4399fb243ff7e080bb.scope
+1796885747.571 01:55:47 schema: stress write n=1000
+type                                               total ops,    op/s,    pk/s,   row/s,    mean,     med,     .95,     .99,    .999,     max,   time,   stderr, errors,  gc: #,  max ms,  sum ms,  sdv ms,      mb
+Op rate                   :    1,405 op/s  [WRITE: 1,405 op/s]
+Total partitions          :      1,000 [WRITE: 1,000]
+Total errors              :          0 [WRITE: 0]
+1796885757.816 01:55:57 n1 hints dir before load: 4096 B, files 0
+1796885760.834 01:56:00 MaxHintsInProgress: MaxHintsInProgress=4096
+1796885760.841 01:56:00 load start N=800000
+1796885761.347 01:56:01 stress pids 2782681
+1796885770.616 01:56:10 L+10 K=0 pending=-1 old=0 old_coll=0 unavail=0 wr_done=20521 shm=1108MiB
+1796885780.867 01:56:20 L+20 K=0 pending=0 old=0 old_coll=0 unavail=0 wr_done=108003 shm=11836MiB
+1796885790.051 01:56:30 L+30 K=0 pending=0 old=0 old_coll=0 unavail=0 wr_done=188726 shm=23763MiB
+1796885800.246 01:56:40 L+40 K=0 pending=0 old=67470544 old_coll=0 unavail=0 wr_done=288990 shm=35627MiB
+1796885810.448 01:56:50 L+50 K=0 pending=0 old=82789160 old_coll=0 unavail=0 wr_done=379984 shm=48321MiB
+1796885813.506 01:56:53 stop: storage stop (shm 54304 MiB) at L+53 valid=1 oom_banner_at=none
+1796885844.741 01:57:24 all nodes stopped
+1796885844.784 01:57:24 OOM lines: 0; first: 
+1796885844.801 01:57:24 n1 hints dir at end: 688597027 B; n1 data 399638 B; shm 59090213130 B
+total 8
+drwxr-xr-x 2 jason92 misconfiguration 4096 Dec  9 23:53 .
+drwxr-xr-x 8 jason92 misconfiguration 4096 Dec  9 23:56 ..
+1796885850.347 01:57:30 done alive=1 why=storage stop (shm 54304 MiB) at L+53 valid=1 oom_banner_at=none

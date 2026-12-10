@@ -1,0 +1,30 @@
+PASS T_oom: heap_OOM
+PASS T_oom_alive_B4G: heap_OOM
+PASS T_oom_dumpfile_only: heap_OOM
+PASS T_cap_alive: none
+PASS T_service_loss: service_loss
+PASS T_sl_short: none
+PASS T_budget15872: INVALID
+PASS T_n3_up: INVALID
+PASS T_noDONE: INVALID
+PASS T_DONE_budget: INVALID
+PASS T_n2death: INVALID
+PASS T_direct_oom: OOM_other
+PASS T_hung: hung
+PASS T_dead: dead_other
+PASS T_NA_rows: none
+PASS T_no_gc_log: none
+PASS C_alive: none
+PASS C_storage: storage_stop
+PASS C_oom: heap_OOM
+PASS category T_oom+T_oom_alive_B4G+T_oom_dumpfile_only+C_alive -> yes (dt 3/3 heap OOM at L+480–650 s; dc C_alive: none)
+PASS category T_cap_alive+T_NA_rows+T_no_gc_log+C_alive -> no – survives (dt 0/3 heap OOM; dc C_alive: none)
+PASS category T_cap_alive+T_service_loss+T_NA_rows+C_storage -> no – service loss only (dt 0/3 heap OOM; dc C_storage: storage_stop)
+PASS category T_oom+T_cap_alive+T_NA_rows+C_alive -> mixed / conditional (dt 1/3 heap OOM at L+650–650 s; dc C_alive: none)
+PASS category T_oom+T_oom_alive_B4G+T_oom_dumpfile_only -> incomplete (dt 3/3 heap OOM at L+480–650 s; dc none valid)
+PASS category T_oom+T_oom_alive_B4G+T_budget15872+C_alive -> incomplete (dt 2/2 heap OOM at L+500–650 s; dc C_alive: none)
+PASS category T_oom+T_oom_alive_B4G+T_oom_dumpfile_only+C_oom -> mixed / conditional (dt 3/3 heap OOM at L+480–650 s; dc C_oom: heap_OOM)
+PASS category T_cap_alive+T_NA_rows+T_no_gc_log+C_storage -> no – survives (dt 0/3 heap OOM; dc C_storage: storage_stop)
+PASS summary.py T_oom: T_oom: stop=? alive=? | Kmax=260000 t(K>5120)=2.0 pend_max=260000 old_max=10240MiB old_coll_max=10240MiB RssAnon_max=33203MiB direct_max=0MiB | wr_done=308000 unavail=0 timeouts=0 failures=0 hints=0 | lambda=4400 op/s (282 MB/s at 64 kB) D=30.0 MB/s D10max=30.0 MB/s hintsB=21000000000 | n2 dropped_mut=-1 | oom: 
+PASS summary.py NA/malformed rows: rc=0 T_NA_rows: stop=? alive=? | Kmax=260000 t(K>5120)=2.0 pend_max=260000 old_max=10240MiB old_coll_max=10240MiB RssAnon_max=33203MiB direct_max=0MiB | wr_done=0 un 
+29/29 known answers
