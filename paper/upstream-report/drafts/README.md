@@ -89,5 +89,5 @@ for developers to confirm). Report bodies scanned for identity leaks: none (two 
   31,744 MiB gives OOM 3/3.
 - **second wave:** Hadoop U2, C7, U11; HBase U5; Cassandra U17 (A17 re-run queued), R13, B12, B28; the forged-peer report.
 
-Facts to fix elsewhere before sending (found by the U2 agent, not changed here): the Cassandra stage 3-a / 3-b files and
-the `_INDEX.md` row of U2 still say CASSANDRA-21756 is open; it was resolved for 5.0.10 / 6.0-alpha3 (unreleased).
+Facts fixed 2026-12-10 (owner go; found by the U2 agent): the Cassandra stage 3-a / 3-b files and the U2 case file
+said CASSANDRA-21756 was open; each now carries a dated correction (resolved, fixed 5.0.10 / 6.0-alpha3, unreleased). The `_INDEX.md` row does not name 21756.

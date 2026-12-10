@@ -81,7 +81,7 @@ text ~ "OOM")` (22, none on this mechanism), and the named keys below.
 | Issue | Status | Relevance |
 |---|---|---|
 | CASSANDRA-4265 *Limit total open connections (HSHA server)* | Won't Fix (2.0 beta 1) | same shape in the Thrift era: per-connection frame buffers × open connections → OOM; no total-connection limit added then |
-| CASSANDRA-21756 *Adding authentication timeout* | Review In Progress (open) | proposes `native_transport_auth_timeout` (5 s) to bound how long a connection stays pre-READY; bounds time, not bytes; not in 5.0.9 |
+| CASSANDRA-21756 *Adding authentication timeout* | Review In Progress (open) at stage 1; 2026-12-10 correction: Resolved — fixed in 5.0.10 / 6.0-alpha3 / 7.0, commit `e8f7a79fdd`, no released version yet (checked 2026-12-10) | proposes `native_transport_auth_timeout` (5 s) to bound how long a connection stays pre-READY; bounds time, not bytes; not in 5.0.9 |
 | CASSANDRA-12034 *Special handling for Netty's direct memory allocation failure* | Fixed 3.8 | handled Netty `OutOfDirectMemoryError` by returning an error instead of passing it to `JVMStabilityInspector`; that handling is absent from 5.0.9 |
 | CASSANDRA-15214, CASSANDRA-17128 | Fixed 4.0-beta4 / 4.1 | make every non-heap OOM reaching the inspector force a heap OOM so the JVM's OOM flags halt it (the predicted escalation) |
 | CASSANDRA-20052 *Size of CQL messages is not limited in V5* | Fixed 5.0.3 | v5 multi-frame size; not the v4 pre-STARTUP decoder |
