@@ -12,6 +12,17 @@ rates "no developer confirmation of the *new* cases" (W3) as the review point mo
 confirmation takes the longest of all remediation items. Sending early is the only way to have any answer before
 2027-01-19.
 
+## 0. Reporting standard (owner, 2026-12-10)
+
+A case is reported only if it **reproduces with the shipped defaults on a machine of realistic size** (the shipped heap
+is RAM-dependent: Cassandra min(½ RAM, 31,744 MiB), Hadoop and HBase the JVM default ¼ RAM). A case shown only at a
+hand-set small heap is not sent on its own: a "not realistic" answer counts against the confirmation rate. It may ride
+along in a report whose main case meets the standard, with the heap it was shown at stated plainly. Consequences:
+**Cassandra B19 leaves the first wave** (no OOM at the shipped 31,744 MiB, A17; already public as CASSANDRA-14997);
+Cassandra B9 is proposed only inside the U2 security@ thread (`drafts/cassandra-U2.md`). An "Requested array size
+exceeds VM limit" error is not counted as a heap OOM (owner, 2026-12-10); such cases keep their results, annotated with
+how the shipped deployment responds (`paper/a11-columns/vm-limit-cases.md`).
+
 ## 1. The candidate list
 
 [`candidates.py`](candidates.py) ranks every phase-2 true positive from the three `_INDEX.md` files (Cassandra, Hadoop, HBase since 2026-12-09) (through
