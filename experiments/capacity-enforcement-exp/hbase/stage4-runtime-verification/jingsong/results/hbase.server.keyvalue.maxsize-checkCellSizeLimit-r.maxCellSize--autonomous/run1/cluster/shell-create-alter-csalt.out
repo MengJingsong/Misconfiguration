@@ -1,0 +1,19 @@
+hbase:001:0> create 'csalt', 'f'
+Created table csalt
+Took 1.3673 seconds
+=> Hbase::Table - csalt
+hbase:002:0> alter 'csalt', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '1048576'}
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.1869 seconds
+hbase:003:0> describe 'csalt'
+Table csalt is ENABLED
+csalt, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '1048576', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0640 seconds
+hbase:004:0> exit

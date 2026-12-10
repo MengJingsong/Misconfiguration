@@ -1,0 +1,2 @@
+flush 'csalt'
+exit

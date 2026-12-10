@@ -1,0 +1,19 @@
+hbase:001:0> create 'ialt', 'f'
+Created table ialt
+Took 1.3680 seconds
+=> Hbase::Table - ialt
+hbase:002:0> alter 'ialt', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '262144'}
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.1664 seconds
+hbase:003:0> describe 'ialt'
+Table ialt is ENABLED
+ialt, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '262144', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0645 seconds
+hbase:004:0> exit
