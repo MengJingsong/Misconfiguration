@@ -1,0 +1,135 @@
+hbase:001:0> # order 66 (B3e step 4 as amended A6): create the 120-region table and list its regions (encoded name, start key)
+hbase:002:0> create 't', 'f', {NUMREGIONS => 120, SPLITALGO => 'HexStringSplit'}
+Created table t
+Took 3.2631 seconds
+=> Hbase::Table - t
+hbase:003:0> c = org.apache.hadoop.hbase.client.ConnectionFactory.createConnection(org.apache.hadoop.hbase.HBaseConfiguration.create)
+=> #<Java::OrgApacheHadoopHbaseClient::ConnectionImplementation:0x2faf6e4a>
+hbase:004:0> rs = c.getAdmin.getRegions(org.apache.hadoop.hbase.TableName.valueOf('t'))
+=> #<Java::JavaUtil::ArrayList: [#<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7fcc3745>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ef31221>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1a819901>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xeb91027>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5342eec5>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x261a66b8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4eac65db>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7884f722>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3b2db389>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1a139347>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4e85dcb2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x73dbe25>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6bfdaa7a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x149b53fa>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x751686aa>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2dc3ece8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6d7865d6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77f03916>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x21c34bf8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x23d0944b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x49d543a9>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ac19bc6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x492c9892>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x436a563f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7ecb9e17>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x75bf9e67>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x772f3a3f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x356fa0d1>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5f20b6fe>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x79295932>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x76e00bdb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x343d1d25>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xe5c5e6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2a54c92e>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1fb71788>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4dac40b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xb788dc2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xa44effb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4f676900>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5eb2972f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5d32c1c7>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x40ac0a56>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6ec3a4c2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2b6b487c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5e6522a6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xc4551c6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4db46344>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x702b656a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3ccfac29>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77ea960f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1ef93e01>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6cd66f6a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x578b2dec>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x39f4a7c4>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1ff542a3>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x54387873>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xfd5689d>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x218f2f51>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x39afe59f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ede035e>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4272d8cf>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x70ecf57b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1a336906>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x75d539b9>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x210c1b9d>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3578a45b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x65e05005>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1efcba00>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x569a26ab>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77ce8bc5>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x28e48b65>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6f4d2294>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2e0516a3>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x347b370c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x20184ade>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5855b0ed>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6b0325d0>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x72a33316>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77204651>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3a9c11fb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x340b4f07>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5a205ee5>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x11295cb1>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5256fbc>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3620eab>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2619cb76>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x457692cb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5d297d4d>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6cc56b32>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x552bee2f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2d0f548a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x15130002>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x900649e>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x526893f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x37caecda>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ab9d160>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x35554635>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x74431832>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x70592729>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x43b172e3>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x304068>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1cb849b2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6dd38df2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x57b711b6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5c79c5ec>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5bbf744b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x474ce6b8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4b61e97>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x31082efa>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7853363c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x120d6cbf>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1115be8c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1dfcf85a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6550ce46>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x13b29b34>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x46994f26>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1cdd31a4>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x71316cd7>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x14239223>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7c206b14>]>
+hbase:005:0> rs.each { |r| puts "REGION #{r.getEncodedName} #{org.apache.hadoop.hbase.util.Bytes.toStringBinary(r.getStartKey)}" }
+REGION 76532c945c7c64fbeb85e0c086d684cf 
+REGION a7fee2e0ae5993094230a6bf10b67ea1 02222222
+REGION 2830547c2d9c30e704c0b0c259b69bd4 04444444
+REGION acdd32e7105e646775cc423cd2fdd520 06666666
+REGION ea0a5dc38b23b4b6df4d08266abf5310 08888888
+REGION 43a34fa4cee3b7d7fef7eaa38ca36018 0aaaaaaa
+REGION 0113f77b1c469138c663639f0c089c1e 0ccccccc
+REGION 3c4bed239c17c70944f4e9ec251acd16 0eeeeeee
+REGION 13d50ea3ef63179623c400be0c5b18f5 11111110
+REGION 411f44922dddc5a3a1f3e2494eec214b 13333332
+REGION c2e1c1f7c424d8d3f9774e38abd5ce49 15555554
+REGION 7b6a3b26451019c0adc823748e73f6eb 17777776
+REGION 1e68bf9e3391b8c6d6f62c0434a57a4e 19999998
+REGION 9455bdfce7487aea9b6a9eb5f287b9f5 1bbbbbba
+REGION 489f21e9db9bac7fc76402c5ca4dce47 1ddddddc
+REGION e5063a3f5e724cec0f3c217d8fab7b65 1ffffffe
+REGION 847ea9b0ac6790c88ac8c21dfd0e67de 22222220
+REGION 22094d1210d83b386ee6f4c45a7fae1b 24444442
+REGION 041a135524e44381981b36ffd2aef706 26666664
+REGION a98835b5d1fc1f527236d57e67e6f744 28888886
+REGION 0634a29fb8b16833fcd4af5cd1d0b57c 2aaaaaa8
+REGION 4d50cff7fdd8ac38821aa2223f26a0f1 2cccccca
+REGION a83184d84f6618114eba0b83301a8a79 2eeeeeec
+REGION 337ae2013d2c6e93041075ba891f5837 3111110e
+REGION 360b12350e5fae50da16b52c80c4c88c 33333330
+REGION 35941145244a295411dc9ae6b389adb5 35555552
+REGION 85b155366fa09fe3c4f87e3944fff099 37777774
+REGION 259865906fc3272b26c47db40d4aa675 39999996
+REGION 9696f0e82fbd836e25c520967b0ba125 3bbbbbb8
+REGION 2677ea1516ac7c5206ffdc70bafb018e 3dddddda
+REGION da6232d83c910cb9fadb947f50feb8af 3ffffffc
+REGION 8f49407944ae3c85043684672e351f76 4222221e
+REGION 6696691b0909832a3f503aa7a47cfbe0 44444440
+REGION 9e82960d6795c015bf22ff5921c0a715 46666662
+REGION d5893482399780e780ad790d3bf276c6 48888884
+REGION f68de248520e6fa12d08097f4c4fd878 4aaaaaa6
+REGION 0627610d0f9eb8338a753fb2d79191d6 4cccccc8
+REGION 05af2095fbae46d4aaa6673e9fe10128 4eeeeeea
+REGION d9db0dd9cbc455db6287a370bd94e053 5111110c
+REGION ed6ac5f0e10656c3f1fbee29e89127a1 5333332e
+REGION 9200581ca1e268d20475e20570215f17 55555550
+REGION f2bfdc5b6f3283cfb9f46e713512a40e 57777772
+REGION 7356e732b77c776270d81046ff6ea129 59999994
+REGION 902a10d86b1bdc00335d7f180c7b9697 5bbbbbb6
+REGION b1d81679dea99183a2e4fb23a4051e49 5dddddd8
+REGION 5dd5e22d8f9b9e66d17b85c4ba375b27 5ffffffa
+REGION 6e424643bb664ea80cfcfd0b6e8344ea 6222221c
+REGION b674abf9e08da92b0ad74603bf607127 6444443e
+REGION cb95ec863f790ef41e44f618293e1a90 66666660
+REGION a41fe48eefa6dbf0537478df215d057f 68888882
+REGION 9f3529f969cdbbe135bd9fb34c04713c 6aaaaaa4
+REGION b7d4501ad86e6e055f010c998c5948cb 6cccccc6
+REGION fcfa6da201666320f12a4e5ed682db9e 6eeeeee8
+REGION 47b4460a095f52aada24525e0b9f29a8 7111110a
+REGION a2c0c7a6306d20986c4945b1f09ef449 7333332c
+REGION e0107d8388c3fdf57c00c38234623ce1 7555554e
+REGION c779ecca29a4756bc57fee5407458d76 77777770
+REGION f1f26630e4f354b2521841c7c0cbdced 79999992
+REGION c73b71e8f8ed6281ef5ec8be787f06be 7bbbbbb4
+REGION c0357eb25a9a45c458048da3d8002b0d 7dddddd6
+REGION cd88c6b36f2246ef12e6e7be37141d70 7ffffff8
+REGION a9553fedeb040bfee8e94a5850c8f9b6 8222221a
+REGION 2abfd81fd790b441f8ab025b4a758cc3 8444443c
+REGION 139b9a056d4bcae4008fd957994f8a8a 8666665e
+REGION 8543260ce5d42aef20856815decea97d 88888880
+REGION be3b3986722eaeb6dbaee598020cc2e4 8aaaaaa2
+REGION 8d645098c354000b3de14b316fcb7a4b 8cccccc4
+REGION a8b8278b8f2554596c1667e0a97eef5e 8eeeeee6
+REGION 32d7cdfc8e155c990191c5ed6964a0b3 91111108
+REGION 8f25c55764e33d6c339313b2a0dbf820 9333332a
+REGION 0f0097e01d33834d38d801effede8169 9555554c
+REGION f4102f58fd23e52ff0394d8870f6673f 9777776e
+REGION 158716886ab5a05b881e2f4b70885b8b 99999990
+REGION 033461605c2c68c6bd342ea574e6927f 9bbbbbb2
+REGION fed9a1fd637f220c6f9e06e60770929f 9dddddd4
+REGION 71f1d6092d22c42ce27d9e954f046ec8 9ffffff6
+REGION a40b1bcc4094abe24c5dfab421e4b399 a2222218
+REGION 047b7a6a56c61d62773f44ded5d60fa4 a444443a
+REGION e64321587dff54296359b93f1ea2688e a666665c
+REGION 89908d715522870627a3fdd920923bc6 a888887e
+REGION 801d8e75d8dd915fb5bb7ba8a1966c26 aaaaaaa0
+REGION 7f3c82bfcd0bac79448e9aca10f7469f acccccc2
+REGION 59dfe540538036ec239d3ceaf4a1fb6e aeeeeee4
+REGION c0601f7ac20f4cadc8003c3013a5dace b1111106
+REGION 1d95bd80f51fb5b71c73a9600818165a b3333328
+REGION cb3090d9ad7fec04a26137ae0112d767 b555554a
+REGION 8b133f89690b2a9ce67b3f1fb3cbbd0c b777776c
+REGION 7f10794d4a15e0eee01f2b80e6d13f32 b999998e
+REGION cc7e6a8387cb0cdc092e0ec8338774cb bbbbbbb0
+REGION 35be087cb91eea45e1cfd87cdeca3cd8 bdddddd2
+REGION e7bc1ea4c12b5b39a99aa0ff43e4d008 bffffff4
+REGION c8d13c2a55cd35956d3f31b012553b54 c2222216
+REGION 0d3adc849df78580a0e7f2abbcf21aa1 c4444438
+REGION 5fdd80f25a28aa0dee98fcdb492cd419 c666665a
+REGION 37c2c7562be2c2945dda86aa324e41f5 c888887c
+REGION 3f6a86b8baff199eb8f90e7e5f1b09f8 caaaaa9e
+REGION c2b6d1316855c1c031761baf3a44cf74 ccccccc0
+REGION 77d2bd66446478d0f6b26db1ca7f91c2 ceeeeee2
+REGION 391237ba6d8811a78aea1ca6357351ba d1111104
+REGION f4f9f5524140fb99e3886c05b2cd43ba d3333326
+REGION b76c386b0493cf92872fda9f5c814b86 d5555548
+REGION 0a22c46991b2d38ba3c0d03cf07d7f20 d777776a
+REGION 6c4fe8cad3b200b8d0b5de13d2f740de d999998c
+REGION 0243dfccd4e1a42acdb129ff90cc0d08 dbbbbbae
+REGION 51741442b33f8ed458a6d749bd0e42ed ddddddd0
+REGION 8a26bcb9462e8dadcdebd8d852afaa53 dffffff2
+REGION d6f50fe0d8be55df32dbcfdb494f40c9 e2222214
+REGION 1b67cfab8f909179d232c8fa472c6fff e4444436
+REGION 92f2643efc12ebba2f8ac34916b6a74f e6666658
+REGION 781261f4906f5d89d46adf811c99c7fe e888887a
+REGION e9f4e6bd3963aed5537ef517c0484b4b eaaaaa9c
+REGION 5354d32bb21b6b5ec1faaa6bf07becde ecccccbe
+REGION f38c30898166640c5b6ba6f2631c8ae9 eeeeeee0
+REGION 795bff4339e0c63f9d8eb132e3d87762 f1111102
+REGION d186ce3cfb3a9168d3e072b2ba3ee024 f3333324
+REGION 0b4667e20a05e7f7b745134b0b8cbc36 f5555546
+REGION cbcb8ac32da4faac4003f684fb2210e4 f7777768
+REGION ec2eb91fe11edbea5c2ae8f1bd444914 f999998a
+REGION aa8d5fce3c9e480c6c3d58724ddaef5f fbbbbbac
+REGION f32eea89515d542d1f6a011701d05111 fdddddce
+=> #<Java::JavaUtil::ArrayList: [#<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7fcc3745>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ef31221>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1a819901>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xeb91027>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5342eec5>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x261a66b8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4eac65db>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7884f722>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3b2db389>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1a139347>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4e85dcb2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x73dbe25>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6bfdaa7a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x149b53fa>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x751686aa>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2dc3ece8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6d7865d6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77f03916>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x21c34bf8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x23d0944b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x49d543a9>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ac19bc6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x492c9892>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x436a563f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7ecb9e17>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x75bf9e67>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x772f3a3f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x356fa0d1>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5f20b6fe>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x79295932>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x76e00bdb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x343d1d25>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xe5c5e6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2a54c92e>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1fb71788>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4dac40b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xb788dc2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xa44effb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4f676900>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5eb2972f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5d32c1c7>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x40ac0a56>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6ec3a4c2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2b6b487c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5e6522a6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xc4551c6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4db46344>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x702b656a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3ccfac29>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77ea960f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1ef93e01>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6cd66f6a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x578b2dec>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x39f4a7c4>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1ff542a3>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x54387873>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0xfd5689d>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x218f2f51>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x39afe59f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ede035e>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4272d8cf>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x70ecf57b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1a336906>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x75d539b9>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x210c1b9d>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3578a45b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x65e05005>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1efcba00>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x569a26ab>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77ce8bc5>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x28e48b65>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6f4d2294>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2e0516a3>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x347b370c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x20184ade>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5855b0ed>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6b0325d0>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x72a33316>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x77204651>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3a9c11fb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x340b4f07>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5a205ee5>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x11295cb1>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5256fbc>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x3620eab>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2619cb76>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x457692cb>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5d297d4d>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6cc56b32>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x552bee2f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x2d0f548a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x15130002>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x900649e>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x526893f>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x37caecda>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4ab9d160>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x35554635>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x74431832>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x70592729>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x43b172e3>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x304068>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1cb849b2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6dd38df2>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x57b711b6>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5c79c5ec>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x5bbf744b>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x474ce6b8>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x4b61e97>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x31082efa>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7853363c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x120d6cbf>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1115be8c>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1dfcf85a>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x6550ce46>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x13b29b34>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x46994f26>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x1cdd31a4>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x71316cd7>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x14239223>, #<Java::OrgApacheHadoopHbaseClient::MutableRegionInfo:0x7c206b14>]>
+hbase:006:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 120
+hbase:007:0> c.close
+hbase:008:0> exit

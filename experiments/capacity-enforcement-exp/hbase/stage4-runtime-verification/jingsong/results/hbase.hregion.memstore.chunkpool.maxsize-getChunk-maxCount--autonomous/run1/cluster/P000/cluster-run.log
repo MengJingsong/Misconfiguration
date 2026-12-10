@@ -1,0 +1,93 @@
+=== cluster-run.sh main P000 P=0.0 rounds=2 start 2026-12-09 21:59:15 MST epoch 1796878755 host node1
+HBASE_OPTS=-XX:+UseParallelGC -Xloggc:/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P000/logs/gc.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps
+HBASE_HEAPSIZE=2g
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P000/data/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P000/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P000/zk</value></property>
+  <property><name>hbase.regionserver.optionalcacheflushinterval</name><value>0</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.initialsize</name><value>0.0</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.maxsize</name><value>0.0</value></property>
+  <property><name>hbase.hstore.compactionThreshold</name><value>100</value></property>
+running master, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P000/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 16.04
+}
+pid master(standalone)=1819362 wrapper(hbase-daemon.sh)=1819350
+-Xmx2g
+-XX:+UseParallelGC
+MARK started 1796878773.251501623 407
+2026-12-10T04:59:22,064 INFO  [master/pc82:16100:becomeActiveMaster] regionserver.ChunkCreator: data poolSizePercentage is less than 0. So not using pool
+2026-12-10T04:59:22,064 INFO  [master/pc82:16100:becomeActiveMaster] regionserver.ChunkCreator: index poolSizePercentage is less than 0. So not using pool
+{"HeapMemoryUsage.committed":2000158720,"HeapMemoryUsage.init":2111832064,"HeapMemoryUsage.max":2000158720,"HeapMemoryUsage.used":212570344}
+--- shell create rc=0 epoch 1796878791.519529028
+hbase:006:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 120
+MARK created 1796878791.522444058 2583
+t regions listed: 120
+--- shell warm rc=0 epoch 1796878806.560901451
+hbase:003:0> puts "PUT-DONE 12"
+PUT-DONE 12
+MARK warm-put 1796878806.564095796 2583
+MARK flushstart-warm 1796878806.572017468 2583
+--- flush warm start, finished-flush lines 0
+--- shell flush-warm rc=0 epoch 1796878822.247777987
+hbase:003:0> puts "FLUSH-DONE"
+FLUSH-DONE
+--- flush warm end epoch 1796878822.255218205 finished-flush lines 12 (want >= 12)
+MARK warm-flush 1796878822.259211473 2759
+attach warm-up rc=0
+--- live-heap B epoch 1796878828.227563894
+{"pid":1819362,"epoch":1796878828.319,"seconds":1.047,"live_bytes":57177640,"live_instances":730397,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":6,"bytes":240}}}
+
+MARK heap-B 1796878829.378345747 2759
+--- shell put-r1 rc=0 epoch 1796878849.445694864
+hbase:003:0> puts "PUT-DONE 1200"
+PUT-DONE 1200
+MARK put-r1 1796878849.450325014 2759
+--- live-heap L1 epoch 1796878849.455117011
+{"pid":1819362,"epoch":1796878849.547,"seconds":1.084,"live_bytes":309358192,"live_instances":741262,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":126,"bytes":5040}}}
+
+MARK heap-L1 1796878850.646492609 2759
+MARK flushstart-r1 1796878850.653439986 2759
+--- flush r1 start, finished-flush lines 12
+--- shell flush-r1 rc=0 epoch 1796878868.272280935
+hbase:003:0> puts "FLUSH-DONE"
+FLUSH-DONE
+--- flush r1 end epoch 1796878868.279515175 finished-flush lines 132 (want >= 132)
+MARK flush-r1 1796878868.283652548 3365
+--- live-heap F1 epoch 1796878871.289065121
+{"pid":1819362,"epoch":1796878871.381,"seconds":1.105,"live_bytes":74418664,"live_instances":1121642,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":6,"bytes":240}}}
+
+MARK heap-F1 1796878872.502807564 3365
+--- shell put-r2 rc=0 epoch 1796878892.225964140
+hbase:003:0> puts "PUT-DONE 1200"
+PUT-DONE 1200
+MARK put-r2 1796878892.230571758 3365
+--- live-heap L2 epoch 1796878892.235737289
+{"pid":1819362,"epoch":1796878892.329,"seconds":1.131,"live_bytes":326487928,"live_instances":1130122,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":126,"bytes":5040}}}
+
+MARK heap-L2 1796878893.476818959 3365
+MARK flushstart-r2 1796878893.484624120 3365
+--- flush r2 start, finished-flush lines 132
+--- shell flush-r2 rc=0 epoch 1796878908.912610803
+hbase:003:0> puts "FLUSH-DONE"
+FLUSH-DONE
+--- flush r2 end epoch 1796878908.918471685 finished-flush lines 252 (want >= 252)
+MARK flush-r2 1796878908.921816119 3971
+--- live-heap F2 epoch 1796878911.927480530
+{"pid":1819362,"epoch":1796878912.019,"seconds":1.079,"live_bytes":77187704,"live_instances":1159861,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":6,"bytes":240}}}
+
+MARK heap-F2 1796878913.114872331 3971
+--- stop epoch 1796878913.120139165
+master stop rc=0
+{
+ "seconds": 9.52
+}
+kill leftover 1819362
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+pool-full TRACE lines: 0
+=== cluster-run.sh main P000 end 2026-12-09 22:02:15 MST epoch 1796878935

@@ -1,0 +1,99 @@
+=== cluster-run.sh main P100 P=1.0 rounds=2 start 2026-12-09 22:33:35 MST epoch 1796880815 host node1
+HBASE_OPTS=-XX:+UseParallelGC -Xloggc:/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P100/logs/gc.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps
+HBASE_HEAPSIZE=2g
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P100/data/hbase</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P100/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P100/zk</value></property>
+  <property><name>hbase.regionserver.optionalcacheflushinterval</name><value>0</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.initialsize</name><value>0.0</value></property>
+  <property><name>hbase.hregion.memstore.chunkpool.maxsize</name><value>1.0</value></property>
+  <property><name>hbase.hstore.compactionThreshold</name><value>100</value></property>
+running master, logging to /mydata/jingsong-s4-hbase/hbase.hregion.memstore.chunkpool.maxsize-getChunk-maxCount-run1/cluster/main/P100/logs/hbase-jason92-master-node1.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 16.54
+}
+pid master(standalone)=1852389 wrapper(hbase-daemon.sh)=1852377
+-Xmx2g
+-XX:+UseParallelGC
+MARK started 1796880833.131698293 407
+2026-12-10T05:33:41,559 INFO  [master/pc82:16100:becomeActiveMaster] regionserver.ChunkCreator: Allocating data MemStoreChunkPool with chunk size 2 MB, max count 353, initial count 0
+2026-12-10T05:33:41,561 INFO  [master/pc82:16100:becomeActiveMaster] regionserver.ChunkCreator: Allocating index MemStoreChunkPool with chunk size 204.80 KB, max count 392, initial count 0
+{"HeapMemoryUsage.committed":2000683008,"HeapMemoryUsage.init":2111832064,"HeapMemoryUsage.max":2000683008,"HeapMemoryUsage.used":202190416}
+--- shell create rc=0 epoch 1796880851.536771550
+hbase:006:0> puts "REGION-COUNT #{rs.size}"
+REGION-COUNT 120
+MARK created 1796880851.540043938 2583
+t regions listed: 120
+--- shell warm rc=0 epoch 1796880866.712664431
+hbase:003:0> puts "PUT-DONE 12"
+PUT-DONE 12
+MARK warm-put 1796880866.715666469 2583
+MARK flushstart-warm 1796880866.721236263 2583
+--- flush warm start, finished-flush lines 0
+--- shell flush-warm rc=0 epoch 1796880882.780800018
+hbase:003:0> puts "FLUSH-DONE"
+FLUSH-DONE
+--- flush warm end epoch 1796880882.786219466 finished-flush lines 12 (want >= 12)
+MARK warm-flush 1796880882.789361642 2759
+attach warm-up rc=0
+--- live-heap B epoch 1796880888.753401069
+{"pid":1852389,"epoch":1796880888.844,"seconds":1.022,"live_bytes":82335456,"live_instances":730902,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":18,"bytes":720}}}
+
+MARK heap-B 1796880889.882560972 2759
+--- shell put-r1 rc=0 epoch 1796880908.975327683
+hbase:003:0> puts "PUT-DONE 1200"
+PUT-DONE 1200
+MARK put-r1 1796880908.979587427 2759
+--- live-heap L1 epoch 1796880908.984779301
+{"pid":1852389,"epoch":1796880909.077,"seconds":1.128,"live_bytes":309384200,"live_instances":741923,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":126,"bytes":5040}}}
+
+MARK heap-L1 1796880910.221143768 2759
+MARK flushstart-r1 1796880910.229662373 2759
+--- flush r1 start, finished-flush lines 12
+--- shell flush-r1 rc=0 epoch 1796880927.463151199
+hbase:003:0> puts "FLUSH-DONE"
+FLUSH-DONE
+--- flush r1 end epoch 1796880927.468812210 finished-flush lines 132 (want >= 132)
+MARK flush-r1 1796880927.472013666 3365
+--- live-heap F1 epoch 1796880930.477220077
+{"pid":1852389,"epoch":1796880930.571,"seconds":1.112,"live_bytes":326133832,"live_instances":1123234,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":126,"bytes":5040}}}
+
+MARK heap-F1 1796880931.699296646 3365
+--- wait data stats line (now 0) epoch 1796880931.707284813
+2026-12-10T05:38:41,561 DEBUG [master/pc82:16100:becomeActiveMaster-MemStoreChunkPool Statistics] regionserver.ChunkCreator: data stats (chunk size=2097152): current pool size=120, created chunk count=126, reused chunk count=12, reuseRatio=8.70%
+MARK stats-r1 1796881122.533160776 3368
+--- shell put-r2 rc=0 epoch 1796881141.326237072
+hbase:003:0> puts "PUT-DONE 1200"
+PUT-DONE 1200
+MARK put-r2 1796881141.329983052 3372
+--- live-heap L2 epoch 1796881141.334786934
+{"pid":1852389,"epoch":1796881141.428,"seconds":1.155,"live_bytes":326717632,"live_instances":1131993,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":126,"bytes":5040}}}
+
+MARK heap-L2 1796881142.599299323 3372
+MARK flushstart-r2 1796881142.607550458 3372
+--- flush r2 start, finished-flush lines 132
+--- shell flush-r2 rc=0 epoch 1796881158.079684826
+hbase:003:0> puts "FLUSH-DONE"
+FLUSH-DONE
+--- flush r2 end epoch 1796881158.085448049 finished-flush lines 252 (want >= 252)
+MARK flush-r2 1796881158.088800702 3978
+--- live-heap F2 epoch 1796881161.095979068
+{"pid":1852389,"epoch":1796881161.189,"seconds":1.171,"live_bytes":329633640,"live_instances":1168318,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.OnheapChunk":{"instances":126,"bytes":5040}}}
+
+MARK heap-F2 1796881162.376695484 3984
+--- wait data stats line (now 1) epoch 1796881162.384662238
+2026-12-10T05:43:41,561 DEBUG [master/pc82:16100:becomeActiveMaster-MemStoreChunkPool Statistics] regionserver.ChunkCreator: data stats (chunk size=2097152): current pool size=122, created chunk count=126, reused chunk count=132, reuseRatio=51.16%
+MARK stats-r2 1796881422.521188218 3987
+--- stop epoch 1796881422.526868726
+master stop rc=0
+{
+ "seconds": 8.01
+}
+kill leftover 1852389
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+pool-full TRACE lines: 0
+=== cluster-run.sh main P100 end 2026-12-09 22:44:03 MST epoch 1796881443
