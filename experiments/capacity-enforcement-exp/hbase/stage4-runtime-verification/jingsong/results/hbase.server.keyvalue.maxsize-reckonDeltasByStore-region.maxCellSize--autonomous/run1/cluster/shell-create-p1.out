@@ -1,0 +1,53 @@
+hbase:001:0> create 't_256k', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '262144'}
+Created table t_256k
+Took 1.4389 seconds
+=> Hbase::Table - t_256k
+hbase:002:0> create 't_1m', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '1048576'}
+Created table t_1m
+Took 0.6570 seconds
+=> Hbase::Table - t_1m
+hbase:003:0> create 't_def', 'f'
+Created table t_def
+Took 0.6616 seconds
+=> Hbase::Table - t_def
+hbase:004:0> create 't_off', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '0'}
+Created table t_off
+Took 0.6627 seconds
+=> Hbase::Table - t_off
+hbase:005:0> describe 't_256k'
+Table t_256k is ENABLED
+t_256k, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '262144', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.2923 seconds
+hbase:006:0> describe 't_1m'
+Table t_1m is ENABLED
+t_1m, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '1048576', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0398 seconds
+hbase:007:0> describe 't_def'
+Table t_def is ENABLED
+t_def, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0420 seconds
+hbase:008:0> describe 't_off'
+Table t_off is ENABLED
+t_off, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '0', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0369 seconds
+hbase:009:0> exit

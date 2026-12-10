@@ -1,0 +1,40 @@
+hbase:001:0> create 'i_64k', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '65536'}
+Created table i_64k
+Took 1.4423 seconds
+=> Hbase::Table - i_64k
+hbase:002:0> create 'i_def', 'f'
+Created table i_def
+Took 0.6608 seconds
+=> Hbase::Table - i_def
+hbase:003:0> create 'i_off', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '0'}
+Created table i_off
+Took 0.6604 seconds
+=> Hbase::Table - i_off
+hbase:004:0> describe 'i_64k'
+Table i_64k is ENABLED
+i_64k, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '65536', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.2821 seconds
+hbase:005:0> describe 'i_def'
+Table i_def is ENABLED
+i_def, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0435 seconds
+hbase:006:0> describe 'i_off'
+Table i_off is ENABLED
+i_off, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '0', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+
+1 row(s)
+Quota is disabled
+Took 0.0394 seconds
+hbase:007:0> exit

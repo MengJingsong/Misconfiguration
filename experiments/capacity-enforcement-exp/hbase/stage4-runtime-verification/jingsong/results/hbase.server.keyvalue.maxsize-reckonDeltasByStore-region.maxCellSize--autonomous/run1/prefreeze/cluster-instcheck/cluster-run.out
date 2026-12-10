@@ -1,0 +1,173 @@
+=== cluster-run.sh instcheck start 2026-12-09 22:04:34 MST epoch 1796879074 host node3
+lock: jingsong-hbase-s4 o76 hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize Wed Dec  9 11:35:57 PM EST 2026
+--- hbase-site.xml
+    local filesystem, in a path under the value configured for `hbase.tmp.dir`.
+    This value is overridden from its default value of `/tmp` because many
+    <name>hbase.cluster.distributed</name>
+    <value>false</value>
+    <name>hbase.tmp.dir</name>
+    <value>/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp</value>
+    <name>hbase.unsafe.stream.capability.enforce</name>
+    <value>false</value>
+  <property><name>hbase.zookeeper.property.clientPort</name><value>22181</value></property>
+  <property><name>hbase.master.port</name><value>26000</value></property>
+  <property><name>hbase.master.info.port</name><value>26010</value></property>
+  <property><name>hbase.regionserver.port</name><value>26020</value></property>
+  <property><name>hbase.regionserver.info.port</name><value>26030</value></property>
+running master, logging to /mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+master log /mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log 
+master pid 1002943 ready after 19 s
+  master cmdline: -Xmx2G
+  master cmdline: -XX:+UseConcMarkSweepGC
+MARK started p1 pid=1002943 epoch=1796879094 05:04:54 UTC
+shell create-p1 rc=0
+hbase:001:0> create 'i_64k', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '65536'}
+Took 1.4423 seconds
+=> Hbase::Table - i_64k
+Took 0.6608 seconds
+=> Hbase::Table - i_def
+hbase:003:0> create 'i_off', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '0'}
+Took 0.6604 seconds
+=> Hbase::Table - i_off
+i_64k, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '65536', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Took 0.2821 seconds
+i_def, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Took 0.0435 seconds
+i_off, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '0', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Took 0.0394 seconds
+WAL before-p1-i_64k 15598 oldWALs 4096
+MARK append p1-i_64k start epoch=1796879112 05:05:12 UTC
+client p1-i_64k rc=0
+DESC table=i_64k value=65536 clientKvMax=10485760 epoch=1796879116
+APPEND table=i_64k d=10000 max=12 ok=6 valueLen=60000 epoch=1796879116 fail=org.apache.hadoop.hbase.DoNotRetryIOException: org.apache.hadoop.hbase.DoNotRetryIOException: Cell with size 70027 exceeds limit of 65536 bytes in region org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation@1c98ea82  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(HRegion.java:4113)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(HRegion.java:4017)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$prepareMiniBatchOperations$0(HRegion.java:3918)  at org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.visitBatchOperations(HRegion.java:3359)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.prepareMiniBatchOperations(HRegion.java:3873)  at org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(HRegion.java:4662)  at org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(HRegion.java:4601)  at org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(HRegion.java:4523)  at org.apache.hadoop.hbase.regionserver.HRegion.mutate(HRegion.java:5016)  at org.apache.hadoop.hbase.regionserver.HRegion.lambda$append$28(HRegion.java:7900)  at org.apache.hadoop.hbase.trace.TraceUtil.trace(TraceUtil.java:216)  at org.apache.hadoop.hbase.regionserver.HRegion.append(HRegion.java:7894)  at org.apache.hadoop.hbase.regionserver.RSRpcServices.append(RSRpcServices.java:758)  at org.apache.hadoop.hbase.regionserver.RSRpcServices.mutate(RSRpcServices.java:3045)  at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45706)  at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)  at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)  at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)  at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85) 
+MARK append p1-i_64k end epoch=1796879116 05:05:16 UTC
+MEMSTORE p1-i_64k i=12 epoch=1796879177 value=210138
+shell flush-p1-i_64k rc=0
+Took 1.4652 seconds
+STOREDIR p1-i_64k dir=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_64k/1ee596aee16688174f77109a920534d0/f nfiles=1
+STOREFILE p1-i_64k bytes=64956 du_b=64956 file=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_64k/1ee596aee16688174f77109a920534d0/f/2730f6ca805a455c99fae4655ae02b90
+hfile rc=0
+HFILE p1-i_64k    Key length:
+HFILE p1-i_64k    Val length:
+WAL after-p1-i_64k 226657 oldWALs 4096
+WAL before-p1-i_def 226657 oldWALs 4096
+MARK append p1-i_def start epoch=1796879196 05:06:36 UTC
+client p1-i_def rc=0
+DESC table=i_def value=null clientKvMax=10485760 epoch=1796879199
+APPEND table=i_def d=10000 max=12 ok=12 valueLen=120000 epoch=1796879200 fail=none
+MARK append p1-i_def end epoch=1796879200 05:06:40 UTC
+MEMSTORE p1-i_def i=12 epoch=1796879260 value=780276
+shell flush-p1-i_def rc=0
+Took 1.1020 seconds
+STOREDIR p1-i_def dir=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_def/9d4e6ed83b1e355ad79cf80213a02d50/f nfiles=1
+STOREFILE p1-i_def bytes=124972 du_b=124972 file=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_def/9d4e6ed83b1e355ad79cf80213a02d50/f/caeadcf41d9b42aeaa2501b7ba90c0f9
+hfile rc=0
+HFILE p1-i_def    Key length:
+HFILE p1-i_def    Val length:
+WAL after-p1-i_def 1008328 oldWALs 4096
+WAL before-p1-i_off 1008328 oldWALs 4096
+MARK append p1-i_off start epoch=1796879279 05:07:59 UTC
+client p1-i_off rc=0
+DESC table=i_off value=0 clientKvMax=10485760 epoch=1796879282
+APPEND table=i_off d=10000 max=12 ok=12 valueLen=120000 epoch=1796879282 fail=none
+MARK append p1-i_off end epoch=1796879282 05:08:02 UTC
+MEMSTORE p1-i_off i=12 epoch=1796879343 value=780276
+shell flush-p1-i_off rc=0
+Took 1.1225 seconds
+STOREDIR p1-i_off dir=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_off/dc50aad2cda859ef636f11896a1d9ae9/f nfiles=1
+STOREFILE p1-i_off bytes=124972 du_b=124972 file=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_off/dc50aad2cda859ef636f11896a1d9ae9/f/3339d7bd48a742f4ac90937660e0e4a5
+hfile rc=0
+HFILE p1-i_off    Key length:
+HFILE p1-i_off    Val length:
+WAL after-p1-i_off 1789996 oldWALs 4096
+shell alter-i_64k rc=0
+hbase:001:0> alter 'i_64k', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '32768'}
+Took 2.8594 seconds
+i_64k, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '32768', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Took 0.0622 seconds
+MARK append alter-i_64k start epoch=1796879379 05:09:39 UTC
+client alter-i_64k rc=0
+DESC table=i_64k value=32768 clientKvMax=10485760 epoch=1796879383
+APPEND table=i_64k d=10000 max=3 ok=0 valueLen=60000 epoch=1796879383 fail=org.apache.hadoop.hbase.DoNotRetryIOException: org.apache.hadoop.hbase.DoNotRetryIOException: Cell with size 70027 exceeds limit of 32768 bytes in region org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation@3cd25bd9  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(HRegion.java:4113)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(HRegion.java:4017)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$prepareMiniBatchOperations$0(HRegion.java:3918)  at org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.visitBatchOperations(HRegion.java:3359)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.prepareMiniBatchOperations(HRegion.java:3873)  at org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(HRegion.java:4662)  at org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(HRegion.java:4601)  at org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(HRegion.java:4523)  at org.apache.hadoop.hbase.regionserver.HRegion.mutate(HRegion.java:5016)  at org.apache.hadoop.hbase.regionserver.HRegion.lambda$append$28(HRegion.java:7900)  at org.apache.hadoop.hbase.trace.TraceUtil.trace(TraceUtil.java:216)  at org.apache.hadoop.hbase.regionserver.HRegion.append(HRegion.java:7894)  at org.apache.hadoop.hbase.regionserver.RSRpcServices.append(RSRpcServices.java:758)  at org.apache.hadoop.hbase.regionserver.RSRpcServices.mutate(RSRpcServices.java:3045)  at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45706)  at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)  at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)  at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)  at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85) 
+MARK append alter-i_64k end epoch=1796879384 05:09:44 UTC
+MARK stopping p1 epoch=1796879384 05:09:44 UTC
+{
+ "seconds": 12.52
+}
+MARK stopped p1 epoch=1796879398 05:09:58 UTC
+--- phase 2 site value
+<name>hbase.server.keyvalue.maxsize</name><value>32768</value>
+running master, logging to /mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+master log /mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/logs/hbase-jason92-master-node3.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log --from-end
+master pid 1007908 ready after 15 s
+  master cmdline: -Xmx2G
+  master cmdline: -XX:+UseConcMarkSweepGC
+MARK started p2 pid=1007908 epoch=1796879413 05:10:13 UTC
+shell create-p2 rc=0
+Took 1.4436 seconds
+=> Hbase::Table - i_site
+Took 0.5805 seconds
+Took 0.4114 seconds
+hbase:004:0> create 'i_off', 'f', CONFIGURATION => {'hbase.server.keyvalue.maxsize' => '0'}
+Took 0.6586 seconds
+=> Hbase::Table - i_off
+i_site, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Took 0.0957 seconds
+i_off, {TABLE_ATTRIBUTES => {METADATA => {'hbase.server.keyvalue.maxsize' => '0', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+{NAME => 'f', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)'}
+1 row(s)
+Took 0.0295 seconds
+WAL before-p2-i_site 18773 oldWALs 1790418
+MARK append p2-i_site start epoch=1796879431 05:10:31 UTC
+client p2-i_site rc=0
+DESC table=i_site value=null clientKvMax=10485760 epoch=1796879434
+APPEND table=i_site d=10000 max=12 ok=3 valueLen=30000 epoch=1796879435 fail=org.apache.hadoop.hbase.DoNotRetryIOException: org.apache.hadoop.hbase.DoNotRetryIOException: Cell with size 40027 exceeds limit of 32768 bytes in region org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation@5eb4a243  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltasByStore(HRegion.java:4113)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.reckonDeltas(HRegion.java:4017)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.lambda$prepareMiniBatchOperations$0(HRegion.java:3918)  at org.apache.hadoop.hbase.regionserver.HRegion$BatchOperation.visitBatchOperations(HRegion.java:3359)  at org.apache.hadoop.hbase.regionserver.HRegion$MutationBatchOperation.prepareMiniBatchOperations(HRegion.java:3873)  at org.apache.hadoop.hbase.regionserver.HRegion.doMiniBatchMutate(HRegion.java:4662)  at org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(HRegion.java:4601)  at org.apache.hadoop.hbase.regionserver.HRegion.batchMutate(HRegion.java:4523)  at org.apache.hadoop.hbase.regionserver.HRegion.mutate(HRegion.java:5016)  at org.apache.hadoop.hbase.regionserver.HRegion.lambda$append$28(HRegion.java:7900)  at org.apache.hadoop.hbase.trace.TraceUtil.trace(TraceUtil.java:216)  at org.apache.hadoop.hbase.regionserver.HRegion.append(HRegion.java:7894)  at org.apache.hadoop.hbase.regionserver.RSRpcServices.append(RSRpcServices.java:758)  at org.apache.hadoop.hbase.regionserver.RSRpcServices.mutate(RSRpcServices.java:3045)  at org.apache.hadoop.hbase.shaded.protobuf.generated.ClientProtos$ClientService$2.callBlockingMethod(ClientProtos.java:45706)  at org.apache.hadoop.hbase.ipc.RpcServer.call(RpcServer.java:447)  at org.apache.hadoop.hbase.ipc.CallRunner.run(CallRunner.java:124)  at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:105)  at org.apache.hadoop.hbase.ipc.RpcHandler.run(RpcHandler.java:85) 
+MARK append p2-i_site end epoch=1796879435 05:10:35 UTC
+MEMSTORE p2-i_site i=12 epoch=1796879495 value=60069
+shell flush-p2-i_site rc=0
+Took 1.1416 seconds
+STOREDIR p2-i_site dir=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_site/46f5a367991ffbc05c8debaf077dfc8b/f nfiles=1
+STOREFILE p2-i_site bytes=34948 du_b=34948 file=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_site/46f5a367991ffbc05c8debaf077dfc8b/f/a3196f06c758468482c458d424e70055
+hfile rc=0
+HFILE p2-i_site    Key length:
+HFILE p2-i_site    Val length:
+WAL after-p2-i_site 79539 oldWALs 1790418
+WAL before-p2-i_off 79539 oldWALs 1790418
+MARK append p2-i_off start epoch=1796879514 05:11:54 UTC
+client p2-i_off rc=0
+DESC table=i_off value=0 clientKvMax=10485760 epoch=1796879518
+APPEND table=i_off d=10000 max=12 ok=12 valueLen=120000 epoch=1796879518 fail=none
+MARK append p2-i_off end epoch=1796879518 05:11:58 UTC
+MEMSTORE p2-i_off i=12 epoch=1796879578 value=780276
+shell flush-p2-i_off rc=0
+Took 1.1318 seconds
+STOREDIR p2-i_off dir=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_off/4a43a3a3b4e74aa46e7e3b566ef7de2f/f nfiles=1
+STOREFILE p2-i_off bytes=124972 du_b=124972 file=/mydata/jingsong-s4-hbase/hbase.server.keyvalue.maxsize-reckonDeltasByStore-region.maxCellSize-run1/cluster/instcheck/tmp/hbase/data/default/i_off/4a43a3a3b4e74aa46e7e3b566ef7de2f/f/44ee1c059b144494b41ba14549c3dbf2
+hfile rc=0
+HFILE p2-i_off    Key length:
+HFILE p2-i_off    Val length:
+WAL after-p2-i_off 861212 oldWALs 1790418
+MARK stopping p2 epoch=1796879597 05:13:17 UTC
+{
+ "seconds": 12.52
+}
+MARK stopped p2 epoch=1796879611 05:13:31 UTC
+RS DEBUG 'Cell with size' lines: 3
+leftovers rc=0
+{
+ "user": "jason92",
+ "processes": [],
+ "listening": [],
+ "clean": true
+}
+=== cluster-run.sh instcheck end 2026-12-09 22:13:31 MST epoch 1796879611

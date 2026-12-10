@@ -1,0 +1,64 @@
+V1 p1-t_256k      PASS DESC/APPEND lines present and parsable (d=10000 max=150)
+C0 p1-t_256k      PASS desc=262144 expect 262144
+C1 p1-t_256k      PASS ok=26 expect K=26 (capped=True)
+C2 p1-t_256k      PASS valueLen=260000 expect 260000
+C4 p1-t_256k      PASS nfiles=1 hfileValMax=260000 bytes=265004 window [260000, 325536]
+C3 p1-t_256k      PASS S=270027 L=262144 expect S=270027 L=262144; DNRIOE=True reckonDeltasByStore=True
+V1 p1-t_1m        PASS DESC/APPEND lines present and parsable (d=10000 max=150)
+C0 p1-t_1m        PASS desc=1048576 expect 1048576
+C1 p1-t_1m        PASS ok=104 expect K=104 (capped=True)
+C2 p1-t_1m        PASS valueLen=1040000 expect 1040000
+C4 p1-t_1m        PASS nfiles=1 hfileValMax=1040000 bytes=1045196 window [1040000, 1105536]
+C3 p1-t_1m        PASS S=1050027 L=1048576 expect S=1050027 L=1048576; DNRIOE=True reckonDeltasByStore=True
+V1 p1-t_def       PASS DESC/APPEND lines present and parsable (d=10000 max=150)
+C0 p1-t_def       PASS desc=null expect None
+C1 p1-t_def       PASS ok=150 expect K=150 (capped=False)
+C2 p1-t_def       PASS valueLen=1500000 expect 1500000
+C4 p1-t_def       PASS nfiles=1 hfileValMax=1500000 bytes=1505309 window [1500000, 1565536]
+C3 p1-t_def       PASS fail=none expect none
+V1 p1-t_off       PASS DESC/APPEND lines present and parsable (d=10000 max=150)
+C0 p1-t_off       PASS desc=0 expect 0
+C1 p1-t_off       PASS ok=150 expect K=150 (capped=False)
+C2 p1-t_off       PASS valueLen=1500000 expect 1500000
+C4 p1-t_off       PASS nfiles=1 hfileValMax=1500000 bytes=1505309 window [1500000, 1565536]
+C3 p1-t_off       PASS fail=none expect none
+V1 alter-t_1m     PASS DESC/APPEND lines present and parsable (d=10000 max=5)
+C0 alter-t_1m     PASS desc=262144 expect 262144
+C1 alter-t_1m     PASS ok=0 expect K=0 (capped=True)
+C2 alter-t_1m     PASS valueLen=1040000 expect 1040000
+C3 alter-t_1m     PASS S=1050027 L=262144 expect S=1050027 L=262144; DNRIOE=True reckonDeltasByStore=True
+V1 p2-t_site      PASS DESC/APPEND lines present and parsable (d=10000 max=150)
+C0 p2-t_site      PASS desc=null expect None
+C1 p2-t_site      PASS ok=26 expect K=26 (capped=True)
+C2 p2-t_site      PASS valueLen=260000 expect 260000
+C4 p2-t_site      PASS nfiles=1 hfileValMax=260000 bytes=265004 window [260000, 325536]
+C3 p2-t_site      PASS S=270027 L=262144 expect S=270027 L=262144; DNRIOE=True reckonDeltasByStore=True
+V1 p2-t_off       PASS DESC/APPEND lines present and parsable (d=10000 max=150)
+C0 p2-t_off       PASS desc=0 expect 0
+C1 p2-t_off       PASS ok=150 expect K=150 (capped=False)
+C2 p2-t_off       PASS valueLen=1500000 expect 1500000
+C4 p2-t_off       PASS nfiles=1 hfileValMax=1500000 bytes=1505309 window [1500000, 1565536]
+C3 p2-t_off       PASS fail=none expect none
+V2 -              PASS leftovers clean=True
+REC memstore p1-t_256k last-sample value=3510598
+REC memstore p1-t_1m last-sample value=54602392
+REC memstore p1-t_def last-sample value=113253450
+REC memstore p1-t_off last-sample value=113253450
+REC memstore p2-t_site last-sample value=3510598
+REC memstore p2-t_off last-sample value=113253450
+REC WAL before-p1-t_256k 17253 oldWALs 4096
+REC WAL after-p1-t_256k 3530346 oldWALs 4096
+REC WAL before-p1-t_1m 3530346 oldWALs 4096
+REC WAL after-p1-t_1m 58141240 oldWALs 4096
+REC WAL before-p1-t_def 58141240 oldWALs 4096
+REC WAL after-p1-t_def 171407073 oldWALs 4096
+REC WAL before-p1-t_off 171407073 oldWALs 4096
+REC WAL after-p1-t_off 162795947 oldWALs 121881198
+REC WAL before-p2-t_site 20054 oldWALs 284673720
+REC WAL after-p2-t_site 3533181 oldWALs 284673720
+REC WAL before-p2-t_off 3533181 oldWALs 284673720
+REC WAL after-p2-t_off 116799161 oldWALs 284673720
+REC RS DEBUG "Cell with size" lines: 4; "Cell[" lines: 0
+FLAGS ['none']
+CLUSTER VERDICT: Confirmed
+CLUSTER EFFECT: caps
