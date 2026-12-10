@@ -86,6 +86,17 @@ Disk: WAL bytes are not capped by this key. HFile bytes grow with the data writt
 - **JVM:** the default surefire JVM (`-Xmx2200m`, `pom.xml:728,739`). Global memstore ≈ 0.4 × 2200 MB ≈ 880 MB, far above any per-region value used here.
 - **Data:** the test data dir is under `hbase-server/target/test-data/` in the copy.
 
+> **A1 (2026-12-10, stage-4 audit; runbook only, B2f/B2g unchanged in substance).** B2a/B2e as run: no build and no
+> `mvn install` in the case copy (the node's `~/.m2` already holds the 2.6.7 artifacts); the probe is added to a per-case
+> source copy (`copy-source.sh`) and run with `mvn -B -pl hbase-server test -Dtest=TestFlushSizeCap -Dhadoop.profile=3.0`
+> (online, module-default `argLine`: `-Xmx2200m`). HBase 2.6.7 tests are JUnit 5: the class carries
+> `@Tag(RegionServerTests.TAG) @Tag(MediumTests.TAG)` (no `@Category`/`HBaseClassTestRule`) and one `@Test` method that
+> runs the arm named by `-Dfsc.arm`; every arm runs in its own Maven/surefire JVM (a fresh mini cluster or region per
+> arm, as B2h asks; it also keeps each JVM inside the 6-min MediumTests timeout). Readings go to `-Dfsc.out` as
+> `FSC-*` lines. U2 sets the conf's `hbase.rootdir` to the region's root before `createRegionAndWAL`, because
+> `replayRecoveredEditsIfAny` looks for `recovered.edits` under the conf's root/WAL dir (`HRegion.java:5275-5300`); with
+> the test-data root passed only as an argument the pre-freeze instcheck replayed nothing (seq 999).
+
 **B2b. Knobs.**
 - F = `hbase.hregion.memstore.flush.size` ∈ {2 MiB = 2097152, 8 MiB = 8388608, 32 MiB = 33554432}, set with `conf.setLong(...)` on the `HBaseTestingUtility` configuration before the cluster or region is created.
   - These values span 16×, all are ≥ the 1 MiB sanity floor, and each is ≥ 1.7× the per-batch increment, so the threshold is resolved.
@@ -115,6 +126,20 @@ Disk: WAL bytes are not capped by this key. HFile bytes grow with the data writt
   - (b) Store file count after replay. Expected: in-replay flushes + 1 final flush.
   - (c) Each HFile's length (`fs.getFileStatus`).
 - **Not observable:** the exact moment `isFlushSize` turns true (no hook). The 1 ms sampler and the flush-start log lines bracket it. JVM heap is not measured in this tier.
+
+> **A2 (2026-12-10, stage-4 audit; instrument).** The per-flush operand is read exactly instead of from the 2-decimal
+> `Flushing … heapSize=` log line (10 KB resolution): the probe installs `RecordingRegion extends HRegion` with
+> `hbase.hregion.impl`; its `internalFlushcache(WAL, long, …)` override records `getMemStoreHeapSize() +
+> getMemStoreOffHeapSize()` of the measured table's region at every flush entry, then calls `super` unchanged (pure
+> observation). Every write between a flush request (operand > F) and this entry only adds, and `flushRequested` is reset
+> only after the previous flush commits (`HRegion.java:2592-2596`), so the recorded value of a size-triggered flush is
+> ≥ the value that triggered it. Recording is armed only for the load (U1) or the replay call (U2) and disarmed before
+> shutdown, so close-time flushes are not counted. U1: the 1 ms sampler keeps its max and sample count (the full 1 ms
+> series is not stored); the "after every put" series (220 values) is stored. After the load the probe waits until no
+> flush is requested or running for 3 s (max 120 s), then reads store files, blocked count and residual. The log lines
+> are kept as a recorded-only cross-check. U2: the last recorded call is the final post-replay flush
+> (`HRegion.java:5302-5305`); all earlier calls are in-replay flushes. An empty region already accounts 256 B (segment
+> overhead), which the bands allow for with 1 KiB.
 
 **B2e. Procedure.**
 1. Write `TestFlushSizeCap` with:
@@ -153,6 +178,24 @@ Disk: WAL bytes are not capped by this key. HFile bytes grow with the data writt
 | U2 F=32 MiB | ≈ 6, + 1 | ∈ (32 MiB, 32 MiB + e] | n/a |
 | U2 control F=1 GiB | 0 in-replay, 1 final | final ≈ H (≈ 230 MB) | n/a |
 
+> **A3 (2026-12-10, stage-4 audit; frozen bands, set from source before any run-1 reading).** The table above mixes hard
+> bounds and "expected" values. Frozen bands are the hard bounds that B1 implies; every "expected" value is recorded only.
+> Constants: heap per 1,056-B cell (10-B row, `f:q`, 1,024-B value) h ∈ [1,080, 1,200] B (`ByteBufferKeyValue`
+> `FIXED_OVERHEAD` + 1,056, aligned, + `ConcurrentSkipListMap` entry); B_u = 1,000 × 1,200 B = 1,200,000 B; base allowance
+> 1 KiB (A2); U1 total H_u = 220,000·h ∈ [237.6, 264.0] MB; U2 entry e = 100·h ∈ [108,000, 120,000] B, 2,000 entries.
+> Instrument resolution: exact (HBase's own accounting, read in-process). With U = 4·F + B_u + 1 KiB:
+>
+> | Arm | Store files (= flushes) | Every recorded flush operand | Peak (sampler max and after-put max) |
+> |---|---|---|---|
+> | U1 F = 2 / 8 / 32 MiB, U1-T (F_eff 8 MiB) | ∈ [max(1, ⌊(H_u,min − U)/U⌋), ⌊H_u,max/F⌋] = [23, 125] / [5, 31] / [1, 7]; U1-T [5, 31] | ∈ (F, U] | ≤ U |
+> | U1 control 1 GiB | 0 (and 0 recorded flushes) | — | ∈ [H_u,min, H_u,max] |
+> | U2 F = 2 / 8 / 32 MiB | in-replay ∈ [⌊2000·108,000/(F+120,000)⌋, ⌊2000·120,000/F⌋] = [97, 114] / [25, 28] / [6, 7]; store files = in-replay + 1 if the final flush has data | each in-replay ∈ (F, F + 120,000 + 1 KiB] | n/a |
+> | U2 control 1 GiB | 0 in-replay; store files 1 | final ∈ [2000·108,000, 2000·120,000] | n/a |
+>
+> Validity of an arm (not a band): `getMemStoreFlushSize()` equals F (8 MiB for U1-T), no `FSC-ERROR`, the arm reached
+> `FSC-END`, the quiesce did not time out, U2 replayed up to seq 2999. The lower count bound 1 for 32 MiB holds because a
+> flush is requested as soon as the operand exceeds F (H_u > F) and the idle flusher runs it during the ~40 s load.
+
 The relation across F: U1 peak/F stays roughly constant, between 1 and 4 + B/F. Flush count × F ≈ H.
 
 **B2g. Readings.**
@@ -174,6 +217,15 @@ The relation across F: U1 peak/F stays roughly constant, between 1 and 4 + B/F. 
 - The assert on `getMemStoreFlushSize()` confirms the knob reached the region.
 - U2 has no async flusher and no global accounting, which isolates the check.
 - Each case uses a fresh mini cluster or region.
+
+> **A4 (2026-12-10, stage-4 audit; verdict mapping, frozen with `harness/analyze_unit.py`).** Unit tier: **Confirmed —
+> caps** when every arm is valid and every A3 band holds. **Refuted** when a B2g refutation row fires: a peak or a
+> recorded flush operand > U (hard cap bypassed); a size-triggered flush (MemStoreFlusher thread) or an in-replay flush
+> with operand ≤ F (mis-traced); an in-replay operand > F + e (replay overshoot); U1-T effective flush size 32 MiB
+> (precedence wrong). **Not confirmed** when an arm is missing or invalid, or a control shows flushes. **Partial** when only
+> other bands miss (it does not settle the tier). The B2g row "flush count and peak the same for 2/8/32 MiB" cannot occur
+> while the per-F bands hold (their store-file intervals [23,125], [5,31], [1,7] and peak bounds differ), so it is not a
+> separate check. `blocked` > 0 is recorded only (B2g: expected at small F).
 
 ### B3. Cluster tier
 
@@ -221,6 +273,16 @@ The relation across F: U1 peak/F stays roughly constant, between 1 and 4 + B/F. 
 
   The ports are non-default to avoid collisions on a shared host.
 
+> **A5 (2026-12-10, stage-4 audit; runbook only).** B3a/B3e as run on `pc72`: no build from the case; the node's built
+> distribution (`/mydata/jingsong-s4-hbase/hbase-2.6.7`, Hadoop-3 profile) is copied into the run folder (environment.md
+> §4). SSH to localhost fails on these nodes, so the three daemons are started with `hbase-daemon.sh start
+> zookeeper|master|regionserver` and stopped with `hbase master stop --shutDownCluster` + `hbase-daemon.sh stop
+> zookeeper`, waiting for each JVM pid to exit (not `start-hbase.sh`/`stop-hbase.sh`). The `hbase-env.sh` values of B3a
+> are exported in the run shell (`HBASE_HEAPSIZE=1g`, `HBASE_REGIONSERVER_OPTS="-Xms2g -Xmx2g"`,
+> `HBASE_OPTS="-XX:+UseG1GC"`, `HBASE_MANAGES_ZK=true`, log/pid dirs) instead of editing the file; the RS command line
+> carries `-Xmx1g … -Xmx2g` and the RS reports heap max 2,147,483,648 B (pre-freeze instcheck). Each arm gets a fresh
+> run folder (conf, logs, pids, data). The table is created with the B3c shell command and checked with `describe`.
+
 **B3b. Knobs.**
 - F = `hbase.hregion.memstore.flush.size` ∈ {4 MiB = 4194304, 16 MiB = 16777216, 64 MiB = 67108864}, set in `hbase-site.xml`.
   - Every 4·F is below the global low mark (740 MB), so the per-region limit binds, not the global one.
@@ -228,6 +290,12 @@ The relation across F: U1 peak/F stays roughly constant, between 1 and 4 + B/F. 
 - **Control C1:** F = 1 GiB (1073741824).
 - **Optional control C2:** F = 1 GiB with twice the rows, to show the known global cap binding.
 - **Optional replay run R:** see B3e step 9.
+
+> **A6 (2026-12-10, stage-4 audit; arms).** Group A needs the shipped default among the values: an arm **CD** with
+> `hbase.hregion.memstore.flush.size` not set (shipped default 134,217,728 B; 4·F = 512 MiB is below the global low mark,
+> ≈ 778 MiB) is added after the 64 MiB arm. Run order: 4 MiB, 16 MiB, 64 MiB, CD, C1, each with 400,000 rows. The optional
+> C2 (a different knob: the global memstore limit) and R (replay on real daemons; the replay path is the unit tier's U2)
+> are not run.
 
 **B3c. Workload.**
 1. Pre-create the table in `hbase shell`:
@@ -267,6 +335,18 @@ The relation across F: U1 peak/F stays roughly constant, between 1 and 4 + B/F. 
 - The RS pid comes from `$RUN/pids/hbase-*-regionserver.pid` or `jps | grep HRegionServer`.
 - **Not observable directly:** the exact in-JVM peak between samples. M2 gives the exact value at each flush start, M1 gives 1 s resolution, and M3 is coarse but is the real heap.
 
+> **A7 (2026-12-10, stage-4 audit; instruments).** M1 is read with measure-lib `poll` (attach, 1 s;
+> `sub=Server` memStoreHeapSize, memStoreOffHeapSize, blockedRequestCount, flushQueueLength) from 3 s before PE to the end
+> of the 60 s tail; metrics2 serves values up to ~10 s old, so M1 is used only for upper bounds and for C1's end value
+> (reached long before the tail ends); a sample that cannot be read is `NA` and skipped. M2's banded reading is the exact
+> byte value in `Finished flush of dataSize ~…/<B>, heapSize ~…/<B>` for the TestTable region (snapshot heap = the region
+> memstore when the flush prepared, ± segment overhead, allowance 4 KiB), counted from the samplers' start mark to the
+> stop mark (close-time flushes excluded); the `Flushing …` line is recorded only. M3 is measure-lib `live-heap <RS pid>
+> --classes …OnheapChunk` (GC + finalization + class histogram) every 10 s; resolution one chunk (2 MiB); perturbation:
+> a full GC per sample. M4 (jstat) and M5 (HFiles, du) are recorded only. Global-pressure (`global heap pressure`,
+> `above high water mark`, `Blocking updates`), `Too many WALs` and `too many store files` lines in the window make an
+> arm invalid.
+
 **B3e. Procedure.**
 1. Build and configure (B3a). `mkdir -p $RUN/{logs,pids,tmp}`.
 2. For each F in 4 MiB, 16 MiB, 64 MiB, then C1 (and optionally C2):
@@ -301,6 +381,19 @@ The relation across F: U1 peak/F stays roughly constant, between 1 and 4 + B/F. 
 | R, F 16 MiB on reopen | ≈ 20 in-replay + 1; each in (16 MiB, 16 MiB + one WAL entry] | — (region not online yet) | ≤ ~20 MiB during open | ≈ 21 files |
 | R control, F 1 GiB | 1 final flush ≈ 345 MB | — | ≈ 345 MB during open | 1 file |
 
+> **A8 (2026-12-10, stage-4 audit; frozen bands, set from source before any run-1 reading; the table above becomes
+> recorded-only "expected" values).** Constants: N = 400,000 rows; PE cell 1,052 B serialized (26-B row, `info0:0`,
+> 1,000-B value); heap per cell h_c ∈ [1,100, 1,200] B → H ∈ [440, 480] MB; B = 2.25 MiB (2,359,296 B) per in-flight
+> RPC, 2 in flight; U = 4·F + 2·B; one 2 MiB chunk holds ⌊(2,097,152 − 4)/1,052⌋ = 1,993 cells. Bands per arm:
+>
+> | Arm | M2 flushes n | Every M2 flushed heap | M1 max | M3 max |
+> |---|---|---|---|---|
+> | F = 4 / 16 / 64 MiB, CD (128 MiB) | ∈ [max(1, ⌊(H_min − U)/U⌋), ⌊H_max/F⌋] = [19, 114] / [5, 28] / [1, 7] / [1, 3] | ∈ (F − 4 KiB, U + 4 KiB] | ≤ U + 1 MiB (hbase:meta/namespace) | chunks × 2 MiB ≤ U + 8 MiB (one partial chunk each for active, snapshot, meta, namespace) |
+> | C1 (1 GiB) | 0 | — | ∈ [H_min, H_max + 1 MiB] | chunks ∈ [⌈N/1,993⌉, ⌈N/1,993⌉ + 5] = [201, 206] |
+>
+> Validity (not bands): PE logs `Finished class …SequentialWriteTest … for 400000 rows`, the table is not recreated, no
+> other flush cause in the window (A7), ≥ 1 readable M1 and M3 sample. Median and M4 statements are recorded only.
+
 - M4: heap used after GC scales with F: the 64 MiB run sits about +60 MB above the 4 MiB run, and C1 about +400 MB.
 - `blockedRequestCount` stays at 0 for 16/64 MiB and may be > 0 at 4 MiB.
 
@@ -315,6 +408,12 @@ The relation across F: U1 peak/F stays roughly constant, between 1 and 4 + B/F. 
 | C1 shows flushes during the load, or M1 never rises | The control is invalid (another trigger: WAL count, periodic, global); the run is not confirming |
 | C2 does not saw-tooth near ~780 MB | The instruments do not see a known binding cap; the cluster tier is inconclusive |
 | R: in-replay flushes at ≈ F | Replay enforcement confirmed on real daemons |
+
+> **A9 (2026-12-10, stage-4 audit; verdict mapping, frozen with `harness/analyze_cluster.py`).** Cluster tier:
+> **Confirmed — caps** when all five arms are valid and every A8 band holds. **Refuted** when an M2 flushed heap > U + 4 KiB
+> or M1 max > U + 1 MiB with no other cause (hard cap bypassed), or an M2 flushed heap ≤ F − 4 KiB (mis-traced). **Not
+> confirmed** when an arm is missing or invalid or C1 flushes. **Partial** when only other bands miss, including M3 above
+> its bound while M1/M2 hold (B3g "partial refutation for actual heap").
 
 **B3h. Controls.**
 - C1 (same workload, unreachable per-region threshold) and C2 (known global cap binding) show the instruments see memstore growth and a known cap.
@@ -373,4 +472,17 @@ pom.xml
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-12-10, run 1 (node `pc72`), autonomous stage-4 worker.** Results:
+  [`../../../stage4-runtime-verification/jingsong/results/hbase.hregion.memstore.flush.size-isFlushSize-getMemStoreFlushSize--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.hregion.memstore.flush.size-isFlushSize-getMemStoreFlushSize--autonomous.md).
+  Amendments A1–A9 (2026-12-10, before any reading); frozen sha256 `016c7caabc6e1dd61876a29570e8eb2818eafc980ac7ccb7933dd2f786e964af`.
+- **Unit (B2): Confirmed — caps.** 27/27 frozen bands: U1 store files 50/15/7 at 2/8/32 MiB, every recorded flush
+  operand above F and peaks 9.02/33.84/69.9 MB ≤ 4F + B (the blocking check fired at 2 and 8 MiB: 108 and 10 rejections);
+  U1-T effective 8 MiB; U2 in-replay flushes 105/26/6 at exactly ⌊F/e⌋+1 entries (e = 112,800 B); controls 0 flushes,
+  248.2 MB (U1) and 225.6 MB final flush (U2).
+- **Cluster (B3): Confirmed — caps.** 19/19 frozen bands: 87/26/6/3 flushes at 4/16/64 MiB and the 128 MiB default, each
+  snapshot just above F (5.13/17.10/68.40/135.09 MB), live MSLAB chunks ≤ 67 vs 204 in C1 (1 GiB, 451.2 MB memstore,
+  0 flushes).
+- **Effect:** caps. **Outcome class:** true positive (estimate positive).
+- For stage 3: the "expected" flush counts at small F assume the flusher keeps up with the writer; in the in-JVM mini
+  cluster it did not (2 MiB: 50 flushes with the memstore held at the 4F blocking limit, not 80–120). The frozen hard
+  bounds held. Recorded-only: M1 (`sub=Server memStoreHeapSize`, metrics2) under-reads the peak by up to 2×.

@@ -1,0 +1,37 @@
+VALID u1_2m yes eff=2097152 expectF=2097152 errors=0 end=True quiesceTimedOut=false malformed=0 afterLen=220
+BAND u1_2m storefiles_in_band PASS storefiles=50 band=[23,125]
+BAND u1_2m every_flush_operand_in_(F,4F+B] PASS n=50 min=2256256 max=7896256 band=(2097152,9589632] below=0 above=0
+BAND u1_2m peak_<=_4F+B PASS peakSampler=9024496 peakAfterPut=9024496 bound=9589632
+VALID u1_8m yes eff=8388608 expectF=8388608 errors=0 end=True quiesceTimedOut=false malformed=0 afterLen=220
+BAND u1_8m storefiles_in_band PASS storefiles=15 band=[5,31]
+BAND u1_8m every_flush_operand_in_(F,4F+B] PASS n=15 min=9024256 max=18048256 band=(8388608,34755456] below=0 above=0
+BAND u1_8m peak_<=_4F+B PASS peakSampler=33840496 peakAfterPut=33840496 bound=34755456
+VALID u1_32m yes eff=33554432 expectF=33554432 errors=0 end=True quiesceTimedOut=false malformed=0 afterLen=220
+BAND u1_32m storefiles_in_band PASS storefiles=7 band=[1,7]
+BAND u1_32m every_flush_operand_in_(F,4F+B] PASS n=7 min=33840256 max=36096256 band=(33554432,135418752] below=0 above=0
+BAND u1_32m peak_<=_4F+B PASS peakSampler=69936496 peakAfterPut=68808496 bound=135418752
+VALID u1_control_1g yes eff=1073741824 expectF=1073741824 errors=0 end=True quiesceTimedOut=false malformed=0 afterLen=220
+BAND u1_control_1g storefiles==0 PASS storefiles=0
+BAND u1_control_1g flushCalls==0 PASS flushCalls=0
+BAND u1_control_1g peak_in_[Hmin,Hmax] PASS peakSampler=248160256 peakAfterPut=248160256 band=[237600000,264000000]
+VALID u1_tableAttr_8m_over_32m yes eff=8388608 expectF=8388608 errors=0 end=True quiesceTimedOut=false malformed=0 afterLen=220
+BAND u1_tableAttr_8m_over_32m storefiles_in_band PASS storefiles=15 band=[5,31]
+BAND u1_tableAttr_8m_over_32m every_flush_operand_in_(F,4F+B] PASS n=15 min=9024256 max=25944256 band=(8388608,34755456] below=0 above=0
+BAND u1_tableAttr_8m_over_32m peak_<=_4F+B PASS peakSampler=33840496 peakAfterPut=33840496 bound=34755456
+VALID u2_2m yes eff=2097152 F=2097152 errors=0 end=True seq=2999 expectSeq=2999 flushCalls=106
+BAND u2_2m storefiles==inreplay+final PASS storefiles=106 inreplay=105 final=564256
+BAND u2_2m inreplay_count_in_band PASS inreplay=105 band=[97,114]
+BAND u2_2m every_inreplay_operand_in_(F,F+e] PASS n=105 min=2143456 max=2143456 band=(2097152,2218176] outside=0
+VALID u2_8m yes eff=8388608 F=8388608 errors=0 end=True seq=2999 expectSeq=2999 flushCalls=27
+BAND u2_8m storefiles==inreplay+final PASS storefiles=27 inreplay=26 final=5640256
+BAND u2_8m inreplay_count_in_band PASS inreplay=26 band=[25,28]
+BAND u2_8m every_inreplay_operand_in_(F,F+e] PASS n=26 min=8460256 max=8460256 band=(8388608,8509632] outside=0
+VALID u2_32m yes eff=33554432 F=33554432 errors=0 end=True seq=2999 expectSeq=2999 flushCalls=7
+BAND u2_32m storefiles==inreplay+final PASS storefiles=7 inreplay=6 final=23913856
+BAND u2_32m inreplay_count_in_band PASS inreplay=6 band=[6,7]
+BAND u2_32m every_inreplay_operand_in_(F,F+e] PASS n=6 min=33614656 max=33614656 band=(33554432,33675456] outside=0
+VALID u2_control_1g yes eff=1073741824 F=1073741824 errors=0 end=True seq=2999 expectSeq=2999 flushCalls=1
+BAND u2_control_1g storefiles==inreplay+final PASS storefiles=1 inreplay=0 final=225600256
+BAND u2_control_1g inreplay==0 PASS inreplay=0
+BAND u2_control_1g final_in_[ne*Emin,ne*Emax] PASS final=225600256 band=[216000000,240000000]
+UNIT-VERDICT Confirmed — caps | all 27 bands pass in 9 arms
