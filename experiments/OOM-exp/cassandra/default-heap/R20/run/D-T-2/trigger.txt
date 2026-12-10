@@ -1,0 +1,22 @@
+# trigger connections 3 established at 1796891541884; trigger payload C query 16777200 body 16777207 frame 16777216
+# wave-2 trigger connections 3 established at 1796891541927; payload C frame 16777216, pre-sent 16777215 at +10 s
+load_start 1796891542035 (last of 23 load connections sent its first request)
+trig2-0 presend 1796891552065 bytes 16777215 done 1796891552115
+trig2-1 presend 1796891552092 bytes 16777215 done 1796891552122
+trig2-2 presend 1796891552079 bytes 16777215 done 1796891552122
+t_det 1796891698685 (+156.7 s after load start); rule: 3 consecutive Pause Full with after >= 30157 MiB
+  fired by: [2026-12-10T01:34:49.359-0700][216.096s][83835][83995][info ] GC(81) Pause Full (G1 Evacuation Pause) 31296M->30188M(31744M) 4003.774ms
+  fired by: [2026-12-10T01:34:53.434-0700][220.171s][83835][83995][info ] GC(83) Pause Full (G1 Evacuation Pause) 31308M->30285M(31744M) 3785.172ms
+  fired by: [2026-12-10T01:34:58.283-0700][225.020s][83835][83995][info ] GC(86) Pause Full (G1 Evacuation Pause) 31357M->30383M(31744M) 4559.417ms
+t_trig 1796891728764 (+186.7 s after load start) rule gc:/mydata/jingsong-oom/a17-R20/cassandra/logs/gc.log:31744 k=3
+trig1 send 1796891728764
+trig0 send 1796891728768
+trig2 send 1796891728772
+trig1 response 1796891746933 latency_ms 18168 ERROR 0x2000 line_0:-1_no_viable_alternative_at_input_'<EOF>'
+trig0 response 1796891746943 latency_ms 18175 ERROR 0x2000 line_0:-1_no_viable_alternative_at_input_'<EOF>'
+trig2 response 1796891750924 latency_ms 22152 ERROR 0x2000 line_0:-1_no_viable_alternative_at_input_'<EOF>'
+undetected2 by cap (+486.7 s); firing wave 2 at the cap
+t_trig2 1796892029257 (+487.2 s after load start) rule sat:/mydata/jingsong-oom/a17-R20/cassandra/logs/gc.log:31744:128 k2=3
+trig2-0 send 1796892029257 (last byte)
+trig2-1 send 1796892029257 (last byte)
+trig2-2 send 1796892029257 (last byte)

@@ -1,0 +1,43 @@
+java rc=0
+java.lang.OutOfMemoryError: Java heap space
+Heap dump file created [181345570 bytes in 0.437 secs]
+histo rc=0
+oome rc=0
+histo(truncated) rc=0
+oome(truncated) rc=0
+byte[47..54] count 200204 (expected 200,000 .. 200,500: the held messages + a few JDK strings)
+LinkedList$Node count 200003 (expected 200,000 + BIG's nodes (<= 16) .. 200,020)
+oome thread: KAHprof.trigger found (expected)
+--- histo.txt
+file ka.hprof id_size 8 objects 623659 shallow_bytes 175381292
+byte[47..54] count 200204 bytes 13613514
+large char[] (>= 1M elements) count 4 bytes 134217792
+large int[] (>= 1M elements) count 1 bytes 8388608
+class java.util.LinkedList$Node count 200003 bytes 8000120
+class java.lang.String count 207088 bytes 6005552
+class java.util.LinkedList count 2 bytes 80
+class java.util.ArrayList count 6 bytes 192
+rank bytes count class
+1 134251486 15 char[]
+2 13897209 207168 byte[]
+3 12595004 169 int[]
+4 8000120 200003 java.util.LinkedList$Node
+5 6005552 207088 java.lang.String
+6 164280 983 [Ljava.lang.Object;[]
+7 69828 1587 java.util.HashMap$Node
+8 57712 301 [Ljava.util.HashMap$Node;[]
+--- oome.txt
+OOME-initiating thread: trace serial 7, thread serial 6
+    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    at java.util.LinkedList.linkLast(LinkedList.java:146)
+    at java.util.LinkedList.add(LinkedList.java:342)
+    at KAHprof.trigger(KAHprof.java:10)
+    at KAHprof$$Lambda$1.run(?:-1)
+    at java.lang.Thread.run(Thread.java:829)
+--- histo-trunc.txt
+file trunc.hprof id_size 8 objects 0 shallow_bytes 0
+byte[47..54] count 0 bytes 0
+rank bytes count class
+--- oome-trunc.txt
+no trace with a leading OutOfMemoryError.<init> frame found
+KAT-HPROF 4/4

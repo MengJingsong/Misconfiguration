@@ -306,6 +306,7 @@
 - 2026-12-10：owner 同意把 U18、B30 的多帧运行加进补跑清单（第 9、10 个）：VM-limit 裁定后，它们在出厂堆下的堆 OOM 只靠各 1 次探索性运行，补到 3/3 并加匹配对照。已通知 A17 会话。/ Owner added U18 and B30 multi-frame runs (orders 9, 10) to bring the shipped-heap heap OOM to 3/3 with a matched control.
 - 2026-12-10：pc34 装好用于 A17（JDK 11 + 8、ant，cassandra-base 从 pc89 复制，G1 已确认），R20 在 pc34 开始。/ pc34 set up for A17 (JDK 11 + 8, ant, cassandra-base copied from pc89, G1 confirmed); R20 started on pc34.
 - 2026-12-10：B23 在 31,744 MiB 下 D-T 0/3 OOM：绕过仍成立（hint 积压达上限的约 63 倍，0 次拒绝，堆 99.6 %，STW ≥ 99 % 持续 6–17 分钟），但没有抛 OOM，客户端按堆放大的操作数结束后节点恢复；D-C 0/1；类别"否——仅服务中断"。节点（pc75 → pc89）与堆未分开。下一个：U17（pc89）。/ B23 at 31,744 MiB: D-T 0/3 OOM; the bypass holds (hint backlog ≈ 63 × the limit, 0 refusals, heap 99.6 %, STW ≥ 99 % for 6–17 min) but no OOM is thrown and the node recovers once the heap-scaled client operations end; D-C 0/1; category no – service loss only. Node (pc75 → pc89) and budget not separated. Next: U17 (pc89).
+- 2026-12-10：R20 在 31,744 MiB 下 D-T 0/3 OOM：到冻结上限（第一波触发 + 600 s）为止 3/3 GC 服务中断（≥ 90 % STW 702–708 s，无负载响应，堆 99.3 % 存活），没有 "Java heap space"；D-C 0/1；类别"否——仅服务中断"（worker 事先预测"是"）。已通知上报会话（R20 决定一份第一波报告）。下一个：U18（pc34）。/ R20 at 31,744 MiB: D-T 0/3 OOM; 3/3 GC service loss to the frozen cap (first trigger wave + 600 s; ≥ 90 % STW for 702–708 s, no load responses, 99.3 % of heap live), no "Java heap space"; D-C 0/1; category no – service loss only (the worker had predicted yes). Report session told (R20 decides a first-wave report). Next: U18 (pc34).
 
 ---
 

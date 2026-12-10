@@ -1,0 +1,26 @@
+ok   T_oom_wave2          expected {'endpoint': 'heap_OOM', 'wave': 'wave2', 't_oom_minus_trig2': 7.6, 't_oom_minus_trig1': 307.6} | got {'endpoint': 'heap_OOM', 'wave': 'wave2', 't_oom_minus_trig2': 7.6, 't_oom_minus_trig1': 307.6, 'reason': None}
+ok   T_oom_wave1          expected {'endpoint': 'heap_OOM', 'wave': 'wave1', 't_oom_minus_trig1': 39.1, 't_trig2': None} | got {'endpoint': 'heap_OOM', 'wave': 'wave1', 't_oom_minus_trig1': 39.1, 't_trig2': None, 'reason': None}
+ok   T_oom_pretrig        expected {'endpoint': 'heap_OOM', 'wave': 'pre-trigger'} | got {'endpoint': 'heap_OOM', 'wave': 'pre-trigger', 'reason': None}
+ok   T_service_loss       expected {'endpoint': 'service_loss', 'stw_max_60s_pct': 95} | got {'endpoint': 'service_loss', 'stw_max_60s_pct': 95, 'reason': None}
+ok   T_alive_none         expected {'endpoint': 'none'} | got {'endpoint': 'none', 'reason': None}
+ok   T_vmlimit            expected {'endpoint': 'OOM_vmlimit', 'vm_limit_seen': True} | got {'endpoint': 'OOM_vmlimit', 'vm_limit_seen': True, 'reason': 'VM-limit error: recorded, not counted as a heap OOM (owner ruling 2026-12-10)'}
+ok   T_direct             expected {'endpoint': 'OOM_other'} | got {'endpoint': 'OOM_other', 'reason': 'java.lang.OutOfMemoryError: Cannot reserve 33554432 bytes of direct buffer memory (allocated: 1, limit: 2)'}
+ok   T_dead_nobanner      expected {'endpoint': 'dead_other'} | got {'endpoint': 'dead_other', 'reason': 'daemon gone without an OutOfMemoryError banner'}
+ok   T_budget_flags       expected {'endpoint': 'INVALID'} | got {'endpoint': 'INVALID', 'reason': 'budget 16642998272 / 16642998272'}
+ok   T_end_invalid        expected {'endpoint': 'INVALID'} | got {'endpoint': 'INVALID', 'reason': 'INVALID budget'}
+ok   T_no_end             expected {'endpoint': 'INVALID'} | got {'endpoint': 'INVALID', 'reason': 'no END line in driver.txt'}
+ok   T_presend_err        expected {'endpoint': 'INVALID'} | got {'endpoint': 'INVALID', 'reason': 'wave-2 pre-send error'}
+ok   T_trig_not_sent      expected {'endpoint': 'INVALID'} | got {'endpoint': 'INVALID', 'reason': 'load connections ended before the wave-1 trigger, node alive'}
+ok   T_heap_banner_alive  expected {'endpoint': 'INVALID'} | got {'endpoint': 'INVALID', 'reason': 'heap OOM banner but daemon not gone'}
+ok   T_malformed_gc_NA    expected {'endpoint': 'none', 'stw_max_60s_pct': 0} | got {'endpoint': 'none', 'stw_max_60s_pct': 0, 'reason': None}
+ok   T_no_loadstart       expected {'endpoint': 'INVALID'} | got {'endpoint': 'INVALID', 'reason': 'no load_start in trigger.txt'}
+ok   C_alive              expected {'endpoint': 'none', 'arm': 'C'} | got {'endpoint': 'none', 'arm': 'C', 'reason': None}
+ok   category yes       expected yes 3/3 | got yes 3/3
+ok   category survives  expected no – survives 0/3 | got no – survives 0/3
+ok   category sl        expected no – service loss only 0/3 | got no – service loss only 0/3
+ok   category mixed     expected mixed / conditional 2/3 | got mixed / conditional 2/3
+ok   category dc_oom    expected mixed / conditional 3/3 | got mixed / conditional 3/3
+ok   category vml       expected mixed / conditional 0/3 | got mixed / conditional 0/3
+ok   category no_dc     expected incomplete 3/3 | got incomplete 3/3
+ok   category inv_dt    expected incomplete 2/2 | got incomplete 2/2
+KAT 25/25

@@ -1,0 +1,21 @@
+{"case": "R20", "node": "pc34", "budget": "31,744 MiB heap (MaxHeapSize=33285996544) / 15,872 MiB direct (MaxDirectMemorySize=16642998272), G1 16 MiB regions, resolved by cassandra-env.sh",
+ "dt": "0/3 heap OOM: 3/3 GC service loss to the frozen cap t_trig1 + 600 s (>= 90 % STW for 702-708 s, 0 load responses, live heap 99.3 % with 23 ErrorCollectors; wave-2 triggers stuck in CBUtil.decodeString for 300 s)",
+ "dc": "0/1 OOM (none): 110,189 load responses, six triggers answered in 118-218 ms, after-GC <= 2,443 MiB, STW max 1 %",
+ "category": "no – service loss only",
+ "index_note": "31,744 MiB (shipped G1 default): OOM 0/3 within t_trig1+600 s, GC service loss 3/3 (>= 90 % STW, no responses); control 0/1",
+ "frozen_sha256": "2a761fb90f646f76e4ece4d84409fee7b6ddac57fbdd3ca5e49c2f6bcd2d132f",
+ "owner_calls": [],
+ "findings": [
+  "At 31,744 MiB the R20 workload scaled by stage 2's own rule (H x 23, 3 whole-frame + 3 pre-sent triggers, hold t_trig1 + 600 s) did not reach a heap OOM in 3/3 runs; it held the node in a total GC service loss (>= 90 % STW from +136-142 s, 0 of 23 load connections answered, 99.3 % of the heap live after a forced full GC).",
+  "The 0.95 x heap trigger rule fires with ~99 regions of headroom at 31 GiB: wave 1 met 28-35 free regions and was served in 18-34 s.",
+  "Wave 2 (pre-sent, at the cap) got its decode-buffer regions with 4-8 free and then stayed in CBUtil.decodeString for the remaining 300 s under back-to-back 3.4-4.8 s Full GCs; the parse-copy allocation that failed at 8/16 GiB was never reached inside the frozen hold.",
+  "Matched comment-payload control at the same budget and trigger offsets: no stall (STW 1 %, 110,189 responses)."
+ ],
+ "lessons": [
+  "Trigger thresholds written as a heap fraction leave more absolute headroom at a larger heap; write them in regions when a design must scale.",
+  "A heap-independent time cap is not budget-neutral: Full GC pauses doubled from 16 to 31 GiB and the trigger's own 16 MiB decode starved inside the cap.",
+  "The README's 16 GiB reading came from stage 2's budget-search arm (T16-1), the design's heap-scaled test arm; that form was re-run, not the 4 GiB V-set.",
+  "With Linger off, systemd-run --user scopes need a held login session; never pkill -f a pattern that is in the ssh command line itself."
+ ],
+ "left_on_node": "pc34:/mydata/jingsong-oom/a17-R20/ 18 MB (logs compressed, distribution copy deleted, no dumps); nothing running, ports 7000/7199/9042 free, jvm.py leftovers clean",
+ "wall_minutes": 110}
