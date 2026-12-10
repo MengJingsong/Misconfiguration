@@ -1,0 +1,263 @@
+=== cluster-run.sh main W:BASIC:0.02:6000 C0:NONE:-:60000 C1:BASIC:-:60000 C2:BASIC:0.005:60000 C3:BASIC:0.02:60000 C4:BASIC:0.1:60000 C5:BASIC:0.5:60000 start 2026-12-09 23:24:32 MST epoch 1796883872 UTC 06:24:32 host node2
+HBASE_HEAPSIZE=2g HBASE_OPTS=unset
+  <property><name>hbase.cluster.distributed</name><value>false</value></property>
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2-run1/cluster/main/rootdir</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2-run1/cluster/main/waldir</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2-run1/cluster/main/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2-run1/cluster/main/zk</value></property>
+  <property><name>hbase.unsafe.stream.capability.enforce</name><value>false</value></property>
+  <property><name>hbase.hregion.memstore.flush.size</name><value>268435456</value></property>
+running master, logging to /mydata/jingsong-s4-hbase/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2-run1/cluster/main/logs/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 17.04
+}
+master pid 1928588
+      1 -Xmx2g
+      1 -XX:+UseConcMarkSweepGC
+{"HeapMemoryUsage.committed":2041446400,"HeapMemoryUsage.init":2111832064,"HeapMemoryUsage.max":2075918336,"HeapMemoryUsage.used":270877520}
+attach warm-up rc=0
+=== arm W policy=BASIC factor=0.02 rows=6000 epoch 1796883894.296936410
+MARK W-start 1796883894.298813314 407
+shell create.rb rc=0
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'BASIC', CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.02'}}
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'BASIC'}, CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.02'}}
+MARK W-created 1796883910.622625077 443
+TRACE before: 0
+--- live-heap W/B epoch 1796883920.634449856
+{"pid":1928588,"epoch":1796883920.726,"seconds":0.956,"live_bytes":49493512,"live_instances":572942,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":146,"bytes":4672},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":238,"bytes":5712}}}
+
+MARK W-heap-B 1796883921.698350036 443
+TRACE before (after B): 0
+MARK W-pe-start 1796883921.706729080 443
+MARK W-pe-end 1796883926.558252029 445
+PE rc=0 elapsed 4.85 s
+2026-12-10T06:25:23,855 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-10T06:25:26,138 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 839ms at offset 0 for 6000 rows (7.04 MB/s)
+2026-12-10T06:25:26,139 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 839ms over 6000 rows
+--- live-heap W/A1 epoch 1796883956.585271439
+{"pid":1928588,"epoch":1796883956.678,"seconds":0.867,"live_bytes":58676248,"live_instances":578853,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":1042,"bytes":33344},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":1140,"bytes":27360}}}
+
+MARK W-heap-A1 1796883957.560822506 447
+--- live-heap W/A2 epoch 1796883967.567745138
+{"pid":1928588,"epoch":1796883967.659,"seconds":0.879,"live_bytes":58676856,"live_instances":578859,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":1042,"bytes":33344},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":1140,"bytes":27360}}}
+
+MARK W-heap-A2 1796883968.554345057 447
+TRACE after: 1
+2026-12-10T06:25:09,778 INFO  [StoreOpener-fbbb723941dd6b8e5f8ab1658f91c0af-1] regionserver.CompactingMemStore: Store=info0, in-memory flush size threshold=5.12 MB, immutable segments index type=CHUNK_MAP, compactor=BASIC, pipelineThreshold=2, compactionCellMax=10
+jmx regions rc=0
+jmx server rc=0
+"Namespace_default_table_IMF_region_fbbb723941dd6b8e5f8ab1658f91c0af_metric_memStoreSize": 6312000
+"Namespace_default_table_IMF_region_fbbb723941dd6b8e5f8ab1658f91c0af_metric_memStoreHeapSize": 6503088
+"Namespace_default_table_IMF_region_fbbb723941dd6b8e5f8ab1658f91c0af_metric_memStoreOffHeapSize": 0
+MARK W-end 1796883968.829368068 447
+=== arm C0 policy=NONE factor=- rows=60000 epoch 1796883968.835786813
+MARK C0-start 1796883968.837645867 447
+shell create.rb rc=0
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'NONE'}
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'NONE'}}
+MARK C0-created 1796883986.638511671 514
+TRACE before: 1
+--- live-heap C0/B epoch 1796883996.650423825
+{"pid":1928588,"epoch":1796883996.743,"seconds":0.976,"live_bytes":59741168,"live_instances":590055,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":245,"bytes":7840},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":340,"bytes":8160}}}
+
+MARK C0-heap-B 1796883997.734590112 514
+TRACE before (after B): 1
+MARK C0-pe-start 1796883997.742927009 514
+MARK C0-pe-end 1796884004.546971492 516
+PE rc=0 elapsed 6.8 s
+2026-12-10T06:26:39,847 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-10T06:26:44,117 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 2834ms at offset 0 for 60000 rows (20.84 MB/s)
+2026-12-10T06:26:44,117 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 2834ms over 60000 rows
+--- live-heap C0/A1 epoch 1796884034.576640328
+{"pid":1928588,"epoch":1796884034.67,"seconds":1.033,"live_bytes":123013496,"live_instances":743169,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":60250,"bytes":1928000},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":60378,"bytes":1449072}}}
+
+MARK C0-heap-A1 1796884035.718950522 516
+--- live-heap C0/A2 epoch 1796884045.725397560
+{"pid":1928588,"epoch":1796884045.816,"seconds":0.898,"live_bytes":123009944,"live_instances":743054,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":60250,"bytes":1928000},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":60378,"bytes":1449072}}}
+
+MARK C0-heap-A2 1796884046.728635728 516
+TRACE after: 1
+2026-12-10T06:25:09,778 INFO  [StoreOpener-fbbb723941dd6b8e5f8ab1658f91c0af-1] regionserver.CompactingMemStore: Store=info0, in-memory flush size threshold=5.12 MB, immutable segments index type=CHUNK_MAP, compactor=BASIC, pipelineThreshold=2, compactionCellMax=10
+jmx regions rc=0
+jmx server rc=0
+"Namespace_default_table_IMF_region_2782f8b14eb64f661a85893e341b7577_metric_memStoreSize": 63120000
+"Namespace_default_table_IMF_region_2782f8b14eb64f661a85893e341b7577_metric_memStoreHeapSize": 67680256
+"Namespace_default_table_IMF_region_2782f8b14eb64f661a85893e341b7577_metric_memStoreOffHeapSize": 0
+MARK C0-end 1796884046.790087271 516
+=== arm C1 policy=BASIC factor=- rows=60000 epoch 1796884046.795449261
+MARK C1-start 1796884046.797243455 516
+shell create.rb rc=0
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'BASIC'}
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'BASIC'}}
+MARK C1-created 1796884063.918058514 584
+TRACE before: 1
+--- live-heap C1/B epoch 1796884073.928928837
+{"pid":1928588,"epoch":1796884074.021,"seconds":0.902,"live_bytes":119251584,"live_instances":594536,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":350,"bytes":11200},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":447,"bytes":10728}}}
+
+MARK C1-heap-B 1796884074.939611481 584
+TRACE before (after B): 1
+MARK C1-pe-start 1796884074.946642399 584
+MARK C1-pe-end 1796884081.482499275 645
+PE rc=0 elapsed 6.53 s
+2026-12-10T06:27:57,047 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-10T06:28:01,053 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 2489ms at offset 0 for 60000 rows (23.72 MB/s)
+2026-12-10T06:28:01,053 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 2489ms over 60000 rows
+--- live-heap C1/A1 epoch 1796884111.512515418
+{"pid":1928588,"epoch":1796884111.606,"seconds":1.002,"live_bytes":195968768,"live_instances":603259,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":2528,"bytes":80896},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":10,"bytes":480},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":2781,"bytes":66744}}}
+
+MARK C1-heap-A1 1796884112.623101183 645
+--- live-heap C1/A2 epoch 1796884122.628928760
+{"pid":1928588,"epoch":1796884122.719,"seconds":0.905,"live_bytes":195969584,"live_instances":603276,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":2528,"bytes":80896},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":10,"bytes":480},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":2781,"bytes":66744}}}
+
+MARK C1-heap-A2 1796884123.640654801 645
+TRACE after: 31
+2026-12-10T06:27:43,138 INFO  [StoreOpener-d6c3d94602f337336846f09d242ae090-1] regionserver.CompactingMemStore: Store=info0, in-memory flush size threshold=2.00 MB, immutable segments index type=CHUNK_MAP, compactor=BASIC, pipelineThreshold=2, compactionCellMax=10
+jmx regions rc=0
+jmx server rc=0
+"Namespace_default_table_IMF_region_d6c3d94602f337336846f09d242ae090_metric_memStoreSize": 63120000
+"Namespace_default_table_IMF_region_d6c3d94602f337336846f09d242ae090_metric_memStoreHeapSize": 64905088
+"Namespace_default_table_IMF_region_d6c3d94602f337336846f09d242ae090_metric_memStoreOffHeapSize": 0
+MARK C1-end 1796884123.697260330 645
+=== arm C2 policy=BASIC factor=0.005 rows=60000 epoch 1796884123.702742808
+MARK C2-start 1796884123.704578470 645
+shell create.rb rc=0
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'BASIC', CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.005'}}
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'BASIC'}, CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.005'}}
+MARK C2-created 1796884140.700623975 714
+TRACE before: 31
+--- live-heap C2/B epoch 1796884150.712466813
+{"pid":1928588,"epoch":1796884150.805,"seconds":1.054,"live_bytes":196169808,"live_instances":600486,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":453,"bytes":14496},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":550,"bytes":13200}}}
+
+MARK C2-heap-B 1796884151.875294989 714
+TRACE before (after B): 31
+MARK C2-pe-start 1796884151.883078748 714
+MARK C2-pe-end 1796884158.222322645 808
+PE rc=0 elapsed 6.33 s
+2026-12-10T06:29:13,997 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-10T06:29:17,794 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 2328ms at offset 0 for 60000 rows (25.37 MB/s)
+2026-12-10T06:29:17,794 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 2328ms over 60000 rows
+--- live-heap C2/A1 epoch 1796884188.251893382
+{"pid":1928588,"epoch":1796884188.346,"seconds":1.101,"live_bytes":204792360,"live_instances":603574,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":486,"bytes":15552},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":782,"bytes":18768}}}
+
+MARK C2-heap-A1 1796884189.462295428 811
+--- live-heap C2/A2 epoch 1796884199.468823465
+{"pid":1928588,"epoch":1796884199.56,"seconds":0.984,"live_bytes":204813896,"live_instances":603655,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":486,"bytes":15552},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":782,"bytes":18768}}}
+
+MARK C2-heap-A2 1796884200.558753910 813
+TRACE after: 78
+2026-12-10T06:28:59,931 INFO  [StoreOpener-976cfbbaa135a2792cc9892c59de12b4-1] regionserver.CompactingMemStore: Store=info0, in-memory flush size threshold=1.28 MB, immutable segments index type=CHUNK_MAP, compactor=BASIC, pipelineThreshold=2, compactionCellMax=10
+jmx regions rc=0
+jmx server rc=0
+"Namespace_default_table_IMF_region_976cfbbaa135a2792cc9892c59de12b4_metric_memStoreSize": 63120000
+"Namespace_default_table_IMF_region_976cfbbaa135a2792cc9892c59de12b4_metric_memStoreHeapSize": 64801840
+"Namespace_default_table_IMF_region_976cfbbaa135a2792cc9892c59de12b4_metric_memStoreOffHeapSize": 0
+MARK C2-end 1796884200.610319548 813
+=== arm C3 policy=BASIC factor=0.02 rows=60000 epoch 1796884200.616203878
+MARK C3-start 1796884200.618028703 813
+shell create.rb rc=0
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'BASIC', CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.02'}}
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'BASIC'}, CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.02'}}
+MARK C3-created 1796884218.529716450 890
+TRACE before: 78
+--- live-heap C3/B epoch 1796884228.541811635
+{"pid":1928588,"epoch":1796884228.635,"seconds":0.998,"live_bytes":205778536,"live_instances":616502,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":463,"bytes":14816},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":561,"bytes":13464}}}
+
+MARK C3-heap-B 1796884229.647846551 890
+TRACE before (after B): 78
+MARK C3-pe-start 1796884229.655190356 890
+MARK C3-pe-end 1796884236.209422007 916
+PE rc=0 elapsed 6.55 s
+2026-12-10T06:30:31,723 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-10T06:30:35,780 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 2587ms at offset 0 for 60000 rows (22.83 MB/s)
+2026-12-10T06:30:35,781 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 2587ms over 60000 rows
+--- live-heap C3/A1 epoch 1796884266.238379353
+{"pid":1928588,"epoch":1796884266.331,"seconds":0.968,"live_bytes":206604136,"live_instances":631490,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":4324,"bytes":138368},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":4494,"bytes":107856}}}
+
+MARK C3-heap-A1 1796884267.314779650 916
+--- live-heap C3/A2 epoch 1796884277.320928144
+{"pid":1928588,"epoch":1796884277.412,"seconds":0.959,"live_bytes":206746160,"live_instances":634880,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":4322,"bytes":138304},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":4491,"bytes":107784}}}
+
+MARK C3-heap-A2 1796884278.386641536 920
+TRACE after: 89
+2026-12-10T06:30:17,692 INFO  [StoreOpener-f6b8dac35c9967bda008c84336ca7374-1] regionserver.CompactingMemStore: Store=info0, in-memory flush size threshold=5.12 MB, immutable segments index type=CHUNK_MAP, compactor=BASIC, pipelineThreshold=2, compactionCellMax=10
+jmx regions rc=0
+jmx server rc=0
+"Namespace_default_table_IMF_region_f6b8dac35c9967bda008c84336ca7374_metric_memStoreSize": 63120000
+"Namespace_default_table_IMF_region_f6b8dac35c9967bda008c84336ca7374_metric_memStoreHeapSize": 64985584
+"Namespace_default_table_IMF_region_f6b8dac35c9967bda008c84336ca7374_metric_memStoreOffHeapSize": 0
+MARK C3-end 1796884278.448767799 920
+=== arm C4 policy=BASIC factor=0.1 rows=60000 epoch 1796884278.454332759
+MARK C4-start 1796884278.456208561 920
+shell create.rb rc=0
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'BASIC', CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.1'}}
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'BASIC'}, CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.1'}}
+MARK C4-created 1796884295.601647624 989
+TRACE before: 89
+--- live-heap C4/B epoch 1796884305.613274604
+{"pid":1928588,"epoch":1796884305.706,"seconds":0.908,"live_bytes":206767152,"live_instances":627017,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":576,"bytes":18432},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":673,"bytes":16152}}}
+
+MARK C4-heap-B 1796884306.629030151 989
+TRACE before (after B): 89
+MARK C4-pe-start 1796884306.636560411 989
+MARK C4-pe-end 1796884313.234346548 998
+PE rc=0 elapsed 6.59 s
+2026-12-10T06:31:48,748 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-10T06:31:52,793 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 2641ms at offset 0 for 60000 rows (22.36 MB/s)
+2026-12-10T06:31:52,794 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 2641ms over 60000 rows
+--- live-heap C4/A1 epoch 1796884343.264767511
+{"pid":1928588,"epoch":1796884343.359,"seconds":0.981,"live_bytes":207754048,"live_instances":651365,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":9542,"bytes":305344},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":9677,"bytes":232248}}}
+
+MARK C4-heap-A1 1796884344.354740612 998
+--- live-heap C4/A2 epoch 1796884354.361437851
+{"pid":1928588,"epoch":1796884354.453,"seconds":0.883,"live_bytes":207748272,"live_instances":651277,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":9542,"bytes":305344},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":9677,"bytes":232248}}}
+
+MARK C4-heap-A2 1796884355.352503771 998
+TRACE after: 91
+2026-12-10T06:31:34,795 INFO  [StoreOpener-a03727365d4ee85926e0528a3d01e6c6-1] regionserver.CompactingMemStore: Store=info0, in-memory flush size threshold=25.60 MB, immutable segments index type=CHUNK_MAP, compactor=BASIC, pipelineThreshold=2, compactionCellMax=10
+jmx regions rc=0
+jmx server rc=0
+"Namespace_default_table_IMF_region_a03727365d4ee85926e0528a3d01e6c6_metric_memStoreSize": 63120000
+"Namespace_default_table_IMF_region_a03727365d4ee85926e0528a3d01e6c6_metric_memStoreHeapSize": 65026968
+"Namespace_default_table_IMF_region_a03727365d4ee85926e0528a3d01e6c6_metric_memStoreOffHeapSize": 0
+MARK C4-end 1796884355.411289208 998
+=== arm C5 policy=BASIC factor=0.5 rows=60000 epoch 1796884355.417039792
+MARK C5-start 1796884355.418646763 998
+shell create.rb rc=0
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'BASIC', CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.5'}}
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'BASIC'}, CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.5'}}
+MARK C5-created 1796884372.552060603 1067
+TRACE before: 91
+--- live-heap C5/B epoch 1796884382.564485822
+{"pid":1928588,"epoch":1796884382.657,"seconds":0.908,"live_bytes":207416968,"live_instances":630592,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":675,"bytes":21600},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":771,"bytes":18504}}}
+
+MARK C5-heap-B 1796884383.580455209 1067
+TRACE before (after B): 91
+MARK C5-pe-start 1796884383.588907871 1067
+MARK C5-pe-end 1796884390.373919693 1071
+PE rc=0 elapsed 6.78 s
+2026-12-10T06:33:05,716 INFO  [main] common.X509Util: Setting -D jdk.tls.rejectClientInitiatedRenegotiation=true to disable client-initiated TLS renegotiation
+2026-12-10T06:33:09,913 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished class org.apache.hadoop.hbase.PerformanceEvaluation$SequentialWriteTest in 2669ms at offset 0 for 60000 rows (22.12 MB/s)
+2026-12-10T06:33:09,913 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 2669ms over 60000 rows
+--- live-heap C5/A1 epoch 1796884420.404226716
+{"pid":1928588,"epoch":1796884420.498,"seconds":0.937,"live_bytes":211869792,"live_instances":782361,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":60686,"bytes":1941952},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":60813,"bytes":1459512}}}
+
+MARK C5-heap-A1 1796884421.451396296 1071
+--- live-heap C5/A2 epoch 1796884431.457353143
+{"pid":1928588,"epoch":1796884431.549,"seconds":0.933,"live_bytes":211864176,"live_instances":782277,"method":"jcmdGC.class_histogramTotal(live,afterfullGC)","classes":{"org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue":{"instances":60686,"bytes":1941952},"org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment":{"instances":9,"bytes":432},"java.util.concurrent.ConcurrentSkipListMap$Node":{"instances":60813,"bytes":1459512}}}
+
+MARK C5-heap-A2 1796884432.496774179 1071
+TRACE after: 91
+2026-12-10T06:32:51,741 INFO  [StoreOpener-877bd3e3562b75c953d94fd06f13d85c-1] regionserver.CompactingMemStore: Store=info0, in-memory flush size threshold=128 MB, immutable segments index type=CHUNK_MAP, compactor=BASIC, pipelineThreshold=2, compactionCellMax=10
+jmx regions rc=0
+jmx server rc=0
+"Namespace_default_table_IMF_region_877bd3e3562b75c953d94fd06f13d85c_metric_memStoreSize": 63120000
+"Namespace_default_table_IMF_region_877bd3e3562b75c953d94fd06f13d85c_metric_memStoreHeapSize": 67680256
+"Namespace_default_table_IMF_region_877bd3e3562b75c953d94fd06f13d85c_metric_memStoreOffHeapSize": 0
+MARK C5-end 1796884432.558186965 1071
+--- stop epoch 1796884432.562099183
+stop rc=0
+{
+ "seconds": 11.02
+}
+leftovers rc=0 (0 = clean apart from this script)
+=== cluster-run.sh main end 2026-12-09 23:34:05 MST epoch 1796884445

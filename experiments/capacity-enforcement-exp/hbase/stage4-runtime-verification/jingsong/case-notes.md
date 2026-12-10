@@ -79,6 +79,7 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 67 | `hbase.hregion.memstore.chunkpool.maxsize-putbackChunks-toAdd--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.hregion.memstore.chunkpool.maxsize-putbackChunks-toAdd--autonomous.md) |
 | 69 | `hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount--autonomous` | `pc75` | Confirmed — does not cap | Confirmed — does not cap | true negative | [results](results/hbase.hregion.memstore.chunkpool.maxsize-onHeapMemoryTune-newMaxCount--autonomous.md) |
 | 71 | `hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize--autonomous` | `pc99` | Confirmed — caps | Not confirmed | true positive | [results](results/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize--autonomous.md) |
+| 72 | `hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates

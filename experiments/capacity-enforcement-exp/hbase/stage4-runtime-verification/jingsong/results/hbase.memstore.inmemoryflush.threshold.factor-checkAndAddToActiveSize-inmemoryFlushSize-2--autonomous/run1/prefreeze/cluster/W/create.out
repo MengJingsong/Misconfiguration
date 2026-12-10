@@ -1,0 +1,20 @@
+hbase:001:0> if exists('IMF')
+  disable 'IMF'
+  drop 'IMF'
+end
+Table IMF does not exist
+Took 0.7476 seconds
+hbase:005:0> create 'IMF', {NAME => 'info0', IN_MEMORY_COMPACTION => 'BASIC', CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.02'}}
+Created table IMF
+Took 0.8088 seconds
+=> Hbase::Table - IMF
+hbase:006:0> describe 'IMF'
+Table IMF is ENABLED
+IMF, {TABLE_ATTRIBUTES => {METADATA => {'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+COLUMN FAMILIES DESCRIPTION
+{NAME => 'info0', INDEX_BLOCK_ENCODING => 'NONE', VERSIONS => '1', KEEP_DELETED_CELLS => 'FALSE', DATA_BLOCK_ENCODING => 'NONE', TTL => 'FOREVER', MIN_VERSIONS => '0', REPLICATION_SCOPE => '0', BLOOMFILTER => 'ROW', IN_MEMORY => 'false', COMPRESSION => 'NONE', BLOCKCACHE => 'true', BLOCKSIZE => '65536 B (64KB)', METADATA => {'IN_MEMORY_COMPACTION' => 'BASIC'}, CONFIGURATION => {'hbase.memstore.inmemoryflush.threshold.factor' => '0.02'}}
+
+1 row(s)
+Quota is disabled
+Took 0.1380 seconds
+hbase:007:0> exit

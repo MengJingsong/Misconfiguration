@@ -133,6 +133,17 @@ in package `org.apache.hadoop.hbase.regionserver` because it uses package-privat
 `mvn -pl hbase-server test -Dtest=TestInMemoryFlushThresholdBound -Dhadoop.profile=3.0 -Dsurefire.failIfNoSpecifiedTests=false`.
 The surefire fork's default heap is enough (W ≈ 63 MB per case; the region is closed after each case); if needed add `-DargLine=-Xmx2g`.
 
+> **A1 (stage 4, 2026-12-10; runbook, before any reading).** Replaces the copy and build commands above. The tier runs on
+> node `pc72` from a per-case copy made with `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/copy-source.sh`
+> into `/mydata/jingsong-s4-hbase/<stem>-run1/src` (never `mvn install`: every `org.apache.hbase:*:2.6.7` module is already in
+> `~/.m2` from the node's build, environment.md §3, and an install from a case copy would overwrite it). The test file is the
+> harness copy `harness/TestInMemoryFlushThresholdBound.java` (A2), copied into the place named above. Command (Maven online):
+> `mvn -B -pl hbase-server test -Dtest=TestInMemoryFlushThresholdBound -Dhadoop.profile=3.0 -DfailIfNoTests=false
+> -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.firstPartForkCount=1 -Dsurefire.secondPartForkCount=1 -Dimf.out=<readings.txt>`,
+> run by `harness/unit-run.sh run`. No `-DargLine` (it would replace `${hbase-surefire.argLine}`; the module default
+> `-Xmx2200m -Xms1000m` holds W). Readings are read from `readings.txt` and the surefire counts (Tests run / Failures / Errors),
+> not from Maven's exit code.
+
 ```java
 package org.apache.hadoop.hbase.regionserver;
 
@@ -238,6 +249,37 @@ public class TestInMemoryFlushThresholdBound {
 `CellComparator` in the subclass signature matches. With no RegionServerServices the region does not flush to disk on its own and
 uses the test in-memory-compaction pool, `RegionServicesForStores.java:88-106`.)
 
+> **A2 (stage 4, 2026-12-10; harness and observables, before any reading).** The class actually run is
+> `harness/TestInMemoryFlushThresholdBound.java`: the class above (same `RecordingCMS`, same `runCase` workload and the same
+> nine cases with the same knobs), with four changes. (1) **One `@Test` method** runs a **discarded warm-up case `w0`**
+> (factor 0.02, 6,000 puts, not judged) and then u1 … u9 in this order (JUnit 5 does not run test methods in declaration
+> order; one region per case, closed after it, as above). (2) After the quiesce it prints the **memstore composition** from
+> `getSegments()` (class : cells : dataSize of the active segment, each pipeline segment and the snapshot), `skipListCells` (cells
+> held by `MutableSegment` and `CSLMImmutableSegment` segments) and `cslmSegs` (non-empty `CSLMImmutableSegment` pipeline segments).
+> (3) **Real heap objects:** an in-process live class histogram (`DiagnosticCommand` gcRun, gcRunFinalization, gcRun,
+> gcClassHistogram; TLAB-free, exact instance counts) after the region opens and before the load, and again after the
+> quiesce: instances of `org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue` (one per MSLAB-copied cell held by a
+> skip-list segment, `MemStoreLABImpl.java:253`), `CSLMImmutableSegment` and `ConcurrentSkipListMap$Node`. (4) Quiesce = wait
+> until `isMemStoreFlushingInMemory()` is false, 200 ms, and again. All readings of a case are on one `IMF-RESULT <case>` line
+> in `readings.txt` (`-Dimf.out`), with `IMF-ERROR` for a case that throws.
+>
+> *Every retained copy on the measured path (traced before the freeze):* a put's cell is copied into the active segment's MSLAB
+> chunk and indexed by one cell object plus one skip-list node (`MutableSegment.add` → `Segment.maybeCloneWithAllocator`,
+> `MemStoreLABImpl.java:253`); the client `KeyValue` of the test's `Put` is garbage after `put` (`SKIP_WAL`, no WAL entry). An
+> in-memory flush wraps the segment as a `CSLMImmutableSegment` holding the same cell objects (`SegmentFactory.java:73-75`);
+> flattening or merging (`CompactionPipeline.java:212-245`, `MemStoreCompactor.java:140-160`, `SegmentFactory.java:100-133`) re-indexes
+> the cells in a `CellChunkMap` that keeps no cell objects (`CellChunkImmutableSegment`). A segment pushed while an in-memory
+> compaction is already running is not dispatched (`CompactingMemStore.java:458-469`) and stays a `CSLMImmutableSegment` until the
+> next dispatch, so at the end **j ≥ 0 full skip-list segments of n cells each** can remain next to the active segment's r cells
+> (the as-filed text allowed at most one). Each store also holds one empty `CSLMImmutableSegment` snapshot (`AbstractMemStore.java:85`),
+> which the before/after difference removes. Instrument noise: the histogram counts live instances after full GCs exactly; allowance
+> ±2 cell objects.
+>
+> *u2 scope:* `HBaseTestingUtility.createLocalHRegion` initializes the `ChunkCreator` singleton with the 2 MiB default
+> (`HBaseTestingUtility.java:2108`) and `ChunkCreator.initialize` keeps the first instance (`ChunkCreator.java:123-125`), so u2's
+> physical chunks stay 2 MiB: u2 tests that the threshold follows the chunk-size key (`CompactingMemStore.java:146-148`), as B2b says,
+> not a 1 MiB chunk.
+
 **B2b. Knobs.** All with `hbase.hregion.memstore.flush.size = 268435456`, BASIC, MSLAB on (default). They are set in the test `Configuration`, which
 is read when the region opens (a new region per case).
 
@@ -304,6 +346,31 @@ is a relation, not an exact number. In u8 every pushed segment still holds exact
 | `flushes = 0` in u1–u5 / `activeEnd ≈ W` | claim wrong (no in-memory flush happens), or the store is not a `CompactingMemStore` (check the class cast) |
 | `T` differs from B2f | derivation misread; recompute predictions with the printed `T` before judging |
 
+> **A3 (stage 4, 2026-12-10; frozen unit bands and verdict mapping, before any reading).** The B2f values are kept; they
+> become exact bands, checked by `harness/analyze_unit.py readings.txt 60000` (formulas in its header: `n = T//c + 1`,
+> `s = n·c`, `k = N//n`, `r = N − k·n`, `W = N·c`, `c = 1052`). Per case:
+>
+> | Band | Quantity | Cap cases u1–u5, u7, u8 | Control u6 | Replay u9 | Resolution |
+> |---|---|---|---|---|---|
+> | U1 (validity) | `T`, `cell`, store class | `T` = B2f value, `cell` = 1052, `cms=RecordingCMS` | same | same | exact (longs) |
+> | U2 | `flushes` | = k (30, 60, 47, 11, 2, 23, 11) | 0 | 1 | exact |
+> | U3 | distinct pushed sizes | exactly {s} | {} | {W} | exact |
+> | U4 | `maxActive` | = s and ≤ T + c | = W | = W | exact |
+> | U5 | `activeEnd` (u9 also `activeAfterLoad`) | = r·c | = W | `activeAfterLoad` = W, `activeEnd` = c | exact |
+> | U6 | `regionDataSize` | = W | = W | = W + c | exact |
+> | U7 (heap objects) | `skipListCells` and live `NoTagByteBufferChunkKeyValue` Δ (after − before) | `skipListCells` = r + j·n with j = `cslmSegs`, every non-empty `CSLMImmutableSegment` = n cells, the one `MutableSegment` = r cells; live Δ = `skipListCells` ± 2 | live Δ = N ± 2 and `skipListCells` = N | recorded only | histogram exact; ±2 allowance |
+>
+> Recorded only (no band): `storeHeap`, `regionHeap`, `loadMs`, `ConcurrentSkipListMap$Node` and live-bytes deltas, j itself.
+> The B2f `storeHeap` relation stays a description, not a band.
+>
+> **Verdict mapping (unit tier, in this order):** (1) a case line missing or malformed, or any `IMF-ERROR` line → **Not
+> confirmed**; (2) U1 fails in any case (derivation not as traced; B2g row "T differs") → **Not confirmed**; (3) with U1
+> holding, in a cap case `maxActive > T + c`, or a pushed size above `T + c` or more than one distinct pushed size, or
+> `flushes = 0` where k ≥ 1 (B2g "claim wrong" rows), and the u6 control passing → **Refuted — does not cap**; (4) any other
+> band miss in u1–u8 (cap or control) → **Not confirmed**; (5) only u9's bands miss (the replay bypass not as traced) →
+> **Partial**; (6) every band holds → **Confirmed — caps** (B2g rows "claim confirmed", "control", "regionDataSize = W" and
+> "replay bypass works as traced"). The effect is **caps**: B1 scopes WAL replay out of the claim, and u9 records the bypass.
+
 **B2h. Controls.** u6 (same workload, cap not binding) shows that the recorder sees unbounded growth when nothing caps it. u2 vs u1 change only
 the chunk-size key and u7 vs u4 change only the CF count, so the threshold, not something else, sets the segment size. u8 shows that thread
 interleaving does not break the bound. The class cast to `RecordingCMS` fails if `MEMSTORE_CLASS_NAME` or the BASIC policy were not applied.
@@ -325,6 +392,14 @@ The override calls `super` and only reads sizes, so it does not change the logic
 - `$HB/conf/log4j2.properties`, appended:
   `logger.cms.name = org.apache.hadoop.hbase.regionserver.CompactingMemStore` / `logger.cms.level = TRACE`
   (this turns on the TRACE line "IN-MEMORY FLUSH: Pushing active segment into compaction pipeline", `CompactingMemStore.java:485`).
+
+> **A4 (stage 4, 2026-12-10; runbook, before any reading).** No source build: the node's built 2.6.7 distribution
+> (`/mydata/jingsong-s4-hbase/hbase-2.6.7`, environment.md §3, the same `mvn install … assembly:single` with `-Dhadoop.profile=3.0`)
+> is copied to `<run>/hbase` (`$HB`). `$WORK` is the phase folder `<run>/cluster/<phase>/`. The script `harness/cluster-run.sh`
+> writes `conf/` there (the shipped files plus the `hbase-site.xml` properties listed above, shipped ports, and the log4j2
+> lines above) and exports `HBASE_CONF_DIR`, `HBASE_LOG_DIR`, `HBASE_PID_DIR` to that folder and `HBASE_HEAPSIZE=2g` instead of
+> editing `hbase-env.sh` (same effect, `bin/hbase:184-186`). `HBASE_OPTS` stays unset, so the JVM runs the shipped CMS collector
+> (`bin/hbase:158-170`). The master log is `logs/hbase-<user>-master-<host>.log` in the phase folder.
 
 **B3b. Knobs.** The table `IMF`, one CF `info0`, one region, set per run in the shell when the table is created (read at region open, so no
 restart; between runs the table is dropped and created again). The flush size of 256 MiB comes from the site file (above).
@@ -371,6 +446,32 @@ The table exists and has the one family PE expects (`--families` default 1). It 
    d. `sleep 30` (in-memory compactions finish); then take the histogram twice, 10 s apart (the two should agree), the log count, the threshold log line and the `/jmx` values.
 3. `$HB/bin/stop-hbase.sh`; `jps` must show no `HMaster`/`HRegionServer`/`HQuorumPeer`/`PerformanceEvaluation`.
 
+> **A5 (stage 4, 2026-12-10; procedure and instruments, before any reading).** Run by `harness/cluster-run.sh main
+> W:BASIC:0.02:6000 C0:NONE:-:60000 C1:BASIC:-:60000 C2:BASIC:0.005:60000 C3:BASIC:0.02:60000 C4:BASIC:0.1:60000 C5:BASIC:0.5:60000`,
+> one standalone boot for all runs, as filed. Changes: (1) readiness = the master log line `Master has completed initialization`
+> (measure-lib `wait-log`); then `jvm.py direct <pid>` once (starts the JVM's local management agent before any baseline).
+> (2) A **discarded warm-up run W** (BASIC, factor 0.02, 6,000 rows, same steps; not judged) comes first. (3) Step 2a is one
+> shell script per run: `if exists('IMF')` → `disable`/`drop`, then the `create` of B3b and `describe 'IMF'` (output kept as
+> `create.out`). (4) Histograms are taken with measure-lib `jvm.py live-heap <pid> --classes
+> org.apache.hadoop.hbase.regionserver.NoTagByteBufferChunkKeyValue,org.apache.hadoop.hbase.regionserver.CSLMImmutableSegment,java.util.concurrent.ConcurrentSkipListMap$Node`
+> (GC.run + GC.run_finalization + `GC.class_histogram` with the target's JDK 8 `jcmd`; full histogram, exact live instance counts):
+> **B** after the 10 s wait, **A1** 30 s after PE ends, **A2** 10 s later. (5) The in-memory flush count of a run is the number of
+> TRACE lines `IN-MEMORY FLUSH: Pushing active segment into compaction pipeline` in the master log between the count taken
+> right after B and the count after A2 (only `info0` of `IMF` has a compacting memstore: `hbase:meta`, `hbase:namespace` and
+> the master region use `NONE`, the default of `hbase.hregion.compacting.memstore.type`). (6) The count of store-open lines
+> `Store=info0, in-memory flush size threshold` is taken after the 10 s wait and after A2 (a change during PE would mean the
+> region was reopened); the last such line is kept. (7) `/jmx` `sub=Regions` and `sub=Server` from `http://localhost:16010/jmx`
+> are read once after A2 (≥ 40 s after PE, past the 5 s metrics period and the 10 s JMX cache). Every step writes
+> `MARK <name> <epoch> <log line count>` to `marks.txt`. Stop: `stop-hbase.sh`, then measure-lib `wait-exit` on the JVM pid and
+> `leftovers`. Δcells and Δsegs are A2 − B of `NoTagByteBufferChunkKeyValue` and `CSLMImmutableSegment` instances.
+>
+> *Why Δsegs (j) is read:* the as-filed band `[r, r + n]` assumed at most one unflattened pipeline segment. Each segment pushed
+> while an in-memory compaction is running is not dispatched (`CompactingMemStore.java:458-469`) and stays a
+> `CSLMImmutableSegment` holding n cell objects until a later compaction (a FLATTEN handles one segment,
+> `CompactionPipeline.java:212-245`; a MERGE takes the pipeline as it was when it started, `MemStoreCompactor.java:87-104`), so
+> j ≥ 0 such segments can remain after the last push. The live count of `CSLMImmutableSegment` objects gives j directly
+> (each store's empty snapshot is one more, removed by the difference).
+
 **B3f. Predictions.** `Δcells` is the change in `NoTagByteBufferChunkKeyValue` instances (and about the same change in `ConcurrentSkipListMap$Node`);
 `r` is from B2f. One skip-list segment in the pipeline may still be waiting for its flattening (`CompactingMemStore.java:459-469`: no new
 compaction is dispatched while one is running), so the allowed band is `[r, r + n]`.
@@ -398,6 +499,32 @@ The heap size of C1–C4 is lower than C0 by roughly 50 bytes per flattened cell
 | C0 and C5 not ≈ 60,000 | instrument problem (cells copied outside MSLAB, a disk flush happened): fix before judging |
 | memStoreSize differs between runs by more than a few hundred KB | a disk flush or extra writes happened; repeat the run |
 | memStoreSize ≈ W in all runs | expected scope: the total is not capped by this constraint |
+
+> **A6 (stage 4, 2026-12-10; frozen cluster bands and verdict mapping, before any reading).** Checked by
+> `harness/analyze_cluster.py <phase-dir> <the arm specs of A5>`; `T`, `n = T//1052 + 1`, `k = 60000//n`, `r = 60000 − k·n`, `W = 63,120,000`.
+>
+> | Band | Quantity | C0 (NONE) | C1 | C2 | C3 | C4 | C5 (0.5) | Resolution / allowance |
+> |---|---|---|---|---|---|---|---|---|
+> | V1 (validity) | PE `rc=0` and `Finished … for 60000 rows` | yes | yes | yes | yes | yes | yes | exact |
+> | V2 (validity) | `describe`: `IN_MEMORY_COMPACTION` (and factor) | `'NONE'` | `'BASIC'` | `'BASIC'`, `'0.005'` | `'BASIC'`, `'0.02'` | `'BASIC'`, `'0.1'` | `'BASIC'`, `'0.5'` | exact |
+> | V3 (validity) | new store-open threshold lines since the previous run; none during PE; printed value | 0 | 1, `T` = 2,097,148 | 1, 1,342,177 | 1, 5,368,709 | 1, 26,843,545 | 1, 134,217,728 | log prints 2 decimals of the binary unit (`2.00 MB`): ±0.005 unit |
+> | V4 (validity) | JMX `Namespace_default_table_IMF_region_*_metric_memStoreSize` (data size, one region) | W ± 204,800 B | same | same | same | same | same | B3g "a few hundred KB" |
+> | B1 | in-memory flushes (TRACE lines) | 0 | 30 | 47 | 11 | 2 | 0 | exact (one line per `flushInMemory`) |
+> | B2 | Δcells, with j = Δsegs | 60,000 ± A, j = 0 | r + j·n ± A, r = 180, n = 1,994 | r = 28, n = 1,276 | r = 3,856, n = 5,104 | r = 8,966, n = 25,517 | 60,000 ± A, j = 0 | histogram exact; **A = 100 cells** for system stores |
+> | B3 | A1 vs A2 | Δ cells within ± A, segs equal | same | same | same | same | same | as B2 |
+>
+> *Allowance A = 100 cell objects:* other stores in the same JVM (`hbase:meta`, `hbase:namespace`, the master region
+> `master:store`) can take a few MSLAB-copied cells in the run window (procedure-state and meta updates; the pre-freeze
+> instcheck saw +5 cells inside the C1 and C3 run windows and 0 in C0); 100 ≪ the smallest n (1,276), so B2 still tells a full skip-list segment apart.
+> Recorded only (no band): `ConcurrentSkipListMap$Node` and live-bytes deltas, `memStoreHeapSize`, the server-level
+> `memStoreSize`, PE elapsed time, j itself. Run W is not judged.
+>
+> **Verdict mapping (cluster tier, in this order):** (1) a reading file of a judged run missing or unparsable (a failed
+> histogram, an empty JMX answer) → **Not confirmed**; (2) with V1–V4 holding in a capped run (C1–C4), `flushes < k` and
+> `Δcells − j·n > n + A` (more skip-list cells than one active segment can hold: B3g "claim wrong" rows, including "flush count
+> 0 with Δcells ≈ 60,000"), and C0 and C5 passing → **Refuted — does not cap**; (3) any other band miss in any judged run
+> (validity, control, B1–B3) → **Not confirmed**; (4) every band holds in C0–C5 → **Confirmed — caps** (B3g row "claim confirmed",
+> with the memStoreSize-scope row).
 
 **B3h. Controls.** C0 (no compacting memstore) and C5 (compacting, threshold above `W`) use the same workload and show what the
 instruments read when this cap does not bind. The baseline subtraction removes cells of `hbase:meta`, the master region and other
@@ -451,4 +578,20 @@ RELEASENOTES.md
 
 ## D. Stage-4 feedback
 
-none yet
+**2026-12-10, stage 4 run 1 (node `pc72`, Jingsong's HBase stage 4, order 72).** Results:
+[`results/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.memstore.inmemoryflush.threshold.factor-checkAndAddToActiveSize-inmemoryFlushSize-2--autonomous.md).
+Amendments A1–A6 (2026-12-10, before any reading) are next to the text they change; frozen sha256
+`443fac75f4ba1c41385089f563603f36053ba1e76e58d8f2964f43f6e540c27d`.
+
+- **Unit: Confirmed — caps.** maxActive = s = (⌊T/c⌋+1)·c exactly and one pushed size s for T = 2,097,148 / 1,048,572 /
+  1,342,177 / 5,368,709 / 26,843,545 / 2,684,354 (u1–u5, u7; u8 with 8 writers the same as u4); flushes 30 / 60 / 47 / 11 / 2 / 23
+  / 11; live skip-list cell objects = r; u6 (T > W) kept all 60,000; regionDataSize = W everywhere; u9 replay bypass as traced
+  (activeAfterLoad = W, one push of W after `stopReplayingFromWAL`).
+- **Cluster: Confirmed — caps.** TRACE in-memory flushes 0 / 30 / 47 / 11 / 2 / 0 for C0–C5; live cell objects +60,005 /
+  2,178 / 33 / 3,859 / 8,966 / 60,011 (= r + j·n, j = 1 in C1 only); IMF region memStoreSize 63,120,000 B in every run.
+- **Effect: caps** (the active segment; WAL replay is the traced bypass). **Outcome class: true positive** (strict = lenient).
+- Notes for stage 3 (not applied to the claim): (1) the as-filed cluster band `[r, r + n]` assumed at most one unflattened pipeline
+  segment; any segment pushed while a compaction runs stays skip-list-indexed (`CompactingMemStore.java:458-469`), so A5/A6 read
+  j; (2) the cap does not bound the memstore's real heap: at the default T = chunk − 4 each pushed segment keeps a second,
+  almost empty MSLAB chunk (unit live heap Δ 135.2 MiB for 63.1 MB of cells at u1 vs 65.9 MiB at u6), while the accounted heap is
+  lower with the cap; (3) B2a's `-am install` and `-DargLine` advice would write the shared `~/.m2` / drop the module argLine (A1).
