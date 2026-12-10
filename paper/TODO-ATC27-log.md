@@ -226,6 +226,7 @@
 - 2026-12-09：待 owner 决定（已加为 A11 子项）：`candidates.py` 按括号里最低的权限级别排序，忽略其中的前提——B11 记为"无授权"（只在 RS 堆 ≲ 5 GiB 或全局 memstore 阻塞写入时成立），S8 记为"表写权限"（只在已有 region × family 布局时成立，否则需建表权限）。问题：这类有前提的级别是否提高一级。/ Pending owner decision (added as an A11 sub-item): `candidates.py` ranks by the lowest privilege in the bracket and ignores its conditions: B11 as no grant (only at RS heap ≲ 5 GiB or with writes blocked by the global memstore), S8 as table writer (only given an existing region × family layout, else table creator). Question: rank such conditional levels one tier higher?
 - 2026-12-10：owner 与导师决定按 OOM 问题而非安全漏洞处理后，"出厂默认 vs 安全配置"不再是论文定位问题；但为回应 W2（真实部署是否会发生）保留一列"开认证后是否仍成立"，已加为子项。HBase 的 Kerberos 补跑降为可选（PAPER-PLAN §5）。/ With the results treated as OOM issues rather than vulnerabilities, "default vs secure config" is no longer a framing question; a "still holds with authentication on" column is kept to answer W2 (would it happen in real deployments), added as a sub-item. The HBase Kerberos runs become optional (PAPER-PLAN §5).
 
+- 2026-12-10：owner 同意（上报会话的建议）：默认堆按机器内存规格报告——出厂堆随内存变化，每个 case 报"出厂配置下仍 OOM 的最大内存规格"，配合触发代价列；"只有 GC 停顿"单独一类；未在默认堆跑过的 case 按换算归组，不全部补跑。起因：替换候选核对显示 Cassandra 登录类 case 多只在 2–16 GiB 手设堆下证明过 OOM（`paper/upstream-report/drafts/README.md`）。/ Owner agreed: report the default heap by machine size (largest RAM at which shipped defaults still OOM), with the trigger-cost column; GC-stall-only a separate class; unrun cases grouped by the mapping. Prompted by the replacement-candidate vetting (Cassandra login-role cases shown only at hand-set 2–16 GiB heaps).
 ---
 
 ## A12
@@ -276,6 +277,7 @@
 - 2026-12-09：B19 在 31,744 MiB（出厂 G1）下 D-T 0/3、D-C 0/1，类别"不 OOM"：单帧最多请求 2³¹−3 B，1.9 GiB 数组在大堆里放得下，只在 2 GiB 级堆上 OOM；README 里"15,872 MiB 下 OOM"来自 stage 2 的诊断臂 `S_vm`（VM 上限错误），不是 T2。影响 B19 的上报措辞（A3/O2）。下一个：R22（pc89）。/ B19 at 31,744 MiB (shipped G1): D-T 0/3, D-C 0/1, no – survives: one frame asks at most 2³¹−3 B, so the 1.9 GiB array fits and the OOM is 2 GiB-class only; the README's '15,872 MiB OOM' came from stage 2's diagnostic S_vm arm (VM-limit error), not T2. Affects the wording of the B19 report (A3/O2). Next: R22 (pc89).
 - 2026-12-10：B13 在 31,744 MiB 堆 / 15,872 MiB direct 下 D-T 3/3 直接内存 OOM（285 s，首个错误与 stage 2 相同），D-C 0/1，类别"是"；终点是 direct，direct 上限两种堆下相同，所以结果不变。下一个：U15（pc91）。/ B13 at 31,744 MiB heap / 15,872 MiB direct: D-T 3/3 direct OOM at 285 s (same first error as stage 2), D-C 0/1, category yes; the endpoint is direct memory, whose limit is the same at both heaps. Next: U15 (pc91).
 
+- 2026-12-10：owner 同意把 R20、U17 加进补跑清单（第 7、8 个，上报候选；R20 优先），`f79122232`；已通知运行 A17 的会话。/ Owner agreed to add R20 and U17 to the re-run list (orders 7, 8; report candidates; R20 first), `f79122232`; the A17 session was notified.
 ---
 
 ## A18
@@ -284,3 +286,10 @@
 
 - 2026-12-10：导师会后 owner 提出"能否找到 generic solution"；AI 给出三个方案（A 只做修复模式分析；B 修复模式 + 原型；C 完整通用机制，截稿前做不完），推荐 A。owner 选 **B**，在新会话中开始。理由（AI 的分析）：ATC 的 CFP 看重"提出并实现方案、展示实用性"，纯实证研究易被评为"只是找 bug"；风险是开销与通用性质疑、与写作抢时间。/ After the advisor meeting the owner asked whether a generic solution can be found; the AI offered three options (A fix patterns only; B fix patterns + a prototype; C a fully general mechanism, not feasible before the deadline) and recommended A. The owner chose **B**, to start in a new session. Reasoning (the AI's): ATC's CFP values "propose and implement a solution, demonstrate practicality", and a pure empirical study risks "just bug finding"; risks are overhead and generality questions and the time taken from writing.
 
+---
+
+## A19
+
+**HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos**
+
+- 2026-12-10：替换候选核对（HBase B3）中发现；代码和 JIRA 核查：SASL 完成前的帧解码器上限 `Integer.MAX_VALUE`、未完成帧留在池化 direct 内存、无连接数和空闲超时上限，master/branch-2 未变，JIRA 无匹配；结论"值得在 Kerberos 下实测"（`experiments/OOM-exp/hbase/leads/sasl-preauth-frame.md`，`e4b74313d`）。owner 批准在 pc85 实测；本项新建。/ Found while vetting HBase B3; code and JIRA check: pre-SASL frame decoder capped at `Integer.MAX_VALUE`, partial frames in pooled direct memory, no connection cap or idle timeout, unchanged upstream, no JIRA match; worth a run under Kerberos. Owner approved a run on pc85; item created.

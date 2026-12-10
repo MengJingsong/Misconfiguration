@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 2 | 0 | 7 | 0 | 0 | 13 |
-| 二、AI 做的 / AI | 5 | 4 | 1 | 5 | 1 | 2 | 18 |
+| 二、AI 做的 / AI | 5 | 5 | 1 | 5 | 1 | 2 | 19 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -272,9 +272,9 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 新列：默认堆下是否 OOM——先从已有读数填，只给缺读数的关键 case 用各系统出厂默认堆（`experiments/measure-lib/systems.json`）补跑（原 A6）/ New column: OOM at the default heap — filled from existing readings first; only key cases without one are run at the shipped default heap (`experiments/measure-lib/systems.json`) (was A6)
   - [ ] 主表同时报告默认堆和 2 GiB；只在收紧预算下成立的 case 单独分组（W1）/ Main table reports both the default heap and 2 GiB; cases that hold only under a tightened budget grouped separately (W1)
   - [ ] 新列：开认证后是否仍成立（回应 W2 的真实性问题，不涉及安全分类），标出证据类型：实测 / 代码推断 / 不成立 / 未知；数据多已有（Cassandra 3-b、Hadoop A7 的 Kerberos 重跑、HBase confirm run）/ New column: still holds with authentication on (answers W2's realism question, not a security classification), marked by evidence type: run / by code / does not hold / unknown; data mostly exist (Cassandra 3-b, Hadoop A7 Kerberos runs, HBase confirm runs)
+  - [ ] 默认堆按机器内存规格报告（owner 2026-12-10）：出厂堆随内存变化（Cassandra min(½ RAM, 31,744 MiB)，Hadoop/HBase 为 JVM 默认 ¼ RAM），每个 case 报"出厂配置下仍 OOM 的最大内存规格"；配合触发代价一列；"只有 GC 停顿、服务不可用"单独一类，不算 OOM；未在默认堆跑过的 case 按此换算归组，不全部补跑 / Report the default heap by machine size (owner 2026-12-10): the shipped heap depends on RAM (Cassandra min(½ RAM, 31,744 MiB); Hadoop/HBase the JVM default ¼ RAM), so each case reports the largest RAM size at which shipped defaults still OOM; with the trigger-cost column; "GC service loss only" a separate class, not an OOM; cases never run at a default heap grouped by this mapping, not all re-run
   - [ ] owner 待定：有前提的权限级别是否提高一级（B11 的"无授权"只在 RS 堆 ≲ 5 GiB 时成立；S8 的"表写权限"要求布局已存在），现按较低级别排 / Owner to decide: rank conditional privilege levels one tier higher? (B11 no-grant only at RS heap ≲ 5 GiB; S8 table writer only given an existing layout); ranked at the lower tier for now
-  - 最新 / Latest: 2026-12-09：去重扩到三个系统（`upstream-report/candidates.py`，含 HBase 的最低权限级别）；默认堆一列初稿 `paper/a11-columns/default-heap-draft.md`，待人工核对；发现 Cassandra 出厂默认堆应为 31,744 MiB（G1），不是 `systems.json` 写的 15,872 MiB。/ Dedup covers all three systems (`candidates.py`, incl. HBase privilege tiers); default-heap column drafted in `paper/a11-columns/default-heap-draft.md`, to be checked by hand; found that Cassandra's shipped default heap is 31,744 MiB under G1, not the 15,872 MiB in `systems.json`.
-  - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
+  - 最新 / Latest: 2026-12-10：owner 同意按机器内存规格报告默认堆，已加为子项。/ Owner agreed to report the default heap by machine size; added as a sub-item.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
 
 - ⬜ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；可走订阅，有 API 额度时可走 API / item 10; can run on the subscription, or on the API once O6 is done
@@ -343,3 +343,12 @@ This file is the single entry point for progress; other files link to the source
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
   - 最新 / Latest: 2026-12-10：owner 选方案 B（修复模式分析 + 原型），记入本项，在新会话中开始。/ Owner chose option B (fix patterns + prototype); recorded here; to start in a new session.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
+
+- 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
+  - 代码和 JIRA 核查认为可能是"无凭证、开安全设置后仍成立"的 OOM（SASL 完成前帧长上限 `Integer.MAX_VALUE`，无连接数和空闲超时上限）；成立则走 security@。/ Code and JIRA check: a plausible no-credential OOM that holds with security on (pre-SASL frame cap `Integer.MAX_VALUE`, no connection cap or idle timeout); if confirmed it goes to security@.
+  - [x] 代码和 JIRA 核查（`experiments/OOM-exp/hbase/leads/sasl-preauth-frame.md`）/ Code and JIRA check
+  - [ ] Kerberos kit（MiniKdc，单节点安全 HBase）和冻结设计（stage 1）/ Kerberos kit (MiniKdc, single-node secured HBase) and frozen design (stage 1)
+  - [ ] 新 agent 按冻结设计实测（stage 2），给出判定 / Counted runs by a fresh agent from the frozen design (stage 2), verdict
+  - [ ] 成立则起草 security@ 报告交 O2 / If confirmed, draft a security@ report for O2
+  - 最新 / Latest: 2026-12-10：核查完成，owner 批准实测；kit 和设计在 pc85 上进行中。/ Check done, run approved; kit and design under way on pc85.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#a19`](TODO-ATC27-log.md#a19)
