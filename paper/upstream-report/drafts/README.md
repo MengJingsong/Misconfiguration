@@ -58,4 +58,9 @@ Leads found while vetting, not checked against JIRA and not run (owner to decide
 - HBase: before SASL completes, the SASL frame decoder accepts frames up to `Integer.MAX_VALUE`
   (`NettyRpcServerPreambleHandler.java:83-84`) — a possible no-credential lead on a Kerberos cluster, i.e. a
   `security@` candidate (`hbase-B3.md` notes).
+  **Checked by code and JIRA 2026-12-10:** plausible no-credential lead, worth a run on a Kerberos kit; no JIRA match;
+  unchanged on master and branch-2 ([`../../../experiments/OOM-exp/hbase/leads/sasl-preauth-frame.md`](../../../experiments/OOM-exp/hbase/leads/sasl-preauth-frame.md)). Not run; owner to decide.
 - Cassandra: any login role can read all `system_traces` rows, including other users' query text (`cassandra-B28.md`).
+  **Not a case (checked 2026-12-10):** deliberate — `ClientState.java:87` "make system_traces readable by all or else
+  tracing will require explicit grants"; an information-exposure question, outside the memory scope of the study.
+  Not followed up.
