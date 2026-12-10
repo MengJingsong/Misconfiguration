@@ -310,7 +310,7 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 在 pilot 范围上跑 / Run on the pilot scope
   - [ ] 看两件事：5 个可达检查是否都排在前面；送去深读的数量能从 24 降到多少 / Check: are all 5 reachable checks ranked near the top; how far the deep-read count drops from 24
   - 不改动冻结的消融设计（A12）；结果作为论文的改进方向或附加实验。/ Does not change the frozen ablation design (A12); reported as a pipeline improvement or an extra experiment.
-  - 最新 / Latest: 2026-12-08：推迟到截稿后。/ Deferred past the deadline.
+  - 最新 / Latest: 2026-12-09：owner 提议提前（stage 2 看入口附近代码、按成功概率分档；A12 加条件 (a2)），讨论和待定事项见 `paper/ablation-codeql/stage2-redesign-2026-12-09.md`；仍待 owner 决定。/ Owner proposed bringing it forward (stage 2 sees the code around the entry, probability tiers; condition (a2) in A12); discussion and open decisions in `ablation-codeql/stage2-redesign-2026-12-09.md`; owner to decide.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a15`](TODO-ATC27-log.md#a15)
 
 - 🔄 **A16. HBase 可移植性日志记到 Phase 2 结束 / Keep the HBase portability log through phase 2** — 持续项 / ongoing

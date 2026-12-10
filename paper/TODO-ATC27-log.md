@@ -244,6 +244,7 @@
 **粗判层 pilot / Coarse-judge layer pilot**
 
 - 2026-12-08：推迟到截稿后（排程整理：截稿前 6 周不开发新的流水线层）。/ Deferred past the deadline (schedule review: no new pipeline layer six weeks before the deadline).
+- 2026-12-09：owner 提议改进 stage 2：看入口附近的代码，并把分档改为预测成功概率的多个挡位，stage 3 不变；目标是减少送进 stage 3 的假候选。AI 纠正前提（现在的 stage 2 只读一行文字、不读源码，花费集中在 stage 3），赞同方向。方案：不替换 (a)，在 A12 加 (a2)；按召回率随 stage-3 agent 数的曲线比较；先做回顾性检验。AI 补充：stage-4 样本正负失衡且都来自 A 档，建议加 S-nfs3 的 165 个单元（全档、已有参考集 R）做排序检验，不需要 stage 3。全文 `paper/ablation-codeql/stage2-redesign-2026-12-09.md`；是否提前、是否加 (a2) 待 owner 决定。/ Owner proposed improving stage 2 (code around the entry, probability tiers, stage 3 unchanged) to cut false candidates sent to stage 3. AI corrected the premise (stage 2 reads row text only; cost is in stage 3) and agreed with the direction: keep (a), add (a2) to A12, compare recall against stage-3 agents, retrospective check first. AI added: the stage-4 sample is lopsided and all band A; add S-nfs3's 165 units (all bands, R known) as a ranking test with no stage 3. Full text in `ablation-codeql/stage2-redesign-2026-12-09.md`; owner to decide.
 
 ---
 
