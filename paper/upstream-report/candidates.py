@@ -12,7 +12,10 @@ Ranking key (lower first): trigger condition, then privilege, then JIRA state.
               credential, which W2's Kerberos reruns must settle) · data role / job submitter 2 · DDL role 3
               HBase: every 3-b level reads "unauthenticated network client [<secured level>]"; the bracket decides, at
               its lowest tier: any authenticated principal, no grant 1 · table reader / table writer / table writer +
-              reader 2 · table creator 3 (a heap condition inside the bracket does not raise the tier)
+              reader 2 · table creator 3 (a heap condition inside the bracket does not raise the tier by itself;
+              see RAISED)
+  RAISED    : a privilege level that holds only under a further condition is ranked one tier higher
+              (owner, 2026-12-10); the cases are listed in RAISED with the condition
   JIRA      : new 0 · known-fixed (incomplete) 1 · known-open 2 · known-wontfix / by design 3 ·
               known-fixed (not in release) 4 · documented only 5
 Proposed action from the JIRA label:
@@ -75,6 +78,12 @@ ROOT = {
     # Cross-system: no group spans systems (different code bases; no fix in one ships in another).
 }
 
+# Conditional privilege levels, ranked one tier higher (owner, 2026-12-10; TODO A11). Key = (system, case) -> condition.
+RAISED = {
+    ('hbase', 'B11'): 'no grant only at RS heap <= ~5 GiB or with writes blocked by the global memstore',
+    ('hbase', 'S8'): 'table writer only given an existing region x family layout, else table creator',
+}
+
 HEAP_RE = re.compile(r'(largest failing (?:heap|direct) [^;]{0,40}|(?:no OOM at the )?default (?:30 GiB )?heap[^;]{0,40}|'
                      r'15,872 ?MiB|up to [\d,. ]+GiB|fails to [\d,. ]+GiB)', re.I)
 
@@ -114,9 +123,12 @@ def collect():
             cc, cp = R.client(r)
             if system == 'hbase': cp = hbase_priv(r) or cp
             heap = '; '.join(dict.fromkeys(m.group(0).strip() for m in HEAP_RE.finditer(r['Result (one line)'])))
+            tier = PRIV.get(cp, 9)
+            if (system, cid) in RAISED:
+                tier += 1; cp = f'{cp} (conditional, ranked one tier higher)'
             out.append(dict(system=system, case=cid, mech=R.mech(r), jira=jl, match=jm, cond=cc, priv=cp,
                             act=action(jl, jm), group=ROOT.get((system, cid), ''), heap=heap or '–',
-                            key=(COND.get(cc, 9), PRIV.get(cp, 9), JIRA.get(jl, 9), system, cid)))
+                            key=(COND.get(cc, 9), tier, JIRA.get(jl, 9), system, cid)))
     return sorted(out, key=lambda d: d['key'])
 
 

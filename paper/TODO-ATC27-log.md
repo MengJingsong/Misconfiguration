@@ -229,6 +229,7 @@
 - 2026-12-10：owner 与导师决定按 OOM 问题而非安全漏洞处理后，"出厂默认 vs 安全配置"不再是论文定位问题；但为回应 W2（真实部署是否会发生）保留一列"开认证后是否仍成立"，已加为子项。HBase 的 Kerberos 补跑降为可选（PAPER-PLAN §5）。/ With the results treated as OOM issues rather than vulnerabilities, "default vs secure config" is no longer a framing question; a "still holds with authentication on" column is kept to answer W2 (would it happen in real deployments), added as a sub-item. The HBase Kerberos runs become optional (PAPER-PLAN §5).
 
 - 2026-12-10：owner 同意（上报会话的建议）：默认堆按机器内存规格报告——出厂堆随内存变化，每个 case 报"出厂配置下仍 OOM 的最大内存规格"，配合触发代价列；"只有 GC 停顿"单独一类；未在默认堆跑过的 case 按换算归组，不全部补跑。起因：替换候选核对显示 Cassandra 登录类 case 多只在 2–16 GiB 手设堆下证明过 OOM（`paper/upstream-report/drafts/README.md`）。/ Owner agreed: report the default heap by machine size (largest RAM at which shipped defaults still OOM), with the trigger-cost column; GC-stall-only a separate class; unrun cases grouped by the mapping. Prompted by the replacement-candidate vetting (Cassandra login-role cases shown only at hand-set 2–16 GiB heaps).
+- 2026-12-10：owner 定：有前提的权限级别提高一级。`candidates.py` 新增 RAISED（HBase B11：无授权只在 RS 堆 ≲ 5 GiB 或全局 memstore 阻塞写入时成立；S8：表写权限只在已有布局时成立），排序按高一级计，标签注明"conditional"；第一波建议名单不受影响。/ Owner: conditional privilege levels ranked one tier higher; `candidates.py` RAISED (HBase B11, S8), label marked conditional; the first-wave proposal is unaffected.
 ---
 
 ## A12
