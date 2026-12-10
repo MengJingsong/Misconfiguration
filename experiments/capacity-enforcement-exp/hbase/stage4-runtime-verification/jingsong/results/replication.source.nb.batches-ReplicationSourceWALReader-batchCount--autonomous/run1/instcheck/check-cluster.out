@@ -1,0 +1,18 @@
+mode instcheck runs ['I1', 'I2']
+PASS I1.init : p1 inited, replicationBatchSizeCapacity=16777216, replicationBatchCountCapacity=25000, replicationBatchQueueCapacity=2
+PASS I1.plateau plateau reached=1
+PASS I1.gauge G 67340288, expected (N+2)*k*s, one of [67323904, 67332096, 67340288, 67348480]
+PASS I1.disallow reader thread blocked in LinkedBlockingQueue.put: 1
+PASS I1.liveEntries delta live WAL$Entry 1024, expected [1024, 1025]
+PASS I1.liveHeap delta live 68624328 (65.45 MiB), expected [0.95 G, G + 24 MiB] = [61.01, 88.22] MiB
+PASS I1.drain drained 1, gauge 0, delta live WAL$Entry after drain 0 (expected 1, 0, [0, 1])
+RECORD I1 G=67340288 (64.221 MiB) base gauge=0 plateau2=67340288 dlive=68624328 dentries=1024 drain dlive=486688
+PASS I2.init : p1 inited, replicationBatchSizeCapacity=16777216, replicationBatchCountCapacity=25000, replicationBatchQueueCapacity=6
+PASS I2.plateau plateau reached=1
+PASS I2.gauge G 41956156, expected one of [41945948, 41951052, 41956156, 41961260] (quota 40 MiB)
+PASS I2.disallow quota WARN lines 36; reader in put 0 (expected >=1 and 0)
+PASS I2.liveEntries delta live WAL$Entry 638, expected [638, 639]
+PASS I2.liveHeap delta live 42962736 (40.97 MiB), expected [0.95 G, G + 24 MiB] = [38.01, 64.01] MiB
+PASS I2.drain drained 1, gauge 0, delta live WAL$Entry after drain 0 (expected 1, 0, [0, 1])
+RECORD I2 G=41956156 (40.013 MiB) base gauge=0 plateau2=41956156 dlive=42962736 dentries=638 drain dlive=505624
+VERDICT Confirmed — caps (14/14 bands)

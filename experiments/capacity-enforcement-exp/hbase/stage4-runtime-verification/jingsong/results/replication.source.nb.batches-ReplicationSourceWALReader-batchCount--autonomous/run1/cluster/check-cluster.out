@@ -1,0 +1,42 @@
+mode run runs ['P1N1', 'P1N3', 'P1N6', 'P2Q40', 'P3DEF']
+PASS P1N1.init : p1 inited, replicationBatchSizeCapacity=16777216, replicationBatchCountCapacity=25000, replicationBatchQueueCapacity=1
+PASS P1N1.plateau plateau reached=1
+PASS P1N1.gauge G 50505216, expected (N+2)*k*s, one of [50492928, 50499072, 50505216, 50511360]
+PASS P1N1.disallow reader thread blocked in LinkedBlockingQueue.put: 1
+PASS P1N1.liveEntries delta live WAL$Entry 768, expected [768, 769]
+PASS P1N1.liveHeap delta live 50219392 (47.89 MiB), expected [0.95 G, G + 24 MiB] = [45.76, 72.17] MiB
+PASS P1N1.drain drained 1, gauge 0, delta live WAL$Entry after drain 0 (expected 1, 0, [0, 1])
+RECORD P1N1 G=50505216 (48.166 MiB) base gauge=0 plateau2=50505216 dlive=50219392 dentries=768 drain dlive=-874112
+PASS P1N3.init : p1 inited, replicationBatchSizeCapacity=16777216, replicationBatchCountCapacity=25000, replicationBatchQueueCapacity=3
+PASS P1N3.plateau plateau reached=1
+PASS P1N3.gauge G 84175360, expected (N+2)*k*s, one of [84154880, 84165120, 84175360, 84185600]
+PASS P1N3.disallow reader thread blocked in LinkedBlockingQueue.put: 1
+PASS P1N3.liveEntries delta live WAL$Entry 1280, expected [1280, 1281]
+PASS P1N3.liveHeap delta live 84331408 (80.42 MiB), expected [0.95 G, G + 24 MiB] = [76.26, 104.28] MiB
+PASS P1N3.drain drained 1, gauge 0, delta live WAL$Entry after drain 0 (expected 1, 0, [0, 1])
+RECORD P1N3 G=84175360 (80.276 MiB) base gauge=0 plateau2=84175360 dlive=84331408 dentries=1280 drain dlive=-887488
+PASS P1N6.init : p1 inited, replicationBatchSizeCapacity=16777216, replicationBatchCountCapacity=25000, replicationBatchQueueCapacity=6
+PASS P1N6.plateau plateau reached=1
+PASS P1N6.gauge G 134680576, expected (N+2)*k*s, one of [134647808, 134664192, 134680576, 134696960]
+PASS P1N6.disallow reader thread blocked in LinkedBlockingQueue.put: 1
+PASS P1N6.liveEntries delta live WAL$Entry 2048, expected [2048, 2049]
+PASS P1N6.liveHeap delta live 135540112 (129.26 MiB), expected [0.95 G, G + 24 MiB] = [122.02, 152.44] MiB
+PASS P1N6.drain drained 1, gauge 0, delta live WAL$Entry after drain 0 (expected 1, 0, [0, 1])
+RECORD P1N6 G=134680576 (128.441 MiB) base gauge=0 plateau2=134680576 dlive=135540112 dentries=2048 drain dlive=-856296
+PASS P2Q40.init : p1 inited, replicationBatchSizeCapacity=16777216, replicationBatchCountCapacity=25000, replicationBatchQueueCapacity=6
+PASS P2Q40.plateau plateau reached=1
+PASS P2Q40.gauge G 41956156, expected one of [41945948, 41951052, 41956156, 41961260] (quota 40 MiB)
+PASS P2Q40.disallow quota WARN lines 36; reader in put 0 (expected >=1 and 0)
+PASS P2Q40.liveEntries delta live WAL$Entry 638, expected [638, 639]
+PASS P2Q40.liveHeap delta live 41632984 (39.70 MiB), expected [0.95 G, G + 24 MiB] = [38.01, 64.01] MiB
+PASS P2Q40.drain drained 1, gauge 0, delta live WAL$Entry after drain 0 (expected 1, 0, [0, 1])
+RECORD P2Q40 G=41956156 (40.013 MiB) base gauge=0 plateau2=41956156 dlive=41632984 dentries=638 drain dlive=-851392
+PASS P3DEF.init : p1 inited, replicationBatchSizeCapacity=67108864, replicationBatchCountCapacity=25000, replicationBatchQueueCapacity=1
+PASS P3DEF.plateau plateau reached=1
+PASS P3DEF.gauge G 201429006, expected (N+2)*k*s, one of [201379998, 201404502, 201429006, 201453510]
+PASS P3DEF.disallow reader thread blocked in LinkedBlockingQueue.put: 1
+PASS P3DEF.liveEntries delta live WAL$Entry 3063, expected [3063, 3064]
+PASS P3DEF.liveHeap delta live 202237136 (192.87 MiB), expected [0.95 G, G + 24 MiB] = [182.49, 216.10] MiB
+PASS P3DEF.drain drained 1, gauge 0, delta live WAL$Entry after drain 0 (expected 1, 0, [0, 1])
+RECORD P3DEF G=201429006 (192.098 MiB) base gauge=0 plateau2=201429006 dlive=202237136 dentries=3063 drain dlive=-935584
+VERDICT Confirmed — caps (35/35 bands)

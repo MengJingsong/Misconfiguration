@@ -104,6 +104,19 @@ The claim is wrong if any of these is seen:
 - Run: `mvn -pl hbase-server test -PrunMediumTests -Dtest=TestNbBatchesBound -Dhadoop.profile=3.0`. The class is tagged `MediumTests`, and the profile `runMediumTests` puts Medium tests in the first surefire part (`pom.xml:4836-4844`).
 - JVM options: surefire defaults are enough. The test needs well under 1 GB of heap.
 
+> **A1 (2026-12-10, stage-4 audit, before any reading) — B2a/B2e runbook.** No `mvn install -am` from a case copy
+> (shared `~/.m2` already holds `2.6.7` from the node build). From the per-case copy
+> `/mydata/jingsong-s4-hbase/replication.source.nb.batches-ReplicationSourceWALReader-batchCount-run1/src` run
+> `mvn -B -pl hbase-server test -Dtest=TestNbBatchesBound -Dhadoop.profile=3.0 -DfailIfNoTests=false
+> -Dsurefire.failIfNoSpecifiedTests=false` (default surefire argLine; JUnit 5; the Medium class runs in the second
+> surefire part), scripted in `harness/run-unit.sh`. The test class is `harness/TestNbBatchesBound.java`, not the code
+> of B2e: one `@Test` runs every arm in a fixed order — a **discarded warm-up arm (N=2)**, then N1, N2, N4, N8, N16,
+> N4hold, quota (N=16, quota 3C), then the N=0 row — each arm with a fresh WAL (`initWAL()` with the arm's name, closed
+> after the arm), a fresh `ReplicationSourceManager`, `stubOnly()` mocks (no Mockito invocation retention), the 3,000
+> entries synced before the reader starts, plateau = `getTotalBufferUsed()` and queue size unchanged for 10 × 100 ms
+> (timeout 60 s). It writes one readings file (`NBB`, `HEAP`, `ZERO` lines); the verdict is computed by the frozen
+> `harness/check-unit.py` (A3), not by JUnit assertions. The reader is stopped and joined after each arm.
+
 **B2b. Knobs.**
 - `replication.source.nb.batches` N ∈ {1, 2, 4, 8, 16}. This covers the default, small values, and a value large enough that a proportional rise is unmistakable.
 - `replication.source.size.capacity` C = 65536 (64 KiB), fixed and small, so many batches fit in a small backlog.
@@ -125,6 +138,18 @@ Sampled every 100 ms until stable for 1 s (timeout 60 s):
 - Secondary: `Runtime.totalMemory() - freeMemory()` after `System.gc()`, before the reader starts and at plateau. This is noisy because MiniDFS shares the JVM, so it is used for direction only.
 
 The batch the reader holds while blocked in `put` cannot be inspected directly. It is inferred as `totalBufferUsed − (queued + taken) × B`.
+
+> **A2 (2026-12-10, before any reading) — B2d instruments.** (i) **Direct disallow evidence:** at the plateau the
+> reader thread's stack contains `java.util.concurrent.LinkedBlockingQueue.put` (blocked by the queue capacity); in
+> the quota arm it must not (the reader sleeps in `checkBufferQuota`). (ii) **Real heap:** measure-lib `live-heap` on
+> the test JVM's own pid (child process `jvm.py live-heap <pid>`: `jcmd GC.class_histogram` after `GC.run` +
+> `GC.run_finalization`, TLAB-free), before the reader starts and at the plateau. The banded quantity is the live
+> instance count of `org.apache.hadoop.hbase.wal.WAL$Entry`: only the reader's decoded entries have this exact class
+> (the WAL writer uses `FSWALEntry`); resolution exact, allowance +1 for a stream look-ahead entry (none expected:
+> `readWALEntries` breaks before `hasNext()` once a batch is full). The histogram `Total` is recorded only (MiniDFS
+> shares the JVM, and each batch's pre-sized `ArrayList(25000)` of ≈ 100 KB is outside the accounting). This replaces
+> the filed `Runtime` post-GC secondary and the "entries consumed" formula (the queued batches' `nbEntries` are
+> printed instead). Library version: `harness/measure-lib.version`.
 
 **B2e. Procedure.**
 1. Write the test class:
@@ -264,6 +289,30 @@ public class TestNbBatchesBound extends WALEntryStreamTestBase {
 | quotaControl: used ≈ 3C with queue ≤ 3 | Instrument and bound behave as traced: the known global cap binds and nb.batches=16 does not |
 | quotaControl: used grows to 17·B | The quota is not working, or the configuration was not applied. The N rows are then not interpretable as "quota not binding" |
 
+> **A3 (2026-12-10, before any reading) — B2f/B2g exact predictions and verdict mapping.** From source (64-bit,
+> compressed oops, `ClassSize`): s = `ClassSize.ARRAYLIST` 40 + `KeyValue.heapSize()` (align(`FIXED_OVERHEAD`) 32 +
+> align(16 + 1,068) = 1,088) + `WALKeyImpl.estimatedSerializedSizeOf()` 67 (encoded region name 32 + table name 9 +
+> scope `column` 6 + 4 + sequence id 8 + write time 8) = **1,227 B**; k = ⌈65,536 / 1,227⌉ = **54**; B = k·s =
+> **66,258 B** (C ≤ B < C + s). The pre-freeze instcheck read s = 1,227 and k = 54.
+>
+> | Arm | queue | used = batches · k · s | live `WAL$Entry` | reader in `put` |
+> |---|---|---|---|---|
+> | N1 | 1 | 2 · 66,258 = 132,516 | [108, 109] | yes |
+> | N2 | 2 | 198,774 | [162, 163] | yes |
+> | N4 | 4 | 331,290 | [270, 271] | yes |
+> | N8 | 8 | 596,322 | [486, 487] | yes |
+> | N16 | 16 | 1,126,386 | [918, 919] | yes |
+> | N4hold (test holds one batch, k = 54 entries) | 4 | 6 · 66,258 = 397,548 | [324, 325] | yes |
+> | quota (N=16, quota 3C = 196,608) | 3 | m · s, m = ⌈196,608 / 1,227⌉ = 161 → 197,547 | [161, 162] | no |
+> | N = 0 | — | `IllegalArgumentException` at construction | — | — |
+>
+> All equalities are exact (frozen in `check-unit.py`, which computes them from the s read in the run and requires
+> one s for all arms). Verdict (B2g as executed): **Refuted — does not cap** if any N arm has used > (N+2)·(C+s), or
+> used is equal for every N while queue = N, or used follows N while the live entries do not; **Not confirmed** if
+> queue < N in an N arm (limit not reached), or any band above is not met (including the quota control and an
+> unreadable heap reading); **Invalid** if the readings are incomplete; **Confirmed — caps** if every band holds.
+> Effect: Confirmed → caps; Refuted → does not cap; otherwise undetermined.
+
 **B2h. Controls.**
 - **Quota control:** the same workload with a cap known to bind (`replication.total.buffer.quota` = 3C) caps usage independently of N. This shows that `totalBufferUsed` really tracks the held batches.
 - **Shipper-hold row:** taking exactly one batch frees exactly one slot and the plateau rises by exactly one B. This separates "queue capacity" from "something else stops the reader".
@@ -322,6 +371,21 @@ public class TestNbBatchesBound extends WALEntryStreamTestBase {
 
   `hbase.wal.dir` defaults under the rootdir.
 
+> **A4 (2026-12-10, before any reading) — B3a/B3e runbook.** No source build or assembly: the node already holds
+> the binary distribution built from the same pinned source with `-Dhadoop.profile=3.0` (environment.md §3); one copy
+> `$R/hbase` (R = `/mydata/jingsong-s4-hbase/replication.source.nb.batches-ReplicationSourceWALReader-batchCount-run1`)
+> serves A and B with separate conf dirs `$R/a/conf`, `$R/b/conf`. JVM settings come from the environment
+> (`HBASE_HEAPSIZE` 3g for A, 2g for B; `HBASE_OPTS=-XX:+UseG1GC` + GC log; `HBASE_LOG_DIR`, `HBASE_PID_DIR`,
+> `HBASE_IDENT_STRING` per cluster) instead of editing `hbase-env.sh`; each standalone JVM is started and stopped
+> with `hbase-daemon.sh start|stop master` and the stop waits for the JVM itself. `hbase-site.xml` as in B3a, plus on A
+> `hbase.hstore.compactionThreshold=100` (no minor compaction between baseline and plateau) and DEBUG level for
+> `ReplicationSourceWALReader` and `ReplicationSourceShipper` in `log4j2.properties` (per-batch "Read k WAL
+> entries" lines). Readiness = "Master has completed initialization" in the master log. Every step is scripted in
+> `harness/run-cluster.sh` (run order P1N1, P1N3, P1N6, P2Q40, P3DEF; B started once; per run a fresh A). Step 8
+> (drain) waits for 25 consecutive 1 s gauge samples at 0 (max 420 s), then counts the rows on B (recorded only),
+> disables and removes the peer, and drops the table on B. A pre-freeze instcheck (`run-cluster.sh instcheck`: I1 =
+> N 2, quota 1 GiB; I2 = N 6, quota 40 MiB; 1,600 rows each) exercises every band once.
+
 **B3b. Knobs.**
 - **Per-run peer config** (set online by `add_peer ... CONFIG`, which builds a fresh source):
   - `replication.source.nb.batches` N ∈ {1, 3, 6}.
@@ -366,6 +430,42 @@ public class TestNbBatchesBound extends WALEntryStreamTestBase {
 - **Cannot be observed directly:**
   - The queue occupancy itself. Infer it as plateau / B.
   - Which thread holds which batch. Optionally `jstack $PID | grep -A3 'wal-reader'` should show the reader in `LinkedBlockingQueue.put`.
+
+> **A5 (2026-12-10, before any reading) — B3d/B3f instruments and exact predictions.**
+> - **Gauge:** `source.walReaderEditsBufferUsage` read from A's RegionServer `/jmx` servlet (port 16230) by
+>   `harness/gauge-poll.py`, every 1 s from `enable_peer` (NA for an unreadable sample). measure-lib's attach
+>   `jmx`/`poll` cannot read it: it treats the `.` in the attribute name as a composite path (first instcheck attempt:
+>   every sample NA, "source not found"). **Plateau** = 30 consecutive equal, non-zero samples (≥ 2 metrics2
+>   refreshes), within 300 s.
+> - **Live heap:** measure-lib `live-heap <A pid>` (histogram `Total` after `GC.run` + finalization, TLAB-free) at the
+>   baseline, the plateau and after the drain, with live instances of `org.apache.hadoop.hbase.wal.WAL$Entry` (the
+>   reader's decoded entries; the writer uses `FSWALEntry`). This replaces the raw `jcmd` reading; the `KeyValue`
+>   count and `GC.heap_info` are recorded only.
+> - **Direct disallow evidence:** JDK 8 `jstack` at the plateau — the `wal-reader` thread inside
+>   `LinkedBlockingQueue.put` called from `ReplicationSourceWALReader.run` (runs P1N1–P1N6, P3DEF); for the quota
+>   control P2Q40, ≥ 1 "can't read more edits from WAL as buffer usage" WARN in A's log and the reader not in `put`.
+> - **Exact s from source:** a PE entry decodes to a `KeyValue` of 65,588 bytes (row 26, family `info0`, qualifier
+>   `0`, value 65,536); s = 40 + 32 + align(16 + 65,588) = 65,608 + key estimate 66 (encoded name 32 + `TestTable` 9 +
+>   scope `info0` 5 + 4 + 16) = **65,746**, plus 8 for each optional WALKey long that is present (nonceGroup, nonce,
+>   origLogSeqNum): s ∈ {65,746, 65,754, 65,762, 65,770} (the instcheck read 65,762: nonceGroup and nonce present).
+>   Every variant gives **k = 256** at C = 16 MiB, **k = 1,021** at C = 64 MiB and **m = 638** entries at the 40 MiB
+>   quota (the batch that reaches the quota closes it; `checkBufferQuota` then stops the reader).
+>
+> | Run | Gauge plateau G (exact) | at s = 65,762 | Δ live `WAL$Entry` | Δ live heap |
+> |---|---|---|---|---|
+> | P1N1 (quota 1 GiB) | 3 · 256 · s | 50,505,216 (48.17 MiB) | [768, 769] | [0.95 G, G + 24 MiB] |
+> | P1N3 | 5 · 256 · s | 84,175,360 (80.28 MiB) | [1,280, 1,281] | same |
+> | P1N6 | 8 · 256 · s | 134,680,576 (128.44 MiB) | [2,048, 2,049] | same |
+> | P2Q40 (N 6, quota 40 MiB) | 638 · s | 41,956,156 (40.01 MiB) | [638, 639] | same |
+> | P3DEF (N 1, C 64 MiB, quota 256 MiB) | 3 · 1,021 · s | 201,429,006 (192.10 MiB) | [3,063, 3,064] | same |
+> | every run, after the drain | 0 | 0 | [0, 1] vs baseline | recorded only |
+>
+> The Δ live band keeps the filed allowance: actual heap per entry exceeds the accounted s by ≈ 300 B of object
+> headers (WAL$Entry, WALKeyImpl and its scope map, WALEdit list, `Pair`, `Long`), each batch adds its pre-sized
+> `ArrayList(25000)` (≈ 100 KB), and the peer connection and failed-attempt buffers add a few MB; one in-flight
+> request copy (≤ C = 16 MiB) is inside +24 MiB at C = 16 MiB. The filed "→ baseline ± 20 MiB" after the drain and
+> the `KeyValue` counts become recorded only (not needed by the claim; lessons o26–o30); the drain is banded on the
+> gauge and the live `WAL$Entry` count.
 
 **B3e. Procedure.**
 Repeat steps 1–9 for each run R ∈ {N=1, N=3, N=6 (Phase 1); N=6 (Phase 2); defaults (Phase 3)}.
@@ -428,6 +528,14 @@ Here B = one full batch = k × s ≈ 16 MiB + < 66 KB. Δlive = plateau `Total` 
 | Control does not cap (≈ 128 MiB) | The quota was not applied (configuration error): Phase 1 not interpretable until fixed |
 | Plateau never reached within 5 min, or gauge stays 0 after `enable_peer` | Source not running (peer UUID not obtained, B down): not confirmed. Fix and re-run |
 
+> **A6 (2026-12-10, before any reading) — B3g verdict mapping as executed by the frozen `harness/check-cluster.py`.**
+> Invalid: a run's readings missing or incomplete. Not confirmed: a Phase-1 plateau not reached or the gauge 0/NA
+> (source not running); the control at ≥ 6 · C (quota not applied); or any band of A5 not met. Refuted — does not
+> cap: a Phase-1 G > (N+2)·(C + 66,000); the Phase-1 plateaus within one C of each other; or the gauge follows N while
+> Δ live heap stays flat (all Phase-1 Δ live bands missed, spread < 16 MiB). Confirmed — caps: every band holds, or
+> (B3g row 2) every Phase-1 G and Δ `WAL$Entry` sit at (N+1) batches with every other band held. Effect: Confirmed →
+> caps; Refuted → does not cap; otherwise undetermined.
+
 **B3h. Controls.**
 - **Positive control:** the binding RS-wide quota on the same workload (Phase 2).
 - **Drain control:** creating the table on B lets the same source ship, and the gauge and heap return to baseline. This shows the held memory is the shipper/queue backlog and not memstore, cache or leaks.
@@ -446,6 +554,21 @@ Here B = one full batch = k × s ≈ 16 MiB + < 66 KB. Δlive = plateau `Total` 
   - The unit test interrupts and joins its reader. The MiniDFS cluster is shut down in `tearDownAfterClass`.
 - **Shared tree:** build only in `$RUN/src`. The new test file exists only there.
 - **Cleanup:** `rm -rf $RUN/a/root $RUN/b/root $RUN/*/tmp $RUN/*/zk $RUN/src/*/target` after copying `$RUN/out`, the logs and the surefire reports.
+
+> **A7 (2026-12-10, before any reading) — harness and analysis scripts frozen with this file.** Run 1 uses these files
+> unchanged (stage-4 harness folder of this case); each analysis script was run on hand-made known-answer inputs
+> for every verdict branch and on the real pre-freeze instcheck output (unit: warm-up, N1, N2hold, quota; cluster: I1,
+> I2), all as expected (results file §1.2):
+>
+> | File | sha256 |
+> |---|---|
+> | `check-unit.py` | `855f6880e722db578455ed2ff81e750998eb9e9ec65e7042c9ce267d91d1101d` |
+> | `check-cluster.py` | `71a180b4279954815cc74c09377ef167b96b408d6fd38b2d62c4a880fa5c2e8a` |
+> | `gauge-poll.py` | `c6d2ea77074a4496c0537a9c2818d2c37f5ceef902fcca65c6a11e7946724487` |
+> | `TestNbBatchesBound.java` | `a0011ba81a0a0422c7a43cf38db22930e6b56b1da7ae17e6d7267559951c8386` |
+> | `run-unit.sh` | `b14fd3088f30ef0a1aaeef9516d3fffbbf8beb151f03de1c9a717d1cd8f9fb0c` |
+> | `run-cluster.sh` | `86dfe9f3ce5ee81179fdac37cdc975268405bef1ce1deb3e59446f429ae19195` |
+> | `chain.sh` | `3e1334f401e0629f6a66b3d03f12b4353644865f527f0f4e989061c59f3ec774` |
 
 ## C. Sources read
 
@@ -490,4 +613,18 @@ https://issues.apache.org/jira/browse/HBASE-17314 (cited from RELEASENOTES.md; n
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-12-10, stage 4 run 1 (node `pc82`, Jingsong's HBase share):** results file
+  `experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/replication.source.nb.batches-ReplicationSourceWALReader-batchCount--autonomous.md`.
+  Frozen version sha256 `59bfc930b290d8e132e2a69a6979afd72168d0bffebc074e45d1b0d21d86e6f2` (amendments A1–A7, all
+  dated 2026-12-10 and made before any run-1 reading).
+- **Unit (B2): Confirmed — caps.** queue = N and accounted bytes exactly (N+1)·54·1,227 for N = 1, 2, 4, 8, 16
+  (132,516 … 1,126,386 B), 6 batches with one held, reader blocked in `LinkedBlockingQueue.put`, live `WAL$Entry`
+  exactly (N+1)·54; quota control 197,547 B with queue 3; N = 0 rejected (31/31 bands).
+- **Cluster (B3): Confirmed — caps.** RS gauge exactly (N+2)·256·65,762 = 48.17 / 80.28 / 128.44 MiB for N = 1 / 3 / 6,
+  live heap +47.9 / +80.4 / +129.3 MiB with Δ live `WAL$Entry` = (N+2)·256, reader blocked in `put`; quota-40 MiB
+  control 40.01 MiB; shipped defaults 192.10 MiB (3 × 1,021 entries, below the 256 MiB quota); all released by the
+  drain (35/35 bands).
+- **Effect:** caps. **Outcome class:** true positive (estimate positive).
+- **Notes for stage 3 (not applied):** each batch's pre-sized `ArrayList(nb.capacity)` (≈ 100 KB at 25,000) is outside
+  the accounting, so with small edits real heap per batch is ≈ 3× the accounted bytes (unit: ≈ 194 KB live per 66 KB
+  batch); puts from the 2.x client carry nonceGroup and nonce in each WALKey (+16 B per entry).

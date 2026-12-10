@@ -1,0 +1,40 @@
+mode run
+PASS s-constant s values [1227]; k = ceil(C/s) = 54
+PASS N1.queue queue 1, expected N = 1
+PASS N1.used used 132516, expected (2 batches) * k * s = 132516
+PASS N1.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N1.liveEntries live WAL$Entry 108, expected [108, 109]
+PASS N2.queue queue 2, expected N = 2
+PASS N2.used used 198774, expected (3 batches) * k * s = 198774
+PASS N2.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N2.liveEntries live WAL$Entry 162, expected [162, 163]
+PASS N4.queue queue 4, expected N = 4
+PASS N4.used used 331290, expected (5 batches) * k * s = 331290
+PASS N4.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N4.liveEntries live WAL$Entry 270, expected [270, 271]
+PASS N8.queue queue 8, expected N = 8
+PASS N8.used used 596322, expected (9 batches) * k * s = 596322
+PASS N8.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N8.liveEntries live WAL$Entry 486, expected [486, 487]
+PASS N16.queue queue 16, expected N = 16
+PASS N16.used used 1126386, expected (17 batches) * k * s = 1126386
+PASS N16.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N16.liveEntries live WAL$Entry 918, expected [918, 919]
+PASS N4hold.queue queue 4, expected N = 4
+PASS N4hold.used used 397548, expected (6 batches) * k * s = 397548
+PASS N4hold.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N4hold.held held batch entries 54, expected k = 54
+PASS N4hold.liveEntries live WAL$Entry 324, expected [324, 325]
+PASS quota.used used 197547, expected m*s = 161*1227 = 197547 (quota 3C = 196608)
+PASS quota.queue queue 3, expected 3 (< N=16)
+PASS quota.notInPut reader in LinkedBlockingQueue.put: 0 (expected 0)
+PASS quota.liveEntries live WAL$Entry 161, expected [161, 162]
+PASS zero.rejected N=0 construction threw java.lang.IllegalArgumentException
+RECORD N1 live Total pre 73567768 plateau 74001640 delta 433872; WAL$Entry pre 0
+RECORD N2 live Total pre 73690744 plateau 74317168 delta 626424; WAL$Entry pre 0
+RECORD N4 live Total pre 73853528 plateau 74890952 delta 1037424; WAL$Entry pre 0
+RECORD N8 live Total pre 74032920 plateau 75838296 delta 1805376; WAL$Entry pre 0
+RECORD N16 live Total pre 74223064 plateau 77525392 delta 3302328; WAL$Entry pre 0
+RECORD N4hold live Total pre 74388008 plateau 75584296 delta 1196288; WAL$Entry pre 0
+RECORD quota live Total pre 74542544 plateau 75172040 delta 629496; WAL$Entry pre 0
+VERDICT Confirmed — caps (31/31 bands)

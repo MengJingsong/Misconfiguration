@@ -1,0 +1,19 @@
+mode instcheck
+PASS s-constant s values [1227]; k = ceil(C/s) = 54
+PASS N1.queue queue 1, expected N = 1
+PASS N1.used used 132516, expected (2 batches) * k * s = 132516
+PASS N1.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N1.liveEntries live WAL$Entry 108, expected [108, 109]
+PASS N2hold.queue queue 2, expected N = 2
+PASS N2hold.used used 265032, expected (4 batches) * k * s = 265032
+PASS N2hold.inPut reader blocked in LinkedBlockingQueue.put: 1
+PASS N2hold.held held batch entries 54, expected k = 54
+PASS N2hold.liveEntries live WAL$Entry 216, expected [216, 217]
+PASS quota.used used 197547, expected m*s = 161*1227 = 197547 (quota 3C = 196608)
+PASS quota.queue queue 3, expected 3 (< N=16)
+PASS quota.notInPut reader in LinkedBlockingQueue.put: 0 (expected 0)
+PASS quota.liveEntries live WAL$Entry 161, expected [161, 162]
+RECORD N1 live Total pre 73530504 plateau 73994624 delta 464120; WAL$Entry pre 0
+RECORD N2hold live Total pre 73695928 plateau 74516848 delta 820920; WAL$Entry pre 0
+RECORD quota live Total pre 73861632 plateau 74485784 delta 624152; WAL$Entry pre 0
+VERDICT Confirmed — caps (14/14 bands)

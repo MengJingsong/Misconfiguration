@@ -1,0 +1,13 @@
+hbase:001:0> create 'TestTable', {NAME => 'info0', REPLICATION_SCOPE => 1}
+Created table TestTable
+Took 1.4474 seconds
+=> Hbase::Table - TestTable
+hbase:002:0> add_peer 'p1', CLUSTER_KEY => "localhost:2282:/hbase", STATE => "DISABLED", CONFIG => { "replication.source.nb.batches" => "3", "replication.source.size.capacity" => "16777216" }
+Took 0.7417 seconds
+hbase:003:0> list_peers
+ PEER_ID CLUSTER_KEY ENDPOINT_CLASSNAME STATE REPLICATE_ALL NAMESPACES TABLE_CFS BANDWIDTH SERIAL
+ p1 localhost:2282:/hbase  DISABLED true   0 false
+1 row(s)
+Took 0.0597 seconds
+=> #<Java::JavaUtil::ArrayList: [#<Java::OrgApacheHadoopHbaseReplication::ReplicationPeerDescription:0x713e7d9a>]>
+hbase:004:0> 
