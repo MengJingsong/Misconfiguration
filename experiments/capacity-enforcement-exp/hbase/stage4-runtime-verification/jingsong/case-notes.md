@@ -90,6 +90,7 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 85 | `hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit--autonomous` | `pc99` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit--autonomous.md) |
 | 102 | `StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/StoreFileListFile_MAX_FILE_SIZE-load-MAX_FILE_SIZE--autonomous.md) |
 | 105 | `replication.source.nb.batches-ReplicationSourceWALReader-batchCount--autonomous` | `pc82` | Confirmed — caps | Confirmed — caps | true positive | [results](results/replication.source.nb.batches-ReplicationSourceWALReader-batchCount--autonomous.md) |
+| 103 | `replication.total.buffer.quota-checkBufferQuota-totalBufferLimit--autonomous` | `pc75` | Not confirmed (strict: frozen band 'WARN lines > 0' for L16M missed, 0 lines in 3/3 repetitions; every other band held) | lenient: Confirmed — caps | Confirmed — caps | true positive | [results](results/replication.total.buffer.quota-checkBufferQuota-totalBufferLimit--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates

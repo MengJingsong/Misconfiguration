@@ -1,0 +1,38 @@
+Freeze record, order 103 (2026-12-10 03:30:37 EST / 01:30:37 MST / 1796891437)
+
+Analysis scripts at freeze (sha256):
+5076878e4581387bcaa9f54605551fa3e3b9ebd2b1bf57efa60c5af0fe000d91  check-unit.py
+e39a92fdc705afb6506ec55419d279b8d9f77e059ec5a1dad0751292692e803d  check-cluster.py
+0eac499cd4ffb6b061d2e5546c314c020dc62143b42c8af23cd5dff7bdac1f56  run-unit.sh
+079cc99cb1fd06c4c5e1a24984e1e2b240ba93af1c6eec624038fad090b38e84  run-cluster.sh
+9fbfbc0e0a37d3e12e1482ffc6ae80e8e947251b930a60789f8ab880df7bae7b  TestTotalBufferQuotaCap.java
+measure-lib: {"jvm.py":"7905186297cf042449a9bee60a49bd4584b0bd46621e74e31b4aa9916d2ab287","JmxAttach.java":"1a1f993cd3661acab4b865c569588f243e97b691c0113da712d74542420978ee","systems.json":"1c1b295a696340783df41c0eaf161097461df69fc04ed589ff217606dc1af6f5"}
+
+Known-answer inputs (harness/known-answer/):
+- unit/pass-results.txt + pass-warn.txt (incl. an echoed source line naming CTRL)   expected ROW confirmed   actual ROW confirmed (0 bands failed)
+- unit/refuted-results.txt (L4M at the CTRL value, malformed CTRL line, BIG at 4s) expected ROW refuted-quota actual ROW refuted-quota (MALFORMED reported, 9 failed)
+- unit/notreached-results.txt + empty-warn.txt (L16M below L, BIG missing, no WARN) expected not confirmed (incomplete/not-reached) actual ROW incomplete (8 failed)
+- cluster/pass-L64 (one NA sample, garbage line)       expected confirmed     actual ROW confirmed
+- cluster/pass-CTRL                                     expected confirmed     actual ROW confirmed
+- cluster/refuted-L64 (plateau at 151 MB)               expected refuted       actual ROW refuted
+- cluster/notreached-L32 (9 MB, no WARN)                expected not-reached   actual ROW not-reached
+- cluster/heap-L64 (heap delta 2.2 x counter)           expected refuted-heap  actual ROW refuted-heap
+- cluster/missing-hist                                  expected incomplete    actual ROW incomplete
+- cluster/sum (summary relations L8<L32 and reversed)   expected confirmed / relations-failed   actual same
+Outputs: harness/known-answer/unit/ka-unit-output.txt, harness/known-answer/cluster/ka-cluster-output.txt
+
+End-to-end on real pre-freeze instrument-check runs (not frozen arms):
+- unit instcheck (ICQ L=256 KiB, ICC cap=512 KiB): all bands PASS, ROW confirmed; values checked by hand against the
+  RESULT lines and WARN lines (peer=ICQ-p<k>, usage 276771-285158 B > limit 262144 B). real-instcheck/unit/
+- cluster instcheck #1 (IC, L=8 MiB, 4x1000 rows): counter NA throughout -> B3d grep defect (servlet writes "name": value);
+  fixed (A7). Kept on node: cluster/instcheck-1-jmxgrep-defect/.
+- cluster instcheck #2: counter 0 before enable, plateau 8,401,164 (L + 12,556), WARN 419 lines with usage 8,392,746-8,401,164,
+  dEntries 998 (8,418 B/entry), heap delta/counter 1.128 (recorded only for IC/L8); flat band read FAIL only because the
+  instcheck observation is 60 s (2 stale zero samples, metrics cache); run arms observe 120 s. real-instcheck/cluster-IC/
+
+Deviation recorded before the freeze: the FIRST unit instcheck launch (03:12 EST) ran the five frozen-design cases
+(L1M..BIG) by mistake (CAPPROBE_MODE was not exported). Its output was moved unread to
+/unit/prefreeze-accidental/ (SHA256SUMS there); only the surefire summary line (7 run, 2 skipped) and an aggregate WARN
+line count (4077) were seen. No band was set from it. Run 1 repeats every case after the freeze.
+c23d7a162187208a5f080e03164c4ed46ff00b1a1ad0c803eade8e5a179bf803  case-amended.md
+frozen at Thu Dec 10 03:30:37 AM EST 2026

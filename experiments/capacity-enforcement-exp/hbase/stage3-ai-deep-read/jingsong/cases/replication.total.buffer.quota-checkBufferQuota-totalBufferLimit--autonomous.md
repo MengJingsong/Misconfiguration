@@ -144,6 +144,16 @@ structural per-reader bound, the plateau is set by that bound instead and does n
   (default surefire heap is 2200m, `pom.xml:728`; 3g leaves room). The tree's tests use JUnit 5
   (`@Tag`, `@BeforeAll`), so the new test does too.
 
+> **A1 (2026-12-10, stage-4 audit; runbook only, B2f unchanged).** Run on node `pc75` under
+> `R=/mydata/jingsong-s4-hbase/replication.total.buffer.quota-checkBufferQuota-totalBufferLimit-run1`: the source is copied
+> with `copy-source.sh pc75:$R/src` (not `rsync ~/hbase-2.6.7`); **no `mvn install`** (all 2.6.7 modules are already in
+> the node's `~/.m2` from the base build; installing from a case copy is not allowed). The test file is copied from
+> `harness/TestTotalBufferQuotaCap.java`, and each repetition runs from `harness/run-unit.sh run <rep>`:
+> `mvn -B -pl hbase-server test -Dtest=TestTotalBufferQuotaCap -Dhadoop.profile=3.0 -Dsurefire.Xmx=3g -DfailIfNoTests=false
+> -Dsurefire.failIfNoSpecifiedTests=false`. Surefire counts (Tests run / Failures / Errors) are read, not Maven's exit
+> code. Steps 4–5: the `RESULT` lines and the WARN lines (`grep -o "peer=<label>-p<k>, can't read more edits ..."`) are
+> extracted from each repetition's `-output.txt` and checked by `harness/check-unit.py` (bands in A3); three repetitions.
+
 **B2b. Knobs.** All set on the `Configuration` passed to the manager and readers:
 - `replication.total.buffer.quota` = `L` ∈ {1 MiB = 1,048,576; 4 MiB = 4,194,304; 16 MiB =
   16,777,216} (all below the structural bound, so the quota should bind), and control
@@ -349,6 +359,18 @@ public class TestTotalBufferQuotaCap extends WALEntryStreamTestBase {
    (If `q.comparator()` is null the cast still works: `List.sort(null)` uses `Path`'s natural order.
    If the mocked `ReplicationSourceLogQueue` constructor needs more stubs at this tag, copy the
    `mock(ReplicationSource.class)` setup from `WALEntryStreamTestBase.initWAL()`, `:149-159`.)
+
+> **A2 (2026-12-10, stage-4 audit; harness defects, B2f unchanged).** The class run is `harness/TestTotalBufferQuotaCap.java`, the
+> code above with these changes: (a) the `ReplicationSource`, `Server` and global-metrics mocks are
+> `withSettings().stubOnly()` (the readers call `isPeerEnabled()`/`getPeerId()` thousands of times; a recording mock keeps
+> every invocation); (b) each reader's peer id is `<label>-p<k>`, so the WARN line of `checkBufferQuota`
+> (`ReplicationSourceManager.java:1028-1029`) is attributable to its case; (c) the drain first polls every batch of every
+> reader **without releasing**, then interrupts and joins the readers, then releases the drained batches (releasing during
+> the drain would let a reader that has not yet seen `setReaderRunning(false)` start a new batch, so `drainedBytes` could
+> exceed `plateau2` for a reason unrelated to the claim); (d) the `RESULT` line also prints `cap`, `maxEntriesPerBatch`,
+> `usedBeforeRelease` and `aliveReaders`, framed by `CASE-START`/`CASE-END` lines; (e) with `CAPPROBE_MODE=instcheck` only
+> two small pre-freeze instrument-check cases run (`ICQ`: L = 256 KiB, N = 400; `ICC`: L = 1 GiB, cap = 512 KiB, N = 400);
+> otherwise they are skipped.
 3. `cd /mydata/hbase-s4/src && mvn -pl hbase-server test -Dtest=TestTotalBufferQuotaCap -Dhadoop.profile=3.0 -Dsurefire.Xmx=3g`
 4. `grep RESULT hbase-server/target/surefire-reports/*TestTotalBufferQuotaCap-output.txt`
 5. Repeat step 3 twice more (3 runs) to see run-to-run variation of the overshoot.
@@ -366,6 +388,23 @@ public class TestTotalBufferQuotaCap extends WALEntryStreamTestBase {
 
 The relation that must hold: plateau(L1M) < plateau(L4M) < plateau(L16M) < plateau(CTRL), each
 quota case within 3 entries of its L, and `finalUsed` = 0 after the drain.
+
+> **A3 (2026-12-10, stage-4 audit; exact bands for B2f, frozen before any frozen-design reading was inspected).** `s` = the case's
+> measured `sMax`; `cap` = 4 MiB. The counter is the manager's exact `AtomicLong` (no resolution allowance needed); no
+> heap is read in this tier (no JVM-noise allowance). Frozen bands, checked by `harness/check-unit.py` in every repetition:
+> - L1M, L4M, L16M: `plateau`, `plateau2`, `max`, `max2` each in `[L, L + 3s]`; `released` > 0; WARN lines with that
+>   case's label > 0.
+> - CTRL: `plateau`, `plateau2`, `max`, `max2` each in `[6·cap, 6·cap + 6s]`; `batches` = 6; WARN lines = 0.
+> - BIG: `plateau`, `plateau2`, `max`, `max2` each = k·s with k ∈ {1, 2, 3} (and ≥ L); every drained batch holds 1 entry.
+> - Every case: `drainedBytes` = `plateau2` and `finalUsed` = 0.
+> - Relation: plateau L1M < L4M < L16M < CTRL.
+> - Recorded only: `afterRelease` (a sleeping reader can refill within microseconds of the release, so it is not a
+>   reliable "drop" reading; the live cap is shown by `plateau2`/`max2`), WARN-printed usage values, `aliveReaders`.
+>
+> Row mapping (B2g): every band holds in all three repetitions → **Confirmed — caps**; a quota case's plateau or max
+> above `L + 3s` → **Refuted**; BIG above 3s or > 1 entry per batch → **Refuted** (overshoot part); a CTRL band missed →
+> positive control failed (**Invalid**); `drainedBytes` ≠ `plateau2` or `finalUsed` ≠ 0 → accounting mismatch
+> (**Not confirmed**); a plateau below L or no WARN → limit not reached (**Not confirmed**); any other miss → **Partial**.
 
 **B2g. Readings.**
 
@@ -438,6 +477,20 @@ quota case within 3 entries of its L, and `finalUsed` = 0 after the drain.
   `HBASE_PID_DIR=/mydata/hbase-s4/run/pids-sink`, `HBASE_IDENT_STRING=sink`,
   `HBASE_REGIONSERVER_OPTS="-Xmx1g"`, `HBASE_MASTER_OPTS="-Xmx1g"`.
 
+> **A4 (2026-12-10, stage-4 audit; runbook only).** No build: the distribution is copied from the node's
+> `/mydata/jingsong-s4-hbase/hbase-2.6.7` to `$R/hbase`; `/mydata/hbase-s4/` reads `$R/` throughout (`$R/conf-src`,
+> `$R/conf-sink`, data and logs under `$R/run/`). Both `hbase-env.sh` files also set
+> `HBASE_OPTS="-Djava.net.preferIPv4Stack=true"`: when `HBASE_OPTS` is unset `bin/hbase` adds `-XX:+UseConcMarkSweepGC`
+> on JDK 8, which conflicts with the source RS's `-XX:+UseG1GC`. The source RS writes a GC log. `HBASE_PID_DIR` is
+> exported on every `hbase-daemon.sh` call. All steps: `harness/run-cluster.sh`.
+>
+> **A5 (2026-12-10, stage-4 audit; noise control, B3f unchanged).** `conf-src/hbase-site.xml` adds
+> `hbase.hregion.memstore.mslab.enabled=false`: with MSLAB on, the chunk pool (`hbase.hregion.memstore.chunkpool.maxsize`
+> default 1.0, `MemStoreLAB.java:64`, `HRegionServer.java:1805-1824`) keeps the 2 MiB chunks freed by a flush live, a
+> heap term that depends on flush timing and would sit inside the histogram deltas. `TestTable` is created (and written)
+> with PE `--splitPolicy=org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy` (one region; ≈ 270 MB would
+> cross the first 256 MiB split size). Before the baseline the run waits for `compaction_state 'TestTable'` = NONE.
+
 **B3b. Knobs.** `replication.total.buffer.quota` in `conf-src/hbase-site.xml`, RS restart required
 (we start fresh per run):
 - `L` = 8 MiB (8388608), 32 MiB (33554432), 64 MiB (67108864): below the structural bound (144 MiB),
@@ -448,6 +501,18 @@ quota case within 3 entries of its L, and `finalUsed` = 0 after the drain.
   nothing (`ReplicationSourceWALReader.java:142-145`), used = 0; heap baseline for the same data.
 - Optional C2 (drain control): `L` = 64 MiB, sink RS left running and `TestTable` created on the
   sink: replication flows, used returns to ≈ 0 after the workload.
+
+> **A6 (2026-12-10, stage-4 audit; design defect found in source before any reading — workload order).** A reader closes its
+> batch whenever it catches up with the WAL writer (`readWALEntries`: `if (hasNext != WALEntryStream.HasNext.YES) break;`,
+> `ReplicationSourceWALReader.java:262-270`) and holds at most three batches (shipper, queue of `nb.batches` = 1, one
+> blocked on `put`). Tailing the WAL while PE is still writing would give batches of whatever was written since the last
+> read; with nothing shipped, readers could block on full queues holding far less than `L` (limit never reached) and the
+> CTRL's 144 MiB would not be reached. So in **every** arm the three peers are **disabled** right after their sources start
+> (step 4), the workload is written, flushed and compacted with the peers disabled, the **B0 baseline is taken in the same
+> JVM** (counter, two histograms 30 s apart), and only then are the three peers **enabled** and observed for 120 s. Each
+> reader then has the whole ≈ 270 MB backlog in front of it and closes batches only at `size.capacity` or at the quota. The
+> separate B0 run is replaced by this pre-enable phase of each arm (same data, peers disabled: B0's condition). The
+> optional C2 is not run (the release path is covered by the unit tier's release cycle).
 
 **B3c. Workload.**
 - Table `TestTable` (PE default), family `info0` with `REPLICATION_SCOPE => 1`.
@@ -473,6 +538,41 @@ quota case within 3 entries of its L, and `finalUsed` = 0 after the drain.
 - RS pid: `jps | awk '/HRegionServer/{print $1}'` filtered by `ps -o args` containing `-Dhbase.log.dir=/mydata/hbase-s4/run/logs-src` (two RS JVMs exist until the sink RS is stopped).
 - Not directly observable: which byte arrays belong to replication versus memstore/cache; handled by
   `flush` + the B0 baseline and the `WAL$Entry` count.
+
+> **A7 (2026-12-10, stage-4 audit; instruments and exact bands for B3f, frozen before any cluster reading).**
+> Instruments: counter = `/jmx` (`sub=Replication`, `source.walReaderEditsBufferUsage`) by curl every 5 s for the whole arm
+> (`used.csv`; `NA` when unreadable); plateau = median of the last 12 numeric samples of the 120 s after `enable_peer`
+> (exact long; at least 12 samples required). Heap = measure-lib `live-heap` (`jvm.py`: `jcmd GC.run`, `GC.run_finalization`,
+> then `GC.class_histogram` Total — live bytes after a full GC, TLAB-free, exact for live objects) at b0-a and b0-b (before
+> enable, 30 s apart) and a and b (after the observation, `flush`, 30 s; 30 s apart), with instance counts of
+> `org.apache.hadoop.hbase.wal.WAL$Entry` (exact class; the WAL writer's entries are `FSWALEntry`), `KeyValue`, `[B`,
+> `FSWALEntry`, `WALEntryBatch`. ΔEntries = WAL$Entry(a) − WAL$Entry(b0-a); Δheap = Total(a) − Total(b0-a). JVM noise is
+> shown by b0-b − b0-a and b − a (recorded) and is covered by the ±25 % heap band.
+> Retained copies counted from source: each held entry is one `WAL$Entry` + `WALKeyImpl` (with its encoded-region-name
+> array, cluster-id list and scope map) + `WALEdit` (+ `ArrayList`) + one `KeyValue` with its **own** `byte[]`
+> (`KeyValueUtil.createKeyValueFromInputStream`, `KeyValueUtil.java:645-663`, via `WALCellCodec.java:405-409`), plus one
+> `Pair` + `Long` per entry and a 25,000-slot `ArrayList` per batch (`WALEntryBatch.java:41,64-66,72`); the stuck shipper
+> waits in `connectToPeers` before `createBatches` (`HBaseInterClusterReplicationEndpoint.java:214-228, 504-509`), so it
+> makes no copy. The counter per entry is `s` = `WALEdit.heapSize()` + `WALKeyImpl.estimatedSerializedSizeOf()` for a PE
+> row (8,244-byte KeyValue: 44-byte key + 8,192-byte value) ≈ 8.4 KB; band operand **s ∈ [8,200, 8,700] B**; real heap
+> per held entry ≈ 1.05–1.15 × s (the object headers above; the pre-freeze instrument check, a separate small arm with
+> L = 8 MiB and 4 × 1,000 rows, read 1.128 with the per-entry objects listed — two `TreeMap`s, `ArrayList`s, `WALKeyImpl`,
+> `Pair`, `Long` — accounting for the difference; the filed band [0.75, 1.25] is kept). The B3d `grep` pattern is
+> corrected to `'"source.walReaderEditsBufferUsage" *: *[0-9]*'` (the servlet writes `"name": value`, no space before the
+> colon; the first instrument check read NA with the filed pattern).
+> Frozen bands (`harness/check-cluster.py`):
+> - Every arm: all counter samples before enable = 0; baseline WAL$Entry ≤ 10; flat (max − min of the last 12 samples
+>   ≤ 3 × 8,700 B); counter plateau / ΔEntries in [8,200, 8,700] B.
+> - L8, L32, L64: plateau in `[L, L + 3 × 8,700]`; WARN lines > 0.
+> - CTRL (key absent, 256 MiB): plateau in `[9 × 16 MiB, 9 × 16 MiB + 9 × 8,700]`; WARN lines = 0.
+> - L32, L64, CTRL: Δheap / plateau in [0.75, 1.25]. L8: Δheap recorded only (B3f gave it no testable band).
+> - Relations: plateau and ΔEntries rise L8 < L32 < L64 < CTRL (`check-cluster.py --summary`).
+> - Recorded only: max counter after enable, WARN-printed usage values, KeyValue/[B deltas, `du` of WALs/oldWALs.
+>
+> Row mapping (B3g): all bands → **Confirmed — caps**; a quota arm's plateau above `L + 3s` → **Refuted**; Δheap/plateau
+> ≥ 2 or bytes per held entry < 4,100 → **Refuted** (real heap not governed by the counter); plateau below L or no WARN →
+> **Not confirmed** (limit not reached); a CTRL band missed → **Invalid** (positive control failed); any other band missed
+> → **Partial**.
 
 **B3e. Procedure.** For each run in {L8, L32, L64, CTRL(256 MiB), B0, optional C2}:
 1. `rm -rf /mydata/hbase-s4/run && mkdir -p /mydata/hbase-s4/run`; set `L` in `conf-src/hbase-site.xml`.
@@ -585,4 +685,18 @@ the heap delta is proportional to the counter (ratio between 0.75 and 1.25 for L
 
 ## D. Stage-4 feedback
 
-none yet
+2026-12-10, stage 4 run 1 on `pc75` (Jingsong's HBase share), results
+`experiments/capacity-enforcement-exp/hbase/stage4-runtime-verification/jingsong/results/replication.total.buffer.quota-checkBufferQuota-totalBufferLimit--autonomous.md`.
+Amendments A1–A7 (2026-12-10) applied before the freeze; frozen sha256
+`c23d7a162187208a5f080e03164c4ed46ff00b1a1ad0c803eade8e5a179bf803` (the sha256 of this file grows with this section).
+- **Unit (B2):** strict **Not confirmed** — every band held in three repetitions (plateaus L + 2.98 s, + 2.9 s, + 2.6 s
+  for L = 1/4/16 MiB; CTRL 6·cap + 5.4 s; BIG ≤ 3 s), except the A3 band "WARN lines > 0" for L16M (0 lines): a reader
+  whose batch closes at the quota while its queue is full blocks in `put` and never reaches `checkBufferQuota`, so B2f's
+  "same" for L16M was wrong. Lenient (owner call): **Confirmed — caps**.
+- **Cluster (B3):** **Confirmed — caps** — counter plateaus 8,401,164 / 33,562,566 / 67,133,550 B for L = 8/32/64 MiB
+  (L + < 3 entries), CTRL 151,069,428 B (9 × 16 MiB + 74 KB); held WAL entries 8,418 B each by the counter, live heap
+  1.07–1.22 × the counter; 266 MB of WAL left unread.
+- **Effect:** caps. **Outcome class:** true positive (lenient); strict class undetermined.
+- Design note for stage 3: tailing a WAL that is still being written cuts batches at catch-up
+  (`ReplicationSourceWALReader.java:262-270`), so a stuck-peer test should write first and enable the peers afterwards
+  (A6); the JMX grep of B3d did not match the servlet's JSON (A7).
