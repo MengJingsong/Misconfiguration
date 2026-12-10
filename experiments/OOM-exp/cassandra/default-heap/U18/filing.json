@@ -1,0 +1,21 @@
+{"case": "U18", "node": "pc34", "budget": "31,744 MiB heap (MaxHeapSize=33285996544) / 15,872 MiB direct (MaxDirectMemorySize=16642998272), G1 16 MiB regions, resolved by cassandra-env.sh",
+ "dt": "3/3 Java heap space OOM (17 frames x 1.90 GiB on 17 forged-peer connections): thrown 1.17-1.55 s after the frames, at ByteBufferUtil.read:449 with 15 x 1,945.6 MiB arrays live; shipped dump + kill -9 at 40.2-41.8 s",
+ "dc": "0/1 OOM (none): 17 x 768 MiB arrays allocated at once (833 humongous regions) and released, probe 185/185",
+ "category": "yes",
+ "index_note": "31,744 MiB (shipped G1 default): 17 concurrent 1.9 GiB frames → Java heap space + kill 3/3; control 0/1",
+ "frozen_sha256": "110e3068b43012fcc68fbe144e9b98e3e775b2690bdb3a69d0cdc971c06a0e8b",
+ "owner_calls": [],
+ "findings": [
+  "At the shipped 31,744 MiB heap, 17 READ_RSP frames of 26 bytes, each declaring a 2,040,109,465-byte digest, sent on 17 connections of one unauthenticated forged peer, produced java.lang.OutOfMemoryError: Java heap space 3/3 (no VM-limit error), 1.2-1.6 s after sending, followed by the shipped heap dump and kill -9 (exit 137).",
+  "In all three dumps 15 arrays of 1,945.6 MiB were live when the allocation failed (1,830 humongous regions, 29,340 of 31,744 MiB after 4 G1 humongous-allocation Full GCs); the OOM thread stack is ByteBufferUtil.read:449 <- readWithVIntLength:388 <- ReadResponse.java:327 on the internode frame path.",
+  "Matched control on the same 17 connections (768 MiB declared each): all 17 arrays held at once (833 regions) and released at EOFException; node served every probe.",
+  "The single-frame heap-space flavour still survives at >= 2,048 MiB (stage 2); at the shipped heap the endpoint needs floor(regions/122)+1 = 17 concurrent frames."
+ ],
+ "lessons": [
+  "The README's 31,744 MiB heap-OOM reading was stage 2's exploratory O-multi arm, not the counted single-frame VM-limit arm; that multi-frame form was re-run.",
+  "The shipped HeapDumpOnOutOfMemoryError gives the OOM thread and holder histogram at a 31 GiB heap in ~37 s; extend the death poll while the dump is written.",
+  "Count multi-frame triggers in G1 regions with a spare frame: 16 arrays fit by region count, 15 fitted after compaction.",
+  "With Linger off, a held ssh session keeps systemd-run --user scopes alive; stop the remote sleep by PID afterwards (killing the local ssh orphaned it)."
+ ],
+ "left_on_node": "pc34:/mydata/jingsong-oom/a17-U18/ 4.0 MB (logs and readings; distribution copy and 3 dumps deleted, GC logs gzipped); nothing running, ports 7000/7199/9042 free, jvm.py leftovers clean",
+ "wall_minutes": 40}

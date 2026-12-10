@@ -1,0 +1,22 @@
+--- a/src/java/org/apache/cassandra/utils/ByteBufferUtil.java
++++ b/src/java/org/apache/cassandra/utils/ByteBufferUtil.java
+@@ -441,11 +441,19 @@
+         in.skipBytesFully(skip);
+     }
+ 
++    // U18 diagnostic (intervention I, OC-86): refuse a declared length above the bytes left in an in-memory buffer
++    private static final boolean U18_CAP = Boolean.getBoolean("cassandra.u18.cap_declared_length");
++
+     public static ByteBuffer read(DataInput in, int length) throws IOException
+     {
+         if (length == 0)
+             return EMPTY_BYTE_BUFFER;
+ 
++        if (U18_CAP && in instanceof org.apache.cassandra.io.util.DataInputBuffer
++            && length > ((org.apache.cassandra.io.util.DataInputBuffer) in).available())
++            throw new EOFException("U18 diagnostic: declared length " + length + " exceeds the "
++                                   + ((org.apache.cassandra.io.util.DataInputBuffer) in).available() + " bytes remaining");
++
+         byte[] buff = new byte[length];
+         in.readFully(buff);
+         return ByteBuffer.wrap(buff);

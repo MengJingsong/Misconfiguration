@@ -1,0 +1,57 @@
+S0 initiate OK   ca552dfa0c0c0c1206c00002561b587d9f070f
+S0 accept   OK   0000000c0000000c26f5673a
+S0 W        OK   1c00027b5a440112345678a7103f00001110000102030405060708090a0b0c0d0e0f43970fab
+S0 VM       OK   100002c60b1f0112345678a7103f000005f07fffffff06e7ca16
+S0 HEAP     OK   100002c60b1f0112345678a7103f000005f07999999904078de8
+S0 C768     OK   100002c60b1f0112345678a7103f000005f0300000007f8903d5
+S0 C64      OK   0f0002ffc7270112345678a7103f000004e4000000ece7d2aa
+S0 vint 10000 OK a710
+S0 vint 16 OK 10
+S0 vint 67108864 OK e4000000
+S0 vint 805306368 OK f030000000
+S0 vint 2040109465 OK f079999999
+S0 vint 2147483647 OK f07fffffff
+S0 PASS
+java rc=0 (expected 0: the OOM kills only the kat-trigger thread)
+java.lang.OutOfMemoryError: Java heap space
+Heap dump file created [334192197 bytes in 0.373 secs]
+Exception in thread "kat-trigger" java.lang.OutOfMemoryError: Java heap space
+OOME-initiating thread: trace serial 7, thread serial 6
+    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    at KAHprof.trigger(KAHprof.java:6)
+    at KAHprof$$Lambda$195.run(?:-1)
+    at java.lang.Thread.run(Thread.java:829)
+total shallow 315 MiB, objects 61283
+B19 byte[]      >=1MiB:        3 arrays     300.0 MiB
+B19 byte[] >=1MiB sizes (MiB, count): [(100.0, 3)]
+--- truncated copy (300 kB):
+no trace with a leading OutOfMemoryError.<init> frame found
+rc=0
+total shallow 0 MiB, objects 0
+B19 byte[]      >=1MiB:        0 arrays       0.0 MiB
+B19 byte[] >=1MiB sizes (MiB, count): []
+rc=0
+OK   run heap           want heap_OOM         got heap_OOM         
+OK   run alive_ok       want none             got none             
+OK   run alive_gc_loss  want service_loss     got service_loss     
+OK   run vmlimit        want OOM_vmlimit      got OOM_vmlimit      
+OK   run direct         want OOM_other        got OOM_other        
+OK   run dead_nobanner  want dead_other       got dead_other       
+OK   run heap_alive     want heap_OOM_nokill  got heap_OOM_nokill  
+OK   run budget16g      want INVALID          got INVALID          budget 16642998272/16642998272
+OK   run s_fail         want INVALID          got INVALID          S1/S2 failed
+OK   run no_end         want INVALID          got INVALID          driver END missing or INVALID
+OK   run end_invalid    want INVALID          got INVALID          driver END missing or INVALID
+OK   run no_payload     want INVALID          got INVALID          payload frames 0 < conns 17
+OK   run malformed      want INVALID          got INVALID          budget None/None
+OK   category yes          want yes                      got yes                      3/3 heap OOM
+OK   category survives     want no – survives            got no – survives            0/3 heap OOM
+OK   category sl           want no – service loss only   got no – service loss only   0/3 heap OOM
+OK   category mixed2of3    want mixed / conditional      got mixed / conditional      2/3 heap OOM
+OK   category dc_oom       want mixed / conditional      got mixed / conditional      3/3 heap OOM
+OK   category vml          want mixed / conditional      got mixed / conditional      0/3 heap OOM
+OK   category no_dc        want incomplete               got incomplete               3/3 heap OOM
+OK   category one_invalid  want incomplete               got incomplete               2/2 heap OOM
+OK   gcsum fixture: pauses {'Pause Full (G1 Humongous Allocation)': 1, 'Pause Young': 1} | humongous_regions_max 1952 | last_full ('Pause Full (G1 Humongous Allocation)', 31292, 31292, 31744, 500.0) | last_pause ('Pause Young (Normal) (G1 Evacuation Pause)', 300, 100, 31744, 4500.0) | report_java_oom False | max_stw_share_10s 0.500
+OK   gcsum malformed: pauses NA | humongous_regions_max NA | last_full NA | last_pause NA | report_java_oom False | max_stw_share_10s NA
+KAT 23/23
