@@ -1,0 +1,41 @@
+PASS U-V validity (all rows correct, effective L = applied L, every Get inside an RPC call): M/262144: res=400 ok=400 effL=262144 noCall=0; M/1048576: res=400 ok=400 effL=1048576 noCall=0; M/4194304: res=400 ok=400 effL=4194304 noCall=0; M/104857600: res=400 ok=400 effL=104857600 noCall=0; W/262144: res=3 ok=3 effL=262144 noCall=0; F/262144: res=400 ok=400 effL=262144 noCall=0; F/1048576: res=400 ok=400 effL=1048576 noCall=0; F/4194304: res=400 ok=400 effL=4194304 noCall=0; F/104857600: res=400 ok=400 effL=104857600 noCall=0; R/1048576: res=400 ok=400 effL=1048576 noCall=0
+PASS U-B1 calls M L=262144: calls=100 expected=100 (k=4)
+PASS U-B2 per-call admitted/cell bytes M L=262144: admitted=[4 x99, 4] expected=[4 x99, 4] maxCellBytes=262268 bound=(196577,327711] operandsBeforeAdmitted<=L:True
+PASS U-B3 counter M L=262144: dCounter=99 calls-1=99
+PASS U-B4 large-log responseSize M L=262144: records=100 calls=100 maxResponseSize=559190 
+PASS U-B1 calls M L=1048576: calls=25 expected=25 (k=16)
+PASS U-B2 per-call admitted/cell bytes M L=1048576: admitted=[16 x24, 16] expected=[16 x24, 16] maxCellBytes=1049072 bound=(983009,1114143] operandsBeforeAdmitted<=L:True
+PASS U-B3 counter M L=1048576: dCounter=24 calls-1=24
+PASS U-B4 large-log responseSize M L=1048576: records=25 calls=25 maxResponseSize=1337510 
+PASS U-B1 calls M L=4194304: calls=7 expected=7 (k=64)
+PASS U-B2 per-call admitted/cell bytes M L=4194304: admitted=[64 x6, 16] expected=[64 x6, 16] maxCellBytes=4196288 bound=(4128737,4259871] operandsBeforeAdmitted<=L:True
+PASS U-B3 counter M L=4194304: dCounter=6 calls-1=6
+PASS U-B4 large-log responseSize M L=4194304: records=7 calls=7 maxResponseSize=4449206 
+PASS U-B1 calls M L=104857600: calls=1 expected=1 (k=400)
+PASS U-B2 per-call admitted/cell bytes M L=104857600: admitted=[400] expected=[400] maxCellBytes=26226800 bound=(26226799,26226800] operandsBeforeAdmitted<=L:True
+PASS U-B3 counter M L=104857600: dCounter=0 calls-1=0
+PASS U-B4 large-log responseSize M L=104857600: records=1 calls=1 maxResponseSize=26231077 
+PASS U-B1 calls R L=1048576: calls=25 expected=25 (k=16)
+PASS U-B2 per-call admitted/cell bytes R L=1048576: admitted=[16 x24, 16] expected=[16 x24, 16] maxCellBytes=1049072 bound=(983009,1114143] operandsBeforeAdmitted<=L:True
+PASS U-B3 counter R L=1048576: dCounter=24 calls-1=24
+PASS U-B4 large-log responseSize R L=1048576: records=25 calls=25 maxResponseSize=1337510 
+PASS U-B6 W overshoot by one action: calls=2 call0 admitted=1 cellBytes=4196352 (expect 1, 4196352) dCounter=1
+PASS U-B6 W large log: records=2 first responseSize=4197867 in [4196352,4205632]
+PASS U-B5 F calls F L=262144: calls=200 range=[100,200]
+PASS U-B5 F per-call cell bytes F L=262144: maxCellBytes=131134 <= L+s=327711; maxAdmitted=2 <= 4; operandsBeforeAdmitted<=L:True
+PASS U-B3 counter F L=262144: dCounter=199 calls-1=199
+PASS U-B4 F large-log responseSize F L=262144: records=200 calls=200 maxResponseSize=431524 <= L+s+1024+4096*N_i
+PASS U-B5 F calls F L=1048576: calls=50 range=[25,50]
+PASS U-B5 F per-call cell bytes F L=1048576: maxCellBytes=524536 <= L+s=1114143; maxAdmitted=8 <= 16; operandsBeforeAdmitted<=L:True
+PASS U-B3 counter F L=1048576: dCounter=49 calls-1=49
+PASS U-B4 F large-log responseSize F L=1048576: records=50 calls=50 maxResponseSize=820854 <= L+s+1024+4096*N_i
+PASS U-B5 F calls F L=4194304: calls=13 range=[7,13]
+PASS U-B5 F per-call cell bytes F L=4194304: maxCellBytes=2098144 <= L+s=4259871; maxAdmitted=32 <= 64; operandsBeforeAdmitted<=L:True
+PASS U-B3 counter F L=4194304: dCounter=12 calls-1=12
+PASS U-B4 F large-log responseSize F L=4194304: records=13 calls=13 maxResponseSize=2376950 <= L+s+1024+4096*N_i
+PASS U-B5 F calls F L=104857600: calls=1 range=[1,1]
+PASS U-B5 F per-call cell bytes F L=104857600: maxCellBytes=26226800 <= L+s=104923167; maxAdmitted=400 <= 400; operandsBeforeAdmitted<=L:True
+PASS U-B3 counter F L=104857600: dCounter=0 calls-1=0
+PASS U-B4 F large-log responseSize F L=104857600: records=1 calls=1 maxResponseSize=26231077 <= L+s+1024+4096*N_i
+PASS U-arms present (M x>=2, F x>=2, W, R): M=4 F=4 W=1 R=1
+VERDICT unit: Confirmed - caps

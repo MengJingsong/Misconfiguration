@@ -71,6 +71,8 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 65 | `hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount--autonomous` | `pc72` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.hregion.memstore.chunkpool.maxsize-getChunk-this.maxCount--autonomous.md) |
 | 63 | `SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes--autonomous` | `pc82` | Confirmed — caps | Confirmed — caps | true positive | [results](results/SpaceQuota_soft_limit-getTargetState-sizeLimitInBytes--autonomous.md) |
 | 62 | `SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes--autonomous` | `pc85` | Confirmed — caps | Confirmed — caps | true positive | [results](results/SpaceQuota_getSoftLimit-getTargetState-sizeLimitInBytes--autonomous.md) |
+| 101 | `hbase.table.max.rowsize-seekScanners-maxRowSize--autonomous` | `pc72` | Confirmed — caps (lazy explicit-column control bypasses the seek check) | Confirmed — caps (parallel-seek control bypasses the seek check) | true positive | [results](results/hbase.table.max.rowsize-seekScanners-maxRowSize--autonomous.md) |
+| 82 | `hbase.server.scanner.max.result.size-doNonAtomicRegionMutation-maxQuotaResultSize--autonomous` | `pc99` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.server.scanner.max.result.size-doNonAtomicRegionMutation-maxQuotaResultSize--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates

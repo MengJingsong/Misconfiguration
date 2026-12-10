@@ -1,0 +1,7 @@
+RULE o82 hold a Multi call after setResponse, before sendResponseIfReady, while the flag exists
+CLASS org.apache.hadoop.hbase.ipc.CallRunner
+METHOD run
+AT INVOKE sendResponseIfReady
+IF true
+DO o82.Hold.hold("RUNDIR/hold.flag", $0.call)
+ENDRULE

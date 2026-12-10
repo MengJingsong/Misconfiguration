@@ -183,7 +183,7 @@ This file is the single entry point for progress; other files link to the source
     - [x] 45 attempt 2：两层都重跑（单元层堆 + Netty 直接内存一起计；集群层按 epoch 选客户端那一行；pc85）/ 45 attempt 2: both tiers (unit tier counts heap + Netty direct memory; cluster tier picks the client line by epoch; pc85)
   - 每批结束：commit + push，更新 FLOWCHART 数字，汇总 owner call 给你（O3）。
     After each batch: commit and push, update the FLOWCHART numbers, and collect owner calls for you (O3).
-  - 最新 / Latest: 2026-12-09 23:36：第三轮会话开始（owner 同意），pc75、pc99、pc72、pc82 最多 4 个 worker；先跑 wave-1 来源 76、82、101，再从 66 起。/ Third session started (owner go): up to 4 workers on pc75, pc99, pc72, pc82; wave-1 sources 76, 82, 101 first, then from 66.
+  - 最新 / Latest: 2026-12-10 00:20：第三轮会话：wave-1 来源 101、82 入库；在跑 66、67、68、76（pc82、pc72、pc99、pc75）。计数见 `experiments/FLOWCHART.md` §5.1。/ Third session: wave-1 sources 101, 82 filed; running 66, 67, 68, 76. Counts in FLOWCHART §5.1.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a1`](TODO-ATC27-log.md#a1)
 
 - ✅ **A2. measure-lib：真实守护进程检查，并接入 worker 提示词 / measure-lib: real-daemon checks, then wire it into the worker prompt**

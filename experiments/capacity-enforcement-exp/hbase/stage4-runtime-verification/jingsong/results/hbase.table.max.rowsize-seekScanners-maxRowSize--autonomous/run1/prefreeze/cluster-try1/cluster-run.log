@@ -1,0 +1,122 @@
+[2026-12-09 21:47:57 MST 1796878077] == cluster-run prefreeze host=node2 CELLS=4 VSIZE=1048576 ARMS=1073741824 1 PL=2097152 D=10 N=20 C=8
+/dev/mapper/emulab-node2--bs  753G   15G  700G   3% /mydata
+[2026-12-09 21:47:58 MST 1796878078] start master P=false conf=/mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/conf-Pfalse
+running master, logging to /mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/logs-Pfalse/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 16.54
+}
+[2026-12-09 21:48:16 MST 1796878096] ready pid=1852923 log=/mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/logs-Pfalse/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+hbase:001:0> create 'rt', {NAME => 'f', BLOCKCACHE => 'false', BLOOMFILTER => 'NONE'}, {COMPACTION_ENABLED => false}; create 'st', {NAME => 'f', BLOCKCACHE => 'false'}
+Created table rt
+Took 1.4349 seconds
+Created table st
+Took 0.6535 seconds
+=> Hbase::Table - st
+hbase:002:0> 
+  puts "LOADED cells=#{cells} vsize=#{vsize}"
+  puts "LOADED small"
+LOADED cells=4 vsize=1048576
+  puts "LOADED cells=#{cells} vsize=#{vsize}"
+  puts "LOADED small"
+LOADED small
+HFILES tag=load phase=after-load n=4
+[2026-12-09 21:49:08 MST 1796878148] MARK get-start base-PA
+[2026-12-09 21:49:24 MST 1796878164] MARK get-end base-PA
+WARNCOUNT tag=base-PA warn=0
+hbase:005:0> # one GETRESULT line that the analyzer parses.
+  puts "GETRESULT n=#{n} rchar_total=#{r1 - r0} rchar_per_get=#{(r1 - r0) / n} ms=#{t1 - t0} " +
+rchar_per_get=1779 {"OK cells=1"=>20}
+GETRESULT n=20 rchar_total=35597 rchar_per_get=1779 ms=863 ok=20 okcells=1 rtbe=0 other=0 site_seekScanners=0 site_next=0 site_other=0
+[2026-12-09 21:49:25 MST 1796878165] == arm run1 L=1073741824
+hbase:001:0> alter 'rt', {NAME => 'f', CONFIGURATION => {'hbase.table.max.rowsize' => '1073741824'}}
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.8139 seconds
+hbase:002:0> 
+CONFIGURATION => {'hbase.table.max.rowsize' => '1073741824'}
+HFILES tag=run1 phase=before n=4
+[2026-12-09 21:49:58 MST 1796878198] MARK get-start run1
+[2026-12-09 21:50:15 MST 1796878215] MARK get-end run1
+WARNCOUNT tag=run1 warn=0
+hbase:005:0> # one GETRESULT line that the analyzer parses.
+  puts "GETRESULT n=#{n} rchar_total=#{r1 - r0} rchar_per_get=#{(r1 - r0) / n} ms=#{t1 - t0} " +
+rchar_per_get=4196105 {"OK cells=4"=>20}
+GETRESULT n=20 rchar_total=83922117 rchar_per_get=4196105 ms=2304 ok=20 okcells=4 rtbe=0 other=0 site_seekScanners=0 site_next=0 site_other=0
+HFILES tag=run1 phase=after-get n=4
+  puts "gets=#{cnt.get}"
+gets=1334
+HFILES tag=run1 phase=after-conc n=4
+ALIVE tag=run1 pid=1852923
+[2026-12-09 21:50:41 MST 1796878241] == arm run2 L=1
+hbase:001:0> alter 'rt', {NAME => 'f', CONFIGURATION => {'hbase.table.max.rowsize' => '1'}}
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.6071 seconds
+hbase:002:0> 
+CONFIGURATION => {'hbase.table.max.rowsize' => '1'}
+HFILES tag=run2 phase=before n=4
+[2026-12-09 21:51:15 MST 1796878275] MARK get-start run2
+[2026-12-09 21:51:32 MST 1796878292] MARK get-end run2
+WARNCOUNT tag=run2 warn=0
+hbase:005:0> # one GETRESULT line that the analyzer parses.
+  puts "GETRESULT n=#{n} rchar_total=#{r1 - r0} rchar_per_get=#{(r1 - r0) / n} ms=#{t1 - t0} " +
+rchar_per_get=1049276 {"org.apache.hadoop.hbase.regionserver.RowTooBigException: org.apache.hadoop.hbase.regionserver.RowTooBigException: Max row size allowed: 1, but row "=>20}
+GETRESULT n=20 rchar_total=20985520 rchar_per_get=1049276 ms=1072 ok=0 okcells= rtbe=20 other=0 site_seekScanners=20 site_next=0 site_other=0
+HFILES tag=run2 phase=after-get n=4
+  puts "gets=#{cnt.get}"
+gets=26039
+HFILES tag=run2 phase=after-conc n=4
+ALIVE tag=run2 pid=1852923
+[2026-12-09 21:51:58 MST 1796878318] stop master pid=1852923
+stopping master, logging to /mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/logs-Pfalse/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping master..
+{
+ "seconds": 0.0
+}
+[2026-12-09 21:52:00 MST 1796878320] exited 1852923
+[2026-12-09 21:52:00 MST 1796878320] start master P=true conf=/mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/conf-Ptrue
+running master, logging to /mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/logs-Ptrue/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 12.53
+}
+[2026-12-09 21:52:14 MST 1796878334] ready pid=1857512 log=/mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/logs-Ptrue/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+PARALLEL_SEEK_LOG_LINES 0
+[2026-12-09 21:52:15 MST 1796878335] MARK get-start base-PB
+[2026-12-09 21:52:32 MST 1796878352] MARK get-end base-PB
+WARNCOUNT tag=base-PB warn=0
+hbase:005:0> # one GETRESULT line that the analyzer parses.
+  puts "GETRESULT n=#{n} rchar_total=#{r1 - r0} rchar_per_get=#{(r1 - r0) / n} ms=#{t1 - t0} " +
+rchar_per_get=203 {"OK cells=1"=>20}
+GETRESULT n=20 rchar_total=4079 rchar_per_get=203 ms=869 ok=20 okcells=1 rtbe=0 other=0 site_seekScanners=0 site_next=0 site_other=0
+[2026-12-09 21:52:32 MST 1796878352] == arm run5 L=2097152
+hbase:001:0> alter 'rt', {NAME => 'f', CONFIGURATION => {'hbase.table.max.rowsize' => '2097152'}}
+Updating all regions with the new schema...
+1/1 regions updated.
+Done.
+Took 2.8592 seconds
+hbase:002:0> 
+CONFIGURATION => {'hbase.table.max.rowsize' => '2097152'}
+HFILES tag=run5 phase=before n=4
+[2026-12-09 21:53:06 MST 1796878386] MARK get-start run5
+[2026-12-09 21:53:22 MST 1796878402] MARK get-end run5
+WARNCOUNT tag=run5 warn=20
+hbase:005:0> # one GETRESULT line that the analyzer parses.
+  puts "GETRESULT n=#{n} rchar_total=#{r1 - r0} rchar_per_get=#{(r1 - r0) / n} ms=#{t1 - t0} " +
+rchar_per_get=4196063 {"org.apache.hadoop.hbase.regionserver.RowTooBigException: org.apache.hadoop.hbase.regionserver.RowTooBigException: Max row size allowed: 2097152, bu"=>20}
+GETRESULT n=20 rchar_total=83921260 rchar_per_get=4196063 ms=1236 ok=0 okcells= rtbe=20 other=0 site_seekScanners=0 site_next=20 site_other=0
+HFILES tag=run5 phase=after-get n=4
+  puts "gets=#{cnt.get}"
+gets=8997
+HFILES tag=run5 phase=after-conc n=4
+ALIVE tag=run5 pid=1857512
+PARALLEL_SEEK_THREADS 10
+[2026-12-09 21:53:48 MST 1796878428] stop master pid=1857512
+stopping master, logging to /mydata/jingsong-s4-hbase/hbase.table.max.rowsize-seekScanners-maxRowSize-run1/prefreeze/cluster/logs-Ptrue/hbase-jason92-master-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping master......................
+{
+ "seconds": 0.0
+}
+[2026-12-09 21:54:11 MST 1796878451] exited 1857512
+[2026-12-09 21:54:11 MST 1796878451] == cluster-run prefreeze done

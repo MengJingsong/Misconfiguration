@@ -1,0 +1,65 @@
+hbase:001:0> # Cluster-tier client (B3a), order 101. Run: hbase shell -n rowsize.rb with env MODE, TABLE, ROW, N, C, D, RSPID.
+hbase:002:0> # Amended (A6, before the freeze): cell count and size from env CELLS / VSIZE (defaults 12 and 4 MiB, the case's
+hbase:003:0> # values; the pre-freeze instcheck uses smaller ones); the 'get' mode also prints, per distinct outcome, the
+hbase:004:0> # StoreScanner method named first in the server stack trace that the exception message carries (SITE=...), and
+hbase:005:0> # one GETRESULT line that the analyzer parses.
+hbase:006:0> java_import org.apache.hadoop.hbase.HBaseConfiguration
+=> [Java::OrgApacheHadoopHbase::HBaseConfiguration]
+hbase:007:0> java_import org.apache.hadoop.hbase.TableName
+=> [Java::OrgApacheHadoopHbase::TableName]
+hbase:008:0> java_import org.apache.hadoop.hbase.client.ConnectionFactory
+=> [Java::OrgApacheHadoopHbaseClient::ConnectionFactory]
+hbase:009:0> java_import org.apache.hadoop.hbase.client.Get
+=> [Java::OrgApacheHadoopHbaseClient::Get]
+hbase:010:0> java_import org.apache.hadoop.hbase.client.Put
+=> [Java::OrgApacheHadoopHbaseClient::Put]
+hbase:011:0> java_import org.apache.hadoop.hbase.util.Bytes
+=> [Java::OrgApacheHadoopHbaseUtil::Bytes]
+hbase:012:0> conn = ConnectionFactory.createConnection(HBaseConfiguration.create)
+=> #<Java::OrgApacheHadoopHbaseClient::ConnectionImplementation:0x65af05b2>
+hbase:013:0> tn = TableName.valueOf(ENV['TABLE'] || 'rt'); t = conn.getTable(tn); f = Bytes.toBytes('f')
+=> #<Java::byte[1]: [102]>
+hbase:014:0> rchar = lambda { File.read("/proc/#{ENV['RSPID']}/io")[/rchar: (\d+)/, 1].to_i }
+=> #<Proc:0x401ec794@(hbase):14 (lambda)>
+hbase:015:0> cells = (ENV['CELLS'] || '12').to_i
+=> 12
+hbase:016:0> vsize = (ENV['VSIZE'] || (4 * 1024 * 1024).to_s).to_i
+=> 4194304
+hbase:017:0> case ENV['MODE']
+when 'load'   # CELLS cells of VSIZE bytes in row r1, one flush each -> CELLS HFiles
+  v = Java::byte[vsize].new
+  cells.times { |i| p = Put.new(Bytes.toBytes('r1')); p.addColumn(f, Bytes.toBytes('q%02d' % i), v); t.put(p); conn.getAdmin.flush(tn) }
+  puts "LOADED cells=#{cells} vsize=#{vsize}"
+when 'loadsmall'
+  p = Put.new(Bytes.toBytes('s1')); p.addColumn(f, Bytes.toBytes('q'), Java::byte[100].new); t.put(p); conn.getAdmin.flush(tn)
+  puts "LOADED small"
+when 'get'    # N sequential whole-row Gets, rchar delta of the RS process per Get
+  n = (ENV['N'] || '20').to_i; r0 = rchar.call; res = Hash.new(0); sites = Hash.new(0); first = {}
+  t0 = java.lang.System.currentTimeMillis
+  n.times do
+hbase:029:2*     begin
+      r = t.get(Get.new(Bytes.toBytes(ENV['ROW'] || 'r1'))); res["OK cells=#{r.size}"] += 1; sites['none'] += 1
+    rescue Java::JavaLang::Exception => e
+      m = e.getMessage.to_s
+      res["#{e.getClass.getName}: #{m[0, 90]}"] += 1
+      s = (m[/StoreScanner\.(\w+)\(/, 1] || 'nostack'); sites[s] += 1
+      first[e.getClass.getName] ||= m.lines.first(12).join
+    end
+  end
+  r1 = rchar.call; t1 = java.lang.System.currentTimeMillis
+  first.each { |k, m| puts "FIRSTMSG #{k} >>>\n#{m}<<<" }
+  puts "rchar_per_get=#{(r1 - r0) / n} #{res.inspect}"
+  puts "GETRESULT n=#{n} rchar_total=#{r1 - r0} rchar_per_get=#{(r1 - r0) / n} ms=#{t1 - t0} " +
+hbase:042:1*        "ok=#{res.select { |k, _| k.start_with?('OK') }.values.sum} " +
+hbase:043:1*        "okcells=#{res.keys.select { |k| k.start_with?('OK') }.map { |k| k[/cells=(\d+)/, 1] }.uniq.join(',')} " +
+hbase:044:1*        "rtbe=#{res.select { |k, _| k.include?('RowTooBigException') }.values.sum} " +
+hbase:045:1*        "other=#{res.reject { |k, _| k.start_with?('OK') || k.include?('RowTooBigException') }.values.sum} " +
+hbase:046:1*        "site_seekScanners=#{sites['seekScanners']} site_next=#{sites['next']} site_other=#{n - sites['seekScanners'] - sites['next'] - sites['none']}"
+when 'conc'   # C threads looping Gets for D seconds
+  c = (ENV['C'] || '8').to_i; d = (ENV['D'] || '60').to_i; stop = Time.now + d; cnt = java.util.concurrent.atomic.AtomicLong.new
+  (1..c).map { Thread.new { while Time.now < stop; begin; t.get(Get.new(Bytes.toBytes('r1'))); rescue Java::JavaLang::Exception; end; cnt.incrementAndGet; end } }.each(&:join)
+  puts "gets=#{cnt.get}"
+end
+gets=1574
+hbase:052:0> conn.close
+hbase:053:0> exit
