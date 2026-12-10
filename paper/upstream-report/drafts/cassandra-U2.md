@@ -2,6 +2,10 @@
 
 ## Notes for the owner (not part of the report)
 
+- **2026-12-10, client-certificate TLS run (pc26, shipped heap, `require_client_auth: true`;
+  `../../../experiments/OOM-exp/cassandra/client-cert-tls/README.md`):** a client holding a valid certificate but no role took the node down 3/3 (Netty direct OOM at ~83 s, k* = 830–833, new connections 0 %, kill -9). A client with no certificate is stopped at
+  the TLS handshake 3/3. The report body's "not tested under client-certificate TLS" line should be replaced by this result.
+
 - **Channel and address / JIRA project:** private email to `security@apache.org` (Cassandra `SECURITY.md`;
   `security-policies.md` §1). The case needs no credentials and holds with `PasswordAuthenticator` +
   `CassandraAuthorizer` on (run, 2/2), so under your 2026-12-10 rule it goes to security@, not to public JIRA.

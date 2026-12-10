@@ -21,7 +21,7 @@ bodies were scanned for names, hosts, paths and internal labels (none found; 202
 1. **Attachments (private reports):** every harness script carries internal labels (case IDs, "stage", "3-b") and some
    carry host names or paths; each draft's notes list what to scrub and what never to attach (`run.sh`, `batch.sh`,
    `ctl.sh`). Scrubbed copies can be prepared on request.
-2. **Client TLS with client certificates** was never run for the Cassandra pre-auth cases (B9, B13, B19). The Cassandra
+2. **Client TLS with client certificates** — run 2026-12-10 for B13 and U2 (`../../../experiments/OOM-exp/cassandra/client-cert-tls/`): a certificate holder without a role still triggers (U2 3/3, B13 OOM 3/3 / kill 2/3); no certificate = refused at the handshake. Earlier text: was never run for the Cassandra pre-auth cases (B9, B13, B19). The Cassandra
    security model assumes the strongest settings; by code it would stop them before any frame is read. Run before sending?
 3. **"Requested array size exceeds VM limit"** counts as an OOM only under the 2026-12-06 (Hadoop) ruling; U18 and B30
    rely on it at the shipped heap, B19 had treated it as diagnostic only. Confirm for Cassandra.

@@ -2,6 +2,10 @@
 
 ## Notes for the owner (not part of the report)
 
+- **2026-12-10, client-certificate TLS run (pc26, shipped heap, `require_client_auth: true`;
+  `../../../experiments/OOM-exp/cassandra/client-cert-tls/README.md`):** a client holding a valid certificate but no role reached the same direct-buffer OOM 3/3; the node was killed 2/3 (in run 3 the attack client stopped sending after one reset, the node kept serving with direct memory 94 % full). A client with no certificate is stopped at
+  the TLS handshake 3/3. The report body's "not tested under client-certificate TLS" line should be replaced by this result.
+
 - **Channel and address:** private email to `security@apache.org` (Cassandra's SECURITY.md; `security-policies.md` §1).
   Owner decision 2026-12-10 (`README.md` status line and §2 "Channel"): private report that **cites** CASSANDRA-11082;
   no comment or reproduction goes on the public issue.

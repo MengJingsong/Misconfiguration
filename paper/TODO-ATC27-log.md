@@ -143,6 +143,7 @@
 - 2026-12-10：security@ 报告的清理版复现脚本准备好（B13、B9+U2、C1、B32），在 `paper/upstream-report/drafts/attachments/`；每个文件夹有 `README.txt` 和不随报告发送的 `SCRUB-NOTES.md`；泄漏扫描 0 命中（复查一致）；报文字节与原脚本一致；草稿正文中的脚本名已改为新名，B32 去掉 `DnProbe.java`。/ Scrubbed reproduction attachments for the security@ reports prepared; leak scan clean; frames byte-identical to the originals; draft bodies renamed to the new file names.
 - 2026-12-10：A17 的 R20 出厂堆补跑 0/3 无堆 OOM，只有服务中断（≥ 90 % 时间停在 GC，约 700 s 无响应）；按上报标准 R20 不进第一批，草稿和名单已标注，是否作为"服务中断"报告进第二批待 owner 决定。/ R20 at the shipped heap: no OOM 0/3, service loss only; not added to wave 1; owner to decide on a service-loss report.
 - 2026-12-10：A17 结果对上报的影响：U18、B30 在出厂堆下 3/3 堆 OOM，forged-peer 报告（B31-B30-U18）现在符合上报标准，可否提前由 owner 定；U17 0/3，只有服务中断。/ U18 and B30 now meet the reporting standard (forged-peer report may move up, owner to decide); U17 no OOM.
+- 2026-12-10：客户端证书 TLS 补跑完成（pc26，出厂堆，提交 `f20d3a102`）：持证无账号的客户端仍能触发——U2 3/3 打挂节点；B13 3/3 直接内存 OOM、2/3 被 kill；无证书的客户端在握手时被拒 3/3。B13、B9、U2 草稿的 owner 注记已更新。/ Client-cert TLS arms done: a cert holder with no role still triggers (U2 3/3; B13 OOM 3/3, kill 2/3); no cert refused 3/3.
 ---
 
 ## A4

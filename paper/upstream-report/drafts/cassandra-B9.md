@@ -2,6 +2,10 @@
 
 ## Notes for the owner (not part of the report)
 
+- **2026-12-10, client-certificate TLS run (pc26, shipped heap, `require_client_auth: true`;
+  `../../../experiments/OOM-exp/cassandra/client-cert-tls/README.md`):** U2 (same thread) was run under it: a client holding a valid certificate but no role took the node down 3/3 (Netty direct OOM at ~83 s, k* = 830–833, new connections 0 %, kill -9). A client with no certificate is stopped at
+  the TLS handshake 3/3. The report body's "not tested under client-certificate TLS" line should be replaced by this result.
+
 - **Channel and address / JIRA project:** private security report, email to `security@apache.org` (Cassandra
   `SECURITY.md`; `paper/upstream-report/security-policies.md` §1). Not to public JIRA or GitHub until a fix release.
 - **Built from:** `paper/upstream-report/README.md` (§2, §3), `paper/upstream-report/security-policies.md`;
