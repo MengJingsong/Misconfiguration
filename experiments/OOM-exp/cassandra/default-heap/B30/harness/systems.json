@@ -1,0 +1,32 @@
+{
+ "_note": "Shipped default ports and readiness checks per role. A harness that moves ports (e.g. HBase o1 used 22181, 26000-26030) passes its own; 'ready' only checks what is listed here. Default heaps are recorded for W1 (pipeline review): every result should say which heap it ran at.",
+ "cassandra": {
+  "version": "5.0.9", "jdk": "11", "default_heap": "cassandra-env.sh:51-56: min(1/2 RAM, 31,744 MiB) under the shipped G1 (jvm11-server.options:63; 15,872 MiB only under CMS); 31,744 MiB heap and 15,872 MiB MaxDirectMemorySize on the 125 GiB nodes (corrected 2026-12-09, TODO A17; earlier text said 15,872 MiB heap)",
+  "roles": {
+   "node": {"main_class": "org.apache.cassandra.service.CassandraDaemon", "ports": [9042, 7000, 7199],
+            "log_ready": "Starting listening for CQL clients"}
+  },
+  "direct_memory_note": "Netty direct buffers of the native protocol and the BufferPool chunks: BufferPool MBean + NMT 'Other' (JDK 11)."
+ },
+ "hadoop": {
+  "version": "3.4.2", "jdk": "8", "default_heap": "JVM default: 1/4 of RAM = 30.0 GiB on the 125 GiB nodes",
+  "roles": {
+   "namenode": {"main_class": "org.apache.hadoop.hdfs.server.namenode.NameNode", "ports": [9870], "http": "http://{host}:9870/jmx?qry=Hadoop:service=NameNode,name=NameNodeStatus"},
+   "datanode": {"main_class": "org.apache.hadoop.hdfs.server.datanode.DataNode", "ports": [9866, 9864, 9867], "http": "http://{host}:9864/jmx?qry=Hadoop:service=DataNode,name=DataNodeInfo"},
+   "resourcemanager": {"main_class": "org.apache.hadoop.yarn.server.resourcemanager.ResourceManager", "ports": [8032, 8088], "http": "http://{host}:8088/ws/v1/cluster/info"},
+   "nodemanager": {"main_class": "org.apache.hadoop.yarn.server.nodemanager.NodeManager", "ports": [8042], "http": "http://{host}:8042/ws/v1/node/info"}
+  },
+  "direct_memory_note": "IPC uses heap buffers; DataNode/shuffle Netty buffers: BufferPool MBean + NMT 'Internal' (JDK 8).",
+  "jmx_note": "metrics2 MBeans are cached ~10 s (jmx cache TTL): poll at 1 s and take the window max."
+ },
+ "hbase": {
+  "version": "2.6.7", "jdk": "8", "default_heap": "JVM default: 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (HBASE_HEAPSIZE unset)",
+  "roles": {
+   "zookeeper": {"main_class": "org.apache.hadoop.hbase.zookeeper.HQuorumPeer", "ports": [2181]},
+   "master": {"main_class": "org.apache.hadoop.hbase.master.HMaster", "ports": [16000, 16010], "http": "http://{host}:16010/jmx?qry=Hadoop:service=HBase,name=Master,sub=Server"},
+   "regionserver": {"main_class": "org.apache.hadoop.hbase.regionserver.HRegionServer", "ports": [16020, 16030], "http": "http://{host}:16030/jmx?qry=Hadoop:service=HBase,name=RegionServer,sub=Server"}
+  },
+  "direct_memory_note": "Shaded Netty (org.apache.hbase.thirdparty) no-cleaner buffers: NMT 'Internal' (JDK 8); the ByteBuffAllocator pool and an offheap BucketCache show in the BufferPool MBean.",
+  "jmx_note": "RegionServer metrics histograms reset at each ~10 s snapshot and JMX values are cached ~10 s: poll at 1 s, take the max; JMX tag attributes are named tag.<name>; regionCount includes hbase:meta and hbase:namespace."
+ }
+}

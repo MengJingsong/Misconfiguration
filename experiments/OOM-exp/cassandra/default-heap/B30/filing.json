@@ -1,0 +1,27 @@
+{
+ "case": "B30",
+ "node": "pc91",
+ "budget": "heap 31,744 MiB / direct 15,872 MiB (jcmd VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272, G1 16 MiB regions; resolved by cassandra-env.sh, no MAX_HEAP_SIZE/HEAP_NEWSIZE)",
+ "dt": "3/3 Java heap space OOM at t_send + 4.06-4.17 s (2 connections x one 27-B FORWARD_TO frame, n = 2,147,483,645); OOM thread ForwardingInfo.java:103; kill -9 exit 137 after the dump",
+ "dc": "0/1: alive, no OOM line (2 connections x n = 2^30: 2 x 12 GiB allocated (JFR), EOFException, reconnect, 12/12/0 processed, probe 178/178)",
+ "category": "yes",
+ "index_note": "31,744 MiB (shipped G1 default): heap OOM 3/3 with two n = 2,147,483,645 frames on 2 connections; control (n = 2^30) 0/1",
+ "frozen_sha256": "018421d48791be8740aa35ba8e34207b5b3221c2ebdd5c6d728cbbb0f638150e",
+ "owner_calls": [
+  "verdict.py fixed after the readings: its t_death regex 'dt_ms=' also matched the new 'banner_dt_ms=' key, so the frozen output reported t_death = t_banner (4,056/4,166/4,115 ms); anchored regex gives 15,870/16,983/16,618 ms; no class, count or category changed; frozen script and output kept in run/frozen-copies/verdict.py.frozen and run/runs/verdict-frozen.json"
+ ],
+ "findings": [
+  "The shipped-heap heap OOM holds 3/3: two 27-byte frames from an unauthenticated forged peer, one per connection, make two Messaging-EventLoop threads each request a 16 GiB long[]; the second is refused after 2 full GCs holding 1,024 humongous regions (16,442 MiB) -> Java heap space at ForwardingInfo.java:103 -> shipped kill -9",
+  "Same signature as stage 2's exploratory OMULTI_r1 (1/1), now with the budget resolved by cassandra-env.sh, a matched control, and the OOM frame read from 3 dumps (stage 2 inferred it from the GC log)",
+  "Each trigger first stops the whole JVM for 4.0-4.1 s (safepoint delayed by the 16 GiB zero-fill); probe fails from + 77-79 ms on",
+  "Control with the same 24 GiB total over the same 2 connections (n = 2^30) survives; the message is counted nowhere (JMX 6/6/0 before and after)",
+  "No VM-limit line in any run (n is below the array limit)"
+ ],
+ "lessons": [
+  "Anchor result.txt keys in readers (dt_ms vs banner_dt_ms) and check every reported field in the known-answer test, not only the class",
+  "At a 31 GiB heap HotSpot truncates arrays above the 4 GiB HPROF segment: an ~8.7 GB dump in ~10 s; take full array sizes from the GC log or JFR",
+  "Multi-frame rule k = floor((H_r - B_r) / regions(long[n_max])) + 1, one frame per connection (own event-loop thread): k = 2 at 31,744 MiB, k = 1 at a ~16 GiB heap"
+ ],
+ "left_on_node": "pc91:/mydata/jingsong-oom/a17-B30 (2.6 MB: runs/ logs gzipped and readings, harness/, DESIGN.FROZEN.md, conf md5s, yaml.diff; distribution copy, data, 3 dumps, JFR deleted); nothing running (jvm.py leftovers clean, no listener on 7000/7199/9042, ps -u clean); NODE-LOCK untouched",
+ "wall_minutes": 25
+}

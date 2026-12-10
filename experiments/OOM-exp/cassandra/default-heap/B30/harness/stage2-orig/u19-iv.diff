@@ -1,0 +1,72 @@
+diff --git a/src/java/org/apache/cassandra/gms/GossipDigestSyn.java b/src/java/org/apache/cassandra/gms/GossipDigestSyn.java
+--- a/src/java/org/apache/cassandra/gms/GossipDigestSyn.java
++++ b/src/java/org/apache/cassandra/gms/GossipDigestSyn.java
+@@ -64,6 +64,7 @@
+     static List<GossipDigest> deserialize(DataInputPlus in, int version) throws IOException
+     {
+         int size = in.readInt();
++        org.apache.cassandra.utils.ByteArrayUtil.u19CheckDeclared(in, size, "gossip digest count");
+         List<GossipDigest> gDigests = new ArrayList<GossipDigest>(size);
+         for (int i = 0; i < size; ++i)
+             gDigests.add(GossipDigest.serializer.deserialize(in, version));
+diff --git a/src/java/org/apache/cassandra/net/CustomParamsSerializer.java b/src/java/org/apache/cassandra/net/CustomParamsSerializer.java
+--- a/src/java/org/apache/cassandra/net/CustomParamsSerializer.java
++++ b/src/java/org/apache/cassandra/net/CustomParamsSerializer.java
+@@ -62,6 +62,7 @@
+     public Map<String, byte[]> deserialize(DataInputPlus in, int version) throws IOException
+     {
+         int entries = in.readUnsignedVInt32();
++        ByteArrayUtil.u19CheckDeclared(in, entries, "CUSTOM_MAP entries");
+         Map<String, byte[]> customParams = Maps.newHashMapWithExpectedSize(entries);
+ 
+         for (int i = 0 ; i < entries ; ++i)
+diff --git a/src/java/org/apache/cassandra/net/ForwardingInfo.java b/src/java/org/apache/cassandra/net/ForwardingInfo.java
+--- a/src/java/org/apache/cassandra/net/ForwardingInfo.java
++++ b/src/java/org/apache/cassandra/net/ForwardingInfo.java
+@@ -99,6 +99,7 @@
+         {
+             assert version >= VERSION_40;
+             int count = in.readUnsignedVInt32();
++            org.apache.cassandra.utils.ByteArrayUtil.u19CheckDeclared(in, count, "FORWARD_TO count");
+ 
+             long[] ids = new long[count];
+             List<InetAddressAndPort> targets = new ArrayList<>(count);
+diff --git a/src/java/org/apache/cassandra/utils/ByteArrayUtil.java b/src/java/org/apache/cassandra/utils/ByteArrayUtil.java
+--- a/src/java/org/apache/cassandra/utils/ByteArrayUtil.java
++++ b/src/java/org/apache/cassandra/utils/ByteArrayUtil.java
+@@ -257,12 +257,24 @@
+         return b;
+     }
+ 
++    // U19 diagnostic (intervention I, OC-738): refuse a declared count or length above the bytes left in an in-memory buffer
++    public static final boolean U19_CAP = Boolean.getBoolean("cassandra.u19.cap_declared_count");
++
++    public static void u19CheckDeclared(DataInput in, long declared, String what) throws IOException
++    {
++        if (U19_CAP && in instanceof org.apache.cassandra.io.util.DataInputBuffer
++            && declared > ((org.apache.cassandra.io.util.DataInputBuffer) in).available())
++            throw new java.io.EOFException("U19 diagnostic: declared " + what + ' ' + declared + " exceeds the "
++                                           + ((org.apache.cassandra.io.util.DataInputBuffer) in).available() + " bytes remaining");
++    }
++
+     public static byte[] readWithVIntLength(DataInputPlus in) throws IOException
+     {
+         int length = in.readUnsignedVInt32();
+         if (length < 0)
+             throw new IOException("Corrupt (negative) value length encountered");
+ 
++        u19CheckDeclared(in, length, "byte[] length");
+         byte[] bytes = new byte[length];
+         in.readFully(bytes);
+         return bytes;
+diff --git a/src/java/org/apache/cassandra/utils/RangesSerializer.java b/src/java/org/apache/cassandra/utils/RangesSerializer.java
+--- a/src/java/org/apache/cassandra/utils/RangesSerializer.java
++++ b/src/java/org/apache/cassandra/utils/RangesSerializer.java
+@@ -51,6 +51,7 @@
+     public Collection<Range<Token>> deserialize(DataInputPlus in, int version) throws IOException
+     {
+         int count = in.readInt();
++        org.apache.cassandra.utils.ByteArrayUtil.u19CheckDeclared(in, count, "SNAPSHOT_RANGES count");
+         List<Range<Token>> ranges = new ArrayList<>(count);
+         IPartitioner partitioner = DatabaseDescriptor.getPartitioner();
+         for (int i = 0; i < count; i++)
