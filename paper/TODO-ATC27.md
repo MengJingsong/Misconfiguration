@@ -348,7 +348,7 @@ This file is the single entry point for progress; other files link to the source
   - 代码和 JIRA 核查认为可能是"无凭证、开安全设置后仍成立"的 OOM（SASL 完成前帧长上限 `Integer.MAX_VALUE`，无连接数和空闲超时上限）；成立则走 security@。/ Code and JIRA check: a plausible no-credential OOM that holds with security on (pre-SASL frame cap `Integer.MAX_VALUE`, no connection cap or idle timeout); if confirmed it goes to security@.
   - [x] 代码和 JIRA 核查（`experiments/OOM-exp/hbase/leads/sasl-preauth-frame.md`）/ Code and JIRA check
   - [x] Kerberos kit（MiniKdc，单节点安全 HBase）和冻结设计（stage 1）/ Kerberos kit (MiniKdc, single-node secured HBase) and frozen design (stage 1)：U12（`OOM-exp/hbase/kerberos/`）/ U12
-  - [ ] 新 agent 按冻结设计实测（stage 2），给出判定 / Counted runs by a fresh agent from the frozen design (stage 2), verdict
+  - [x] 新 agent 按冻结设计实测（stage 2），给出判定 / Counted runs by a fresh agent from the frozen design (stage 2), verdict
   - [ ] 成立则起草 security@ 报告交 O2 / If confirmed, draft a security@ report for O2
-  - 最新 / Latest: 2026-12-10：kit 搭好、冒烟通过，U12 设计冻结；stage 2 在 pc85 开始。/ Kit built and smoke-tested, U12 design frozen; stage 2 starting on pc85.
+  - 最新 / Latest: 2026-12-10：U12 stage 2 完成，判定真阳性（`e77af89d0`）；下一步 3-a/3-b 和 security@ 草稿，待 owner 定是否上报。/ U12 stage 2 done, true positive; next 3-a/3-b and a security@ draft, owner decides on disclosure.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a19`](TODO-ATC27-log.md#a19)
