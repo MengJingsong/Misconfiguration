@@ -1,0 +1,174 @@
+=== cluster-run.sh instcheck IC:0.2:30000:100000:8 start 2026-12-10 00:50:20 MST epoch 1796889020 UTC 07:50:20 host node4
+=== arm IC frac=0.2 delay=30000 rows=100000 clients=8 epoch 1796889020.428986054 00:50:20 MST UTC 07:50:20
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/data/hbase</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/data/zk</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.1</value></property>
+  <property><name>hbase.hregion.memstore.flush.size</name><value>4294967296</value></property>
+  <property><name>hbase.regionserver.maxlogs</name><value>1000</value></property>
+  <property><name>hbase.rpc.timeout</name><value>180000</value></property>
+  <property><name>hbase.regionserver.metrics.period</name><value>1000</value></property>
+  <property><name>hbase.regionserver.global.memstore.size</name><value>0.2</value></property>
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/logs/hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 15.03
+}
+pids master 504100 rs 504298 zk 503927
+      1 -Xms3g
+      1 -Xmx1g
+      1 -Xmx3g
+      1 -XX:+UseG1GC
+{"HeapMemoryUsage.committed":3221225472,"HeapMemoryUsage.init":3221225472,"HeapMemoryUsage.max":3221225472,"HeapMemoryUsage.used":543686696}
+2026-12-10T07:50:28,007 INFO  [regionserver/pc99:26020] regionserver.MemStoreFlusher: globalMemStoreLimit=614.4 M, globalMemStoreLimitLowMark=583.7 M, Offheap=false
+2026-12-10T07:50:28,091 INFO  [regionserver/pc99:26020] regionserver.HeapMemoryManager: Starting, tuneOn=false
+2026-12-10T07:50:28,098 INFO  [regionserver/pc99:26020] regionserver.ChunkCreator: Allocating data MemStoreChunkPool with chunk size 2 MB, max count 276, initial count 0
+2026-12-10T07:50:28,100 INFO  [regionserver/pc99:26020] regionserver.ChunkCreator: Allocating index MemStoreChunkPool with chunk size 204.80 KB, max count 307, initial count 0
+shell create/alter rc=0
+hbase:001:0> create 'TestTable', {NAME => 'info0'}, {SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+hbase:002:0> alter 'TestTable', METHOD => 'table_att', 'coprocessor' => 'file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cp/slowflush.jar|capexp.SlowFlushObserver|1073741823|capexp.delay.ms=30000'
+TestTable, {TABLE_ATTRIBUTES => {coprocessor$1 => 'file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cp/slowflush.jar|capexp.SlowFlushObserver|1073741823|capexp.delay.ms=30000', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+2026-12-10T07:50:52,727 INFO  [RS_OPEN_REGION-regionserver/pc99:26020-1] regionserver.RegionCoprocessorHost: Loaded coprocessor capexp.SlowFlushObserver from HTD of TestTable successfully.
+MARK IC-warmup-start 1796889057.581006676 206
+warm-up PE rc=0
+2026-12-10T07:51:01,146 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 1006ms over 5000 rows
+jmx (agent start) rc=0
+MARK IC-heap-a 1796889064.908220584 206
+heap-a rc=2
+MARK IC-samplers-start 1796889065.339233413 206
+MARK IC-pe-start 1796889068.349966620 206
+MARK IC-heap-b-start 1796889073.393859907 228
+heap-b rc=2
+MARK IC-heap-b-end 1796889073.477275678 228
+blocking_before=8 unblocking_before=0 unblocking_after=0 blocking_after=8 baseline_blocking=0
+MARK IC-pe-end 1796889106.601761323 323
+PE rc=0 elapsed 38.25 s
+2026-12-10T07:51:45,811 INFO  [TestClient-7] hbase.PerformanceEvaluation: Finished TestClient-7 in 34678ms over 100000 rows
+2026-12-10T07:51:45,892 INFO  [TestClient-3] hbase.PerformanceEvaluation: Finished TestClient-3 in 34762ms over 100000 rows
+2026-12-10T07:51:45,903 INFO  [TestClient-4] hbase.PerformanceEvaluation: Finished TestClient-4 in 34774ms over 100000 rows
+2026-12-10T07:51:45,938 INFO  [TestClient-1] hbase.PerformanceEvaluation: Finished TestClient-1 in 34808ms over 100000 rows
+2026-12-10T07:51:45,950 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 34820ms over 100000 rows
+2026-12-10T07:51:45,961 INFO  [TestClient-2] hbase.PerformanceEvaluation: Finished TestClient-2 in 34832ms over 100000 rows
+2026-12-10T07:51:46,010 INFO  [TestClient-5] hbase.PerformanceEvaluation: Finished TestClient-5 in 34880ms over 100000 rows
+2026-12-10T07:51:46,026 INFO  [TestClient-6] hbase.PerformanceEvaluation: Finished TestClient-6 in 34897ms over 100000 rows
+shell flush rc=0
+MARK IC-heap-c 1796889166.607661173 327
+heap-c rc=2
+MARK IC-samplers-stopped 1796889169.708101550 327
+blocking=8
+unblocking=8
+above_hw_lines=56
+toobusy=0
+toomanywals=0
+toomanystorefiles=0
+oom=1
+pe_finished_clients=8
+pe_recreated=0
+tuneon=tuneOn=false
+cp_loaded=1
+MARK IC-stop 1796889169.735480201 327
+master stop rc=0
+{
+ "seconds": 8.51
+}
+{
+ "seconds": 0.5
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+data dirs removed
+=== arm IC end epoch 1796889182
+=== cluster-run.sh instcheck end 2026-12-10 00:53:02 MST epoch 1796889182
+=== cluster-run.sh instcheck IC2:0.2:30000:100000:8 start 2026-12-10 00:53:14 MST epoch 1796889194 UTC 07:53:14 host node4
+=== arm IC2 frac=0.2 delay=30000 rows=100000 clients=8 epoch 1796889194.323464707 00:53:14 MST UTC 07:53:14
+  <property><name>hbase.rootdir</name><value>file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/data/hbase</value></property>
+  <property><name>hbase.wal.dir</name><value>file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/data/wal</value></property>
+  <property><name>hbase.tmp.dir</name><value>/mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/data/tmp</value></property>
+  <property><name>hbase.zookeeper.property.dataDir</name><value>/mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/data/zk</value></property>
+  <property><name>hfile.block.cache.size</name><value>0.1</value></property>
+  <property><name>hbase.hregion.memstore.flush.size</name><value>4294967296</value></property>
+  <property><name>hbase.regionserver.maxlogs</name><value>1000</value></property>
+  <property><name>hbase.rpc.timeout</name><value>180000</value></property>
+  <property><name>hbase.regionserver.metrics.period</name><value>1000</value></property>
+  <property><name>hbase.regionserver.global.memstore.size</name><value>0.2</value></property>
+running zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running master, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/logs/hbase-jason92-master-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+running regionserver, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/logs/hbase-jason92-regionserver-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+{
+ "seconds": 15.03
+}
+pids master 507182 rs 507380 zk 507009
+      1 -Xms3g
+      1 -Xmx1g
+      1 -Xmx3g
+      1 -XX:+UseG1GC
+{"HeapMemoryUsage.committed":3221225472,"HeapMemoryUsage.init":3221225472,"HeapMemoryUsage.max":3221225472,"HeapMemoryUsage.used":553648160}
+2026-12-10T07:53:21,933 INFO  [regionserver/pc99:26020] regionserver.MemStoreFlusher: globalMemStoreLimit=614.4 M, globalMemStoreLimitLowMark=583.7 M, Offheap=false
+2026-12-10T07:53:22,009 INFO  [regionserver/pc99:26020] regionserver.HeapMemoryManager: Starting, tuneOn=false
+2026-12-10T07:53:22,015 INFO  [regionserver/pc99:26020] regionserver.ChunkCreator: Allocating data MemStoreChunkPool with chunk size 2 MB, max count 276, initial count 0
+2026-12-10T07:53:22,017 INFO  [regionserver/pc99:26020] regionserver.ChunkCreator: Allocating index MemStoreChunkPool with chunk size 204.80 KB, max count 307, initial count 0
+shell create/alter rc=0
+hbase:001:0> create 'TestTable', {NAME => 'info0'}, {SPLIT_POLICY => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy'}
+hbase:002:0> alter 'TestTable', METHOD => 'table_att', 'coprocessor' => 'file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cp/slowflush.jar|capexp.SlowFlushObserver|1073741823|capexp.delay.ms=30000'
+TestTable, {TABLE_ATTRIBUTES => {coprocessor$1 => 'file:///mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cp/slowflush.jar|capexp.SlowFlushObserver|1073741823|capexp.delay.ms=30000', METADATA => {'SPLIT_POLICY' => 'org.apache.hadoop.hbase.regionserver.DisabledRegionSplitPolicy', 'hbase.store.file-tracker.impl' => 'DEFAULT'}}}
+2026-12-10T07:53:46,238 INFO  [RS_OPEN_REGION-regionserver/pc99:26020-1] regionserver.RegionCoprocessorHost: Loaded coprocessor capexp.SlowFlushObserver from HTD of TestTable successfully.
+MARK IC2-warmup-start 1796889231.109564046 206
+warm-up PE rc=0
+2026-12-10T07:53:54,634 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 927ms over 5000 rows
+jmx (agent start) rc=0
+MARK IC2-heap-a 1796889238.383366701 206
+heap-a rc=0
+MARK IC2-samplers-start 1796889239.716114308 206
+MARK IC2-pe-start 1796889242.725322362 206
+MARK IC2-heap-b-start 1796889247.767864189 229
+heap-b rc=0
+MARK IC2-heap-b-end 1796889248.809956238 229
+blocking_before=8 unblocking_before=0 unblocking_after=0 blocking_after=8 baseline_blocking=0
+MARK IC2-pe-end 1796889280.913981715 324
+PE rc=0 elapsed 38.18 s
+2026-12-10T07:54:40,091 INFO  [TestClient-2] hbase.PerformanceEvaluation: Finished TestClient-2 in 34575ms over 100000 rows
+2026-12-10T07:54:40,100 INFO  [TestClient-7] hbase.PerformanceEvaluation: Finished TestClient-7 in 34585ms over 100000 rows
+2026-12-10T07:54:40,105 INFO  [TestClient-3] hbase.PerformanceEvaluation: Finished TestClient-3 in 34590ms over 100000 rows
+2026-12-10T07:54:40,110 INFO  [TestClient-5] hbase.PerformanceEvaluation: Finished TestClient-5 in 34594ms over 100000 rows
+2026-12-10T07:54:40,118 INFO  [TestClient-1] hbase.PerformanceEvaluation: Finished TestClient-1 in 34603ms over 100000 rows
+2026-12-10T07:54:40,136 INFO  [TestClient-4] hbase.PerformanceEvaluation: Finished TestClient-4 in 34618ms over 100000 rows
+2026-12-10T07:54:40,144 INFO  [TestClient-0] hbase.PerformanceEvaluation: Finished TestClient-0 in 34626ms over 100000 rows
+2026-12-10T07:54:40,185 INFO  [TestClient-6] hbase.PerformanceEvaluation: Finished TestClient-6 in 34665ms over 100000 rows
+shell flush rc=0
+MARK IC2-heap-c 1796889341.070113913 328
+heap-c rc=0
+MARK IC2-samplers-stopped 1796889345.079691634 328
+blocking=8
+unblocking=8
+above_hw_lines=56
+toobusy=0
+toomanywals=0
+toomanystorefiles=0
+oom=0
+pe_finished_clients=8
+pe_recreated=0
+tuneon=tuneOn=false
+cp_loaded=1
+MARK IC2-stop 1796889345.109883790 328
+master stop rc=0
+{
+ "seconds": 7.01
+}
+{
+ "seconds": 0.0
+}
+stopping zookeeper, logging to /mydata/jingsong-s4-hbase/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit-run1/cluster/instcheck/IC2/logs/hbase-jason92-zookeeper-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.out
+stopping zookeeper.
+{
+ "seconds": 0.0
+}
+leftovers rc=0 (0 = clean apart from this script)
+data dirs removed
+=== arm IC2 end epoch 1796889356
+=== cluster-run.sh instcheck end 2026-12-10 00:55:56 MST epoch 1796889356

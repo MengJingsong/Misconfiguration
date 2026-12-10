@@ -87,6 +87,7 @@ Read after the protocol, [`../../../stage4-runtime-verification/README.md`](../.
 | 83 | `hbase.server.scanner.max.result.size-checkSizeLimit-limits.getHeapSize()--autonomous` | `pc72` | Confirmed — caps only on some paths (bypass) | Confirmed — caps | true positive | [results](results/hbase.server.scanner.max.result.size-checkSizeLimit-limits.getHeapSize()--autonomous.md) |
 | 80 | `hbase.hregion.memstore.mslab.max.allocation-copyBBECellInto-maxAlloc--autonomous` | `pc75` | Confirmed — does not cap | Confirmed — does not cap | true negative | [results](results/hbase.hregion.memstore.mslab.max.allocation-copyBBECellInto-maxAlloc--autonomous.md) |
 | 79 | `hbase.regionserver.free.heap.min.memory.size-isHeapMemoryUsageExceedingLimit-minFreeHeapPercent--autonomous` | `pc82` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.regionserver.free.heap.min.memory.size-isHeapMemoryUsageExceedingLimit-minFreeHeapPercent--autonomous.md) |
+| 85 | `hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit--autonomous` | `pc99` | Confirmed — caps | Confirmed — caps | true positive | [results](results/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit--autonomous.md) |
 
 
 ## Pairs: one check, opposite stage-3 estimates

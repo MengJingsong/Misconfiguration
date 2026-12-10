@@ -72,6 +72,28 @@ Other flush triggers also drain memstores independently of this key: the per-reg
 ### B2. Unit tier
 
 **B2a. Environment and build.**
+
+> **A1 (stage 4, 2026-12-10; runbook, B2a/B2e).** Run as follows instead of the steps below, which cannot run as written
+> on the stage-4 nodes and in 2.6.7 (the claim, predictions and conclusions are unchanged by this amendment):
+> - Source: the per-case copy made by `copy-source.sh` in `/mydata/jingsong-s4-hbase/<stem>-run1/src`; no `mvn install`
+>   from the copy (all 2.6.7 modules are already in `~/.m2`; installing a copy into the shared `~/.m2` is forbidden).
+> - Test class: harness `TestGlobalMemStoreLimitCap.java`. It is the B2e code with three changes: (1) the
+>   `@ParameterizedTest`/`@CsvSource` (junit-jupiter-params) is replaced by one plain JUnit 5 `@Test` whose arm is chosen
+>   by `-Dgmc.arm`, so each of the four runs gets its own fresh surefire JVM and heap: `u01` (0.1, 20000 ms), `u02`
+>   (0.2, 20000), `u03` (0.3, 20000), `uctl` (0.2, 0); (2) the sampler period is 1 ms (case: 5 ms) and it also counts
+>   samples at or above `limit`; (3) the result is one `GMC-RESULT` line (same fields plus `heapMaxStart`, `rows`,
+>   `samples`, `atOrAbove`, `preFlushDelayed`, `loadMs`, `regions`, `endHeap`) appended to `-Dgmc.out`; the B2e
+>   assertions are dropped, the bands of A2 are applied by `analyze_unit.py` instead.
+> - Command (harness `unit-run.sh arms main u01 u02 u03 uctl`): `mvn -B -pl hbase-server test -Dtest=TestGlobalMemStoreLimitCap
+>   -Dhadoop.profile=3.0 -DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false -Dsurefire.firstPartForkCount=1
+>   -Dsurefire.secondPartForkCount=1 -Dsurefire.Xmx=3g -Dgmc.arm=<arm> -Dgmc.out=<file>` (Maven online; MediumTests run in
+>   surefire's second part, so no `-PrunMediumTests`). After each arm the script counts in the surefire `-output.txt`
+>   the lines `Blocking updates: global memstore heapsize` and `Unblocking updates for server`, the `tuneOn=` value and
+>   `Too many WALs` lines, as one `GMC-LOG` line.
+> - Heap: surefire's argLine gives `-Xmx3g -Xms1000m` and no GC flag, so the fork runs the **Parallel** collector (JDK 8),
+>   not G1 as B2f assumes; its `MemoryMXBean` max is 3 GiB minus one survivor space (2,863,661,056 B in the pre-freeze
+>   check), which is what `MemorySizeUtil` reads. B2f's limits are therefore ≈ 286.4 / 572.7 / 859.1 MB, not 322/644/966.
+
 - JDK 8 and Maven ≥ 3.5 on Linux.
 - Copy the tree to local disk first and never build in `~/hbase-2.6.7`: `RUN=/mydata/hbase-cap` (any local disk with ≥ 40 GB free), then `rsync -a ~/hbase-2.6.7/ $RUN/src/`.
 - Add the test file `$RUN/src/hbase-server/src/test/java/org/apache/hadoop/hbase/regionserver/TestGlobalMemStoreLimitCap.java` (code in B2e).
@@ -224,7 +246,22 @@ public class TestGlobalMemStoreLimitCap {
 3. Collect the results: `grep CAPRESULT hbase-server/target/surefire-reports/*TestGlobalMemStoreLimitCap*-output.txt` and `grep -c 'Blocking updates' hbase-server/target/surefire-reports/*TestGlobalMemStoreLimitCap*-output.txt`.
 4. Check with `jps` that no surefire fork is left.
 
-**B2f. Predictions.** Let `limit = floor(heapMax × frac)`. With `-Xmx3g` under G1, `heapMax` ≈ 3 221 225 472, giving limit ≈ 322 MB (0.1), 644 MB (0.2), 966 MB (0.3). Expected values per run:
+**B2f. Predictions.**
+
+> **A2 (stage 4, 2026-12-10; frozen unit bands, before any run-1 reading).** The relations of B2f and B2g are applied as
+> these bands (harness `analyze_unit.py`); `heapMax` is the run's own `heapMaxStart` (A1), not the G1 value below.
+> - **Validity** (an arm failing any is invalid): no `GMC-ERROR`; `GMC-RESULT` and `GMC-LOG` present; `tooBusy` = 0;
+>   one region; `limit` = `frac × heapMaxStart` within ±0.1 % (the knob reached the code, B2h); `batchHeap` in
+>   [1,000,000, 1,200,000] B (100 cells × ≈ 10,278 B KeyValue + per-cell object and index overhead ≈ 1.03-1.04 MB; a
+>   calibration outside this would void the overshoot bound); rows written = 100 × (1 + 8 × perWriter); `tuneOn=false`;
+>   no `Too many WALs` line.
+> - **B1** (delayed arms): `maxHeap` ≥ `lowMark` (the limit was reached).
+> - **B2** (all arms, the cap): `maxHeap` ≤ `limit + 8 × batchHeap` (8 writers, one synchronous batch each; no further
+>   allowance: the sampler reads the check's own operand, and a missed sample can only lower `maxHeap`).
+> - **B3** (delayed arms, the disallow branch fired): `blockedMs` > 0 and ≥ 1 `Blocking updates` line.
+> - Recorded only (no band): `maxData` < `maxHeap`, the 1 : 2 : 3 ratio of `maxHeap` (it follows from B1/B2 at three
+>   limits that are > 2 × the overshoot apart), `blockedMs` and block-line counts of the control, `atOrAbove`.
+ Let `limit = floor(heapMax × frac)`. With `-Xmx3g` under G1, `heapMax` ≈ 3 221 225 472, giving limit ≈ 322 MB (0.1), 644 MB (0.2), 966 MB (0.3). Expected values per run:
 
 | Run | `limit` | `maxHeap` | `blockedMs` | `tooBusy` |
 |---|---|---|---|---|
@@ -245,6 +282,11 @@ The `maxHeap` of the three delayed runs grows close to 1 : 2 : 3. In every run `
 | `maxHeap` < lowMark in a delayed run, `blockedMs` = 0 | Not confirmed: the limit was never reached (the workload or the stall failed). Fix the workload and re-run. |
 | `tooBusy` > 0 | The per-region block intervened. The run is invalid for this claim; raise the flush size. |
 
+> **A5 (stage 4, 2026-12-10; unit verdict mapping).** Any invalid arm (A2) → **Not confirmed**; otherwise any B2 FAIL →
+> **Refuted — does not cap** (row 2); otherwise any B1 or B3 FAIL → **Not confirmed** (row 4); otherwise (all bands
+> pass, which also excludes row 3, "same for all three fractions") → **Confirmed — caps** (row 1).
+
+
 **B2h. Controls.**
 - The `limit` printed by the test equals `frac × heapMax`, so the knob reached the code.
 - The flush size is 4 GiB and `tooBusy` = 0, so the per-region cap is excluded.
@@ -256,6 +298,39 @@ The `maxHeap` of the three delayed runs grows close to 1 : 2 : 3. In every run `
 ### B3. Cluster tier
 
 **B3a. Environment and build.**
+
+> **A3 (stage 4, 2026-12-10; runbook, B3a/B3e).** Run with harness `cluster-run.sh` (claim, predictions and conclusions
+> unchanged by this amendment):
+> - No build: the node's built distribution (`/mydata/jingsong-s4-hbase/hbase-2.6.7`, Hadoop-3 profile) is copied to the
+>   run folder. The coprocessor is the B3a source verbatim, compiled against `hbase --internal-classpath classpath`
+>   (`cluster-run.sh cpbuild`).
+> - Daemons: ssh to localhost fails on these nodes, so ZooKeeper, master and RegionServer are started one by one with
+>   `hbase-daemon.sh` and stopped with `hbase master stop --shutDownCluster` + `hbase-daemon.sh stop zookeeper`, waiting
+>   for each JVM to exit. Ports 22181/26000/26010/26020/26030. `HBASE_OPTS=-XX:+UseG1GC` for all JVMs (otherwise bin/hbase
+>   sets CMS), `HBASE_REGIONSERVER_OPTS="-Xms3g -Xmx3g"` (it follows `HBASE_HEAPSIZE=1g`, which the master, ZooKeeper and
+>   the PE client get; the later `-Xmx3g` wins: MXBean max 3,221,225,472 B). Each arm has fresh conf/log/pid/data folders
+>   under the run folder.
+> - Arms (`<label>:<fraction>:<preFlush delay ms>:<rows per client>:<clients>`): `C02:0.2:30000:400000:8`,
+>   `C04:default:30000:400000:8` (key **not set**: the shipped default 0.4, so the default is tested as such),
+>   `C06:0.6:30000:400000:8`, control `CCTL:default:0:400000:8` (no coprocessor).
+> - Table: created by the shell as `create 'TestTable', {NAME => 'info0'}, {SPLIT_POLICY => DisabledRegionSplitPolicy}`
+>   (one region for the whole run, so the 256 MiB stepping split cannot add regions), then the B3e step-4 `alter` adds the
+>   coprocessor with `capexp.delay.ms=<delay>` (skipped when delay = 0). PE is called with the same `--splitPolicy`, so
+>   `checkTable` does not recreate the table (checked: `Table will be recreated` count 0).
+> - Warm-up (discarded, before any baseline): `hbase pe --rows=5000 sequentialWrite 1` (5 MB, below the low mark), then
+>   one JMX read (starts the attach agent).
+> - Instruments: measure-lib `jvm.py` replaces the B3d/B3e commands: `poll RS 1000 ms` of `sub=Server`
+>   `memStoreHeapSize`, `memStoreSize`, `updatesBlockedTime`, `flushQueueLength`, `blockedRequestCount` (M1; NA for an
+>   unreadable sample); `live-heap` (GC + finalization + `GC.class_histogram`, live `OnheapChunk` instances, `[B` bytes and
+>   the Total) at (a) after the warm-up, (b) and (c), replacing `GC.run` + `GC.heap_info` (A4); `jstat -gc 1000` recorded
+>   only. (b) is taken by a watcher that polls the RS log every 0.5 s and starts the reading at the first new
+>   `Blocking updates` line; it records the number of `Unblocking updates` lines just before and just after the reading.
+>   (c): after PE, `flush 'TestTable'` (it too waits for the 30 s preFlush stall), 10 s, then the reading.
+> - Counts from the RS log of the arm window: `Blocking updates`, `Unblocking updates`, `Memstore is above high water
+>   mark`, `RegionTooBusyException|Over memstore limit|too busy`, `Too many WALs`, `too many store files`,
+>   `java.lang.OutOfMemoryError`, `tuneOn=`, `Loaded coprocessor capexp`; PE `Finished TestClient` lines and
+>   `Table will be recreated`.
+
 - **Host:** one Linux host with ≥ 16 GB RAM (`free -g`) and ≥ 40 GB free on local disk at `$RUN` (`df -h $RUN`).
 - **Mode:** pseudo-distributed on the local filesystem: an HMaster, one RegionServer and an HBase-managed ZooKeeper, all on localhost.
 - **Build** (in the private copy `$RUN/src` from B2a):
@@ -357,7 +432,42 @@ jar cf $RUN/cp/slowflush.jar -C $RUN/cp/classes .
 10. Stop the samplers. Copy `jmx.txt`, `jstat.txt`, `heap-*.txt`, `pe.txt` and the RS log into a per-run results folder. Run `$HBASE_HOME/bin/stop-hbase.sh` and check with `jps`.
 11. Repeat for 0.2, 0.6 and the 0.4 no-coprocessor control.
 
-**B3f. Predictions.** Let `limit = 0.2 / 0.4 / 0.6 × MaxHeap`. With MaxHeap = 3 221 225 472, that is ≈ 644 MB / 1 288 MB / 1 933 MB (614 / 1229 / 1843 MiB).
+**B3f. Predictions.**
+
+> **A4 (stage 4, 2026-12-10; frozen cluster bands and instrument change, before any run-1 reading).**
+> `limit` = `(long)(MaxHeap × fraction)` in float as `MemorySizeUtil.getOnheapGlobalMemStoreSize` computes it, with
+> MaxHeap = 3,221,225,472: 644,245,094 / 1,288,490,188 / 1,932,735,283 B for 0.2 / 0.4 / 0.6.
+> - **Real-heap instrument changed.** `GC.heap_info` "used" after `GC.run` counts eden/TLAB space handed out after the GC,
+>   and the RS report (every 3 s) serialises every running request through the task monitor, which inflates any live
+>   Total read while 8 writes are held (stage-4 lessons o16/o26/o44). The real memstore memory is read instead as the
+>   number of live MSLAB chunks (`org.apache.hadoop.hbase.regionserver.OnheapChunk`, 2 MiB each; MSLAB is on by default,
+>   the chunk pool starts empty: `initial count 0`), which holds the cells' bytes. Retained copies counted from source:
+>   the cells live once, in chunks (`MemStoreLABImpl.copyCellInto`); the `OnheapChunk` objects of hbase:meta/namespace and
+>   of the warm-up exist at (a) and stay in their memstores, so they cancel in the difference; no flush happens between
+>   (a) and the first block, so no chunk is in the pool at (b); the blocked RPCs' request buffers are not chunks. The live
+>   histogram Total and `[B` bytes are **recorded only**.
+> - **Validity** (an arm failing any is invalid): MaxHeap = 3,221,225,472 B; 0 `too busy` lines, 0 `Too many WALs`, 0
+>   `too many store files`, 0 `java.lang.OutOfMemoryError`; all 8 PE clients finished; table not recreated;
+>   `tuneOn=false`; M1 `blockedRequestCount` max = 0; ≥ 10 valid M1 samples; stalled arms: `Loaded coprocessor capexp`.
+> - **C1** (stalled arms; limit reached): M1 max `memStoreHeapSize` ≥ 0.95 × limit.
+> - **C2** (all arms; the cap): M1 max `memStoreHeapSize` ≤ limit + 64 MiB. Overshoot from source: one region, so
+>   `hbase.client.max.perregion.tasks` = 1 allows one in-flight multi per PE client: 8 × ≈ 2.25 MB heap; hbase:meta and
+>   namespace memstores < 1 MiB; metrics2 aggregation (1 s) and the ~10 s JMX cache can only lower the sampled max, and a
+>   30 s plateau is longer than both.
+> - **C3** (stalled arms; disallow branch fired): ≥ 1 `Blocking updates` line and the last `updatesBlockedTime` > 0.
+> - **C4** (stalled arms; real heap follows the limit): (`OnheapChunk`(b) − `OnheapChunk`(a)) × 2 MiB in
+>   [0.85 × limit, limit + 64 MiB]. Derivation: at (b) writers are blocked, so the accounted heap is in
+>   [limit, limit + overshoot]; a PE cell is ≈ 1,052 B in its chunk against ≈ 1,128 B accounted (cell object + skip-list
+>   entry), so chunk bytes ≈ 0.93 × accounted, plus ≤ 2 MiB unused tail per active chunk; the ≈ 5 MB warm-up memstore is
+>   in the accounted heap but not in the difference. Expected ≈ 0.92-0.95 × limit. Instrument resolution: exact count
+>   (one chunk = 2 MiB). C4 is NA (not FAIL) when the (b) reading is missing or an `Unblocking updates` line appeared
+>   during it.
+> - Control arm: C2 only (plus validity); its blocking counts are recorded only.
+> - **Recorded only:** Δ live Total and Δ`[B` at (b); (c) Δ chunks after the final flush (the chunk pool keeps up to
+>   `0.9 × limit / 2 MiB` chunks: `poolSizePercentage × (1 − indexChunkSizePercentage)` in `ChunkCreator.initializePools`,
+>   default 1.0 × (1 − 0.1); this replaces the B3f "Δc ≥ 0.8 × limit" bound, which the claim does not need); PE time; flush
+>   lines.
+ Let `limit = 0.2 / 0.4 / 0.6 × MaxHeap`. With MaxHeap = 3 221 225 472, that is ≈ 644 MB / 1 288 MB / 1 933 MB (614 / 1229 / 1843 MiB).
 - **Max sampled JMX `memStoreHeapSize`** for each knob value is in [0.95 × limit, limit + 64 MiB]. The overshoot bound is 8 clients × 2 in-flight requests (`hbase.client.max.perserver.tasks`) × ≈ 2.3 MB heap per 2 MB buffer ≈ 37 MB, rounded up. The values for 0.2 : 0.4 : 0.6 are ≈ 1 : 2 : 3.
 - **Blocking:** `updatesBlockedTime` > 0 and `Blocking updates` lines ≥ 1 per cycle.
 - **Live heap at the plateau:** `Δb = used(b) − used(a)` ≈ JMX `memStoreHeapSize` at (b), within −10% / +15% of limit. Chunk tail waste and WAL/RPC buffers push it up; aggregation lag pushes it down. So Δb is ≈ 0.9-1.15 × limit: ≈ 0.55-0.72 GiB at 0.2, ≈ 1.1-1.4 GiB at 0.4, ≈ 1.65-2.1 GiB at 0.6.
@@ -375,6 +485,12 @@ jar cf $RUN/cp/slowflush.jar -C $RUN/cp/classes .
 | No `Blocking updates` and JMX max < low mark in a stalled run | Not confirmed (the mark was not reached). Check that the coprocessor loaded (`describe 'TestTable'`, RS log `Loaded coprocessor`). |
 | `Region is too busy` or `Too many WALs` lines | Another cap acted. The run is invalid; adjust the settings and re-run. |
 | RegionServer OOM or GC overhead at 0.6 | Not a refutation, but the run is unusable at this heap size. Use 0.5 instead. |
+
+> **A5 (stage 4, 2026-12-10; cluster verdict mapping).** Any invalid arm (A4; an OOM included) → **Not confirmed**;
+> otherwise any C2 FAIL, or C4 above limit + 64 MiB → **Refuted — does not cap** (rows 2 and 3); otherwise any C1 or C3
+> FAIL → **Not confirmed** (row 5); otherwise C4 below 0.85 × limit or NA → **Partial**; otherwise → **Confirmed — caps**
+> (row 1; "flat across knob values", row 4, is excluded by C1/C2/C4 at three limits 644 MB apart).
+
 
 **B3h. Controls.**
 - The baseline (a) is subtracted from every reading.
@@ -421,4 +537,12 @@ pom.xml, hbase-server/pom.xml (surefire, JUnit 5, test profiles)
 
 ## D. Stage-4 feedback
 
-none yet
+- **2026-12-10, stage 4 run 1 (node `pc99`)** — results:
+  [`../../../stage4-runtime-verification/jingsong/results/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit--autonomous.md`](../../../stage4-runtime-verification/jingsong/results/hbase.regionserver.global.memstore.size-isAboveHighWaterMark-globalMemStoreLimit--autonomous.md).
+  Unit **Confirmed — caps** (B2g row 1), cluster **Confirmed — caps** (B3g row 1); effect `caps`; outcome class
+  **true positive**. Amendments A1–A5 (2026-12-10) above; frozen sha256 `f30fe0643fb70c1acc3c155fbe95370cd3708073dfacfae1c29b7371c5ae18cc`.
+  Accounted memstore peaked at limit + 2.2–2.8 MB (unit, 0.1/0.2/0.3) and limit + 3.5–12.4 MB (cluster, 0.2/0.4/0.6);
+  live MSLAB chunks at the block 0.933–0.938 × limit; writers blocked in every stalled arm.
+  For stage 3: the mini cluster runs 3 RPC handlers, so the unit overshoot bound is 3 batches in practice; the no-stall
+  controls also blocked on this hardware; after a flush the chunk pool keeps 0.9 × limit of live heap (B3f's "Δc"
+  is that pool, recorded only).
