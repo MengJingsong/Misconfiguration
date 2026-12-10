@@ -35,10 +35,27 @@ If the user says "this is Yang" or "this is Jingsong" (any case) and asks about 
 5. **Commit and push automatically** (no need to ask) when a batch finishes (stage 3, plus stage 4
    where it runs), and after any other change to that person's Hadoop files. Commit to `main` only
    the files of this work (that person's case, results and queue files in the merged Hadoop folders, their `HANDOFF-<Name>.md`, shared Hadoop docs you
-   changed); leave unrelated working-tree changes uncommitted. `git pull --rebase --autostash origin main`
-   before `git push origin main` (both people push to `main`). Report the commit hash.
+   changed); leave unrelated working-tree changes uncommitted. Commit and push with `tools/git-sync.sh`
+   (see "Shared checkout" below; both people push to `main`). Report the commit hash.
    In the same commit, refresh the result numbers in `experiments/FLOWCHART.md` (arrow labels and §5.1) that the
    batch changed, per `experiments/CLAUDE.md` ("Keep `FLOWCHART.md` current"); a design change updates it too.
+
+## Shared checkout: subagents and git (rule, owner; 2026-12-10)
+
+Several sessions and their subagents work in this one checkout at the same time. On 2026-12-10 a `git pull --rebase
+--autostash` failed to put its autostash back because a subagent edited a file during the pull; the left-over
+`.git/rebase-merge` blocked every session's pull until it was cleared by hand. Two rules:
+
+1. **Subagents never edit files in the repository.** A subagent (worker, reviewer, run agent) writes its harness, run
+   data and drafts outside the repo (e.g. `~/<task>/`, the node's `/mydata/...`); the session that launched it copies
+   the finished files into the repo just before it commits. Only a session's own top-level conversation edits repo files.
+2. **Commit and push only with [`tools/git-sync.sh`](tools/git-sync.sh)**:
+   `tools/git-sync.sh -m "subject" -m "body" -- PATH...` commits only PATH..., then pulls with rebase and pushes `main`
+   under a lock shared by all sessions; with no arguments it only syncs. It clears a stale rebase left by an
+   interrupted pull (saving its autostash to the stash list, never dropping it) and refuses to touch a real rebase in
+   progress. Where any older document (HANDOFFs, PROCEDUREs, the TODO rules) says `git pull --rebase ...` before
+   `git push`, use this script instead. If it prints a WARNING about an orphaned autostash, tell the user and the
+   session that owns those changes.
 
 ## Keep `paper/TODO-ATC27.md` current (rule, owner; 2026-12-08)
 
