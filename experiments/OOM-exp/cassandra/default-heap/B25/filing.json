@@ -1,0 +1,25 @@
+{
+ "case": "B25",
+ "node": "pc91",
+ "budget": "heap 31,744 MiB / direct 15,872 MiB (jcmd VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272, G1; cassandra-env.sh resolved, no overrides)",
+ "dt": "3/3 Java heap OOM in profileload session 105/106/106 at 1,750-1,760 s; OOM dumps: 26,846-26,936 slab regions (85 % of heap) held only by sampler entries, pool counter 2.5-2.6 GiB",
+ "dc": "0/1: write-side samplers survive all 248 sessions + tail (4,069 s), end dump R_s 0, old gen after collection flat 2.6-3.0 GiB",
+ "category": "yes",
+ "index_note": "31,744 MiB (shipped G1 default): heap OOM 3/3 after 106-107 tables (~1,755 s), control 0/1",
+ "frozen_sha256": "f3e7391d2bcefb056c8dd29ce54533d0e47bc336f90b1b72c615a160430c92b9",
+ "owner_calls": [],
+ "findings": [
+  "The OOM holds at the real shipped default with the same mechanism and first error as stage 2: read-sampler entries pin uncounted 1 MiB slab regions (live regions - regions of non-discarded allocators = R_s exactly in every dump)",
+  "Everything scales with the heap at the fixed load: OOM session 105-106 vs 53-54 at 15,872 MiB, time 1,750-1,760 s vs 878-920 s, R_s 26.9 k vs 13.4 k regions (~3.4 profiled tables per GiB in both)",
+  "GC service loss (>= 90 % over 60 s) was not reached before the OOM (old-GC time share max 0.69-0.78 from the JMX sampler); every nodetool call returned 0 up to the OOM session",
+  "The matched control (write-side samplers) held 184 k sampler entries and pinned 0 regions"
+ ],
+ "lessons": [
+  "The stage-2 cap rule K_max = heap/128 MiB transferred: the OOM came at 43 % of the 248-session cap",
+  "At a 31 GiB heap the shipped gc.log rotation (10 x 10 MB, heap*=trace) keeps only the last 12-144 s; read GC share from a whole-lifetime JMX sampler",
+  "A 31 GB OOM dump took 97-136 s on pc91's rotational /mydata; hprof_reach.py read it in ~15 s",
+  "Design arithmetic slip: K_s per table predicted ~600, real ~1,215 (two sampler kinds); no band or verdict depended on it"
+ ],
+ "left_on_node": "pc91:/mydata/jingsong-oom/a17-B25 (49 MB: logs with >1 MB files gzipped, excerpts, harness, compiled client; distribution copy, data, commit logs and all heap dumps deleted); nothing running (jvm.py leftovers clean on 7000/9042/7199, no user process); NODE-LOCK untouched",
+ "wall_minutes": 195
+}
