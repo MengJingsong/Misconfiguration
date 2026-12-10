@@ -116,3 +116,10 @@ from stage 2's pc75 readings); stage 2's C2, I, W arms. Instchecks `IC_pre`, `IC
 `pc89:/mydata/jingsong-oom/a17-U17/` 60 MB (per-run logs gzipped, conf, harness, excerpts, measure-lib copy; the
 distribution copy, node data, commit logs deleted; no dumps were written). Nothing running: `jvm.py leftovers` clean (no
 processes, no listening ports; `run/leftovers-final.txt`). Lock `/mydata/s4/NODE-LOCK` untouched.
+
+## Owner ruling (2026-12-10)
+
+The owner accepted the proposed call: D-C-1's heap OOM came through a different holder (the MutationStage backlog of 13 MB
+blob writes, not the parse objects), so it is not this case's control reading; D-C-R5 (stage 2's 5-round control, added
+after D-C-1's reading, no OOM, 160/160 written) serves as the control. Ruled category: **no – service loss only**. The
+frozen output (`run/category.json`: mixed / conditional) is kept unchanged beside this ruling.
