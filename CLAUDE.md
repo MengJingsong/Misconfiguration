@@ -11,6 +11,13 @@ under `experiments/if-check-exp/` in an older record means the same path under `
 merges the branch into `main`. For Yang, follow that file; the Yang parts of steps 1–5 below (queue-d, stage 4 on
 the local node, commits to `main` with `tools/git-sync.sh`) are paused with phase 1.
 
+**When the user just says "this is Yang"** (any case; with or without "list my options", "what can I do", etc.),
+do not start the phase-1 stage-3/4 flow below and do not ask for more detail. Read the **Options menu** at the top of
+[`HANDOFF-Yang.md`](HANDOFF-Yang.md) (and the matching full instructions in
+[`collab/yang/README.md`](collab/yang/README.md)) and reply with the numbered menu, one short line each, then ask him
+to pick a number. When he answers with a number (or the gist of one), carry out that option's full instructions. He
+does not need to type or remember any prompt; the number is enough.
+
 If the user says "this is Yang" or "this is Jingsong" (any case) and asks about Hadoop capacity-enforcement-exp
 (or if-check-exp) stage 3/4:
 
