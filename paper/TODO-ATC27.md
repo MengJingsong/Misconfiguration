@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 3 | 0 | 7 | 0 | 0 | 14 |
-| 二、AI 做的 / AI | 7 | 4 | 1 | 5 | 1 | 2 | 20 |
+| 二、AI 做的 / AI | 7 | 5 | 1 | 4 | 1 | 2 | 20 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -339,7 +339,7 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-10：完成：10 个补跑全部入库（`experiments/OOM-exp/cassandra/default-heap/README.md` 结果表）；并入 A11 默认堆一列由上报会话做；节点释放。/ Done: all 10 re-runs filed (results table in that README); folding them into A11's default-heap column is the report session's; nodes freed.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a17`](TODO-ATC27-log.md#a17)
 
-- ⬜ **A18. 通用修复：修复模式分析 + 原型 / Generic solution: fix-pattern analysis + a prototype** — owner 2026-12-10 选方案 B；在新会话中开始 / owner chose option B on 2026-12-10; to start in a new session; 回应"只是找 bug"（ATC CFP："propose and implement a compelling solution … demonstrate the practicality and benefits"）
+- 🔄 **A18. 通用修复：修复模式分析 + 原型 / Generic solution: fix-pattern analysis + a prototype** — owner 2026-12-10 选方案 B；在新会话中开始 / owner chose option B on 2026-12-10; to start in a new session; 回应"只是找 bug"（ATC CFP："propose and implement a compelling solution … demonstrate the practicality and benefits"）
   - 思路：四类机制对应同一个修复原则——**按内存实际被持有的量计费，并计入全节点的统一预算**（convergence：各上限不合计 → 全局预算；bypass：计费的量 ≠ 持有的量 → 在持有处按实际占用计费；unprotected accumulation：无上限 → 加上限或计入全局预算）。
     Idea: the four mechanism classes point to one fix principle: **charge memory where and as it is actually held, against one node-wide budget** (convergence: limits never summed → a global budget; bypass: charged quantity ≠ held quantity → charge the real footprint at the holder; unprotected accumulation: no limit → a limit or a charge to the global budget).
   - 第一步，修复模式分析 / Step 1, fix patterns (≈ 2–3 天 / days):
@@ -352,7 +352,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-10：owner 选方案 B（修复模式分析 + 原型），记入本项，在新会话中开始。/ Owner chose option B (fix patterns + prototype); recorded here; to start in a new session.
+  - 最新 / Latest: 2026-12-11：第一步开始：`paper/fix-patterns/extract.py` 抽取原始表，`CODEBOOK.md` 冻结（含 owner 答复）；接着标注。/ Step 1 started: raw table extracted, codebook frozen with the owner's answers; labelling next.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
