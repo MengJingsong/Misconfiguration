@@ -11,7 +11,9 @@ bottom:
 - **DONE:** case ID, verdict, one-line result, 3-a and 3-b results, what Jingsong must do after the merge (the
   shipped-default-heap arm on a Linux node), commit.
 - **QUESTION:** for Jingsong, not blocking; work goes on.
-- **BLOCKING:** a scope-rule question (HANDOFF-Yang.md §5); the case is `blocked` until `to-yang.md` answers it.
+- **BLOCKING:** an owner call or a scope-rule question for Jingsong (HANDOFF-Yang.md §5): the case, the stage, the
+  frozen and corrected results side by side, the options, the AI's recommendation. The row is `blocked` until
+  `to-yang.md` answers it.
 - **STOPPED:** the loop stopped (which stop condition).
 
 ---

@@ -96,11 +96,14 @@ the candidate lists without a row in `QUEUE.md`.
 
 ## 5. Owner calls and deadlines
 
-- **Yang rules the owner calls of these cases himself** (Jingsong, 2026-12-11): the playbook's owner calls (accept a
-  corrected analysis or re-run a tier, a 3-b privilege level, false positive vs retry) are decided by Yang and recorded
-  in the case file with date and reason, the same way as an owner ruling.
-- **Only these go back to Jingsong** (as a `BLOCKING` entry in `collab/yang/to-jingsong.md`): anything that would change a scope rule (what counts as a default, an in-scope
-  user, a reachable interface, harm to others) or a case outside §2.
+- **Jingsong rules every owner call of these cases** (Jingsong, 2026-12-11, revised the same day; it replaces the
+  earlier "Yang rules them"): the playbook's owner calls (accept a corrected analysis or re-run a tier, a 3-b privilege
+  level, false positive vs retry, a design amendment after the freeze) and every scope-rule question (what counts as a
+  default, an in-scope user, a reachable interface, harm to others; a case outside the queue). The AI files each one as
+  a `BLOCKING` entry in `collab/yang/to-jingsong.md` (frozen and corrected results side by side, the options, its
+  recommendation), sets the row `blocked`, tells Yang a call is waiting, and goes on per "The loop" in
+  `collab/yang/README.md`. Jingsong's answer in `to-yang.md` is recorded in the case file with date and reason.
+- **Yang decides only practical matters:** system-wide installs on his Mac, when the Mac is available, stopping a run.
 - **Deadlines:** no new stage-1 design after **2026-12-31**; no new result after **2027-01-05** (paper freeze from
   2027-01-12). A case still running then is written up as unfinished.
 - **Nothing is sent outside:** no JIRA comments, issues or e-mails; the AI only drafts (same rule as the main work).

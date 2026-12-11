@@ -26,7 +26,7 @@ conflict there.
 - the date is after **2026-12-31** (no new stage-1 design) — a case already past stage 1 may still finish until
   **2027-01-05**, after which nothing new is run;
 - the Hours in `QUEUE.md` (setup + cases) add up to **≥ 40**;
-- a `BLOCKING` entry in `to-jingsong.md` has no ANSWER yet and every remaining `todo` row depends on it;
+- a row is `blocked` and one further row has already been started since (or none is left): wait for the ANSWER;
 - the last `to-yang.md` entry of type PAUSE has no later RESUME.
 
 **Pick and claim:** take the first `todo` row from the top (a `reserve` row only when its condition holds). Set it to
@@ -34,9 +34,11 @@ conflict there.
 stage 1.
 
 **Run the case** per HANDOFF-Yang.md §1–§5: one fresh subagent per stage (1 design, 2 counted runs, 3-a, 3-b);
-subagents work only under `~/yang-oom/`, the top-level session copies files into the repo; owner calls go to Yang (the
-AI gives a recommendation, Yang decides); a scope-rule question → `BLOCKING` entry, row `blocked`, go on with the next
-independent row or stop.
+subagents work only under `~/yang-oom/`, the top-level session copies files into the repo; every owner call and
+every scope-rule question goes to Jingsong (HANDOFF-Yang.md §5): a `BLOCKING` entry with the options and a
+recommendation, the row `blocked` at that stage, Yang told that a call is waiting. Then go on with the next row (at
+most one further row may be started while any row is `blocked`); resume the blocked row as soon as `to-yang.md`
+answers it.
 
 **Finish the case:**
 1. Fill the row: Status `done` (or `skipped` / `blocked`), Case ID, Finished, Hours, Verdict.
@@ -75,7 +77,9 @@ long each part took.
 This is Yang, phase-2 wave 2. Run my queue: follow "The loop" in collab/yang/README.md, with HANDOFF-Yang.md for
 everything else. Sync first, read collab/yang/to-yang.md, resume a `running` row if there is one, otherwise claim the
 next row and run it through all stages; after each case commit, push, report in to-jingsong.md, and go on to the next
-row until a stop condition holds. Bring every owner call to me with your recommendation and wait for my decision.
+row until a stop condition holds. File every owner call or scope question for Jingsong as a BLOCKING entry in
+collab/yang/to-jingsong.md (with your recommendation), tell me, and continue as the loop says; ask me only about
+installs on my Mac.
 Push only to branch-yang, never to main, never force-push.
 ```
 
