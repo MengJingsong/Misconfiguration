@@ -145,7 +145,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: 2026-12-11：正文移到私有仓库 `atc27-paper`（Overleaf 同步，GitHub Actions 编 PDF 到 `pdf` 分支）；本仓库 `paper/draft/` 只留数字宏、表格主体和 `overleaf-sync.sh`。/ Prose moved to the private `atc27-paper` (Overleaf; PDF built to its `pdf` branch); `paper/draft/` keeps the macros, table bodies and `overleaf-sync.sh`.
+  - 最新 / Latest: 2026-12-11：提纲修订（引言加 RQ 和定位段、Finding 框、机制图和流水线图占位、可信度检查只在 §3.4、§8 扩到 1 页、留 0.5 页余量；`atc27-paper` `ce05eac`）；结构问题 S1–S4 待 owner（O14）。/ Outline revised (`ce05eac`); structure questions S1–S4 to the owner (O14).
   - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
@@ -175,7 +175,11 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 49 条无法机械归类的记录是否按区间报（确定 40，最多 89）（`paper/human-changes/README.md`）（O13）/ Report human changes as a range (40 certain, at most 89)?
   - [ ] Hadoop H 48、H 57（读数后的修正，未标为例外）是否像 58 一样过目（O3）/ Review Hadoop H 48 and H 57 like exception 58?
   - [ ] 空闲节点 pc26、pc34、pc85、pc89、pc91 接什么任务（AI 建议：HBase stage 4 剩余 orders，A1）/ What the five free nodes take on
-  - 最新 / Latest: 2026-12-10：汇总 7 条待答问题。/ Seven open questions collected.
+  - [ ] S1 论文核心论点的范围：convergence、bypass、combo 是"有上限但失效"，两类 unprotected 是"没有有效上限"；核心论点是否同时涵盖两类，§4 是否按这两大类分组（`atc27-paper` `main.tex` 开头）（O10）/ S1 headline scope: limits that fail vs no effective limit; cover both, and group §4 by the two families?
+  - [ ] S2 CFP 把附录算进 12 页：A11 计划的"附录保留变体明细"改为删去，还是匿名补充材料或 artifact 链接（需在 HotCRP 确认能否交补充材料）（O10、A11）/ S2 appendices count toward the 12 pages: drop A11's variant appendix, or an anonymized supplement?
+  - [ ] S3 前两页放什么核心结果（表 1 移到引言，或一张紧凑的总结图）；是否用编号的 Finding 框和 RQ1–RQ5（O10）/ S3 page-1/2 headline item; numbered findings and RQs?
+  - [ ] S4 01-05 原型没有可信开销数据时，§5 缩到约 0.5 页，省下的约 1 页给 §4 还是 §8（O10、A18）/ S4 if §5 shrinks, the freed page goes to §4 or §8?
+  - 最新 / Latest: 2026-12-11：新增论文结构问题 S1–S4（提纲修订，`atc27-paper` `ce05eac`）。/ Paper-structure questions S1–S4 added (outline revision, `atc27-paper` `ce05eac`).
   - 进度日志 / Log: [`TODO-ATC27-log.md#o14`](TODO-ATC27-log.md#o14)
 ---
 

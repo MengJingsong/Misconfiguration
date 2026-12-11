@@ -69,21 +69,25 @@ paper/draft/overleaf-sync.sh --snapshot frozen-0112   # copy atc27-paper's sourc
   provides the skeleton, outlines, generated numbers and tables, and consistency checks (A14); **the authors write the
   prose.**
 
-## Page budget (12 pages)
+## Page budget (12 pages including figures, tables and appendices; 0.5 page kept free)
+
+The current budget and the open structure decisions S1–S4 (TODO O14) are kept at the top of atc27-paper's
+`main.tex`; this table is a copy as of 2026-12-11 (`ce05eac`).
 
 | § | Section | Pages | Waits on |
 |---|---|---|---|
-| 1 | Introduction | 1.5 | O10 (abstract, contributions) |
-| 2 | Background and motivation | 1 | — |
-| 3 | Study methodology | 2 | stage-4 coverage macro; A9, A10, O7 for §3.4 |
-| 4 | Findings | 3 | A11 (dedup, new columns), O2 (developer replies), A20 (until 2027-01-05); Cassandra half = O9, can start now |
-| 5 | Fix patterns and prototype | 1.5 | A18 step 2 (decision point 2027-01-05) |
-| 6 | Evaluating the pipeline | 1.5 | A12, A13, O11, O13/O14 |
+| 1 | Introduction (RQs, positioning, headline item on page 1–2) | 1.5 | O10; S1, S3 |
+| 2 | Background and motivation (the intro's example) | 0.75 | — |
+| 3 | Study methodology (pipeline figure; §3.4 the only place for trust checks) | 2 | stage-4 coverage macro; A9, A10, O7 |
+| 4 | Findings (mechanism figure, Table 1, findings boxes) | 3 | A11, O2, A20 (until 2027-01-05); S1, S2, S3; Cassandra half = O9, can start now |
+| 5 | Fix patterns and prototype | 1.5 (or 0.5) | A18 step 2, decision point 2027-01-05; S4 |
+| 6 | Evaluating the pipeline | 1 | A12, A13, O11, O13/O14 |
 | 7 | Discussion | 0.5 | — |
-| 8 | Related work | 0.75 | O8 |
+| 8 | Related work (by family, per S1) | 1 | O8 |
 | 9 | Conclusion | 0.25 | — |
 
 ## History
 
 - 2026-12-11: skeleton set up here (`07864a21d`), then moved to atc27-paper (`92ef86c`) when the owner chose Overleaf;
   the prose copies were removed from this folder the same day so that each file has one home.
+- 2026-12-11: outline revised in atc27-paper (`ce05eac`); structure decisions S1–S4 to the owner (O14).
