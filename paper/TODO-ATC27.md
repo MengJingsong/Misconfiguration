@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 3 | 0 | 7 | 0 | 0 | 14 |
+| 一、你做的 / Owner | 4 | 4 | 0 | 6 | 0 | 0 | 14 |
 | 二、AI 做的 / AI | 7 | 5 | 1 | 4 | 1 | 2 | 20 |
 
 ## 如何更新本文件 / How to update this file
@@ -139,13 +139,14 @@ This file is the single entry point for progress; other files link to the source
     Cassandra results are complete (phase 1 and 2). You draft the narrative and examples; numbers come from `paper/results.py`, not by hand.
   - 最新 / Latest: —
 
-- ⬜ **O10. 全文写作和最终决定 / Writing the paper and the final calls**
+- 🔄 **O10. 全文写作和最终决定 / Writing the paper and the final calls**
   - [ ] 摘要和贡献点 / Abstract and contributions
   - [ ] 哪些结果进正文、哪些放附录 / Main text vs appendix
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: —
+  - 最新 / Latest: 2026-12-11：论文骨架 `paper/draft/`（acmart sigplan 10pt，按 ATC '27 CFP；各节提纲和占位、页数预算、`gen-numbers.py` 生成数字宏）；正文由作者写（CFP 生成式 AI 规定）；尚未编译。/ Skeleton in `paper/draft/` (acmart per the CFP; outlines, page budget, generated number macros); prose by the authors; not yet compiled.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
   - Cassandra memtable 的局部召回（`paper/recall-memtable/`）参考集有 11 个边界项，你的判定会改变分母和召回率。看那里的 README 逐项标"算 / 不算"。

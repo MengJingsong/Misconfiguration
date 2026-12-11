@@ -59,6 +59,14 @@
 
 ---
 
+## O10
+
+**全文写作和最终决定 / Writing the paper and the final calls**
+
+- 2026-12-11：AI 搭好论文骨架 `paper/draft/`。查了 ATC '27 CFP（atc.sigops.org/2027/call-for-papers，2026-12-11）：ACM `acmart`、`sigplan,10pt`（不是 USENIX 模板）；长文最多 12 页，**含附录**，参考文献不计；双盲，首页写 HotCRP 论文编号；第一轮审稿只看前两页；2027-01-19 AoE 不延期；摘要注册日期 CFP 页没写，需看 HotCRP；每位作者最多投 2 篇；论文不得"全部或实质性地由生成式 AI 写成"，所以骨架只放提纲（注释）和红色 `\TODO` 占位，正文由作者写。内容：`main.tex`（CFP 要求的页码和去版权块设置；`\finaltrue` 时残留 `\TODO` 会让编译失败）、9 个章节文件（按 PAPER-PLAN §6.0 排序，每节开头注释写页数预算、要写的论点、数据来源和依赖的 TODO 项）、`tables/overview.tex`（按系统 × 机制的真阳性表，全部用宏）、`gen-numbers.py`（导入 `paper/results.py` 的解析函数，生成 `numbers.tex` 中 76 个计数宏，和 `results.py --check` 的输出逐项核对一致）、`README.md`（格式要求、规则、页数预算表）。本节点没有 TeX，下载 tectonic 的请求被权限系统拒绝，所以只做了括号和环境配对、宏定义的检查，尚未真正编译。/ AI set up the skeleton in `paper/draft/`. ATC '27 CFP checked: ACM acmart sigplan 10pt (not the USENIX template); 12 pages including appendices, references excluded; double-blind with the HotCRP paper ID; round one reads the first two pages; 2027-01-19 AoE, no extensions; abstract registration date not on the CFP page; at most 2 papers per author; papers must not be produced entirely or substantively by generative AI, so the skeleton holds outlines and red `\TODO` placeholders only and the authors write the prose. Files: `main.tex`, 9 section files with page budget, claims, sources and the TODO items each waits on, `tables/overview.tex` (macros only), `gen-numbers.py` (76 count macros through `paper/results.py`, checked equal to its output), `README.md`. No TeX on the node and the tectonic download was refused by the permission system, so only brace/environment balance and macro definitions were checked; not yet compiled.
+
+---
+
 ## O12
 
 **2027-01-05 决定 HBase 在论文里的定位 / On 2027-01-05, decide HBase's role in the paper**
