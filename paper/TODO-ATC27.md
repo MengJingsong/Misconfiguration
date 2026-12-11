@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-10（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
+- **进度更新于 / Progress as of：** 2026-12-11（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
 ## 从哪里看什么 / Where to look
 
@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 3 | 0 | 7 | 0 | 0 | 14 |
-| 二、AI 做的 / AI | 7 | 3 | 1 | 5 | 1 | 2 | 19 |
+| 二、AI 做的 / AI | 7 | 4 | 1 | 5 | 1 | 2 | 20 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -363,3 +363,12 @@ This file is the single entry point for progress; other files link to the source
   - [x] 成立则起草 security@ 报告交 O2 / If confirmed, draft a security@ report for O2
   - 最新 / Latest: 2026-12-10：U12 真阳性，3-a、3-b 完成，security@ 草稿 `drafts/hbase-U12.md`（`2814b474a`）；待 owner 定是否上报及几个开放问题。/ U12 TP; 3-a, 3-b and the security@ draft done; owner decides on disclosure.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a19`](TODO-ATC27-log.md#a19)
+
+- 🔄 **A20. Yang 的 Phase 2 wave 2（Hadoop + HBase，MacBook，`branch-yang`）/ Yang's phase-2 wave 2 (Hadoop + HBase, MacBook, `branch-yang`)** — owner 2026-12-11；约 40 小时 / about 40 hours
+  - 名单、Mac 环境、git 和裁定规则见 [`HANDOFF-Yang.md`](../HANDOFF-Yang.md)：OC-127、OC-409、OC-22，替补 OC-393；owner call 由 Yang 自己裁定；12-31 后不开新设计，01-05 后不收新结果。/ List, Mac setup, git and ruling rules in `HANDOFF-Yang.md`: OC-127, OC-409, OC-22, reserve OC-393; Yang rules the owner calls; no new design after 12-31, no new result after 01-05.
+  - [x] 交接文件和分支 / Handoff file and branch
+  - [ ] Mac 环境搭建 / Mac setup
+  - [ ] OC-127 · [ ] OC-409 · [ ] OC-22 · [ ] （替补 / reserve）OC-393
+  - [ ] 合并到 main：Jingsong 同时更新 FLOWCHART、本文件和 PAPER-PLAN，并在 Linux 节点补跑出厂默认堆一组（A11）/ Merged into main: Jingsong updates FLOWCHART, this file and PAPER-PLAN, and runs the shipped-default-heap arm on a Linux node (A11)
+  - 最新 / Latest: 2026-12-11：`HANDOFF-Yang.md` 重写为 wave 2 交接，建分支 `branch-yang`。/ `HANDOFF-Yang.md` rewritten as the wave-2 handoff; branch `branch-yang` created.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#a20`](TODO-ATC27-log.md#a20)

@@ -6,6 +6,11 @@
 name means this experiment. The `experiments/if-check-exp` symlink was removed on 2026-11-16; a path
 under `experiments/if-check-exp/` in an older record means the same path under `experiments/capacity-enforcement-exp/`.
 
+**Yang since 2026-12-11:** Yang runs phase-2 (`OOM-exp`) wave 2 for Hadoop and HBase on his MacBook, on the branch
+`branch-yang`, per [`HANDOFF-Yang.md`](HANDOFF-Yang.md) (cases, Mac setup, git and owner-call rules there); Jingsong
+merges the branch into `main`. For Yang, follow that file; the Yang parts of steps 1–5 below (queue-d, stage 4 on
+the local node, commits to `main` with `tools/git-sync.sh`) are paused with phase 1.
+
 If the user says "this is Yang" or "this is Jingsong" (any case) and asks about Hadoop capacity-enforcement-exp
 (or if-check-exp) stage 3/4:
 
