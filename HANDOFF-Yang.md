@@ -135,3 +135,4 @@ estimated, the reserve row (OC-393) becomes eligible; if much slower, stop after
 |---|---|---|---|---|
 | 2026-12-11 | — | — | Handoff written; branch `branch-yang` created from `main`. | — |
 | 2026-12-11 | — | — | Collaboration folder `collab/yang/` (queue, message files, loop, prompts) added. | — |
+| 2026-12-11 | — | setup | Mac environment ready in 1.3 h: Zulu 8 + Maven 3.9.16 (user-local), Hadoop 3.4.2 built from source (CSI module from the release, Santa), HBase 2.6.7 official hadoop3 binary; both smoke tests pass. Staged in `/tmp/yang-oom` until `~/yang-oom` is allowed. Deviations asked in `to-jingsong.md`. | (this commit) |

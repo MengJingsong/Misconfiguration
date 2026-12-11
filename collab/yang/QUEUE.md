@@ -16,4 +16,4 @@ Environment setup (once, before row 1): see HANDOFF-Yang.md §3; its hours count
 
 | Setup | Hours | Finished |
 |---|---|---|
-| Mac environment (JDK 8, Hadoop and HBase builds, smoke tests) | | |
+| Mac environment (JDK 8, Hadoop and HBase builds, smoke tests) | 1.3 | 2026-12-11 (Hadoop from source except CSI; HBase official hadoop3 binary; see to-jingsong 2026-12-11 15:35) |
