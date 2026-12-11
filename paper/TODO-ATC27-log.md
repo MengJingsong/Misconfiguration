@@ -341,6 +341,8 @@
 
 - 2026-12-11：owner 讨论后决定第二步的方案。审稿人可能认为"按实际持有量计费 + 全节点预算"过于简单（ITask、Elasticsearch 熔断器、Kafka KIP-72、CASSANDRA-15013 已有按字节准入）。因此第二步做**方向 1**：在流水线找到的持有点上按实际分配字节计费，已知释放点主动扣回，其余在对象被 GC 回收时扣回（Cleaner），共用全节点预算；加**方向 4**：预算满时按持有量归属到连接或客户端，拒绝或暂停持有最多的一方。评估以"简单方案"（只在已有计费点计费、人工释放）为对照组。方向 1 包含简单方案的语义，P2、P7 只部分覆盖。先写设计和冻结评估方案交 owner 审，再实现。降级线：01-05 时开销或误拒数据不可信就退回只报修复模式。/ Owner chose step 2 after discussing the "too simple" risk: direction 1 (charge actually allocated bytes at the holders the pipeline finds, explicit release where known, GC-backed release via Cleaner otherwise, one node-wide budget) + direction 4 (when full, attribute held bytes to a connection/client and refuse or pause the largest holder); the simple scheme (charge only at existing points, manual release) is the baseline arm. Design and frozen evaluation plan go to the owner before implementation; fallback on 01-05 to fix patterns only.
 
+- 2026-12-11：owner 决定：做方案 A（实测 10 组已有的 P1–P4 建议或上游修复，作为冻结的修复臂 F，不新设计修复）；方向 1+4 暂不和导师确认，取得结果后再商量；7 处标注不一致全部按本会话建议裁定（`rulings.md`；`score.py` 在第一次标注上应用裁定，原始标注不改，一致率按裁定前计算）；编码表加修订 R1（P4 例子误称 Hadoop U6 的 I1 只是示意，实为已实测；不改任何标注）。节点安排（owner 同意）：pc85 留给 A19；pc34 + pc26（需装 Cassandra）跑 Cassandra；pc91、pc82 跑 Hadoop；pc99、pc72、pc75 跑 HBase 和开销基准；pc89 机动；Yang 的 wave 2 在他的 MacBook 上，不占节点。方案 A 约 12-12 至 12-18，原型实测约 12-19 至 01-03。第二步阶段 0（JDK/Netty direct 内存计费核实与相关工作、选 case、方案 A 计划）已开始，产出在 `~/a18/phase0/`。/ Owner decisions: run option A (test the ten recorded P1–P4 fixes as frozen fix arms; no new fixes); no advisor check until results; all seven disagreements ruled as recommended (`rulings.md`, applied by `score.py`; agreement computed before rulings); codebook revision R1 (P4 example for U6; no label change). Nodes as listed. Step-2 phase 0 started.
+
 ---
 
 ## A19

@@ -152,4 +152,10 @@ the session; the owner rules.
 
 ## Revisions
 
-*(none yet)*
+- **R1, 2026-12-11 (after labelling; no label changes).** §3 P4 calls a byte bound on Hadoop U6's `responseQueue`
+  "illustrative, not a recorded fix". That is wrong: U6's arm I1 (`harness/i1/i1-Server.java.diff`) was built and run and
+  removed the endpoint; both labellers of H-U6 noticed it and labelled it from the case file, not from the example. Read
+  the example as "Hadoop U6's I1 (a per-connection byte bound on `responseQueue`, tested)". Labels are not affected
+  (rule: an example is not an input to a label). The frozen text above is kept as frozen.
+- **Owner rulings, 2026-12-11:** the seven disagreements of the agreement sample are ruled in `rulings.md`; final labels
+  = `labels.jsonl` with those rulings applied by `score.py`.

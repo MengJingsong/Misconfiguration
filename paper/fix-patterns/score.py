@@ -43,6 +43,20 @@ def kappa(a, b, cats):
     return po, (po - pe) / (1 - pe) if pe < 1 else float('nan')
 
 
+def apply_rulings(first):
+    """Final labels = first labels + owner rulings (rulings.md rows `| group | field | value | reason |`)."""
+    import copy, re
+    final, applied = copy.deepcopy(first), []
+    p = os.path.join(HERE, 'rulings.md')
+    if os.path.exists(p):
+        for line in open(p, encoding='utf-8'):
+            c = [x.strip() for x in line.strip().strip('|').split('|')]
+            if len(c) >= 3 and c[0] in final and c[1] in ('primary', 'ledger'):
+                applied.append((c[0], c[1], final[c[0]][c[1]], c[2]))
+                final[c[0]][c[1]] = c[2]
+    return final, applied
+
+
 def main():
     if '--import' in sys.argv:
         res = json.load(open(sys.argv[sys.argv.index('--import') + 1], encoding='utf-8'))
@@ -51,8 +65,9 @@ def main():
                 for r in sorted(res[key], key=lambda r: r['group']):
                     f.write(json.dumps(r, ensure_ascii=False) + '\n')
     raw = {r['group']: r for r in load('raw.jsonl')}
-    labels = {l['group']: l for l in load('labels.jsonl')}
+    first = {l['group']: l for l in load('labels.jsonl')}
     relabels = {l['group']: l for l in load('relabels.jsonl')}
+    labels, applied = apply_rulings(first)
     missing = sorted(set(raw) - set(labels))
 
     def mech(g):  # the group's leading class: that of its first case (results.mech per case)
@@ -113,21 +128,25 @@ def main():
     out.append(', '.join(l['group'] for l in L if any_evidence(l) and not tested(l)) or 'none')
     out.append('')
     # 4. agreement
-    both = sorted(set(labels) & set(relabels))
-    out.append('## Labeller agreement (CODEBOOK §8)\n')
+    out.append('## Owner rulings applied (`rulings.md`)\n')
+    out.append('| Group | Field | First label | Ruled |\n|---|---|---|---|')
+    out += ['| %s | %s | %s | %s |' % a for a in applied] or ['| – | – | – | – |']
+    out.append('')
+    both = sorted(set(first) & set(relabels))
+    out.append('## Labeller agreement (CODEBOOK §8; first labels, before the rulings)\n')
     out.append('Sample %d groups (relabelled %d).\n' % (len(both), len(relabels)))
     out.append('| Field | Raw agreement | Cohen\'s κ |\n|---|---|---|')
     for f, cats in (('primary', PATTERNS), ('ledger', LEDGER)):
-        po, k = kappa([labels[g][f] for g in both], [relabels[g][f] for g in both], cats)
+        po, k = kappa([first[g][f] for g in both], [relabels[g][f] for g in both], cats)
         out.append('| %s | %.2f (%d/%d) | %.2f |' % (f, po, round(po * len(both)), len(both), k))
-    po, k = kappa([str(any_evidence(labels[g])) for g in both], [str(any_evidence(relabels[g])) for g in both], ['True', 'False'])
+    po, k = kappa([str(any_evidence(first[g])) for g in both], [str(any_evidence(relabels[g])) for g in both], ['True', 'False'])
     out.append('| covered (any evidence) | %.2f | %.2f |' % (po, k))
-    po, k = kappa([str(tested(labels[g])) for g in both], [str(tested(relabels[g])) for g in both], ['True', 'False'])
+    po, k = kappa([str(tested(first[g])) for g in both], [str(tested(relabels[g])) for g in both], ['True', 'False'])
     out.append('| covered (tested) | %.2f | %.2f |\n' % (po, k))
     out.append('### Disagreements (for the owner; not resolved by the session)\n')
     out.append('| Group | Field | Label 1 | Label 2 | Notes 1 | Notes 2 |\n|---|---|---|---|---|---|')
     for g in both:
-        a, b = labels[g], relabels[g]
+        a, b = first[g], relabels[g]
         for f in ('primary', 'ledger'):
             if a[f] != b[f]:
                 out.append('| %s | %s | %s | %s | %s | %s |' % (g, f, a[f], b[f],
