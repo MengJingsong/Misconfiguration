@@ -8,22 +8,30 @@ phase 1 is frozen until the ATC '27 deadline (`paper/TODO-ATC27.md`, "Rules that
 **40 hours** of work on Yang's 32 GB MacBook, on the branch **`branch-yang`**; Jingsong merges the branch into `main`.
 Tracked as `paper/TODO-ATC27.md` item **A20**.
 
+**Collaboration folder (2026-12-11): [`collab/yang/`](collab/yang/README.md).** The queue of cases is
+[`collab/yang/QUEUE.md`](collab/yang/QUEUE.md); Yang's AI runs it one case after another ("The loop" in
+`collab/yang/README.md`), reports in `to-jingsong.md` and reads Jingsong's answers in `to-yang.md`. The prompts for
+Yang's AI are at the end of `collab/yang/README.md`.
+
 ## 1. How a session starts
 
-Say "this is Yang, phase-2 wave 2" and name the case (for example "run OC-127"). The session then:
+Say "this is Yang, phase-2 wave 2" and use a prompt from `collab/yang/README.md` (P2 runs the queue). The session then:
 
 1. Reads this file, then [`experiments/OOM-exp/README.md`](experiments/OOM-exp/README.md) (scope rules),
    [`experiments/OOM-exp/oom-agent-playbook.md`](experiments/OOM-exp/oom-agent-playbook.md) (stages 1, 2, 3-a, 3-b),
    [`experiments/OOM-exp/verification-protocol.md`](experiments/OOM-exp/verification-protocol.md) (V1–V7), and the
    system's `experiments/OOM-exp/<system>/node-requirements.md` (default deployment, 3-b privilege levels; read its
    node and path rules through §3 below).
-2. Checks out `branch-yang` and merges `origin/main` into it (§4).
+2. Checks out `branch-yang`, merges `origin/main` into it (§4) and reads new entries of `collab/yang/to-yang.md`.
 3. Runs the case through the playbook with **one fresh agent per stage**: stage 1 design (frozen, sha256), stage 2
    counted runs, stage 3-a JIRA check, stage 3-b client trigger. The candidate's full clue is in the system's
    `experiments/capacity-enforcement-exp/<system>/stage5-oom-clue-find/phase1-oom-candidates.md` and the triage file
    named in §2.
 
 ## 2. The cases (in this order)
+
+**The live list is [`collab/yang/QUEUE.md`](collab/yang/QUEUE.md)** (Jingsong may add or reorder rows there); the table
+below is the reasoning behind the first four rows.
 
 Picked 2026-12-11 by Jingsong from the triage rankings, for: reachable at shipped defaults on one machine, fast trigger,
 a root cause not already covered by a true positive, a shared daemon as the victim, low privilege, light harness.
@@ -39,7 +47,7 @@ a root cause not already covered by a true positive, a shared daemon as the vict
 
 Not on this list (they need YARN jobs at scale, millions of files or long concurrency, which a laptop cannot carry in
 the time; they wait for a node): HBase OC-247, OC-38, OC-227; Hadoop OC-245, OC-224, OC-194. Do not pick other rows of
-the candidate lists without asking Jingsong.
+the candidate lists without a row in `QUEUE.md`.
 
 ## 3. Running on the MacBook
 
@@ -73,8 +81,9 @@ the candidate lists without asking Jingsong.
 - At the start of each session, and before asking for a merge: `git fetch origin && git merge origin/main`.
 - **Files this branch changes:** the case folders under `experiments/OOM-exp/<system>/cases/` for these cases, their
   rows in that `_INDEX.md`, their stage 3-a / 3-b files (`stage3-jira-check/`, `stage3b-client-trigger/`), the Status
-  cells of these candidates in `phase1-oom-candidates.md`, rows in `phase2-retry-list.md`, and the progress log in §7
-  of this file.
+  cells of these candidates in `phase1-oom-candidates.md`, rows in `phase2-retry-list.md`, the progress log in §7
+  of this file, and in `collab/yang/`: the Status … Commit columns of `QUEUE.md` and `to-jingsong.md` (append only;
+  never `to-yang.md`).
 - **Files this branch does not change** (Jingsong updates them at the merge, so the merge has no conflicts there):
   `experiments/FLOWCHART.md`, `paper/TODO-ATC27.md`, `paper/TODO-ATC27-log.md`, `paper/PAPER-PLAN.md`, `HANDOFF.md`,
   `HANDOFF-Jingsong.md`, `CLAUDE.md`, and every other case, queue or result file.
@@ -82,14 +91,15 @@ the candidate lists without asking Jingsong.
   **HBase 20–29** (e.g. `B20`), with the playbook's direction prefix.
 - **Subagents never edit files in the repository** (root `CLAUDE.md`, "Shared checkout"): they write designs, harness,
   run data and drafts under `~/yang-oom/`; the top-level session copies the finished files into the clone and commits.
-- When a case is done (verdict + 3-a + 3-b), commit and push it, and tell Jingsong; Jingsong merges.
+- When a case is done (verdict + 3-a + 3-b), commit and push it, report it in `collab/yang/to-jingsong.md`, and go on
+  with the next queue row; Jingsong merges.
 
 ## 5. Owner calls and deadlines
 
 - **Yang rules the owner calls of these cases himself** (Jingsong, 2026-12-11): the playbook's owner calls (accept a
   corrected analysis or re-run a tier, a 3-b privilege level, false positive vs retry) are decided by Yang and recorded
   in the case file with date and reason, the same way as an owner ruling.
-- **Only these go back to Jingsong:** anything that would change a scope rule (what counts as a default, an in-scope
+- **Only these go back to Jingsong** (as a `BLOCKING` entry in `collab/yang/to-jingsong.md`): anything that would change a scope rule (what counts as a default, an in-scope
   user, a reachable interface, harm to others) or a case outside §2.
 - **Deadlines:** no new stage-1 design after **2026-12-31**; no new result after **2027-01-05** (paper freeze from
   2027-01-12). A case still running then is written up as unfinished.
@@ -97,11 +107,13 @@ the candidate lists without asking Jingsong.
 
 ## 6. First case: measure, then adjust
 
-Run OC-127 first and note its real time per stage in §7. If it is much faster than estimated, add the reserve
-(OC-393); if much slower, stop after OC-409. Tell Jingsong either way.
+Run OC-127 first and note its real time per stage in §7 and its Hours in `QUEUE.md`. If it is much faster than
+estimated, the reserve row (OC-393) becomes eligible; if much slower, stop after OC-409 (the 40 h stop condition in
+`collab/yang/README.md` enforces this). Say which in the DONE entry.
 
 ## 7. Progress log (Yang's sessions append here)
 
 | Date | Case | Stage | Result / note | Commit |
 |---|---|---|---|---|
 | 2026-12-11 | — | — | Handoff written; branch `branch-yang` created from `main`. | — |
+| 2026-12-11 | — | — | Collaboration folder `collab/yang/` (queue, message files, loop, prompts) added. | — |
