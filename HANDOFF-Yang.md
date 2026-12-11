@@ -10,12 +10,26 @@ Tracked as `paper/TODO-ATC27.md` item **A20**.
 
 **Collaboration folder (2026-12-11): [`collab/yang/`](collab/yang/README.md).** The queue of cases is
 [`collab/yang/QUEUE.md`](collab/yang/QUEUE.md); Yang's AI runs it one case after another ("The loop" in
-`collab/yang/README.md`), reports in `to-jingsong.md` and reads Jingsong's answers in `to-yang.md`. The prompts for
-Yang's AI are at the end of `collab/yang/README.md`.
+`collab/yang/README.md`), reports in `to-jingsong.md` and reads Jingsong's answers in `to-yang.md`.
+
+## 0. Options menu (what the AI shows Yang)
+
+Yang does not remember any prompt. He says **"this is Yang"** (the root `CLAUDE.md` rule catches it); the AI shows this
+menu and asks for a number, then carries out that option's full instructions in
+[`collab/yang/README.md`](collab/yang/README.md) ("Options menu"):
+
+```
+1. Set up the environment (first time only)
+2. Start / continue running the cases
+3. Show me the progress
+4. Save my work (before I close the laptop)
+```
+
+Option 1 only on the first session (no `~/yang-oom/ENVIRONMENT.md` yet); option 2 is the usual one afterwards.
 
 ## 1. How a session starts
 
-Say "this is Yang, phase-2 wave 2" and use a prompt from `collab/yang/README.md` (P2 runs the queue). The session then:
+After Yang picks an option (§0), the session then:
 
 1. Reads this file, then [`experiments/OOM-exp/README.md`](experiments/OOM-exp/README.md) (scope rules),
    [`experiments/OOM-exp/oom-agent-playbook.md`](experiments/OOM-exp/oom-agent-playbook.md) (stages 1, 2, 3-a, 3-b),
