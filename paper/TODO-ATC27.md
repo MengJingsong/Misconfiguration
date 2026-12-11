@@ -145,7 +145,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: 2026-12-11：论文骨架 `paper/draft/`（acmart sigplan 10pt，按 ATC '27 CFP；各节提纲和占位、页数预算、`gen-numbers.py` 生成数字宏）；正文由作者写（CFP 生成式 AI 规定）；尚未编译。/ Skeleton in `paper/draft/` (acmart per the CFP; outlines, page budget, generated number macros); prose by the authors; not yet compiled.
+  - 最新 / Latest: 2026-12-11：正文移到私有仓库 `atc27-paper`（Overleaf 同步，GitHub Actions 编 PDF 到 `pdf` 分支）；本仓库 `paper/draft/` 只留数字宏、表格主体和 `overleaf-sync.sh`。/ Prose moved to the private `atc27-paper` (Overleaf; PDF built to its `pdf` branch); `paper/draft/` keeps the macros, table bodies and `overleaf-sync.sh`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**

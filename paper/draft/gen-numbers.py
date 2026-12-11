@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""LaTeX number macros for the paper draft, computed through paper/results.py (TODO O10, A14).
+"""LaTeX number macros for the paper, computed through paper/results.py (TODO O10, A14).
 
-Usage: paper/draft/gen-numbers.py          writes paper/draft/numbers.tex
-       paper/draft/gen-numbers.py --print  prints the macros instead
+Usage: paper/draft/gen-numbers.py             prints numbers.tex to stdout
+       paper/draft/gen-numbers.py --out PATH  writes it to PATH
 
-Every number in the draft that comes from the OOM-exp case indexes is a macro defined here (\\CassTP, \\AllMechBypass,
+The paper's source lives in the paper repository (github.com/MengJingsong/atc27-paper, edited in Overleaf);
+paper/draft/overleaf-sync.sh runs this script and pushes numbers.tex there. numbers.tex is not kept in this
+repository: regenerate it at any time.
+
+Every number in the paper that comes from the OOM-exp case indexes is a macro defined here (\\CassTP, \\AllMechBypass,
 ...), never typed into the .tex by hand. The counting is paper/results.py's: this script imports its parsers (as
 stage4-coverage.py, a11-columns/default-heap.py and upstream-report/candidates.py do) and applies the same row sets
 (own cases, true positives, stage 3-a checked, stage 3-b checked). If a number looks wrong, fix the _INDEX.md row.
-Re-run after any change to an _INDEX.md and commit numbers.tex with it.
 
 Macro names: <System><Field>, System in Cass, Hadoop, HBase, All (sum of the three); fields in FIELDS below.
 Numbers from other scripts (stage-4 coverage, default heap, strict vs lenient, ablation, recall, cost) are not here
@@ -21,7 +24,6 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 spec = importlib.util.spec_from_file_location('results', os.path.join(ROOT, 'paper', 'results.py'))
 R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
 SYSTEMS = (('cassandra', 'Cass'), ('hadoop', 'Hadoop'), ('hbase', 'HBase'))
-OUT = os.path.join(HERE, 'numbers.tex')
 
 # field -> one-line meaning (also written as a comment into numbers.tex)
 FIELDS = collections.OrderedDict([
@@ -91,11 +93,12 @@ def main():
     out += ['', '\\newcommand{\\NumbersCommit}{%s}' % (head or '?'),
             '\\newcommand{\\NumbersDate}{%s}' % datetime.date.today(), '']
     text = '\n'.join(out)
-    if '--print' in sys.argv:
-        print(text)
+    if '--out' in sys.argv:
+        out_path = sys.argv[sys.argv.index('--out') + 1]
+        open(out_path, 'w', encoding='utf-8').write(text)
+        print('wrote %s (%d macros)' % (out_path, len(FIELDS) * 4 + 2), file=sys.stderr)
     else:
-        open(OUT, 'w', encoding='utf-8').write(text)
-        print('wrote %s (%d macros)' % (os.path.relpath(OUT, ROOT), len(FIELDS) * 4 + 2))
+        sys.stdout.write(text)
 
 
 if __name__ == '__main__':

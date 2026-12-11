@@ -37,3 +37,8 @@ tables from the `_INDEX.md` files and exits non-zero, listing any row it cannot 
 index vocabulary, not the script). Since 2026-12-09 **PAPER-PLAN holds no copied numbers** (§3, §4, §7 link to
 `results.py`; the old snapshots are archived in its Appendix A, not maintained), so do not refresh or re-add numbers
 there; progress goes to [`paper/TODO-ATC27.md`](../paper/TODO-ATC27.md) and FLOWCHART §5 per their own rules.
+**The paper draft takes these numbers as macros** (owner, 2026-12-11): once such a commit is pushed (`tools/git-sync.sh`),
+run [`paper/draft/overleaf-sync.sh`](../paper/draft/overleaf-sync.sh); it regenerates `numbers.tex` and pushes it to the
+paper repository (`atc27-paper`, edited in Overleaf), and does nothing when no macro changed. Tell the owner to click
+"Pull GitHub changes into Overleaf". Results on `branch-yang` count only after the merge into `main`; from the A14
+freeze (2027-01-12) on, sync only when the owner decides. Details: [`paper/draft/README.md`](../paper/draft/README.md).
