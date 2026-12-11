@@ -370,5 +370,5 @@ This file is the single entry point for progress; other files link to the source
   - [ ] Mac 环境搭建 / Mac setup
   - [ ] OC-127 · [ ] OC-409 · [ ] OC-22 · [ ] （替补 / reserve）OC-393
   - [ ] 合并到 main：Jingsong 同时更新 FLOWCHART、本文件和 PAPER-PLAN，并在 Linux 节点补跑出厂默认堆一组（A11）/ Merged into main: Jingsong updates FLOWCHART, this file and PAPER-PLAN, and runs the shipped-default-heap arm on a Linux node (A11)
-  - 最新 / Latest: 2026-12-11：`HANDOFF-Yang.md` 重写为 wave 2 交接，建分支 `branch-yang`。/ `HANDOFF-Yang.md` rewritten as the wave-2 handoff; branch `branch-yang` created.
+  - 最新 / Latest: 2026-12-11：`branch-yang` 上建协作文件夹 `collab/yang/`（队列、双向留言、自动循环和 prompt；`4b156e0ce`）。/ Collaboration folder `collab/yang/` on `branch-yang` (queue, messages, loop, prompts; `4b156e0ce`).
   - 进度日志 / Log: [`TODO-ATC27-log.md#a20`](TODO-ATC27-log.md#a20)
