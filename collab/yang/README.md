@@ -66,13 +66,18 @@ replies with the one-line menu below and asks for a number. When Yang picks a nu
 **Menu to show Yang (one line each):**
 ```
 1. Set up the environment (first time only)
-2. Start / continue running the cases
+2. Start or resume running the cases
 3. Show me the progress
 4. Save my work (before I close the laptop)
 ```
 
 If the environment is not set up yet (no `~/yang-oom/ENVIRONMENT.md`), say option 1 comes first; otherwise option 2 is
 the usual one. Each session, before acting on 2, 3 or 4, the AI still syncs and reads `to-yang.md` as "The loop" says.
+
+**Interrupting:** there is no menu option to stop — Yang presses `Esc` to interrupt the current step, or closes
+Claude to stop for the day (option 4 first, to save finished work). A case stopped mid-run leaves its data under
+`~/yang-oom/`; **option 2 on the same Mac resumes it** (the loop stops any left-over daemon first). Nothing is lost as
+long as he resumes on the same machine.
 
 ### Option 1 — set up the environment (once)
 Instructions:
@@ -85,7 +90,7 @@ any system-wide install. Write ~/yang-oom/ENVIRONMENT.md, record the setup hours
 push that per HANDOFF-Yang.md §4 (branch-yang only), and report what works and how long each part took.
 ```
 
-### Option 2 — start / continue running the cases
+### Option 2 — start or resume running the cases
 Instructions:
 ```
 Phase-2 wave 2. Run the queue: follow "The loop" above, with HANDOFF-Yang.md for everything else. Sync first, read

@@ -20,12 +20,13 @@ menu and asks for a number, then carries out that option's full instructions in
 
 ```
 1. Set up the environment (first time only)
-2. Start / continue running the cases
+2. Start or resume running the cases
 3. Show me the progress
 4. Save my work (before I close the laptop)
 ```
 
-Option 1 only on the first session (no `~/yang-oom/ENVIRONMENT.md` yet); option 2 is the usual one afterwards.
+Option 1 only on the first session (no `~/yang-oom/ENVIRONMENT.md` yet); option 2 is the usual one afterwards, and it
+also **resumes** a case stopped mid-run (same Mac). To interrupt, Yang presses `Esc` or closes Claude — not a menu option.
 
 ## 1. How a session starts
 
