@@ -365,10 +365,10 @@ This file is the single entry point for progress; other files link to the source
   - 进度日志 / Log: [`TODO-ATC27-log.md#a19`](TODO-ATC27-log.md#a19)
 
 - 🔄 **A20. Yang 的 Phase 2 wave 2（Hadoop + HBase，MacBook，`branch-yang`）/ Yang's phase-2 wave 2 (Hadoop + HBase, MacBook, `branch-yang`)** — owner 2026-12-11；约 40 小时 / about 40 hours
-  - 名单、Mac 环境、git 和裁定规则见 [`HANDOFF-Yang.md`](../HANDOFF-Yang.md)：OC-127、OC-409、OC-22，替补 OC-393；owner call 由 Yang 自己裁定；12-31 后不开新设计，01-05 后不收新结果。/ List, Mac setup, git and ruling rules in `HANDOFF-Yang.md`: OC-127, OC-409, OC-22, reserve OC-393; Yang rules the owner calls; no new design after 12-31, no new result after 01-05.
+  - 名单、Mac 环境、git 和裁定规则见 [`HANDOFF-Yang.md`](../HANDOFF-Yang.md)：OC-127、OC-409、OC-22，替补 OC-393；所有 owner call 由 Jingsong 裁定（经 `collab/yang/to-jingsong.md`）；12-31 后不开新设计，01-05 后不收新结果。/ List, Mac setup, git and ruling rules in `HANDOFF-Yang.md`: OC-127, OC-409, OC-22, reserve OC-393; Jingsong rules every owner call (via `collab/yang/to-jingsong.md`); no new design after 12-31, no new result after 01-05.
   - [x] 交接文件和分支 / Handoff file and branch
   - [ ] Mac 环境搭建 / Mac setup
   - [ ] OC-127 · [ ] OC-409 · [ ] OC-22 · [ ] （替补 / reserve）OC-393
   - [ ] 合并到 main：Jingsong 同时更新 FLOWCHART、本文件和 PAPER-PLAN，并在 Linux 节点补跑出厂默认堆一组（A11）/ Merged into main: Jingsong updates FLOWCHART, this file and PAPER-PLAN, and runs the shipped-default-heap arm on a Linux node (A11)
-  - 最新 / Latest: 2026-12-11：`branch-yang` 上建协作文件夹 `collab/yang/`（队列、双向留言、自动循环和 prompt；`4b156e0ce`）。/ Collaboration folder `collab/yang/` on `branch-yang` (queue, messages, loop, prompts; `4b156e0ce`).
+  - 最新 / Latest: 2026-12-11：改为所有 owner call 由 Jingsong 裁定（`branch-yang` `f980bc049`）。/ Every owner call now goes to Jingsong (`branch-yang` `f980bc049`).
   - 进度日志 / Log: [`TODO-ATC27-log.md#a20`](TODO-ATC27-log.md#a20)
