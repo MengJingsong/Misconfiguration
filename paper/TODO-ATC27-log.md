@@ -339,6 +339,8 @@
 
 - 2026-12-11：第一步完成。79 个根因组各由一个新 agent 按冻结编码表（`433244d5…`）标注，24 组抽样由另一批独立 agent 盲标（workflow 运行 `wf_de404bdd-f0e`；agent 只读，输出由本会话复制进 `labels.jsonl`/`relabels.jsonl`；提示词和 schema 在 `labelling-prompt.md`）。`score.py` 生成 `coverage.md`：两种口径的覆盖率（按系统、按机制）、主模式 × 机制 × 系统、证据级 × 模式、原则覆盖不了的组及理由、一致率与 Cohen's κ、不一致项清单（待 owner 裁定）。数字只在 `coverage.md`。第二步（原型）未开始，等 owner 看结果后定。/ Step 1 done: every group labelled by a fresh agent against the frozen codebook, a 24-group sample relabelled blind by independent agents (read-only; output copied in by this session). `score.py` writes `coverage.md` (both coverage counts, pattern × mechanism × system, tiers, uncovered groups with reasons, agreement and κ, disagreements for the owner). Step 2 not started; awaits the owner.
 
+- 2026-12-11：owner 讨论后决定第二步的方案。审稿人可能认为"按实际持有量计费 + 全节点预算"过于简单（ITask、Elasticsearch 熔断器、Kafka KIP-72、CASSANDRA-15013 已有按字节准入）。因此第二步做**方向 1**：在流水线找到的持有点上按实际分配字节计费，已知释放点主动扣回，其余在对象被 GC 回收时扣回（Cleaner），共用全节点预算；加**方向 4**：预算满时按持有量归属到连接或客户端，拒绝或暂停持有最多的一方。评估以"简单方案"（只在已有计费点计费、人工释放）为对照组。方向 1 包含简单方案的语义，P2、P7 只部分覆盖。先写设计和冻结评估方案交 owner 审，再实现。降级线：01-05 时开销或误拒数据不可信就退回只报修复模式。/ Owner chose step 2 after discussing the "too simple" risk: direction 1 (charge actually allocated bytes at the holders the pipeline finds, explicit release where known, GC-backed release via Cleaner otherwise, one node-wide budget) + direction 4 (when full, attribute held bytes to a connection/client and refuse or pause the largest holder); the simple scheme (charge only at existing points, manual release) is the baseline arm. Design and frozen evaluation plan go to the owner before implementation; fallback on 01-05 to fix patterns only.
+
 ---
 
 ## A19
