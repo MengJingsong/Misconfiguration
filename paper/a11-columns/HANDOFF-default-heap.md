@@ -2,9 +2,11 @@
 
 *2026-12-12 写，供新会话接手；同日改过一次：补跑对象改为按"论文哪句话缺论据"来选（owner 同意这个标准），原来按"谁能触发"分的三档作废。*
 *owner 当天同意：先写第一批案例的设计，并把 A11 的默认堆列加进数字宏。*
+*同日第二次改（owner 同意 AI 对本文件的评审）：开跑前加第 0 步关卡（AI 先核对 check 行、先定写法、全部纸面检查、截止日
+2026-12-31）；A 批分优先级，convergence 和 combo 每格出 1 个确认就停；B31、R14 后移（它们支撑的话已有论据）。*
 *Written 2026-12-12 for a new session. Task item: [`../TODO-ATC27.md`](../TODO-ATC27.md) A11（子项"默认堆补跑"）。*
 
-新会话开头可以直接说：**"按 `paper/a11-columns/HANDOFF-default-heap.md` 做 A11 的默认堆部分，从第 1 步开始。"**
+新会话开头可以直接说：**"按 `paper/a11-columns/HANDOFF-default-heap.md` 做 A11 的默认堆部分，从第 0 步开始。"**（第 2 步不依赖第 0、1 步，可以同时做。）
 
 ## 为什么 / Why
 
@@ -29,9 +31,9 @@
 
 | 论文的话 | 现在的论据 | 缺什么 |
 |---|---|---|
-| "五类机制在三个系统的出厂堆下都出现"（Finding 1，主打答案"上限存在但失效"） | 每个"机制 × 系统"格子至少 1 个确认，**除了 Cassandra convergence（10 个：0 确认、1 混合、9 没跑）和 Cassandra combo（2 个都没跑）** | **A 批** |
-| "N 个无需凭据的缺陷在出厂堆下 OOM"（摘要） | 19 个里 15 确认 | Cassandra B31（A 批） |
-| 图 1 三栏、§2 的例子都是出厂堆下成立的真实案例 | (a) Hadoop C1、(b) HBase B3 已确认 | (c) Cassandra R14（A 批） |
+| "五类机制在三个系统的出厂堆下都出现"（Finding 1，主打答案"上限存在但失效"） | 每个"机制 × 系统"格子至少 1 个确认，**除了 Cassandra convergence（10 个：0 确认、1 混合、9 没跑）和 Cassandra combo（2 个都没跑）** | **A 批 A1、A2**（每格 1 个确认就够） |
+| "N 个无需凭据的缺陷在出厂堆下 OOM"（摘要） | 19 个里 15 确认，已够写 N = 15 | 不缺；Cassandra B31 只是补全（A3） |
+| 图 1 三栏、§2 的例子都是出厂堆下成立的真实案例 | (a) Hadoop C1、(b) HBase B3 已确认；(c) R14 只有 8 GiB 读数，同类的 Cassandra R22、U15 已在出厂堆确认（A17） | 不缺；R14 可选（A4） |
 | §4 每类机制点名的 1–2 个例子 | — | 不用跑：例子从已确认的 28 个里挑 |
 | "客户端可单独触发的 60 个里 M 个在出厂堆下 OOM"（Finding 5 的分布） | 60 个里 27 确认，22 个没读数（全在 Cassandra） | B 批；跑不完就报"已测 N 个中 M 个"，写明未测的都在 Cassandra |
 | 需要外部条件的 bypass、unprotected accumulation | — | 不支撑任何一句具体的话，不跑 |
@@ -80,25 +82,53 @@
 
 ## 要做的事 / Steps
 
-1. **A 批：论点有洞的地方，先跑。每个案例先写设计，冻结后再跑。**
+0. **开跑前的关卡（owner 2026-12-12 同意）。下面四件做完才占节点。**
+   - **AI 先核对 "check" 行**：A 批 11 个和无凭据 19 个里标 "check" 的行，由 AI 读案例文件，每行给出建议类别和出处行号，
+     写成一张表（`paper/a11-columns/check-proposals.md`）交 owner 确认；owner 不用从头读。有的"没跑过"可能只是关键词没
+     提取到（S1 就标了 check）。owner 确认后修 `default-heap.py` 的来源再重新生成草稿，不手改草稿。
+   - **先定结果怎么写**（原第 5 步第二条，提前到这里）：Cassandra convergence 一格和 combo 一格，各写"确认"和"没确认"
+     两种措辞，owner 定稿后再跑，免得被说成事后改口。combo 尤其要先定：只有 S1 一个候选，纸面上就可能归"不 OOM"（见 A2）。
+   - **A 批全部先做纸面检查**（做法见第 1 步的列表），结论写在各案例 `DESIGN.md` 的开头；纸面能定的不跑。
+   - **截止日 2026-12-31**（owner 可改）：到这天 A 批没出结果的一律标"未测量"，按预先定的措辞写论文。节点和 A5、A7、A19
+     共用，B 批只有 A 批提前跑完、节点有空时才考虑。
 
-   | 顺序 | Case | 机制 | 3-b | 案例目录（`experiments/OOM-exp/cassandra/cases/` 下） | 它支撑哪句话；已知情况 |
-   |---|---|---|---|---|---|
-   | 1 | B31 | bypass | 单独 · 无凭据 | `MessagingService.messageHandlers--per-forged-peer-handlers-never-removed` | 摘要的"无凭据 19 个"。stage 2 的设计里已有可选的 `T-def` 组（约 154 万个伪造 peer，最长约 2.5 小时），当时没跑 |
-   | 2 | R14 | unprotected accumulation | 单独 · data role | `in_select_cartesian_product--select-IN-ck-product-growth-step` | 图 1 (c)（`atc27-paper` `figures/mechanisms.tex`，画的是 8 GiB 堆）。不 OOM 就换案例，告诉 owner |
-   | 3 | B27 | convergence | 单独 · data role | `native_transport_receive_queue_capacity--v5-per-connection-allowance-outside-reserves` | Cassandra convergence 这一格 |
-   | 4 | C2 | convergence | 单独 · data role | `coordinator_read_size_fail_threshold-concurrent-reads` | 同上 |
-   | 5 | C9 | convergence | 单独 · DDL role | `compressed_read_ahead_buffer_size--range-read-scanner-per-sstable` | 同上（direct memory 终点） |
-   | 6 | C8 | convergence | 单独 · DDL role | `segment_write_buffer_size--fixed-1GiB-index-build-small-heap` | 同上。目录名写的是"小堆"：先读案例文件，可能按它自己的算术就归"不 OOM"，不用跑 |
-   | 7 | C1 | convergence | 外部条件 · data role | `internode_application_receive_queue_capacity-multiplicity` | 同上（direct memory 终点，最大失败预算 640 MiB） |
-   | 8 | C5 | convergence | 外部条件 · data role | `hints_compression-compressionBuffer--per-destination-writers` | 同上 |
-   | 9 | C7 | convergence | 外部条件 · DDL role | `repair_session_space--coordinator-merkle-tree-backlog` | 同上 |
-   | 10 | R18 | convergence | 不可由客户端触发 | `index_summary_capacity--parked-load-and-merge-overlap-2560` | 同上；排最后 |
-   | 11 | S1 | combo | 外部条件 · data role | `internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo` | Cassandra combo 这一格 |
+1. **A 批：论点有洞的地方。按 A1 → A4 的优先级跑，每个案例先写设计，冻结后再跑。**
+   案例目录都在 `experiments/OOM-exp/cassandra/cases/` 下。
 
-   - **不用跑、直接归"不 OOM"的两个**（先读案例文件确认）：R1-V（convergence，2 GiB 已存活）、S2（combo，8 GiB 已存活）。
+   **A1. Cassandra convergence 这一格（Finding 1）。只要 1 个确认：第一个 D-T 3/3 出来就停，其余转入 B 批（只为分布）。**
+   纸面检查之后按"最可能在出厂堆下 OOM"排序再跑，不按 3-b 可达性排。"需要外部条件"的也算：这里要证明的是机制在出厂
+   堆下存在，不是谁能触发。下表按原来的可达性顺序列出，不是运行顺序。
+
+   | Case | 3-b | 案例目录 | 已知情况 |
+   |---|---|---|---|
+   | B27 | 单独 · data role | `native_transport_receive_queue_capacity--v5-per-connection-allowance-outside-reserves` | — |
+   | C2 | 单独 · data role | `coordinator_read_size_fail_threshold-concurrent-reads` | — |
+   | C9 | 单独 · DDL role | `compressed_read_ahead_buffer_size--range-read-scanner-per-sstable` | direct memory 终点 |
+   | C8 | 单独 · DDL role | `segment_write_buffer_size--fixed-1GiB-index-build-small-heap` | 目录名写的是"小堆"：按案例自己的算术可能直接归"不 OOM" |
+   | C1 | 外部条件 · data role | `internode_application_receive_queue_capacity-multiplicity` | direct 终点。2 GiB 堆 / 512 MiB direct 下 8 个 peer 10/10；最大失败 direct 640 MiB，≥ 672 MiB 都没失败。出厂 direct 15,872 MiB 约是它的 25 倍：纸面上先看 peer 数能不能放大到这个量 |
+   | C5 | 外部条件 · data role | `hints_compression-compressionBuffer--per-destination-writers` | — |
+   | C7 | 外部条件 · DDL role | `repair_session_space--coordinator-merkle-tree-backlog` | — |
+   | R18 | 不可由客户端触发 | `index_summary_capacity--parked-load-and-merge-overlap-2560` | 排最后 |
+
+   **A2. Cassandra combo 这一格：S1**（外部条件 · data role，`internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo`）。
+   已知：2 GiB 堆 / 768 MiB direct 下 3/3 direct OOM，**832–2048 MiB direct 都存活**；出厂 direct 是 15,872 MiB。设计里写不出
+   负载如何随 direct 放大，就按纸面归"不 OOM"，这一格用预先定的"没确认"措辞。另一个候选 S2 在 8 GiB 已存活（见下）。
+
+   **A3. B31**（bypass，单独 · 无凭据，`MessagingService.messageHandlers--per-forged-peer-handlers-never-removed`）。只是补全：
+   摘要那句用已确认的 15 个就站得住，B31 最多把 15 变成 16，所以排在 A1、A2 后面。成本高：stage 2 设计里的可选组 `T-def`
+   （约 154 万个伪造 peer，最长约 2.5 小时，当时没跑；3 次加对照超过 10 节点小时）。index 写着每次握手要对所有 peer 做一次
+   `Collections.min`，攻击按 1/N 变慢：设计前先在纸面上估算按 1/N 变慢后能否在时间上限内到 OOM；估不出能到就不跑，标"未测量"。
+
+   **A4. R14（可选，owner 定）**（unprotected accumulation，单独 · data role，`in_select_cartesian_product--select-IN-ck-product-growth-step`）。
+   图 1 (c)（`atc27-paper` 的 `figures/mechanisms.tex`）画的是它的 8 GiB 运行。图 1 (c) 那句话已有论据：Cassandra 的
+   unprotected accumulation 里 R22、U15 已在 31,744 MiB 下 D-T 3/3（A17，`experiments/OOM-exp/cassandra/default-heap/`）。
+   R14 只是让例子更直观（一条 12.8 MB 的 SELECT）。owner 要保留 R14 才跑；跑了不 OOM，就把图 1 (c) 换成 R22 或 U15。
+
+   - **不用跑、直接归"不 OOM"的两个**（先读案例文件确认，写明依据）：R1-V（convergence，2 GiB 已存活；stage 2 的失败是
+     容器上限 1536 MiB 下的 memcg kill，出厂没有容器）、S2（combo，8 GiB 已存活）。"小堆存活所以出厂堆也存活"只在两个条件
+     下成立：负载和上限都不随 RAM 放大得比堆快；那次存活的运行没有被时长或操作数提前截断（B23 的教训：按堆放大的操作数
+     让攻击提前结束）。依据里写明这两点。
      另有 C10（convergence）草稿标"混合"：31 GiB 下到 120 个并发都没失败，已有读数，不用跑。
-   - 这一批里"需要外部条件"的也要跑：这里要证明的是机制在出厂堆下存在，不是谁能触发。
    - **每个案例先做一步纸面检查**：按案例文件自己的算术，上限之和（或被占用的量）在 31,744 MiB 堆 / 15,872 MiB direct 下
      是否有一个与堆无关的上界挡住（线程数、超时、固定大小的缓冲）。挡得住就归"不 OOM（按案例自己的上界）"，写明依据，
      不花节点时间。这个方向的推断可靠；反方向（"小堆 OOM 所以大堆也 OOM"）不可靠，必须跑。
@@ -111,8 +141,9 @@
    家族、× 三个可达性组。从 `default-heap-draft.md` 读，或者让 `default-heap.py` 另外输出一个机器可读的文件（比解析
    Markdown 表好）。宏名按现有约定（`\<Sys><Field>`）。把输入路径加进 `overleaf-sync.sh` 的 `INPUTS`。**owner 核对 "check"
    行之前，宏的说明里写明"草稿、未核对"。** 注意 `results.py` 的 `case_id` 把 Cassandra B19 读成 T2，按案例文件路径匹配。
-3. **B 批：让 Finding 5 的分布完整。A 批出结果后由 owner 决定跑不跑。** 客户端可单独触发、没读数、不在 A 批里的 15 个
-   Cassandra 案例：B10、B12、B17、B20、B28、C6、R13、C4、R12、U12、U8、U9、U14、U4、U7。
+3. **B 批：让 Finding 5 的分布完整。A 批出结果后由 owner 决定跑不跑；按第 0 步的截止日，多半跑不完，Finding 5 就报
+   "已测 N 个中 M 个"。** 客户端可单独触发、没读数、不在 A 批里的 15 个 Cassandra 案例：B10、B12、B17、B20、B28、C6、
+   R13、C4、R12、U12、U8、U9、U14、U4、U7；再加 A1 里在第一个确认之后没跑的那些 convergence 案例。
    其中 B28（12 GiB、1000 个任务的上限处存活）和 U7（8、16 GiB 未到达 OOM）先读案例文件，可能不用跑。
    跑完后 60 个"客户端单独触发"的默认堆一列就齐了。
 4. **不跑**：需要外部条件的 6 个 Cassandra 案例（B6、B8、B15、R23、R24、R7）和 Hadoop B13。表里标"未测量"
@@ -120,14 +151,17 @@
 5. **AI 建议、待 owner 确认的两条**：
    - 没跑过的案例标"未测量"，**不按换算归组**。这会改掉 A11 里 owner 2026-12-10 定的"未在默认堆跑过的 case 按此换算
      归组"，理由是 A17 的教训。按机器内存规格报告（同一天定的）不变。
-   - **跑之前先定好结果怎么写**：如果 Cassandra 的 convergence 多数在出厂堆下不 OOM，论文写"convergence 在 Hadoop 和
-     HBase 的出厂堆下确认；在 Cassandra 中成立到 X GiB 内存的机器"，主打答案不变但带这个限定。结果出来之前定下，
-     免得被说成事后改口。（Cassandra 的不少上限是堆的比例，结果两种都有可能。）
+   - **跑之前先定好结果怎么写**（已移到第 0 步，开跑前做；owner 2026-12-12 同意）：例如 Cassandra 的 convergence 在出厂堆下
+     没有确认，论文写"convergence 在 Hadoop 和 HBase 的出厂堆下确认；在 Cassandra 中成立到 X GiB 内存的机器"，主打答案
+     不变但带这个限定；combo 同样写一句。（Cassandra 的不少上限是堆的比例，结果两种都有可能。）
 6. **论文**（O10，等第 1、2 步之后）：摘要第一句收窄到量过的部分，先讲无凭据那一组，并写明预算范围；§2 或 §4 写明
    2 GiB 是 Hadoop、HBase 在 8 GiB 机器上的出厂堆；§4 的例子从已确认的案例里挑。改摘要前把措辞给 owner 看。
 
 ## owner 要做的 / For the owner
 
-- 核对 `default-heap-draft.md` 里标 "check" 的行，先核对无凭据的 19 个和 convergence 的 14 个；上面所有数都依赖它。
-- 确认第 5 步的两条。
+- 确认 AI 对 "check" 行的建议表（第 0 步，`check-proposals.md`），先确认无凭据的 19 个和 convergence 的 14 个；上面所有数都依赖它。
+  其余 check 行之后再核对。
+- 定稿 convergence 和 combo 两格的"确认 / 没确认"措辞（第 0 步）；确认第 5 步第一条（没跑的标"未测量"）。
+- 截止日是否用 2026-12-31。
+- A4：图 1 (c) 是否保留 R14（要跑），还是直接换成已确认的 R22 或 U15。
 - A 批出结果后，决定 B 批跑不跑。
