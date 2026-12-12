@@ -3,6 +3,17 @@
 # Lead: a range-delete bound over 65,535 B breaks the table's flush and the node's restart (Cassandra 5.0.9), 2026-12-12
 
 Checked by reading code and running read-only JIRA and lists.apache.org searches only. Nothing was run and nothing was posted.
+
+> **Update 2026-12-12 — confirm run done (pc82, official 5.0.9 binary, design frozen sha256 `708213946ea9c878…`, no
+> amendment; files in [`range-delete-confirm/`](range-delete-confirm/README.md)). Every prediction held:** a role with
+> only `MODIFY` (SELECT refused) sent the 65,536-B range delete → accepted, no warning; `nodetool flush` → the
+> `StatsMetadataSerializer:444` assertion, node up, data readable, other tables and later flushes fine; the same value
+> as an INSERT clustering is rejected; after drain, **restart 1 and restart 2 both exit 3** in
+> `CommitLogReplayer.blockForWrites:272` with the same assertion (the restart failure is now observed, not inferred).
+> Controls `UPGRADING` and `NONE`: flush (`oa`) and restart succeed, nothing lost. Ways out: switch to `UPGRADING`
+> (starts, no loss; one-way upgrade step) or move the commit log aside (starts, the unflushed writes are lost). Each
+> failed restart adds 2 sparse commit-log segments. Caveat (c) and (b) in §5 still apply; caveat (a) is resolved.
+> Channel: still the owner's call (§5 recommends security@ now that the restart test is met).
 `SRC` = `systems/cassandra/source/src/java/org/apache/cassandra/` (the pinned 5.0.9 tree, `build.xml:36`).
 Source of the lead: [`../stage3b-client-trigger/B16.md`](../stage3b-client-trigger/B16.md), claim table row
 "Clustering bound" and deviation 2, with the logs in

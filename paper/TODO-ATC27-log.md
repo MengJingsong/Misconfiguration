@@ -29,6 +29,8 @@
 - 2026-12-12：U12 RPC TLS 补跑结果写入 `hbase-U12.md` 正文和 `FIRST-WAVE.md`（详见 A19）。/ U12 RPC TLS result added to the draft (see A19).
 
 - 2026-12-12：C1/B32 在 Kerberos 下的出厂堆补跑完成（pc72，新 agent，先冻结设计再跑，`experiments/OOM-exp/hadoop/kerberos/C1-shipped/`、`B32-shipped/`）。C1：堆未设（解析为 30.0 GiB），无凭证 3/3，201–206 个连接后 IPC Reader OOM、NameNode 退出，与 simple 的 206–209 相同；NONE 对照 32/32 拒绝。B32：3 PASS / 2 INVALID（无栈 OOM 行，按冻结的重跑规则补 2 次，修订 A1），186–196 个连接、约 25 GB 后在 SASL 第一步 OOM，与 simple 的 183–185 相同，但 4/5 次丢失 block pool 或 "Exiting Datanode"（比 simple 严重）；普通 op 头对照 32/32 拒绝。偏差：用复制的 `start-hdfs-shipped.sh` 表达"不设堆"，不做堆转储（用类直方图），一次额外 jstack（修订 A2，不入判定）。`hadoop-C1.md`、`hadoop-B32.md` 的"Kerberos 只在 2 GiB 跑过"改为实测结果。/ C1/B32 Kerberos shipped-heap arms done: C1 3/3 (k 201–206), B32 3 readable PASS + 2 INVALID (k 186–196, block pool lost 4/5); drafts updated.
+
+- 2026-12-12：Cassandra 范围删除 65,536 B 边界线索的确认运行完成（pc82，新 agent，官方 5.0.9，先冻结设计，私有，`experiments/OOM-exp/cassandra/leads/range-delete-confirm/`）：只有 MODIFY 的角色发一条范围删除即被接受；flush 断言失败，节点不退出；drain 后两次重启都在 commitlog 重放时以退出码 3 失败（原先按代码推断，现为实测）；`UPGRADING`/`NONE` 对照正常。上报渠道待 owner 定（线索文件 §5 建议 security@）。/ Range-delete lead confirm run: every restart fails (exit 3, 2/2) under the shipped CASSANDRA_4 mode; controls fine; channel for the owner.
 ---
 
 ## O3

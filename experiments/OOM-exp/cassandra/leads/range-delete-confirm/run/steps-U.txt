@@ -1,0 +1,95 @@
+[2026-12-12 19:12:22 UTC] == arm U mode UPGRADING restarts 1
+[2026-12-12 19:12:22 UTC] S0 gen + start
+[2026-12-12 19:12:22 UTC] gen U mode UPGRADING
+198c198
+< authenticator: AllowAllAuthenticator
+---
+> authenticator: PasswordAuthenticator
+217c217
+< authorizer: AllowAllAuthorizer
+---
+> authorizer: CassandraAuthorizer
+2320c2320
+< storage_compatibility_mode: CASSANDRA_4
+---
+> storage_compatibility_mode: UPGRADING
+[2026-12-12 19:12:25 UTC] start U s0 pid 2074123
+[2026-12-12 19:13:05 UTC] s0 READY
+heap: -ea -XX:+UseG1GC -Xms31744M -Xmx31744M  resolved -XX:MaxHeapSize=33285996544
+INFO  [main] 2026-12-12T19:12:29,435 CassandraDaemon.java:609 - JVM vendor/version: OpenJDK 64-Bit Server VM/11.0.33
+[2026-12-12 19:13:05 UTC] S1 setup
+admin: CREATE ROLE IF NOT EXISTS attacker WITH PASSWORD = '...' AND LOGIN = true AND SUPERUSER = false
+admin: CREATE KEYSPACE IF NOT EXISTS ks WITH replication = {'class':'SimpleStrategy','replication_factor':1}
+admin: CREATE TABLE IF NOT EXISTS ks.m (pk int, ck text, v int, PRIMARY KEY (pk, ck))
+admin: CREATE TABLE IF NOT EXISTS ks.other (k int PRIMARY KEY, v text)
+admin: GRANT MODIFY ON TABLE ks.m TO attacker
+perm attacker: <table ks.m> MODIFY
+role attacker superuser=False login=True member_of=None
+role cassandra superuser=True login=True member_of=None
+attacker SELECT ks.m -> Unauthorized: Error from server: code=2100 [Unauthorized] message="User attacker has no SELECT permission on <table ks.m> or any of its parents"
+admin rows ks.other from=0 k=1000
+nodetool flush ks other -> exit 0
+[2026-12-12 19:13:21 UTC] S1a boundary control: 65,535-B bound, then flush
+attacker range delete bound 65535 B (utf8 65535 B) -> OK warnings=None
+nodetool flush ks m -> exit 0
+sstables ks.m: oa-1-big-Data.db 
+sstables ks.other: oa-1-big-Data.db 
+AssertionError lines in s0: 0
+[2026-12-12 19:13:23 UTC] S1b attacker rows + 65,536-B bound
+attacker rows ks.m pk=1 from=0 k=1000 errors=0
+attacker range delete bound 65536 B (utf8 65536 B) -> OK warnings=None
+commitlog segments: 2 (CommitLog-8-1797102749537.log CommitLog-8-1797102749538.log )
+[2026-12-12 19:13:26 UTC] S2 flush ks m
+nodetool flush ks m -> exit 0
+AssertionError lines in s0: 0
+node process: up; Gossip active : true;Native Transport active: true;Uptime (seconds) : 66;
+count ks.m pk=1: 1000  ks.other: 1000
+		SSTable count: 2
+		Old SSTable count: 0
+		Memtable cell count: 0
+		Memtable data size: 0
+		Memtable off heap memory used: 0
+		Local write count: 1002
+		Pending flushes: 0
+commitlog segments: 2 (CommitLog-8-1797102749537.log CommitLog-8-1797102749538.log )
+sstables ks.m: oa-1-big-Data.db oa-2-big-Data.db 
+sstables ks.other: oa-1-big-Data.db 
+[2026-12-12 19:13:32 UTC] S2b other table: 100 rows + flush ks other
+admin rows ks.other from=1000 k=100
+nodetool flush ks other -> exit 0
+sstables ks.m: oa-1-big-Data.db oa-2-big-Data.db 
+sstables ks.other: oa-1-big-Data.db oa-2-big-Data.db 
+[2026-12-12 19:13:35 UTC] S2c same table: 10 new rows + flush ks m
+attacker rows ks.m pk=1 from=1000 k=10 errors=0
+nodetool flush ks m -> exit 0
+sstables ks.m: oa-1-big-Data.db oa-2-big-Data.db oa-3-big-Data.db 
+sstables ks.other: oa-1-big-Data.db oa-2-big-Data.db 
+AssertionError lines in s0: 0
+commitlog segments: 2 (CommitLog-8-1797102749537.log CommitLog-8-1797102749538.log )
+count ks.m pk=1: 1010  ks.other: 1100
+[2026-12-12 19:13:38 UTC] S3 control: INSERT with a 65,536-B ck
+attacker INSERT ck 65536 B -> InvalidRequest: Error from server: code=2200 [Invalid query] message="Key length of 65536 is longer than maximum of 65535"
+AssertionError lines in s0: 0
+[2026-12-12 19:13:38 UTC] S4 drain + stop
+nodetool drain -> exit 0
+/mydata/jingsong-oom/range-delete/arms/U/logs-s0/system.log:INFO  [RMI TCP Connection(16)-127.0.0.1] 2026-12-12T19:13:44,358 StorageService.java:2086 - DRAINED
+/mydata/jingsong-oom/range-delete/arms/U/logs-s0/debug.log:INFO  [RMI TCP Connection(16)-127.0.0.1] 2026-12-12T19:13:44,358 StorageService.java:2086 - DRAINED
+[2026-12-12 19:13:49 UTC] stop U s0 exit 143
+commitlog segments: 1 (CommitLog-8-1797102749538.log )
+AssertionError lines in s0: 0
+[2026-12-12 19:13:49 UTC] S4 restart 1
+[2026-12-12 19:13:52 UTC] start U r1 pid 2075582
+[2026-12-12 19:14:00 UTC] r1 READY
+"Exception encountered during startup" lines: 0
+INFO  [main] 2026-12-12T19:13:59,617 CommitLog.java:206 - Replaying bin/../data/commitlog/CommitLog-8-1797102749538.log
+INFO  [main] 2026-12-12T19:13:59,675 CommitLog.java:210 - Log replay complete, 0 replayed mutations in 57 ms
+count ks.m pk=1: 1010  ks.other: 1100
+sstables ks.m: oa-1-big-Data.db oa-2-big-Data.db oa-3-big-Data.db 
+sstables ks.other: oa-1-big-Data.db oa-2-big-Data.db 
+nodetool flush ks m -> exit 0
+[2026-12-12 19:14:12 UTC] stop U r1 exit 143
+commitlog segments: 1 (CommitLog-8-1797102836206.log )
+sstables ks.m: oa-1-big-Data.db oa-2-big-Data.db oa-3-big-Data.db 
+sstables ks.other: oa-1-big-Data.db oa-2-big-Data.db 
+AssertionError lines in r1: 0
+[2026-12-12 19:14:12 UTC] == arm U done; no java
