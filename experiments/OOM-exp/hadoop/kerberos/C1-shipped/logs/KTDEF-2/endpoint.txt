@@ -1,0 +1,46 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+280:java.lang.OutOfMemoryError: Java heap space
+281-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+282-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+283-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+284-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+285-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+286-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+287-2026-12-12 17:27:27,940 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3333ms
+288-GC pool 'PS MarkSweep' had collection(s): count=3 time=4192ms
+289-2026-12-12 17:28:24,582 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 4260ms
+290-GC pool 'PS MarkSweep' had collection(s): count=44 time=56586ms
+291-2026-12-12 17:28:29,717 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 4633ms
+292-GC pool 'PS MarkSweep' had collection(s): count=2 time=5132ms
+293-2026-12-12 17:28:34,950 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1253ms
+294-GC pool 'PS MarkSweep' had collection(s): count=3 time=5227ms
+295-2026-12-12 17:28:37,517 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1327ms
+296-GC pool 'PS MarkSweep' had collection(s): count=4 time=2563ms
+297-2026-12-12 17:28:39,002 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+298-2026-12-12 17:28:42,736 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3233ms
+299-GC pool 'PS MarkSweep' had collection(s): count=1 time=3732ms
+300-2026-12-12 17:28:50,793 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 7557ms
+301-GC pool 'PS MarkSweep' had collection(s): count=2 time=8055ms
+302-2026-12-12 17:28:54,434 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3140ms
+303-GC pool 'PS MarkSweep' had collection(s): count=1 time=3638ms
+304-2026-12-12 17:28:57,852 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 2916ms
+305-GC pool 'PS MarkSweep' had collection(s): count=1 time=3416ms
+--- markers
+279:2026-12-12 17:27:27,566 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+280:java.lang.OutOfMemoryError: Java heap space
+297:2026-12-12 17:28:39,002 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+308:2026-12-12 17:29:01,819 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+310:SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+--- .out
+log4j:WARN No appenders could be found for logger (org.apache.hadoop.util.JvmPauseMonitor).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- auth: SIMPLE refusals in NN log
+0
+--- auth: SecurityAuth audit (Auth successful/failed by principal)
+      3 Auth successful for dn/pc72.cloudlab.umass.edu@EXAMPLE.COM
+      7 Auth successful for nn/pc72.cloudlab.umass.edu@EXAMPLE.COM
+      2 Auth successful for victim@EXAMPLE.COM
+--- dumps
+--- dmesg oom

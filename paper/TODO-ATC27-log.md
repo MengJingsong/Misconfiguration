@@ -27,6 +27,8 @@
 - 2026-12-12（`260a3c785`）：Cassandra 4.0.21/4.1.12 补跑完成（pc34，冻结设计，`experiments/OOM-exp/cassandra/old-branches/README.md`）：4.1.12 两条路径都复现（节点被 kill）；4.0.21 直接内存同样耗尽，但 4.0 的 JVMStabilityInspector 不升级 Netty 的错误，节点不被 kill（按冻结规则为 PARTIAL）。U2 邮件的受影响版本一节已改为实测结果。另：Cassandra 范围删除 65,536 B 边界线索只读核查完（私有，`experiments/OOM-exp/cassandra/leads/range-delete-64k-bound-flush.md`）：范围删除不检查边界长度，出厂 `CASSANDRA_4` 兼容模式下 flush 断言失败，按代码推断重启后 commitlog 重放使节点反复无法启动；未上报，待 owner 决定是否做确认运行。/ 4.x runs done (4.1.12 reproduces, 4.0.21 partial); U2 draft updated; range-delete lead checked read-only, confirm run awaits the owner.
 
 - 2026-12-12：U12 RPC TLS 补跑结果写入 `hbase-U12.md` 正文和 `FIRST-WAVE.md`（详见 A19）。/ U12 RPC TLS result added to the draft (see A19).
+
+- 2026-12-12：C1/B32 在 Kerberos 下的出厂堆补跑完成（pc72，新 agent，先冻结设计再跑，`experiments/OOM-exp/hadoop/kerberos/C1-shipped/`、`B32-shipped/`）。C1：堆未设（解析为 30.0 GiB），无凭证 3/3，201–206 个连接后 IPC Reader OOM、NameNode 退出，与 simple 的 206–209 相同；NONE 对照 32/32 拒绝。B32：3 PASS / 2 INVALID（无栈 OOM 行，按冻结的重跑规则补 2 次，修订 A1），186–196 个连接、约 25 GB 后在 SASL 第一步 OOM，与 simple 的 183–185 相同，但 4/5 次丢失 block pool 或 "Exiting Datanode"（比 simple 严重）；普通 op 头对照 32/32 拒绝。偏差：用复制的 `start-hdfs-shipped.sh` 表达"不设堆"，不做堆转储（用类直方图），一次额外 jstack（修订 A2，不入判定）。`hadoop-C1.md`、`hadoop-B32.md` 的"Kerberos 只在 2 GiB 跑过"改为实测结果。/ C1/B32 Kerberos shipped-heap arms done: C1 3/3 (k 201–206), B32 3 readable PASS + 2 INVALID (k 186–196, block pool lost 4/5); drafts updated.
 ---
 
 ## O3

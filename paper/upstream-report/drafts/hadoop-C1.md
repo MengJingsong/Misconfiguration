@@ -2,8 +2,9 @@
 
 ## Notes for the owner (not part of the report)
 
-- **Owner review 2026-12-12 (O2):** added one sentence that the Kerberos arm ran at 2 GiB only (shipped heap only
-  under simple; same allocation by code); the mitigation diff is now attached and named in the body. Open questions
+- **Owner review 2026-12-12 (O2):** the Kerberos arm was then also run at the shipped heap (2026-12-12, pc72,
+  `experiments/OOM-exp/hadoop/kerberos/C1-shipped/`: 3/3, k = 201–206, exit 1; NONE control refused 32/32), and the
+  body says so; the mitigation diff is now attached and named in the body. Open questions
   below settled as suggested: HADOOP-9441 / 9676 framing confirmed; both machines described generically; RM result
   kept (simple only); incident material not added; no disclosure date proposed. On the day of sending: re-check trunk,
   HADOOP-19922 (open PR?) and HADOOP-9441 (still open?).
@@ -40,8 +41,8 @@
     and the "incomplete" judgment is about that fix. The draft says: HADOOP-9441 reported the holder (one 4 GB frame),
     HADOOP-9676 capped one frame, and neither bounds the sum. Confirm this framing.
   - The heap figures come from two different test machines (simple-auth runs on a 125 GiB node, Kerberos runs on a
-    40-core 251 GiB node). The report gives the Kerberos runs at an explicit 2 GiB heap only, so the machine size does
-    not matter there; the "shipped default heap (30.0 GiB)" result is from the 125 GiB node. OK to state both generically?
+    40-core 251 GiB node). The 2 GiB Kerberos runs do not depend on machine size; the shipped-heap results (simple, and
+    Kerberos since 2026-12-12) are both from 125 GiB nodes (30.0 GiB default heap). OK to state both generically?
   - The ResourceManager result (3/3) is simple-auth only. Kept in, labelled as such. Keep or drop?
   - The 2 GiB main heap is an explicit choice (the shipped `hadoop-env.sh` sets none); the default-heap run is the
     shipped setting. Phrased that way; check.
@@ -97,10 +98,11 @@ task container must reach. No account, principal, ticket, token or RPC call is n
   any of these connections before the OOM, and the security audit log had no success or failure line for any of them (the
   legitimate Kerberos logins were logged). A Kerberos-authenticated user making calls once per second had every call fail
   afterwards (`Connection refused`). The same bytes with the NONE auth byte are refused at once (`SIMPLE authentication is
-  not enabled`) and allocate nothing (1/1), so it is the SASL header that reaches the allocation. The Kerberos runs
-  used a 2 GiB heap only; since the allocation happens before any SASL step and its size does not depend on the heap,
-  we expect the shipped-heap result below (measured with simple authentication) to hold under Kerberos as well, but
-  we did not run it.
+  not enabled`) and allocate nothing (1/1), so it is the SASL header that reaches the allocation. We also ran the
+  Kerberos configuration at the shipped default heap (no `-Xmx`; the JVM default resolved to 30.0 GiB on a 125 GiB
+  host): with no credential the NameNode ran out of memory in the IPC Reader and exited after 201–206 stalled
+  connections (3/3), the same count as with simple authentication below (206–209); the NONE byte was again refused
+  (32/32) with nothing allocated.
 - *Run, default `simple` authentication:* the same with auth byte NONE (all settings at shipped defaults).
 - *Argued from code, not run:* `hadoop.rpc.protection` = `integrity` or `privacy` makes no difference, since the buffer is
   allocated before the first SASL message is read; there is no TLS on Hadoop IPC in 3.4.2.

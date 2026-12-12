@@ -1,0 +1,52 @@
+2026-12-12 10:02:13 MST smoke start; java openjdk version "1.8.0_514"; KDC port 41779
+== (a) victim with a TGT from the keytab
+  TGT for victim@EXAMPLE.COM enctype aes128-cts-hmac-sha1-96 valid until generalized time [tag=0x18, len=2+15] Sun Dec 13 17:02:14 UTC 2026 -> /mydata/jingsong-oom/kerberos-shipped/ccache/victim
+2026-12-12 17:02:15,246 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-12 17:02:17,637 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-12 17:02:21,111 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Found 1 items
+-rw-r--r--   1 victim supergroup    3000000 2026-12-12 17:02 /user/victim/smoke/payload
+2026-12-12 17:02:23,502 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  get == put (3000000 bytes)
+2026-12-12 17:02:26,293 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Deleted /user/victim/smoke
+2026-12-12 10:02:27 MST RESULT a PASS
+== (b) same command without a ticket
+2026-12-12 17:02:29,885 WARN ipc.Client: Exception encountered while connecting to the server pc72.cloudlab.umass.edu/198.22.255.83:8020
+org.apache.hadoop.security.AccessControlException: Client cannot authenticate via:[TOKEN, KERBEROS]
+mkdir: DestHost:destPort pc72.cloudlab.umass.edu:8020 , LocalHost:localPort node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83:0. Failed on local exception: java.io.IOException: org.apache.hadoop.security.AccessControlException: Client cannot authenticate via:[TOKEN, KERBEROS]
+2026-12-12 10:02:30 MST RESULT b PASS
+== (c) client forcing simple auth (HADOOP_USER_NAME=victim, -D hadoop.security.authentication=simple)
+mkdir: SIMPLE authentication is not enabled.  Available:[TOKEN, KERBEROS]
+2026-12-12 10:02:32 MST RESULT c PASS
+== (e) BlockTokenCheck as alice (raw DataTransferProtocol, stock client classes)
+2026-12-12 17:02:34,622 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Sat Dec 12 17:02:34 UTC 2026 logged in as alice@EXAMPLE.COM (auth:KERBEROS)
+Sat Dec 12 17:02:36 UTC 2026 DataNode 198.22.255.83:9866, new block BP-1996307411-198.22.255.83-1797094904460:blk_1073741827_1003, token kind HDFS_BLOCK_TOKEN
+Sat Dec 12 17:02:36 UTC 2026 E0 PASS: writeBlock without SASL handshake (valid token in op) -> NO-RESPONSE java.net.SocketException: Connection reset
+Sat Dec 12 17:02:36 UTC 2026 E1 PASS: SASL with tampered block-token password -> SASL-REFUSED java.io.IOException: DIGEST-MD5: digest response format violation. Mismatched response.
+Sat Dec 12 17:02:36 UTC 2026 E2 PASS: writeBlock with empty block token -> ERROR_ACCESS_TOKEN
+Sat Dec 12 17:02:36 UTC 2026 E3 PASS: writeBlock with another block's (read) token -> ERROR_ACCESS_TOKEN
+Sat Dec 12 17:02:36 UTC 2026 E4 PASS: writeBlock with its own write token (control) -> SUCCESS
+Sat Dec 12 17:02:36 UTC 2026 done, 0 failed
+2026-12-12 10:02:36 MST RESULT e PASS
+== (d) DataNode log (/mydata/jingsong-oom/kerberos-shipped/smoke-rd/logs/hadoop-jason92-datanode-node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log)
+2026-12-12 17:02:39,386 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-12 17:02:40,334 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-12 17:02:41,267 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+2026-12-12 17:02:42,208 WARN util.NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+  getconf: dfs.data.transfer.protection=authentication dfs.block.access.token.enable=true dfs.datanode.address=0.0.0.0:9866 dfs.http.policy=HTTPS_ONLY
+2026-12-12 17:01:52,153 INFO org.apache.hadoop.security.UserGroupInformation: Login successful for user dn/pc72.cloudlab.umass.edu@EXAMPLE.COM using keytab file all.keytab. Keytab auto renewal enabled : false
+2026-12-12 17:01:54,702 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Block token params received from NN: for block pool BP-1996307411-198.22.255.83-1797094904460 keyUpdateInterval=600 min(s), tokenLifetime=600 min(s)
+2026-12-12 17:02:36,357 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Failed to read expected SASL data transfer protection handshake from client at /198.22.255.83:48014. Perhaps the client is running an older version of Hadoop which does not support SASL data transfer protection
+2026-12-12 17:02:36,374 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block token verification failed: op=WRITE_BLOCK, remoteAddress=/198.22.255.83:48030, message=Unable to de-serialize block token identifier for user=null, block=BP-1996307411-198.22.255.83-1797094904460:blk_1073741827_1003, access mode=WRITE
+2026-12-12 17:02:36,383 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Block token verification failed: op=WRITE_BLOCK, remoteAddress=/198.22.255.83:48036, message=Block token with block_token_identifier (expiryDate=1797130956335, keyId=1803454931, userId=alice, blockPoolId=BP-1996307411-198.22.255.83-1797094904460, blockId=1073741826, access modes=[READ], storageTypes= [DISK], storageIds= 
+2026-12-12 10:02:42 MST RESULT d PASS
+== info: raw socket to NameNode IPC 8020 before authentication (no credentials; 1 MiB frame length)
+  authProtocol NONE(0x00): server replied 141 bytes then EOF: b'MPLE authentication is not enabled.  Available:[TOKEN, KERBEROS]0\x0f:\x00@\x01'
+  authProtocol SASL(0xDF): no reply in 3 s, connection held open with the declared frame pending
+== JMX over HTTPS without credentials (for harness samplers)
+  DN "XceiverCount" : 0
+  NN "NumLiveDataNodes" : 1
+2026-12-12 10:02:45 MST smoke end: a PASS b PASS c PASS e PASS d PASS
+log: /mydata/jingsong-oom/kerberos-shipped/smoke/smoke-20261212-100213.log

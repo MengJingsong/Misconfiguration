@@ -4,9 +4,9 @@
 
 - **Owner review 2026-12-12 (O2):** signed with the pseudonym `JasonM` (all security@ emails). Open questions below
   settled as suggested: HDFS-10312 kept in the neutral factual framing; both nodes described generically; arm F sentence
-  kept ("seen once"); unknown-field caveat kept; no disclosure date; length kept. Pending: the Kerberos shipped-heap arm
-  (`experiments/OOM-exp/hadoop/kerberos/B32-shipped/`, running 2026-12-12) will replace "We did not run Kerberos at the
-  shipped heap". On the day of sending: re-check trunk / branch-3.4 / branch-3.5 and the `setSizeLimit` grep.
+  kept ("seen once"); unknown-field caveat kept; no disclosure date; length kept. Kerberos shipped-heap arm run 2026-12-12 on pc72
+  (`experiments/OOM-exp/hadoop/kerberos/B32-shipped/`): 3 PASS / 2 INVALID (rerun rule used, amendment A1), plain-header
+  control refused 32/32; the body now states it. On the day of sending: re-check trunk / branch-3.4 / branch-3.5 and the `setSizeLimit` grep.
 
 - **Channel and address:** private security report, email to `security@hadoop.apache.org` (`security-policies.md` §1;
   README §2 row 6, channel decision 2026-12-10). Not to JIRA. Keep the reproduction private until a fix release.
@@ -33,7 +33,8 @@
   - Shipped-heap numbers (30.0 GiB, k = 183–185 after ≈ 24.8 GB; 81–91 % of the fill in full GC; 12–21 probe timeouts)
     are from **`simple` auth** runs (case §3.1, §4); the LAN run (k = 173 after 23.18 GB, NameNode marked the DataNode dead
     briefly) and the unknown-field LAN run (1.36 GB, dead after 630 s) are from stage3b "Confirm run 2026-12-08", **one run
-    each, `simple` auth**. The report says so. No Kerberos run at the shipped heap.
+    each, `simple` auth**. The report says so. Kerberos at the shipped heap: `kerberos/B32-shipped/RESULTS.md` (3 readable
+    runs of 5; the 2 INVALID runs reached the same state but their attacker OOM line had no stack).
   - Block-tokens-on (TOK) and encrypted-transfer (ENC) arms: one run each, `simple` auth, no KDC (stage3b B32-sec).
   - I1 fix result (3/3, 182/182 refused, largest legitimate header 181 B): case §3.1 I1 row, §4 V4. Tested on the plain
     op-header path under `simple` only; not on the SASL step-1 path (same function, by code). The report says "by code".
@@ -46,7 +47,7 @@
     (HDFS-10312 is about block reports being *too large to decode* and the fix *raises* the limit there). The report
     presents it as "the only place Hadoop sets an explicit protobuf size limit; the DataNode transfer path got none", which
     is accurate either way. Say if you want it framed more strongly as "an incomplete fix".
-  - **Stage-2 test node** had 32 cores (case §3 "Environment" and line 279); the Kerberos node had 40 cores, 251 GiB. The
+  - **Stage-2 test node** had 32 cores (case §3 "Environment" and line 279); the 2 GiB Kerberos node had 40 cores, 251 GiB (the Kerberos shipped-heap runs used a 125.8 GiB node). The
     report describes both generically. The Kerberos realm `EXAMPLE.COM` (MiniKdc) is generic and kept.
   - **Arm F (secondary)** — a single *completed* 256 MiB `clientName` leaves ≈ 533 MiB pinned after the client leaves (1 run,
     holder not dump-confirmed). I mention it in one sentence because the suggested cap also covers it; drop it if you want
@@ -145,6 +146,10 @@ Availability of the DataNode and of other users' reads and writes on it. The pee
 DataNode's heap, can hold them indefinitely, and can repeat this on every DataNode.
 
 - 2 GiB DataNode heap, Kerberos + SASL protection: DataNode process exited in 6/6 runs (above).
+- The shipped heap (no heap size set, JVM default 30.0 GiB on a 125.8 GiB host), Kerberos + SASL protection: OOM inside
+  SASL handshake step 1 after 186–196 connections (≈ 25 GB sent over loopback) in 3 of 3 readable runs (two more runs
+  reached the same state but could not be scored); the DataNode lost its block pool or logged "Exiting Datanode" in 4 of
+  5 runs, and a legitimate client's reads all failed afterwards. The same plain op header was refused (32/32).
 - 2 GiB heap, `simple` auth (default security): OOM at the 15th connection in 3/3 runs; the accept loop and then the
   block-pool service ran out of memory ("Exiting Datanode"; process exit in 1 of 3, otherwise a JVM without a block pool),
   other users' writes refused. One connection alone was enough to reach OOM (after 1.65 GB).
@@ -157,7 +162,7 @@ DataNode's heap, can hold them indefinitely, and can repeat this on every DataNo
   DataNode in continuous full GC; the NameNode declared it dead 630 s later, all writes by another user were refused, and
   it stayed in that state after the client disconnected, until it was stopped.
 
-We did not run Kerberos at the shipped heap or from a remote host under Kerberos; by code the mechanism is the same.
+We did not run Kerberos from a remote host; by code the mechanism is the same.
 Nothing persists on disk; a DataNode restart recovers it.
 
 **Reproduction (a reproduction program is attached)**

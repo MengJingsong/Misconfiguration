@@ -1,0 +1,71 @@
+GC pool 'PS MarkSweep' had collection(s): count=12 time=16882ms
+2026-12-12 18:02:15,104 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 5658ms
+GC pool 'PS MarkSweep' had collection(s): count=12 time=9239ms
+2026-12-12 18:02:23,031 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3870ms
+GC pool 'PS MarkSweep' had collection(s): count=4 time=13330ms
+2026-12-12 18:02:43,581 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3233ms
+GC pool 'PS MarkSweep' had collection(s): count=5 time=15726ms
+2026-12-12 18:02:44,447 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc72.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.83:41050 dst: /198.22.255.83:9866
+java.lang.OutOfMemoryError: Java heap space
+	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$Builder.mergeFrom(DataTransferProtos.java:1285)
+	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1931)
+	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1923)
+	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto.parseFrom(DataTransferProtos.java:960)
+	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessage(DataTransferSaslUtil.java:212)
+	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessageWithHandshakeSecret(DataTransferSaslUtil.java:287)
+	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.doSaslHandshake(SaslDataTransferServer.java:379)
+	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.getSaslStreams(SaslDataTransferServer.java:309)
+	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.receive(SaslDataTransferServer.java:136)
+	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:236)
+	at java.lang.Thread.run(Thread.java:750)
+2026-12-12 18:02:44,449 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: IOException in offerService
+java.io.IOException: DestHost:destPort pc72.cloudlab.umass.edu:8020 , LocalHost:localPort node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83:0. Failed on local exception: java.io.IOException: Couldn't set up IO streams: java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at sun.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at sun.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at sun.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.lang.reflect.Constructor.newInstance(Constructor.java:423)
+	at org.apache.hadoop.net.NetUtils.wrapWithMessage(NetUtils.java:961)
+	at org.apache.hadoop.net.NetUtils.wrapException(NetUtils.java:936)
+	at org.apache.hadoop.ipc.Client.getRpcResponse(Client.java:1588)
+	at org.apache.hadoop.ipc.Client.call(Client.java:1529)
+	at org.apache.hadoop.ipc.Client.call(Client.java:1426)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker.invoke(ProtobufRpcEngine2.java:258)
+	at org.apache.hadoop.ipc.ProtobufRpcEngine2$Invoker.invoke(ProtobufRpcEngine2.java:139)
+	at com.sun.proxy.$Proxy17.sendHeartbeat(Unknown Source)
+	at org.apache.hadoop.hdfs.protocolPB.DatanodeProtocolClientSideTranslatorPB.lambda$sendHeartbeat$1(DatanodeProtocolClientSideTranslatorPB.java:164)
+	at org.apache.hadoop.ipc.internal.ShadedProtobufHelper.ipc(ShadedProtobufHelper.java:160)
+	at org.apache.hadoop.hdfs.protocolPB.DatanodeProtocolClientSideTranslatorPB.sendHeartbeat(DatanodeProtocolClientSideTranslatorPB.java:164)
+	at org.apache.hadoop.hdfs.server.datanode.BPServiceActor.sendHeartBeat(BPServiceActor.java:563)
+	at org.apache.hadoop.hdfs.server.datanode.BPServiceActor.offerService(BPServiceActor.java:703)
+	at org.apache.hadoop.hdfs.server.datanode.BPServiceActor.run(BPServiceActor.java:914)
+	at java.lang.Thread.run(Thread.java:750)
+Caused by: java.io.IOException: Couldn't set up IO streams: java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at org.apache.hadoop.ipc.Client$Connection.setupIOstreams(Client.java:850)
+	at org.apache.hadoop.ipc.Client$Connection.access$3800(Client.java:364)
+	at org.apache.hadoop.ipc.Client.getConnection(Client.java:1649)
+	at org.apache.hadoop.ipc.Client.call(Client.java:1473)
+	... 11 more
+Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+2026-12-12 18:02:44,447 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc72.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.83:50566 dst: /198.22.255.83:9866
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+	at java.lang.StringCoding.set(StringCoding.java:70)
+	at java.lang.StringCoding.decode(StringCoding.java:191)
+	at java.lang.StringCoding.decode(StringCoding.java:254)
+	at java.lang.String.<init>(String.java:546)
+	at java.io.ByteArrayOutputStream.toString(ByteArrayOutputStream.java:221)
+2026-12-12 18:03:08,429 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1215131437-198.22.255.83-1797098316935:blk_1073741883_1059 src: /198.22.255.83:58914 dest: /198.22.255.83:9866
+2026-12-12 18:03:02,483 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: DataNode is out of memory. Will retry in 30 seconds.
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+2026-12-12 18:03:20,032 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc72.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.83:42052 dst: /198.22.255.83:9866
+java.lang.OutOfMemoryError: Java heap space
+2026-12-12 18:03:20,032 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc72.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.83:42038 dst: /198.22.255.83:9866
+java.lang.OutOfMemoryError: GC overhead limit exceeded
+2026-12-12 18:03:15,516 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc72.cloudlab.umass.edu:9866:DataXceiver error processing WRITE_BLOCK operation  src: /198.22.255.83:58914 dst: /198.22.255.83:9866

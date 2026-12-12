@@ -1,0 +1,117 @@
+victim=alive
+--- first OOM in DN log (with 40 lines)
+674-2026-12-12 18:30:41,436 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1209238367-198.22.255.83-1797100029542:blk_1073741881_1057 src: /198.22.255.83:37270 dest: /198.22.255.83:9866
+675-2026-12-12 18:30:41,436 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: pc72.cloudlab.umass.edu:9866:DataXceiver error processing unknown operation  src: /198.22.255.83:37256 dst: /198.22.255.83:9866
+676:java.lang.OutOfMemoryError: GC overhead limit exceeded
+677-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readRawBytesSlowPathRemainingChunks(CodedInputStream.java:2945)
+678-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytesSlowPath(CodedInputStream.java:2987)
+679-	at org.apache.hadoop.thirdparty.protobuf.CodedInputStream$StreamDecoder.readBytes(CodedInputStream.java:2373)
+680-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$Builder.mergeFrom(DataTransferProtos.java:1285)
+681-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1931)
+682-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto$1.parsePartialFrom(DataTransferProtos.java:1923)
+683-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parsePartialFrom(AbstractParser.java:192)
+684-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:209)
+685-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:214)
+686-	at org.apache.hadoop.thirdparty.protobuf.AbstractParser.parseFrom(AbstractParser.java:25)
+687-	at org.apache.hadoop.thirdparty.protobuf.GeneratedMessageV3.parseWithIOException(GeneratedMessageV3.java:332)
+688-	at org.apache.hadoop.hdfs.protocol.proto.DataTransferProtos$DataTransferEncryptorMessageProto.parseFrom(DataTransferProtos.java:960)
+689-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessage(DataTransferSaslUtil.java:212)
+690-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.DataTransferSaslUtil.readSaslMessageWithHandshakeSecret(DataTransferSaslUtil.java:287)
+691-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.doSaslHandshake(SaslDataTransferServer.java:379)
+692-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.getSaslStreams(SaslDataTransferServer.java:309)
+693-	at org.apache.hadoop.hdfs.protocol.datatransfer.sasl.SaslDataTransferServer.receive(SaslDataTransferServer.java:136)
+694-	at org.apache.hadoop.hdfs.server.datanode.DataXceiver.run(DataXceiver.java:236)
+695-	at java.lang.Thread.run(Thread.java:750)
+696-2026-12-12 18:30:41,441 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1209238367-198.22.255.83-1797100029542:blk_1073741882_1058 src: /198.22.255.83:43882 dest: /198.22.255.83:9866
+697-2026-12-12 18:30:41,464 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.83:43882, dest: /198.22.255.83:9866, volume: /mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_1750796205_1, offset:
+698-2026-12-12 18:30:41,465 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.83:37270, dest: /198.22.255.83:9866, volume: /mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_1750796205_1, offset:
+699-2026-12-12 18:30:41,465 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1209238367-198.22.255.83-1797100029542:blk_1073741882_1058, type=LAST_IN_PIPELINE terminating
+700-2026-12-12 18:30:41,465 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1209238367-198.22.255.83-1797100029542:blk_1073741881_1057, type=LAST_IN_PIPELINE terminating
+701-2026-12-12 18:30:41,487 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1209238367-198.22.255.83-1797100029542:blk_1073741883_1059 src: /198.22.255.83:44370 dest: /198.22.255.83:9866
+702-2026-12-12 18:30:47,436 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 5505ms
+703-GC pool 'PS MarkSweep' had collection(s): count=4 time=15255ms
+704-2026-12-12 18:30:47,438 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Scheduling blk_1073741882_1058 replica FinalizedReplica, blk_1073741882_1058, FINALIZED
+705-  getNumBytes()     = 65536
+706-  getBytesOnDisk()  = 65536
+707-  getVisibleLength()= 65536
+708-  getVolume()       = /mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data
+709-  getBlockURI()     = file:/mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data/current/BP-1209238367-198.22.255.83-1797100029542/current/finalized/subdir0/subdir0/blk_1073741882 on volume /mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data for deletion
+710-2026-12-12 18:30:47,438 INFO org.apache.hadoop.hdfs.server.datanode.fsdataset.impl.FsDatasetAsyncDiskService: Deleted BP-1209238367-198.22.255.83-1797100029542 blk_1073741882_1058 URI file:/mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data/current/BP-1209238367-198.22.255.83-179710002
+711-2026-12-12 18:30:47,451 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.83:44370, dest: /198.22.255.83:9866, volume: /mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_1750796205_1, offset:
+712-2026-12-12 18:30:47,453 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1209238367-198.22.255.83-1797100029542:blk_1073741883_1059, type=LAST_IN_PIPELINE terminating
+713-2026-12-12 18:30:47,470 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: Receiving BP-1209238367-198.22.255.83-1797100029542:blk_1073741884_1060 src: /198.22.255.83:55336 dest: /198.22.255.83:9866
+714-2026-12-12 18:30:47,474 INFO org.apache.hadoop.hdfs.server.datanode.DataNode.clienttrace: src: /198.22.255.83:55336, dest: /198.22.255.83:9866, volume: /mydata/jingsong-oom/kerberos-shipped/B32/runs/KSASL1D-4/data, bytes: 65536, op: HDFS_WRITE, cliID: DFSClient_NONMAPREDUCE_1750796205_1, offset:
+715-2026-12-12 18:30:47,474 INFO org.apache.hadoop.hdfs.server.datanode.DataNode: PacketResponder: BP-1209238367-198.22.255.83-1797100029542:blk_1073741884_1060, type=LAST_IN_PIPELINE terminating
+716-2026-12-12 18:30:49,874 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1937ms
+--- marker counts
+OutOfMemoryError: 28
+Java heap space: 1
+GC overhead limit exceeded: 27
+DataXceiver error processing READ_BLOCK: 0
+DataXceiver error processing unknown: 18
+DataNode is out of memory: 3
+Unexpected exception in block pool: 1
+Ending block pool service: 1
+Exiting Datanode: 1
+SHUTDOWN_MSG: 0
+Likely the client has stopped reading: 0
+SocketTimeoutException: 0
+InvalidProtocolBufferException: 0
+InvalidMagicNumberException: 0
+Failed to read expected SASL data transfer protection handshake: 0
+Block token verification failed: 0
+doSaslHandshake: 3
+getSaslStreams: 4
+Login successful for user dn/: 1
+--- OOM / marker lines (first 40)
+676:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1265:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1268:2026-12-12 18:32:57,989 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: DataNode is out of memory. Will retry in 30 seconds.
+1269:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1279:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1305:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1320:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1324:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1328:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1330:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1332:java.io.IOException: org.apache.hadoop.thirdparty.protobuf.ServiceException: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1340:Caused by: org.apache.hadoop.thirdparty.protobuf.ServiceException: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1347:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1348:2026-12-12 18:34:07,744 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: DataNode is out of memory. Will retry in 30 seconds.
+1349:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1351:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1363:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1365:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1369:java.io.IOException: DestHost:destPort pc72.cloudlab.umass.edu:8020 , LocalHost:localPort node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83:0. Failed on local exception: java.io.IOException: Couldn't set up IO streams: java.lang.OutOfMemoryError: GC overhead limit excee
+1389:Caused by: java.io.IOException: Couldn't set up IO streams: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1395:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1399:java.io.IOException: DestHost:destPort pc72.cloudlab.umass.edu:8020 , LocalHost:localPort node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83:0. Failed on local exception: java.io.IOException: Couldn't set up IO streams: java.lang.OutOfMemoryError: GC overhead limit excee
+1419:Caused by: java.io.IOException: Couldn't set up IO streams: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1425:Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+1428:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1429:2026-12-12 18:34:47,642 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Unexpected exception in block pool Block pool BP-1209238367-198.22.255.83-1797100029542 (Datanode Uuid 48944726-5b58-4c9c-af7c-3d3398bbd47b) service to pc72.cloudlab.umass.edu/198.22.255.83:8020
+1430:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1431:2026-12-12 18:34:47,642 ERROR org.apache.hadoop.hdfs.server.datanode.DataNode: DataNode is out of memory. Will retry in 30 seconds.
+1432:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1433:2026-12-12 18:34:57,076 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Ending block pool service for: Block pool BP-1209238367-198.22.255.83-1797100029542 (Datanode Uuid 48944726-5b58-4c9c-af7c-3d3398bbd47b) service to pc72.cloudlab.umass.edu/198.22.255.83:8020
+1435:java.lang.OutOfMemoryError: Java heap space
+1451:2026-12-12 18:35:09,213 WARN org.apache.hadoop.hdfs.server.datanode.DataNode: Exiting Datanode
+1454:java.lang.OutOfMemoryError: GC overhead limit exceeded
+1456:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- Exception in thread (.out)
+18:Exception in thread "DataXceiver for client DFSClient_NONMAPREDUCE_1750796205_1 at /198.22.255.83:50226 [Waiting for operation #12]" java.lang.OutOfMemoryError: GC overhead limit exceeded
+22:Exception in thread "IPC Server idle connection scanner for port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+23:Exception in thread "IPC Server handler 5 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+24:Exception in thread "IPC Server handler 7 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+25:Exception in thread "IPC Server handler 0 on default port 9867" java.lang.OutOfMemoryError: GC overhead limit exceeded
+27:Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "IPC Server handler 1 on default port 9867"
+28:Exception in thread "IPC Server handler 1 on default port 9867" Exception in thread "DataXceiver for client /198.22.255.83:36364 [Cleaning up]" java.lang.OutOfMemoryError: GC overhead limit exceeded
+29:Exception in thread "Hadoop-Metrics-Updater-0" java.lang.OutOfMemoryError: GC overhead limit exceeded
+30:Exception in thread "org.apache.hadoop.util.JvmPauseMonitor$Monitor@10fde30a" java.lang.OutOfMemoryError: GC overhead limit exceeded
+31:Exception in thread "DataXceiver for client /198.22.255.83:51112 [Cleaning up]" Exception in thread "IPC Server handler 9 on default port 9867" 
+--- NN SecurityAuth audit (Auth successful/failed by principal)
+      4 Auth successful for dn/pc72.cloudlab.umass.edu@EXAMPLE.COM
+      5 Auth successful for nn/pc72.cloudlab.umass.edu@EXAMPLE.COM
+     13 Auth successful for victim@EXAMPLE.COM
+--- dumps
+--- dmesg oom

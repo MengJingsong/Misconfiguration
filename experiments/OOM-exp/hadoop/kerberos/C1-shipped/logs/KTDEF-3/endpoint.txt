@@ -1,0 +1,29 @@
+victim=exited
+--- first OOM in log (with 25 lines)
+277:java.lang.OutOfMemoryError: Java heap space
+278-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+279-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+280-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+281-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+282-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+283-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+284-2026-12-12 17:32:08,756 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+285-2026-12-12 17:32:08,760 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+286-/************************************************************
+287-SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+288-************************************************************/
+--- markers
+276:2026-12-12 17:32:08,747 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+277:java.lang.OutOfMemoryError: Java heap space
+284:2026-12-12 17:32:08,756 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+285:2026-12-12 17:32:08,760 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+287:SHUTDOWN_MSG: Shutting down NameNode at node2.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.83
+--- .out
+--- auth: SIMPLE refusals in NN log
+0
+--- auth: SecurityAuth audit (Auth successful/failed by principal)
+      1 Auth successful for dn/pc72.cloudlab.umass.edu@EXAMPLE.COM
+      7 Auth successful for nn/pc72.cloudlab.umass.edu@EXAMPLE.COM
+      1 Auth successful for victim@EXAMPLE.COM
+--- dumps
+--- dmesg oom
