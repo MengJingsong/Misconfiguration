@@ -1,0 +1,79 @@
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/ProtobufRpcEngine2.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/ProtobufRpcEngine2.java
+@@ -32,6 +32,8 @@
+ import org.apache.hadoop.security.token.TokenIdentifier;
+ import org.apache.hadoop.classification.VisibleForTesting;
+ import org.apache.hadoop.thirdparty.protobuf.BlockingService;
++import org.apache.hadoop.thirdparty.protobuf.CodedInputStream;
++import org.apache.hadoop.thirdparty.protobuf.WireFormat;
+ import org.apache.hadoop.thirdparty.protobuf.Descriptors.MethodDescriptor;
+ import org.apache.hadoop.thirdparty.protobuf.Message;
+ import org.apache.hadoop.thirdparty.protobuf.ServiceException;
+@@ -45,6 +47,7 @@
+ 
+ import javax.net.SocketFactory;
+ import java.io.IOException;
++import java.nio.ByteBuffer;
+ import java.lang.reflect.Method;
+ import java.lang.reflect.Proxy;
+ import java.net.InetSocketAddress;
+@@ -610,6 +613,9 @@
+           throw new RpcNoSuchMethodException(msg);
+         }
+         Message prototype = service.getRequestPrototype(methodDescriptor);
++        // OC-127 / B40 intervention I1 (diagnostic build only): count the ACL spec before decoding it.
++        oc127AclSpecGuard(service.getDescriptorForType().getFullName(),
++            methodName, request);
+         Message param = request.getValue(prototype);
+ 
+         Message result;
+@@ -645,6 +651,49 @@
+   // htrace in the ipc layer creates the span name based on toString()
+   // which uses the rpc header.  in the normal case we want to defer decoding
+   // the rpc header until needed by the rpc engine.
++  /** OC-127 / B40 I1: 2 x AclTransformation.MAX_ENTRIES (32 access + 32 default); a longer spec always fails. */
++  private static final int OC127_MAX_ACL_SPEC_ENTRIES = 64;
++
++  /**
++   * OC-127 / B40 intervention I1 (diagnostic build only, not a proposed fix). For the three ClientProtocol
++   * calls that carry an ACL spec (field 2, "repeated AclEntryProto aclSpec", in SetAclRequestProto,
++   * ModifyAclEntriesRequestProto and RemoveAclEntriesRequestProto), count the field's occurrences in the raw
++   * request bytes, without materializing any entry, and reject the call before the request is decoded.
++   * The scan works on a duplicate of the frame buffer, so the request's own position is unchanged.
++   */
++  static void oc127AclSpecGuard(String service, String method,
++      RpcWritable.Buffer request) throws IOException {
++    if (!"hadoop.hdfs.ClientNamenodeProtocol".equals(service)) {
++      return;
++    }
++    if (!"setAcl".equals(method) && !"modifyAclEntries".equals(method)
++        && !"removeAclEntries".equals(method)) {
++      return;
++    }
++    ByteBuffer bb = request.getByteBuffer().duplicate();
++    CodedInputStream cis = CodedInputStream.newInstance(bb.array(),
++        bb.arrayOffset() + bb.position(), bb.remaining());
++    int oldLimit = cis.pushLimit(cis.readRawVarint32());
++    int count = 0;
++    while (true) {
++      int tag = cis.readTag();
++      if (tag == 0) {
++        break;
++      }
++      if (WireFormat.getTagFieldNumber(tag) == 2
++          && ++count > OC127_MAX_ACL_SPEC_ENTRIES) {
++        LOG.warn("OC-127 I1 guard: rejected {} with more than {} ACL spec entries",
++            method, OC127_MAX_ACL_SPEC_ENTRIES);
++        throw new IOException("Invalid ACL: ACL spec has more than "
++            + OC127_MAX_ACL_SPEC_ENTRIES + " entries (OC-127 I1 pre-decode guard)");
++      }
++      if (!cis.skipField(tag)) {
++        break;
++      }
++    }
++    cis.popLimit(oldLimit);
++  }
++
+   static class RpcProtobufRequest extends RpcWritable.Buffer {
+     private volatile RequestHeaderProto requestHeader;
+     private Message payload;

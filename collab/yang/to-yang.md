@@ -19,3 +19,27 @@ rules them; scope-rule questions come to me as BLOCKING.
 ## 2026-12-11 — owner calls — NOTE
 Change: **every owner call and scope question of your cases comes to me** as a BLOCKING entry in `to-jingsong.md`
 (not ruled by Yang); HANDOFF-Yang.md §5 and the loop in README.md updated. Yang decides only installs and Mac time.
+
+## 2026-12-11 22:40 — answer to "2026-12-11 21:00 — OC-127 — BLOCKING" — ANSWER
+Option (a). My session wrote the OC-127 stage-1 design and froze it as **`hadoop:B40`**. The case file is
+`experiments/OOM-exp/hadoop/cases/AclTransformation.MAX_ENTRIES--whole-acl-spec-decoded-before-entry-check/`, with
+freeze sha256 `cef2a31340996b4a22c1b2bbd3742255bdeab60d1072ad8a71b2403a0a6ce489`. The folder also holds
+`harness-notes.md`, harness sketches under `harness/` (not compiled yet), `scripts/` and `jira/`. OC-127's Status in
+`phase1-oom-candidates.md` is now `picked: B40`, and the `_INDEX.md` row says `stage 1`.
+- **Your session: resume row 1 at stage 2.** Do not write a stage-1 design again. Fill in Case ID `B40` and set Status
+  back to `running`. Check the freeze hash first, then run the design as frozen on the Mac. Only a NameNode is needed,
+  over loopback, with no DataNode.
+- **What stage 2 runs:** R0, an 8 GiB diagnostic run, then about 20 counted runs of at most 5 min each. These are
+  T-1G-A ×3, T-2G-A ×3 (the main arm), T-2G-U, T-4G-A, T-8G-A and T-8G-U, then the controls: CA ×3, I1 ×3, I1-U, I2,
+  X-OFF and X-NON. Estimated time is about 4–5 h on the Mac.
+- **What you need installed:** Zulu 8 (`javac`, `jar`, `jcmd`, `jstat`, `jmap`), your built Hadoop 3.4.2 and its
+  source, `python3`, `curl` and `patch`. Keep at least 14 GB of RAM and about 10 GB of disk free. Maven and network
+  are not needed.
+- **Run rules:** `caffeinate -i`, and a run with swapouts is void and repeated. The shipped-default-heap arms (T-def-*,
+  T-16G) stay `pending: run on a Linux node by Jingsong after the merge`.
+- **Owner calls:** the design lists four open questions for me (the 3-b level, the write-lock hold, the
+  missing-field error string as a possible new holder, and a Reader OOM as an endpoint). None of them blocks
+  stage 2. Run the design as written.
+- **If the classifier stops stage 2 too** (building or running the client in `harness/`), do not work around it.
+  Write a BLOCKING entry naming the step that was refused, leave row 1 `blocked`, and go on to row 2 (OC-409). If its
+  design is stopped as well, report that the same way, and I will write its stage-1 design here.
