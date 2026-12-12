@@ -1,17 +1,29 @@
 #!/usr/bin/env python3
-"""LaTeX number macros for the paper draft, computed through paper/results.py (TODO O10, A14).
+"""LaTeX number macros for the paper, computed through paper/results.py (TODO O10, A14).
 
-Usage: paper/draft/gen-numbers.py          writes paper/draft/numbers.tex
-       paper/draft/gen-numbers.py --print  prints the macros instead
+Usage: paper/draft/gen-numbers.py             prints numbers.tex to stdout
+       paper/draft/gen-numbers.py --out PATH  writes it to PATH
 
-Every number in the draft that comes from the OOM-exp case indexes is a macro defined here (\\CassTP, \\AllMechBypass,
+The paper's source lives in the paper repository (github.com/MengJingsong/atc27-paper, edited in Overleaf);
+paper/draft/overleaf-sync.sh runs this script and pushes numbers.tex there. numbers.tex is not kept in this
+repository: regenerate it at any time.
+
+Every number in the paper that comes from the OOM-exp case indexes is a macro defined here (\\CassTP, \\AllMechBypass,
 ...), never typed into the .tex by hand. The counting is paper/results.py's: this script imports its parsers (as
 stage4-coverage.py, a11-columns/default-heap.py and upstream-report/candidates.py do) and applies the same row sets
 (own cases, true positives, stage 3-a checked, stage 3-b checked). If a number looks wrong, fix the _INDEX.md row.
-Re-run after any change to an _INDEX.md and commit numbers.tex with it.
 
 Macro names: <System><Field>, System in Cass, Hadoop, HBase, All (sum of the three); fields in FIELDS below.
-Numbers from other scripts (stage-4 coverage, default heap, strict vs lenient, ablation, recall, cost) are not here
+Besides results.py, two fields come from other scripts, through their own code:
+  - RootCauses: root-cause groups of the true positives, as paper/upstream-report/candidates.py merges them (its ROOT
+    table; a case outside ROOT is its own group). A11's dedup is expected to use the same table.
+  - LedgerYes / LedgerPartial: the A18 fix-pattern labels (paper/fix-patterns/labels.jsonl with the owner rulings,
+    applied by score.py's apply_rulings), field `ledger`: would a node-wide ledger charging the held bytes stop the
+    OOM. A judgement from the case evidence, not a run. The script warns when the labelled groups no longer match
+    RootCauses (new cases since the labelling).
+  - Pone*/TP*StageFour/...: phase-1 stage-4 coverage, parsed from paper/stage4-coverage.py --brief (its counting
+    lives in its main()); the true positives it traces must add up to results.py's count.
+Numbers from other scripts (default heap, strict vs lenient, ablation, recall, cost) are not here
 yet; add them as those items settle, with the same rule: computed, not copied.
 """
 import collections, datetime, importlib.util, os, subprocess, sys
@@ -21,7 +33,55 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 spec = importlib.util.spec_from_file_location('results', os.path.join(ROOT, 'paper', 'results.py'))
 R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
 SYSTEMS = (('cassandra', 'Cass'), ('hadoop', 'Hadoop'), ('hbase', 'HBase'))
-OUT = os.path.join(HERE, 'numbers.tex')
+
+
+def _module(name, path):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, path))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+CAND = _module('candidates', 'paper/upstream-report/candidates.py')
+SCORE = _module('score', 'paper/fix-patterns/score.py')
+
+
+def root_causes():
+    seen, c = set(), collections.Counter()
+    for d in CAND.collect():
+        key = (d['system'], d['group'] or d['case'])
+        if key not in seen:
+            seen.add(key); c[d['system']] += 1
+    return c
+
+
+def stage4_coverage():
+    """Parse paper/stage4-coverage.py --brief (its counting lives in its main(), so its output is the interface)."""
+    out = subprocess.run([sys.executable, os.path.join(ROOT, 'paper', 'stage4-coverage.py'), '--brief'],
+                         capture_output=True, text=True, check=True).stdout
+    c, table = collections.Counter(), 0
+    for line in out.splitlines():
+        if line.startswith('## 1.'): table = 1
+        elif line.startswith('## 2.'): table = 2
+        elif line.startswith('## '): table = 0
+        cells = [x.strip() for x in line.strip().strip('|').split('|')]
+        if not line.startswith('|') or cells[0] not in ('cassandra', 'hadoop', 'hbase'):
+            continue
+        if table == 1:
+            c[(cells[0], 'PoneCaseFiles')], c[(cells[0], 'PoneStageFour')] = int(cells[1]), int(cells[2])
+        elif table == 2:
+            c[(cells[0], 'TPFromStageFour')], c[(cells[0], 'TPEstimateOnly')], c[(cells[0], 'TPNoPhaseOne')] = \
+                int(cells[2]), int(cells[3]), int(cells[4])
+    for s, _ in SYSTEMS:
+        if (s, 'PoneCaseFiles') not in c or (s, 'TPFromStageFour') not in c:
+            sys.exit('stage4-coverage.py output changed: no row for %s; update stage4_coverage()' % s)
+    return c
+
+
+def ledger():
+    raw = {r['group']: r for r in SCORE.load('raw.jsonl')}
+    labels, _ = SCORE.apply_rulings({l['group']: l for l in SCORE.load('labels.jsonl')})
+    c = collections.Counter((raw[g]['system'], l['ledger']) for g, l in labels.items())
+    return c, collections.Counter(raw[g]['system'] for g in labels)
 
 # field -> one-line meaning (also written as a comment into numbers.tex)
 FIELDS = collections.OrderedDict([
@@ -44,7 +104,19 @@ FIELDS = collections.OrderedDict([
     ('TrigAlone', 'stage 3-b: client-triggerable alone'),
     ('TrigGiven', 'stage 3-b: client-triggerable given an outside condition'),
     ('TrigNot', 'stage 3-b: not client-triggerable'),
+    ('TrigAloneNoCred', 'stage 3-b alone, at a level with no credentials (network peer, pre-auth, unauthenticated '
+                        'client, unauthenticated network client), under the shipped settings'),
+    ('RootCauses', 'root-cause groups of the true positives (upstream-report/candidates.py ROOT)'),
+    ('LedgerYes', 'A18 fix-pattern groups whose ledger label is "yes" (a node-wide ledger would stop the OOM; '
+                  'judged from the evidence, not run)'),
+    ('LedgerPartial', 'A18 fix-pattern groups whose ledger label is "partial"'),
+    ('PoneCaseFiles', 'phase-1 case files (stage 3), from paper/stage4-coverage.py table 1'),
+    ('PoneStageFour', 'phase-1 case files with a stage-4 result (stage4-coverage.py table 1)'),
+    ('TPFromStageFour', 'true positives traced to a phase-1 case file with a stage-4 result (stage4-coverage.py table 2)'),
+    ('TPEstimateOnly', 'true positives whose phase-1 case files have a stage-3 estimate only (table 2)'),
+    ('TPNoPhaseOne', 'true positives with no phase-1 case file (table 2)'),
 ])
+NOCRED = {'network peer (no credentials)', 'pre-auth', 'unauthenticated client', 'unauthenticated network client'}
 MECH = {'convergence': 'MechConv', 'bypass': 'MechBypass', 'unprotected accumulation': 'MechAccum',
         'combo': 'MechCombo', 'unprotected configuration': 'MechUnprotCfg'}
 
@@ -67,15 +139,31 @@ def counts(system):
         c['JiraNew'] += lab == 'new'
         c['JiraMentioned'] += strength in ('exact', 'partial')
     for r in triggered:
-        kind = R.client(r)[0]
+        kind, level = R.client(r)
         c[{'alone': 'TrigAlone', 'given an outside condition': 'TrigGiven',
            'not client-triggerable': 'TrigNot'}.get(kind, '_')] += 1
+        c['TrigAloneNoCred'] += kind == 'alone' and level in NOCRED
+    c['RootCauses'] = ROOTS[system]
+    c['LedgerYes'], c['LedgerPartial'] = LEDGER[(system, 'yes')], LEDGER[(system, 'partial')]
+    for f in ('PoneCaseFiles', 'PoneStageFour', 'TPFromStageFour', 'TPEstimateOnly', 'TPNoPhaseOne'):
+        c[f] = S4[(system, f)]
+    if c['TPFromStageFour'] + c['TPEstimateOnly'] + c['TPNoPhaseOne'] != c['TP']:
+        sys.exit('%s: stage4-coverage.py traces %d true positives, results.py counts %d' % (
+            system, c['TPFromStageFour'] + c['TPEstimateOnly'] + c['TPNoPhaseOne'], c['TP']))
     if c['_']:
         sys.exit('%s: %d rows not classified; run paper/results.py --check' % (system, c['_']))
     return c
 
 
 def main():
+    global ROOTS, LEDGER, S4
+    ROOTS = root_causes()
+    S4 = stage4_coverage()
+    LEDGER, labelled = ledger()
+    for s, _ in SYSTEMS:
+        if labelled[s] != ROOTS[s]:
+            print('WARNING: %s has %d root-cause groups but %d fix-pattern labels; re-run the A18 labelling for the '
+                  'new groups before using LedgerYes' % (s, ROOTS[s], labelled[s]), file=sys.stderr)
     head = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
     per = [(prefix, counts(s)) for s, prefix in SYSTEMS]
     total = collections.Counter()
@@ -91,11 +179,12 @@ def main():
     out += ['', '\\newcommand{\\NumbersCommit}{%s}' % (head or '?'),
             '\\newcommand{\\NumbersDate}{%s}' % datetime.date.today(), '']
     text = '\n'.join(out)
-    if '--print' in sys.argv:
-        print(text)
+    if '--out' in sys.argv:
+        out_path = sys.argv[sys.argv.index('--out') + 1]
+        open(out_path, 'w', encoding='utf-8').write(text)
+        print('wrote %s (%d macros)' % (out_path, len(FIELDS) * 4 + 2), file=sys.stderr)
     else:
-        open(OUT, 'w', encoding='utf-8').write(text)
-        print('wrote %s (%d macros)' % (os.path.relpath(OUT, ROOT), len(FIELDS) * 4 + 2))
+        sys.stdout.write(text)
 
 
 if __name__ == '__main__':

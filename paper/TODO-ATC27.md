@@ -145,7 +145,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: 2026-12-11：论文骨架 `paper/draft/`（acmart sigplan 10pt，按 ATC '27 CFP；各节提纲和占位、页数预算、`gen-numbers.py` 生成数字宏）；正文由作者写（CFP 生成式 AI 规定）；尚未编译。/ Skeleton in `paper/draft/` (acmart per the CFP; outlines, page budget, generated number macros); prose by the authors; not yet compiled.
+  - 最新 / Latest: 2026-12-11：§3 研究方法、§8 相关工作初稿和 `refs.bib`（`atc27-paper` `d4bbd64`，宏随 `b253e09` 同步；待核实点在文件开头注释和红色 TODO）；摘要初稿见 `9452753`。/ §3 and §8 first drafts plus `refs.bib` (`d4bbd64`, macros in `b253e09`; points to check in header comments and TODOs); abstract draft in `9452753`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
@@ -175,7 +175,11 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 49 条无法机械归类的记录是否按区间报（确定 40，最多 89）（`paper/human-changes/README.md`）（O13）/ Report human changes as a range (40 certain, at most 89)?
   - [ ] Hadoop H 48、H 57（读数后的修正，未标为例外）是否像 58 一样过目（O3）/ Review Hadoop H 48 and H 57 like exception 58?
   - [ ] 空闲节点 pc26、pc34、pc85、pc89、pc91 接什么任务（AI 建议：HBase stage 4 剩余 orders，A1）/ What the five free nodes take on
-  - 最新 / Latest: 2026-12-10：汇总 7 条待答问题。/ Seven open questions collected.
+  - [ ] S1 论文核心论点的范围：convergence、bypass、combo 是"有上限但失效"，两类 unprotected 是"没有有效上限"；核心论点是否同时涵盖两类，§4 是否按这两大类分组（`atc27-paper` `main.tex` 开头）（O10）/ S1 headline scope: limits that fail vs no effective limit; cover both, and group §4 by the two families?
+  - [ ] S2 CFP 把附录算进 12 页：A11 计划的"附录保留变体明细"改为删去，还是匿名补充材料或 artifact 链接（需在 HotCRP 确认能否交补充材料）（O10、A11）/ S2 appendices count toward the 12 pages: drop A11's variant appendix, or an anonymized supplement?
+  - [ ] S3 前两页放什么核心结果（表 1 移到引言，或一张紧凑的总结图）；是否用编号的 Finding 框和 RQ1–RQ5（O10）/ S3 page-1/2 headline item; numbered findings and RQs?
+  - [ ] S4 01-05 原型没有可信开销数据时，§5 缩到约 0.5 页，省下的约 1 页给 §4 还是 §8（O10、A18）/ S4 if §5 shrinks, the freed page goes to §4 or §8?
+  - 最新 / Latest: 2026-12-11：新增论文结构问题 S1–S4（提纲修订，`atc27-paper` `ce05eac`）。/ Paper-structure questions S1–S4 added (outline revision, `atc27-paper` `ce05eac`).
   - 进度日志 / Log: [`TODO-ATC27-log.md#o14`](TODO-ATC27-log.md#o14)
 ---
 
@@ -353,7 +357,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-11：owner 裁定 7 处标注不一致（`paper/fix-patterns/rulings.md`，`coverage.md` 重新生成）；节点安排已定；第二步阶段 0 进行中。/ Owner ruled the seven disagreements (`rulings.md`, `coverage.md` regenerated); nodes assigned; step-2 phase 0 under way.
+  - 最新 / Latest: 2026-12-11：阶段 0 完成（相关工作核实存于 `paper/fix-patterns/prototype/prior-art.md`，`related-work/README.md` 已改正）；owner 定说法收紧、选 9 个 case、方案 A 只跑两组。/ Phase 0 done (prior art filed, related-work corrected); owner tightened the claim, chose 9 cases, option A narrowed to two groups.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
