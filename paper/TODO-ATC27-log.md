@@ -174,6 +174,7 @@
 - 2026-12-10：A17 的 R20 出厂堆补跑 0/3 无堆 OOM，只有服务中断（≥ 90 % 时间停在 GC，约 700 s 无响应）；按上报标准 R20 不进第一批，草稿和名单已标注，是否作为"服务中断"报告进第二批待 owner 决定。/ R20 at the shipped heap: no OOM 0/3, service loss only; not added to wave 1; owner to decide on a service-loss report.
 - 2026-12-10：A17 结果对上报的影响：U18、B30 在出厂堆下 3/3 堆 OOM，forged-peer 报告（B31-B30-U18）现在符合上报标准，可否提前由 owner 定；U17 0/3，只有服务中断。/ U18 and B30 now meet the reporting standard (forged-peer report may move up, owner to decide); U17 no OOM.
 - 2026-12-10：客户端证书 TLS 补跑完成（pc26，出厂堆，提交 `f20d3a102`）：持证无账号的客户端仍能触发——U2 3/3 打挂节点；B13 3/3 直接内存 OOM、2/3 被 kill；无证书的客户端在握手时被拒 3/3。B13、B9、U2 草稿的 owner 注记已更新。/ Client-cert TLS arms done: a cert holder with no role still triggers (U2 3/3; B13 OOM 3/3, kill 2/3); no cert refused 3/3.
+- 2026-12-12：把第一批建议名单（security@ 5 份，含待定的 HBase U12；公开 JIRA 7 份）汇总到 `paper/upstream-report/drafts/FIRST-WAVE.md`：总表（渠道、触发者、已有 issue、出厂堆结果）、每份一段中文简介、待 owner 决定的项和发送前检查清单；内容取自各草稿和 `drafts/README.md`，不改草稿。/ First-wave proposal (5 security@, incl. the open HBase U12; 7 public JIRA) summarised in `drafts/FIRST-WAVE.md`: table, a short introduction per report, open owner decisions, pre-send checklist; drafts unchanged.
 ---
 
 ## A4

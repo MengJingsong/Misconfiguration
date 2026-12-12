@@ -220,7 +220,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 候选清单和流程准备（`paper/upstream-report/README.md`、`candidates.py`；d10b0fe5c）/ Candidate list and procedure prepared (d10b0fe5c)
   - [x] 8 份草稿放 `paper/upstream-report/drafts/`，交你审（O2）/ 8 drafts in `paper/upstream-report/drafts/` for your review (O2)
   - AI 不发送。/ The AI sends nothing.
-  - 最新 / Latest: 2026-12-10：第二批 6 个已在出厂堆下 OOM 的候选核对完；第一波建议名单更新在 `drafts/README.md` 末节，交 O2 定。/ Second batch of 6 (already OOM at the shipped heap) vetted; updated first-wave proposal at the end of `drafts/README.md`, for O2.
+  - 最新 / Latest: 2026-12-12：第一批建议名单汇总成一页，每份附简介（`drafts/FIRST-WAVE.md`），交 O2 定。/ First-wave proposal summarised on one page with a short introduction per report (`drafts/FIRST-WAVE.md`), for O2.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a3`](TODO-ATC27-log.md#a3)
 
 - ✅ **A4. 读各项目的安全政策页 / Read each project's security-policy page** — 周四前 / before Thursday 12-10
