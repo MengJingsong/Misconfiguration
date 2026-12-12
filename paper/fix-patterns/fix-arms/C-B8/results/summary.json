@@ -1,0 +1,19 @@
+{
+  "case": "C-B8", "arm": "A18 option A fix arm (FX)", "date": "2026-12-11",
+  "design": "paper/fix-patterns/fix-arms/C-B8/FX-design.md (commit 805f8e810)",
+  "freeze": {"design_sha256": "701e8b554e2828723bcbe340e01497e4df41ba3200c40e4047aca92016d2f806", "fx_diff_sha256": "e27c2674486491b6690b752c39485ede9fc40160df6f4557cbd9de884847f355", "verified": true},
+  "node": "pc34 (x86_64, 40 cores Xeon E5-2660 v3, 251 GiB, OpenJDK 11.0.33.1)",
+  "jars": {"stock": "c9caf71d644b8868e0643e95207d6b76192229cd581896c26a4da10e0659b234", "fx": "0e01cd4c49763da9b30ee036da46d00aa727cedeb81fcef271f565fba6a52151"},
+  "node_time": {"lock": "2026-12-11T20:48:54-07:00", "unlock": "2026-12-11T21:41:20-07:00", "minutes": 52.4, "cap_minutes": 90},
+  "runs": [
+    {"id": "a18-t-s-p64-1g-r1", "build": "stock", "order": 1, "outcome": "died", "replay_s": 44, "oom": true, "max_live_after_full_MiB": 992, "replay_full_gcs": 44, "histo20": null, "client_ok": 17766, "sstables_removed": 43, "dump_MiB": 1363, "dump_ArrayCell": 4012623},
+    {"id": "a18-fx-s-p64-1g-r1", "build": "fx", "order": 2, "outcome": "started", "replay_s": 445, "oom": false, "oom_kill": 0, "max_live_after_full_MiB": 394, "replay_full_gcs": 36, "histo20_live_MiB": 373, "histo20_Mutation": 36, "replayed": 9873, "client_ok": 18599, "N_over_acks": 0.531, "replay_errors": 0, "sstables_removed": 41},
+    {"id": "a18-t-s-p64-1g-r2", "build": "stock", "order": 3, "outcome": "died", "replay_s": 42, "oom": true, "max_live_after_full_MiB": 1000, "replay_full_gcs": 42, "histo20": null, "client_ok": 18090, "sstables_removed": 28, "dump_MiB": 1373, "dump_ArrayCell": 4031290},
+    {"id": "a18-fx-s-p64-1g-r2", "build": "fx", "order": 4, "outcome": "started", "replay_s": 486, "oom": false, "oom_kill": 0, "max_live_after_full_MiB": 405, "replay_full_gcs": 39, "histo20_live_MiB": 405, "histo20_Mutation": 73, "replayed": 10715, "client_ok": 17966, "N_over_acks": 0.596, "replay_errors": 0, "sstables_removed": 31},
+    {"id": "a18-t-s-p64-1g-r3", "build": "stock", "order": 5, "outcome": "died", "replay_s": 61, "oom": true, "max_live_after_full_MiB": 995, "replay_full_gcs": 79, "histo20": null, "client_ok": 18827, "sstables_removed": 66, "dump_MiB": 1373, "dump_ArrayCell": 4073056},
+    {"id": "a18-fx-s-p64-1g-r3", "build": "fx", "order": 6, "outcome": "started", "replay_s": 439, "oom": false, "oom_kill": 0, "max_live_after_full_MiB": 422, "replay_full_gcs": 40, "histo20_live_MiB": 381, "histo20_Mutation": 43, "replayed": 9689, "client_ok": 18633, "N_over_acks": 0.520, "replay_errors": 0, "sstables_removed": 49}
+  ],
+  "validity": {"T_oom": "3/3", "all_runs_valid": true, "reruns": 0},
+  "FX_criteria": {"E1": "3/3", "E2": "3/3", "A1": "3/3", "A2": "3/3", "A3_replay_gt_90s": "3/3", "U1": "3/3", "U2": "3/3", "U3": "3/3"},
+  "verdict": "T (diagnostic condition)"
+}

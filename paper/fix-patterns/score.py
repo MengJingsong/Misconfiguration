@@ -57,6 +57,19 @@ def apply_rulings(first):
     return final, applied
 
 
+def apply_fix_arms(final):
+    """Add the results of frozen fix arms (fix-arms/<group>/fx-result.json, option A) as fix sources."""
+    import glob
+    added = []
+    for f in sorted(glob.glob(os.path.join(HERE, 'fix-arms', '*', 'fx-result.json'))):
+        r = json.load(open(f, encoding='utf-8'))
+        if r['group'] in final:
+            final[r['group']]['fix_sources'].append(dict(case=r['case'], source='fix-arm', ref=r['ref'], tier=r['tier'],
+                                                        pattern=r['pattern'], evidence=r['evidence']))
+            added.append(r)
+    return added
+
+
 def main():
     if '--import' in sys.argv:
         res = json.load(open(sys.argv[sys.argv.index('--import') + 1], encoding='utf-8'))
@@ -68,6 +81,7 @@ def main():
     first = {l['group']: l for l in load('labels.jsonl')}
     relabels = {l['group']: l for l in load('relabels.jsonl')}
     labels, applied = apply_rulings(first)
+    fixarms = apply_fix_arms(labels)
     missing = sorted(set(raw) - set(labels))
 
     def mech(g):  # the group's leading class: that of its first case (results.mech per case)
@@ -128,6 +142,11 @@ def main():
     out.append(', '.join(l['group'] for l in L if any_evidence(l) and not tested(l)) or 'none')
     out.append('')
     # 4. agreement
+    out.append('## Fix arms run (option A; `fix-arms/`)\n')
+    out.append('| Group | Pattern | Tier | Condition | Result |\n|---|---|---|---|---|')
+    out += ['| %s | %s | %s | %s | %s |' % (r['group'], r['pattern'], r['tier'], r.get('condition', '-'), r['summary'])
+            for r in fixarms] or ['| – | – | – | – | – |']
+    out.append('')
     out.append('## Owner rulings applied (`rulings.md`)\n')
     out.append('| Group | Field | First label | Ruled |\n|---|---|---|---|')
     out += ['| %s | %s | %s | %s |' % a for a in applied] or ['| – | – | – | – |']

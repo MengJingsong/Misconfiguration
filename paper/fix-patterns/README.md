@@ -30,7 +30,10 @@ and as it is actually held, against one node-wide budget** (patterns P1–P4). R
    first labels. Agents worked read-only. The session copied their output into `labels.jsonl` and `relabels.jsonl`.
 4. **Owner rulings** (`rulings.md`): the owner rules every disagreement of the sample; `score.py` applies the rulings
    to the first labels (which stay unchanged in `labels.jsonl`). Agreement is computed before the rulings.
-5. **Score** (`score.py`): writes `coverage.md`. It contains:
+5. **Fix arms** (`fix-arms/<group>/`, option A, owner 2026-12-11): a recorded P1–P4 fix that was never tested is run
+   as a frozen arm FX under the case's own frozen workload (design, diff and sha256 committed before the runs; results
+   copied in by the session). `score.py` adds each `fx-result.json` as a fix source.
+6. **Score** (`score.py`): writes `coverage.md`. It contains:
    - the coverage counts by system and by mechanism class, reported two ways (tested only, and any evidence);
    - primary pattern × mechanism class × system;
    - fix sources by evidence tier;

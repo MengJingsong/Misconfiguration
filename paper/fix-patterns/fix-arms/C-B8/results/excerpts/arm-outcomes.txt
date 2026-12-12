@@ -1,0 +1,189 @@
+######## a18-t-s-p64-1g-r1
+[20:50:38] == arm a18-t-s-p64-1g-r1 heap=1024M container=2048M kind=map size=5900 load=150s inflight=64 rate=none replay-opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000' arch=x86_64
+[20:50:38] build: CDIR=/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock jar_count=1 c9caf71d644b8868e0643e95207d6b76192229cd581896c26a4da10e0659b234  /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+[20:50:39] load: pid=195407 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-t-s-p64-1g-r1-load-1797047438.scope max=2147483648 swap.max=0 opts=''
+[20:51:21] load: node up after 43s
+[20:54:07] load: kill -9 195407 at t=158s; commitlog 529 MiB, 18 files
+03:54:08 WARN  c.d.d.c.RequestHandler - Unexpected error while querying /127.0.0.1:9042 - [com.datastax.driver.core.exceptions.ConnectionException: [/127.0.0.1:9042] Pool is shutdown]. Find next host to query.
+03:54:09 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 2000 milliseconds
+[03:54:10] t=160s sent=447825 ok=17766 (36/s) err=430059 NoHostAvailableException: All host(s) tried for query failed (no host was tried)
+[20:54:11] load: client errors: 38 lines; OOM in load: /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/load/stdout.txt:1 /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:0 
+[20:54:11] restore emulation: removed 43 sstables of b8.t_map (no sstable covers the log)
+[20:54:11] restore emulation: remaining Data.db: 0
+[20:54:12] replay: pid=201230 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-t-s-p64-1g-r1-replay-1797047651.scope max=2147483648 swap.max=0 opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000'
+[20:54:17] replay: Replaying seen
+[20:54:48] replay: histogram +20s: total  live; Mutation n=
+[20:54:56] replay: outcome=died after 44s
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:INFO  [main] 2026-12-12T03:54:14,314 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseN
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:INFO  [main] 2026-12-12T03:54:17,478 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/commitlog/CommitLog-7-1797047441708.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/comm
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:INFO  [main] 2026-12-12T03:54:14,314 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, 
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:INFO  [main] 2026-12-12T03:54:17,478 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/commitlog/CommitLog-7-1797047441708.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:Dumping heap to /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/dumps/cassandra-1797047651-pid201230.hprof ...
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:Heap dump file created [1428719571 bytes in 15.973 secs]
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:# java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r1/replay/stdout.txt:# -XX:OnOutOfMemoryError="kill -9 %p"
+
+[20:54:58] load gc: pauses=57 full=25 pause_total=7.5s span=22s (34%) worst60s=12% at 187.291s; max_after_full=461M max_after_any=984M cap=1024M last_at=209s
+[20:54:58] replay gc: pauses=79 full=44 pause_total=24.4s span=42s (57%) worst60s=41% at 2.153s; max_after_full=992M max_after_any=1004M cap=1024M last_at=44s
+[20:54:58] replay mem.current max: 2147483648 B
+[20:55:46] dump 1363 MiB -> hist: total shallow 1142 MiB, objects 27699791
+[20:55:46] left: daemon=0 client=0
+[20:55:46] == RESULT a18-t-s-p64-1g-r1 heap=1024 map/5900 replay=died
+######## a18-fx-s-p64-1g-r1
+[20:55:46] == arm a18-fx-s-p64-1g-r1 heap=1024M container=2048M kind=map size=5900 load=150s inflight=64 rate=none replay-opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000' arch=x86_64
+[20:55:46] build: CDIR=/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx jar_count=1 0e01cd4c49763da9b30ee036da46d00aa727cedeb81fcef271f565fba6a52151  /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+[20:55:47] load: pid=202612 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-fx-s-p64-1g-r1-load-1797047746.scope max=2147483648 swap.max=0 opts=''
+[20:56:29] load: node up after 43s
+[20:59:10] load: kill -9 202612 at t=153s; commitlog 593 MiB, 20 files
+[03:59:08] t=150s sent=18666 ok=18599 (149/s) err=3 WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (1 replica were required but only 0 acknowledged the write)
+03:59:10 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 1000 milliseconds
+03:59:11 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 2000 milliseconds
+[20:59:13] load: client errors: 35 lines; OOM in load: /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r1/load/stdout.txt:1 /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:0 
+[20:59:13] restore emulation: removed 41 sstables of b8.t_map (no sstable covers the log)
+[20:59:13] restore emulation: remaining Data.db: 0
+[20:59:15] replay: pid=207993 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-fx-s-p64-1g-r1-replay-1797047953.scope max=2147483648 swap.max=0 opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000'
+[20:59:20] replay: Replaying seen
+[20:59:41] replay: histogram +20s: total 373 MiB live; Mutation n=36
+[21:06:40] replay: outcome=started after 445s
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T03:59:16,794 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T03:59:20,085 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/CommitLog-7-1797047749462.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/Com
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T04:06:38,388 CommitLog.java:210 - Log replay complete, 9873 replayed mutations in 438302 ms
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r1/replay/stdout.txt:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r1/replay/stdout.txt:INFO  [main] 2026-12-12T03:59:16,794 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB,
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r1/replay/stdout.txt:INFO  [main] 2026-12-12T03:59:20,085 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/CommitLog-7-1797047749462.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r1/replay/stdout.txt:INFO  [main] 2026-12-12T04:06:38,388 CommitLog.java:210 - Log replay complete, 9873 replayed mutations in 438302 ms
+replay memory.events: oom 0 oom_kill 0 
+[21:06:54] load gc: pauses=68 full=33 pause_total=9.3s span=24s (39%) worst60s=16% at 179.135s; max_after_full=474M max_after_any=980M cap=1024M last_at=203s
+[21:06:54] replay gc: pauses=90 full=36 pause_total=10.1s span=449s (2%) worst60s=3% at 356.481s; max_after_full=394M max_after_any=973M cap=1024M last_at=451s
+[21:06:54] replay mem.current max: 2147483648 B
+[21:06:54] left: daemon=0 client=0
+[21:06:54] == RESULT a18-fx-s-p64-1g-r1 heap=1024 map/5900 replay=started
+######## a18-t-s-p64-1g-r2
+[21:06:54] == arm a18-t-s-p64-1g-r2 heap=1024M container=2048M kind=map size=5900 load=150s inflight=64 rate=none replay-opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000' arch=x86_64
+[21:06:54] build: CDIR=/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock jar_count=1 c9caf71d644b8868e0643e95207d6b76192229cd581896c26a4da10e0659b234  /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+[21:06:55] load: pid=214877 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-t-s-p64-1g-r2-load-1797048414.scope max=2147483648 swap.max=0 opts=''
+[21:07:37] load: node up after 43s
+[21:10:19] load: kill -9 214877 at t=155s; commitlog 644 MiB, 22 files
+04:10:19 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 1000 milliseconds
+04:10:20 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 2000 milliseconds
+[04:10:21] t=155s sent=327519 ok=18090 (80/s) err=309429 NoHostAvailableException: All host(s) tried for query failed (no host was tried)
+[21:10:22] load: client errors: 36 lines; OOM in load: /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/load/stdout.txt:1 /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:0 
+[21:10:22] restore emulation: removed 28 sstables of b8.t_map (no sstable covers the log)
+[21:10:22] restore emulation: remaining Data.db: 0
+[21:10:24] replay: pid=220293 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-t-s-p64-1g-r2-replay-1797048623.scope max=2147483648 swap.max=0 opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000'
+[21:10:29] replay: Replaying seen
+[21:11:00] replay: histogram +20s: total  live; Mutation n=
+[21:11:06] replay: outcome=died after 42s
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:INFO  [main] 2026-12-12T04:10:25,910 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseN
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:INFO  [main] 2026-12-12T04:10:29,047 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/commitlog/CommitLog-7-1797048417141.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/comm
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:INFO  [main] 2026-12-12T04:10:25,910 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, 
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:INFO  [main] 2026-12-12T04:10:29,047 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/commitlog/CommitLog-7-1797048417141.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:Dumping heap to /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/dumps/cassandra-1797048623-pid220293.hprof ...
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:Heap dump file created [1439384549 bytes in 20.229 secs]
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:# java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r2/replay/stdout.txt:# -XX:OnOutOfMemoryError="kill -9 %p"
+
+[21:11:08] load gc: pauses=71 full=30 pause_total=9.2s span=25s (36%) worst60s=15% at 179.607s; max_after_full=460M max_after_any=976M cap=1024M last_at=205s
+[21:11:08] replay gc: pauses=75 full=42 pause_total=22.6s span=41s (55%) worst60s=38% at 2.245s; max_after_full=1000M max_after_any=1004M cap=1024M last_at=43s
+[21:11:08] replay mem.current max: 2147475456 B
+[21:11:57] dump 1373 MiB -> hist: total shallow 1150 MiB, objects 27904823
+[21:11:57] left: daemon=0 client=0
+[21:11:57] == RESULT a18-t-s-p64-1g-r2 heap=1024 map/5900 replay=died
+######## a18-fx-s-p64-1g-r2
+[21:11:57] == arm a18-fx-s-p64-1g-r2 heap=1024M container=2048M kind=map size=5900 load=150s inflight=64 rate=none replay-opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000' arch=x86_64
+[21:11:57] build: CDIR=/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx jar_count=1 0e01cd4c49763da9b30ee036da46d00aa727cedeb81fcef271f565fba6a52151  /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+[21:11:58] load: pid=221384 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-fx-s-p64-1g-r2-load-1797048717.scope max=2147483648 swap.max=0 opts=''
+[21:12:40] load: node up after 43s
+[21:15:25] load: kill -9 221384 at t=157s; commitlog 643 MiB, 22 files
+[04:15:24] t=155s sent=18082 ok=17966 (122/s) err=52 WriteTimeoutException: Cassandra timeout during SIMPLE write query at consistency ONE (1 replica were required but only 0 acknowledged the write)
+04:15:25 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 1000 milliseconds
+04:15:26 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 2000 milliseconds
+[21:15:29] load: client errors: 36 lines; OOM in load: /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r2/load/stdout.txt:1 /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:0 
+[21:15:29] restore emulation: removed 31 sstables of b8.t_map (no sstable covers the log)
+[21:15:29] restore emulation: remaining Data.db: 0
+[21:15:30] replay: pid=226778 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-fx-s-p64-1g-r2-replay-1797048929.scope max=2147483648 swap.max=0 opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000'
+[21:15:35] replay: Replaying seen
+[21:15:56] replay: histogram +20s: total 405 MiB live; Mutation n=73
+[21:23:36] replay: outcome=started after 486s
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T04:15:32,038 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T04:15:35,192 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/CommitLog-7-1797048720710.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/Com
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T04:23:34,047 CommitLog.java:210 - Log replay complete, 10715 replayed mutations in 478855 ms
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r2/replay/stdout.txt:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r2/replay/stdout.txt:INFO  [main] 2026-12-12T04:15:32,038 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB,
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r2/replay/stdout.txt:INFO  [main] 2026-12-12T04:15:35,192 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/CommitLog-7-1797048720710.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r2/replay/stdout.txt:INFO  [main] 2026-12-12T04:23:34,047 CommitLog.java:210 - Log replay complete, 10715 replayed mutations in 478855 ms
+replay memory.events: oom 0 oom_kill 0 
+[21:23:51] load gc: pauses=77 full=34 pause_total=10.1s span=28s (36%) worst60s=17% at 179.383s; max_after_full=456M max_after_any=980M cap=1024M last_at=207s
+[21:23:51] replay gc: pauses=100 full=39 pause_total=11.2s span=490s (2%) worst60s=3% at 406.597s; max_after_full=405M max_after_any=986M cap=1024M last_at=492s
+[21:23:51] replay mem.current max: 2147483648 B
+[21:23:51] left: daemon=0 client=0
+[21:23:51] == RESULT a18-fx-s-p64-1g-r2 heap=1024 map/5900 replay=started
+######## a18-t-s-p64-1g-r3
+[21:23:51] == arm a18-t-s-p64-1g-r3 heap=1024M container=2048M kind=map size=5900 load=150s inflight=64 rate=none replay-opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000' arch=x86_64
+[21:23:51] build: CDIR=/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock jar_count=1 c9caf71d644b8868e0643e95207d6b76192229cd581896c26a4da10e0659b234  /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+[21:23:52] load: pid=233897 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-t-s-p64-1g-r3-load-1797049431.scope max=2147483648 swap.max=0 opts=''
+[21:24:34] load: node up after 43s
+[21:27:18] load: kill -9 233897 at t=156s; commitlog 536 MiB, 18 files
+[04:27:18] t=155s sent=18891 ok=18827 (112/s) err=0 
+04:27:19 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 1000 milliseconds
+04:27:20 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 2000 milliseconds
+[21:27:22] load: client errors: 36 lines; OOM in load: /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/load/stdout.txt:1 /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:0 
+[21:27:22] restore emulation: removed 66 sstables of b8.t_map (no sstable covers the log)
+[21:27:22] restore emulation: remaining Data.db: 0
+[21:27:23] replay: pid=238758 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-t-s-p64-1g-r3-replay-1797049642.scope max=2147483648 swap.max=0 opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000'
+[21:27:28] replay: Replaying seen
+[21:27:59] replay: histogram +20s: total  live; Mutation n=
+[21:28:24] replay: outcome=died after 61s
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:INFO  [main] 2026-12-12T04:27:25,266 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseN
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/logs/system.log:INFO  [main] 2026-12-12T04:27:28,446 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/commitlog/CommitLog-7-1797049434451.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/comm
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:INFO  [main] 2026-12-12T04:27:25,266 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, 
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:INFO  [main] 2026-12-12T04:27:28,446 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../data/commitlog/CommitLog-7-1797049434451.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-stock/bin/../
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:Dumping heap to /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/dumps/cassandra-1797049642-pid238758.hprof ...
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:Heap dump file created [1438940520 bytes in 20.343 secs]
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "PERIODIC-COMMIT-LOG-SYNCER"
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:# java.lang.OutOfMemoryError: Java heap space
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-t-s-p64-1g-r3/replay/stdout.txt:# -XX:OnOutOfMemoryError="kill -9 %p"
+replay memory.events: oom 0 oom_kill 0 
+[21:28:26] load gc: pauses=64 full=31 pause_total=8.9s span=25s (35%) worst60s=15% at 181.74s; max_after_full=456M max_after_any=978M cap=1024M last_at=207s
+[21:28:26] replay gc: pauses=131 full=79 pause_total=42.0s span=60s (70%) worst60s=70% at 2.073s; max_after_full=995M max_after_any=1004M cap=1024M last_at=62s
+[21:28:26] replay mem.current max: 2147483648 B
+[21:29:14] dump 1373 MiB -> hist: total shallow 1149 MiB, objects 28034838
+[21:29:15] left: daemon=0 client=0
+[21:29:15] == RESULT a18-t-s-p64-1g-r3 heap=1024 map/5900 replay=died
+######## a18-fx-s-p64-1g-r3
+[21:29:15] == arm a18-fx-s-p64-1g-r3 heap=1024M container=2048M kind=map size=5900 load=150s inflight=64 rate=none replay-opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000' arch=x86_64
+[21:29:15] build: CDIR=/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx jar_count=1 0e01cd4c49763da9b30ee036da46d00aa727cedeb81fcef271f565fba6a52151  /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+[21:29:16] load: pid=239917 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-fx-s-p64-1g-r3-load-1797049755.scope max=2147483648 swap.max=0 opts=''
+[21:29:58] load: node up after 43s
+[21:32:40] load: kill -9 239917 at t=155s; commitlog 582 MiB, 20 files
+04:32:41 WARN  c.d.d.c.RequestHandler - Unexpected error while querying /127.0.0.1:9042 - [com.datastax.driver.core.exceptions.ConnectionException: [/127.0.0.1:9042] Pool is shutdown]. Find next host to query.
+[04:32:42] t=155s sent=175392 ok=18633 (92/s) err=156760 NoHostAvailableException: All host(s) tried for query failed (no host was tried)
+04:32:42 ERROR c.d.d.c.ControlConnection - [Control connection] Cannot connect to any host, scheduling retry in 2000 milliseconds
+[21:32:44] load: client errors: 37 lines; OOM in load: /mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r3/load/stdout.txt:1 /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:0 
+[21:32:44] restore emulation: removed 49 sstables of b8.t_map (no sstable covers the log)
+[21:32:44] restore emulation: remaining Data.db: 0
+[21:32:45] replay: pid=244767 cg=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a18fx-a18-fx-s-p64-1g-r3-replay-1797049964.scope max=2147483648 swap.max=0 opts='-javaagent:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar=boot:/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/build/lib/jars/byteman-4.0.20.jar,script:/mydata/jingsong-oom/a18-fx/C-B8/harness/flush-stall.btm -Db8.flushdelay=10000'
+[21:32:50] replay: Replaying seen
+[21:33:11] replay: histogram +20s: total 381 MiB live; Mutation n=43
+[21:40:04] replay: outcome=started after 439s
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T04:32:47,399 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T04:32:50,628 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/CommitLog-7-1797049758166.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/Com
+/mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/logs/system.log:INFO  [main] 2026-12-12T04:40:02,706 CommitLog.java:210 - Log replay complete, 9689 replayed mutations in 432077 ms
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r3/replay/stdout.txt:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r3/replay/stdout.txt:INFO  [main] 2026-12-12T04:32:47,399 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB,
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r3/replay/stdout.txt:INFO  [main] 2026-12-12T04:32:50,628 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/commitlog/CommitLog-7-1797049758166.log, /mydata/jingsong-oom/a18-fx/C-B8/cassandra-fx/bin/../data/
+/mydata/jingsong-oom/a18-fx/C-B8/runs/a18-fx-s-p64-1g-r3/replay/stdout.txt:INFO  [main] 2026-12-12T04:40:02,706 CommitLog.java:210 - Log replay complete, 9689 replayed mutations in 432077 ms
+replay memory.events: oom 0 oom_kill 0 
+[21:40:18] load gc: pauses=70 full=31 pause_total=9.5s span=25s (37%) worst60s=16% at 180.274s; max_after_full=468M max_after_any=975M cap=1024M last_at=205s
+[21:40:18] replay gc: pauses=104 full=40 pause_total=12.5s span=442s (3%) worst60s=4% at 190.951s; max_after_full=422M max_after_any=975M cap=1024M last_at=445s
+[21:40:18] replay mem.current max: 2147512320 B
+[21:40:18] left: daemon=0 client=0
+[21:40:18] == RESULT a18-fx-s-p64-1g-r3 heap=1024 map/5900 replay=started
