@@ -145,7 +145,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: 2026-12-11：摘要初稿（owner 要求 AI 先写，按方案 B；`atc27-paper` `9452753`，数字全用宏，待核实点写在注释里），owner 在此基础上改。/ Abstract first draft at the owner's request (option B; `9452753`, all numbers as macros, points to check in comments); the owner revises it.
+  - 最新 / Latest: 2026-12-11：§3 研究方法、§8 相关工作初稿和 `refs.bib`（`atc27-paper` `d4bbd64`，宏随 `b253e09` 同步；待核实点在文件开头注释和红色 TODO）；摘要初稿见 `9452753`。/ §3 and §8 first drafts plus `refs.bib` (`d4bbd64`, macros in `b253e09`; points to check in header comments and TODOs); abstract draft in `9452753`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
