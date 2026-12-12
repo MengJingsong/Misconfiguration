@@ -368,6 +368,8 @@
 
 - 2026-12-11：① owner 同意方案甲的 4 项：三对同进程组合（C-B19 + C-U3、H-B8 + H-B13、HB-B3 + HB-S8）+ H-C1 只用于方向 4（C-B19 在 x86 不重现则改 C-C6 + C-U3）；熔断器基线用 Elasticsearch 默认 95%；留出路径 H-C1 ResourceManager、HB-B3 Master；内部检查点约 12-14（设计冻结）和 12-24（第一对组合攻击）。原型设计第二版 `~/a18/prototype/DESIGN-v2.md` 已写好（附审查问题对照表），待再审。② 方案 A：C-B8 修复臂在 pc34 跑完，冻结设计 `701e8b55…`，按冻结规则判为实测有效（诊断条件）；原版对照与修复臂的读数见 `fix-arms/C-B8/results/RESULTS.md`；运行机制上的偏差 3 条记在 `amendments.md`（未改负载、臂、预测或阈值）；节点已清理、锁已释放，运行数据暂留在 pc34 `/mydata/jingsong-oom/a18-fx/C-B8/` 等 owner 释放。`score.py` 读取 `fix-arms/*/fx-result.json` 计入修复来源，`coverage.md` 重新生成。/ Owner agreed plan 甲's four points; design v2 drafted, awaiting a second review. Option A: C-B8 fix arm run on pc34 under the frozen design, verdict tier T (diagnostic condition); results and amendments filed; node cleaned; score.py now ingests fix-arm results.
 
+- 2026-12-12：方案 A 完成。H-U2 修复臂在 pc91 跑完（冻结设计 `d63649d0…`）：当天原版对照仍出现处理线程 OOM，修复臂在 2 GiB 和默认 30 GiB 堆下按冻结规则判为实测有效，审计路径仍在执行；读数见 `fix-arms/H-U2/results/RESULTS.md`，运行机制偏差记在 `amendments.md`；节点已清理、锁已释放，运行数据暂留在 pc91 `/mydata/jingsong-oom/a18-fx/H-U2/` 等 owner 释放。`coverage.md` 重新生成（数字只在该文件）。/ Option A done: H-U2 fix arm run on pc91 under the frozen design; stock control reproduced the OOM, FX tier T at 2 GiB and at the default heap; results filed; node cleaned.
+
 ---
 
 ## A19
