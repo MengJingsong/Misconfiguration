@@ -9,7 +9,9 @@
   sentence, since 21755 covers it. Client-cert TLS result added. Ask: release 5.0.10 as a security fix, backport to
   4.0/4.1, extend the small cap to every opcode until READY. Main results are the auth-on runs (n = 1 each); B9's
   aarch64 3/3 with control and connection-bound arm listed as repeatability. `cassandra-B9.md` is no longer sent on its
-  own. 4.0/4.1: by code only so far (owner asked whether to test, 2026-12-12; open).
+  own. 4.0/4.1: run 2026-12-12 on pc34 (`experiments/OOM-exp/cassandra/old-branches/README.md`, frozen design):
+  4.1.12 REPRODUCED (path 1 3/3, path 2 1/1, control survived); 4.0.21 PARTIAL by the frozen rule (direct memory
+  exhausted 3/3 + 1/1, node not killed because 4.0's JVMStabilityInspector does not escalate Netty's error).
   On the day of sending: re-check that 5.0.10 is still unreleased (else change the ask) and 21755/21756 fix versions.
 
 - **2026-12-10, client-certificate TLS run (pc26, shipped heap, `require_client_auth: true`;
@@ -174,8 +176,14 @@ Applying the small cap to every opcode until the connection is READY, as protoco
 messages ([`CQLMessageHandler.java#L537-L548`](https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/CQLMessageHandler.java#L537-L548)),
 would close it.
 
-**Affected versions.** Tested: 5.0.9 (unmodified). By code: 4.0.21 and 4.1.12 build the initial handler with the same
-uncapped `Envelope.Decoder` and the same escalation; not run.
+**Affected versions.** Tested: 5.0.9, 4.1.12 and 4.0.21 (official binaries, unmodified, shipped settings plus
+`PasswordAuthenticator` and `CassandraAuthorizer`, automatic budget: 8 GiB heap / 7,987 MiB direct on 4.x).
+- 4.1.12 (Java 11): both paths reproduce. The node logs the same Netty `OutOfDirectMemoryError` and is killed by the
+  shipped `kill -9` (path 1: 3/3, at about 42 s with 418 connections; path 2: 1/1, after about 1 s). A matched
+  control holding 50 frames survived.
+- 4.0.21 (Java 8): the same traffic exhausts Netty's direct memory in the same way (path 1: 3/3 at about 42 s with
+  418 connections; path 2: 1/1), but 4.0's `JVMStabilityInspector` does not escalate Netty's error, so the node keeps
+  running with all of its direct memory held by unauthenticated connections and its log flooded with errors.
 
 **Root cause (5.0.9):**
 - uncapped initial decoder: [`PipelineConfigurator.java#L265`](https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/PipelineConfigurator.java#L265);

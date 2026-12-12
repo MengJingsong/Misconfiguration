@@ -1,0 +1,21 @@
+START probe pid=259632 argv=['probe', '--host', '127.0.0.1', '--out', '/mydata/jingsong-oom/old-branches/runs/4.1.12/PILOT'] start=1797094968237
+p1 pre-STARTUP OPTIONS body 15728675 B -> SUPPORTED 35 ms
+p1 same connection, small OPTIONS -> SUPPORTED (connection still open)
+p1 same connection, STARTUP -> AUTHENTICATE
+p2 STARTUP -> AUTHENTICATE ok
+p2 pre-auth EXECUTE body 15728675 B -> ERR:0x000a:Unexpected message EXECUTE, expecting SASL_RESPONSE 25 ms
+p2 same connection, OPTIONS -> ERR:0x000a:Unexpected message OPTIONS, expecting SASL_RESPONSE
+p2 same connection, second 15 MiB EXECUTE -> ERR:0x000a:Unexpected message EXECUTE, expecting SASL_RESPONSE
+p3 pre-auth QUERY SELECT * FROM vks.kv -> ERR:0x000a:Unexpected message QUERY, expecting SASL_RESPONSE
+p4 pre-auth 16 MiB+100 B frame (1 MiB sent) -> no reply within 5 s / io TimeoutError
+==== U2-shake
+holding 8 of 8 after 0.7 s
+alive 8 closed 0 unexpected 0
+done 1797094989144
+==== B9-shake
+START half pid=259629 argv=['half', '--mode', 'exec', '--conns', '8', '--per-src', '8', '--senders', '8', '--hold', '20', '--complete', '--host', '127.0.0.1', '--out', '/mydata/jingsong-oom/old-branches/runs/4.1.12/PILOT'] start=1797094989184
+frame bytes 15728684 sent per connection 15728683 mode exec
+SEND_START 1797094989215
+HOLD_START 1797094990217 {'partial_sent': 8}
+COMPLETE 1797095010295 {'ERR:0x000a:Unexpected message EXECUTE, expecting SASL_RESPONSE': 8}
+FINAL 1797095010295 open_at_end 8
