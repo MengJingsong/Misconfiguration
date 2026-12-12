@@ -146,7 +146,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: 2026-12-12：§1 引言初稿（`atc27-paper` `9e5fc25`，按 S1、S3，例子 Hadoop C1；待核实点在文件开头注释）；此前：摘要、§3、§8、流程图。/ §1 Introduction first draft (`9e5fc25`, per S1 and S3, example Hadoop C1; points to check in the file header); earlier: abstract, §3, §8, the pipeline figure.
+  - 最新 / Latest: 2026-12-12：§2 初稿（`atc27-paper` `sections/2-background.tex`，例子 Hadoop C1）、机制示意图（`figures/mechanisms.tex`）、V4 干预复核（[`v4-interventions/`](v4-interventions/README.md)，B21 待 owner 裁定）；此前：摘要、§1、§3、§8、流程图。/ §2 first draft, the mechanisms figure, and the V4 intervention audit (`paper/v4-interventions/`; B21 awaits the owner's ruling); earlier: abstract, §1, §3, §8, the pipeline figure.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
