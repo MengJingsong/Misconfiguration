@@ -2,6 +2,9 @@
 
 ## Notes for the owner (not part of the report)
 
+- **2026-12-12 (owner, O2): not sent on its own.** Its path (a) (after `STARTUP`) and the `OPTIONS` path are merged into
+  [`cassandra-U2.md`](cassandra-U2.md), which is the one email to security@ for both. This file stays as source material.
+
 - **2026-12-10, client-certificate TLS run (pc26, shipped heap, `require_client_auth: true`;
   `../../../experiments/OOM-exp/cassandra/client-cert-tls/README.md`):** U2 (same thread) was run under it: a client holding a valid certificate but no role took the node down 3/3 (Netty direct OOM at ~83 s, k* = 830–833, new connections 0 %, kill -9). A client with no certificate is stopped at
   the TLS handshake 3/3. The report body's "not tested under client-certificate TLS" line should be replaced by this result.

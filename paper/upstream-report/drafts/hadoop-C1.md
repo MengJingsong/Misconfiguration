@@ -2,6 +2,12 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner review 2026-12-12 (O2):** added one sentence that the Kerberos arm ran at 2 GiB only (shipped heap only
+  under simple; same allocation by code); the mitigation diff is now attached and named in the body. Open questions
+  below settled as suggested: HADOOP-9441 / 9676 framing confirmed; both machines described generically; RM result
+  kept (simple only); incident material not added; no disclosure date proposed. On the day of sending: re-check trunk,
+  HADOOP-19922 (open PR?) and HADOOP-9441 (still open?).
+
 - **Channel and address:** private security report, email to `security@hadoop.apache.org` (`security-policies.md` §1;
   owner exception of 2026-12-10 in `README.md` §2). Not public JIRA.
 - **Built from:** `paper/upstream-report/drafts/BRIEF.md`; `paper/upstream-report/README.md` §2–§3;
@@ -91,7 +97,10 @@ task container must reach. No account, principal, ticket, token or RPC call is n
   any of these connections before the OOM, and the security audit log had no success or failure line for any of them (the
   legitimate Kerberos logins were logged). A Kerberos-authenticated user making calls once per second had every call fail
   afterwards (`Connection refused`). The same bytes with the NONE auth byte are refused at once (`SIMPLE authentication is
-  not enabled`) and allocate nothing (1/1), so it is the SASL header that reaches the allocation.
+  not enabled`) and allocate nothing (1/1), so it is the SASL header that reaches the allocation. The Kerberos runs
+  used a 2 GiB heap only; since the allocation happens before any SASL step and its size does not depend on the heap,
+  we expect the shipped-heap result below (measured with simple authentication) to hold under Kerberos as well, but
+  we did not run it.
 - *Run, default `simple` authentication:* the same with auth byte NONE (all settings at shipped defaults).
 - *Argued from code, not run:* `hadoop.rpc.protection` = `integrity` or `privacy` makes no difference, since the buffer is
   allocated before the first SASL message is read; there is no TLS on Hadoop IPC in 3.4.2.
@@ -163,8 +172,8 @@ connections.
 1. *Allocate as bytes arrive.* A patch that allocates at most 64 KiB up front at `Server.java:2544` and grows the buffer
    (doubling, up to the declared length) only as frame bytes are actually received: 32 stalled connections at 2 GiB, 3/3
    no OOM, heap rose ≈ 15 MiB, a concurrent user was unaffected. This removes the gap between bytes received and bytes
-   allocated, before and after authentication. The patch is available if useful (it was a test build, not a reviewed
-   change). A smaller pre-authentication cap on the first frame of a SASL connection (the negotiation messages are small)
+   allocated, before and after authentication. The test patch is attached (`suggested-mitigation-Server.java.diff`,
+   against `rel/release-3.4.2`; a diagnostic change, not a reviewed design). A smaller pre-authentication cap on the first frame of a SASL connection (the negotiation messages are small)
    would also close the unauthenticated path.
 2. *Connection limit (configuration only).* `ipc.server.max.connections` = 9 at 2 GiB: 3/3 no OOM (connections beyond 9
    were reset). This only works when the limit × 128 MiB fits in the heap, and it refuses new legitimate clients while the
@@ -193,3 +202,4 @@ here rather than on JIRA.
 I am happy to provide more detail (heap dump analysis, logs, the test patch) and to coordinate on disclosure timing.
 
 Best regards,
+JasonM

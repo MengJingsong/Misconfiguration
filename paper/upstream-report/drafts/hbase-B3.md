@@ -2,6 +2,15 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner review 2026-12-12 (O2):** HBASE-30672 (public, 2026-12-10, Patch Available, 2.6.8) added to Related: it
+  limits the named classes but `DefaultCodec` still passes (lead file above); re-check its status and PR #9039 on the
+  day of sending. Settled as suggested: keep the `DefaultCodec` name; no reproduction code in the
+  public issue (no-credential under `simple`; private on request); Kerberos statement stays "by code, not run"; build
+  details not added. The two side observations (client-named class instantiated via `Class.forName` after SASL but before
+  the service ACL; inflated block echoed in `GetServerInfo`) **never go into public JIRA**; the first is checked
+  separately by code and JIRA (lead file `experiments/OOM-exp/hbase/leads/client-class-instantiation.md`). The pre-SASL
+  frame lead below became U12. On the day of sending: re-check master / branch-2 / branch-2.6; convert to JIRA markup.
+
 - Channel and address / JIRA project: public Apache JIRA, project **HBASE**, issue type Bug (`BRIEF-public-1b.md`).
   **Not a `security@` case:** with HBase's security settings on (Kerberos, `hbase.ipc.server.fallback-to-simple-auth-allowed`
   at its default false) the trigger needs a principal that completes SASL. Checked at 2.6.7 for this draft:
@@ -104,6 +113,6 @@ With Kerberos the client must first authenticate, but (by code reading, not run)
 
 *Suggested fix.* Bound the decompressed size (we used `hbase.ipc.max.request.size`), checked before each buffer growth, and fail the call. On a patched build: no OOM 3/3 at each heap, every oversized block rejected with an error reply, normal compressed calls unaffected.
 
-*Related.* HBASE-15212 added the cap but checks only the frame length. HBASE-14598 caps one buffer at 2 GiB (response path), which does not bound the heap a request takes. HBASE-26604 touched the same method for GC reuse only (Won't Fix). HBASE-16165: call-queue bytes ≠ heap held, for responses.
+*Related.* HBASE-15212 added the cap but checks only the frame length. HBASE-14598 caps one buffer at 2 GiB (response path), which does not bound the heap a request takes. HBASE-26604 touched the same method for GC reuse only (Won't Fix). HBASE-16165: call-queue bytes ≠ heap held, for responses. HBASE-30672 (Patch Available) restricts which classes the connection header may name; `DefaultCodec` stays allowed, so the decompressed size is still unbounded.
 
 A reproduction program is available on request.

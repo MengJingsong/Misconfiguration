@@ -2,6 +2,13 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner review 2026-12-12 (O2):** added a ~30-line stock-client reproduction to the body (from the case
+  `harness/HflushWriters.java`, logging and phases removed; compiles against the 3.4.2 client jars, not re-run in this
+  form); the hand-crafted `XceiverStall.java` stays private on request. Settled as suggested: no-NameNode path left out;
+  detail level kept; priority Major; privileged-port Kerberos stated as not tested; HDFS-47 as related; finalizer remark
+  kept. Account line ("without the real name") waits on the JIRA real-name decision (`FIRST-WAVE.md`). On the day of
+  sending: re-check trunk; convert to JIRA markup.
+
 - Channel and address / JIRA project: public Apache JIRA, project **HDFS**, issue type Bug (README §2 row 5; channel
   decision of 2026-12-10: C5 is not in the five `security@` cases). File from the account without the real name.
 - Built from: `paper/upstream-report/drafts/BRIEF.md`; `paper/upstream-report/README.md` §2–§3;
@@ -103,7 +110,7 @@ only `DataNodeActiveXceiversCount` rises by one per pipeline.
 - A stock `DFSClient` also reaches it: writers with the client-side setting `dfs.client-write-packet-size` = 16 MiB
   that each write one full packet, `hflush`, and then stay idle (heartbeats keep the pipeline open).
 
-*Reproduction (summary; a reproduction program is available on request)*
+*Reproduction (summary; a stock-client program is below)*
 
 Environment: Hadoop 3.4.2 binary build, single node (one NameNode, one DataNode), a 40-core, 125 GiB Linux node, OpenJDK 8
 with the Parallel GC. Every capacity setting at its shipped default (`dfs.data.transfer.max.packet.size` = 16777216,
@@ -136,6 +143,41 @@ Matched controls at 2 GiB, 3 runs each, no OOM:
 - 132 pipelines (k + 16) declaring a 64 KiB packet instead of 16 MiB: heap after GC 45 MiB.
 
 So the memory follows declared packet size × number of open pipelines, not the number of connections alone.
+
+Stock-client reproduction (the `DFSClient` row above; standard client API and one client-side setting, run against a
+DataNode with `HADOOP_HEAPSIZE_MAX=2g`, N = 130):
+
+```java
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import org.apache.hadoop.conf.Configuration;
+import org.apache.hadoop.fs.FSDataOutputStream;
+import org.apache.hadoop.fs.FileSystem;
+import org.apache.hadoop.fs.Path;
+
+public class IdleFullPacketWriters {
+  public static void main(String[] args) throws Exception {
+    String nn = args[0];                                   // e.g. hdfs://namenode:8020
+    int n = Integer.parseInt(args[1]);                     // ~130 at a 2 GiB DataNode heap
+    Configuration conf = new Configuration();
+    conf.setInt("dfs.client-write-packet-size", 16777216); // client side: one 16 MiB packet
+    FileSystem fs = FileSystem.get(URI.create(nn), conf);
+    byte[] buf = new byte[16_646_656];                     // one full first packet
+    new Random(1).nextBytes(buf);
+    List<FSDataOutputStream> open = new ArrayList<>();
+    for (int i = 0; i < n; i++) {
+      FSDataOutputStream s = fs.create(new Path("/tmp/idle-writers/w" + i), true, 4096, (short) 1, 33554432L);
+      s.write(buf);
+      s.hflush();                                          // then stay idle; heartbeats keep the pipeline open
+      open.add(s);
+      Thread.sleep(250);
+    }
+    Thread.sleep(300_000);                                 // hold; watch the DataNode log and heap
+  }
+}
+```
 
 *Root cause (3.4.2)*
 

@@ -2,6 +2,14 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner review 2026-12-12 (O2):** send to security@ (owner agreed), **but keep the scope risk below for the review
+  with the advisor**: DoS is in neither list of the HBase Security Model, so a "hardening, file in JIRA" redirect is
+  likely; at the shipped heap the effect is service loss for larger writes, not a process exit (RS kill only at heap
+  ≤ 3 GiB). Body updated: regression stated explicitly (HBASE-15212 cap removed by HBASE-27185); Put 1 KiB 105/112
+  stated; one line on the audit log printing the handler instead of the client address. HMaster not run ("same code,
+  not tested"); no disclosure date. RPC TLS arm approved and running on pc75 (`experiments/OOM-exp/hbase/rpc-tls/`);
+  its result replaces the TLS-by-code sentence. Attachments prepared 2026-12-12 in `attachments/hbase-U12/` (SCRUB-NOTES.md not to be attached).
+
 - **Channel and address:** private email to `security@apache.org` (HBase SECURITY.md and Security Model:
   "Please do not use JIRA or any public channel for security reports"; `security-policies.md` §1). Not public JIRA.
 - **Is it in scope of the HBase Security Model?** (hbase.apache.org/security-model, read 2026-12-10.) *For:* it needs
@@ -74,8 +82,9 @@ frame (up to ≈ 2 GiB) in direct memory, and on completion it is copied into a 
 ([`NettyHBaseSaslRpcServerHandler.java#L57-L59`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyHBaseSaslRpcServerHandler.java#L57-L59))
 before the SASL server rejects it. There is no connection limit and no idle timeout before authentication.
 
-Until 2.5.x this frame went through `NettyRpcFrameDecoder(maxRequestSize)` (HBASE-15212's cap); the 2.6 rewrite of the Netty request decoding
-(HBASE-27185) gave it its own uncapped decoder. Unchanged on master, branch-3, branch-2 and branch-2.6 as of 2026-12-09.
+This is a regression: until 2.5.x this frame went through `NettyRpcFrameDecoder(maxRequestSize)`, so HBASE-15212's
+256 MiB cap applied to it; the 2.6 rewrite of the Netty request decoding (HBASE-27185, 2.6.0 and 3.0.0-alpha-4) gave
+it its own uncapped decoder. Unchanged on master, branch-3, branch-2 and branch-2.6 as of 2026-12-09.
 
 **Tested.** HBase 2.6.7, one RegionServer, Kerberos (`hbase.security.authentication=kerberos`) + AccessController, every
 capacity setting at its default, OpenJDK 8. The client held no principal, ticket or token.
@@ -87,7 +96,7 @@ capacity setting at its default, OpenJDK 8. The client held no principal, ticket
    (`OutOfDirectMemoryError`, ≈ 27 minutes from one client host). The RegionServer stays up, but **another authenticated
    user's** operations that need new direct memory fail for as long as the connections are held: Put of a 256 KiB cell
    and Put of a 5 MiB cell **0 %** success (3/3 runs). The same user's Get 1 KiB, Put 1 KiB, Scan 1 MiB and new
-   connections with Get/Scan kept working. Everything recovered when the attacker closed its connections. Same at
+   connections with Get/Scan kept working (all 100 %, except Put 1 KiB at 105/112 in one run). Everything recovered when the attacker closed its connections. Same at
    heap 4 GiB / direct 4 GiB (3/3, ≈ 11 minutes).
 2. *Small heap with a larger direct limit* (heap 2 GiB, `HBASE_OFFHEAPSIZE=8g`): **one** connection completing one
    2,147,483,632-byte frame → `OutOfMemoryError: Java heap space` on an RPC event-loop thread, and the shipped
@@ -112,11 +121,18 @@ heap form and 0/3 for the direct form (at 4 GiB), all other users' operations 10
 remain bounded only by the connection count; a timeout for unauthenticated connections would close that too (not
 tested).
 
+**Logging.** The audit line for a refused SASL frame prints the handler object instead of the client address
+(`clientIP = this.toString()`,
+[`NettyHBaseSaslRpcServerHandler.java#L90`](https://github.com/apache/hbase/blob/rel/2.6.7/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyHBaseSaslRpcServerHandler.java#L90)),
+so an operator cannot tell from the logs where such connections come from.
+
 **Related issues:** HBASE-15212 (request-size cap), HBASE-27185 (Netty decoder rewrite), HBASE-26708 (post-auth SASL
 buffering). None reports the pre-authentication frame.
 
-A reproduction script (Python, standard library) and the patch are attached. If you consider this hardening rather than
+Attached: `sasl_preauth_frame_client.py` (reproduction script, Python 3 standard library), `README.txt` (how to run it
+against a test cluster) and `suggested-fix-NettyRpcServerPreambleHandler.java.diff` (the patch above). If you consider this hardening rather than
 a vulnerability under the HBase security model, I am happy to file it in JIRA instead; I can also coordinate on
 disclosure timing.
 
 Best regards,
+JasonM

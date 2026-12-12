@@ -3,6 +3,20 @@
 *整理于 2026-12-12，依据 [`README.md`](README.md) 末节 "Proposed first wave after both batches" 和各草稿正文。*
 *本文件只是索引和简介；报告正文以各草稿 `---` 之后的部分为准。**尚未发出任何一份。***
 
+> ## ⚠️ 待和导师决定：公开 JIRA 要求真名，与双盲冲突（2026-12-12）
+>
+> - **事实（2026-12-12 读 ASF 页面）：** ASF JIRA 已关闭自助注册（2022-11 起），须在
+>   `https://selfserve.apache.org/jira-account.html` 申请，由所选项目的 PMC 审批，**未写审批时长**。表单要求
+>   "Your real (public) name … This is your actual name, as it will appear on Jira tickets you submit"，并写明
+>   "The ASF therefore does not permit submitting anonymous Jira tickets"。项目看得到用户名、公开名字和理由，看不到邮箱。
+> - **冲突：** O1（2026-12-10）定的是"用不含真名的账号发公开 JIRA"。在真名栏填化名可能被拒，也违反 ASF 规则，
+>   一旦被发现会损害报告的可信度（W3 的证据）。
+> - **选项：** (a) 用真名注册，论文在双盲期间只写"上报 N 个、M 个确认"，不写 issue 编号和链接（是否符合 ATC '27
+>   双盲规定需查 CFP 或问 PC chairs，未核实）；(b) 公开 JIRA 推迟到投稿后（双盲无碍，但截稿前收不到这 7 份的回复）。
+> - **不受影响：** security@ 的 5 份不需要 JIRA 账号，可照计划先发（署名化名 JasonM）。
+> - **建议：** 这几天和导师定；若用真名，立即申请账号（项目先选 HBASE），以免审批拖到假期。定了之后再看
+>   security@ 邮件署名是否要与 JIRA 一致。
+
 - 上报标准（[`../README.md`](../README.md) §0）：只报"在真实规格机器上用出厂默认配置能复现"的 case。
 - 渠道（O1，2026-12-10）：无凭证、开安全设置后仍成立的走 security@ 私下报告，其余按 OOM 问题发公开 JIRA。
 - 测试版本：Cassandra 5.0.9、Hadoop 3.4.2、HBase 2.6.7，所有容量设置都是出厂默认值。
@@ -77,5 +91,5 @@ HADOOP-8986 修过这个问题：部分写出后挂在 write selector key 上的
 
 - [ ] 复现步骤能照做；措辞不夸大；不泄露身份（O2）
 - [ ] 重新核对引用的 issue 状态和 trunk 代码没有变化（[`README.md`](README.md) 共性问题第 7 条）
-- [ ] security@ 报告只附 `attachments/` 下的清理版，不附 `SCRUB-NOTES.md`
+- [ ] security@ 报告只附 `attachments/` 下的清理版，不附 `SCRUB-NOTES.md`；**逐个附文件，不附文件夹或以文件夹命名的 zip**（文件夹名带内部 case 编号）
 - [ ] 发出后在 [`../README.md`](../README.md) §6 跟踪表记下链接和日期

@@ -2,6 +2,13 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner review 2026-12-12 (O2):** added the Kerberos-by-code sentence and a "confirm with one connection and a heap
+  dump" paragraph (no code; the stock client cannot trigger it because it reads at once; the single-connection form is
+  derived from the runs' heap dumps, not run alone). Settled as suggested: opens with the regression; wording fits both
+  labels; new issue linking HADOOP-8986 and HDFS-13665; "about 2 s" kept; no stock-client claim; other daemons kept as
+  code-only. Account line waits on the JIRA real-name decision (`FIRST-WAVE.md`). On the day of sending: check the
+  affected-version list, re-check trunk, convert to JIRA markup.
+
 - **Channel and address / JIRA project:** public JIRA, project **HADOOP** (Hadoop Common), component `ipc`. Not
   `security@`: under Kerberos the trigger needs a real principal (by code, see P), so the "holds with security on **and**
   needs no credentials" stop rule does not apply.
@@ -95,7 +102,8 @@ connections (0/3 OOM, heap flat) and 3,950 connections each closed after its ans
 - after the last byte only `rpcResponse` is cleared: [L1875-L1876](https://github.com/apache/hadoop/blob/rel/release-3.4.2/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java#L1875-L1876); the key stays registered with `interestOps(0)`: [L1810](https://github.com/apache/hadoop/blob/rel/release-3.4.2/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java#L1810)
 - `rv` field and its only setter (called for every call): [L1175](https://github.com/apache/hadoop/blob/rel/release-3.4.2/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java#L1175), [L1208-L1211](https://github.com/apache/hadoop/blob/rel/release-3.4.2/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java#L1208-L1211), [L1262](https://github.com/apache/hadoop/blob/rel/release-3.4.2/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java#L1262)
 
-The same code serves the other Hadoop IPC daemons (not tested).
+The same code serves the other Hadoop IPC daemons (not tested). Under Kerberos the path is the same for any
+authenticated principal that can read one large file (by code, not run).
 
 *Suggested fix:* also clear `call.rv` (`call.rv = null`) next to `call.rpcResponse = null`. With that one-line change:
 3,950 kept-open connections, no retained responses, heap at baseline, all 7,900 responses delivered, no OOM (3/3).
@@ -105,4 +113,9 @@ The same code serves the other Hadoop IPC daemons (not tested).
 - HDFS-13665 (3.3.0): introduced `rv` (moved serialization into `doResponse`) without a matching release.
 - HADOOP-18389 (open): calls queued unsent per connection; here the queue is empty and the response fully sent.
 
-A reproduction program is available on request.
+*Confirming it without a load test:* on one connection, call `getBlockLocations` on a 10,000-block file (≈ 3 MB answer)
+from a client that does not read its socket for about 2 s, so the Responder's first write is partial, then read the
+answer in full and keep the connection open and idle. A heap dump (`jmap -dump:live`) of the NameNode then shows the
+answer object reachable only from the connection's `SelectionKey` attachment → `RpcCall.rv`. This is the retention path
+our heap dumps showed in every kept connection of the runs above; the single-connection form was not run on its own.
+The load-test program is available on request.

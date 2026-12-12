@@ -6,6 +6,12 @@
   `../../../experiments/OOM-exp/cassandra/client-cert-tls/README.md`):** a client holding a valid certificate but no role reached the same direct-buffer OOM 3/3; the node was killed 2/3 (in run 3 the attack client stopped sending after one reset, the node kept serving with direct memory 94 % full). A client with no certificate is stopped at
   the TLS handshake 3/3. The report body's "not tested under client-certificate TLS" line should be replaced by this result.
 
+- **Owner review 2026-12-12 (O2):** body updated — shipped-heap 3/3 (A17, `experiments/OOM-exp/cassandra/default-heap/B13/RESULTS.md`)
+  added as its own section; the "not run: TLS" line replaced by the client-cert TLS result above; x86_64 noted.
+  Decided: affected version stays "5.0.9 only" (4.0/4.1 not checked, not claimed); CASSANDRA-19535 stays (hedged).
+  Still to do on the day of sending: re-check the `isWritable()` claim on `cassandra-5.0` / trunk and that
+  CASSANDRA-11082 is still open.
+
 - **Channel and address:** private email to `security@apache.org` (Cassandra's SECURITY.md; `security-policies.md` §1).
   Owner decision 2026-12-10 (`README.md` status line and §2 "Channel"): private report that **cites** CASSANDRA-11082;
   no comment or reproduction goes on the public issue.
@@ -85,15 +91,23 @@ held in exactly the same way, so a client that never logs in can fill direct mem
 **Affected version**
 
 Tested: Apache Cassandra 5.0.9, unmodified. By inspection, the `cassandra-5.0` branch head and trunk still contain no
-writability check in `org.apache.cassandra.transport` (checked 2026-11-24). Other branches were not checked.
+writability check in `org.apache.cassandra.transport` (checked 2026-11-24). Other branches and releases were not checked.
+
+**At the shipped heap**
+
+With no heap or direct-memory setting (`cassandra-env.sh` resolved heap 31,744 MiB and direct memory 15,872 MiB on a
+32-core, 125 GiB x86_64 node, OpenJDK 11, G1), every capacity setting at its shipped default and the shipped
+`AllowAllAuthenticator`, 16 non-reading v5 clients reached `OutOfMemoryError: Direct buffer memory` and the node was
+killed in **3/3** runs, at 285.3–285.5 s. A matched control with a quarter of the requests stayed at 54 % of the direct
+limit with no OOM. The pre-authentication form at the shipped heap is in the next section (client-certificate TLS).
 
 **Who can trigger it (with authentication and authorization on)**
 
 Configuration: `authenticator: PasswordAuthenticator`, `authorizer: CassandraAuthorizer`, every capacity setting at its
 shipped default (`networking_cache_size` unset → 128 MiB, `native_transport_max_threads` 128, connection limits and
-rate limiting off, `native_transport_timeout` 12 s), heap 2 GiB, `MaxDirectMemorySize` 2 GiB. Single node, clients on
-the same host over loopback. Test machine: an 8-core, 64 GiB aarch64 Linux node, OpenJDK 11, G1 with the shipped JVM
-options.
+rate limiting off, `native_transport_timeout` 12 s), heap 2 GiB, `MaxDirectMemorySize` 2 GiB (a smaller budget, so each
+run ends within minutes). Single node, clients on the same host over loopback. Test machine: an 8-core, 64 GiB aarch64
+Linux node, OpenJDK 11, G1 with the shipped JVM options. The shipped-heap runs above and below were on x86_64 nodes.
 
 What was run (16 protocol-v5 connections, each with a 64 KiB receive buffer, never reading after the handshake):
 
@@ -110,13 +124,19 @@ refused, and the refusals write nothing to `system.log` or `debug.log`. Client m
 (`Client.RequestsSize` ≈ 0, no paused connections). The networking pool logs
 "Maximum memory usage reached (128MiB) for networking buffer pool" once.
 
-Not run: client-to-node TLS (we expect no difference for the pre-auth form unless client certificates are required,
-but did not test it); multi-node clusters. The coordinator the client connects to is the one that fails; by code, the
-same client can do this to every node it can reach.
+With client-to-node TLS and client certificates required (`client_encryption_options.enabled: true`,
+`require_client_auth: true`, same authenticator and authorizer, shipped heap 31,744 MiB / direct 15,872 MiB, 40-core
+x86_64 node): a client that holds a valid certificate but no role sent the same pre-authentication traffic and the node
+reached `OutOfMemoryError: Direct buffer memory` in **3/3** runs (≈ 2,700 s); the node was killed in 2/3, and in the
+third the client stopped sending after one connection reset and the node kept serving with direct memory about 94 %
+full. A client without a certificate was refused at the TLS handshake in 3/3 runs. So requiring client certificates
+limits the trigger to certificate holders, but no Cassandra credential is needed.
+
+Not run: multi-node clusters. The coordinator the client connects to is the one that fails; by code, the same client
+can do this to every node it can reach.
 
 The time to failure scales with the direct limit: with default authentication and the 3.5 MiB response we also reached
-the endpoint at 4 GiB (74 s), 7.75 GiB (143 s) and 15.5 GiB (286 s, the value `cassandra-env.sh` resolves on this
-machine).
+the endpoint at 4 GiB (74 s), 7.75 GiB (143 s) and 15.5 GiB (286 s, the shipped value; 3/3 in the runs above).
 
 **Impact**
 
@@ -208,4 +228,4 @@ connection that keeps sending non-authentication messages before authenticating.
 We can provide the full run logs and are happy to test a candidate patch. We have not shared this outside this report.
 
 Best regards,
-[name]
+JasonM

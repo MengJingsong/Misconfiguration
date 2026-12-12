@@ -1,0 +1,11 @@
+--- a/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcServerPreambleHandler.java
++++ b/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcServerPreambleHandler.java
+@@ -81,7 +81,7 @@
+     ChannelPipeline p = ctx.pipeline();
+     if (conn.useSasl) {
+       LengthFieldBasedFrameDecoder decoder =
+-        new LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, 0, 4, 0, 4);
++        new LengthFieldBasedFrameDecoder(rpcServer.maxRequestSize, 0, 4, 0, 4);
+       decoder.setSingleDecode(true);
+       p.addBefore(NettyRpcServerResponseEncoder.NAME, NettyHBaseSaslRpcServerHandler.DECODER_NAME,
+         decoder).addBefore(NettyRpcServerResponseEncoder.NAME, null,

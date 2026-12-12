@@ -2,6 +2,12 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner review 2026-12-12 (O2):** signed with the pseudonym `JasonM` (all security@ emails). Open questions below
+  settled as suggested: HDFS-10312 kept in the neutral factual framing; both nodes described generically; arm F sentence
+  kept ("seen once"); unknown-field caveat kept; no disclosure date; length kept. Pending: the Kerberos shipped-heap arm
+  (`experiments/OOM-exp/hadoop/kerberos/B32-shipped/`, running 2026-12-12) will replace "We did not run Kerberos at the
+  shipped heap". On the day of sending: re-check trunk / branch-3.4 / branch-3.5 and the `setSizeLimit` grep.
+
 - **Channel and address:** private security report, email to `security@hadoop.apache.org` (`security-policies.md` §1;
   README §2 row 6, channel decision 2026-12-10). Not to JIRA. Keep the reproduction private until a fix release.
 - **Built from:**
@@ -245,4 +251,4 @@ We found no public report of an unbounded op-header or SASL step-1 parse on the 
 We are happy to provide more detail or rerun with a proposed patch. We have not shared this issue publicly.
 
 Best regards,
-[name]
+JasonM
