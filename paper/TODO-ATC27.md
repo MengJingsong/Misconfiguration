@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 4 | 0 | 6 | 0 | 0 | 14 |
+| 一、你做的 / Owner | 4 | 5 | 0 | 5 | 0 | 0 | 14 |
 | 二、AI 做的 / AI | 7 | 5 | 1 | 4 | 1 | 2 | 20 |
 
 ## 如何更新本文件 / How to update this file
@@ -121,12 +121,13 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 告诉 AI 变量名或路径（不发 key 本身）/ Tell the AI the variable name or path (never the key)
   - 最新 / Latest: —
 
-- ⬜ **O7. 和导师抽查约 10 个真阳性 / Spot-audit about 10 true positives with the advisor** — 整改项 7 / item 7
-  - [ ] AI 随机抽约 10 个真阳性，每个一页摘要：声明、冻结预测、读数、判定 / The AI draws ~10 TPs at random, one page each: claim, frozen prediction, readings, verdict
+- 🔄 **O7. 和导师抽查约 10 个真阳性 / Spot-audit about 10 true positives with the advisor** — 整改项 7 / item 7
+  - [x] AI 随机抽约 10 个真阳性，每个一页摘要：声明、冻结预测、读数、判定 / The AI draws ~10 TPs at random, one page each: claim, frozen prediction, readings, verdict
   - [ ] 你和导师逐个复核，记下不同意之处 / You and the advisor check each verdict and note disagreements
   - 对 W6 最直接的人工证据；论文可写"两位作者独立复核 N 个，一致率 X"。
     The most direct human evidence against W6; the paper can say "two authors independently re-checked N cases, agreement X".
-  - 最新 / Latest: —
+  - 最新 / Latest: 2026-12-12：按固定种子抽出 10 个并各写一页复核单（`paper/spot-audit/`：`draw.py`、`sheets/`、README 含复核记录表和跨案例问题）；待你和导师逐个复核。/ 10 cases drawn with a fixed seed, one audit sheet each (`paper/spot-audit/`); the owner and the advisor now check each.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o7`](TODO-ATC27-log.md#o7)
 
 - 🔄 **O8. 写相关工作 / Write the related work** — 整改项 11（W9）/ item 11 (W9)
   - [x] AI 用论文检索给候选清单和每篇一句话摘要 / The AI gives a candidate list from a paper search, one line each

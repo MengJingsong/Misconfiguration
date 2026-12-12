@@ -49,6 +49,12 @@
 
 ---
 
+## O7
+
+**和导师抽查约 10 个真阳性 / Spot-audit about 10 true positives with the advisor**
+
+- 2026-12-12：owner 要求 AI 选 10 个案例并一起过一遍。`paper/spot-audit/draw.py`：总体为 `results.py` 计入的全部 phase-2 真阳性，名额按系统比例分配（最大余数法），系统内按固定种子随机抽取，可重现，不人工挑选；抽中 Cassandra B15、B23、B25、C5、R20、U8、U9，Hadoop C7、U31，HBase B6。每个案例由一个新 agent 按 `sheet-brief.md` 写一页复核单（`sheets/`）：声明、冻结的设计和预测（原文带行号）、读数（与仓库内日志摘录核对）、记录的判定、值得看的点、空白的复核记录；agent 不下判定，草稿写在仓库外，由本会话拷入。准备过程中发现的跨案例问题记在 `paper/spot-audit/README.md`：6 个 Cassandra 案例的设计和结果在同一个提交里入库，冻结先后无法由 git 证明；B23、R20 在出厂默认堆的补跑中没有 OOM、只有服务中断，而案例文件和索引行没有提；5 个案例在读数之后改过判定或有效性规则；4 个案例的 JIRA 结论与索引不一致。人工复核尚未开始。 / The owner asked the AI to pick 10 cases and go through them together. Seeded, reproducible draw over all phase-2 true positives (`draw.py`); one audit sheet per case by a fresh agent (`sheets/`), which reports and checks readings against the logs in the repository but gives no verdict; cross-case observations in `paper/spot-audit/README.md` (freeze order not provable by git for 6 Cassandra cases; B23 and R20 show service loss only, no OOM, at the shipped default heap; rules changed after readings in 5 cases; stale JIRA labels in 4 case files). The human audit has not started.
+
 ## O8
 
 **写相关工作 / Write the related work**
