@@ -1,0 +1,21 @@
+--- a/src/java/org/apache/cassandra/db/commitlog/CommitLogReplayer.java
++++ b/src/java/org/apache/cassandra/db/commitlog/CommitLogReplayer.java
+@@ -514,10 +514,16 @@
+         if (DatabaseDescriptor.isCDCEnabled() && m.trackedByCDC())
+             sawCDCMutation = true;
+ 
+-        pendingMutationBytes += size;
++        // A18 FX (C-B8): charge the heap the deserialized mutation holds, not its serialized size
++        long heapSize = 0;
++        for (PartitionUpdate upd : m.getPartitionUpdates())
++            heapSize += upd.unsharedHeapSize();
++        int charge = (int) Math.min(Integer.MAX_VALUE, heapSize);
++
++        pendingMutationBytes += charge;
+         futures.offer(mutationInitiator.initiateMutation(m,
+                                                          desc.id,
+-                                                         size,
++                                                         charge,
+                                                          entryLocation,
+                                                          this));
+         // If there are finished mutations, or too many outstanding bytes/mutations
