@@ -21,7 +21,9 @@ Besides results.py, two fields come from other scripts, through their own code:
     applied by score.py's apply_rulings), field `ledger`: would a node-wide ledger charging the held bytes stop the
     OOM. A judgement from the case evidence, not a run. The script warns when the labelled groups no longer match
     RootCauses (new cases since the labelling).
-Numbers from other scripts (stage-4 coverage, default heap, strict vs lenient, ablation, recall, cost) are not here
+  - Pone*/TP*StageFour/...: phase-1 stage-4 coverage, parsed from paper/stage4-coverage.py --brief (its counting
+    lives in its main()); the true positives it traces must add up to results.py's count.
+Numbers from other scripts (default heap, strict vs lenient, ablation, recall, cost) are not here
 yet; add them as those items settle, with the same rule: computed, not copied.
 """
 import collections, datetime, importlib.util, os, subprocess, sys
@@ -49,6 +51,29 @@ def root_causes():
         key = (d['system'], d['group'] or d['case'])
         if key not in seen:
             seen.add(key); c[d['system']] += 1
+    return c
+
+
+def stage4_coverage():
+    """Parse paper/stage4-coverage.py --brief (its counting lives in its main(), so its output is the interface)."""
+    out = subprocess.run([sys.executable, os.path.join(ROOT, 'paper', 'stage4-coverage.py'), '--brief'],
+                         capture_output=True, text=True, check=True).stdout
+    c, table = collections.Counter(), 0
+    for line in out.splitlines():
+        if line.startswith('## 1.'): table = 1
+        elif line.startswith('## 2.'): table = 2
+        elif line.startswith('## '): table = 0
+        cells = [x.strip() for x in line.strip().strip('|').split('|')]
+        if not line.startswith('|') or cells[0] not in ('cassandra', 'hadoop', 'hbase'):
+            continue
+        if table == 1:
+            c[(cells[0], 'PoneCaseFiles')], c[(cells[0], 'PoneStageFour')] = int(cells[1]), int(cells[2])
+        elif table == 2:
+            c[(cells[0], 'TPFromStageFour')], c[(cells[0], 'TPEstimateOnly')], c[(cells[0], 'TPNoPhaseOne')] = \
+                int(cells[2]), int(cells[3]), int(cells[4])
+    for s, _ in SYSTEMS:
+        if (s, 'PoneCaseFiles') not in c or (s, 'TPFromStageFour') not in c:
+            sys.exit('stage4-coverage.py output changed: no row for %s; update stage4_coverage()' % s)
     return c
 
 
@@ -85,6 +110,11 @@ FIELDS = collections.OrderedDict([
     ('LedgerYes', 'A18 fix-pattern groups whose ledger label is "yes" (a node-wide ledger would stop the OOM; '
                   'judged from the evidence, not run)'),
     ('LedgerPartial', 'A18 fix-pattern groups whose ledger label is "partial"'),
+    ('PoneCaseFiles', 'phase-1 case files (stage 3), from paper/stage4-coverage.py table 1'),
+    ('PoneStageFour', 'phase-1 case files with a stage-4 result (stage4-coverage.py table 1)'),
+    ('TPFromStageFour', 'true positives traced to a phase-1 case file with a stage-4 result (stage4-coverage.py table 2)'),
+    ('TPEstimateOnly', 'true positives whose phase-1 case files have a stage-3 estimate only (table 2)'),
+    ('TPNoPhaseOne', 'true positives with no phase-1 case file (table 2)'),
 ])
 NOCRED = {'network peer (no credentials)', 'pre-auth', 'unauthenticated client', 'unauthenticated network client'}
 MECH = {'convergence': 'MechConv', 'bypass': 'MechBypass', 'unprotected accumulation': 'MechAccum',
@@ -115,14 +145,20 @@ def counts(system):
         c['TrigAloneNoCred'] += kind == 'alone' and level in NOCRED
     c['RootCauses'] = ROOTS[system]
     c['LedgerYes'], c['LedgerPartial'] = LEDGER[(system, 'yes')], LEDGER[(system, 'partial')]
+    for f in ('PoneCaseFiles', 'PoneStageFour', 'TPFromStageFour', 'TPEstimateOnly', 'TPNoPhaseOne'):
+        c[f] = S4[(system, f)]
+    if c['TPFromStageFour'] + c['TPEstimateOnly'] + c['TPNoPhaseOne'] != c['TP']:
+        sys.exit('%s: stage4-coverage.py traces %d true positives, results.py counts %d' % (
+            system, c['TPFromStageFour'] + c['TPEstimateOnly'] + c['TPNoPhaseOne'], c['TP']))
     if c['_']:
         sys.exit('%s: %d rows not classified; run paper/results.py --check' % (system, c['_']))
     return c
 
 
 def main():
-    global ROOTS, LEDGER
+    global ROOTS, LEDGER, S4
     ROOTS = root_causes()
+    S4 = stage4_coverage()
     LEDGER, labelled = ledger()
     for s, _ in SYSTEMS:
         if labelled[s] != ROOTS[s]:

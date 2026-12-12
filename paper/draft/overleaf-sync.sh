@@ -32,7 +32,9 @@ REMOTE=${ATC27_PAPER_REMOTE:-git@github.com:MengJingsong/atc27-paper.git}
 CLONE=${ATC27_PAPER_DIR:-$HOME/atc27-paper}
 MANIFEST=.generated.sha256
 INPUTS=('experiments/OOM-exp/*/cases/_INDEX.md' paper/results.py paper/draft/gen-numbers.py paper/draft/tables
-        paper/upstream-report/candidates.py paper/fix-patterns)
+        paper/upstream-report/candidates.py paper/fix-patterns paper/stage4-coverage.py
+        'experiments/capacity-enforcement-exp/*/stage3-ai-deep-read/*_INDEX.md'
+        'experiments/capacity-enforcement-exp/*/stage5-oom-clue-find/phase1-oom-candidates.md')
 
 die() { echo "overleaf-sync: $*" >&2; exit 1; }
 say() { echo "overleaf-sync: $*"; }
