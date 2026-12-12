@@ -308,6 +308,8 @@
 - 2026-12-10：A17 十个出厂堆补跑并入默认堆列：`default-heap.py` 直接解析 `experiments/OOM-exp/cassandra/default-heap/README.md` 的结果表（冻结类别优先于其他来源，包括 VM_LIMIT），草稿重新生成；B19、B23、R20 不再算"出厂堆 OOM"，U18、B30 由"仅一次探索性多帧运行"升为 3/3；`vm-limit-cases.md` 加更新说明。/ A17 re-runs folded into the default-heap column (parsed from the A17 table); draft regenerated; U18/B30 now 3/3 at the shipped heap.
 - 2026-12-10：U17 按 owner 裁定（A17 会话）改为"只有服务中断"，默认堆列重新生成；脚本读 A17 表里加粗的裁定类别。A17 最终：会 OOM 6、只有服务中断 3、存活 1。/ U17 per the owner ruling (service loss only); column regenerated. Final A17: yes 6, service loss only 3, survives 1.
 - 2026-12-12：评估论文初稿后，owner 问"默认堆怎么处理、要不要补跑"。把默认堆草稿（`351eec15d`）和 3-b 列交叉：85 个里默认堆下 OOM 28、不 OOM 10、混合或边界 12、没跑 35（34 个 Cassandra）；**客户端单独触发且无凭据的 19 个里 OOM 15、不 OOM 2、混合 1、没跑 1**（数是临时脚本算的，草稿有 40 行待 owner 核对）。AI 建议：不全部补跑；摘要收窄到量过的部分；A17 的 10 个重跑里只有 6 个在 31,744 MiB 仍 OOM，所以没跑过的标"未测量"、不按换算归组（待 owner 确认）；补跑分三档（必须跑 Cassandra B31、R14；值得跑约 19 个；不跑 13 个）。**owner 同意**先写第一档两个案例的设计并把默认堆列加进数字宏，由新会话做。现状、案例清单和步骤在 [`a11-columns/HANDOFF-default-heap.md`](a11-columns/HANDOFF-default-heap.md)。本次没有改草稿和脚本（注意：`default-heap.py` 带任何参数运行都会重写草稿）。
+- 2026-12-12（同日第二条）：owner 问补跑对象是否要按论文论点需要的论据重新安排。重排后发现上一条按"谁能触发"分的三档选错了重点：把草稿按机制 × 系统拆开，**Cassandra 的 convergence 10 个里 0 个在出厂堆下确认（1 混合、9 没跑），combo 2 个都没跑**；全文 14 个 convergence 只有 4 个确认（Hadoop 3、HBase 1），而 convergence 是主打答案的第一类。两个家族：上限存在但失效 16 确认 / 5 不 OOM / 10 混合 / 24 没跑；没有有效上限 12 / 5 / 2 / 11（暂定数，草稿未核对）。**owner 同意标准："补跑按论文的哪句话缺论据来选"**，已记入 PAPER-PLAN §6.1 和交接文件。交接文件改为：A 批 11 个要跑（B31、R14、8 个 convergence、1 个 combo；R1-V、S2 按已有读数归"不 OOM"），B 批 15 个（Finding 5 的分布，A 批后由 owner 定），不跑 7 个。另把"机制主张不需要默认堆、严重性主张才需要"写清楚。待 owner 确认的两条 AI 建议：没跑的标"未测量"；跑之前先定 Cassandra convergence 结果偏负时的措辞。上一条里的"三档"和"第一档两个案例"以本条为准。
+
 ---
 
 ## A12

@@ -173,6 +173,12 @@ accordingly, and write the intro in this order:
   harder to rebut than a bare "real bug" claim.
   *Owner, 2026-12-12:* the paper says "a client", not "an ordinary client": some defects, the introduction's example
   (Hadoop C1) among them, need a crafted client. Who the client is and what it needs is stated with the 3-b counts.
+- **Runs are chosen by the sentence that lacks evidence** (*owner, 2026-12-12*). Before adding any run for the paper,
+  write the sentence the paper will say and ask which readings it rests on today; run what is missing, and nothing that
+  supports no sentence. Do not choose runs by a property of the case (who can trigger it, which system, how easy it is
+  to run). Two kinds of claim need different evidence: a *mechanism* claim (the limit does not bound the memory it
+  names: U against C, V3) does not depend on the heap; a *severity* claim (the node dies as shipped) needs a run at the
+  shipped heap. First applied to the default-heap runs: [`a11-columns/HANDOFF-default-heap.md`](a11-columns/HANDOFF-default-heap.md).
 - **Recall is out of scope unless scoped.** The pipeline measures precision and
   reproducibility; it does not measure how many constraints the agent missed at
   the entry (Phase 1 stage 1–3). Either state recall as out of scope, or report a
