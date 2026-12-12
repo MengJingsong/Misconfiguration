@@ -21,12 +21,14 @@ Besides results.py, two fields come from other scripts, through their own code:
     applied by score.py's apply_rulings), field `ledger`: would a node-wide ledger charging the held bytes stop the
     OOM. A judgement from the case evidence, not a run. The script warns when the labelled groups no longer match
     RootCauses (new cases since the labelling).
+  - Units / BandsAtoC / Candidates: phase-1 stages 1, 2 and 5, counted from the data files (rows of
+    stage2-ai-preprocessing/bands.csv, one per stage-1 unit; rows of stage5-oom-clue-find/phase1-oom-candidates.md).
   - Pone*/TP*StageFour/...: phase-1 stage-4 coverage, parsed from paper/stage4-coverage.py --brief (its counting
     lives in its main()); the true positives it traces must add up to results.py's count.
 Numbers from other scripts (default heap, strict vs lenient, ablation, recall, cost) are not here
 yet; add them as those items settle, with the same rule: computed, not copied.
 """
-import collections, datetime, importlib.util, os, subprocess, sys
+import collections, csv, datetime, importlib.util, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -77,6 +79,18 @@ def stage4_coverage():
     return c
 
 
+def phase1(system):
+    """Stage-1 units and their stage-2 bands (bands.csv, one row per unit) and stage-5 candidates (OC-n rows)."""
+    base = os.path.join(ROOT, 'experiments', 'capacity-enforcement-exp', system)
+    with open(os.path.join(base, 'stage2-ai-preprocessing', 'bands.csv'), newline='', encoding='utf-8') as f:
+        bands = collections.Counter(r['band'] for r in csv.DictReader(f))
+    if set(bands) - set('ABCD'):
+        sys.exit('%s bands.csv: unknown band %s' % (system, sorted(set(bands) - set('ABCD'))))
+    with open(os.path.join(base, 'stage5-oom-clue-find', 'phase1-oom-candidates.md'), encoding='utf-8') as f:
+        cands = sum(1 for line in f if re.match(r'\| OC-\d+ \|', line))
+    return {'Units': sum(bands.values()), 'BandsAtoC': bands['A'] + bands['B'] + bands['C'], 'Candidates': cands}
+
+
 def ledger():
     raw = {r['group']: r for r in SCORE.load('raw.jsonl')}
     labels, _ = SCORE.apply_rulings({l['group']: l for l in SCORE.load('labels.jsonl')})
@@ -110,6 +124,9 @@ FIELDS = collections.OrderedDict([
     ('LedgerYes', 'A18 fix-pattern groups whose ledger label is "yes" (a node-wide ledger would stop the OOM; '
                   'judged from the evidence, not run)'),
     ('LedgerPartial', 'A18 fix-pattern groups whose ledger label is "partial"'),
+    ('Units', 'phase-1 stage-1 units (CodeQL rows after collapsing), one row each in stage-2 bands.csv'),
+    ('BandsAtoC', 'stage-1 units the stage-2 banding put in bands A-C'),
+    ('Candidates', 'phase-1 OOM candidates (stage 5, phase1-oom-candidates.md OC rows)'),
     ('PoneCaseFiles', 'phase-1 case files (stage 3), from paper/stage4-coverage.py table 1'),
     ('PoneStageFour', 'phase-1 case files with a stage-4 result (stage4-coverage.py table 1)'),
     ('TPFromStageFour', 'true positives traced to a phase-1 case file with a stage-4 result (stage4-coverage.py table 2)'),
@@ -145,6 +162,7 @@ def counts(system):
         c['TrigAloneNoCred'] += kind == 'alone' and level in NOCRED
     c['RootCauses'] = ROOTS[system]
     c['LedgerYes'], c['LedgerPartial'] = LEDGER[(system, 'yes')], LEDGER[(system, 'partial')]
+    c.update(phase1(system))
     for f in ('PoneCaseFiles', 'PoneStageFour', 'TPFromStageFour', 'TPEstimateOnly', 'TPNoPhaseOne'):
         c[f] = S4[(system, f)]
     if c['TPFromStageFour'] + c['TPEstimateOnly'] + c['TPNoPhaseOne'] != c['TP']:
@@ -175,7 +193,7 @@ def main():
     for f, meaning in FIELDS.items():
         out.append('%% %s: %s' % (f, meaning))
         for prefix, c in per + [('All', total)]:
-            out.append('\\newcommand{\\%s%s}{%d}' % (prefix, f, c[f]))
+            out.append('\\newcommand{\\%s%s}{%s}' % (prefix, f, '{:,}'.format(c[f]).replace(',', '{,}')))
     out += ['', '\\newcommand{\\NumbersCommit}{%s}' % (head or '?'),
             '\\newcommand{\\NumbersDate}{%s}' % datetime.date.today(), '']
     text = '\n'.join(out)

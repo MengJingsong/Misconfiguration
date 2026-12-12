@@ -34,7 +34,8 @@ MANIFEST=.generated.sha256
 INPUTS=('experiments/OOM-exp/*/cases/_INDEX.md' paper/results.py paper/draft/gen-numbers.py paper/draft/tables
         paper/upstream-report/candidates.py paper/fix-patterns paper/stage4-coverage.py
         'experiments/capacity-enforcement-exp/*/stage3-ai-deep-read/*_INDEX.md'
-        'experiments/capacity-enforcement-exp/*/stage5-oom-clue-find/phase1-oom-candidates.md')
+        'experiments/capacity-enforcement-exp/*/stage5-oom-clue-find/phase1-oom-candidates.md'
+        'experiments/capacity-enforcement-exp/*/stage2-ai-preprocessing/bands.csv')
 
 die() { echo "overleaf-sync: $*" >&2; exit 1; }
 say() { echo "overleaf-sync: $*"; }
