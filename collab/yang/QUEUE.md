@@ -7,7 +7,7 @@ the top; a `reserve` row only under its condition. Status: `todo` · `running` �
 
 | Order | System | Candidate | Est. h | Condition / note | Status | Case ID | Started | Finished | Hours | Verdict | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Hadoop | OC-127 | 7–10 | first: measures the Mac speed (HANDOFF-Yang.md §6). Stage 1 written by Jingsong's session as B40 (to-yang.md 2026-12-11 22:40); resume at stage 2 | blocked | | 2026-12-11 | | | | |
+| 1 | Hadoop | OC-127 | 7–10 | first: measures the Mac speed (HANDOFF-Yang.md §6). Stage 1 written by Jingsong's session as B40 (to-yang.md 2026-12-11 22:40); resume at stage 2 | running | B40 | 2026-12-11 | | | | |
 | 2 | HBase | OC-409 | 8–11 | | todo | | | | | | |
 | 3 | Hadoop | OC-22 | 1–2 or 8–12 | stage 1 first checks reachability with log aggregation off; if unreachable: `skipped`, stop the case | todo | | | | | | |
 | 4 | HBase | OC-393 | 9–12 | reserve: take only if OC-22 ended `skipped`, or OC-127's Hours were well below its estimate | reserve | | | | | | |
