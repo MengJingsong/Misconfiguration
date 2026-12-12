@@ -171,6 +171,8 @@ accordingly, and write the intro in this order:
   defaults," which is exactly what stage 3-b (client-trigger) backs up
   (39/56 client-triggerable alone, incl. 4 pre-auth and 3 network-peer). This is both true and
   harder to rebut than a bare "real bug" claim.
+  *Owner, 2026-12-12:* the paper says "a client", not "an ordinary client": some defects, the introduction's example
+  (Hadoop C1) among them, need a crafted client. Who the client is and what it needs is stated with the 3-b counts.
 - **Recall is out of scope unless scoped.** The pipeline measures precision and
   reproducibility; it does not measure how many constraints the agent missed at
   the entry (Phase 1 stage 1–3). Either state recall as out of scope, or report a

@@ -122,6 +122,10 @@ FIELDS = collections.OrderedDict([
     ('TrigNot', 'stage 3-b: not client-triggerable'),
     ('TrigAloneNoCred', 'stage 3-b alone, at a level with no credentials (network peer, pre-auth, unauthenticated '
                         'client, unauthenticated network client), under the shipped settings'),
+    ('TPJiraNew', 'true positives whose stage 3-a label is "new" (JiraNew without the retried cases\' conditions); '
+                  'use this where the text says "of the true positives"'),
+    ('TPTrigAlone', 'true positives that are client-triggerable alone (TrigAlone without the retried cases\' conditions)'),
+    ('TPTrigAloneNoCred', 'true positives that are client-triggerable alone at a level with no credentials'),
     ('RootCauses', 'root-cause groups of the true positives (upstream-report/candidates.py ROOT)'),
     ('LedgerYes', 'A18 fix-pattern groups whose ledger label is "yes" (a node-wide ledger would stop the OOM; '
                   'judged from the evidence, not run)'),
@@ -164,6 +168,11 @@ def counts(system):
         c[{'alone': 'TrigAlone', 'given an outside condition': 'TrigGiven',
            'not client-triggerable': 'TrigNot'}.get(kind, '_')] += 1
         c['TrigAloneNoCred'] += kind == 'alone' and level in NOCRED
+    for r in tp:
+        c['TPJiraNew'] += R.jira(r)[0] == 'new'
+        kind, level = R.client(r)
+        c['TPTrigAlone'] += kind == 'alone'
+        c['TPTrigAloneNoCred'] += kind == 'alone' and level in NOCRED
     c['RootCauses'] = ROOTS[system]
     c['LedgerYes'], c['LedgerPartial'] = LEDGER[(system, 'yes')], LEDGER[(system, 'partial')]
     c.update(phase1(system))
