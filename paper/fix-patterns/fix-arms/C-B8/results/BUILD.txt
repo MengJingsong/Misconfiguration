@@ -1,0 +1,28 @@
+A18 FX C-B8 build check 2026-12-11T20:49:22-07:00 on node0 (x86_64)
+## jar sha256
+c9caf71d644b8868e0643e95207d6b76192229cd581896c26a4da10e0659b234  cassandra-stock/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+0e01cd4c49763da9b30ee036da46d00aa727cedeb81fcef271f565fba6a52151  cassandra-fx/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+c9caf71d644b8868e0643e95207d6b76192229cd581896c26a4da10e0659b234  /mydata/s4/cassandra-base/build/apache-cassandra-5.0.9-SNAPSHOT.jar
+## jar count per copy
+cassandra-stock: 1
+cassandra-fx: 1
+## source sha256
+793f2d19c3c9b860b0f1b13664f8fc4cdbf92269d2564077bb6c230e31c11f31  cassandra-stock/src/java/org/apache/cassandra/db/commitlog/CommitLogReplayer.java
+eeff0c9ddc6ea0e8d7f473ec5c52c55daf893fe48cc6f93d1192e36009dad15d  cassandra-fx/src/java/org/apache/cassandra/db/commitlog/CommitLogReplayer.java
+e27c2674486491b6690b752c39485ede9fc40160df6f4557cbd9de884847f355  fx.diff
+## javap unsharedHeapSize call sites in CommitLogReplayer
+cassandra-stock: 0
+cassandra-fx: 1
+      56: invokevirtual #159                // Method org/apache/cassandra/db/partitions/PartitionUpdate.unsharedHeapSize:()J
+## unzip -l entry counts
+cassandra-stock:  25811777                     5954 files
+cassandra-fx:  25806731                     5954 files
+## CommitLogReplayer entries in fx jar
+      929  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer$AlwaysReplayFilter.class
+      531  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer$CommitLogReplayException.class
+     1473  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer$CustomReplayFilter$1.class
+     2066  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer$CustomReplayFilter.class
+     4062  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer$MutationInitiator$1.class
+     1438  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer$MutationInitiator.class
+     4093  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer$ReplayFilter.class
+    17771  2026-12-12 03:49   org/apache/cassandra/db/commitlog/CommitLogReplayer.class

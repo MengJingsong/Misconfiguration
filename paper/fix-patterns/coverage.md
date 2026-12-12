@@ -6,21 +6,21 @@ Root-cause groups 79; labelled 79. Codebook: `CODEBOOK.md` (frozen, sha256 `4332
 
 | System | Groups | Tested count | Any-evidence count | ledger yes | ledger partial | ledger no | ledger unclear |
 |---|---|---|---|---|---|---|---|
-| cassandra | 51 | 3 | 11 | 34 | 17 | 0 | 0 |
+| cassandra | 51 | 4 | 11 | 34 | 17 | 0 | 0 |
 | hadoop | 17 | 8 | 9 | 7 | 9 | 1 | 0 |
 | hbase | 11 | 3 | 4 | 7 | 4 | 0 | 0 |
-| **all** | 79 | 14 | 24 | 48 | 30 | 1 | 0 |
+| **all** | 79 | 15 | 24 | 48 | 30 | 1 | 0 |
 
 ## Coverage by mechanism class (leading)
 
 | Mechanism class (leading) | Groups | Tested count | Any-evidence count | ledger yes | ledger partial | ledger no | ledger unclear |
 |---|---|---|---|---|---|---|---|
 | convergence | 14 | 3 | 4 | 9 | 5 | 0 | 0 |
-| bypass | 36 | 8 | 13 | 25 | 11 | 0 | 0 |
+| bypass | 36 | 9 | 13 | 25 | 11 | 0 | 0 |
 | unprotected accumulation | 22 | 2 | 4 | 8 | 13 | 1 | 0 |
 | combo | 3 | 1 | 2 | 3 | 0 | 0 | 0 |
 | unprotected configuration | 4 | 0 | 1 | 3 | 1 | 0 | 0 |
-| **all** | 79 | 14 | 24 | 48 | 30 | 1 | 0 |
+| **all** | 79 | 15 | 24 | 48 | 30 | 1 | 0 |
 
 ## Primary pattern × mechanism class × system
 
@@ -41,7 +41,7 @@ Cells: Cassandra / Hadoop / HBase.
 
 | Tier | P1 | P2 | P3 | P4 | P5 | P6 | P7 |
 |---|---|---|---|---|---|---|---|
-| T | 7 | 3 | 3 | 3 | 3 | 20 | 5 |
+| T | 8 | 3 | 3 | 3 | 3 | 20 | 5 |
 | T- | 5 | 0 | 0 | 7 | 4 | 5 | 3 |
 | U | 2 | 0 | 0 | 1 | 0 | 1 | 1 |
 | S | 9 | 1 | 3 | 8 | 3 | 15 | 3 |
@@ -110,7 +110,13 @@ Configuration-only groups (no fix recorded, V4 arms change only configuration): 
 
 ## Covered with any evidence but not by a tested fix
 
-C-B16, C-B20, C-B8, C-C2, C-R12, C-R13, C-S1, C-unpaged-read-holder, H-U2, HB-U5
+C-B16, C-B20, C-C2, C-R12, C-R13, C-S1, C-unpaged-read-holder, H-U2, HB-U5
+
+## Fix arms run (option A; `fix-arms/`)
+
+| Group | Pattern | Tier | Condition | Result |
+|---|---|---|---|---|
+| C-B8 | P1 | T | diagnostic | FX 3/3 no OOM (stock T 3/3 heap OOM in replay) on pc34 under frozen condition S; useful-work floor met 3/3 |
 
 ## Owner rulings applied (`rulings.md`)
 
