@@ -281,6 +281,7 @@ Owner, 2026-12-10 (in chat): OK with points 3 and 4, added in round 2. Not yet c
       (2026-12-10, round 3).
 - [x] Gap check; read cDep, "Too many knobs", FaultLine; verify industry sources; BibTeX for the new entries in
       atc27-paper `refs.bib` (2026-12-12, round 4).
+- [x] §8 revised with the round-4 additions (owner agreed), citations in §2, §4, §7 (atc27-paper `10608b5`, 2026-12-12).
 - [ ] Read PoC-Gym in full if it is cited for more than one clause.
 - [ ] Recheck ScaleLens for a newer version shortly before submission.
 - [ ] Owner: choose the comparison set and the positioning (TODO O8, second sub-item), including how far the fix
