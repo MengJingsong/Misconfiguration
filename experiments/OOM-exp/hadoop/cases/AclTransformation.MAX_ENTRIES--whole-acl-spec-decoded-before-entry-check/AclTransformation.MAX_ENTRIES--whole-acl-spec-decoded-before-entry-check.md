@@ -505,8 +505,10 @@ here). Swap-outs: 0 rise in all 19 arms with a summary (`swapouts_before` = `aft
 1. **The upward search's stop rule did not work.** `arm.sh` stops a search on `first_oom` in the attacker's output. The
    attacker only sees a broken pipe after the NameNode dies, so the search went on to N = 10 against a dead NameNode in
    T-4G-A, T-8G-A (and the search steps after the OOM are not data). N* in the table comes from the NameNode logs and
-   the step timeline, not from the search's own output. The fix (stop on `OutOfMemoryError` in the NameNode log) is
-   needed before any further search arm.
+   the step timeline, not from the search's own output. **Fixed 2026-12-12** in the run harness (`arm.sh`, outside the
+   repo): the search now stops on a new `OutOfMemoryError` line in the NameNode log (checked 15 s after each step), runs
+   5 more calls at the same N when the NameNode is still up and the OOM is not the Reader thread, and uses a 200 s step
+   cap (design: 180 s). Not yet rerun; a rerun of T-4G-A and T-8G-A waits for owner call (a).
 2. **Per-step cap.** `arm.sh` runs each attacker step with a 300 s process timeout; the design says 180 s per search step
    and 600 s per call. The 300 s cap ended the T-2G-A N = 1 phase and several search steps with no reply.
 3. **T-8G-U not reached.** Every U step from N = 2 timed out at 300 s (the parse at 8 GiB is slow), with no OOM. The
