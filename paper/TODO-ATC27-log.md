@@ -71,6 +71,7 @@
 - 2026-12-11：编译失败的原因（owner 在 Overleaf 看到）：`refs.bib` 开头注释里写了 at 符号加 misc，BibTeX 不认 `%` 注释，把它当成条目而报错。已删去（`atc27-paper` `6dfc081`，注释里加了提醒）；CI 构建通过，6 页，20 条参考文献都解析，无 `??`，宏正常显示。/ Build failure cause: an at-sign in the `refs.bib` header comment (BibTeX has no `%` comments). Fixed in `6dfc081`; CI build passes (6 pages, 20 references resolved, no `??`).
 - 2026-12-11：图 1（流程概览）按 owner 选择用 TikZ 画（`atc27-paper` `figures/pipeline.tex`，`82e80b3`，宏随 `0be6e4f` 同步）：通栏两行，Phase 1 五个 stage、Phase 2 设计→验证→真阳性→3-a/3-b，只保留主路径和 retry 回路；颜色区分确定性工具、AI agent、在部署上运行，橙色标记人工裁定。为此 `gen-numbers.py` 新增 `Units`、`BandsAtoC`（`bands.csv`）和 `Candidates`（`phase1-oom-candidates.md`），千位加逗号（Misconfiguration `c327658b3`）。CI 编译通过，图中数字都已解析；本机无法渲染 PDF，版面待 owner 在 Overleaf 看。/ Figure 1 in TikZ (`82e80b3`, macros `0be6e4f`); new macros Units, BandsAtoC, Candidates (`c327658b3`); CI build passes; layout to be checked by the owner.
 - 2026-12-11：AI 读了 CI 生成的 PDF 自查图 1（Read 工具可直接读 PDF），修版面：人工裁定标记压到箭头标签上、Stage 4 和 Design 框多一行、3-b 框文字顶边、retry 标签贴线（`atc27-paper` `66f160b`）。/ AI checked Figure 1 in the CI PDF and fixed overlaps and box heights (`66f160b`).
+- 2026-12-11：Overleaf 的评论不进 git，AI 看不到；owner 同意改用写在正文里的批注命令：`\jm{...}`（owner，蓝色）和 `\ai{...}`（AI 回复，紫色），`\finaltrue` 时留下的批注会让编译报错（`atc27-paper` `bb5e603`，README 已写用法；CI 编译通过）。/ Overleaf comments do not reach git; owner agreed to in-text note macros `\jm{}`/`\ai{}` (`bb5e603`).
 
 ---
 

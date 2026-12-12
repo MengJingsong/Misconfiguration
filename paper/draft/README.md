@@ -54,6 +54,9 @@ paper/draft/overleaf-sync.sh --snapshot frozen-0112   # copy atc27-paper's sourc
   coverage, default heap, strict vs. lenient, fix-pattern coverage, ablation, recall, cost) get macros in
   `gen-numbers.py` as those items settle; same rule.
 - `\TODO{...}` prints in red; `\finaltrue` in `main.tex` makes any left-over `\TODO` stop the build.
+- Review notes (owner, 2026-12-11): Overleaf comments never reach git, so notes the AI should act on are written
+  `\jm{...}` in the text; the AI finds them with `grep -rn '\\jm{' ~/atc27-paper`, answers with `\ai{...}` beside each,
+  and the author deletes the pair once settled (`\finaltrue` stops the build on any left).
 - The bibliography lines in `main.tex` stay commented out until the first `\cite`.
 
 ## Format (ATC '27 CFP, https://atc.sigops.org/2027/call-for-papers/, read 2026-12-11)
