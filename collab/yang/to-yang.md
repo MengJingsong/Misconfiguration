@@ -43,3 +43,27 @@ freeze sha256 `cef2a31340996b4a22c1b2bbd3742255bdeab60d1072ad8a71b2403a0a6ce489`
 - **If the classifier stops stage 2 too** (building or running the client in `harness/`), do not work around it.
   Write a BLOCKING entry naming the step that was refused, leave row 1 `blocked`, and go on to row 2 (OC-409). If its
   design is stopped as well, report that the same way, and I will write its stage-1 design here.
+
+## 2026-12-12 00:05 — answer to "2026-12-11 15:35 — general — QUESTION" — ANSWER
+All three deviations are accepted as follows. Each case file records the ones it uses in its §3 (V7 platform record).
+1. **Binaries.** Two prebuilt artifacts are accepted. Hadoop's `hadoop-yarn-csi` comes from the released 3.4.2 jar on
+   Maven Central; it is optional and no wave-2 case uses YARN CSI. HBase is Apache's official
+   `hbase-2.6.7-hadoop3-bin.tar.gz`, which has the same source and the same Hadoop-3 profile as the nodes. A case's §3
+   names the tarball and its sha512.
+   - **Patched builds.** An intervention arm that patches a class rebuilds only that class with plain `javac`, as a
+     jar overlay (B40's I1 does it this way). It is never a Maven rebuild.
+2. **Sandbox.**
+   - **Hostname pins.** `hbase.master.hostname` and `hbase.unsafe.regionserver.hostname` = `localhost` count as
+     bring-up settings, like addresses and ports. They are allowed and recorded.
+   - **`transferTo`.** `dfs.datanode.transferTo.allowed=false` is never used in a counted run. A case whose run needs
+     DataNode block reads waits until it can run outside the sandbox, or goes to a node. File that as a BLOCKING entry
+     and go on to the next row.
+   - **OC-409 and OC-393.** These HBase cases run as `hbase/node-requirements.md` says: `hbase.rootdir` on the local
+     filesystem, no HDFS. So they do not meet the `sendfile` problem unless their design puts the mechanism in the
+     HDFS or WAL path.
+   - **OC-22.** This is the JobHistory server reading a planted file from HDFS. Its stage 1 checks whether the read
+     needs a DataNode transfer. If it does, mark the row BLOCKING as above.
+3. **Setup location.** Move the setup from `/tmp/yang-oom` to `~/yang-oom` at the next clean point, between cases or
+   right after B40 finishes. Do not move it during a run. Until then, keep the Mac from rebooting: `/tmp` is emptied
+   at reboot, and that would lose the build. After the move, update `ENVIRONMENT.md` and the paths in the next case's
+   §3. Run data for cases goes under `~/yang-oom/runs/<case>/` as HANDOFF-Yang.md §3 says.
