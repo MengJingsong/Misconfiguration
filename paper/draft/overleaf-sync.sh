@@ -16,7 +16,7 @@
 #                                              paper/draft/snapshots/NAME/ here; commit that with tools/git-sync.sh
 #
 # Push mode refuses to run unless this checkout is on main, the inputs (the OOM-exp _INDEX.md files, results.py,
-# gen-numbers.py, paper/draft/tables/) have no uncommitted changes, and HEAD is already on origin/main, so the commit
+# gen-numbers.py, paper/draft/tables/, upstream-report/candidates.py, paper/fix-patterns/) have no uncommitted changes, and HEAD is already on origin/main, so the commit
 # named in numbers.tex exists on GitHub. numbers.tex is replaced only when a macro value changed (its header alone is
 # not a change). A manifest (.generated.sha256 in the paper repo) records what this script last wrote; if the files
 # there no longer match it, someone edited them in Overleaf and the script stops (re-run with --force to overwrite).
@@ -31,7 +31,8 @@ DRAFT=$ROOT/paper/draft
 REMOTE=${ATC27_PAPER_REMOTE:-git@github.com:MengJingsong/atc27-paper.git}
 CLONE=${ATC27_PAPER_DIR:-$HOME/atc27-paper}
 MANIFEST=.generated.sha256
-INPUTS=('experiments/OOM-exp/*/cases/_INDEX.md' paper/results.py paper/draft/gen-numbers.py paper/draft/tables)
+INPUTS=('experiments/OOM-exp/*/cases/_INDEX.md' paper/results.py paper/draft/gen-numbers.py paper/draft/tables
+        paper/upstream-report/candidates.py paper/fix-patterns)
 
 die() { echo "overleaf-sync: $*" >&2; exit 1; }
 say() { echo "overleaf-sync: $*"; }

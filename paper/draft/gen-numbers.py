@@ -14,6 +14,13 @@ stage4-coverage.py, a11-columns/default-heap.py and upstream-report/candidates.p
 (own cases, true positives, stage 3-a checked, stage 3-b checked). If a number looks wrong, fix the _INDEX.md row.
 
 Macro names: <System><Field>, System in Cass, Hadoop, HBase, All (sum of the three); fields in FIELDS below.
+Besides results.py, two fields come from other scripts, through their own code:
+  - RootCauses: root-cause groups of the true positives, as paper/upstream-report/candidates.py merges them (its ROOT
+    table; a case outside ROOT is its own group). A11's dedup is expected to use the same table.
+  - LedgerYes / LedgerPartial: the A18 fix-pattern labels (paper/fix-patterns/labels.jsonl with the owner rulings,
+    applied by score.py's apply_rulings), field `ledger`: would a node-wide ledger charging the held bytes stop the
+    OOM. A judgement from the case evidence, not a run. The script warns when the labelled groups no longer match
+    RootCauses (new cases since the labelling).
 Numbers from other scripts (stage-4 coverage, default heap, strict vs lenient, ablation, recall, cost) are not here
 yet; add them as those items settle, with the same rule: computed, not copied.
 """
@@ -24,6 +31,32 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 spec = importlib.util.spec_from_file_location('results', os.path.join(ROOT, 'paper', 'results.py'))
 R = importlib.util.module_from_spec(spec); spec.loader.exec_module(R)
 SYSTEMS = (('cassandra', 'Cass'), ('hadoop', 'Hadoop'), ('hbase', 'HBase'))
+
+
+def _module(name, path):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, path))
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+CAND = _module('candidates', 'paper/upstream-report/candidates.py')
+SCORE = _module('score', 'paper/fix-patterns/score.py')
+
+
+def root_causes():
+    seen, c = set(), collections.Counter()
+    for d in CAND.collect():
+        key = (d['system'], d['group'] or d['case'])
+        if key not in seen:
+            seen.add(key); c[d['system']] += 1
+    return c
+
+
+def ledger():
+    raw = {r['group']: r for r in SCORE.load('raw.jsonl')}
+    labels, _ = SCORE.apply_rulings({l['group']: l for l in SCORE.load('labels.jsonl')})
+    c = collections.Counter((raw[g]['system'], l['ledger']) for g, l in labels.items())
+    return c, collections.Counter(raw[g]['system'] for g in labels)
 
 # field -> one-line meaning (also written as a comment into numbers.tex)
 FIELDS = collections.OrderedDict([
@@ -46,7 +79,14 @@ FIELDS = collections.OrderedDict([
     ('TrigAlone', 'stage 3-b: client-triggerable alone'),
     ('TrigGiven', 'stage 3-b: client-triggerable given an outside condition'),
     ('TrigNot', 'stage 3-b: not client-triggerable'),
+    ('TrigAloneNoCred', 'stage 3-b alone, at a level with no credentials (network peer, pre-auth, unauthenticated '
+                        'client, unauthenticated network client), under the shipped settings'),
+    ('RootCauses', 'root-cause groups of the true positives (upstream-report/candidates.py ROOT)'),
+    ('LedgerYes', 'A18 fix-pattern groups whose ledger label is "yes" (a node-wide ledger would stop the OOM; '
+                  'judged from the evidence, not run)'),
+    ('LedgerPartial', 'A18 fix-pattern groups whose ledger label is "partial"'),
 ])
+NOCRED = {'network peer (no credentials)', 'pre-auth', 'unauthenticated client', 'unauthenticated network client'}
 MECH = {'convergence': 'MechConv', 'bypass': 'MechBypass', 'unprotected accumulation': 'MechAccum',
         'combo': 'MechCombo', 'unprotected configuration': 'MechUnprotCfg'}
 
@@ -69,15 +109,25 @@ def counts(system):
         c['JiraNew'] += lab == 'new'
         c['JiraMentioned'] += strength in ('exact', 'partial')
     for r in triggered:
-        kind = R.client(r)[0]
+        kind, level = R.client(r)
         c[{'alone': 'TrigAlone', 'given an outside condition': 'TrigGiven',
            'not client-triggerable': 'TrigNot'}.get(kind, '_')] += 1
+        c['TrigAloneNoCred'] += kind == 'alone' and level in NOCRED
+    c['RootCauses'] = ROOTS[system]
+    c['LedgerYes'], c['LedgerPartial'] = LEDGER[(system, 'yes')], LEDGER[(system, 'partial')]
     if c['_']:
         sys.exit('%s: %d rows not classified; run paper/results.py --check' % (system, c['_']))
     return c
 
 
 def main():
+    global ROOTS, LEDGER
+    ROOTS = root_causes()
+    LEDGER, labelled = ledger()
+    for s, _ in SYSTEMS:
+        if labelled[s] != ROOTS[s]:
+            print('WARNING: %s has %d root-cause groups but %d fix-pattern labels; re-run the A18 labelling for the '
+                  'new groups before using LedgerYes' % (s, ROOTS[s], labelled[s]), file=sys.stderr)
     head = subprocess.run(['git', '-C', ROOT, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()
     per = [(prefix, counts(s)) for s, prefix in SYSTEMS]
     total = collections.Counter()
