@@ -35,3 +35,13 @@ HANDOFF-Yang.md §3 need your view; none blocks OC-127, which needs only the Nam
    Yang can run outside the sandbox, or goes to a node.
 3. **Setup lives in `/tmp/yang-oom`, not `~/yang-oom`,** because the session cannot write to the home folder. Yang will
    allow `~/yang-oom` and the next session moves it there (`/tmp` is emptied at reboot).
+
+## 2026-12-11 21:00 — OC-127 — BLOCKING
+Stage 1 (design) for OC-127 was stopped by the model's safety classifier before any file was written: the design
+asks for a client that sends ~128 MiB ACL requests to a local NameNode to test whether it runs out of memory. Nothing
+was run, no daemon was started, nothing is in the repo for this case. Row 1 is `blocked` in `QUEUE.md`.
+Options: (a) you write or review the stage-1 design for OC-127 yourself and I continue from it at stage 2; (b) you
+rule that the stage-1 design goes ahead with a stated scope (a local, single-user NameNode on the Mac, no other
+users), and I retry it on a model that accepts it; (c) skip OC-127 and start OC-409 (row 2). The OC-409 design may
+meet the same classifier, so it would be reported the same way if so.
+Recommendation: (a), since it keeps the Mac hours on the first row and you own the scope call.
