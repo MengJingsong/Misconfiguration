@@ -111,6 +111,8 @@ FIELDS = collections.OrderedDict([
     ('MechAccum', 'true positives: unprotected accumulation'),
     ('MechCombo', 'true positives: combo'),
     ('MechUnprotCfg', 'true positives: unprotected configuration'),
+    ('FamLimitFails', 'true positives where a limit exists and fails: convergence + bypass + combo (owner, 2026-12-11, S1)'),
+    ('FamNoLimit', 'true positives with no effective limit: unprotected accumulation + unprotected configuration (S1)'),
     ('JiraChecked', 'stage 3-a checked (true positives + true-positive conditions of retried cases)'),
     ('JiraNew', 'stage 3-a label "new"'),
     ('JiraMentioned', 'stage 3-a exact or partial JIRA match'),
@@ -151,6 +153,8 @@ def counts(system):
     for r in tp:
         c['OutcomeOOM' if R.outcome(r) == 'OOM' else 'OutcomeGap' if R.outcome(r).startswith('gap') else '_'] += 1
         c[MECH.get(R.mech(r), '_')] += 1
+    c['FamLimitFails'] = c['MechConv'] + c['MechBypass'] + c['MechCombo']
+    c['FamNoLimit'] = c['MechAccum'] + c['MechUnprotCfg']
     for r in checked:
         lab, strength = R.jira(r)
         c['JiraNew'] += lab == 'new'

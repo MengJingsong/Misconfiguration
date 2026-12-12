@@ -72,6 +72,7 @@
 - 2026-12-11：图 1（流程概览）按 owner 选择用 TikZ 画（`atc27-paper` `figures/pipeline.tex`，`82e80b3`，宏随 `0be6e4f` 同步）：通栏两行，Phase 1 五个 stage、Phase 2 设计→验证→真阳性→3-a/3-b，只保留主路径和 retry 回路；颜色区分确定性工具、AI agent、在部署上运行，橙色标记人工裁定。为此 `gen-numbers.py` 新增 `Units`、`BandsAtoC`（`bands.csv`）和 `Candidates`（`phase1-oom-candidates.md`），千位加逗号（Misconfiguration `c327658b3`）。CI 编译通过，图中数字都已解析；本机无法渲染 PDF，版面待 owner 在 Overleaf 看。/ Figure 1 in TikZ (`82e80b3`, macros `0be6e4f`); new macros Units, BandsAtoC, Candidates (`c327658b3`); CI build passes; layout to be checked by the owner.
 - 2026-12-11：AI 读了 CI 生成的 PDF 自查图 1（Read 工具可直接读 PDF），修版面：人工裁定标记压到箭头标签上、Stage 4 和 Design 框多一行、3-b 框文字顶边、retry 标签贴线（`atc27-paper` `66f160b`）。/ AI checked Figure 1 in the CI PDF and fixed overlaps and box heights (`66f160b`).
 - 2026-12-11：Overleaf 的评论不进 git，AI 看不到；owner 同意改用写在正文里的批注命令：`\jm{...}`（owner，蓝色）和 `\ai{...}`（AI 回复，紫色），`\finaltrue` 时留下的批注会让编译报错（`atc27-paper` `bb5e603`，README 已写用法；CI 编译通过）。/ Overleaf comments do not reach git; owner agreed to in-text note macros `\jm{}`/`\ai{}` (`bb5e603`).
+- 2026-12-11：按 owner 的 S1、S3 决定改稿：摘要改成两类原因并用新宏 `FamLimitFails`、`FamNoLimit`（`gen-numbers.py`）；表 1 按两类分组加小计（`tables/overview.tex`）；§1、§4 提纲重排（§4.1 失效的上限、§4.2 没有上限的内存），全文去掉 RQ 编号（`atc27-paper` 见本条提交后的同步）。/ Abstract, Table 1 and the §1/§4 outlines changed per S1 and S3; new macros FamLimitFails, FamNoLimit.
 
 ---
 
@@ -103,6 +104,7 @@
 
 - 2026-12-10：新建（owner 问"这些待解决的问题都有记录下来吗"：原先分散在各草稿注记、日志和脚本 README 里，节点分配一条没有记录）；汇总 7 条。/ Created: the open questions were scattered across draft notes, the log and script READMEs (the node question nowhere); seven collected.
 - 2026-12-11：加入论文结构问题 S1–S4（详见 O10 日志同日条目、`atc27-paper` `main.tex` 开头）。/ Added paper-structure questions S1–S4 (see the O10 log entry of the same day).
+- 2026-12-11：owner 定 S1（一个问题、两种答案；先讲"上限存在但失效"55 个，再讲"没有有效上限"30 个；unprotected configuration 归第二类；§4 按两类分组）和 S3 的三部分（不用 RQ 编号、保留 Finding 框、贡献三条）。S3 的"前两页放什么"owner 未表态，仍开着。按两类统计（AI 临时算）：新报告 22/9，客户端可单独触发 34/26；A18 账本标签按根因组为第一类 yes 37、partial 13，第二类 yes 11、partial 14、no 1，跨两类 partial 3。/ Owner decided S1 and three parts of S3; the page-1/2 item is still open. Per-family counts noted for §4 and §5.
 
 ---
 

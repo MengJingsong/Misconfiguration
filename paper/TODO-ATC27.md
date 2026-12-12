@@ -175,11 +175,11 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 49 条无法机械归类的记录是否按区间报（确定 40，最多 89）（`paper/human-changes/README.md`）（O13）/ Report human changes as a range (40 certain, at most 89)?
   - [ ] Hadoop H 48、H 57（读数后的修正，未标为例外）是否像 58 一样过目（O3）/ Review Hadoop H 48 and H 57 like exception 58?
   - [ ] 空闲节点 pc26、pc34、pc85、pc89、pc91 接什么任务（AI 建议：HBase stage 4 剩余 orders，A1）/ What the five free nodes take on
-  - [ ] S1 论文核心论点的范围：convergence、bypass、combo 是"有上限但失效"，两类 unprotected 是"没有有效上限"；核心论点是否同时涵盖两类，§4 是否按这两大类分组（`atc27-paper` `main.tex` 开头）（O10）/ S1 headline scope: limits that fail vs no effective limit; cover both, and group §4 by the two families?
+  - [x] S1 论文核心论点的范围——已定（2026-12-11）：一个问题、两种答案。问题是"出厂的整套上限能否管住节点内存"；答案一是上限存在但失效（convergence、bypass、combo），先讲；答案二是没有有效上限（两类 unprotected，含 unprotected configuration）；§4 按这两类分组（O10）/ S1 decided: one question, two answers; lead with limits that fail; unprotected configuration counts as no effective limit; §4 grouped by the two families
   - [ ] S2 CFP 把附录算进 12 页：A11 计划的"附录保留变体明细"改为删去，还是匿名补充材料或 artifact 链接（需在 HotCRP 确认能否交补充材料）（O10、A11）/ S2 appendices count toward the 12 pages: drop A11's variant appendix, or an anonymized supplement?
-  - [ ] S3 前两页放什么核心结果（表 1 移到引言，或一张紧凑的总结图）；是否用编号的 Finding 框和 RQ1–RQ5（O10）/ S3 page-1/2 headline item; numbered findings and RQs?
+  - [ ] S3 前两页放什么核心结果——**仍待定**（AI 建议机制示意图上第 2 页，表 1 留在 §4）。已定（2026-12-11）：不用 RQ 编号，引言一句话提三个问题；保留 4–5 个编号 Finding 框；贡献三条（O10）/ S3 still open: the page-1/2 headline item (AI suggests the mechanisms figure). Decided: no RQ numbers, three questions in one sentence; 4–5 finding boxes; three contributions
   - [ ] S4 01-05 原型没有可信开销数据时，§5 缩到约 0.5 页，省下的约 1 页给 §4 还是 §8（O10、A18）/ S4 if §5 shrinks, the freed page goes to §4 or §8?
-  - 最新 / Latest: 2026-12-11：新增论文结构问题 S1–S4（提纲修订，`atc27-paper` `ce05eac`）。/ Paper-structure questions S1–S4 added (outline revision, `atc27-paper` `ce05eac`).
+  - 最新 / Latest: 2026-12-11：owner 定 S1 和 S3 的大部分（`atc27-paper` 提纲和摘要已改）；S3 的"前两页放什么"、S2、S4 仍待定。/ S1 and most of S3 decided (outline and abstract updated in `atc27-paper`); S3's page-1/2 item, S2 and S4 still open.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o14`](TODO-ATC27-log.md#o14)
 ---
 
