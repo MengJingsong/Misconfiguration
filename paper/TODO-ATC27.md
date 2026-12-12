@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 3 | 0 | 7 | 0 | 0 | 14 |
+| 一、你做的 / Owner | 4 | 4 | 0 | 6 | 0 | 0 | 14 |
 | 二、AI 做的 / AI | 7 | 5 | 1 | 4 | 1 | 2 | 20 |
 
 ## 如何更新本文件 / How to update this file
@@ -139,13 +139,14 @@ This file is the single entry point for progress; other files link to the source
     Cassandra results are complete (phase 1 and 2). You draft the narrative and examples; numbers come from `paper/results.py`, not by hand.
   - 最新 / Latest: —
 
-- ⬜ **O10. 全文写作和最终决定 / Writing the paper and the final calls**
+- 🔄 **O10. 全文写作和最终决定 / Writing the paper and the final calls**
   - [ ] 摘要和贡献点 / Abstract and contributions
   - [ ] 哪些结果进正文、哪些放附录 / Main text vs appendix
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: —
+  - 最新 / Latest: 2026-12-11：论文骨架 `paper/draft/`（acmart sigplan 10pt，按 ATC '27 CFP；各节提纲和占位、页数预算、`gen-numbers.py` 生成数字宏）；正文由作者写（CFP 生成式 AI 规定）；尚未编译。/ Skeleton in `paper/draft/` (acmart per the CFP; outlines, page budget, generated number macros); prose by the authors; not yet compiled.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
   - Cassandra memtable 的局部召回（`paper/recall-memtable/`）参考集有 11 个边界项，你的判定会改变分母和召回率。看那里的 README 逐项标"算 / 不算"。
@@ -352,7 +353,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-11：第一步完成：79 组按冻结编码表标注并抽样重标，结果 `paper/fix-patterns/coverage.md`；第二步等 owner 决定。/ Step 1 done: all groups labelled and a sample relabelled (`coverage.md`); step 2 awaits the owner.
+  - 最新 / Latest: 2026-12-11：owner 裁定 7 处标注不一致（`paper/fix-patterns/rulings.md`，`coverage.md` 重新生成）；节点安排已定；第二步阶段 0 进行中。/ Owner ruled the seven disagreements (`rulings.md`, `coverage.md` regenerated); nodes assigned; step-2 phase 0 under way.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85

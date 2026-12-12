@@ -28,7 +28,9 @@ and as it is actually held, against one node-wide budget** (patterns P1–P4). R
 3. **Label**: one fresh agent per group applies the codebook and cites file:line for each label. A second set of fresh
    agents relabels a seeded sample of 24 groups (`sample.py`, seed 20261211, stratified by system) without seeing the
    first labels. Agents worked read-only. The session copied their output into `labels.jsonl` and `relabels.jsonl`.
-4. **Score** (`score.py`): writes `coverage.md`. It contains:
+4. **Owner rulings** (`rulings.md`): the owner rules every disagreement of the sample; `score.py` applies the rulings
+   to the first labels (which stay unchanged in `labels.jsonl`). Agreement is computed before the rulings.
+5. **Score** (`score.py`): writes `coverage.md`. It contains:
    - the coverage counts by system and by mechanism class, reported two ways (tested only, and any evidence);
    - primary pattern × mechanism class × system;
    - fix sources by evidence tier;
@@ -44,6 +46,8 @@ and as it is actually held, against one node-wide budget** (patterns P1–P4). R
   - Coverage is reported both ways (tested only, and any evidence).
   - A `known-fixed (incomplete)` upstream fix keeps its pattern but gets tier T-.
   - The agreement sample is 24 groups.
+  - All seven sample disagreements were ruled as the session recommended (`rulings.md`). Codebook revision R1 corrects
+    the P4 example for Hadoop U6; no label changes.
 
 ## Regenerate
 
