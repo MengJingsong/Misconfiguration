@@ -145,7 +145,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] 是否按时投稿：投 ATC '27（和导师 2026-12-10 确认）/ Whether to submit on time: ATC '27 (confirmed with the advisor, 2026-12-10)
   - AI 提供冻结的数字和图，并按 PAPER-PLAN 检查一致性（见 A14）。
     The AI provides frozen numbers and figures and checks consistency against PAPER-PLAN (see A14).
-  - 最新 / Latest: 2026-12-11：图 1 流程概览（TikZ，`atc27-paper` `figures/pipeline.tex`，`82e80b3`/`0be6e4f`）；§3、§8 初稿和 `refs.bib` 见 `d4bbd64`、`6dfc081`。/ Figure 1 in TikZ (`82e80b3`, `0be6e4f`); §3, §8 drafts and `refs.bib` in `d4bbd64`, `6dfc081`.
+  - 最新 / Latest: 2026-12-12：§1 引言初稿（`atc27-paper` `9e5fc25`，按 S1、S3，例子 Hadoop C1；待核实点在文件开头注释）；此前：摘要、§3、§8、流程图。/ §1 Introduction first draft (`9e5fc25`, per S1 and S3, example Hadoop C1; points to check in the file header); earlier: abstract, §3, §8, the pipeline figure.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o10`](TODO-ATC27-log.md#o10)
 
 - ⬜ **O11. 抽查局部召回参考集的边界项 / Spot-check the borderline items of the local recall reference set**
@@ -177,9 +177,9 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 空闲节点 pc26、pc34、pc85、pc89、pc91 接什么任务（AI 建议：HBase stage 4 剩余 orders，A1）/ What the five free nodes take on
   - [x] S1 论文核心论点的范围——已定（2026-12-11）：一个问题、两种答案。问题是"出厂的整套上限能否管住节点内存"；答案一是上限存在但失效（convergence、bypass、combo），先讲；答案二是没有有效上限（两类 unprotected，含 unprotected configuration）；§4 按这两类分组（O10）/ S1 decided: one question, two answers; lead with limits that fail; unprotected configuration counts as no effective limit; §4 grouped by the two families
   - [ ] S2 CFP 把附录算进 12 页：A11 计划的"附录保留变体明细"改为删去，还是匿名补充材料或 artifact 链接（需在 HotCRP 确认能否交补充材料）（O10、A11）/ S2 appendices count toward the 12 pages: drop A11's variant appendix, or an anonymized supplement?
-  - [ ] S3 前两页放什么核心结果——**仍待定**（AI 建议机制示意图上第 2 页，表 1 留在 §4）。已定（2026-12-11）：不用 RQ 编号，引言一句话提三个问题；保留 4–5 个编号 Finding 框；贡献三条（O10）/ S3 still open: the page-1/2 headline item (AI suggests the mechanisms figure). Decided: no RQ numbers, three questions in one sentence; 4–5 finding boxes; three contributions
+  - [x] S3 前两页放什么核心结果——已定（2026-12-11、12-12）：机制示意图放前两页（在 §1），表 1 留在 §4；不用 RQ 编号，引言一句话提三个问题；保留 4–5 个编号 Finding 框；贡献三条；引子例子用 Hadoop C1（O10）/ S3 decided: the mechanisms figure on the first two pages (in §1), Table 1 stays in §4; no RQ numbers; 4–5 finding boxes; three contributions; motivating example Hadoop C1
   - [ ] S4 01-05 原型没有可信开销数据时，§5 缩到约 0.5 页，省下的约 1 页给 §4 还是 §8（O10、A18）/ S4 if §5 shrinks, the freed page goes to §4 or §8?
-  - 最新 / Latest: 2026-12-11：owner 定 S1 和 S3 的大部分（`atc27-paper` 提纲和摘要已改）；S3 的"前两页放什么"、S2、S4 仍待定。/ S1 and most of S3 decided (outline and abstract updated in `atc27-paper`); S3's page-1/2 item, S2 and S4 still open.
+  - 最新 / Latest: 2026-12-12：S1、S3 已定（含引子例子 Hadoop C1）；S2、S4 和其余各条仍待定。/ S1 and S3 decided (motivating example: Hadoop C1); S2, S4 and the other questions still open.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o14`](TODO-ATC27-log.md#o14)
 ---
 
