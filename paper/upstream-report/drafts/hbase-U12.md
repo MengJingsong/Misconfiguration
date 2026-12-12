@@ -7,8 +7,8 @@
   likely; at the shipped heap the effect is service loss for larger writes, not a process exit (RS kill only at heap
   ≤ 3 GiB). Body updated: regression stated explicitly (HBASE-15212 cap removed by HBASE-27185); Put 1 KiB 105/112
   stated; one line on the audit log printing the handler instead of the client address. HMaster not run ("same code,
-  not tested"); no disclosure date. RPC TLS arm approved and running on pc75 (`experiments/OOM-exp/hbase/rpc-tls/`);
-  its result replaces the TLS-by-code sentence. Attachments prepared 2026-12-12 in `attachments/hbase-U12/` (SCRUB-NOTES.md not to be attached).
+  not tested"); no disclosure date. RPC TLS arm run 2026-12-12 on pc75 (`experiments/OOM-exp/hbase/rpc-tls/`, 10 counted runs,
+  all as predicted): its result is the "With HBase RPC TLS" paragraph in the body. Attachments prepared 2026-12-12 in `attachments/hbase-U12/` (SCRUB-NOTES.md not to be attached).
 
 - **Channel and address:** private email to `security@apache.org` (HBase SECURITY.md and Security Model:
   "Please do not use JIRA or any public channel for security reports"; `security-policies.md` §1). Not public JIRA.
@@ -51,9 +51,11 @@
   - Stage 3-a label is `regression` (HBASE-15212's cap undone for this frame by HBASE-27185). The report names both
     issues neutrally ("since the 2.6 rewrite"); confirm you want the regression framing in the text.
   - HMaster (port 16000) runs the same code but was **not run**; the report says "by code, not tested". Run arm M first?
-  - RPC TLS was not configured. By code: with TLS on and `hbase.server.netty.tls.supportplaintext=false` + client auth
-    `NEED` (the default mode) a peer without a certificate is refused at the handshake; with the shipped
-    `supportplaintext=true` it is not. The report states this as code reading. Run it?
+  - RPC TLS: **run** (2026-12-12, heap form only): shipped `supportplaintext=true` → plaintext peer kills the RS 3/3;
+    `supportplaintext=false` + NEED → no-cert peer refused at the handshake 3/3, peer with any CA-signed cert and no
+    Kerberos still kills the RS 3/3; control 1/1 clean. The direct form under TLS was not run (same code path).
+    For the advisor review: this strengthens "holds with security on" but also shows a TLS-NEED cluster narrows the
+    attacker to certificate holders.
   - The audit line on refused frames prints the handler object, not the client address (`clientIP = this.toString()`,
     `NettyHBaseSaslRpcServerHandler.java:90`). Left out of the report (logging, not memory); add one line?
   - Disclosure timing (README §4 "Embargo"): the email offers coordination; add a date if you want one.
@@ -107,6 +109,16 @@ capacity setting at its default, OpenJDK 8. The client held no principal, ticket
 Controls: the same 2 GiB sent as eight 256 MiB frames (0/3), and the same program with the SIMPLE auth byte (refused
 at the preamble, 0/6), caused no error and no impact. The DIGEST byte behaves like GSSAPI (1/1). The HMaster uses the
 same code (not tested).
+
+**With HBase RPC TLS.** We repeated the small-heap form with RPC TLS enabled (`hbase.server.netty.tls.enabled=true`,
+2.6.7, TLS 1.2, OpenSSL provider, Kerberos and AccessController still on). With the shipped
+`hbase.server.netty.tls.supportplaintext=true`, a plaintext peer with no certificate and no Kerberos credential still
+killed the RegionServer (3/3). With `supportplaintext=false` and the default client-auth mode (NEED), a peer without a
+client certificate was refused during the TLS handshake (3/3), but a peer holding any client certificate signed by the
+cluster's CA and no Kerberos credential still reached the pre-authentication SASL decoder and killed the RegionServer
+3.7–4.0 s after sending one 2 GiB frame (3/3). The certificate is not used as an HBase identity before SASL. TLS client
+authentication therefore narrows the attacker from any network peer to the holder of a trusted certificate, but does
+not replace a size limit on the pre-authentication frame.
 
 **Suggested fix (tested).** Bound the pre-authentication frame, e.g. by the existing request-size limit (or a much
 smaller SASL-specific limit, since real tokens are a few KiB):

@@ -55,7 +55,7 @@ IPC Reader 一收到 4 字节长度，就按客户端声明的长度分配堆数
 每个 DataTransferProtocol 操作，以及 SASL 握手的第一条消息，都用 `vintPrefixed` 读一个 varint 长度，长度没有上限；Hadoop 打包的 protobuf 3.25.5 默认允许 2³¹−1 字节。对端声明一个约 2 GiB 的字段，然后慢慢发、永远不发完，DataNode 就把已收到的字节全部留在堆里，内存按约 1:1 随发送量增长，直到 OOM。解析发生在任何认证之前，所以开 Kerberos、SASL 数据传输保护和 block token 时也成立。HDFS-10312 只给 block 列表加了上限。附件：`attachments/hadoop-B32/`。
 
 **S5. HBase U12：Kerberos RegionServer 在认证前缓冲最大 2 GiB 的 SASL 帧**（发不发待 owner 定）
-连接前导帧通过后，第一个 SASL 帧用 `LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, …)` 解码；`hbase.ipc.max.request.size` 只作用于 SASL 之后的解码器。2.5.x 之前这个帧还受 HBASE-15212 的上限约束，2.6 重写解码（HBASE-27185）时丢了这个上限，属于回归。出厂堆下，约 1,270 个无凭证连接会把直接内存占满，其他已认证用户需要新直接内存的操作全部失败；RS 堆 ≤ 3 GiB 时 RegionServer 会被 kill。修复（限制认证前的帧长）已测试。待定：是否上报，以及要不要补跑 RPC TLS 组（O14）。
+连接前导帧通过后，第一个 SASL 帧用 `LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, …)` 解码；`hbase.ipc.max.request.size` 只作用于 SASL 之后的解码器。2.5.x 之前这个帧还受 HBASE-15212 的上限约束，2.6 重写解码（HBASE-27185）时丢了这个上限，属于回归。出厂堆下，约 1,270 个无凭证连接会把直接内存占满，其他已认证用户需要新直接内存的操作全部失败；RS 堆 ≤ 3 GiB 时 RegionServer 会被 kill。修复（限制认证前的帧长）已测试。RPC TLS 补跑（2026-12-12）：出厂允许明文时照样打死 RS（3/3）；关明文 + 要求客户端证书时，无证书被拒（3/3），但持有任一 CA 签发证书、无 Kerberos 的对端仍打死 RS（3/3）。owner 已定发 security@，范围风险留待与导师复核。
 
 ## 公开 JIRA
 

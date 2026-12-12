@@ -1,0 +1,85 @@
+Only in /mydata/jingsong-oom/hbase-u12-tls/runs/S-NC-3/conf: core-site.xml
+diff -r /mydata/jingsong-s4-hbase/hbase-2.6.7/conf/hbase-site.xml /mydata/jingsong-oom/hbase-u12-tls/runs/S-NC-3/conf/hbase-site.xml
+44c44
+<     <value>false</value>
+---
+>     <value>true</value>
+48c48
+<     <value>./tmp</value>
+---
+>     <value>/mydata/jingsong-oom/hbase-u12-tls/runs/S-NC-3/tmp</value>
+51a52,125
+>     <value>false</value>
+>   </property>
+>   <!-- HBase Kerberos kit (experiments/OOM-exp/hbase/kerberos/README.md) -->
+>   <property>
+>     <name>hbase.security.authentication</name>
+>     <value>kerberos</value>
+>   </property>
+>   <property>
+>     <name>hbase.security.authorization</name>
+>     <value>true</value>
+>   </property>
+>   <property>
+>     <name>hbase.coprocessor.master.classes</name>
+>     <value>org.apache.hadoop.hbase.security.access.AccessController</value>
+>   </property>
+>   <property>
+>     <name>hbase.coprocessor.region.classes</name>
+>     <value>org.apache.hadoop.hbase.security.access.AccessController</value>
+>   </property>
+>   <property>
+>     <name>hbase.coprocessor.regionserver.classes</name>
+>     <value>org.apache.hadoop.hbase.security.access.AccessController</value>
+>   </property>
+>   <property>
+>     <name>hbase.master.kerberos.principal</name>
+>     <value>hbase/_HOST@EXAMPLE.COM</value>
+>   </property>
+>   <property>
+>     <name>hbase.master.keytab.file</name>
+>     <value>/mydata/jingsong-oom/hbase-u12-tls/kit/keytabs/all.keytab</value>
+>   </property>
+>   <property>
+>     <name>hbase.regionserver.kerberos.principal</name>
+>     <value>hbase/_HOST@EXAMPLE.COM</value>
+>   </property>
+>   <property>
+>     <name>hbase.regionserver.keytab.file</name>
+>     <value>/mydata/jingsong-oom/hbase-u12-tls/kit/keytabs/all.keytab</value>
+>   </property>
+>   <!-- U12 RPC-TLS run (experiments/OOM-exp/hbase/rpc-tls/README.md), MODE=STRICT -->
+>   <property>
+>     <name>hbase.server.netty.tls.enabled</name>
+>     <value>true</value>
+>   </property>
+>   <property>
+>     <name>hbase.client.netty.tls.enabled</name>
+>     <value>true</value>
+>   </property>
+>   <property>
+>     <name>hbase.rpc.tls.keystore.location</name>
+>     <value>/mydata/jingsong-oom/hbase-u12-tls/pki/server.p12</value>
+>   </property>
+>   <property>
+>     <name>hbase.rpc.tls.keystore.type</name>
+>     <value>PKCS12</value>
+>   </property>
+>   <property>
+>     <name>hbase.rpc.tls.keystore.password</name>
+>     <value><pw></value>
+>   </property>
+>   <property>
+>     <name>hbase.rpc.tls.truststore.location</name>
+>     <value>/mydata/jingsong-oom/hbase-u12-tls/pki/trust.jks</value>
+>   </property>
+>   <property>
+>     <name>hbase.rpc.tls.truststore.type</name>
+>     <value>JKS</value>
+>   </property>
+>   <property>
+>     <name>hbase.rpc.tls.truststore.password</name>
+>     <value><pw></value>
+>   </property>
+>   <property>
+>     <name>hbase.server.netty.tls.supportplaintext</name>

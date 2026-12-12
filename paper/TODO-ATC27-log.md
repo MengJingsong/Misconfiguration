@@ -25,6 +25,8 @@
 - 2026-12-12（`c8dd061d1`）：owner 与 AI 逐份过第一批 12 份草稿的 "Notes for the owner"（security@：Cassandra B13、U2+B9、Hadoop C1、B32、HBase U12；公开 JIRA：HBase B1、B3，Hadoop C5、U4、S1+B30、U31，Cassandra B16），每份的决定记在该草稿 Notes 开头的 "Owner review 2026-12-12" 一条。主要改动：B13 补出厂堆 3/3 和客户端证书 TLS 结果；U2 与 B9 合并为一封（STARTUP 前已修未发布 + STARTUP 后 21755 不覆盖；请求发布 5.0.10、回移 4.0/4.1、扩展到所有 opcode）；C1 写明 Kerberos 只在 2 GiB 跑过并附补丁；U12 写明回归、105/112、审计日志一句；公开 JIRA 的 B1、C5、U4、S1、B16 附标准 API 复现片段（编译或语法检查，未以此形式运行），B3、U31 不附代码（U31 加 heap dump 确认法）；S1 写明合法文件在出厂堆下不 OOM；B3 加 HBASE-30672。security@ 邮件署名统一为化名 JasonM。ASF JIRA 申请表要求真名、不许匿名提交，与 O1"不含真名的账号"冲突，待 owner 与导师定（`FIRST-WAVE.md` 顶部）。owner 批准三组补跑（Cassandra 4.0.21/4.1.12 的 U2/B9 路径、C1/B32 在 Kerberos 下的出厂堆、U12 的 RPC TLS），进行中。旁支线索：HBase 客户端指定类实例化已由上游公开处理（HBASE-30672，`experiments/OOM-exp/hbase/leads/client-class-instantiation.md`），不另报；Cassandra 65,536 B 范围删除边界导致 flush 失败，只读核查中。尚未发出任何报告。/ All 12 first-wave drafts reviewed with the owner; decisions at the top of each draft's Notes; JIRA real-name conflict open for the advisor; three supplementary arms approved and running; nothing sent yet.
 
 - 2026-12-12（`260a3c785`）：Cassandra 4.0.21/4.1.12 补跑完成（pc34，冻结设计，`experiments/OOM-exp/cassandra/old-branches/README.md`）：4.1.12 两条路径都复现（节点被 kill）；4.0.21 直接内存同样耗尽，但 4.0 的 JVMStabilityInspector 不升级 Netty 的错误，节点不被 kill（按冻结规则为 PARTIAL）。U2 邮件的受影响版本一节已改为实测结果。另：Cassandra 范围删除 65,536 B 边界线索只读核查完（私有，`experiments/OOM-exp/cassandra/leads/range-delete-64k-bound-flush.md`）：范围删除不检查边界长度，出厂 `CASSANDRA_4` 兼容模式下 flush 断言失败，按代码推断重启后 commitlog 重放使节点反复无法启动；未上报，待 owner 决定是否做确认运行。/ 4.x runs done (4.1.12 reproduces, 4.0.21 partial); U2 draft updated; range-delete lead checked read-only, confirm run awaits the owner.
+
+- 2026-12-12：U12 RPC TLS 补跑结果写入 `hbase-U12.md` 正文和 `FIRST-WAVE.md`（详见 A19）。/ U12 RPC TLS result added to the draft (see A19).
 ---
 
 ## O3
@@ -412,6 +414,8 @@
 - 2026-12-10：U12 3-a 判为 `regression`（无完全匹配的 JIRA；HBASE-15212 的 256 MiB 上限在 1.3–2.5 也管住认证前 SASL 帧，HBASE-27185 的 Netty 重写在 2.6.0 起给这个帧单独用了 `Integer.MAX_VALUE`；受影响 2.6.0–2.6.7、3.0.0 和各分支头）；3-b：alone · 无凭证网络对端、开 Kerberos；security@ 草稿 `paper/upstream-report/drafts/hbase-U12.md`（`2814b474a`），修复建议为一行 diff（改用 `maxRequestSize`）。开放问题交 owner：regression 标签与写法、HMaster 和 RPC TLS 是否补跑、Put 1 KiB 105/112 是否写入。/ U12 3-a `regression` (HBASE-27185 dropped HBASE-15212's cap for this frame), 3-b no-credential peer with Kerberos on; security@ draft written; open questions to the owner.
 
 - 2026-12-12（`c8dd061d1`）：owner 定 U12 发 security@，但保留范围风险提示（HBase 威胁模型不把 DoS 算漏洞；出厂堆下只是大写入失败）供与导师复核；正文写明回归（HBASE-15212 的上限被 HBASE-27185 去掉）、Put 1 KiB 105/112、审计日志打印 handler 而非客户端地址；HMaster 不补跑；附件清理版在 `paper/upstream-report/drafts/attachments/hbase-U12/`（字节比对一致，泄漏扫描无命中）；RPC TLS 补跑（pc75）已批准、进行中。/ Owner: U12 to security@ with the scope-risk note kept; body revised; attachments prepared; RPC TLS arm running.
+
+- 2026-12-12：U12 RPC TLS 补跑完成（pc75，新 agent，先冻结设计再跑，10 次计数运行全部有效、全部符合预测，`experiments/OOM-exp/hbase/rpc-tls/README.md`）。堆形式（RS 堆 2 GiB、direct 8 GiB，Kerberos + AccessController）：出厂 `supportplaintext=true` 下明文无凭证对端打死 RS 3/3；`supportplaintext=false` + 默认 NEED 下无证书对端在握手被拒 3/3（受害用户 100 %），持有 CA 签发证书、无 Kerberos 的对端仍打死 RS 3/3；对照（8 × 256 MiB）1/1 正常。冻结前改一条规则（REFUSED_HEALTHY 的 Netty 计数上限 256→1,024 MiB，依据试跑）。direct 形式在 TLS 下未跑。草稿正文加 "With HBase RPC TLS" 一段。/ U12 RPC TLS arm done: plaintext allowed → RS killed 3/3; plaintext off + NEED → no-cert refused 3/3, CA-cert holder without Kerberos kills the RS 3/3; control clean; one pre-freeze rule change; direct form not run; draft body updated.
 ---
 
 ## A20

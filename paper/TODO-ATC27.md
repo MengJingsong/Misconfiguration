@@ -374,7 +374,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] Kerberos kit（MiniKdc，单节点安全 HBase）和冻结设计（stage 1）/ Kerberos kit (MiniKdc, single-node secured HBase) and frozen design (stage 1)：U12（`OOM-exp/hbase/kerberos/`）/ U12
   - [x] 新 agent 按冻结设计实测（stage 2），给出判定 / Counted runs by a fresh agent from the frozen design (stage 2), verdict
   - [x] 成立则起草 security@ 报告交 O2 / If confirmed, draft a security@ report for O2
-  - 最新 / Latest: 2026-12-12：owner 定 U12 发 security@（风险提示留待与导师复核）；草稿改稿、附件清理版 `drafts/attachments/hbase-U12/`（`c8dd061d1`）；RPC TLS 补跑已批准并在跑。/ Owner: send U12 to security@ (risk note kept for the advisor); draft revised, attachments prepared; RPC TLS arm approved and running.
+  - 最新 / Latest: 2026-12-12：owner 定 U12 发 security@（风险提示留待与导师复核）；草稿改稿、附件清理版 `drafts/attachments/hbase-U12/`（`c8dd061d1`）；RPC TLS 补跑完成（pc75，`experiments/OOM-exp/hbase/rpc-tls/`），结果写入草稿正文。/ Owner: send U12 to security@ (risk note kept for the advisor); draft revised, attachments prepared; RPC TLS arm done, result in the draft body.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a19`](TODO-ATC27-log.md#a19)
 
 - 🔄 **A20. Yang 的 Phase 2 wave 2（Hadoop + HBase，MacBook，`branch-yang`）/ Yang's phase-2 wave 2 (Hadoop + HBase, MacBook, `branch-yang`)** — owner 2026-12-11；约 40 小时 / about 40 hours

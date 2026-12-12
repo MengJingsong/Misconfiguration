@@ -1,0 +1,6 @@
+P0 tls=plain auth=81 handshake=n/a reply=0B closed=True err= strs=[] expect=nosasl -> ok
+P1 tls=nocert auth=81 handshake=FAILED SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1007)') reply=0B closed=False err= strs=[] expect=nosasl -> ok
+P2 tls=rogue auth=81 handshake=FAILED SSLError(1, '[SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1007)') reply=0B closed=False err= strs=[] expect=nosasl -> ok
+P3 tls=attacker auth=81 handshake=ok TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 reply=64B closed=True err= strs=['!javax.security.sasl.SaslException', 'GSS initiate failed'] expect=GSS initiate failed -> ok
+P4 tls=attacker auth=80 handshake=ok TLSv1.2 ECDHE-RSA-AES128-GCM-SHA256 reply=99B closed=True err= strs=['6org.apache.hadoop.hbase.security.AccessDeniedException', 'Authentication is required('] expect=Authentication is required -> ok
+CHECKS-OK mode=STRICT 
