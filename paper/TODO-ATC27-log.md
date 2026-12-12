@@ -374,6 +374,8 @@
 
 - 2026-12-12：方案 A 完成。H-U2 修复臂在 pc91 跑完（冻结设计 `d63649d0…`）：当天原版对照仍出现处理线程 OOM，修复臂在 2 GiB 和默认 30 GiB 堆下按冻结规则判为实测有效，审计路径仍在执行；读数见 `fix-arms/H-U2/results/RESULTS.md`，运行机制偏差记在 `amendments.md`；节点已清理、锁已释放，运行数据暂留在 pc91 `/mydata/jingsong-oom/a18-fx/H-U2/` 等 owner 释放。`coverage.md` 重新生成（数字只在该文件）。/ Option A done: H-U2 fix arm run on pc91 under the frozen design; stock control reproduced the OOM, FX tier T at 2 GiB and at the default heap; results filed; node cleaned.
 
+- 2026-12-12：① owner 同意：HBase RegionServer 在 2 GiB 不满足可行性规则时改用 4 GiB（HBase 原版全部在 4 GiB 重跑、预测在 4 GiB 重新冻结）；C-U3 探针先重新设计，仍不达 0.90 才把其成功率格作为探索性；冻结前再审一次（轻量）；删除 pc34、pc91 上方案 A 的运行数据（已删）。② 第二次独立审查（`paper/fix-patterns/prototype/review/REVIEW-v2.md`）：小改后可冻结，11 处文字修改。owner 同意全部，并加"按比例切分预算"（PARTITION，每点 B/2）臂使 C3 成为双向检验；C3 说法收窄为"各部分都在独立上限内的组合攻击，合计预算挡得住；同总量的静态切分会误拒单独一部分"；两条留出路径改称"同一推导出的计费点在另两个进程上复用"；第一对组合攻击检查点改为约 12-31。③ 原型设计第三版冻结为 `paper/fix-patterns/prototype/DESIGN.md`（F1，sha256 `7b521eea…`），第一次审查存为 `review/REVIEW-v1.md`，选 case 依据存为 `case-selection.md`。数值（预算、参考成功率、窗口）在各系统的 F2 冻结。下一步：账本库与推导工具（12-14 至 12-16），Hadoop 接入（12-17 至 12-21），Hadoop F2（12-22 至 12-23），Hadoop 运行（12-24 至 12-30）。/ Owner decisions recorded; second review → 11 text edits plus a PARTITION arm (C3 two-sided), held-out paths reworded as hook reuse, checkpoint ~12-31. Design v3 frozen as prototype/DESIGN.md (F1, sha256 7b521eea); reviews and case selection filed. Next: library and derivation tool, Hadoop hooks, Hadoop F2, Hadoop runs.
+
 ---
 
 ## A19
