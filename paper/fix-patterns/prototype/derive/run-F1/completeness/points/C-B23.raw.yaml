@@ -1,0 +1,1585 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-B23"
+system: "cassandra"
+case: "B23"
+case_file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "StorageProxy"
+  - "HintsBufferPool"
+  - "HintsService"
+  - "HintsBuffer"
+  - "StorageMetrics"
+  - "AbstractWriteResponseHandler"
+  - "Stage"
+  - "CBUtil"
+dump_array_fingerprints:
+  - "byte"
+thrower_chains:
+  - "OutOfMemoryError.<init> <- StorageProxy.updateCoordinatorWriteLatencyTableMetric:1269 <- StorageProxy.mutate:955 <- ModificationStatement.execute"
+points:
+  - rank: 1
+    score: 10.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1269"
+    class: "StorageProxy"
+    method: "updateCoordinatorWriteLatencyTableMetric"
+    code: "Set<ColumnFamilyStore> uniqueColumnFamilyStores = new HashSet<>();"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 497
+        text: "StorageProxy.updateCoordinatorWriteLatencyTableMetric(StorageProxy.java:1269)"
+      - source: "thrower-chain"
+        input_line: 494
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "uniqueColumnFamilyStores"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 10.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1275"
+    class: "StorageProxy"
+    method: "updateCoordinatorWriteLatencyTableMetric"
+    code: "if (uniqueColumnFamilyStores.add(store))"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(store)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 497
+        text: "StorageProxy.updateCoordinatorWriteLatencyTableMetric(StorageProxy.java:1269)"
+      - source: "thrower-chain"
+        input_line: 494
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "uniqueColumnFamilyStores"
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 8.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBufferPool.java:62"
+    class: "HintsBufferPool"
+    method: "write"
+    code: "try (HintsBuffer.Allocation allocation = allocate(hintSize))"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "hintSize"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "clue"
+        input_line: 229
+        text: "HintsBufferPool.write"
+      - source: "dump"
+        input_line: null
+        text: "HintsBufferPool.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "allocation"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:200"
+    class: "StorageProxy"
+    method: null
+    code: "public static final StorageProxy instance = new StorageProxy();"
+    allocation: "new StorageProxy("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 36
+        text: "StorageProxy.java:202-208"
+      - source: "dump"
+        input_line: 52
+        text: "StorageProxy.java:203-209"
+      - source: "dump"
+        input_line: 57
+        text: ":202-209"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+      holder_variable: "instance"
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 5
+    score: 8.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:884"
+    class: "StorageProxy"
+    method: "mutate"
+    code: "List<AbstractWriteResponseHandler<IMutation>> responseHandlers = new ArrayList<>(mutations.size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 554
+        text: "StorageProxy.mutate"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:948"
+          kind: "finally"
+          code: "finally"
+          score: 1.468
+          evidence: "same method"
+      holder_variable: "responseHandlers"
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 8.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:892"
+    class: "StorageProxy"
+    method: "mutate"
+    code: "responseHandlers.add(mutateCounter((CounterMutation)mutation, localDataCenter, requestTime));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(mutateCounter((CounterMutation)mutation, localDataCenter, requestTime))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 554
+        text: "StorageProxy.mutate"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:948"
+          kind: "finally"
+          code: "finally"
+          score: 1.472
+          evidence: "same method"
+      holder_variable: "responseHandlers"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 8.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:894"
+    class: "StorageProxy"
+    method: "mutate"
+    code: "responseHandlers.add(performWrite(mutation, consistencyLevel, localDataCenter, standardWritePerformer, null, plainWriteType, requestTime));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(performWrite(mutation, consistencyLevel, localDataCenter, standardWritePerformer, null, plainWriteType, requestTime))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 554
+        text: "StorageProxy.mutate"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:948"
+          kind: "finally"
+          code: "finally"
+          score: 1.473
+          evidence: "same method"
+      holder_variable: "responseHandlers"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 7.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+    class: "StorageProxy"
+    method: "submitHint"
+    code: "HintRunnable runnable = new HintRunnable(targets)"
+    allocation: "new HintRunnable("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 88
+        text: "StorageProxy.submitHint"
+      - source: "protmap"
+        input_line: 197
+        text: "StorageProxy.java:2786"
+      - source: "clue"
+        input_line: 342
+        text: "StorageProxy.submitHint"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+      holder_variable: "runnable"
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 9
+    score: 7.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2647"
+    class: "StorageProxy"
+    method: "run"
+    code: "HintRunnable runnable = new HintRunnable(EndpointsForToken.of(localReplica.range().right, localReplica))"
+    allocation: "new HintRunnable("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 154
+        text: "HintRunnable.run"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2727"
+          kind: "finally"
+          code: "finally"
+          score: 1.46
+          evidence: "same method"
+      holder_variable: "runnable"
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 10
+    score: 7.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1595"
+    class: "StorageProxy"
+    method: "checkHintOverload"
+    code: "throw new OverloadedException(\"Too many in flight hints: \" + StorageMetrics.totalHintsInProgress.getCount() +"
+    allocation: "\"Too many in flight hints: \" + S"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map (class only)"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 37
+        text: "`:1592-1593"
+      - source: "dump"
+        input_line: 57
+        text: "StorageProxy.java:1592-1593"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+      holder_variable: null
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 11
+    score: 7.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1596"
+    class: "StorageProxy"
+    method: "checkHintOverload"
+    code: "\" destination: \" + destination +"
+    allocation: "\" destination: \" + d"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map (class only)"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 37
+        text: "`:1592-1593"
+      - source: "dump"
+        input_line: 57
+        text: "StorageProxy.java:1592-1593"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+      holder_variable: null
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 12
+    score: 7.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1597"
+    class: "StorageProxy"
+    method: "checkHintOverload"
+    code: "\" destination hints: \" + getHintsInProgressFor(destination.endpoint()).get());"
+    allocation: "\" destination hints: \" + g"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map (class only)"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 37
+        text: "`:1592-1593"
+      - source: "dump"
+        input_line: 57
+        text: "StorageProxy.java:1592-1593"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+      holder_variable: null
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 13
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:113"
+    class: "HintsService"
+    method: "HintsService"
+    code: "isDispatchPaused = new AtomicBoolean(true);"
+    allocation: "new AtomicBoolean("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsService.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:118"
+          kind: "flush"
+          code: "triggerFlushingFuture = ScheduledExecutors.optionalTasks.scheduleWithFixedDelay(() -> writeExecutor.flushBufferPool(bufferPool),"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "isDispatchPaused"
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 14
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:108"
+    class: "HintsService"
+    method: "HintsService"
+    code: "writeExecutor = new HintsWriteExecutor(catalog);"
+    allocation: "new HintsWriteExecutor("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsService.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:118"
+          kind: "flush"
+          code: "triggerFlushingFuture = ScheduledExecutors.optionalTasks.scheduleWithFixedDelay(() -> writeExecutor.flushBufferPool(bufferPool),"
+          score: 3.495
+          evidence: "holder variable 'writeExecutor'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:213"
+          kind: "flush"
+          code: "writeExecutor.flushBufferPool(bufferPool, stores);"
+          score: 2.447
+          evidence: "holder variable 'writeExecutor'"
+      holder_variable: "writeExecutor"
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 15
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:114"
+    class: "HintsService"
+    method: "HintsService"
+    code: "dispatchExecutor = new HintsDispatchExecutor(hintsDirectory, maxDeliveryThreads, isDispatchPaused, failureDetector::isAlive);"
+    allocation: "new HintsDispatchExecutor("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsService.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:118"
+          kind: "flush"
+          code: "triggerFlushingFuture = ScheduledExecutors.optionalTasks.scheduleWithFixedDelay(() -> writeExecutor.flushBufferPool(bufferPool),"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "dispatchExecutor"
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 16
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:111"
+    class: "HintsService"
+    method: "HintsService"
+    code: "bufferPool = new HintsBufferPool(bufferSize, writeExecutor::flushBuffer);"
+    allocation: "new HintsBufferPool("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsService.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:118"
+          kind: "flush"
+          code: "triggerFlushingFuture = ScheduledExecutors.optionalTasks.scheduleWithFixedDelay(() -> writeExecutor.flushBufferPool(bufferPool),"
+          score: 3.497
+          evidence: "holder variable 'bufferPool'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+          kind: "protection-map"
+          code: "public void write(Collection<UUID> hostIds, Hint hint)"
+          score: 3.0
+          evidence: "protection-map release column: HintsService.write"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2786"
+          kind: "protection-map"
+          code: "HintRunnable runnable = new HintRunnable(targets)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.java:2786"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+          kind: "protection-map"
+          code: "return (Future<Void>) Stage.MUTATION.submit(runnable);"
+          score: 3.0
+          evidence: "protection-map release column: `:2827"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:213"
+          kind: "flush"
+          code: "writeExecutor.flushBufferPool(bufferPool, stores);"
+          score: 2.449
+          evidence: "holder variable 'bufferPool'"
+      holder_variable: "bufferPool"
+      protection_map_lifetime: "anonymous `HintRunnable` + `Mutation` (value `byte[]` + cached serialization), heap; created `StorageProxy.java:2786`, queued `:2827`, freed after `HintsService.write`"
+  - rank: 17
+    score: 7.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2790"
+    class: "StorageProxy"
+    method: "runMayThrow"
+    code: "Set<InetAddressAndPort> validTargets = new HashSet<>(targets.size());"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 197
+        text: "StorageProxy.java:2786"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "validTargets"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 7.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2791"
+    class: "StorageProxy"
+    method: "runMayThrow"
+    code: "Set<UUID> hostIds = new HashSet<>(targets.size());"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 197
+        text: "StorageProxy.java:2786"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "hostIds"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 7.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2797"
+    class: "StorageProxy"
+    method: "runMayThrow"
+    code: "hostIds.add(hostId);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(hostId)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 197
+        text: "StorageProxy.java:2786"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "hostIds"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 7.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2798"
+    class: "StorageProxy"
+    method: "runMayThrow"
+    code: "validTargets.add(target);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(target)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 197
+        text: "StorageProxy.java:2786"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "validTargets"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 6.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:77"
+    class: "HintsBuffer"
+    method: "create"
+    code: "return new HintsBuffer(ByteBuffer.allocateDirect(slabSize));"
+    allocation: "ByteBuffer.allocateDirect("
+    alloc_kind: "buffer"
+    size_expr: "slabSize"
+    size_flag: "pre-known"
+    other_allocs_on_line:
+      - "new HintsBuffer( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`HintsBuffer` 32 MiB `allocateDirect`, `HintsBufferPool`; reused after flush"
+  - rank: 22
+    score: 6.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:203"
+    class: "StorageProxy"
+    method: null
+    code: "private static final CacheLoader<InetAddressAndPort, AtomicInteger> hintsInProgress = new CacheLoader<InetAddressAndPort, AtomicInteger>()"
+    allocation: "new CacheLoader<InetAddressAndPort, AtomicInteger>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 36
+        text: "StorageProxy.java:202-208"
+      - source: "dump"
+        input_line: 52
+        text: "StorageProxy.java:203-209"
+      - source: "dump"
+        input_line: 57
+        text: ":202-209"
+      - source: "dump"
+        input_line: null
+        text: "StorageProxy.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "hintsInProgress"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 6.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:207"
+    class: "StorageProxy"
+    method: "load"
+    code: "return new AtomicInteger(0);"
+    allocation: "new AtomicInteger("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 36
+        text: "StorageProxy.java:202-208"
+      - source: "dump"
+        input_line: 52
+        text: "StorageProxy.java:203-209"
+      - source: "dump"
+        input_line: 57
+        text: ":202-209"
+      - source: "dump"
+        input_line: null
+        text: "StorageProxy.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 6.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:211"
+    class: "StorageProxy"
+    method: "load"
+    code: "private static final DenylistMetrics denylistMetrics = new DenylistMetrics();"
+    allocation: "new DenylistMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 36
+        text: "StorageProxy.java:202-208"
+      - source: "dump"
+        input_line: 52
+        text: "StorageProxy.java:203-209"
+      - source: "dump"
+        input_line: 57
+        text: ":202-209"
+      - source: "dump"
+        input_line: null
+        text: "StorageProxy.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "denylistMetrics"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 6.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:213"
+    class: "StorageProxy"
+    method: "load"
+    code: "private static final PartitionDenylist partitionDenylist = new PartitionDenylist();"
+    allocation: "new PartitionDenylist("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 36
+        text: "StorageProxy.java:202-208"
+      - source: "dump"
+        input_line: 52
+        text: "StorageProxy.java:203-209"
+      - source: "dump"
+        input_line: 57
+        text: ":202-209"
+      - source: "dump"
+        input_line: null
+        text: "StorageProxy.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:3160"
+          kind: "remove"
+          code: "return partitionDenylist.removeKeyFromDenylist(keyspace, table, bytes);"
+          score: 2.0
+          evidence: "holder variable 'partitionDenylist'"
+      holder_variable: "partitionDenylist"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 5.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:456"
+    class: "Mutation"
+    method: "serialization"
+    code: "serialization = new CachedSerialization(dob.toByteArray());"
+    allocation: ".toByteArray("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new CachedSerialization( [object, post-hoc]"
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 157
+        text: "Mutation.java:423-463"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:71"
+    class: "HintsBuffer"
+    method: "HintsBuffer"
+    code: "offsets = new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/AbstractWriteResponseHandler.java:108"
+    class: "AbstractWriteResponseHandler"
+    method: "AbstractWriteResponseHandler"
+    code: "this.failureReasonByEndpoint = new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "AbstractWriteResponseHandler.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/AbstractWriteResponseHandler.java:302"
+    class: "AbstractWriteResponseHandler"
+    method: "onFailure"
+    code: "failureReasonByEndpoint.put(from, failureReason);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(failureReason)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+    evidence:
+      - source: "clue"
+        input_line: 341
+        text: "AbstractWriteResponseHandler.onFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:70"
+    class: "HintsBuffer"
+    method: "HintsBuffer"
+    code: "position = new AtomicLong();"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:72"
+    class: "HintsBuffer"
+    method: "HintsBuffer"
+    code: "appendOrder = new OpOrder();"
+    allocation: "new OpOrder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 4.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:75"
+    class: "SEPExecutor"
+    method: "SEPExecutor"
+    code: "this.maximumPoolSize = new AtomicInteger(maximumPoolSize);"
+    allocation: "new AtomicInteger("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "SEPExecutor.java:68"
+      - source: "protmap"
+        input_line: 199
+        text: "SEPExecutor.java:68"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 4.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:446"
+    class: "Mutation"
+    method: "serialization"
+    code: "serialization = new SizeOnlyCacheableSerialization();"
+    allocation: "new SizeOnlyCacheableSerialization("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 157
+        text: "Mutation.java:423-463"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 4.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:74"
+    class: "SEPExecutor"
+    method: "SEPExecutor"
+    code: "this.mbeanName = \"org.apache.cassandra.\" + jmxPath + \":type=\" + name;"
+    allocation: "\"org.apache.cassandra.\" + j"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "h + \":type=\" [string, post-hoc]"
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "SEPExecutor.java:68"
+      - source: "protmap"
+        input_line: 199
+        text: "SEPExecutor.java:68"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 4.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:68"
+    class: "SEPExecutor"
+    method: null
+    code: "protected final ConcurrentLinkedQueue<Runnable> tasks = new ConcurrentLinkedQueue<>();"
+    allocation: "new ConcurrentLinkedQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "SEPExecutor.java:68"
+      - source: "protmap"
+        input_line: 199
+        text: "SEPExecutor.java:68"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:62"
+    class: "SEPExecutor"
+    method: null
+    code: "private final AtomicLong completedTasks = new AtomicLong();"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "SEPExecutor.java:68"
+      - source: "protmap"
+        input_line: 199
+        text: "SEPExecutor.java:68"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:60"
+    class: "SEPExecutor"
+    method: null
+    code: "private final AtomicLong permits = new AtomicLong();"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "SEPExecutor.java:68"
+      - source: "protmap"
+        input_line: 199
+        text: "SEPExecutor.java:68"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:78"
+    class: "SEPExecutor"
+    method: "SEPExecutor"
+    code: "this.metrics = new ThreadPoolMetrics(this, jmxPath, name).register();"
+    allocation: "new ThreadPoolMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "SEPExecutor.java:68"
+      - source: "protmap"
+        input_line: 199
+        text: "SEPExecutor.java:68"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:81"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<CharBuffer> TL_CHAR_BUFFER = new FastThreadLocal<>();"
+    allocation: "new FastThreadLocal<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:72"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<ByteBuffer> localDirectBuffer = new FastThreadLocal<ByteBuffer>()"
+    allocation: "new FastThreadLocal<ByteBuffer>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 3.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:123"
+    class: "SEPExecutor"
+    method: "addTask"
+    code: "tasks.add(task);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(task)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "`:119-123"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 2.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:115"
+    class: "SEPExecutor"
+    method: "maybeSchedule"
+    code: "pool.schedule(new Work(this));"
+    allocation: "new Work("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 153
+        text: "`:119-123"
+      - source: "dump"
+        input_line: 153
+        text: "`:103-106"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1269"
+    class: "StorageProxy"
+    method: "updateCoordinatorWriteLatencyTableMetric"
+    frame: "StorageProxy.updateCoordinatorWriteLatencyTableMetric"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "Set<ColumnFamilyStore> uniqueColumnFamilyStores = new HashSet<>();"
+    votes: 1
+existing_points:
+  simple_counters: []
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1592"
+      code: "if (StorageMetrics.totalHintsInProgress.getCount() > maxHintsInProgress"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2492"
+      code: "if (actualTotalHintsSize > maxHintsSize)"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 197
+      text: "`checkHintOverload`: K = `TotalHintsInProgress` > `maxHintsInProgress` (5,120 tasks) **and** per-destination counter > 0 → `OverloadedException` at write entry"
+    - input_line: 198
+      text: "`MAX_ALLOCATED_BUFFERS` = 3 → 96 MiB direct"
+    - input_line: 199
+      text: "none (32 work permits bound running tasks only)"
+    - input_line: 200
+      text: "`native_transport_max_request_data_in_flight` = heap/10 (204.8 MiB at 2 GiB), per IP heap/40 (51.2 MiB)"
+    - input_line: 201
+      text: "4 MiB per connection + 128 MiB endpoint + 512 MiB global reserve"
+    - input_line: 202
+      text: "`max_hints_size_per_host` 0 = unlimited"
+    - input_line: 203
+      text: "—"
+frames_without_allocation:
+  - ref: "`:2768"
+    source: "rootcause"
+    input_line: 36
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2768"
+  - ref: ":2766-2768"
+    source: "dump"
+    input_line: 52
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2766"
+  - ref: ":2766-2768"
+    source: "dump"
+    input_line: 52
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2768"
+  - ref: ":2766-2768"
+    source: "dump"
+    input_line: 57
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2766"
+  - ref: ":2766-2768"
+    source: "dump"
+    input_line: 57
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2768"
+  - ref: ":2822-2827"
+    source: "dump"
+    input_line: 57
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2822"
+  - ref: ":2822-2827"
+    source: "dump"
+    input_line: 57
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+  - ref: "HintsService.write"
+    source: "dump"
+    input_line: 80
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+  - ref: "HintsService.write"
+    source: "dump"
+    input_line: 80
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:180"
+  - ref: "StorageProxy.java:2827"
+    source: "dump"
+    input_line: 85
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+  - ref: "StorageProxy.submitHint"
+    source: "dump"
+    input_line: 88
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2822"
+  - ref: "HintsService.write"
+    source: "dump"
+    input_line: 88
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+  - ref: "HintsService.write"
+    source: "dump"
+    input_line: 88
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:180"
+  - ref: "Stage.MUTATION.submit"
+    source: "dump"
+    input_line: 152
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/Stage.java:128"
+  - ref: "Stage.MUTATION.submit"
+    source: "dump"
+    input_line: 152
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/Stage.java:129"
+  - ref: "Stage.MUTATION.submit"
+    source: "dump"
+    input_line: 152
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/Stage.java:130"
+  - ref: "HintsService.write"
+    source: "dump"
+    input_line: 153
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+  - ref: "HintsService.write"
+    source: "dump"
+    input_line: 153
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:180"
+  - ref: "HintRunnable.run"
+    source: "dump"
+    input_line: 154
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2596"
+  - ref: "HintRunnable.run"
+    source: "dump"
+    input_line: 154
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2717"
+  - ref: "HintsService.java:161-169"
+    source: "dump"
+    input_line: 154
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+  - ref: "HintsService.java:161-169"
+    source: "dump"
+    input_line: 154
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:169"
+  - ref: "CBUtil.readValue"
+    source: "dump"
+    input_line: 155
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:443"
+  - ref: "`:2719-2732"
+    source: "dump"
+    input_line: 155
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:2719"
+  - ref: "`:2719-2732"
+    source: "dump"
+    input_line: 155
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:2732"
+  - ref: "`:1501"
+    source: "dump"
+    input_line: 156
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:1501"
+  - ref: "SEPExecutor.java:218-224"
+    source: "dump"
+    input_line: 186
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:218"
+  - ref: "SEPExecutor.java:218-224"
+    source: "dump"
+    input_line: 186
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java:224"
+  - ref: "HintsService.write"
+    source: "protmap"
+    input_line: 197
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+  - ref: "HintsService.write"
+    source: "protmap"
+    input_line: 197
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:180"
+  - ref: "`:2827"
+    source: "protmap"
+    input_line: 197
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+  - ref: "HintsBufferPool.switchCurrentBuffer:118"
+    source: "dump"
+    input_line: 417
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBufferPool.java:118"
+  - ref: "StorageProxy.mutate:955"
+    source: "thrower"
+    input_line: 498
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:955"
+  - ref: "ModificationStatement.execute"
+    source: "thrower"
+    input_line: 498
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/ModificationStatement.java:491"
+  - ref: "HintsBufferPool.switchCurrentBuffer:109"
+    source: "thrower"
+    input_line: 500
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBufferPool.java:109"
+  - ref: "AbstractWriteResponseHandler.get"
+    source: "dump"
+    input_line: 606
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/AbstractWriteResponseHandler.java:112"
+  - ref: "HintsService.write"
+    source: "clue"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+  - ref: "HintsService.write"
+    source: "clue"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:180"
+  - ref: "StorageProxy.java:2827"
+    source: "clue"
+    input_line: 244
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2827"
+  - ref: "StorageProxy.java:796"
+    source: "clue"
+    input_line: 336
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:796"
+  - ref: ":1505"
+    source: "clue"
+    input_line: 336
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1505"
+  - ref: "StorageProxy.java:796"
+    source: "clue"
+    input_line: 341
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:796"
+  - ref: ":1505"
+    source: "clue"
+    input_line: 341
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1505"
+  - ref: "StorageProxy.submitHint"
+    source: "clue"
+    input_line: 342
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2822"
+  - ref: "HintsService.write"
+    source: "clue"
+    input_line: 342
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:161"
+  - ref: "HintsService.write"
+    source: "clue"
+    input_line: 342
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java:180"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 494
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:955"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 494
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/ModificationStatement.java:491"
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+    line: 35
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+    line: 39
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+    line: 53
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+    line: 55
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+    line: 415
+    reason: "E7:amendment"
+  - file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+    line: 519
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md"
+    line: 583
+    reason: "E7:fix"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md\tcase\tcase file (lines 1-629 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md\tcase\tlines used: 36-38,40,50-52,54,56-57,78,80,85,88,150-157,184-191,195-203,401-404,414,416-421,494-501,503-518,554,575-582,584-587,605-608"
+  - "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md\tcase\tlines dropped by filters: 35,39,53,55,415,519,583"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-19@28, OC-65@74, OC-77@86, OC-133@142, OC-135@144, OC-145@154, OC-147@156, OC-148@157, OC-220@229, OC-235@244, OC-327@336, OC-332@341, OC-333@342, OC-493@502, OC-510@519, OC-523@532"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java\tsource\tsource file (lines 1-3274 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/ModificationStatement.java\tsource\tsource file (lines 1-1056 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java\tsource\tsource file (lines 1-477 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/metrics/StorageMetrics.java\tsource\tsource file (lines 1-59 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/Stage.java\tsource\tsource file (lines 1-280 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java\tsource\tsource file (lines 1-423 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tsource file (lines 1-679 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java\tsource\tsource file (lines 1-649 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBufferPool.java\tsource\tsource file (lines 1-141 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/AbstractWriteResponseHandler.java\tsource\tsource file (lines 1-377 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java\tsource\tsource file (lines 1-259 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/SEPExecutor.java\tsource\tlines used: 53-83,88-138,203-239"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/concurrent/Stage.java\tsource\tlines used: 55-85,128-160"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/ModificationStatement.java\tsource\tlines used: 491-521"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java\tsource\tlines used: 408-478"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java\tsource\tlines used: 51-81"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBufferPool.java\tsource\tlines used: 33-89,94-133"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsService.java\tsource\tlines used: 81-118,146-210,213,281,288,380,421"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/AbstractWriteResponseHandler.java\tsource\tlines used: 86-142,294-324"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java\tsource\tlines used: 187-232,781-811,878-908,940-970,1254-1284,1490-1520,1577-1608,2492,2596-2626,2634-2664,2717-2747,2751-2852,3160"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tlines used: 68-98,443-473"

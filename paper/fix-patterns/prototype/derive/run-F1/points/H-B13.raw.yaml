@@ -1,0 +1,2664 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "H-B13"
+system: "hadoop"
+case: "B13"
+case_file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "SlidingWindowRetryPolicy"
+  - "ContainersLauncher"
+  - "RawLocalFileSystem"
+  - "FileSystem"
+  - "ExecutorHelper"
+  - "FsPermission"
+  - "FileStatus"
+  - "ProcfsBasedProcessTree"
+  - "ContainersMonitorImpl"
+  - "YarnUncaughtExceptionHandler"
+dump_array_fingerprints:
+  - "char"
+thrower_chains:
+  - "ExitUtil.halt <- AsyncDispatcher.java:274"
+points:
+  - rank: 1
+    score: 6.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:240"
+    class: "ContainerImpl"
+    method: "ContainerImpl"
+    code: "this.diagnostics = new StringBuilder();"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "`:240"
+      - source: "protmap"
+        input_line: 243
+        text: "`:235-237"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1045"
+          kind: "protection-map"
+          code: "public static String join(CharSequence separator, Iterable<?> strings) {"
+          score: 3.0
+          evidence: "protection-map release column: StringUtils.join"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1099"
+          kind: "protection-map"
+          code: "this.diagnostics.append(\"[\" + dateFormat.format(new Date()) + \"]\" + s);"
+          score: 3.0
+          evidence: "protection-map release column: ContainerImpl.java:1099"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1666"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1666"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1700"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1700"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:765"
+          kind: "protection-map"
+          code: "// modified file, and also append the file names in the diagnosticInfo"
+          score: 3.0
+          evidence: "protection-map release column: ContainerLaunch.java:765-797"
+      holder_variable: "diagnostics"
+      protection_map_lifetime: "`errorFileNames`, `StringUtils.join` builder + string, `diagnosticInfo` (2D) + `toString` (`ContainerLaunch.java:765-797`); event string, `s + \"\\n\"`, bracketed copy in the dispatcher (`ContainerImpl.java:1099`, `:1666`, `:1700`)"
+  - rank: 2
+    score: 6.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:798"
+    class: "RawLocalFileSystem"
+    method: "listStatus"
+    code: "throw new FileNotFoundException(\"File \" + f + \" does not exist\");"
+    allocation: "\"File \" + f"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "RawLocalFileSystem.java:793-829"
+      - source: "dump"
+        input_line: 552
+        text: "RawLocalFileSystem.listStatus:809"
+      - source: "thrower"
+        input_line: 611
+        text: "RawLocalFileSystem.listStatus"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 6.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:803"
+    class: "RawLocalFileSystem"
+    method: "listStatus"
+    code: "results = new FileStatus[names.length];"
+    allocation: "new FileStatus[names.length]"
+    alloc_kind: "array"
+    size_expr: "names.length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "RawLocalFileSystem.java:793-829"
+      - source: "dump"
+        input_line: 552
+        text: "RawLocalFileSystem.listStatus:809"
+      - source: "thrower"
+        input_line: 611
+        text: "RawLocalFileSystem.listStatus"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "results"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 6.3
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:820"
+    class: "RawLocalFileSystem"
+    method: "listStatus"
+    code: "return Arrays.copyOf(results, j);"
+    allocation: "Arrays.copyOf("
+    alloc_kind: "copy"
+    size_expr: "j"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "RawLocalFileSystem.java:793-829"
+      - source: "dump"
+        input_line: 552
+        text: "RawLocalFileSystem.listStatus:809"
+      - source: "thrower"
+        input_line: 611
+        text: "RawLocalFileSystem.listStatus"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 6.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1099"
+    class: "ContainerImpl"
+    method: "addDiagnostics"
+    code: "this.diagnostics.append(\"[\" + dateFormat.format(new Date()) + \"]\" + s);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\"[\" + dateFormat.format(new Date()) + \"]\" + s"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "\"[\" + d [string, post-hoc]"
+      - ") + \"]\" [string, post-hoc]"
+      - "new Date( [object, post-hoc]"
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerImpl.java:1099"
+      - source: "dump"
+        input_line: 560
+        text: "ContainerImpl.addDiagnostics:1099"
+      - source: "thrower"
+        input_line: 615
+        text: "ContainerImpl.addDiagnostics"
+      - source: "thrower"
+        input_line: 646
+        text: "ContainerImpl.addDiagnostics"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "diagnostics"
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 6.1
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:781"
+    class: "RawLocalFileSystem"
+    method: "delete"
+    code: "throw new IOException(\"Directory \" + f.toString() + \" is not empty\");"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "\"Directory \" + f [string, post-hoc]"
+      - ") + \" is not empty\" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "RawLocalFileSystem.java:793-829"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 5.7
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:809"
+    class: "RawLocalFileSystem"
+    method: "listStatus"
+    code: "results[j] = getFileStatus(new Path(f, new Path(null, null,"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "RawLocalFileSystem.java:793-829"
+      - source: "dump"
+        input_line: 552
+        text: "RawLocalFileSystem.listStatus:809"
+      - source: "thrower"
+        input_line: 611
+        text: "RawLocalFileSystem.listStatus"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:289"
+          kind: "protection-map"
+          code: "for (FileStatus candidate : candidates) {"
+          score: 3.0
+          evidence: "protection-map release column: Globber.java:289-341"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:793"
+          kind: "protection-map"
+          code: "public FileStatus[] listStatus(Path f) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RawLocalFileSystem.java:793-829"
+      holder_variable: "results"
+      protection_map_lifetime: "`String[]` names + `DeprecatedRawLocalFileStatus`/`Path`/`URI` per entry (`RawLocalFileSystem.java:793-829`; `Globber.java:289-341`); garbage after the failure is handled"
+  - rank: 8
+    score: 5.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:244"
+    class: "ContainerImpl"
+    method: "ContainerImpl"
+    code: "ReadWriteLock readWriteLock = new ReentrantReadWriteLock();"
+    allocation: "new ReentrantReadWriteLock("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "`:240"
+      - source: "protmap"
+        input_line: 243
+        text: "`:235-237"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1045"
+          kind: "protection-map"
+          code: "public static String join(CharSequence separator, Iterable<?> strings) {"
+          score: 3.0
+          evidence: "protection-map release column: StringUtils.join"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1099"
+          kind: "protection-map"
+          code: "this.diagnostics.append(\"[\" + dateFormat.format(new Date()) + \"]\" + s);"
+          score: 3.0
+          evidence: "protection-map release column: ContainerImpl.java:1099"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1666"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1666"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1700"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1700"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:765"
+          kind: "protection-map"
+          code: "// modified file, and also append the file names in the diagnosticInfo"
+          score: 3.0
+          evidence: "protection-map release column: ContainerLaunch.java:765-797"
+      holder_variable: "readWriteLock"
+      protection_map_lifetime: "`errorFileNames`, `StringUtils.join` builder + string, `diagnosticInfo` (2D) + `toString` (`ContainerLaunch.java:765-797`); event string, `s + \"\\n\"`, bracketed copy in the dispatcher (`ContainerImpl.java:1099`, `:1666`, `:1700`)"
+  - rank: 9
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:890"
+    class: "ContainerImpl"
+    method: "getNMContainerStatus"
+    code: "diagnostics.toString(), exitCode,"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 248
+        text: "`:866-890"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:898"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.496
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1666"
+    class: "ContainerImpl"
+    method: "transition"
+    code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+    allocation: ") + \"\\n\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "`:1666"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1045"
+          kind: "protection-map"
+          code: "public static String join(CharSequence separator, Iterable<?> strings) {"
+          score: 3.0
+          evidence: "protection-map release column: StringUtils.join"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1099"
+          kind: "protection-map"
+          code: "this.diagnostics.append(\"[\" + dateFormat.format(new Date()) + \"]\" + s);"
+          score: 3.0
+          evidence: "protection-map release column: ContainerImpl.java:1099"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1666"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1666"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1700"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1700"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:765"
+          kind: "protection-map"
+          code: "// modified file, and also append the file names in the diagnosticInfo"
+          score: 3.0
+          evidence: "protection-map release column: ContainerLaunch.java:765-797"
+      holder_variable: null
+      protection_map_lifetime: "`errorFileNames`, `StringUtils.join` builder + string, `diagnosticInfo` (2D) + `toString` (`ContainerLaunch.java:765-797`); event string, `s + \"\\n\"`, bracketed copy in the dispatcher (`ContainerImpl.java:1099`, `:1666`, `:1700`)"
+  - rank: 11
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1700"
+    class: "ContainerImpl"
+    method: "transition"
+    code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+    allocation: ") + \"\\n\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "`:1700"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1045"
+          kind: "protection-map"
+          code: "public static String join(CharSequence separator, Iterable<?> strings) {"
+          score: 3.0
+          evidence: "protection-map release column: StringUtils.join"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1099"
+          kind: "protection-map"
+          code: "this.diagnostics.append(\"[\" + dateFormat.format(new Date()) + \"]\" + s);"
+          score: 3.0
+          evidence: "protection-map release column: ContainerImpl.java:1099"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1666"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1666"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1700"
+          kind: "protection-map"
+          code: "container.addDiagnostics(exitEvent.getDiagnosticInfo() + \"\\n\");"
+          score: 3.0
+          evidence: "protection-map release column: `:1700"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:765"
+          kind: "protection-map"
+          code: "// modified file, and also append the file names in the diagnosticInfo"
+          score: 3.0
+          evidence: "protection-map release column: ContainerLaunch.java:765-797"
+      holder_variable: null
+      protection_map_lifetime: "`errorFileNames`, `StringUtils.join` builder + string, `diagnosticInfo` (2D) + `toString` (`ContainerLaunch.java:765-797`); event string, `s + \"\\n\"`, bracketed copy in the dispatcher (`ContainerImpl.java:1099`, `:1666`, `:1700`)"
+  - rank: 12
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:870"
+    class: "ContainerImpl"
+    method: "cloneAndGetContainerStatus"
+    code: "getCurrentState(), diagnostics.toString(), exitCode, getResource(),"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 248
+        text: "`:866-890"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:878"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.496
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 5.5
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:767"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "String[] errorFileNames = new String[errorFileStatuses.length];"
+    allocation: "new String[errorFileStatuses.length]"
+    alloc_kind: "array"
+    size_expr: "errorFileStatuses.length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 611
+        text: "ContainerLaunch.java:759"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+      - source: "thrower"
+        input_line: 645
+        text: "ContainerLaunch.java:759"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:289"
+          kind: "protection-map"
+          code: "for (FileStatus candidate : candidates) {"
+          score: 3.0
+          evidence: "protection-map release column: Globber.java:289-341"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:793"
+          kind: "protection-map"
+          code: "public FileStatus[] listStatus(Path f) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RawLocalFileSystem.java:793-829"
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:723"
+          kind: "null"
+          code: "FileSystem fileSystem = null;"
+          score: 1.478
+          evidence: "same method"
+      holder_variable: "errorFileNames"
+      protection_map_lifetime: "`String[]` names + `DeprecatedRawLocalFileStatus`/`Path`/`URI` per entry (`RawLocalFileSystem.java:793-829`; `Globber.java:289-341`); garbage after the failure is handled"
+  - rank: 14
+    score: 5.5
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainersLauncher.java:79"
+    class: "ContainersLauncher"
+    method: null
+    code: "Collections.synchronizedMap(new HashMap<ContainerId, ContainerLaunch>());"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "ContainersLauncher.java:72-73"
+      - source: "dump"
+        input_line: null
+        text: "ContainersLauncher.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 5.5
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:167"
+    class: "ContainerImpl"
+    method: "createContextForRollback"
+    code: "new long[LocalizationCounter.values().length];"
+    allocation: "new long[LocalizationCounter.values().length]"
+    alloc_kind: "array"
+    size_expr: "LocalizationCounter.values().length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "`:175"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainersLauncher.java:74"
+    class: "ContainersLauncher"
+    method: null
+    code: "new ThreadFactoryBuilder()"
+    allocation: "new ThreadFactoryBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "ContainersLauncher.java:72-73"
+      - source: "dump"
+        input_line: null
+        text: "ContainersLauncher.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileSystem.java:2243"
+    class: "FileSystem"
+    method: "globStatus"
+    code: "return new Globber(this, pathPattern, filter).glob();"
+    allocation: "new Globber("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 552
+        text: "FileSystem.globStatus"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:289"
+          kind: "protection-map"
+          code: "for (FileStatus candidate : candidates) {"
+          score: 3.0
+          evidence: "protection-map release column: Globber.java:289-341"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:793"
+          kind: "protection-map"
+          code: "public FileStatus[] listStatus(Path f) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RawLocalFileSystem.java:793-829"
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`String[]` names + `DeprecatedRawLocalFileStatus`/`Path`/`URI` per entry (`RawLocalFileSystem.java:793-829`; `Globber.java:289-341`); garbage after the failure is handled"
+  - rank: 18
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:827"
+    class: "RawLocalFileSystem"
+    method: "listStatus"
+    code: "new DeprecatedRawLocalFileStatus(localf,"
+    allocation: "new DeprecatedRawLocalFileStatus("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "RawLocalFileSystem.java:793-829"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:289"
+          kind: "protection-map"
+          code: "for (FileStatus candidate : candidates) {"
+          score: 3.0
+          evidence: "protection-map release column: Globber.java:289-341"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:793"
+          kind: "protection-map"
+          code: "public FileStatus[] listStatus(Path f) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RawLocalFileSystem.java:793-829"
+      holder_variable: null
+      protection_map_lifetime: "`String[]` names + `DeprecatedRawLocalFileStatus`/`Path`/`URI` per entry (`RawLocalFileSystem.java:793-829`; `Globber.java:289-341`); garbage after the failure is handled"
+  - rank: 19
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:1010"
+    class: "RawLocalFileSystem"
+    method: "DeprecatedRawLocalFileStatus"
+    code: "new Path(f.getPath()).makeQualified(fs.getUri(),"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 552
+        text: "DeprecatedRawLocalFileStatus.<init>"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:289"
+          kind: "protection-map"
+          code: "for (FileStatus candidate : candidates) {"
+          score: 3.0
+          evidence: "protection-map release column: Globber.java:289-341"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:793"
+          kind: "protection-map"
+          code: "public FileStatus[] listStatus(Path f) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RawLocalFileSystem.java:793-829"
+      holder_variable: null
+      protection_map_lifetime: "`String[]` names + `DeprecatedRawLocalFileStatus`/`Path`/`URI` per entry (`RawLocalFileSystem.java:793-829`; `Globber.java:289-341`); garbage after the failure is handled"
+  - rank: 20
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:114"
+    class: "RawLocalFileSystem"
+    method: "makeAbsolute"
+    code: "return new Path(workingDir, f);"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "RawLocalFileSystem.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:289"
+          kind: "protection-map"
+          code: "for (FileStatus candidate : candidates) {"
+          score: 3.0
+          evidence: "protection-map release column: Globber.java:289-341"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:793"
+          kind: "protection-map"
+          code: "public FileStatus[] listStatus(Path f) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RawLocalFileSystem.java:793-829"
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`String[]` names + `DeprecatedRawLocalFileStatus`/`Path`/`URI` per entry (`RawLocalFileSystem.java:793-829`; `Globber.java:289-341`); garbage after the failure is handled"
+  - rank: 21
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:837"
+    class: "RawLocalFileSystem"
+    method: "mkOneDir"
+    code: "return mkOneDirWithMode(new Path(p2f.getAbsolutePath()), p2f, null);"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "RawLocalFileSystem.java:793-829"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:289"
+          kind: "protection-map"
+          code: "for (FileStatus candidate : candidates) {"
+          score: 3.0
+          evidence: "protection-map release column: Globber.java:289-341"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:793"
+          kind: "protection-map"
+          code: "public FileStatus[] listStatus(Path f) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RawLocalFileSystem.java:793-829"
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`String[]` names + `DeprecatedRawLocalFileStatus`/`Path`/`URI` per entry (`RawLocalFileSystem.java:793-829`; `Globber.java:289-341`); garbage after the failure is handled"
+  - rank: 22
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:780"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".append(StringUtils.join(\", \", errorFileNames)).append(\".\\n\");"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "StringUtils.join(\", \", errorFileNames)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:723"
+          kind: "null"
+          code: "FileSystem fileSystem = null;"
+          score: 1.472
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:779"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "diagnosticInfo.append(\"Error files: \")"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\"Error files: \""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:723"
+          kind: "null"
+          code: "FileSystem fileSystem = null;"
+          score: 1.472
+          evidence: "same method"
+      holder_variable: "diagnosticInfo"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:784"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "String tailBufferMsg = new String(tailBuffer, StandardCharsets.UTF_8);"
+    allocation: "new String("
+    alloc_kind: "string"
+    size_expr: "tailBuffer"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:723"
+          kind: "null"
+          code: "FileSystem fileSystem = null;"
+          score: 1.47
+          evidence: "same method"
+      holder_variable: "tailBufferMsg"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:785"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "diagnosticInfo.append(\"Last \").append(tailSizeInBytes)"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\"Last \""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:723"
+          kind: "null"
+          code: "FileSystem fileSystem = null;"
+          score: 1.469
+          evidence: "same method"
+      holder_variable: "diagnosticInfo"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:786"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".append(\" bytes of \").append(errorFile.getName()).append(\" :\\n\")"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\" bytes of \""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:787"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".append(tailBufferMsg).append(\"\\n\")"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "tailBufferMsg"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:788"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".append(analysesErrorMsgOfContainerExitWithFailure(tailBufferMsg));"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "analysesErrorMsgOfContainerExitWithFailure(tailBufferMsg)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 4.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:759"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".globStatus(new Path(containerLogDir, errorFileNamePattern));"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 611
+        text: "ContainerLaunch.java:759"
+      - source: "thrower"
+        input_line: 645
+        text: "ContainerLaunch.java:759"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 4.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:795"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".handle(new ContainerExitEvent(containerID,"
+    allocation: "new ContainerExitEvent("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+      - source: "thrower"
+        input_line: 612
+        text: "`:780"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 4.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1092"
+    class: "ContainerImpl"
+    method: "sendContainerMonitorStartEvent"
+    code: "new ContainerStartMonitoringEvent(containerId,"
+    allocation: "new ContainerStartMonitoringEvent("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerImpl.java:1099"
+      - source: "dump"
+        input_line: 560
+        text: "ContainerImpl.addDiagnostics:1099"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 4.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1674"
+    class: "ContainerImpl"
+    method: "transition"
+    code: "new ContainersLauncherEvent(container,"
+    allocation: "new ContainersLauncherEvent("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "`:1666"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1079"
+    class: "StringUtils"
+    method: "join"
+    code: "sb.append(s);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "s"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+      - source: "dump"
+        input_line: 555
+        text: "StringUtils.join:1079"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:797"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "diagnosticInfo.toString()));"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1059"
+    class: "StringUtils"
+    method: "join"
+    code: "return join(separator + \"\", strings);"
+    allocation: "r + \"\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1071"
+    class: "StringUtils"
+    method: "join"
+    code: "StringBuilder sb = new StringBuilder();"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+      - source: "dump"
+        input_line: 555
+        text: "StringUtils.join:1079"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1077"
+    class: "StringUtils"
+    method: "join"
+    code: "sb.append(separator);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "separator"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+      - source: "dump"
+        input_line: 555
+        text: "StringUtils.join:1079"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1081"
+    class: "StringUtils"
+    method: "join"
+    code: "return sb.toString();"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+      - source: "dump"
+        input_line: 555
+        text: "StringUtils.join:1079"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java:52"
+    class: "YarnUncaughtExceptionHandler"
+    method: "uncaughtException"
+    code: "LOG.error(\"Thread \" + t + \" threw an Throwable, but we are shutting \" +"
+    allocation: "\"Thread \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "thrower"
+        input_line: 103
+        text: "YarnUncaughtExceptionHandler.java:54-69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java:57"
+    class: "YarnUncaughtExceptionHandler"
+    method: "uncaughtException"
+    code: "\"Thread \" + t + \" threw an Error.  Shutting down now...\", e);"
+    allocation: "\"Thread \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "thrower"
+        input_line: 103
+        text: "YarnUncaughtExceptionHandler.java:54-69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1050"
+    class: "StringUtils"
+    method: "join"
+    code: "StringBuilder sb = new StringBuilder(i.next().toString());"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: "i.next().toString()"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".toString( [string, post-hoc]"
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java:74"
+    class: "YarnUncaughtExceptionHandler"
+    method: "uncaughtException"
+    code: "LOG.error(\"Thread \" + t + \" threw an Exception.\", e);"
+    allocation: "\"Thread \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "thrower"
+        input_line: 103
+        text: "YarnUncaughtExceptionHandler.java:54-69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1085"
+    class: "StringUtils"
+    method: "join"
+    code: "return join(separator + \"\", strings);"
+    allocation: "r + \"\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+      - source: "dump"
+        input_line: 555
+        text: "StringUtils.join:1079"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1052"
+    class: "StringUtils"
+    method: "join"
+    code: "sb.append(separator);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "separator"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1053"
+    class: "StringUtils"
+    method: "join"
+    code: "sb.append(i.next().toString());"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "i.next().toString()"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".toString( [string, post-hoc]"
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/concurrent/ExecutorHelper.java:38"
+    class: "ExecutorHelper"
+    method: "logThrowableFromAfterExecute"
+    code: ".getName() + \", runnable type: \" + r.getClass().getName());"
+    allocation: ") + \", runnable type: \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "thrower"
+        input_line: 100
+        text: "ExecutorHelper.java:46-65"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/concurrent/ExecutorHelper.java:37"
+    class: "ExecutorHelper"
+    method: "logThrowableFromAfterExecute"
+    code: "LOG.debug(\"afterExecute in thread: \" + Thread.currentThread()"
+    allocation: "\"afterExecute in thread: \" + T"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "thrower"
+        input_line: 100
+        text: "ExecutorHelper.java:46-65"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java:1055"
+    class: "StringUtils"
+    method: "join"
+    code: "return sb.toString();"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "StringUtils.join"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 4.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:732"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".getFileStatus(new Path(containerLogDir, ContainerLaunch.CONTAINER_PRE_LAUNCH_STDERR));"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "clue"
+        input_line: 260
+        text: "ContainerLaunch.handleContainerExitWithFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 4.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:744"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".append(new String(tailBuffer, StandardCharsets.UTF_8));"
+    allocation: "new String("
+    alloc_kind: "string"
+    size_expr: "tailBuffer"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".append( [string, post-hoc]"
+    ranking:
+      - "thrower-mention"
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 611
+        text: "ContainerLaunch.java:759"
+      - source: "thrower"
+        input_line: 645
+        text: "ContainerLaunch.java:759"
+      - source: "clue"
+        input_line: 260
+        text: "ContainerLaunch.handleContainerExitWithFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 4.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:535"
+    class: "ProcfsBasedProcessTree"
+    method: "constructProcessInfo"
+    code: "String processName = \"(\" + m.group(2) + \")\";"
+    allocation: "\"(\" + m"
+    alloc_kind: "string"
+    size_expr: "\" + m.group(2) + \""
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \")\" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "ProcfsBasedProcessTree.constructProcessInfo"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 4.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:340"
+    class: "Globber"
+    method: "doGlob"
+    code: "newCandidates.add(child);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(child)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "Globber.java:289-341"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 4.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:352"
+    class: "Globber"
+    method: "doGlob"
+    code: "newCandidates.add(childStatus);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(childStatus)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "Globber.java:289-341"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 4.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:808"
+    class: "ContainerLaunch"
+    method: "tailFile"
+    code: "byte[] tailBuffer = new byte[bufferSize];"
+    allocation: "new byte[bufferSize]"
+    alloc_kind: "array"
+    size_expr: "bufferSize"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "ContainerLaunch.java:765-797"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 3.7
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:285"
+    class: "Globber"
+    method: "doGlob"
+    code: "candidate.setPath(new Path(candidate.getPath(), component));"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "Globber.java:289-341"
+      - source: "dump"
+        input_line: 552
+        text: "Globber.doGlob:291"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 3.7
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:337"
+    class: "Globber"
+    method: "doGlob"
+    code: "child.setPath(new Path(candidate.getPath(),"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "Globber.java:289-341"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 57
+    score: 3.7
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java:350"
+    class: "Globber"
+    method: "doGlob"
+    code: "new Path(candidate.getPath(), component));"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "Globber.java:289-341"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 58
+    score: 3.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:721"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "LOG.warn(\"Container launch failed : \" + diagnosticInfo.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "\"Container launch failed : \" + d [string, post-hoc]"
+    ranking:
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "clue"
+        input_line: 260
+        text: "ContainerLaunch.handleContainerExitWithFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 59
+    score: 3.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:737"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "diagnosticInfo.append(\"Error file: \")"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\"Error file: \""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "clue"
+        input_line: 260
+        text: "ContainerLaunch.handleContainerExitWithFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 60
+    score: 3.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:738"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".append(ContainerLaunch.CONTAINER_PRE_LAUNCH_STDERR).append(\".\\n\");"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "ContainerLaunch.CONTAINER_PRE_LAUNCH_STDERR"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "clue"
+        input_line: 260
+        text: "ContainerLaunch.handleContainerExitWithFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 61
+    score: 3.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:742"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: "diagnosticInfo.append(\"Last \").append(tailSizeInBytes)"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\"Last \""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "clue"
+        input_line: 260
+        text: "ContainerLaunch.handleContainerExitWithFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 62
+    score: 3.6
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:743"
+    class: "ContainerLaunch"
+    method: "handleContainerExitWithFailure"
+    code: ".append(\" bytes of \").append(errorFile.getName()).append(\" :\\n\")"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\" bytes of \""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "clue"
+        input_line: 260
+        text: "ContainerLaunch.handleContainerExitWithFailure"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 63
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:132"
+    class: "ProcfsBasedProcessTree"
+    method: "getMemInfoByName"
+    code: "new HashMap<String, ProcessInfo>();"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ProcfsBasedProcessTree.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 64
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileStatus.java:102"
+    class: "FileStatus"
+    method: "attributes"
+    code: "ret.add(AttrFlags.SNAPSHOT_ENABLED);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(AttrFlags.SNAPSHOT_ENABLED)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "FileStatus.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 65
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileStatus.java:99"
+    class: "FileStatus"
+    method: "attributes"
+    code: "ret.add(AttrFlags.HAS_EC);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(AttrFlags.HAS_EC)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "FileStatus.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 66
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileStatus.java:96"
+    class: "FileStatus"
+    method: "attributes"
+    code: "ret.add(AttrFlags.HAS_CRYPT);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(AttrFlags.HAS_CRYPT)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "FileStatus.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 67
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileStatus.java:93"
+    class: "FileStatus"
+    method: "attributes"
+    code: "ret.add(AttrFlags.HAS_ACL);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(AttrFlags.HAS_ACL)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "FileStatus.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 68
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:120"
+    class: "ProcfsBasedProcessTree"
+    method: "getMemInfoByName"
+    code: "new HashMap<String, ProcessTreeSmapMemInfo>();"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ProcfsBasedProcessTree.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 69
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:167"
+    class: "ProcfsBasedProcessTree"
+    method: "ProcfsBasedProcessTree"
+    code: "this.cpuTimeTracker = new CpuTimeTracker(JIFFY_LENGTH_IN_MILLIS);"
+    allocation: "new CpuTimeTracker("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ProcfsBasedProcessTree.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 70
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:519"
+    class: "ProcfsBasedProcessTree"
+    method: "constructProcessInfo"
+    code: "File pidDir = new File(procfsDir, pinfo.getPid());"
+    allocation: "new File("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "ProcfsBasedProcessTree.constructProcessInfo"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 71
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:520"
+    class: "ProcfsBasedProcessTree"
+    method: "constructProcessInfo"
+    code: "fReader = new InputStreamReader("
+    allocation: "new InputStreamReader("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "ProcfsBasedProcessTree.constructProcessInfo"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 72
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/monitor/ContainersMonitorImpl.java:133"
+    class: "ContainersMonitorImpl"
+    method: "ContainersMonitorImpl"
+    code: "this.monitoringThread = new MonitoringThread();"
+    allocation: "new MonitoringThread("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ContainersMonitorImpl.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 73
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/permission/FsPermission.java:65"
+    class: "FsPermission"
+    method: "createImmutable"
+    code: "return new ImmutableFsPermission(permission);"
+    allocation: "new ImmutableFsPermission("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "FsPermission.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 74
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:521"
+    class: "ProcfsBasedProcessTree"
+    method: "constructProcessInfo"
+    code: "new FileInputStream("
+    allocation: "new FileInputStream("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "ProcfsBasedProcessTree.constructProcessInfo"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 75
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:522"
+    class: "ProcfsBasedProcessTree"
+    method: "constructProcessInfo"
+    code: "new File(pidDir, PROCFS_STAT_FILE)), StandardCharsets.UTF_8);"
+    allocation: "new File("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "ProcfsBasedProcessTree.constructProcessInfo"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 76
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/monitor/ContainersMonitorImpl.java:135"
+    class: "ContainersMonitorImpl"
+    method: "ContainersMonitorImpl"
+    code: "this.logMonitorThread = new LogMonitorThread();"
+    allocation: "new LogMonitorThread("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ContainersMonitorImpl.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 77
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:523"
+    class: "ProcfsBasedProcessTree"
+    method: "constructProcessInfo"
+    code: "in = new BufferedReader(fReader);"
+    allocation: "new BufferedReader("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "ProcfsBasedProcessTree.constructProcessInfo"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 78
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java:539"
+    class: "ProcfsBasedProcessTree"
+    method: "constructProcessInfo"
+    code: "Long.parseLong(m.group(7)), new BigInteger(m.group(8)),"
+    allocation: "new BigInteger("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "ProcfsBasedProcessTree.constructProcessInfo"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 79
+    score: 3.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:235"
+    class: "ContainerLaunch"
+    method: "call"
+    code: "String containerIdStr = containerID.toString();"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 97
+        text: "ContainerLaunch.call"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 80
+    score: 3.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:247"
+    class: "ContainerLaunch"
+    method: "call"
+    code: "String appIdStr = app.getAppId().toString();"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 97
+        text: "ContainerLaunch.call"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 81
+    score: 3.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:252"
+    class: "ContainerLaunch"
+    method: "call"
+    code: "recordContainerLogDir(containerID, containerLogDir.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 97
+        text: "ContainerLaunch.call"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 82
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:246"
+    class: "ContainerLaunch"
+    method: "call"
+    code: "List<String> newCmds = new ArrayList<String>(command.size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 97
+        text: "ContainerLaunch.call"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 83
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java:255"
+    class: "ContainerLaunch"
+    method: "call"
+    code: "newCmds.add(expandEnvironment(str, containerLogDir));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(expandEnvironment(str, containerLogDir))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 97
+        text: "ContainerLaunch.call"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 84
+    score: 2.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java:173"
+    class: "ContainerRelaunch"
+    method: "getContainerLogDir"
+    code: "return new Path(containerLogDir);"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 98
+        text: "ContainerRelaunch.java:150-160"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 85
+    score: 1.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:272"
+    class: "AsyncDispatcher"
+    method: "dispatch"
+    code: "throw new Exception(\"No handler for registered for \" + type);"
+    allocation: "\"No handler for registered for \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 101
+        text: "AsyncDispatcher.java:274-286"
+      - source: "thrower-chain"
+        input_line: 97
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 86
+    score: 1.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java:169"
+    class: "ContainerRelaunch"
+    method: "getContainerLogDir"
+    code: "throw new IOException(\"Could not find a good log dir \" + containerLogDir"
+    allocation: "\"Could not find a good log dir \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 98
+        text: "ContainerRelaunch.java:150-160"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 87
+    score: 1.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:296"
+    class: "AsyncDispatcher"
+    method: "register"
+    code: "LOG.info(\"Registering \" + eventType + \" for \" + handler.getClass());"
+    allocation: "\"Registering \" + e"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \" for \" [string, post-hoc]"
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 101
+        text: "AsyncDispatcher.java:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 88
+    score: 1.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java:170"
+    class: "ContainerRelaunch"
+    method: "getContainerLogDir"
+    code: "+ \" for container \" + container);"
+    allocation: "\" for container \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 98
+        text: "ContainerRelaunch.java:150-160"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 89
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:393"
+    class: "AsyncDispatcher"
+    method: "addHandler"
+    code: "listofHandlers.add(handler);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(handler)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 102
+        text: "`:398-405"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 90
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:298"
+    class: "AsyncDispatcher"
+    method: "register"
+    code: "eventDispatchers.put(eventType, handler);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(handler)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 101
+        text: "AsyncDispatcher.java:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 91
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:108"
+    class: "AsyncDispatcher"
+    method: "AsyncDispatcher"
+    code: "this(new LinkedBlockingQueue<Event>());"
+    allocation: "new LinkedBlockingQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 102
+        text: "`:93"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 92
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:399"
+    class: "AsyncDispatcher"
+    method: "createShutDownThread"
+    code: "return new Runnable() {"
+    allocation: "new Runnable("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 102
+        text: "`:398-405"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 93
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java:152"
+    class: "ContainerRelaunch"
+    method: "call"
+    code: "dispatcher.getEventHandler().handle(new ContainerExitEvent("
+    allocation: "new ContainerExitEvent("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 98
+        text: "ContainerRelaunch.java:150-160"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 94
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:89"
+    class: "AsyncDispatcher"
+    method: null
+    code: "private final EventHandler<Event> handlerInstance = new GenericEventHandler();"
+    allocation: "new GenericEventHandler("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 102
+        text: "`:93"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 95
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:282"
+    class: "AsyncDispatcher"
+    method: "dispatch"
+    code: "Thread shutDownThread = new Thread(createShutDownThread());"
+    allocation: "new Thread("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 101
+        text: "AsyncDispatcher.java:274-286"
+      - source: "thrower-chain"
+        input_line: 97
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 96
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:98"
+    class: "AsyncDispatcher"
+    method: null
+    code: "private Clock clock = new MonotonicClock();"
+    allocation: "new MonotonicClock("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 102
+        text: "`:93"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 97
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java:144"
+    class: "ContainerRelaunch"
+    method: "call"
+    code: "dispatcher.getEventHandler().handle(new ContainerExitEvent("
+    allocation: "new ContainerExitEvent("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 98
+        text: "ContainerRelaunch.java:150-160"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 98
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:301"
+    class: "AsyncDispatcher"
+    method: "register"
+    code: "MultiListenerHandler multiHandler = new MultiListenerHandler();"
+    allocation: "new MultiListenerHandler("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 101
+        text: "AsyncDispatcher.java:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:286"
+    frame: "ExitUtil.halt"
+    allocation: null
+    release: "phantom"
+    note: "no allocation expression within +-15 lines"
+    votes: 1
+existing_points:
+  simple_counters:
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:229"
+      code: "bytesRead.addAndGet(1);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java:247"
+      code: "bytesRead.addAndGet(value);"
+      kind: "counter (acquire/reserve)"
+  breaker_per_item_checks:
+    - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java:1101"
+      code: "if (diagnostics.length() > diagnosticsMaxSize) {"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 241
+      text: "none"
+    - input_line: 242
+      text: "none"
+    - input_line: 243
+      text: "none above it"
+    - input_line: 244
+      text: "—"
+    - input_line: 245
+      text: "none on file count"
+    - input_line: 246
+      text: "—"
+    - input_line: 247
+      text: "—"
+    - input_line: 248
+      text: "—"
+frames_without_allocation:
+  - ref: "`:415-425"
+    source: "thrower"
+    input_line: 98
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java:415"
+  - ref: "`:415-425"
+    source: "thrower"
+    input_line: 98
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java:425"
+  - ref: "ExitUtil.halt"
+    source: "thrower"
+    input_line: 103
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:286"
+  - ref: "ExitUtil.halt"
+    source: "thrower"
+    input_line: 103
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:354"
+  - ref: "ExitUtil.halt"
+    source: "thrower"
+    input_line: 103
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:389"
+  - ref: "ContainersMonitorImpl$MonitoringThread.run:539"
+    source: "dump"
+    input_line: 553
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/monitor/ContainersMonitorImpl.java:539"
+  - ref: "ExitUtil.halt"
+    source: "dump"
+    input_line: 553
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:286"
+  - ref: "ExitUtil.halt"
+    source: "dump"
+    input_line: 553
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:354"
+  - ref: "ExitUtil.halt"
+    source: "dump"
+    input_line: 553
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:389"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 97
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:286"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 97
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:354"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 97
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:389"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 44
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 45
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 49
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 109
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 563
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 626
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 628
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md"
+    line: 644
+    reason: "E7:intervention-id"
+inputs_log:
+  - "experiments/OOM-exp/hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--am-launch-context-kept-per-app/RMAppImpl.submissionContext--am-launch-context-kept-per-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SerialNumberManager.USER--setacl-long-names-interned-forever/SerialNumberManager.USER--setacl-long-names-interned-forever.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.responseQueue--non-reading-client-pins-built-responses/Server.responseQueue--non-reading-client-pins-built-responses.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Token.readFields--amlauncher-claimed-token-length-halts-rm/Token.readFields--amlauncher-claimed-token-length-halts-rm.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tcase file (lines 1-651 loaded)"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tlines used: 37-43,46-48,50,97-103,107-108,110-113,239-248,543-548,552-553,555,559-560,609-625,627,629-631,636-643,645-646"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tlines dropped by filters: 44-45,49,109,563,626,628,644"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-280 loaded)"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-251@260"
+  - "systems/hadoop/source\tsource\tdirectory listing only (file names of 12103 .java files, no contents)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java\tsource\tsource file (lines 1-420 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java\tsource\tsource file (lines 1-430 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java\tsource\tsource file (lines 1-1897 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java\tsource\tsource file (lines 1-211 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/concurrent/ExecutorHelper.java\tsource\tsource file (lines 1-70 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java\tsource\tsource file (lines 1-78 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java\tsource\tsource file (lines 1-1402 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java\tsource\tsource file (lines 1-492 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainersLauncher.java\tsource\tsource file (lines 1-248 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java\tsource\tsource file (lines 1-1368 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java\tsource\tsource file (lines 1-2375 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileSystem.java\tsource\tsource file (lines 1-5008 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java\tsource\tsource file (lines 1-1049 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/monitor/ContainersMonitorImpl.java\tsource\tsource file (lines 1-1143 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/SlidingWindowRetryPolicy.java\tsource\tsource file (lines 1-179 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/permission/FsPermission.java\tsource\tsource file (lines 1-499 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileStatus.java\tsource\tsource file (lines 1-552 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileStatus.java\tsource\tlines used: 92-146"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/FileSystem.java\tsource\tlines used: 762-792,2219-2271"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/Globber.java\tsource\tlines used: 274-356"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java\tsource\tlines used: 91-121,229,247,778-844,1005-1035"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/permission/FsPermission.java\tsource\tlines used: 59-101"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java\tsource\tlines used: 286-316,354-384,389-419"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/StringUtils.java\tsource\tlines used: 1043-1099"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/concurrent/ExecutorHelper.java\tsource\tlines used: 31-70"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java\tsource\tlines used: 39-78"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java\tsource\tlines used: 78-108,259-301,383-420"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java\tsource\tlines used: 119-177,512-542"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java\tsource\tlines used: 160-190,220-255,851-905,1084-1127,1558,1586,1651-1681,1685-1715,1811,1970"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/SlidingWindowRetryPolicy.java\tsource\tlines used: 24-54"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerLaunch.java\tsource\tlines used: 228-258,699-812"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainerRelaunch.java\tsource\tlines used: 135-175"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/launcher/ContainersLauncher.java\tsource\tlines used: 57-101"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/monitor/ContainersMonitorImpl.java\tsource\tlines used: 110-140,524-554"

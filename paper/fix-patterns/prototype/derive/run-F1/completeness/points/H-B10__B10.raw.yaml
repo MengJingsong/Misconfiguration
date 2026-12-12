@@ -1,0 +1,2691 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "H-B10"
+system: "hadoop"
+case: "B10"
+case_file: "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "SpillRecord"
+  - "IndexCache"
+  - "SecureIOUtils"
+  - "TokenCache"
+  - "JobSubmitter"
+  - "YarnUncaughtExceptionHandler"
+dump_array_fingerprints:
+  - "byte"
+thrower_chains:
+  - "AsyncDispatcher.java:93 <- NodeStatusUpdaterImpl.java:1296"
+  - "HeapByteBuffer.<init> <- ByteBuffer.allocate <- SpillRecord.<init>:77 <- IndexCache.readIndexFileToCache <- ShuffleChannelHandler.getMapOutputInfo"
+points:
+  - rank: 1
+    score: 12.5
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+    class: "SpillRecord"
+    method: "SpillRecord"
+    code: "buf = ByteBuffer.allocate(size);"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "size"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 19
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 54
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 220
+        text: "SpillRecord.java:69-72"
+      - source: "protmap"
+        input_line: 258
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 564
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 572
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 594
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 644
+        text: "SpillRecord.java:77"
+      - source: "clue"
+        input_line: 193
+        text: "SpillRecord.java:74-81"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:91"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.493
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:92"
+          kind: "close"
+          code: "in.close();"
+          score: 1.492
+          evidence: "same method"
+      holder_variable: "buf"
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 2
+    score: 12.3
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:81"
+    class: "SpillRecord"
+    method: "SpillRecord"
+    code: "IOUtils.readFully(chk, buf.array(), 0, size);"
+    allocation: ".array("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 19
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 54
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 220
+        text: "SpillRecord.java:69-72"
+      - source: "protmap"
+        input_line: 258
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 564
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 572
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 594
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 644
+        text: "SpillRecord.java:77"
+      - source: "clue"
+        input_line: 193
+        text: "SpillRecord.java:74-81"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:91"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.495
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:92"
+          kind: "close"
+          code: "in.close();"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 3
+    score: 12.3
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:88"
+    class: "SpillRecord"
+    method: "SpillRecord"
+    code: "IOUtils.readFully(in, buf.array(), 0, size);"
+    allocation: ".array("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 19
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 54
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "protmap"
+        input_line: 258
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 564
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 572
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 594
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 644
+        text: "SpillRecord.java:77"
+      - source: "clue"
+        input_line: 193
+        text: "SpillRecord.java:74-81"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:91"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:92"
+          kind: "close"
+          code: "in.close();"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 4
+    score: 11.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:71"
+    class: "SpillRecord"
+    method: "SpillRecord"
+    code: "SecureIOUtils.openFSDataInputStream(new File(indexFileName.toUri()"
+    allocation: "new File("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 19
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 54
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 220
+        text: "SpillRecord.java:69-72"
+      - source: "protmap"
+        input_line: 258
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 564
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 572
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 594
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 644
+        text: "SpillRecord.java:77"
+      - source: "clue"
+        input_line: 193
+        text: "SpillRecord.java:74-81"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+      - source: "dump"
+        input_line: null
+        text: "SpillRecord.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:91"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:92"
+          kind: "close"
+          code: "in.close();"
+          score: 1.49
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 5
+    score: 11.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:80"
+    class: "SpillRecord"
+    method: "SpillRecord"
+    code: "CheckedInputStream chk = new CheckedInputStream(in, crc);"
+    allocation: "new CheckedInputStream("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 19
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 54
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 220
+        text: "SpillRecord.java:69-72"
+      - source: "protmap"
+        input_line: 258
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 564
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 572
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 594
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 644
+        text: "SpillRecord.java:77"
+      - source: "clue"
+        input_line: 193
+        text: "SpillRecord.java:74-81"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:133"
+          kind: "null"
+          code: "CheckedOutputStream chk = null;"
+          score: 2.474
+          evidence: "holder variable 'chk'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:146"
+          kind: "close"
+          code: "chk.close();"
+          score: 2.467
+          evidence: "holder variable 'chk'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:91"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:92"
+          kind: "close"
+          code: "in.close();"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: "chk"
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 6
+    score: 11.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:62"
+    class: "SpillRecord"
+    method: "SpillRecord"
+    code: "this(indexFileName, job, new PureJavaCrc32(), expectedIndexOwner);"
+    allocation: "new PureJavaCrc32("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 19
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 54
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 220
+        text: "SpillRecord.java:69-72"
+      - source: "protmap"
+        input_line: 258
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 564
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 572
+        text: "SpillRecord.<init>(SpillRecord.java:77)"
+      - source: "dump"
+        input_line: 594
+        text: "SpillRecord.java:77"
+      - source: "thrower"
+        input_line: 644
+        text: "SpillRecord.java:77"
+      - source: "clue"
+        input_line: 193
+        text: "SpillRecord.java:74-81"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+      - source: "dump"
+        input_line: null
+        text: "SpillRecord.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:91"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.486
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:92"
+          kind: "close"
+          code: "in.close();"
+          score: 1.485
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 7
+    score: 10.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:113"
+    class: "IndexCache"
+    method: "readIndexFileToCache"
+    code: "LOG.debug(\"IndexCache HIT: MapId \" + mapId + \" found\");"
+    allocation: "\"IndexCache HIT: MapId \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "d + \" found\" [string, post-hoc]"
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 55
+        text: "IndexCache.java:120"
+      - source: "dump"
+        input_line: 219
+        text: "IndexCache.java:102-103"
+      - source: "dump"
+        input_line: 219
+        text: "`:119"
+      - source: "thrower"
+        input_line: 226
+        text: "IndexCache.java:120-123"
+      - source: "protmap"
+        input_line: 258
+        text: "`:103-111"
+      - source: "thrower"
+        input_line: 572
+        text: "IndexCache.readIndexFileToCache"
+      - source: "clue"
+        input_line: 193
+        text: "IndexCache.java:119"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:117"
+          kind: "null"
+          code: "SpillRecord tmp = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:122"
+          kind: "remove"
+          code: "cache.remove(mapId);"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:124"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 10.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:116"
+    class: "IndexCache"
+    method: "readIndexFileToCache"
+    code: "LOG.debug(\"IndexCache MISS: MapId \" + mapId + \" not found\") ;"
+    allocation: "\"IndexCache MISS: MapId \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "d + \" not found\" [string, post-hoc]"
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 55
+        text: "IndexCache.java:120"
+      - source: "dump"
+        input_line: 219
+        text: "IndexCache.java:102-103"
+      - source: "dump"
+        input_line: 219
+        text: "`:119"
+      - source: "thrower"
+        input_line: 226
+        text: "IndexCache.java:120-123"
+      - source: "protmap"
+        input_line: 258
+        text: "`:103-111"
+      - source: "thrower"
+        input_line: 572
+        text: "IndexCache.readIndexFileToCache"
+      - source: "clue"
+        input_line: 193
+        text: "IndexCache.java:119"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:117"
+          kind: "null"
+          code: "SpillRecord tmp = null;"
+          score: 1.5
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:122"
+          kind: "remove"
+          code: "cache.remove(mapId);"
+          score: 1.497
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:124"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.496
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 10.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:130"
+    class: "IndexCache"
+    method: "readIndexFileToCache"
+    code: "queue.add(mapId);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(mapId)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 55
+        text: "IndexCache.java:120"
+      - source: "dump"
+        input_line: 219
+        text: "`:119"
+      - source: "thrower"
+        input_line: 226
+        text: "IndexCache.java:120-123"
+      - source: "protmap"
+        input_line: 258
+        text: "`:132"
+      - source: "clue"
+        input_line: 193
+        text: "IndexCache.java:119"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:154"
+          kind: "remove"
+          code: "if (!queue.remove(mapId)) {"
+          score: 2.488
+          evidence: "holder variable 'queue'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:180"
+          kind: "remove"
+          code: "String s = queue.remove();"
+          score: 2.475
+          evidence: "holder variable 'queue'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:124"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.497
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:122"
+          kind: "remove"
+          code: "cache.remove(mapId);"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:117"
+          kind: "null"
+          code: "SpillRecord tmp = null;"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: "queue"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 9.7
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:119"
+    class: "IndexCache"
+    method: "readIndexFileToCache"
+    code: "tmp = new SpillRecord(indexFileName, conf, expectedIndexOwner);"
+    allocation: "new SpillRecord("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 55
+        text: "IndexCache.java:120"
+      - source: "dump"
+        input_line: 219
+        text: "`:119"
+      - source: "thrower"
+        input_line: 226
+        text: "IndexCache.java:120-123"
+      - source: "protmap"
+        input_line: 258
+        text: "`:132"
+      - source: "protmap"
+        input_line: 258
+        text: "`:103-111"
+      - source: "thrower"
+        input_line: 572
+        text: "IndexCache.readIndexFileToCache"
+      - source: "clue"
+        input_line: 193
+        text: "IndexCache.java:119"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:117"
+          kind: "null"
+          code: "SpillRecord tmp = null;"
+          score: 3.499
+          evidence: "holder variable 'tmp'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:122"
+          kind: "remove"
+          code: "cache.remove(mapId);"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:124"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "tmp"
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 11
+    score: 9.7
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:121"
+    class: "IndexCache"
+    method: "readIndexFileToCache"
+    code: "tmp = new SpillRecord(0);"
+    allocation: "new SpillRecord("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 55
+        text: "IndexCache.java:120"
+      - source: "dump"
+        input_line: 219
+        text: "`:119"
+      - source: "thrower"
+        input_line: 226
+        text: "IndexCache.java:120-123"
+      - source: "protmap"
+        input_line: 258
+        text: "`:132"
+      - source: "protmap"
+        input_line: 258
+        text: "`:103-111"
+      - source: "thrower"
+        input_line: 572
+        text: "IndexCache.readIndexFileToCache"
+      - source: "clue"
+        input_line: 193
+        text: "IndexCache.java:119"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:117"
+          kind: "null"
+          code: "SpillRecord tmp = null;"
+          score: 3.498
+          evidence: "holder variable 'tmp'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:122"
+          kind: "remove"
+          code: "cache.remove(mapId);"
+          score: 1.5
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:124"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "tmp"
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 12
+    score: 9.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:103"
+    class: "IndexCache"
+    method: "readIndexFileToCache"
+    code: "if ((info = cache.putIfAbsent(mapId, newInd)) != null) {"
+    allocation: ".putIfAbsent("
+    alloc_kind: "collection"
+    size_expr: "sizeof(newInd)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 219
+        text: "IndexCache.java:102-103"
+      - source: "protmap"
+        input_line: 258
+        text: "`:103-111"
+      - source: "thrower"
+        input_line: 572
+        text: "IndexCache.readIndexFileToCache"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:151"
+          kind: "remove"
+          code: "info = cache.remove(mapId);"
+          score: 2.476
+          evidence: "holder variable 'info'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:181"
+          kind: "remove"
+          code: "IndexInformation info = cache.remove(s);"
+          score: 2.461
+          evidence: "holder variable 'info'"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:117"
+          kind: "null"
+          code: "SpillRecord tmp = null;"
+          score: 1.493
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:122"
+          kind: "remove"
+          code: "cache.remove(mapId);"
+          score: 1.49
+          evidence: "same method"
+      holder_variable: "info"
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 13
+    score: 8.7
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:102"
+    class: "IndexCache"
+    method: "readIndexFileToCache"
+    code: "IndexInformation newInd = new IndexInformation();"
+    allocation: "new IndexInformation("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 219
+        text: "IndexCache.java:102-103"
+      - source: "protmap"
+        input_line: 258
+        text: "`:103-111"
+      - source: "thrower"
+        input_line: 572
+        text: "IndexCache.readIndexFileToCache"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:117"
+          kind: "null"
+          code: "SpillRecord tmp = null;"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:122"
+          kind: "remove"
+          code: "cache.remove(mapId);"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:124"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.489
+          evidence: "same method"
+      holder_variable: "newInd"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 8.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:47"
+    class: "IndexCache"
+    method: "IndexCache"
+    code: "LOG.info(\"IndexCache created with max memory = \" + totalMemoryAllowed);"
+    allocation: "\"IndexCache created with max memory = \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "IndexCache.java:45-46"
+      - source: "dump"
+        input_line: null
+        text: "IndexCache.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+      holder_variable: "memory"
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 15
+    score: 8.5
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:51"
+    class: "SpillRecord"
+    method: "SpillRecord"
+    code: "buf = ByteBuffer.allocate("
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SpillRecord.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:91"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.48
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:92"
+          kind: "close"
+          code: "in.close();"
+          score: 1.48
+          evidence: "same method"
+      holder_variable: "buf"
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 16
+    score: 8.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:400"
+    class: "ShuffleHandler"
+    method: "load"
+    code: "new IndexCache(new JobConf(conf)),"
+    allocation: "new IndexCache("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new JobConf( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java:77"
+          kind: "protection-map"
+          code: "buf = ByteBuffer.allocate(size);"
+          score: 3.0
+          evidence: "protection-map release column: SpillRecord.java:77"
+      holder_variable: null
+      protection_map_lifetime: "`byte[(int) len / 24 × 24]` at `SpillRecord.java:77` on a `ShuffleHandler Netty Worker`; owner: the local `SpillRecord` under construction; garbage if construction throws, else becomes D2"
+  - rank: 17
+    score: 7.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:34"
+    class: "IndexCache"
+    method: null
+    code: "private AtomicInteger totalMemoryUsed = new AtomicInteger();"
+    allocation: "new AtomicInteger("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "IndexCache.java:45-46"
+      - source: "dump"
+        input_line: null
+        text: "IndexCache.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:126"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:126-130"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:178"
+          kind: "protection-map"
+          code: "public static final int DEFAULT_SHUFFLE_MAPOUTPUT_META_INFO_CACHE_SIZE ="
+          score: 3.0
+          evidence: "protection-map release column: `:178-186"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:322"
+          kind: "protection-map"
+          code: "public void stopApplication(ApplicationTerminationContext context) {"
+          score: 3.0
+          evidence: "protection-map release column: ShuffleHandler.java:322-331"
+        - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:37"
+          kind: "protection-map"
+          code: "import io.netty.channel.ChannelFutureListener;"
+          score: 3.0
+          evidence: "protection-map release column: `:37-41"
+      holder_variable: "totalMemoryUsed"
+      protection_map_lifetime: "the `SpillRecord`s of loaded entries (`:37-41`, `:126-130`); released only by FIFO eviction (`:178-186`), never at application end (`ShuffleHandler.java:322-331`)"
+  - rank: 18
+    score: 7.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:79"
+    class: "IndexCache"
+    method: "getIndexInformation"
+    code: "LOG.debug(\"IndexCache HIT: MapId \" + mapId + \" found\");"
+    allocation: "\"IndexCache HIT: MapId \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "d + \" found\" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 258
+        text: "`:75"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 7.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:85"
+    class: "IndexCache"
+    method: "getIndexInformation"
+    code: "\" Map Id = \" + mapId + \" Reducer = \" + reduce +"
+    allocation: "\" Map Id = \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "d + \" Reducer = \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 258
+        text: "`:75"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "d"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 7.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:86"
+    class: "IndexCache"
+    method: "getIndexInformation"
+    code: "\" Index Info Length = \" + info.mapSpillRecord.size());"
+    allocation: "\" Index Info Length = \" + i"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 258
+        text: "`:75"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "ength"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 7.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:41"
+    class: "IndexCache"
+    method: null
+    code: "new LinkedBlockingQueue<String>();"
+    allocation: "new LinkedBlockingQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "IndexCache.java:45-46"
+      - source: "dump"
+        input_line: null
+        text: "IndexCache.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 7.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:38"
+    class: "IndexCache"
+    method: null
+    code: "new ConcurrentHashMap<String,IndexInformation>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "IndexCache.java:45-46"
+      - source: "dump"
+        input_line: null
+        text: "IndexCache.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/SecureIOUtils.java:159"
+    class: "SecureIOUtils"
+    method: "openFSDataInputStream"
+    code: "return rawFilesystem.open(new Path(file.getAbsolutePath()));"
+    allocation: "new Path("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 220
+        text: "SecureIOUtils.java:156-161"
+      - source: "protmap"
+        input_line: 264
+        text: "SecureIOUtils.java:156-161"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 4.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java:52"
+    class: "YarnUncaughtExceptionHandler"
+    method: "uncaughtException"
+    code: "LOG.error(\"Thread \" + t + \" threw an Throwable, but we are shutting \" +"
+    allocation: "\"Thread \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 243
+        text: "YarnUncaughtExceptionHandler.java:50-76"
+      - source: "thrower"
+        input_line: 243
+        text: "`:61-69"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 4.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java:74"
+    class: "YarnUncaughtExceptionHandler"
+    method: "uncaughtException"
+    code: "LOG.error(\"Thread \" + t + \" threw an Exception.\", e);"
+    allocation: "\"Thread \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 243
+        text: "YarnUncaughtExceptionHandler.java:50-76"
+      - source: "thrower"
+        input_line: 243
+        text: "`:61-69"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 4.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java:57"
+    class: "YarnUncaughtExceptionHandler"
+    method: "uncaughtException"
+    code: "\"Thread \" + t + \" threw an Error.  Shutting down now...\", e);"
+    allocation: "\"Thread \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 243
+        text: "YarnUncaughtExceptionHandler.java:50-76"
+      - source: "thrower"
+        input_line: 243
+        text: "`:61-69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 3.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeManager.java:1052"
+    class: "NodeManager"
+    method: "main"
+    code: "Thread.setDefaultUncaughtExceptionHandler(new YarnUncaughtExceptionHandler());"
+    allocation: "new YarnUncaughtExceptionHandler("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.main"
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.java:1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java:69"
+    class: "JobSubmitter"
+    method: "JobSubmitter"
+    code: "TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>());"
+    allocation: "new LinkedBlockingQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "JobSubmitter.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/SecureIOUtils.java:78"
+    class: "SecureIOUtils"
+    method: null
+    code: "rawFilesystem = FileSystem.getLocal(new Configuration()).getRaw();"
+    allocation: "new Configuration("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 220
+        text: "`:74"
+      - source: "dump"
+        input_line: 221
+        text: "`:75"
+      - source: "dump"
+        input_line: 221
+        text: "`:77"
+      - source: "dump"
+        input_line: 222
+        text: "`:80-81"
+      - source: "dump"
+        input_line: 222
+        text: "`:83-86"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java:67"
+    class: "JobSubmitter"
+    method: "JobSubmitter"
+    code: "sem = new Semaphore(queueDepth);"
+    allocation: "new Semaphore("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "JobSubmitter.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java:68"
+    class: "JobSubmitter"
+    method: "JobSubmitter"
+    code: "sched = new ThreadPoolExecutor(threads, threads, 0L,"
+    allocation: "new ThreadPoolExecutor("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "JobSubmitter.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java:170"
+    class: "JobSubmitter"
+    method: "add"
+    code: "final SubmitTask task = new SubmitTask(job);"
+    allocation: "new SubmitTask("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 299
+        text: "JobSubmitter.java:175"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:168"
+    class: "ShuffleChannelHandler"
+    method: "channelActive"
+    code: "handlerCtx.allChannels.add(ctx.channel());"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(ctx.channel())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 231
+        text: "`:178-186"
+      - source: "protmap"
+        input_line: 262
+        text: "ShuffleChannelHandler.java:150-171"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:143"
+    class: "ShuffleChannelHandler"
+    method: "splitMaps"
+    code: "Collections.addAll(ret, s.split(\",\"));"
+    allocation: ".addAll("
+    alloc_kind: "collection"
+    size_expr: "sizeof(s.split(\",\"))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 230
+        text: "`:130"
+      - source: "thrower"
+        input_line: 231
+        text: "`:132"
+      - source: "protmap"
+        input_line: 262
+        text: "ShuffleChannelHandler.java:150-171"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:164"
+    class: "ShuffleChannelHandler"
+    method: "channelActive"
+    code: "headers.put(RETRY_AFTER_HEADER, String.valueOf(FETCH_RETRY_DELAY));"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(String.valueOf(FETCH_RETRY_DELAY))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 231
+        text: "`:178-186"
+      - source: "protmap"
+        input_line: 262
+        text: "ShuffleChannelHandler.java:150-171"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:141"
+    class: "ShuffleChannelHandler"
+    method: "splitMaps"
+    code: "final List<String> ret = new ArrayList<>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 230
+        text: "`:130"
+      - source: "thrower"
+        input_line: 231
+        text: "`:132"
+      - source: "protmap"
+        input_line: 262
+        text: "ShuffleChannelHandler.java:150-171"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 2.933
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:347"
+    class: "ShuffleChannelHandler"
+    method: "getMapOutputInfo"
+    code: "LOG.debug(\"Retrieved pathInfo for \" + identifier +"
+    allocation: "\"Retrieved pathInfo for \" + i"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "`:330-337"
+      - source: "thrower"
+        input_line: 572
+        text: "ShuffleChannelHandler.getMapOutputInfo"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 2.933
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:363"
+    class: "ShuffleChannelHandler"
+    method: "getMapOutputInfo"
+    code: "LOG.debug(\"getMapOutputInfo: jobId=\" + jobId + \", mapId=\" + mapId +"
+    allocation: "\"getMapOutputInfo: jobId=\" + j"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "d + \", mapId=\" [string, post-hoc]"
+    ranking:
+      - "thrower-distance=2"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 572
+        text: "ShuffleChannelHandler.getMapOutputInfo"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 2.933
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:364"
+    class: "ShuffleChannelHandler"
+    method: "getMapOutputInfo"
+    code: "\",dataFile=\" + pathInfo.dataPath + \", indexFile=\" +"
+    allocation: "\",dataFile=\" + p"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "h + \", indexFile=\" [string, post-hoc]"
+    ranking:
+      - "thrower-distance=2"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 572
+        text: "ShuffleChannelHandler.getMapOutputInfo"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:324"
+    class: "ShuffleHandler"
+    method: "stopApplication"
+    code: "JobID jobId = new JobID(Long.toString(appId.getClusterTimestamp()), appId.getId());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: "appId.getClusterTimestamp()"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new JobID( [object, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:322-331"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:390"
+    class: "ShuffleHandler"
+    method: "load"
+    code: "LOG.debug(\"Loaded : \" + key + \" via loader\");"
+    allocation: "\"Loaded : \" + k"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "y + \" via loader\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:387"
+    class: "ShuffleHandler"
+    method: "load"
+    code: ".getLocalPathForRead(attemptBase + \"/\" + DATA_FILE_NAME);"
+    allocation: "e + \"/\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:369"
+    class: "ShuffleHandler"
+    method: "createHandlerContext"
+    code: "LOG.debug(\"PathCache Eviction: \" + notification.getKey() +"
+    allocation: "\"PathCache Eviction: \" + n"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "ShuffleHandler.java:342-354"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:313"
+    class: "ShuffleHandler"
+    method: "initializeApplication"
+    code: "JobID jobId = new JobID(Long.toString(appId.getClusterTimestamp()), appId.getId());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: "appId.getClusterTimestamp()"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new JobID( [object, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:322-331"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:370"
+    class: "ShuffleHandler"
+    method: "createHandlerContext"
+    code: "\", Reason=\" + notification.getCause());"
+    allocation: "\", Reason=\" + n"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:385"
+    class: "ShuffleHandler"
+    method: "load"
+    code: ".getLocalPathForRead(attemptBase + \"/\" + INDEX_FILE_NAME);"
+    allocation: "e + \"/\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:376"
+    class: "ShuffleHandler"
+    method: "createHandlerContext"
+    code: "value.indexPath.toString().length() +"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:377"
+    class: "ShuffleHandler"
+    method: "createHandlerContext"
+    code: "value.dataPath.toString().length()"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 2.533
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:343"
+    class: "ShuffleChannelHandler"
+    method: "getMapOutputInfo"
+    code: "ShuffleHandler.AttemptPathIdentifier identifier = new ShuffleHandler.AttemptPathIdentifier("
+    allocation: "new ShuffleHandler.AttemptPathIdentifier("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "`:330-337"
+      - source: "thrower"
+        input_line: 572
+        text: "ShuffleChannelHandler.getMapOutputInfo"
+      - source: "thrower-chain"
+        input_line: 572
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:159"
+    class: "ShuffleChannelHandler"
+    method: "channelActive"
+    code: "Map<String, String> headers = new HashMap<>(1);"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 262
+        text: "ShuffleChannelHandler.java:150-171"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:410"
+    class: "ShuffleHandler"
+    method: "serviceStart"
+    code: "userRsrc = new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:354"
+    class: "ShuffleHandler"
+    method: "serviceInit"
+    code: "workerGroup = new NioEventLoopGroup(maxShuffleThreads, workerFactory);"
+    allocation: "new NioEventLoopGroup("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "ShuffleHandler.java:342-354"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:353"
+    class: "ShuffleHandler"
+    method: "serviceInit"
+    code: "bossGroup = new NioEventLoopGroup(1, bossFactory);"
+    allocation: "new NioEventLoopGroup("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "ShuffleHandler.java:342-354"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:355"
+    class: "ShuffleHandler"
+    method: "serviceInit"
+    code: "super.serviceInit(new Configuration(conf));"
+    allocation: "new Configuration("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "ShuffleHandler.java:342-354"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:392"
+    class: "ShuffleHandler"
+    method: "load"
+    code: "return new AttemptPathInfo(indexFileName, mapOutputFileName);"
+    allocation: "new AttemptPathInfo("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:396"
+    class: "ShuffleHandler"
+    method: "load"
+    code: "return new ShuffleChannelHandlerContext(conf,"
+    allocation: "new ShuffleChannelHandlerContext("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 57
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:346"
+    class: "ShuffleHandler"
+    method: "serviceInit"
+    code: "ThreadFactory bossFactory = new ThreadFactoryBuilder()"
+    allocation: "new ThreadFactoryBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:322-331"
+      - source: "protmap"
+        input_line: 261
+        text: "ShuffleHandler.java:342-354"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 58
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:349"
+    class: "ShuffleHandler"
+    method: "serviceInit"
+    code: "ThreadFactory workerFactory = new ThreadFactoryBuilder()"
+    allocation: "new ThreadFactoryBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "ShuffleHandler.java:342-354"
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 59
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:136"
+    class: "ShuffleHandler"
+    method: null
+    code: "new HttpResponseStatus(429, \"TOO MANY REQUESTS\");"
+    allocation: "new HttpResponseStatus("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "`:126-130"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 60
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:411"
+    class: "ShuffleHandler"
+    method: "serviceStart"
+    code: "secretManager = new JobTokenSecretManager();"
+    allocation: "new JobTokenSecretManager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 259
+        text: "ShuffleHandler.java:400"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 61
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:378"
+    class: "ShuffleHandler"
+    method: "createHandlerContext"
+    code: ").build(new CacheLoader<AttemptPathIdentifier, AttemptPathInfo>() {"
+    allocation: "new CacheLoader<AttemptPathIdentifier, AttemptPathInfo>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "ShuffleHandler.java:361-394"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 62
+    score: 2.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:331"
+    class: "ShuffleChannelHandler"
+    method: "getErrorMessage"
+    code: "StringBuilder sb = new StringBuilder(t.getMessage());"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: "t.getMessage()"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "`:330-337"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 63
+    score: 2.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:336"
+    class: "ShuffleChannelHandler"
+    method: "getErrorMessage"
+    code: "return sb.toString();"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "`:330-337"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 64
+    score: 2.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:278"
+    class: "ShuffleChannelHandler"
+    method: "channelRead0"
+    code: "LOG.error(\"Shuffle error while populating headers. Channel id: \" + channel.id(), e);"
+    allocation: "\"Shuffle error while populating headers. Channel id: \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "ShuffleChannelHandler.java:274-281"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 65
+    score: 2.1
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:333"
+    class: "ShuffleChannelHandler"
+    method: "getErrorMessage"
+    code: "sb.append(t.getCause().getMessage());"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "t.getCause().getMessage()"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "`:330-337"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 66
+    score: 2.0
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:267"
+    class: "ShuffleChannelHandler"
+    method: "channelRead0"
+    code: "Map<String, MapOutputInfo> mapOutputInfoMap = new HashMap<>();"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "ShuffleChannelHandler.java:274-281"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 67
+    score: 1.7
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:287"
+    class: "ShuffleChannelHandler"
+    method: "channelRead0"
+    code: "ReduceContext reduceContext = new ReduceContext(mapIds, reduceId, ctx,"
+    allocation: "new ReduceContext("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "ShuffleChannelHandler.java:274-281"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 68
+    score: 1.7
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:320"
+    class: "ShuffleChannelHandler"
+    method: "sendMap"
+    code: "nextMap.addListener(new ReduceMapFileCount(this, reduceContext));"
+    allocation: "new ReduceMapFileCount("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "`:330-337"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 69
+    score: 1.7
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java:260"
+    class: "ShuffleChannelHandler"
+    method: "channelRead0"
+    code: "new URL(\"http\", \"\", handlerCtx.port, reqUri));"
+    allocation: "new URL("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 228
+        text: "ShuffleChannelHandler.java:274-281"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 70
+    score: 1.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:272"
+    class: "AsyncDispatcher"
+    method: "dispatch"
+    code: "throw new Exception(\"No handler for registered for \" + type);"
+    allocation: "\"No handler for registered for \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 246
+        text: "`:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 71
+    score: 1.1
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:296"
+    class: "AsyncDispatcher"
+    method: "register"
+    code: "LOG.info(\"Registering \" + eventType + \" for \" + handler.getClass());"
+    allocation: "\"Registering \" + e"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \" for \" [string, post-hoc]"
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 246
+        text: "`:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 72
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:393"
+    class: "AsyncDispatcher"
+    method: "addHandler"
+    code: "listofHandlers.add(handler);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(handler)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 246
+        text: "`:402-403"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 73
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:298"
+    class: "AsyncDispatcher"
+    method: "register"
+    code: "eventDispatchers.put(eventType, handler);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(handler)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 246
+        text: "`:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 74
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:108"
+    class: "AsyncDispatcher"
+    method: "AsyncDispatcher"
+    code: "this(new LinkedBlockingQueue<Event>());"
+    allocation: "new LinkedBlockingQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 245
+        text: "AsyncDispatcher.java:93"
+      - source: "thrower-chain"
+        input_line: 241
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 75
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:399"
+    class: "AsyncDispatcher"
+    method: "createShutDownThread"
+    code: "return new Runnable() {"
+    allocation: "new Runnable("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 246
+        text: "`:402-403"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 76
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeManager.java:1055"
+    class: "NodeManager"
+    method: "main"
+    code: "NodeManager nodeManager = new NodeManager();"
+    allocation: "new NodeManager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.main"
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.java:1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 77
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:89"
+    class: "AsyncDispatcher"
+    method: null
+    code: "private final EventHandler<Event> handlerInstance = new GenericEventHandler();"
+    allocation: "new GenericEventHandler("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 245
+        text: "AsyncDispatcher.java:93"
+      - source: "thrower-chain"
+        input_line: 241
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 78
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:282"
+    class: "AsyncDispatcher"
+    method: "dispatch"
+    code: "Thread shutDownThread = new Thread(createShutDownThread());"
+    allocation: "new Thread("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 246
+        text: "`:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 79
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeManager.java:1056"
+    class: "NodeManager"
+    method: "main"
+    code: "Configuration conf = new YarnConfiguration();"
+    allocation: "new YarnConfiguration("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.main"
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.java:1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 80
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeStatusUpdaterImpl.java:1433"
+    class: "NodeStatusUpdaterImpl"
+    method: "run"
+    code: "new NodeManagerEvent(NodeManagerEventType.SHUTDOWN));"
+    allocation: "new NodeManagerEvent("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 244
+        text: "`:1437-1442"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 81
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:98"
+    class: "AsyncDispatcher"
+    method: null
+    code: "private Clock clock = new MonotonicClock();"
+    allocation: "new MonotonicClock("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 245
+        text: "AsyncDispatcher.java:93"
+      - source: "thrower-chain"
+        input_line: 241
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 82
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeManager.java:1057"
+    class: "NodeManager"
+    method: "main"
+    code: "new GenericOptionsParser(conf, args);"
+    allocation: "new GenericOptionsParser("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.main"
+      - source: "thrower"
+        input_line: 242
+        text: "NodeManager.java:1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 83
+    score: 0.7
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:301"
+    class: "AsyncDispatcher"
+    method: "register"
+    code: "MultiListenerHandler multiHandler = new MultiListenerHandler();"
+    allocation: "new MultiListenerHandler("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 246
+        text: "`:274-286"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java:89"
+    class: "AsyncDispatcher"
+    method: null
+    frame: "AsyncDispatcher.java"
+    allocation: "new GenericEventHandler("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "private final EventHandler<Event> handlerInstance = new GenericEventHandler();"
+    votes: 1
+existing_points:
+  simple_counters:
+    - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:132"
+      code: "if (totalMemoryUsed.addAndGet(newInd.getSize()) > totalMemoryAllowed) {"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:153"
+      code: "totalMemoryUsed.addAndGet(-info.getSize());"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:183"
+      code: "totalMemoryUsed.addAndGet(-info.getSize());"
+      kind: "counter (acquire/reserve)"
+  breaker_per_item_checks: []
+  protection_map_quantities:
+    - input_line: 258
+      text: "none"
+    - input_line: 259
+      text: "none above it"
+    - input_line: 260
+      text: "none"
+    - input_line: 261
+      text: "bounds D1's concurrency"
+    - input_line: 262
+      text: "none"
+    - input_line: 263
+      text: "covers path strings only, not D1/D2"
+    - input_line: 264
+      text: "—"
+    - input_line: 265
+      text: "—"
+frames_without_allocation:
+  - ref: "`:191-193"
+    source: "dump"
+    input_line: 219
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:191"
+  - ref: "`:191-193"
+    source: "dump"
+    input_line: 219
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:193"
+  - ref: "NodeStatusUpdaterImpl.java:1296-1298"
+    source: "thrower"
+    input_line: 244
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeStatusUpdaterImpl.java:1296"
+  - ref: "NodeStatusUpdaterImpl.java:1296-1298"
+    source: "thrower"
+    input_line: 244
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeStatusUpdaterImpl.java:1298"
+  - ref: "IndexCache.java:191-193"
+    source: "protmap"
+    input_line: 258
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:191"
+  - ref: "IndexCache.java:191-193"
+    source: "protmap"
+    input_line: 258
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java:193"
+  - ref: "`:37-41"
+    source: "protmap"
+    input_line: 259
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:37"
+  - ref: "`:37-41"
+    source: "protmap"
+    input_line: 259
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:41"
+  - ref: "`:178-186"
+    source: "protmap"
+    input_line: 259
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:178"
+  - ref: "`:178-186"
+    source: "protmap"
+    input_line: 259
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java:186"
+  - ref: "TokenCache.setShuffleSecretKey"
+    source: "dump"
+    input_line: 299
+    site: "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapreduce/security/TokenCache.java:243"
+  - ref: "`:1506-1507"
+    source: "dump"
+    input_line: 301
+    site: "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java:1506"
+  - ref: "`:1506-1507"
+    source: "dump"
+    input_line: 301
+    site: "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java:1507"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 241
+    site: "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeStatusUpdaterImpl.java:1296"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md"
+    line: 31
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md"
+    line: 32
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md"
+    line: 37
+    reason: "E7:intervention-id"
+inputs_log:
+  - "experiments/OOM-exp/hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--am-launch-context-kept-per-app/RMAppImpl.submissionContext--am-launch-context-kept-per-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SerialNumberManager.USER--setacl-long-names-interned-forever/SerialNumberManager.USER--setacl-long-names-interned-forever.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.responseQueue--non-reading-client-pins-built-responses/Server.responseQueue--non-reading-client-pins-built-responses.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Token.readFields--amlauncher-claimed-token-length-halts-rm/Token.readFields--amlauncher-claimed-token-length-halts-rm.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tcase file (lines 1-665 loaded)"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tlines used: 16-30,33-36,38,54-67,114-119,218-231,241-246,256-265,296-301,328-329,563-566,572,582,594,644"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tlines dropped by filters: 31-32,37"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-280 loaded)"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-184@193"
+  - "systems/hadoop/source\tsource\tdirectory listing only (file names of 12103 .java files, no contents)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java\tsource\tsource file (lines 1-430 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeStatusUpdaterImpl.java\tsource\tsource file (lines 1-1513 loaded)"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java\tsource\tsource file (lines 1-154 loaded)"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java\tsource\tsource file (lines 1-198 loaded)"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java\tsource\tsource file (lines 1-716 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/SecureIOUtils.java\tsource\tsource file (lines 1-321 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeManager.java\tsource\tsource file (lines 1-1083 loaded)"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java\tsource\tsource file (lines 1-78 loaded)"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java\tsource\tsource file (lines 1-750 loaded)"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapreduce/security/TokenCache.java\tsource\tsource file (lines 1-276 loaded)"
+  - "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java\tsource\tsource file (lines 1-226 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/io/SecureIOUtils.java\tsource\tlines used: 59-101,141-176"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java\tsource\tlines used: 28-147,151,153-154,176-198"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/SpillRecord.java\tsource\tlines used: 35-96,133,146"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapreduce/security/TokenCache.java\tsource\tlines used: 243-273"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleChannelHandler.java\tsource\tlines used: 115-201,259-296,315-369"
+  - "systems/hadoop/source/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-shuffle/src/main/java/org/apache/hadoop/mapred/ShuffleHandler.java\tsource\tlines used: 22-56,111-145,163-201,307-415"
+  - "systems/hadoop/source/hadoop-tools/hadoop-gridmix/src/main/java/org/apache/hadoop/mapred/gridmix/JobSubmitter.java\tsource\tlines used: 49-79,160-190"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/YarnUncaughtExceptionHandler.java\tsource\tlines used: 35-78"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/event/AsyncDispatcher.java\tsource\tlines used: 78-108,259-301,387-418"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeManager.java\tsource\tlines used: 1037-1081"
+  - "systems/hadoop/source/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/NodeStatusUpdaterImpl.java\tsource\tlines used: 1281-1313,1422-1457"

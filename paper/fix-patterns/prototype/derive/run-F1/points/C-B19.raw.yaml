@@ -1,0 +1,751 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-B19"
+system: "cassandra"
+case: "B19"
+case_file: "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "PreV5Handlers"
+  - "CBUtil"
+  - "LZ4Compressor"
+  - "Envelope"
+dump_array_fingerprints:
+  - "byte"
+thrower_chains: []
+points:
+  - rank: 1
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:184"
+    class: "Compressor"
+    method: "decompress"
+    code: "ByteBuf output = CBUtil.allocator.heapBuffer(uncompressedLength);"
+    allocation: "allocator.heapBuffer("
+    alloc_kind: "buffer"
+    size_expr: "uncompressedLength"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "array fingerprint"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 28
+        text: "Compressor.java:179-184"
+      - source: "dump"
+        input_line: 49
+        text: "Compressor.java:175-184"
+      - source: "thrower"
+        input_line: 629
+        text: "Compressor.java:184"
+      - source: "thrower"
+        input_line: 647
+        text: "Compressor.java:184"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:198"
+          kind: "release"
+          code: "output.release();"
+          score: 3.493
+          evidence: "holder variable 'output'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:107"
+          kind: "release"
+          code: "output.release();"
+          score: 3.462
+          evidence: "holder variable 'output'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:80"
+          kind: "release"
+          code: "output.release();"
+          score: 2.448
+          evidence: "holder variable 'output'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:201"
+          kind: "finally"
+          code: "finally"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:204"
+          kind: "release"
+          code: "compressed.release();"
+          score: 1.49
+          evidence: "same method"
+      holder_variable: "output"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:175"
+    class: "Envelope"
+    method: "deserialize"
+    code: "set.add(ALL_VALUES[n]);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(ALL_VALUES[n])"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 31
+        text: "Envelope.java:190-193"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "set"
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 4.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:188"
+    class: "Compressor"
+    method: "decompress"
+    code: "int read = decompressor.decompress(input, INTEGER_BYTES, output.array(), output.arrayOffset(), uncompressedLength);"
+    allocation: ".array("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "array fingerprint"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 28
+        text: "Compressor.java:179-184"
+      - source: "dump"
+        input_line: 49
+        text: "Compressor.java:175-184"
+      - source: "thrower"
+        input_line: 629
+        text: "Compressor.java:184"
+      - source: "thrower"
+        input_line: 647
+        text: "Compressor.java:184"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:198"
+          kind: "release"
+          code: "output.release();"
+          score: 1.495
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:201"
+          kind: "finally"
+          code: "finally"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:204"
+          kind: "release"
+          code: "compressed.release();"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:112"
+          kind: "release"
+          code: "compressed.release();"
+          score: 1.462
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:110"
+          kind: "finally"
+          code: "finally"
+          score: 1.461
+          evidence: "same method"
+      holder_variable: "read"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:192"
+    class: "Envelope"
+    method: "with"
+    code: "return new Envelope(header, newBody);"
+    allocation: "new Envelope("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 31
+        text: "Envelope.with"
+      - source: "rootcause"
+        input_line: 31
+        text: "Envelope.java:190-193"
+      - source: "dump"
+        input_line: 60
+        text: "Envelope.with"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:81"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<CharBuffer> TL_CHAR_BUFFER = new FastThreadLocal<>();"
+    allocation: "new FastThreadLocal<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "_CHAR_BUFFER"
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:518"
+    class: "Envelope"
+    method: "encode"
+    code: "public static Decompressor instance = new Envelope.Decompressor();"
+    allocation: "new Envelope.Decompressor("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Envelope.java:520-539"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "instance"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:546"
+    class: "Envelope"
+    method: "decode"
+    code: "public static Compressor instance = new Compressor();"
+    allocation: "new Compressor("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Envelope.java:520-539"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:435"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, totalLength);"
+          score: 1.445
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:366"
+          kind: "null"
+          code: "ProtocolVersion version = null;"
+          score: 1.41
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:367"
+          kind: "null"
+          code: "ProtocolException protocolException = null;"
+          score: 1.41
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:347"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, bytesToDiscard);"
+          score: 1.401
+          evidence: "same method"
+      holder_variable: "instance"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:96"
+    class: "PreV5Handlers"
+    method: "toFlushItem"
+    code: "return new Flusher.FlushItem.Unframed(channel, responseEnvelope, requestEnvelope, this::releaseItem);"
+    allocation: "new Flusher.FlushItem.Unframed("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 32
+        text: "PreV5Handlers.java:105"
+      - source: "rootcause"
+        input_line: 33
+        text: "PreV5Handlers.java:105-106"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:72"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<ByteBuffer> localDirectBuffer = new FastThreadLocal<ByteBuffer>()"
+    allocation: "new FastThreadLocal<ByteBuffer>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "localDirectBuffer"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 4.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:539"
+    class: "Envelope"
+    method: "decode"
+    code: "results.add(compressor.decompress(source));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(compressor.decompress(source))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Envelope.java:520-539"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:435"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, totalLength);"
+          score: 1.448
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:367"
+          kind: "null"
+          code: "ProtocolException protocolException = null;"
+          score: 1.414
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:366"
+          kind: "null"
+          code: "ProtocolVersion version = null;"
+          score: 1.413
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:347"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, bytesToDiscard);"
+          score: 1.404
+          evidence: "same method"
+      holder_variable: "results"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 4.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:535"
+    class: "Envelope"
+    method: "decode"
+    code: "results.add(source);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(source)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Envelope.java:520-539"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:435"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, totalLength);"
+          score: 1.45
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:367"
+          kind: "null"
+          code: "ProtocolException protocolException = null;"
+          score: 1.416
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:366"
+          kind: "null"
+          code: "ProtocolVersion version = null;"
+          score: 1.415
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:347"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, bytesToDiscard);"
+          score: 1.406
+          evidence: "same method"
+      holder_variable: "results"
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 4.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:528"
+    class: "Envelope"
+    method: "decode"
+    code: "results.add(source);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(source)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Envelope.java:520-539"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:435"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, totalLength);"
+          score: 1.454
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:366"
+          kind: "null"
+          code: "ProtocolVersion version = null;"
+          score: 1.419
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:367"
+          kind: "null"
+          code: "ProtocolException protocolException = null;"
+          score: 1.419
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:347"
+          kind: "discard"
+          code: "bytesToDiscard = discard(buffer, bytesToDiscard);"
+          score: 1.409
+          evidence: "same method"
+      holder_variable: "results"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 4.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:511"
+    class: "Envelope"
+    method: "encode"
+    code: "results.add(source.body);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(source.body)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Envelope.java:520-539"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "results"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 4.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:510"
+    class: "Envelope"
+    method: "encode"
+    code: "results.add(serializedHeader);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(serializedHeader)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Envelope.java:520-539"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "results"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:98"
+    class: "Compressor"
+    method: "decompress"
+    code: "ByteBuf output = CBUtil.allocator.heapBuffer(Snappy.uncompressedLength(input));"
+    allocation: "allocator.heapBuffer("
+    alloc_kind: "buffer"
+    size_expr: "Snappy.uncompressedLength(input)"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Compressor.java:90-98"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:107"
+          kind: "release"
+          code: "output.release();"
+          score: 3.495
+          evidence: "holder variable 'output'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:198"
+          kind: "release"
+          code: "output.release();"
+          score: 3.45
+          evidence: "holder variable 'output'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:80"
+          kind: "release"
+          code: "output.release();"
+          score: 2.491
+          evidence: "holder variable 'output'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:110"
+          kind: "finally"
+          code: "finally"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:112"
+          kind: "release"
+          code: "compressed.release();"
+          score: 1.493
+          evidence: "same method"
+      holder_variable: "output"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/compress/LZ4Compressor.java:73"
+    class: "LZ4Compressor"
+    method: "create"
+    code: "LZ4Compressor instanceFromMap = instances.putIfAbsent(compressorTypeAndLevel, instance);"
+    allocation: ".putIfAbsent("
+    alloc_kind: "collection"
+    size_expr: "sizeof(instance)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "LZ4Compressor.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "instanceFromMap"
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 3.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:102"
+    class: "Compressor"
+    method: "decompress"
+    code: "int size = Snappy.uncompress(input, 0, input.length, output.array(), output.arrayOffset());"
+    allocation: ".array("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Compressor.java:90-98"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:107"
+          kind: "release"
+          code: "output.release();"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:110"
+          kind: "finally"
+          code: "finally"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:112"
+          kind: "release"
+          code: "compressed.release();"
+          score: 1.495
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:198"
+          kind: "release"
+          code: "output.release();"
+          score: 1.452
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:201"
+          kind: "finally"
+          code: "finally"
+          score: 1.45
+          evidence: "same method"
+      holder_variable: "size"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 3.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:75"
+    class: "Compressor"
+    method: "compress"
+    code: "int written = Snappy.compress(input, 0, input.length, output.array(), output.arrayOffset());"
+    allocation: ".array("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Compressor.java:90-98"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:80"
+          kind: "release"
+          code: "output.release();"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:83"
+          kind: "finally"
+          code: "finally"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:85"
+          kind: "release"
+          code: "uncompressed.release();"
+          score: 1.495
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:166"
+          kind: "release"
+          code: "outputBuf.release();"
+          score: 1.454
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java:169"
+          kind: "finally"
+          code: "finally"
+          score: 1.453
+          evidence: "same method"
+      holder_variable: "written"
+      protection_map_lifetime: ""
+thrower: []
+existing_points:
+  simple_counters:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:157"
+      code: "if (endpointPayloadTracker.tryAllocate(requestSize) != ResourceLimits.Outcome.SUCCESS)"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:163"
+      code: "if (DatabaseDescriptor.getNativeTransportRateLimitingEnabled() && !GLOBAL_REQUEST_LIMITER.tryReserve())"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:182"
+      code: "if (endpointPayloadTracker.tryAllocate(requestSize) != ResourceLimits.Outcome.SUCCESS)"
+      kind: "counter (acquire/reserve)"
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:429"
+      code: "if (totalLength > MAX_TOTAL_LENGTH)"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 615
+      text: "51.7 MiB"
+    - input_line: 616
+      text: "102.9 MiB"
+    - input_line: 617
+      text: "16 MiB per frame"
+frames_without_allocation:
+  - ref: "LegacyDispatchHandler.checkLimits"
+    source: "dump"
+    input_line: 47
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:151"
+  - ref: "PreV5Handlers.java:153"
+    source: "dump"
+    input_line: 49
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:153"
+  - ref: "Envelope.java:429"
+    source: "dump"
+    input_line: 49
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java:429"
+  - ref: "PreV5Handlers.checkLimits"
+    source: "dump"
+    input_line: 60
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:151"
+  - ref: "LegacyDispatchHandler.checkLimits"
+    source: "dump"
+    input_line: 63
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:151"
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md"
+    line: 618
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md"
+    line: 619
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md"
+    line: 649
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md"
+    line: 654
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md"
+    line: 657
+    reason: "E7:intervention-word"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md\tcase\tcase file (lines 1-676 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md\tcase\tlines used: 23-35,45-49,59-63,613-617,629,644-648,650-653,655-656,658-660"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md\tcase\tlines dropped by filters: 618-619,649,654,657"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-431@440, OC-533@542, OC-535@544"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java\tsource\tsource file (lines 1-209 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java\tsource\tsource file (lines 1-572 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java\tsource\tsource file (lines 1-386 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tsource file (lines 1-679 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/compress/LZ4Compressor.java\tsource\tsource file (lines 1-256 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/compress/LZ4Compressor.java\tsource\tlines used: 73-103"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tlines used: 68-98"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/Compressor.java\tsource\tlines used: 75-113,160-199,201,204"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/Envelope.java\tsource\tlines used: 45-75,175-220,347,366-367,414-444,505-554"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java\tsource\tlines used: 90-121,138-182"

@@ -1,0 +1,1062 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-R20"
+system: "cassandra"
+case: "R20"
+case_file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "ErrorCollector"
+  - "QueryMessage"
+  - "PreV5Handlers"
+  - "QueryProcessor"
+  - "CBUtil"
+  - "CQLFragmentParser"
+dump_array_fingerprints: []
+thrower_chains:
+  - "CharBuffer.allocate <- CBUtil.decodeString:107"
+  - "CharBuffer.allocate <- CBUtil.decodeString:107 <- QueryMessage$1.decode:50"
+points:
+  - rank: 1
+    score: 10.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:107"
+    class: "CBUtil"
+    method: "decodeString"
+    code: "dst = CharBuffer.allocate(capacity);"
+    allocation: "CharBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "capacity"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 19
+        text: "CBUtil.decodeString"
+      - source: "dump"
+        input_line: 72
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 77
+        text: "CBUtil.decodeString:107"
+      - source: "protmap"
+        input_line: 183
+        text: "`:96-109"
+      - source: "dump"
+        input_line: 522
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 525
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 528
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 557
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 558
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 564
+        text: "CBUtil.decodeString"
+      - source: "thrower"
+        input_line: 629
+        text: "CBUtil.decodeString:107"
+      - source: "thrower"
+        input_line: 649
+        text: "CBUtil.decodeString:107"
+      - source: "thrower-chain"
+        input_line: 625
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 649
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:104"
+          kind: "clear"
+          code: "dst.clear();"
+          score: 3.498
+          evidence: "holder variable 'dst'"
+      holder_variable: "dst"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 10.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:99"
+    class: "CBUtil"
+    method: "decodeString"
+    code: "dst = CharBuffer.allocate(capacity);"
+    allocation: "CharBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "capacity"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 19
+        text: "CBUtil.decodeString"
+      - source: "dump"
+        input_line: 72
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 77
+        text: "CBUtil.decodeString:107"
+      - source: "protmap"
+        input_line: 183
+        text: "`:96-109"
+      - source: "dump"
+        input_line: 522
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 525
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 528
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 557
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 558
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 564
+        text: "CBUtil.decodeString"
+      - source: "thrower"
+        input_line: 629
+        text: "CBUtil.decodeString:107"
+      - source: "thrower"
+        input_line: 649
+        text: "CBUtil.decodeString:107"
+      - source: "thrower-chain"
+        input_line: 625
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 649
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:104"
+          kind: "clear"
+          code: "dst.clear();"
+          score: 3.498
+          evidence: "holder variable 'dst'"
+      holder_variable: "dst"
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 9.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:115"
+    class: "CBUtil"
+    method: "decodeString"
+    code: "return dst.flip().toString();"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 19
+        text: "CBUtil.decodeString"
+      - source: "dump"
+        input_line: 72
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 77
+        text: "CBUtil.decodeString:107"
+      - source: "protmap"
+        input_line: 183
+        text: "`:96-109"
+      - source: "dump"
+        input_line: 522
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 525
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 528
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 557
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 558
+        text: "CBUtil.decodeString:107"
+      - source: "dump"
+        input_line: 564
+        text: "CBUtil.decodeString"
+      - source: "thrower"
+        input_line: 629
+        text: "CBUtil.decodeString:107"
+      - source: "thrower"
+        input_line: 649
+        text: "CBUtil.decodeString:107"
+      - source: "thrower-chain"
+        input_line: 625
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 649
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:104"
+          kind: "clear"
+          code: "dst.clear();"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java:66"
+    class: "CQLFragmentParser"
+    method: "parseAnyUnhandled"
+    code: "ErrorCollector errorCollector = new ErrorCollector(input);"
+    allocation: "new ErrorCollector("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "CQLFragmentParser.parseAnyUnhandled:67"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:52"
+          kind: "protection-map"
+          code: "private final LinkedList<String> errorMsgs = new LinkedList<>();"
+          score: 3.0
+          evidence: "protection-map release column: ErrorCollector.java:52"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:81"
+          kind: "protection-map"
+          code: "errorMsgs.add(builder.toString());"
+          score: 3.0
+          evidence: "protection-map release column: `:81"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:90"
+          kind: "protection-map"
+          code: "errorMsgs.add(errorMsg);"
+          score: 3.0
+          evidence: "protection-map release column: `:90"
+      holder_variable: "errorCollector"
+      protection_map_lifetime: "`LinkedList<String>` per parse (`ErrorCollector.java:52`, `:81`, `:90`): `LinkedList$Node` 40 B + `String` 29 B + `byte[47..54]` ≈ 69 B per lexer error ≈ 138 B (R15 measured)"
+  - rank: 5
+    score: 8.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:90"
+    class: "ErrorCollector"
+    method: "syntaxError"
+    code: "errorMsgs.add(errorMsg);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(errorMsg)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 185
+        text: "`:81"
+      - source: "protmap"
+        input_line: 185
+        text: "`:90"
+      - source: "clue"
+        input_line: 419
+        text: "ErrorCollector.java:100-101"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:52"
+          kind: "protection-map"
+          code: "private final LinkedList<String> errorMsgs = new LinkedList<>();"
+          score: 3.0
+          evidence: "protection-map release column: ErrorCollector.java:52"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:81"
+          kind: "protection-map"
+          code: "errorMsgs.add(builder.toString());"
+          score: 3.0
+          evidence: "protection-map release column: `:81"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:90"
+          kind: "protection-map"
+          code: "errorMsgs.add(errorMsg);"
+          score: 3.0
+          evidence: "protection-map release column: `:90"
+      holder_variable: "errorMsgs"
+      protection_map_lifetime: "`LinkedList<String>` per parse (`ErrorCollector.java:52`, `:81`, `:90`): `LinkedList$Node` 40 B + `String` 29 B + `byte[47..54]` ≈ 69 B per lexer error ≈ 138 B (R15 measured)"
+  - rank: 6
+    score: 7.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:81"
+    class: "ErrorCollector"
+    method: "syntaxError"
+    code: "errorMsgs.add(builder.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 185
+        text: "`:81"
+      - source: "protmap"
+        input_line: 185
+        text: "`:90"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:52"
+          kind: "protection-map"
+          code: "private final LinkedList<String> errorMsgs = new LinkedList<>();"
+          score: 3.0
+          evidence: "protection-map release column: ErrorCollector.java:52"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:81"
+          kind: "protection-map"
+          code: "errorMsgs.add(builder.toString());"
+          score: 3.0
+          evidence: "protection-map release column: `:81"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:90"
+          kind: "protection-map"
+          code: "errorMsgs.add(errorMsg);"
+          score: 3.0
+          evidence: "protection-map release column: `:90"
+      holder_variable: "errorMsgs"
+      protection_map_lifetime: "`LinkedList<String>` per parse (`ErrorCollector.java:52`, `:81`, `:90`): `LinkedList$Node` 40 B + `String` 29 B + `byte[47..54]` ≈ 69 B per lexer error ≈ 138 B (R15 measured)"
+  - rank: 7
+    score: 7.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:76"
+    class: "ErrorCollector"
+    method: "syntaxError"
+    code: ".append(msg);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "msg"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 185
+        text: "`:81"
+      - source: "protmap"
+        input_line: 185
+        text: "`:90"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 7.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:75"
+    class: "ErrorCollector"
+    method: "syntaxError"
+    code: ".append(' ')"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "' '"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 185
+        text: "`:81"
+      - source: "protmap"
+        input_line: 185
+        text: "`:90"
+      - source: "dump"
+        input_line: null
+        text: "ErrorCollector.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 7.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:74"
+    class: "ErrorCollector"
+    method: "syntaxError"
+    code: "StringBuilder builder = new StringBuilder().append(hdr)"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".append( [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 185
+        text: "`:81"
+      - source: "dump"
+        input_line: null
+        text: "ErrorCollector.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "builder"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 7.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:52"
+    class: "ErrorCollector"
+    method: null
+    code: "private final LinkedList<String> errorMsgs = new LinkedList<>();"
+    allocation: "new LinkedList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 90
+        text: "ErrorCollector.java:52"
+      - source: "protmap"
+        input_line: 185
+        text: "ErrorCollector.java:52"
+      - source: "dump"
+        input_line: null
+        text: "ErrorCollector.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "errorMsgs"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 6.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:184"
+    class: "PreV5Handlers"
+    method: "checkLimits"
+    code: "endpointPayloadTracker.allocate(requestSize);"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "requestSize"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 181
+        text: "PreV5Handlers.java:178-186"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:171"
+          kind: "release"
+          code: "endpointPayloadTracker.release(requestSize);"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:172"
+          kind: "discard"
+          code: "discardAndThrow(request, requestSize, backpressure);"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:159"
+          kind: "discard"
+          code: "discardAndThrow(request, requestSize, Overload.BYTES_IN_FLIGHT);"
+          score: 1.488
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:81"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<CharBuffer> TL_CHAR_BUFFER = new FastThreadLocal<>();"
+    allocation: "new FastThreadLocal<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 183
+        text: "CBUtil.java:81"
+      - source: "protmap"
+        input_line: 183
+        text: "`:96-109"
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:52"
+          kind: "protection-map"
+          code: "private final LinkedList<String> errorMsgs = new LinkedList<>();"
+          score: 3.0
+          evidence: "protection-map release column: ErrorCollector.java:52"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:81"
+          kind: "protection-map"
+          code: "errorMsgs.add(builder.toString());"
+          score: 3.0
+          evidence: "protection-map release column: `:81"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:90"
+          kind: "protection-map"
+          code: "errorMsgs.add(errorMsg);"
+          score: 3.0
+          evidence: "protection-map release column: `:90"
+      holder_variable: "_CHAR_BUFFER"
+      protection_map_lifetime: "`LinkedList<String>` per parse (`ErrorCollector.java:52`, `:81`, `:90`): `LinkedList$Node` 40 B + `String` 29 B + `byte[47..54]` ≈ 69 B per lexer error ≈ 138 B (R15 measured)"
+  - rank: 13
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/QueryMessage.java:51"
+    class: "QueryMessage"
+    method: "decode"
+    code: "return new QueryMessage(query, QueryOptions.codec.decode(body, version));"
+    allocation: "new QueryMessage("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 72
+        text: "QueryMessage$1.decode:50"
+      - source: "dump"
+        input_line: 522
+        text: "QueryMessage$1.decode:50"
+      - source: "dump"
+        input_line: 557
+        text: "QueryMessage$1.decode:50"
+      - source: "dump"
+        input_line: 558
+        text: "QueryMessage$1.decode:50"
+      - source: "thrower"
+        input_line: 649
+        text: "QueryMessage$1.decode:50"
+      - source: "thrower-chain"
+        input_line: 649
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:72"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<ByteBuffer> localDirectBuffer = new FastThreadLocal<ByteBuffer>()"
+    allocation: "new FastThreadLocal<ByteBuffer>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 183
+        text: "CBUtil.java:81"
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "localDirectBuffer"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/QueryMessage.java:46"
+    class: "QueryMessage"
+    method: null
+    code: "public static final Message.Codec<QueryMessage> codec = new Message.Codec<QueryMessage>()"
+    allocation: "new Message.Codec<QueryMessage>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 72
+        text: "QueryMessage$1.decode:50"
+      - source: "dump"
+        input_line: 522
+        text: "QueryMessage$1.decode:50"
+      - source: "dump"
+        input_line: 557
+        text: "QueryMessage$1.decode:50"
+      - source: "dump"
+        input_line: 558
+        text: "QueryMessage$1.decode:50"
+      - source: "thrower"
+        input_line: 649
+        text: "QueryMessage$1.decode:50"
+      - source: "thrower-chain"
+        input_line: 649
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "codec"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java:56"
+    class: "CQLFragmentParser"
+    method: "parseAny"
+    code: "throw new SyntaxException(\"Invalid or malformed \" + meaning + \": \" + e.getMessage());"
+    allocation: "\"Invalid or malformed \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "g + \": \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "CQLFragmentParser.parseAnyUnhandled:67"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryProcessor.java:914"
+    class: "QueryProcessor"
+    method: "parseStatement"
+    code: "throw new IllegalArgumentException(\"Invalid query, must be a \" + type + \" statement but was: \" + stmt.getClass());"
+    allocation: "\"Invalid query, must be a \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \" statement but was: \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "QueryProcessor.parseStatement:927"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:289"
+    class: "PreV5Handlers"
+    method: "decode"
+    code: "results.add(Message.Decoder.decodeMessage(ctx.channel(), source));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(Message.Decoder.decodeMessage(ctx.channel(), source))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 522
+        text: "PreV5Handlers$ProtocolDecoder.decode:289"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:293"
+          kind: "release"
+          code: "source.release();"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "results"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryProcessor.java:241"
+    class: "QueryProcessor"
+    method: "getPreparedStatements"
+    code: "return new HashMap<>(preparedStatements.asMap());"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "QueryProcessor.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java:67"
+    class: "CQLFragmentParser"
+    method: "parseAnyUnhandled"
+    code: "CharStream stream = new ANTLRStringStream(input);"
+    allocation: "new ANTLRStringStream("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "CQLFragmentParser.parseAnyUnhandled:67"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "stream"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java:68"
+    class: "CQLFragmentParser"
+    method: "parseAnyUnhandled"
+    code: "CqlLexer lexer = new CqlLexer(stream);"
+    allocation: "new CqlLexer("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "CQLFragmentParser.parseAnyUnhandled:67"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "lexer"
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryProcessor.java:229"
+    class: "QueryProcessor"
+    method: "QueryProcessor"
+    code: "Schema.instance.registerListener(new StatementInvalidatingListener());"
+    allocation: "new StatementInvalidatingListener("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "QueryProcessor.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryProcessor.java:224"
+    class: "QueryProcessor"
+    method: "internalQueryState"
+    code: "return new QueryState(InternalStateInstance.INSTANCE.clientState);"
+    allocation: "new QueryState("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "QueryProcessor.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java:71"
+    class: "CQLFragmentParser"
+    method: "parseAnyUnhandled"
+    code: "TokenStream tokenStream = new CommonTokenStream(lexer);"
+    allocation: "new CommonTokenStream("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "CQLFragmentParser.parseAnyUnhandled:67"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "tokenStream"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java:72"
+    class: "CQLFragmentParser"
+    method: "parseAnyUnhandled"
+    code: "CqlParser parser = new CqlParser(tokenStream);"
+    allocation: "new CqlParser("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 553
+        text: "CQLFragmentParser.parseAnyUnhandled:67"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "parser"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:274"
+    class: "PreV5Handlers"
+    method: "channelInactive"
+    code: "public static final ProtocolDecoder instance = new ProtocolDecoder();"
+    allocation: "new ProtocolDecoder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 522
+        text: "PreV5Handlers$ProtocolDecoder.decode:289"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:656"
+    class: "DatabaseDescriptor"
+    method: "applySimpleConfig"
+    code: "conf.native_transport_max_request_data_in_flight_per_ip = new DataStorageSpec.LongBytesBound(Runtime.getRuntime().maxMemory() / 40);"
+    allocation: "new DataStorageSpec.LongBytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 181
+        text: "DatabaseDescriptor.java:649-657"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:651"
+    class: "DatabaseDescriptor"
+    method: "applySimpleConfig"
+    code: "conf.native_transport_max_request_data_in_flight = new DataStorageSpec.LongBytesBound(Runtime.getRuntime().maxMemory() / 10);"
+    allocation: "new DataStorageSpec.LongBytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 181
+        text: "DatabaseDescriptor.java:649-657"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:107"
+    class: "CBUtil"
+    method: "decodeString"
+    frame: "CBUtil.decodeString"
+    allocation: "CharBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "capacity"
+    size_flag: "pre-known"
+    release: "phantom"
+    code: "dst = CharBuffer.allocate(capacity);"
+    votes: 2
+existing_points:
+  simple_counters:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:157"
+      code: "if (endpointPayloadTracker.tryAllocate(requestSize) != ResourceLimits.Outcome.SUCCESS)"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:163"
+      code: "if (DatabaseDescriptor.getNativeTransportRateLimitingEnabled() && !GLOBAL_REQUEST_LIMITER.tryReserve())"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:182"
+      code: "if (endpointPayloadTracker.tryAllocate(requestSize) != ResourceLimits.Outcome.SUCCESS)"
+      kind: "counter (acquire/reserve)"
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:911"
+      code: "if (maxCqlMessageSize > conf.native_transport_max_request_data_in_flight.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:914"
+      code: "if (maxCqlMessageSize > conf.native_transport_max_request_data_in_flight_per_ip.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:978"
+      code: "if (maxMessageSize > conf.internode_application_receive_queue_reserve_endpoint_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:981"
+      code: "if (maxMessageSize > conf.internode_application_receive_queue_reserve_global_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:984"
+      code: "if (maxMessageSize > conf.internode_application_send_queue_reserve_endpoint_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:987"
+      code: "if (maxMessageSize > conf.internode_application_send_queue_reserve_global_capacity.toBytes())"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 180
+      text: "frame length / `native_transport_max_frame_size` 16,777,216 B"
+    - input_line: 181
+      text: "`RequestsSize` / heap/10 = 429,496,729 B; per IP heap/40 = 107,374,182 B (`DatabaseDescriptor.java:649-657`)"
+    - input_line: 182
+      text: "threads / `native_transport_max_threads` 128"
+    - input_line: 183
+      text: "none"
+    - input_line: 184
+      text: "none"
+    - input_line: 185
+      text: "**none**"
+    - input_line: 186
+      text: "none"
+    - input_line: 187
+      text: "—"
+    - input_line: 188
+      text: "—"
+frames_without_allocation:
+  - ref: "ErrorCollector.java:187-190"
+    source: "dump"
+    input_line: 89
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:187"
+  - ref: "ErrorCollector.java:187-190"
+    source: "dump"
+    input_line: 89
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java:190"
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+    line: 21
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+    line: 45
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+    line: 61
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+    line: 67
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+    line: 79
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+    line: 83
+    reason: "E7:diff"
+  - file: "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md"
+    line: 634
+    reason: "E7:intervention-id"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md\tcase\tcase file (lines 1-677 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md\tcase\tlines used: 16-20,22-24,33-37,58-60,62-66,68-78,80-82,84,88-91,178-188,522,525,528,553,557-558,560-564,625-633,635-639,649"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md\tcase\tlines dropped by filters: 21,45,61,67,79,83,634"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-409@418, OC-410@419"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tsource file (lines 1-679 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/QueryMessage.java\tsource\tsource file (lines 1-156 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java\tsource\tsource file (lines 1-291 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java\tsource\tsource file (lines 1-5354 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java\tsource\tsource file (lines 1-386 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java\tsource\tsource file (lines 1-85 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryProcessor.java\tsource\tsource file (lines 1-1136 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java\tsource\tlines used: 634-672,911,914,978,981,984,987"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/CQLFragmentParser.java\tsource\tlines used: 52-82"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/ErrorCollector.java\tsource\tlines used: 37-116,172-205"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryProcessor.java\tsource\tlines used: 212-242,912-942"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tlines used: 66-124"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java\tsource\tlines used: 157,159,163-201,274-304"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/QueryMessage.java\tsource\tlines used: 35-65,67-97"

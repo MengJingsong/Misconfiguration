@@ -1,0 +1,2883 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "HB-S8"
+system: "hbase"
+case: "S8"
+case_file: "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "OnheapChunk"
+  - "ChunkCreator"
+  - "MemStoreLABImpl"
+  - "MemorySizeUtil"
+dump_array_fingerprints: []
+thrower_chains:
+  - "ByteBuffer.allocate <- OnheapChunk.allocateDataBuffer <- Chunk.init <- ChunkCreator.getChunk <- MemStoreLABImpl.getOrMakeChunk <- MemStoreLABImpl.copyBBECellInto <- Segment.maybeCloneWithAllocator <- AbstractMemStore.doAdd <- HStore.add <- HRegion.applyToMemStore <- HRegion$BatchOperation.writeMiniBatchOperationsToMemStore"
+  - "OnheapChunk.allocateDataBuffer <- ChunkCreator.getChunk <- MemStoreLABImpl.getOrMakeChunk <- HStore.add <- HRegion.applyToMemStore"
+points:
+  - rank: 1
+    score: 11.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/OnheapChunk.java:41"
+    class: "OnheapChunk"
+    method: "allocateDataBuffer"
+    code: "data = ByteBuffer.allocate(this.size);"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "this.size"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 239
+        text: "OnheapChunk.java:41"
+      - source: "thrower"
+        input_line: 668
+        text: "OnheapChunk.allocateDataBuffer"
+      - source: "thrower"
+        input_line: 767
+        text: "OnheapChunk.allocateDataBuffer"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+      - source: "dump"
+        input_line: null
+        text: "OnheapChunk.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "data"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 9.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:202"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "chunk = createChunk(false, chunkType, size);"
+    allocation: "createChunk("
+    alloc_kind: "buffer"
+    size_expr: "false"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "ChunkCreator.java:189-203"
+      - source: "protmap"
+        input_line: 239
+        text: "ChunkCreator.java:189-203"
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 3.488
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 3.421
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:238"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 2.482
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.488
+          evidence: "same method"
+      holder_variable: "chunk"
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 9.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:191"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "chunk = pool.getChunk();"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "ChunkCreator.java:189-203"
+      - source: "protmap"
+        input_line: 239
+        text: "ChunkCreator.java:189-203"
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 3.494
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 3.415
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:238"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 2.477
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: "chunk"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 8.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:195"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "LOG.trace(\"The chunk pool is full. Reached maxCount= \" + pool.getMaxCount()"
+    allocation: "\"The chunk pool is full. Reached maxCount= \" + p"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "ChunkCreator.java:189-203"
+      - source: "protmap"
+        input_line: 239
+        text: "ChunkCreator.java:189-203"
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 1.417
+          evidence: "same method"
+      holder_variable: "maxCount"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 7.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:142"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "return getChunk(ChunkType.DATA_CHUNK);"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: "ChunkType.DATA_CHUNK"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 1.482
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.482
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 1.391
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 7.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:157"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "return getChunk(chunkType, indexChunkSize);"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: "chunkType"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.489
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 1.398
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 7.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:159"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "return getChunk(chunkType, indexChunksPool.getChunkSize());"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: "chunkType"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 1.399
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 7.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:605"
+    class: "ChunkCreator"
+    method: "putbackChunks"
+    code: "Chunk chunk = ChunkCreator.this.getChunk(chunkID);"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: "chunkID"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 239
+        text: "ChunkCreator.java:594-622"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 2.378
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:238"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 2.317
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 2.287
+          evidence: "holder variable 'chunk'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:597"
+          kind: "remove"
+          code: "this.removeChunks(chunks);"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:615"
+          kind: "remove"
+          code: "this.removeChunk(chunkID);"
+          score: 1.495
+          evidence: "same method"
+      holder_variable: "chunk"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 7.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:163"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "return getChunk(chunkType, chunkSize);"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: "chunkType"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 1.401
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 7.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:165"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "return getChunk(chunkType, dataChunksPool.getChunkSize());"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: "chunkType"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.493
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 1.402
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 6.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:155"
+    class: "ChunkCreator"
+    method: "getChunk"
+    code: "\"chunkType is INDEX_CHUNK but indexChunkSize is:[\" + this.indexChunkSize + \"]\");"
+    allocation: "\"chunkType is INDEX_CHUNK but indexChunkSize is:[\" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \"]\" [string, post-hoc]"
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 669
+        text: "ChunkCreator.getChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "ChunkCreator.getChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:178"
+          kind: "null"
+          code: "Chunk chunk = null;"
+          score: 1.488
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:179"
+          kind: "null"
+          code: "MemStoreChunkPool pool = null;"
+          score: 1.488
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:361"
+          kind: "poll"
+          code: "Chunk chunk = reclaimedChunks.poll();"
+          score: 1.397
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 6.333
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:335"
+    class: "MemStoreLABImpl"
+    method: "getOrMakeChunk"
+    code: "c = this.chunkCreator.getChunk();"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 23
+        text: "MemStoreLABImpl.getOrMakeChunk"
+      - source: "thrower"
+        input_line: 669
+        text: "MemStoreLABImpl.getOrMakeChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "MemStoreLABImpl.getOrMakeChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:190"
+          kind: "null"
+          code: "Chunk c = null;"
+          score: 2.428
+          evidence: "holder variable 'c'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:155"
+          kind: "null"
+          code: "Chunk c = null;"
+          score: 2.41
+          evidence: "holder variable 'c'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:342"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.496
+          evidence: "same method"
+      holder_variable: "c"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 5.833
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:339"
+    class: "MemStoreLABImpl"
+    method: "getOrMakeChunk"
+    code: "chunks.add(c.getId());"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(c.getId())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 23
+        text: "MemStoreLABImpl.getOrMakeChunk"
+      - source: "thrower"
+        input_line: 669
+        text: "MemStoreLABImpl.getOrMakeChunk"
+      - source: "thrower"
+        input_line: 767
+        text: "MemStoreLABImpl.getOrMakeChunk"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:297"
+          kind: "clear"
+          code: "chunks.clear();"
+          score: 2.479
+          evidence: "holder variable 'chunks'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:342"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "chunks"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 5.7
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:255"
+    class: "MemStoreLABImpl"
+    method: "createChunkCell"
+    code: "return new ByteBufferChunkKeyValue(buf, offset, len, sequenceId);"
+    allocation: "new ByteBufferChunkKeyValue("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 239
+        text: "MemStoreLABImpl.java:263-299"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 5.7
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:253"
+    class: "MemStoreLABImpl"
+    method: "createChunkCell"
+    code: "return new NoTagByteBufferChunkKeyValue(buf, offset, len, sequenceId);"
+    allocation: "new NoTagByteBufferChunkKeyValue("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 239
+        text: "MemStoreLABImpl.java:263-299"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 5.3
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:159"
+    class: "MemStoreLABImpl"
+    method: "copyBBECellInto"
+    code: "c = getOrMakeChunk();"
+    allocation: "getOrMakeChunk("
+    alloc_kind: "buffer"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=4"
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 669
+        text: "MemStoreLABImpl.copyBBECellInto"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:155"
+          kind: "null"
+          code: "Chunk c = null;"
+          score: 3.498
+          evidence: "holder variable 'c'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:190"
+          kind: "null"
+          code: "Chunk c = null;"
+          score: 2.485
+          evidence: "holder variable 'c'"
+      holder_variable: "c"
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 4.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:106"
+    class: "MemStoreLABImpl"
+    method: "MemStoreLABImpl"
+    code: "MAX_ALLOC_KEY + \" must be less than \" + CHUNK_SIZE_KEY);"
+    allocation: "Y + \" must be less than \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MemStoreLABImpl.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 4.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:403"
+    class: "MemStoreLABImpl"
+    method: "getPooledChunks"
+    code: "Chunk chunk = chunkCreator.getChunk(id);"
+    allocation: "getChunk("
+    alloc_kind: "buffer"
+    size_expr: "id"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemStoreLABImpl.java:391-394"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "chunk"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 4.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:73"
+    class: "ChunkCreator"
+    method: null
+    code: "private Map<Integer, Chunk> chunkIdMap = new ConcurrentHashMap<Integer, Chunk>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ChunkCreator.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:291"
+          kind: "remove"
+          code: "this.chunkIdMap.keySet().removeAll(chunkIDs);"
+          score: 2.391
+          evidence: "holder variable 'chunkIdMap'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:295"
+          kind: "remove"
+          code: "return this.chunkIdMap.remove(chunkId);"
+          score: 2.389
+          evidence: "holder variable 'chunkIdMap'"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:305"
+          kind: "clear"
+          code: "this.chunkIdMap.clear();"
+          score: 2.384
+          evidence: "holder variable 'chunkIdMap'"
+      holder_variable: "chunkIdMap"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 4.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:97"
+    class: "MemStoreLABImpl"
+    method: "MemStoreLABImpl"
+    code: "this(new Configuration());"
+    allocation: "new Configuration("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MemStoreLABImpl.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 4.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:401"
+    class: "MemStoreLABImpl"
+    method: "getPooledChunks"
+    code: "BlockingQueue<Chunk> pooledChunks = new LinkedBlockingQueue<>();"
+    allocation: "new LinkedBlockingQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemStoreLABImpl.java:391-394"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "pooledChunks"
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 4.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:381"
+    class: "MemStoreLABImpl"
+    method: "getNewExternalChunk"
+    code: "chunks.add(c.getId());"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(c.getId())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemStoreLABImpl.java:391-394"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:297"
+          kind: "clear"
+          code: "chunks.clear();"
+          score: 2.458
+          evidence: "holder variable 'chunks'"
+      holder_variable: "chunks"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 4.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:405"
+    class: "MemStoreLABImpl"
+    method: "getPooledChunks"
+    code: "pooledChunks.add(chunk);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(chunk)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemStoreLABImpl.java:391-394"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "pooledChunks"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 3.7
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:88"
+    class: "MemStoreLABImpl"
+    method: null
+    code: "private final AtomicBoolean reclaimed = new AtomicBoolean(false);"
+    allocation: "new AtomicBoolean("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MemStoreLABImpl.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "reclaimed"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 3.7
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:85"
+    class: "MemStoreLABImpl"
+    method: null
+    code: "private final AtomicBoolean closed = new AtomicBoolean(false);;"
+    allocation: "new AtomicBoolean("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MemStoreLABImpl.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "closed"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:246"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreSize"
+    code: "LOG.warn(\"There is no relevance of configuring '\" + OFFHEAP_MEMSTORE_SIZE_KEY + \"' when '\""
+    allocation: "\"There is no relevance of configuring '\" + O"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "Y + \"' when '\" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+      - source: "dump"
+        input_line: 95
+        text: "`:241-245"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:247"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreSize"
+    code: "+ MemStoreLAB.USEMSLAB_KEY + \"' is turned off.\""
+    allocation: "Y + \"' is turned off.\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+      - source: "dump"
+        input_line: 95
+        text: "`:241-245"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:248"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreSize"
+    code: "+ \" Going with on heap global memstore size ('\" + MEMSTORE_SIZE_KEY + \"')\");"
+    allocation: "\" Going with on heap global memstore size ('\" + M"
+    alloc_kind: "string"
+    size_expr: "'\" + MEMSTORE_SIZE_KEY + \"'"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "Y + \"')\" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+      - source: "dump"
+        input_line: 95
+        text: "`:241-245"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:224"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreHeapLowerMark"
+    code: "+ \"to \" + upperMarkPercent);"
+    allocation: "\"to \" + u"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:223"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreHeapLowerMark"
+    code: "+ MEMSTORE_SIZE_KEY + \"/\" + MEMSTORE_SIZE_OLD_KEY + \". Setting memstore lower limit \""
+    allocation: "Y + \"/\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "Y + \". Setting memstore lower limit \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:222"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreHeapLowerMark"
+    code: "+ \") is greater than global memstore limit (\" + upperMarkPercent + \") set by \""
+    allocation: "\") is greater than global memstore limit (\" + u"
+    alloc_kind: "string"
+    size_expr: "\" + upperMarkPercent + \""
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "t + \") set by \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:221"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreHeapLowerMark"
+    code: "LOG.error(\"Value of \" + MEMSTORE_SIZE_LOWER_LIMIT_OLD_KEY + \" (\" + lowerWaterMarkOldVal"
+    allocation: "\"Value of \" + M"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "Y + \" (\" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:242"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreSize"
+    code: "return new Pair<>(globalMemStoreLimit, MemoryType.NON_HEAP);"
+    allocation: "new Pair<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+      - source: "dump"
+        input_line: 95
+        text: "`:241-245"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:251"
+    class: "MemorySizeUtil"
+    method: "getGlobalMemStoreSize"
+    code: "return new Pair<>(getOnheapGlobalMemStoreSize(conf), MemoryType.HEAP);"
+    allocation: "new Pair<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "MemorySizeUtil.java:232-250"
+      - source: "dump"
+        input_line: 95
+        text: "`:241-245"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 3.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:138"
+    class: "MemStoreFlusher"
+    method: "MemStoreFlusher"
+    code: "this.flushHandlers = new FlushHandler[handlerCount];"
+    allocation: "new FlushHandler[handlerCount]"
+    alloc_kind: "array"
+    size_expr: "handlerCount"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "MemStoreFlusher.java:130-136"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 2.8
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:1839"
+    class: "HRegionServer"
+    method: "createMyEphemeralNode"
+    code: "byte[] data = ProtobufUtil.prependPBMagic(rsInfo.build().toByteArray());"
+    allocation: ".toByteArray("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 245
+        text: "HRegionServer.java:1804-1825"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:136"
+    class: "MemStoreFlusher"
+    method: "MemStoreFlusher"
+    code: "+ \", Offheap=\" + (this.server.getRegionServerAccounting().isOffheap()));"
+    allocation: "\", Offheap=\" + ("
+    alloc_kind: "string"
+    size_expr: "this.server.getRegionServerAccounting().isOffheap()"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "MemStoreFlusher.java:130-136"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:498"
+    class: "AbstractFSWAL"
+    method: "accept"
+    code: "LOG.info(\"WAL configuration: blocksize=\" + StringUtils.byteDesc(blocksize) + \", rollsize=\""
+    allocation: "\"WAL configuration: blocksize=\" + S"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \", rollsize=\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:496"
+      - source: "protmap"
+        input_line: 244
+        text: "`:498-501"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:501"
+    class: "AbstractFSWAL"
+    method: "accept"
+    code: "+ \", maxLogs=\" + this.maxLogs);"
+    allocation: "\", maxLogs=\" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:496"
+      - source: "protmap"
+        input_line: 244
+        text: "`:498-501"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/CompactSplit.java:509"
+    class: "CompactSplit"
+    method: "shouldSplitRegion"
+    code: "LOG.warn(\"Total number of regions is approaching the upper limit \" + regionSplitLimit + \". \""
+    allocation: "\"Total number of regions is approaching the upper limit \" + r"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "t + \". \" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 248
+        text: "CompactSplit.java:508"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:2665"
+    class: "HRegion"
+    method: "shouldFlush"
+    code: "whyFlush.append(\"more than max edits, \" + this.flushPerChanges + \", since last flush\");"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\"more than max edits"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "\"more than max edits, \" + t [string, post-hoc]"
+      - "s + \", since last flush\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "`:2661-2666"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:5127"
+    class: "HRegion"
+    method: "checkResources"
+    code: "+ \", regionName=\" + regionName + \", server=\" + serverName);"
+    allocation: "\", regionName=\" + r"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \", server=\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "`:5106-5126"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:263"
+    class: "MemStoreFlusher"
+    method: "flushOneForGlobalPressure"
+    code: "+ \" memstore heap size=\" + TraditionalBinaryPrefix"
+    allocation: "\" memstore heap size=\" + T"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "`:232-262"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:499"
+    class: "AbstractFSWAL"
+    method: "accept"
+    code: "+ StringUtils.byteDesc(this.logrollsize) + \", prefix=\" + this.walFilePrefix + \", suffix=\""
+    allocation: ") + \", prefix=\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "x + \", suffix=\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:496"
+      - source: "protmap"
+        input_line: 244
+        text: "`:498-501"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:500"
+    class: "AbstractFSWAL"
+    method: "accept"
+    code: "+ walFileSuffix + \", logDir=\" + this.walDir + \", archiveDir=\" + this.walArchiveDir"
+    allocation: "x + \", logDir=\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "r + \", archiveDir=\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:496"
+      - source: "protmap"
+        input_line: 244
+        text: "`:498-501"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:5124"
+    class: "HRegion"
+    method: "checkResources"
+    code: ": this.getRegionServerServices().getServerName().toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "`:5106-5126"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:808"
+    class: "HRegion"
+    method: "HRegion"
+    code: "MEMSTORE_FLUSH_PER_CHANGES + \" can not exceed \" + MAX_FLUSH_PER_CHANGES);"
+    allocation: "S + \" can not exceed \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "HRegion.java:805"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:259"
+    class: "MemStoreFlusher"
+    method: "flushOneForGlobalPressure"
+    code: "LOG.info(\"Refreshing storefiles of region \" + bestRegionReplica"
+    allocation: "\"Refreshing storefiles of region \" + b"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "`:232-262"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:386"
+    class: "AbstractFSWAL"
+    method: "calculateMaxLogFiles"
+    code: "+ \"current value is \" + logRollSize);"
+    allocation: "\"current value is \" + l"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "AbstractFSWAL.java:383-389"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:717"
+    class: "AbstractFSWAL"
+    method: "getNumLogFiles"
+    code: "+ \"; forcing (partial) flush of \" + regions.size() + \" region(s): \""
+    allocation: "\"; forcing (partial) flush of \" + r"
+    alloc_kind: "string"
+    size_expr: "partial"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \" region(s): \" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:695-720"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:716"
+    class: "AbstractFSWAL"
+    method: "getNumLogFiles"
+    code: "LOG.info(\"Too many WALs; count=\" + logCount + \", max=\" + this.maxLogs"
+    allocation: "\"Too many WALs; count=\" + l"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "t + \", max=\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:695-720"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:267"
+    class: "MemStoreFlusher"
+    method: "flushOneForGlobalPressure"
+    code: "LOG.info(\"Excluding secondary region \" + bestRegionReplica"
+    allocation: "\"Excluding secondary region \" + b"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "`:232-262"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:2097"
+    class: "HRegionServer"
+    method: "chore"
+    code: "r.getRegionInfo().getRegionNameAsString(), whyFlush.toString(), delay);"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "`:2091"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:377"
+    class: "AbstractFSWAL"
+    method: "getFileNumFromFileName"
+    code: "final String fileNameString = fileName.toString();"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "AbstractFSWAL.java:383-389"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:714"
+    class: "AbstractFSWAL"
+    method: "getNumLogFiles"
+    code: "listForPrint.add(Bytes.toStringBinary(r.getKey()) + \"[\" + families.toString() + \"]\");"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \"[\" [string, post-hoc]"
+      - ") + \"]\" [string, post-hoc]"
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:695-720"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:2083"
+    class: "HRegionServer"
+    method: "chore"
+    code: "final StringBuilder whyFlush = new StringBuilder();"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "HRegionServer.java:2068"
+      - source: "protmap"
+        input_line: 242
+        text: "`:2091"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 57
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:268"
+    class: "HeapMemoryManager"
+    method: "HeapMemoryTunerChore"
+    code: "super(server.getServerName() + \"-HeapMemoryTunerChore\", server, defaultChorePeriod);"
+    allocation: ") + \"-HeapMemoryTunerChore\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 246
+        text: "HeapMemoryManager.java:276-316"
+      - source: "protmap"
+        input_line: 247
+        text: "HeapMemoryManager.java:233-255"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 58
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:308"
+    class: "HeapMemoryManager"
+    method: "chore"
+    code: "+ \" is now below the heap occupancy alarm watermark (\" + heapOccupancyLowWatermark"
+    allocation: "\" is now below the heap occupancy alarm watermark (\" + h"
+    alloc_kind: "string"
+    size_expr: "\" + heapOccupancyLowWatermark"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 246
+        text: "HeapMemoryManager.java:276-316"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 59
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:375"
+    class: "AbstractFSWAL"
+    method: "getFileNumFromFileName"
+    code: "\"The log file \" + fileName + \" doesn't belong to this WAL. (\" + toString() + \")\");"
+    allocation: "\"The log file \" + f"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \" doesn't belong to this WAL. (\" [string, post-hoc]"
+      - ") + \")\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "AbstractFSWAL.java:383-389"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 60
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:712"
+    class: "AbstractFSWAL"
+    method: "getNumLogFiles"
+    code: "families.append(Bytes.toString(r.getValue().get(i)));"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "Bytes.toString(r.getValue().get(i))"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".toString( [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:695-720"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 61
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java:150"
+    class: "TableNamespaceManager"
+    method: "insertIntoNSTable"
+    code: "throw new IOException(this.getClass().getName() + \" isn't ready to serve\");"
+    allocation: ") + \" isn't ready to serve\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 248
+        text: "`:141"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 62
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:5216"
+    class: "HRegion"
+    method: "checkTimestamps"
+    code: "\"Timestamp for KV out of range \" + cell + \" (too.new=\" + timestampSlop + \")\");"
+    allocation: "\"Timestamp for KV out of range \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "l + \" (too.new=\" [string, post-hoc]"
+      - "p + \")\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "HRegion.java:5225-5227"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 63
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:307"
+    class: "HeapMemoryManager"
+    method: "chore"
+    code: "LOG.info(\"heapOccupancyPercent \" + heapOccupancyPercent"
+    allocation: "\"heapOccupancyPercent \" + h"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 246
+        text: "HeapMemoryManager.java:276-316"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 64
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:398"
+    class: "AbstractFSWAL"
+    method: "getPreallocatedEventCount"
+    code: "checkArgument(preallocatedEventCount >= 0, RING_BUFFER_SLOT_COUNT + \" must > 0\");"
+    allocation: "T + \" must > 0\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "AbstractFSWAL.java:383-389"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 65
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:2058"
+    class: "HRegionServer"
+    method: "chore"
+    code: "LOG.warn(\"Failed major compaction check on \" + hr, e);"
+    allocation: "\"Failed major compaction check on \" + h"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "HRegionServer.java:2068"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 66
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:272"
+    class: "MemStoreFlusher"
+    method: "flushOneForGlobalPressure"
+    code: "LOG.info(\"Flush of region \" + regionToFlush + \" due to global heap pressure. \""
+    allocation: "\"Flush of region \" + r"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "h + \" due to global heap pressure. \" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "`:232-262"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 67
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:710"
+    class: "AbstractFSWAL"
+    method: "getNumLogFiles"
+    code: "families.append(\",\");"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:695-720"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 68
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:273"
+    class: "MemStoreFlusher"
+    method: "flushOneForGlobalPressure"
+    code: "+ \"Flush type=\" + flushType.toString() + \", Total Memstore Heap size=\""
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "\"Flush type=\" + f [string, post-hoc]"
+      - ") + \", Total Memstore Heap size=\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "`:232-262"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 69
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:707"
+    class: "AbstractFSWAL"
+    method: "getNumLogFiles"
+    code: "StringBuilder families = new StringBuilder();"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:695-720"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 70
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:2648"
+    class: "HRegion"
+    method: "shouldFlushStore"
+    code: "+ store.timeOfOldestEdit() + \" is > \" + this.flushCheckInterval + \" from now =\" + now);"
+    allocation: ") + \" is > \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "l + \" from now =\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "`:2661-2666"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 71
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:2647"
+    class: "HRegion"
+    method: "shouldFlushStore"
+    code: "+ getRegionInfo().getEncodedName() + \" because time of oldest edit=\""
+    allocation: ") + \" because time of oldest edit=\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "`:2661-2666"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 72
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:2646"
+    class: "HRegion"
+    method: "shouldFlushStore"
+    code: "LOG.debug(\"Flush column family: \" + store.getColumnFamilyName() + \" of \""
+    allocation: "\"Flush column family: \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \" of \" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "`:2661-2666"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 73
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:2053"
+    class: "HRegionServer"
+    method: "chore"
+    code: "getName() + \" requests major compaction; use configured priority\","
+    allocation: ") + \" requests major compaction; use configured priority\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 242
+        text: "HRegionServer.java:2068"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 74
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:291"
+    class: "HeapMemoryManager"
+    method: "chore"
+    code: "LOG.warn(\"heapOccupancyPercent \" + heapOccupancyPercent"
+    allocation: "\"heapOccupancyPercent \" + h"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 246
+        text: "HeapMemoryManager.java:276-316"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 75
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:292"
+    class: "HeapMemoryManager"
+    method: "chore"
+    code: "+ \" is above heap occupancy alarm watermark (\" + heapOccupancyLowWatermark + \")\");"
+    allocation: "\" is above heap occupancy alarm watermark (\" + h"
+    alloc_kind: "string"
+    size_expr: "\" + heapOccupancyLowWatermark + \""
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "k + \")\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 246
+        text: "HeapMemoryManager.java:276-316"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 76
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:802"
+    class: "HRegion"
+    method: "HRegion"
+    code: "this.regionLockHolders = new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "HRegion.java:805"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 77
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:269"
+    class: "MemStoreFlusher"
+    method: "flushOneForGlobalPressure"
+    code: "excludedRegions.add(bestRegionReplica);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(bestRegionReplica)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "`:232-262"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 78
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:795"
+    class: "HRegion"
+    method: "HRegion"
+    code: "this.conf = new CompoundConfiguration().add(confParam).addBytesMap(htd.getValues());"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(confParam)"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new CompoundConfiguration( [object, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "HRegion.java:805"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 79
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:705"
+    class: "AbstractFSWAL"
+    method: "getNumLogFiles"
+    code: "List<String> listForPrint = new ArrayList<>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:695-720"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 80
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:152"
+    class: "RegionServerAccounting"
+    method: "decGlobalMemStoreSize"
+    code: "globalMemStoreOffHeapSize.add(-offHeapSizeDelta);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(-offHeapSizeDelta)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "RegionServerAccounting.java:163"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 81
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:151"
+    class: "RegionServerAccounting"
+    method: "decGlobalMemStoreSize"
+    code: "globalMemStoreHeapSize.add(-heapSizeDelta);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(-heapSizeDelta)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "RegionServerAccounting.java:163"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 82
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java:154"
+    class: "TableNamespaceManager"
+    method: "insertIntoNSTable"
+    code: "p.add(CellBuilderFactory.create(CellBuilderType.SHALLOW_COPY).setRow(row)"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(CellBuilderFactory.create(CellBuilderType.SHALLOW_COPY).setRow(row))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 248
+        text: "`:141"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 83
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:150"
+    class: "RegionServerAccounting"
+    method: "decGlobalMemStoreSize"
+    code: "globalMemStoreDataSize.add(-dataSizeDelta);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(-dataSizeDelta)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 240
+        text: "RegionServerAccounting.java:163"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 84
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:218"
+    class: "HeapMemoryManager"
+    method: "registerTuneObserver"
+    code: "this.tuneObservers.add(observer);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(observer)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 247
+        text: "HeapMemoryManager.java:233-255"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 85
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:761"
+    class: "HRegion"
+    method: "HRegion"
+    code: "this(new HRegionFileSystem(confParam, fs, tableDir, regionInfo), wal, confParam, htd,"
+    allocation: "new HRegionFileSystem("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 241
+        text: "`:759-760"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 86
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java:138"
+    class: "TableNamespaceManager"
+    method: "get"
+    code: "Result res = table.get(new Get(Bytes.toBytes(name)));"
+    allocation: "new Get("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 248
+        text: "`:141"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 87
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:800"
+    class: "HRegion"
+    method: "HRegion"
+    code: "this.lock = new ReentrantReadWriteLock("
+    allocation: "new ReentrantReadWriteLock("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "HRegion.java:805"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 88
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:1830"
+    class: "HRegionServer"
+    method: "startHeapMemoryManager"
+    code: "new HeapMemoryManager(this.blockCache, this.cacheFlusher, this, regionServerAccounting);"
+    allocation: "new HeapMemoryManager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 245
+        text: "HRegionServer.java:1804-1825"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 89
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:260"
+    class: "HeapMemoryManager"
+    method: "checkHeapMemoryLimits"
+    code: "private AtomicLong blockedFlushCount = new AtomicLong();"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 247
+        text: "HeapMemoryManager.java:233-255"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 90
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:261"
+    class: "HeapMemoryManager"
+    method: "checkHeapMemoryLimits"
+    code: "private AtomicLong unblockedFlushCount = new AtomicLong();"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 246
+        text: "HeapMemoryManager.java:276-316"
+      - source: "protmap"
+        input_line: 247
+        text: "HeapMemoryManager.java:233-255"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 91
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:264"
+    class: "HeapMemoryManager"
+    method: "checkHeapMemoryLimits"
+    code: "private TunerContext tunerContext = new TunerContext();"
+    allocation: "new TunerContext("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 246
+        text: "HeapMemoryManager.java:276-316"
+      - source: "protmap"
+        input_line: 247
+        text: "HeapMemoryManager.java:233-255"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 92
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:512"
+    class: "AbstractFSWAL"
+    method: "accept"
+    code: "this.syncFutureCache = new SyncFutureCache(conf);"
+    allocation: "new SyncFutureCache("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:498-501"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 93
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java:153"
+    class: "TableNamespaceManager"
+    method: "insertIntoNSTable"
+    code: "Put p = new Put(row, true);"
+    allocation: "new Put("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 248
+        text: "`:141"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 94
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:483"
+    class: "AbstractFSWAL"
+    method: "accept"
+    code: "this.coprocessorHost = new WALCoprocessorHost(this, conf);"
+    allocation: "new WALCoprocessorHost("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 244
+        text: "`:496"
+      - source: "protmap"
+        input_line: 244
+        text: "`:498-501"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 95
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:791"
+    class: "HRegion"
+    method: "HRegion"
+    code: "this.mvcc = new MultiVersionConcurrencyControl(getRegionInfo().getShortNameToLog());"
+    allocation: "new MultiVersionConcurrencyControl("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "HRegion.java:805"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 96
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:819"
+    class: "HRegion"
+    method: "HRegion"
+    code: "this.smallestReadPointCalcLock = new ReadPointCalculationLock(conf);"
+    allocation: "new ReadPointCalculationLock("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 243
+        text: "HRegion.java:805"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 97
+    score: 1.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HStore.java:569"
+    class: "HStore"
+    method: "add"
+    code: "this.memstore.add(cell, memstoreSizing);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(memstoreSizing)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 670
+        text: "HStore.add"
+      - source: "thrower"
+        input_line: 767
+        text: "HStore.add"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 98
+    score: 1.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HStore.java:586"
+    class: "HStore"
+    method: "add"
+    code: "memstore.add(cells, memstoreSizing);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(memstoreSizing)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 670
+        text: "HStore.add"
+      - source: "thrower"
+        input_line: 767
+        text: "HStore.add"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 99
+    score: 1.3
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:5169"
+    class: "HRegion"
+    method: "applyToMemStore"
+    code: "store.add(cells, memstoreAccounting);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(memstoreAccounting)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=4"
+    evidence:
+      - source: "thrower"
+        input_line: 671
+        text: "HRegion.applyToMemStore"
+      - source: "thrower"
+        input_line: 767
+        text: "HRegion.applyToMemStore"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 100
+    score: 1.3
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:5183"
+    class: "HRegion"
+    method: "applyToMemStore"
+    code: "store.add(cell, memstoreAccounting);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(memstoreAccounting)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=4"
+    evidence:
+      - source: "thrower"
+        input_line: 671
+        text: "HRegion.applyToMemStore"
+      - source: "thrower"
+        input_line: 767
+        text: "HRegion.applyToMemStore"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 767
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 101
+    score: 0.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3418"
+    class: "HRegion"
+    method: "writeMiniBatchOperationsToMemStore"
+    code: "MemStoreSizing memStoreAccounting = new NonThreadSafeMemStoreSizing();"
+    allocation: "new NonThreadSafeMemStoreSizing("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=9"
+    evidence:
+      - source: "thrower"
+        input_line: 671
+        text: "HRegion$BatchOperation.writeMiniBatchOperationsToMemStore"
+      - source: "thrower-chain"
+        input_line: 663
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/OnheapChunk.java:41"
+    class: "OnheapChunk"
+    method: "allocateDataBuffer"
+    frame: "OnheapChunk.allocateDataBuffer"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "this.size"
+    size_flag: "pre-known"
+    release: "phantom"
+    code: "data = ByteBuffer.allocate(this.size);"
+    votes: 2
+existing_points:
+  simple_counters:
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:778"
+      code: "totalLogSize.addAndGet(-log.getSecond());"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:834"
+      code: "this.totalLogSize.addAndGet(oldFileLen);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java:1331"
+      code: "if (slowSyncCount.get() >= slowSyncRollThreshold) {"
+      kind: "counter vs limit"
+      counter: "slowSyncCount"
+  breaker_per_item_checks:
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:439"
+      code: "if (newMaxCount > this.maxCount) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:452"
+      code: "if (this.reclaimedChunks.size() > newMaxCount) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:454"
+      code: "while (this.reclaimedChunks.size() > newMaxCount) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:105"
+      code: "Preconditions.checkArgument(maxAlloc <= dataChunkSize,"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:152"
+      code: "if (size > maxAlloc) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:187"
+      code: "if (size > maxAlloc) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:163"
+      code: "if (getGlobalMemStoreHeapSize() >= globalMemStoreLimit) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:174"
+      code: "if (getGlobalMemStoreOffHeapSize() >= globalMemStoreLimit) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:195"
+      code: "if (getGlobalMemStoreHeapSize() >= globalMemStoreLimitLowMark) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:199"
+      code: "if (getGlobalMemStoreOffHeapSize() >= globalMemStoreLimitLowMark) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java:203"
+      code: "} else if (getGlobalMemStoreHeapSize() >= globalOnHeapMemstoreLimitLowMark) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:109"
+      code: "if (usedPercent > maxAllowedUsed) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:170"
+      code: "&& memStoreSizeFraction <= MEMSTORE_HEAP_MAX_FRACTION"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:3987"
+      code: "if (normCount > max) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:364"
+      code: "} else if (memstoreSize > globalMemStorePercentMaxRange) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java:374"
+      code: "} else if (blockCacheSize > blockCachePercentMaxRange) {"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 239
+      text: "`OnheapChunk.data` = `byte[2,097,152]`, owned by the active segment's `MemStoreLABImpl` (`currChunk`, `chunks`) and `ChunkCreator.chunkIdMap`; allocated `OnheapChunk.java:41`; released on flush (`MemStoreLABImpl.java:263-299`, `ChunkCreator.java:594-622`)"
+    - input_line: 240
+      text: "K = Σ accounted heap size (`RegionServerAccounting.java:163`, `:195`): CSLM entry + `cell.heapSize()` per cell + segment `DEEP_OVERHEAD` per open store"
+    - input_line: 241
+      text: "region accounted heap + off-heap (`HRegion.java:5225-5227`, `:5106-5126`)"
+    - input_line: 242
+      text: "age of the oldest edit and of the region's last flush/open"
+    - input_line: 243
+      text: "MVCC read point vs last flushed seq id"
+    - input_line: 244
+      text: "rolled WAL files"
+    - input_line: 245
+      text: "pool `chunkCount`, `reclaimedChunks`"
+    - input_line: 246
+      text: "`used / committed` heap, every 60 s chore (`HeapMemoryManager.java:276-316`)"
+    - input_line: 247
+      text: "configured fractions"
+    - input_line: 248
+      text: "none"
+    - input_line: 249
+      text: "cached block bytes"
+    - input_line: 250
+      text: "request bytes"
+frames_without_allocation:
+  - ref: "MemStoreLAB.java:53-54"
+    source: "protmap"
+    input_line: 239
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLAB.java:53"
+  - ref: "MemStoreLAB.java:53-54"
+    source: "protmap"
+    input_line: 239
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLAB.java:54"
+  - ref: "MemorySizeUtil.java:53"
+    source: "protmap"
+    input_line: 240
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java:53"
+  - ref: "`:195"
+    source: "protmap"
+    input_line: 240
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:195"
+  - ref: "`:55"
+    source: "protmap"
+    input_line: 240
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java:55"
+  - ref: "HRegion.java:1550"
+    source: "protmap"
+    input_line: 242
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:1550"
+  - ref: "ChunkCreator.java:95-97"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:95"
+  - ref: "ChunkCreator.java:95-97"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java:97"
+  - ref: "MemStoreLAB.java:55-56"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLAB.java:55"
+  - ref: "MemStoreLAB.java:55-56"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLAB.java:56"
+  - ref: "`:482"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:482"
+  - ref: "`:62-65"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:62"
+  - ref: "`:62-65"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:65"
+  - ref: "`:488-489"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:488"
+  - ref: "`:488-489"
+    source: "protmap"
+    input_line: 245
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:489"
+  - ref: "TableNamespaceManager.java:347-359"
+    source: "protmap"
+    input_line: 248
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java:347"
+  - ref: "TableNamespaceManager.java:347-359"
+    source: "protmap"
+    input_line: 248
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java:359"
+  - ref: "Chunk.init"
+    source: "thrower"
+    input_line: 668
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Chunk.java:109"
+  - ref: "MemStoreLABImpl.copyBBECellInto"
+    source: "thrower"
+    input_line: 669
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:118"
+  - ref: "Segment.maybeCloneWithAllocator"
+    source: "thrower"
+    input_line: 670
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java:157"
+  - ref: "AbstractMemStore.doAdd"
+    source: "thrower"
+    input_line: 670
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:156"
+  - ref: "HRegion$BatchOperation.writeMiniBatchOperationsToMemStore"
+    source: "thrower"
+    input_line: 671
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4179"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 663
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Chunk.java:109"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 663
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java:118"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 663
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java:157"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 663
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:156"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 663
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4179"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md"
+    line: 26
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md"
+    line: 45
+    reason: "E7:fix"
+inputs_log:
+  - "experiments/OOM-exp/hbase/cases/CellBlockBuilder.decompress--client-named-compressor-inflates-request-cell-block/CellBlockBuilder.decompress--client-named-compressor-inflates-request-cell-block.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyHBaseSaslRpcServerHandler.preauth-frame--no-credential-sasl-token-up-to-2GiB/NettyHBaseSaslRpcServerHandler.preauth-frame--no-credential-sasl-token-up-to-2GiB.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyRpcFrameDecoder.cumulation--stalled-partial-frames-on-uncapped-connections/NettyRpcFrameDecoder.cumulation--stalled-partial-frames-on-uncapped-connections.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyRpcServer.ChannelOutboundBuffer--non-reading-client-pins-response-buffers/NettyRpcServer.ChannelOutboundBuffer--non-reading-client-pins-response-buffers.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.server.scanner.max.result.size--header-without-VersionInfo-skips-multi-cap/hbase.server.scanner.max.result.size--header-without-VersionInfo-skips-multi-cap.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.server.scanner.max.result.size--tripped-multi-cap-adds-stringified-exception-per-action/hbase.server.scanner.max.result.size--tripped-multi-cap-adds-stringified-exception-per-action.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.table.max.rowsize--concurrent-whole-row-gets-hold-row-and-cell-block/hbase.table.max.rowsize--concurrent-whole-row-gets-hold-row-and-cell-block.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md\tcase\tcase file (lines 1-795 loaded)"
+  - "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md\tcase\tlines used: 22-25,42-44,46,92-98,237-250,303-306,616-619,663-674,767"
+  - "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md\tcase\tlines dropped by filters: 26,45"
+  - "experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-486 loaded)"
+  - "experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-243@265, OC-369@391, OC-382@404, OC-384@406, OC-388@410"
+  - "systems/hbase/source\tsource\tdirectory listing only (file names of 5222 .java files, no contents)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/OnheapChunk.java\tsource\tsource file (lines 1-46 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Chunk.java\tsource\tsource file (lines 1-189 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java\tsource\tsource file (lines 1-633 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java\tsource\tsource file (lines 1-429 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java\tsource\tsource file (lines 1-433 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java\tsource\tsource file (lines 1-392 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HStore.java\tsource\tsource file (lines 1-2498 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java\tsource\tsource file (lines 1-8679 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java\tsource\tsource file (lines 1-360 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLAB.java\tsource\tsource file (lines 1-130 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java\tsource\tsource file (lines 1-226 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java\tsource\tsource file (lines 1-1006 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java\tsource\tsource file (lines 1-4263 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java\tsource\tsource file (lines 1-1455 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java\tsource\tsource file (lines 1-576 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/CompactSplit.java\tsource\tsource file (lines 1-882 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java\tsource\tsource file (lines 1-389 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java\tsource\tsource file (lines 1-910 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/io/util/MemorySizeUtil.java\tsource\tlines used: 38-68,109,170,217-265"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/TableNamespaceManager.java\tsource\tlines used: 126-156,332-374"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java\tsource\tlines used: 156-186"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Chunk.java\tsource\tlines used: 109-139"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/ChunkCreator.java\tsource\tlines used: 68-112,141-218,238,291,295,305,361,397,439,452,454,579-633"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/CompactSplit.java\tsource\tlines used: 493-523"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java\tsource\tlines used: 744-775,790-820,1535-1565,2646-2681,3411-3445,4179-4209,5091-5141,5162-5206,5210-5242"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java\tsource\tlines used: 47-80,467-504,1789-1840,2053-2106,3987"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HStore.java\tsource\tlines used: 562-609"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HeapMemoryManager.java\tsource\tlines used: 218-331,364,374"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreFlusher.java\tsource\tlines used: 40-70,115-151,180-210,217-277"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLAB.java\tsource\tlines used: 38-71"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/MemStoreLABImpl.java\tsource\tlines used: 81-115,118-178,187,190,248-314,319-349,376-409"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/OnheapChunk.java\tsource\tlines used: 15-46"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RegionServerAccounting.java\tsource\tlines used: 148-178,195,199,203"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java\tsource\tlines used: 157-187"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AbstractFSWAL.java\tsource\tlines used: 368-404,481-516,680-735,778,834,1331"

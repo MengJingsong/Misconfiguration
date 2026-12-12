@@ -1,0 +1,134 @@
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)
+jar sha256: 0584de3ac581286cbdb3cb2aa39a9c27a9b0ccf0b372b3e209d04197154c1592
+### unit-parallel: java -Xmx512m -XX:+UseParallelGC a18.ledger.LedgerTests unit
+== a18-ledger tests: group=unit java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=PS MarkSweep|PS Scavenge| xmx=514850816
+-- t01 modes and roles (§2.1 table)
+-- t02 charge/release accounting and idempotence
+-- t03 scopes, owner attribution and owner removal
+-- t04 phantom fallback release after GC (reaper thread)
+-- t05 when-full step 1: drain the reference queue (no reaper)
+-- t06 when-full step 2: site reclaimer, run once, retry
+-- t07 when-full step 3: gated System.gc() on a18-ledger-gc, bounded wait <= 511 ms, rate limit 2 s
+-- t08 GC gate closed: phantom bytes < request; mayBlock=false; D1_NOGC
+-- t09 refusal line format, ledger.csv fields, recount log
+-- t10 D14: pause the largest owner (ties -> oldest), close it after 5 s if still largest and full
+-- t11 D14: resume when no longer full / not largest; close-at-once fallback with the 100 ms limit
+-- t12 PERSITE (B per family, no sum) and PARTITION (B/2 per family) vs D1 (one sum)
+-- t13 flush-only pool counters in the sum (single-sum modes only)
+-- t14 transfer: HB-S8 pooled chunk SYSTEM <-> region owner (net zero)
+-- t15 Batch: 256 KiB quantum, reserve-ahead, one phantom on the request holder
+-- t16 THROWER: explicit release ignored; release by phantom fallback only
+-- t17 Sizes helper
+  info: G1=false region=0
+-- t18 concurrency stress, D1 single sum
+  info: D1 32 threads x 20000 ops in 291 ms, refusals 114156, monitor samples 7413405
+-- t19 concurrency stress, PERSITE and PARTITION per-family caps
+  info: PERSITE 32 threads x 20000 ops in 223 ms, refusals 113877, monitor samples 997403
+  info: PARTITION 32 threads x 20000 ops in 165 ms, refusals 114657, monitor samples 442190
+-- t20 OFF instance: no effect
+-- t22 F1 erratum: E-Q2 coincident SIMPLE point skipped by D1 modes; E-Q7 PARTITION cap B/k
+-- t21 diagnostic run: dumpHeap(live) the first time used >= 0.9 B
+== RESULT group=unit pass=338 fail=0
+### unit-g1: java -Xmx512m -XX:+UseG1GC a18.ledger.LedgerTests unit
+== a18-ledger tests: group=unit java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=G1 Young Generation|G1 Old Generation| xmx=536870912
+-- t01 modes and roles (§2.1 table)
+-- t02 charge/release accounting and idempotence
+-- t03 scopes, owner attribution and owner removal
+-- t04 phantom fallback release after GC (reaper thread)
+-- t05 when-full step 1: drain the reference queue (no reaper)
+-- t06 when-full step 2: site reclaimer, run once, retry
+-- t07 when-full step 3: gated System.gc() on a18-ledger-gc, bounded wait <= 511 ms, rate limit 2 s
+-- t08 GC gate closed: phantom bytes < request; mayBlock=false; D1_NOGC
+-- t09 refusal line format, ledger.csv fields, recount log
+-- t10 D14: pause the largest owner (ties -> oldest), close it after 5 s if still largest and full
+-- t11 D14: resume when no longer full / not largest; close-at-once fallback with the 100 ms limit
+-- t12 PERSITE (B per family, no sum) and PARTITION (B/2 per family) vs D1 (one sum)
+-- t13 flush-only pool counters in the sum (single-sum modes only)
+-- t14 transfer: HB-S8 pooled chunk SYSTEM <-> region owner (net zero)
+-- t15 Batch: 256 KiB quantum, reserve-ahead, one phantom on the request holder
+-- t16 THROWER: explicit release ignored; release by phantom fallback only
+-- t17 Sizes helper
+  info: G1=true region=1048576
+-- t18 concurrency stress, D1 single sum
+  info: D1 32 threads x 20000 ops in 314 ms, refusals 112901, monitor samples 5383479
+-- t19 concurrency stress, PERSITE and PARTITION per-family caps
+  info: PERSITE 32 threads x 20000 ops in 239 ms, refusals 116788, monitor samples 561404
+  info: PARTITION 32 threads x 20000 ops in 219 ms, refusals 117509, monitor samples 687964
+-- t20 OFF instance: no effect
+-- t22 F1 erratum: E-Q2 coincident SIMPLE point skipped by D1 modes; E-Q7 PARTITION cap B/k
+-- t21 diagnostic run: dumpHeap(live) the first time used >= 0.9 B
+== RESULT group=unit pass=338 fail=0
+### unit-cms: java -Xmx512m -XX:+UseConcMarkSweepGC a18.ledger.LedgerTests unit
+OpenJDK 64-Bit Server VM warning: Option UseConcMarkSweepGC was deprecated in version 9.0 and will likely be removed in a future release.
+== a18-ledger tests: group=unit java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=ParNew|ConcurrentMarkSweep| xmx=518979584
+-- t01 modes and roles (§2.1 table)
+-- t02 charge/release accounting and idempotence
+-- t03 scopes, owner attribution and owner removal
+-- t04 phantom fallback release after GC (reaper thread)
+-- t05 when-full step 1: drain the reference queue (no reaper)
+-- t06 when-full step 2: site reclaimer, run once, retry
+-- t07 when-full step 3: gated System.gc() on a18-ledger-gc, bounded wait <= 511 ms, rate limit 2 s
+-- t08 GC gate closed: phantom bytes < request; mayBlock=false; D1_NOGC
+-- t09 refusal line format, ledger.csv fields, recount log
+-- t10 D14: pause the largest owner (ties -> oldest), close it after 5 s if still largest and full
+-- t11 D14: resume when no longer full / not largest; close-at-once fallback with the 100 ms limit
+-- t12 PERSITE (B per family, no sum) and PARTITION (B/2 per family) vs D1 (one sum)
+-- t13 flush-only pool counters in the sum (single-sum modes only)
+-- t14 transfer: HB-S8 pooled chunk SYSTEM <-> region owner (net zero)
+-- t15 Batch: 256 KiB quantum, reserve-ahead, one phantom on the request holder
+-- t16 THROWER: explicit release ignored; release by phantom fallback only
+-- t17 Sizes helper
+  info: G1=false region=0
+-- t18 concurrency stress, D1 single sum
+  info: D1 32 threads x 20000 ops in 301 ms, refusals 110767, monitor samples 9439392
+-- t19 concurrency stress, PERSITE and PARTITION per-family caps
+  info: PERSITE 32 threads x 20000 ops in 240 ms, refusals 110578, monitor samples 752229
+  info: PARTITION 32 threads x 20000 ops in 231 ms, refusals 111935, monitor samples 1027189
+-- t20 OFF instance: no effect
+-- t22 F1 erratum: E-Q2 coincident SIMPLE point skipped by D1 modes; E-Q7 PARTITION cap B/k
+-- t21 diagnostic run: dumpHeap(live) the first time used >= 0.9 B
+== RESULT group=unit pass=338 fail=0
+### disable-explicit-gc: java -Xmx512m -XX:+DisableExplicitGC a18.ledger.LedgerTests disable-explicit-gc
+== a18-ledger tests: group=disable-explicit-gc java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=G1 Young Generation|G1 Old Generation| xmx=536870912
+-- t30 -XX:+DisableExplicitGC: detected; GC assist skipped; refused without the bounded wait
+== RESULT group=disable-explicit-gc pass=6 fail=0
+### breaker-parallel: java -Xmx256m -XX:+UseParallelGC a18.ledger.LedgerTests breaker
+== a18-ledger tests: group=breaker java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=PS MarkSweep|PS Scavenge| xmx=257425408
+-- t40 BREAKER: admit iff heap used + request <= 0.95 x Xmx; G1-only filler strategy
+  info: xmx=257425408 heapUsedBefore=48655856 req=196946857 admitted=false g1Runs=0 refusals=3
+== RESULT group=breaker pass=8 fail=0
+### breaker-cms: java -Xmx256m -XX:+UseConcMarkSweepGC a18.ledger.LedgerTests breaker
+OpenJDK 64-Bit Server VM warning: Option UseConcMarkSweepGC was deprecated in version 9.0 and will likely be removed in a future release.
+== a18-ledger tests: group=breaker java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=ParNew|ConcurrentMarkSweep| xmx=259522560
+-- t40 BREAKER: admit iff heap used + request <= 0.95 x Xmx; G1-only filler strategy
+  info: xmx=259522560 heapUsedBefore=49107040 req=198487968 admitted=false g1Runs=0 refusals=3
+== RESULT group=breaker pass=8 fail=0
+### breaker-g1: java -Xmx256m -XX:+UseG1GC a18.ledger.LedgerTests breaker
+== a18-ledger tests: group=breaker java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=G1 Young Generation|G1 Old Generation| xmx=268435456
+-- t40 BREAKER: admit iff heap used + request <= 0.95 x Xmx; G1-only filler strategy
+  info: xmx=268435456 heapUsedBefore=85522000 req=170540259 admitted=true g1Runs=3 refusals=2
+== RESULT group=breaker pass=8 fail=0
+### static-persite: java -Xmx256m -Da18.mode=PERSITE -Da18.budget=64m -Da18.out=/tmp/a18-ledger-tests.LMuTtM/static a18.ledger.LedgerTests static PERSITE
+== a18-ledger tests: group=static java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=G1 Young Generation|G1 Old Generation| xmx=268435456
+-- t50 node ledger from system properties: mode PERSITE
+== RESULT group=static pass=7 fail=0
+### bench-off: java -Xmx256m -Da18.mode=OFF a18.ledger.LedgerTests bench-off
+== a18-ledger tests: group=bench-off java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=G1 Young Generation|G1 Old Generation| xmx=268435456
+-- t50 node ledger from system properties: mode OFF
+-- bench-off: guard cost in OFF mode (ns/op; base = loop body only)
+  RESULT bench-off base   median 1.014 ns/op  runs [1.017, 1.031, 1.008, 1.012, 1.031, 1.014, 1.01]
+  RESULT bench-off guard  median 1.014 ns/op  runs [1.02, 1.027, 1.008, 1.015, 1.009, 1.014, 1.014]
+  RESULT bench-off delta  -0.001 ns/op (-0.06 %)
+  sink 0
+== RESULT group=bench-off pass=7 fail=0
+### bench-d1: java -Xmx256m -Da18.mode=D1 -Da18.budget=128m -Da18.out=/tmp/a18-ledger-tests.LMuTtM/bench-d1 a18.ledger.LedgerTests bench-d1
+== a18-ledger tests: group=bench-d1 java=11.0.33.1 vm=OpenJDK 64-Bit Server VM gc=G1 Young Generation|G1 Old Generation| xmx=268435456
+-- t50 node ledger from system properties: mode D1
+-- bench-d1: charge+release cost in D1 (ns/op; single thread and 8 threads)
+  RESULT bench-d1 base            median 1.012 ns/op
+  RESULT bench-d1 charge+release  median 116.022 ns/op  runs [115.331, 117.097, 116.022, 114.042, 116.059]
+  RESULT bench-d1 8 threads       1857.207 ns per op per thread (wall / ops-per-thread)
+== RESULT group=bench-d1 pass=8 fail=0
+### summary (jdk11)

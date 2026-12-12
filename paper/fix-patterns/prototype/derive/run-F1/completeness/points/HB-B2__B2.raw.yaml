@@ -1,0 +1,912 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "HB-B2"
+system: "hbase"
+case: "B2"
+case_file: "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "MasterRpcServices"
+  - "MemoryBoundedLogMessageBuffer"
+  - "RpcServer"
+  - "RpcClient"
+  - "NettyServerCall"
+  - "MonitoredRPCHandlerImpl"
+  - "TaskMonitor"
+  - "ClusterStatusChore"
+  - "NettyRpcClient"
+dump_array_fingerprints: []
+thrower_chains:
+  - "OutOfMemoryError.<init> <- StringCoding.encode:350 <- String.getBytes:941 <- LogMessage.<init>:102 <- MemoryBoundedLogMessageBuffer.add:53 <- MasterRpcServices.reportRSFatalError:625 <- RegionServerStatusProtos$RegionServerStatusService$2.callBlockingMethod:16865 <- RpcServer.call:447 <- CallRunner.run:124 <- NettyServerCall.param"
+  - "StringCoding.encode <- String.getBytes <- LogMessage.<init>:102 <- MemoryBoundedLogMessageBuffer.add:53 <- MasterRpcServices.reportRSFatalError:625"
+points:
+  - rank: 1
+    score: 7.8
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:102"
+    class: "MemoryBoundedLogMessageBuffer"
+    method: "LogMessage"
+    code: "this.message = message.getBytes(Charsets.UTF_8);"
+    allocation: ".getBytes("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 521
+        text: "LogMessage.<init>:102"
+      - source: "dump"
+        input_line: 543
+        text: "LogMessage.<init>:102"
+      - source: "thrower"
+        input_line: 639
+        text: "LogMessage.<init>:102"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 639
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "message"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 7.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:53"
+    class: "MemoryBoundedLogMessageBuffer"
+    method: "add"
+    code: "LogMessage message = new LogMessage(messageText, EnvironmentEdgeManager.currentTime());"
+    allocation: "new LogMessage("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 59
+        text: "MemoryBoundedLogMessageBuffer.java:55-60"
+      - source: "dump"
+        input_line: 101
+        text: "MemoryBoundedLogMessageBuffer.java:57"
+      - source: "thrower"
+        input_line: 521
+        text: "MemoryBoundedLogMessageBuffer.add:53"
+      - source: "thrower"
+        input_line: 639
+        text: "MemoryBoundedLogMessageBuffer.add:53"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 639
+        text: "chain"
+      - source: "dump"
+        input_line: null
+        text: "MemoryBoundedLogMessageBuffer.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:58"
+          kind: "remove"
+          code: "LogMessage removed = messages.remove();"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "message"
+      protection_map_lifetime: "until evicted (immediately for N > 1 MiB)"
+  - rank: 3
+    score: 5.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:56"
+    class: "MemoryBoundedLogMessageBuffer"
+    method: "add"
+    code: "messages.add(message);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(message)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 59
+        text: "MemoryBoundedLogMessageBuffer.java:55-60"
+      - source: "dump"
+        input_line: 101
+        text: "MemoryBoundedLogMessageBuffer.java:57"
+      - source: "thrower"
+        input_line: 521
+        text: "MemoryBoundedLogMessageBuffer.add:53"
+      - source: "thrower"
+        input_line: 639
+        text: "MemoryBoundedLogMessageBuffer.add:53"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 639
+        text: "chain"
+      - source: "dump"
+        input_line: null
+        text: "MemoryBoundedLogMessageBuffer.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:58"
+          kind: "remove"
+          code: "LogMessage removed = messages.remove();"
+          score: 3.499
+          evidence: "holder variable 'messages'"
+      holder_variable: "messages"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 4.933
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/MasterRpcServices.java:623"
+    class: "MasterRpcServices"
+    method: "reportRSFatalError"
+    code: "String msg = sn + \" reported a fatal error:\\n\" + errorText;"
+    allocation: "n + \" reported a fatal error:\\n\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 59
+        text: "MasterRpcServices.java:619-626"
+      - source: "dump"
+        input_line: 461
+        text: "MasterRpcServices.reportRSFatalError"
+      - source: "thrower"
+        input_line: 521
+        text: "MasterRpcServices.reportRSFatalError:625"
+      - source: "dump"
+        input_line: 543
+        text: "MasterRpcServices.reportRSFatalError:623"
+      - source: "thrower"
+        input_line: 639
+        text: "MasterRpcServices.reportRSFatalError:625"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 639
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "msg"
+      protection_map_lifetime: "`:623` → end of handler"
+  - rank: 5
+    score: 4.833
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/MasterRpcServices.java:625"
+    class: "MasterRpcServices"
+    method: "reportRSFatalError"
+    code: "master.rsFatals.add(msg);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(msg)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 59
+        text: "MasterRpcServices.java:619-626"
+      - source: "dump"
+        input_line: 461
+        text: "MasterRpcServices.reportRSFatalError"
+      - source: "thrower"
+        input_line: 521
+        text: "MasterRpcServices.reportRSFatalError:625"
+      - source: "dump"
+        input_line: 543
+        text: "MasterRpcServices.reportRSFatalError:623"
+      - source: "thrower"
+        input_line: 639
+        text: "MasterRpcServices.reportRSFatalError:625"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 639
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "rsFatals"
+      protection_map_lifetime: "inside `:625`"
+  - rank: 6
+    score: 4.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java:459"
+    class: "RpcServer"
+    method: "call"
+    code: "CurCall.get().toString(), TextFormat.shortDebugString(result),"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 521
+        text: "RpcServer.call:447"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 4.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java:445"
+    class: "RpcServer"
+    method: "call"
+    code: "HBaseRpcController controller = new HBaseRpcControllerImpl(call.getCellScanner());"
+    allocation: "new HBaseRpcControllerImpl("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 521
+        text: "RpcServer.call:447"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "controller"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 3.7
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:68"
+    class: "MemoryBoundedLogMessageBuffer"
+    method: "dumpTo"
+    code: "SimpleDateFormat df = new SimpleDateFormat(\"yyyy-MM-dd'T'HH:mm:ss\");"
+    allocation: "new SimpleDateFormat("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 59
+        text: "MemoryBoundedLogMessageBuffer.java:55-60"
+      - source: "dump"
+        input_line: 101
+        text: "MemoryBoundedLogMessageBuffer.java:57"
+      - source: "thrower"
+        input_line: 521
+        text: "MemoryBoundedLogMessageBuffer.add:53"
+      - source: "thrower"
+        input_line: 639
+        text: "MemoryBoundedLogMessageBuffer.add:53"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 639
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "df"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/balancer/ClusterStatusChore.java:38"
+    class: "ClusterStatusChore"
+    method: "ClusterStatusChore"
+    code: "super(master.getServerName() + \"-ClusterStatusChore\", master,"
+    allocation: ") + \"-ClusterStatusChore\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ClusterStatusChore.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:73"
+    class: "MemoryBoundedLogMessageBuffer"
+    method: "dumpTo"
+    code: "out.println(new String(msg.message, Charsets.UTF_8));"
+    allocation: "new String("
+    alloc_kind: "string"
+    size_expr: "msg.message"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 59
+        text: "MemoryBoundedLogMessageBuffer.java:55-60"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:45"
+    class: "MonitoredRPCHandlerImpl"
+    method: null
+    code: "private Map<String, Object> callInfoMap = new HashMap<>();"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MonitoredRPCHandlerImpl.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "callInfoMap"
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java:499"
+    class: "HMaster"
+    method: "HMaster"
+    code: "this.rsFatals = new MemoryBoundedLogMessageBuffer("
+    allocation: "new MemoryBoundedLogMessageBuffer("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 100
+        text: "HMaster.java:499-500"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java:556"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.472
+          evidence: "same method"
+      holder_variable: "rsFatals"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 3.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java:57"
+    class: "NettyRpcClient"
+    method: null
+    code: "private final AtomicReference<FileChangeWatcher> trustStoreWatcher = new AtomicReference<>();"
+    allocation: "new AtomicReference<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NettyRpcClient.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "trustStoreWatcher"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 3.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java:56"
+    class: "NettyRpcClient"
+    method: null
+    code: "private final AtomicReference<FileChangeWatcher> keyStoreWatcher = new AtomicReference<>();"
+    allocation: "new AtomicReference<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NettyRpcClient.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "keyStoreWatcher"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 3.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java:55"
+    class: "NettyRpcClient"
+    method: null
+    code: "private final AtomicReference<SslContext> sslContextForClient = new AtomicReference<>();"
+    allocation: "new AtomicReference<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NettyRpcClient.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "sslContextForClient"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:70"
+    class: "TaskMonitor"
+    method: "TaskMonitor"
+    code: "tasks = new CircularFifoQueue<>(maxTasks);"
+    allocation: "new CircularFifoQueue<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "TaskMonitor.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "tasks"
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 3.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java:91"
+    class: "NettyRpcClient"
+    method: "createConnection"
+    code: "return new NettyRpcConnection(this, remoteId);"
+    allocation: "new NettyRpcConnection("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NettyRpcClient.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:73"
+    class: "TaskMonitor"
+    method: "TaskMonitor"
+    code: "monitorThread = new Thread(new MonitorRunnable());"
+    allocation: "new Thread("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new MonitorRunnable( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "TaskMonitor.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "monitorThread"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:71"
+    class: "MemoryBoundedLogMessageBuffer"
+    method: "dumpTo"
+    code: "out.write(df.format(new Date(msg.timestamp)));"
+    allocation: "new Date("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 59
+        text: "MemoryBoundedLogMessageBuffer.java:55-60"
+      - source: "dump"
+        input_line: 101
+        text: "MemoryBoundedLogMessageBuffer.java:57"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 3.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java:73"
+    class: "NettyRpcClient"
+    method: "NettyRpcClient"
+    code: "this.group = new NioEventLoopGroup(threadCount,"
+    allocation: "new NioEventLoopGroup("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NettyRpcClient.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "group"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 3.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java:74"
+    class: "NettyRpcClient"
+    method: "NettyRpcClient"
+    code: "new DefaultThreadFactory(\"RPCClient(own)-NioEventLoopGroup\", true, Thread.NORM_PRIORITY));"
+    allocation: "new DefaultThreadFactory("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NettyRpcClient.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 2.1
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java:512"
+    class: "HMaster"
+    method: "HMaster"
+    code: "this.conf.set(\"mapreduce.task.attempt.id\", \"hb_m_\" + this.serverName.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "\"hb_m_\" + t [string, post-hoc]"
+    ranking:
+      - "dump mention"
+    evidence:
+      - source: "dump"
+        input_line: 100
+        text: "HMaster.java:499-500"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java:556"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.478
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 1.7
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java:515"
+    class: "HMaster"
+    method: "HMaster"
+    code: "this.metricsMaster = new MetricsMaster(new MetricsMasterWrapperImpl(this));"
+    allocation: "new MetricsMaster("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new MetricsMasterWrapperImpl( [object, post-hoc]"
+    ranking:
+      - "dump mention"
+    evidence:
+      - source: "dump"
+        input_line: 100
+        text: "HMaster.java:499-500"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java:556"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.48
+          evidence: "same method"
+      holder_variable: "metricsMaster"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 1.4
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:121"
+    class: "CallRunner"
+    method: "run"
+    code: "\"Server \" + (address != null ? address : \"(channel closed)\") + \" is not running yet\");"
+    allocation: "\"Server \" + ("
+    alloc_kind: "string"
+    size_expr: "address != null ? address : \"(channel closed)\""
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \" is not running yet\" [string, post-hoc]"
+    ranking:
+      - "thrower-distance=4"
+    evidence:
+      - source: "thrower"
+        input_line: 521
+        text: "CallRunner.run:124"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:112"
+          kind: "null"
+          code: "Throwable errorThrowable = null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:113"
+          kind: "null"
+          code: "String error = null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:114"
+          kind: "null"
+          code: "Pair<Message, CellScanner> resultPair = null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:145"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.488
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:186"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.468
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 1.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:116"
+    class: "CallRunner"
+    method: "run"
+    code: "final Span ipcServerSpan = new IpcServerSpanBuilder(call).build();"
+    allocation: "new IpcServerSpanBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=4"
+    evidence:
+      - source: "thrower"
+        input_line: 521
+        text: "CallRunner.run:124"
+      - source: "thrower-chain"
+        input_line: 521
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:114"
+          kind: "null"
+          code: "Pair<Message, CellScanner> resultPair = null;"
+          score: 1.499
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:112"
+          kind: "null"
+          code: "Throwable errorThrowable = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:113"
+          kind: "null"
+          code: "String error = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:145"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.486
+          evidence: "same method"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:186"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.465
+          evidence: "same method"
+      holder_variable: "ipcServerSpan"
+      protection_map_lifetime: ""
+thrower:
+  - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:102"
+    class: "MemoryBoundedLogMessageBuffer"
+    method: "LogMessage"
+    frame: "MemoryBoundedLogMessageBuffer.LogMessage"
+    allocation: ".getBytes("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "this.message = message.getBytes(Charsets.UTF_8);"
+    votes: 2
+existing_points:
+  simple_counters:
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java:57"
+      code: "while (usage > maxSizeBytes) {"
+      kind: "counter vs limit"
+      counter: "usage"
+  breaker_per_item_checks:
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java:622"
+      code: "strParam.length() < traceLogMaxLength ? strParam.length() : traceLogMaxLength;"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 226
+      text: "call queue 1 GiB counts it (`:537`, `:581-590`), but only after the full read"
+    - input_line: 227
+      text: "**not counted** (K charged N wire bytes)"
+    - input_line: 228
+      text: "not counted"
+    - input_line: 229
+      text: "not counted"
+    - input_line: 230
+      text: "not counted"
+    - input_line: 231
+      text: "—"
+    - input_line: 232
+      text: "—"
+frames_without_allocation:
+  - ref: "CallRunner.java:156"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:156"
+  - ref: "`:78"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:78"
+  - ref: "`:537"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:537"
+  - ref: "`:581-590"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:581"
+  - ref: "`:581-590"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:590"
+  - ref: "NettyServerCall.java:56"
+    source: "protmap"
+    input_line: 227
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyServerCall.java:56"
+  - ref: "`:623"
+    source: "protmap"
+    input_line: 228
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyServerCall.java:623"
+  - ref: "`:624"
+    source: "protmap"
+    input_line: 229
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyServerCall.java:624"
+  - ref: "`:625"
+    source: "protmap"
+    input_line: 230
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyServerCall.java:625"
+  - ref: "TaskMonitor.getTasks"
+    source: "dump"
+    input_line: 674
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:182"
+  - ref: "TaskMonitor.getTasks"
+    source: "dump"
+    input_line: 674
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:192"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md"
+    line: 463
+    reason: "E7:amendment"
+  - file: "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md"
+    line: 464
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md"
+    line: 516
+    reason: "E7:amendment"
+inputs_log:
+  - "experiments/OOM-exp/hbase/cases/CellBlockBuilder.decompress--client-named-compressor-inflates-request-cell-block/CellBlockBuilder.decompress--client-named-compressor-inflates-request-cell-block.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyHBaseSaslRpcServerHandler.preauth-frame--no-credential-sasl-token-up-to-2GiB/NettyHBaseSaslRpcServerHandler.preauth-frame--no-credential-sasl-token-up-to-2GiB.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyRpcFrameDecoder.cumulation--stalled-partial-frames-on-uncapped-connections/NettyRpcFrameDecoder.cumulation--stalled-partial-frames-on-uncapped-connections.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyRpcServer.ChannelOutboundBuffer--non-reading-client-pins-response-buffers/NettyRpcServer.ChannelOutboundBuffer--non-reading-client-pins-response-buffers.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.server.scanner.max.result.size--header-without-VersionInfo-skips-multi-cap/hbase.server.scanner.max.result.size--header-without-VersionInfo-skips-multi-cap.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.server.scanner.max.result.size--tripped-multi-cap-adds-stringified-exception-per-action/hbase.server.scanner.max.result.size--tripped-multi-cap-adds-stringified-exception-per-action.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.table.max.rowsize--concurrent-whole-row-gets-hold-row-and-cell-block/hbase.table.max.rowsize--concurrent-whole-row-gets-hold-row-and-cell-block.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md\tcase\tcase file (lines 1-688 loaded)"
+  - "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md\tcase\tlines used: 43-45,58-64,85-90,99-111,224-232,286-292,458-462,521,543,639,646-653,666-679"
+  - "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md\tcase\tlines dropped by filters: 463-464,516"
+  - "experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-486 loaded)"
+  - "experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-232@254"
+  - "systems/hbase/source\tsource\tdirectory listing only (file names of 5222 .java files, no contents)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java\tsource\tsource file (lines 1-112 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/MasterRpcServices.java\tsource\tsource file (lines 1-3179 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java\tsource\tsource file (lines 1-910 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java\tsource\tsource file (lines 1-240 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyServerCall.java\tsource\tsource file (lines 1-60 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java\tsource\tsource file (lines 1-4456 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java\tsource\tsource file (lines 1-269 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java\tsource\tsource file (lines 1-378 loaded)"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/RpcClient.java\tsource\tsource file (lines 1-102 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/balancer/ClusterStatusChore.java\tsource\tsource file (lines 1-53 loaded)"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java\tsource\tsource file (lines 1-127 loaded)"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcClient.java\tsource\tlines used: 44-100"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java\tsource\tlines used: 63-93,109-139,141-171,186"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyServerCall.java\tsource\tlines used: 26-60"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java\tsource\tlines used: 261-291,432-462,622"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/HMaster.java\tsource\tlines used: 484-515,556"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/MasterRpcServices.java\tsource\tlines used: 408-438,604-649"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/master/balancer/ClusterStatusChore.java\tsource\tlines used: 22-52"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MemoryBoundedLogMessageBuffer.java\tsource\tlines used: 27-75,87-112"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java\tsource\tlines used: 32-62"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java\tsource\tlines used: 51-81,182-222"

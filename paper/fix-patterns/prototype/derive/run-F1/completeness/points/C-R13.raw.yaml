@@ -1,0 +1,2025 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-R13"
+system: "cassandra"
+case: "R13"
+case_file: "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "BatchMessage"
+  - "BatchStatement"
+  - "CQLMessageHandler"
+  - "CommitLog"
+  - "AbstractCommitLogSegmentManager"
+  - "QueryOptions"
+  - "BatchQueryOptions"
+  - "CBUtil"
+dump_array_fingerprints:
+  - "byte"
+thrower_chains:
+  - "CBUtil.readValueList:561 <- BatchMessage$1.decode"
+points:
+  - rank: 1
+    score: 9.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:561"
+    class: "CBUtil"
+    method: "readValueList"
+    code: "List<ByteBuffer> l = new ArrayList<ByteBuffer>(size);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 497
+        text: "CBUtil.readValueList:561"
+      - source: "thrower"
+        input_line: 540
+        text: "CBUtil.readValueList"
+      - source: "thrower"
+        input_line: 586
+        text: "CBUtil.readValueList:561"
+      - source: "thrower"
+        input_line: 604
+        text: "CBUtil.readValueList"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "l"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 9.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:669"
+    class: "CBUtil"
+    method: "readRawBytes"
+    code: "byte[] bytes = new byte[length];"
+    allocation: "new byte[length]"
+    alloc_kind: "array"
+    size_expr: "length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 500
+        text: "CBUtil.readRawBytes:669"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:428"
+          kind: "protection-map"
+          code: "executeWithoutConditions(getMutations(clientState, options, false, timestamp, nowInSeconds, requestTime),"
+          score: 3.0
+          evidence: "protection-map release column: BatchStatement.java:428-439"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:480"
+          kind: "protection-map"
+          code: "return ByteBuffer.wrap(readRawBytes(cb, length));"
+          score: 3.0
+          evidence: "protection-map release column: CBUtil.java:480"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:56"
+          kind: "protection-map"
+          code: "public BatchMessage decode(ByteBuf body, ProtocolVersion version)"
+          score: 3.0
+          evidence: "protection-map release column: BatchMessage.java:56-75"
+      holder_variable: "bytes"
+      protection_map_lifetime: "decoded `BatchMessage` (per value `byte[]` + `HeapByteBuffer`, per statement `MD5Digest` + value `ArrayList`; `BatchMessage.java:56-75`, `CBUtil.java:480`) and, on the NTR thread, the per-statement options and built `Mutation`/`PartitionUpdate` → garbage after the error response (`BatchStatement.java:428-439`)"
+  - rank: 3
+    score: 9.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:563"
+    class: "CBUtil"
+    method: "readValueList"
+    code: "l.add(readBoundValue(cb, protocolVersion));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(readBoundValue(cb, protocolVersion))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 497
+        text: "CBUtil.readValueList:561"
+      - source: "thrower"
+        input_line: 540
+        text: "CBUtil.readValueList"
+      - source: "thrower"
+        input_line: 586
+        text: "CBUtil.readValueList:561"
+      - source: "thrower"
+        input_line: 604
+        text: "CBUtil.readValueList"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "l"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 9.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:68"
+    class: "BatchMessage"
+    method: "decode"
+    code: "queryOrIds.add(MD5Digest.wrap(CBUtil.readBytes(body)));"
+    allocation: ".readBytes("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "BatchMessage$1.decode"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+      - source: "dump"
+        input_line: 481
+        text: "BatchMessage$1.decode"
+      - source: "dump"
+        input_line: 497
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 500
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 506
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 507
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 508
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 509
+        text: "BatchMessage$1.decode:71"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 541
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 586
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 604
+        text: "BatchMessage$1.decode"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "queryOrIds"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 8.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:70"
+    class: "BatchMessage"
+    method: "decode"
+    code: "throw new ProtocolException(\"Invalid query kind in BATCH messages. Must be 0 or 1 but got \" + kind);"
+    allocation: "\"Invalid query kind in BATCH messages. Must be 0 or 1 but got \" + k"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "BatchMessage$1.decode"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+      - source: "dump"
+        input_line: 481
+        text: "BatchMessage$1.decode"
+      - source: "dump"
+        input_line: 497
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 500
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 506
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 507
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 508
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 509
+        text: "BatchMessage$1.decode:71"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 541
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 586
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 604
+        text: "BatchMessage$1.decode"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 8.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:71"
+    class: "BatchMessage"
+    method: "decode"
+    code: "variables.add(CBUtil.readValueList(body, version));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(CBUtil.readValueList(body, version))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "BatchMessage$1.decode"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+      - source: "dump"
+        input_line: 481
+        text: "BatchMessage$1.decode"
+      - source: "dump"
+        input_line: 497
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 500
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 506
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 507
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 508
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 509
+        text: "BatchMessage$1.decode:71"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 541
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 586
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 604
+        text: "BatchMessage$1.decode"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "variables"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 8.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:60"
+    class: "BatchMessage"
+    method: "decode"
+    code: "List<Object> queryOrIds = new ArrayList<>(n);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "BatchMessage$1.decode"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+      - source: "dump"
+        input_line: 481
+        text: "BatchMessage$1.decode"
+      - source: "dump"
+        input_line: 497
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 500
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 506
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 507
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 508
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 509
+        text: "BatchMessage$1.decode:71"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 541
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 586
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 604
+        text: "BatchMessage$1.decode"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "queryOrIds"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 8.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:61"
+    class: "BatchMessage"
+    method: "decode"
+    code: "List<List<ByteBuffer>> variables = new ArrayList<>(n);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "BatchMessage$1.decode"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+      - source: "dump"
+        input_line: 481
+        text: "BatchMessage$1.decode"
+      - source: "dump"
+        input_line: 497
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 500
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 506
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 507
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 508
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 509
+        text: "BatchMessage$1.decode:71"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 541
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 586
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 604
+        text: "BatchMessage$1.decode"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "variables"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 8.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:66"
+    class: "BatchMessage"
+    method: "decode"
+    code: "queryOrIds.add(CBUtil.readLongString(body));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(CBUtil.readLongString(body))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "BatchMessage$1.decode"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+      - source: "dump"
+        input_line: 481
+        text: "BatchMessage$1.decode"
+      - source: "dump"
+        input_line: 497
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 500
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 506
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 507
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 508
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 509
+        text: "BatchMessage$1.decode:71"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 541
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 586
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 604
+        text: "BatchMessage$1.decode"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "queryOrIds"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:75"
+    class: "BatchMessage"
+    method: "decode"
+    code: "return new BatchMessage(toType(type), queryOrIds, variables, options);"
+    allocation: "new BatchMessage("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "BatchMessage$1.decode"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+      - source: "dump"
+        input_line: 481
+        text: "BatchMessage$1.decode"
+      - source: "dump"
+        input_line: 497
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 500
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 506
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 507
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 508
+        text: "BatchMessage$1.decode:71"
+      - source: "dump"
+        input_line: 509
+        text: "BatchMessage$1.decode:71"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 541
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 586
+        text: "BatchMessage$1.decode"
+      - source: "thrower"
+        input_line: 604
+        text: "BatchMessage$1.decode"
+      - source: "thrower-chain"
+        input_line: 586
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:428"
+          kind: "protection-map"
+          code: "executeWithoutConditions(getMutations(clientState, options, false, timestamp, nowInSeconds, requestTime),"
+          score: 3.0
+          evidence: "protection-map release column: BatchStatement.java:428-439"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:480"
+          kind: "protection-map"
+          code: "return ByteBuffer.wrap(readRawBytes(cb, length));"
+          score: 3.0
+          evidence: "protection-map release column: CBUtil.java:480"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:56"
+          kind: "protection-map"
+          code: "public BatchMessage decode(ByteBuf body, ProtocolVersion version)"
+          score: 3.0
+          evidence: "protection-map release column: BatchMessage.java:56-75"
+      holder_variable: "<returned>"
+      protection_map_lifetime: "decoded `BatchMessage` (per value `byte[]` + `HeapByteBuffer`, per statement `MD5Digest` + value `ArrayList`; `BatchMessage.java:56-75`, `CBUtil.java:480`) and, on the NTR thread, the per-statement options and built `Mutation`/`PartitionUpdate` → garbage after the error response (`BatchStatement.java:428-439`)"
+  - rank: 11
+    score: 7.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:227"
+    class: "BatchMessage"
+    method: "execute"
+    code: "BatchStatement batch = new BatchStatement(batchType, VariableSpecifications.empty(), statements, Attributes.none());"
+    allocation: "new BatchStatement("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 504
+        text: "BatchMessage.execute:217"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:428"
+          kind: "protection-map"
+          code: "executeWithoutConditions(getMutations(clientState, options, false, timestamp, nowInSeconds, requestTime),"
+          score: 3.0
+          evidence: "protection-map release column: BatchStatement.java:428-439"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:480"
+          kind: "protection-map"
+          code: "return ByteBuffer.wrap(readRawBytes(cb, length));"
+          score: 3.0
+          evidence: "protection-map release column: CBUtil.java:480"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:56"
+          kind: "protection-map"
+          code: "public BatchMessage decode(ByteBuf body, ProtocolVersion version)"
+          score: 3.0
+          evidence: "protection-map release column: BatchMessage.java:56-75"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:175"
+          kind: "null"
+          code: "List<QueryHandler.Prepared> prepared = null;"
+          score: 1.474
+          evidence: "same method"
+      holder_variable: "batch"
+      protection_map_lifetime: "decoded `BatchMessage` (per value `byte[]` + `HeapByteBuffer`, per statement `MD5Digest` + value `ArrayList`; `BatchMessage.java:56-75`, `CBUtil.java:480`) and, on the NTR thread, the per-statement options and built `Mutation`/`PartitionUpdate` → garbage after the error response (`BatchStatement.java:428-439`)"
+  - rank: 12
+    score: 7.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:346"
+    class: "BatchStatement"
+    method: "verifyBatchSize"
+    code: "tableNames.add(update.metadata().toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 89
+        text: "BatchStatement.java:330-366"
+      - source: "dump"
+        input_line: 90
+        text: "`:334"
+      - source: "protmap"
+        input_line: 168
+        text: "`:356-358"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "tableNames"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 7.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:373"
+    class: "BatchStatement"
+    method: "verifyBatchType"
+    code: "Set<DecoratedKey> keySet = new HashSet<>();"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 89
+        text: "BatchStatement.java:330-366"
+      - source: "protmap"
+        input_line: 168
+        text: "`:356-358"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "keySet"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 7.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:342"
+    class: "BatchStatement"
+    method: "verifyBatchSize"
+    code: "Set<String> tableNames = new HashSet<>();"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 89
+        text: "BatchStatement.java:330-366"
+      - source: "dump"
+        input_line: 90
+        text: "`:334"
+      - source: "protmap"
+        input_line: 168
+        text: "`:356-358"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "tableNames"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:431"
+    class: "BatchStatement"
+    method: "execute"
+    code: "return new ResultMessage.Void();"
+    allocation: "new ResultMessage.Void("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 89
+        text: "`:428"
+      - source: "dump"
+        input_line: 89
+        text: "`:439"
+      - source: "protmap"
+        input_line: 167
+        text: "BatchStatement.java:428-439"
+      - source: "protmap"
+        input_line: 168
+        text: "BatchStatement.java:428"
+      - source: "protmap"
+        input_line: 168
+        text: "`:439"
+      - source: "clue"
+        input_line: 298
+        text: "BatchStatement.java:428"
+      - source: "clue"
+        input_line: 298
+        text: ":439"
+      - source: "clue"
+        input_line: 474
+        text: "BatchStatement.execute"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:112"
+    class: "BatchStatement"
+    method: "BatchStatement"
+    code: "MultiTableColumnsBuilder regularBuilder = new MultiTableColumnsBuilder();"
+    allocation: "new MultiTableColumnsBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BatchStatement.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:428"
+          kind: "protection-map"
+          code: "executeWithoutConditions(getMutations(clientState, options, false, timestamp, nowInSeconds, requestTime),"
+          score: 3.0
+          evidence: "protection-map release column: BatchStatement.java:428-439"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:480"
+          kind: "protection-map"
+          code: "return ByteBuffer.wrap(readRawBytes(cb, length));"
+          score: 3.0
+          evidence: "protection-map release column: CBUtil.java:480"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:56"
+          kind: "protection-map"
+          code: "public BatchMessage decode(ByteBuf body, ProtocolVersion version)"
+          score: 3.0
+          evidence: "protection-map release column: BatchMessage.java:56-75"
+      holder_variable: "regularBuilder"
+      protection_map_lifetime: "decoded `BatchMessage` (per value `byte[]` + `HeapByteBuffer`, per statement `MD5Digest` + value `ArrayList`; `BatchMessage.java:56-75`, `CBUtil.java:480`) and, on the NTR thread, the per-statement options and built `Mutation`/`PartitionUpdate` → garbage after the error response (`BatchStatement.java:428-439`)"
+  - rank: 17
+    score: 6.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:478"
+    class: "CBUtil"
+    method: "readBoundValue"
+    code: "throw new ProtocolException(\"Invalid ByteBuf length \" + length);"
+    allocation: "\"Invalid ByteBuf length \" + l"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 53
+        text: "CBUtil.readBoundValue:480"
+      - source: "protmap"
+        input_line: 167
+        text: "CBUtil.java:480"
+      - source: "dump"
+        input_line: 500
+        text: "CBUtil.readBoundValue:480"
+      - source: "dump"
+        input_line: 506
+        text: "CBUtil.readBoundValue:480"
+      - source: "dump"
+        input_line: 507
+        text: "CBUtil.readBoundValue:480"
+      - source: "dump"
+        input_line: 508
+        text: "CBUtil.readBoundValue:480"
+      - source: "dump"
+        input_line: 509
+        text: "CBUtil.readBoundValue:480"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 6.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:374"
+    class: "BatchStatement"
+    method: "verifyBatchType"
+    code: "Set<String> tableNames = new HashSet<>();"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 89
+        text: "BatchStatement.java:330-366"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "tableNames"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 6.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:380"
+    class: "BatchStatement"
+    method: "verifyBatchType"
+    code: "keySet.add(update.partitionKey());"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(update.partitionKey())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 89
+        text: "BatchStatement.java:330-366"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "keySet"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 6.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:670"
+    class: "CBUtil"
+    method: "readRawBytes"
+    code: "cb.readBytes(bytes);"
+    allocation: ".readBytes("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 500
+        text: "CBUtil.readRawBytes:669"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:54"
+    class: "BatchMessage"
+    method: null
+    code: "public static final Message.Codec<BatchMessage> codec = new Message.Codec<BatchMessage>()"
+    allocation: "new Message.Codec<BatchMessage>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "protmap"
+        input_line: 167
+        text: "BatchMessage.java:56-75"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "codec"
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:182"
+    class: "BatchMessage"
+    method: "execute"
+    code: "prepared = new ArrayList<>(queryOrIdList.size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 482
+        text: "BatchMessage.execute"
+      - source: "thrower"
+        input_line: 539
+        text: "BatchMessage.execute"
+      - source: "dump"
+        input_line: 614
+        text: "BatchMessage.execute"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:175"
+          kind: "null"
+          code: "List<QueryHandler.Prepared> prepared = null;"
+          score: 3.497
+          evidence: "holder variable 'prepared'"
+      holder_variable: "prepared"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:81"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<CharBuffer> TL_CHAR_BUFFER = new FastThreadLocal<>();"
+    allocation: "new FastThreadLocal<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "_CHAR_BUFFER"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:95"
+    class: "BatchStatement"
+    method: null
+    code: "public static final BatchMetrics metrics = new BatchMetrics();"
+    allocation: "new BatchMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BatchStatement.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "metrics"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:72"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<ByteBuffer> localDirectBuffer = new FastThreadLocal<ByteBuffer>()"
+    allocation: "new FastThreadLocal<ByteBuffer>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CBUtil.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "localDirectBuffer"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:216"
+    class: "BatchMessage"
+    method: "execute"
+    code: "queries.add(prepared.get(i).rawCQLStatement);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(prepared.get(i).rawCQLStatement)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 504
+        text: "BatchMessage.execute:217"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:222"
+    class: "BatchMessage"
+    method: "execute"
+    code: "statements.add((ModificationStatement) statement);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof((ModificationStatement) statement)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 504
+        text: "BatchMessage.execute:217"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:211"
+    class: "BatchMessage"
+    method: "execute"
+    code: "List<String> queries = QueryEvents.instance.hasListeners() ? new ArrayList<>(prepared.size()) : null;"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 504
+        text: "BatchMessage.execute:217"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:210"
+    class: "BatchMessage"
+    method: "execute"
+    code: "List<ModificationStatement> statements = new ArrayList<>(prepared.size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 504
+        text: "BatchMessage.execute:217"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java:206"
+    class: "BatchMessage"
+    method: "execute"
+    code: "prepared.add(p);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(p)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 504
+        text: "BatchMessage.execute:217"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SingleTableUpdatesCollector.java:109"
+    class: "SingleTableUpdatesCollector"
+    method: "toMutations"
+    code: "mutation = new Mutation(builder.build());"
+    allocation: "new Mutation("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 170
+        text: "SingleTableUpdatesCollector.java:112"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SingleTableUpdatesCollector.java:107"
+    class: "SingleTableUpdatesCollector"
+    method: "toMutations"
+    code: "mutation = new CounterMutation(new Mutation(builder.build()), counterConsistencyLevel);"
+    allocation: "new CounterMutation("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new Mutation( [object, post-hoc]"
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 170
+        text: "SingleTableUpdatesCollector.java:112"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:332"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DataStorageSpec.IntKibibytesBound batch_size_fail_threshold = new DataStorageSpec.IntKibibytesBound(\"50KiB\");"
+    allocation: "new DataStorageSpec.IntKibibytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 88
+        text: "Config.java:331-332"
+      - source: "protmap"
+        input_line: 168
+        text: "Config.java:331-332"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:330"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DataStorageSpec.IntKibibytesBound batch_size_warn_threshold = new DataStorageSpec.IntKibibytesBound(\"5KiB\");"
+    allocation: "new DataStorageSpec.IntKibibytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 88
+        text: "Config.java:331-332"
+      - source: "protmap"
+        input_line: 168
+        text: "Config.java:331-332"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:328"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DataStorageSpec.IntKibibytesBound column_index_cache_size = new DataStorageSpec.IntKibibytesBound(\"2KiB\");"
+    allocation: "new DataStorageSpec.IntKibibytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 88
+        text: "Config.java:331-332"
+      - source: "protmap"
+        input_line: 168
+        text: "Config.java:331-332"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:337"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DataRateSpec.LongBytesPerSecondBound compaction_throughput = new DataRateSpec.LongBytesPerSecondBound(\"64MiB/s\");"
+    allocation: "new DataRateSpec.LongBytesPerSecondBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 88
+        text: "Config.java:331-332"
+      - source: "protmap"
+        input_line: 168
+        text: "Config.java:331-332"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:339"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public DataStorageSpec.IntMebibytesBound min_free_space_per_drive = new DataStorageSpec.IntMebibytesBound(\"50MiB\");"
+    allocation: "new DataStorageSpec.IntMebibytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 88
+        text: "Config.java:331-332"
+      - source: "protmap"
+        input_line: 168
+        text: "Config.java:331-332"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:341"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public DataStorageSpec.IntKibibytesBound compressed_read_ahead_buffer_size = new DataStorageSpec.IntKibibytesBound(\"256KiB\");"
+    allocation: "new DataStorageSpec.IntKibibytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 88
+        text: "Config.java:331-332"
+      - source: "protmap"
+        input_line: 168
+        text: "Config.java:331-332"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:849"
+    class: "CQLMessageHandler"
+    method: "buildOversizedCQLMessageException"
+    code: "return new OversizedCQLMessageException(\"CQL Message of size \" + messageBodySize"
+    allocation: "\"CQL Message of size \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 497
+        text: "CQLMessageHandler$LargeMessage.onComplete:834"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:545"
+    class: "CQLMessageHandler"
+    method: "processFirstFrameOfLargeMessage"
+    code: "\"type = \" + header.type + \", size = \" + header.bodySizeInBytes)), header.streamId);"
+    allocation: "\"type = \" + h"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \", size = \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 96
+        text: "CQLMessageHandler.java:516-605"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:94"
+    class: "CommitLog"
+    method: "construct"
+    code: "CommitLog log = new CommitLog(CommitLogArchiver.construct(), DatabaseDescriptor.getCommitLogSegmentMgrProvider());"
+    allocation: "new CommitLog("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CommitLog.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/BatchQueryOptions.java:47"
+    class: "BatchQueryOptions"
+    method: "withoutPerStatementVariables"
+    code: "return new WithoutPerStatementVariables(options, Collections.<Object>emptyList());"
+    allocation: "new WithoutPerStatementVariables("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BatchQueryOptions.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:108"
+    class: "CommitLog"
+    method: "CommitLog"
+    code: "this.configuration = new Configuration(DatabaseDescriptor.getCommitLogCompression(),"
+    allocation: "new Configuration("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CommitLog.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:382"
+    class: "CQLMessageHandler"
+    method: "composeRequest"
+    code: "return new Envelope(header, body);"
+    allocation: "new Envelope("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 497
+        text: "CQLMessageHandler.processRequest:390"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/AbstractCommitLogSegmentManager.java:126"
+    class: "AbstractCommitLogSegmentManager"
+    method: "createSegmentBuilder"
+    code: "return new EncryptedSegment.EncryptedSegmentBuilder(this);"
+    allocation: "new EncryptedSegment.EncryptedSegmentBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "AbstractCommitLogSegmentManager.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/AbstractCommitLogSegmentManager.java:103"
+    class: "AbstractCommitLogSegmentManager"
+    method: null
+    code: "private final AtomicLong size = new AtomicLong();"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "AbstractCommitLogSegmentManager.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/BatchQueryOptions.java:52"
+    class: "BatchQueryOptions"
+    method: "withPerStatementVariables"
+    code: "return new WithPerStatementVariables(options, variables, queryOrIdList);"
+    allocation: "new WithPerStatementVariables("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BatchQueryOptions.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:119"
+    class: "CommitLog"
+    method: "CommitLog"
+    code: "executor = new PeriodicCommitLogService(this);"
+    allocation: "new PeriodicCommitLogService("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CommitLog.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:114"
+    class: "CommitLog"
+    method: "CommitLog"
+    code: "metrics = new CommitLogMetrics();"
+    allocation: "new CommitLogMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CommitLog.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:550"
+    class: "CQLMessageHandler"
+    method: "processFirstFrameOfLargeMessage"
+    code: "LargeMessage largeMessage = new LargeMessage(header);"
+    allocation: "new LargeMessage("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 96
+        text: "CQLMessageHandler.java:516-605"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 3.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java:184"
+    class: "PreV5Handlers"
+    method: "checkLimits"
+    code: "endpointPayloadTracker.allocate(requestSize);"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "requestSize"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+    evidence:
+      - source: "clue"
+        input_line: 13
+        text: "PreV5Handlers.java:182-186"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 2.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SingleTableUpdatesCollector.java:113"
+    class: "SingleTableUpdatesCollector"
+    method: "toMutations"
+    code: "ms.add(mutation);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(mutation)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 170
+        text: "SingleTableUpdatesCollector.java:112"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 2.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:884"
+    class: "StorageProxy"
+    method: "mutate"
+    code: "List<AbstractWriteResponseHandler<IMutation>> responseHandlers = new ArrayList<>(mutations.size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+    evidence:
+      - source: "clue"
+        input_line: 299
+        text: "StorageProxy.mutate"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 2.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SingleTableUpdatesCollector.java:99"
+    class: "SingleTableUpdatesCollector"
+    method: "toMutations"
+    code: "List<IMutation> ms = new ArrayList<>(puBuilders.size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 170
+        text: "SingleTableUpdatesCollector.java:112"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 2.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:892"
+    class: "StorageProxy"
+    method: "mutate"
+    code: "responseHandlers.add(mutateCounter((CounterMutation)mutation, localDataCenter, requestTime));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(mutateCounter((CounterMutation)mutation, localDataCenter, requestTime))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+    evidence:
+      - source: "clue"
+        input_line: 299
+        text: "StorageProxy.mutate"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 2.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:894"
+    class: "StorageProxy"
+    method: "mutate"
+    code: "responseHandlers.add(performWrite(mutation, consistencyLevel, localDataCenter, standardWritePerformer, null, plainWriteType, requestTime));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(performWrite(mutation, consistencyLevel, localDataCenter, standardWritePerformer, null, plainWriteType, requestTime))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+    evidence:
+      - source: "clue"
+        input_line: 299
+        text: "StorageProxy.mutate"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 57
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/NativeTransportService.java:69"
+    class: "NativeTransportService"
+    method: "initialize"
+    code: "workerGroup = new EpollEventLoopGroup();"
+    allocation: "new EpollEventLoopGroup("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 172
+        text: "NativeTransportService.java:69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 58
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:656"
+    class: "DatabaseDescriptor"
+    method: "applySimpleConfig"
+    code: "conf.native_transport_max_request_data_in_flight_per_ip = new DataStorageSpec.LongBytesBound(Runtime.getRuntime().maxMemory() / 40);"
+    allocation: "new DataStorageSpec.LongBytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 167
+        text: "DatabaseDescriptor.java:649-657"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 59
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:651"
+    class: "DatabaseDescriptor"
+    method: "applySimpleConfig"
+    code: "conf.native_transport_max_request_data_in_flight = new DataStorageSpec.LongBytesBound(Runtime.getRuntime().maxMemory() / 10);"
+    allocation: "new DataStorageSpec.LongBytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 167
+        text: "DatabaseDescriptor.java:649-657"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 60
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/NativeTransportService.java:74"
+    class: "NativeTransportService"
+    method: "initialize"
+    code: "workerGroup = new NioEventLoopGroup();"
+    allocation: "new NioEventLoopGroup("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 172
+        text: "NativeTransportService.java:69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 61
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SingleTableUpdatesCollector.java:105"
+    class: "SingleTableUpdatesCollector"
+    method: "toMutations"
+    code: "mutation = new VirtualMutation(builder.build());"
+    allocation: "new VirtualMutation("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 170
+        text: "SingleTableUpdatesCollector.java:112"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:561"
+    class: "CBUtil"
+    method: "readValueList"
+    frame: "CBUtil.readValueList"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "List<ByteBuffer> l = new ArrayList<ByteBuffer>(size);"
+    votes: 1
+existing_points:
+  simple_counters:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:200"
+      code: "if (!acquireCapacity(header, endpointReserve, globalReserve))"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:206"
+      code: "if (DatabaseDescriptor.getNativeTransportRateLimitingEnabled() && !requestRateLimiter.tryReserve())"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:559"
+      code: "if (!acquireCapacity(header, endpointReserve, globalReserve))"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:583"
+      code: "if (DatabaseDescriptor.getNativeTransportRateLimitingEnabled() && !requestRateLimiter.tryReserve())"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:697"
+      code: "return acquireCapacity(endpointReserve, globalReserve, bytesRequired, currentTimeNanos, Long.MAX_VALUE);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:701"
+      code: "private boolean acquireCapacity(Envelope.Header header, Limit endpointReserve, Limit globalReserve)"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:704"
+      code: "return acquireCapacity(endpointReserve, globalReserve, bytesRequired) == ResourceLimits.Outcome.SUCCESS;"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:396"
+      code: "protected boolean acquireCapacity(Limit endpointReserve, Limit globalReserve, int bytes, long currentTimeNanos, long expiresAtNanos)"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:398"
+      code: "ResourceLimits.Outcome outcome = acquireCapacity(endpointReserve, globalReserve, bytes);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:411"
+      code: "protected ResourceLimits.Outcome acquireCapacity(Limit endpointReserve, Limit globalReserve, int bytes)"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:421"
+      code: "queueSizeUpdater.addAndGet(this, bytes);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:428"
+      code: "if (!globalReserve.tryAllocate(allocatedExcess))"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:431"
+      code: "if (!endpointReserve.tryAllocate(allocatedExcess))"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:438"
+      code: "long newQueueSize = queueSizeUpdater.addAndGet(this, bytes);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:463"
+      code: "long oldQueueSize = queueSizeUpdater.getAndAdd(this, -bytes);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:702"
+      code: "if (isLive && !reserveCapacity.tryAllocate(t.bytesRequested))"
+      kind: "counter (acquire/reserve)"
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:340"
+      code: "if (size > warnThreshold)"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:352"
+      code: "if (size > failThreshold)"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:419"
+      code: "if (currentQueueSize + bytes <= queueCapacity)"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:464"
+      code: "if (oldQueueSize > queueCapacity)"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:911"
+      code: "if (maxCqlMessageSize > conf.native_transport_max_request_data_in_flight.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:914"
+      code: "if (maxCqlMessageSize > conf.native_transport_max_request_data_in_flight_per_ip.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:978"
+      code: "if (maxMessageSize > conf.internode_application_receive_queue_reserve_endpoint_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:981"
+      code: "if (maxMessageSize > conf.internode_application_receive_queue_reserve_global_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:984"
+      code: "if (maxMessageSize > conf.internode_application_send_queue_reserve_endpoint_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:987"
+      code: "if (maxMessageSize > conf.internode_application_send_queue_reserve_global_capacity.toBytes())"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 167
+      text: "per-connection queue (1 MiB) + per-IP and global reserve bytes = **wire body bytes**, acquired at the first frame (`CQLMessageHandler.java:605`, `AbstractMessageHandler.java:411-426`); gauge `org.apache.cassandra.metrics:type=Client,name=RequestsSize`"
+    - input_line: 168
+      text: "`IMutation.dataSize`"
+    - input_line: 169
+      text: "body size"
+    - input_line: 170
+      text: "serialized size"
+    - input_line: 171
+      text: "count"
+    - input_line: 172
+      text: "threads"
+    - input_line: 173
+      text: "active tasks"
+    - input_line: 174
+      text: "pool `Size`, `OverflowSize`"
+    - input_line: 175
+      text: "—"
+    - input_line: 176
+      text: "—"
+    - input_line: 177
+      text: "JMX `java.nio:type=BufferPool,name=direct`"
+frames_without_allocation:
+  - ref: "CQLMessageHandler.java:605"
+    source: "protmap"
+    input_line: 167
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java:605"
+  - ref: "AbstractMessageHandler.java:411-426"
+    source: "protmap"
+    input_line: 167
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:411"
+  - ref: "AbstractMessageHandler.java:411-426"
+    source: "protmap"
+    input_line: 167
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java:426"
+  - ref: "IMutation.dataSize"
+    source: "protmap"
+    input_line: 168
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/IMutation.java:63"
+  - ref: "AbstractCommitLogSegmentManager.getActiveSegments:609"
+    source: "dump"
+    input_line: 494
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/AbstractCommitLogSegmentManager.java:609"
+  - ref: "CommitLog.sync:283"
+    source: "dump"
+    input_line: 494
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:283"
+  - ref: "QueryOptions$OptionsWithColumnSpecifications.<init>:481"
+    source: "dump"
+    input_line: 504
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryOptions.java:481"
+  - ref: "BatchQueryOptions$WithPerStatementVariables.prepareStatement:137"
+    source: "dump"
+    input_line: 504
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/BatchQueryOptions.java:137"
+  - ref: "CBUtil.readValue"
+    source: "clue"
+    input_line: 84
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:443"
+  - ref: "BatchStatement.execute"
+    source: "clue"
+    input_line: 474
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:400"
+allowlist_drops: []
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion.md\tcase\tcase file (lines 1-632 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion.md\tcase\tlines used: 22-26,48-58,87-98,165-177,477-488,490-512,537-544,586,598-610,613-616"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-4@13, OC-11@20, OC-75@84, OC-102@111, OC-106@115, OC-123@132, OC-124@133, OC-284@293, OC-288@297, OC-289@298, OC-290@299, OC-432@441, OC-465@474"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tsource file (lines 1-679 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java\tsource\tsource file (lines 1-269 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tsource file (lines 1-1404 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java\tsource\tsource file (lines 1-694 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java\tsource\tsource file (lines 1-863 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java\tsource\tsource file (lines 1-833 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java\tsource\tsource file (lines 1-5354 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/IMutation.java\tsource\tsource file (lines 1-74 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SingleTableUpdatesCollector.java\tsource\tsource file (lines 1-119 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/NativeTransportService.java\tsource\tsource file (lines 1-206 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/AbstractCommitLogSegmentManager.java\tsource\tsource file (lines 1-666 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java\tsource\tsource file (lines 1-713 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryOptions.java\tsource\tsource file (lines 1-749 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/BatchQueryOptions.java\tsource\tsource file (lines 1-158 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java\tsource\tsource file (lines 1-386 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java\tsource\tsource file (lines 1-3274 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tlines used: 316-347"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java\tsource\tlines used: 634-672,911,914,978,981,984,987"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/BatchQueryOptions.java\tsource\tlines used: 24-54,122-152"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/QueryOptions.java\tsource\tlines used: 466-496"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/BatchStatement.java\tsource\tlines used: 89-119,315-381,400-454"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SingleTableUpdatesCollector.java\tsource\tlines used: 97-119"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/IMutation.java\tsource\tlines used: 63-74"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/AbstractCommitLogSegmentManager.java\tsource\tlines used: 100-130,594-624"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java\tsource\tlines used: 85-121,268-298"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/net/AbstractMessageHandler.java\tsource\tlines used: 396-441,463-464,702"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/NativeTransportService.java\tsource\tlines used: 54-84"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java\tsource\tlines used: 878-908"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tlines used: 68-98,443-495,546-585,654-679"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CQLMessageHandler.java\tsource\tlines used: 101-131,200,206,375-405,501-620,697,701,704,819-849"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/PreV5Handlers.java\tsource\tlines used: 167-201"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/BatchMessage.java\tsource\tlines used: 41-90,136-166,173-232"

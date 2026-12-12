@@ -1,0 +1,2478 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-U14"
+system: "cassandra"
+case: "U14"
+case_file: "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "TableMetrics"
+  - "CassandraMetricsRegistry"
+  - "CreateTableStatement"
+  - "ClientState"
+  - "AllowAllAuthenticator"
+  - "ColumnFamilyStore"
+  - "SlabAllocator"
+  - "DecayingEstimatedHistogramReservoir"
+  - "CassandraRelevantProperties"
+  - "TableMetadata"
+dump_array_fingerprints:
+  - "byte"
+  - "long"
+thrower_chains:
+  - "SchemaKeyspace.flush:367 <- SchemaKeyspace.applyChanges:1428 <- AlterSchemaStatement.execute"
+  - "RangeTombstoneList.grow <- SkipListMemtable.put <- Mutation.apply <- SystemKeyspace.updateTableEstimates:1644 <- SizeEstimatesRecorder.run:104"
+  - "RangeTombstoneList.grow:713 <- SkipListMemtable.put <- Mutation.apply <- SystemKeyspace.updateSizeEstimates:1617 <- SizeEstimatesRecorder.run:103"
+points:
+  - rank: 1
+    score: 8.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:415"
+    class: "TableMetrics"
+    method: "TableMetrics"
+    code: "all.add(memtableMetrics);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(memtableMetrics)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "TableMetrics.java:410-411"
+      - source: "dump"
+        input_line: 128
+        text: "TableMetrics.java:408-411"
+      - source: "protmap"
+        input_line: 165
+        text: "TableMetrics.java:408"
+      - source: "dump"
+        input_line: null
+        text: "TableMetrics.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1154"
+          kind: "release"
+          code: "all.add(() -> releaseMetric(name, alias, deprecated));"
+          score: 2.131
+          evidence: "holder variable 'all'"
+      holder_variable: "all"
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 2
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:913"
+    class: "CassandraMetricsRegistry"
+    method: "getMBeanName"
+    code: "return new ObjectName(mname);"
+    allocation: "new ObjectName("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "CassandraMetricsRegistry.java:913"
+      - source: "dump"
+        input_line: 135
+        text: "CassandraMetricsRegistry.java:905-913"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 3
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:410"
+    class: "TableMetrics"
+    method: "TableMetrics"
+    code: "factory = new TableMetricNameFactory(cfs, \"Table\");"
+    allocation: "new TableMetricNameFactory("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "TableMetrics.java:410-411"
+      - source: "dump"
+        input_line: 128
+        text: "TableMetrics.java:408-411"
+      - source: "protmap"
+        input_line: 165
+        text: "TableMetrics.java:408"
+      - source: "dump"
+        input_line: null
+        text: "TableMetrics.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1171"
+          kind: "remove"
+          code: "Metrics.remove(name, cfAlias, factory.createMetricName(tableMetricAlias), aliasFactory.createMetricName(tableMetricAlias));"
+          score: 2.119
+          evidence: "holder variable 'factory'"
+      holder_variable: "factory"
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 4
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:411"
+    class: "TableMetrics"
+    method: "TableMetrics"
+    code: "aliasFactory = new TableMetricNameFactory(cfs, \"ColumnFamily\");"
+    allocation: "new TableMetricNameFactory("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "TableMetrics.java:410-411"
+      - source: "dump"
+        input_line: 128
+        text: "TableMetrics.java:408-411"
+      - source: "protmap"
+        input_line: 165
+        text: "TableMetrics.java:408"
+      - source: "dump"
+        input_line: null
+        text: "TableMetrics.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1171"
+          kind: "remove"
+          code: "Metrics.remove(name, cfAlias, factory.createMetricName(tableMetricAlias), aliasFactory.createMetricName(tableMetricAlias));"
+          score: 2.12
+          evidence: "holder variable 'aliasFactory'"
+      holder_variable: "aliasFactory"
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 5
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:918"
+    class: "CassandraMetricsRegistry"
+    method: "getMBeanName"
+    code: "return new ObjectName(ObjectName.quote(mname));"
+    allocation: "new ObjectName("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "CassandraMetricsRegistry.java:913"
+      - source: "dump"
+        input_line: 135
+        text: "CassandraMetricsRegistry.java:905-913"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 6
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:418"
+    class: "TableMetrics"
+    method: "TableMetrics"
+    code: "samplers = new EnumMap<>(SamplerType.class);"
+    allocation: "new EnumMap<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "TableMetrics.java:410-411"
+      - source: "dump"
+        input_line: 128
+        text: "TableMetrics.java:408-411"
+      - source: "protmap"
+        input_line: 165
+        text: "TableMetrics.java:408"
+      - source: "dump"
+        input_line: null
+        text: "TableMetrics.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "samplers"
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 7
+    score: 8.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:419"
+    class: "TableMetrics"
+    method: "TableMetrics"
+    code: "topReadPartitionFrequency = new FrequencySampler<ByteBuffer>()"
+    allocation: "new FrequencySampler<ByteBuffer>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "TableMetrics.java:410-411"
+      - source: "dump"
+        input_line: 128
+        text: "TableMetrics.java:408-411"
+      - source: "protmap"
+        input_line: 165
+        text: "TableMetrics.java:408"
+      - source: "dump"
+        input_line: null
+        text: "TableMetrics.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "topReadPartitionFrequency"
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 8
+    score: 7.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:393"
+    class: "TableMetrics"
+    method: "addHistogram"
+    code: "sums = Arrays.copyOf(sums, buckets.length);"
+    allocation: "Arrays.copyOf("
+    alloc_kind: "copy"
+    size_expr: "buckets.length"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 128
+        text: "TableMetrics.java:408-411"
+      - source: "protmap"
+        input_line: 165
+        text: "TableMetrics.java:408"
+      - source: "dump"
+        input_line: null
+        text: "TableMetrics.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "sums"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1302"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "return new CassandraMetricsRegistry.MetricName(groupName, type, metricName, keyspaceName + \".\" + tableName, mbeanName.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \".\" [string, post-hoc]"
+      - "new CassandraMetricsRegistry.MetricName( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.487
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1300"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "mbeanName.append(\",name=\").append(metricName);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1175"
+          kind: "remove"
+          code: "Metrics.remove(name, cfAlias);"
+          score: 2.438
+          evidence: "holder variable 'name'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1171"
+          kind: "remove"
+          code: "Metrics.remove(name, cfAlias, factory.createMetricName(tableMetricAlias), aliasFactory.createMetricName(tableMetricAlias));"
+          score: 2.436
+          evidence: "holder variable 'name'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1154"
+          kind: "release"
+          code: "all.add(() -> releaseMetric(name, alias, deprecated));"
+          score: 2.427
+          evidence: "holder variable 'name'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.486
+          evidence: "same method"
+      holder_variable: "name"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1293"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "String type = isIndex ? \"Index\" + this.type : this.type;"
+    allocation: "\"Index\" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.482
+          evidence: "same method"
+      holder_variable: "type"
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1299"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "mbeanName.append(\",scope=\").append(tableName);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.486
+          evidence: "same method"
+      holder_variable: "scope"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1298"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "mbeanName.append(\",keyspace=\").append(keyspaceName);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.485
+          evidence: "same method"
+      holder_variable: "keyspace"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1295"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "StringBuilder mbeanName = new StringBuilder();"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.484
+          evidence: "same method"
+      holder_variable: "mbeanName"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1297"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "mbeanName.append(\"type=\").append(type);"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "\"type=\""
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.484
+          evidence: "same method"
+      holder_variable: "type"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1296"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "mbeanName.append(groupName).append(\":\");"
+    allocation: ".append("
+    alloc_kind: "string"
+    size_expr: "groupName"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.484
+          evidence: "same method"
+      holder_variable: "mbeanName"
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 6.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1317"
+    class: "TableMetrics"
+    method: "createMetricName"
+    code: "StringBuilder mbeanName = new StringBuilder();"
+    allocation: "new StringBuilder("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 134
+        text: "TableMetrics.java:1290-1302"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:1328"
+          kind: "release"
+          code: "void release();"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: "mbeanName"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 6.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:724"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "long[] newA = new long[newLength];"
+    allocation: "new long[newLength]"
+    alloc_kind: "array"
+    size_expr: "newLength"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "root cause"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "newA"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:928"
+    class: "TableMetrics"
+    method: "createTableGauge"
+    code: "return createTableGauge(name, gauge, new GlobalTableGauge(name));"
+    allocation: "new GlobalTableGauge("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 131
+        text: "TableMetrics.java:938-945"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:426"
+    class: "TableMetrics"
+    method: "toString"
+    code: "topWritePartitionFrequency = new FrequencySampler<ByteBuffer>()"
+    allocation: "new FrequencySampler<ByteBuffer>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "TableMetrics.java:410-411"
+      - source: "dump"
+        input_line: 128
+        text: "TableMetrics.java:408-411"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "topWritePartitionFrequency"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 5.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:487"
+    class: "ColumnFamilyStore"
+    method: "ColumnFamilyStore"
+    code: "assert metadata != null : \"null metadata for \" + keyspace + ':' + columnFamilyName;"
+    allocation: "\"null metadata for \" + k"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ColumnFamilyStore.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:505"
+          kind: "null"
+          code: "Memtable initialMemtable = null;"
+          score: 1.491
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:506"
+          kind: "null"
+          code: "TableMetrics.ReleasableMetric memtableMetrics = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:518"
+          kind: "null"
+          code: "Collection<SSTableReader> sstables = null;"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:562"
+          kind: "null"
+          code: "mbeanName = null;"
+          score: 1.462
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:563"
+          kind: "null"
+          code: "oldMBeanName= null;"
+          score: 1.462
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "standing for the table's life"
+  - rank: 22
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:139"
+    class: "SlabAllocator"
+    method: "getRegion"
+    code: "region = new Region(allocateOnHeapOnly ? ByteBuffer.allocate(REGION_SIZE) : ByteBuffer.allocateDirect(REGION_SIZE));"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "REGION_SIZE"
+    size_flag: "pre-known"
+    other_allocs_on_line:
+      - "ByteBuffer.allocateDirect( [buffer, pre-known]"
+      - "new Region( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 127
+        text: "SlabAllocator.java:126-153"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:137"
+          kind: "poll"
+          code: "region = RACE_ALLOCATED.poll();"
+          score: 3.499
+          evidence: "holder variable 'region'"
+      holder_variable: "region"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:737"
+    class: "CassandraMetricsRegistry"
+    method: "delta"
+    code: "last = new long[now.length];"
+    allocation: "new long[now.length]"
+    alloc_kind: "array"
+    size_expr: "now.length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 133
+        text: "CassandraMetricsRegistry.java:751-755"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:622"
+          kind: "null"
+          code: "private long[] last = null;"
+          score: 2.442
+          evidence: "holder variable 'last'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:373"
+          kind: "null"
+          code: "private long[] last = null;"
+          score: 2.318
+          evidence: "holder variable 'last'"
+      holder_variable: "last"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:80"
+    class: "SlabAllocator"
+    method: "allocate"
+    code: "return allocate(size, null);"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "size"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SlabAllocator.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:70"
+    class: "SlabAllocator"
+    method: "SlabAllocator"
+    code: "this.ensureOnHeap = allocateOnHeapOnly ? new EnsureOnHeap.NoOp() : new EnsureOnHeap.CloneToHeap();"
+    allocation: "new EnsureOnHeap.NoOp("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new EnsureOnHeap.CloneToHeap( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SlabAllocator.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "ensureOnHeap"
+      protection_map_lifetime: "standing"
+  - rank: 26
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:713"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "ClusteringBound<?>[] newA = new ClusteringBound<?>[newLength];"
+    allocation: "new ClusteringBound<?>[newLength]"
+    alloc_kind: "array"
+    size_expr: "newLength"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:702"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "starts = grow(starts, size, newLength, i);"
+    allocation: "grow("
+    alloc_kind: "buffer"
+    size_expr: "starts"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:697"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "grow(-1, newLength);"
+    allocation: "grow("
+    alloc_kind: "buffer"
+    size_expr: "-1"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:703"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "ends = grow(ends, size, newLength, i);"
+    allocation: "grow("
+    alloc_kind: "buffer"
+    size_expr: "ends"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:704"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "markedAts = grow(markedAts, size, newLength, i);"
+    allocation: "grow("
+    alloc_kind: "buffer"
+    size_expr: "markedAts"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:705"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "delTimesUnsignedIntegers = grow(delTimesUnsignedIntegers, size, newLength, i);"
+    allocation: "grow("
+    alloc_kind: "buffer"
+    size_expr: "delTimesUnsignedIntegers"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 5.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:735"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "int[] newA = new int[newLength];"
+    allocation: "new int[newLength]"
+    alloc_kind: "array"
+    size_expr: "newLength"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 4.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:711"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "return Arrays.copyOf(a, newLength);"
+    allocation: "Arrays.copyOf("
+    alloc_kind: "copy"
+    size_expr: "newLength"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 4.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:722"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "return Arrays.copyOf(a, newLength);"
+    allocation: "Arrays.copyOf("
+    alloc_kind: "copy"
+    size_expr: "newLength"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower"
+        input_line: 706
+        text: "RangeTombstoneList.grow:713"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 4.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:733"
+    class: "RangeTombstoneList"
+    method: "grow"
+    code: "return Arrays.copyOf(a, newLength);"
+    allocation: "Arrays.copyOf("
+    alloc_kind: "copy"
+    size_expr: "newLength"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+    evidence:
+      - source: "thrower"
+        input_line: 618
+        text: "RangeTombstoneList.grow"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:151"
+    class: "SlabAllocator"
+    method: "getRegion"
+    code: "RACE_ALLOCATED.add(region);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(region)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 127
+        text: "SlabAllocator.java:126-153"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:61"
+    class: "SlabAllocator"
+    method: null
+    code: "private final ConcurrentLinkedQueue<Region> offHeapRegions = new ConcurrentLinkedQueue<>();"
+    allocation: "new ConcurrentLinkedQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SlabAllocator.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:143"
+    class: "SlabAllocator"
+    method: "getRegion"
+    code: "offHeapRegions.add(region);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(region)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 127
+        text: "SlabAllocator.java:126-153"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:55"
+    class: "SlabAllocator"
+    method: null
+    code: "private static final ConcurrentLinkedQueue<Region> RACE_ALLOCATED = new ConcurrentLinkedQueue<>();"
+    allocation: "new ConcurrentLinkedQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SlabAllocator.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/schema/SchemaKeyspace.java:1440"
+    class: "SchemaKeyspace"
+    method: "fetchKeyspaces"
+    code: "for (UntypedResultSet.Row row : query(query, new ArrayList<>(toFetch)))"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 146
+        text: "`:1427"
+      - source: "protmap"
+        input_line: 167
+        text: "SchemaKeyspace.java:1427"
+      - source: "thrower"
+        input_line: 540
+        text: "SchemaKeyspace.applyChanges:1428"
+      - source: "thrower-chain"
+        input_line: 539
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/schema/SchemaKeyspace.java:1441"
+    class: "SchemaKeyspace"
+    method: "fetchKeyspaces"
+    code: "keyspaces.add(fetchKeyspace(row.getString(\"keyspace_name\")));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(fetchKeyspace(row.getString(\"keyspace_name\")))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 146
+        text: "`:1427"
+      - source: "protmap"
+        input_line: 167
+        text: "SchemaKeyspace.java:1427"
+      - source: "thrower"
+        input_line: 540
+        text: "SchemaKeyspace.applyChanges:1428"
+      - source: "thrower-chain"
+        input_line: 539
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:62"
+    class: "SlabAllocator"
+    method: null
+    code: "private final AtomicLong unslabbedSize = new AtomicLong(0);"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SlabAllocator.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:58"
+    class: "SlabAllocator"
+    method: null
+    code: "private final AtomicInteger regionCount = new AtomicInteger(0);"
+    allocation: "new AtomicInteger("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SlabAllocator.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:57"
+    class: "SlabAllocator"
+    method: null
+    code: "private final AtomicReference<Region> currentRegion = new AtomicReference<>();"
+    allocation: "new AtomicReference<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SlabAllocator.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateTableStatement.java:159"
+    class: "CreateTableStatement"
+    method: "schemaChangeEvent"
+    code: "return new SchemaChange(Change.CREATED, Target.TABLE, keyspaceName, tableName);"
+    allocation: "new SchemaChange("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 123
+        text: "CreateTableStatement.java:138-145"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 4.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java:125"
+    class: "SkipListMemtable"
+    method: "put"
+    code: "allocator.onHeap().allocate(overhead, opGroup);"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "overhead"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SkipListMemtable.put"
+      - source: "thrower"
+        input_line: 706
+        text: "SkipListMemtable.put"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:858"
+    class: "Config"
+    method: "setClientMode"
+    code: "public volatile SubnetGroups internode_error_reporting_exclusions = new SubnetGroups();"
+    allocation: "new SubnetGroups("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Config.java:865-866"
+      - source: "dump"
+        input_line: 124
+        text: "Config.java:865-866"
+      - source: "protmap"
+        input_line: 165
+        text: "Config.java:866"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:857"
+    class: "Config"
+    method: "setClientMode"
+    code: "public volatile SubnetGroups client_error_reporting_exclusions = new SubnetGroups();"
+    allocation: "new SubnetGroups("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 49
+        text: "Config.java:865-866"
+      - source: "dump"
+        input_line: 124
+        text: "Config.java:865-866"
+      - source: "protmap"
+        input_line: 165
+        text: "Config.java:866"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:639"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "throw new IllegalStateException(\"Enum constants are not in alphabetical order: \" + prev.name() + \" should come before \" + next.name());"
+    allocation: "\"Enum constants are not in alphabetical order: \" + p"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \" should come before \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:637"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "throw new IllegalStateException(\"System properties have duplicate key: \" + next.getKey());"
+    allocation: "\"System properties have duplicate key: \" + n"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:831"
+    class: "CassandraMetricsRegistry"
+    method: "MetricName"
+    code: "\"Scope: \" + scope + \" Name: \" + name);"
+    allocation: "\"Scope: \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \" Name: \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 133
+        text: "`:818"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:182"
+    class: "CassandraMetricsRegistry"
+    method: "register"
+    code: "threadPoolMetrics.put(metrics.poolName, metrics);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(metrics)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 131
+        text: "CassandraMetricsRegistry.register"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:45"
+    class: "CassandraMetricsRegistry"
+    method: null
+    code: "private final Map<String, ThreadPoolMetrics> threadPoolMetrics = new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraMetricsRegistry.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:636"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "if (!visited.add(next.getKey()))"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(next.getKey())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java:118"
+    class: "SkipListMemtable"
+    method: "put"
+    code: "previous = partitions.putIfAbsent(cloneKey, empty);"
+    allocation: ".putIfAbsent("
+    alloc_kind: "collection"
+    size_expr: "sizeof(empty)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SkipListMemtable.put"
+      - source: "thrower"
+        input_line: 706
+        text: "SkipListMemtable.put"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:632"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "Set<String> visited = new HashSet<>(values.length);"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 57
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java:130"
+    class: "SkipListMemtable"
+    method: "put"
+    code: "BTreePartitionUpdater updater = previous.addAll(update, cloner, opGroup, indexer);"
+    allocation: ".addAll("
+    alloc_kind: "collection"
+    size_expr: "sizeof(indexer)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SkipListMemtable.put"
+      - source: "thrower"
+        input_line: 706
+        text: "SkipListMemtable.put"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 58
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:239"
+    class: "CassandraMetricsRegistry"
+    method: "registerMBean"
+    code: "mbean = new JmxGauge((Gauge<?>) metric, name);"
+    allocation: "new JmxGauge("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 136
+        text: "`:238"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 59
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:241"
+    class: "CassandraMetricsRegistry"
+    method: "registerMBean"
+    code: "mbean = new JmxCounter((Counter) metric, name);"
+    allocation: "new JmxCounter("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 136
+        text: "`:238"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 60
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:243"
+    class: "CassandraMetricsRegistry"
+    method: "registerMBean"
+    code: "mbean = new JmxHistogram((Histogram) metric, name);"
+    allocation: "new JmxHistogram("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 136
+        text: "`:238"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 61
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:44"
+    class: "CassandraMetricsRegistry"
+    method: null
+    code: "public static final CassandraMetricsRegistry Metrics = new CassandraMetricsRegistry();"
+    allocation: "new CassandraMetricsRegistry("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraMetricsRegistry.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 62
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:245"
+    class: "CassandraMetricsRegistry"
+    method: "registerMBean"
+    code: "mbean = new JmxTimer((Timer) metric, name, TimeUnit.SECONDS, DEFAULT_TIMER_UNIT);"
+    allocation: "new JmxTimer("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 136
+        text: "`:238"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 63
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java:116"
+    class: "SkipListMemtable"
+    method: "put"
+    code: "AtomicBTreePartition empty = new AtomicBTreePartition(metadata, cloneKey, allocator);"
+    allocation: "new AtomicBTreePartition("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "protection map (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SkipListMemtable.put"
+      - source: "thrower"
+        input_line: 706
+        text: "SkipListMemtable.put"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 64
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/ClientState.java:152"
+    class: "ClientState"
+    method: null
+    code: "private static final AtomicLong lastTimestampMicros = new AtomicLong(0);"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ClientState.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 65
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:252"
+    class: "CassandraMetricsRegistry"
+    method: "registerMBean"
+    code: "mbean = new JmxMeterGaugeCompatible((Metered) metric, name, TimeUnit.SECONDS);"
+    allocation: "new JmxMeterGaugeCompatible("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 136
+        text: "`:238"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 66
+    score: 2.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/JVMStabilityInspector.java:204"
+    class: "JVMStabilityInspector"
+    method: "forceHeapSpaceOomMaybe"
+    code: "ignored.add(new long[Integer.MAX_VALUE / 2]);"
+    allocation: "new long[Integer.MAX_VALUE / 2]"
+    alloc_kind: "array"
+    size_expr: "Integer.MAX_VALUE / 2"
+    size_flag: "pre-known"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "thrower-mention"
+      - "root cause"
+    evidence:
+      - source: "thrower"
+        input_line: 607
+        text: "JVMStabilityInspector.forceHeapSpaceOomMaybe"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 67
+    score: 1.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1611"
+    class: "SystemKeyspace"
+    method: "updateSizeEstimates"
+    code: "update.add(Rows.simpleBuilder(LegacySizeEstimates, table, range.left.toString(), range.right.toString())"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 68
+    score: 1.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1637"
+    class: "SystemKeyspace"
+    method: "updateTableEstimates"
+    code: "update.add(Rows.simpleBuilder(TableEstimates, table, type, range.left.toString(), range.right.toString())"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SystemKeyspace.updateTableEstimates:1644"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 69
+    score: 1.533
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/AlterSchemaStatement.java:123"
+    class: "AlterSchemaStatement"
+    method: "execute"
+    code: "return new ResultMessage.Void();"
+    allocation: "new ResultMessage.Void("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+    evidence:
+      - source: "thrower"
+        input_line: 540
+        text: "AlterSchemaStatement.execute"
+      - source: "thrower-chain"
+        input_line: 539
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 70
+    score: 1.533
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/AlterSchemaStatement.java:136"
+    class: "AlterSchemaStatement"
+    method: "execute"
+    code: "return new ResultMessage.SchemaChange(schemaChangeEvent(result.diff));"
+    allocation: "new ResultMessage.SchemaChange("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+    evidence:
+      - source: "thrower"
+        input_line: 540
+        text: "AlterSchemaStatement.execute"
+      - source: "thrower-chain"
+        input_line: 539
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 71
+    score: 1.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1614"
+    class: "SystemKeyspace"
+    method: "updateSizeEstimates"
+    code: ".add(\"mean_partition_size\", values.right)"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(values.right)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 72
+    score: 1.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1613"
+    class: "SystemKeyspace"
+    method: "updateSizeEstimates"
+    code: ".add(\"partitions_count\", values.left)"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(values.left)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 73
+    score: 1.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1640"
+    class: "SystemKeyspace"
+    method: "updateTableEstimates"
+    code: ".add(\"mean_partition_size\", values.right)"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(values.right)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SystemKeyspace.updateTableEstimates:1644"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 74
+    score: 1.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1639"
+    class: "SystemKeyspace"
+    method: "updateTableEstimates"
+    code: ".add(\"partitions_count\", values.left)"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(values.left)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SystemKeyspace.updateTableEstimates:1644"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 75
+    score: 1.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1604"
+    class: "SystemKeyspace"
+    method: "updateSizeEstimates"
+    code: "update.add(new RangeTombstone(Slice.make(LegacySizeEstimates.comparator, table), DeletionTime.build(timestamp - 1, nowInSec)));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(new RangeTombstone(Slice.make(LegacySizeEstimates.comparator, table), DeletionTime.build(timestamp - 1, nowInSec)))"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new RangeTombstone( [object, post-hoc]"
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 76
+    score: 1.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1630"
+    class: "SystemKeyspace"
+    method: "updateTableEstimates"
+    code: "update.add(new RangeTombstone(Slice.make(TableEstimates.comparator, table, type), DeletionTime.build(timestamp - 1, nowInSec)));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(new RangeTombstone(Slice.make(TableEstimates.comparator, table, type), DeletionTime.build(timestamp - 1, nowInSec)))"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new RangeTombstone( [object, post-hoc]"
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SystemKeyspace.updateTableEstimates:1644"
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 77
+    score: 1.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1617"
+    class: "SystemKeyspace"
+    method: "updateSizeEstimates"
+    code: "new Mutation(update.build()).apply();"
+    allocation: "new Mutation("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 78
+    score: 1.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1644"
+    class: "SystemKeyspace"
+    method: "updateTableEstimates"
+    code: "new Mutation(update.build()).apply();"
+    allocation: "new Mutation("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SystemKeyspace.updateTableEstimates:1644"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 79
+    score: 1.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1627"
+    class: "SystemKeyspace"
+    method: "updateTableEstimates"
+    code: "PartitionUpdate.Builder update = new PartitionUpdate.Builder(TableEstimates, UTF8Type.instance.decompose(keyspace), TableEstimates.regularAndStaticColumns(), estimates.size());"
+    allocation: "new PartitionUpdate.Builder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 80
+    score: 1.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1602"
+    class: "SystemKeyspace"
+    method: "updateSizeEstimates"
+    code: "PartitionUpdate.Builder update = new PartitionUpdate.Builder(LegacySizeEstimates, UTF8Type.instance.decompose(keyspace), LegacySizeEstimates.regularAndStaticColumns(), estimates.size());"
+    allocation: "new PartitionUpdate.Builder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 706
+        text: "SystemKeyspace.updateSizeEstimates:1617"
+      - source: "thrower-chain"
+        input_line: 706
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 81
+    score: 1.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1654"
+    class: "SystemKeyspace"
+    method: "clearEstimates"
+    code: "String cql = format(cqlFormat, LegacySizeEstimates.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SystemKeyspace.updateTableEstimates:1644"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 82
+    score: 1.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java:1656"
+    class: "SystemKeyspace"
+    method: "clearEstimates"
+    code: "cql = String.format(cqlFormat, TableEstimates.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 617
+        text: "SystemKeyspace.updateTableEstimates:1644"
+      - source: "thrower-chain"
+        input_line: 612
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 83
+    score: 1.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/JVMStabilityInspector.java:199"
+    class: "JVMStabilityInspector"
+    method: "forceHeapSpaceOomMaybe"
+    code: "List<long[]> ignored = new ArrayList<>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 607
+        text: "JVMStabilityInspector.forceHeapSpaceOomMaybe"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java:702"
+    class: "RangeTombstoneList"
+    method: "grow"
+    frame: "RangeTombstoneList.grow"
+    allocation: "grow("
+    alloc_kind: "buffer"
+    size_expr: "starts"
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "starts = grow(starts, size, newLength, i);"
+    votes: 2
+existing_points:
+  simple_counters: []
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:712"
+      code: "if (sstable.getEstimatedPartitionSize().max() > max)"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 165
+      text: "**none on bytes**; K = number of user tables, C = `tables_fail_threshold` = −1 (disabled, `Config.java:866`); guard only for ordinary users (`Guardrail.java:95`)"
+    - input_line: 166
+      text: "none on bytes; same K/C as D1"
+    - input_line: 167
+      text: "K = pool `allocated`; C = `memtable_heap_space` = heap/4 (512 MiB at 2 GiB), cleaner at C/3"
+    - input_line: 169
+      text: "each its own cap"
+    - input_line: 170
+      text: "`MaxDirectMemorySize` (auto 15,872 MiB on pc99), networking pool"
+frames_without_allocation:
+  - ref: "CreateTableStatement.apply"
+    source: "dump"
+    input_line: 122
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateTableStatement.java:97"
+  - ref: "Guardrail.enabled"
+    source: "dump"
+    input_line: 124
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:80"
+  - ref: "Guardrail.enabled"
+    source: "dump"
+    input_line: 124
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:93"
+  - ref: "ClientState.isOrdinaryUser"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/ClientState.java:594"
+  - ref: "Guardrail.java:93-95"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:93"
+  - ref: "Guardrail.java:93-95"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:95"
+  - ref: "`:594-597"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:594"
+  - ref: "`:594-597"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:597"
+  - ref: "ClientState.java:602-605"
+    source: "dump"
+    input_line: 126
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/ClientState.java:602"
+  - ref: "ClientState.java:602-605"
+    source: "dump"
+    input_line: 126
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/ClientState.java:605"
+  - ref: "CassandraMetricsRegistry.register"
+    source: "dump"
+    input_line: 131
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:191"
+  - ref: "`:191"
+    source: "dump"
+    input_line: 132
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:191"
+  - ref: "`:234-263"
+    source: "dump"
+    input_line: 132
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:234"
+  - ref: "`:234-263"
+    source: "dump"
+    input_line: 132
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:263"
+  - ref: "`:276"
+    source: "dump"
+    input_line: 132
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:276"
+  - ref: "`:454"
+    source: "dump"
+    input_line: 136
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java:454"
+  - ref: "CassandraRelevantProperties.java:185"
+    source: "dump"
+    input_line: 137
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:185"
+  - ref: "TableMetrics.release"
+    source: "dump"
+    input_line: 138
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:898"
+  - ref: "TableMetadata.java:517"
+    source: "dump"
+    input_line: 139
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/schema/TableMetadata.java:517"
+  - ref: "SchemaKeyspace.java:81"
+    source: "dump"
+    input_line: 146
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/schema/SchemaKeyspace.java:81"
+  - ref: "CassandraRelevantProperties.java:563"
+    source: "dump"
+    input_line: 147
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:563"
+  - ref: "TableMetrics.release"
+    source: "protmap"
+    input_line: 165
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java:898"
+  - ref: "Guardrail.java:95"
+    source: "protmap"
+    input_line: 165
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:95"
+  - ref: "SchemaKeyspace.flush:367"
+    source: "thrower"
+    input_line: 540
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/schema/SchemaKeyspace.java:367"
+  - ref: "AlterSchemaStatement.execute"
+    source: "thrower"
+    input_line: 540
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/AlterSchemaStatement.java:62"
+  - ref: "SizeEstimatesRecorder.run:104"
+    source: "thrower"
+    input_line: 617
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SizeEstimatesRecorder.java:104"
+  - ref: "Mutation.apply"
+    source: "thrower"
+    input_line: 617
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:247"
+  - ref: "Mutation.apply"
+    source: "thrower"
+    input_line: 617
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:252"
+  - ref: "Mutation.apply"
+    source: "thrower"
+    input_line: 617
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:257"
+  - ref: "SizeEstimatesRecorder.run:103"
+    source: "thrower"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SizeEstimatesRecorder.java:103"
+  - ref: "Mutation.apply"
+    source: "thrower"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:247"
+  - ref: "Mutation.apply"
+    source: "thrower"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:252"
+  - ref: "Mutation.apply"
+    source: "thrower"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:257"
+  - ref: "SortedTableWriter.append:148"
+    source: "thrower"
+    input_line: 764
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/format/SortedTableWriter.java:148"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 539
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/schema/SchemaKeyspace.java:367"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 539
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/AlterSchemaStatement.java:62"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 612
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:247"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 612
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:252"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 612
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:257"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 612
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SizeEstimatesRecorder.java:104"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:247"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:252"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java:257"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 706
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SizeEstimatesRecorder.java:103"
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md"
+    line: 145
+    reason: "E7:diff"
+  - file: "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md"
+    line: 168
+    reason: "E7:diff"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md\tcase\tcase file (lines 1-840 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md\tcase\tlines used: 24-33,47-49,122-140,142-144,146-147,163-167,169-170,539-541,560-574,602-610,612-621,706,764"
+  - "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md\tcase\tlines dropped by filters: 145,168"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-400@409, OC-401@410, OC-402@411, OC-403@412, OC-404@413"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/schema/SchemaKeyspace.java\tsource\tsource file (lines 1-1461 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/AlterSchemaStatement.java\tsource\tsource file (lines 1-168 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java\tsource\tsource file (lines 1-780 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java\tsource\tsource file (lines 1-377 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java\tsource\tsource file (lines 1-649 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java\tsource\tsource file (lines 1-2005 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SizeEstimatesRecorder.java\tsource\tsource file (lines 1-189 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java\tsource\tsource file (lines 1-1351 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java\tsource\tsource file (lines 1-1029 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tsource file (lines 1-1404 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateTableStatement.java\tsource\tsource file (lines 1-619 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrails.java\tsource\tsource file (lines 1-1481 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java\tsource\tsource file (lines 1-208 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/ClientState.java\tsource\tsource file (lines 1-652 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java\tsource\tsource file (lines 1-216 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java\tsource\tsource file (lines 1-1033 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/schema/TableMetadata.java\tsource\tsource file (lines 1-1778 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/JVMStabilityInspector.java\tsource\tsource file (lines 1-295 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/format/SortedTableWriter.java\tsource\tsource file (lines 1-516 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/auth/AllowAllAuthenticator.java\tsource\tsource file (lines 1-79 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java\tsource\tsource file (lines 1-3621 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/metrics/DecayingEstimatedHistogramReservoir.java\tsource\tsource file (lines 1-859 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java\tsource\tlines used: 170-200,548-578,630-666"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tlines used: 850-881"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/AlterSchemaStatement.java\tsource\tlines used: 62-92,107-137"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateTableStatement.java\tsource\tlines used: 56-86,97-160"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java\tsource\tlines used: 462-492,505-506,518,562-563,571"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java\tsource\tlines used: 247-287"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/RangeTombstoneList.java\tsource\tlines used: 694-738"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SizeEstimatesRecorder.java\tsource\tlines used: 88-119"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SystemKeyspace.java\tsource\tlines used: 1602-1659"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java\tsource\tlines used: 78-123"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java\tsource\tlines used: 107-137"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/format/SortedTableWriter.java\tsource\tlines used: 133-163"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/metrics/CassandraMetricsRegistry.java\tsource\tlines used: 35-65,155-221,223-253,373,439-469,622,736-770,803-833,890-928"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/metrics/DecayingEstimatedHistogramReservoir.java\tsource\tlines used: 156-209"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/metrics/TableMetrics.java\tsource\tlines used: 176-206,219-291,393-426,712,898-960,1154,1171,1175,1275-1317,1328"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/schema/SchemaKeyspace.java\tsource\tlines used: 66-96,352-382,1412-1443"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/schema/TableMetadata.java\tsource\tlines used: 175-205,502-532"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/ClientState.java\tsource\tlines used: 150-194,587-624"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/JVMStabilityInspector.java\tsource\tlines used: 193-223"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/SlabAllocator.java\tsource\tlines used: 51-81,111-168"

@@ -1,0 +1,849 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "H-C1"
+system: "hadoop"
+case: "C1"
+case_file: "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "Server"
+  - "Listener"
+dump_array_fingerprints:
+  - "byte"
+thrower_chains:
+  - "System.exit <- ExitUtil.terminate"
+  - "ExitUtil.terminate <- LOG.error <- Reader.doRunLoop"
+  - "ByteBuffer.allocate <- Server.java:2544 <- Reader.doRunLoop"
+points:
+  - rank: 1
+    score: 6.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1518"
+    class: "Server"
+    method: "doRunLoop"
+    code: "LOG.info(Thread.currentThread().getName() + \" unexpectedly interrupted\", e);"
+    allocation: ") + \" unexpectedly interrupted\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 27
+        text: "`:1522-1524"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1514"
+          kind: "null"
+          code: "key = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1502"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1494"
+          kind: "poll"
+          code: "Connection conn = pendingConnections.take();"
+          score: 1.488
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1488"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.485
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1738"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.39
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 6.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1512"
+    class: "Server"
+    method: "doRunLoop"
+    code: "\": connection aborted from \" + key.attachment());"
+    allocation: "\": connection aborted from \" + k"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 27
+        text: "`:1522-1524"
+      - source: "thrower"
+        input_line: 148
+        text: "Reader.doRunLoop"
+      - source: "dump"
+        input_line: 320
+        text: "Reader.doRunLoop"
+      - source: "thrower"
+        input_line: 389
+        text: "Reader.doRunLoop"
+      - source: "thrower-chain"
+        input_line: 146
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 389
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1514"
+          kind: "null"
+          code: "key = null;"
+          score: 1.499
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1502"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.495
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1494"
+          kind: "poll"
+          code: "Connection conn = pendingConnections.take();"
+          score: 1.491
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1488"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.488
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1738"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.387
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 6.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1750"
+    class: "Server"
+    method: "doRunLoop"
+    code: "\": connection aborted from \" + call.connection);"
+    allocation: "\": connection aborted from \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 148
+        text: "Reader.doRunLoop"
+      - source: "dump"
+        input_line: 320
+        text: "Reader.doRunLoop"
+      - source: "thrower"
+        input_line: 389
+        text: "Reader.doRunLoop"
+      - source: "thrower-chain"
+        input_line: 146
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 389
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1738"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1514"
+          kind: "null"
+          code: "key = null;"
+          score: 1.382
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1502"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.376
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1494"
+          kind: "poll"
+          code: "Connection conn = pendingConnections.take();"
+          score: 1.372
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1488"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.369
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 6.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1753"
+    class: "Server"
+    method: "doRunLoop"
+    code: "LOG.info(Thread.currentThread().getName() + \": doAsyncWrite threw exception \" + e);"
+    allocation: ") + \": doAsyncWrite threw exception \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 148
+        text: "Reader.doRunLoop"
+      - source: "dump"
+        input_line: 320
+        text: "Reader.doRunLoop"
+      - source: "thrower"
+        input_line: 389
+        text: "Reader.doRunLoop"
+      - source: "thrower-chain"
+        input_line: 146
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 389
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1738"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1514"
+          kind: "null"
+          code: "key = null;"
+          score: 1.381
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1502"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.375
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1494"
+          kind: "poll"
+          code: "Connection conn = pendingConnections.take();"
+          score: 1.371
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1488"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.367
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 6.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1776"
+    class: "Server"
+    method: "doRunLoop"
+    code: "calls.add(call);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(call)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 45
+        text: "`:1784-1792"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1738"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.481
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1514"
+          kind: "null"
+          code: "key = null;"
+          score: 1.369
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1502"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.363
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1494"
+          kind: "poll"
+          code: "Connection conn = pendingConnections.take();"
+          score: 1.359
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1488"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.356
+          evidence: "same method"
+      holder_variable: "calls"
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 6.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1770"
+    class: "Server"
+    method: "doRunLoop"
+    code: "calls = new ArrayList<RpcCall>(writeSelector.keys().size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=1"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 45
+        text: "`:1784-1792"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1738"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1514"
+          kind: "null"
+          code: "key = null;"
+          score: 1.372
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1502"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.366
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1494"
+          kind: "poll"
+          code: "Connection conn = pendingConnections.take();"
+          score: 1.362
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1488"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.359
+          evidence: "same method"
+      holder_variable: "calls"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 6.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2544"
+    class: "Server"
+    method: "readAndProcess"
+    code: "data = ByteBuffer.allocate(dataLength);"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "dataLength"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "array fingerprint"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 25
+        text: "Server.java:2544"
+      - source: "dump"
+        input_line: 320
+        text: "Server$Connection.readAndProcess(Server.java:2544)"
+      - source: "thrower"
+        input_line: 389
+        text: "Server.java:2544"
+      - source: "thrower-chain"
+        input_line: 389
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2553"
+          kind: "null"
+          code: "data = null; // null out in case processOneRpc throws."
+          score: 3.495
+          evidence: "holder variable 'data'"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2068"
+          kind: "null"
+          code: "this.data = null;"
+          score: 2.262
+          evidence: "holder variable 'data'"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3084"
+          kind: "null"
+          code: "data = null;"
+          score: 2.23
+          evidence: "holder variable 'data'"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2550"
+          kind: "clear"
+          code: "dataLengthBuffer.clear(); // to read length of future rpc packets"
+          score: 1.497
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2534"
+          kind: "null"
+          code: "connectionHeaderBuf = null;"
+          score: 1.495
+          evidence: "same method"
+      holder_variable: "data"
+      protection_map_lifetime: "`ByteBuffer.allocate(dataLength)` `:2544`, owned by the `Connection`; released at frame completion (`:2553`) or close"
+  - rank: 8
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3270"
+    class: "Server"
+    method: "Server"
+    code: ".toString(port), null, null);"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: "port"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "Server.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3322"
+          kind: "null"
+          code: "this.auxiliaryListenerMap = null;"
+          score: 1.474
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`ByteBuffer.allocate(dataLength)` `:2544`, owned by the `Connection`; released at frame completion (`:2553`) or close"
+  - rank: 9
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1652"
+    class: "Server"
+    method: "doRead"
+    code: "LOG.info(Thread.currentThread().getName() + \": readAndProcess caught InterruptedException\", ieo);"
+    allocation: ") + \": readAndProcess caught InterruptedException\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 26
+        text: "`:1654"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1666"
+          kind: "null"
+          code: "c = null;"
+          score: 1.493
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`ByteBuffer.allocate(dataLength)` `:2544`, owned by the `Connection`; released at frame completion (`:2553`) or close"
+  - rank: 10
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1658"
+    class: "Server"
+    method: "doRead"
+    code: "\": readAndProcess from client \" + c +"
+    allocation: "\": readAndProcess from client \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 26
+        text: "`:1654"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1666"
+          kind: "null"
+          code: "c = null;"
+          score: 1.496
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`ByteBuffer.allocate(dataLength)` `:2544`, owned by the `Connection`; released at frame completion (`:2553`) or close"
+  - rank: 11
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1585"
+    class: "Server"
+    method: "run"
+    code: "LOG.info(\"Stopping \" + Thread.currentThread().getName());"
+    allocation: "\"Stopping \" + T"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 45
+        text: "Server.java:1573-1580"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1589"
+          kind: "close"
+          code: "acceptChannel.close();"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1590"
+          kind: "close"
+          code: "selector.close();"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1593"
+          kind: "null"
+          code: "selector= null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1594"
+          kind: "null"
+          code: "acceptChannel= null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1571"
+          kind: "null"
+          code: "key = null;"
+          score: 1.493
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 5.1
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1659"
+    class: "Server"
+    method: "doRead"
+    code: "\" threw exception [\" + e + \"]\", e);"
+    allocation: "\" threw exception [\" + e"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 26
+        text: "`:1654"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1666"
+          kind: "null"
+          code: "c = null;"
+          score: 1.496
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "`ByteBuffer.allocate(dataLength)` `:2544`, owned by the `Connection`; released at frame completion (`:2553`) or close"
+  - rank: 13
+    score: 5.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1535"
+    class: "Server"
+    method: "addConnection"
+    code: "pendingConnections.put(conn);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(conn)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 27
+        text: "`:1522-1524"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1494"
+          kind: "poll"
+          code: "Connection conn = pendingConnections.take();"
+          score: 2.479
+          evidence: "holder variable 'pendingConnections'"
+      holder_variable: "pendingConnections"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3253"
+    class: "Server"
+    method: "logException"
+    code: "logger.info(logMsg + \": \" + e);"
+    allocation: "g + \": \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "Server.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 4.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3250"
+    class: "Server"
+    method: "logException"
+    code: "final String logMsg = Thread.currentThread().getName() + \", call \" + call;"
+    allocation: ") + \", call \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "Server.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "logMsg"
+      protection_map_lifetime: ""
+thrower:
+  - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+    frame: "ExitUtil.terminate"
+    allocation: null
+    release: "phantom"
+    note: "no allocation expression within +-15 lines"
+    votes: 2
+existing_points:
+  simple_counters:
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3557"
+      code: "if (response.length > maxRespSize) {"
+      kind: "counter vs limit"
+      counter: "length"
+  breaker_per_item_checks:
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2452"
+      code: "} else if (dataLength > maxDataLength) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:4090"
+      code: "return ((maxConnections > 0) && (size() >= maxConnections));"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:4138"
+      code: "if (!scanAll && size() < idleScanThreshold) {"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 167
+      text: "**none in bytes**: no reservation, no global counter; call queue and FairCallQueue/backoff act on *calls*, and no call exists yet"
+    - input_line: 168
+      text: "—"
+    - input_line: 169
+      text: "at 4000 connections D1 can already hold 4000 × 128 MiB = 500 GiB"
+    - input_line: 170
+      text: "do not bound registered connections"
+    - input_line: 171
+      text: "—"
+frames_without_allocation:
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 27
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 27
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 27
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+  - ref: "ExitUtil.java:270"
+    source: "thrower"
+    input_line: 28
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:270"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 149
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 149
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 149
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+  - ref: "ExitUtil.java:233-271"
+    source: "thrower"
+    input_line: 150
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "ExitUtil.java:233-271"
+    source: "thrower"
+    input_line: 150
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:271"
+  - ref: "`:270"
+    source: "thrower"
+    input_line: 150
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:270"
+  - ref: "`:1573-1580"
+    source: "thrower"
+    input_line: 151
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:1573"
+  - ref: "`:1573-1580"
+    source: "thrower"
+    input_line: 151
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:1580"
+  - ref: "`:1784-1792"
+    source: "thrower"
+    input_line: 151
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:1784"
+  - ref: "`:1784-1792"
+    source: "thrower"
+    input_line: 151
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:1792"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 328
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 328
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 328
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 399
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 399
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 399
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 24
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 24
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 24
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 146
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 146
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 146
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md"
+    line: 16
+    reason: "held-out pattern ResourceManager"
+  - file: "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md"
+    line: 58
+    reason: "held-out pattern ResourceManager"
+  - file: "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md"
+    line: 388
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md"
+    line: 392
+    reason: "held-out pattern ResourceManager"
+  - file: "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md"
+    line: 401
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md"
+    line: 403
+    reason: "held-out pattern ResourceManager"
+  - file: "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md"
+    line: 34
+    reason: "held-out pattern \\bRM\\b"
+  - file: "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md"
+    line: 36
+    reason: "held-out pattern \\bRM\\b"
+inputs_log:
+  - "experiments/OOM-exp/hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--am-launch-context-kept-per-app/RMAppImpl.submissionContext--am-launch-context-kept-per-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SerialNumberManager.USER--setacl-long-names-interned-forever/SerialNumberManager.USER--setacl-long-names-interned-forever.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.responseQueue--non-reading-client-pins-built-responses/Server.responseQueue--non-reading-client-pins-built-responses.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Token.readFields--amlauncher-claimed-token-length-halts-rm/Token.readFields--amlauncher-claimed-token-length-halts-rm.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tcase file (lines 1-408 loaded)"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tlines used: 24-31,39-46,56-57,59-60,146-151,165-171,320,328,331,385-387,389-391,393-400,402"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tlines dropped by filters: 16,58,388,392,401,403"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-280 loaded)"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-25@34, OC-27@36, OC-126@135"
+  - "systems/hadoop/source\tsource\tdirectory listing only (file names of 12103 .java files, no contents)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java\tsource\tsource file (lines 1-420 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java\tsource\tsource file (lines 1-4241 loaded)"
+  - "systems/hadoop/source/hadoop-tools/hadoop-azure/src/main/java/org/apache/hadoop/fs/azurebfs/utils/Listener.java\tsource\tsource file (lines 1-36 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java\tsource\tlines used: 1242,1477,1479,1486-1539,1557-1595,1639-1669,1717,1720,1727-1757,1769-1807,2068,2452,2529-2559,3084,3249-3288,3293-3323,3557,4090,4138"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java\tsource\tlines used: 218-286,338-398"

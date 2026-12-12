@@ -1,0 +1,1510 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-B20"
+system: "cassandra"
+case: "B20"
+case_file: "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "CreateIndexStatement"
+  - "CassandraIndex"
+  - "CollatedViewIndexBuilder"
+  - "CompactionManager"
+  - "SecondaryIndexManager"
+  - "ColumnFamilyStore"
+  - "EstimatedHistogram"
+  - "MetadataCollector"
+  - "SinglePartitionPager"
+  - "AbstractQueryPager"
+dump_array_fingerprints:
+  - "byte"
+thrower_chains:
+  - "OutOfMemoryError.<init> <- ByteArrayAccessor.read:102 <- AbstractType.read:599 <- Cell$Serializer.deserialize:339 <- UnfilteredSerializer.readSimpleColumn:652 <- UnfilteredDeserializer.readNext:143 <- SSTableIterator$ForwardIndexedReader.computeNext:174 <- ... <- UnfilteredRowIterators$UnfilteredRowMergeIterator.computeNext:525 <- AbstractBTreePartition.build:314 <- ImmutableBTreePartition.create:114 <- SecondaryIndexManager.indexPartition:1066 <- CollatedViewIndexBuilder.build:82"
+  - "ByteArrayAccessor.read <- ... <- ImmutableBTreePartition.create <- SecondaryIndexManager.indexPartition:1066 <- CollatedViewIndexBuilder.build:82"
+points:
+  - rank: 1
+    score: 9.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteArrayAccessor.java:102"
+    class: "ByteArrayAccessor"
+    method: "read"
+    code: "byte[] b = new byte[length];"
+    allocation: "new byte[length]"
+    alloc_kind: "array"
+    size_expr: "length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 501
+        text: "ByteArrayAccessor.read(ByteArrayAccessor.java:102)"
+      - source: "thrower"
+        input_line: 563
+        text: "ByteArrayAccessor.read"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 563
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1066"
+          kind: "protection-map"
+          code: "partition = ImmutableBTreePartition.create(onePartition).unfilteredIterator();"
+          score: 3.0
+          evidence: "protection-map release column: SecondaryIndexManager.java:1066"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1132"
+          kind: "protection-map"
+          code: "indexers.forEach(Index.Indexer::finish);"
+          score: 3.0
+          evidence: "protection-map release column: `:1132"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1135"
+          kind: "protection-map"
+          code: "finally"
+          score: 3.0
+          evidence: "protection-map release column: `:1135-1141"
+      holder_variable: "b"
+      protection_map_lifetime: "`ImmutableBTreePartition` of one page (`SecondaryIndexManager.java:1066`): BTree of `BTreeRow` → `BufferCell` → `HeapByteBuffer` → `byte[]` per value; garbage after the page's indexing loop (`:1132`, `partition.close()` at `:1135-1141`); one page live at a time per build"
+  - rank: 2
+    score: 8.033
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/ImmutableBTreePartition.java:114"
+    class: "ImmutableBTreePartition"
+    method: "create"
+    code: "return new ImmutableBTreePartition(iterator.metadata(), iterator.partitionKey(), build(iterator, initialRowCapacity, ordered));"
+    allocation: "new ImmutableBTreePartition("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "dump mention"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "thrower"
+        input_line: 505
+        text: "ImmutableBTreePartition.create:114"
+      - source: "thrower"
+        input_line: 563
+        text: "ImmutableBTreePartition.create"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 563
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1066"
+          kind: "protection-map"
+          code: "partition = ImmutableBTreePartition.create(onePartition).unfilteredIterator();"
+          score: 3.0
+          evidence: "protection-map release column: SecondaryIndexManager.java:1066"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1132"
+          kind: "protection-map"
+          code: "indexers.forEach(Index.Indexer::finish);"
+          score: 3.0
+          evidence: "protection-map release column: `:1132"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1135"
+          kind: "protection-map"
+          code: "finally"
+          score: 3.0
+          evidence: "protection-map release column: `:1135-1141"
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`ImmutableBTreePartition` of one page (`SecondaryIndexManager.java:1066`): BTree of `BTreeRow` → `BufferCell` → `HeapByteBuffer` → `byte[]` per value; garbage after the page's indexing loop (`:1132`, `partition.close()` at `:1135-1141`); one page live at a time per build"
+  - rank: 3
+    score: 7.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1073"
+    class: "SecondaryIndexManager"
+    method: "indexPartition"
+    code: "Set<Index.Indexer> indexers = new HashSet<>(indexGroups.size());"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 24
+        text: "SecondaryIndexManager.java:1066"
+      - source: "thrower"
+        input_line: 48
+        text: ":1053-1066"
+      - source: "dump"
+        input_line: 134
+        text: "SecondaryIndexManager.java:1066"
+      - source: "protmap"
+        input_line: 148
+        text: "SecondaryIndexManager.java:1066"
+      - source: "thrower"
+        input_line: 505
+        text: "SecondaryIndexManager.indexPartition:1066"
+      - source: "thrower"
+        input_line: 563
+        text: "SecondaryIndexManager.indexPartition:1066"
+      - source: "thrower"
+        input_line: 571
+        text: "SecondaryIndexManager.indexPartition:1066"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 563
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1135"
+          kind: "finally"
+          code: "finally"
+          score: 1.469
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1139"
+          kind: "close"
+          code: "partition.close();"
+          score: 1.467
+          evidence: "same method"
+      holder_variable: "indexers"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1054"
+    class: "SecondaryIndexManager"
+    method: "indexPartition"
+    code: "SinglePartitionPager pager = new SinglePartitionPager(cmd, null, ProtocolVersion.CURRENT);"
+    allocation: "new SinglePartitionPager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 24
+        text: "SecondaryIndexManager.java:1066"
+      - source: "thrower"
+        input_line: 48
+        text: ":1053-1066"
+      - source: "dump"
+        input_line: 134
+        text: "SecondaryIndexManager.java:1066"
+      - source: "protmap"
+        input_line: 148
+        text: "SecondaryIndexManager.java:1066"
+      - source: "thrower"
+        input_line: 505
+        text: "SecondaryIndexManager.indexPartition:1066"
+      - source: "thrower"
+        input_line: 563
+        text: "SecondaryIndexManager.indexPartition:1066"
+      - source: "thrower"
+        input_line: 571
+        text: "SecondaryIndexManager.indexPartition:1066"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 563
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1135"
+          kind: "finally"
+          code: "finally"
+          score: 1.46
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1139"
+          kind: "close"
+          code: "partition.close();"
+          score: 1.458
+          evidence: "same method"
+      holder_variable: "pager"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 7.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/ByteBufferUtil.java:449"
+    class: "ByteBufferUtil"
+    method: "read"
+    code: "byte[] buff = new byte[length];"
+    allocation: "new byte[length]"
+    alloc_kind: "array"
+    size_expr: "length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 135
+        text: "ByteBufferUtil.read"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1066"
+          kind: "protection-map"
+          code: "partition = ImmutableBTreePartition.create(onePartition).unfilteredIterator();"
+          score: 3.0
+          evidence: "protection-map release column: SecondaryIndexManager.java:1066"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1132"
+          kind: "protection-map"
+          code: "indexers.forEach(Index.Indexer::finish);"
+          score: 3.0
+          evidence: "protection-map release column: `:1132"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1135"
+          kind: "protection-map"
+          code: "finally"
+          score: 3.0
+          evidence: "protection-map release column: `:1135-1141"
+      holder_variable: "buff"
+      protection_map_lifetime: "`ImmutableBTreePartition` of one page (`SecondaryIndexManager.java:1066`): BTree of `BTreeRow` → `BufferCell` → `HeapByteBuffer` → `byte[]` per value; garbage after the page's indexing loop (`:1132`, `partition.close()` at `:1135-1141`); one page live at a time per build"
+  - rank: 6
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:101"
+    class: "AbstractQueryPager"
+    method: "fetchPageUnfiltered"
+    code: "UnfilteredPager pager = new UnfilteredPager(limits.forPaging(pageSize), query.nowInSec());"
+    allocation: "new UnfilteredPager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 49
+        text: "AbstractQueryPager.java:95-101"
+      - source: "dump"
+        input_line: 133
+        text: "AbstractQueryPager.java:95-101"
+      - source: "protmap"
+        input_line: 148
+        text: "AbstractQueryPager.java:95-101"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "pager"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1049"
+    class: "SecondaryIndexManager"
+    method: "indexPartition"
+    code: "new ClusteringIndexSliceFilter(Slices.ALL, false));"
+    allocation: "new ClusteringIndexSliceFilter("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "thrower"
+        input_line: 48
+        text: ":1053-1066"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1135"
+          kind: "finally"
+          code: "finally"
+          score: 1.457
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1139"
+          kind: "close"
+          code: "partition.close();"
+          score: 1.455
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:85"
+    class: "AbstractQueryPager"
+    method: "fetchPageInternal"
+    code: "RowPager pager = new RowPager(limits.forPaging(pageSize), query.nowInSec());"
+    allocation: "new RowPager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 49
+        text: "AbstractQueryPager.java:95-101"
+      - source: "dump"
+        input_line: 133
+        text: "AbstractQueryPager.java:95-101"
+      - source: "protmap"
+        input_line: 148
+        text: "AbstractQueryPager.java:95-101"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "pager"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CassandraIndex.java:710"
+    class: "CassandraIndex"
+    method: "buildBlocking"
+    code: "new ReducingKeyIterator(sstables),"
+    allocation: "new ReducingKeyIterator("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 120
+        text: "`:688-716"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CassandraIndex.java:708"
+    class: "CassandraIndex"
+    method: "buildBlocking"
+    code: "SecondaryIndexBuilder builder = new CollatedViewIndexBuilder(baseCfs,"
+    allocation: "new CollatedViewIndexBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 120
+        text: "`:688-716"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "builder"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:487"
+    class: "ColumnFamilyStore"
+    method: "ColumnFamilyStore"
+    code: "assert metadata != null : \"null metadata for \" + keyspace + ':' + columnFamilyName;"
+    allocation: "\"null metadata for \" + k"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ColumnFamilyStore.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:505"
+          kind: "null"
+          code: "Memtable initialMemtable = null;"
+          score: 1.491
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:506"
+          kind: "null"
+          code: "TableMetrics.ReleasableMetric memtableMetrics = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:518"
+          kind: "null"
+          code: "Collection<SSTableReader> sstables = null;"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:562"
+          kind: "null"
+          code: "mbeanName = null;"
+          score: 1.462
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:563"
+          kind: "null"
+          code: "oldMBeanName= null;"
+          score: 1.462
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:174"
+    class: "MetadataCollector"
+    method: "MetadataCollector"
+    code: "intervals.addAll(sstable.getSSTableMetadata().commitLogIntervals);"
+    allocation: ".addAll("
+    alloc_kind: "collection"
+    size_expr: "sizeof(sstable.getSSTableMetadata().commitLogIntervals)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MetadataCollector.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1939"
+    class: "CompactionManager"
+    method: "run"
+    code: "if (!AutoSavingCache.flushInProgress.add(writer.cacheType()))"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(writer.cacheType())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 121
+        text: "CompactionManager.java:1899-1926"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1958"
+          kind: "remove"
+          code: "AutoSavingCache.flushInProgress.remove(writer.cacheType());"
+          score: 3.49
+          evidence: "holder variable 'flushInProgress'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1951"
+          kind: "finally"
+          code: "finally"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1956"
+          kind: "finally"
+          code: "finally"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1910"
+          kind: "finally"
+          code: "finally"
+          score: 1.486
+          evidence: "same method"
+      holder_variable: "flushInProgress"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:69"
+    class: "MetadataCollector"
+    method: "defaultPartitionSizeHistogram"
+    code: "return new EstimatedHistogram(155);"
+    allocation: "new EstimatedHistogram("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 130
+        text: "MetadataCollector.java:60-70"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1901"
+    class: "CompactionManager"
+    method: "submitIndexBuild"
+    code: "Runnable runnable = new Runnable()"
+    allocation: "new Runnable("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 121
+        text: "CompactionManager.java:1899-1926"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "runnable"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:63"
+    class: "MetadataCollector"
+    method: "defaultCellPerPartitionCountHistogram"
+    code: "return new EstimatedHistogram(118);"
+    allocation: "new EstimatedHistogram("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 130
+        text: "MetadataCollector.java:60-70"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:147"
+    class: "MetadataCollector"
+    method: "defaultStatsMetadata"
+    code: "protected ICardinality cardinality = new HyperLogLogPlus(13, 25);"
+    allocation: "new HyperLogLogPlus("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MetadataCollector.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "cardinality"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1935"
+    class: "CompactionManager"
+    method: "submitCacheWrite"
+    code: "Runnable runnable = new Runnable()"
+    allocation: "new Runnable("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 121
+        text: "CompactionManager.java:1899-1926"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "runnable"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java:1889"
+    class: "CompactionManager"
+    method: "getAntiCompactionIterator"
+    code: "return new CompactionIterator(OperationType.ANTICOMPACTION, scanners, controller, nowInSec, timeUUID, activeCompactions, null)"
+    allocation: "new CompactionIterator("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 121
+        text: "CompactionManager.java:1899-1926"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:80"
+    class: "MetadataCollector"
+    method: "defaultStatsMetadata"
+    code: "return new StatsMetadata(defaultPartitionSizeHistogram(),"
+    allocation: "new StatsMetadata("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 130
+        text: "MetadataCollector.java:60-70"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/EstimatedHistogram.java:69"
+    class: "EstimatedHistogram"
+    method: "EstimatedHistogram"
+    code: "buckets = new AtomicLongArray(bucketOffsets.length + 1);"
+    allocation: "new AtomicLongArray("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "EstimatedHistogram.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "buckets"
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java:60"
+    class: "CollatedViewIndexBuilder"
+    method: "getCompactionInfo"
+    code: "return new CompactionInfo(cfs.metadata(),"
+    allocation: "new CompactionInfo("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 123
+        text: "CollatedViewIndexBuilder.java:74"
+      - source: "dump"
+        input_line: null
+        text: "CollatedViewIndexBuilder.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/SinglePartitionPager.java:61"
+    class: "SinglePartitionPager"
+    method: "withUpdatedLimit"
+    code: "return new SinglePartitionPager(query.withUpdatedLimit(newLimits),"
+    allocation: "new SinglePartitionPager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SinglePartitionPager.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateIndexStatement.java:355"
+    class: "CreateIndexStatement"
+    method: "prepare"
+    code: "return new CreateIndexStatement(keyspaceName, tableName.getName(), indexName.getName(), rawIndexTargets, attrs, ifNotExists);"
+    allocation: "new CreateIndexStatement("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 117
+        text: "CreateIndexStatement.java:334-340"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateIndexStatement.java:350"
+          kind: "null"
+          code: "attrs.customClass = null;"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:168"
+    class: "MetadataCollector"
+    method: "MetadataCollector"
+    code: "IntervalSet.Builder<CommitLogPosition> intervals = new IntervalSet.Builder<>();"
+    allocation: "new IntervalSet.Builder<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MetadataCollector.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "intervals"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/EstimatedHistogram.java:81"
+    class: "EstimatedHistogram"
+    method: "EstimatedHistogram"
+    code: "buckets = new AtomicLongArray(bucketData);"
+    allocation: "new AtomicLongArray("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "EstimatedHistogram.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 2.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteBufferAccessor.java:102"
+    class: "ByteBufferAccessor"
+    method: "read"
+    code: "return ByteBufferUtil.read(in, length);"
+    allocation: "ByteBufferUtil.read("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+    evidence:
+      - source: "dump"
+        input_line: 135
+        text: "ByteBufferAccessor.java:100-103"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 2.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteBufferAccessor.java:111"
+    class: "ByteBufferAccessor"
+    method: "slice"
+    code: "ByteBuffer copy = input.duplicate();"
+    allocation: ".duplicate("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+    evidence:
+      - source: "dump"
+        input_line: 135
+        text: "ByteBufferAccessor.java:100-103"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 2.8
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteBufferAccessor.java:89"
+    class: "ByteBufferAccessor"
+    method: "copyByteBufferTo"
+    code: "FastByteOperations.copy(src, src.position() + srcOffset, dst, dst.position() + dstOffset, size);"
+    allocation: ".copy("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "array fingerprint"
+    evidence:
+      - source: "dump"
+        input_line: 135
+        text: "ByteBufferAccessor.java:100-103"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:341"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public DataStorageSpec.IntKibibytesBound compressed_read_ahead_buffer_size = new DataStorageSpec.IntKibibytesBound(\"256KiB\");"
+    allocation: "new DataStorageSpec.IntKibibytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+    evidence:
+      - source: "thrower"
+        input_line: 50
+        text: "Config.java:350"
+      - source: "dump"
+        input_line: 122
+        text: "Config.java:350"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:339"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public DataStorageSpec.IntMebibytesBound min_free_space_per_drive = new DataStorageSpec.IntMebibytesBound(\"50MiB\");"
+    allocation: "new DataStorageSpec.IntMebibytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+    evidence:
+      - source: "thrower"
+        input_line: 50
+        text: "Config.java:350"
+      - source: "dump"
+        input_line: 122
+        text: "Config.java:350"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:362"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DataRateSpec.LongBytesPerSecondBound stream_throughput_outbound = new DataRateSpec.LongBytesPerSecondBound(\"24MiB/s\");"
+    allocation: "new DataRateSpec.LongBytesPerSecondBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+    evidence:
+      - source: "thrower"
+        input_line: 50
+        text: "Config.java:350"
+      - source: "dump"
+        input_line: 122
+        text: "Config.java:350"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:337"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DataRateSpec.LongBytesPerSecondBound compaction_throughput = new DataRateSpec.LongBytesPerSecondBound(\"64MiB/s\");"
+    allocation: "new DataRateSpec.LongBytesPerSecondBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+    evidence:
+      - source: "thrower"
+        input_line: 50
+        text: "Config.java:350"
+      - source: "dump"
+        input_line: 122
+        text: "Config.java:350"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:364"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DataRateSpec.LongBytesPerSecondBound inter_dc_stream_throughput_outbound = new DataRateSpec.LongBytesPerSecondBound(\"24MiB/s\");"
+    allocation: "new DataRateSpec.LongBytesPerSecondBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+    evidence:
+      - source: "thrower"
+        input_line: 50
+        text: "Config.java:350"
+      - source: "dump"
+        input_line: 122
+        text: "Config.java:350"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 1.933
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/Cell.java:346"
+    class: "Cell"
+    method: "deserialize"
+    code: "throw new IOException(\"Invalid TTL: \" + ttl);"
+    allocation: "\"Invalid TTL: \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+    evidence:
+      - source: "thrower"
+        input_line: 502
+        text: "Cell$Serializer.deserialize(Cell.java:339)"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 1.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteArrayAccessor.java:110"
+    class: "ByteArrayAccessor"
+    method: "slice"
+    code: "return Arrays.copyOfRange(input, offset, offset + length);"
+    allocation: "Arrays.copyOfRange("
+    alloc_kind: "copy"
+    size_expr: "offset"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 501
+        text: "ByteArrayAccessor.read(ByteArrayAccessor.java:102)"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 1.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteArrayAccessor.java:89"
+    class: "ByteArrayAccessor"
+    method: "copyByteBufferTo"
+    code: "FastByteOperations.copy(src, src.position() + srcOffset, dst, dstOffset, size);"
+    allocation: ".copy("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 501
+        text: "ByteArrayAccessor.read(ByteArrayAccessor.java:102)"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 1.1
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/UnfilteredSerializer.java:643"
+    class: "UnfilteredSerializer"
+    method: "deserializeRowBody"
+    code: "throw new IOException(\"Error building row with data deserialized from \" + in, e);"
+    allocation: "\"Error building row with data deserialized from \" + i"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 502
+        text: "UnfilteredSerializer.readSimpleColumn:652"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 0.944
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/AbstractBTreePartition.java:318"
+    class: "AbstractBTreePartition"
+    method: "build"
+    code: "builder.add((Row)unfiltered);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof((Row)unfiltered)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=8"
+    evidence:
+      - source: "thrower"
+        input_line: 504
+        text: "AbstractBTreePartition.build:314"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 0.944
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/AbstractBTreePartition.java:320"
+    class: "AbstractBTreePartition"
+    method: "build"
+    code: "deletionBuilder.add((RangeTombstoneMarker)unfiltered);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof((RangeTombstoneMarker)unfiltered)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=8"
+    evidence:
+      - source: "thrower"
+        input_line: 504
+        text: "AbstractBTreePartition.build:314"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 0.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/UnfilteredRowIterators.java:520"
+    class: "UnfilteredRowIterators"
+    method: "collectColumns"
+    code: ": new RegularAndStaticColumns(statics, regulars);"
+    allocation: "new RegularAndStaticColumns("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 504
+        text: "UnfilteredRowIterators$UnfilteredRowMergeIterator.computeNext:525"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 0.644
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/AbstractBTreePartition.java:326"
+    class: "AbstractBTreePartition"
+    method: "build"
+    code: "return new BTreePartitionData(columns, builder.build(), deletionBuilder.build(), iterator.staticRow(), iterator.stats());"
+    allocation: "new BTreePartitionData("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=8"
+    evidence:
+      - source: "thrower"
+        input_line: 504
+        text: "AbstractBTreePartition.build:314"
+      - source: "thrower-chain"
+        input_line: 491
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteArrayAccessor.java:102"
+    class: "ByteArrayAccessor"
+    method: "read"
+    frame: "ByteArrayAccessor.read"
+    allocation: "new byte[length]"
+    alloc_kind: "array"
+    size_expr: "length"
+    size_flag: "pre-known"
+    release: "phantom"
+    code: "byte[] b = new byte[length];"
+    votes: 2
+existing_points:
+  simple_counters: []
+  breaker_per_item_checks: []
+  protection_map_quantities:
+    - input_line: 148
+      text: "rows per page = `pageSize`, computed once per build from table-wide means (`:1149-1170`), enforced as a row limit (`AbstractQueryPager.java:95-101`); hard row ceiling `DEFAULT_PAGE_SIZE` 10,000 (`:142`)"
+    - input_line: 149
+      text: "memtable pool bytes"
+    - input_line: 150
+      text: "weigher bytes"
+    - input_line: 151
+      text: "—"
+    - input_line: 152
+      text: "—"
+    - input_line: 153
+      text: "—"
+frames_without_allocation:
+  - ref: "SecondaryIndexManager.java:1149-1170"
+    source: "rootcause"
+    input_line: 22
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1149"
+  - ref: "SecondaryIndexManager.java:1149-1170"
+    source: "rootcause"
+    input_line: 22
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1170"
+  - ref: "SecondaryIndexManager.java:1149-1170"
+    source: "thrower"
+    input_line: 47
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1149"
+  - ref: "SecondaryIndexManager.java:1149-1170"
+    source: "thrower"
+    input_line: 47
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1170"
+  - ref: ":1151"
+    source: "thrower"
+    input_line: 48
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1151"
+  - ref: ":1156"
+    source: "thrower"
+    input_line: 48
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1156"
+  - ref: ":1160"
+    source: "thrower"
+    input_line: 48
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1160"
+  - ref: ":1164"
+    source: "thrower"
+    input_line: 48
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1164"
+  - ref: "Config.java:900-901"
+    source: "dump"
+    input_line: 117
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:900"
+  - ref: "Config.java:900-901"
+    source: "dump"
+    input_line: 117
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:901"
+  - ref: "Config.java:891"
+    source: "dump"
+    input_line: 118
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:891"
+  - ref: "CassandraIndex.java:169-173"
+    source: "dump"
+    input_line: 119
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CassandraIndex.java:169"
+  - ref: "CassandraIndex.java:169-173"
+    source: "dump"
+    input_line: 119
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CassandraIndex.java:173"
+  - ref: "`:2158"
+    source: "dump"
+    input_line: 122
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:2158"
+  - ref: "`:82"
+    source: "dump"
+    input_line: 124
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java:82"
+  - ref: "SecondaryIndexManager.java:1149-1170"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1149"
+  - ref: "SecondaryIndexManager.java:1149-1170"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1170"
+  - ref: "`:91-113"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:91"
+  - ref: "`:91-113"
+    source: "dump"
+    input_line: 125
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java:113"
+  - ref: "ColumnFamilyStore.java:3110-3134"
+    source: "dump"
+    input_line: 127
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:3110"
+  - ref: "ColumnFamilyStore.java:3110-3134"
+    source: "dump"
+    input_line: 127
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java:3134"
+  - ref: "EstimatedHistogram.mean"
+    source: "dump"
+    input_line: 128
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/EstimatedHistogram.java:235"
+  - ref: "EstimatedHistogram.java:235-260"
+    source: "dump"
+    input_line: 128
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/EstimatedHistogram.java:235"
+  - ref: "EstimatedHistogram.java:235-260"
+    source: "dump"
+    input_line: 128
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/EstimatedHistogram.java:260"
+  - ref: "`:1167-1170"
+    source: "dump"
+    input_line: 132
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:1167"
+  - ref: "`:1167-1170"
+    source: "dump"
+    input_line: 132
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:1170"
+  - ref: "`:1054"
+    source: "dump"
+    input_line: 132
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java:1054"
+  - ref: "ByteBufferUtil.read"
+    source: "dump"
+    input_line: 135
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/ByteBufferUtil.java:604"
+  - ref: "ByteBufferUtil.read"
+    source: "dump"
+    input_line: 135
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/ByteBufferUtil.java:613"
+  - ref: "`:1090-1132"
+    source: "dump"
+    input_line: 136
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteBufferAccessor.java:1090"
+  - ref: "`:1090-1132"
+    source: "dump"
+    input_line: 136
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteBufferAccessor.java:1132"
+  - ref: "`:1132"
+    source: "protmap"
+    input_line: 148
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:1132"
+  - ref: "`:1135-1141"
+    source: "protmap"
+    input_line: 148
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:1135"
+  - ref: "`:1135-1141"
+    source: "protmap"
+    input_line: 148
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:1141"
+  - ref: "`:1149-1170"
+    source: "protmap"
+    input_line: 148
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:1149"
+  - ref: "`:1149-1170"
+    source: "protmap"
+    input_line: 148
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:1170"
+  - ref: "`:142"
+    source: "protmap"
+    input_line: 148
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:142"
+  - ref: "`:1154"
+    source: "protmap"
+    input_line: 148
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java:1154"
+  - ref: "Config.java:910-911"
+    source: "protmap"
+    input_line: 151
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:910"
+  - ref: "Config.java:910-911"
+    source: "protmap"
+    input_line: 151
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:911"
+  - ref: "`:916"
+    source: "protmap"
+    input_line: 151
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:916"
+  - ref: "AbstractType.read:599"
+    source: "thrower"
+    input_line: 501
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/AbstractType.java:599"
+  - ref: "UnfilteredDeserializer.readNext:143"
+    source: "thrower"
+    input_line: 503
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/UnfilteredDeserializer.java:143"
+  - ref: "SSTableIterator$ForwardIndexedReader.computeNext:174"
+    source: "thrower"
+    input_line: 503
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/format/big/SSTableIterator.java:174"
+  - ref: "CollatedViewIndexBuilder.build:82"
+    source: "thrower"
+    input_line: 506
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java:82"
+  - ref: "ImmutableBTreePartition.create"
+    source: "thrower"
+    input_line: 563
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/ImmutableBTreePartition.java:64"
+  - ref: "ImmutableBTreePartition.create"
+    source: "thrower"
+    input_line: 563
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/ImmutableBTreePartition.java:79"
+  - ref: "CollatedViewIndexBuilder.build:82"
+    source: "thrower"
+    input_line: 563
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java:82"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 491
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/AbstractType.java:599"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 491
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/UnfilteredDeserializer.java:143"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 491
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/format/big/SSTableIterator.java:174"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 491
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java:82"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 563
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/ImmutableBTreePartition.java:64"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 563
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/ImmutableBTreePartition.java:79"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 563
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java:82"
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md"
+    line: 140
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md"
+    line: 469
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md"
+    line: 472
+    reason: "E7:intervention-id"
+  - file: "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md"
+    line: 475
+    reason: "E7:intervention-id"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md\tcase\tcase file (lines 1-590 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md\tcase\tlines used: 21-25,37-50,116-139,141-142,146-153,155-157,464-468,470-471,473-474,476-481,486-489,491-507,563,567-579"
+  - "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md\tcase\tlines dropped by filters: 140,469,472,475"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-43@52, OC-494@503, OC-504@513"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteArrayAccessor.java\tsource\tsource file (lines 1-401 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/AbstractType.java\tsource\tsource file (lines 1-796 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/Cell.java\tsource\tsource file (lines 1-406 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/UnfilteredSerializer.java\tsource\tsource file (lines 1-760 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/UnfilteredDeserializer.java\tsource\tsource file (lines 1-173 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/format/big/SSTableIterator.java\tsource\tsource file (lines 1-187 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/UnfilteredRowIterators.java\tsource\tsource file (lines 1-603 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/AbstractBTreePartition.java\tsource\tsource file (lines 1-420 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/ImmutableBTreePartition.java\tsource\tsource file (lines 1-132 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java\tsource\tsource file (lines 1-1888 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java\tsource\tsource file (lines 1-117 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java\tsource\tsource file (lines 1-254 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tsource file (lines 1-1404 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateIndexStatement.java\tsource\tsource file (lines 1-359 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CassandraIndex.java\tsource\tsource file (lines 1-811 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java\tsource\tsource file (lines 1-2519 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java\tsource\tsource file (lines 1-3621 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/EstimatedHistogram.java\tsource\tsource file (lines 1-446 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java\tsource\tsource file (lines 1-495 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/ByteBufferUtil.java\tsource\tsource file (lines 1-935 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteBufferAccessor.java\tsource\tsource file (lines 1-402 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/SinglePartitionPager.java\tsource\tsource file (lines 1-107 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tlines used: 335-365,876-931"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/schema/CreateIndexStatement.java\tsource\tlines used: 77-107,319-355"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ColumnFamilyStore.java\tsource\tlines used: 462-492,505-506,518,562-563,571,3095-3149"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/UnfilteredDeserializer.java\tsource\tlines used: 128-158"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/compaction/CompactionManager.java\tsource\tlines used: 1884-1941,1951,1956,1958"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/AbstractType.java\tsource\tlines used: 584-614"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteArrayAccessor.java\tsource\tlines used: 87-130"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/marshal/ByteBufferAccessor.java\tsource\tlines used: 85-118"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/AbstractBTreePartition.java\tsource\tlines used: 299-329"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/partitions/ImmutableBTreePartition.java\tsource\tlines used: 64-129"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/Cell.java\tsource\tlines used: 324-354"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/UnfilteredRowIterators.java\tsource\tlines used: 510-540"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/UnfilteredSerializer.java\tsource\tlines used: 637-667"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/SecondaryIndexManager.java\tsource\tlines used: 76-128,173-203,1038-1081,1130-1185"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CassandraIndex.java\tsource\tlines used: 68-98,154-188,673-731"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/internal/CollatedViewIndexBuilder.java\tsource\tlines used: 34-97"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/format/big/SSTableIterator.java\tsource\tlines used: 159-187"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/sstable/metadata/MetadataCollector.java\tsource\tlines used: 45-85,138-179"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/AbstractQueryPager.java\tsource\tlines used: 32-62,80-116,127-157"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/pager/SinglePartitionPager.java\tsource\tlines used: 21-62"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/ByteBufferUtil.java\tsource\tlines used: 444-474,604-643"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/EstimatedHistogram.java\tsource\tlines used: 41-81,220-275"

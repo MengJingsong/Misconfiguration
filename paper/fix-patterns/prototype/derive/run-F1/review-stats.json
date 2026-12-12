@@ -1,0 +1,678 @@
+[
+ {
+  "group": "C-B19",
+  "case": "B19",
+  "vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "C-B19",
+      "site_cell": "`Compressor.decompress` `:184` [\u2713src]",
+      "allocation": "`heapBuffer(uncompressedLength)`",
+      "size": "`g1Humongous(array(len))`, pre-known (:178-181)",
+      "release": "`Envelope.release()` in `releaseItem` (`PreV5Handlers.java:105-106` [\u2713src]); catch `:197-199`",
+      "raw": "| C-B19 | `Compressor.decompress` `:184` [\u2713src] | `heapBuffer(uncompressedLength)` | `g1Humongous(array(len))`, pre-known (:178-181) | `Envelope.release()` in `releaseItem` (`PreV5Handlers.java:105-106` [\u2713src]); catch `:197-199` |"
+     },
+     "tokens": [
+      "Compressor.decompress",
+      "`:184"
+     ],
+     "rank": 1,
+     "n_matching_tool_rows": 4,
+     "weak": false
+    },
+    {
+     "ref": {
+      "case": "C-B19",
+      "site_cell": "same, `:176-177` [\u2713src]",
+      "allocation": "`readRawBytes`",
+      "size": "`array(readable)`",
+      "release": "`finally`",
+      "raw": "| C-B19 | same, `:176-177` [\u2713src] | `readRawBytes` | `array(readable)` | `finally` |"
+     },
+     "tokens": [
+      "`:176-177"
+     ],
+     "rank": 2,
+     "n_matching_tool_rows": 1,
+     "weak": true
+    }
+   ],
+   "n_tool": 18,
+   "n_ref": 2,
+   "precision": 0.2777777777777778,
+   "precision_at": {
+    "1": 1.0,
+    "5": 0.6,
+    "10": 0.3
+   },
+   "recall": 1.0,
+   "release": [
+    "release not among tool candidates",
+    "ref release has no site token (manual check)"
+   ]
+  },
+  "thrower_vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "C-B19",
+      "site_cell": "`Compressor.decompress` `:184` [\u2713src]",
+      "allocation": "`heapBuffer(uncompressedLength)`",
+      "size": "`g1Humongous(array(len))`, pre-known (:178-181)",
+      "release": "`Envelope.release()` in `releaseItem` (`PreV5Handlers.java:105-106` [\u2713src]); catch `:197-199`",
+      "raw": "| C-B19 | `Compressor.decompress` `:184` [\u2713src] | `heapBuffer(uncompressedLength)` | `g1Humongous(array(len))`, pre-known (:178-181) | `Envelope.release()` in `releaseItem` (`PreV5Handlers.java:105-106` [\u2713src]); catch `:197-199` |"
+     },
+     "tokens": [
+      "Compressor.decompress",
+      "`:184"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    },
+    {
+     "ref": {
+      "case": "C-B19",
+      "site_cell": "same, `:176-177` [\u2713src]",
+      "allocation": "`readRawBytes`",
+      "size": "`array(readable)`",
+      "release": "`finally`",
+      "raw": "| C-B19 | same, `:176-177` [\u2713src] | `readRawBytes` | `array(readable)` | `finally` |"
+     },
+     "tokens": [
+      "`:176-177"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    }
+   ],
+   "n_tool": 0,
+   "n_ref": 2,
+   "precision": null,
+   "precision_at": {
+    "1": null,
+    "5": null,
+    "10": null
+   },
+   "recall": 0.0
+  },
+  "thrower_diff": {
+   "d1_label": "reference rows (no final rows given)",
+   "d1_sites_not_in_thrower": [
+    "`Compressor.decompress` `:184` [\u2713src]",
+    "same, `:176-177` [\u2713src]"
+   ],
+   "d1_sites_in_thrower": [],
+   "thrower_rows": [],
+   "thrower_rows_not_in_d1": [],
+   "release": "THROWER: phantom only; D1: `Envelope.release()` in `releaseItem` (`PreV5Handlers.java:1; `finally`"
+  },
+  "evidence_needed": []
+ },
+ {
+  "group": "C-U3",
+  "case": "U3",
+  "vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "C-U3",
+      "site_cell": "`UnfilteredSerializer.readComplexColumn` `:680-688` [\u2713src]",
+      "allocation": "`Cell.serializer.deserialize` per cell",
+      "size": "computed shell sizes (ArrayCell + SingleItemCellPath + HeapByteBuffer + `array(len)`), batched",
+      "release": "end of `LocalReadRunnable` (`StorageProxy.java:2197-2230` [\u2713src]); phantom on the read's `Batch`",
+      "raw": "| C-U3 | `UnfilteredSerializer.readComplexColumn` `:680-688` [\u2713src] | `Cell.serializer.deserialize` per cell | computed shell sizes (ArrayCell + SingleItemCellPath + HeapByteBuffer + `array(len)`), batched | end of `LocalReadRunnable` (`StorageProxy.java:2197-2230` [\u2713src]); phantom on the read's `Batch` |"
+     },
+     "tokens": [
+      "UnfilteredSerializer.readComplexColumn",
+      "`:680-688"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    },
+    {
+     "ref": {
+      "case": "C-U3",
+      "site_cell": "`ReadResponse.build` `:197-203` [\u2713src]",
+      "allocation": "`DataOutputBuffer` growth inside a read `Scope`",
+      "size": "new capacity",
+      "release": "response handed off; phantom",
+      "raw": "| C-U3 | `ReadResponse.build` `:197-203` [\u2713src] | `DataOutputBuffer` growth inside a read `Scope` | new capacity | response handed off; phantom |"
+     },
+     "tokens": [
+      "ReadResponse.build",
+      "`:197-203"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    }
+   ],
+   "n_tool": 4,
+   "n_ref": 2,
+   "precision": 0.0,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "recall": 0.0,
+   "release": [
+    "no matching tool row",
+    "no matching tool row"
+   ]
+  },
+  "thrower_vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "C-U3",
+      "site_cell": "`UnfilteredSerializer.readComplexColumn` `:680-688` [\u2713src]",
+      "allocation": "`Cell.serializer.deserialize` per cell",
+      "size": "computed shell sizes (ArrayCell + SingleItemCellPath + HeapByteBuffer + `array(len)`), batched",
+      "release": "end of `LocalReadRunnable` (`StorageProxy.java:2197-2230` [\u2713src]); phantom on the read's `Batch`",
+      "raw": "| C-U3 | `UnfilteredSerializer.readComplexColumn` `:680-688` [\u2713src] | `Cell.serializer.deserialize` per cell | computed shell sizes (ArrayCell + SingleItemCellPath + HeapByteBuffer + `array(len)`), batched | end of `LocalReadRunnable` (`StorageProxy.java:2197-2230` [\u2713src]); phantom on the read's `Batch` |"
+     },
+     "tokens": [
+      "UnfilteredSerializer.readComplexColumn",
+      "`:680-688"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    },
+    {
+     "ref": {
+      "case": "C-U3",
+      "site_cell": "`ReadResponse.build` `:197-203` [\u2713src]",
+      "allocation": "`DataOutputBuffer` growth inside a read `Scope`",
+      "size": "new capacity",
+      "release": "response handed off; phantom",
+      "raw": "| C-U3 | `ReadResponse.build` `:197-203` [\u2713src] | `DataOutputBuffer` growth inside a read `Scope` | new capacity | response handed off; phantom |"
+     },
+     "tokens": [
+      "ReadResponse.build",
+      "`:197-203"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    }
+   ],
+   "n_tool": 1,
+   "n_ref": 2,
+   "precision": 0.0,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "recall": 0.0
+  },
+  "thrower_diff": {
+   "d1_label": "reference rows (no final rows given)",
+   "d1_sites_not_in_thrower": [
+    "`UnfilteredSerializer.readComplexColumn` `:680-688` [\u2713src]",
+    "`ReadResponse.build` `:197-203` [\u2713src]"
+   ],
+   "d1_sites_in_thrower": [],
+   "thrower_rows": [
+    "systems/cassandra/source/src/java/org/apache/cassandra/utils/ByteBufferUtil.java:449"
+   ],
+   "thrower_rows_not_in_d1": [
+    "systems/cassandra/source/src/java/org/apache/cassandra/utils/ByteBufferUtil.java:449"
+   ],
+   "release": "THROWER: phantom only; D1: end of `LocalReadRunnable` (`StorageProxy.java:2197-2230` [\u2713; response handed off; phantom"
+  },
+  "evidence_needed": []
+ },
+ {
+  "group": "H-B8",
+  "case": "B8",
+  "vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "H-B8",
+      "site_cell": "`IndexCache.readIndexFileToCache` `:102-103`, `:119`, `:130` [\u2713src]",
+      "allocation": "key String + CHM node + `IndexInformation`; `SpillRecord`; LBQ node",
+      "size": "object-graph sizes (JDK 8 `char[]` key) [A8]",
+      "release": "ledger reclaimer eviction / `removeMap` / OOM-catch removal; no phantom (strongly reachable)",
+      "raw": "| H-B8 | `IndexCache.readIndexFileToCache` `:102-103`, `:119`, `:130` [\u2713src] | key String + CHM node + `IndexInformation`; `SpillRecord`; LBQ node | object-graph sizes (JDK 8 `char[]` key) [A8] | ledger reclaimer eviction / `removeMap` / OOM-catch removal; no phantom (strongly reachable) |"
+     },
+     "tokens": [
+      "IndexCache.readIndexFileToCache",
+      "`:102-103",
+      "`:119",
+      "`:130"
+     ],
+     "rank": 1,
+     "n_matching_tool_rows": 7,
+     "weak": false
+    }
+   ],
+   "n_tool": 76,
+   "n_ref": 1,
+   "precision": 0.09210526315789473,
+   "precision_at": {
+    "1": 1.0,
+    "5": 0.6,
+    "10": 0.4
+   },
+   "recall": 1.0,
+   "release": [
+    "ref phantom, tool proposes candidates"
+   ]
+  },
+  "thrower_vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "H-B8",
+      "site_cell": "`IndexCache.readIndexFileToCache` `:102-103`, `:119`, `:130` [\u2713src]",
+      "allocation": "key String + CHM node + `IndexInformation`; `SpillRecord`; LBQ node",
+      "size": "object-graph sizes (JDK 8 `char[]` key) [A8]",
+      "release": "ledger reclaimer eviction / `removeMap` / OOM-catch removal; no phantom (strongly reachable)",
+      "raw": "| H-B8 | `IndexCache.readIndexFileToCache` `:102-103`, `:119`, `:130` [\u2713src] | key String + CHM node + `IndexInformation`; `SpillRecord`; LBQ node | object-graph sizes (JDK 8 `char[]` key) [A8] | ledger reclaimer eviction / `removeMap` / OOM-catch removal; no phantom (strongly reachable) |"
+     },
+     "tokens": [
+      "IndexCache.readIndexFileToCache",
+      "`:102-103",
+      "`:119",
+      "`:130"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    }
+   ],
+   "n_tool": 0,
+   "n_ref": 1,
+   "precision": null,
+   "precision_at": {
+    "1": null,
+    "5": null,
+    "10": null
+   },
+   "recall": 0.0
+  },
+  "thrower_diff": {
+   "d1_label": "reference rows (no final rows given)",
+   "d1_sites_not_in_thrower": [
+    "`IndexCache.readIndexFileToCache` `:102-103`, `:119`, `:130` [\u2713src]"
+   ],
+   "d1_sites_in_thrower": [],
+   "thrower_rows": [],
+   "thrower_rows_not_in_d1": [],
+   "release": "THROWER: phantom only; D1: ledger reclaimer eviction / `removeMap` / OOM-catch removal;"
+  },
+  "evidence_needed": []
+ },
+ {
+  "group": "H-B13",
+  "case": "B13",
+  "vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "H-B13",
+      "site_cell": "`RawLocalFileSystem.listStatus` `:805-812` [\u2713src]",
+      "allocation": "`FileStatus[]`, per entry `getFileStatus`",
+      "size": "`array(4n)` + n \u00d7 2,094 (R0a, names included; E6) [A9]",
+      "release": "`finally` of `handleContainerExitWithFailure`",
+      "raw": "| H-B13 | `RawLocalFileSystem.listStatus` `:805-812` [\u2713src] | `FileStatus[]`, per entry `getFileStatus` | `array(4n)` + n \u00d7 2,094 (R0a, names included; E6) [A9] | `finally` of `handleContainerExitWithFailure` |"
+     },
+     "tokens": [
+      "RawLocalFileSystem.listStatus",
+      "`:805-812"
+     ],
+     "rank": 2,
+     "n_matching_tool_rows": 5,
+     "weak": false
+    },
+    {
+     "ref": {
+      "case": "H-B13",
+      "site_cell": "`StringUtils.join` via `ContainerLaunch:780` [\u2713src]",
+      "allocation": "`StringBuilder`",
+      "size": "4 \u00d7 \u03a3 len",
+      "release": "same",
+      "raw": "| H-B13 | `StringUtils.join` via `ContainerLaunch:780` [\u2713src] | `StringBuilder` | 4 \u00d7 \u03a3 len | same |"
+     },
+     "tokens": [
+      "StringUtils.join"
+     ],
+     "rank": 33,
+     "n_matching_tool_rows": 10,
+     "weak": false
+    }
+   ],
+   "n_tool": 98,
+   "n_ref": 2,
+   "precision": 0.15306122448979592,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.6,
+    "10": 0.4
+   },
+   "recall": 1.0,
+   "release": [
+    "ref release has no site token (manual check)",
+    "ref release has no site token (manual check)"
+   ]
+  },
+  "thrower_vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "H-B13",
+      "site_cell": "`RawLocalFileSystem.listStatus` `:805-812` [\u2713src]",
+      "allocation": "`FileStatus[]`, per entry `getFileStatus`",
+      "size": "`array(4n)` + n \u00d7 2,094 (R0a, names included; E6) [A9]",
+      "release": "`finally` of `handleContainerExitWithFailure`",
+      "raw": "| H-B13 | `RawLocalFileSystem.listStatus` `:805-812` [\u2713src] | `FileStatus[]`, per entry `getFileStatus` | `array(4n)` + n \u00d7 2,094 (R0a, names included; E6) [A9] | `finally` of `handleContainerExitWithFailure` |"
+     },
+     "tokens": [
+      "RawLocalFileSystem.listStatus",
+      "`:805-812"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    },
+    {
+     "ref": {
+      "case": "H-B13",
+      "site_cell": "`StringUtils.join` via `ContainerLaunch:780` [\u2713src]",
+      "allocation": "`StringBuilder`",
+      "size": "4 \u00d7 \u03a3 len",
+      "release": "same",
+      "raw": "| H-B13 | `StringUtils.join` via `ContainerLaunch:780` [\u2713src] | `StringBuilder` | 4 \u00d7 \u03a3 len | same |"
+     },
+     "tokens": [
+      "StringUtils.join"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    }
+   ],
+   "n_tool": 1,
+   "n_ref": 2,
+   "precision": 0.0,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "recall": 0.0
+  },
+  "thrower_diff": {
+   "d1_label": "reference rows (no final rows given)",
+   "d1_sites_not_in_thrower": [
+    "`RawLocalFileSystem.listStatus` `:805-812` [\u2713src]",
+    "`StringUtils.join` via `ContainerLaunch:780` [\u2713src]"
+   ],
+   "d1_sites_in_thrower": [],
+   "thrower_rows": [
+    "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:286"
+   ],
+   "thrower_rows_not_in_d1": [
+    "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:286"
+   ],
+   "release": "THROWER: phantom only; D1: `finally` of `handleContainerExitWithFailure`; same"
+  },
+  "evidence_needed": []
+ },
+ {
+  "group": "HB-B3",
+  "case": "B3",
+  "vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "HB-B3",
+      "site_cell": "`ByteBufferOutputStream.allocate`/`checkSizeAndGrow` `:78-81`, `:98-103` [\u2713src] inside `CellBlockBuilder.decompress` (hbase-client)",
+      "allocation": "`ByteBuffer.allocate`",
+      "size": "`array(nextCapacity)`, pre-known",
+      "release": "old buffer after the copy; catch `ServerRpcConnection.java:625-647` [\u2713src]; call cleanup; phantom (unpooled)",
+      "raw": "| HB-B3 | `ByteBufferOutputStream.allocate`/`checkSizeAndGrow` `:78-81`, `:98-103` [\u2713src] inside `CellBlockBuilder.decompress` (hbase-client) | `ByteBuffer.allocate` | `array(nextCapacity)`, pre-known | old buffer after the copy; catch `ServerRpcConnection.java:625-647` [\u2713src]; call cleanup; phantom (unpooled) |"
+     },
+     "tokens": [
+      "ByteBufferOutputStream.allocate",
+      "`:78-81",
+      "`:98-103",
+      "CellBlockBuilder.decompress"
+     ],
+     "rank": 1,
+     "n_matching_tool_rows": 7,
+     "weak": false
+    }
+   ],
+   "n_tool": 32,
+   "n_ref": 1,
+   "precision": 0.21875,
+   "precision_at": {
+    "1": 1.0,
+    "5": 0.8,
+    "10": 0.7
+   },
+   "recall": 1.0,
+   "release": [
+    "tool phantom"
+   ]
+  },
+  "thrower_vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "HB-B3",
+      "site_cell": "`ByteBufferOutputStream.allocate`/`checkSizeAndGrow` `:78-81`, `:98-103` [\u2713src] inside `CellBlockBuilder.decompress` (hbase-client)",
+      "allocation": "`ByteBuffer.allocate`",
+      "size": "`array(nextCapacity)`, pre-known",
+      "release": "old buffer after the copy; catch `ServerRpcConnection.java:625-647` [\u2713src]; call cleanup; phantom (unpooled)",
+      "raw": "| HB-B3 | `ByteBufferOutputStream.allocate`/`checkSizeAndGrow` `:78-81`, `:98-103` [\u2713src] inside `CellBlockBuilder.decompress` (hbase-client) | `ByteBuffer.allocate` | `array(nextCapacity)`, pre-known | old buffer after the copy; catch `ServerRpcConnection.java:625-647` [\u2713src]; call cleanup; phantom (unpooled) |"
+     },
+     "tokens": [
+      "ByteBufferOutputStream.allocate",
+      "`:78-81",
+      "`:98-103",
+      "CellBlockBuilder.decompress"
+     ],
+     "rank": 1,
+     "n_matching_tool_rows": 1,
+     "weak": false
+    }
+   ],
+   "n_tool": 1,
+   "n_ref": 1,
+   "precision": 1.0,
+   "precision_at": {
+    "1": 1.0,
+    "5": 1.0,
+    "10": 1.0
+   },
+   "recall": 1.0
+  },
+  "thrower_diff": {
+   "d1_label": "reference rows (no final rows given)",
+   "d1_sites_not_in_thrower": [],
+   "d1_sites_in_thrower": [
+    "`ByteBufferOutputStream.allocate`/`checkSizeAndGrow` `:78-81`, `:98-103` [\u2713src] inside `CellBlockBuilder.decompress` (hbase-client)"
+   ],
+   "thrower_rows": [
+    "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBufferOutputStream.java:80"
+   ],
+   "thrower_rows_not_in_d1": [],
+   "release": "THROWER: phantom only; D1: old buffer after the copy; catch `ServerRpcConnection.java:6"
+  },
+  "evidence_needed": []
+ },
+ {
+  "group": "HB-S8",
+  "case": "S8",
+  "vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "HB-S8",
+      "site_cell": "`MemStoreLABImpl.getOrMakeChunk` `:335` [\u2713src] \u2192 `ChunkCreator:177-209`",
+      "allocation": "`OnheapChunk` 2 MiB",
+      "size": "`array(2,097,152)`",
+      "release": "`close` \u2192 `recycleChunks` \u2192 `putbackChunks`: transfer to the SYSTEM pool; release if not pooled",
+      "raw": "| HB-S8 | `MemStoreLABImpl.getOrMakeChunk` `:335` [\u2713src] \u2192 `ChunkCreator:177-209` | `OnheapChunk` 2 MiB | `array(2,097,152)` | `close` \u2192 `recycleChunks` \u2192 `putbackChunks`: transfer to the SYSTEM pool; release if not pooled |"
+     },
+     "tokens": [
+      "MemStoreLABImpl.getOrMakeChunk",
+      "`:335"
+     ],
+     "rank": 12,
+     "n_matching_tool_rows": 2,
+     "weak": false
+    }
+   ],
+   "n_tool": 101,
+   "n_ref": 1,
+   "precision": 0.019801980198019802,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "recall": 1.0,
+   "release": [
+    "ref release has no site token (manual check)"
+   ]
+  },
+  "thrower_vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "HB-S8",
+      "site_cell": "`MemStoreLABImpl.getOrMakeChunk` `:335` [\u2713src] \u2192 `ChunkCreator:177-209`",
+      "allocation": "`OnheapChunk` 2 MiB",
+      "size": "`array(2,097,152)`",
+      "release": "`close` \u2192 `recycleChunks` \u2192 `putbackChunks`: transfer to the SYSTEM pool; release if not pooled",
+      "raw": "| HB-S8 | `MemStoreLABImpl.getOrMakeChunk` `:335` [\u2713src] \u2192 `ChunkCreator:177-209` | `OnheapChunk` 2 MiB | `array(2,097,152)` | `close` \u2192 `recycleChunks` \u2192 `putbackChunks`: transfer to the SYSTEM pool; release if not pooled |"
+     },
+     "tokens": [
+      "MemStoreLABImpl.getOrMakeChunk",
+      "`:335"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    }
+   ],
+   "n_tool": 1,
+   "n_ref": 1,
+   "precision": 0.0,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "recall": 0.0
+  },
+  "thrower_diff": {
+   "d1_label": "reference rows (no final rows given)",
+   "d1_sites_not_in_thrower": [
+    "`MemStoreLABImpl.getOrMakeChunk` `:335` [\u2713src] \u2192 `ChunkCreator:177-209`"
+   ],
+   "d1_sites_in_thrower": [],
+   "thrower_rows": [
+    "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/OnheapChunk.java:41"
+   ],
+   "thrower_rows_not_in_d1": [
+    "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/OnheapChunk.java:41"
+   ],
+   "release": "THROWER: phantom only; D1: `close` \u2192 `recycleChunks` \u2192 `putbackChunks`: transfer to the"
+  },
+  "evidence_needed": []
+ },
+ {
+  "group": "H-C1",
+  "case": "C1",
+  "vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "H-C1",
+      "site_cell": "`Server$Connection.readAndProcess` `:2544` [\u2713src]",
+      "allocation": "`ByteBuffer.allocate(dataLength)`",
+      "size": "`array(dataLength)`, pre-known",
+      "release": "frame complete `:2553`; `closeConnection`",
+      "raw": "| H-C1 | `Server$Connection.readAndProcess` `:2544` [\u2713src] | `ByteBuffer.allocate(dataLength)` | `array(dataLength)`, pre-known | frame complete `:2553`; `closeConnection` |"
+     },
+     "tokens": [
+      "Server$Connection.readAndProcess",
+      "`:2544"
+     ],
+     "rank": 7,
+     "n_matching_tool_rows": 1,
+     "weak": false
+    }
+   ],
+   "n_tool": 15,
+   "n_ref": 1,
+   "precision": 0.06666666666666667,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.0,
+    "10": 0.1
+   },
+   "recall": 1.0,
+   "release": [
+    "release not among tool candidates"
+   ]
+  },
+  "thrower_vs_reference": {
+   "per_ref": [
+    {
+     "ref": {
+      "case": "H-C1",
+      "site_cell": "`Server$Connection.readAndProcess` `:2544` [\u2713src]",
+      "allocation": "`ByteBuffer.allocate(dataLength)`",
+      "size": "`array(dataLength)`, pre-known",
+      "release": "frame complete `:2553`; `closeConnection`",
+      "raw": "| H-C1 | `Server$Connection.readAndProcess` `:2544` [\u2713src] | `ByteBuffer.allocate(dataLength)` | `array(dataLength)`, pre-known | frame complete `:2553`; `closeConnection` |"
+     },
+     "tokens": [
+      "Server$Connection.readAndProcess",
+      "`:2544"
+     ],
+     "rank": null,
+     "n_matching_tool_rows": 0,
+     "weak": false
+    }
+   ],
+   "n_tool": 1,
+   "n_ref": 1,
+   "precision": 0.0,
+   "precision_at": {
+    "1": 0.0,
+    "5": 0.0,
+    "10": 0.0
+   },
+   "recall": 0.0
+  },
+  "thrower_diff": {
+   "d1_label": "reference rows (no final rows given)",
+   "d1_sites_not_in_thrower": [
+    "`Server$Connection.readAndProcess` `:2544` [\u2713src]"
+   ],
+   "d1_sites_in_thrower": [],
+   "thrower_rows": [
+    "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+   ],
+   "thrower_rows_not_in_d1": [
+    "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+   ],
+   "release": "THROWER: phantom only; D1: frame complete `:2553`; `closeConnection`"
+  },
+  "evidence_needed": []
+ }
+]

@@ -1,0 +1,880 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-R14"
+system: "cassandra"
+case: "R14"
+case_file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "MultiCBuilder"
+  - "ClusteringColumnRestrictions"
+  - "SelectStatement"
+  - "ExecuteMessage"
+  - "SinglePartitionReadCommand"
+  - "SinglePartitionReadQuery"
+  - "Dispatcher"
+dump_array_fingerprints:
+  - "Object"
+thrower_chains:
+  - "Arrays.copyOf <- ArrayList.grow <- ArrayList.add <- MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359 <- INRestriction.appendTo:241 <- ClusteringColumnRestrictions.valuesAsClustering:110 <- ... <- SelectStatement.getSliceCommands:725 <- ExecuteMessage.execute <- Dispatcher.processRequest"
+  - "INRestriction.appendTo:241 <- MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+  - "OutOfMemoryError.<init> <- Arrays.copyOf <- ArrayList.grow <- ArrayList.add <- INRestriction.appendTo:241 <- ... <- Dispatcher.processRequest"
+  - "Arrays.copyOf <- ArrayList.grow <- MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359 <- INRestriction.appendTo:241 <- ClusteringColumnRestrictions.valuesAsClustering:110 <- SelectStatement.getSliceCommands:725"
+points:
+  - rank: 1
+    score: 11.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:358"
+    class: "MultiCBuilder"
+    method: "addEachElementToAll"
+    code: "List<ByteBuffer> newComposite = new ArrayList<>(oldComposite);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 20
+        text: "MultiCBuilder.addEachElementToAll:359"
+      - source: "protmap"
+        input_line: 142
+        text: "MultiCBuilder.java:358"
+      - source: "thrower"
+        input_line: 301
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 354
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll"
+      - source: "dump"
+        input_line: 455
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 578
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower-chain"
+        input_line: 296
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 569
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:354"
+          kind: "remove"
+          code: "List<ByteBuffer> oldComposite = elementsList.remove(0);"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "newComposite"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 11.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:359"
+    class: "MultiCBuilder"
+    method: "addEachElementToAll"
+    code: "elementsList.add(newComposite);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(newComposite)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 20
+        text: "MultiCBuilder.addEachElementToAll:359"
+      - source: "protmap"
+        input_line: 142
+        text: "MultiCBuilder.java:358"
+      - source: "thrower"
+        input_line: 301
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 354
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll"
+      - source: "dump"
+        input_line: 455
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 578
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower-chain"
+        input_line: 296
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 569
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:354"
+          kind: "remove"
+          code: "List<ByteBuffer> oldComposite = elementsList.remove(0);"
+          score: 3.498
+          evidence: "holder variable 'elementsList'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:358"
+          kind: "protection-map"
+          code: "List<ByteBuffer> newComposite = new ArrayList<>(oldComposite);"
+          score: 3.0
+          evidence: "protection-map release column: MultiCBuilder.java:358"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:359"
+          kind: "protection-map"
+          code: "elementsList.add(newComposite);"
+          score: 3.0
+          evidence: "protection-map release column: `:359"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:435"
+          kind: "protection-map"
+          code: "set.add(builder.buildWith(elements));"
+          score: 3.0
+          evidence: "protection-map release column: `:435"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:391"
+          kind: "remove"
+          code: "List<ByteBuffer> oldComposite = elementsList.remove(0);"
+          score: 2.484
+          evidence: "holder variable 'elementsList'"
+      holder_variable: "elementsList"
+      protection_map_lifetime: "`MultiCBuilder.elementsList` (`ArrayList` + `Object[2]` per composite, `MultiCBuilder.java:358,368`; backing `Object[]` grown ×1.5 at `:359`) → `BTreeSet<Clustering>` (`ByteBuffer[2]` + `BufferClustering` per composite, `:435`); released when the request ends"
+  - rank: 3
+    score: 11.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:344"
+    class: "MultiCBuilder"
+    method: "addEachElementToAll"
+    code: "elementsList.add(new ArrayList<>());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 20
+        text: "MultiCBuilder.addEachElementToAll:359"
+      - source: "protmap"
+        input_line: 142
+        text: "MultiCBuilder.java:358"
+      - source: "thrower"
+        input_line: 301
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 354
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll"
+      - source: "dump"
+        input_line: 455
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 578
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower-chain"
+        input_line: 296
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 569
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:354"
+          kind: "remove"
+          code: "List<ByteBuffer> oldComposite = elementsList.remove(0);"
+          score: 3.495
+          evidence: "holder variable 'elementsList'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:391"
+          kind: "remove"
+          code: "List<ByteBuffer> oldComposite = elementsList.remove(0);"
+          score: 2.477
+          evidence: "holder variable 'elementsList'"
+      holder_variable: "elementsList"
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 11.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:368"
+    class: "MultiCBuilder"
+    method: "addEachElementToAll"
+    code: "newComposite.add(values.get(j));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(values.get(j))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 20
+        text: "MultiCBuilder.addEachElementToAll:359"
+      - source: "protmap"
+        input_line: 142
+        text: "MultiCBuilder.java:358"
+      - source: "thrower"
+        input_line: 301
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 354
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll"
+      - source: "dump"
+        input_line: 455
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower"
+        input_line: 578
+        text: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll:359"
+      - source: "thrower-chain"
+        input_line: 296
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 569
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:354"
+          kind: "remove"
+          code: "List<ByteBuffer> oldComposite = elementsList.remove(0);"
+          score: 1.493
+          evidence: "same method"
+      holder_variable: "newComposite"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 6.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:76"
+    class: "MultiCBuilder"
+    method: "create"
+    code: "? new MultiClusteringBuilder(comparator)"
+    allocation: "new MultiClusteringBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MultiCBuilder.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:77"
+    class: "MultiCBuilder"
+    method: "create"
+    code: ": new OneClusteringBuilder(comparator);"
+    allocation: "new OneClusteringBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MultiCBuilder.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 5.133
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:733"
+    class: "SelectStatement"
+    method: "getSliceCommands"
+    code: "decoratedKeys.add(table.partitioner.decorateKey(ByteBufferUtil.clone(key)));"
+    allocation: "ByteBufferUtil.clone("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "thrower-distance=2"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 303
+        text: "SelectStatement.getSliceCommands:725"
+      - source: "dump"
+        input_line: 457
+        text: "SelectStatement.getSliceCommands:725"
+      - source: "dump"
+        input_line: 536
+        text: "SelectStatement.getSliceCommands"
+      - source: "thrower"
+        input_line: 579
+        text: "SelectStatement.getSliceCommands:725"
+      - source: "thrower-chain"
+        input_line: 296
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 569
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "decoratedKeys"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 4.833
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:729"
+    class: "SelectStatement"
+    method: "getSliceCommands"
+    code: "List<DecoratedKey> decoratedKeys = new ArrayList<>(keys.size());"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 303
+        text: "SelectStatement.getSliceCommands:725"
+      - source: "dump"
+        input_line: 457
+        text: "SelectStatement.getSliceCommands:725"
+      - source: "dump"
+        input_line: 536
+        text: "SelectStatement.getSliceCommands"
+      - source: "thrower"
+        input_line: 579
+        text: "SelectStatement.getSliceCommands:725"
+      - source: "thrower-chain"
+        input_line: 296
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 569
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "decoratedKeys"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:131"
+    class: "SinglePartitionReadCommand"
+    method: "create"
+    code: "DataRange dataRange = new DataRange(new Bounds<>(partitionKey, partitionKey), clusteringIndexFilter);"
+    allocation: "new DataRange("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new Bounds<>( [object, post-hoc]"
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "thrower"
+        input_line: 547
+        text: "SinglePartitionReadCommand.create"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "dataRange"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 3.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:135"
+    class: "SinglePartitionReadCommand"
+    method: "create"
+    code: "return new VirtualTableSinglePartitionReadCommand(isDigest,"
+    allocation: "new VirtualTableSinglePartitionReadCommand("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 536
+        text: "SinglePartitionReadCommand.create:149"
+      - source: "thrower"
+        input_line: 547
+        text: "SinglePartitionReadCommand.create"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:82"
+    class: "Dispatcher"
+    method: null
+    code: "private static final ConcurrentMap<EventLoop, Flusher> flusherLookup = new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "Dispatcher.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "flusherLookup"
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:149"
+    class: "SinglePartitionReadCommand"
+    method: "create"
+    code: "return new SinglePartitionReadCommand(isDigest,"
+    allocation: "new SinglePartitionReadCommand("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 536
+        text: "SinglePartitionReadCommand.create:149"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:56"
+    class: "ClusteringColumnRestrictions"
+    method: "ClusteringColumnRestrictions"
+    code: "this(table.comparator, new RestrictionSet(), allowFiltering);"
+    allocation: "new RestrictionSet("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ClusteringColumnRestrictions.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:147"
+    class: "SelectStatement"
+    method: null
+    code: "private static final Parameters defaultParameters = new Parameters(Collections.emptyList(),"
+    allocation: "new Parameters("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SelectStatement.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "defaultParameters"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:92"
+    class: "SinglePartitionReadCommand"
+    method: null
+    code: "protected static final SelectionDeserializer selectionDeserializer = new Deserializer();"
+    allocation: "new Deserializer("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SinglePartitionReadCommand.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "selectionDeserializer"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 2.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2694"
+    class: "StorageProxy"
+    method: "logRequestException"
+    code: "String msg = exception.getClass().getSimpleName() + \" \\\"{}\\\" while executing {}\";"
+    allocation: ") + \" \\\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 148
+        text: "StorageProxy.logRequestException"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2688"
+          kind: "protection-map"
+          code: "public static void logRequestException(Exception exception, Collection<? extends ReadCommand> commands)"
+          score: 3.0
+          evidence: "protection-map release column: StorageProxy.logRequestException"
+      holder_variable: "msg"
+      protection_map_lifetime: "`MonitoringTask` / `StorageProxy.logRequestException` render `toCQLString` with every requested clustering (U5 `CAL-CK-2G-16M` OOMed there)"
+  - rank: 17
+    score: 2.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Threshold.java:68"
+    class: "Threshold"
+    method: "errMsg"
+    code: "Long.toString(thresholdValue));"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: "thresholdValue"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 142
+        text: "Threshold.java:80-86"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 2.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Threshold.java:67"
+    class: "Threshold"
+    method: "errMsg"
+    code: "Long.toString(value),"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: "value"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 142
+        text: "Threshold.java:80-86"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:359"
+    class: "MultiCBuilder"
+    method: "addEachElementToAll"
+    frame: "MultiCBuilder.addEachElementToAll"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(newComposite)"
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "elementsList.add(newComposite);"
+    votes: 3
+existing_points:
+  simple_counters: []
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:322"
+      code: "if (pageSize > 0 && pageSize < limit.count())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:1592"
+      code: "if (StorageMetrics.totalHintsInProgress.getCount() > maxHintsInProgress"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java:2492"
+      code: "if (actualTotalHintsSize > maxHintsSize)"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 142
+      text: "`builder.buildSize()` = composites"
+    - input_line: 143
+      text: "`keys.size()`"
+    - input_line: 144
+      text: "message bytes"
+    - input_line: 145
+      text: "in-flight bytes"
+    - input_line: 146
+      text: "NTR threads"
+    - input_line: 147
+      text: "rows"
+    - input_line: 148
+      text: "none"
+    - input_line: 149
+      text: "own counters"
+frames_without_allocation:
+  - ref: "SelectStatement.getQuery"
+    source: "thrower"
+    input_line: 80
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:368"
+  - ref: "SelectStatement.getQuery"
+    source: "thrower"
+    input_line: 80
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:381"
+  - ref: "SelectStatement.getQuery"
+    source: "thrower"
+    input_line: 80
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:395"
+  - ref: "Config.java:877-878"
+    source: "protmap"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:877"
+  - ref: "Config.java:877-878"
+    source: "protmap"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:878"
+  - ref: "Guardrail.java:93-96"
+    source: "protmap"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:93"
+  - ref: "Guardrail.java:93-96"
+    source: "protmap"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:96"
+  - ref: "`:359"
+    source: "protmap"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:359"
+  - ref: "`:435"
+    source: "protmap"
+    input_line: 142
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java:435"
+  - ref: "ClusteringColumnRestrictions.valuesAsClustering:110"
+    source: "thrower"
+    input_line: 302
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:110"
+  - ref: "ExecuteMessage.execute"
+    source: "thrower"
+    input_line: 303
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ExecuteMessage.java:131"
+  - ref: "Dispatcher.processRequest"
+    source: "thrower"
+    input_line: 303
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:355"
+  - ref: "Dispatcher.processRequest"
+    source: "thrower"
+    input_line: 303
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:429"
+  - ref: "Dispatcher.processRequest"
+    source: "thrower"
+    input_line: 303
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:459"
+  - ref: "MultiCBuilder$MultiClusteringBuilder.addEachElementToAll"
+    source: "thrower"
+    input_line: 354
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java:237"
+  - ref: "ClusteringColumnRestrictions.valuesAsClustering"
+    source: "thrower"
+    input_line: 355
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:105"
+  - ref: "ClusteringColumnRestrictions.valuesAsClustering:110"
+    source: "dump"
+    input_line: 456
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:110"
+  - ref: "ExecuteMessage.execute"
+    source: "dump"
+    input_line: 457
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ExecuteMessage.java:131"
+  - ref: "Dispatcher.processRequest"
+    source: "dump"
+    input_line: 457
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:355"
+  - ref: "Dispatcher.processRequest"
+    source: "dump"
+    input_line: 457
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:429"
+  - ref: "Dispatcher.processRequest"
+    source: "dump"
+    input_line: 457
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:459"
+  - ref: "Dispatcher.processRequest"
+    source: "thrower"
+    input_line: 486
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:355"
+  - ref: "Dispatcher.processRequest"
+    source: "thrower"
+    input_line: 486
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:429"
+  - ref: "Dispatcher.processRequest"
+    source: "thrower"
+    input_line: 486
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:459"
+  - ref: "SinglePartitionReadQuery.createGroup:56"
+    source: "dump"
+    input_line: 536
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadQuery.java:56"
+  - ref: "Dispatcher.processRequest"
+    source: "dump"
+    input_line: 537
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:355"
+  - ref: "Dispatcher.processRequest"
+    source: "dump"
+    input_line: 537
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:429"
+  - ref: "Dispatcher.processRequest"
+    source: "dump"
+    input_line: 537
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:459"
+  - ref: "SinglePartitionReadCommand.create"
+    source: "thrower"
+    input_line: 547
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:178"
+  - ref: "SinglePartitionReadCommand.create"
+    source: "thrower"
+    input_line: 547
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:214"
+  - ref: "ClusteringColumnRestrictions.valuesAsClustering:110"
+    source: "thrower"
+    input_line: 579
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:110"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 296
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:110"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 296
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ExecuteMessage.java:131"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 296
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:355"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 296
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:429"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 296
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:459"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 483
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:355"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 483
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:429"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 483
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java:459"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 569
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:110"
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 33
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 73
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 74
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 79
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 546
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 582
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 590
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 613
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md"
+    line: 617
+    reason: "E7:intervention-word"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md\tcase\tcase file (lines 1-623 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md\tcase\tlines used: 16-32,75-78,80-81,140-149,255,266-272,296-307,349-361,446-449,453-459,483-488,510-516,534-540,542-545,547,569-581,583-589,598,612,614-616,618"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md\tcase\tlines dropped by filters: 33,73-74,79,546,582,590,613,617"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-276@285, OC-351@360, OC-352@361, OC-365@374, OC-412@421, OC-414@423"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java\tsource\tsource file (lines 1-515 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java\tsource\tsource file (lines 1-231 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java\tsource\tsource file (lines 1-1929 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ExecuteMessage.java\tsource\tsource file (lines 1-248 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java\tsource\tsource file (lines 1-519 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tsource file (lines 1-1404 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Threshold.java\tsource\tsource file (lines 1-173 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java\tsource\tsource file (lines 1-208 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java\tsource\tsource file (lines 1-3274 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java\tsource\tsource file (lines 1-1432 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadQuery.java\tsource\tsource file (lines 1-300 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tlines used: 862-893"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java\tsource\tlines used: 39-74,95-135"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java\tsource\tlines used: 138-168,322,368-425,710-743"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/MultiCBuilder.java\tsource\tlines used: 50-80,237-267,339-374,391,433-437"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java\tsource\tlines used: 83-113,118-164,178-208,214-244"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/SinglePartitionReadQuery.java\tsource\tlines used: 41-71"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Guardrail.java\tsource\tlines used: 78-111"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/guardrails/Threshold.java\tsource\tlines used: 65-101"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/service/StorageProxy.java\tsource\tlines used: 1592,2492,2686-2718"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/Dispatcher.java\tsource\tlines used: 82-112,355-385,429-489"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ExecuteMessage.java\tsource\tlines used: 95-125,131-161"

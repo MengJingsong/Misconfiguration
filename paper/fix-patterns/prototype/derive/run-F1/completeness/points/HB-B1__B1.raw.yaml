@@ -1,0 +1,2105 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "HB-B1"
+system: "hbase"
+case: "B1"
+case_file: "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "AsyncFSWAL"
+  - "ByteArrayOutputStream"
+  - "WrapperAsyncFSOutput"
+  - "AsyncProtobufLogWriter"
+  - "RpcServer"
+  - "TaskMonitor"
+  - "MonitoredRPCHandlerImpl"
+  - "HRegionServer"
+dump_array_fingerprints: []
+thrower_chains:
+  - "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3:4102 <- HRegion.append <- RSRpcServices.mutate <- RpcHandler.run"
+points:
+  - rank: 1
+    score: 9.0
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteArrayOutputStream.java:48"
+    class: "ByteArrayOutputStream"
+    method: "ByteArrayOutputStream"
+    code: "this.buf = new byte[capacity];"
+    allocation: "new byte[capacity]"
+    alloc_kind: "array"
+    size_expr: "capacity"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ByteArrayOutputStream.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3918"
+          kind: "protection-map"
+          code: "familyCellMaps[index] = reckonDeltas(mutation, results, timestamp);"
+          score: 3.0
+          evidence: "protection-map release column: `:3918"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3919"
+          kind: "protection-map"
+          code: "this.results[index] = results != null ? Result.create(results) : Result.EMPTY_RESULT;"
+          score: 3.0
+          evidence: "protection-map release column: `:3919"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4102"
+          kind: "protection-map"
+          code: ".wrap(new byte[delta.getValueLength() + oldCell.getValueLength()])"
+          score: 3.0
+          evidence: "protection-map release column: HRegion.java:4102"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4116"
+          kind: "protection-map"
+          code: "cellPairs.add(new Pair<>(currentValue, newCell));"
+          score: 3.0
+          evidence: "protection-map release column: `:4116"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4119"
+          kind: "protection-map"
+          code: "results.add(newCell);"
+          score: 3.0
+          evidence: "protection-map release column: `:4119"
+      holder_variable: "buf"
+      protection_map_lifetime: "`new byte[old+delta]` `HRegion.java:4102` in the RPC handler; held by `cellPairs` `:4116`, `results` `:4119` → `Result` `:3919`, `familyCellMaps` `:3918`, WALEdit, `OperationStatus` `:4715`; released when the call ends (response sent or exception)"
+  - rank: 2
+    score: 9.0
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteArrayOutputStream.java:93"
+    class: "ByteArrayOutputStream"
+    method: "checkSizeAndGrow"
+    code: "byte[] newBuf = new byte[(int) nextCapacity];"
+    allocation: "new byte[(int) nextCapacity]"
+    alloc_kind: "array"
+    size_expr: "(int) nextCapacity"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 523
+        text: "ByteArrayOutputStream.checkSizeAndGrow"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3918"
+          kind: "protection-map"
+          code: "familyCellMaps[index] = reckonDeltas(mutation, results, timestamp);"
+          score: 3.0
+          evidence: "protection-map release column: `:3918"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3919"
+          kind: "protection-map"
+          code: "this.results[index] = results != null ? Result.create(results) : Result.EMPTY_RESULT;"
+          score: 3.0
+          evidence: "protection-map release column: `:3919"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4102"
+          kind: "protection-map"
+          code: ".wrap(new byte[delta.getValueLength() + oldCell.getValueLength()])"
+          score: 3.0
+          evidence: "protection-map release column: HRegion.java:4102"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4116"
+          kind: "protection-map"
+          code: "cellPairs.add(new Pair<>(currentValue, newCell));"
+          score: 3.0
+          evidence: "protection-map release column: `:4116"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4119"
+          kind: "protection-map"
+          code: "results.add(newCell);"
+          score: 3.0
+          evidence: "protection-map release column: `:4119"
+      holder_variable: "newBuf"
+      protection_map_lifetime: "`new byte[old+delta]` `HRegion.java:4102` in the RPC handler; held by `cellPairs` `:4116`, `results` `:4119` → `Result` `:3919`, `familyCellMaps` `:3918`, WALEdit, `OperationStatus` `:4715`; released when the call ends (response sent or exception)"
+  - rank: 3
+    score: 8.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4102"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: ".wrap(new byte[delta.getValueLength() + oldCell.getValueLength()])"
+    allocation: "new byte[delta.getValueLength() + oldCell.getValueLength()]"
+    alloc_kind: "array"
+    size_expr: "delta.getValueLength() + oldCell.getValueLength()"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "clue"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "HRegion.java:4102"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+      - source: "thrower"
+        input_line: 525
+        text: "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)"
+      - source: "thrower"
+        input_line: 603
+        text: "HRegion.java:4102"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3918"
+          kind: "protection-map"
+          code: "familyCellMaps[index] = reckonDeltas(mutation, results, timestamp);"
+          score: 3.0
+          evidence: "protection-map release column: `:3918"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3919"
+          kind: "protection-map"
+          code: "this.results[index] = results != null ? Result.create(results) : Result.EMPTY_RESULT;"
+          score: 3.0
+          evidence: "protection-map release column: `:3919"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4102"
+          kind: "protection-map"
+          code: ".wrap(new byte[delta.getValueLength() + oldCell.getValueLength()])"
+          score: 3.0
+          evidence: "protection-map release column: HRegion.java:4102"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4116"
+          kind: "protection-map"
+          code: "cellPairs.add(new Pair<>(currentValue, newCell));"
+          score: 3.0
+          evidence: "protection-map release column: `:4116"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4119"
+          kind: "protection-map"
+          code: "results.add(newCell);"
+          score: 3.0
+          evidence: "protection-map release column: `:4119"
+      holder_variable: null
+      protection_map_lifetime: "`new byte[old+delta]` `HRegion.java:4102` in the RPC handler; held by `cellPairs` `:4116`, `results` `:4119` → `Result` `:3919`, `familyCellMaps` `:3918`, WALEdit, `OperationStatus` `:4715`; released when the call ends (response sent or exception)"
+  - rank: 4
+    score: 5.6
+    site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:52"
+    class: "WrapperAsyncFSOutput"
+    method: "WrapperAsyncFSOutput"
+    code: ".setNameFormat(\"AsyncFSOutputFlusher-\" + file.toString().replace(\"%\", \"%%\")).build());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "\"AsyncFSOutputFlusher-\" + f [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 227
+        text: "WrapperAsyncFSOutput.java:43"
+      - source: "dump"
+        input_line: null
+        text: "WrapperAsyncFSOutput.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:43"
+          kind: "protection-map"
+          code: "private ByteArrayOutputStream buffer = new ByteArrayOutputStream();"
+          score: 3.0
+          evidence: "protection-map release column: WrapperAsyncFSOutput.java:43"
+        - site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:182"
+          kind: "protection-map"
+          code: "int bufsForTwoMB = (2 * 1024 * 1024) / poolBufSize;"
+          score: 3.0
+          evidence: "protection-map release column: ByteBuffAllocator.java:182-186"
+        - site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:61"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:61-63"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:168"
+          kind: "protection-map"
+          code: "if (!mslabUsed) {"
+          score: 3.0
+          evidence: "protection-map release column: AbstractMemStore.java:168-169"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:634"
+          kind: "protection-map"
+          code: "private void addResult(final MutateResponse.Builder builder, final Result result,"
+          score: 3.0
+          evidence: "protection-map release column: RSRpcServices.java:634-644"
+      holder_variable: null
+      protection_map_lifetime: "WAL `ByteArrayOutputStream` (`WrapperAsyncFSOutput.java:43`, `:61-63`), memstore deep clone (`AbstractMemStore.java:168-169`), response cell block (`RSRpcServices.java:634-644`, `ByteBuffAllocator.java:182-186`)"
+  - rank: 5
+    score: 5.2
+    site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:43"
+    class: "WrapperAsyncFSOutput"
+    method: null
+    code: "private ByteArrayOutputStream buffer = new ByteArrayOutputStream();"
+    allocation: "new ByteArrayOutputStream("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 227
+        text: "WrapperAsyncFSOutput.java:43"
+      - source: "dump"
+        input_line: null
+        text: "WrapperAsyncFSOutput.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:43"
+          kind: "protection-map"
+          code: "private ByteArrayOutputStream buffer = new ByteArrayOutputStream();"
+          score: 3.0
+          evidence: "protection-map release column: WrapperAsyncFSOutput.java:43"
+        - site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:182"
+          kind: "protection-map"
+          code: "int bufsForTwoMB = (2 * 1024 * 1024) / poolBufSize;"
+          score: 3.0
+          evidence: "protection-map release column: ByteBuffAllocator.java:182-186"
+        - site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:61"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:61-63"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:168"
+          kind: "protection-map"
+          code: "if (!mslabUsed) {"
+          score: 3.0
+          evidence: "protection-map release column: AbstractMemStore.java:168-169"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:634"
+          kind: "protection-map"
+          code: "private void addResult(final MutateResponse.Builder builder, final Result result,"
+          score: 3.0
+          evidence: "protection-map release column: RSRpcServices.java:634-644"
+      holder_variable: "buffer"
+      protection_map_lifetime: "WAL `ByteArrayOutputStream` (`WrapperAsyncFSOutput.java:43`, `:61-63`), memstore deep clone (`AbstractMemStore.java:168-169`), response cell block (`RSRpcServices.java:634-644`, `ByteBuffAllocator.java:182-186`)"
+  - rank: 6
+    score: 5.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java:159"
+    class: "RpcServer"
+    method: null
+    code: "protected final LongAdder callQueueSizeInBytes = new LongAdder();"
+    allocation: "new LongAdder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 222
+        text: "RpcServer.java:153"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "callQueueSizeInBytes"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 5.2
+    site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:51"
+    class: "WrapperAsyncFSOutput"
+    method: "WrapperAsyncFSOutput"
+    code: "this.executor = Executors.newSingleThreadExecutor(new ThreadFactoryBuilder().setDaemon(true)"
+    allocation: "new ThreadFactoryBuilder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 227
+        text: "WrapperAsyncFSOutput.java:43"
+      - source: "dump"
+        input_line: null
+        text: "WrapperAsyncFSOutput.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:43"
+          kind: "protection-map"
+          code: "private ByteArrayOutputStream buffer = new ByteArrayOutputStream();"
+          score: 3.0
+          evidence: "protection-map release column: WrapperAsyncFSOutput.java:43"
+        - site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:182"
+          kind: "protection-map"
+          code: "int bufsForTwoMB = (2 * 1024 * 1024) / poolBufSize;"
+          score: 3.0
+          evidence: "protection-map release column: ByteBuffAllocator.java:182-186"
+        - site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:61"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:61-63"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:168"
+          kind: "protection-map"
+          code: "if (!mslabUsed) {"
+          score: 3.0
+          evidence: "protection-map release column: AbstractMemStore.java:168-169"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:634"
+          kind: "protection-map"
+          code: "private void addResult(final MutateResponse.Builder builder, final Result result,"
+          score: 3.0
+          evidence: "protection-map release column: RSRpcServices.java:634-644"
+      holder_variable: "executor"
+      protection_map_lifetime: "WAL `ByteArrayOutputStream` (`WrapperAsyncFSOutput.java:43`, `:61-63`), memstore deep clone (`AbstractMemStore.java:168-169`), response cell block (`RSRpcServices.java:634-644`, `ByteBuffAllocator.java:182-186`)"
+  - rank: 8
+    score: 4.8
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4105"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: ".array());"
+    allocation: ".array("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "dump"
+        input_line: 60
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "HRegion.java:4102"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+      - source: "thrower"
+        input_line: 525
+        text: "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)"
+      - source: "thrower"
+        input_line: 603
+        text: "HRegion.java:4102"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4081"
+          kind: "null"
+          code: "Cell currentValue = null;"
+          score: 1.488
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 4.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4110"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: "String msg = \"Cell with size \" + newCellSize + \" exceeds limit of \""
+    allocation: "\"Cell with size \" + n"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \" exceeds limit of \" [string, post-hoc]"
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "dump"
+        input_line: 60
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "HRegion.java:4102"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+      - source: "thrower"
+        input_line: 525
+        text: "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)"
+      - source: "thrower"
+        input_line: 603
+        text: "HRegion.java:4102"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4081"
+          kind: "null"
+          code: "Cell currentValue = null;"
+          score: 1.486
+          evidence: "same method"
+      holder_variable: "msg"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 4.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4111"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: "+ region.maxCellSize + \" bytes in region \" + this;"
+    allocation: "e + \" bytes in region \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "dump"
+        input_line: 60
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "HRegion.java:4102"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+      - source: "thrower"
+        input_line: 525
+        text: "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)"
+      - source: "thrower"
+        input_line: 603
+        text: "HRegion.java:4102"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4081"
+          kind: "null"
+          code: "Cell currentValue = null;"
+          score: 1.485
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 4.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4104"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: ".put(delta.getValueArray(), delta.getValueOffset(), delta.getValueLength())"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(delta.getValueLength())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "dump"
+        input_line: 60
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "HRegion.java:4102"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+      - source: "thrower"
+        input_line: 525
+        text: "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)"
+      - source: "thrower"
+        input_line: 603
+        text: "HRegion.java:4102"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4081"
+          kind: "null"
+          code: "Cell currentValue = null;"
+          score: 1.488
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 4.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4116"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: "cellPairs.add(new Pair<>(currentValue, newCell));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(new Pair<>(currentValue, newCell))"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new Pair<>( [object, post-hoc]"
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "dump"
+        input_line: 60
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "HRegion.java:4102"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+      - source: "thrower"
+        input_line: 525
+        text: "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)"
+      - source: "thrower"
+        input_line: 603
+        text: "HRegion.java:4102"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3918"
+          kind: "protection-map"
+          code: "familyCellMaps[index] = reckonDeltas(mutation, results, timestamp);"
+          score: 3.0
+          evidence: "protection-map release column: `:3918"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3919"
+          kind: "protection-map"
+          code: "this.results[index] = results != null ? Result.create(results) : Result.EMPTY_RESULT;"
+          score: 3.0
+          evidence: "protection-map release column: `:3919"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4102"
+          kind: "protection-map"
+          code: ".wrap(new byte[delta.getValueLength() + oldCell.getValueLength()])"
+          score: 3.0
+          evidence: "protection-map release column: HRegion.java:4102"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4116"
+          kind: "protection-map"
+          code: "cellPairs.add(new Pair<>(currentValue, newCell));"
+          score: 3.0
+          evidence: "protection-map release column: `:4116"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4119"
+          kind: "protection-map"
+          code: "results.add(newCell);"
+          score: 3.0
+          evidence: "protection-map release column: `:4119"
+      holder_variable: "cellPairs"
+      protection_map_lifetime: "`new byte[old+delta]` `HRegion.java:4102` in the RPC handler; held by `cellPairs` `:4116`, `results` `:4119` → `Result` `:3919`, `familyCellMaps` `:3918`, WALEdit, `OperationStatus` `:4715`; released when the call ends (response sent or exception)"
+  - rank: 13
+    score: 4.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4103"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: ".put(oldCell.getValueArray(), oldCell.getValueOffset(), oldCell.getValueLength())"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(oldCell.getValueLength())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "HRegion.java:4102"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+      - source: "thrower"
+        input_line: 525
+        text: "HRegion$MutationBatchOperation.lambda$reckonDeltasByStore$3(HRegion.java:4102)"
+      - source: "thrower"
+        input_line: 603
+        text: "HRegion.java:4102"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4081"
+          kind: "null"
+          code: "Cell currentValue = null;"
+          score: 1.489
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 4.1
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:973"
+    class: "RSRpcServices"
+    method: "checkCellSizeLimit"
+    code: "String msg = \"Cell[\" + cells.current() + \"] with size \" + size + \" exceeds limit of \""
+    allocation: "\"Cell[\" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \"] with size \" [string, post-hoc]"
+      - "e + \" exceeds limit of \" [string, post-hoc]"
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 64
+        text: "RSRpcServices.java:967-980"
+      - source: "protmap"
+        input_line: 223
+        text: "RSRpcServices.checkCellSizeLimit"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:517"
+          kind: "protection-map"
+          code: "static void validateMutation(Mutation mutation, int maxKeyValueSize) {"
+          score: 3.0
+          evidence: "protection-map release column: ConnectionUtils.java:517-537"
+        - site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:753"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:753"
+        - site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:967"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:967-980"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:967"
+          kind: "protection-map"
+          code: "private void checkCellSizeLimit(final HRegion r, final Mutation m) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RSRpcServices.checkCellSizeLimit"
+      holder_variable: "msg"
+      protection_map_lifetime: "`RSRpcServices.checkCellSizeLimit` `:967-980` (called `:753`); client `ConnectionUtils.java:517-537`"
+  - rank: 15
+    score: 4.1
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:974"
+    class: "RSRpcServices"
+    method: "checkCellSizeLimit"
+    code: "+ r.maxCellSize + \" bytes\";"
+    allocation: "e + \" bytes\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 64
+        text: "RSRpcServices.java:967-980"
+      - source: "protmap"
+        input_line: 223
+        text: "RSRpcServices.checkCellSizeLimit"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:517"
+          kind: "protection-map"
+          code: "static void validateMutation(Mutation mutation, int maxKeyValueSize) {"
+          score: 3.0
+          evidence: "protection-map release column: ConnectionUtils.java:517-537"
+        - site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:753"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:753"
+        - site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:967"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: `:967-980"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:967"
+          kind: "protection-map"
+          code: "private void checkCellSizeLimit(final HRegion r, final Mutation m) throws IOException {"
+          score: 3.0
+          evidence: "protection-map release column: RSRpcServices.checkCellSizeLimit"
+      holder_variable: null
+      protection_map_lifetime: "`RSRpcServices.checkCellSizeLimit` `:967-980` (called `:753`); client `ConnectionUtils.java:517-537`"
+  - rank: 16
+    score: 4.0
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4119"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    code: "results.add(newCell);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(newCell)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 60
+        text: "HRegion.java:4100-4104"
+      - source: "dump"
+        input_line: 60
+        text: "`:4116"
+      - source: "dump"
+        input_line: 60
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4116"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4119"
+      - source: "protmap"
+        input_line: 221
+        text: "`:4107-4114"
+      - source: "protmap"
+        input_line: 224
+        text: "HRegion.java:4107-4114"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3918"
+          kind: "protection-map"
+          code: "familyCellMaps[index] = reckonDeltas(mutation, results, timestamp);"
+          score: 3.0
+          evidence: "protection-map release column: `:3918"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3919"
+          kind: "protection-map"
+          code: "this.results[index] = results != null ? Result.create(results) : Result.EMPTY_RESULT;"
+          score: 3.0
+          evidence: "protection-map release column: `:3919"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4102"
+          kind: "protection-map"
+          code: ".wrap(new byte[delta.getValueLength() + oldCell.getValueLength()])"
+          score: 3.0
+          evidence: "protection-map release column: HRegion.java:4102"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4116"
+          kind: "protection-map"
+          code: "cellPairs.add(new Pair<>(currentValue, newCell));"
+          score: 3.0
+          evidence: "protection-map release column: `:4116"
+        - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4119"
+          kind: "protection-map"
+          code: "results.add(newCell);"
+          score: 3.0
+          evidence: "protection-map release column: `:4119"
+      holder_variable: "results"
+      protection_map_lifetime: "`new byte[old+delta]` `HRegion.java:4102` in the RPC handler; held by `cellPairs` `:4116`, `results` `:4119` → `Result` `:3919`, `familyCellMaps` `:3918`, WALEdit, `OperationStatus` `:4715`; released when the call ends (response sent or exception)"
+  - rank: 17
+    score: 3.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:253"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "paramList.add(param.toString());"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ".add( [collection, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "paramList"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:45"
+    class: "MonitoredRPCHandlerImpl"
+    method: null
+    code: "private Map<String, Object> callInfoMap = new HashMap<>();"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "MonitoredRPCHandlerImpl.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "callInfoMap"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:237"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "Map<String, Object> rpcJSON = new HashMap<>();"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "rpcJSON"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:238"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "ArrayList<Object> paramList = new ArrayList<>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "paramList"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:239"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "map.put(\"rpcCall\", rpcJSON);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(rpcJSON)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "map"
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:240"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "rpcJSON.put(\"queuetimems\", getRPCQueueTime());"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(getRPCQueueTime())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "rpcJSON"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:241"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "rpcJSON.put(\"starttimems\", getRPCStartTime());"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(getRPCStartTime())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "rpcJSON"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:242"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "rpcJSON.put(\"clientaddress\", clientAddress);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(clientAddress)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "rpcJSON"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:243"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "rpcJSON.put(\"remoteport\", remotePort);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(remotePort)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "rpcJSON"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:244"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "rpcJSON.put(\"packetlength\", getRPCPacketLength());"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(getRPCPacketLength())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:245"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "rpcJSON.put(\"method\", methodName);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(methodName)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:246"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "rpcJSON.put(\"params\", paramList);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(paramList)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:249"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "paramList.add(Bytes.toStringBinary((byte[]) param));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(Bytes.toStringBinary((byte[]) param))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 3.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java:251"
+    class: "MonitoredRPCHandlerImpl"
+    method: "generateCallInfoMap"
+    code: "paramList.add(((Operation) param).toMap());"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(((Operation) param).toMap())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 537
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+      - source: "dump"
+        input_line: 623
+        text: "MonitoredRPCHandlerImpl.generateCallInfoMap"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:70"
+    class: "TaskMonitor"
+    method: "TaskMonitor"
+    code: "tasks = new CircularFifoQueue<>(maxTasks);"
+    allocation: "new CircularFifoQueue<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "TaskMonitor.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:73"
+    class: "TaskMonitor"
+    method: "TaskMonitor"
+    code: "monitorThread = new Thread(new MonitorRunnable());"
+    allocation: "new Thread("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new MonitorRunnable( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "TaskMonitor.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 3.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncFSWAL.java:187"
+    class: "AsyncFSWAL"
+    method: null
+    code: "private final SortedSet<SyncFuture> syncFutures = new TreeSet<>(SEQ_COMPARATOR);"
+    allocation: "new TreeSet<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "AsyncFSWAL.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 2.8
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:892"
+    class: "RSRpcServices"
+    method: "doNonAtomicRegionMutation"
+    code: ".setValue(UnsafeByteOperations.unsafeWrap(result.toByteArray()))));"
+    allocation: ".toByteArray("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 229
+        text: "hbase:894"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java:82"
+    class: "NettyRpcFrameDecoder"
+    method: "decode"
+    code: "+ \" is greater than max allowed \" + connection.rpcServer.maxRequestSize + \". Set \\\"\""
+    allocation: "\" is greater than max allowed \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "e + \". Set \\\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 222
+        text: "NettyRpcFrameDecoder.java:82"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java:81"
+    class: "NettyRpcFrameDecoder"
+    method: "decode"
+    code: "\"RPC data length of \" + frameLength + \" received from \" + connection.getHostAddress()"
+    allocation: "\"RPC data length of \" + f"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "h + \" received from \" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 222
+        text: "NettyRpcFrameDecoder.java:82"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java:83"
+    class: "NettyRpcFrameDecoder"
+    method: "decode"
+    code: "+ RpcServer.MAX_REQUEST_SIZE + \"\\\" on server to override this limit (not recommended)\";"
+    allocation: "E + \"\\\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 222
+        text: "NettyRpcFrameDecoder.java:82"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 2.6
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:179"
+    class: "ByteBuffAllocator"
+    method: "create"
+    code: "throw new IllegalArgumentException(BUFFER_SIZE_KEY + \" must be positive. Please disable \""
+    allocation: "Y + \" must be positive. Please disable \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 227
+        text: "ByteBuffAllocator.java:182-186"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 2.6
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:189"
+    class: "ByteBuffAllocator"
+    method: "create"
+    code: "+ \"will be from the pool. Set a higher \" + MIN_ALLOCATE_SIZE_KEY + \" to avoid this.\");"
+    allocation: "\"will be from the pool. Set a higher \" + M"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "Y + \" to avoid this.\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 227
+        text: "ByteBuffAllocator.java:182-186"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 2.6
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:524"
+    class: "ConnectionUtils"
+    method: "validateMutation"
+    code: "\"No columns to \" + mutation.getClass().getSimpleName().toLowerCase());"
+    allocation: "\"No columns to \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 223
+        text: "ConnectionUtils.java:517-537"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java:75"
+    class: "NettyRpcFrameDecoder"
+    method: "decode"
+    code: "throw new IOException(\"negative frame length field: \" + frameLength);"
+    allocation: "\"negative frame length field: \" + f"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 222
+        text: "NettyRpcFrameDecoder.java:82"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 2.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:1651"
+    class: "RSRpcServices"
+    method: "exitIfOOME"
+    code: "LOG.error(HBaseMarkers.FATAL, \"Run out of memory; \" + RSRpcServices.class.getSimpleName()"
+    allocation: "\"Run out of memory; \" + R"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 229
+        text: "RSRpcServices.java:1642-1659"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 2.5
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java:206"
+    class: "Get"
+    method: "addColumn"
+    code: "set.add(qualifier);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(qualifier)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 225
+        text: "Get.java:197-207"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3917"
+    class: "HRegion"
+    method: "prepareMiniBatchOperations"
+    code: "List<Cell> results = returnResults ? new ArrayList<>(mutation.size()) : null;"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 221
+        text: "`:3919"
+      - source: "protmap"
+        input_line: 221
+        text: "`:3918"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 2.5
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java:201"
+    class: "Get"
+    method: "addColumn"
+    code: "familyMap.put(family, set);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(set)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 225
+        text: "Get.java:197-207"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 2.5
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java:303"
+    class: "Segment"
+    method: "internalAdd"
+    code: "boolean succ = getCellSet().add(cell);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(cell)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 226
+        text: "Segment.java:307-323"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 2.5
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java:185"
+    class: "Get"
+    method: "addFamily"
+    code: "familyMap.put(family, null);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(null)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 225
+        text: "Get.java:197-207"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4715"
+    class: "HRegion"
+    method: "doMiniBatchMutate"
+    code: "new OperationStatus(OperationStatusCode.SUCCESS, batchOp.results[i]);"
+    allocation: "new OperationStatus("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 221
+        text: "`:4715"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 2.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java:200"
+    class: "Get"
+    method: "addColumn"
+    code: "set = new TreeSet<>(Bytes.BYTES_COMPARATOR);"
+    allocation: "new TreeSet<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 225
+        text: "Get.java:197-207"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:3912"
+    class: "HRegion"
+    method: "prepareMiniBatchOperations"
+    code: "retCodeDetails[index] = new OperationStatus(OperationStatusCode.SUCCESS,"
+    allocation: "new OperationStatus("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 221
+        text: "`:3919"
+      - source: "protmap"
+        input_line: 221
+        text: "`:3918"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 2.2
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/throttle/StoreHotnessProtector.java:83"
+    class: "StoreHotnessProtector"
+    method: null
+    code: "new ConcurrentSkipListMap<>(Bytes.BYTES_RAWCOMPARATOR);"
+    allocation: "new ConcurrentSkipListMap<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 228
+        text: "StoreHotnessProtector.java:75"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 2.2
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java:217"
+    class: "Get"
+    method: "setTimeRange"
+    code: "tr = new TimeRange(minStamp, maxStamp);"
+    allocation: "new TimeRange("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 225
+        text: "Get.java:197-207"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 1.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcHandler.java:91"
+    class: "RpcHandler"
+    method: "run"
+    code: "LOG.warn(e.toString(), e);"
+    allocation: ".toString("
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 525
+        text: "RpcHandler.run"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 1.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcHandler.java:114"
+    class: "RpcHandler"
+    method: "run"
+    code: "+ this.handlerFailureThreshhold + \"; reason: \" + StringUtils.stringifyException(e);"
+    allocation: "d + \"; reason: \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 525
+        text: "RpcHandler.run"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 1.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcHandler.java:123"
+    class: "RpcHandler"
+    method: "run"
+    code: "LOG.warn(\"Handler errors \" + StringUtils.stringifyException(e));"
+    allocation: "\"Handler errors \" + S"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 525
+        text: "RpcHandler.run"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 1.6
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcHandler.java:126"
+    class: "RpcHandler"
+    method: "run"
+    code: "LOG.warn(\"Handler  exception \" + StringUtils.stringifyException(e));"
+    allocation: "\"Handler  exception \" + S"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=3"
+    evidence:
+      - source: "thrower"
+        input_line: 525
+        text: "RpcHandler.run"
+      - source: "thrower-chain"
+        input_line: 525
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:4102"
+    class: "HRegion"
+    method: "reckonDeltasByStore"
+    frame: "HRegion.lambda$reckonDeltasByStore$3"
+    allocation: "new byte[delta.getValueLength() + oldCell.getValueLength()]"
+    alloc_kind: "array"
+    size_expr: "delta.getValueLength() + oldCell.getValueLength()"
+    size_flag: "pre-known"
+    release: "phantom"
+    code: ".wrap(new byte[delta.getValueLength() + oldCell.getValueLength()])"
+    votes: 1
+existing_points:
+  simple_counters:
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:2725"
+      code: "if (sum > rowSizeWarnThreshold) {"
+      kind: "counter vs limit"
+      counter: "sum"
+  breaker_per_item_checks:
+    - site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteArrayOutputStream.java:81"
+      code: "if (capacityNeeded > this.buf.length) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java:622"
+      code: "strParam.length() < traceLogMaxLength ? strParam.length() : traceLogMaxLength;"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java:78"
+      code: "if (frameLength > maxFrameLength) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:543"
+      code: "if (blockBytesScanned > maxBlockBytesScanned) {"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:825"
+      code: "&& (context.getResponseCellSize() > maxQuotaResultSize"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:826"
+      code: "|| blockBytesScannedBefore + context.getResponseExceptionSize() > maxQuotaResultSize)"
+      kind: "per-item check"
+    - site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:531"
+      code: "if (cell.getSerializedSize() > maxKeyValueSize) {"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 221
+      text: "**none**: no reservation; memstore checks run before the batch on counters that exclude D1"
+    - input_line: 222
+      text: "counts wire bytes, ≈ 18 B per delta"
+    - input_line: 223
+      text: "not the merged size"
+    - input_line: 224
+      text: "not the number of cells"
+    - input_line: 225
+      text: "reads **one** cell (k equal qualifiers collapse, `Get.java:197-207`)"
+    - input_line: 226
+      text: "D1 is not memstore until step 5; big appended cells are deep-cloned outside MSLAB and an equal key adds 0 (`AbstractMemStore.java:156-171`, `Segment.java:307-323`)"
+    - input_line: 227
+      text: "none"
+    - input_line: 228
+      text: "—"
+    - input_line: 229
+      text: "—"
+frames_without_allocation:
+  - ref: "Mutation.java:525-527"
+    source: "dump"
+    input_line: 61
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:525"
+  - ref: "Mutation.java:525-527"
+    source: "dump"
+    input_line: 61
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:527"
+  - ref: "`:3917-3919"
+    source: "dump"
+    input_line: 61
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:3917"
+  - ref: "`:3917-3919"
+    source: "dump"
+    input_line: 61
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:3919"
+  - ref: "`:4053"
+    source: "dump"
+    input_line: 62
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:4053"
+  - ref: "`:4085-4089"
+    source: "dump"
+    input_line: 62
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:4085"
+  - ref: "`:4085-4089"
+    source: "dump"
+    input_line: 62
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:4089"
+  - ref: "`:4107-4109"
+    source: "dump"
+    input_line: 63
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:4107"
+  - ref: "`:4107-4109"
+    source: "dump"
+    input_line: 63
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java:4109"
+  - ref: "CallRunner.java:156"
+    source: "protmap"
+    input_line: 222
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:156"
+  - ref: "RpcServer.java:196"
+    source: "protmap"
+    input_line: 222
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java:196"
+  - ref: "`:967-980"
+    source: "protmap"
+    input_line: 223
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:967"
+  - ref: "`:967-980"
+    source: "protmap"
+    input_line: 223
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:980"
+  - ref: "`:753"
+    source: "protmap"
+    input_line: 223
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java:753"
+  - ref: "HConstants.java:449-454"
+    source: "protmap"
+    input_line: 225
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/HConstants.java:449"
+  - ref: "HConstants.java:449-454"
+    source: "protmap"
+    input_line: 225
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/HConstants.java:454"
+  - ref: "`:4071-4075"
+    source: "protmap"
+    input_line: 225
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java:4071"
+  - ref: "`:4071-4075"
+    source: "protmap"
+    input_line: 225
+    site: "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java:4075"
+  - ref: "RSRpcServices.java:3018"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:3018"
+  - ref: "AbstractMemStore.java:156-171"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:156"
+  - ref: "AbstractMemStore.java:156-171"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:171"
+  - ref: "`:4592"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java:4592"
+  - ref: "`:7896"
+    source: "protmap"
+    input_line: 226
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java:7896"
+  - ref: "AbstractMemStore.java:168-169"
+    source: "protmap"
+    input_line: 227
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:168"
+  - ref: "AbstractMemStore.java:168-169"
+    source: "protmap"
+    input_line: 227
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java:169"
+  - ref: "RSRpcServices.java:634-644"
+    source: "protmap"
+    input_line: 227
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:634"
+  - ref: "RSRpcServices.java:634-644"
+    source: "protmap"
+    input_line: 227
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:644"
+  - ref: "`:61-63"
+    source: "protmap"
+    input_line: 227
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:61"
+  - ref: "`:61-63"
+    source: "protmap"
+    input_line: 227
+    site: "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java:63"
+  - ref: "QuotaUtil.java:71"
+    source: "protmap"
+    input_line: 228
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/quotas/QuotaUtil.java:71"
+  - ref: "RpcServer.java:198"
+    source: "protmap"
+    input_line: 228
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java:198"
+  - ref: "CallRunner.java:163-172"
+    source: "protmap"
+    input_line: 229
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:163"
+  - ref: "CallRunner.java:163-172"
+    source: "protmap"
+    input_line: 229
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java:172"
+  - ref: "WrapperAsyncFSOutput.write"
+    source: "dump"
+    input_line: 523
+    site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:56"
+  - ref: "WrapperAsyncFSOutput.write"
+    source: "dump"
+    input_line: 523
+    site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:61"
+  - ref: "WrapperAsyncFSOutput.write"
+    source: "dump"
+    input_line: 523
+    site: "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java:71"
+  - ref: "AsyncProtobufLogWriter.append"
+    source: "dump"
+    input_line: 523
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncProtobufLogWriter.java:132"
+  - ref: "HRegion.append"
+    source: "thrower"
+    input_line: 525
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:7889"
+  - ref: "HRegion.append"
+    source: "thrower"
+    input_line: 525
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:7893"
+  - ref: "RSRpcServices.mutate"
+    source: "thrower"
+    input_line: 525
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:2998"
+  - ref: "HRegionServer.buildServerLoad"
+    source: "dump"
+    input_line: 537
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java:1490"
+  - ref: "TaskMonitor.getTasks"
+    source: "dump"
+    input_line: 537
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:182"
+  - ref: "TaskMonitor.getTasks"
+    source: "dump"
+    input_line: 537
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java:192"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 525
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:7889"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 525
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java:7893"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 525
+    site: "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java:2998"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md"
+    line: 482
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md"
+    line: 624
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md"
+    line: 625
+    reason: "E7:amendment"
+inputs_log:
+  - "experiments/OOM-exp/hbase/cases/CellBlockBuilder.decompress--client-named-compressor-inflates-request-cell-block/CellBlockBuilder.decompress--client-named-compressor-inflates-request-cell-block.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction/MasterRpcServices.reportRSFatalError--forged-report-text-copied-before-eviction.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk/MemStoreLABImpl.getOrMakeChunk--each-lightly-written-store-pins-an-uncounted-2MiB-chunk.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text/MonitoredRPCHandlerImpl.generateCallInfoMap--heartbeat-renders-in-flight-put-as-escaped-text.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyHBaseSaslRpcServerHandler.preauth-frame--no-credential-sasl-token-up-to-2GiB/NettyHBaseSaslRpcServerHandler.preauth-frame--no-credential-sasl-token-up-to-2GiB.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyRpcFrameDecoder.cumulation--stalled-partial-frames-on-uncapped-connections/NettyRpcFrameDecoder.cumulation--stalled-partial-frames-on-uncapped-connections.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/NettyRpcServer.ChannelOutboundBuffer--non-reading-client-pins-response-buffers/NettyRpcServer.ChannelOutboundBuffer--non-reading-client-pins-response-buffers.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes/ServerCall.param--repeated-empty-submessages-parse-30x-wire-bytes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.server.scanner.max.result.size--header-without-VersionInfo-skips-multi-cap/hbase.server.scanner.max.result.size--header-without-VersionInfo-skips-multi-cap.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.server.scanner.max.result.size--tripped-multi-cap-adds-stringified-exception-per-action/hbase.server.scanner.max.result.size--tripped-multi-cap-adds-stringified-exception-per-action.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/hbase.table.max.rowsize--concurrent-whole-row-gets-hold-row-and-cell-block/hbase.table.max.rowsize--concurrent-whole-row-gets-hold-row-and-cell-block.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md\tcase\tcase file (lines 1-634 loaded)"
+  - "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md\tcase\tlines used: 28-32,48-51,59-66,95-99,219-229,240-244,288-290,477-481,483-484,523,525,537,603,621-623,626"
+  - "experiments/OOM-exp/hbase/cases/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells/HRegion.reckonDeltasByStore--duplicate-qualifier-append-builds-k-merged-cells.md\tcase\tlines dropped by filters: 482,624-625"
+  - "experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-486 loaded)"
+  - "experiments/capacity-enforcement-exp/hbase/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-288@310"
+  - "systems/hbase/source\tsource\tdirectory listing only (file names of 5222 .java files, no contents)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java\tsource\tsource file (lines 1-8679 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java\tsource\tsource file (lines 1-4267 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcHandler.java\tsource\tsource file (lines 1-133 loaded)"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java\tsource\tsource file (lines 1-907 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java\tsource\tsource file (lines 1-238 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java\tsource\tsource file (lines 1-910 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java\tsource\tsource file (lines 1-240 loaded)"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java\tsource\tsource file (lines 1-650 loaded)"
+  - "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/HConstants.java\tsource\tsource file (lines 1-1755 loaded)"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java\tsource\tsource file (lines 1-600 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java\tsource\tsource file (lines 1-392 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java\tsource\tsource file (lines 1-433 loaded)"
+  - "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java\tsource\tsource file (lines 1-140 loaded)"
+  - "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java\tsource\tsource file (lines 1-414 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/throttle/StoreHotnessProtector.java\tsource\tsource file (lines 1-224 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/quotas/QuotaUtil.java\tsource\tsource file (lines 1-659 loaded)"
+  - "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteArrayOutputStream.java\tsource\tsource file (lines 1-129 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncProtobufLogWriter.java\tsource\tsource file (lines 1-279 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java\tsource\tsource file (lines 1-4263 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java\tsource\tsource file (lines 1-378 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java\tsource\tsource file (lines 1-269 loaded)"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncFSWAL.java\tsource\tsource file (lines 1-842 loaded)"
+  - "systems/hbase/source/hbase-asyncfs/src/main/java/org/apache/hadoop/hbase/io/asyncfs/WrapperAsyncFSOutput.java\tsource\tlines used: 28-101,113"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/ConnectionUtils.java\tsource\tlines used: 502-552"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Get.java\tsource\tlines used: 182-222"
+  - "systems/hbase/source/hbase-client/src/main/java/org/apache/hadoop/hbase/client/Mutation.java\tsource\tlines used: 510-542"
+  - "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/HConstants.java\tsource\tlines used: 434-469"
+  - "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteArrayOutputStream.java\tsource\tlines used: 28-62,79-109"
+  - "systems/hbase/source/hbase-common/src/main/java/org/apache/hadoop/hbase/io/ByteBuffAllocator.java\tsource\tlines used: 46-78,167-201"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/CallRunner.java\tsource\tlines used: 141-187"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/NettyRpcFrameDecoder.java\tsource\tlines used: 67-97"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcHandler.java\tsource\tlines used: 79-130"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/ipc/RpcServer.java\tsource\tlines used: 138-168,181-213,261-291,622"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/MonitoredRPCHandlerImpl.java\tsource\tlines used: 32-62,231-261"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/monitoring/TaskMonitor.java\tsource\tlines used: 51-81,182-222"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/quotas/QuotaUtil.java\tsource\tlines used: 56-86"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/AbstractMemStore.java\tsource\tlines used: 141-186"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegion.java\tsource\tlines used: 3903-3934,4081,4085-4134,4700-4730,7889-7923"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/HRegionServer.java\tsource\tlines used: 613-643,1490-1520"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/RSRpcServices.java\tsource\tlines used: 543,619-659,825-826,879-909,952-997,1627-1674,2725,2998-3033"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/Segment.java\tsource\tlines used: 292-338"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/throttle/StoreHotnessProtector.java\tsource\tlines used: 60-90"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncFSWAL.java\tsource\tlines used: 186-224"
+  - "systems/hbase/source/hbase-server/src/main/java/org/apache/hadoop/hbase/regionserver/wal/AsyncProtobufLogWriter.java\tsource\tlines used: 102-162"

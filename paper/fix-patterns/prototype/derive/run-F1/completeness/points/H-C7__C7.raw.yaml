@@ -1,0 +1,1606 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "H-C7"
+system: "hadoop"
+case: "C7"
+case_file: "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "BlockInfo"
+  - "SerialNumberManager"
+  - "NameNode"
+  - "PBHelperClient"
+  - "FSDirXAttrOp"
+  - "FSImageFormatPBINode"
+  - "INodeFile"
+dump_array_fingerprints: []
+thrower_chains: []
+points:
+  - rank: 1
+    score: 5.8
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:2943"
+    class: "PBHelperClient"
+    method: "convertXAttr"
+    code: "builder.setValue(a.getValue().toByteArray());"
+    allocation: ".toByteArray("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "PBHelperClient.java:2943"
+      - source: "dump"
+        input_line: 532
+        text: "PBHelperClient.convertXAttr(PBHelperClient.java:2943)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java:385"
+    class: "FSDirXAttrOp"
+    method: "setINodeXAttrs"
+    code: "+ \"would exceed limit of \" + fsd.getInodeXAttrsLimit());"
+    allocation: "\"would exceed limit of \" + f"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "`:383-386"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java:444"
+    class: "FSDirXAttrOp"
+    method: "checkXAttrSize"
+    code: "+ \", but the total size is \" + size);"
+    allocation: "\", but the total size is \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "FSDirXAttrOp.java:435-446"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 5.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java:443"
+    class: "FSDirXAttrOp"
+    method: "checkXAttrSize"
+    code: "+ \" name and value is \" + fsd.getXattrMaxSize()"
+    allocation: "\" name and value is \" + f"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "FSDirXAttrOp.java:435-446"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 5.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java:375"
+    class: "FSDirXAttrOp"
+    method: "setINodeXAttrs"
+    code: "xAttrs.add(existing);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(existing)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "`:383-386"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "xAttrs"
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 5.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:2931"
+    class: "PBHelperClient"
+    method: "convert"
+    code: "result.add(XAttrSetFlag.REPLACE);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(XAttrSetFlag.REPLACE)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "PBHelperClient.java:2943"
+      - source: "dump"
+        input_line: 532
+        text: "PBHelperClient.convertXAttr(PBHelperClient.java:2943)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "result"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:2937"
+    class: "PBHelperClient"
+    method: "convertXAttr"
+    code: "XAttr.Builder builder = new XAttr.Builder();"
+    allocation: "new XAttr.Builder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "PBHelperClient.java:2943"
+      - source: "dump"
+        input_line: 532
+        text: "PBHelperClient.convertXAttr(PBHelperClient.java:2943)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "builder"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 4.8
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:125"
+    class: "FSImageFormatPBINode"
+    method: "loadXAttrs"
+    code: "value = xAttrCompactProto.getValue().toByteArray();"
+    allocation: ".toByteArray("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 548
+        text: "FSImageFormatPBINode$Loader.loadXAttrs(FSImageFormatPBINode.java:125)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:123"
+          kind: "null"
+          code: "byte[] value = null;"
+          score: 3.499
+          evidence: "holder variable 'value'"
+      holder_variable: "value"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 4.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:54"
+    class: "XAttrFeature"
+    method: "XAttrFeature"
+    code: "toPack.add(attr);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(attr)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "XAttrFeature.java:55-65"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:2943"
+          kind: "protection-map"
+          code: "builder.setValue(a.getValue().toByteArray());"
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:2943"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:136"
+          kind: "protection-map"
+          code: "List<INode> removedINodes = new ChunkedArrayList<>();"
+          score: 3.0
+          evidence: "protection-map release column: FSDirDeleteOp.java:136-150"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:55"
+          kind: "protection-map"
+          code: "} else {"
+          score: 3.0
+          evidence: "protection-map release column: XAttrFeature.java:55-65"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java:71"
+          kind: "protection-map"
+          code: "public static void updateINodeXAttrs(INode inode,"
+          score: 3.0
+          evidence: "protection-map release column: XAttrStorage.java:71-80"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:50"
+          kind: "null"
+          code: "ImmutableList.Builder<XAttr> b = null;"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "toPack"
+      protection_map_lifetime: "value `byte[]` from `PBHelperClient.java:2943`, kept by `XAttrFeature.java:55-65`; released on replace/remove/delete (`XAttrStorage.java:71-80`, `FSDirDeleteOp.java:136-150`) unless a snapshot copy holds the old feature"
+  - rank: 10
+    score: 4.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:127"
+    class: "FSImageFormatPBINode"
+    method: "loadXAttrs"
+    code: "b.add(XAttrFormat.toXAttr(v, value, stringTable));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(XAttrFormat.toXAttr(v, value, stringTable))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 548
+        text: "FSImageFormatPBINode$Loader.loadXAttrs(FSImageFormatPBINode.java:125)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:123"
+          kind: "null"
+          code: "byte[] value = null;"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "b"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 4.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:59"
+    class: "XAttrFeature"
+    method: "XAttrFeature"
+    code: "b.add(attr);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(attr)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "XAttrFeature.java:55-65"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:50"
+          kind: "null"
+          code: "ImmutableList.Builder<XAttr> b = null;"
+          score: 3.495
+          evidence: "holder variable 'b'"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:2943"
+          kind: "protection-map"
+          code: "builder.setValue(a.getValue().toByteArray());"
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:2943"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:136"
+          kind: "protection-map"
+          code: "List<INode> removedINodes = new ChunkedArrayList<>();"
+          score: 3.0
+          evidence: "protection-map release column: FSDirDeleteOp.java:136-150"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:55"
+          kind: "protection-map"
+          code: "} else {"
+          score: 3.0
+          evidence: "protection-map release column: XAttrFeature.java:55-65"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java:71"
+          kind: "protection-map"
+          code: "public static void updateINodeXAttrs(INode inode,"
+          score: 3.0
+          evidence: "protection-map release column: XAttrStorage.java:71-80"
+      holder_variable: "b"
+      protection_map_lifetime: "value `byte[]` from `PBHelperClient.java:2943`, kept by `XAttrFeature.java:55-65`; released on replace/remove/delete (`XAttrStorage.java:71-80`, `FSDirDeleteOp.java:136-150`) unless a snapshot copy holds the old feature"
+  - rank: 12
+    score: 4.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:120"
+    class: "FSImageFormatPBINode"
+    method: "loadXAttrs"
+    code: "List<XAttr> b = new ArrayList<>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 548
+        text: "FSImageFormatPBINode$Loader.loadXAttrs(FSImageFormatPBINode.java:125)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:123"
+          kind: "null"
+          code: "byte[] value = null;"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "b"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 4.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:49"
+    class: "XAttrFeature"
+    method: "XAttrFeature"
+    code: "List<XAttr> toPack = new ArrayList<XAttr>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "XAttrFeature.java:55-65"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:2943"
+          kind: "protection-map"
+          code: "builder.setValue(a.getValue().toByteArray());"
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:2943"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:136"
+          kind: "protection-map"
+          code: "List<INode> removedINodes = new ChunkedArrayList<>();"
+          score: 3.0
+          evidence: "protection-map release column: FSDirDeleteOp.java:136-150"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:55"
+          kind: "protection-map"
+          code: "} else {"
+          score: 3.0
+          evidence: "protection-map release column: XAttrFeature.java:55-65"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java:71"
+          kind: "protection-map"
+          code: "public static void updateINodeXAttrs(INode inode,"
+          score: 3.0
+          evidence: "protection-map release column: XAttrStorage.java:71-80"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:50"
+          kind: "null"
+          code: "ImmutableList.Builder<XAttr> b = null;"
+          score: 1.5
+          evidence: "same method"
+      holder_variable: "toPack"
+      protection_map_lifetime: "value `byte[]` from `PBHelperClient.java:2943`, kept by `XAttrFeature.java:55-65`; released on replace/remove/delete (`XAttrStorage.java:71-80`, `FSDirDeleteOp.java:136-150`) unless a snapshot copy holds the old feature"
+  - rank: 14
+    score: 4.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:113"
+    class: "FSImageFormatPBINode"
+    method: "loadAclEntries"
+    code: "b.add(AclEntryStatusFormat.toAclEntry(v, stringTable));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(AclEntryStatusFormat.toAclEntry(v, stringTable))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 548
+        text: "FSImageFormatPBINode$Loader.loadXAttrs(FSImageFormatPBINode.java:125)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "b"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 4.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:139"
+    class: "FSImageFormatPBINode"
+    method: "loadQuotaByStorageTypeEntries"
+    code: "b.add(new QuotaByStorageTypeEntry.Builder().setStorageType(type)"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(new QuotaByStorageTypeEntry.Builder().setStorageType(type))"
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new QuotaByStorageTypeEntry.Builder( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 548
+        text: "FSImageFormatPBINode$Loader.loadXAttrs(FSImageFormatPBINode.java:125)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "b"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 4.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java:79"
+    class: "XAttrStorage"
+    method: "updateINodeXAttrs"
+    code: "inode.addXAttrFeature(new XAttrFeature(xAttrs), snapshotId);"
+    allocation: "new XAttrFeature("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "XAttrStorage.java:71-80"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:2943"
+          kind: "protection-map"
+          code: "builder.setValue(a.getValue().toByteArray());"
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:2943"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:136"
+          kind: "protection-map"
+          code: "List<INode> removedINodes = new ChunkedArrayList<>();"
+          score: 3.0
+          evidence: "protection-map release column: FSDirDeleteOp.java:136-150"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:55"
+          kind: "protection-map"
+          code: "} else {"
+          score: 3.0
+          evidence: "protection-map release column: XAttrFeature.java:55-65"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java:71"
+          kind: "protection-map"
+          code: "public static void updateINodeXAttrs(INode inode,"
+          score: 3.0
+          evidence: "protection-map release column: XAttrStorage.java:71-80"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java:74"
+          kind: "remove"
+          code: "inode.removeXAttrFeature(snapshotId);"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: "value `byte[]` from `PBHelperClient.java:2943`, kept by `XAttrFeature.java:55-65`; released on replace/remove/delete (`XAttrStorage.java:71-80`, `FSDirDeleteOp.java:136-150`) unless a snapshot copy holds the old feature"
+  - rank: 17
+    score: 4.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:251"
+    class: "PBHelperClient"
+    method: "getFixedByteString"
+    code: "new CacheLoader<String, ByteString>() {"
+    allocation: "new CacheLoader<String, ByteString>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "PBHelperClient.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 4.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:268"
+    class: "PBHelperClient"
+    method: "convert"
+    code: "return new ShmId(shmId.getHi(), shmId.getLo());"
+    allocation: "new ShmId("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "PBHelperClient.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:540"
+          kind: "null"
+          code: "CipherSuite suite = null;"
+          score: 1.364
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:544"
+          kind: "null"
+          code: "byte[] inKey = null;"
+          score: 1.362
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:548"
+          kind: "null"
+          code: "byte[] inIv = null;"
+          score: 1.36
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:552"
+          kind: "null"
+          code: "byte[] outKey = null;"
+          score: 1.358
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:556"
+          kind: "null"
+          code: "byte[] outIv = null;"
+          score: 1.356
+          evidence: "same method"
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 4.0
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/blockmanagement/BlockInfo.java:82"
+    class: "BlockInfo"
+    method: "BlockInfo"
+    code: "this.triplets = new Object[3 * size];"
+    allocation: "new Object[3 * size]"
+    alloc_kind: "array"
+    size_expr: "3 * size"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BlockInfo.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "triplets"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 4.0
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/blockmanagement/BlockInfo.java:89"
+    class: "BlockInfo"
+    method: "BlockInfo"
+    code: "this.triplets = new Object[3 * size];"
+    allocation: "new Object[3 * size]"
+    alloc_kind: "array"
+    size_expr: "3 * size"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BlockInfo.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "triplets"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 3.7
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFormat.java:88"
+    class: "XAttrFormat"
+    method: "toXAttr"
+    code: "return new XAttr.Builder()"
+    allocation: "new XAttr.Builder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump mention"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 95
+        text: "XAttrFormat.java:75-82"
+      - source: "protmap"
+        input_line: 268
+        text: "XAttrFormat.java:75-82"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 3.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/SerialNumberManager.java:52"
+    class: "SerialNumberManager"
+    method: "GROUP"
+    code: "\" maxEntries=\" + snm.serialMap.getMax());"
+    allocation: "\" maxEntries=\" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SerialNumberManager.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "maxEntries"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 3.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/SerialNumberManager.java:51"
+    class: "SerialNumberManager"
+    method: "GROUP"
+    code: "FSDirectory.LOG.info(snm + \" serial map: bits=\" + snm.getLength() +"
+    allocation: "m + \" serial map: bits=\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SerialNumberManager.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "bits"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java:358"
+    class: "FSDirXAttrOp"
+    method: "setINodeXAttrs"
+    code: "xAttrs.add(xAttr);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(xAttr)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 547
+        text: "FSDirXAttrOp.setINodeXAttrs:350"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "xAttrs"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 3.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java:80"
+    class: "XAttrFeature"
+    method: "getXAttrs"
+    code: "List<XAttr> result = new ArrayList<>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "XAttrFeature.java:55-65"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "result"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/SerialNumberManager.java:50"
+    class: "SerialNumberManager"
+    method: "GROUP"
+    code: "snm.serialMap = new SerialNumberMap<String>(snm);"
+    allocation: "new SerialNumberMap<String>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SerialNumberManager.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNode.java:1139"
+    class: "NameNode"
+    method: "NameNode"
+    code: "this.tracer = new Tracer.Builder(\"NameNode\")."
+    allocation: "new Tracer.Builder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NameNode.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2544"
+    class: "Server"
+    method: "readAndProcess"
+    code: "data = ByteBuffer.allocate(dataLength);"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "dataLength"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 265
+        text: "Server.java:2544"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogAsync.java:276"
+    class: "FSEditLogAsync"
+    method: "run"
+    code: "LOG.info(Thread.currentThread().getName() + \" was interrupted, exiting\");"
+    allocation: ") + \" was interrupted, exiting\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "FSEditLogAsync.java:277-285"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java:5398"
+    class: "FSNamesystem"
+    method: "checkFsObjectLimit"
+    code: "maxFsObjects + \" in the filesystem.\");"
+    allocation: "s + \" in the filesystem.\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 264
+        text: "FSNamesystem.java:5394-5399"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/snapshot/SnapshotManager.java:163"
+    class: "SnapshotManager"
+    method: "SnapshotManager"
+    code: "LOG.info(\"Loaded config captureOpenFiles: \" + captureOpenFiles"
+    allocation: "\"Loaded config captureOpenFiles: \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 269
+        text: "SnapshotManager.java:155-162"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1518"
+    class: "Server"
+    method: "doRunLoop"
+    code: "LOG.info(Thread.currentThread().getName() + \" unexpectedly interrupted\", e);"
+    allocation: ") + \" unexpectedly interrupted\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "Server.java:1520-1524"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java:408"
+    class: "LightWeightGSet"
+    method: "computeCapacity"
+    code: "LOG.info(\"Computing capacity for map \" + mapName);"
+    allocation: "\"Computing capacity for map \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "LightWeightGSet.java:380-406"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogAsync.java:283"
+    class: "FSEditLogAsync"
+    method: "terminate"
+    code: "String message = \"Exception while edit logging: \"+t.getMessage();"
+    allocation: "\"Exception while edit logging: \"+t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "FSEditLogAsync.java:277-285"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java:383"
+    class: "LightWeightGSet"
+    method: "computeCapacity"
+    code: "throw new HadoopIllegalArgumentException(\"Percentage \" + percentage"
+    allocation: "\"Percentage \" + p"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "LightWeightGSet.java:380-406"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java:409"
+    class: "LightWeightGSet"
+    method: "computeCapacity"
+    code: "LOG.info(\"VM type       = \" + vmBit + \"-bit\");"
+    allocation: "\"VM type       = \" + v"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "t + \"-bit\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "LightWeightGSet.java:380-406"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FileJournalManager.java:72"
+    class: "FileJournalManager"
+    method: null
+    code: "NameNodeFile.EDITS.getName() + \"_(\\\\d+)-(\\\\d+)\");"
+    allocation: ") + \"_(\\\\d+)-(\\\\d+)\""
+    alloc_kind: "string"
+    size_expr: "\\\\d+"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 266
+        text: "FileJournalManager.java:69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java:410"
+    class: "LightWeightGSet"
+    method: "computeCapacity"
+    code: "LOG.info(percentage + \"% max memory \""
+    allocation: "e + \"% max memory \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "LightWeightGSet.java:380-406"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLog.java:743"
+    class: "FSEditLog"
+    method: "logSync"
+    code: "+ \"Unsynced transactions: \" + (txid - synctxid);"
+    allocation: "\"Unsynced transactions: \" + ("
+    alloc_kind: "string"
+    size_expr: "txid - synctxid"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "FSEditLog.java:739-748"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FileJournalManager.java:74"
+    class: "FileJournalManager"
+    method: null
+    code: "NameNodeFile.EDITS_INPROGRESS.getName() + \"_(\\\\d+)\");"
+    allocation: ") + \"_(\\\\d+)\""
+    alloc_kind: "string"
+    size_expr: "\\\\d+"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 266
+        text: "FileJournalManager.java:69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FileJournalManager.java:76"
+    class: "FileJournalManager"
+    method: null
+    code: "NameNodeFile.EDITS_INPROGRESS.getName() + \"_(\\\\d+).*(\\\\S+)\");"
+    allocation: ") + \"_(\\\\d+).*(\\\\S+)\""
+    alloc_kind: "string"
+    size_expr: "\\\\d+"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 266
+        text: "FileJournalManager.java:69"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1512"
+    class: "Server"
+    method: "doRunLoop"
+    code: "\": connection aborted from \" + key.attachment());"
+    allocation: "\": connection aborted from \" + k"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "Server.java:1520-1524"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java:388"
+    class: "LightWeightGSet"
+    method: "computeCapacity"
+    code: "throw new HadoopIllegalArgumentException(\"Memory \" + maxMemory"
+    allocation: "\"Memory \" + m"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "LightWeightGSet.java:380-406"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java:415"
+    class: "LightWeightGSet"
+    method: "computeCapacity"
+    code: "LOG.info(\"capacity      = 2^\" + exponent + \" = \" + c + \" entries\");"
+    allocation: "\"capacity      = 2^\" + e"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "t + \" = \" [string, post-hoc]"
+      - "c + \" entries\" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "LightWeightGSet.java:380-406"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1237"
+    class: "Server"
+    method: "run"
+    code: "Server.LOG.info(Thread.currentThread().getName() + \": skipped \" + this);"
+    allocation: ") + \": skipped \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "Server.java:1248"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:141"
+    class: "FSDirDeleteOp"
+    method: "deleteForEditLog"
+    code: "List<INodeDirectory> snapshottableDirs = new ArrayList<>();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "FSDirDeleteOp.java:136-150"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLog.java:756"
+    class: "FSEditLog"
+    method: "logSync"
+    code: "numTransactionsBatchedInSync.add(editsBatchedInSync);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(editsBatchedInSync)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "FSEditLog.java:739-748"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1535"
+    class: "Server"
+    method: "addConnection"
+    code: "pendingConnections.put(conn);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(conn)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "Server.java:1520-1524"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java:59"
+    class: "XAttrStorage"
+    method: "readINodeXAttrs"
+    code: "return f == null ? new ArrayList<XAttr>(0) : f.getXAttrs();"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "XAttrStorage.java:71-80"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/snapshot/SnapshotManager.java:140"
+    class: "SnapshotManager"
+    method: "initThreadLocals"
+    code: "new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 269
+        text: "SnapshotManager.java:155-162"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:136"
+    class: "FSDirDeleteOp"
+    method: "deleteForEditLog"
+    code: "List<INode> removedINodes = new ChunkedArrayList<>();"
+    allocation: "new ChunkedArrayList<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "FSDirDeleteOp.java:136-150"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:135"
+    class: "FSDirDeleteOp"
+    method: "deleteForEditLog"
+    code: "BlocksMapUpdateInfo collectedBlocks = new BlocksMapUpdateInfo();"
+    allocation: "new BlocksMapUpdateInfo("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "FSDirDeleteOp.java:136-150"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:137"
+    class: "FSDirDeleteOp"
+    method: "deleteForEditLog"
+    code: "List<Long> removedUCFiles = new ChunkedArrayList<>();"
+    allocation: "new ChunkedArrayList<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "FSDirDeleteOp.java:136-150"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/RetryCache.java:199"
+    class: "RetryCache"
+    method: "RetryCache"
+    code: "this.set = new LightWeightCache<CacheEntry, CacheEntry>(capacity, capacity,"
+    allocation: "new LightWeightCache<CacheEntry, CacheEntry>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "RetryCache.java:196-204"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1243"
+    class: "Server"
+    method: "run"
+    code: "ResponseParams responseParams = new ResponseParams();"
+    allocation: "new ResponseParams("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "Server.java:1248"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java:144"
+    class: "FSDirDeleteOp"
+    method: "deleteForEditLog"
+    code: "new ReclaimContext(fsd.getBlockStoragePolicySuite(),"
+    allocation: "new ReclaimContext("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 263
+        text: "FSDirDeleteOp.java:136-150"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 57
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/RetryCache.java:188"
+    class: "RetryCache"
+    method: "getPayload"
+    code: "private final ReentrantLock lock = new ReentrantLock();"
+    allocation: "new ReentrantLock("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 267
+        text: "RetryCache.java:196-204"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 58
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogAsync.java:293"
+    class: "FSEditLogAsync"
+    method: "getEditInstance"
+    code: "edit = new RpcEdit(this, op, rpcCall);"
+    allocation: "new RpcEdit("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "FSEditLogAsync.java:277-285"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 59
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogAsync.java:295"
+    class: "FSEditLogAsync"
+    method: "getEditInstance"
+    code: "edit = new SyncEdit(this, op);"
+    allocation: "new SyncEdit("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 270
+        text: "FSEditLogAsync.java:277-285"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower: []
+existing_points:
+  simple_counters:
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:437"
+      code: "totalLoaded.addAndGet(loadINodesInSection(ins, counter));"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java:6250"
+      code: "if (count >= maxCorruptFileBlocksReturn)"
+      kind: "counter vs limit"
+      counter: "count"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3557"
+      code: "if (response.length > maxRespSize) {"
+      kind: "counter vs limit"
+      counter: "length"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNodeRpcServer.java:2487"
+      code: "if (totalEvents >= maxEventsPerRPC || (syncTxid > 0 &&"
+      kind: "counter vs limit"
+      counter: "totalEvents"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogAsync.java:179"
+      code: "pendingReleases.getAndAdd(permits);"
+      kind: "counter (acquire/reserve)"
+  breaker_per_item_checks:
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java:5396"
+      code: "maxFsObjects <= dir.totalInodes() + getBlocksTotal()) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java:8933"
+      code: "if (context.length() > callerContextMaxLen) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java:8940"
+      code: "callerContext.getSignature().length <= callerSignatureMaxLen) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2452"
+      code: "} else if (dataLength > maxDataLength) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:4090"
+      code: "return ((maxConnections > 0) && (size() >= maxConnections));"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:4138"
+      code: "if (!scanAll && size() < idleScanThreshold) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNodeRpcServer.java:1160"
+      code: "return (src.length() <= MAX_PATH_LENGTH &&"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFormat.java:182"
+      code: "Preconditions.checkArgument(vlen < XATTR_VALUE_LEN_MAX,"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/snapshot/SnapshotManager.java:483"
+      code: "if (snapshotCount >= limit) {"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 263
+      text: "**none in bytes**: `setXAttr` calls no object check and no quota; implicit bound N × 527,416 B with N unbounded at defaults (D2)"
+    - input_line: 264
+      text: "counts 1 per file (+ blocks); **0 for xattr bytes** (`HdfsQuotaAdminGuide.md:35`)"
+    - input_line: 265
+      text: "none (KB each)"
+    - input_line: 266
+      text: "—"
+    - input_line: 267
+      text: "evicts beyond the limit"
+    - input_line: 268
+      text: "—"
+    - input_line: 269
+      text: "none in bytes"
+    - input_line: 270
+      text: "—"
+frames_without_allocation:
+  - ref: "NameNodeRpcServer.java:2314"
+    source: "protmap"
+    input_line: 267
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNodeRpcServer.java:2314"
+  - ref: "FSImageFormatPBINode.java:648"
+    source: "protmap"
+    input_line: 268
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java:648"
+  - ref: "INodeAttributes.java:90-101"
+    source: "protmap"
+    input_line: 269
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/INodeAttributes.java:90"
+  - ref: "INodeAttributes.java:90-101"
+    source: "protmap"
+    input_line: 269
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/INodeAttributes.java:101"
+  - ref: "`:5536"
+    source: "protmap"
+    input_line: 269
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/snapshot/SnapshotManager.java:5536"
+  - ref: "BlockManager.java:5353-5367"
+    source: "protmap"
+    input_line: 270
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:5353"
+  - ref: "BlockManager.java:5353-5367"
+    source: "protmap"
+    input_line: 270
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:5367"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md"
+    line: 88
+    reason: "E7:intervention-word"
+  - file: "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md"
+    line: 90
+    reason: "E7:diff"
+  - file: "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md"
+    line: 635
+    reason: "E7:intervention-id"
+inputs_log:
+  - "experiments/OOM-exp/hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--am-launch-context-kept-per-app/RMAppImpl.submissionContext--am-launch-context-kept-per-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SerialNumberManager.USER--setacl-long-names-interned-forever/SerialNumberManager.USER--setacl-long-names-interned-forever.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.responseQueue--non-reading-client-pins-built-responses/Server.responseQueue--non-reading-client-pins-built-responses.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Token.readFields--amlauncher-claimed-token-length-halts-rm/Token.readFields--amlauncher-claimed-token-length-halts-rm.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tcase file (lines 1-636 loaded)"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tlines used: 42-46,86-87,89,91-92,94-98,261-270,531-532,547-548,550-556"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tlines dropped by filters: 88,90,635"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-280 loaded)"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-151@160"
+  - "systems/hadoop/source\tsource\tdirectory listing only (file names of 12103 .java files, no contents)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/blockmanagement/BlockInfo.java\tsource\tsource file (lines 1-454 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFormat.java\tsource\tsource file (lines 1-196 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/INodeFile.java\tsource\tsource file (lines 1-1285 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java\tsource\tsource file (lines 1-123 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java\tsource\tsource file (lines 1-3514 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java\tsource\tsource file (lines 1-82 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java\tsource\tsource file (lines 1-270 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java\tsource\tsource file (lines 1-473 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java\tsource\tsource file (lines 1-9171 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java\tsource\tsource file (lines 1-4241 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FileJournalManager.java\tsource\tsource file (lines 1-713 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNodeRpcServer.java\tsource\tsource file (lines 1-2688 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/RetryCache.java\tsource\tsource file (lines 1-405 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java\tsource\tsource file (lines 1-425 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java\tsource\tsource file (lines 1-926 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/snapshot/FileDiff.java\tsource\tsource file (lines 1-127 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/INodeAttributes.java\tsource\tsource file (lines 1-154 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/snapshot/SnapshotManager.java\tsource\tsource file (lines 1-855 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-nfs/src/main/java/org/apache/hadoop/oncrpc/RpcCall.java\tsource\tsource file (lines 1-128 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogAsync.java\tsource\tsource file (lines 1-401 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLog.java\tsource\tsource file (lines 1-1930 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java\tsource\tsource file (lines 1-146 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/SerialNumberManager.java\tsource\tsource file (lines 1-163 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNode.java\tsource\tsource file (lines 1-2812 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/RetryCache.java\tsource\tlines used: 181-219"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java\tsource\tlines used: 1233-1263,1505-1539,2452,2529-2559,3557,4090,4138"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/LightWeightGSet.java\tsource\tlines used: 365-421"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java\tsource\tlines used: 242-272,540,544,548,552,556,2928-2958"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/blockmanagement/BlockInfo.java\tsource\tlines used: 66-102"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirDeleteOp.java\tsource\tlines used: 121-165"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirXAttrOp.java\tsource\tlines used: 335-365,368-401,420-461"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLog.java\tsource\tlines used: 724-763"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSEditLogAsync.java\tsource\tlines used: 179,262-300"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSImageFormatPBINode.java\tsource\tlines used: 110-140,437,633-663,908-926"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSNamesystem.java\tsource\tlines used: 5379-5414,6250,8933,8940"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FileJournalManager.java\tsource\tlines used: 54-84"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/INodeAttributes.java\tsource\tlines used: 75-116"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/INodeFile.java\tsource\tlines used: 241-294"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNode.java\tsource\tlines used: 1117-1151"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNodeRpcServer.java\tsource\tlines used: 1160,2299-2329,2487"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/SerialNumberManager.java\tsource\tlines used: 41-71"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFeature.java\tsource\tlines used: 40-80"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrFormat.java\tsource\tlines used: 60-97,182"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/XAttrStorage.java\tsource\tlines used: 56-82"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/snapshot/SnapshotManager.java\tsource\tlines used: 140-177,483"

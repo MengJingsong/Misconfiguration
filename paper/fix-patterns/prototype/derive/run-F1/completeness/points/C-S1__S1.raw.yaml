@@ -1,0 +1,858 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-S1"
+system: "cassandra"
+case: "S1"
+case_file: "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "BufferPool"
+  - "HintsBuffer"
+  - "DataOutputBuffer"
+  - "ThreadLocalReadAheadBuffer"
+dump_array_fingerprints: []
+thrower_chains:
+  - "Bits.reserveMemory <- DataOutputBuffer.expandToFit <- Mutation.serializer <- CommitLog.add:308"
+points:
+  - rank: 1
+    score: 11.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:178"
+    class: "DataOutputBuffer"
+    method: "expandToFit"
+    code: "ByteBuffer newBuffer = allocate(checkedArraySizeCast(calculateNewSize(count)));"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "checkedArraySizeCast(calculateNewSize(count))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "thrower"
+        input_line: 219
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower-chain"
+        input_line: 217
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "newBuffer"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 10.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:180"
+    class: "DataOutputBuffer"
+    method: "expandToFit"
+    code: "newBuffer.put(buffer);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(buffer)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "thrower"
+        input_line: 219
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower-chain"
+        input_line: 217
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "newBuffer"
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 8.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:77"
+    class: "HintsBuffer"
+    method: "create"
+    code: "return new HintsBuffer(ByteBuffer.allocateDirect(slabSize));"
+    allocation: "ByteBuffer.allocateDirect("
+    alloc_kind: "buffer"
+    size_expr: "slabSize"
+    size_flag: "pre-known"
+    other_allocs_on_line:
+      - "new HintsBuffer( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`HintsBuffer.slab` 32 MiB"
+  - rank: 4
+    score: 7.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:71"
+    class: "HintsBuffer"
+    method: "HintsBuffer"
+    code: "offsets = new ConcurrentHashMap<>();"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "offsets"
+      protection_map_lifetime: "`HintsBuffer.slab` 32 MiB"
+  - rank: 5
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:70"
+    class: "HintsBuffer"
+    method: "HintsBuffer"
+    code: "position = new AtomicLong();"
+    allocation: "new AtomicLong("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:143"
+          kind: "clear"
+          code: "return flyweight.clear().position(offset).limit(offset + totalSize);"
+          score: 2.463
+          evidence: "holder variable 'position'"
+      holder_variable: "position"
+      protection_map_lifetime: "`HintsBuffer.slab` 32 MiB"
+  - rank: 6
+    score: 7.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:72"
+    class: "HintsBuffer"
+    method: "HintsBuffer"
+    code: "appendOrder = new OpOrder();"
+    allocation: "new OpOrder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "HintsBuffer.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "appendOrder"
+      protection_map_lifetime: "`HintsBuffer.slab` 32 MiB"
+  - rank: 7
+    score: 6.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:242"
+    class: "DataOutputBuffer"
+    method: "buffer"
+    code: "ByteBuffer result = buffer.duplicate();"
+    allocation: ".duplicate("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 207
+        text: "DataOutputBuffer$1$1.buffer"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:238"
+          kind: "null"
+          code: "buffer = null;"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "result"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 5.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:195"
+    class: "BufferPool"
+    method: "BufferPool"
+    code: "this.localPoolCleaner = executorFactory().infiniteLoop(\"LocalPool-Cleaner-\" + name, this::cleanupOneReference, UNSAFE);"
+    allocation: "\"LocalPool-Cleaner-\" + n"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BufferPool.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "localPoolCleaner"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:88"
+    class: "DataOutputBuffer"
+    method: "allocate"
+    code: "ByteBuffer.allocate(size);"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "size"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataOutputBuffer.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:87"
+    class: "DataOutputBuffer"
+    method: "allocate"
+    code: "ByteBuffer.allocateDirect(size) :"
+    allocation: "ByteBuffer.allocateDirect("
+    alloc_kind: "buffer"
+    size_expr: "size"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataOutputBuffer.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:79"
+    class: "DataOutputBuffer"
+    method: "close"
+    code: "setBuffer(allocate(DEFAULT_INITIAL_BUFFER_SIZE));"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "DEFAULT_INITIAL_BUFFER_SIZE"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+      - "root cause (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataOutputBuffer.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:75"
+          kind: "clear"
+          code: "buffer.clear();"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:71"
+          kind: "close"
+          code: "public void close()"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:217"
+          kind: "close"
+          code: "public void close()"
+          score: 1.431
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:223"
+          kind: "close"
+          code: "public void close()"
+          score: 1.428
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 5.333
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:311"
+    class: "CommitLog"
+    method: "add"
+    code: "Allocation alloc = segmentManager.allocate(mutation, totalSize);"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "mutation"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 46
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 81
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 95
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 95
+        text: "CommitLog.java:306–308"
+      - source: "thrower"
+        input_line: 220
+        text: "CommitLog.add(CommitLog.java:308)"
+      - source: "thrower"
+        input_line: 287
+        text: "CommitLog.add"
+      - source: "thrower-chain"
+        input_line: 217
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:331"
+          kind: "finally"
+          code: "finally"
+          score: 1.49
+          evidence: "same method"
+      holder_variable: "alloc"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:192"
+    class: "BufferPool"
+    method: "BufferPool"
+    code: "this.globalPool = new GlobalPool();"
+    allocation: "new GlobalPool("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BufferPool.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "globalPool"
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:193"
+    class: "BufferPool"
+    method: "BufferPool"
+    code: "this.metrics = new BufferPoolMetrics(name, this);"
+    allocation: "new BufferPoolMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BufferPool.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "metrics"
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 4.533
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:313"
+    class: "CommitLog"
+    method: "add"
+    code: "CRC32 checksum = new CRC32();"
+    allocation: "new CRC32("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 46
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 81
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 95
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 95
+        text: "CommitLog.java:306–308"
+      - source: "thrower"
+        input_line: 220
+        text: "CommitLog.add(CommitLog.java:308)"
+      - source: "thrower"
+        input_line: 287
+        text: "CommitLog.add"
+      - source: "thrower-chain"
+        input_line: 217
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:331"
+          kind: "finally"
+          code: "finally"
+          score: 1.491
+          evidence: "same method"
+      holder_variable: "checksum"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 4.533
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:315"
+    class: "CommitLog"
+    method: "add"
+    code: "try (BufferedDataOutputStreamPlus dos = new DataOutputBufferFixed(buffer))"
+    allocation: "new DataOutputBufferFixed("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=2"
+      - "protection map"
+      - "root cause"
+    evidence:
+      - source: "rootcause"
+        input_line: 46
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 81
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 95
+        text: "CommitLog.add"
+      - source: "protmap"
+        input_line: 95
+        text: "CommitLog.java:306–308"
+      - source: "thrower"
+        input_line: 220
+        text: "CommitLog.add(CommitLog.java:308)"
+      - source: "thrower"
+        input_line: 287
+        text: "CommitLog.add"
+      - source: "thrower-chain"
+        input_line: 217
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java:331"
+          kind: "finally"
+          code: "finally"
+          score: 1.492
+          evidence: "same method"
+      holder_variable: "dos"
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:182"
+    class: "BufferPool"
+    method: "onRemoval"
+    code: "private final Set<LocalPoolRef> localPoolReferences = Collections.newSetFromMap(new ConcurrentHashMap<>());"
+    allocation: "new ConcurrentHashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BufferPool.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:1044"
+          kind: "remove"
+          code: "localPoolReferences.remove(leakRef);"
+          score: 2.069
+          evidence: "holder variable 'localPoolReferences'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:1091"
+          kind: "remove"
+          code: "localPoolReferences.remove(obj);"
+          score: 2.046
+          evidence: "holder variable 'localPoolReferences'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:178"
+          kind: "release"
+          code: "value.release();"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "localPoolReferences"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 4.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/ThreadLocalReadAheadBuffer.java:46"
+    class: "ThreadLocalReadAheadBuffer"
+    method: "initialValue"
+    code: "return new HashMap<>();"
+    allocation: "new HashMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ThreadLocalReadAheadBuffer.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:184"
+    class: "BufferPool"
+    method: "onRemoval"
+    code: "private final ReferenceQueue<Object> localPoolRefQueue = new ReferenceQueue<>();"
+    allocation: "new ReferenceQueue<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BufferPool.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:1086"
+          kind: "remove"
+          code: "Object obj = localPoolRefQueue.remove(100);"
+          score: 2.049
+          evidence: "holder variable 'localPoolRefQueue'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:178"
+          kind: "release"
+          code: "value.release();"
+          score: 1.497
+          evidence: "same method"
+      holder_variable: "localPoolRefQueue"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/ThreadLocalReadAheadBuffer.java:41"
+    class: "ThreadLocalReadAheadBuffer"
+    method: null
+    code: "private static final FastThreadLocal<Map<String, Block>> blockMap = new FastThreadLocal<>()"
+    allocation: "new FastThreadLocal<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ThreadLocalReadAheadBuffer.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/ThreadLocalReadAheadBuffer.java:155"
+          kind: "remove"
+          code: "blockMap.get().remove(channel.filePath());"
+          score: 2.443
+          evidence: "holder variable 'blockMap'"
+      holder_variable: "blockMap"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:173"
+    class: "BufferPool"
+    method: "initialValue"
+    code: "return new LocalPool();"
+    allocation: "new LocalPool("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "BufferPool.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:178"
+    class: "DataOutputBuffer"
+    method: "expandToFit"
+    frame: "DataOutputBuffer.expandToFit"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "checkedArraySizeCast(calculateNewSize(count))"
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "ByteBuffer newBuffer = allocate(checkedArraySizeCast(calculateNewSize(count)));"
+    votes: 1
+existing_points:
+  simple_counters:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:173"
+      code: "int offset = allocateBytes(totalSize);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:183"
+      code: "private int allocateBytes(int totalSize)"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java:185"
+      code: "long prev = position.getAndAdd(totalSize);"
+      kind: "counter (acquire/reserve)"
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:131"
+      code: "Preconditions.checkArgument(size <= MAX_ARRAY_SIZE);"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:152"
+      code: "if (saturatedSize <= capacity())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java:929"
+      code: "if (size <= tinyLimit)"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 91
+      text: "G covers the reserve part only; not reconciled with X"
+    - input_line: 92
+      text: "none above cap"
+    - input_line: 93
+      text: "hard 3"
+    - input_line: 94
+      text: "none (T × 1 MiB)"
+    - input_line: 95
+      text: "none"
+    - input_line: 96
+      text: "none"
+    - input_line: 97
+      text: "flush"
+frames_without_allocation: []
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md"
+    line: 106
+    reason: "E7:amendment"
+  - file: "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md"
+    line: 107
+    reason: "E7:amendment"
+  - file: "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md"
+    line: 111
+    reason: "E7:patch"
+  - file: "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md"
+    line: 119
+    reason: "E7:amendment"
+  - file: "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md"
+    line: 216
+    reason: "E7:fix"
+  - file: "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md"
+    line: 120
+    reason: "E7:fix"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/_constraint-groups.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/_run-log.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ByteBufferUtil.read--forged-peer-declared-length-internode/ByteBufferUtil.read--forged-peer-declared-length-internode.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ClusteringPrefix-validate--slice-delete-poisoned-flush-write-backlog/ClusteringPrefix-validate--slice-delete-poisoned-flush-write-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/DOB_MAX_RECYCLE_BYTES--all-stage-retention-ceiling-R9/DOB_MAX_RECYCLE_BYTES--all-stage-retention-ceiling-R9.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-request-during-gc-thrash/ErrorCollector_errorMsgs--humongous-request-during-gc-thrash.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--one-message-per-bad-character/ErrorCollector_errorMsgs--one-message-per-bad-character.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ExecuteMessage_literal_1000--traced-render-outside-inflight/ExecuteMessage_literal_1000--traced-render-outside-inflight.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/Message.deserializeParams--forged-peer-declared-count-before-size-check/Message.deserializeParams--forged-peer-declared-count-before-size-check.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/QueryCancelledException--timed-out-read-renders-bound-values/QueryCancelledException--timed-out-read-renders-bound-values.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/batch_size_fail_threshold--single-partition-batch-heap-expansion/batch_size_fail_threshold--single-partition-batch-heap-expansion.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/big-row-index-buffer--64KiB-clustering-wide-partition/big-row-index-buffer--64KiB-clustering-wide-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/commitlog_max_outstanding_replay_bytes-accounting-mismatch/commitlog_max_outstanding_replay_bytes--accounting-mismatch.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/commitlog_max_outstanding_replay_bytes-accounting-mismatch/design/B8-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/internode_application_queue_capacity--accounting-mismatch.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-run2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-run3-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-run4-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/key_cache_size+counter_cache_size-accounting-mismatch/key_cache_size+counter_cache_size--accounting-mismatch.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/key_cache_size+counter_cache_size-accounting-mismatch/design/B7-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cached_rows_fail_threshold--rfp-counts-versions-not-bytes/cached_rows_fail_threshold--rfp-counts-versions-not-bytes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cached_rows_fail_threshold--rfp-static-fetch-whole-partition/cached_rows_fail_threshold--rfp-static-fetch-whole-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cached_rows_fail_threshold--rfp-whole-partition-sized-protection/cached_rows_fail_threshold--rfp-whole-partition-sized-protection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/commitlog_total_space+max_hints_size_per_host.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/row_cache_size+index_summary_capacity--run5.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/row_cache_size+index_summary_capacity--run6.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/row_cache_size+index_summary_capacity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--custom/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--custom.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/concurrent_writes+max_mutation_size--inflight-DOB-fill--run2-internode.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/concurrent_writes+max_mutation_size--inflight-DOB-fill.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/design/U1-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/design/U1-run2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/memtable_heap_space+counter_cache_size/memtable_heap_space+counter_cache_size.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/memtable_heap_space+counter_cache_size+key_cache_size/memtable_heap_space+counter_cache_size+key_cache_size.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/memtable_offheap_space+file_cache_size/memtable_offheap_space+file_cache_size.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/commitlog_max_outstanding_replay_bytes--archive-restore-slow-disk-replay/commitlog_max_outstanding_replay_bytes--archive-restore-slow-disk-replay.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/commitlog_max_outstanding_replay_bytes--smaller-heap-restart/commitlog_max_outstanding_replay_bytes--smaller-heap-restart.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/compressed_read_ahead_buffer_size--range-read-scanner-per-sstable/compressed_read_ahead_buffer_size--range-read-scanner-per-sstable.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/concurrent_writes+max_mutation_size--inflight-DOB-fill-R7/concurrent_writes+max_mutation_size--inflight-DOB-fill-R7.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator-local-write-backlog--combo/coordinator-local-write-backlog--combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator-local-write-backlog--combo/design/S2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator-local-write-backlog--combo/design/S2-run2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator_read_size_fail_threshold-concurrent-reads/coordinator_read_size_fail_threshold--concurrent-reads.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator_read_size_fail_threshold-concurrent-reads/design/C2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run1-defaultQ.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run2-customQ.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run3-fastcoreplica.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run4.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-codex-v1.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-for-approval.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-v2.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-v3.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-run3-plan-review.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-run4-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/design/S1-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/memtable_offheap_space+file_cache_size--default/memtable_offheap_space+file_cache_size--default.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/memtable_offheap_space+file_cache_size--default/design/R1V-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/memtable_offheap_space+file_cache_size--default/design/R1V2-amendment-2026-11-16.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cql-row-limit--in-order-by-limit-after-materialization/cql-row-limit--in-order-by-limit-after-materialization.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cql-row-limit--wide-row-default-pages/cql-row-limit--wide-row-default-pages.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/default_page_size--unpaged-aggregate-whole-partition/default_page_size--unpaged-aggregate-whole-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/hints_compression-compressionBuffer--per-destination-writers/hints_compression-compressionBuffer--per-destination-writers.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--modification-IN-product-row-build/in_select_cartesian_product--modification-IN-product-row-build.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-product-key-build/in_select_cartesian_product--select-IN-product-key-build.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/index_summary_capacity--full-sampling-load-window/index_summary_capacity--full-sampling-load-window.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/index_summary_capacity--parked-load-and-merge-overlap-2560/index_summary_capacity--parked-load-and-merge-overlap-2560.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/index_summary_capacity--parked-load-plus-compaction-overlap/index_summary_capacity--parked-load-plus-compaction-overlap.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/items_per_collection--whole-collection-read-materialization/items_per_collection--whole-collection-read-materialization.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-gated-ring-backlog/key_cache_size+counter_cache_size--weigher-gap-on-gated-ring-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-rate-capped-ring-backlog/key_cache_size+counter_cache_size--weigher-gap-on-rate-capped-ring-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-smooth-rate-ring-backlog/key_cache_size+counter_cache_size--weigher-gap-on-smooth-rate-ring-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-write-backlog/key_cache_size+counter_cache_size--weigher-gap-on-write-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/max_concurrent_range_requests--empty-first-batch-full-page-fanout/max_concurrent_range_requests--empty-first-batch-full-page-fanout.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space--hot-partition-cas-retries-gated-client/memtable_heap_space--hot-partition-cas-retries-gated-client.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space--hot-partition-cas-retries-past-flush-barrier/memtable_heap_space--hot-partition-cas-retries-past-flush-barrier.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space--stale-btree-updater-pins-discarded-memtables/memtable_heap_space--stale-btree-updater-pins-discarded-memtables.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space-slab-region--written-table-multiplicity/memtable_heap_space-slab-region--written-table-multiplicity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/monitoring_max_operations+traced-render--slow-query-monitor-stacked/monitoring_max_operations+traced-render--slow-query-monitor-stacked.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_concurrent_connections--prelogin-frame-multiplicity/native_transport_max_concurrent_connections--prelogin-frame-multiplicity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-frames-per-connection/native_transport_max_request_data_in_flight--v4-frames-per-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_receive_queue_capacity--refused-v5-request-uncharged-drift/native_transport_receive_queue_capacity--refused-v5-request-uncharged-drift.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_receive_queue_capacity--v5-per-connection-allowance-outside-reserves/native_transport_receive_queue_capacity--v5-per-connection-allowance-outside-reserves.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7/design/R6V-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES-worker-multiplicity/DOB_MAX_RECYCLE_BYTES--worker-multiplicity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES-worker-multiplicity/design/C3-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/networking_cache_size-release-defect/networking_cache_size--release-defect.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/networking_cache_size-release-defect/design/B1-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/networking_cache_size--v5-stalled-client-frame-overflow/networking_cache_size--v5-stalled-client-frame-overflow.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/paxos_cache_size--weigher-omits-partition-key/paxos_cache_size--weigher-omits-partition-key.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/profileload-capacity--local-read-time-sampler-cql-strings/profileload-capacity--local-read-time-sampler-cql-strings.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/profileload-capacity--read-sampler-pins-slab-regions/profileload-capacity--read-sampler-pins-slab-regions.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/range-tombstone-list--copy-thrash-stalls-local-write-backlog/range-tombstone-list--copy-thrash-stalls-local-write-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/range-tombstone-list--forced-thrash-queues-large-local-writes/range-tombstone-list--forced-thrash-queues-large-local-writes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/range-tombstone-list--per-write-full-copy-x-writers/range-tombstone-list--per-write-full-copy-x-writers.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/repair_session_space--coordinator-merkle-tree-backlog/repair_session_space--coordinator-merkle-tree-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/sai_rowmapping--flush-offheap-trie-per-writer/sai_rowmapping--flush-offheap-trie-per-writer.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/segment_write_buffer_size--fixed-1GiB-index-build-small-heap/segment_write_buffer_size--fixed-1GiB-index-build-small-heap.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/sstable-row-body-scratch-DOB--appended-collection-row-compaction/sstable-row-body-scratch-DOB--appended-collection-row-compaction.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/tombstone_failure_threshold--range-marker-bound-bytes/tombstone_failure_threshold--range-marker-bound-bytes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/tracing_stage_queue_limit--traced-16MiB-query-text-backlog/tracing_stage_queue_limit--traced-16MiB-query-text-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/vector_dimensions--select-json-element-slices/vector_dimensions--select-json-element-slices.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/vector_dimensions--vector-literal-per-element-parse/vector_dimensions--vector-literal-per-element-parse.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md\tcase\tcase file (lines 1-316 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md\tcase\tlines used: 45-52,62-69,73-81,89-97,101-105,108-110,120-125,142-144,204-213,215,217-220,287"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md\tcase\tlines dropped by filters: 106-107,111,119,216"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-29@38, OC-111@120"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java\tsource\tsource file (lines 1-305 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/Mutation.java\tsource\tsource file (lines 1-649 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java\tsource\tsource file (lines 1-713 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/net/InboundMessageHandler.java\tsource\tsource file (lines 1-512 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java\tsource\tsource file (lines 1-259 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java\tsource\tsource file (lines 1-1678 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/util/ThreadLocalReadAheadBuffer.java\tsource\tsource file (lines 1-158 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/commitlog/CommitLog.java\tsource\tlines used: 291-331"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/hints/HintsBuffer.java\tsource\tlines used: 51-81,143,173,183,185"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java\tsource\tlines used: 71,75,79-119,131,152,174-204,217,223,227-262"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/util/ThreadLocalReadAheadBuffer.java\tsource\tlines used: 38-68,155"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/utils/memory/BufferPool.java\tsource\tlines used: 172-202,929,1044,1086,1091"

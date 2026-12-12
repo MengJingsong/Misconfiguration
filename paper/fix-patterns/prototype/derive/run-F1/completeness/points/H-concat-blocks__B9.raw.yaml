@@ -1,0 +1,1965 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "H-concat-blocks"
+system: "hadoop"
+case: "B9"
+case_file: "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "LocatedBlocks"
+  - "NameNode"
+  - "DataNode"
+dump_array_fingerprints: []
+thrower_chains:
+  - "LocatedBlock.convert <- BlockManager.newLocatedBlock"
+  - "LocatedBlock.convert <- DatanodeID.<init>"
+points:
+  - rank: 1
+    score: 7.0
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:133"
+    class: "LocatedBlock"
+    method: "convert"
+    code: "DatanodeInfoWithStorage[] ret = new DatanodeInfoWithStorage[infos.length];"
+    allocation: "new DatanodeInfoWithStorage[infos.length]"
+    alloc_kind: "array"
+    size_expr: "infos.length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "LocatedBlock.java:127-140"
+      - source: "thrower"
+        input_line: 583
+        text: "LocatedBlock.convert"
+      - source: "thrower-chain"
+        input_line: 582
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:1594"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: BlockManager.java:1594-1615"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3593"
+          kind: "protection-map"
+          code: "byte[] buf = new byte[length + 4];"
+          score: 3.0
+          evidence: "protection-map release column: Server.java:3593"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:127"
+          kind: "protection-map"
+          code: "private static DatanodeInfoWithStorage[] convert("
+          score: 3.0
+          evidence: "protection-map release column: LocatedBlock.java:127-140"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1002"
+          kind: "protection-map"
+          code: "public static List<LocatedBlockProto> convertLocatedBlocks2("
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:1002-1052"
+      holder_variable: "ret"
+      protection_map_lifetime: "`BlockManager.java:1594-1615`, `LocatedBlock.java:127-140`, `PBHelperClient.java:1002-1052`, `Server.java:3593`; owned by the handler's stack, then `RpcCall.rv` / `rpcResponse`; released after the response is written (or the connection closes)"
+  - rank: 2
+    score: 6.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:135"
+    class: "LocatedBlock"
+    method: "convert"
+    code: "ret[i] = new DatanodeInfoWithStorage(infos[i],"
+    allocation: "new DatanodeInfoWithStorage("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "LocatedBlock.java:127-140"
+      - source: "thrower"
+        input_line: 583
+        text: "LocatedBlock.convert"
+      - source: "thrower-chain"
+        input_line: 582
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:1594"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: BlockManager.java:1594-1615"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3593"
+          kind: "protection-map"
+          code: "byte[] buf = new byte[length + 4];"
+          score: 3.0
+          evidence: "protection-map release column: Server.java:3593"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:127"
+          kind: "protection-map"
+          code: "private static DatanodeInfoWithStorage[] convert("
+          score: 3.0
+          evidence: "protection-map release column: LocatedBlock.java:127-140"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1002"
+          kind: "protection-map"
+          code: "public static List<LocatedBlockProto> convertLocatedBlocks2("
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:1002-1052"
+      holder_variable: "ret"
+      protection_map_lifetime: "`BlockManager.java:1594-1615`, `LocatedBlock.java:127-140`, `PBHelperClient.java:1002-1052`, `Server.java:3593`; owned by the handler's stack, then `RpcCall.rv` / `rpcResponse`; released after the response is written (or the connection closes)"
+  - rank: 3
+    score: 5.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNode.java:1139"
+    class: "NameNode"
+    method: "NameNode"
+    code: "this.tracer = new Tracer.Builder(\"NameNode\")."
+    allocation: "new Tracer.Builder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "NameNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:1594"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: BlockManager.java:1594-1615"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3593"
+          kind: "protection-map"
+          code: "byte[] buf = new byte[length + 4];"
+          score: 3.0
+          evidence: "protection-map release column: Server.java:3593"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:127"
+          kind: "protection-map"
+          code: "private static DatanodeInfoWithStorage[] convert("
+          score: 3.0
+          evidence: "protection-map release column: LocatedBlock.java:127-140"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1002"
+          kind: "protection-map"
+          code: "public static List<LocatedBlockProto> convertLocatedBlocks2("
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:1002-1052"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNode.java:1255"
+          kind: "close"
+          code: "tracer.close();"
+          score: 2.442
+          evidence: "holder variable 'tracer'"
+      holder_variable: "tracer"
+      protection_map_lifetime: "`BlockManager.java:1594-1615`, `LocatedBlock.java:127-140`, `PBHelperClient.java:1002-1052`, `Server.java:3593`; owned by the handler's stack, then `RpcCall.rv` / `rpcResponse`; released after the response is written (or the connection closes)"
+  - rank: 4
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:504"
+    class: "DataNode"
+    method: "DataNode"
+    code: "this.fileIoProvider = new FileIoProvider(conf, this);"
+    allocation: "new FileIoProvider("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.5
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:579"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.462
+          evidence: "same method"
+      holder_variable: "fileIoProvider"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:537"
+    class: "DataNode"
+    method: "DataNode"
+    code: "this.fileIoProvider = new FileIoProvider(conf, this);"
+    allocation: "new FileIoProvider("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.486
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.485
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:579"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.479
+          evidence: "same method"
+      holder_variable: "fileIoProvider"
+      protection_map_lifetime: ""
+  - rank: 6
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:538"
+    class: "DataNode"
+    method: "DataNode"
+    code: "this.dataSetLockManager = new DataSetLockManager(conf);"
+    allocation: "new DataSetLockManager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.485
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:579"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.48
+          evidence: "same method"
+      holder_variable: "dataSetLockManager"
+      protection_map_lifetime: ""
+  - rank: 7
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:539"
+    class: "DataNode"
+    method: "DataNode"
+    code: "this.blockScanner = new BlockScanner(this);"
+    allocation: "new BlockScanner("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:1601"
+          kind: "remove"
+          code: "blockScanner.removeAllVolumeScanners();"
+          score: 2.0
+          evidence: "holder variable 'blockScanner'"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.489
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.484
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.483
+          evidence: "same method"
+      holder_variable: "blockScanner"
+      protection_map_lifetime: ""
+  - rank: 8
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:510"
+    class: "DataNode"
+    method: "DataNode"
+    code: "this.blockScanner = new BlockScanner(this, this.getConf());"
+    allocation: "new BlockScanner("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:1601"
+          kind: "remove"
+          code: "blockScanner.removeAllVolumeScanners();"
+          score: 2.0
+          evidence: "holder variable 'blockScanner'"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.499
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.496
+          evidence: "same method"
+      holder_variable: "blockScanner"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:520"
+    class: "DataNode"
+    method: "DataNode"
+    code: "HadoopExecutors.newCachedThreadPool(new Daemon.DaemonFactory());"
+    allocation: "new Daemon.DaemonFactory("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.492
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:579"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.47
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:514"
+    class: "DataNode"
+    method: "DataNode"
+    code: "this.dnConf = new DNConf(this);"
+    allocation: "new DNConf("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.497
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:579"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.468
+          evidence: "same method"
+      holder_variable: "dnConf"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:518"
+    class: "DataNode"
+    method: "DataNode"
+    code: "volumeChecker = new DatasetVolumeChecker(conf, new Timer());"
+    allocation: "new DatasetVolumeChecker("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new Timer( [object, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.5
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.495
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:579"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.47
+          evidence: "same method"
+      holder_variable: "volumeChecker"
+      protection_map_lifetime: ""
+  - rank: 12
+    score: 3.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:515"
+    class: "DataNode"
+    method: "DataNode"
+    code: "this.dataSetLockManager = new DataSetLockManager(conf);"
+    allocation: "new DataSetLockManager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "DataNode.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:517"
+          kind: "null"
+          code: "storageLocationChecker = null;"
+          score: 1.499
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:507"
+          kind: "null"
+          code: "this.confVersion = null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:508"
+          kind: "null"
+          code: "this.usersWithLocalPathAccess = null;"
+          score: 1.496
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:505"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.495
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:579"
+          kind: "null"
+          code: "this.fileDescriptorPassingDisabledReason = null;"
+          score: 1.468
+          evidence: "same method"
+      holder_variable: "dataSetLockManager"
+      protection_map_lifetime: ""
+  - rank: 13
+    score: 3.1
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1237"
+    class: "Server"
+    method: "run"
+    code: "Server.LOG.info(Thread.currentThread().getName() + \": skipped \" + this);"
+    allocation: ") + \": skipped \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 40
+        text: "Server.java:1246-1249"
+      - source: "protmap"
+        input_line: 261
+        text: "Handler.run"
+      - source: "protmap"
+        input_line: 261
+        text: "`:1246-1249"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1242"
+          kind: "null"
+          code: "Writable value = null;"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1477"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.38
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1479"
+          kind: "close"
+          code: "readSelector.close();"
+          score: 1.379
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1557"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.34
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1563"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.337
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 14
+    score: 3.1
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3531"
+    class: "Server"
+    method: "setupResponse"
+    code: "LOG.warn(\"Error serializing call response for call \" + call, t);"
+    allocation: "\"Error serializing call response for call \" + c"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 40
+        text: "`:3528-3539"
+      - source: "protmap"
+        input_line: 261
+        text: "`:3528-3539"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 15
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3593"
+    class: "Server"
+    method: "setupResponseForProtobuf"
+    code: "byte[] buf = new byte[length + 4];"
+    allocation: "new byte[length + 4]"
+    alloc_kind: "array"
+    size_expr: "length + 4"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "Server.java:3593"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:1594"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: BlockManager.java:1594-1615"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3593"
+          kind: "protection-map"
+          code: "byte[] buf = new byte[length + 4];"
+          score: 3.0
+          evidence: "protection-map release column: Server.java:3593"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:127"
+          kind: "protection-map"
+          code: "private static DatanodeInfoWithStorage[] convert("
+          score: 3.0
+          evidence: "protection-map release column: LocatedBlock.java:127-140"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1002"
+          kind: "protection-map"
+          code: "public static List<LocatedBlockProto> convertLocatedBlocks2("
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:1002-1052"
+      holder_variable: "buf"
+      protection_map_lifetime: "`BlockManager.java:1594-1615`, `LocatedBlock.java:127-140`, `PBHelperClient.java:1002-1052`, `Server.java:3593`; owned by the handler's stack, then `RpcCall.rv` / `rpcResponse`; released after the response is written (or the connection closes)"
+  - rank: 16
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:182"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "return si.toArray(new INodeFile[si.size()]);"
+    allocation: "new INodeFile[si.size()]"
+    alloc_kind: "array"
+    size_expr: "si.size()"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: "N `BlockInfoContiguous` (+ triplets) in `BlocksMap`, `INodeFile.blocks`"
+  - rank: 17
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Client.java:1941"
+    class: "Client"
+    method: "readResponse"
+    code: "ByteBuffer bb = ByteBuffer.allocate(length);"
+    allocation: "ByteBuffer.allocate("
+    alloc_kind: "buffer"
+    size_expr: "length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 257
+        text: "Client.java:1937-1940"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "bb"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java:253"
+    class: "FSDirStatAndListingOp"
+    method: "getListing"
+    code: "HdfsFileStatus listing[] = new HdfsFileStatus[numOfListing];"
+    allocation: "new HdfsFileStatus[numOfListing]"
+    alloc_kind: "array"
+    size_expr: "numOfListing"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 256
+        text: "FSDirStatAndListingOp.java:251-283"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java:291"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.481
+          evidence: "same method"
+      holder_variable: "listing"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 3.0
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:988"
+    class: "PBHelperClient"
+    method: "convertLocatedBlocks"
+    code: ".toArray(new LocatedBlock[lb.length]);"
+    allocation: "new LocatedBlock[lb.length]"
+    alloc_kind: "array"
+    size_expr: "lb.length"
+    size_flag: "pre-known"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:1594"
+          kind: "protection-map"
+          code: ""
+          score: 3.0
+          evidence: "protection-map release column: BlockManager.java:1594-1615"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3593"
+          kind: "protection-map"
+          code: "byte[] buf = new byte[length + 4];"
+          score: 3.0
+          evidence: "protection-map release column: Server.java:3593"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:127"
+          kind: "protection-map"
+          code: "private static DatanodeInfoWithStorage[] convert("
+          score: 3.0
+          evidence: "protection-map release column: LocatedBlock.java:127-140"
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1002"
+          kind: "protection-map"
+          code: "public static List<LocatedBlockProto> convertLocatedBlocks2("
+          score: 3.0
+          evidence: "protection-map release column: PBHelperClient.java:1002-1052"
+      holder_variable: null
+      protection_map_lifetime: "`BlockManager.java:1594-1615`, `LocatedBlock.java:127-140`, `PBHelperClient.java:1002-1052`, `Server.java:3593`; owned by the handler's stack, then `RpcCall.rv` / `rpcResponse`; released after the response is written (or the connection closes)"
+  - rank: 20
+    score: 2.8
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Client.java:1942"
+    class: "Client"
+    method: "readResponse"
+    code: "in.readFully(bb.array());"
+    allocation: ".array("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 257
+        text: "Client.java:1937-1940"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 2.8
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java:287"
+    class: "FSDirStatAndListingOp"
+    method: "getListing"
+    code: "listing = Arrays.copyOf(listing, listingCnt);"
+    allocation: "Arrays.copyOf("
+    alloc_kind: "copy"
+    size_expr: "listingCnt"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 256
+        text: "FSDirStatAndListingOp.java:251-283"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java:291"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "listing"
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 2.7
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1243"
+    class: "Server"
+    method: "run"
+    code: "ResponseParams responseParams = new ResponseParams();"
+    allocation: "new ResponseParams("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "protection map"
+    evidence:
+      - source: "thrower"
+        input_line: 40
+        text: "Server.java:1246-1249"
+      - source: "protmap"
+        input_line: 261
+        text: "Handler.run"
+      - source: "protmap"
+        input_line: 261
+        text: "`:1246-1249"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1242"
+          kind: "null"
+          code: "Writable value = null;"
+          score: 1.5
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1477"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.383
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1479"
+          kind: "close"
+          code: "readSelector.close();"
+          score: 1.382
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1557"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.343
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1563"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.34
+          evidence: "same method"
+      holder_variable: "responseParams"
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1474"
+    class: "Server"
+    method: "run"
+    code: "LOG.info(\"Starting \" + Thread.currentThread().getName());"
+    allocation: "\"Starting \" + T"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "Handler.run"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1477"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1479"
+          kind: "close"
+          code: "readSelector.close();"
+          score: 1.498
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1557"
+          kind: "null"
+          code: "SelectionKey key = null;"
+          score: 1.458
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1563"
+          kind: "remove"
+          code: "iter.remove();"
+          score: 1.456
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1571"
+          kind: "null"
+          code: "key = null;"
+          score: 1.452
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3204"
+    class: "Server"
+    method: "run"
+    code: "LOG.info(Thread.currentThread().getName() + \" unexpectedly interrupted\", e);"
+    allocation: ") + \" unexpectedly interrupted\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "`:3202-3218"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3216"
+          kind: "finally"
+          code: "} finally {"
+          score: 1.494
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3184"
+          kind: "null"
+          code: "call = null;"
+          score: 1.49
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3165"
+          kind: "poll"
+          code: "call = callQueue.take(); // pop the queue; maybe blocked here"
+          score: 1.48
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3156"
+          kind: "null"
+          code: "TraceScope traceScope = null;"
+          score: 1.476
+          evidence: "same method"
+        - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3157"
+          kind: "null"
+          code: "Call call = null;"
+          score: 1.476
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirWriteFileOp.java:181"
+    class: "FSDirWriteFileOp"
+    method: "validateAddBlock"
+    code: "throw new NotReplicatedYetException(\"Not replicated yet: \" + src);"
+    allocation: "\"Not replicated yet: \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirWriteFileOp.java:183-188"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirWriteFileOp.java:193"
+          kind: "null"
+          code: "ErasureCodingPolicy ecPolicy = null;"
+          score: 1.494
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirWriteFileOp.java:185"
+    class: "FSDirWriteFileOp"
+    method: "validateAddBlock"
+    code: "+ \" blocks (\" + DFSConfigKeys.DFS_NAMENODE_MAX_BLOCKS_PER_FILE_KEY"
+    allocation: "\" blocks (\" + D"
+    alloc_kind: "string"
+    size_expr: "\" + DFSConfigKeys.DFS_NAMENODE_MAX_BLOCKS_PER_FILE_KEY"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirWriteFileOp.java:183-188"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirWriteFileOp.java:186"
+    class: "FSDirWriteFileOp"
+    method: "validateAddBlock"
+    code: "+ \"): \" + pendingFile.getBlocks().length + \" >= \""
+    allocation: "\"): \" + p"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "h + \" >= \" [string, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirWriteFileOp.java:183-188"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1518"
+    class: "Server"
+    method: "doRunLoop"
+    code: "LOG.info(Thread.currentThread().getName() + \" unexpectedly interrupted\", e);"
+    allocation: ") + \" unexpectedly interrupted\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "`:1522-1524"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:110"
+    class: "FSDirConcatOp"
+    method: "verifyTargetFile"
+    code: "+ target + \" is under construction\");"
+    allocation: "t + \" is under construction\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3211"
+    class: "Server"
+    method: "run"
+    code: "LOG.info(Thread.currentThread().getName() + \" caught an exception\", e);"
+    allocation: ") + \" caught an exception\""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "`:3202-3218"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1481"
+    class: "Server"
+    method: "run"
+    code: "LOG.error(\"Error closing read selector in \" + Thread.currentThread().getName(), ioe);"
+    allocation: "\"Error closing read selector in \" + T"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "Handler.run"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1512"
+    class: "Server"
+    method: "doRunLoop"
+    code: "\": connection aborted from \" + key.attachment());"
+    allocation: "\": connection aborted from \" + k"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "`:1522-1524"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:170"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "+ \" and target file \" + targetIIP.getPath()"
+    allocation: "\" and target file \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:169"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "throw new HadoopIllegalArgumentException(\"Source file \" + src"
+    allocation: "\"Source file \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:132"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "throw new HadoopIllegalArgumentException(\"Source file \" + src"
+    allocation: "\"Source file \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:163"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "+ \" has preferred block size \" + srcINodeFile.getPreferredBlockSize()"
+    allocation: "\" has preferred block size \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:162"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "throw new HadoopIllegalArgumentException(\"concat: source file \" + src"
+    allocation: "\"concat: source file \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:138"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "throw new SnapshotException(\"Concat: the source file \" + src"
+    allocation: "\"Concat: the source file \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:154"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "throw new HadoopIllegalArgumentException(\"concat: source file \" + src"
+    allocation: "\"concat: source file \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:144"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "throw new SnapshotException(\"Concat: the source file \" + src"
+    allocation: "\"Concat: the source file \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:150"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "+ \" is the same with the target file \" + targetIIP.getPath());"
+    allocation: "\" is the same with the target file \" + t"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 2.6
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:149"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "throw new HadoopIllegalArgumentException(\"concat: the src file \" + src"
+    allocation: "\"concat: the src file \" + s"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3116"
+    class: "Server"
+    method: "internalQueueCall"
+    code: "callQueue.put(call);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(call)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 258
+        text: "`:3116"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3118"
+    class: "Server"
+    method: "internalQueueCall"
+    code: "callQueue.add(call);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(call)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 258
+        text: "`:3116"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1006"
+    class: "PBHelperClient"
+    method: "convertLocatedBlocks2"
+    code: "List<LocatedBlockProto> result = new ArrayList<>(len);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:997"
+    class: "PBHelperClient"
+    method: "convertLocatedBlocks"
+    code: "result.add(convertLocatedBlockProto(aLb));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(convertLocatedBlockProto(aLb))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1057"
+    class: "PBHelperClient"
+    method: "convert"
+    code: "List<TokenProto> results = new ArrayList<>(blockTokens.length);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1008"
+    class: "PBHelperClient"
+    method: "convertLocatedBlocks2"
+    code: "result.add(convertLocatedBlock(aLb));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(convertLocatedBlock(aLb))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 49
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:995"
+    class: "PBHelperClient"
+    method: "convertLocatedBlocks"
+    code: "List<LocatedBlock> result = new ArrayList<>(len);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 50
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1059"
+    class: "PBHelperClient"
+    method: "convert"
+    code: "results.add(convert(bt));"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(convert(bt))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 51
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:173"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "si.add(srcINodeFile);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(srcINodeFile)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 52
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1535"
+    class: "Server"
+    method: "addConnection"
+    code: "pendingConnections.put(conn);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(conn)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 261
+        text: "`:1522-1524"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 53
+    score: 2.5
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java:1066"
+    class: "PBHelperClient"
+    method: "convertBlockIndices"
+    code: "List<Integer> results = new ArrayList<>(blockIndices.length);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 254
+        text: "PBHelperClient.java:1002-1052"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 54
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:117"
+    class: "FSDirConcatOp"
+    method: "verifySrcFiles"
+    code: "Set<INodeFile> si = new LinkedHashSet<>();"
+    allocation: "new LinkedHashSet<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 55
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java:187"
+    class: "FSDirConcatOp"
+    method: "computeQuotaDeltas"
+    code: "QuotaCounts deltas = new QuotaCounts.Builder().build();"
+    allocation: "new QuotaCounts.Builder("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirConcatOp.java:114-182"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 56
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java:289"
+    class: "FSDirStatAndListingOp"
+    method: "getListing"
+    code: "return new DirectoryListing("
+    allocation: "new DirectoryListing("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 256
+        text: "FSDirStatAndListingOp.java:251-283"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 57
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java:239"
+    class: "FSDirStatAndListingOp"
+    method: "getListing"
+    code: "return new DirectoryListing("
+    allocation: "new DirectoryListing("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 256
+        text: "FSDirStatAndListingOp.java:251-283"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 58
+    score: 2.2
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirWriteFileOp.java:203"
+    class: "FSDirWriteFileOp"
+    method: "validateAddBlock"
+    code: "return new ValidateAddBlockResult(blockSize, numTargets, storagePolicyID,"
+    allocation: "new ValidateAddBlockResult("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 255
+        text: "FSDirWriteFileOp.java:183-188"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 59
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/metrics2/impl/MetricsRecordBuilderImpl.java:83"
+    class: "MetricsRecordBuilderImpl"
+    method: "add"
+    code: "tags.add(tag);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(tag)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 582
+        text: "MetricsRecordBuilderImpl.add"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 60
+    score: 1.0
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/metrics2/impl/MetricsRecordBuilderImpl.java:89"
+    class: "MetricsRecordBuilderImpl"
+    method: "add"
+    code: "metrics.add(metric);"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(metric)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+    evidence:
+      - source: "thrower"
+        input_line: 582
+        text: "MetricsRecordBuilderImpl.add"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java:133"
+    class: "LocatedBlock"
+    method: "convert"
+    frame: "LocatedBlock.convert"
+    allocation: "new DatanodeInfoWithStorage[infos.length]"
+    alloc_kind: "array"
+    size_expr: "infos.length"
+    size_flag: "pre-known"
+    release: "phantom"
+    code: "DatanodeInfoWithStorage[] ret = new DatanodeInfoWithStorage[infos.length];"
+    votes: 2
+existing_points:
+  simple_counters:
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:2798"
+      code: "xmitsInProgress.getAndAdd(delta);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java:2815"
+      code: "xmitsInProgress.getAndAdd(0 - delta);"
+      kind: "counter (acquire/reserve)"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3557"
+      code: "if (response.length > maxRespSize) {"
+      kind: "counter vs limit"
+      counter: "length"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Client.java:1432"
+      code: "if (asyncCallCounter.incrementAndGet() > maxAsyncCalls) {"
+      kind: "counter vs limit"
+      counter: "asyncCallCounter"
+  breaker_per_item_checks:
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:2452"
+      code: "} else if (dataLength > maxDataLength) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:4090"
+      code: "return ((maxConnections > 0) && (size() >= maxConnections));"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:4138"
+      code: "if (!scanAll && size() < idleScanThreshold) {"
+      kind: "per-item check"
+    - site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Client.java:1937"
+      code: "if (maxResponseLength > 0 && length > maxResponseLength) {"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 254
+      text: "**none**: no reservation, no server-wide counter of response bytes"
+    - input_line: 255
+      text: "**not on `concat`** (`FSDirConcatOp.java:114-182`): the bypass"
+    - input_line: 256
+      text: "does not apply to `getBlockLocations`"
+    - input_line: 257
+      text: "rejects after the server has built and starts sending; not a server control"
+    - input_line: 258
+      text: "does not bound response size"
+    - input_line: 259
+      text: "—"
+    - input_line: 260
+      text: "—"
+    - input_line: 261
+      text: "—"
+frames_without_allocation:
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 45
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 45
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 45
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+  - ref: "BlockManager.java:1594-1615"
+    source: "protmap"
+    input_line: 254
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:1594"
+  - ref: "BlockManager.java:1594-1615"
+    source: "protmap"
+    input_line: 254
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java:1615"
+  - ref: "Server.java:3326-3331"
+    source: "protmap"
+    input_line: 258
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3326"
+  - ref: "Server.java:3326-3331"
+    source: "protmap"
+    input_line: 258
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:3331"
+  - ref: "Handler.run"
+    source: "protmap"
+    input_line: 261
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java:1050"
+  - ref: "DatanodeID.<init>"
+    source: "thrower"
+    input_line: 582
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:67"
+  - ref: "DatanodeID.<init>"
+    source: "thrower"
+    input_line: 582
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:72"
+  - ref: "DatanodeID.<init>"
+    source: "thrower"
+    input_line: 582
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:98"
+  - ref: "DatanodeID.getByteString"
+    source: "thrower"
+    input_line: 584
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:78"
+  - ref: "DatanodeID.getByteString"
+    source: "thrower"
+    input_line: 584
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:101"
+  - ref: "DatanodeID.getByteString"
+    source: "thrower"
+    input_line: 584
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:102"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 584
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:233"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 584
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:338"
+  - ref: "ExitUtil.terminate"
+    source: "thrower"
+    input_line: 584
+    site: "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java:368"
+  - ref: "DatanodeID.getByteString"
+    source: "thrower"
+    input_line: 586
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:78"
+  - ref: "DatanodeID.getByteString"
+    source: "thrower"
+    input_line: 586
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:101"
+  - ref: "DatanodeID.getByteString"
+    source: "thrower"
+    input_line: 586
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:102"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 582
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:67"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 582
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:72"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 582
+    site: "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java:98"
+allowlist_drops:
+  - file: "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md"
+    line: 51
+    reason: "E7:fix"
+  - file: "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md"
+    line: 680
+    reason: "E7:intervention-id"
+inputs_log:
+  - "experiments/OOM-exp/hadoop/cases/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver/DataTransfer.vintPrefixed--unbounded-op-header-held-per-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler/DefaultAuditLogger.STRING_BUILDER--concat-srcs-audit-retained-per-handler.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start/FSImageFormatProtobuf.loadSecretManagerSection--uploaded-image-declared-count-fails-every-start.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app/RMAppImpl.diagnostics--client-kill-message-retained-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--am-launch-context-kept-per-app/RMAppImpl.submissionContext--am-launch-context-kept-per-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app/RMAppImpl.submissionContext--stale-proto-launch-context-kept-per-completed-app.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SerialNumberManager.USER--setacl-long-names-interned-forever/SerialNumberManager.USER--setacl-long-names-interned-forever.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection/Server.Responder.writeSelector--written-response-proto-kept-per-open-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Server.responseQueue--non-reading-client-pins-built-responses/Server.responseQueue--non-reading-client-pins-built-responses.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/SpillRecord--whole-index-loaded-before-cap-counter-wraps/SpillRecord--whole-index-loaded-before-cap-counter-wraps.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/Token.readFields--amlauncher-claimed-token-length-halts-rm/Token.readFields--amlauncher-claimed-token-length-halts-rm.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas/XAttrFeature--user-xattrs-per-file-outside-counts-and-quotas.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo/dfs.batched.ls.limit--per-path-location-budget-on-concat-file-x-handlers-combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call/dfs.batched.ls.limit--per-path-location-budget-whole-files-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver/dfs.data.transfer.max.packet.size--declared-packet-buffer-per-write-xceiver.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/ipc.maximum.data.length--stalled-frame-per-connection/ipc.maximum.data.length--stalled-frame-per-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys/mapreduce.reduce.shuffle.indexcache.mb--uncounted-variant-mapid-keys.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept/yarn.nodemanager.container-diagnostics-maximum-size--stderr-glob-names-joined-capacity-kept.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tcase file (lines 1-684 loaded)"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tlines used: 38-50,95-101,252-261,582-584,586,677-679,681-683"
+  - "experiments/OOM-exp/hadoop/cases/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call/dfs.namenode.fs-limits.max-blocks-per-file--concat-file-whole-located-blocks-per-call.md\tcase\tlines dropped by filters: 51,680"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-280 loaded)"
+  - "experiments/capacity-enforcement-exp/hadoop/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-141@150"
+  - "systems/hadoop/source\tsource\tdirectory listing only (file names of 12103 .java files, no contents)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java\tsource\tsource file (lines 1-282 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/impl/prefetch/BlockManager.java\tsource\tsource file (lines 1-146 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java\tsource\tsource file (lines 1-326 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-nfs/src/main/java/org/apache/hadoop/oncrpc/RpcCall.java\tsource\tsource file (lines 1-128 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java\tsource\tsource file (lines 1-4241 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java\tsource\tsource file (lines 1-420 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java\tsource\tsource file (lines 1-3514 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirWriteFileOp.java\tsource\tsource file (lines 1-871 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java\tsource\tsource file (lines 1-263 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java\tsource\tsource file (lines 1-617 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Client.java\tsource\tsource file (lines 1-1962 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/INodeFile.java\tsource\tsource file (lines 1-1285 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/metrics2/impl/MetricsRecordBuilderImpl.java\tsource\tsource file (lines 1-167 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlocks.java\tsource\tsource file (lines 1-199 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNode.java\tsource\tsource file (lines 1-2812 loaded)"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java\tsource\tsource file (lines 1-4391 loaded)"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Client.java\tsource\tlines used: 1432,1922-1955"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/ipc/Server.java\tsource\tlines used: 1050-1080,1231-1265,1473-1503,1507-1539,1557,1563,1571,1589-1590,1593-1594,1717,1720,2452,3101-3131,3156-3157,3165,3184,3187-3233,3311-3346,3513-3554,3557,3578-3608,4090,4138"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/metrics2/impl/MetricsRecordBuilderImpl.java\tsource\tlines used: 82-118"
+  - "systems/hadoop/source/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/ExitUtil.java\tsource\tlines used: 233-263,338-398"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/DatanodeID.java\tsource\tlines used: 67-132"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlock.java\tsource\tlines used: 112-157"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocol/LocatedBlocks.java\tsource\tlines used: 28-68"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs-client/src/main/java/org/apache/hadoop/hdfs/protocolPB/PBHelperClient.java\tsource\tlines used: 987-1067"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/datanode/DataNode.java\tsource\tlines used: 486-546,579,1601,2798,2815"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirConcatOp.java\tsource\tlines used: 99-197"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirStatAndListingOp.java\tsource\tlines used: 236-298"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/FSDirWriteFileOp.java\tsource\tlines used: 168-203"
+  - "systems/hadoop/source/hadoop-hdfs-project/hadoop-hdfs/src/main/java/org/apache/hadoop/hdfs/server/namenode/NameNode.java\tsource\tlines used: 1117-1151,1163,1255"

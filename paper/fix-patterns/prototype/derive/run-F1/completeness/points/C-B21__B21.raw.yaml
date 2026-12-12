@@ -1,0 +1,1583 @@
+tool: "a18-derive 1.0 (pre-F1)"
+tool_sha256:
+  derive_points.py: "f63e7a8da464c25df3443b4196a4325c54a20a8ef2218b3384269d6603cf88d1"
+  allowlist.py: "ec1ef55f9e6a60162a35c8ae1347da0567160c325f4df5fc0c2007b631bdeb7e"
+  yamlmini.py: "bf7642a2d9203af08acc76ae307fc1325bbfc1c3f466a08aaa79f6abb6f02cbb"
+design: "paper/fix-patterns/prototype/DESIGN.md v3 section 3.1"
+group: "C-B21"
+system: "cassandra"
+case: "B21"
+case_file: "experiments/OOM-exp/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md"
+parameters:
+  window: 15
+  dump_top_n: 10
+dump_top_n_holders:
+  - "SelectStatement"
+  - "VectorTopKProcessor"
+  - "ResultMessage"
+  - "StorageAttachedIndex"
+  - "CassandraRelevantProperties"
+  - "ReadCommandVerbHandler"
+  - "StorageAttachedIndexSearcher"
+  - "PartitionInfo"
+  - "ReadCommand"
+  - "ReadResponse"
+dump_array_fingerprints:
+  - "byte"
+thrower_chains:
+  - "ByteBuffer.allocate <- DataOutputBuffer.expandToFit:178 <- Cell$Serializer.serialize <- LocalDataResponse.build:201 <- ReadCommandVerbHandler.doVerb:95"
+  - "DataOutputBuffer.expandToFit <- LocalDataResponse.build"
+  - "DataOutputBuffer.expandToFit <- LocalDataResponse.build"
+points:
+  - rank: 1
+    score: 8.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:178"
+    class: "DataOutputBuffer"
+    method: "expandToFit"
+    code: "ByteBuffer newBuffer = allocate(checkedArraySizeCast(calculateNewSize(count)));"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "checkedArraySizeCast(calculateNewSize(count))"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump mention"
+      - "array fingerprint"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 178
+        text: "DataOutputBuffer.java:158-181"
+      - source: "thrower"
+        input_line: 381
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 398
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 518
+        text: "DataOutputBuffer.expandToFit:178"
+      - source: "dump"
+        input_line: 603
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 632
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 657
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower-chain"
+        input_line: 508
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 623
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 657
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "newBuffer"
+      protection_map_lifetime: ""
+  - rank: 2
+    score: 7.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:180"
+    class: "DataOutputBuffer"
+    method: "expandToFit"
+    code: "newBuffer.put(buffer);"
+    allocation: ".put("
+    alloc_kind: "collection"
+    size_expr: "sizeof(buffer)"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-distance=0"
+      - "dump mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 178
+        text: "DataOutputBuffer.java:158-181"
+      - source: "thrower"
+        input_line: 381
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 398
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 518
+        text: "DataOutputBuffer.expandToFit:178"
+      - source: "dump"
+        input_line: 603
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 632
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower"
+        input_line: 657
+        text: "DataOutputBuffer.expandToFit"
+      - source: "thrower-chain"
+        input_line: 508
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 623
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 657
+        text: "chain"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "newBuffer"
+      protection_map_lifetime: ""
+  - rank: 3
+    score: 6.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:1050"
+    class: "SelectStatement"
+    method: "maybeWarn"
+    code: "ClientWarn.instance.warn(msg + \" with \" + loggableTokens(options, state));"
+    allocation: "g + \" with \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 220
+        text: "SelectStatement.java:1045-1072"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 4
+    score: 6.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:1065"
+    class: "SelectStatement"
+    method: "maybeFail"
+    code: "String clientMsg = msg + \" with \" + loggableTokens(options, state);"
+    allocation: "g + \" with \""
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 220
+        text: "SelectStatement.java:1045-1072"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "clientMsg"
+      protection_map_lifetime: ""
+  - rank: 5
+    score: 6.0
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:172"
+    class: "VectorTopKProcessor"
+    method: "takeTopKThenSortByPrimaryKey"
+    code: "TreeMap<PartitionInfo, TreeSet<Unfiltered>> unfilteredByPartition = new TreeMap<>(Comparator.comparing(pi -> pi.key));"
+    allocation: "new TreeMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 172
+        text: "VectorTopKProcessor.takeTopKThenSortByPrimaryKey"
+      - source: "dump"
+        input_line: 173
+        text: "VectorTopKProcessor.java:168-183"
+      - source: "protmap"
+        input_line: 213
+        text: "VectorTopKProcessor.java:168-183"
+      - source: "thrower"
+        input_line: 629
+        text: "VectorTopKProcessor.takeTopKThenSortByPrimaryKey"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:168"
+          kind: "protection-map"
+          code: "public <U extends Unfiltered, R extends BaseRowIterator<U>, P extends BasePartitionIterator<R>> BasePartitionIterator<?> takeTopKThenSortByPrimaryKey(P partitions)"
+          score: 3.0
+          evidence: "protection-map release column: VectorTopKProcessor.java:168-183"
+      holder_variable: "unfilteredByPartition"
+      protection_map_lifetime: "`TreeMap<PartitionInfo, TreeSet<Unfiltered>>` in `takeTopKThenSortByPrimaryKey` (`VectorTopKProcessor.java:168-183`) → garbage after `createResponse`"
+  - rank: 6
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:183"
+    class: "VectorTopKProcessor"
+    method: "takeTopKThenSortByPrimaryKey"
+    code: "return new InMemoryUnfilteredPartitionIterator(command, unfilteredByPartition);"
+    allocation: "new InMemoryUnfilteredPartitionIterator("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 172
+        text: "VectorTopKProcessor.takeTopKThenSortByPrimaryKey"
+      - source: "dump"
+        input_line: 173
+        text: "VectorTopKProcessor.java:168-183"
+      - source: "protmap"
+        input_line: 213
+        text: "VectorTopKProcessor.java:168-183"
+      - source: "thrower"
+        input_line: 629
+        text: "VectorTopKProcessor.takeTopKThenSortByPrimaryKey"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:168"
+          kind: "protection-map"
+          code: "public <U extends Unfiltered, R extends BaseRowIterator<U>, P extends BasePartitionIterator<R>> BasePartitionIterator<?> takeTopKThenSortByPrimaryKey(P partitions)"
+          score: 3.0
+          evidence: "protection-map release column: VectorTopKProcessor.java:168-183"
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`TreeMap<PartitionInfo, TreeSet<Unfiltered>>` in `takeTopKThenSortByPrimaryKey` (`VectorTopKProcessor.java:168-183`) → garbage after `createResponse`"
+  - rank: 7
+    score: 5.7
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java:199"
+    class: "ReadResponse"
+    method: "build"
+    code: "try (DataOutputBuffer buffer = new DataOutputBuffer())"
+    allocation: "new DataOutputBuffer("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 214
+        text: "ReadResponse.java:197-204"
+      - source: "thrower"
+        input_line: 380
+        text: "LocalDataResponse.build"
+      - source: "thrower"
+        input_line: 515
+        text: "LocalDataResponse.build"
+      - source: "thrower"
+        input_line: 519
+        text: "LocalDataResponse.build:201"
+      - source: "dump"
+        input_line: 527
+        text: "LocalDataResponse.build"
+      - source: "thrower"
+        input_line: 575
+        text: "LocalDataResponse.build"
+      - source: "dump"
+        input_line: 604
+        text: "LocalDataResponse.build"
+      - source: "thrower"
+        input_line: 633
+        text: "LocalDataResponse.build"
+      - source: "thrower"
+        input_line: 657
+        text: "LocalDataResponse.build"
+      - source: "thrower-chain"
+        input_line: 508
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 623
+        text: "chain"
+      - source: "thrower-chain"
+        input_line: 657
+        text: "chain"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java:197"
+          kind: "protection-map"
+          code: "private static ByteBuffer build(UnfilteredPartitionIterator iter, ColumnFilter selection)"
+          score: 3.0
+          evidence: "protection-map release column: ReadResponse.java:197-204"
+      holder_variable: "buffer"
+      protection_map_lifetime: "`DataOutputBuffer` (`ReadResponse.java:197-204`) → released after the outbound write or the drop"
+  - rank: 8
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:91"
+    class: "VectorTopKProcessor"
+    method: "consumeSortByScoreAndTakeTopK"
+    code: "PriorityQueue<Triple<PartitionInfo, Row, Float>> topK = new PriorityQueue<>(limit + 1, Comparator.comparing(Triple::getRight));"
+    allocation: "new PriorityQueue"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 58
+        text: "VectorTopKProcessor.java:91"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:123"
+          kind: "poll"
+          code: "topK.poll();"
+          score: 3.484
+          evidence: "holder variable 'topK'"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:127"
+          kind: "close"
+          code: "partitions.close();"
+          score: 1.482
+          evidence: "same method"
+      holder_variable: "topK"
+      protection_map_lifetime: ""
+  - rank: 9
+    score: 5.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:93"
+    class: "VectorTopKProcessor"
+    method: "consumeSortByScoreAndTakeTopK"
+    code: "TreeMap<PartitionInfo, TreeSet<Unfiltered>> unfilteredByPartition = new TreeMap<>(Comparator.comparing(p -> p.key));"
+    allocation: "new TreeMap"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 58
+        text: "VectorTopKProcessor.java:91"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:123"
+          kind: "poll"
+          code: "topK.poll();"
+          score: 1.485
+          evidence: "same method"
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:127"
+          kind: "close"
+          code: "partitions.close();"
+          score: 1.483
+          evidence: "same method"
+      holder_variable: "unfilteredByPartition"
+      protection_map_lifetime: ""
+  - rank: 10
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:147"
+    class: "SelectStatement"
+    method: null
+    code: "private static final Parameters defaultParameters = new Parameters(Collections.emptyList(),"
+    allocation: "new Parameters("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "clue (class only)"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "SelectStatement.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "defaultParameters"
+      protection_map_lifetime: ""
+  - rank: 11
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/utils/PartitionInfo.java:65"
+    class: "PartitionInfo"
+    method: "create"
+    code: "? new PartitionInfo(baseRowIterator.partitionKey(), baseRowIterator.staticRow(),"
+    allocation: "new PartitionInfo("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "PartitionInfo.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:168"
+          kind: "protection-map"
+          code: "public <U extends Unfiltered, R extends BaseRowIterator<U>, P extends BasePartitionIterator<R>> BasePartitionIterator<?> takeTopKThenSortByPrimaryKey(P partitions)"
+          score: 3.0
+          evidence: "protection-map release column: VectorTopKProcessor.java:168-183"
+      holder_variable: null
+      protection_map_lifetime: "`TreeMap<PartitionInfo, TreeSet<Unfiltered>>` in `takeTopKThenSortByPrimaryKey` (`VectorTopKProcessor.java:168-183`) → garbage after `createResponse`"
+  - rank: 12
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java:63"
+    class: "ReadResponse"
+    method: "createRemoteDataResponse"
+    code: "return new RemoteDataResponse(LocalDataResponse.build(data, command.columnFilter()),"
+    allocation: "new RemoteDataResponse("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 177
+        text: "ReadResponse.java:46-48"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`RemoteDataResponse` (V heap) + `consumeSortByScoreAndTakeTopK` queue/map (≈ V) + `ResultSet` → released at request end"
+  - rank: 13
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/utils/PartitionInfo.java:68"
+    class: "PartitionInfo"
+    method: "create"
+    code: ": new PartitionInfo(baseRowIterator.partitionKey(), baseRowIterator.staticRow());"
+    allocation: "new PartitionInfo("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "PartitionInfo.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:168"
+          kind: "protection-map"
+          code: "public <U extends Unfiltered, R extends BaseRowIterator<U>, P extends BasePartitionIterator<R>> BasePartitionIterator<?> takeTopKThenSortByPrimaryKey(P partitions)"
+          score: 3.0
+          evidence: "protection-map release column: VectorTopKProcessor.java:168-183"
+      holder_variable: null
+      protection_map_lifetime: "`TreeMap<PartitionInfo, TreeSet<Unfiltered>>` in `takeTopKThenSortByPrimaryKey` (`VectorTopKProcessor.java:168-183`) → garbage after `createResponse`"
+  - rank: 14
+    score: 5.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java:148"
+    class: "StorageAttachedIndexSearcher"
+    method: "search"
+    code: "return (UnfilteredPartitionIterator) new VectorTopKProcessor(command).takeTopKThenSortByPrimaryKey(result);"
+    allocation: "new VectorTopKProcessor("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map"
+    evidence:
+      - source: "dump"
+        input_line: 172
+        text: "StorageAttachedIndexSearcher.search"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:168"
+          kind: "protection-map"
+          code: "public <U extends Unfiltered, R extends BaseRowIterator<U>, P extends BasePartitionIterator<R>> BasePartitionIterator<?> takeTopKThenSortByPrimaryKey(P partitions)"
+          score: 3.0
+          evidence: "protection-map release column: VectorTopKProcessor.java:168-183"
+      holder_variable: "<returned>"
+      protection_map_lifetime: "`TreeMap<PartitionInfo, TreeSet<Unfiltered>>` in `takeTopKThenSortByPrimaryKey` (`VectorTopKProcessor.java:168-183`) → garbage after `createResponse`"
+  - rank: 15
+    score: 4.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:490"
+    class: "StorageAttachedIndex"
+    method: "getPostQueryOrdering"
+    code: "float[] right = indexTermType.decomposeVector(rightBuf.duplicate());"
+    allocation: ".duplicate("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "dump"
+        input_line: 56
+        text: "StorageAttachedIndex.java:501-503"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "right"
+      protection_map_lifetime: ""
+  - rank: 16
+    score: 4.3
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:487"
+    class: "StorageAttachedIndex"
+    method: "getPostQueryOrdering"
+    code: "float[] left = indexTermType.decomposeVector(leftBuf.duplicate());"
+    allocation: ".duplicate("
+    alloc_kind: "copy"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "array fingerprint"
+    evidence:
+      - source: "dump"
+        input_line: 56
+        text: "StorageAttachedIndex.java:501-503"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "left"
+      protection_map_lifetime: ""
+  - rank: 17
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java:48"
+    class: "ReadResponse"
+    method: "createDataResponse"
+    code: "return new LocalDataResponse(data, command, rdi);"
+    allocation: "new LocalDataResponse("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 177
+        text: "ReadResponse.java:46-48"
+      - source: "dump"
+        input_line: null
+        text: "ReadResponse.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 18
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommand.java:653"
+    class: "ReadCommand"
+    method: "onClose"
+    code: "return Transformation.apply(iter, new MetricRecording());"
+    allocation: "new MetricRecording("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 176
+        text: "`:655-660"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 19
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java:53"
+    class: "ReadResponse"
+    method: "createSimpleDataResponse"
+    code: "return new LocalDataResponse(data, selection);"
+    allocation: "new LocalDataResponse("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 177
+        text: "ReadResponse.java:46-48"
+      - source: "dump"
+        input_line: null
+        text: "ReadResponse.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 20
+    score: 4.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java:40"
+    class: "ReadResponse"
+    method: null
+    code: "public static final IVersionedSerializer<ReadResponse> serializer = new Serializer();"
+    allocation: "new Serializer("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 177
+        text: "ReadResponse.java:46-48"
+      - source: "dump"
+        input_line: null
+        text: "ReadResponse.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "serializer"
+      protection_map_lifetime: ""
+  - rank: 21
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:639"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "throw new IllegalStateException(\"Enum constants are not in alphabetical order: \" + prev.name() + \" should come before \" + next.name());"
+    allocation: "\"Enum constants are not in alphabetical order: \" + p"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - ") + \" should come before \" [string, post-hoc]"
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:633"
+          kind: "null"
+          code: "CassandraRelevantProperties prev = null;"
+          score: 1.497
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 22
+    score: 3.6
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:637"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "throw new IllegalStateException(\"System properties have duplicate key: \" + next.getKey());"
+    allocation: "\"System properties have duplicate key: \" + n"
+    alloc_kind: "string"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:633"
+          kind: "null"
+          code: "CassandraRelevantProperties prev = null;"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: null
+      protection_map_lifetime: ""
+  - rank: 23
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java:96"
+    class: "StorageAttachedIndexSearcher"
+    method: "initialValue"
+    code: "return new ArrayList<>(PARTITION_ROW_BATCH_SIZE);"
+    allocation: "new ArrayList"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndexSearcher.<init> (dump holder)"
+    release:
+      phantom: true
+      candidates: []
+      holder_variable: "<returned>"
+      protection_map_lifetime: ""
+  - rank: 24
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:636"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "if (!visited.add(next.getKey()))"
+    allocation: ".add("
+    alloc_kind: "collection"
+    size_expr: "sizeof(next.getKey())"
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:633"
+          kind: "null"
+          code: "CassandraRelevantProperties prev = null;"
+          score: 1.498
+          evidence: "same method"
+      holder_variable: "visited"
+      protection_map_lifetime: ""
+  - rank: 25
+    score: 3.5
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:632"
+    class: "CassandraRelevantProperties"
+    method: "VIRTUAL_TABLE_COMPLEX_SETTINGS_FORMAT_JSON"
+    code: "Set<String> visited = new HashSet<>(values.length);"
+    allocation: "new HashSet"
+    alloc_kind: "collection"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "CassandraRelevantProperties.<init> (dump holder)"
+    release:
+      phantom: false
+      candidates:
+        - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:633"
+          kind: "null"
+          code: "CassandraRelevantProperties prev = null;"
+          score: 1.5
+          evidence: "same method"
+      holder_variable: "visited"
+      protection_map_lifetime: ""
+  - rank: 26
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java:136"
+    class: "StorageAttachedIndexSearcher"
+    method: "search"
+    code: "return new ResultRetriever(executionController);"
+    allocation: "new ResultRetriever("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 172
+        text: "StorageAttachedIndexSearcher.search"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 27
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:198"
+    class: "StorageAttachedIndex"
+    method: "StorageAttachedIndex"
+    code: "indexIdentifier = new IndexIdentifier(baseCfs.getKeyspaceName(), baseCfs.getTableName(), indexMetadata.name);"
+    allocation: "new IndexIdentifier("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndex.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 28
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java:107"
+    class: "StorageAttachedIndexSearcher"
+    method: "StorageAttachedIndexSearcher"
+    code: "this.queryContext = new QueryContext(command, executionQuotaMs);"
+    allocation: "new QueryContext("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndexSearcher.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 29
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:199"
+    class: "StorageAttachedIndex"
+    method: "StorageAttachedIndex"
+    code: "primaryKeyFactory = new PrimaryKey.Factory(tableMetadata.partitioner, tableMetadata.comparator);"
+    allocation: "new PrimaryKey.Factory("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndex.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 30
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java:108"
+    class: "StorageAttachedIndexSearcher"
+    method: "StorageAttachedIndexSearcher"
+    code: "this.queryController = new QueryController(cfs, command, indexFilter, queryContext);"
+    allocation: "new QueryController("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndexSearcher.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 31
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java:91"
+    class: "StorageAttachedIndexSearcher"
+    method: null
+    code: "private static final FastThreadLocal<List<PrimaryKey>> nextKeys = new FastThreadLocal<>()"
+    allocation: "new FastThreadLocal<>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndexSearcher.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 32
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:201"
+    class: "StorageAttachedIndex"
+    method: "StorageAttachedIndex"
+    code: "viewManager = new IndexViewManager(this);"
+    allocation: "new IndexViewManager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndex.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 33
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:202"
+    class: "StorageAttachedIndex"
+    method: "StorageAttachedIndex"
+    code: "columnQueryMetrics = indexTermType.isLiteral() ? new ColumnQueryMetrics.TrieIndexMetrics(indexIdentifier)"
+    allocation: "new ColumnQueryMetrics.TrieIndexMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndex.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 34
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:203"
+    class: "StorageAttachedIndex"
+    method: "StorageAttachedIndex"
+    code: ": new ColumnQueryMetrics.BalancedTreeIndexMetrics(indexIdentifier);"
+    allocation: "new ColumnQueryMetrics.BalancedTreeIndexMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndex.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 35
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:193"
+    class: "DataOutputBuffer"
+    method: "newDefaultChannel"
+    code: "return new GrowingChannel();"
+    allocation: "new GrowingChannel("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "thrower-mention"
+      - "dump mention"
+      - "protection map (class only)"
+    evidence:
+      - source: "dump"
+        input_line: 178
+        text: "DataOutputBuffer.java:158-181"
+      - source: "thrower"
+        input_line: 518
+        text: "DataOutputBuffer.expandToFit:178"
+      - source: "thrower-chain"
+        input_line: 508
+        text: "chain"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 36
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java:145"
+    class: "StorageAttachedIndexSearcher"
+    method: "search"
+    code: "ScoreOrderedResultRetriever result = new ScoreOrderedResultRetriever(executionController, queryView);"
+    allocation: "new ScoreOrderedResultRetriever("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: 172
+        text: "StorageAttachedIndexSearcher.search"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 37
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:205"
+    class: "StorageAttachedIndex"
+    method: "StorageAttachedIndex"
+    code: "memtableIndexManager = new MemtableIndexManager(this);"
+    allocation: "new MemtableIndexManager("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndex.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 38
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:206"
+    class: "StorageAttachedIndex"
+    method: "StorageAttachedIndex"
+    code: "indexMetrics = new IndexMetrics(this, memtableIndexManager);"
+    allocation: "new IndexMetrics("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "StorageAttachedIndex.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 39
+    score: 3.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ResultMessage.java:109"
+    class: "ResultMessage"
+    method: "Void"
+    code: "public static final Message.Codec<ResultMessage> subcodec = new Message.Codec<ResultMessage>()"
+    allocation: "new Message.Codec<ResultMessage>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "dump-top-N holder"
+    evidence:
+      - source: "dump"
+        input_line: null
+        text: "ResultMessage.<init> (dump holder)"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 40
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:1399"
+    class: "Config"
+    method: "log"
+    code: "public DurationSpec.LongMillisecondsBound native_transport_timeout = new DurationSpec.LongMillisecondsBound(\"12s\");"
+    allocation: "new DurationSpec.LongMillisecondsBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 221
+        text: "Config.java:1399"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 41
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:996"
+    class: "DatabaseDescriptor"
+    method: null
+    code: "conf.internode_max_message_size = new DataStorageSpec.IntBytesBound(maxMessageSizeInBytes);"
+    allocation: "new DataStorageSpec.IntBytesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 215
+        text: "DatabaseDescriptor.java:990-996"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 42
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:60"
+    class: "CBUtil"
+    method: null
+    code: "public static final ByteBufAllocator allocator = USE_HEAP_ALLOCATOR ? new UnpooledByteBufAllocator(false) : new PooledByteBufAllocator(true);"
+    allocation: "new UnpooledByteBufAllocator("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line:
+      - "new PooledByteBufAllocator( [object, post-hoc]"
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 219
+        text: "CBUtil.java:60"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 43
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:1396"
+    class: "Config"
+    method: "log"
+    code: "public DurationSpec.LongMillisecondsBound native_transport_max_backoff_on_queue_overload = new DurationSpec.LongMillisecondsBound(\"200ms\");"
+    allocation: "new DurationSpec.LongMillisecondsBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 221
+        text: "Config.java:1399"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 44
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:63"
+    class: "CBUtil"
+    method: null
+    code: "private final static FastThreadLocal<CharsetDecoder> TL_UTF8_DECODER = new FastThreadLocal<CharsetDecoder>()"
+    allocation: "new FastThreadLocal<CharsetDecoder>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 219
+        text: "CBUtil.java:60"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 45
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:1395"
+    class: "Config"
+    method: "log"
+    code: "public DurationSpec.LongMillisecondsBound native_transport_min_backoff_on_queue_overload = new DurationSpec.LongMillisecondsBound(\"10ms\");"
+    allocation: "new DurationSpec.LongMillisecondsBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 221
+        text: "Config.java:1399"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 46
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:537"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public final ReplicaFilteringProtectionOptions replica_filtering_protection = new ReplicaFilteringProtectionOptions();"
+    allocation: "new ReplicaFilteringProtectionOptions("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 220
+        text: "Config.java:526-530"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 47
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java:72"
+    class: "CBUtil"
+    method: "initialValue"
+    code: "private final static FastThreadLocal<ByteBuffer> localDirectBuffer = new FastThreadLocal<ByteBuffer>()"
+    allocation: "new FastThreadLocal<ByteBuffer>("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 219
+        text: "CBUtil.java:60"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+  - rank: 48
+    score: 2.2
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java:543"
+    class: "Config"
+    method: "MemtableOptions"
+    code: "public volatile DurationSpec.IntMinutesBound index_summary_resize_interval = new DurationSpec.IntMinutesBound(\"60m\");"
+    allocation: "new DurationSpec.IntMinutesBound("
+    alloc_kind: "object"
+    size_expr: null
+    size_flag: "post-hoc"
+    other_allocs_on_line: []
+    ranking:
+      - "protection map"
+    evidence:
+      - source: "protmap"
+        input_line: 220
+        text: "Config.java:526-530"
+    release:
+      phantom: null
+      note: "not analysed (rank > 25)"
+thrower:
+  - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:178"
+    class: "DataOutputBuffer"
+    method: "expandToFit"
+    frame: "DataOutputBuffer.expandToFit"
+    allocation: "allocate("
+    alloc_kind: "buffer"
+    size_expr: "checkedArraySizeCast(calculateNewSize(count))"
+    size_flag: "post-hoc"
+    release: "phantom"
+    code: "ByteBuffer newBuffer = allocate(checkedArraySizeCast(calculateNewSize(count)));"
+    votes: 3
+existing_points:
+  simple_counters: []
+  breaker_per_item_checks:
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:131"
+      code: "Preconditions.checkArgument(size <= MAX_ARRAY_SIZE);"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:152"
+      code: "if (saturatedSize <= capacity())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:322"
+      code: "if (pageSize > 0 && pageSize < limit.count())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:122"
+      code: "while (topK.size() > limit)"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:911"
+      code: "if (maxCqlMessageSize > conf.native_transport_max_request_data_in_flight.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:914"
+      code: "if (maxCqlMessageSize > conf.native_transport_max_request_data_in_flight_per_ip.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:978"
+      code: "if (maxMessageSize > conf.internode_application_receive_queue_reserve_endpoint_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:981"
+      code: "if (maxMessageSize > conf.internode_application_receive_queue_reserve_global_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:984"
+      code: "if (maxMessageSize > conf.internode_application_send_queue_reserve_endpoint_capacity.toBytes())"
+      kind: "per-item check"
+    - site: "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java:987"
+      code: "if (maxMessageSize > conf.internode_application_send_queue_reserve_global_capacity.toBytes())"
+      kind: "per-item check"
+  protection_map_quantities:
+    - input_line: 211
+      text: "rows per response"
+    - input_line: 212
+      text: "LIMIT (rows)"
+    - input_line: 213
+      text: "—"
+    - input_line: 214
+      text: "—"
+    - input_line: 215
+      text: "message bytes"
+    - input_line: 216
+      text: "queue/endpoint/global bytes"
+    - input_line: 217
+      text: "bytes"
+    - input_line: 218
+      text: "—"
+    - input_line: 219
+      text: "—"
+    - input_line: 220
+      text: "bytes"
+    - input_line: 221
+      text: "elapsed"
+    - input_line: 222
+      text: "NTR threads; READ stage threads"
+    - input_line: 223
+      text: "request bytes"
+    - input_line: 224
+      text: "own"
+frames_without_allocation:
+  - ref: "SelectStatement.java:322-329"
+    source: "dump"
+    input_line: 57
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:322"
+  - ref: "SelectStatement.java:322-329"
+    source: "dump"
+    input_line: 57
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:329"
+  - ref: "CassandraRelevantProperties.java:479"
+    source: "dump"
+    input_line: 59
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:479"
+  - ref: "ReadCommandVerbHandler.java:92-95"
+    source: "dump"
+    input_line: 171
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java:92"
+  - ref: "ReadCommandVerbHandler.java:92-95"
+    source: "dump"
+    input_line: 171
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java:95"
+  - ref: "`:131-150"
+    source: "dump"
+    input_line: 172
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java:131"
+  - ref: "`:131-150"
+    source: "dump"
+    input_line: 172
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java:150"
+  - ref: "ReadCommand.java:452"
+    source: "dump"
+    input_line: 175
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommand.java:452"
+  - ref: "`:457"
+    source: "dump"
+    input_line: 175
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommand.java:457"
+  - ref: "CassandraRelevantProperties.java:203"
+    source: "dump"
+    input_line: 178
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:203"
+  - ref: "SelectStatement.java:322-329"
+    source: "protmap"
+    input_line: 211
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:322"
+  - ref: "SelectStatement.java:322-329"
+    source: "protmap"
+    input_line: 211
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:329"
+  - ref: "`:338-340"
+    source: "protmap"
+    input_line: 211
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:338"
+  - ref: "`:338-340"
+    source: "protmap"
+    input_line: 211
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:340"
+  - ref: "CassandraRelevantProperties.java:479"
+    source: "protmap"
+    input_line: 212
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java:479"
+  - ref: "ReadCommand.java:457"
+    source: "protmap"
+    input_line: 220
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommand.java:457"
+  - ref: "Cell$Serializer.serialize"
+    source: "thrower"
+    input_line: 518
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/Cell.java:268"
+  - ref: "ReadCommandVerbHandler.doVerb:95"
+    source: "thrower"
+    input_line: 519
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java:95"
+  - ref: "SelectStatement.java:322-340"
+    source: "clue"
+    input_line: 49
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:322"
+  - ref: "SelectStatement.java:322-340"
+    source: "clue"
+    input_line: 49
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:340"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 508
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/Cell.java:268"
+  - ref: "chain"
+    source: "thrower-chain"
+    input_line: 508
+    site: "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java:95"
+allowlist_drops:
+  - file: "experiments/OOM-exp/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md"
+    line: 635
+    reason: "E7:intervention-word"
+inputs_log:
+  - "experiments/OOM-exp/cassandra/cases/_constraint-groups.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/_run-log.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ByteBufferUtil.read--forged-peer-declared-length-internode/ByteBufferUtil.read--forged-peer-declared-length-internode.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ClusteringPrefix-validate--slice-delete-poisoned-flush-write-backlog/ClusteringPrefix-validate--slice-delete-poisoned-flush-write-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/DOB_MAX_RECYCLE_BYTES--all-stage-retention-ceiling-R9/DOB_MAX_RECYCLE_BYTES--all-stage-retention-ceiling-R9.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-request-during-gc-thrash/ErrorCollector_errorMsgs--humongous-request-during-gc-thrash.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB/ErrorCollector_errorMsgs--humongous-trigger-matched-set-4GiB.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ErrorCollector_errorMsgs--one-message-per-bad-character/ErrorCollector_errorMsgs--one-message-per-bad-character.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/ExecuteMessage_literal_1000--traced-render-outside-inflight/ExecuteMessage_literal_1000--traced-render-outside-inflight.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/Message.deserializeParams--forged-peer-declared-count-before-size-check/Message.deserializeParams--forged-peer-declared-count-before-size-check.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed/MessagingService.messageHandlers--per-forged-peer-handlers-never-removed.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/QueryCancelledException--timed-out-read-renders-bound-values/QueryCancelledException--timed-out-read-renders-bound-values.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/batch_size_fail_threshold--single-partition-batch-heap-expansion/batch_size_fail_threshold--single-partition-batch-heap-expansion.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/big-row-index-buffer--64KiB-clustering-wide-partition/big-row-index-buffer--64KiB-clustering-wide-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/commitlog_max_outstanding_replay_bytes-accounting-mismatch/commitlog_max_outstanding_replay_bytes--accounting-mismatch.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/commitlog_max_outstanding_replay_bytes-accounting-mismatch/design/B8-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/internode_application_queue_capacity--accounting-mismatch.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-run2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-run3-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/internode_application_queue_capacity-accounting-mismatch/design/B6-run4-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/key_cache_size+counter_cache_size-accounting-mismatch/key_cache_size+counter_cache_size--accounting-mismatch.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/bypass/key_cache_size+counter_cache_size-accounting-mismatch/design/B7-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cached_rows_fail_threshold--rfp-counts-versions-not-bytes/cached_rows_fail_threshold--rfp-counts-versions-not-bytes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cached_rows_fail_threshold--rfp-static-fetch-whole-partition/cached_rows_fail_threshold--rfp-static-fetch-whole-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cached_rows_fail_threshold--rfp-whole-partition-sized-protection/cached_rows_fail_threshold--rfp-whole-partition-sized-protection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/commitlog_total_space+max_hints_size_per_host.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/row_cache_size+index_summary_capacity--run5.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/row_cache_size+index_summary_capacity--run6.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/row_cache_size+index_summary_capacity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--custom/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--custom.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/concurrent_writes+max_mutation_size--inflight-DOB-fill--run2-internode.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/concurrent_writes+max_mutation_size--inflight-DOB-fill.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/design/U1-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/concurrent_writes+max_mutation_size--inflight-DOB-fill/design/U1-run2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/memtable_heap_space+counter_cache_size/memtable_heap_space+counter_cache_size.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/memtable_heap_space+counter_cache_size+key_cache_size/memtable_heap_space+counter_cache_size+key_cache_size.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/candidates/memtable_offheap_space+file_cache_size/memtable_offheap_space+file_cache_size.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/commitlog_max_outstanding_replay_bytes--archive-restore-slow-disk-replay/commitlog_max_outstanding_replay_bytes--archive-restore-slow-disk-replay.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/commitlog_max_outstanding_replay_bytes--smaller-heap-restart/commitlog_max_outstanding_replay_bytes--smaller-heap-restart.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/compressed_read_ahead_buffer_size--range-read-scanner-per-sstable/compressed_read_ahead_buffer_size--range-read-scanner-per-sstable.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/concurrent_writes+max_mutation_size--inflight-DOB-fill-R7/concurrent_writes+max_mutation_size--inflight-DOB-fill-R7.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator-local-write-backlog--combo/coordinator-local-write-backlog--combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator-local-write-backlog--combo/design/S2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator-local-write-backlog--combo/design/S2-run2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator_read_size_fail_threshold-concurrent-reads/coordinator_read_size_fail_threshold--concurrent-reads.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/coordinator_read_size_fail_threshold-concurrent-reads/design/C2-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run1-defaultQ.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run2-customQ.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run3-fastcoreplica.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/internode_application_receive_queue_capacity--multiplicity--run4.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-codex-v1.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-for-approval.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-v2.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-design-v3.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-run3-plan-review.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_application_receive_queue_capacity-multiplicity/design/C1-run4-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/internode_receive_queue+hint_slabs+DOB+networking_pool--direct-combo/design/S1-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/memtable_offheap_space+file_cache_size--default/memtable_offheap_space+file_cache_size--default.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/memtable_offheap_space+file_cache_size--default/design/R1V-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/convergence/memtable_offheap_space+file_cache_size--default/design/R1V2-amendment-2026-11-16.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cql-row-limit--in-order-by-limit-after-materialization/cql-row-limit--in-order-by-limit-after-materialization.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/cql-row-limit--wide-row-default-pages/cql-row-limit--wide-row-default-pages.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/default_page_size--unpaged-aggregate-whole-partition/default_page_size--unpaged-aggregate-whole-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/hints_compression-compressionBuffer--per-destination-writers/hints_compression-compressionBuffer--per-destination-writers.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--modification-IN-product-row-build/in_select_cartesian_product--modification-IN-product-row-build.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-ck-product-growth-step/in_select_cartesian_product--select-IN-ck-product-growth-step.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/in_select_cartesian_product--select-IN-product-key-build/in_select_cartesian_product--select-IN-product-key-build.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/index_summary_capacity--full-sampling-load-window/index_summary_capacity--full-sampling-load-window.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/index_summary_capacity--parked-load-and-merge-overlap-2560/index_summary_capacity--parked-load-and-merge-overlap-2560.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/index_summary_capacity--parked-load-plus-compaction-overlap/index_summary_capacity--parked-load-plus-compaction-overlap.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/items_per_collection--whole-collection-read-materialization/items_per_collection--whole-collection-read-materialization.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-gated-ring-backlog/key_cache_size+counter_cache_size--weigher-gap-on-gated-ring-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-rate-capped-ring-backlog/key_cache_size+counter_cache_size--weigher-gap-on-rate-capped-ring-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-smooth-rate-ring-backlog/key_cache_size+counter_cache_size--weigher-gap-on-smooth-rate-ring-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/key_cache_size+counter_cache_size--weigher-gap-on-write-backlog/key_cache_size+counter_cache_size--weigher-gap-on-write-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator/maxHintsInProgress--uncharged-destination-hint-backlog-non-replica-coordinator.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/max_concurrent_range_requests--empty-first-batch-full-page-fanout/max_concurrent_range_requests--empty-first-batch-full-page-fanout.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space--hot-partition-cas-retries-gated-client/memtable_heap_space--hot-partition-cas-retries-gated-client.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space--hot-partition-cas-retries-past-flush-barrier/memtable_heap_space--hot-partition-cas-retries-past-flush-barrier.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space--stale-btree-updater-pins-discarded-memtables/memtable_heap_space--stale-btree-updater-pins-discarded-memtables.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/memtable_heap_space-slab-region--written-table-multiplicity/memtable_heap_space-slab-region--written-table-multiplicity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/monitoring_max_operations+traced-render--slow-query-monitor-stacked/monitoring_max_operations+traced-render--slow-query-monitor-stacked.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_concurrent_connections--prelogin-frame-multiplicity/native_transport_max_concurrent_connections--prelogin-frame-multiplicity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-frames-per-connection/native_transport_max_request_data_in_flight--v4-frames-per-connection.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed/native_transport_max_request_data_in_flight--v4-lz4-body-charged-compressed.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_receive_queue_capacity--refused-v5-request-uncharged-drift/native_transport_receive_queue_capacity--refused-v5-request-uncharged-drift.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/native_transport_receive_queue_capacity--v5-per-connection-allowance-outside-reserves/native_transport_receive_queue_capacity--v5-per-connection-allowance-outside-reserves.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES+MAX_HINT_BUFFERS--default-v7/design/R6V-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES-worker-multiplicity/DOB_MAX_RECYCLE_BYTES--worker-multiplicity.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/DOB_MAX_RECYCLE_BYTES-worker-multiplicity/design/C3-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/networking_cache_size-release-defect/networking_cache_size--release-defect.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/negatives/networking_cache_size-release-defect/design/B1-design.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/networking_cache_size--v5-stalled-client-frame-overflow/networking_cache_size--v5-stalled-client-frame-overflow.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/paxos_cache_size--weigher-omits-partition-key/paxos_cache_size--weigher-omits-partition-key.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/per-table-metrics-heap--empty-long-named-table-ddl/per-table-metrics-heap--empty-long-named-table-ddl.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/profileload-capacity--local-read-time-sampler-cql-strings/profileload-capacity--local-read-time-sampler-cql-strings.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/profileload-capacity--read-sampler-pins-slab-regions/profileload-capacity--read-sampler-pins-slab-regions.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/range-tombstone-list--copy-thrash-stalls-local-write-backlog/range-tombstone-list--copy-thrash-stalls-local-write-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/range-tombstone-list--forced-thrash-queues-large-local-writes/range-tombstone-list--forced-thrash-queues-large-local-writes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/range-tombstone-list--per-write-full-copy-x-writers/range-tombstone-list--per-write-full-copy-x-writers.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/repair_session_space--coordinator-merkle-tree-backlog/repair_session_space--coordinator-merkle-tree-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/sai_rowmapping--flush-offheap-trie-per-writer/sai_rowmapping--flush-offheap-trie-per-writer.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/segment_write_buffer_size--fixed-1GiB-index-build-small-heap/segment_write_buffer_size--fixed-1GiB-index-build-small-heap.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/sstable-row-body-scratch-DOB--appended-collection-row-compaction/sstable-row-body-scratch-DOB--appended-collection-row-compaction.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/tombstone_failure_threshold--range-marker-bound-bytes/tombstone_failure_threshold--range-marker-bound-bytes.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/tracing_stage_queue_limit--traced-16MiB-query-text-backlog/tracing_stage_queue_limit--traced-16MiB-query-text-backlog.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/vector_dimensions--select-json-element-slices/vector_dimensions--select-json-element-slices.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/vector_dimensions--vector-literal-per-element-parse/vector_dimensions--vector-literal-per-element-parse.md\tcase\tprobe: line 1 only (case-file discovery)"
+  - "experiments/OOM-exp/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md\tcase\tcase file (lines 1-684 loaded)"
+  - "experiments/OOM-exp/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md\tcase\tlines used: 31-37,47-59,171-181,209-224,264-269,379-385,397-400,431-432,508-520,525-538,571-575,599-600,603-612,623-634,636-637,657"
+  - "experiments/OOM-exp/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md\tcase\tlines dropped by filters: 635"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\tstage-5 clue list (lines 1-750 loaded)"
+  - "experiments/capacity-enforcement-exp/cassandra/stage5-oom-clue-find/phase1-oom-candidates.md\tclue\trows used (Clue column only): OC-40@49, OC-455@464, OC-456@465, OC-462@471, OC-557@566, OC-565@574"
+  - "systems/cassandra/source\tsource\tdirectory listing only (file names of 4745 .java files, no contents)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java\tsource\tsource file (lines 1-305 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/Cell.java\tsource\tsource file (lines 1-406 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java\tsource\tsource file (lines 1-190 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java\tsource\tsource file (lines 1-1011 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java\tsource\tsource file (lines 1-1929 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java\tsource\tsource file (lines 1-238 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java\tsource\tsource file (lines 1-1033 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java\tsource\tsource file (lines 1-946 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommand.java\tsource\tsource file (lines 1-1224 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java\tsource\tsource file (lines 1-366 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java\tsource\tsource file (lines 1-5354 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tsource file (lines 1-679 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tsource file (lines 1-1404 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ResultMessage.java\tsource\tsource file (lines 1-332 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/utils/PartitionInfo.java\tsource\tsource file (lines 1-87 loaded)"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/CassandraRelevantProperties.java\tsource\tlines used: 188-218,464-494,630-666"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/Config.java\tsource\tlines used: 511-545,1384-1404"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/config/DatabaseDescriptor.java\tsource\tlines used: 911,914,975-1011"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/cql3/statements/SelectStatement.java\tsource\tlines used: 138-168,307-355,1030-1087"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommand.java\tsource\tlines used: 129-159,437-472,640-675"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java\tsource\tlines used: 77-110,116-165"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/ReadResponse.java\tsource\tlines used: 27-63,182-227"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/db/rows/Cell.java\tsource\tlines used: 268-298"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java\tsource\tlines used: 176-206,486-518"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexSearcher.java\tsource\tlines used: 85-115,132-162"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java\tsource\tlines used: 56-106,122-123,127,153-198"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/index/sai/utils/PartitionInfo.java\tsource\tlines used: 30-80"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/io/util/DataOutputBuffer.java\tsource\tlines used: 131,143-204"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/CBUtil.java\tsource\tlines used: 45-75"
+  - "systems/cassandra/source/src/java/org/apache/cassandra/transport/messages/ResultMessage.java\tsource\tlines used: 79-109"
