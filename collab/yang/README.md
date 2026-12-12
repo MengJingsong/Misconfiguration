@@ -94,7 +94,7 @@ push that per HANDOFF-Yang.md §4 (branch-yang only), and report what works and 
 Instructions:
 ```
 Phase-2 wave 2. Run the queue: follow "The loop" above, with HANDOFF-Yang.md for everything else. Sync first, read
-collab/yang/to-yang.md, resume a `running` row if there is one, otherwise claim the next row and run it through all
+collab/yang/to-yang.md, resume a `running` row, or a `blocked` row that a to-yang.md ANSWER has unblocked (from the stage the ANSWER names), if there is one; otherwise claim the next row and run it through all
 stages; after each case commit, push, report in to-jingsong.md, and go on to the next row until a stop condition holds.
 File every owner call or scope question for Jingsong as a BLOCKING entry in collab/yang/to-jingsong.md (with a
 recommendation), tell Yang, and continue as the loop says; ask Yang only about installs on his Mac. Push only to
