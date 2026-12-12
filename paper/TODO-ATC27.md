@@ -27,7 +27,7 @@ This file is the single entry point for progress; other files link to the source
 
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
-| 一、你做的 / Owner | 4 | 5 | 0 | 5 | 0 | 0 | 14 |
+| 一、你做的 / Owner | 4 | 6 | 0 | 4 | 0 | 0 | 14 |
 | 二、AI 做的 / AI | 7 | 5 | 1 | 4 | 1 | 2 | 20 |
 
 ## 如何更新本文件 / How to update this file
@@ -83,7 +83,7 @@ This file is the single entry point for progress; other files link to the source
   - 最新 / Latest: 2026-12-10：补充例外——5 个在安全设置打开后无凭证仍成立的 case（B9、B13、B19、C1、B32）走 security@ 私下报告，其余照旧走公开 JIRA。/ Exception added: the 5 cases that hold with security on and no credentials (B9, B13, B19, C1, B32) go privately to security@; the rest stay on public JIRA.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o1`](TODO-ATC27-log.md#o1)
 
-- ⬜ **O2. 审稿并从自己账号发出上报 / Review the reports and send them from your own account** — O1、A3 已完成，可以开始 / O1 and A3 done, can start
+- 🔄 **O2. 审稿并从自己账号发出上报 / Review the reports and send them from your own account** — O1、A3 已完成，可以开始 / O1 and A3 done, can start
   - 逐份检查 / Check each report:
     - [ ] 复现步骤能照做 / Reproduction steps can be followed as written.
     - [ ] 措辞准确、不夸大 / Wording accurate, not overstated.
@@ -91,7 +91,8 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 从你的账号发出，在 `paper/upstream-report/README.md` 跟踪表记下链接和日期 / Send from your account; record link and date in the tracking table of `paper/upstream-report/README.md`.
   - 开发者回复（确认、拒绝、"按设计如此"）是 W3 的证据，越早发越可能赶在截稿前收到。
     Developer replies (confirmed, rejected, "works as designed") are the W3 evidence; the earlier they go out, the likelier replies arrive before the deadline.
-  - 最新 / Latest: —
+  - 最新 / Latest: 2026-12-12：第一批 12 份逐份审完 Notes 并改稿（`c8dd061d1`；U2 与 B9 合并；署名 JasonM）；名单和待导师定的 JIRA 真名问题见 `upstream-report/drafts/FIRST-WAVE.md`；尚未发出。/ All 12 first-wave drafts reviewed and revised; list and the JIRA real-name question in `drafts/FIRST-WAVE.md`; nothing sent yet.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#o2`](TODO-ATC27-log.md#o2)
 
 - 🔄 **O3. 随时裁定 HBase stage 4 的 owner call / Rule on HBase stage-4 owner calls as they come** — 持续项 / ongoing until A1 ends
   - worker 读数后发现分析脚本或流程缺陷时，并排保留冻结结果和修正结果并提交 owner call；AI 汇总并给建议（接受或重跑受影响的层），你回复"接受"或"重跑"。每次裁定记进结果文件和 retry list，并进入严格/宽松两套数字。
@@ -367,7 +368,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] Kerberos kit（MiniKdc，单节点安全 HBase）和冻结设计（stage 1）/ Kerberos kit (MiniKdc, single-node secured HBase) and frozen design (stage 1)：U12（`OOM-exp/hbase/kerberos/`）/ U12
   - [x] 新 agent 按冻结设计实测（stage 2），给出判定 / Counted runs by a fresh agent from the frozen design (stage 2), verdict
   - [x] 成立则起草 security@ 报告交 O2 / If confirmed, draft a security@ report for O2
-  - 最新 / Latest: 2026-12-10：U12 真阳性，3-a、3-b 完成，security@ 草稿 `drafts/hbase-U12.md`（`2814b474a`）；待 owner 定是否上报及几个开放问题。/ U12 TP; 3-a, 3-b and the security@ draft done; owner decides on disclosure.
+  - 最新 / Latest: 2026-12-12：owner 定 U12 发 security@（风险提示留待与导师复核）；草稿改稿、附件清理版 `drafts/attachments/hbase-U12/`（`c8dd061d1`）；RPC TLS 补跑已批准并在跑。/ Owner: send U12 to security@ (risk note kept for the advisor); draft revised, attachments prepared; RPC TLS arm approved and running.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a19`](TODO-ATC27-log.md#a19)
 
 - 🔄 **A20. Yang 的 Phase 2 wave 2（Hadoop + HBase，MacBook，`branch-yang`）/ Yang's phase-2 wave 2 (Hadoop + HBase, MacBook, `branch-yang`)** — owner 2026-12-11；约 40 小时 / about 40 hours

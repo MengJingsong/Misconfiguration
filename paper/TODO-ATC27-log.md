@@ -18,6 +18,14 @@
 
 ---
 
+## O2
+
+**审稿并从自己账号发出上报 / Review the reports and send them from your own account**
+
+- 2026-12-12（`c8dd061d1`）：owner 与 AI 逐份过第一批 12 份草稿的 "Notes for the owner"（security@：Cassandra B13、U2+B9、Hadoop C1、B32、HBase U12；公开 JIRA：HBase B1、B3，Hadoop C5、U4、S1+B30、U31，Cassandra B16），每份的决定记在该草稿 Notes 开头的 "Owner review 2026-12-12" 一条。主要改动：B13 补出厂堆 3/3 和客户端证书 TLS 结果；U2 与 B9 合并为一封（STARTUP 前已修未发布 + STARTUP 后 21755 不覆盖；请求发布 5.0.10、回移 4.0/4.1、扩展到所有 opcode）；C1 写明 Kerberos 只在 2 GiB 跑过并附补丁；U12 写明回归、105/112、审计日志一句；公开 JIRA 的 B1、C5、U4、S1、B16 附标准 API 复现片段（编译或语法检查，未以此形式运行），B3、U31 不附代码（U31 加 heap dump 确认法）；S1 写明合法文件在出厂堆下不 OOM；B3 加 HBASE-30672。security@ 邮件署名统一为化名 JasonM。ASF JIRA 申请表要求真名、不许匿名提交，与 O1"不含真名的账号"冲突，待 owner 与导师定（`FIRST-WAVE.md` 顶部）。owner 批准三组补跑（Cassandra 4.0.21/4.1.12 的 U2/B9 路径、C1/B32 在 Kerberos 下的出厂堆、U12 的 RPC TLS），进行中。旁支线索：HBase 客户端指定类实例化已由上游公开处理（HBASE-30672，`experiments/OOM-exp/hbase/leads/client-class-instantiation.md`），不另报；Cassandra 65,536 B 范围删除边界导致 flush 失败，只读核查中。尚未发出任何报告。/ All 12 first-wave drafts reviewed with the owner; decisions at the top of each draft's Notes; JIRA real-name conflict open for the advisor; three supplementary arms approved and running; nothing sent yet.
+
+---
+
 ## O3
 
 **随时裁定 HBase stage 4 的 owner call / Rule on HBase stage-4 owner calls as they come**
@@ -397,6 +405,7 @@
 - 2026-12-10：U12 stage 2 完成（pc85，5.2 h，24 次计数运行全部有效）：真阳性，verified-OOM · deployment。堆形式：一个无凭证连接发一个 ≈ 2 GiB 的认证前帧，2 GiB 堆的 RS 堆 OOM 后被 kill -9（3/3），对照和打补丁版 0/3；直接内存形式：挂起的大帧在 4/4 GiB 和出厂默认下都耗尽 Netty 直接内存（3/3），其他用户的大写入（put5m、put256k）0 %，小操作不受影响，RS 不退出。补充：堆边界在 3–4 GiB 之间。两次只改 harness 的修订（A1、A2）在任何计数读数前或相应保持窗口前，分析脚本未改。候选 OC-63 记真阳性，OC-64、178、222 按同一 holder 关闭；FLOWCHART 已更新。/ U12 stage 2: true positive (heap form 3/3 RS kill at 2 GiB; direct form 3/3 at S and at the shipped default, large writes of other users 0 %); two harness-only amendments; candidates and FLOWCHART updated.
 - 2026-12-10：U12 3-a 判为 `regression`（无完全匹配的 JIRA；HBASE-15212 的 256 MiB 上限在 1.3–2.5 也管住认证前 SASL 帧，HBASE-27185 的 Netty 重写在 2.6.0 起给这个帧单独用了 `Integer.MAX_VALUE`；受影响 2.6.0–2.6.7、3.0.0 和各分支头）；3-b：alone · 无凭证网络对端、开 Kerberos；security@ 草稿 `paper/upstream-report/drafts/hbase-U12.md`（`2814b474a`），修复建议为一行 diff（改用 `maxRequestSize`）。开放问题交 owner：regression 标签与写法、HMaster 和 RPC TLS 是否补跑、Put 1 KiB 105/112 是否写入。/ U12 3-a `regression` (HBASE-27185 dropped HBASE-15212's cap for this frame), 3-b no-credential peer with Kerberos on; security@ draft written; open questions to the owner.
 
+- 2026-12-12（`c8dd061d1`）：owner 定 U12 发 security@，但保留范围风险提示（HBase 威胁模型不把 DoS 算漏洞；出厂堆下只是大写入失败）供与导师复核；正文写明回归（HBASE-15212 的上限被 HBASE-27185 去掉）、Put 1 KiB 105/112、审计日志打印 handler 而非客户端地址；HMaster 不补跑；附件清理版在 `paper/upstream-report/drafts/attachments/hbase-U12/`（字节比对一致，泄漏扫描无命中）；RPC TLS 补跑（pc75）已批准、进行中。/ Owner: U12 to security@ with the scope-risk note kept; body revised; attachments prepared; RPC TLS arm running.
 ---
 
 ## A20
