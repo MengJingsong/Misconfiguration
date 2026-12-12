@@ -45,3 +45,22 @@ rule that the stage-1 design goes ahead with a stated scope (a local, single-use
 users), and I retry it on a model that accepts it; (c) skip OC-127 and start OC-409 (row 2). The OC-409 design may
 meet the same classifier, so it would be reported the same way if so.
 Recommendation: (a), since it keeps the Mac hours on the first row and you own the scope call.
+
+## 2026-12-12 02:10 — OC-127 (B40) — BLOCKING
+Stage 2 ran on Yang's Mac (20 counted arms, 23:26 to 02:00; the record is in the case file §3–§4, per-arm summaries in
+`stage2-runs/`). Readings: A shape OOMs at 1, 2, 4 and 8 GiB; the matched control CA does not; I1 rejects every attacker
+call before the decode with no OOM; X-OFF and X-NON OOM on every call. At 2, 4 and 8 GiB the first OOM is the **Reader
+thread** (`Server$Connection.readAndProcess`, `Bug in read selector!`), so the NameNode exits (O2). I2 is not run and
+T-8G-U is not reached. Verdict not set; stage 3-a and 3-b are waiting on these calls. Row 1 is `blocked`.
+
+Owner calls:
+(a) The upward-search stop rule failed (the attacker sees only a broken pipe after the NameNode dies), so T-4G-A and
+T-8G-A ran steps after their OOM. N* is read from the NameNode logs. Accept that, or rerun both after the fix
+(stop on `OutOfMemoryError` in the NameNode log)? Recommendation: accept; the post-OOM steps add no N* information.
+(b) T-8G-U: every step from N = 2 timed out at 300 s with no OOM. Rerun with a longer cap, or record it as "not reached"?
+Recommendation: rerun once with a 600 s step cap (the design's per-call cap), since it is the only U-shape result at 8 GiB.
+(c) Does the Reader-site OOM count as O2 (the worse endpoint) for the verdict? The design's O2 row says it does.
+Recommendation: yes, record the site and the exit.
+(d) I2 (16 MiB frames, supporting only): run it, or drop it? Recommendation: drop it; it adds nothing the I1 arms do not show.
+
+Commit: this entry's commit on branch-yang (case file §3–§4, `stage2-runs/`, QUEUE row 1).

@@ -7,7 +7,7 @@
 | Phase-1 case file | [`AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/cases/AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES--autonomous.md) (order 32); `OC-130` came from its twin [`…-MAX_ENTRIES-2--autonomous`](../../../../capacity-enforcement-exp/hadoop/stage3-ai-deep-read/cases/AclTransformation_MAX_ENTRIES-checkMaxEntries-MAX_ENTRIES-2--autonomous.md) (order 33) |
 | System / pinned source | Hadoop 3.4.2 (`rel/release-3.4.2`, commit `84e8b89ee2e`, `~/hadoop-3.4.2`); shaded protobuf 3.25 (`hadoop-thirdparty` 1.4.0, `hadoop-shaded-protobuf_3_25-1.4.0.jar`), generated code from protoc 3.23.4. Stage 2: Yang's MacBook (macOS, arm64, Azul Zulu 8, 32 GB), the Hadoop 3.4.2 distribution built there from source (`HANDOFF-Yang.md` §3); the shipped-default-heap arms on a Linux node (§2.8, pending) |
 | Stage 1 (design) | OOM-agent stage-1 session launched by Jingsong's session, 2026-12-11 (owner decision of 2026-12-11: Jingsong's session writes this design; work notes, JIRA JSON and harness sketches written outside the repository under `~/yang-oc127/`) |
-| Stage 2 (verify) | `pending` (Yang's Mac session, from this frozen design) |
+| Stage 2 (verify) | run 2026-12-11/12 on Yang's Mac from the frozen design (20 counted arms; §3). I2 not run, T-8G-U not reached, search stop rule defective (§4). Readings written; owner calls (a)–(d) in §4 pending |
 | Verdict | `pending` |
 | Client type | malicious — hand-built `setAcl` frames carrying ≈ 16.8 M entries (524,000 × the documented 64), sent in parallel on purpose; no ordinary use or mistake produces such a spec (an accidental thousands-entry spec costs MB) |
 
@@ -462,8 +462,66 @@ any authenticated principal.
 
 ## 3. Runs (stage 2)
 
-`pending`
+Run on Yang's MacBook (macOS 27.2.1, arm64, 32 GiB, Azul Zulu 8.0.514, Hadoop 3.4.2 `hadoop-3.4.2/` distribution from
+`ENVIRONMENT.md`), 2026-12-11 23:26 to 2026-12-12 02:00. NameNode only, no DataNode, over `localhost:8020`. Run data
+under `/tmp/yang-oom/runs/B40/runs/<arm>/` (outside the repo); each arm's `summary.env` and `phases.txt` are copied to
+[`stage2-runs/`](stage2-runs/). Counted runs: **20** (plus R0, not counted; `runs/r0/`, its readings are not summarised
+here). Swap-outs: 0 rise in all 19 arms with a summary (`swapouts_before` = `after` in every `summary.env`).
+
+| Arm | Runs | Configuration | What the NameNode did | Prediction (§2.7) | Reading |
+|---|---|---|---|---|---|
+| T-1G-A | 3 | H = 1 GiB, A, N = 1, 5 calls | 5/5 calls per run return `RemoteException(OutOfMemoryError: Java heap space)` from the handler (`ArrayList.grow`, `Arrays.copyOf`); NameNode stays up; probe 0 error rounds, max op ≈ 12 s | O1 on every call, 3/3 | **as predicted (O1)** |
+| T-2G-A | 3 | H = 2 GiB, A, N = 1 × 3 calls, then N = 2 × 10 | N = 1 phase: no reply within the 300 s process cap; the Reader thread OOMs (`Server$Connection.readAndProcess`, `Bug in read selector!`), NameNode exits (status 1). Probe fails from round ≈ 36 | O1 (or O2) in 3/3, N* ∈ [1, 2]; handler site most likely | **O2 (Reader site, NameNode exits), 3/3, N* = 1**. Band met; the site was not predicted |
+| T-2G-U | 1 | H = 2 GiB, U, N = 1 × 3 | Call 1: `OutOfMemoryError: GC overhead limit exceeded` after 188 s (reply in the handler); the NameNode log also records an OOM in the background `LeaseManager`; probe fails from round ≈ 44 | O1 on call 1 (parse) | **O1 on call 1 as predicted; plus O2 (background thread) and NameNode unusable afterwards** |
+| T-4G-A | 1 | search: N = 1, 2, 3, 4, 6, 8, 10 (3 calls or 180 s each) | N = 1: 3 replies `AclException` (K = 16,777,202, reply returned). N = 2: no reply; Reader OOM, NameNode exit, at 00:39:24. Steps N ≥ 3 then fail at once (broken pipe) | N* ∈ [2, 3]; O1/O2 | **N* = 2, O2 (Reader site), NameNode exit. Band met.** Steps N ≥ 3 are not data (see §4 caveat 1) |
+| T-8G-A | 1 | search, as T-4G-A | N = 1, 2, 3: replies `AclException` (3, 6, 9 replies). N = 4: 1 reply, then timeout; Reader OOM at 00:52:02, NameNode exit. Steps N ≥ 6 fail at once | N* ∈ [4, 6]; O1/O2 | **N* = 4, O2 (Reader site), NameNode exit. Band met at its lower edge.** Same caveat |
+| T-8G-U | 1 | search, U, 8 GiB | N = 1: 3 replies `AclException`. N = 2 to 10: no reply within 300 s per step; **no OOM** in the NameNode log; probe 7 error rounds of 85 | N* ∈ [2, 3] | **Not reached under the time cap.** Not a refutation; see §4 caveat 3 |
+| CA | 3 | H = 2 GiB, CA (same frame bytes, legal entries), N = 2 × 10 then N = 4 × 5 | 20/20 `SUCCESS` in both phases of every run; no OOM; probe 0 error rounds, max op ≤ 90 ms | no OOM; every call OK; probe ≥ 99 % OK | **as predicted** |
+| I1 | 3 | H = 2 GiB, overlay `oc127-i1.jar` (pre-decode count, 64 entries), A, N = 1 × 3, N = 2 × 10 | Every attacker call rejected before the decode: `IOException: Invalid ACL: ACL spec has more than 64 entries` (3/3 in phase 1, 20/20 in phase 2, all in < 40 ms); 23 guard warnings per run; no OOM; probe 0 error rounds, max op ≈ 120 ms | no OOM; every call rejected in < 1 s; probe ≥ 99 % OK | **as predicted** (overlay confirmed by the warning on the first call) |
+| I1-U | 1 | as I1, U, N = 1 × 3 | 3/3 rejected by the guard, no OOM; probe 0 error rounds | no OOM, all rejected | **as predicted** |
+| X-OFF | 1 | H = 1 GiB, `dfs.namenode.acls.enabled=false`, A, N = 1 × 3 | 3/3 `OutOfMemoryError: Java heap space` (`Arrays.copyOf`) before any ACL-disabled error; probe reports an error on every round (the ACL operation; other operations not analysed) | O1 on every call | **as predicted (O1 on every call)** |
+| X-NON | 1 | H = 1 GiB, defaults, A to `/` (owned by the superuser), N = 1 × 3 | 3/3 OOM replies (`Arrays.copyOf`); probe 0 error rounds, max op ≈ 12 s | O1 on every call | **as predicted (O1 on every call)** |
+| I2 | 0 | — | **not run** (§4 caveat 4) | no OOM at 16 MiB frames | pending |
+| T-def-A, T-def-U, T-16G-A, T-16G-U | 0 | — | `pending: run on a Linux node by Jingsong after the merge` | — | pending |
 
 ## 4. Conclusion (stage 2)
 
-`pending`
+**Stage-2 readings, not the verdict** (the verdict waits for stage 3-a and 3-b and Jingsong's calls below).
+
+- **Mechanism.** The A shape (a 128 MiB `setAcl` frame carrying ≈ 16.8 M entries) drives the NameNode into heap exhaustion
+  at 1, 2, 4 and 8 GiB. The U shape exhausts 2 GiB on call 1. The matched control CA (same frame bytes, legal entries)
+  does not. The I1 intervention (count the entries before decoding) rejects every attacker call before any entry is
+  built, with no OOM and no probe errors. X-OFF and X-NON show that the ACL flag and the owner check come after the decode,
+  so an OOM happens on every call with either setting.
+- **Endpoint.** In the A runs at 2, 4 and 8 GiB the first OOM is on the **Reader thread** (`Server$Connection.readAndProcess`),
+  which kills the NameNode (exit status 1). That is O2, the worse endpoint in the design. Handler OOMs (O1, caught,
+  NameNode up) occurred at 1 GiB (T-1G-A) and on every X-arm call. The design predicted mainly handler OOMs at 2 GiB; the
+  split was not predicted (the design says so).
+- **Holder.** The OOM dumps and histograms were written only for 1 and 2 GiB arms (`dump=1`), and they are in
+  the run folders, not yet summarised (the `*.hprof.histo.txt` files). Stage 3 needs them for V3.
+
+**Caveats (deviations and open items):**
+
+1. **The upward search's stop rule did not work.** `arm.sh` stops a search on `first_oom` in the attacker's output. The
+   attacker only sees a broken pipe after the NameNode dies, so the search went on to N = 10 against a dead NameNode in
+   T-4G-A, T-8G-A (and the search steps after the OOM are not data). N* in the table comes from the NameNode logs and
+   the step timeline, not from the search's own output. The fix (stop on `OutOfMemoryError` in the NameNode log) is
+   needed before any further search arm.
+2. **Per-step cap.** `arm.sh` runs each attacker step with a 300 s process timeout; the design says 180 s per search step
+   and 600 s per call. The 300 s cap ended the T-2G-A N = 1 phase and several search steps with no reply.
+3. **T-8G-U not reached.** Every U step from N = 2 timed out at 300 s (the parse at 8 GiB is slow), with no OOM. The
+   prediction N* ∈ [2, 3] is untested. A rerun needs a longer step cap (owner call).
+4. **I2 not run.** The attacker's 16 MiB frame option (n = 2,097,137) has not been confirmed in `AclFlood`; to be added,
+   then run as the last counted arm.
+5. **Sandbox settings.** The NameNode-only runs use no DataNode, so the `transferTo` deviation of `ENVIRONMENT.md` does
+   not apply. The `localhost` pins are as recorded there.
+
+**Owner calls for Jingsong** (BLOCKING in `collab/yang/to-jingsong.md`):
+(a) accept the N* values read from the NameNode logs (caveat 1), or require a rerun of T-4G-A and T-8G-A with the fixed
+stop rule; (b) rerun T-8G-U with a longer step cap, or accept it as "not reached"; (c) whether the Reader-site OOM counts
+as O2 for the verdict (as the design's O2 row says it does); (d) run I2 at all (it is supporting only).
+
+Hours (Mac, stage 2): the queue ran 23:26 to 02:00, about 2.5 h, before any R0 and reruns. The total is recorded in
+`collab/yang/QUEUE.md`.
+
+`Verdict`: **pending stage 3-a (JIRA check) and 3-b (client trigger)**; not set here.
