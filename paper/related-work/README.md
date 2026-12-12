@@ -1,7 +1,7 @@
 # Related work — candidate list (TODO O8, W9)
 
 *Written 2026-12-10 by the AI from one round of paper search; revised the same day after a second round (five closest
-papers read in full, three new search topics) and a third (four more papers read in full). For the owner's choice of what to compare and how to position the paper
+papers read in full, three new search topics) and a third (four more papers read in full); round 4 on 2026-12-12. For the owner's choice of what to compare and how to position the paper
 (TODO O8, second sub-item). Not paper text.* What the owner decides goes to PAPER-PLAN §6; what is cited goes to the
 paper's bibliography once chosen.
 
@@ -17,7 +17,10 @@ paper's bibliography once chosen.
   Java. Venues and authors of new rows were checked against OpenAlex or the publisher's page.
 - **Round 3 (2026-12-10):** DR.D, VulCloud, Retro and SafeLoad read in full, each by a fresh agent; SmartConf's HB3813
   experiment setup and the year of Xu et al.'s JSS paper checked.
-- **Source column:** **F** = full text read (rounds 2–3; for Atropos, ITask, SmartConf, CBS, Yuan et al., Xu et al. ISSRE '15,
+- **Round 4 (2026-12-12):** a gap check against the shortlist and the §8 draft; cDep, "Too many knobs" and FaultLine
+  read in full by fresh agents (cDep from the author-hosted copy); industry sources (Big Sleep, AIxCC, HTTP/2
+  advisories, Rapid Reset, JEP 290) checked against primary pages; other new rows checked against OpenAlex or Crossref.
+- **Source column:** **F** = full text read (rounds 2–4; for Atropos, ITask, SmartConf, CBS, Yuan et al., Xu et al. ISSRE '15,
   Ghanavati et al., COS and OmegaGen only the relevant sections) · **S** = abstract, snippet or program page (numbers as
   the authors report them; not checked against the full text) · **D** = vendor documentation, JIRA or project blog ·
   **M** = the AI's own knowledge, not checked. Before an S or M row is used in the paper text, read the paper.
@@ -45,6 +48,19 @@ paper's bibliography once chosen.
     OLAP engine: low.
   - SmartConf's HB3813 OOM is against a 495 MB memory constraint on an old HBase (JVM 1.7); Xu et al.'s JSS paper is
     2017.
+- **What round 4 added:**
+  - **cDep** (medium): the closest work on multi-parameter constraints, but it only finds dependencies written in docs
+    or code, 517 of 521 are pairwise, and it excludes memory and other resource constraints by design (§4.5.2). Our
+    convergence is an unwritten sum against the heap, which is not a parameter.
+  - **"Too many knobs"**: support for "deployments run defaults" (most parameters are kept at default by most users;
+    17.5–53.3 % of configuration errors come from keeping a default), with limits: no Hadoop usage data, no breakdown
+    for memory parameters.
+  - **FaultLine** (low) and **PoC-Gym** (abstract only): LLM proof-of-vulnerability generation for Java; FaultLine's
+    oracle is one non-zero exit and it does not check the fixed version; PoC-Gym finds many "runtime-valid" PoCs
+    invalid on inspection. Both support V1–V7.
+  - Industry precedents of limits that count the wrong quantity (group I): the 2019 HTTP/2 advisories, Rapid Reset,
+    JEP 290 filters off by default, Thrift CVE-2020-13949. Context for "AI finds bugs": Big Sleep, AIxCC.
+  - Apache Thrift's memory CVE is **CVE-2020-13949**, not CVE-2019-0205 (an endless loop).
 
 ## 1. Must cite and compare (shortlist)
 
@@ -60,6 +76,7 @@ paper's bibliography once chosen.
 | Atropos (SOSP '25) | Newest overload work; covers memory pools and one heap-exhaustion case; assumes the resources it traces are bounded |
 | ITask (SOSP '15) + Elasticsearch circuit breakers, Kafka KIP-72, CASSANDRA-15013; JRes (OOPSLA '98) and the JDK direct-memory budget (added 2026-12-11) | Only if the paper proposes the node-wide memory accountant (TODO A18): node-wide or byte-based admission already exists in research and in production; JRes already charges at allocation and credits on GC (§2 G, round 4) |
 | CBS (SoCC '14) and Yuan et al. (OSDI '14) | The canonical bug studies of our exact systems; CBS already advises "know your limits and reject requests", and Yuan et al. count exhaustion as rare and never catastrophic |
+| cDep (ESEC/FSE '20) | Multi-parameter configuration constraints in the Hadoop stack; a reviewer may ask whether convergence is a "configuration dependency". It is not: cDep only finds stated dependencies and excludes memory constraints (§4.5.2) |
 | SPEX (SOSP '13) | Constraints inferred from source; the contrast "do not blame users — even the defaults do not bound memory" |
 | Xu et al., OOM study (ISSRE '15, JSS) | The only OOM-specific study in the Hadoop ecosystem (application OOMs, not daemon OOMs) |
 
@@ -72,8 +89,11 @@ gigiprofiler (OSDI '26), on the round-1 shortlist, is now a one-phrase citation 
 | Work | Venue / year | What it does | Relation to us, and how we differ | Threat | Src |
 |---|---|---|---|---|---|
 | **AnyPoC** — Z. Zhao, C. Yang, W. Wang, Y. Yang, Z. Zhang, L. Zhang (UIUC) ("AnyPoC: Universal Proof-of-Concept Test Generation for Scalable LLM-Based Bug Detection") | arXiv 2604.11950 (v2, Jul 2026; no venue named) | Analyzer, PoC generator, and an independent evidence checker that re-runs the PoC in a fresh workspace without the generator's context, plus a self-evolving knowledge base. The checker (an LLM) picks the signal per report, e.g. a sanitizer crash or a trace difference; verdict valid / invalid. Reports come from a commit-pattern reporter "following KNighter" (same group). 12 C/C++/Rust/JS systems (Chromium, Firefox, LLVM, Hermes, OpenSSL, FFmpeg, Wasmtime, Redis, SQLite, FreeType, QuickJS, Memcached), one Docker image each. ~2,700 candidate reports → 121 new bugs, 108 confirmed, 92 fixed, 46 PoCs adopted as regression tests. On 192 labelled reports it rejects 85–96 % of false reports (plain agents 4–15 %) but also ~30 % of true ones; $2.61–5.02 per report | Closest "LLM report → execution validation" pipeline. Its oracle is binary and chosen by the LLM, judged once on one host: no frozen prediction of usage against capacity, no matched controls or intervention, no shipped-default heap. No OOM or capacity bugs (its 13 "resource leaks" are not explained), no Java, no multi-daemon cluster. An OOM verdict that changes with heap size does not fit a valid/invalid PoC | medium | F |
+| **FaultLine** — V. Nitin, B. Ray, R. Zilouchian Moghaddam ("FaultLine: Automated Proof-of-Vulnerability Generation Using LLM Agents") | arXiv 2507.15241, 2025 (no venue found; artifact repo named icse-26) | Three-stage agent (Claude 3.7 Sonnet): source-to-sink data-flow reasoning, branch and input-condition reasoning, then a PoV test with a Docker build/run feedback loop. Reproduces **known** CVEs: 100 (70 from CWE-Bench-Java, 30 PrimeVul C/C++), CWE-22/78/79/94 only; 16/100 correct vs 9 for CodeAct 2.1; caps of $5 and 40 min per CVE. Success = one run exiting non-zero on the vulnerable commit, a fix-method coverage hit, and manual CWE criteria; it does not check that the test passes on the fix (§7) | Also agents for flow and path reasoning with execution, in Java. But known bugs, single process, no resource-exhaustion CWEs, and a one-run oracle; an OOM verdict depends on the budget | low | F |
+| **PoC-Gym** — D. Gezgin, A. Das, S. Kim, Z. Huang, N. Stojkovic, C. Wang ("PoC-Gym: Towards More Reliable LLM-Assisted Proof-of-Concept Exploit Generation") | arXiv 2602.04165, 2026 | LLM PoC generation for 20 Java CVEs with static traces and coverage feedback: of 116 candidates that pass its runtime validation, 65 pass post-hoc validation against the ground-truth locations; argues that printed markers, generated files or side effects do not imply the vulnerability was triggered | Independent evidence that a run's success signal is not enough: supports matched controls and interventions in V1–V7 | low–medium | S |
 | **KNighter** — C. Yang, Z. Zhao, Z. Xie, H. Li, L. Zhang ("KNighter: Transforming Static Analysis with LLM-Synthesized Checkers") | SOSP '25 | An LLM (o3-mini) turns one Linux bug-fix patch into a Clang Static Analyzer checker: pattern analysis → plan → implementation with compile repair → static validation (flags the pre-patch code, not the post-patch code) → kernel-wide scan with LLM triage and refinement. 61 commits in 10 classes (memory safety, concurrency, API misuse) → 37 plausible checkers; FP rate 32.2 %; ~$0.24 per commit. 92 new Linux bugs, 77 confirmed, 57 fixed, **30 CVEs**; none found by Smatch | Carries a syntactic pattern from one earlier patch to new call sites; C / Linux only; no resource-exhaustion or limit-check class; validation static or by developers. Our defects are semantic enforcement gaps in Java with no earlier patch of the same pattern, verified by runs. Its own limit: "static analysis inherently struggles with precise value determination" (p. 9) | low–medium | F |
 | **Anthropic Frontier Red Team** — Claude Opus 4.6 zero-days; Claude Mythos Preview | report, Feb 2026; press, May 2026 | > 500 validated high-severity vulnerabilities in 25 open-source projects; Mythos: 23,019 flagged (severity a projection) | Not a paper; cite as context. Supports PAPER-PLAN §6.0: the pipeline cannot be the headline | medium | S |
+| Google **Big Sleep**; DARPA **AIxCC** | Project Zero blog, Nov 2024; DARPA news, Aug 2025 | Big Sleep (Project Zero + DeepMind): an exploitable SQLite stack-buffer underflow, "the first public example of an AI agent finding a previously unknown exploitable memory-safety issue"; a later count of 20 bugs is press-only. AIxCC finals: 54 of 63 planted vulnerabilities found, 43 patched; 18 real zero-days (6 C, 12 Java); winner Team Atlanta | Same role as the Red Team report: AI bug finding is not new by itself; targets are memory safety and injection, not limits | low | D |
 | **RepoAudit** | arXiv 2501.18160 (venue M: ICML '25) | Repository-level auditing agent (initiator, explorer, validator on path conditions), Claude 3.5 Sonnet; NPD, memory leak, UAF in 15 projects; 19 new bugs, precision 78.43 % | C memory-safety bug classes; validation by path-condition reasoning, not runs | low | S |
 | **Code-Augur** — Luo, Zafar, Wolff et al. | 2026 | Agent states its security assumptions as in-source assertions, then falsifies them at runtime by guided fuzzing; 22 new vulnerabilities | Closest in spirit to frozen predictions falsified by runs; its predictions are input assumptions in C, ours are quantities (usage U against capacity K) checked on a multi-daemon cluster | low–medium | S |
 | **Revelio** | 2026 | Agentic memory-safety detection; proof-of-vulnerability checked by a sanitizer; 19 new vulnerabilities | Sanitizer oracle; no analogue for resource exhaustion | low | S |
@@ -84,6 +104,7 @@ gigiprofiler (OSDI '26), on the round-1 shortlist, is now a one-phrase citation 
 | **WASABI** — Stoica et al. | SOSP '24 | Retry bugs in distributed systems, found with LLM-informed tooling | Relevant to the method (LLM in a systems bug-finding tool), not to the findings | low | S |
 | Agentic fuzzing (Park, Yun), Agentic Concolic Execution, FM-Agent | 2026 | Agents as the reasoning engine of fuzzing, concolic execution, Hoare-style verification | Background only | low | S |
 | CVE-Genie, PAGENT, DrillAgent, Cve2PoC | 2025–26 | Agents that reproduce known CVEs or generate proofs of vulnerability | Reproduce known defects; at most one sentence | low | S |
+| Libro — Kang, Yoon, Yoo ("Large Language Models are Few-shot Testers"); Mu et al. ("Understanding the Reproducibility of Crowd-Reported Security Vulnerabilities") | ICSE '23; USENIX Security '18 | LLM reproduction of bug reports as tests; most crowd-reported vulnerabilities are hard to reproduce from their reports | Background for why we reproduce every case under a fixed protocol | low | S |
 
 ### B. LLM + static analysis (our stage 1–2 design)
 
@@ -93,6 +114,7 @@ gigiprofiler (OSDI '26), on the round-1 shortlist, is now a one-phrase citation 
 | **LLift** — H. Li et al. | OOPSLA '24 | Static analysis + LLM for use-before-initialization bugs in Linux | Same family | low | M |
 | **OpenAnt** | arXiv 2606.19149, 2026 | Static analysis narrows the surface (−97 %), LLM reasoning, adversarial verification, dynamic tests | Same family | low | S |
 | Argus; VulnLLM-R | arXiv 2604.06633; 2512.07533 | LLM agents with CodeQL; some zero-days | Same family | low | S |
+| LLMDFA — C. Wang et al. | NeurIPS '24 | LLM-driven dataflow analysis | Same family as IRIS | low | S |
 | CodeQL standard Java suite | docs | Has `uncontrolled-allocation-size` queries for C/C++, Go and Rust but **none for Java**; Java has only thread-resource-abuse, resource-leak and ReDoS queries | Off-the-shelf static analysis does not cover our class in Java (supports building our own queries) | — | D |
 
 ### C. Resources, configuration and distributed systems
@@ -106,7 +128,11 @@ gigiprofiler (OSDI '26), on the round-1 shortlist, is now a one-phrase citation 
 | **pBox** — Y. Hu, G. Huang, P. Huang | SOSP '23 | Intra-application performance isolation for virtual resources; mitigates 15 of 16 cases (MySQL, PostgreSQL, Apache, Memcached, Varnish) | Interference, not exhaustion; "does not enforce resource quotas" | low–medium | S |
 | ScaleCheck — Stuardo et al.; "Scalability Bugs" (HotOS '17) | FAST '19 | Scale-dependent loops in cloud systems, reproduced at up to 512 nodes on one machine; 4 new bugs in Cassandra and HDFS | Background to ScaleLens; scale-driven | low | S |
 | **SPEX** — T. Xu et al. ("Do Not Blame Users for Misconfigurations") | SOSP '13 | Infers configuration constraints from source; 3,800 constraints, 743 misconfiguration vulnerabilities | Our scope is the opposite case: defaults unchanged, the limit is not enforced | low | S |
+| **cDep** — Q. Chen, T. Wang, O. Legunsen, S. Li, T. Xu ("Understanding and Discovering Software Configuration Dependencies in Cloud and Datacenter Systems") | ESEC/FSE '20 | Manual study of 521 dependencies stated in docs, in 16 Hadoop-stack and OpenStack systems (control 263, value relationship 163, default value 56, behavioral 23, overwrite 16); 517 of 521 involve one other parameter. cDep: static taint "coloring" over Java bytecode (Soot) plus code patterns on 8 Hadoop-stack systems: 723 true dependencies, 448 new, recall 87.9 %, 6.0 % FP. Resource constraints against memory, CPU, ports are excluded ("Resource competition is difficult to capture … we do not consider them", §4.5.2, p. 7); no check of shipped defaults; no OOM | Closest work on multi-parameter constraints (even a three-term sum bound, Fig. 1c). Our convergence is a sum that neither code nor docs state, against the heap, which is not a parameter; cDep cannot express it, and it has no bypass notion | medium | F |
+| **Too many knobs** — T. Xu, L. Jin, X. Fan, Y. Zhou, S. Pasupathy, R. Talwadker ("Hey, You Have Given Me Too Many Knobs! …") | ESEC/FSE '15 | Real settings of many thousands of customers of a commercial storage system plus 168 Apache and 260 MySQL files: only 6.1–16.7 % of parameters are changed from default by most users, 23–33 % by no user, up to 54.1 % by fewer than 1 %; 17.5–53.3 % of configuration errors (Hadoop 30 %) come from keeping a default that does not fit the environment | Supports "deployments run shipped defaults, and defaults cause failures". Limits: Hadoop excluded from the settings data (too little), no breakdown for memory parameters, and default-caused errors involved knobs some users do tune | low (supporting) | F |
+| Yin et al. ("An Empirical Study on Configuration Errors in Commercial and Open Source Systems"); Xu & Zhou ("Systems Approaches to Tackling Configuration Errors: A Survey") | SOSP '11; ACM CSUR '15 | Classic configuration-error study; survey of the field | Cite with SPEX: our defects need no configuration error | low | S |
 | Configuration evolution — Zhang, He, Legunsen, Li, Dong, Xu ("An Evolutionary Study of Configuration Design and Implementation in Cloud Systems") | ICSE '21 | 10 of 32 numeric default changes were made to fix production failures | Supports "defaults matter" | low–medium | S |
+| "How Do Fixes Become Bugs?" — Z. Yin, D. Yuan, Y. Zhou, S. Pasupathy, L. Bairavasundaram | ESEC/FSE '11 | Study of incorrect fixes in OS and open-source code | Context for our lesson of incomplete or regressed fixes (§4, not §8) | low | S |
 | ctest ("Testing configuration changes in context") | OSDI '20 | Tests run against configuration changes; 14 unknown bugs | Configuration-change testing; not resource bounds | low | S/M |
 | Violet | OSDI '20 | Symbolic execution for specious (slow) configurations | Performance, not memory bounds | low | S |
 | PCheck | OSDI '16 | Early detection of configuration errors | Background | low | M |
@@ -131,8 +157,10 @@ gigiprofiler (OSDI '26), on the round-1 shortlist, is now a one-phrase citation 
 | Evil Pickles — Dietrich et al.; ODDFuzz (S&P '23); JDD | ECOOP '17; 2023– | Java deserialization bombs (heap, stack, CPU); gadget-chain finding (mostly RCE) | Java memory DoS via crafted input, library level | low–medium | S |
 | **Ghanavati et al.** ("Memory and resource leak defects and their repairs in Java projects") | EMSE '20 | 491 leak defects in 15 Java projects incl. Cassandra, Hadoop, HBase; memory leaks 54.3 % of Cassandra's | Leaks are lost references; ours are live, retained allocations that limits fail to bound | low | F |
 | Resource Leak Checker (ESEC/FSE '21; OOPSLA '23); LeakChecker (CGO '14); low-utility data structures (PLDI '10); Cachetor (FSE '13); Toddler (ICSE '13); JVM bloat (Nguyen et al., TOSEM '17) | as listed | Leak and bloat detection in Java | Benign-run inefficiency, not client-driven growth past a limit; Nguyen et al. is context for "the wrong quantity is counted" (object overhead vs payload) | low | S |
+| PerfBlower — L. Fang, L. Dou, G. Xu | ECOOP '15 | Amplifies memory-related performance problems in Java tests so they become visible | Testing aid for memory problems; not limits | low | S |
 | **AgentDoS** — Luo et al. ("Autonomy Comes with Costs") | USENIX Security '26 | DoS by resource abuse in LLM agents; 36 zero-days, 15 CVEs | Different target (LLM agents); one phrase | low | S |
 | **Metastable failures** — Bronson et al.; L. Huang et al. ("Metastable Failures in the Wild") | HotOS '21; OSDI '22 | Overload that sustains itself after the trigger is gone; 22 incidents from 11 organizations; GC as an amplifier | Some of our cases leave the daemon wedged after the trigger stops (for example Hadoop U2: heap pinned for the NameNode's life; U6: RPC service dead afterwards); possible discussion link | low–medium | S |
+| Gray failure — P. Huang et al. | HotOS '17 | Failures seen differently by the system and its clients | Our wedged-but-alive daemons after an OOM are a case; one phrase in the discussion | low | S |
 
 ### E. Benchmarks and other
 
@@ -155,6 +183,7 @@ gigiprofiler (OSDI '26), on the round-1 shortlist, is now a one-phrase citation 
 | eBugs — Chen, Dou, Jiang, Qin | ASE '19 | 210 exception-related bugs in cloud systems, incl. "out of resource" | Adjacent | low | S |
 | Limplock — Do et al. | SoCC '13 | Slow hardware ("limpware") in scale-out systems; unbounded queues in HDFS, HBase, Cassandra | Hardware trigger, not client | low | S |
 | Orthogonal bug classes: TaxDC (ASPLOS '16), network partitions (Alquraan et al., OSDI '18, 136 failures), crash recovery (Gao et al., ESEC/FSE '18), upgrade failures (Zhang et al., SOSP '21), timeouts (Dai et al., IC2E '18, 156 bugs), fail-slow (Gunawi et al., FAST '18), cross-system failures (Tang et al., EuroSys '23), vicious cycles (Qian et al., ASE '23), Azure incidents (Liu et al., HotOS '19; Ghosh et al., SoCC '22) | as listed | Other failure classes; no OOM share reported in the incident studies | One sentence placing our study among them | low | S |
+| CrashTuner — J. Lu, C. Liu, L. Li et al. | SOSP '19 | Crash-recovery bugs in cloud systems via meta-info analysis (same group as VulCloud and MPChecker) | Orthogonal class | low | S |
 
 ### G. Overload control, admission control and memory accounting (round 2)
 
@@ -179,6 +208,7 @@ budget shown to close the three classes in three systems.
 | **SafeLoad** — Y. Wu, Y. Li, Z. Wang, …, H. Li, G. Chen ("SafeLoad: Efficient Admission Control Framework for Identifying Memory-Overloading Queries in Cloud Data Warehouses") | PVLDB 19(4), 2025 (VLDB '26; arXiv 2601.01888) | Alibaba AnalyticDB (C++ OLAP): rule filter → global and per-cluster XGBoost → FAISS index of past false negatives → per-cluster offload quota; predicts before execution whether a SQL query will OOM and reroutes it to a serverless cluster. 150 M production queries, > 800 clusters; F1 0.84–0.85 vs 0.51 for the best baseline; wasted CPU cut up to 8.09×; OOM queries waste ~2,000 CPU-hours a day | Industrial evidence that OOM is common and costly, and that per-query reserved pools do not stop cluster-level OOM (queries killed "even if those queries have not individually exceeded their limits", p. 3). But prediction and rerouting per query, not byte accounting; no analysis of why the limits fail. It argues that admitting by estimated peak vs free memory is unreliable (p. 4): a byte accountant must charge actual allocations, not predict peaks | low | F |
 | **JRes** — G. Czajkowski, T. von Eicken ("JRes: A Resource Accounting Interface for Java") | OOPSLA '98 | Bytecode rewriting charges every allocation site to the allocating thread at allocation (admission) and credits it on GC (finalizers; weak pointers scanned when a limit is hit); per-thread limits with callbacks | **Closest prior mechanism for A18 direction 1** (charge at allocation, GC-backed release), per thread, 1998. Differs: per-thread principals, every allocation instrumented (reported 3–6 % overhead), no node-wide budget across subsystems, no derivation of where to charge from bug analysis. Round 2 described it wrongly as GC-time, after-the-fact accounting (corrected 2026-12-11) | **high** (for the fix) | X |
 | **KaffeOS** (OSDI '00); MVM / Isolates (OOPSLA '01, JSR-121); JSR 284; Wick & Flatt (ISMM '04); Price, Rudys, Wallach (S&P '03) | as listed | KaffeOS: per-process heaps debited at allocation and credited on collection; MVM/JSR-121/JSR-284: isolates and a resource-consumption API; Wick & Flatt, Price et al.: GC-time attribution of reachable bytes | Never shipped in HotSpot, which is why application-level accounting is needed. Only Wick & Flatt and Price et al. are GC-time, after-the-fact accounting; KaffeOS charges at allocation (corrected 2026-12-11) | medium | X (KaffeOS HTML); S |
+| Resource Containers — G. Banga, P. Druschel, J. C. Mogul | OSDI '99 | Separates the unit of resource accounting from the process: charge server resources to the activity they serve | The classic per-activity accounting abstraction; cite with JRes for TODO A18 | medium (for the fix) | S |
 | **JDK direct-memory budget** — `java.nio.Bits.reserveMemory` / `DirectByteBuffer` / `Cleaner` (OpenJDK 8, 11, 17) | shipped JDK | A node-wide byte budget (`MaxDirectMemorySize`): charge before allocating, release by a phantom-reference Cleaner; when full, process pending references, `System.gc()`, retry with backoff, then OOM. Counts buffer capacity | The shipped precedent for direction 1's mechanism (charge at allocation, GC-backed release, one budget, GC-then-retry when full), for direct buffers only | high (for the fix) | source read |
 | **Netty no-cleaner direct buffers** (4.1.118 / 4.1.130 / 4.1.131) | shipped library | With `io.netty.maxDirectMemory=-1` and reflection access, buffers are built without a Cleaner and bypass `Bits`, charged only to Netty's counter (fails at once, no GC retry); the code puts the practical direct limit at 2 × `MaxDirectMemorySize`. Cassandra 5.0.9 and HBase 2.6.7 run in this mode on JDK 11+; Hadoop 3.4.2's core RPC does not use Netty | A library-level **bypass** of the JDK's own byte budget: an example for the paper's bypass class and a caution for any direct-memory charge point | medium | source read |
 | **Refuse or kill the largest holder** — Trino low-memory killer; OpenSearch search backpressure; Spark spill-largest-consumer; CockroachDB per-connection `BytesMonitor` under a node pool | docs, source | Trino (default policy) kills the query using the most memory on an out-of-memory node; OpenSearch cancels the top tasks by bytes **allocated**; Spark spills the biggest consumer; CockroachDB keeps one byte monitor per connection that draws on a node-wide pool | Precedents for A18 direction 4 (attribute held bytes to a connection/client, refuse or pause the largest); direction 4 is cited as standard practice, not claimed | medium–high (for the fix) | D |
@@ -194,6 +224,17 @@ budget shown to close the three classes in three systems.
 | **Crix** — Lu, Pakki, Wu | USENIX Security '19 | Missing checks inferred by comparing peer code slices; 278 Linux bugs, 151 accepted | The classic missing-check baseline; needs a deviant peer. Our bypasses skip a check another path applies, measured against a documented limit, not code consensus | medium | S |
 | LRSan ("Check It Again", CCS '18); PeX (USENIX Security '19) | as listed | Lacking re-checks; missing permission checks in the kernel | LRSan is close to "a single capacity check bypassed"; both C / kernel | low | S |
 
+### I. Practice: limits that count the wrong quantity (round 4)
+
+| Item | Source | What happened | Relation to us | Src |
+|---|---|---|---|---|
+| **HTTP/2 DoS advisories** (CVE-2019-9511 to 9518) | Netflix NFLX-2019-002 (Aug 2019); CERT/CC VU#605641 | Six of the eight exhaust memory (alone or with CPU): the peer queues replies (pings, settings, resets, data) that the client never reads; flow-control windows and stream limits do not cap those queues. 18 of 236 vendors affected, including Netty (fixed in 4.1.39.Final) | A protocol-stack instance of our bypass: a limit on one quantity while memory grows through another | D |
+| **HTTP/2 Rapid Reset** (CVE-2023-44487) | NVD; Google Cloud blog (Oct 2023) | "The attacker never exceeds the limit on the number of concurrent open streams", yet each connection keeps an unbounded amount of work in flight; peak > 398 M requests/s; Netty 4.1.100.Final added an RST rate limit; Tomcat and Jetty fixed too | The clearest public case of a limit that holds and still does not bound the work and memory | D |
+| **JEP 290** serialization filters | OpenJDK JEP 290; Oracle docs | `maxbytes`, `maxarray`, `maxdepth`, `maxrefs` exist since JDK 9 / 8u121, but "a serialization filter is not enabled or configured by default" | The JDK's own byte limits are off unless set: like our shipped defaults | D |
+| **Apache Thrift CVE-2020-13949** | NVD | Versions 0.9.3–0.13.0: "short messages … result in a large memory allocation" (a client-supplied size trusted before allocating). Thrift is used by Cassandra and HBase | A single-check size bug in an RPC library our systems use | D |
+| Netty direct-memory cap; gRPC-Java message size | Netty `PlatformDependent`; gRPC `GrpcUtil` | Unset `io.netty.maxDirectMemory` counts against the JVM direct-memory limit, which defaults to the heap size; gRPC-Java default max message 4 MiB (no advisory of it failing found) | Defaults of byte limits in the libraries our systems embed | D |
+| Bufferbloat — Gettys, Nichols | CACM '12 | Network buffers sized in packets, not time or bytes, hold huge queues | Optional analogy for count-based queue limits | S |
+
 ## 3. Positioning suggestions (AI's suggestions; the owner decides)
 
 Owner, 2026-12-10 (in chat): OK with points 3 and 4, added in round 2. Not yet carried into PAPER-PLAN §6.
@@ -201,7 +242,8 @@ Owner, 2026-12-10 (in chat): OK with points 3 and 4, added in round 2. Not yet c
 1. **Make V1–V7 an explicit contribution**: an execution oracle for resource-exhaustion defects (matched controls,
    intervention, shipped budget, heap boundary). Round 2 sharpened the contrast: AnyPoC's oracle is a binary signal an
    LLM picks per report, KNighter and IRIS validate statically, ScaleLens by inspecting iteration counts. None measures
-   usage against a budget.
+   usage against a budget. Round 4: FaultLine accepts one non-zero exit and never checks the fixed version, and
+   PoC-Gym finds many runtime-valid PoCs invalid, independent support for controls and interventions.
 2. **Lead with the mechanisms and the lessons, not the count.** 2026 papers report 100+ bugs; ours stand out by the
    finding "limits exist but do not bound memory" and the reasons (per-unit limits never summed, the wrong quantity
    counted, incomplete or regressed fixes).
@@ -209,7 +251,8 @@ Owner, 2026-12-10 (in chat): OK with points 3 and 4, added in round 2. Not yet c
    that OOMs; ScaleLens has an "unbound" category in our systems. Suggested line: those are one tuning example and
    scale-driven growth; we show, across three systems at fixed scale under shipped defaults, that documented limits
    fail through three mechanisms, with new cases verified by runs. Yuan et al. (exhaustion rare and never catastrophic)
-   and CBS ("know your limits") set up the gap.
+   and CBS ("know your limits") set up the gap. Round 4: add cDep for convergence (it excludes memory constraints and
+   only finds stated dependencies) and "Too many knobs" for why shipped defaults are what runs.
 4. **Scope the fix claim (TODO A18) narrowly.** A node-wide byte accountant is not new as an idea (Elasticsearch's
    parent breaker; ITask; KIP-72 for "count ≠ bytes"). If kept, claim the analysis of which per-unit limits in these
    systems must feed one accountant and the fix patterns; cite these as prior designs; avoid "we propose a novel
@@ -236,6 +279,9 @@ Owner, 2026-12-10 (in chat): OK with points 3 and 4, added in round 2. Not yet c
       and resource-exhaustion detection (2026-12-10, round 2).
 - [x] Read in full DR.D, VulCloud, Retro, SafeLoad; check SmartConf's HB3813 setup and the JSS year of Xu et al.
       (2026-12-10, round 3).
+- [x] Gap check; read cDep, "Too many knobs", FaultLine; verify industry sources; BibTeX for the new entries in
+      atc27-paper `refs.bib` (2026-12-12, round 4).
+- [ ] Read PoC-Gym in full if it is cited for more than one clause.
 - [ ] Recheck ScaleLens for a newer version shortly before submission.
 - [ ] Owner: choose the comparison set and the positioning (TODO O8, second sub-item), including how far the fix
       claim goes (point 4 above, with TODO A18); then the AI produces BibTeX for the chosen works.
@@ -287,6 +333,15 @@ Owner, 2026-12-10 (in chat): OK with points 3 and 4, added in round 2. Not yet c
   [Breakwater](https://www.usenix.org/conference/osdi20/presentation/cho) · [Protego](https://www.usenix.org/conference/nsdi23/presentation/cho) ·
   [DAGOR](https://arxiv.org/abs/1806.04075) · [Rajomon](https://www.usenix.org/conference/nsdi25/presentation/xing) ·
   [Yak](https://www.usenix.org/conference/osdi16/technical-sessions/presentation/nguyen)
+- Round 4: [cDep (author copy)](https://tianyin.github.io/pub/cdep.pdf) · [Too many knobs](https://cseweb.ucsd.edu/~tixu/papers/fse15.pdf) ·
+  [FaultLine](https://arxiv.org/abs/2507.15241) · [PoC-Gym](https://arxiv.org/abs/2602.04165) ·
+  [Big Sleep](https://googleprojectzero.blogspot.com/2024/10/from-naptime-to-big-sleep.html) ·
+  [Big Sleep, summer 2025](https://blog.google/technology/safety-security/cybersecurity-updates-summer-2025/) ·
+  [AIxCC results](https://www.darpa.mil/news/2025/aixcc-results) ·
+  [Netflix HTTP/2 advisory](https://github.com/Netflix/security-bulletins/blob/master/advisories/third-party/2019-002.md) ·
+  [CERT/CC VU#605641](https://kb.cert.org/vuls/id/605641/) · [CVE-2023-44487](https://nvd.nist.gov/vuln/detail/CVE-2023-44487) ·
+  [Rapid Reset (Google)](https://cloud.google.com/blog/products/identity-security/how-it-works-the-novel-http2-rapid-reset-ddos-attack) ·
+  [JEP 290](https://openjdk.org/jeps/290) · [CVE-2020-13949](https://nvd.nist.gov/vuln/detail/CVE-2020-13949)
 - H: [Crix](https://www.usenix.org/conference/usenixsecurity19/presentation/lu) ·
   [PeX](https://www.usenix.org/conference/usenixsecurity19/presentation/zhang-tong)
 - Venues and authors of Pisces, Cake, Libra, KaffeOS, JRes, MVM, Wick–Flatt, Price et al., Facade, Broom, MPChecker and
