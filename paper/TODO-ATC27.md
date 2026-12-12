@@ -365,7 +365,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-12：账本库（`prototype/ledger/`）和推导工具（`prototype/derive/`）完成并冻结，推导工具已在 7 个原型 case 上正式运行并打分；F1 勘误见 `prototype/ERRATUM-F1.md`。Hadoop 接入何时开始待 owner 定。/ Ledger library and derivation tool built and frozen; tool run and scored on the 7 cases; F1 erratum filed. Hadoop hook start date: owner to decide.
+  - 最新 / Latest: 2026-12-12：账本库和推导工具冻结并在 7 个 case 上运行打分（`351eec15d`）；THROWER 选点规则先冻结再用于 H-B8，C-U3 复核理由写好（`prototype/derive-review/`）。Hadoop 接入何时开始待 owner 定。/ Library and tool frozen and scored; THROWER rule frozen then applied to H-B8; C-U3 review filed. Hadoop hook start: owner to decide.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
