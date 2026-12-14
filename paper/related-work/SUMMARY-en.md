@@ -50,7 +50,7 @@ file and the README disagree, the README wins; update the README and both summar
 | 14 | AnyPoC | arXiv '26 | medium | medium | C-pipeline, C-verify | F | §8 ¶3 |
 | 15 | IRIS (+ CodeQL Java suite) | ICLR '25 | medium | low (medium if we claimed LLM + CodeQL) | C-pipeline | F | §8 ¶3 |
 | 16 | FaultLine | arXiv '25 | low–medium | low (supports V1–V7) | C-verify | F | §8 ¶3 |
-| 17 | PoC-Gym | arXiv '26 | low–medium | low–medium (supports V1–V7) | C-verify | **S** | §8 ¶3 |
+| 17 | PoC-Gym | arXiv '26 | low–medium | low–medium (supports V1–V7) | C-verify | F | §8 ¶3 |
 | 18 | Code-Augur | 2026 | low–medium | low–medium | C-verify | S | README only |
 | 19 | ITask | SOSP '15 | medium | **high (fix)** | C-fix | F | §8 ¶4 |
 | 20 | Production byte accountants (ES, KIP-72, Cassandra 4.0, HBase, CockroachDB, Presto) | docs | medium | **high (fix)** | C-fix; "count ≠ bytes" | D | §8 ¶4 |
@@ -244,13 +244,15 @@ Count: 32 entries are in `refs.bib` and all are cited in the paper; the README l
 - **How we use it (§8 ¶3):** A contrast that supports V1–V7: it accepts one run that exits with an error; we require
   repeated runs, controls and an intervention.
 
-#### 17. PoC-Gym — Gezgin, Das, Kim, Huang, Stojkovic, Wang, arXiv 2026 · similarity low–medium · threat low–medium (supporting) · **S (abstract only)**
+#### 17. PoC-Gym — Gezgin, Das, Kim, Huang, Stojkovic, Wang, arXiv 2026 · similarity low–medium · threat low–medium (supporting) · F (read 2026-12-14)
 
-- **What it does:** LLM PoC generation for 20 Java CVEs: of 116 candidates that pass runtime validation, only 65 pass
-  post-hoc validation against the ground-truth locations; argues that printed markers, generated files or side
-  effects do not prove the vulnerability was triggered.
+- **What it does:** An agent writes Java PoCs for 20 CVEs (injection and path-traversal CWEs). Its own check needs a
+  successful exit, a printed `[VULN]` marker and a reached sink. Of 116 runs that pass this check (out of 338), only 65
+  reach the real vulnerable method: 44 % do not. It argues that printed markers, generated files or side effects do
+  not prove the vulnerability was triggered. One run per configuration, no controls, never run on the fixed version.
 - **How we use it (§8 ¶3):** Independent evidence that a run's success signal is not enough, supporting matched
-  controls and interventions. **Cited in §8 from the abstract only; read it in full before submission (README §4).**
+  controls and interventions. Read in full on 2026-12-14; the §8 sentence was corrected (atc27-paper `5040cc9`): it
+  said PoC-Gym's PoCs passed FaultLine-style checks, but PoC-Gym's check needs a successful exit.
 
 #### 18. Code-Augur — Luo, Zafar, Wolff et al., 2026 · similarity low–medium · threat low–medium · S
 
@@ -405,7 +407,7 @@ that studies "a documented limit that does not bound memory" as a defect class.
 
 ## 5. Gaps still open
 
-1. PoC-Gym is cited from its abstract only: read it in full and check the sentence.
+1. ~~PoC-Gym cited from its abstract only~~: read in full and the §8 sentence corrected (2026-12-14, `5040cc9`).
 2. Recheck ScaleLens for a newer version before submission (in case it extends to failing limits).
 3. MPChecker/Crix (missing checks), LeakHunter and HotFuzz are not in the paper; §8 is 939 words against a one-page
    budget; whether to add a phrase each is the owner's call.
