@@ -82,7 +82,7 @@ HADOOP-8986 修过这个问题：部分写出后挂在 write selector key 上的
 
 ## 不在第一批、但待 owner 决定的（O14）
 
-- **Cassandra 范围删除 65,536 B 边界（私有线索，2026-12-12 确认运行成立）：** 只有 MODIFY 的角色一条语句使该表 flush 失败、节点每次重启 exit 3。建议走 security@，草稿未写；渠道待与导师定（[`ADVISOR-BRIEF-2026-12-14.md`](ADVISOR-BRIEF-2026-12-14.md) S6）。**不得写进任何公开报告。**
+- **Cassandra 范围删除 65,536 B 边界（私有线索，2026-12-12 确认运行成立）：** 只有 MODIFY 的角色一条语句使该表 flush 失败、节点每次重启 exit 3。建议走 security@，草稿未写；渠道待与导师定（[`ADVISOR-BRIEF-2026-12-14.zh.md`](ADVISOR-BRIEF-2026-12-14.zh.md) S6）。**不得写进任何公开报告。**
 
 - [`cassandra-B31-B30-U18.md`](cassandra-B31-B30-U18.md)：伪造 internode 对端（无凭证，默认 `AllowAll` internode 认证）。A17 补跑后 U18、B30 在出厂堆下 3/3 OOM，已符合上报标准；是否提前到第一批、走哪个渠道，待定。
 - 只有服务中断、没有 OOM 的 case（R20、U17、B23）：是否作为第二批的可用性问题上报，待定。

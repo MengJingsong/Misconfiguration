@@ -32,6 +32,8 @@
 
 - 2026-12-14：为与导师讨论上报写双语提纲 `paper/upstream-report/drafts/ADVISOR-BRIEF-2026-12-14.md`（待决问题 7 项、6 份 security@ 含新增的范围删除 S6、7 份公开 JIRA、未入第一批的 case）；`FIRST-WAVE.md` 的 U12 状态改为已定发，并记下范围删除线索。/ Bilingual advisor brief written; FIRST-WAVE updated (U12 decided, range-delete lead listed).
 
+- 2026-12-14：按 owner 要求把双语提纲拆成中文版 `ADVISOR-BRIEF-2026-12-14.zh.md` 和英文版 `ADVISOR-BRIEF-2026-12-14.en.md`（内容不变），删去双语合并版。/ Brief split into Chinese and English files; the bilingual file removed.
+
 - 2026-12-12：Cassandra 范围删除 65,536 B 边界线索的确认运行完成（pc82，新 agent，官方 5.0.9，先冻结设计，私有，`experiments/OOM-exp/cassandra/leads/range-delete-confirm/`）：只有 MODIFY 的角色发一条范围删除即被接受；flush 断言失败，节点不退出；drain 后两次重启都在 commitlog 重放时以退出码 3 失败（原先按代码推断，现为实测）；`UPGRADING`/`NONE` 对照正常。上报渠道待 owner 定（线索文件 §5 建议 security@）。/ Range-delete lead confirm run: every restart fails (exit 3, 2/2) under the shipped CASSANDRA_4 mode; controls fine; channel for the owner.
 ---
 
