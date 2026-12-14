@@ -29,7 +29,7 @@
 | S2 | [`cassandra-U2.md`](cassandra-U2.md)（含 B9） | Cassandra | security@apache.org | 无凭证（认证前） | CASSANDRA-21755/21756 已修但未发布、未回移到 4.0/4.1 | 节点被 kill 4/4 |
 | S3 | [`hadoop-C1.md`](hadoop-C1.md) | Hadoop | security@hadoop.apache.org | 无凭证，Kerberos 下也成立 | HADOOP-9441（open）；HADOOP-9676 只限单帧 | OOM 3/3（Kerberos 下 2 GiB 和出厂堆都跑过） |
 | S4 | [`hadoop-B32.md`](hadoop-B32.md) | Hadoop | security@hadoop.apache.org | 无凭证，Kerberos + SASL 下也成立 | HDFS-10312 只限 block 列表（修复不完整） | OOM 3/3（Kerberos 下 2 GiB 和出厂堆都跑过） |
-| S5 | [`hbase-U12.md`](hbase-U12.md) **（是否发送待定，O14）** | HBase | security@apache.org | 无凭证，Kerberos 集群 | HBASE-15212 的上限被 HBASE-27185（2.6.0）撤掉，属回归 | 直接内存耗尽、服务受损；RS 被 kill 需堆 ≤ 3 GiB |
+| S5 | [`hbase-U12.md`](hbase-U12.md)（owner 已定发；范围风险待与导师复核） | HBase | security@apache.org | 无凭证，Kerberos 集群 | HBASE-15212 的上限被 HBASE-27185（2.6.0）撤掉，属回归 | 直接内存耗尽、服务受损；RS 被 kill 需堆 ≤ 3 GiB |
 | P1 | [`hbase-B1.md`](hbase-B1.md) | HBase | 公开 JIRA HBASE | 对一列有写权限的用户 | new | OOM，RS 被 kill 3/3 |
 | P2 | [`hbase-B3.md`](hbase-B3.md) | HBase | 公开 JIRA HBASE | 任何能建 RPC 连接的客户端 | new | OOM 3/3（8 个连接即可） |
 | P3 | [`hadoop-C5.md`](hadoop-C5.md) | Hadoop | 公开 JIRA HDFS | 普通写客户端 | new | OOM 3/3 |
@@ -54,7 +54,7 @@ IPC Reader 一收到 4 字节长度，就按客户端声明的长度分配堆数
 **S4. Hadoop B32：DataNode 数据传输端口上不完整的 op 头被整个保留**
 每个 DataTransferProtocol 操作，以及 SASL 握手的第一条消息，都用 `vintPrefixed` 读一个 varint 长度，长度没有上限；Hadoop 打包的 protobuf 3.25.5 默认允许 2³¹−1 字节。对端声明一个约 2 GiB 的字段，然后慢慢发、永远不发完，DataNode 就把已收到的字节全部留在堆里，内存按约 1:1 随发送量增长，直到 OOM。解析发生在任何认证之前，所以开 Kerberos、SASL 数据传输保护和 block token 时也成立。HDFS-10312 只给 block 列表加了上限。Kerberos 下出厂堆也实测：186–196 个连接后 SASL 第一步 OOM（3 次可读运行 3/3），DataNode 丢失 block pool。附件：`attachments/hadoop-B32/`。
 
-**S5. HBase U12：Kerberos RegionServer 在认证前缓冲最大 2 GiB 的 SASL 帧**（发不发待 owner 定）
+**S5. HBase U12：Kerberos RegionServer 在认证前缓冲最大 2 GiB 的 SASL 帧**（owner 已定发）
 连接前导帧通过后，第一个 SASL 帧用 `LengthFieldBasedFrameDecoder(Integer.MAX_VALUE, …)` 解码；`hbase.ipc.max.request.size` 只作用于 SASL 之后的解码器。2.5.x 之前这个帧还受 HBASE-15212 的上限约束，2.6 重写解码（HBASE-27185）时丢了这个上限，属于回归。出厂堆下，约 1,270 个无凭证连接会把直接内存占满，其他已认证用户需要新直接内存的操作全部失败；RS 堆 ≤ 3 GiB 时 RegionServer 会被 kill。修复（限制认证前的帧长）已测试。RPC TLS 补跑（2026-12-12）：出厂允许明文时照样打死 RS（3/3）；关明文 + 要求客户端证书时，无证书被拒（3/3），但持有任一 CA 签发证书、无 Kerberos 的对端仍打死 RS（3/3）。owner 已定发 security@，范围风险留待与导师复核。
 
 ## 公开 JIRA
@@ -81,6 +81,8 @@ HADOOP-8986 修过这个问题：部分写出后挂在 write selector key 上的
 `tombstone_failure_threshold` 和 `local_read_size_fail_threshold` 在文档里都是用来防止读取撑爆堆的，但 range tombstone marker 的 clustering 边界两者都不计入。一个只有 MODIFY + SELECT 权限的角色在一个分区写入 49,999 个带 12,000 字节边界的范围删除（marker 数低于阈值），再读这个分区：2 GiB 堆下第一次读就 OOM 3/3；在出厂 31,744 MiB 堆下，6 个超时后重试的客户端也能耗尽堆，3/3。打开读大小追踪器后照样 OOM，而且不会有 tombstone 警告。开着认证和授权。两行修复已测试。
 
 ## 不在第一批、但待 owner 决定的（O14）
+
+- **Cassandra 范围删除 65,536 B 边界（私有线索，2026-12-12 确认运行成立）：** 只有 MODIFY 的角色一条语句使该表 flush 失败、节点每次重启 exit 3。建议走 security@，草稿未写；渠道待与导师定（[`ADVISOR-BRIEF-2026-12-14.md`](ADVISOR-BRIEF-2026-12-14.md) S6）。**不得写进任何公开报告。**
 
 - [`cassandra-B31-B30-U18.md`](cassandra-B31-B30-U18.md)：伪造 internode 对端（无凭证，默认 `AllowAll` internode 认证）。A17 补跑后 U18、B30 在出厂堆下 3/3 OOM，已符合上报标准；是否提前到第一批、走哪个渠道，待定。
 - 只有服务中断、没有 OOM 的 case（R20、U17、B23）：是否作为第二批的可用性问题上报，待定。
