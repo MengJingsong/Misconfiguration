@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-12（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
+- **进度更新于 / Progress as of：** 2026-12-14（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
 ## 从哪里看什么 / Where to look
 
@@ -133,7 +133,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **O8. 写相关工作 / Write the related work** — 整改项 11（W9）/ item 11 (W9)
   - [x] AI 用论文检索给候选清单和每篇一句话摘要 / The AI gives a candidate list from a paper search, one line each
   - [ ] 你决定比较哪些、怎么定位并行文 / You decide what to compare, the positioning and the text
-  - 最新 / Latest: 2026-12-12：按 owner 同意的方案改了 §8，并在 §2、§4、§7 加引用（atc27-paper `10608b5`）；第四轮记录在 `paper/related-work/README.md`。/ §8 revised per the plan the owner agreed, citations added in §2, §4, §7 (atc27-paper `10608b5`); round 4 in `paper/related-work/README.md`.
+  - 最新 / Latest: 2026-12-14：双语总结所有相关工作（内容、相似度、威胁、我们的防御及尚未补上的缺口），见 `paper/related-work/SUMMARY.md`。/ Bilingual summary of all related work (content, similarity, threat, our defense, open gaps) in `paper/related-work/SUMMARY.md`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o8`](TODO-ATC27-log.md#o8)
 
 - ⬜ **O9. 起草 Cassandra 那一半 / Draft the Cassandra half**
