@@ -133,7 +133,7 @@ This file is the single entry point for progress; other files link to the source
 - 🔄 **O8. 写相关工作 / Write the related work** — 整改项 11（W9）/ item 11 (W9)
   - [x] AI 用论文检索给候选清单和每篇一句话摘要 / The AI gives a candidate list from a paper search, one line each
   - [ ] 你决定比较哪些、怎么定位并行文 / You decide what to compare, the positioning and the text
-  - 最新 / Latest: 2026-12-14：双语总结所有相关工作（内容、相似度、威胁、我们的防御及尚未补上的缺口），见 `paper/related-work/SUMMARY.md`。/ Bilingual summary of all related work (content, similarity, threat, our defense, open gaps) in `paper/related-work/SUMMARY.md`.
+  - 最新 / Latest: 2026-12-14：相关工作总结（内容、相似度、威胁、我们的防御及尚未补上的缺口）拆成中文 `paper/related-work/SUMMARY-zh.md` 和英文 `SUMMARY-en.md` 两份。/ Related-work summary (content, similarity, threat, our defense, open gaps) split into Chinese `paper/related-work/SUMMARY-zh.md` and English `SUMMARY-en.md`.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o8`](TODO-ATC27-log.md#o8)
 
 - ⬜ **O9. 起草 Cassandra 那一半 / Draft the Cassandra half**
