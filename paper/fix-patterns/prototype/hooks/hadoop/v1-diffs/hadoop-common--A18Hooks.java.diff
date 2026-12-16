@@ -1,0 +1,125 @@
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java
+new file mode 100644
+index 00000000..566a4a9c
+--- /dev/null
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java
+@@ -0,0 +1,119 @@
++/*
++ * A18 prototype (node-wide memory ledger), Hadoop hooks shared by hadoop-common and the NodeManager.
++ * Not part of Apache Hadoop. Every hook site is guarded by a18.ledger.Ledger.on(site), which is false in
++ * mode OFF (the default), so OFF runs the stock code path.
++ *
++ * H-B13 (paper/fix-patterns/prototype/derive-review/final/H-B13.final.yaml):
++ *  - D1 row 1: RawLocalFileSystem.java:803-812, new FileStatus[n] + one FileStatus per name.
++ *    Size array(4n) + n x Sizes.FILESTATUS_ENTRY_R0A (2,094 B, DESIGN 2.1 / A9), charged once before
++ *    :803 (the size is pre-known from names.length). Charged only inside the container-failure scope that
++ *    ContainerLaunch.handleContainerExitWithFailure opens (openCollect); released in that method's finally
++ *    (releaseCollected).
++ *  - THROWER (DESIGN 3.2): RawLocalFileSystem.listStatus:809, per entry, through one Batch per listStatus call
++ *    whose holder is the FileStatus[] results array (ERRATUM-F1 E-Q1); released by the phantom fallback only.
++ */
++package org.apache.hadoop.util;
++
++import java.io.IOException;
++import java.util.ArrayList;
++
++import a18.ledger.Batch;
++import a18.ledger.Charge;
++import a18.ledger.Ledger;
++import a18.ledger.LedgerFullException;
++import a18.ledger.Owner;
++import a18.ledger.Site;
++import a18.ledger.Sizes;
++
++public final class A18Hooks {
++  private A18Hooks() {}
++
++  public static final String FAMILY_B13 = "H-B13";
++
++  /** H-B13 D1 row: RawLocalFileSystem.java:803-812 (listing array and its FileStatus entries). */
++  public static final Site B13_LIST =
++      Site.of("H-B13.list@RawLocalFileSystem:803-812", FAMILY_B13, Site.Role.D1);
++
++  /** H-B13 THROWER row: RawLocalFileSystem.listStatus:809 (DeprecatedRawLocalFileStatus per entry). */
++  public static final Site B13_LIST_THROWER =
++      Site.of("H-B13.thrower@RawLocalFileSystem:809", FAMILY_B13, Site.Role.THROWER);
++
++  /** Quantum of the per-listStatus THROWER Batch (the library default, 256 KiB). */
++  public static final long B13_THROWER_QUANTUM = Batch.DEFAULT_QUANTUM;
++
++  // ------------------------------------------------------------ per-thread charge collection (one failure scope)
++
++  private static final ThreadLocal<ArrayList<Charge>> COLLECT = new ThreadLocal<ArrayList<Charge>>();
++
++  /** Opens the per-thread collection of charges that one failure scope releases in its finally. */
++  public static void openCollect() {
++    COLLECT.set(new ArrayList<Charge>());
++  }
++
++  /** True iff a failure scope is open on this thread (D1 H-B13 charges are taken only then). */
++  public static boolean collecting() {
++    return COLLECT.get() != null;
++  }
++
++  /** Adds a charge to the open collection (no-op if none is open). */
++  public static void collect(Charge c) {
++    ArrayList<Charge> l = COLLECT.get();
++    if (l != null && c != null && !c.isNoop()) {
++      l.add(c);
++    }
++  }
++
++  /** Releases every collected charge (idempotent per charge), closes the collection, returns the bytes. */
++  public static long releaseCollected() {
++    ArrayList<Charge> l = COLLECT.get();
++    COLLECT.remove();
++    if (l == null) {
++      return 0;
++    }
++    long b = 0;
++    Ledger led = Ledger.node();
++    for (Charge c : l) {
++      b += c.bytes();
++      led.release(c);
++    }
++    return b;
++  }
++
++  // ------------------------------------------------------------ RawLocalFileSystem.listStatus hooks
++
++  /** Bytes charged for a listing of n names: array(4n) + n x 2,094 (R0a constant, names included). */
++  public static long listingBytes(int n) {
++    return Sizes.array(4L * n) + (long) n * Sizes.FILESTATUS_ENTRY_R0A;
++  }
++
++  /**
++   * D1, before RawLocalFileSystem.java:803: charges the whole listing to the scope's owner if a failure scope is
++   * open; refusal is mapped to an IOException (the glob fails; ContainerLaunch catches it at :791).
++   */
++  public static void chargeListing(int n, String dir) throws IOException {
++    if (!collecting()) {
++      return;
++    }
++    try {
++      Charge c = Ledger.node().charge(B13_LIST, null, listingBytes(n), null, true);
++      collect(c);
++    } catch (LedgerFullException e) {
++      throw new IOException("A18 ledger refused listStatus of " + n + " entries in " + dir, e);
++    }
++  }
++
++  /** THROWER: one Batch per listStatus call, holder = the results array (phantom release only). */
++  public static Batch throwerBatch(Object resultsArray) {
++    Owner o = Ledger.currentOwner();
++    return Ledger.node().batch(B13_LIST_THROWER, o, B13_THROWER_QUANTUM, resultsArray, true);
++  }
++
++  /** THROWER, at :809 before each entry's allocation; refusal is mapped to an IOException. */
++  public static void throwerAdd(Batch b) throws IOException {
++    try {
++      b.add(Sizes.FILESTATUS_ENTRY_R0A);
++    } catch (LedgerFullException e) {
++      throw new IOException("A18 ledger refused listStatus entry (THROWER)", e);
++    }
++  }
++}

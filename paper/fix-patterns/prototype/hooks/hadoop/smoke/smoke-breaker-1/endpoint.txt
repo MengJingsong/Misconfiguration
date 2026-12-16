@@ -1,0 +1,39 @@
+victim NM=alive
+nm.exit: 
+--- ledger START
+1797433585.320 - - 0 0 1825361100 BREAKER START xmx=2147483648,h=0.15,ccache=0,lbase=0,families=2,familyCap=1825361100,disableExplicitGC=false,g1=false,g1region=0
+--- ledger actions
+      1 BREAKER START
+--- refusals by site/owner
+--- last ledger.csv row
+epoch,mode,used,budget,external,phantom_bytes,site_held,family_held,top5_owners,refusals,gc_requests,gc_assists,assist_stw_ms,reaper_released_bytes,reaper_backlog,ledger_footprint_bytes,reclaims,reclaimed_bytes,victim_actions,owners,live_charges,phantom_refs,explicit_release_ignored,breaker_g1_runs
+1797433727.319,BREAKER,0,1825361100,0,0,H-B13.breaker@ContainerImpl:1097-1102=0;H-B8.breaker@IndexCache:132=0,H-B13=0;H-B8=0,,0,0,0,0,0,0,1728,0,0,0,8,0,0,0,0
+--- first OutOfMemoryError in NM log (with 30 lines)
+--- markers
+68:2026-12-16 15:06:25,865 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+69:2026-12-16 15:06:25,866 INFO org.apache.hadoop.mapred.IndexCache: A18 IndexCache hooks on: mode=BREAKER budget=1825361100
+172:2026-12-16 15:06:52,600 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+232:2026-12-16 15:07:00,220 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+270:2026-12-16 15:07:04,449 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 2. 
+354:2026-12-16 15:07:16,932 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+387:2026-12-16 15:07:22,708 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+429:2026-12-16 15:07:29,789 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 2. 
+569:2026-12-16 15:07:52,774 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+628:2026-12-16 15:08:22,838 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+--- nm.out (non-ulimit lines)
+Dec 16, 2026 3:06:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 16, 2026 3:06:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 16, 2026 3:06:26 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 16, 2026 3:06:26 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 16, 2026 3:06:27 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 16, 2026 3:06:27 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 16, 2026 3:06:27 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+--- dmesg oom

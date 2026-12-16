@@ -423,6 +423,8 @@
 
 - 2026-12-16：Hadoop 接入第一轮（子 agent，`~/a18/prototype/hooks/hadoop/`）：11 份改动、12 个接入点，带账本的 NodeManager 在 pc91 构建、pc82 组装（替换的 4 个 jar 两节点相同），冒烟测试在 6 种模式下跑通（临时预算 128 MiB，只验证接线，不是结果）；节点已清理、解锁。agent 如实报告：找构建脚本时看到 case 自带的一行修复，未使用。本会话自查一处错误：H-B13 最终计费点把诊断长度截断写成了简单方案计费点，与设计 §4.2（单项检查不是计费点，H-B13 简单方案 = 原版）矛盾，已改正（该处只作熔断器检查点）。owner 定 4 点：① H-B13 每项大小改为"固定部分 + 按名字长度的部分"，两个数在 F2 由本节点原版堆转储实测确定（设计值 2,094 B/项而实测约 3.39 KB/项，按旧值 60–77 万项会被放行）；② 单一预算模式下缓存淘汰对整个节点生效（冒烟中方向 1 误拒了受害者一次小列目录）；③ 淘汰时多留余量，默认 1 MiB，F2 冻结；④ `maximum-am-resource-percent` 所有模式统一改为 0.5（受害者与攻击同时运行所需），作为环境偏差声明。另补熔断器触发测试。/ Hooks round 1 built and smoke-tested; the session's own H-B13 SIMPLE error corrected; owner ruled: H-B13 per-entry size measured at F2, node-wide cache reclaim in single-sum modes, reclaim margin (F2), AM percent 0.5 in all modes; BREAKER trip test added.
 
+- 2026-12-16：Hadoop 接入 v2（按 owner 4 点裁定 + 熔断器触发测试）完成并入库 `paper/fix-patterns/prototype/hooks/hadoop/`（改动、测试脚本、冒烟记录、`IMPL-NOTES.md` §8；jar 不入库，哈希在 IMPL-NOTES）。冒烟（临时预算 128 MiB，只验证接线）：原版无账本文件、行为同原代码；简单方案下 H-B13 不计费；方向 1 下缓存满时受害者的小列目录先触发全节点淘汰再被放行，无误拒，H-B8 3 万次请求全部放行；熔断器（用 `-Da18.xmx=1g` 降低阈值）触发拒绝、NodeManager 存活。F2 用的 H-B13 每项大小测量脚本已写好未运行。节点已清理、解锁。新问题 4 个待 owner 定（名字数组是否计入、超出预算的请求不应先清空缓存、熔断器测试降阈值的做法、只在抛出帧计费对照的每项大小）。/ Hooks v2 built, smoke-tested and filed; 4 new owner questions before F2.
+
 ---
 
 ## A19

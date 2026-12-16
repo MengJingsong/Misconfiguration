@@ -1,0 +1,51 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java
+index ed48a92a..2c1101c9 100644
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-common/src/main/java/org/apache/hadoop/yarn/util/ProcfsBasedProcessTree.java
+@@ -54,6 +54,11 @@
+ import org.apache.hadoop.util.SysInfoLinux;
+ import org.apache.hadoop.yarn.conf.YarnConfiguration;
+ 
++import a18.ledger.Ledger;
++import a18.ledger.Owner;
++import a18.ledger.Site;
++import a18.ledger.Sizes;
++
+ /**
+  * A Proc file-system based ProcessTree. Works only on Linux.
+  */
+@@ -478,6 +483,19 @@ private static String getValidPID(String pid) {
+     return deadPid;
+   }
+ 
++  /** A18 H-B8 THROWER: ProcfsBasedProcessTree.java:486 (THROWER-H-B8.md). */
++  private static final Site A18_THROWER = Site.of(
++      "H-B8.thrower@ProcfsBasedProcessTree:486", "H-B8", Site.Role.THROWER);
++  /**
++   * Actual sizes of the :486 allocation (commons-io 2.16.1, compressed oops): AndFileFilter (2 inherited
++   * refs + fileFilters = 12 -> 24) + ArrayList(2) shell 24 + its Object[2] 24 + RegexFileFilter (2 inherited
++   * refs + pattern + pathToString = 16 -> 32; the pathToString lambda is a shared non-capturing instance).
++   */
++  private static final long A18_THROWER_BYTES =
++      Sizes.shell(12) + Sizes.shell(12) + Sizes.array(8) + Sizes.shell(16);
++  /** Quantum of the per-call THROWER Batch: 4 KiB (not 256 KiB: one Batch per monitor tick and container). */
++  private static final long A18_THROWER_QUANTUM = 4096;
++
+   /**
+    * Get the list of all processes in the system.
+    */
+@@ -485,6 +503,14 @@ private List<String> getProcessList() {
+     List<String> processList = Collections.emptyList();
+     FileFilter procListFileFilter = new AndFileFilter(
+         DirectoryFileFilter.INSTANCE, new RegexFileFilter(numberPattern));
++    if (Ledger.on(A18_THROWER)) {
++      // A18 H-B8 THROWER row :486 (THROWER-H-B8.md): one Batch per call, holder = this filter,
++      // released by the phantom fallback only (ERRATUM-F1 E-Q1). Refusal propagates to the
++      // monitor's per-container catch (ContainersMonitorImpl, WARN).
++      Ledger.node().batch(A18_THROWER, Ledger.node().owner(Owner.Kind.OTHER,
++          "ContainersMonitor"), A18_THROWER_QUANTUM, procListFileFilter, true)
++          .add(A18_THROWER_BYTES);
++    }
+ 
+     File dir = new File(procfsDir);
+     File[] processDirs = dir.listFiles(procListFileFilter);

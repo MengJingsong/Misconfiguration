@@ -1,0 +1,121 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/A18NmHooks.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/A18NmHooks.java
+new file mode 100644
+index 00000000..f4c41127
+--- /dev/null
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/A18NmHooks.java
+@@ -0,0 +1,115 @@
++/*
++ * A18 prototype (node-wide memory ledger), NodeManager hooks for H-B13. Not part of Apache Hadoop.
++ * Rows: paper/fix-patterns/prototype/derive-review/final/H-B13.final.yaml; check sites: DESIGN 4.2.
++ *  - Failure scope (DESIGN 2.6: CONTAINER owner, "Scope in handleContainerExitWithFailure"): opened at the
++ *    start of ContainerLaunch.handleContainerExitWithFailure, closed in its finally, where every charge taken
++ *    in the scope (the listing, A18Hooks.B13_LIST, and the join, B13_JOIN) is released.
++ *  - D1 row 2: ContainerLaunch.java:767-780, StringUtils.join of the error file names into diagnosticInfo:
++ *    4 x sum of the name lengths, charged before the join (refusal -> IOException, caught at :791).
++ *  - H-B13 SIMPLE = STOCK (DESIGN 4.2; final row corrected 2026-12-16): ContainerImpl.java:1097-1102 is a
++ *    per-item length check, not an accounting point, so nothing is charged there in SIMPLE or D1.
++ *  - BREAKER (DESIGN 4.2): ContainerImpl.java:1097-1102 is a BREAKER check site only; request = 2 bytes x the
++ *    appended characters.
++ *  A refusal at ContainerImpl drops that diagnostics append (the dispatcher thread must not see an exception).
++ */
++package org.apache.hadoop.yarn.server.nodemanager;
++
++import java.io.IOException;
++
++import org.apache.hadoop.util.A18Hooks;
++import org.apache.hadoop.yarn.api.records.ContainerId;
++
++import a18.ledger.Charge;
++import a18.ledger.Ledger;
++import a18.ledger.LedgerFullException;
++import a18.ledger.Owner;
++import a18.ledger.Scope;
++import a18.ledger.Site;
++
++public final class A18NmHooks {
++  private A18NmHooks() {}
++
++  /** H-B13 D1 row 2: ContainerLaunch.java:767-780 (name list joined into the diagnostics); defined in A18Hooks. */
++  public static final Site B13_JOIN = A18Hooks.B13_JOIN;
++  /** H-B13 BREAKER check site (DESIGN 4.2): ContainerImpl.java:1097-1102. */
++  public static final Site B13_DIAG_BREAKER =
++      Site.of("H-B13.breaker@ContainerImpl:1097-1102", A18Hooks.FAMILY_B13, Site.Role.BREAKER);
++
++  /** True when the failure scope is needed: any H-B13 charge site inside it is on. */
++  public static final boolean FAILURE_SCOPE_ON = Ledger.on(A18Hooks.B13_LIST)
++      || Ledger.on(A18Hooks.B13_LIST_THROWER) || Ledger.on(B13_JOIN);
++
++  /** True when the ContainerImpl BREAKER check is on (BREAKER mode only). */
++  public static final boolean DIAG_ON = Ledger.on(B13_DIAG_BREAKER);
++
++  /** "[" + "yyyy-MM-dd HH:mm:ss.SSS" + "]" added before each diagnostics string (ContainerImpl:1099). */
++  static final int DIAG_PREFIX_CHARS = 25;
++
++  /** CONTAINER owner (DESIGN 2.6: CONTAINER -> app -> user; the app is the container ID's prefix). */
++  public static Owner containerOwner(ContainerId id, String user) {
++    return Ledger.node().owner(Owner.Kind.CONTAINER, id + "|" + user);
++  }
++
++  /** Opens the failure scope (attribution + the per-thread collection of its charges). */
++  public static Scope openFailureScope(ContainerId id, String user) {
++    A18Hooks.openCollect();
++    return Ledger.node().scope(containerOwner(id, user));
++  }
++
++  /** The finally of handleContainerExitWithFailure: releases the scope's charges and closes the owner. */
++  public static void closeFailureScope(Scope s) {
++    try {
++      A18Hooks.releaseCollected();
++    } finally {
++      Owner o = Ledger.currentOwner();
++      s.close();
++      if (o != null) {
++        o.close();
++      }
++    }
++  }
++
++  /** D1 row 2, before the join at ContainerLaunch.java:780: 4 x sum of the name lengths. */
++  public static void chargeJoin(String[] names) throws IOException {
++    long chars = 0;
++    for (String n : names) {
++      chars += n == null ? 4 : n.length();
++    }
++    try {
++      Charge c = Ledger.node().charge(B13_JOIN, null, 4 * chars, null, true);
++      A18Hooks.collect(c);
++    } catch (LedgerFullException e) {
++      throw new IOException("A18 ledger refused the error-file name join ("
++          + names.length + " names)", e);
++    }
++  }
++
++  /** Per-container state of the ContainerImpl BREAKER check. */
++  public static final class Diag {
++    private final ContainerId id;
++    private final String user;
++
++    public Diag(ContainerId id, String user) {
++      this.id = id;
++      this.user = user;
++    }
++
++    /**
++     * Admits one addDiagnostics call (ContainerImpl:1097-1102) before its append; returns false if refused
++     * (the caller then skips the append). curLen = diagnostics.length(), max = diagnosticsMaxSize.
++     */
++    public synchronized boolean admit(int curLen, int max, String... diags) {
++      long add = 0;
++      for (String s : diags) {
++        add += DIAG_PREFIX_CHARS + (s == null ? 4 : s.length());
++      }
++      Ledger l = Ledger.node();
++      try {
++        l.charge(B13_DIAG_BREAKER, containerOwner(id, user), 2 * add, null, false);
++        return true;
++      } catch (LedgerFullException e) {
++        return false;
++      }
++    }
++  }
++}

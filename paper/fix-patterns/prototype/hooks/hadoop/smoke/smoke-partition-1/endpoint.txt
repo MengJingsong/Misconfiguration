@@ -1,0 +1,93 @@
+victim NM=alive
+nm.exit: 
+--- ledger START
+1797433740.825 - - 0 0 134217728 PARTITION START xmx=2147483648,h=0.15,ccache=0,lbase=0,families=2,familyCap=67108864,disableExplicitGC=false,g1=false,g1region=0
+--- ledger actions
+  21839 PARTITION RECLAIM
+     59 PARTITION REFUSE
+      1 PARTITION START
+--- refusals by site/owner
+      1 H-B13.list@RawLocalFileSystem:803-812 CONTAINER:container_1797433740854_0003_01_000002|mallory
+     58 H-B8.entry@IndexCache:102-103 JOB:job_1797433740854_0004
+--- last ledger.csv row
+epoch,mode,used,budget,external,phantom_bytes,site_held,family_held,top5_owners,refusals,gc_requests,gc_assists,assist_stw_ms,reaper_released_bytes,reaper_backlog,ledger_footprint_bytes,reclaims,reclaimed_bytes,victim_actions,owners,live_charges,phantom_refs,explicit_release_ignored,breaker_g1_runs
+1797433873.825,PARTITION,67104624,134217728,0,0,H-B13.join@ContainerLaunch:767-780=0;H-B13.list@RawLocalFileSystem:803-812=0;H-B8.entry@IndexCache:102-103=65553072;H-B8.queue@IndexCache:130=193944;H-B8.spill@IndexCache:119=1357608,H-B13=0;H-B8=67104624,JOB:job_1797433740854_0004=67104624,59,0,0,0,0,0,1552544,21839,181534128,0,2,24243,0,0,0
+--- first OutOfMemoryError in NM log (with 30 lines)
+--- markers
+68:2026-12-16 15:09:01,307 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+69:2026-12-16 15:09:01,309 INFO org.apache.hadoop.mapred.IndexCache: A18 IndexCache hooks on: mode=PARTITION budget=134217728
+171:2026-12-16 15:09:27,765 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+232:2026-12-16 15:09:35,446 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+269:2026-12-16 15:09:39,711 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 2. 
+354:2026-12-16 15:09:52,238 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+355:2026-12-16 15:09:52,408 ERROR org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Failed to get tail of the container's error log file
+356:java.io.IOException: A18 ledger refused listStatus of 80007 entries in /mydata/jingsong-oom/a18-proto/runs/smoke-partition-1/nm-logs/application_1797433740854_0003/container_1797433740854_0003_01_000002
+357:	at org.apache.hadoop.util.A18Hooks.chargeListing(A18Hooks.java:101)
+407:2026-12-16 15:09:54,094 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 2. 
+458:2026-12-16 15:09:57,859 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+583:2026-12-16 15:10:27,926 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+592:java.io.IOException: A18 ledger refused IndexCache entry
+593:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+594:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+595:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+627:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104432 budget=67108864 mode=PARTITION
+629:java.io.IOException: A18 ledger refused IndexCache entry
+630:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+631:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+632:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+664:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104432 budget=67108864 mode=PARTITION
+666:java.io.IOException: A18 ledger refused IndexCache entry
+667:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+668:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+669:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+701:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104432 budget=67108864 mode=PARTITION
+703:java.io.IOException: A18 ledger refused IndexCache entry
+704:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+705:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+706:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+738:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104432 budget=67108864 mode=PARTITION
+740:java.io.IOException: A18 ledger refused IndexCache entry
+741:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+742:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+743:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+775:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104432 budget=67108864 mode=PARTITION
+777:java.io.IOException: A18 ledger refused IndexCache entry
+778:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+779:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+780:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+812:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104432 budget=67108864 mode=PARTITION
+814:java.io.IOException: A18 ledger refused IndexCache entry
+815:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+816:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+817:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+849:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104432 budget=67108864 mode=PARTITION
+852:java.io.IOException: A18 ledger refused IndexCache entry
+853:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+854:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+855:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+887:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104048 budget=67108864 mode=PARTITION
+889:java.io.IOException: A18 ledger refused IndexCache entry
+890:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+891:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+892:	at org.apache.hadoop.mapred.IndexCache.getIndexInformation(IndexCache.java:78)
+924:Caused by: a18.ledger.LedgerFullException: a18 ledger full: site=H-B8.entry@IndexCache:102-103 owner=JOB:job_1797433740854_0004 bytes=8112 used=67104240 budget=67108864 mode=PARTITION
+926:java.io.IOException: A18 ledger refused IndexCache entry
+927:	at org.apache.hadoop.mapred.IndexCache.a18ChargeEntry(IndexCache.java:312)
+928:	at org.apache.hadoop.mapred.IndexCache.readIndexFileToCache(IndexCache.java:116)
+--- nm.out (non-ulimit lines)
+Dec 16, 2026 3:09:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 16, 2026 3:09:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 16, 2026 3:09:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 16, 2026 3:09:02 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 16, 2026 3:09:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 16, 2026 3:09:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 16, 2026 3:09:02 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+--- dmesg oom

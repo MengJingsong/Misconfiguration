@@ -1,0 +1,49 @@
+victim NM=alive
+nm.exit: 
+--- ledger START
+1797433275.157 - - 0 0 134217728 THROWER START xmx=2147483648,h=0.15,ccache=0,lbase=0,families=2,familyCap=134217728,disableExplicitGC=false,g1=false,g1region=0
+--- ledger actions
+      2 THROWER GC_ASSIST
+      4 THROWER REFUSE
+      1 THROWER START
+--- refusals by site/owner
+      1 H-B13.thrower@RawLocalFileSystem:809 CONTAINER:container_1797433275519_0001_01_000002|victim
+      1 H-B13.thrower@RawLocalFileSystem:809 CONTAINER:container_1797433275519_0003_01_000002|mallory
+      2 H-B8.thrower@ProcfsBasedProcessTree:486 OTHER:ContainersMonitor
+--- last ledger.csv row
+epoch,mode,used,budget,external,phantom_bytes,site_held,family_held,top5_owners,refusals,gc_requests,gc_assists,assist_stw_ms,reaper_released_bytes,reaper_backlog,ledger_footprint_bytes,reclaims,reclaimed_bytes,victim_actions,owners,live_charges,phantom_refs,explicit_release_ignored,breaker_g1_runs
+1797433413.657,THROWER,569344,134217728,0,569344,H-B13.thrower@RawLocalFileSystem:809=524288;H-B8.thrower@ProcfsBasedProcessTree:486=45056,H-B13=524288;H-B8=45056,CONTAINER:container_1797433275519_0001_01_000002|victim=262144;CONTAINER:container_1797433275519_0003_01_000001|mallory=262144;OTHER:ContainersMonitor=45056,4,2,2,415,177463296,0,2816,0,0,0,5,13,13,0,0
+--- first OutOfMemoryError in NM log (with 30 lines)
+--- markers
+68:2026-12-16 15:01:15,644 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+171:2026-12-16 15:01:42,567 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+232:2026-12-16 15:01:51,040 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+270:2026-12-16 15:01:55,299 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 2. 
+357:2026-12-16 15:02:08,755 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+389:2026-12-16 15:02:12,914 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+391:2026-12-16 15:02:13,372 ERROR org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Failed to get tail of the container's error log file
+392:java.io.IOException: A18 ledger refused listStatus entry (THROWER)
+393:	at org.apache.hadoop.util.A18Hooks.throwerAdd(A18Hooks.java:116)
+424:2026-12-16 15:02:13,883 ERROR org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Failed to get tail of the container's error log file
+425:java.io.IOException: A18 ledger refused listStatus entry (THROWER)
+426:	at org.apache.hadoop.util.A18Hooks.throwerAdd(A18Hooks.java:116)
+464:2026-12-16 15:02:14,636 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 2. 
+609:2026-12-16 15:02:43,957 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+668:2026-12-16 15:03:14,027 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+--- nm.out (non-ulimit lines)
+Dec 16, 2026 3:01:16 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 16, 2026 3:01:16 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 16, 2026 3:01:16 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 16, 2026 3:01:16 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 16, 2026 3:01:16 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 16, 2026 3:01:16 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 16, 2026 3:01:17 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+--- dmesg oom
