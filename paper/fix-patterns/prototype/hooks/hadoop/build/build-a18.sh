@@ -4,6 +4,8 @@
 #                           ONLY the four changed modules in one reactor (no -rf resume, no install into ~/.m2) ->
 #                           assemble $A18_BASE/hadoop-a18 = a copy of /mydata/jingsong-s4/hadoop-base's distribution
 #                           with the four jars replaced and a18-ledger.jar in share/hadoop/common/lib -> harness jar
+#                           MODULES=<comma list of module paths> builds only those (changed modules only); the
+#                           other jars are kept from $A18_BASE/jars (the previous build)
 #   build-a18.sh assemble <dir with the 4 jars>
 #                           the same distribution from jars built elsewhere (second node: identical jars)
 # Inputs on the node: $A18_BASE/hooks/*.diff and build/files.txt (copied from ~/a18/prototype/hooks/hadoop/),
@@ -62,11 +64,13 @@ case "${1:-}" in
       echo "applied $d -> $f"
     done < $A18_BASE/hooks/files.txt
     git status --short
-    ( time mvn -o -B -pl $M_COMMON,$M_YCOMMON,$M_MRCORE,$M_NM package -DskipTests -Dmaven.javadoc.skip=true \
+    MODS=${MODULES:-$M_COMMON,$M_YCOMMON,$M_MRCORE,$M_NM}
+    echo "modules: $MODS"
+    ( time mvn -o -B -pl $MODS package -DskipTests -Dmaven.javadoc.skip=true \
         -Drat.skip=true -Da18.ledger.jar=$LEDGER ) > $A18_BASE/build.log 2>&1 || { tail -40 $A18_BASE/build.log; exit 1; }
     grep -A7 'Reactor Summary' $A18_BASE/build.log; tail -3 $A18_BASE/build.log
     mkdir -p $A18_BASE/jars
-    for e in $JARS; do cp $S/${e%%:*} $A18_BASE/jars/; done
+    for e in $JARS; do m=${e%%/target/*}; case ",$MODS," in *",$m,"*) cp $S/${e%%:*} $A18_BASE/jars/; echo "jar from this build: $(basename ${e%%:*})";; *) echo "jar kept from previous build: $(basename ${e%%:*})";; esac; done
     assemble $A18_BASE/jars
     ;;
   assemble)

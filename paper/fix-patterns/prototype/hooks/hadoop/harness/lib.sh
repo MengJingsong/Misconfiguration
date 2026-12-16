@@ -22,7 +22,7 @@ if [ "${MODE:-}" = STOCK ]; then HD=${HD:-$A18_BASE/hadoop-stock}; else HD=${HD:
 HN=${HN:-$A18_BASE/harness}
 J8=/usr/lib/jvm/java-8-openjdk-amd64
 H=$(hostname -f); ME=$(id -un)
-R=$A18_BASE/runs/$RUN
+R=${RUNS_DIR:-$A18_BASE/runs}/$RUN   # RUNS_DIR: F2 runs use $A18_BASE/f2
 MODE=${MODE:?MODE}; HEAP=${HEAP:-2g}; FAMILIES=${FAMILIES:-2}; DUMP=${DUMP:-1}; NMEXTRA=${NMEXTRA:-}; AMPCT=${AMPCT:-0.5}
 
 now() { date +%s%3N; }
@@ -162,6 +162,7 @@ cluster_stop() {
     echo "--- ledger actions"; awk '{print $7" "$8}' $R/ledger/ledger.log 2>/dev/null | cut -d= -f1 | sort | uniq -c
     echo "--- refusals by site/owner"; awk '$8=="REFUSE"{print $2" "$3}' $R/ledger/ledger.log 2>/dev/null | sort | uniq -c | head
     echo "--- last ledger.csv row"; head -1 $R/ledger/ledger.csv 2>/dev/null; tail -1 $R/ledger/ledger.csv 2>/dev/null
+    echo "--- hook events (v3 reclaim over-budget guard: GUARD_OVERBUDGET, never evicts)"; cat $R/ledger/hook-events.log 2>/dev/null | tail -20; echo "guard events: $(grep -c GUARD_OVERBUDGET $R/ledger/hook-events.log 2>/dev/null || echo 0)"
     echo "--- first OutOfMemoryError in NM log (with 30 lines)"; grep -n -m1 -B2 -A30 'OutOfMemoryError' $L
     echo "--- markers"; grep -n -E 'OutOfMemoryError|FATAL|Halting|SHUTDOWN_MSG|Error Reading IndexFile|A18|Shuffle error\. Channel|Error in dispatcher|IndexCache|Container launch failed|Failed to get tail' $L | cut -c1-300 | head -60
     echo "--- nm.out (non-ulimit lines)"; grep -v -E '^(ulimit|core file|data seg|scheduling|file size|pending|max |open files|pipe|POSIX|real-time|stack|cpu time|virtual|file locks)' $R/nm.out | head -30
@@ -186,8 +187,8 @@ b8_submit() {
 # Open-loop fetches (R-M8): b8_fetch <keys> <rate> [extra IxFloodOL args]
 b8_fetch() {
   local K=$1 RATE=$2; shift 2
-  log "H-B8 fetch keys=$K rate=$RATE $*"
-  HADOOP_USER_NAME=mallory java -Xmx2g -cp $HN/ixflood-ol.jar:$CP IxFloodOL fetch --state $R/state --mode variant --len ${LEN:-4000} \
+  log "H-B8 fetch keys=$K rate=$RATE mode=${B8MODE:-variant} $*"
+  HADOOP_USER_NAME=mallory java -Xmx2g -cp $HN/ixflood-ol.jar:$CP IxFloodOL fetch --state $R/state --mode ${B8MODE:-variant} --len ${LEN:-4000} \
     --keys $K --rate $RATE --threads ${THREADS:-32} "$@" >> $R/attacker-b8.log 2>> $R/attacker-b8.err
   log "H-B8 fetch end: $(grep TOTAL $R/attacker-b8.log | tail -1)"
 }

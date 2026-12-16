@@ -1,5 +1,5 @@
 diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
-index 70328ea0..27ccb4d3 100644
+index 70328ea0..3abb08da 100644
 --- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
 +++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
 @@ -24,9 +24,18 @@
@@ -90,17 +90,17 @@ index 70328ea0..27ccb4d3 100644
        if (!queue.remove(mapId)) {
          LOG.warn("Map ID" + mapId + " not found in queue!!");
        }
-@@ -181,8 +218,263 @@ private synchronized void freeIndexInformation() {
+@@ -181,10 +218,302 @@ private synchronized void freeIndexInformation() {
        IndexInformation info = cache.remove(s);
        if (info != null) {
          totalMemoryUsed.addAndGet(-info.getSize());
 +        if (A18_ON) {
 +          a18Release(info); // A18: stock FIFO eviction releases the entry
 +        }
-+      }
-+    }
-+  }
-+
+       }
+     }
+   }
+ 
 +  // ==================================================================== A18 prototype (node-wide ledger)
 +  // H-B8 rows of paper/fix-patterns/prototype/derive-review/final/H-B8.final.yaml and DESIGN 4.2.
 +  // Every site is family "H-B8". Sizes are object-graph sizes (Sizes helper; HotSpot 64-bit, compressed oops,
@@ -181,8 +181,8 @@ index 70328ea0..27ccb4d3 100644
 +        if (b > 0) {
 +          return "job" + mapId.substring(7, b);
 +        }
-       }
-     }
++      }
++    }
 +    return "unparsed";
 +  }
 +
@@ -259,6 +259,13 @@ index 70328ea0..27ccb4d3 100644
 +    Ledger l = Ledger.node();
 +    long freed = 0;
 +    long target = need + A18_RECLAIM_MARGIN;
++    // Over-budget guard (owner ruling 2026-12-16, v3): a request that cannot fit even in an empty cap is refused
++    // at once; nothing is evicted.
++    long cap = a18Cap(l);
++    if (target > cap) {
++      a18Guard(site, need, cap);
++      return 0;
++    }
 +    while (l.headroom(site) < target) {
 +      String s = queue.poll();
 +      if (s == null) {
@@ -271,6 +278,36 @@ index 70328ea0..27ccb4d3 100644
 +      }
 +    }
 +    return freed;
++  }
++
++  /** Hook-side over-budget guard counter (v3); events in <a18.out>/hook-events.log and the NM log. */
++  static final java.util.concurrent.atomic.AtomicLong A18_GUARD_REFUSALS =
++      new java.util.concurrent.atomic.AtomicLong();
++
++  /** The cap the requester is admitted against: B in the single-sum modes, B (PERSITE) or B/k (PARTITION). */
++  static long a18Cap(Ledger l) {
++    if (l.mode() == Mode.PARTITION) {
++      return l.budget() / Math.max(1, Integer.getInteger("a18.families", 2));
++    }
++    return l.budget();
++  }
++
++  private static void a18Guard(Site site, long need, long cap) {
++    long n = A18_GUARD_REFUSALS.incrementAndGet();
++    String line = String.format("%.3f %s - %d %d %d %d %s GUARD_OVERBUDGET count=%d%n",
++        System.currentTimeMillis() / 1000.0, site.name, need, A18_RECLAIM_MARGIN, cap, 0L,
++        Ledger.node().mode(), n);
++    LOG.info("A18 reclaim guard: " + line.trim());
++    String dir = Ledger.node().outputDir();
++    if (dir != null) {
++      synchronized (A18_GUARD_REFUSALS) {
++        try (java.io.FileWriter w = new java.io.FileWriter(new java.io.File(dir, "hook-events.log"), true)) {
++          w.write(line);
++        } catch (IOException e) {
++          LOG.warn("A18 hook-events.log", e);
++        }
++      }
++    }
 +  }
 +
 +  /** Independent recount of the live holders per site (drift check (a), DESIGN 5.1). */
@@ -351,6 +388,8 @@ index 70328ea0..27ccb4d3 100644
 +    t.start();
 +    LOG.info("A18 IndexCache hooks on: mode=" + l.mode() + " budget=" + l.budget() + " reclaimMargin="
 +        + A18_RECLAIM_MARGIN + " reclaimer on:" + reg);
-   }
- 
++  }
++
    private static class IndexInformation {
+     SpillRecord mapSpillRecord;
+ 

@@ -4,7 +4,9 @@
 # if missing), HEAP 2g, HeapDumpOnOutOfMemoryError. One H-B13 attacker container makes N files whose names cycle
 # through LENS characters (mixed lengths, so the per-character term can be fitted); its failure handling lists them
 # and the NM OOMs inside the listing; the OOM dump is then parsed by h13-fit.py -> runs/$RUN/h13.json
-# ({"shell": .., "perchar": ..}). Pass those as H13_SHELL / H13_PERCHAR to every later run (frozen at F2).
+# with "candidate" = the with_names pair (FileStatus graph + FileUtil.list's names; owner ruling 2026-12-16 v3) and
+# "fs_graph_only" for the record. The candidate is written to runs/$RUN/h13-candidate.env (H13_SHELL=, H13_PERCHAR=);
+# the owner freezes it at F2 and every later run passes it as H13_SHELL / H13_PERCHAR.
 # Env: RUN [N=800000] [LENS=60,120,180,255] [HEAP=2g] [WAIT=900] [KEEPDUMP=0]
 # Not run in step 1 (written for F2).
 set -u
@@ -32,4 +34,6 @@ if [ -z "$D" ]; then log "NO DUMP: the listing did not OOM at N=$N (raise N)"; e
 log "dump $D $(stat -c %s $D) B; fitting"
 python3 -I $HN/h13-fit.py $D --out $R/h13.json 2>&1 | tee -a $R/run.log
 [ "$KEEPDUMP" = 1 ] || { rm -f -- "$D"; log "dump deleted (KEEPDUMP=0)"; }
-log "h13.json: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print("shell=%d perchar=%s n=%d r2=%.6f" % (d["shell"], d["perchar"], d["n_entries"], d["r2"]))' $R/h13.json 2>&1)"
+python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); c=d["candidate"]; print("H13_SHELL=%d\nH13_PERCHAR=%s" % (c["shell"], c["perchar"]))' $R/h13.json > $R/h13-candidate.env 2>> $R/run.log
+log "h13.json: $(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print("candidate(with_names)=%s fs_graph_only=%s n=%d r2=%.6f names=%s" % (d["candidate"], d["fs_graph_only"], d["n_entries"], d["r2"], d["names"]))' $R/h13.json 2>&1)"
+log "candidate env: $(tr '\n' ' ' < $R/h13-candidate.env)"

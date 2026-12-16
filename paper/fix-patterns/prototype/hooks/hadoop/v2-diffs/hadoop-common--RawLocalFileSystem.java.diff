@@ -1,0 +1,36 @@
+diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java
+index 3bd93a4f..c6a47b65 100644
+--- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java
++++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java
+@@ -68,6 +68,9 @@
+ import org.apache.hadoop.io.IOUtils;
+ import org.apache.hadoop.io.nativeio.NativeIO;
+ import org.apache.hadoop.util.Progressable;
++import org.apache.hadoop.util.A18Hooks;
++import a18.ledger.Batch;
++import a18.ledger.Ledger;
+ import org.apache.hadoop.util.Shell;
+ import org.apache.hadoop.util.StringUtils;
+ 
+@@ -800,10 +803,21 @@ public FileStatus[] listStatus(Path f) throws IOException {
+ 
+     if (localf.isDirectory()) {
+       String[] names = FileUtil.list(localf);
++      if (Ledger.on(A18Hooks.B13_LIST)) {
++        // A18 H-B13 D1 row :803-812: array(4n) + n x shell + k_name x path chars, before the listing
++        // (refusal -> IOException)
++        A18Hooks.chargeListing(names, localf.getPath());
++      }
+       results = new FileStatus[names.length];
++      Batch a18Thrower = Ledger.on(A18Hooks.B13_LIST_THROWER)
++          ? A18Hooks.throwerBatch(results) : null;
+       int j = 0;
+       for (int i = 0; i < names.length; i++) {
+         try {
++          if (a18Thrower != null) {
++            // A18 H-B13 THROWER row :809: per entry, phantom release only
++            A18Hooks.throwerAdd(a18Thrower);
++          }
+           // Assemble the path using the Path 3 arg constructor to make sure
+           // paths with colon are properly resolved on Linux
+           results[j] = getFileStatus(new Path(f, new Path(null, null,

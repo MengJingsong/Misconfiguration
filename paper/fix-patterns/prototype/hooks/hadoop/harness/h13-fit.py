@@ -319,6 +319,11 @@ def main():
         for blk in iter(lambda: g.read(1 << 24), b""):
             h.update(blk)
     out = {
+        # owner ruling 2026-12-16 (v3): the F2 per-entry pair counts the names array -> "candidate" = with_names;
+        # the FileStatus-graph-only pair is kept for the record as "fs_graph_only" (also "shell"/"perchar").
+        "candidate": ({"shell": names["with_names"]["shell"], "perchar": names["with_names"]["perchar"],
+                       "source": "with_names (FileStatus graph + FileUtil.list names)"} if names else None),
+        "fs_graph_only": {"shell": int(round(shell)), "perchar": round(k, 4)},
         "shell": int(round(shell)),
         "perchar": round(k, 4),
         "shell_exact": shell,
@@ -351,6 +356,9 @@ def main():
         n, out["shell"], out["perchar"], r2, my,
         " ".join("%s:%.0f" % (x, v["mean_bytes"]) for x, v in out["by_path_length"].items()),
         names["with_names"] if names else "no names array in the dump", a.out))
+    if not names:
+        print("h13-fit: NO CANDIDATE: the dump holds no String[] of names with >= %d elements" % n)
+        sys.exit(4)
 
 
 if __name__ == "__main__":

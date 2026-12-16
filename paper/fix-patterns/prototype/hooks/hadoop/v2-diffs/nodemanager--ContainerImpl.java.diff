@@ -1,0 +1,32 @@
+diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java
+index cdd9fc91..30cfb9f4 100644
+--- a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java
++++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/containermanager/container/ContainerImpl.java
+@@ -63,6 +63,7 @@
+ import org.apache.hadoop.yarn.event.EventHandler;
+ import org.apache.hadoop.yarn.security.ContainerTokenIdentifier;
+ import org.apache.hadoop.yarn.server.api.protocolrecords.NMContainerStatus;
++import org.apache.hadoop.yarn.server.nodemanager.A18NmHooks;
+ import org.apache.hadoop.yarn.server.nodemanager.ContainerExecutor.ExitCode;
+ import org.apache.hadoop.yarn.server.nodemanager.Context;
+ import org.apache.hadoop.yarn.server.nodemanager.NMAuditLogger;
+@@ -1094,7 +1095,19 @@ private void sendContainerMonitorStartEvent() {
+         localizationDuration));
+   }
+ 
++  /** A18 H-B13: state of the ContainerImpl:1097-1102 BREAKER check (null unless BREAKER is on). */
++  private A18NmHooks.Diag a18Diag;
++
+   private void addDiagnostics(String... diags) {
++    if (A18NmHooks.DIAG_ON) {
++      // A18 H-B13 BREAKER check :1097-1102 (H-B13 SIMPLE = STOCK); a refusal drops this append
++      if (a18Diag == null) {
++        a18Diag = new A18NmHooks.Diag(containerId, user);
++      }
++      if (!a18Diag.admit(diagnostics.length(), diagnosticsMaxSize, diags)) {
++        return;
++      }
++    }
+     for (String s : diags) {
+       this.diagnostics.append("[" + dateFormat.format(new Date()) + "]" + s);
+     }

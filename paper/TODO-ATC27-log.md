@@ -427,6 +427,8 @@
 
 - 2026-12-16：owner 定接入 v2 的 4 个新问题，全部按建议：① H-B13 每项大小计入文件名数组（F2 冻结 with_names 那组数）；② 请求加余量后仍超过预算或本点上限时直接拒绝、不淘汰缓存；③ 熔断器接线测试用降低的 `a18.xmx` 可以，正式运行一律用真实堆大小；④ 只在抛出帧计费对照的每项大小与方向 1 用同一组 F2 数值。接入 v3 修改后进入 Hadoop F2 校准（只跑原版和 OFF 的校准与测量，草拟 `budget.json`，由 owner 签 F2）。/ Owner ruled the 4 v2 questions as recommended; hooks v3 then Hadoop F2 calibration (STOCK/OFF only; draft budget.json for owner sign-off).
 
+- 2026-12-16：接入 v3 按 owner 裁定完成（文件名数组计入、超预算请求不清空缓存、抛出帧对照同用实测每项大小），冒烟通过。Hadoop F2 校准（只跑原版/OFF，约 1.6 节点小时，草稿在 `paper/fix-patterns/prototype/hooks/hadoop/f2/`，未冻结）：OFF 空载基础占用约 38 MB，B 草值 1,786,861,772 B；H-B13 每项大小（含文件名数组，原版 OOM 堆转储拟合）固定 197 B + 7.96 B/字符，攻击者路径下约 3,254 B/项；原版 H-B13 重现（567,599 项时 OOM，case 约 58.9 万）；OFF 下 H-B8 重现（k = 251,165）；H-B8 正常负载对照 1 次全部成功。按会话给 agent 的说明，把"B ≥ 系统池上限 + 4 × 匹配对照最大单次合法计费"当作通用规则检查，H-B13 的 CA1 对照（20 万文件，一次约 652 MB）不满足，agent 按规则停下，未自行改方案。会话复核：设计中该规则写在 HB-S8 内存块池一节（R-M5），且设计 §5.2 已把 CA1 定为 x（"峰值约 1.25 GB，接近 B"），待 owner 定。agent 如实报告：读对照定义时看到 case 文件中的干预行，未使用。/ Hooks v3 done; F2 calibration drafts filed (not frozen); stopped on the feasibility rule for H-B13 CA1, which the design states for the HB-S8 pool and whose CA1 cell is already x; owner to decide.
+
 ---
 
 ## A19

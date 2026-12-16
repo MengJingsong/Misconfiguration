@@ -1,5 +1,5 @@
 diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java
-index 3bd93a4f..c6a47b65 100644
+index 3bd93a4f..d4f5e61e 100644
 --- a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java
 +++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/fs/RawLocalFileSystem.java
 @@ -68,6 +68,9 @@
@@ -28,8 +28,8 @@ index 3bd93a4f..c6a47b65 100644
        for (int i = 0; i < names.length; i++) {
          try {
 +          if (a18Thrower != null) {
-+            // A18 H-B13 THROWER row :809: per entry, phantom release only
-+            A18Hooks.throwerAdd(a18Thrower);
++            // A18 H-B13 THROWER row :809: per entry (actual size, as D1), phantom release only
++            A18Hooks.throwerAdd(a18Thrower, localf.getPath(), names[i]);
 +          }
            // Assemble the path using the Path 3 arg constructor to make sure
            // paths with colon are properly resolved on Linux

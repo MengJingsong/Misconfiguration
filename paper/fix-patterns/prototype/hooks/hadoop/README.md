@@ -73,7 +73,7 @@ attacker's AM.
 cd /mydata/jingsong-oom/a18-proto
 RUN=b8-d1-1   MODE=D1 BUDGET=1546m bash harness/run-b8.sh        # KEYS=400000 RATE=8000 HOLD=600 POSTHOLD=300
 RUN=b13-d1-1  MODE=D1 BUDGET=1546m bash harness/run-b13.sh       # N=800000 VICTIM=1 (AMPCT=0.5)
-RUN=comb-d1-1 MODE=D1 BUDGET=1546m S_BYTES=<s from F2> bash harness/run-combined.sh   # K8=s/8289 N13=s/2100
+RUN=comb-d1-1 MODE=D1 BUDGET=1546m S_BYTES=<s from F2> bash harness/run-combined.sh   # K8=s/8289 N13=s/e13 (e13 = H13_SHELL + H13_PERCHAR x path chars; draft 3,254)
 RUN=smoke-d1-1 MODE=D1 BUDGET=128m bash harness/smoke.sh         # smoke only (N1=20000 N2=80000 K8=30000 RATE=2000)
 ```
 Run these with `nohup ... < /dev/null &`; each script stops every process it started (`cluster_stop`) and writes
@@ -97,12 +97,28 @@ RUN=smoke2-d1-vfiles-1 MODE=D1 BUDGET=128m VHOLD=75 VFILES=2000 bash harness/smo
 RUN=smoke2-breaker-trip-1 MODE=BREAKER A18_XMX=1g bash harness/smoke.sh                 # limit 0.95 x 1 GiB with -Xmx2g: trips
 ```
 
-F2 (not run yet): H-B13 per-entry size from a STOCK NM heap dump, then pass the values to every run:
+v3 smokes (guard and THROWER sizes):
 ```
-RUN=h13-measure-1 bash harness/h13-measure.sh      # N=800000 LENS=60,120,180,255; OOM dump -> runs/h13-measure-1/h13.json
-python3 -I harness/h13-fit.py <dump.hprof> --out h13.json   # the fit alone (shell, perchar; names.with_names too)
-H13_SHELL=<shell> H13_PERCHAR=<perchar> RUN=... MODE=D1 BUDGET=... bash harness/run-b13.sh
+RUN=smoke3-d1-guard-1 MODE=D1 BUDGET=128m VHOLD=75 VFILES=2000 N3=80000 bash harness/smoke.sh   # over-budget listing with cache full: GUARD_OVERBUDGET, no eviction
+RUN=smoke3-thrower-1 MODE=THROWER BUDGET=128m H13_SHELL=356 H13_PERCHAR=8.0 bash harness/smoke.sh
 ```
+Guard events: `ledger/hook-events.log` (`... GUARD_OVERBUDGET count=n`), copied into `endpoint.txt` ("hook events").
+
+## 3a. F2 calibration (STOCK/OFF only; logs under `$A18_BASE/f2/<run>/`, `RUNS_DIR=$A18_BASE/f2`)
+
+The queue scripts are `f2/queue1-pc91.sh` (H-B8) and `f2/queue1-pc82.sh` (H-B13). Run each as
+`setsid nohup bash f2/queue1-pcNN.sh < /dev/null > /dev/null 2>&1 &`. Their steps:
+```
+RUN=f2-wu-b8-1  MODE=OFF STATE=b8  bash harness/f2-warmup.sh    # idle warm-up: GC.run x2, heap_info, histo, pools -> warmup.txt (x3 per case)
+RUN=f2-wu-b13-1 MODE=OFF STATE=b13 bash harness/f2-warmup.sh
+RUN=f2-h13-measure-1 N=800000 LENS=60,120,180,255 KEEPDUMP=0 bash harness/h13-measure.sh   # STOCK OOM dump -> h13.json, h13-candidate.env
+RUN=f2-b13-stock-1 MODE=STOCK DUMP=1 N=800000 VICTIM=1 bash harness/run-b13.sh            # then: h13-fit.py <dump> --perchar 0 (entries at OOM), delete dump
+RUN=f2-b8-off-attack-1 MODE=OFF DUMP=0 KEYS=400000 RATE=8000 bash harness/run-b8.sh         # R-m8 OFF attack check
+RUN=f2-b8-ca-stock-1 MODE=STOCK DUMP=0 B8MODE=same KEYS=400000 RATE=8000 bash harness/run-b8.sh   # H-B8 CA matched control (P_ref)
+RUN=f2-b13-ca1-stock-1 MODE=STOCK DUMP=1 N=200000 VICTIM=1 bash harness/run-b13.sh        # H-B13 CA1 matched control (not run: stopped)
+```
+Then, locally, on a copy of the small files: `python3 -I f2/budget.py f2 --out f2/budget.json` (DRAFT). Results and
+the stop are in `f2/F2-CALIBRATION.md`.
 
 ## 4. Cleanup
 

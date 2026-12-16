@@ -1,9 +1,9 @@
 diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java
 new file mode 100644
-index 00000000..cb6ca3b0
+index 00000000..d128b574
 --- /dev/null
 +++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,159 @@
 +/*
 + * A18 prototype (node-wide memory ledger), Hadoop hooks shared by hadoop-common and the NodeManager.
 + * Not part of Apache Hadoop. Every hook site is guarded by a18.ledger.Ledger.on(site), which is false in
@@ -18,7 +18,8 @@ index 00000000..cb6ca3b0
 + *    inside the container-failure scope that
 + *    ContainerLaunch.handleContainerExitWithFailure opens (openCollect); released in that method's finally
 + *    (releaseCollected).
-+ *  - THROWER (DESIGN 3.2): RawLocalFileSystem.listStatus:809, per entry, through one Batch per listStatus call
++ *  - THROWER (DESIGN 3.2): RawLocalFileSystem.listStatus:809, per entry (entryBytes: the same shell/perchar as D1,
++ *    v3), through one Batch per listStatus call
 + *    whose holder is the FileStatus[] results array (ERRATUM-F1 E-Q1); released by the phantom fallback only.
 + */
 +package org.apache.hadoop.util;
@@ -140,10 +141,23 @@ index 00000000..cb6ca3b0
 +    return Ledger.node().batch(B13_LIST_THROWER, o, B13_THROWER_QUANTUM, resultsArray, true);
 +  }
 +
-+  /** THROWER, at :809 before each entry's allocation; refusal is mapped to an IOException. */
-+  public static void throwerAdd(Batch b) throws IOException {
++  /** Actual size of one listed entry (D1 and THROWER, v3): shell + ceil(k_name x (dir + "/" + name chars)). */
++  public static long entryBytes(String dir, String name) {
++    long b = H13_SHELL;
++    if (H13_PERCHAR != 0) {
++      b += (long) Math.ceil(H13_PERCHAR * (dir.length() + 1 + name.length()));
++    }
++    return b;
++  }
++
++  /**
++   * THROWER, at :809 before each entry's allocation: the entry's actual size, same -Da18.h13.shell /
++   * -Da18.h13.perchar as D1 (owner ruling 2026-12-16, v3; R-THR step 5: only the site differs). Refusal is mapped
++   * to an IOException.
++   */
++  public static void throwerAdd(Batch b, String dir, String name) throws IOException {
 +    try {
-+      b.add(Sizes.FILESTATUS_ENTRY_R0A);
++      b.add(entryBytes(dir, name));
 +    } catch (LedgerFullException e) {
 +      throw new IOException("A18 ledger refused listStatus entry (THROWER)", e);
 +    }

@@ -7,11 +7,13 @@
 #  4. H-B8: attacker job + K8 variant keys open-loop at RATE (above the budget in D1: the reclaimer evicts FIFO);
 #  4b. optional VHOLD s with the cache still full while the victim AM keeps relaunching (every 30 s): each
 #      relaunch's failure lists the victim's log dir (D1: a small listing that needs a cache reclaim to fit);
+#  4c. optional N3 > 0 (v3 guard test): one more H-B13 attacker with N3 files while the cache is full (above B):
+#      the listing must be refused at once by the hook's over-budget guard, with no cache eviction;
 #  5. recount (drift (a)) and the last ledger.csv row; stop everything.
-# Env: RUN MODE [BUDGET] [N1=20000] [N2=80000] [K8=30000] [RATE=2000] [HEAP=2g] [VHOLD=0] [VFILES=0] [A18_XMX] (lib.sh env)
+# Env: RUN MODE [BUDGET] [N1=20000] [N2=80000] [K8=30000] [RATE=2000] [HEAP=2g] [VHOLD=0] [VFILES=0] [N3=0] [A18_XMX] (lib.sh env)
 set -u
 RUN=${RUN:?}; MODE=${MODE:?}; N1=${N1:-20000}; N2=${N2:-80000}; K8=${K8:-30000}; RATE=${RATE:-2000}
-DUMP=${DUMP:-0}; VHOLD=${VHOLD:-0}
+DUMP=${DUMP:-0}; VHOLD=${VHOLD:-0}; N3=${N3:-0}
 . ${HN:-/mydata/jingsong-oom/a18-proto/harness}/lib.sh
 cluster_setup
 log "SMOKE RUN=$RUN MODE=$MODE BUDGET=${BUDGET:-} A18_XMX=${A18_XMX:-} N1=$N1 N2=$N2 K8=$K8 RATE=$RATE VHOLD=$VHOLD VFILES=${VFILES:-0} AMPCT=$AMPCT"
@@ -39,6 +41,15 @@ if [ "$VHOLD" -gt 0 ]; then
   log "hold $VHOLD s with the cache full; victim launches so far: $(wc -l < $R/victim-launches.log)"
   sleep $VHOLD
   log "after hold: victim launches: $(wc -l < $R/victim-launches.log); ledger: $(ledger_row)"
+fi
+if [ "$N3" -gt 0 ]; then
+  log "H-B13 C (N=$N3) with the cache full; before: ledger: $(ledger_row)"
+  b13_attack_submit $N3
+  b13_wait_handled 300
+  sleep 5
+  log "H-B13 C app=$B13APP state=$(app_state $B13APP) after: ledger: $(ledger_row)"
+  log "H-B13 C guard events: $(grep -c GUARD_OVERBUDGET $R/ledger/hook-events.log 2>/dev/null || echo 0); refusals: $(grep -c REFUSE $R/ledger/ledger.log)"
+  kill ${B13SUB:-} 2>/dev/null
 fi
 recount
 b8_stop_job

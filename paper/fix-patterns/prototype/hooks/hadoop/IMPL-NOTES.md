@@ -1,6 +1,6 @@
 # A18 Hadoop NodeManager hooks: implementation notes (step 1, 2026-12-16)
 
-**Current state = v2 (after the owner rulings of 2026-12-16), see §8 "Revisions after owner rulings 2026-12-16",
+**Current state = v3 (§9, second owner rulings of 2026-12-16; §8 = v2), see §8 and §9 "Revisions after owner rulings 2026-12-16",
 which supersedes the parts of §1-§7 it names.** §1-§7 describe v1 as first built; v1 diffs are kept in
 `v1-diffs/`, v1 smoke logs in `smoke/smoke-*-1/`, v2 smoke logs in `smoke/smoke2-*`.
 
@@ -347,3 +347,57 @@ Locks on pc91 and pc82 removed after the runs; no java or harness processes on e
 `hadoop-a18` (v2), `hadoop-stock` (copy of the base distribution, for h13-measure.sh at F2), `jars` (v2),
 `jars-v1`, `harness`, `hooks`, `runs` (447 MB: v1 + v2 smokes), `src`, `src-build`, `H13Probe.java`,
 `test-h13fit-h13.json`; on pc82: `hadoop-a18` (v2), `jars`, `jars-v1`, `harness`, `hooks`, `runs` (78 MB).
+
+## 9. v3: second owner rulings 2026-12-16 (answers to Q-N1..Q-N4)
+
+| Ruling | Change (hook or harness) |
+|---|---|
+| Q-N1 names array counts | `h13-fit.py` now writes `"candidate"` = the `with_names` pair (FileStatus graph + `FileUtil.list`'s String[] of names) and keeps `"fs_graph_only"` (also still `"shell"`/`"perchar"`) for the record; exits 4 with "NO CANDIDATE" if the dump holds no names array. `h13-measure.sh` writes the candidate to `runs/$RUN/h13-candidate.env` (`H13_SHELL=`, `H13_PERCHAR=`). |
+| Q-N2 over-budget guard | `IndexCache.a18Reclaim` (the reclaimer wrapper): if `need + margin > cap` (cap = B in the single-sum modes and PERSITE, B/k in PARTITION; `a18Cap`) it returns 0 at once, evicts nothing, increments the hook counter `A18_GUARD_REFUSALS`, logs `A18 reclaim guard: …` in the NM log and appends `epoch site - need margin cap 0 mode GUARD_OVERBUDGET count=n` to `<a18.out>/hook-events.log` (the library has no public event API, so the hook writes its own file). `lib.sh` copies the file into `endpoint.txt` ("hook events", "guard events: n"). The library still logs its own `RECLAIM` line with 0 freed, then refuses. |
+| Q-N3 BREAKER test via `-Da18.xmx=1g` | accepted as a plumbing test only; counted runs use the real Xmx (no change). |
+| Q-N4 THROWER H-B13 actual size | `A18Hooks.throwerAdd(batch, dir, name)` adds `entryBytes(dir, name) = shell + ceil(perchar x (dir + 1 + name chars))` with the same `-Da18.h13.shell` / `-Da18.h13.perchar` as D1; only the site differs. (D1 rounds once over the listing, THROWER per entry: < 1 B per entry apart.) |
+
+**Build v3.** pc91, `MODULES=hadoop-common,mapreduce-client-core build-a18.sh build` (new option: changed modules only;
+the other two jars kept from v2): BUILD SUCCESS (common 22.0 s, mr-core 7.3 s). pc82: `assemble` from pc91's jars.
+v2 jars kept as `jars-v2/` on both nodes; v2 diffs in `v2-diffs/`.
+
+| Diff (v3) | sha256 | changed in v3 |
+|---|---|---|
+| hadoop-common--A18Hooks.java.diff | 999d47ede410723af8263b0c7fd1a2a3372f01210bedb4eb0fe9392db18cf776 | Q-N4 |
+| hadoop-common--RawLocalFileSystem.java.diff | 9972f76c03d952e952946771b60f0d293dbb7875f4c83cc89376a5a35c86dd7d | Q-N4 |
+| mapreduce-client-core--IndexCache.java.diff | 5748adeafcfe6d68f9a67b1d1f84f584b45df6ab550a21f6e9d24ccc65498274 | Q-N2 |
+| the other 8 diffs | as v2 (§8) | no |
+
+| Patched jar v3 (pc91 = pc82) | sha256 |
+|---|---|
+| hadoop-common-3.4.2.jar | f274e0b637649ddba990b19bb9dfd4767f984bf456c337bc562921eecdb8877c |
+| hadoop-yarn-common-3.4.2.jar (v2, kept) | 9ef9921257ab59ffc15771fb5278d2e2ed012e0c19f434586e2eabdc26092c5c |
+| hadoop-mapreduce-client-core-3.4.2.jar | 2d226ffda518d5dbb4aabf7682593e436eb6e1eef4d37ae72bdfc85dae57772c |
+| hadoop-yarn-server-nodemanager-3.4.2.jar (v2, kept) | a319785b3b8166a3771368316047e54979d937312972cf38101b9bcfc8d77c07 |
+
+Harness v3 (same on both nodes): lib.sh c036b9fa…, smoke.sh aa47628b… (new `N3`: an extra H-B13 attacker with the cache
+full), h13-fit.py 607f0ef9…, h13-measure.sh dd738439…, build-a18.sh 8bac6b90…; others as §8.
+
+**Smoke v3** (2 GiB, B = 128 MiB placeholder; logs in `smoke/smoke3-*`):
+- **smoke3-d1-guard-1 (pc91, D1, VHOLD=75, VFILES=2000, N3=80000).**
+  - Over-budget listing with the cache full: before H-B13 C the ledger held 128,952,816 B of H-B8 entries; the 80k
+    listing (167,854,706 B > B) hit the guard (`hook-events.log`: `1797448824.078 H-B13.list@RawLocalFileSystem:803-812 -
+    167854706 1048576 134217728 0 D1 GUARD_OVERBUDGET count=2`), the library logged `RECLAIM` with 0 bytes and `REFUSE`;
+    H-B8 held after = 128,952,816 B (unchanged, recount diff 0): **the cache was not evicted, the listing was refused**
+    (app FINISHED/FAILED). The same guard fired for H-B13 B before the fill (count=1).
+  - Victim reclaim still works: at 1797448747.202 `H-B13.list … RECLAIM` freed 5,231,520 B with the budget full, the
+    victim's listing was admitted; 7 victim launches, no victim refusal.
+  - Totals: 2 refusals (both attacker listings), 108 H-B8 reclaims, 30,000/30,000 keys admitted, NM probe 205/205.
+- **smoke3-thrower-1 (pc82, THROWER, `H13_SHELL=356 H13_PERCHAR=8.0` = test values from the H13Probe check, not F2
+  values).** Loads and charges actual sizes: the 20k listing held 69,206,016 B on `H-B13.thrower` (≈ 3,460 B per entry
+  = 356 + 8 x ~388 path chars), released by the reaper (204,021,760 B reaper-released); the 80k listing refused at
+  `H-B13.thrower` (container FAILED, 483 chars); 2 `ContainersMonitor` THROWER refusals while the phantom charges were
+  held; 2 GC assists; NM probe 126/126; 0 guard events (THROWER has no reclaimer).
+
+Both runs: NM alive, 0 leftover processes.
+
+**Harness changes after the v3 smokes (for F2; no hook or jar change).** These are the same on both nodes:
+- `lib.sh` e2d32344… adds `RUNS_DIR` (the run root; F2 uses `$A18_BASE/f2`) and `B8MODE`.
+- `f2-warmup.sh` 5190df93… is new: the OFF idle warm-up.
+
+The F2 calibration and its stop are in `f2/F2-CALIBRATION.md`.
