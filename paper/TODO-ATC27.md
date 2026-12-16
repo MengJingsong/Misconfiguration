@@ -368,7 +368,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-16：owner 同意开始 Hadoop 接入；H-B8、H-B13 复核后的最终计费点写好（`prototype/derive-review/final/`），待 owner 过目；接入代码在 pc91/pc82 实现中。/ Owner approved starting the Hadoop hooks; final rows for H-B8 and H-B13 filed for owner review; hooks being implemented on pc91/pc82.
+  - 最新 / Latest: 2026-12-16：Hadoop 接入第一轮完成（构建 + 冒烟），owner 定 4 点修改，H-B13 最终计费点改正（`prototype/derive-review/final/H-B13.final.yaml`）；接入代码按裁定修改中。/ Hadoop hooks round 1 built and smoke-tested; owner ruled 4 points; H-B13 final rows corrected; hooks being revised.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85

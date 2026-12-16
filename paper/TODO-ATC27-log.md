@@ -420,6 +420,8 @@
 
 - 2026-12-16：owner 同意按冻结日程开始 Hadoop NodeManager 这一对（H-B8 + H-B13）的接入，节点 pc91、pc82（均空闲、无锁）。最终计费点复核（`paper/fix-patterns/prototype/derive-review/final/H-B8.final.yaml`、`H-B13.final.yaml`）：H-B8 保留工具第 4、6 行（`IndexCache:102-103`）并补回第 18、21 行（`:130`、`:119`），现有计数点 `:132` 作简单方案点、按勘误 E-Q2 标为重合点，日志字符串等删去；H-B13 保留 `listStatus:803-812`（工具第 3、7 行）和 `ContainerLaunch:767-780` 的名字拼接（第 13、22 行），现有诊断长度截断 `ContainerImpl:1099-1102` 作简单方案点。待 owner 过目。接入代码由子 agent 在仓库外实现（`~/a18/prototype/hooks/hadoop/`，节点 `/mydata/jingsong-oom/a18-proto/`），只做构建和冒烟测试，不做 F2 校准。/ Owner approved the Hadoop hooks start; final rows for H-B8 and H-B13 filed for owner review; hooks being implemented outside the repo (build + smoke tests only).
 
+- 2026-12-16：Hadoop 接入第一轮（子 agent，`~/a18/prototype/hooks/hadoop/`）：11 份改动、12 个接入点，带账本的 NodeManager 在 pc91 构建、pc82 组装（替换的 4 个 jar 两节点相同），冒烟测试在 6 种模式下跑通（临时预算 128 MiB，只验证接线，不是结果）；节点已清理、解锁。agent 如实报告：找构建脚本时看到 case 自带的一行修复，未使用。本会话自查一处错误：H-B13 最终计费点把诊断长度截断写成了简单方案计费点，与设计 §4.2（单项检查不是计费点，H-B13 简单方案 = 原版）矛盾，已改正（该处只作熔断器检查点）。owner 定 4 点：① H-B13 每项大小改为"固定部分 + 按名字长度的部分"，两个数在 F2 由本节点原版堆转储实测确定（设计值 2,094 B/项而实测约 3.39 KB/项，按旧值 60–77 万项会被放行）；② 单一预算模式下缓存淘汰对整个节点生效（冒烟中方向 1 误拒了受害者一次小列目录）；③ 淘汰时多留余量，默认 1 MiB，F2 冻结；④ `maximum-am-resource-percent` 所有模式统一改为 0.5（受害者与攻击同时运行所需），作为环境偏差声明。另补熔断器触发测试。/ Hooks round 1 built and smoke-tested; the session's own H-B13 SIMPLE error corrected; owner ruled: H-B13 per-entry size measured at F2, node-wide cache reclaim in single-sum modes, reclaim margin (F2), AM percent 0.5 in all modes; BREAKER trip test added.
+
 ---
 
 ## A19
