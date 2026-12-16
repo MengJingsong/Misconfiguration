@@ -425,6 +425,8 @@
 
 - 2026-12-16：Hadoop 接入 v2（按 owner 4 点裁定 + 熔断器触发测试）完成并入库 `paper/fix-patterns/prototype/hooks/hadoop/`（改动、测试脚本、冒烟记录、`IMPL-NOTES.md` §8；jar 不入库，哈希在 IMPL-NOTES）。冒烟（临时预算 128 MiB，只验证接线）：原版无账本文件、行为同原代码；简单方案下 H-B13 不计费；方向 1 下缓存满时受害者的小列目录先触发全节点淘汰再被放行，无误拒，H-B8 3 万次请求全部放行；熔断器（用 `-Da18.xmx=1g` 降低阈值）触发拒绝、NodeManager 存活。F2 用的 H-B13 每项大小测量脚本已写好未运行。节点已清理、解锁。新问题 4 个待 owner 定（名字数组是否计入、超出预算的请求不应先清空缓存、熔断器测试降阈值的做法、只在抛出帧计费对照的每项大小）。/ Hooks v2 built, smoke-tested and filed; 4 new owner questions before F2.
 
+- 2026-12-16：owner 定接入 v2 的 4 个新问题，全部按建议：① H-B13 每项大小计入文件名数组（F2 冻结 with_names 那组数）；② 请求加余量后仍超过预算或本点上限时直接拒绝、不淘汰缓存；③ 熔断器接线测试用降低的 `a18.xmx` 可以，正式运行一律用真实堆大小；④ 只在抛出帧计费对照的每项大小与方向 1 用同一组 F2 数值。接入 v3 修改后进入 Hadoop F2 校准（只跑原版和 OFF 的校准与测量，草拟 `budget.json`，由 owner 签 F2）。/ Owner ruled the 4 v2 questions as recommended; hooks v3 then Hadoop F2 calibration (STOCK/OFF only; draft budget.json for owner sign-off).
+
 ---
 
 ## A19
