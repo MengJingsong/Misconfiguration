@@ -13,4 +13,6 @@ mark() { if ep $1; then echo "$(date +%s) E=1 $1" >> $QL; else echo "$(date +%s)
 count_dump() { local R=$A/f2/$1 D; D=$(ls $R/*.hprof 2>/dev/null | head -1)
   if [ -n "$D" ]; then python3 -I $H/h13-fit.py $D --out $R/h13-count.json --perchar 0 >> $R/run.log 2>&1
     rm -f -- "$D"; echo "$(date +%s) dump counted and deleted: $1" >> $QL; fi; }
-S=1265390592; B=1786861772; K8=152659; N13=388860     # draft budget.json (DESIGN 5.3: s, K8 = s/8,289, N13 = s/e13)
+S=1265390592; B=1786861772; K8=152659; N13=${N13:-296060}   # draft budget.json (DESIGN 5.3 + owner ruling 2026-12-17: K8 = s/8,289, N13 = s/(e13 + j13) = s/(3,254.1 + 1,020))
+# stop gate (owner ruling 2026-12-17): any H-B13 component-alone run at the new N13 that reaches E stops everything
+gate() { mark $1; if ep $1; then touch $A/f2/STOP-not-constructible; echo "$(date +%s) STOP: $1 reached E" >> $QL; exit 3; fi; }

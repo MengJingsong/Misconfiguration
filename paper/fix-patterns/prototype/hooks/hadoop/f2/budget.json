@@ -35,24 +35,68 @@
  "combined": {
   "B_half": 893430886,
   "K8": 152659,
-  "N13": 388860,
+  "N13": 296060,
+  "N13_first_sizing_superseded": {
+   "N13": 388860,
+   "formula": "s / e13",
+   "note": "first sizing; 2 STOCK runs reached E (stop 2); superseded by the owner ruling 2026-12-17"
+  },
+  "N13_formula": "N13 = s / (e13 + j13): s counts both H-B13 D1 charge rows, the listing (e13 per entry) and the name join (j13 = 4 x 255 chars per entry) (owner ruling 2026-12-17)",
   "e13": 3254.1,
   "e8": 8289,
+  "j13": 1020,
+  "join_transient_note": "D1 charges the join as 4 x chars (the final string); the StringBuilder's transient doubling copy during the join is not charged by D1",
   "partition_separable": true,
   "s": 1265390592,
   "s_MiB": 1206.8
  },
  "combined_calibration_stock": {},
+ "combined_construction": {
+  "not_run": [
+   "H-B8 component alone runs 2-3",
+   "combined STOCK calibration",
+   "combined matched controls x3 (P_ref combined)"
+  ],
+  "reason": "the H-B13 component alone at N13 = s/(e13 + j13) reached the endpoint in STOCK (2 of 2 runs started, run concurrently on pc82 and pc91; run 2 not started after the stop)",
+  "verdict": "Hadoop combined test not constructible under the rule (DESIGN 5.3; owner ruling 2026-12-17)"
+ },
  "components_alone_stock": {
   "f2-comp-b13-stock-1": {
-   "E": true
+   "E": true,
+   "K8": 152659,
+   "N13": 388860,
+   "component": "b13",
+   "superseded": "first sizing (N13 = s / e13); owner ruling 2026-12-17"
   },
   "f2-comp-b13-stock-2": {
-   "E": true
+   "E": true,
+   "K8": 152659,
+   "N13": 388860,
+   "component": "b13",
+   "superseded": "first sizing (N13 = s / e13); owner ruling 2026-12-17"
+  },
+  "f2-comp-b13j-stock-1": {
+   "E": true,
+   "K8": 152659,
+   "N13": 296060,
+   "component": "b13"
+  },
+  "f2-comp-b13j-stock-3": {
+   "E": true,
+   "K8": 152659,
+   "N13": 296060,
+   "component": "b13"
   },
   "f2-comp-b8-stock-1": {
-   "E": false
+   "E": false,
+   "K8": 152659,
+   "N13": 388860,
+   "component": "b8"
   }
+ },
+ "components_alone_summary": {
+  "b13": "E 2/2",
+  "b8": "E 0/1"
  },
  "delta_combined": 651620176,
  "delta_combined_note": "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)",

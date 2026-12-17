@@ -1,0 +1,95 @@
+victim NM=alive
+nm.exit: 
+--- ledger START
+--- ledger actions
+--- refusals by site/owner
+--- last ledger.csv row
+--- hook events (v3 reclaim over-budget guard: GUARD_OVERBUDGET, never evicts)
+guard events: 0
+--- first OutOfMemoryError in NM log (with 30 lines)
+428-2026-12-17 14:16:46,221 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:46 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+429-2026-12-17 14:16:47,110 WARN org.apache.hadoop.util.concurrent.ExecutorHelper: Caught exception in thread ContainersLauncher #2  + : 
+430:java.lang.OutOfMemoryError: Java heap space
+431-	at java.util.Arrays.copyOf(Arrays.java:3332)
+432-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+433-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:448)
+434-	at java.lang.StringBuilder.append(StringBuilder.java:141)
+435-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.handleContainerExitWithFailure(ContainerLaunch.java:780)
+436-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.handleContainerExitCode(ContainerLaunch.java:699)
+437-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.call(ContainerLaunch.java:425)
+438-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch.call(ContainerLaunch.java:105)
+439-	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+440-	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)
+441-	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+442-	at java.lang.Thread.run(Thread.java:750)
+443-2026-12-17 14:16:47,113 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:47 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+444-2026-12-17 14:16:47,999 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:47 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+445-2026-12-17 14:16:48,141 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1797516878442_0002_01_000002 because memory usage is not available.
+446-2026-12-17 14:16:49,001 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:48 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+447-2026-12-17 14:16:50,005 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:50 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+448-2026-12-17 14:16:51,008 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:51 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+449-2026-12-17 14:16:51,241 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1797516878442_0002_01_000002 because memory usage is not available.
+450-2026-12-17 14:16:52,015 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:52 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+451-2026-12-17 14:16:53,019 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:53 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+452-2026-12-17 14:16:54,023 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:54 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+453-2026-12-17 14:16:54,339 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1797516878442_0002_01_000002 because memory usage is not available.
+454-2026-12-17 14:16:55,026 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:55 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+455-2026-12-17 14:16:56,030 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:56 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+456-2026-12-17 14:16:57,035 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:57 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+457-2026-12-17 14:16:57,436 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl: Skipping monitoring container container_1797516878442_0002_01_000002 because memory usage is not available.
+458-2026-12-17 14:16:58,039 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:58 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+459-2026-12-17 14:16:59,051 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:16:59 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+460-2026-12-17 14:17:00,046 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:14:17:00 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+--- markers
+68:2026-12-17 14:14:38,318 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+167:2026-12-17 14:15:04,480 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+226:2026-12-17 14:15:34,654 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+299:2026-12-17 14:15:52,435 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+342:2026-12-17 14:16:04,749 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+410:2026-12-17 14:16:34,851 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+430:java.lang.OutOfMemoryError: Java heap space
+493:2026-12-17 14:17:04,949 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+562:2026-12-17 14:17:35,053 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+630:2026-12-17 14:18:05,162 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+699:2026-12-17 14:18:35,273 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+768:2026-12-17 14:19:05,380 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+836:2026-12-17 14:19:35,490 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+905:2026-12-17 14:20:05,599 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+974:2026-12-17 14:20:35,708 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1044:2026-12-17 14:21:05,787 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1122:2026-12-17 14:21:35,899 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1191:2026-12-17 14:22:06,000 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1260:2026-12-17 14:22:36,096 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1328:2026-12-17 14:23:06,199 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1397:2026-12-17 14:23:36,313 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1466:2026-12-17 14:24:06,422 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1534:2026-12-17 14:24:36,528 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1604:2026-12-17 14:25:06,638 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1673:2026-12-17 14:25:36,744 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1767:2026-12-17 14:26:06,848 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1835:2026-12-17 14:26:36,949 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1904:2026-12-17 14:27:07,054 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+1973:2026-12-17 14:27:37,160 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2042:2026-12-17 14:28:07,263 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2111:2026-12-17 14:28:37,368 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2179:2026-12-17 14:29:07,472 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2248:2026-12-17 14:29:37,576 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2317:2026-12-17 14:30:07,684 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+2386:2026-12-17 14:30:37,788 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+--- nm.out (non-ulimit lines)
+Dec 17, 2026 2:14:39 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 17, 2026 2:14:39 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 17, 2026 2:14:39 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 17, 2026 2:14:39 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 17, 2026 2:14:39 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 2:14:40 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 2:14:40 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+--- dmesg oom

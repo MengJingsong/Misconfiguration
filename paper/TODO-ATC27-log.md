@@ -438,6 +438,8 @@
 
 - 2026-12-17：owner 定第二次停下的处理：§5.3"每部分持有 s 字节"对 H-B13 按方向 1 的两处计费点（列目录 + 文件名拼接）合计，N13 = s ÷（每项列目录字节 + 每项拼接字节），约 29–30 万个文件（首次按列目录单算的 388,860 个文件作为被取代的规模留档）；原版单独 ×3 都不到终点才继续组合校准和组合对照，否则报告"Hadoop 组合攻击在该规则下无法构造"，不再调规模、不改设计。另记风险：拼接时的翻倍复制不被方向 1 计费，H-B13 单 case 在方向 1 下可能仍 OOM，照实报告。/ Owner: H-B13 component sized by listing + join bytes; ×3 alone in STOCK; if any reaches the endpoint, report not constructible, no further resizing.
 
+- 2026-12-17：F2 校准第三阶段（约 0.6 节点小时，F2 合计约 4.4）。每项拼接计费 j13 = 1,020 B（钩子公式 4 × 名字字符数，名字 255 字符），N13 = s ÷（e13 + j13）= 296,060。H-B13 部分单独在原版下 2/2 OOM（57 s、73 s；`ContainerLaunch:780` 的 `StringBuilder.append`，列目录仍被持有时复制拼接结果），按 owner 2026-12-17 裁定停下，判"Hadoop 组合攻击在该规则下无法构造"，不再调规模；组合校准与组合对照未跑。方向 1 会放行这一规模（列目录 + 拼接 ≈ 1.27 GB < B），原版却在未计费的临时复制上 OOM。节点已清理、解锁。/ Phase 3: H-B13 component at N13 = 296,060 still OOMs alone in STOCK (2/2, on the uncharged join copy); Hadoop combined test reported not constructible under the rule.
+
 ---
 
 ## A19

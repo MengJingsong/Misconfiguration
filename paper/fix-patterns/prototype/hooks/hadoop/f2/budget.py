@@ -17,8 +17,9 @@ Formulas:
     case's matched control. Owner ruling 2026-12-16: this is the HB-S8 chunk-pool rule; it does not apply to H-B13
     (delta(H-B13) informational); the H-B8 check is kept as computed.
   s (DESIGN 5.3) = min(0.6 * (Xmx - L_base), 0.95 * B); PARTITION separable iff s > B/2.
-  K8 = s / e8 (e8 = 8,289 B, case-measured STOCK entry); N13 = s / e13 (e13 = candidate shell + perchar x path chars of
-    an attacker entry: container log dir path + '/' + 255-char name).
+  K8 = s / e8 (e8 = 8,289 B, case-measured STOCK entry); N13 = s / (e13 + j13) (e13 = candidate shell + perchar x path chars of
+    an attacker entry: container log dir path + '/' + 255-char name; j13 = 4 x 255, the D1 join charge per entry;
+    owner ruling 2026-12-17).
   P_ref(case) = median over the 3 STOCK controls of the probe OK fraction over ops started in the attack window
     (H-B8: NM web probe; H-B13: victim-AM launch probe; combined: both probes together, each also reported).
 Usage: budget.py <dir> [--out budget.json] [--path-chars N]
@@ -174,8 +175,17 @@ def main():
     comb = {"s": int(s), "s_MiB": round(s / 2**20, 1), "B_half": B // 2, "partition_separable": s > B / 2,
             "K8": int(s // E8), "e8": E8}
     if e13:
-        comb["N13"] = int(s // e13)
+        j13 = 4 * 255     # D1 join charge per entry (B13_JOIN, ContainerLaunch:767-780: 4 x name chars; names 255 chars)
+        comb["N13"] = int(s // (e13 + j13))
         comb["e13"] = round(e13, 1)
+        comb["j13"] = j13
+        comb["N13_formula"] = ("N13 = s / (e13 + j13): s counts both H-B13 D1 charge rows, the listing (e13 per entry) and "
+                               "the name join (j13 = 4 x 255 chars per entry) (owner ruling 2026-12-17)")
+        comb["N13_first_sizing_superseded"] = {"N13": int(s // e13), "formula": "s / e13",
+                                               "note": "first sizing; 2 STOCK runs reached E (stop 2); superseded by the "
+                                                       "owner ruling 2026-12-17"}
+        comb["join_transient_note"] = ("D1 charges the join as 4 x chars (the final string); the StringBuilder's transient "
+                                       "doubling copy during the join is not charged by D1")
     out["combined"] = comb
 
     # reclaim margin: default 1 MiB (owner ruling R4); reported, not tuned here
@@ -222,7 +232,29 @@ def main():
     out["h13_stock_reruns"] = {"runs": reruns, "case_band": 589000, "void_if_outside": 0.25}
     out["off_attack_checks"] = {n: {"E": endpoint(r)} for pat in ("f2-b8-off-attack-*", "f2-b13-off-attack-*")
                                 for n, r in runs(pat).items()}
-    out["components_alone_stock"] = {n: {"E": endpoint(r)} for n, r in runs("f2-comp-*-stock-*").items()}
+    def run_params(r):
+        for line in open(os.path.join(r, "run.log")):
+            m = re.search(r"case=combined COMPONENT=(\w+) .*S_BYTES=(\w+) K8=(\d+) N13=(\d+)", line)
+            if m:
+                return {"component": m.group(1), "K8": int(m.group(3)), "N13": int(m.group(4))}
+        return {}
+    comps = {}
+    for n, r in runs("f2-comp-*-stock-*").items():
+        d = dict(run_params(r), E=endpoint(r))
+        if d.get("component") == "b13" and comb.get("N13") and d.get("N13") != comb["N13"]:
+            d["superseded"] = "first sizing (N13 = s / e13); owner ruling 2026-12-17"
+        comps[n] = d
+    out["components_alone_stock"] = comps
+    b13cur = [v for v in comps.values() if v.get("component") == "b13" and "superseded" not in v]
+    if any(v["E"] for v in b13cur):
+        out["combined_construction"] = {
+            "verdict": "Hadoop combined test not constructible under the rule (DESIGN 5.3; owner ruling 2026-12-17)",
+            "reason": "the H-B13 component alone at N13 = s/(e13 + j13) reached the endpoint in STOCK "
+                      "(%d of %d runs started, run concurrently on pc82 and pc91; run 2 not started after the stop)" % (sum(v["E"] for v in b13cur), len(b13cur)),
+            "not_run": ["H-B8 component alone runs 2-3", "combined STOCK calibration", "combined matched controls x3 (P_ref combined)"]}
+    for c in ("b8", "b13"):
+        cur = [v for v in comps.values() if v.get("component") == c and "superseded" not in v]
+        out.setdefault("components_alone_summary", {})[c] = "E %d/%d" % (sum(v["E"] for v in cur), len(cur))
     steps = {}
     for n, r in runs("f2-comb-stock-s*").items():
         st = n.split("-")[3]

@@ -1,11 +1,13 @@
-# A18 Hadoop F2 calibration (DRAFT, 2026-12-16): stopped a second time, on the components-alone rule
+# A18 Hadoop F2 calibration (DRAFT, 2026-12-17): Hadoop combined test not constructible under the rule
 
 **Status: stopped. Nothing is frozen, and `budget.json` is a draft.**
-- **Stop 1** (phase 1): the feasibility rule failed for H-B13. The owner then ruled that the rule is the HB-S8
-  chunk-pool rule (DESIGN §2.3, R-M5) and does not apply to H-B13 (§3).
-- **Stop 2** (phase 2): the H-B13 component alone reached the endpoint in STOCK. DESIGN §5.3 says "Alone, a component
-  must not reach the endpoint in STOCK (checked ×3)", so the rule fails (§4). Following the instruction to stop and not
-  redesign, both queues were stopped at 19:36 MST. The two runs already going were allowed to finish.
+- **Stop 1** (phase 1): the feasibility rule failed for H-B13. Resolved by the owner ruling of 2026-12-16: it is the
+  HB-S8 rule only (§3).
+- **Stop 2** (phase 2): the H-B13 component alone at N13 = s / e13 = 388,860 files reached the endpoint in STOCK
+  (2 of 2 runs). The owner ruling of 2026-12-17 resized the component: N13 = s / (e13 + j13) (§4).
+- **Stop 3, final** (phase 3): at the resized **N13 = 296,060**, the H-B13 component alone **still reached the endpoint
+  in STOCK, in 2 of 2 runs**. Per the 2026-12-17 ruling ("if any of the 3 reaches the endpoint, stop"), the verdict
+  is: **"Hadoop combined test not constructible under the rule"** (DESIGN §5.3). No further resizing and no redesign.
 
 **Run scope.** All runs are STOCK or OFF; there were no counted ledger runs.
 
@@ -20,11 +22,16 @@
 |---|---|
 | queue1-pc91.sh | 47fa7d9d… |
 | queue1-pc82.sh | b65aa4b7… |
-| f2-common.sh | 0c117062… |
+| f2-common.sh | 0c117062… (phase 2) |
 | queue2-pc91.sh | cbdb0b33… |
 | queue2-pc82.sh | 41d8428c… |
-| budget.py | 80b95043… |
-| budget.json | 046cc18e… |
+| queue3-pc91.sh | 04a5e1c9… |
+| queue3-pc82.sh | 8409474c… |
+| queue4-pc91.sh (prepared, not run) | 10776352… |
+| queue4-pc82.sh (prepared, not run) | 079cc61e… |
+| f2-common.sh (phase 3: N13 296,060 and the stop gate) | 8f1f0798… |
+| budget.py | 00458080… |
+| budget.json | fdc8646d… |
 
 ## 1. Runs done
 
@@ -56,13 +63,14 @@
 | Run | Node | Mode | Result |
 |---|---|---|---|
 | f2-comp-b8-stock-1 | pc91 | H-B8 component alone, K8 = 152,659 keys | E = 0: all keys issued and served, NM alive, victim jobs 2/2 |
-| **f2-comp-b13-stock-1, -2** | pc82 | **H-B13 component alone, N13 = 388,860 files** | **E = 1 in both**: `java.lang.OutOfMemoryError: Java heap space` in ContainersLauncher, about 90 s after submit (excerpts in `nm-oom-excerpt.txt`). NM alive afterwards; victim probe 31 ops, 30 OK |
+| f2-comp-b13-stock-1, -2 (first sizing, **superseded** by the 2026-12-17 ruling) | pc82 | H-B13 component alone, N13 = s / e13 = 388,860 files | **E = 1 in both**: `java.lang.OutOfMemoryError: Java heap space` in ContainersLauncher, about 90 s after submit (excerpts in `nm-oom-excerpt.txt`). NM alive afterwards; victim probe 31 ops, 30 OK |
+| **f2-comp-b13j-stock-1** (pc82), **-3** (pc91) | both, run at the same time | **H-B13 component alone, N13 = s / (e13 + j13) = 296,060 files** | **E = 1 in both**: `OutOfMemoryError: Java heap space` in ContainersLauncher at `ContainerLaunch.handleContainerExitWithFailure:780` (`StringBuilder.append` of the joined names into diagnosticInfo), 57 s and 73 s after submit (`B13 MADE 296060`). NM alive afterwards; NM probe 948/948 and 950/950; victim probe 30/31 in each. Run 2 was not started (stop gate) |
 
-**Runs not done**, because of stop 2:
+**Runs not done**, because of the final stop:
+- H-B13 alone at 296,060, run 2.
 - H-B8 alone runs 2–3.
-- H-B13 alone run 3.
-- The combined STOCK calibration (at s, then 10 % steps).
-- The combined matched controls ×3.
+- The combined STOCK calibration. `queue4-pc91.sh` is prepared, with N13 = s′ / 4,274.1 per step.
+- The combined matched controls ×3 (`queue4-pc82.sh`).
 
 So P_ref(combined) is not measured.
 
@@ -78,7 +86,8 @@ So P_ref(combined) is not measured.
 | δ(H-B13) | 651,620,176 B, **informational** | the CA1 listing. Per the owner ruling of 2026-12-16 the feasibility rule does not apply (`cases.H-B13.note` in budget.json). CA1 is "x" under D1 and BREAKER (§5.2): it was run and reported, not scored |
 | s | 1,265,390,592 B (1,206.8 MiB) | min(0.6 × (Xmx − L_base), 0.95 × B) |
 | PARTITION separable | yes | s > B/2 = 893,430,886 |
-| K8 / N13 | 152,659 / 388,860 | s / e8, s / e13 |
+| j13 | 1,020 B per entry | D1 join charge at ContainerLaunch:767-780 = 4 × Σ name chars (`A18NmHooks.chargeJoin`); attacker names are 255 chars (`B13 MADE`, mkfiles lens = 255). The smoke ledger snapshots never caught the transient join row, so the value comes from the hook's formula on the measured name length |
+| K8 / N13 | 152,659 / **296,060** | s / e8; **N13 = s / (e13 + j13) = 1,265,390,592 / 4,274.1** (owner ruling 2026-12-17; expected 0.29–0.30 M). The first sizing, s / e13 = 388,860, is kept in budget.json as superseded |
 | Reclaim margin | 1 MiB, the ruled default | Reported, not chosen; no F2 data argues for another value |
 | **P_ref(H-B8)** | **1.00, ≥ 0.90: pass** | median of 3 CA controls, NM web probe (each run 1.00; window about 1,065 s; about 1,062 ops per run) |
 | **P_ref(H-B13)** | **1.00, ≥ 0.90: pass** | median of 3 CA1 controls, victim-AM launch probe (5/5 per run). The NM probe is also 1.00 in all three. Note: the window is only about 185 s, so there are only 5 victim-probe ops per run |
@@ -92,7 +101,7 @@ So P_ref(combined) is not measured.
 - Owner ruling of 2026-12-16: this is the HB-S8 rule only. δ(H-B13) is informational and CA1 stays as designed.
 - budget.json records this as `feasibility.applies = false`, `delta_informational = true`, plus a note.
 
-## 4. Stop 2: the H-B13 component alone reaches the endpoint in STOCK (DESIGN §5.3 rule fails)
+## 4. Stop 2: the H-B13 component alone at the first sizing reaches the endpoint in STOCK (superseded; see §4a)
 
 - At N13 = s / e13 = 388,860 files, the attacker's failing container drove the STOCK NM to
   `OutOfMemoryError: Java heap space` in 2 of 2 runs (needed: 0 of 3).
@@ -110,7 +119,22 @@ So P_ref(combined) is not measured.
 - Lower s for Hadoop.
 - Declare the Hadoop combined test "not constructible" under the rule.
 
+## 4a. Stop 3 (final): not constructible at N13 = s / (e13 + j13)
+
+- At N13 = 296,060 (D1 holder bytes listing + join ≈ s = 1.27 GB), both STOCK runs reached the endpoint.
+- The OOM again comes after the listing, now one step later: `StringBuilder.append` at ContainerLaunch:780 copies the
+  joined names (≈ 296k × 257 chars) into diagnosticInfo, with a doubling growth, while the file statuses are still live.
+- This copy is a transient that D1 does not charge. D1 charges the join once, as 4 × chars, not the builder's doubling
+  copy or the append into diagnosticInfo.
+- So "holds s holder bytes" in D1 terms still gives a STOCK peak above the heap for this component.
+- **Verdict (per the ruling): Hadoop combined test not constructible under the rule.** Recorded in budget.json under
+  `combined_construction`.
+
 ## 5. Observation (measured, not acted on): the D1 refusal threshold for an H-B13 listing vs the STOCK OOM point
+
+The join's transient doubling copy (StringBuilder growth in the join and in the append into diagnosticInfo) is not
+charged by D1 (§4a).
+
 
 - **D1 refuses an H-B13 listing, with an empty ledger, above about 548,114 entries.**
   - The charge is align8(16 + 4n) + n × e13, refused when it plus the 1 MiB margin exceeds B.
@@ -123,6 +147,7 @@ So P_ref(combined) is not measured.
   - Under D1 the listing charge (≈ 1.27 GB) and the B13_JOIN charge (4 × n × 255 ≈ 397 MB) total ≈ 1.66 GB < B, so
     with an empty ledger D1 would admit both.
   - Whether D1 prevents that OOM was not tested: ledger runs are outside F2.
+  - The same holds at 296,060 entries: listing + join ≈ 1.27 GB < B, so D1 would admit both; STOCK OOMs there.
 
 ## 6. Node-hours and node state
 
@@ -132,14 +157,15 @@ So P_ref(combined) is not measured.
 |---|---|---|---|
 | Phase 1 (v3 build/smokes + F2) | about 12:00–12:54 MST (0.9 h) | about 12:00–12:43 (0.7 h) | 1.6 h |
 | Phase 2 | about 18:42–19:40 (1.0 h) | about 18:42–19:53 (1.2 h) | 2.2 h |
+| Phase 3 (2026-12-17) | 07:14–07:31 MST (0.3 h) | 07:14–07:31 (0.3 h) | 0.6 h |
 
-That is **about 3.8 node-hours** in all.
+That is **about 4.4 node-hours** in all.
 
 **Node state:**
 - The locks are removed on both nodes. No java, harness, queue or probe processes remain.
-- No heap dumps are left.
+- No heap dumps are left. Each node keeps a `f2/STOP-not-constructible` marker (written by the stop gate).
 - `hadoop-stock` is kept on both nodes.
-- f2 run data: pc91 21 MB; pc82 1.9 GB, mostly the attacker file trees.
+- f2 run data: pc91 134 MB; pc82 2.0 GB, mostly the attacker file trees.
 
 **Disclosure:** while reading control definitions in the case files, I saw the case-file intervention rows (I1/I2/I3).
 They were not used. DESIGN.md §5.0 and §5.3 were read in the repo (read only).
