@@ -5,7 +5,7 @@
 
 - **目标 / Goal：** ATC '27，截稿 **2027-01-19**。先把 HBase 和结果可信度补到可以投稿。
   ATC '27, deadline **2027-01-19**. First bring HBase and the credibility of the results up to a submittable level.
-- **进度更新于 / Progress as of：** 2026-12-16（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
+- **进度更新于 / Progress as of：** 2026-12-17（进度细节自 2026-12-09 移到 [`TODO-ATC27-log.md`](TODO-ATC27-log.md) / progress details moved to the log on 2026-12-09）
 
 ## 从哪里看什么 / Where to look
 
@@ -368,7 +368,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-16：Hadoop F2 校准第二次停下：组合攻击的 H-B13 部分单独在原版下就 OOM（设计 §5.3 规则）；草稿 `prototype/hooks/hadoop/f2/`，未冻结，待 owner 定。/ F2 calibration stopped again: the H-B13 component alone reached OOM in STOCK (§5.3 rule); drafts filed, nothing frozen; owner to decide.
+  - 最新 / Latest: 2026-12-17：owner 定 H-B13 组合部分按"列目录 + 拼接"两处持有字节定规模，原版单独 ×3 仍 OOM 则报告无法构造；Hadoop F2 校准继续（草稿 `prototype/hooks/hadoop/f2/`）。/ Owner: size the H-B13 component by listing + join held bytes; if it still OOMs alone, report not constructible; F2 calibration continues.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
