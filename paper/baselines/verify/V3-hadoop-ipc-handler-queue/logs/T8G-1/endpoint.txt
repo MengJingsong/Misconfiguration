@@ -1,0 +1,44 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+301-
+302-2026-12-17 19:12:37,882 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+303:java.lang.OutOfMemoryError: Java heap space
+304-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+305-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+306-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+307-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+308-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+309-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+310-2026-12-17 19:12:39,604 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1224ms
+311-GC pool 'PS MarkSweep' had collection(s): count=1 time=1721ms
+312-2026-12-17 19:12:39,608 INFO http.requests.namenode: 198.22.255.110 - - [17/Dec/2026:19:12:39 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1389 "-" "curl/7.81.0"
+313-2026-12-17 19:12:39,609 INFO http.requests.namenode: - - - [17/Dec/2026:19:12:37 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcDetailedActivityForPort8020 HTTP/1.1" 200 28830 "-" "curl/7.81.0"
+314-2026-12-17 19:12:39,609 INFO http.requests.namenode: - - - [17/Dec/2026:19:12:37 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1420 "-" "curl/7.81.0"
+315-2026-12-17 19:12:39,609 INFO http.requests.namenode: - - - [17/Dec/2026:19:12:37 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcDetailedActivityForPort8020 HTTP/1.1" 200 28830 "-" "curl/7.81.0"
+316-2026-12-17 19:12:39,609 INFO http.requests.namenode: - - - [17/Dec/2026:19:12:37 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1389 "-" "curl/7.81.0"
+317-2026-12-17 19:12:39,610 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+318-2026-12-17 19:12:41,279 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 1170ms
+319-GC pool 'PS MarkSweep' had collection(s): count=1 time=1668ms
+320-2026-12-17 19:12:41,282 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+321-/************************************************************
+322-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+323-************************************************************/
+324-2026-12-17 19:12:41,283 INFO http.requests.namenode: 198.22.255.110 - - [17/Dec/2026:19:12:41 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcDetailedActivityForPort8020 HTTP/1.1" 200 28830 "-" "curl/7.81.0"
+--- OOM counts: log 1 .out 1
+--- markers
+302:2026-12-17 19:12:37,882 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+317:2026-12-17 19:12:39,610 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+320:2026-12-17 19:12:41,282 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+322:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/bl1-verify/V3/T8G-1/java_pid636533.hprof ...
+Heap dump file created [8292486433 bytes in 7.989 secs]
+log4j:WARN No appenders could be found for logger (http.requests.namenode).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- NN log size
+77830	/mydata/bl1-verify/V3/T8G-1/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 8292486433 Dec 17 12:12 /mydata/bl1-verify/V3/T8G-1/java_pid636533.hprof
+--- dmesg oom

@@ -1,0 +1,33 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+230-No GCs detected
+231-2026-12-17 19:24:51,060 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+232:java.lang.OutOfMemoryError: Java heap space
+233-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+234-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+235-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+236-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+237-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+238-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+239-2026-12-17 19:24:51,062 INFO http.requests.namenode: - - - [17/Dec/2026:19:24:51 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1401 "-" "curl/7.81.0"
+240-2026-12-17 19:24:51,065 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+241-2026-12-17 19:24:51,065 INFO http.requests.namenode: 198.22.255.110 - - [17/Dec/2026:19:24:51 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcDetailedActivityForPort8020 HTTP/1.1" 200 28919 "-" "curl/7.81.0"
+242-2026-12-17 19:24:51,067 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+243-/************************************************************
+244-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+245-************************************************************/
+--- OOM counts: log 1 .out 1
+--- markers
+231:2026-12-17 19:24:51,060 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+240:2026-12-17 19:24:51,065 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+242:2026-12-17 19:24:51,067 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+244:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/bl1-verify/V3/T2G-1/java_pid653207.hprof ...
+Heap dump file created [2088322382 bytes in 3.498 secs]
+--- NN log size
+65779	/mydata/bl1-verify/V3/T2G-1/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+-rw------- 1 jason92 misconfiguration 2088322382 Dec 17 12:24 /mydata/bl1-verify/V3/T2G-1/java_pid653207.hprof
+--- dmesg oom

@@ -19,7 +19,7 @@ re-checked). Relative links inside the case files are written as if the case sat
 |---|---|---|
 | V1 | C001, C007, C018 | excluded: self-limited (only the bulk writer's own JVM) |
 | V2 | C008 | designed; its PILOT step first checks that the in-memory `cdc` flag reaches the write path at defaults |
-| V3 | H006, H028 | designed (call-queue holder, isolated from hadoop:C1) |
+| V3 | H006, H028 | designed (call-queue holder, isolated from hadoop:C1); **stage 2: true positive** (`verified-OOM · deployment`; NameNode heap OOM and exit 3/3 at 8 GiB and 3/3 at the shipped 30 GiB default; controls and the queue-size intervention no OOM 3/3 each) |
 | V4 | H023, H037 | designed (JobHistory loaded-job cache) |
 | V5 | H030 | excluded: optional connector, client-side only, needs a third-party Azure account |
 | V6 | H011 | excluded: the REST gateway is out of HBase scope (owner, 2026-12-07) |

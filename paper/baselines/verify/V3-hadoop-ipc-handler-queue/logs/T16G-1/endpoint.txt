@@ -1,0 +1,30 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+314-2026-12-17 19:50:42,626 INFO http.requests.namenode: 198.22.255.110 - - [17/Dec/2026:19:50:42 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1433 "-" "curl/7.81.0"
+315-2026-12-17 19:50:42,627 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+316:java.lang.OutOfMemoryError: Java heap space
+317-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+318-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+319-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+320-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+321-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+322-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+323-2026-12-17 19:50:42,632 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+324-2026-12-17 19:50:42,635 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+325-/************************************************************
+326-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+327-************************************************************/
+--- OOM counts: log 1 .out 0
+--- markers
+315:2026-12-17 19:50:42,627 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+323:2026-12-17 19:50:42,632 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+324:2026-12-17 19:50:42,635 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+326:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+log4j:WARN No appenders could be found for logger (http.requests.namenode).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- NN log size
+82458	/mydata/bl1-verify/V3/T16G-1/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

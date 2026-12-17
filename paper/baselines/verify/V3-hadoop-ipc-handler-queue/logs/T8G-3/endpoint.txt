@@ -1,0 +1,32 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+283-2026-12-17 19:23:03,862 INFO http.requests.namenode: 198.22.255.110 - - [17/Dec/2026:19:23:03 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1418 "-" "curl/7.81.0"
+284-2026-12-17 19:23:06,648 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+285:java.lang.OutOfMemoryError: Java heap space
+286-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+287-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+288-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+289-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+290-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+291-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+292-2026-12-17 19:23:06,648 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 2763ms
+293-GC pool 'PS MarkSweep' had collection(s): count=4 time=3242ms
+294-2026-12-17 19:23:06,651 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+295-2026-12-17 19:23:06,653 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+296-/************************************************************
+297-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+298-************************************************************/
+--- OOM counts: log 1 .out 0
+--- markers
+284:2026-12-17 19:23:06,648 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+294:2026-12-17 19:23:06,651 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+295:2026-12-17 19:23:06,653 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+297:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+log4j:WARN No appenders could be found for logger (org.apache.hadoop.util.JvmPauseMonitor).
+log4j:WARN Please initialize the log4j system properly.
+log4j:WARN See http://logging.apache.org/log4j/1.2/faq.html#noconfig for more info.
+--- NN log size
+74141	/mydata/bl1-verify/V3/T8G-3/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

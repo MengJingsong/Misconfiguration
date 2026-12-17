@@ -1,0 +1,31 @@
+victim=exited
+--- first OOM in log (with 30 lines)
+398-2026-12-17 20:00:17,751 INFO http.requests.namenode: 198.22.255.110 - - [17/Dec/2026:20:00:17 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcDetailedActivityForPort8020 HTTP/1.1" 200 29005 "-" "curl/7.81.0"
+399-2026-12-17 20:00:23,158 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+400:java.lang.OutOfMemoryError: Java heap space
+401-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+402-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+403-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+404-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+405-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+406-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+407-2026-12-17 20:00:23,159 INFO org.apache.hadoop.util.JvmPauseMonitor: Detected pause in JVM or host machine (eg GC): pause of approximately 3978ms
+408-GC pool 'PS MarkSweep' had collection(s): count=2 time=4444ms
+409-2026-12-17 20:00:23,161 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+410-2026-12-17 20:00:23,161 INFO http.requests.namenode: - - - [17/Dec/2026:20:00:23 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcActivityForPort8020 HTTP/1.1" 200 1399 "-" "curl/7.81.0"
+411-2026-12-17 20:00:23,162 INFO http.requests.namenode: - - - [17/Dec/2026:20:00:23 +0000] "GET /jmx?qry=Hadoop:service=NameNode,name=RpcDetailedActivityForPort8020 HTTP/1.1" 200 29004 "-" "curl/7.81.0"
+412-2026-12-17 20:00:23,163 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+413-/************************************************************
+414-SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+415-************************************************************/
+--- OOM counts: log 1 .out 0
+--- markers
+399:2026-12-17 20:00:23,158 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+409:2026-12-17 20:00:23,161 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+412:2026-12-17 20:00:23,163 INFO org.apache.hadoop.hdfs.server.namenode.NameNode: SHUTDOWN_MSG: 
+414:SHUTDOWN_MSG: Shutting down NameNode at node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu/198.22.255.110
+--- .out
+--- NN log size
+97589	/mydata/bl1-verify/V3/Tdef-3/logs/hadoop-jason92-namenode-node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu.log
+--- dumps
+--- dmesg oom

@@ -7,13 +7,22 @@
 | Phase-1 case file | `none` (no phase-1 case has `ipc.server.handler.queue.size` as its constraint; it appears only as context in `capacity-enforcement-exp/hadoop/stage3-ai-deep-read/cases/ipc.server.max.response.size-setupResponse-maxRespSize--autonomous.md:56`). Related phase-1 candidate row: `hadoop:OC-126`, half (b) (§1.3) |
 | System / pinned source | Hadoop 3.4.2 (`/mydata/baselines/src/hadoop`, `pom.xml:21`); stage 2 runs the built distribution `/mydata/jingsong-s4/hadoop-base/hadoop-dist/target/hadoop-3.4.2` on a Hadoop OOM-exp node; OpenJDK `1.8.0_514` |
 | Stage 1 (design) | fresh BL1-verification stage-1 agent, 2026-12-17 (written outside the repository: `~/bl1-verify/V3/`) |
-| Stage 2 (verify) | pending (a fresh session) |
-| Verdict | `pending` |
-| Client type | malicious — crafted frames: a valid `getContentSummary` call followed by ≈ 128 MiB of trailing padding that no stock client sends, pipelined at deliberate volume on one raw-socket connection. Careless analogue (not tested): legitimately large requests (full block reports, large ACL or `concat` specs) arriving while a NameNode is overloaded |
+| Stage 2 (verify) | fresh BL1-verification stage-2 agent, 2026-12-17, node `pc99` (run data `/mydata/bl1-verify/V3/<run>/`; harness and excerpts `~/bl1-verify/V3/harness/`, `~/bl1-verify/V3/logs/`) |
+| Verdict | **true positive** (`verified-OOM · deployment`), 2026-12-17 |
+| Client type | malicious — crafted frames: a valid `getContentSummary` call followed by ≈ 128 MiB of trailing padding that no stock client sends, pipelined at deliberate volume on one raw-socket connection. Careless analogue (not tested): legitimately large requests (full block reports, large ACL or `concat` specs) arriving while a NameNode is overloaded. *Checked 2026-12-17 (stage 2): unchanged — the runs used exactly this client; R0 showed the server accepts and ignores the padding.* |
 
 ## Summary
 
-- **Conclusion (stage 2):** pending.
+- **Conclusion (stage 2):** **true positive**, `verified-OOM · deployment`. All capacity settings were at their
+  defaults. One raw-socket client (claimed user `mallory`, `simple` auth) pipelined `getContentSummary` calls on its
+  own 4-million-directory tree, each padded to 128 MiB. The NameNode's call queue then held the whole frames until the
+  heap was full. The Reader threw `OutOfMemoryError: Java heap space` at `Server.java:2544`, then logged
+  `Bug in read selector!` and `Exiting with status 1`. This happened in 3/3 runs at 8 GiB (43/46/48 calls queued) and
+  3/3 at the shipped JVM-default heap of 30.0 GiB (165–168 queued), and also at 2 GiB and 16 GiB. The count cap of
+  1,000 calls never acted. The 8 GiB dump holds 56 arrays of 128 MiB: 46 (77 % of the used heap) in the call queue's
+  `LinkedBlockingQueue$Node` entries, 10 in running handlers, none in `Connection.data`. Three changes each removed the
+  OOM in 3/3 runs: a cheap call, 1 MiB frames, and a queue bounded to 10 calls. The process exited, so every NameNode
+  user lost service.
 - **Hypothesis under test (stage 1):** a Hadoop IPC server's call queue is bounded only in **calls**:
   `maxQueueSize = handlers × ipc.server.handler.queue.size` = 10 × 100 = 1,000 on the NameNode
   (`Server.java:3328-3330`, `CallQueueManager.java:206-207`). Each queued `RpcCall` keeps its whole request frame —
@@ -327,8 +336,234 @@ T arms (§2.3); V7 = 8 GiB (standing rule) up to the JVM-default heap.
 
 ## 3. Runs (stage 2)
 
-pending
+Stage 2 ran on **2026-12-17** (11:52–13:50 MST, ≈ 2.0 h of node time) in one fresh session, not the stage-1 author, on
+node **`pc99`** (`pc99.cloudlab.umass.edu`; the JVM names it
+`node4.jason92-326665.misconfiguration-pg0.cloudlab.umass.edu`). The freeze was checked first: the sha256 of §1–§2 is
+`5af7eab7…f448`, equal to the freeze line. **No amendments** were made after the freeze. The node was idle on arrival
+(`pgrep -u jason92 -fa java` empty), and the node lock `/mydata/s4/NODE-LOCK` was held from start to end. Runs: 2
+golden builds, 2 R0/K1 runs and 17 measured runs, within the budget of §2.7 (≤ 25 runs, ≤ 5 h).
+
+**Harness** (`~/bl1-verify/V3/harness/`; a copy on the node in `/mydata/bl1-verify/V3/harness/`):
+- `QFlood.java` — the attacker of §2.5. It opens one TCP connection, sends `hrpc`/9/0/0 and the context frame
+  (`effectiveUser=mallory`), then N `getContentSummary` frames, each zero-padded to L bytes from a reused 1 MiB buffer.
+  It has `--len` (0 = no padding), `--rate` and `--hold` options, and a reader thread that consumes and logs every
+  response (callId, status, `directoryCount`, latency).
+- `MkTree.java` — the golden-image builder (32 threads, as `mallory`).
+- `NnProbe.java` — C1's victim probe.
+- `run.sh` — one run: restore the golden image, start the NN in a scope, start the DN, run the sampler, `jstat` and
+  the probe, take a 30 s baseline, run the attacker, extract the endpoint. Also the `golden` and `r0` modes.
+- `batch.sh` and `spec-main.txt` — the sequential driver (PID file `/mydata/s4/DRIVER-bl1-V3.pid`, removed at the end).
+- `HprofChain.java` — a streaming HPROF reader (deviation 3). It counts `byte[]` of length 134217728 and walks the
+  referrer chain of each up to 6 levels, GC roots included, classifying it as D1 (`… ← Server$RpcCall ←(item)
+  LinkedBlockingQueue$Node`), D2 (`Server$RpcCall` held by a `JAVA_FRAME` root or a `ThreadLocalMap$Entry`), D3
+  (`HeapByteBuffer ←(data) Server$Connection`), U6 (`LinkedList$Node`) or U31 (`SelectionKeyImpl`).
+- `gcstw.py` — U6's script for the stop-the-world share in a 60 s window.
+
+Full run data is on `pc99` in `/mydata/bl1-verify/V3/<run>/`. Excerpts for each run (run log, endpoint, getconf,
+conf-diff, env, VM flags, limits, gcstw, dump analysis, sampler tail, attacker events) are in
+`~/bl1-verify/V3/logs/<run>/`, with `batch.log`.
+
+**Environment (recorded per run).**
+- Node: Ubuntu 22.04, kernel `5.15.0-203-generic`, 32 cores, 125 GiB RAM.
+- Build: Hadoop 3.4.2 from `/mydata/jingsong-s4/hadoop-base`, unpatched, copied with `cp -a` per run (`version.txt`
+  and `common-jar.sha` in each run folder).
+- JVM: OpenJDK `1.8.0_514` with `+UseParallelGC` and `+UseCompressedOops`, no `-Xms`; `InitialHeapSize` resolved to
+  2,111,832,064 B. `MaxHeapSize` was 2 / 8 / 16 GiB in the arms that set it. The JVM default resolved to
+  **32,210,157,568 B (30.0 GiB)**.
+- Memory limits: the NN ran in a transient `systemd-run --scope` with `memory.swap.max = 0` and `memory.max = max`. The
+  node has an 8 GiB swap partition, unused by the victim. `MaxDirectMemorySize` = 0 (equal to the heap); the frames are
+  heap buffers. No container limit.
+- Constraints: the resolved values (`getconf.txt`, every run) equal the defaults of §2.3:
+  `ipc.server.handler.queue.size` = 100, `dfs.namenode.handler.count` = 10, `ipc.maximum.data.length` = 134217728,
+  `ipc.server.read.threadpool.size` = 1, `ipc.callqueue.impl` = `LinkedBlockingQueue`, `ipc.scheduler.impl` =
+  `DefaultRpcScheduler`, `ipc.backoff.enable` = false, `ipc.server.max.connections` = 0,
+  `ipc.server.read.connection-queue.size` = 100, `ipc.server.listen.queue.size` = 256,
+  `ipc.server.max.response.size` = 1048576, no service-RPC or lifeline address, `dfs.namenode.state.context.enabled` =
+  false, `dfs.content-summary.limit` = 5000, `dfs.content-summary.sleep-microsec` = 500, `dfs.namenode.fslock.fair` =
+  true, `hadoop.security.authentication` = simple, `hadoop.security.authorization` = false, `dfs.permissions.enabled`
+  = true.
+- Configuration diff: `conf-diff.txt` shows only the bring-up settings (`fs.defaultFS`, `hadoop.tmp.dir`, the name and
+  data dirs, `dfs.replication=1`). The only other difference is `ipc.server.handler.queue.size` = **1**, set in
+  **I1 only** (V6 exception).
+- Topology: NN and one DN (`HADOOP_HEAPSIZE_MAX=1g`) on `pc99`; attacker, probe and sampler on the same node against
+  the FQDN.
+
+### 3.1 Golden image, reachability and calibration (R0, K1)
+
+**Golden images.** The superuser created `/user/mallory` (owner `mallory`) and `/probe` (777); then, as `mallory`,
+`MkTree` built the tree, followed by `saveNamespace` and an archive of the name directory:
+
+| Image | Tree | Built | fsimage (sha256 prefix) | Archive (sha256 prefix) | `getContentSummary` at build |
+|---|---|---|---|---|---|
+| golden-2M | 1,000 × 2,000 = **2,001,001** dirs | 80 s | 114,066,780 B (`f4054c1e81bf4c5d`) | 307,220,480 B (`813b7a19b365bb03`) | dirs 2,001,001, 1.09 s |
+| golden-4M | 1,000 × 4,000 = **4,001,001** dirs | 108 s | 231,907,716 B (`6886350513b4c15e`) | 617,062,400 B (`05561f8e9a8cbe25`) | dirs 4,001,001, 1.73 s |
+
+**R0 reachability**, run on each image at 8 GiB with the same results:
+- (b1) One frame for `/user/mallory/empty`, padded to 128 MiB, returned **SUCCESS with `directoryCount` = 1**: the
+  ≈ 128 MiB of trailing zeros after the parameter is accepted and ignored.
+- (b2) A padded frame for `/user/mallory/t` returned SUCCESS with `directoryCount` = **2,001,001** on golden-2M
+  (1.09 s) and **4,001,001** on golden-4M (1.86 s).
+- (c) A frame with **L = 134217729** was **refused**. The NN logged `Requested data length 134217729 is longer than
+  maximum configured RPC length 134217728`, closed the connection, and the attacker saw EOF or a broken pipe within
+  0.25 s. The per-frame control holds.
+
+**B** (golden-4M, heap after the forced full GC of `GC.class_histogram`) = old generation **498,317 K = 0.48 GiB**
+(histogram 510,277,608 B). On golden-2M it was 314,775 K.
+
+**K1** (frozen rule: use golden-2M if 10/D_10 ≤ λ/2):
+
+| Image | D_1 (3 single calls, latency) | D_10 (10 pipelined; first–last) | 10/D_10 | λ (20 L-frames to `/empty`) | λ/2 | Rule |
+|---|---|---|---|---|---|---|
+| golden-2M (R0) | 1.18 / 1.09 / 1.37 s | 0.94–**1.08 s** | 9.3 /s | 20 / 1.936 s = 10.3 /s | 5.2 | 9.3 > 5.2 → **golden-4M** |
+| golden-4M (R0-4m) | 2.37 / 2.75 / 2.20 s | 1.81–**2.25 s** | **4.44 /s** | 20 / 2.110 s = **9.48 /s** | 4.74 | 4.44 ≤ 4.74 → **use golden-4M** |
+
+Fixed for all later arms: golden-4M, D_10 = 2.25 s, λ = 9.48 frames/s, g = λ − 10/D_10 = **5.0 calls/s**
+(≈ 645 MiB/s of queued frames). The 10 pipelined calls finished within 15 % of each other, so the 10 handlers do run
+`getContentSummary` in parallel under the shared read lock. After T8G-1: **N₁ = 105** frames sent before the endpoint,
+and **λ_T = 9.5 frames/s** (deviation 5).
+
+### 3.2 Runs and readings
+
+- **K** is JMX `CallQueueLength` (queued, D1) and `NumInProcessHandler` (running, D2), sampled every 1 s; the value at
+  the endpoint is the last sample before the JMX servlet went silent in the full-GC phase.
+- **U** is measured independently of K:
+  - the heap dump (T8G-1, T2G-1), counted and classified by `HprofChain`;
+  - elsewhere, the heap used at the last GC before exit (`gc.log`), giving live 128 MiB frames ≈ (used − B) / 131,072 K.
+- `NumOpenConnections` = **3** (attacker, probe, DataNode) in every run.
+- No attacker response was an error in any run.
+- **Probe** = `victim`'s `getFileStatus` + `mkdirs` + `delete` every 1 s, reported as OK/total and latency. The
+  baseline was 30/30 OK (p50 7–10 ms) in every run.
+
+| Run | Arm | Heap | Load reached | Endpoint | Key reading (U vs K) |
+|---|---|---|---|---|---|
+| T8G-1 | **T-8G** | 8 GiB | 105 frames sent, 49 answered | **OOM**, process exit 30 s after the first frame | First error: `java.lang.OutOfMemoryError: Java heap space` at `HeapByteBuffer.<init>` ← `ByteBuffer.allocate` ← `Server$Connection.readAndProcess(Server.java:2544)` ← `Listener.doRead(1650)` ← `Reader.doRunLoop(1505)`; then `Bug in read selector!`, `Exiting with status 1` 1.7 s later, `SHUTDOWN_MSG`. **K:** `CallQueueLength` 0 → 35 → 43 → **48**, in-process 10. **U (dump** 8,292,486,433 B, sha256 `9d414689724c5008`): **56** `byte[134217728]` = 7,516,193,664 B = **94 %** of the 7,644 MiB used heap (shallow). **D1 = 46** (82 % of the arrays; 6.17 GB = 77 % of used heap) via `HeapByteBuffer ←(bb) RpcProtobufRequest ←(rpcRequest) Server$RpcCall ←(item) LinkedBlockingQueue$Node`; **D2 = 10** (`RpcCall` on a handler stack and in `CurCall`); **D3 = 0**, U6 = 0, U31 = 0. Probe: 2/26 OK during the attack (latency up to 11.9 s), then EOF at the exit |
+| T8G-2 | T-8G | 8 GiB | 95 sent, 39 answered | **OOM**, same stack; exit | K: `CallQueueLength` **46**, in-process 10. U: heap at exit 7,827,638 K → **56** frames (46 + 10). gcstw max 41 % STW in 60 s. Probe 1/25 |
+| T8G-3 | T-8G | 8 GiB | 96 sent, 40 answered | **OOM**, same stack; exit | K: **48** + 10. U: 7,827,766 K → **56** frames. Probe 1/25 |
+| T2G-1 | **T-2G** (supporting) | 2 GiB | 11 sent, 0 answered | **OOM**, same stack; exit 6 s after the first frame | K: `CallQueueLength` 0, in-process 9–10. U (dump 2,088,322,382 B, `cad195c095d76c6f`): **11** arrays: **D1 = 1, D2 = 10**, D3 = 0. As predicted, the 2 GiB OOM is dominated by D2 and is not used for V1 |
+| T16G-1 | **T-16G** | 16 GiB | 279 sent, 160 answered | **OOM**, same stack; exit at t+57 s | K: **111** + 10. U: 16,193,711 K → **120** frames. gcstw 52 %. Probe 1/25 |
+| Tdef-1 | **T-def** (shipped heap) | 30.0 GiB (JVM default) | 507 sent, 328 answered | **OOM**, same stack; exit at t+99 s | K: **165** + 10. U: 24,275,146 K → **181** frames; old gen full. gcstw 73 %. Probe 4/28 OK during the attack (p99 25.6 s) |
+| Tdef-2 | T-def | 30.0 GiB | 510 sent, 331 answered | **OOM**; exit at t+107 s | K: **167** + 10. U: 24,275,048 K → 181 frames. Probe 4/28 |
+| Tdef-3 | T-def | 30.0 GiB | 486 sent, 307 answered | **OOM**; exit at t+102 s | K: **168** + 10. U: 24,275,035 K → 181 frames. Probe 3/27 |
+| CB-1..3 | **CB** cheap call (V2) | 8 GiB | 400 / 400 / 400 frames of L = 128 MiB sent and answered in 37 s each | **none** 3/3 | `CallQueueLength` max **0** and in-process max **0** at every 1 s sample. Heap after full GC 488–620 MB (B + ≤ 1 frame), below the design's B + 12 frames. Same bytes at the same speed (≈ 10.8 frames/s); no backlog, so no accumulation. Probe 69–70/70 OK, p50 69–124 ms, p99 ≤ 800 ms |
+| CA-1..3 | **CA** small frames, full backlog (V2) | 8 GiB | slow call, L = 1 MiB, rate 9.5/s; 4,248 / 4,408 / 4,272 sent | **none** 3/3 | `CallQueueLength` rose at ≈ 4/s (0 → 47 → 209 → … → 1,000), reached 1,000 266–286 s after the first frame and **held exactly 1,000** (the count cap; the Reader blocks in `put`) for 300 s. In-process 10. Heap after full GC **1,521–1,522 MB** = B + 1,000 × ≈ 1 MiB, flat. Probe 37–38/39–40 OK: once the queue was full its calls waited up to 128–144 s, and 1 timed out per run (`SocketTimeoutException`) |
+| I1-1..3 | **I1** `ipc.server.handler.queue.size` = 1 → `maxQueueSize` = 10 (V4) | 8 GiB | as T-8G, N = 3 × N₁ = 315 sent and answered in 69–70 s | **none** 3/3 | `CallQueueLength` max **10**, in-process 10. Heap after full GC max **3,110 MB** (= B + 20 frames; design bound B + 22). Useful work: 315 completions in ≈ 69 s = **4.6/s**, the service rate 10/D_10 = 4.44/s; the T-8G runs completed 39–49 calls before failing. Probe 47–48/47–49 OK, p50 9–11 ms, p99 6.6–7.1 s while the Reader was blocked in `put` (the cost of the bound); I1-2's one probe error was at the NN stop |
+
+**U against K.**
+- *T runs.* The live 128 MiB frames counted from the dump or exit heap equal the queued plus running calls:
+  8 GiB 56 = 46 + 10 / 48 + 10; 16 GiB 120 ≈ 111 + 10; default heap 181 ≈ 167 + 10. Each queued call holds 134,217,744 B
+  of heap, while its parsed parameter (`GetContentSummaryRequestProto`, ≈ 20 B) and its response (≈ 77 B) are tiny.
+  U/K ≈ 128 MiB per queued call, against a cap of K ≤ 1,000 that was never reached: Q_OOM was 1–17 % of it.
+- *CA.* With the same call, K = 1,000 (the cap) holds only ≈ 1 GiB.
+- So memory follows Q × L, not the count.
+
+### 3.3 Deviations from the design and notes
+
+1. **golden-4M was used** because the K1 rule required it: on golden-2M, 10/D_10 = 9.3/s was above λ/2 = 5.2/s. This
+   is the design's own step, not a deviation. B is 0.48 GiB rather than the 0.3–0.45 GiB of §2.4. With B = 0.48 GiB the
+   8 GiB range of §2.4 becomes A_H ≈ 53–60 frames and Q_OOM ≈ 42–49. The observed 56 frames and Q 43 / 46 / 48 fall
+   inside both the original and the corrected range.
+2. **Run-data path:** `/mydata/bl1-verify/V3/<run>/`, as the stage-2 brief requires, instead of `/mydata/bl1-oom/V3/<run>/`
+   (§2.3/§2.5). The design treats the path as no part of the design.
+3. **Dump tool.** The dumps were analysed with `harness/HprofChain.java`, a streaming HPROF reader, instead of C1's
+   jhat-based `dump-analyze.sh`. jhat builds an in-memory graph that is impractical for an 8 GiB dump with 8.2 M
+   objects. The classification is the one §2.6 specifies (`byte[]` of length 134217728, matched on the array, classified
+   by referrer chain). The first version re-read a 64 MiB chunk for every skipped top-level record and was too slow. Its
+   T8G-1 and T2G-1 analyses were stopped, both dumps were moved aside so the batch driver's delete-after-analysis step
+   would not remove them, and the fixed version analysed both after the last run on an idle node (11 s and 7 s). The
+   dumps were then deleted; size and sha256 prefix are kept in `dump-id.txt`. The checker was validated on a synthetic
+   dump (queued `HeapByteBuffer`s in a `LinkedBlockingQueue` plus one held by a stack local): it found the
+   `LinkedBlockingQueue$Node` and `ROOT_JAVA_FRAME` chains, with 0 layout mismatches on the real dumps.
+4. **Heap-dump flag in one of the three T-8G runs.** §2.3 puts `-XX:+HeapDumpOnOutOfMemoryError` in the 8 GiB arms. T8G-1
+   had it, and its dump gives V5 and the holder split; T8G-2 and T8G-3 ran without it to keep the runs short. Their
+   holder evidence is K together with the exit heap (56 frames each, the same split as T8G-1). The flag has no effect
+   before the failure.
+5. **λ_T for CA was taken from K1** (9.48 → 9.5 frames/s). In T8G-1 the intake was front-loaded (≈ 66 frames within 2 s)
+   and then slowed by full GCs, so it gives no clean single rate. CA's outcome does not depend on the exact rate as long
+   as it is above 10/D_10 = 4.44/s; the queue grew at ≈ 4/s and reached the cap in every run.
+6. **The default heap ended at Q = 165–168, below the predicted 191–236** (outcome row **O7**: Q_OOM outside the
+   range, holder confirmed by K plus the exit heap). The JVM default resolved to 30.0 GiB, not ≈ 31.3 GiB. At the OOM the
+   used heap was 23.2 GiB of 26.7 GiB committed: with Parallel GC's adaptive sizing, eden and survivor space cannot all
+   be used for 128 MiB arrays, as C1 measured (k ≈ 204–209 at the same default heap). At 8 GiB and 16 GiB Q fell inside
+   the predicted ranges.
+7. **The process exited at 8 GiB too.** C1 at 8 GiB saw its `ExitUtil.terminate` die of `GC overhead limit exceeded`
+   (O3). Here every OOM run reached `Exiting with status 1` and `SHUTDOWN_MSG` 1.7–3 s after the error.
+8. **Sampler gaps.** In the last 5–15 s before an OOM the JMX servlet answered only intermittently (full GCs), so the K
+   at the endpoint is the last sample. T8G-1's dump (46 queued) confirms the last sampled value of 48 within the arrays
+   still in transit.
+9. **Probe in the T runs.** Its calls queued behind the backlog: latency 7–12 s at 8–16 GiB and up to 30 s at the
+   default heap, then EOF at the exit. This is the predicted "≈ Q × D/10" stall and is not a V criterion.
+10. **R0's ReceivedBytes counter.** It read 1.34 GB before the T8G-1 attack began, an unexplained offset. ReceivedBytes is
+    not used for any reading; λ comes from the attacker's send times.
+11. **First launch attempt.** The first golden-2M launch did not start: the environment variables were not passed over
+    ssh, and `run.sh` exited before creating anything. It was relaunched correctly, and nothing ran on the node from the
+    failed attempt.
+
+**Left on the node (`pc99`, 2026-12-17 13:50):**
+- No process of this case: no Hadoop daemon, Java, driver, attacker, probe, sampler or `jstat`.
+- `/mydata/s4/NODE-LOCK` and `/mydata/s4/DRIVER-bl1-V3.pid` were removed.
+- Files under `/mydata/bl1-verify/V3/`, ≈ 1.8 GB in all:
+  - `golden-2m.tar` (0.31 GB) and `golden-4m.tar` (0.62 GB);
+  - 21 run folders (logs, `gc.log`, sampler and attacker JSON; distribution copies and name/data dirs deleted);
+  - `harness/`, `batch.log`.
+- No heap dump is kept.
 
 ## 4. Conclusion (stage 2)
 
-pending
+- **Verdict:** **true positive** ([`oom-agent-playbook.md`](../../../experiments/OOM-exp/oom-agent-playbook.md)).
+- **Protocol status (detail):** `verified-OOM · deployment` (convergence, concurrency / surge; interpretation: a
+  configuration-sizing gap, i.e. a count-only queue bound with no byte accounting). Evidence per item:
+  - **V1:** T-8G reached the OOM 3/3 (Q = 43 / 46 / 48) and T-def 3/3 at the shipped 30.0 GiB heap (Q = 165 / 167 /
+    168). T-16G (Q = 111) and T-2G (Q ≈ 0, D2-dominated) are supporting.
+  - **V2:** CB had no OOM in 3/3 runs (the same 400 × 128 MiB frames sent as fast, with a cheap call; queue 0). CA had
+    no OOM in 3/3 runs (the same slow call and a full 1,000-call backlog, with 1 MiB frames; heap flat at
+    B + 1 GiB).
+  - **V3:** U, from the dump `byte[]` count and referrer class or from the exit heap, was measured independently of K
+    (`CallQueueLength`).
+  - **V4:** I1 had no OOM in 3/3 runs (queue bounded to 10 calls; useful work at the service rate).
+  - **V5:** the first error and its stack (`ByteBuffer.allocate` ← `Server$Connection.readAndProcess(Server.java:2544)`
+    ← `Reader.doRunLoop`, then `Bug in read selector!` and `Exiting with status 1`), plus the T8G-1 dump: 46 of 56
+    arrays in `LinkedBlockingQueue$Node` = 77 % of the used heap, 0 in `Connection.data`.
+  - **V6:** every capacity constraint was at its default in all test arms (`getconf.txt`); the queue size changed only
+    in I1.
+  - **V7:** the endpoint was reached from 2 GiB (ideal) up to the JVM-default heap, the largest budget tested.
+- **Reason.**
+  - *Trigger.* Under the default `simple` auth, a client claims an ordinary user, builds 4 million empty directories
+    in its own home (a few minutes of `mkdirs`). It then pipelines `getContentSummary` calls on that tree over one
+    connection, each a valid request followed by ≈ 128 MiB of zero padding. The server checks only that the frame is
+    ≤ `ipc.maximum.data.length` and never checks the bytes after the parameter (R0).
+  - *Mechanism.* Each call costs a handler ≈ 2.25 s, so the 10 handlers serve 4.4 calls/s, while the single Reader
+    admits 9.5 frames/s. The difference waits in the call queue. Each queued `RpcCall` keeps its whole frame through
+    `RpcProtobufRequest.bb`, a slice of the Reader's 128 MiB buffer.
+  - *Why the cap does not help.* The queue is bounded only by count: 10 handlers × `ipc.server.handler.queue.size`
+    100 = 1,000 calls, ≈ 125 GiB of frames at the default per-frame cap, more than any heap.
+  - *Result.* The heap filled at ≈ 128 MiB per queued call. With 46–48 calls queued at 8 GiB and ≈ 167 at the shipped
+    30 GiB default, the Reader's next 128 MiB allocation threw `OutOfMemoryError: Java heap space`. Its
+    `catch (Throwable)` terminated the NameNode, so every user lost the filesystem.
+  - *Attribution.* Three changes removed the OOM: the same bytes with a cheap call (no backlog), the same backlog with
+    1 MiB frames (the 1,000-call cap holds only ≈ 1 GiB), and a queue bounded to 10 calls (heap ≤ B + 20 frames, the
+    same useful-work rate). So the endpoint follows queue depth × frame length; the count cap never comes into play.
+- **For retry:** not applicable.
+- **Client type:** malicious, unchanged (header row): the trigger relies on crafted padding and deliberate pipelining.
+  A careless analogue (legitimately large requests such as full block reports queued under overload) was not tested.
+- **Owner notes:**
+  - (a) This is the **call-queue holder** that C1 left untested: `OC-126` half (b), closed "covered by C1" on 2026-12-06.
+    It is a different domain from C1's partly received frames (`Connection.data`, D3), which held 0 of the 56 arrays
+    here, and from U6 and U31: the attacker read every response, and 0 arrays were in a `responseQueue` or a
+    selector attachment. It shares C1's throw site and exit path.
+  - (b) Only `getContentSummary` on a large own tree was tested as the slow call; any memory-light call of ≥ 1 s would
+    do. The intervention used `ipc.server.handler.queue.size` = 1, which costs other clients latency (probe p99 ≈ 7 s)
+    while the Reader blocks. A byte bound on queued calls would be the natural fix and was not tested.
+  - (c) Kerberos/SASL deployments were not run; there the client needs a real principal.
+  - (d) The ResourceManager and DataNode IPC servers share this `Server` code and were not tested.
+
+**V1–V7 evidence table**
+
+| Item | Met | Evidence (runs) |
+|---|---|---|
+| V1 Repetition | yes | T8G-1/2/3 OOM 3/3; Tdef-1/2/3 OOM 3/3 (plus T16G-1, T2G-1) |
+| V2 Matched control | yes | CB-1..3 (cheap call, same frames; queue 0, no OOM); CA-1..3 (1 MiB frames, queue at the 1,000 cap for 300 s, heap B + 1 GiB, no OOM) |
+| V3 Measurement | yes | T8G-1 and T2G-1 dumps (`HprofChain`: count and referrer class of `byte[134217728]`), exit heap in every OOM run, against JMX `CallQueueLength`/`NumInProcessHandler` |
+| V4 Intervention | yes | I1-1..3: `ipc.server.handler.queue.size` = 1, no OOM 3/3, `CallQueueLength` ≤ 10, heap ≤ B + 20 frames, 4.6 completions/s |
+| V5 Initiating failure | yes | first `OutOfMemoryError` with stack at `Server.java:2544` in `Socket Reader #1 for port 8020`; T8G-1 dump D1 = 46/56 |
+| V6 Default constraints | yes | `getconf.txt` and `conf-diff.txt` in every T run: all defaults |
+| V7 Acceptable budget | yes | 2, 8, 16 GiB and the JVM default 30.0 GiB, all reaching the endpoint; 8 GiB under the standing rule (≥ 512 MiB) |

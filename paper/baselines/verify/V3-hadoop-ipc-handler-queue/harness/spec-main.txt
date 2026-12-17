@@ -1,0 +1,21 @@
+# V3 stage-2 batch (golden-4m chosen by K1). One run per line. T8G-1, R0, golden ran separately.
+# T arms: slow call /user/mallory/t, L=128MiB, rate 0.
+RUN=T8G-2 ARM=T-8G HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=400 RATE=0 DUMP=0 MAXT=600
+RUN=T8G-3 ARM=T-8G HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=400 RATE=0 DUMP=0 MAXT=600
+RUN=T2G-1 ARM=T-2G HEAP=2g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=100 RATE=0 DUMP=1 MAXT=600
+RUN=T16G-1 ARM=T-16G HEAP=16g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=800 RATE=0 DUMP=0 MAXT=600
+RUN=Tdef-1 ARM=T-def HEAP=def RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=1500 RATE=0 DUMP=0 MAXT=600
+RUN=Tdef-2 ARM=T-def HEAP=def RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=1500 RATE=0 DUMP=0 MAXT=600
+RUN=Tdef-3 ARM=T-def HEAP=def RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=1500 RATE=0 DUMP=0 MAXT=600
+# CB control: cheap call /user/mallory/empty, L=128MiB, N=400 (same bytes, sent as fast, no service deficit).
+RUN=CB-1 ARM=CB HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/empty LEN=134217728 N=400 RATE=0 DUMP=0 MAXT=600
+RUN=CB-2 ARM=CB HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/empty LEN=134217728 N=400 RATE=0 DUMP=0 MAXT=600
+RUN=CB-3 ARM=CB HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/empty LEN=134217728 N=400 RATE=0 DUMP=0 MAXT=600
+# CA control: slow call /user/mallory/t, L=1MiB, rate lambda_T=9.5, held 300 s after CallQueueLength reaches 1000.
+RUN=CA-1 ARM=CA HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=1048576 N=8000 RATE=9.5 DUMP=0 CAHOLD=300 MAXT=600
+RUN=CA-2 ARM=CA HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=1048576 N=8000 RATE=9.5 DUMP=0 CAHOLD=300 MAXT=600
+RUN=CA-3 ARM=CA HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=1048576 N=8000 RATE=9.5 DUMP=0 CAHOLD=300 MAXT=600
+# I1 intervention: ipc.server.handler.queue.size=1 -> maxQueueSize=10 (changed only here). N=3*N1=315.
+RUN=I1-1 ARM=I1 HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=315 RATE=0 QSIZE=1 DUMP=0 MAXT=600
+RUN=I1-2 ARM=I1 HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=315 RATE=0 QSIZE=1 DUMP=0 MAXT=600
+RUN=I1-3 ARM=I1 HEAP=8g RUNMODE=attack IMG=4m TPATH=/user/mallory/t LEN=134217728 N=315 RATE=0 QSIZE=1 DUMP=0 MAXT=600
