@@ -457,6 +457,8 @@
 
 - 2026-12-17：修订 A2 实施完成（约 7.3 节点小时，F2 累计约 15.8）：H = 老年代最大容量 1,431,830,528 B（OFF 空载预热的 JMX 记录），B = 1,178,556,620 B，s = 835,998,720 B。组合原版校准：两部分单独在 s 下各 0/3；组合在 s、1.1s 下 0/3，1.2s 下 3/3（`Server:2544`）；按 1.2s 再跑两部分单独各 0/3（agent 自行补做，使单独对照与冻结规模一致）；组合对照 0/3，参考成功率 0.999。冒烟：新 B 下 29.6 万文件的 H-B13 在拼接一步被拒，NodeManager 未 OOM。F2 包预测格逐格"原文 → 新文"，理由失效的格改为 x。agent 如实报告：收尾时在仓库里运行了一次只读 `git status`，违反"不在仓库运行 git"，未改任何文件。F2 包下一步做轻量独立审查。/ A2 done: H = old-gen max, B = 1.18 GB, s = 0.84 GB; combined constructible at 1.2 s (components alone 0/3 at s and 1.2 s); P_ref 0.999; D1 smoke at the new B refuses the 296k listing at the join; F2 package updated; agent's read-only git status noted.
 
+- 2026-12-17：Hadoop F2 包轻量独立审查（`paper/fix-patterns/prototype/review/REVIEW-F2-hadoop.md`）：结论"修改后可签"。数值、哈希、校准步骤、接入与最终计费点核对无误；1 个阻断（§5.1 持有量检查的阈值在 A2 后未冻结）、4 个重要（H-B8 熔断器格应改 x 并披露熔断器仍按 Xmx；组合方向 1 会靠淘汰攻击者缓存放行全部帧、拒绝数可能为 0，需先定"淘汰攻击者的缓存是否算拒绝"；H-B13 方向 1 格改 x 的理由需改写，并在论文中逐格报告 F1 原文与结果；H-B8 + H-B13 在 A2 规模下可能可构造，需记录裁定）、9 个小问题。待 owner 定。/ Light independent review of the Hadoop F2 package: sign after fixes (1 blocker, 4 major, 9 minor); owner to rule.
+
 ---
 
 ## A19
