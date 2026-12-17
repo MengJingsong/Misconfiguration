@@ -442,6 +442,8 @@
 
 - 2026-12-17：owner 同意 3 点：① F2 冻结前给 `ContainerLaunch` 拼接处的临时复制（StringBuilder 扩容、复制进 diagnosticInfo、toString）加方向 1 计费点 `H-B13.joincopy`，证据为原版 OOM 线程栈，论文写明"校准中由 OOM 栈补出"、计入推导与最终计费点的差别；② 加探索性对照：方向 1 下 H-B13 攻击规模压到 30 万和 50 万文件各 ×3（不预测、只报告），原版各 ×1 作参照，F2 签字后才跑；③ 原 12-31 检查点改为看 Hadoop 两个单 case 的结果，组合攻击（C3）改由 HBase、Cassandra 承担，论文写"Hadoop 上该规则下无法构造"。接入 v4 与 F2 包（数值、证据、哈希、正式运行计划、自 F1 以来全部偏差与裁定）准备中，签字前做一次独立审查。另记：12-17 一次提交失败后排查时误推送了说明为 "test" 的 commit `ce3ad8da8`（只含本项 TODO 一行，内容正确），未改写历史。/ Owner agreed: joincopy charge (hooks v4), exploratory under-budget arm after sign-off, 12-31 shows Hadoop singles, C3 via HBase/Cassandra; F2 package in preparation; a stray 'test' commit noted.
 
+- 2026-12-17：owner 同意方案一和方案三，并同意 60% 不改、补推导。① 修订 A1（`paper/fix-patterns/prototype/AMENDMENT-A1.md`，此时尚未跑任何账本对照）：Hadoop NodeManager 组合攻击改为 H-B8（缓存键，持有）+ H-C1（卡住的 IPC 帧，每连接一块 `Server:2544`），H-B13 只做单 case；H-C1 部分单独不安全或打不到 NodeManager 则报告无法构造、不再替换。补 §5.3 的 s = 0.6F 推导：四个条件给出可行区间约 0.55F–0.8F，0.6 位于下沿；组件判据为峰值/持有比 r < 约 1.55（H-B13 r > 1.6）。H-C1 最终计费点 `derive-review/final/H-C1.final.yaml`。② 可组合性分析（方案三）：编码规则（进程、内存类型 R/C/T/X、r 类、规模可控性、由规则推出"可组合"）先冻结（sha256 `6b100955…`），85 个真阳性由一个 agent 标注，20 个（种子 20261217）由另一 agent 盲标复核。方案二（多组件）12-31 后再定。/ Owner agreed: Amendment A1 (NM combined = H-B8 + H-C1; s = 0.6F rationale and r < ~1.55 criterion); composability codebook frozen; 85 cases being labelled with a blind 20-case relabel.
+
 ---
 
 ## A19

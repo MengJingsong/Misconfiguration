@@ -1,0 +1,18 @@
+case: "C1"
+rows:
+  - site: "Server.java:2544"
+    allocation: "ByteBuffer.allocate(dataLength) for the declared RPC frame (Server$Connection.readAndProcess)"
+    size: "array(dataLength), pre-known (declared length, checked only against ipc.maximum.data.length at :2542)"
+    release: "frame complete at :2553 (data = null after the read completes, released after processOneRpc); closeConnection for a stalled or dropped connection; phantom fallback"
+    decision: "kept"
+    reason: "the thrower allocation and the reference row: each stalled connection holds one declared-length buffer, and the per-frame cap is per connection (convergence by multiplicity). Owner is the connection."
+    evidence_needed: "thrower only"
+    tool_rank: 7
+  - site: "other rows (LOG strings in doRunLoop, ExitUtil, etc.)"
+    allocation: "-"
+    size: "-"
+    release: "-"
+    decision: "dropped"
+    reason: "log strings and the JVM-exit path; not held per connection"
+    evidence_needed: "thrower only"
+    tool_rank: 1
