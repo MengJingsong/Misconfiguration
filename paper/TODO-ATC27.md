@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [ ] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [ ] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：设计冻结（§8 三点按建议定；参照集快照 `paper/baselines/reference-2026-12-17.csv`）；下一步 BL1 9 次运行。/ Design frozen (§8 settled as recommended; reference snapshot filed); next: the 9 BL1 runs.
+  - 最新 / Latest: 2026-12-17：BL1 9 次运行和审计完成、说法已拆分并由两名盲判裁定，分歧交第三名（`paper/baselines/runs/`、`claims/`，修订 4–6）；BL2b 结果在 `results/bl2b.md`。/ BL1 runs, audit, claim split and two blind rulings done, disagreements with a third adjudicator (amendments 4–6); BL2b result filed.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

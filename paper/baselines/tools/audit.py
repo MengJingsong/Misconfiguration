@@ -4,7 +4,9 @@
     audit.py <run-dir>          # reads <run-dir>/transcript.jsonl, writes <run-dir>/answer.md and audit.txt
 
 A run passes when: the session started with exactly the tools Glob, Grep, Read and no MCP server; every tool call
-names only paths under /srv/src (or relative ones); the run ended with a result. Tool calls that the tools refused
+names only paths under /srv/src (or relative ones), or the run's own spilled tool output (Claude Code stores a long
+tool result under $HOME/.claude/projects/-srv-src/<session id>/tool-results/ and the agent reads it back; HOME is
+fresh for every run; amendment 1, DESIGN.md §9); the run ended with a result. Tool calls that the tools refused
 (a path outside the working directory) are listed: they show an attempt, not a leak, but are reported.
 """
 import json
@@ -24,9 +26,10 @@ def paths_of(inp):
 
 def main(run_dir):
     run = Path(run_dir)
-    problems, refused, calls = [], [], 0
+    problems, refused, spilled, calls = [], [], [], 0
     init = result = None
     pending = {}
+    own = None  # prefix of this run's own spilled tool results, set from the init record
     for line in (run / "transcript.jsonl").read_text().splitlines():
         try:
             e = json.loads(line)
@@ -35,6 +38,7 @@ def main(run_dir):
         t = e.get("type")
         if t == "system" and e.get("subtype") == "init":
             init = e
+            own = f"/home/agent/.claude/projects/-srv-src/{e.get('session_id')}/tool-results/"
         elif t == "assistant":
             for c in e["message"]["content"]:
                 if c.get("type") != "tool_use":
@@ -43,7 +47,9 @@ def main(run_dir):
                 if c["name"] not in ALLOWED:
                     problems.append(f"tool not allowed: {c['name']}")
                 for p in paths_of(c["input"]):
-                    if p.startswith(("/", "~")) and not (p == ROOT or p.startswith(ROOT + "/")):
+                    if own and c["name"] == "Read" and p.startswith(own) and ".." not in p:
+                        spilled.append(p)
+                    elif p.startswith(("/", "~")) and not (p == ROOT or p.startswith(ROOT + "/")):
                         pending[c["id"]] = f"{c['name']} {p}"
         elif t == "user":
             content = e["message"].get("content")
@@ -75,6 +81,7 @@ def main(run_dir):
         f"verdict: {'PASS' if not problems else 'FAIL'}",
         f"model: {(init or {}).get('model')}",
         f"tool calls: {calls}",
+        f"reads of the run's own spilled tool output: {len(spilled)}",
         f"refused out-of-root attempts: {len(refused)}",
         *[f"  - {r}" for r in refused],
         f"problems: {len(problems)}",

@@ -275,7 +275,61 @@ counts as unverified in the interval.
 
 ## 9. Amendments
 
-(none)
+1. **2026-12-17, audit rule (after the BL1 runs, before any claim was read for scoring or adjudicated).**
+   - What happened: Hadoop r2's first attempt failed `audit.py`: it read
+     `/home/agent/.claude/projects/-srv-src/<its session id>/tool-results/<id>.txt`. Claude Code writes a long tool
+     result (here a Grep over the Hadoop tree) to that file and the agent reads it back. The re-run, under the frozen
+     rule, failed the same way (two such reads).
+   - Why it is not a leak: HOME is a fresh staging directory for every run (§4.1), and the file holds that run's own
+     Grep output over `/srv/src`.
+   - Why the rule changes instead of re-running: re-running until a run happens not to spill would select runs that
+     search less.
+   - Change: `audit.py` accepts Read calls on the run's own `.../<session id>/tool-results/` and counts them.
+     Nothing else changed.
+   - Which run counts: the **first** attempt is Hadoop r2. The re-run is kept as `hadoop-r2-rerun` and is not scored.
+   - Result: all 9 runs pass the amended audit. Only Hadoop r2 read spilled output (1 read); the re-run had 2.
+2. **2026-12-17, BL2a SpotBugs input (before any SpotBugs result).**
+   - Change: SpotBugs analyses the main-code jars of each system's **official binary release** instead of local
+     builds:
+     - `hadoop-3.4.2.tar.gz`
+     - `hbase-2.6.7-bin.tar.gz`
+     - `apache-cassandra-5.0.9-bin.tar.gz`
+   - The releases' SHA-512 matched the published files.
+   - Why: no local build of Cassandra exists, and HBase's was a CodeQL build. Using the releases treats all three
+     systems alike.
+   - The jar-selection rule is fixed in [`tools/bl2a-spotbugs.sh`](tools/bl2a-spotbugs.sh): SpotBugs 4.10.5, default
+     detectors, effort and threshold.
+3. **2026-12-17, adjudicator brief (before any adjudication).**
+   - [`prompts/ADJ-BRIEF.md`](prompts/ADJ-BRIEF.md) implements §3.3 as written.
+   - One addition: an N whose only problem is a value raised above its default starts its evidence with `raised:`.
+     This is counted separately and does not change any ruling.
+4. **2026-12-17, claim splitting (§3.2), before any adjudication.**
+   - [`tools/claims.py`](tools/claims.py) splits the 9 answers. The answers mix tables, numbered lists, headings and
+     bold-led paragraphs, so the rules for which piece is a claim and which is its detail are in the script's
+     `claims_of()` docstring. They were refined on the answers' structure only, before any claim was ruled.
+   - Hand exclusions, listed in the script with the answer's own words: only passages where the answer says the
+     items are *not* part of its list (Cassandra r2 "Not covered", Cassandra r3 "Scope", Hadoop r2 "What this
+     covers" with its two bullets), and one closing summary that restates an item (HBase r3 "Bottom line").
+   - Result: 108 claims (Cassandra 12 / 8 / 5, Hadoop 13 / 9 / 18, HBase 16 / 17 / 10 by replica).
+   - The adjudicators get per system the claims shuffled with seed 20261217 and recoded, without replica
+     ([`tools/adj_kit.py`](tools/adj_kit.py)), plus the R and R1 rows with copies of their case files.
+5. **2026-12-17, BL2a candidate rule (§5.1), before any candidate was ruled.**
+   - "A location in a method on the row's code path" is made mechanical: an alert is a candidate when it lies in a
+     Java file that the row's case files cite, within 5 lines of a line they cite
+     ([`tools/bl2a_match.py`](tools/bl2a_match.py)).
+   - The adjudicators then confirm or reject each candidate as in §5.1.
+6. **2026-12-17, disagreement and scoring (§3.3, §3.5), after the a1/a2 rulings and before any third ruling.**
+   - **Disagreement** means any difference in the ruling, the set of matched rows, or the `raised:` tag. A claim
+     with no difference takes a1's ruling.
+   - **The third adjudicator** gets the same brief and kit, but only the disputed claims of its system. It does not
+     see the other two rulings. Its ruling is final.
+   - **Recall vs R1** counts M1 claims, as §3.5 says. The R1 rows that M claims also list are shown in a separate
+     column and are not part of the measure.
+   - **Recall vs R** counts R rows (cases) as §3.5 says. Root-cause groups are shown beside it.
+   - **Known (3-a label):** every label starting with `known` (open, fixed, incomplete fix, not in release,
+     won't fix). `new`, `documented only` and `regression` count as not known.
+   - All of this is coded in [`tools/bl1_score.py`](tools/bl1_score.py). Its output is `results/bl1.md` and the
+     per-claim `results/bl1-rulings.csv`.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -287,3 +341,15 @@ counts as unverified in the interval.
 | `tools/reference.py` | `a06d841cf921d9d93d8036d7f733fc183c82fd9995d7370b51229ad1a05aab64` |
 | `tools/bl2b.py` | `f5caff39c7aaebeae9a7ec48c0d5bef9451e02dd4019cca0f770f2ae853fa1ff` |
 | `reference-2026-12-17.csv` | `8cd8ecb3ffb79c9b5f2d52ed8aa899e4593dbccd4f356f9d095f9c9d02572b89` |
+
+Changed or added by amendment (§9):
+
+| File | sha256 | Amendment |
+|---|---|---|
+| `tools/audit.py` | `b112a61b34c028c39cae6d7030d33bb6daf599c4791d97b3ef36b44164414794` | 1 |
+| `tools/bl2a-spotbugs.sh` | `09c5e63d4f7ad5348010cb171e7d9e83b6d60515ef3a97f1b543e3412f4dfc43` | 2 |
+| `prompts/ADJ-BRIEF.md` | `c38751b740787c4c9911edeb711820ed31083c526c5349b32f0de16abb25b4a1` | 3 |
+| `tools/claims.py` | `a05da756dce0a75fff6fd887fb5a838357d4f3a263052f2918613de2033f7668` | 4 |
+| `tools/adj_kit.py` | `85d2823cc1ed20802be3340849056197806d2cab57bfabde5fb73da8e42c5756` | 4 |
+| `tools/bl2a_match.py` | `47af44d97ce6f654cb157c75193df01a659f97969211cb54fc74f0a7e6827b99` | 5 |
+| `tools/bl1_score.py` | `7419781d66ba9d2639bf34704405150871bf1b8dea99deac601a7d77041b3b63` | 6 |
