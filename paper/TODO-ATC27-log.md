@@ -440,6 +440,8 @@
 
 - 2026-12-17：F2 校准第三阶段（约 0.6 节点小时，F2 合计约 4.4）。每项拼接计费 j13 = 1,020 B（钩子公式 4 × 名字字符数，名字 255 字符），N13 = s ÷（e13 + j13）= 296,060。H-B13 部分单独在原版下 2/2 OOM（57 s、73 s；`ContainerLaunch:780` 的 `StringBuilder.append`，列目录仍被持有时复制拼接结果），按 owner 2026-12-17 裁定停下，判"Hadoop 组合攻击在该规则下无法构造"，不再调规模；组合校准与组合对照未跑。方向 1 会放行这一规模（列目录 + 拼接 ≈ 1.27 GB < B），原版却在未计费的临时复制上 OOM。节点已清理、解锁。/ Phase 3: H-B13 component at N13 = 296,060 still OOMs alone in STOCK (2/2, on the uncharged join copy); Hadoop combined test reported not constructible under the rule.
 
+- 2026-12-17：owner 同意 3 点：① F2 冻结前给 `ContainerLaunch` 拼接处的临时复制（StringBuilder 扩容、复制进 diagnosticInfo、toString）加方向 1 计费点 `H-B13.joincopy`，证据为原版 OOM 线程栈，论文写明"校准中由 OOM 栈补出"、计入推导与最终计费点的差别；② 加探索性对照：方向 1 下 H-B13 攻击规模压到 30 万和 50 万文件各 ×3（不预测、只报告），原版各 ×1 作参照，F2 签字后才跑；③ 原 12-31 检查点改为看 Hadoop 两个单 case 的结果，组合攻击（C3）改由 HBase、Cassandra 承担，论文写"Hadoop 上该规则下无法构造"。接入 v4 与 F2 包（数值、证据、哈希、正式运行计划、自 F1 以来全部偏差与裁定）准备中，签字前做一次独立审查。另记：12-17 一次提交失败后排查时误推送了说明为 "test" 的 commit `ce3ad8da8`（只含本项 TODO 一行，内容正确），未改写历史。/ Owner agreed: joincopy charge (hooks v4), exploratory under-budget arm after sign-off, 12-31 shows Hadoop singles, C3 via HBase/Cassandra; F2 package in preparation; a stray 'test' commit noted.
+
 ---
 
 ## A19
