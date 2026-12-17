@@ -8,3 +8,25 @@ takes its case's verdict.
 Each case runs the phase-2 flow: stage 1 frozen design by a fresh agent, stage 2 V1–V7 counted runs on a free node
 (after A11's default-heap runs; DESIGN §8). Case folders go here as `V<n>-<system>-<short name>/`. Cut-off 12-31:
 a case not verified by then is reported as "not verified".
+
+## Stage 1 (2026-12-17)
+
+One fresh agent per case, brief [`../prompts/VERIFY-STAGE1-BRIEF.md`](../prompts/VERIFY-STAGE1-BRIEF.md), written
+outside the repository and copied here; each folder holds the agent's `input.md` and its `case.md` (freeze hash
+re-checked). Relative links inside the case files are written as if the case sat under `experiments/OOM-exp/<system>/cases/`.
+
+| Case | Claims | Stage 1 |
+|---|---|---|
+| V1 | C001, C007, C018 | excluded: self-limited (only the bulk writer's own JVM) |
+| V2 | C008 | designed; its PILOT step first checks that the in-memory `cdc` flag reaches the write path at defaults |
+| V3 | H006, H028 | designed (call-queue holder, isolated from hadoop:C1) |
+| V4 | H023, H037 | designed (JobHistory loaded-job cache) |
+| V5 | H030 | excluded: optional connector, client-side only, needs a third-party Azure account |
+| V6 | H011 | excluded: the REST gateway is out of HBase scope (owner, 2026-12-07) |
+
+**Open for the owner:** how an excluded claim counts in §3.4's k / n (5 of the 10 claims). The claims describe a
+real path, so "false" does not fit them; the exclusion is our scope, not their correctness.
+
+**Stage 2:** after A11's default-heap runs, one fresh agent per designed case; run data under
+`/mydata/bl1-verify/<case>/` on the node (this replaces the paths the designs propose; a path is not part of the
+design). Verdicts are written here only; the phase-2 candidate lists and indexes are not touched (§3.4).

@@ -347,6 +347,18 @@ counts as unverified in the interval.
    - The SARIF and SpotBugs XML outputs (370 MB for Hadoop) stay in `/mydata/baselines/bl2a/out/`. Only the
      candidates and the summary are in `results/bl2a/`.
 
+The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
+
+9. **2026-12-17, verification stage 1 (§3.4), before any stage-2 run.**
+   - [`prompts/VERIFY-STAGE1-BRIEF.md`](prompts/VERIFY-STAGE1-BRIEF.md) gives each case to a fresh OOM agent for
+     the usual phase-2 stage 1. Two additions:
+     - **Relation to R:** the design states how the claim relates to the verified cases, and isolates a new holder
+       from them.
+     - **Exclusion:** where the protocol's own scope rules exclude a claim, the agent writes the exclusion with
+       evidence instead of a design.
+   - **Result:** 3 cases designed, 3 excluded ([`verify/README.md`](verify/README.md)).
+   - **Open for the owner:** how the 5 claims of the excluded cases count in k / n.
+
 ## 10. Frozen files (sha256, 2026-12-17)
 
 | File | sha256 |
@@ -371,4 +383,5 @@ Changed or added by amendment (§9):
 | `tools/bl2a_match.py` | `39355186f992a3f71c8c4852f4a9f44ea3d95535c53bf7e2387f2b735708ef3b` | 8 |
 | `prompts/BL2A-BRIEF.md` | `79eead9662d3a46daa7ae09fde0d9b8defa6c4976544a0b838a7af1c034c3461` | 8 |
 | `tools/bl2a_kit.py` | `f899f0c49384de3479c0b1f7688c39f1824bdc2700174d8fe0e28518fe0b532f` | 8 |
+| `prompts/VERIFY-STAGE1-BRIEF.md` | `90ca74cc3e72bdf2c243f5654fc0ee20e38b247e87f71cbe48c975ece5bb536d` | 9 |
 | `tools/bl1_score.py` | `7419781d66ba9d2639bf34704405150871bf1b8dea99deac601a7d77041b3b63` | 6 |

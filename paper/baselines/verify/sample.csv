@@ -1,7 +1,7 @@
 case,system,claims,constraint,claim_locations,status
-V1,cassandra,C001;C007;C018,CQLSSTableWriter buffer (withMaxSSTableSizeInMiB / withBufferSizeInMiB; 128 MiB default),CQLSSTableWriter.java:556-557; SSTableSimpleUnsortedWriter.java:101,not started
-V2,cassandra,C008,cassandra.repair.mutation_repair_rows_per_batch (rows; CDC table with cdc_on_repair_enabled default),CassandraRelevantProperties.java:410; CassandraStreamReceiver.java:63,not started
-V3,hadoop,H006;H028,ipc.server.handler.queue.size (calls queued per handler; whole frames held),ipc/Server.java:3328-3330,not started
-V4,hadoop,H023;H037,mapreduce.jobhistory.loadedjobs.cache.size (count of loaded jobs; each holds all its tasks),hs/CachedHistoryStorage.java:80-90,not started
-V5,hadoop,H030,fs.azure.block.upload.active.blocks (ABFS bytebuffer blocks per output stream),hadoop-azure azurebfs (see claim),not started
-V6,hbase,H011,hbase.rest.threads.max / hbase.rest.task.queue.size (uncapped request body per worker),RESTServer.java:261-271,not started
+V1,cassandra,C001;C007;C018,CQLSSTableWriter buffer (withMaxSSTableSizeInMiB / withBufferSizeInMiB; 128 MiB default),CQLSSTableWriter.java:556-557; SSTableSimpleUnsortedWriter.java:101,stage 1: excluded (self-limited: bulk writer JVM only)
+V2,cassandra,C008,cassandra.repair.mutation_repair_rows_per_batch (rows; CDC table with cdc_on_repair_enabled default),CassandraRelevantProperties.java:410; CassandraStreamReceiver.java:63,"stage 1: designed, frozen 2283dbc8; PILOT checks cdc-flag reachability first"
+V3,hadoop,H006;H028,ipc.server.handler.queue.size (calls queued per handler; whole frames held),ipc/Server.java:3328-3330,"stage 1: designed, frozen 5af7eab7"
+V4,hadoop,H023;H037,mapreduce.jobhistory.loadedjobs.cache.size (count of loaded jobs; each holds all its tasks),hs/CachedHistoryStorage.java:80-90,"stage 1: designed, frozen 1627115b"
+V5,hadoop,H030,fs.azure.block.upload.active.blocks (ABFS bytebuffer blocks per output stream),hadoop-azure azurebfs (see claim),"stage 1: excluded (optional connector, client-side only)"
+V6,hbase,H011,hbase.rest.threads.max / hbase.rest.task.queue.size (uncapped request body per worker),RESTServer.java:261-271,stage 1: excluded (REST gateway out of HBase scope)

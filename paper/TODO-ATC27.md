@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [ ] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：BL2a（CodeQL + SpotBugs）盲判完成（`paper/baselines/results/bl2a.md`，修订 8）；BL1 已计分；剩 BL1 的 6 个验证案例（A11 默认堆补跑之后上节点）和论文文字。/ BL2a adjudicated (amendment 8); BL1 scored; left: the 6 BL1 verification cases after A11, and the paper text.
+  - 最新 / Latest: 2026-12-17：BL1 验证的 stage 1 完成（`paper/baselines/verify/`，修订 9）：3 个案例有冻结设计，3 个按范围规则排除；排除的说法怎么计入精度待 owner 定；stage 2 排在 A11 默认堆补跑之后。/ BL1 verification stage 1 done (3 designed, 3 excluded); counting of excluded claims open for the owner; stage 2 after A11.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)
