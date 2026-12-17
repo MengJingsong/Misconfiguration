@@ -445,6 +445,8 @@
 
 - 2026-12-17：owner 同意方案一和方案三，并同意 60% 不改、补推导。① 修订 A1（`paper/fix-patterns/prototype/AMENDMENT-A1.md`，此时尚未跑任何账本对照）：Hadoop NodeManager 组合攻击改为 H-B8（缓存键，持有）+ H-C1（卡住的 IPC 帧，每连接一块 `Server:2544`），H-B13 只做单 case；H-C1 部分单独不安全或打不到 NodeManager 则报告无法构造、不再替换。补 §5.3 的 s = 0.6F 推导：四个条件给出可行区间约 0.55F–0.8F，0.6 位于下沿；组件判据为峰值/持有比 r < 约 1.55（H-B13 r > 1.6）。H-C1 最终计费点 `derive-review/final/H-C1.final.yaml`。② 可组合性分析（方案三）：编码规则（进程、内存类型 R/C/T/X、r 类、规模可控性、由规则推出"可组合"）先冻结（sha256 `6b100955…`），85 个真阳性由一个 agent 标注，20 个（种子 20261217）由另一 agent 盲标复核。方案二（多组件）12-31 后再定。/ Owner agreed: Amendment A1 (NM combined = H-B8 + H-C1; s = 0.6F rationale and r < ~1.55 criterion); composability codebook frozen; 85 cases being labelled with a blind 20-case relabel.
 
+- 2026-12-17：可组合性分析（`paper/fix-patterns/composability/`）：85 个真阳性按冻结编码规则标注（由规则推出）：可做组合组件 44、只能做单 case 31、不清楚 10；按进程：Cassandra 节点 29/18/8，NameNode 5/5/0，DataNode 2/0/0，ResourceManager 3/1/0，NodeManager 1/1/1（另 H-C1 等 9 个属于多种进程共用的 RPC 代码），RegionServer 4/5/1，HMaster 0/1/0。盲标复核 20 个：可组合判定一致 0.80（κ 0.65），峰值/持有比 0.80（κ 0.63），内存类型 0.65（κ 0.49；长期持有与按连接持有合并后 0.75），规模可控性 0.80（κ 0.25）；可组合判定的 4 处分歧中只有 C-U8 是"可组合 ↔ 只能单 case"的直接对立，其余 3 处涉及"不清楚"（`AGREEMENT.md`）。H-B8、H-C1 为可组合，H-B13 为只能单 case，与修订 A1 一致。/ Composability: 44 composable, 31 single-only, 10 unclear of 85; blind relabel agreement on composable 0.80 (kappa 0.65).
+
 ---
 
 ## A19

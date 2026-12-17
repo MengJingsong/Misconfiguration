@@ -368,7 +368,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-17：修订 A1（`prototype/AMENDMENT-A1.md`）：Hadoop 组合攻击改为 H-B8 + H-C1，补 60% 推导和组件判据；可组合性分析编码规则冻结（`fix-patterns/composability/`），标注中。/ Amendment A1: Hadoop combined = H-B8 + H-C1, s rationale and component criterion; composability codebook frozen, labelling.
+  - 最新 / Latest: 2026-12-17：可组合性分析标注完成并做盲标复核（`fix-patterns/composability/`）；修订 A1 的 H-C1 组件与 F2 包由接入 agent 进行中。/ Composability labels and blind relabel filed; A1 H-C1 component and the F2 package in progress.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
