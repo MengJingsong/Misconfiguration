@@ -393,9 +393,9 @@ This file is the single entry point for progress; other files link to the source
   - 设计 [`paper/baselines/DESIGN.md`](baselines/DESIGN.md)：BL1 在隔离环境（mount namespace + 只给 Read/Grep/Glob，不能上网、查 JIRA 或读仓库）只给一句话；BL2a 现成工具（CodeQL 标准 Java 套件，SpotBugs 可选）；BL2b stage-1 查询结果直接当结论。都和已确认真阳性比对，偏差如实写。/ BL1: one sentence in an isolated sandbox (no web, JIRA or repo); BL2a off-the-shelf tools; BL2b stage-1 output as a detector; all scored against the confirmed TPs, bias stated.
   - [x] 隔离环境和审计脚本，用假源码验证 / Sandbox and audit script, checked on a dummy source tree
   - [x] owner 审 DESIGN §8 三点后冻结 / Owner reviews DESIGN §8, then freeze
-  - [ ] BL1：3 个系统 × 3 次，审计，盲判匹配 / BL1: 3 systems × 3 replicas, audit, blind matching
+  - [x] BL1：3 个系统 × 3 次，审计，盲判匹配 / BL1: 3 systems × 3 replicas, audit, blind matching
   - [ ] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [ ] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：BL1 9 次运行和审计完成、说法已拆分并由两名盲判裁定，分歧交第三名（`paper/baselines/runs/`、`claims/`，修订 4–6）；BL2b 结果在 `results/bl2b.md`。/ BL1 runs, audit, claim split and two blind rulings done, disagreements with a third adjudicator (amendments 4–6); BL2b result filed.
+  - 最新 / Latest: 2026-12-17：BL1 盲判完成并计分（`paper/baselines/results/bl1.md`，修订 6–7）；P 说法全部进入验证，待 A11 默认堆补跑后上节点（`verify/sample.csv`）。/ BL1 adjudicated and scored; all P claims go to verification after A11's default-heap runs.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

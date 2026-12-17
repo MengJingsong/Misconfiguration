@@ -330,6 +330,11 @@ counts as unverified in the interval.
      won't fix). `new`, `documented only` and `regression` count as not known.
    - All of this is coded in [`tools/bl1_score.py`](tools/bl1_score.py). Its output is `results/bl1.md` and the
      per-claim `results/bl1-rulings.csv`.
+7. **2026-12-17, verification cases (§3.4), after the final rulings and before any verification.**
+   - The final rulings have 10 P claims, so §3.4 takes all of them.
+   - Some are the same claim from different replicas: the same constraint and the same code location. These share
+     one phase-2 case, and each claim takes that case's verdict. This gives 10 claims in 6 cases
+     ([`verify/sample.csv`](verify/sample.csv)). k / n in §3.4 is still counted over the 10 claims.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 

@@ -1,0 +1,41 @@
+claim_id,ruling,matched_case,matched_group,evidence
+H001,N,,,"raised: per-stream read-ahead is capped at fs.cosn.read.ahead.queue.size buffers of block.size (defaults 5 x 512 KiB = 2.5 MiB; loop bound CosNInputStream.java:187-188, buffers allocated at :63); trouble only with values raised far above default."
+H002,M,C1,hadoop:C1,"ipc.maximum.data.length read at Server.java:3323 and checked at :2446-2459, then the buffer of the declared length allocated at :2544 is C1's held frame buffer per stalled connection."
+H003,N,,,"raised: read-ahead queue bounded per stream (CosNInputStream.java:187-188 maxLen = queue.size - current), 2.5 MiB per stream at defaults (CosNConfigKeys.java:79,82); only large configured values make it significant."
+H004,N,,,"dfs.namenode.max.op.size (50 MiB, DFSConfigKeys.java:1252) is enforced before the op is constructed: FSEditLogOp.java:5248 rejects opLength > maxOpSize; bounded."
+H005,N,,,raised: default fs.s3a.fast.upload.buffer is disk (Constants.java:590-591); in-memory buffering only after an operator selects array/bytebuffer; active blocks bounded per stream (S3AFileSystem.java:758-759).
+H006,N,,,raised: call queue length handlers x 100 is enforced by blocking put (Server.java:3116; set at :3328-3330) and each queued request is bounded by ipc.maximum.data.length (:2446-2459); claim needs a large queue value.
+H007,N,,,"raised: OBSInputStream.java:561 allocates byte[len] sized by the caller's ByteBuffer, not by fs.obs.readahead.range (default 1 MiB, OBSConstants.java:427); a large single allocation only with a raised range."
+H008,N,,,"raised: mapreduce.reduce.shuffle.input.buffer.percent default 0.70, validated <= 1.0 (MergeManagerImpl.java:168-172); the problem arises only when set close to 1.0."
+H009,N,,,raised: default fs.s3a.fast.upload.buffer is disk (Constants.java:590-591); array/bytebuffer memory risk only after an operator changes the mode (S3AFileSystem.java:756).
+H010,N,,,raised: per-JournalNode queue capped at 10 MiB by default (DFSConfigKeys.java:1478) and enforced in reserveQueueSpace (IPCLoggerChannel.java:451-456).
+H011,N,,,"raised: io.sort.mb default 100 MiB (MRJobConfig.java:323), checked <= 2047 at MapTask.java:1001; an OOM needs a value near the task heap."
+H012,M,C5,hadoop:C5,"dfs.datanode.max.transfer.threads (DataXceiverServer.java:189-191, check :245-250) is the peer-count bound of C5's multiplicity path: 4096 write xceivers x one declared 16 MiB packet buffer each."
+H013,M,B33;U11,H-RM-launch-context;hadoop:U11,"max-completed-applications read at RMAppManager.java:133-135 and enforced as a count at :344-370; B33 (and U11) show completed apps kept on the RM heap, bounded only by this count."
+H014,N,,,"fs.azure.write.max.requests.to.queue only feeds a getter (AbfsOutputStream.java:183, :971) and bounds nothing; per-stream queued blocks are bounded by the active-blocks semaphore (AzureBlobFileSystemStore.java:815-816)."
+H015,M1,8,,ipc.server.max.response.size read at Server.java:3332-3334; it only shrinks the per-handler thread-local response buffer kept between calls (:3576) and does not cap response memory: R1 row 8.
+H016,N,,,"raised: both percentages are validated to [0,1] (MergeManagerImpl.java:168-172, :184-189) with defaults 0.70/0.25; the claimed OOM needs values near 1.0."
+H017,N,,,"ipc.server.read.connection-queue.size (default 100, CommonConfigurationKeys.java:78-79; Server.java:3342-3344) bounds a per-Reader queue of accepted channels awaiting registration; no frame memory is held there."
+H018,N,,,raised: default fs.s3a.fast.upload.buffer is disk (Constants.java:590-591); heap/direct buffering only after array/bytebuffer is configured; active blocks capped per stream (S3AFileSystem.java:758-759).
+H019,N,,,"raised: the key is fs.cosn.buffer.size (CosNConfigKeys.java:47-49, default 32 MiB) not fs.cosn.upload.buffer.size; BufferPool is a process-wide singleton of 32 MiB / 8 MiB = 4 direct buffers (BufferPool.java:106,126-138)."
+H020,N,,,"read-ahead buffers come from a fixed process-wide pool of 16 buffers (ReadBufferManager.java:46, :87-89), so queue depth (default 2) does not add memory; bounded."
+H021,N,,,raised: SequenceFile.Sorter buffer defaults to 100 MiB (SequenceFile.java:2957-2962); an OOM needs the value raised toward the heap.
+H022,N,,,not a configuration constraint (number of reduce tasks); events per fetch are bounded by MAX_EVENTS_TO_FETCH at Shuffle.java:101-103.
+H023,P,,,"Count-only cache: CachedHistoryStorage.java:80-82 (default 5 jobs) -> :108-112 maximumSize by count when loadedtasks.cache.size is unset -> loadJob :169 -> CompletedJob.java:105,370-381 parses all tasks/attempts of each job; 5 very large jobs exceed the JHS heap at defaults."
+H024,N,,,raised: mapreduce.reduce.memory.totalbytes defaults to Runtime.maxMemory() (MergeManagerImpl.java:175-177); only setting it above -Xmx overshoots the heap.
+H025,N,,,dfs.namenode.max.op.size (50 MiB) is enforced before reading the op body: FSEditLogOp.java:5248-5251 rejects opLength > maxOpSize after in.mark at :5230; bounded.
+H026,N,,,"raised: segments above maxSingleShuffleLimit go to disk (MergeManagerImpl.java:268-275) and only one fetcher may pass the limit (:292); overshoot is one segment (0.25 x 0.70 heap at defaults), larger only when the percent is raised."
+H027,M,C1,hadoop:C1,ipc.maximum.data.length read at Server.java:3323 is the per-frame cap of C1; each connection allocates a buffer of the declared length (:2544) that stalled connections keep.
+H028,N,,,raised: call queue capacity handlers x ipc.server.handler.queue.size (Server.java:3328-3330) is enforced by blocking put (:3116); each entry bounded by ipc.maximum.data.length; claim depends on a larger queue.
+H029,N,,,not a configuration constraint (OIV command-line options); the array length is bounded by MAX_INTERVALS at FileDistributionCalculator.java:88-93.
+H030,P,,,"Default fs.azure.data.blocks.buffer is bytebuffer (FileSystemConfigurations.java:163-164) with 20 active blocks (:146): AzureBlobFileSystem.java:188-196 -> per-stream SemaphoredDelegatingExecutor(20) at AzureBlobFileSystemStore.java:815-816 -> AbfsOutputStream.java:439-455 fills 8 MiB direct blocks; ~168 MiB direct per stream, no bound across streams."
+H031,M,C1,hadoop:C1,ipc.maximum.data.length read at Server.java:3323 and enforced at :2452; the buffer allocated at the declared length (:2544) before data arrives is C1's held memory.
+H032,N,,,raised: default fs.obs.fast.upload.buffer is disk (OBSFileSystem.java:330-332); memory buffering needs an operator to choose array/bytebuffer; active blocks default 4 (OBSConstants.java:343).
+H033,N,,,"raised: default buffer mode is disk (OBSFileSystem.java:330-332), as the claim itself notes; 4 x 100 MiB per stream only after array/bytebuffer is configured."
+H034,N,,,raised: fs.cosn.buffer.size default 32 MiB (CosNConfigKeys.java:47-49) gives 4 direct buffers of 8 MiB in a process-wide singleton (BufferPool.java:118-138); only a large configured value exceeds MaxDirectMemorySize.
+H035,N,,,"raised: client checks length against ipc.maximum.response.length (128 MiB) before allocating (Client.java:1937-1941), one response per connection; only a raised or disabled (0) value removes the bound."
+H036,N,,,"raised: io.sort.mb default 100 MiB (MRJobConfig.java:323), allocated at MapTask.java:1011 and capped at 2047 by :1001; OOM only when set near or above the map heap."
+H037,P,,,"CachedHistoryStorage.java:80-82 (default 5 jobs) -> :108-112 Guava cache bounded by count only when loadedtasks.cache.size is unset (default) -> loadJob :169 -> CompletedJob.java:105,370-381 loads every task/attempt; a few very large jobs exceed the JHS heap at defaults."
+H038,M,B33;U11,H-RM-launch-context;hadoop:U11,"max-completed-applications (RMAppManager.java:133-135, enforced :360-369) is the count-only bound that B33 (and U11) show keeps completed apps' memory on the RM heap."
+H039,N,,,raised: response length is rejected before allocation when > 128 MiB default (Client.java:1937-1941); only a value <= 0 (non-default) disables the check.
+H040,M,C5;10,hadoop:C5,dfs.data.transfer.max.packet.size read at PacketReceiver.java:80-84 and checked at :166 is C5's per-packet cap on the DataNode buffer held per write xceiver; DFSOutputStream.java:251 is R1 row 10.
