@@ -301,7 +301,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 跑之前定好结果怎么写（Cassandra convergence 和 combo 两格"确认 / 没确认"的措辞）——owner 2026-12-12 同意提前到开跑前，措辞待 owner 定稿 / Fix before the runs how the Cassandra convergence and combination cells are worded either way — moved before the runs (owner, 2026-12-12); wording for the owner to finalize
     - [x] 没跑过的标"未测量"、不按换算归组——owner 2026-12-12 确认（会改掉上一条 12-10 的"按此换算归组"）/ Label cases without a run "not measured" instead of grouping them by conversion — owner confirmed 2026-12-12 (would replace the 12-10 rule above)
     - [ ] owner 确认 AI 对 "check" 行的建议表（`a11-columns/check-proposals.md`），先确认无凭据的和 convergence 的案例 / Owner confirms the AI's proposals for the rows marked "check" (`a11-columns/check-proposals.md`), the no-credential and the convergence cases first
-  - 最新 / Latest: 2026-12-17：默认堆列进数字宏（`gen-numbers.py` 的 `Def*`，经 `default-heap.py` 的 `collect()`；`overleaf-sync.sh` 的 INPUTS 已加）；第 0 步的纸面检查和 check 建议表进行中。/ Default-heap column as macros (`Def*` in `gen-numbers.py` via `default-heap.py`'s `collect()`; inputs added to `overleaf-sync.sh`); step 0 paper checks and check-row proposals under way.
+  - 最新 / Latest: 2026-12-17：数字宏完成；第 0 步的纸面检查、check 建议和两格措辞汇总在 [`a11-columns/check-proposals.md`](a11-columns/check-proposals.md)（D1–D6），等 owner 确认后开跑。/ Macros done; step 0 paper checks, check-row proposals and the two cells' wording are in `a11-columns/check-proposals.md` (D1–D6), waiting for the owner before any run.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
 
 - ⬜ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；可走订阅，有 API 额度时可走 API / item 10; can run on the subscription, or on the API once O6 is done
