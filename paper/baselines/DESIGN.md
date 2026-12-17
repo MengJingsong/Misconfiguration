@@ -1,16 +1,18 @@
 # Two baselines: AI alone (BL1) and static analysis alone (BL2) — design
 
-**Draft 2026-12-17, not frozen.** The owner and the advisor asked for two baselines on 2026-12-17 (TODO A21). Owner
-decisions so far:
+**Frozen 2026-12-17, before any BL1 run, adjudication or BL2 scoring.** The owner and the advisor asked for two
+baselines on 2026-12-17 (TODO A21). Owner decisions (2026-12-17; the three open points of §8 settled as recommended):
 
 - BL1's instruction is the one sentence of §3.1.
 - No JIRA or web access for BL1.
 - About 10 of BL1's claims are verified by our flow (§3.4).
 - This experiment is **separate from the CodeQL ablation** (A12): no shared conditions or reference set.
+- BL1's prompt keeps the format sentence; BL2a runs SpotBugs as well as CodeQL; the verification runs take free
+  nodes after A11's default-heap runs, and A18 keeps its own node plan (§8).
 
-The design is frozen when the owner approves the open points in §8. Everything changed after that goes into §9
-(Amendments), dated. No BL1 run, adjudication or BL2 scoring happens before the freeze; the only runs so far are
-isolation checks with a dummy source tree (§4.4).
+Everything changed after the freeze goes into §9 (Amendments), dated. Before the freeze the only runs were isolation
+checks (§4.4) and dry runs of `reference.py` and `bl2b.py` on existing files to test them; no BL2b figure was used to
+change the design. The frozen files and their hashes are in §10.
 
 中文摘要：两个对照组。BL1：在隔离环境里只给 AI 一句话，"找出会导致进程 OOM 的配置约束"，不能上网、不能查
 JIRA、看不到我们的任何结果。BL2：不用 AI，只用静态分析：(a) 现成工具（CodeQL 标准 Java 查询集，SpotBugs 可选）；
@@ -44,12 +46,20 @@ What each baseline is expected to show, stated before any run so that the result
 - **R (primary).** The phase-2 true positives of Cassandra, Hadoop and HBase, after the root-cause merge of
   `paper/upstream-report/candidates.py`.
   - Source: `experiments/OOM-exp/<system>/cases/_INDEX.md`.
-  - R is snapshotted at the freeze by a script (to be written: `tools/reference.py`, output `reference-<date>.csv`).
-  - Each row holds: system, case, constraint(s), the methods on the case's code path (from the case file), the
-    mechanism class, and the 3-a JIRA label (`new` / known).
+  - R is snapshotted at the freeze by [`tools/reference.py`](tools/reference.py):
+    [`reference-2026-12-17.csv`](reference-2026-12-17.csv) (Cassandra 55 cases in 51 groups, Hadoop 19 in 17, HBase
+    11 in 11). Recall counts root-cause groups.
+  - Each row holds: system, case, root-cause group, mechanism class, 3-a JIRA label, title, the phase-2 case file, the
+    phase-1 case file(s) it came from, and their entry pointer (`path:line` of the stage-1 place); or a note when the
+    case did not come from a phase-1 case (interface analysis, a phase-2 lead). Adjudicators read the case files for
+    the code path.
   - Later true positives (for example Yang's wave 2, A20) are reported beside R, not added to it.
-- **R1 (secondary).** The phase-1 stage-4 true positives: the constraint does not cap what it names. This is a weaker
+- **R1 (secondary).** Phase-1 cases whose stage-4 run found that the constraint **does not cap** what it names:
+  outcome class `true negative` or `weak true negative` (a `false positive` would also count; none exists). Phase-1
+  `true positive` means "predicted to cap and does cap", which is not a defect, so it is not in R1. R1 is a weaker
   claim than an OOM; it is reported because a BL1 claim may name a real non-capping limit that never reached phase 2.
+  Snapshot: Cassandra 125, Hadoop 11, HBase 7 rows. *(The draft of this file defined R1 as the phase-1 true positives;
+  corrected before the freeze.)*
 - **Bias, stated in the paper.**
   - R contains only what our pipeline found. A defect that only a baseline finds is missing from R unless it is
     verified (§3.4); a verified one is added to a pooled set R+ and reported.
@@ -151,9 +161,14 @@ four channels, and each is closed or bounded:
   - `hadoop-3.4.2-src.tar.gz`
   - `hbase-2.6.7-src.tar.gz`
   - `apache-cassandra-5.0.9-src.tar.gz`
-- They come from `archive.apache.org/dist`, and their SHA-512 is checked against the published `.sha512`.
-- They are extracted into `/mydata/baselines/src/<system>/`. The directory names in the sandbox say nothing about the
-  task.
+- They come from `archive.apache.org/dist`, and their SHA-512 matched the published `.sha512` (2026-12-17):
+  - Hadoop `2b439bf16fb4…20e6357`
+  - HBase `0deb440313a5…092cd5e4`
+  - Cassandra `1dfcaa14030c…4c36109`
+- They are extracted into `/mydata/baselines/src/<system>/` (node0). The directory names in the sandbox say nothing
+  about the task.
+- Every `.java` file is identical to `systems/<system>/source` (`diff -rq`, 2026-12-17), so the `file:line` of
+  our case files holds in BL1's tree.
 
 ### 4.3 Audit
 
@@ -178,7 +193,9 @@ four channels, and each is closed or bounded:
     refused by the tool.
   - The agent reported no web or shell tool.
   - `audit.py`: PASS.
-- These checks are repeated once on the real source trees before the first counted run.
+- **Real trees (2026-12-17):** the OS-layer check was repeated on all three source trees with the same result. The
+  sandbox HOME holds `.claude/.credentials.json` and a minimal `.claude.json` (account record only), both outside
+  the agent's working directory.
 
 ## 5. BL2 — static analysis alone
 
@@ -188,7 +205,7 @@ four channels, and each is closed or bounded:
   (CodeQL 2.27.0, pack 1.11.10) on the existing databases `/proj/misconfiguration-PG0/codeql-dbs/{cassandra,hadoop,hbase}-db`.
   These are the databases stage 1 used, so the source version is the same.
   - Output: SARIF, one file per system.
-- **SpotBugs (optional, owner §8).** Default detectors on the built server jars, where a build exists:
+- **SpotBugs (owner: run it).** Default detectors on the built server jars, where a build exists:
   - Hadoop `/mydata/jingsong-s4/hadoop-base`
   - Cassandra `systems/cassandra/build-dist`
   - HBase: build to be located
@@ -202,21 +219,28 @@ four channels, and each is closed or bounded:
 
 ### 5.2 BL2b: our stage-1 queries as a detector
 
-- Every stage-1 unit (all bands, A–D) of the three systems is read as one report "this check may fail to bound
-  memory". No AI ranks or reads them.
-- From existing files only (`experiments/capacity-enforcement-exp/<system>/stage1-codeql-preprocessing/` and the case
-  files' unit references) we compute:
-  - **recall vs R:** the R rows whose check is a stage-1 unit. Below 100 % only through blind spots such as relocated
-    libraries (A13);
-  - **precision:** distinct R rows ÷ units;
-  - **units per R row:** what a reader of the raw output would have to check.
-- No new run is needed. Script: `tools/bl2b.py`, to be written before the freeze.
+- Every stage-1 report of the three systems is read as one report "this place may fail to bound memory". The
+  reports are the union, by `path:line`, of the four output CSVs in `codeql-queries/results/<system>/`:
+  `NarrowedIfStatements`, `HelperGuardedIfStatements`, `EnforcementPlaces`, `CapacitySetPlaces`. All bands count;
+  the stage-2 band of each place is shown. No AI ranks or reads them.
+- A root-cause group of R is **flagged** when the entry pointer of one of its phase-1 case files is a report:
+  - exactly, or
+  - within 3 lines in the same file ("near": the entry pointer can name the comparison line while the report is the
+    `if`).
+- A group with no phase-1 case (interface analysis, phase-2 lead) is not flagged.
+- This is an **upper bound** on what a reader of the raw output could find: the starting point is in the output, not
+  that a reader would see the defect there.
+- Measures, from existing files only:
+  - flagged groups ÷ |R groups|;
+  - flagged groups ÷ reports (precision);
+  - reports per flagged group (what a reader of the raw output would have to check).
+- No new run is needed. Script: [`tools/bl2b.py`](tools/bl2b.py) `<reference.csv>`, output `results/bl2b.md`.
 
 ## 6. Order, time and budget
 
 | Step | When | Cost |
 |---|---|---|
-| Owner review and freeze (§8); `reference.py`, `bl2b.py`; source releases downloaded and checked | 12-17 – 12-18 | — |
+| Owner review and freeze (§8); `reference.py`, `bl2b.py`; source releases downloaded and checked | 12-17 (done) | — |
 | BL1: 9 runs, audit, claim normalisation | 12-18 – 12-19 | 9 agents. Tokens unknown: a whole system read through Grep. Each run's figures are recorded, and the owner is told after the first run of each system |
 | BL1 adjudication (2 + 1 per system) | 12-19 | ≈ 6–9 agents |
 | BL2a CodeQL suite; BL2b script | 12-19 – 12-20 | CPU only |
@@ -240,14 +264,26 @@ counts as unverified in the interval.
 - **BL2a** depends on which tools are chosen. We report the suite and version. The CodeQL standard Java suite is the
   one off-the-shelf tool that runs on all three systems without a custom build step.
 
-## 8. Open points for the owner before the freeze
+## 8. Points settled by the owner before the freeze (2026-12-17, "as recommended")
 
-1. The format sentence in BL1's prompt (§3.1): keep it (recommended: needed to score a claim; no domain knowledge),
-   or one sentence only and the adjudicators locate each claim themselves.
-2. SpotBugs in BL2a: run it (about half a day, a download of SpotBugs and builds that exist for two of the three
-   systems) or CodeQL only.
-3. Node time for the ≤ 10 verification cases (12-21 – 12-31) against A11's default-heap runs and A18.
+1. **Format sentence:** kept in BL1's prompt (§3.1).
+2. **SpotBugs:** run in BL2a, beside the CodeQL suite.
+3. **Node time** for the ≤ 10 verification cases (12-21 – 12-31):
+   - A11's default-heap runs first: the paper's main-result sentences rest on them.
+   - These cases next.
+   - A18 keeps its own node plan.
 
 ## 9. Amendments
 
 (none)
+
+## 10. Frozen files (sha256, 2026-12-17)
+
+| File | sha256 |
+|---|---|
+| `prompts/BL1-PROMPT.txt` | `0a1d21d47bd5d723701a665803a59d4fa875035e394f03b3717da1e86d14fe5d` |
+| `tools/sandbox-run.sh` | `d7943a1ef621ccc801b10ab6621f03cf43ae8ca28fee2b52cde6b0656fea4d08` |
+| `tools/audit.py` | `9afe89a039d2cce03bbc78ff6fc3ef4f2b04f0f2d9a955b1a64e4de21fd6d7aa` |
+| `tools/reference.py` | `a06d841cf921d9d93d8036d7f733fc183c82fd9995d7370b51229ad1a05aab64` |
+| `tools/bl2b.py` | `f5caff39c7aaebeae9a7ec48c0d5bef9451e02dd4019cca0f770f2ae853fa1ff` |
+| `reference-2026-12-17.csv` | `8cd8ecb3ffb79c9b5f2d52ed8aa899e4593dbccd4f356f9d095f9c9d02572b89` |
