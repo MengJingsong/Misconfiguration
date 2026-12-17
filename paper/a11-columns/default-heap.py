@@ -93,6 +93,8 @@ OWNER_RAN = {('cassandra', 'U2'): '31,744 MiB', ('cassandra', 'C10'): '31,744 Mi
              ('cassandra', 'B9'): '15,872 MiB direct only (heap 4 GiB)'}
 OWNER = {
     ('cassandra', 'B13'): None, ('cassandra', 'B19'): None, ('cassandra', 'U18'): None, ('cassandra', 'B30'): None,
+    # A11 batch A1 re-runs, owner confirmed 2026-12-17
+    ('cassandra', 'C2'): None, ('cassandra', 'C9'): None,
     ('cassandra', 'U2'): ('yes', 'direct OOM then forced heap OOM and kill -9 at 31,744 MiB heap / 15,872 MiB direct, '
                           '3/3 (AT1-3), also AU1 1/1 and 3-b T-A-1 1/1', P0 + 'check/cassandra-U2.md'),
     ('cassandra', 'B9'): ('mixed / conditional', 'at the shipped 15,872 MiB direct limit (heap 4 GiB): the unscaled '
