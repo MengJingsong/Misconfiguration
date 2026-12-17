@@ -357,7 +357,17 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
      - **Exclusion:** where the protocol's own scope rules exclude a claim, the agent writes the exclusion with
        evidence instead of a design.
    - **Result:** 3 cases designed, 3 excluded ([`verify/README.md`](verify/README.md)).
-   - **Open for the owner:** how the 5 claims of the excluded cases count in k / n.
+   - **Owner decision (2026-12-17):** claims in excluded cases form their own class, "excluded (out of scope)".
+     They do not enter k / n.
+     - The point estimate and interval use the in-scope sampled claims only.
+     - Beside it the paper reports two bounds: the excluded claims all counted false, and all counted true.
+   - **Stage 2** ([`prompts/VERIFY-STAGE2-BRIEF.md`](prompts/VERIFY-STAGE2-BRIEF.md)) started on 2026-12-17. A11 had
+     no run queued (batch B waits for the owner). Each designed case goes to a fresh agent, one case per node:
+     - V2 on pc72 and pc75;
+     - V3 on pc99, with pc85 only as a client host;
+     - V4 on pc89.
+
+     Run data is kept in `/mydata/bl1-verify/<case>/`.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -384,4 +394,5 @@ Changed or added by amendment (§9):
 | `prompts/BL2A-BRIEF.md` | `79eead9662d3a46daa7ae09fde0d9b8defa6c4976544a0b838a7af1c034c3461` | 8 |
 | `tools/bl2a_kit.py` | `f899f0c49384de3479c0b1f7688c39f1824bdc2700174d8fe0e28518fe0b532f` | 8 |
 | `prompts/VERIFY-STAGE1-BRIEF.md` | `90ca74cc3e72bdf2c243f5654fc0ee20e38b247e87f71cbe48c975ece5bb536d` | 9 |
+| `prompts/VERIFY-STAGE2-BRIEF.md` | `a632e7849ce6265073f76fecdbeaef428e8e1474711b81ea3d5c181184019e6a` | 9 |
 | `tools/bl1_score.py` | `7419781d66ba9d2639bf34704405150871bf1b8dea99deac601a7d77041b3b63` | 6 |

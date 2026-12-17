@@ -24,8 +24,7 @@ re-checked). Relative links inside the case files are written as if the case sat
 | V5 | H030 | excluded: optional connector, client-side only, needs a third-party Azure account |
 | V6 | H011 | excluded: the REST gateway is out of HBase scope (owner, 2026-12-07) |
 
-**Open for the owner:** how an excluded claim counts in §3.4's k / n (5 of the 10 claims). The claims describe a
-real path, so "false" does not fit them; the exclusion is our scope, not their correctness.
+**Counting (owner, 2026-12-17):** the 5 claims of excluded cases are their own class and do not enter k / n; the paper adds the bounds with all of them false and all of them true (DESIGN Amendment 9).
 
 **Stage 2:** after A11's default-heap runs, one fresh agent per designed case; run data under
 `/mydata/bl1-verify/<case>/` on the node (this replaces the paths the designs propose; a path is not part of the
