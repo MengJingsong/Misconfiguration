@@ -681,3 +681,7 @@ charges the top-K map to the read-size tracker during `takeTopKThenSortByPrimary
 **Not covered / follow-ups for the owner.** The per-node fan-out multiplier (OC-455, OC-462, OC-557, OC-40) needs N ≫ 1
 nodes. No new holder beyond the design's claim was found (the outbound 120 MiB message and the dropped-after-build
 responses are the design's internode rows). No JIRA comment proposed.
+
+---
+
+*Correction 2026-12-17 (TODO A11, owner item E6, `paper/a11-columns/check-proposals-2.md` §4): where this file says that `cassandra-env.sh` resolves 15,872 MiB heap / 7,936 MiB direct on this node class (lines 255-256 (amendment A1 at lines 441-448 already says so)), that is the CMS branch. With the shipped G1 (`jvm11-server.options:63`) the heap is min(½ RAM, 31,744 MiB) and direct half of it, i.e. 31,744 / 15,872 MiB on a node with about 62 GiB RAM or more, so a run at 15,872 MiB heap is below the shipped default. The results above are unchanged; the A11 default-heap column reads them this way.*

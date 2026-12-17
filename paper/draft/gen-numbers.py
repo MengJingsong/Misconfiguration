@@ -29,8 +29,9 @@ Besides results.py, two fields come from other scripts, through their own code:
     read from the case files by agents; check.py verifies coverage and each quote). Only the current true positives
     are counted; a true positive without a row counts as VFourUnread and the script warns.
   - Def*: A11's "OOM at the shipped default heap?" column, from paper/a11-columns/default-heap.py's collect() (the
-    same rows as default-heap-draft.md, matched to the index rows by case-file path). DRAFT until the owner has
-    checked the rows marked "check" (DefCheck counts them; owner-confirmed rows stop being "check"). Four classes:
+    same rows as default-heap-draft.md, matched to the index rows by case-file path). The owner checked every row on
+    2026-12-17 (paper/a11-columns/check-proposals.md, check-proposals-2.md); DefCheck counts rows not yet checked and
+    the script warns if it is not 0 (a new true positive, or a changed row). Four classes:
     OOM (yes), NoOOM (survives, no OOM by the case's own bound (paper check, not run), GC service loss only, VM limit), Mixed (mixed / conditional, boundary below default,
     multi-frame-only), NotRun (never run at a shipped default heap: the paper says "not measured", owner 2026-12-12).
 Numbers from other scripts (strict vs lenient, ablation, recall, cost) are not here yet; add them as those items
@@ -167,7 +168,7 @@ FIELDS = collections.OrderedDict([
     ('TPEstimateOnly', 'true positives whose phase-1 case files have a stage-3 estimate only (table 2)'),
     ('TPNoPhaseOne', 'true positives with no phase-1 case file (table 2)'),
 ])
-DRAFT = ' [A11 draft: rows marked "check" not yet confirmed by the owner]'
+DRAFT = ''  # was ' [A11 draft ...]' until the owner had checked every row (2026-12-17)
 _CLS = (('OOM', 'OOM at the shipped default heap'), ('NoOOM', 'no OOM at the shipped default heap (survives, GC '
         'service loss only, or VM limit)'), ('Mixed', 'mixed / conditional, or a boundary below the default heap'),
         ('NotRun', 'not run at a shipped default heap ("not measured")'))
@@ -272,6 +273,9 @@ def main():
     total = collections.Counter()
     for _, c in per:
         total.update({f: c[f] for f in FIELDS})
+    if total['DefCheck']:
+        print('WARNING: %d default-heap rows are not checked by the owner (paper/a11-columns/default-heap-draft.md, '
+              '"Why check"); the Def* macros are a draft until DefCheck is 0' % total['DefCheck'], file=sys.stderr)
     if total['VFourUnread']:
         print('WARNING: %d true positives have no row in paper/v4-interventions/v4.jsonl; read them and add rows '
               '(README there) before using VFourYes' % total['VFourUnread'], file=sys.stderr)

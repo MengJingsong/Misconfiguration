@@ -587,3 +587,7 @@ same builder but was not run.
 **What is left on `ms0640`:** `/mydata/s4/b20/` ≈ 0.52 GB — `tree/` (469 MB build copy), `runs/` (53 MB of logs),
 `harness/`, `conf-pristine/`, `btm/`; `work/`, `pristine-C/`, `pristine-T/` (4.3 GB) and every hprof deleted; no
 Cassandra or harness process running (checked 09:46 EST).
+
+---
+
+*Correction 2026-12-17 (TODO A11, owner item E6, `paper/a11-columns/check-proposals-2.md` §4): where this file says that `cassandra-env.sh` resolves 15,872 MiB heap / 7,936 MiB direct on this node class (lines 188-195 and 440-443), that is the CMS branch. With the shipped G1 (`jvm11-server.options:63`) the heap is min(½ RAM, 31,744 MiB) and direct half of it, i.e. 31,744 / 15,872 MiB on a node with about 62 GiB RAM or more, so a run at 15,872 MiB heap is below the shipped default. The results above are unchanged; the A11 default-heap column reads them this way.*

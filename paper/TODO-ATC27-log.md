@@ -332,6 +332,7 @@
 - 2026-12-17（第五条）：C9 完成（pc34，约 1 h 50 min，冻结 sha256 `4efc9cb2…`）：sstable 数按 direct 上限放大 2,000 → 15,500（保持 T2 的需求倍数 8.30 × D；与纸面检查建议的 4,000 不同，4,000 没跑），40 个范围读；D-T 3/3 `Direct buffer memory`（ReadStage，扫描器打开循环）于 29.1 / 11.8 / 12.0 s，read-ahead 缓冲 14,904 MiB（94 % D）；其中两次抛在扫描器的 chunk-cache 溢出分配处，按冻结的 ≥ 0.8 D 规则计入；对照 0/1（27.9 %）。Cassandra 用 `taskset` 固定 20 个 CPU，与 stage 2 节点相同（只有 GC 线程数 40 对 32 不同，OOM 前无 GC 停顿）。我核对了三次 D-T 的错误行和 JVM 参数。入库 `default-heap/C9/`，README 结果表加一行；宏：全部 OOM 31，Cassandra convergence OOM 2。A 批结束；pc34 锁已释放（节点上另有一个 12-12 起的旧 `tail -F`，不是本任务的，没动）。
 - 2026-12-17（第六条）：owner 确认 C2、C9 两行（`default-heap.py` 的 `OWNER` 表），check 28 → 26。
 - 2026-12-17（第七条）：第二轮建议 `a11-columns/check-proposals-2.md`（E1–E6），证据 `a11-columns/step0/round2/`（3 个新 agent：15 个 check 行、R1-V 和 S2 的纸面检查；另 11 行我核对）。要点：R21 的"yes"只来自 15,872 MiB 堆，建议改"没跑"；B29 我在 D6 时说 A17 理由成立是错的（负载随堆放大、固定 96 个查询），建议改"没跑"并撤回；R7、U12、U13 按自身上界不 OOM；U10、B21 边界低于默认；U3 唯一的 31,744 MiB 运行无效；R1-V 按自身上界不 OOM，但它要打开两个出厂关闭的开关（V6 问题交 owner）；S2 的 8 GiB 存活被 90 s 突发截断，记"没跑"、不补跑。都接受后 OOM 30、不 OOM 15、混合 11、没跑 29，check 0。另有五个案例文件沿用 CMS 的数，待更正。
+- 2026-12-17（第八条）：owner 同意 E1–E6，已落实：`OWNER` 表加 28 行（26 个 check 行、R1-V、S2），R21、B21、B29、U3、U13 标"15,872 MiB only: below the shipped default"；`gen-numbers.py` 去掉宏说明里的"草稿"，`DefCheck` 不为 0 时警告。E3：A17 README 对 B29 的保留撤回；E6：U12、B29（含 3-b）、B20、B21、U13 案例文件末尾加更正（不动原行号，以免证据文件里的 file:line 失效）。结果：OOM 30、不 OOM 15（其中按自身上界 8）、混合 11、没跑 29，check 0；无凭据 19 个 16 / 1 / 1 / 1；Cassandra convergence 2 / 4 / 1 / 3。
 
 ---
 

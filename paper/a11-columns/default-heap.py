@@ -89,12 +89,62 @@ DIRECT_ENDPOINT = re.compile(r'direct(?:-buffer)? OOM|Direct buffer memory|OutOf
 # otherwise (category, evidence, source). OWN_BOUND: a bound that does not grow with the heap keeps the held memory
 # below the shipped budget, from the paper check, not a run (handoff step 1).
 P0 = 'paper/a11-columns/step0/'
+P2 = 'paper/a11-columns/step0/round2/'
 OWNER_RAN = {('cassandra', 'U2'): '31,744 MiB', ('cassandra', 'C10'): '31,744 MiB',
-             ('cassandra', 'B9'): '15,872 MiB direct only (heap 4 GiB)'}
+             ('cassandra', 'B9'): '15,872 MiB direct only (heap 4 GiB)', ('cassandra', 'U10'): '31,744 MiB',
+             ('cassandra', 'B16'): '31,744 MiB', ('cassandra', 'B21'): BELOW, ('cassandra', 'R21'): BELOW,
+             ('cassandra', 'B29'): BELOW, ('cassandra', 'U13'): BELOW, ('cassandra', 'U3'): BELOW}
 OWNER = {
     ('cassandra', 'B13'): None, ('cassandra', 'B19'): None, ('cassandra', 'U18'): None, ('cassandra', 'B30'): None,
     # A11 batch A1 re-runs, owner confirmed 2026-12-17
     ('cassandra', 'C2'): None, ('cassandra', 'C9'): None,
+    # Round 2, owner 2026-12-17 (paper/a11-columns/check-proposals-2.md E1-E5; evidence in step0/round2/)
+    ('cassandra', 'R20'): None, ('cassandra', 'B23'): None, ('cassandra', 'U17'): None,
+    ('cassandra', 'R22'): None, ('cassandra', 'U15'): None, ('cassandra', 'B25'): None, ('cassandra', 'B26'): None,
+    ('hadoop', 'U3'): None, ('hadoop', 'U34'): None, ('hadoop', 'B13'): None,
+    ('cassandra', 'U3'): ('not run at default', 'the only 31,744 MiB attempt was invalid (JVM killed at start, no client); '
+                          '15,872 MiB heap (hand-set) 0/3 OOM, GC service loss, load grew with the heap, 180 s window',
+                          P2 + 'cassandra-U3.md'),
+    ('cassandra', 'R7'): (OWN_BOUND, '32 writers x 2 copies of a 16 MiB mutation + pools ~1,210 MiB (<= 1,722 MiB), ~11 % of '
+                          '15,872 MiB direct, nothing grows with the heap; 60 s at the shipped direct limit alive',
+                          P2 + 'cassandra-R7.md'),
+    ('cassandra', 'R13'): ('not run at default', 'searched to 16 GiB heap only (OOM 1/3, GC service loss 2/3); admitted '
+                           'requests grow as heap/10, a larger load was never run', P2 + 'cassandra-R13.md'),
+    ('cassandra', 'U7'): ('not run at default', '31,744 MiB step skipped by the design time rule; 8 and 16 GiB GC service '
+                          'loss within time caps; largest failing heap 4 GiB 3/3', P2 + 'cassandra-U7.md'),
+    ('cassandra', 'U10'): ('boundary below default', 'no OOM up to 48 concurrent queries at 31,744 MiB (0/1, STW <= 6 %); '
+                           'largest failing heap 16 GiB 3/3; 5 s read timeout; one run', P2 + 'cassandra-U10.md'),
+    ('cassandra', 'B16'): ('yes', 'heap OOM 3/3 at 31,744 MiB with 6 concurrent reads (ms0611, aarch64, its own auto heap '
+                           '31,744 MiB)', P2 + 'cassandra-B16.md'),
+    ('cassandra', 'U12'): (OWN_BOUND, 'per-thread scratch buffer <= ~3,688 MiB (Java array cap) x 2 compaction threads '
+                           '(one data directory) <= 7.4 GiB, ~47 % of 15,872 MiB direct; flush, streaming and index-build '
+                           'sites not run', P2 + 'cassandra-U12.md'),
+    ('cassandra', 'B29'): ('not run at default', '15,872 MiB heap only (below the shipped default), one run; load grows '
+                           'with the heap (Q 8 to 64), a fixed 96 queries, 5 s read deadline', P2 + 'cassandra-B29.md'),
+    ('cassandra', 'B21'): ('boundary below default', 'OOM at 2 and 4 GiB, none at 8 GiB or 15,872 MiB heap; 32 ReadStage '
+                           'threads x 10 s timeout cap ~11 GiB; larger rows not run at >= 8 GiB', P2 + 'cassandra-B21.md'),
+    ('cassandra', 'B20'): ('not run at default', 'largest heap run 5 GiB; the 15,872 MiB is a "would resolve" sentence; '
+                           'held page grows with the partition', P2 + 'cassandra-B20.md'),
+    ('cassandra', 'U13'): (OWN_BOUND, '2 GiB per-trie limit x 2 flush writers ~4 GiB at any heap (~26 % of 15,872 MiB '
+                           'direct); 15,872 / 7,936 MiB survived; one data directory, default flush writers',
+                           P2 + 'cassandra-U13.md'),
+    ('cassandra', 'R21'): ('not run at default', "OOM 3/3 only at 15,872 MiB heap (R16's reading; the shipped heap of a node "
+                           'with <= 31 GiB RAM); 31,744 MiB not run', '…/cassandra/cases/memtable_heap_space--stale-btree-'
+                           'updater-pins-discarded-memtables/memtable_heap_space--stale-btree-updater-pins-discarded-'
+                           'memtables.md:547'),
+    ('hadoop', 'U6'): ('yes', 'NameNode OutOfMemoryError: GC overhead limit exceeded at the 30.0 GiB default heap, 2/2 '
+                       '(third run not made, amendment A4)', P2 + 'hadoop-U6.md'),
+    ('hadoop', 'B33'): ('mixed / conditional', '30.0 GiB, same load (137 apps): OOM and exit 2/3, GC service loss to the '
+                        '45 min cap 1/3', P2 + 'hadoop-B33.md'),
+    ('hbase', 'B4'): ('mixed / conditional', 'RegionServer 0/6 OOM (GC service loss, ZooKeeper-expiry abort); HMaster Java '
+                      'heap space 1/3, ~228 s after its own abort', P2 + 'hbase-B4.md'),
+    ('hbase', 'B9'): ('no – service loss only', '30.0 GiB: no OOM 3/3 in 1,200 s, >= 96.9 % in GC, ZooKeeper-expiry abort; '
+                      'heap boundary 4 GiB', P2 + 'hbase-B9.md'),
+    ('cassandra', 'R1-V'): (OWN_BOUND, 'memtable_offheap_space heap/4 (hard) + file_cache_size min(512, heap/4): <= ~52 % '
+                            'of a 125 GiB host; endpoint was a container memcg kill (both pools ship switched off)',
+                            P2 + 'paper-check/R1-V.md'),
+    ('cassandra', 'S2'): ('not run at default', 'not measured: the 8 GiB survival was one fixed 90 s burst; the MutationStage '
+                          'backlog has no bound that does not grow with the heap', P2 + 'paper-check/S2.md'),
     ('cassandra', 'U2'): ('yes', 'direct OOM then forced heap OOM and kill -9 at 31,744 MiB heap / 15,872 MiB direct, '
                           '3/3 (AT1-3), also AU1 1/1 and 3-b T-A-1 1/1', P0 + 'check/cassandra-U2.md'),
     ('cassandra', 'B9'): ('mixed / conditional', 'at the shipped 15,872 MiB direct limit (heap 4 GiB): the unscaled '

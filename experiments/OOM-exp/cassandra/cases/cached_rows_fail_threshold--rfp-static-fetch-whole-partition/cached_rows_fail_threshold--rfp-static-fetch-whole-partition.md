@@ -537,3 +537,7 @@ to the named rows removes the OOM and keeps every answer.
   (15,872 MiB: 74 % live, 36 % of queries failed).
 - **Not done here (not this stage's scope):** new clue pattern or new holder proposals. The holder is the claimed one, and the
   U4-style "one partition serialized whole" shape already exists (U4, B17, B20).
+
+---
+
+*Correction 2026-12-17 (TODO A11, owner item E6, `paper/a11-columns/check-proposals-2.md` §4): where this file says that `cassandra-env.sh` resolves 15,872 MiB heap / 7,936 MiB direct on this node class (line 342 (and the stage-3-b file, line 47)), that is the CMS branch. With the shipped G1 (`jvm11-server.options:63`) the heap is min(½ RAM, 31,744 MiB) and direct half of it, i.e. 31,744 / 15,872 MiB on a node with about 62 GiB RAM or more, so a run at 15,872 MiB heap is below the shipped default. The results above are unchanged; the A11 default-heap column reads them this way.*

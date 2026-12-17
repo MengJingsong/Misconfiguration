@@ -316,3 +316,7 @@ So the endpoint is reached only with an explicitly set `MaxDirectMemorySize` of 
 **Write-back** (candidate list OC-383 row, `_INDEX.md`, retry list): left to the session, per the stage-2 instructions of 2026-11-21 (this agent edited only the case folder).
 
 **Left on the nodes:** ms0617 `/mydata/s4/u13/` 94 MB (per-run `logs/`, `nmt/`, `conf/`, `classes/`, `harness/`, `queue.log`; all data, commitlog and heap dumps deleted; no process running). pc96 (local) `/mydata/u13-dump/` 4.04 GB: the one representative dump (m8-1) and its scan output.
+
+---
+
+*Correction 2026-12-17 (TODO A11, owner item E6, `paper/a11-columns/check-proposals-2.md` §4): where this file says that `cassandra-env.sh` resolves 15,872 MiB heap / 7,936 MiB direct on this node class (lines 212, 296 and 302), that is the CMS branch. With the shipped G1 (`jvm11-server.options:63`) the heap is min(½ RAM, 31,744 MiB) and direct half of it, i.e. 31,744 / 15,872 MiB on a node with about 62 GiB RAM or more, so a run at 15,872 MiB heap is below the shipped default. The results above are unchanged; the A11 default-heap column reads them this way.*
