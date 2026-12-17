@@ -22,6 +22,9 @@ VM-limit rows (owner ruling 2026-12-10: `Requested array size exceeds VM limit` 
 paper/a11-columns/vm-limit-cases.md through the VM_LIMIT table, not by the keyword rules, and are marked "check".
 
 Usage: python3 paper/a11-columns/default-heap.py   (prints the summary; writes the draft)
+
+paper/draft/gen-numbers.py imports this file and calls collect() (it writes nothing) for the Def* macros; a row is
+matched to its index row by the case-file path (`path`), not by case id.
 """
 import importlib.util, json, os, re, collections, datetime, subprocess
 
@@ -454,7 +457,8 @@ def collect():
             if disagree:
                 clear = False
             src = src.replace('experiments/OOM-exp/', '…/')
-            rows_out.append(dict(system=system, case=cid, heap=heap_cell, cat=cat, ran=ran, ev=ev.replace('|', '\\|'),
+            rows_out.append(dict(system=system, case=cid, path=os.path.relpath(case_path, ROOT_DIR) if case_path else '',
+                                 heap=heap_cell, cat=cat, ran=ran, ev=ev.replace('|', '\\|'),
                                  src=src, check='✔' if clear and not reasons else 'check',
                                  reasons=reasons, disagree=disagree,
                                  others='; '.join('%s: %s' % (n, ', '.join(sorted(c))) for n, c in

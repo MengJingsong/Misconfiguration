@@ -28,8 +28,13 @@ Besides results.py, two fields come from other scripts, through their own code:
   - VFourYes / VFourPartial / VFourUnread: the V4 audit (paper/v4-interventions/v4.jsonl, one row per true positive,
     read from the case files by agents; check.py verifies coverage and each quote). Only the current true positives
     are counted; a true positive without a row counts as VFourUnread and the script warns.
-Numbers from other scripts (default heap, strict vs lenient, ablation, recall, cost) are not here
-yet; add them as those items settle, with the same rule: computed, not copied.
+  - Def*: A11's "OOM at the shipped default heap?" column, from paper/a11-columns/default-heap.py's collect() (the
+    same rows as default-heap-draft.md, matched to the index rows by case-file path). DRAFT until the owner has
+    checked the rows marked "check" (DefCheck counts them; owner-confirmed rows stop being "check"). Four classes:
+    OOM (yes), NoOOM (survives, GC service loss only, VM limit), Mixed (mixed / conditional, boundary below default,
+    multi-frame-only), NotRun (never run at a shipped default heap: the paper says "not measured", owner 2026-12-12).
+Numbers from other scripts (strict vs lenient, ablation, recall, cost) are not here yet; add them as those items
+settle, with the same rule: computed, not copied.
 """
 import collections, csv, datetime, importlib.util, json, os, re, subprocess, sys
 
@@ -48,6 +53,13 @@ def _module(name, path):
 
 CAND = _module('candidates', 'paper/upstream-report/candidates.py')
 SCORE = _module('score', 'paper/fix-patterns/score.py')
+DH = _module('defaultheap', 'paper/a11-columns/default-heap.py')
+# default-heap.py category -> A11 class
+DEF_CLASS = {'yes': 'OOM', DH.YES_MULTI: 'Mixed', 'no – service loss only': 'NoOOM', DH.LOST_VM: 'NoOOM',
+             'no – survives': 'NoOOM', 'boundary below default': 'Mixed', 'mixed / conditional': 'Mixed',
+             'not run at default': 'NotRun'}
+DEF_DETAIL = {'no – survives': 'DefNoOOMSurvive', 'no – service loss only': 'DefNoOOMServiceLoss',
+              DH.LOST_VM: 'DefNoOOMVMLimit', 'boundary below default': 'DefBoundary'}
 
 
 def root_causes():
@@ -155,6 +167,26 @@ FIELDS = collections.OrderedDict([
     ('TPEstimateOnly', 'true positives whose phase-1 case files have a stage-3 estimate only (table 2)'),
     ('TPNoPhaseOne', 'true positives with no phase-1 case file (table 2)'),
 ])
+DRAFT = ' [A11 draft: rows marked "check" not yet confirmed by the owner]'
+_CLS = (('OOM', 'OOM at the shipped default heap'), ('NoOOM', 'no OOM at the shipped default heap (survives, GC '
+        'service loss only, or VM limit)'), ('Mixed', 'mixed / conditional, or a boundary below the default heap'),
+        ('NotRun', 'not run at a shipped default heap ("not measured")'))
+for _k, _m in _CLS:
+    FIELDS['Def' + _k] = 'true positives: ' + _m + DRAFT
+FIELDS['DefTested'] = 'true positives run at a shipped default heap (all classes but NotRun)' + DRAFT
+FIELDS['DefNoOOMSurvive'] = 'of DefNoOOM: survives' + DRAFT
+FIELDS['DefNoOOMServiceLoss'] = 'of DefNoOOM: GC service loss only (owner 2026-12-10: not an OOM)' + DRAFT
+FIELDS['DefNoOOMVMLimit'] = 'of DefNoOOM: process lost through the VM limit, not a heap OOM (owner 2026-12-10)' + DRAFT
+FIELDS['DefBoundary'] = 'of DefMixed: boundary below the default heap' + DRAFT
+FIELDS['DefCheck'] = 'true positives whose default-heap row is still marked "check" (0 when the owner has checked all)'
+for _k, _m in _CLS:
+    for _mech, _f in (('convergence', 'MechConv'), ('bypass', 'MechBypass'), ('unprotected accumulation', 'MechAccum'),
+                      ('combo', 'MechCombo'), ('unprotected configuration', 'MechUnprotCfg'),
+                      ('limit exists and fails', 'FamLimitFails'), ('no effective limit', 'FamNoLimit'),
+                      ('client-triggerable alone, no credentials', 'AloneNoCred'),
+                      ('client-triggerable alone, with credentials', 'AloneCred'),
+                      ('not client-triggerable alone (outside condition, not triggerable, or unchecked)', 'NotAlone')):
+        FIELDS['Def' + _k + _f] = 'true positives, %s: %s' % (_mech, _m) + DRAFT
 NOCRED = {'network peer (no credentials)', 'pre-auth', 'unauthenticated client', 'unauthenticated network client'}
 MECH = {'convergence': 'MechConv', 'bypass': 'MechBypass', 'unprotected accumulation': 'MechAccum',
         'combo': 'MechCombo', 'unprotected configuration': 'MechUnprotCfg'}
@@ -192,6 +224,23 @@ def counts(system):
     for r in tp:
         m = re.search(r'\]\(([^)]+\.md)\)', r['Link'])
         c[{'yes': 'VFourYes', 'partial': 'VFourPartial'}.get(V4.get((system, m.group(1) if m else '')), 'VFourUnread')] += 1
+    idx_dir = os.path.join(R.OOM, system, 'cases')
+    for r in tp:
+        m = re.search(r'\]\(([^)]+\.md)', r['Link'])
+        path = os.path.relpath(os.path.normpath(os.path.join(idx_dir, m.group(1))), ROOT) if m else ''
+        d = DEFHEAP.get((system, path))
+        if d is None:
+            sys.exit('%s: no default-heap row for %s (%s); default-heap.py and results.py disagree' % (system, r['Case'], path))
+        k = DEF_CLASS[d['cat']]
+        kind, level = R.client(r)
+        reach = 'AloneNoCred' if kind == 'alone' and level in NOCRED else 'AloneCred' if kind == 'alone' else 'NotAlone'
+        mech = MECH[R.mech(r)]
+        fam = 'FamLimitFails' if mech in ('MechConv', 'MechBypass', 'MechCombo') else 'FamNoLimit'
+        for f in ('Def' + k, 'Def' + k + mech, 'Def' + k + fam, 'Def' + k + reach) + (
+                (DEF_DETAIL[d['cat']],) if d['cat'] in DEF_DETAIL else ()):
+            c[f] += 1
+        c['DefTested'] += k != 'NotRun'
+        c['DefCheck'] += d['check'] != '✔'
     c['RootCauses'] = ROOTS[system]
     c['LedgerYes'], c['LedgerPartial'] = LEDGER[(system, 'yes')], LEDGER[(system, 'partial')]
     c.update(phase1(system))
@@ -206,8 +255,9 @@ def counts(system):
 
 
 def main():
-    global ROOTS, LEDGER, S4, V4
+    global ROOTS, LEDGER, S4, V4, DEFHEAP
     ROOTS = root_causes()
+    DEFHEAP = {(d['system'], d['path']): d for d in DH.collect()}
     V4 = v4_audit()
     S4 = stage4_coverage()
     LEDGER, labelled = ledger()

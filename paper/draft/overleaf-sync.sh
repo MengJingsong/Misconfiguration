@@ -33,6 +33,8 @@ CLONE=${ATC27_PAPER_DIR:-$HOME/atc27-paper}
 MANIFEST=.generated.sha256
 INPUTS=('experiments/OOM-exp/*/cases/_INDEX.md' paper/results.py paper/draft/gen-numbers.py paper/draft/tables
         paper/upstream-report/candidates.py paper/fix-patterns paper/stage4-coverage.py paper/v4-interventions
+        paper/a11-columns experiments/measure-lib/systems.json experiments/OOM-exp/cassandra/default-heap/README.md
+        'experiments/OOM-exp/*/cases' 'experiments/OOM-exp/*/stage3b-client-trigger'
         'experiments/capacity-enforcement-exp/*/stage3-ai-deep-read/*_INDEX.md'
         'experiments/capacity-enforcement-exp/*/stage5-oom-clue-find/phase1-oom-candidates.md'
         'experiments/capacity-enforcement-exp/*/stage2-ai-preprocessing/bands.csv')
