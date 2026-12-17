@@ -46,6 +46,8 @@ first run. Per case: `<case>/DESIGN.md`, `<case>/RESULTS.md`, `<case>/harness/`.
 
 ## Results
 
+Rows after U17 are A11 batch A1 (2026-12-17, same method with the load scaled to the direct limit by a formula frozen before the first run; brief adapted from A17's; handoff [`paper/a11-columns/HANDOFF-default-heap.md`](../../../../paper/a11-columns/HANDOFF-default-heap.md) step 1).
+
 | Case | D-T (OOM n/3) | D-C | A11 category at 31,744 MiB | Node, date | Files |
 |---|---|---|---|---|---|
 | B19 | 0/3 (one frame's 1.9 GiB request fits; LZ4 fails, connection reset, node alive) | alive 0/1 | no – survives (a single frame cannot ask more than 2³¹−3 B: 2 GiB-class only) | pc89, 2026-12-09 | [`B19/RESULTS.md`](B19/RESULTS.md) |
@@ -58,5 +60,6 @@ first run. Per case: `<case>/DESIGN.md`, `<case>/RESULTS.md`, `<case>/harness/`.
 | B30 | 3/3 heap OOM ("Java heap space" at ForwardingInfo.java:103) at +4.06–4.17 s: two connections, one 27-byte FORWARD_TO frame each declaring n = 2,147,483,645; shipped kill -9 followed; no VM-limit line | 0/1 (same two connections, n = 2³⁰: both 12 GiB allocations released, probe 178/178) | yes | pc91, 2026-12-10 | [`B30/RESULTS.md`](B30/RESULTS.md) |
 | U18 | 3/3 heap OOM ("Java heap space" at ByteBufferUtil.read:449) 1.2–1.6 s after sending: 17 frames declaring 1.90 GiB each on 17 forged-peer connections (frozen rule ⌊1,984/122⌋ + 1), 15 arrays alive; shipped dump and kill -9, node gone at 40–42 s; no VM-limit line | 0/1 (same 17 connections at 768 MiB each: allocated and released, probes 185/185) | yes | pc34, 2026-12-10 | [`U18/RESULTS.md`](U18/RESULTS.md) |
 | U17 | 0/3 heap OOM within the 2,400 s cap (32 concurrent 13 MB vector-literal INSERTs); 3/3 GC service loss (≥ 90 % stop-the-world from L+17 s, Full GC every ≈ 3.2 s, 0 of 32 requests answered) | frozen D-C-1 (time-bounded, N = 32): heap OOM at L+1,361 s through a **different holder** (MutationStage backlog of 13 MB blob writes, no parse objects); D-C-R5 (stage 2's 5-round control, added after that reading): no OOM, 160/160 | **no – service loss only** (owner ruling 2026-12-10: D-C-1 is a different holder, D-C-R5 is the control); frozen output mixed / conditional kept | pc89, 2026-12-10 | [`U17/RESULTS.md`](U17/RESULTS.md) |
+| C2 | 3/3 direct OOM (Netty `OutOfDirectMemoryError` in `Message.encode`, used = max = 16,642,998,272 B, 992 `PoolChunk`) at 24.8–24.9 s with 4,096 outstanding 3.5 MiB reads (stage 2's 1,024 × 15,872/3,982), then forced heap OOM and kill -9; heap after GC ≤ 126 MiB | 0/1 (512 outstanding, 240 s, direct ≤ 24 % of the limit) | yes (direct endpoint; A11 batch A1, convergence) | pc89, 2026-12-17 | [`C2/RESULTS.md`](C2/RESULTS.md) |
 
 The time-bounded control load in U17 came from the coordinator's case note (prompted by B23, where a heap-scaled operation count ended the attack early); it is what let the control build a blob-write backlog.

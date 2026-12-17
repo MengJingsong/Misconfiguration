@@ -301,7 +301,7 @@ This file is the single entry point for progress; other files link to the source
     - [x] 跑之前定好结果怎么写（Cassandra convergence 和 combo 两格"确认 / 没确认"的措辞）——owner 2026-12-12 同意提前到开跑前，措辞待 owner 定稿 / Fix before the runs how the Cassandra convergence and combination cells are worded either way — moved before the runs (owner, 2026-12-12); wording for the owner to finalize
     - [x] 没跑过的标"未测量"、不按换算归组——owner 2026-12-12 确认（会改掉上一条 12-10 的"按此换算归组"）/ Label cases without a run "not measured" instead of grouping them by conversion — owner confirmed 2026-12-12 (would replace the 12-10 rule above)
     - [ ] owner 确认 AI 对 "check" 行的建议表（`a11-columns/check-proposals.md`），先确认无凭据的和 convergence 的案例 / Owner confirms the AI's proposals for the rows marked "check" (`a11-columns/check-proposals.md`), the no-credential and the convergence cases first
-  - 最新 / Latest: 2026-12-17：owner 同意 [`a11-columns/check-proposals.md`](a11-columns/check-proposals.md) 的 D1–D6 并已落实（`default-heap.py` 的 `OWNER` 表）；C2（pc89）、C9（pc34）的出厂堆运行已开始。/ Owner agreed to D1–D6 (applied: `OWNER` table in `default-heap.py`); the shipped-heap runs of C2 (pc89) and C9 (pc34) have started.
+  - 最新 / Latest: 2026-12-17：C2 在出厂预算下 3/3 OOM（`experiments/OOM-exp/cassandra/default-heap/C2/`），Cassandra convergence 一格确认，A1 停；C9（pc34）仍在跑。/ C2 OOMs 3/3 at the shipped budget, so the Cassandra convergence cell is confirmed and A1 stops; C9 (pc34) is still running.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
 
 - ⬜ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；可走订阅，有 API 额度时可走 API / item 10; can run on the subscription, or on the API once O6 is done

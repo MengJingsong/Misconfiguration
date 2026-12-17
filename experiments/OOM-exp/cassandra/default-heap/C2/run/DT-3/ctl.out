@@ -1,0 +1,60 @@
+[2026-12-17T07:56:44-0700] ARM DT-3 steps=16:8,32:8,48:8,64:455 cap=598 drain=2048KiB/s/conn budget=auto (cassandra-env.sh)
+[2026-12-17T07:56:47-0700] started pid 3024358 java
+-XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/jingsong-oom/a11-C2/runs/DT-3/cassandra-1797519404-pid3024358.hprof -XX:NativeMemoryTracking=summary -XX:-HeapDumpOnOutOfMemoryError -Dcassandra.printHeapHistogramOnOutOfMemoryError=true -XX:OnOutOfMemoryError=kill 
+     bool AlwaysPreTouch                           = true                                      {product} {command line}
+   size_t G1HeapRegionSize                         = 16777216                                  {product} {command line}
+     bool HeapDumpOnOutOfMemoryError               = false                                  {manageable} {command line}
+   size_t InitialHeapSize                          = 33285996544                               {product} {command line}
+ uint64_t MaxDirectMemorySize                      = 16642998272                               {product} {command line}
+   size_t MaxHeapSize                              = 33285996544                               {product} {command line}
+     uint ParallelGCThreads                        = 32                                        {product} {command line}
+     bool UseG1GC                                  = true                                      {product} {command line}
+schema ok
+load ok parts=64 rows=56 size=65536 pk0=0 errors=0
+load ok parts=1 rows=72 size=65536 pk0=1000 errors=0
+[2026-12-17T07:57:39-0700] flushed
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 240955006
+		Compacted partition maximum bytes: 4866323
+one pk=1000 OK rows=72 valueBytes=4718592 warnings=[]
+one pk=0 OK rows=56 valueBytes=3670016 warnings=[]
+[2026-12-17T07:57:54-0700] GC.run
+1797519477,base,nmtOtherKB=640715,nmtTotalKB=34624759,rssAnonKB=34020136,1797519477642,199323752,132214888,132214888,0,0,3763,0,0,52081626,0,0,134,107,0
+[2026-12-17T07:57:57-0700] LOAD START 64 conns steps=16:8,32:8,48:8,64:455 cap=598
+1797519487,t+10,nmtOtherKB=9327498,nmtTotalKB=43381741,rssAnonKB=41574848,1797519487643,7050732400,121742192,132214888,0,0,6131,0,0,55422236,64,0,188,107,0
+1797519487854,2048,320,0,135.4,,32
+1797519498,t+20,nmtOtherKB=13865882,nmtTotalKB=47922744,rssAnonKB=45546348,1797519497646,13389502424,135501784,132214888,0,0,7539,0,0,55438694,64,0,222,107,0
+1797519497844,3072,704,0,128.3,,48
+[2026-12-17T07:58:24-0700] OOM line seen (watcher): 1797519502861 org.apache.cassandra.transport.messages.ErrorMessage$WrappedException: io.netty.util.internal.OutOfDirectMemoryError: failed to allocate 16777216 byte(s) of direct memory (used: 16642998
+1797519512,t+30,nmtOtherKB=NA,nmtTotalKB=NA,rssAnonKB=NA,1797519512229,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1
+1797519511862,4096,1088,0,0.0,,64
+[2026-12-17T07:58:34-0700] VICTIM DEAD at +36.5s
+[2026-12-17T07:59:14-0700] OOM/GC check
+ERROR [Native-Transport-Requests-117] 2026-12-17T14:58:22,610 JVMStabilityInspector.java:70 - Exception in thread Thread[Native-Transport-Requests-117,10,SharedPool]
+org.apache.cassandra.transport.messages.ErrorMessage$WrappedException: io.netty.util.internal.OutOfDirectMemoryError: failed to allocate 16777216 byte(s) of direct memory (used: 16642998272, max: 16642998272)
+	at org.apache.cassandra.transport.messages.ErrorMessage.wrap(ErrorMessage.java:486)
+	at org.apache.cassandra.transport.Message.encode(Message.java:423)
+	at org.apache.cassandra.transport.PreV5Handlers$LegacyDispatchHandler.toFlushItem(PreV5Handlers.java:95)
+	at org.apache.cassandra.transport.Dispatcher.processRequest(Dispatcher.java:462)
+	at org.apache.cassandra.transport.Dispatcher$RequestProcessor.run(Dispatcher.java:307)
+	at org.apache.cassandra.concurrent.FutureTask$1.call(FutureTask.java:99)
+	at org.apache.cassandra.concurrent.FutureTask.call(FutureTask.java:61)
+	at org.apache.cassandra.concurrent.FutureTask.run(FutureTask.java:71)
+	at org.apache.cassandra.concurrent.SEPWorker.run(SEPWorker.java:143)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Caused by: io.netty.util.internal.OutOfDirectMemoryError: failed to allocate 16777216 byte(s) of direct memory (used: 16642998272, max: 16642998272)
+	at io.netty.util.internal.PlatformDependent.incrementMemoryCounter(PlatformDependent.java:880)
+	at io.netty.util.internal.PlatformDependent.allocateDirectNoCleaner(PlatformDependent.java:809)
+	at io.netty.buffer.PoolArena$DirectArena.allocateDirect(PoolArena.java:718)
+	at io.netty.buffer.PoolArena$DirectArena.newChunk(PoolArena.java:693)
+	at io.netty.buffer.PoolArena.allocateNormal(PoolArena.java:213)
+	at io.netty.buffer.PoolArena.tcacheAllocateNormal(PoolArena.java:195)
+	at io.netty.buffer.PoolArena.allocate(PoolArena.java:137)
+	at io.netty.buffer.PoolArena.allocate(PoolArena.java:127)
+	at io.netty.buffer.PooledByteBufAllocator.newDirectBuffer(PooledByteBufAllocator.java:403)
+	at io.netty.buffer.AbstractByteBufAllocator.directBuffer(AbstractByteBufAllocator.java:188)
+pauses=21 full_gcs=4 total_pause=1s max60=1% longest>=90%win=0s - service_loss(all STW)=not met oom_marks=ReportJavaOutOfMemory@104.023s
+[2026-12-17T07:59:18-0700] stopped; java left: none
+[2026-12-17T07:59:18-0700] END DT-3

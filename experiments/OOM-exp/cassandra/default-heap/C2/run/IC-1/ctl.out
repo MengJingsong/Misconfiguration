@@ -1,0 +1,35 @@
+[2026-12-17T07:38:20-0700] ARM IC-1 steps=1:20 cap=25 drain=2048KiB/s/conn budget=auto (cassandra-env.sh)
+[2026-12-17T07:38:23-0700] started pid 2983015 java
+-XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/jingsong-oom/a11-C2/runs/IC-1/cassandra-1797518300-pid2983015.hprof -XX:NativeMemoryTracking=summary -XX:-HeapDumpOnOutOfMemoryError -Dcassandra.printHeapHistogramOnOutOfMemoryError=true -XX:OnOutOfMemoryError=kill 
+     bool AlwaysPreTouch                           = true                                      {product} {command line}
+   size_t G1HeapRegionSize                         = 16777216                                  {product} {command line}
+     bool HeapDumpOnOutOfMemoryError               = false                                  {manageable} {command line}
+   size_t InitialHeapSize                          = 33285996544                               {product} {command line}
+ uint64_t MaxDirectMemorySize                      = 16642998272                               {product} {command line}
+   size_t MaxHeapSize                              = 33285996544                               {product} {command line}
+     uint ParallelGCThreads                        = 32                                        {product} {command line}
+     bool UseG1GC                                  = true                                      {product} {command line}
+schema ok
+load ok parts=64 rows=56 size=65536 pk0=0 errors=0
+load ok parts=1 rows=72 size=65536 pk0=1000 errors=0
+[2026-12-17T07:39:15-0700] flushed
+		SSTable count: 1
+		Old SSTable count: 0
+		Space used (live): 240955001
+		Compacted partition maximum bytes: 4866323
+one pk=1000 OK rows=72 valueBytes=4718592 warnings=[]
+one pk=0 OK rows=56 valueBytes=3670016 warnings=[]
+[2026-12-17T07:39:30-0700] GC.run
+1797518373,base,nmtOtherKB=739698,nmtTotalKB=34724077,rssAnonKB=34030896,1797518373578,208374912,141266048,141266048,0,0,3763,0,0,52778869,0,0,112,191,0
+[2026-12-17T07:39:33-0700] LOAD START 64 conns steps=1:20 cap=25
+1797518383,t+10,nmtOtherKB=1134496,nmtTotalKB=35203099,rssAnonKB=34554860,1797518383580,7103810688,141266048,141266048,0,0,4147,0,0,54399082,64,0,112,191,0
+1797518383688,64,320,0,134.2,,1
+1797518393,t+20,nmtOtherKB=1150880,nmtTotalKB=35178406,rssAnonKB=34477112,1797518393580,13177162880,141266048,141266048,0,0,4531,0,0,54399082,64,0,112,191,0
+SUMMARY secs=20 responses=704 errors=0 MB=2538
+SUMMARY secs=20 responses=704 errors=0 MB=2538
+1797518404,end-pre,nmtOtherKB=1150861,nmtTotalKB=35155639,rssAnonKB=34477012,1797518403582,13193940096,141266048,141266048,0,0,4531,0,0,54387388,0,0,112,191,0
+1797518407,end-post,nmtOtherKB=1150855,nmtTotalKB=35160747,rssAnonKB=34477072,1797518406582,184694144,151139712,151139712,0,0,4531,0,0,54381237,0,0,112,341,0
+[2026-12-17T07:40:07-0700] OOM/GC check
+pauses=12 full_gcs=1 total_pause=1s max60=1% longest>=90%win=0s - service_loss(all STW)=not met oom_marks=none
+[2026-12-17T07:40:19-0700] stopped; java left: none
+[2026-12-17T07:40:19-0700] END IC-1

@@ -1,6 +1,6 @@
 # A11 draft — OOM at the shipped default heap? (W1)
 
-Generated 2026-12-17 by [`default-heap.py`](default-heap.py) from the `_INDEX.md` files at `210ffac4a`, the case files and `experiments/measure-lib/systems.json`. **First draft for the owner to check by hand; do not edit by hand — fix the source and rerun.** Categories are keyword-extracted from the clause that names the default heap; "check" marks every row where that extraction is not unambiguous (reasons in the last table).
+Generated 2026-12-17 by [`default-heap.py`](default-heap.py) from the `_INDEX.md` files at `8a10cd7d1`, the case files and `experiments/measure-lib/systems.json`. **First draft for the owner to check by hand; do not edit by hand — fix the source and rerun.** Categories are keyword-extracted from the clause that names the default heap; "check" marks every row where that extraction is not unambiguous (reasons in the last table).
 
 VM-limit rows (owner ruling 2026-12-10: `OutOfMemoryError: Requested array size exceeds VM limit` is not counted as a heap OOM): Cassandra U18, B30 and Hadoop U3, U34 are classified from [`vm-limit-cases.md`](vm-limit-cases.md) (table `VM_LIMIT` in the script) as "yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit" or "no – process lost at default, not a heap OOM (VM limit)".
 
@@ -10,17 +10,17 @@ VM-limit rows (owner ruling 2026-12-10: `OutOfMemoryError: Requested array size 
 
 | System | True positives | yes | yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit | no – service loss only | no – process lost at default, not a heap OOM (VM limit) | no – survives | no – by own bound (not run) | boundary below default | mixed / conditional | not run at default | marked "check" | default run only at 15,872 MiB |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| cassandra | 55 | 9 | 0 | 3 | 0 | 3 | 4 | 1 | 5 | 30 | 21 | 3 |
+| cassandra | 55 | 10 | 0 | 3 | 0 | 3 | 4 | 1 | 5 | 29 | 21 | 3 |
 | hadoop | 19 | 12 | 0 | 0 | 2 | 0 | 0 | 3 | 1 | 1 | 5 | 0 |
 | hbase | 11 | 8 | 0 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 2 | 0 |
-| **all** | **85** | **29** | **0** | **4** | **2** | **3** | **4** | **5** | **7** | **31** | **28** | **3** |
+| **all** | **85** | **30** | **0** | **4** | **2** | **3** | **4** | **5** | **7** | **30** | **28** | **3** |
 
 ## Rows
 
 | System | Case | Default heap | OOM at default heap? | Default run at | Evidence | Source | Check? |
 |---|---|---|---|---|---|---|---|
 | cassandra | B6 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:88` | ✔ |
-| cassandra | C2 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:98` | check |
+| cassandra | C2 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 3/3 direct OOM (Netty `OutOfDirectMemoryError` in `Message.encode`, used = max = 16,642,998,272 B, 992 `PoolChunk`) at 24.8–24.9 s with … | `…/cassandra/default-heap/README.md:63` | check |
 | cassandra | C1 | 31,744 MiB on the 125 GiB nodes (G1) † | no – by own bound (not run) | – | receive-queue capacity 4 MiB, endpoint 128 MiB and global 512 MiB reserves are fixed; 8 peers hold <= ~757 MiB; 15,872 MiB direct needs ~3,790 loaded peers | `paper/a11-columns/step0/paper-check/C1.md` | ✔ |
 | cassandra | S1 | 31,744 MiB on the 125 GiB nodes (G1) † | no – by own bound (not run) | – | every holder has a fixed cap: <= ~2.1-2.6 GiB, 13-17 % of 15,872 MiB direct; 32 MutationStage permits and 16 MiB max_mutation_size stop the load from scaling | `paper/a11-columns/step0/paper-check/S1.md` | ✔ |
 | cassandra | S2 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: 8 GiB survives | `…/cassandra/cases/_INDEX.md:101` | ✔ |
@@ -40,39 +40,39 @@ VM-limit rows (owner ruling 2026-12-10: `OutOfMemoryError: Requested array size 
 | cassandra | C6 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:128` | ✔ |
 | cassandra | B12 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:129` | ✔ |
 | cassandra | C7 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:130` | ✔ |
-| cassandra | B13 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 3/3 direct-buffer OOM (NIO-NET) at 285.3–285.5 s, same first error as stage 2; heap after GC < 170 MiB … | `…/cassandra/default-heap/README.md:52` | ✔ |
+| cassandra | B13 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 3/3 direct-buffer OOM (NIO-NET) at 285.3–285.5 s, same first error as stage 2; heap after GC < 170 MiB … | `…/cassandra/default-heap/README.md:54` | ✔ |
 | cassandra | R13 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | … loss in the other 2/3 (the node would resolve 31,744 MiB ) \| yes \| | `…/cassandra/cases/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion/native_transport_max_request_data_in_flight--v5-tiny-value-batch-decode-expansion.md:588` | check |
 | cassandra | B15 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:134` | ✔ |
 | cassandra | C8 | 31,744 MiB on the 125 GiB nodes (G1) † | no – by own bound (not run) | – | global SAI segment limiter ~1 GiB (yaml, shared by all builders); all terms ~29 % of 31,744 MiB; holds only at heaps <= ~1.5 GiB | `paper/a11-columns/step0/paper-check/C8.md` | ✔ |
 | cassandra | R14 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:137` | ✔ |
-| cassandra | R20 | 31,744 MiB on the 125 GiB nodes (G1) † | no – service loss only | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 0/3 heap OOM to the frozen cap (first trigger wave + 600 s); 3/3 GC service loss: ≥ 90 … | `…/cassandra/default-heap/README.md:56` | check |
+| cassandra | R20 | 31,744 MiB on the 125 GiB nodes (G1) † | no – service loss only | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 0/3 heap OOM to the frozen cap (first trigger wave + 600 s); 3/3 GC service loss: ≥ 90 … | `…/cassandra/default-heap/README.md:58` | check |
 | cassandra | U7 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | Not run: BA ( auto heap 31,744 MiB ; skipped by the §2.7 rule: 8 and 16 GiB did not reach OOM within their caps, … | `…/cassandra/cases/in_select_cartesian_product--modification-IN-product-row-build/in_select_cartesian_product--modification-IN-product-row-build.md:438` | check |
 | cassandra | U8 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:142` | ✔ |
 | cassandra | U9 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:143` | ✔ |
 | cassandra | U10 | 31,744 MiB on the 125 GiB nodes (G1) † | no – survives | 31,744 MiB | … (c = 1/2/4/10 concurrent queries; 16 GiB 3/3); at 31 GiB (pc82's own resolution) no OOM up to c = 48, where the 5 s … | `…/cassandra/cases/default_page_size--unpaged-aggregate-whole-partition/default_page_size--unpaged-aggregate-whole-partition.md:16` | check |
-| cassandra | R22 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 3/3 heap OOM at W+507–524 s (≈ as fast as at 15,872 MiB, twice the queued blobs: 1,755–1,763 × … | `…/cassandra/default-heap/README.md:53` | check |
+| cassandra | R22 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 3/3 heap OOM at W+507–524 s (≈ as fast as at 15,872 MiB, twice the queued blobs: 1,755–1,763 × … | `…/cassandra/default-heap/README.md:55` | check |
 | cassandra | B16 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | … endpoint holds at every heap `cassandra-env.sh` resolves, up to 31,744 MiB (ms0611's own default) with 6 concurrent reads, 3/3. Single node, RF 1, aarch64. | `…/cassandra/cases/tombstone_failure_threshold--range-marker-bound-bytes/tombstone_failure_threshold--range-marker-bound-bytes.md:16` | check |
 | cassandra | B17 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:149` | ✔ |
 | cassandra | R21 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | – | largest failing budget is R16's 15,872 MiB result (U-T OOM 3/3 ...), reused; only the patched P16-T-1 survived at 15,872 MiB | `…/cassandra/cases/memtable_heap_space--stale-btree-updater-pins-discarded-memtables/memtable_heap_space--stale-btree-updater-pins-discarded-memtables.md:547` | check |
 | cassandra | C9 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: largest failing direct 7 | `…/cassandra/cases/_INDEX.md:153` | check |
 | cassandra | U12 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | no default-heap run named in index, case file or stage-3-b file | `…/cassandra/cases/_INDEX.md:154` | check |
-| cassandra | B19 | 31,744 MiB on the 125 GiB nodes (G1) † | no – survives | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 0/3 (one frame's 1.9 GiB request fits; LZ4 fails, connection reset, node alive) · control alive 0/1 | `…/cassandra/default-heap/README.md:51` | ✔ |
+| cassandra | B19 | 31,744 MiB on the 125 GiB nodes (G1) † | no – survives | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 0/3 (one frame's 1.9 GiB request fits; LZ4 fails, connection reset, node alive) · control alive 0/1 | `…/cassandra/default-heap/README.md:53` | ✔ |
 | cassandra | B21 | 31,744 MiB on the 125 GiB nodes (G1) † | mixed / conditional | 15,872 MiB only: below the shipped default | … top-K map exists. No OOM at 8 GiB / 15,872 MiB (32 read threads and the 10 s timeout bound it), but the node then … | `…/cassandra/cases/sai_vector_search_max_top_k--unpaged-topk-wide-rows/sai_vector_search_max_top_k--unpaged-topk-wide-rows.md:16` | check |
 | cassandra | B20 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | … (design §2.3). What `cassandra-env.sh` would resolve on `ms0640` itself: 15,872 MiB heap / 7,936 MiB direct (not used; the claimed nodes are 4–10 GiB RAM, … | `…/cassandra/cases/indexing_target_page_size--table-mean-page-on-wide-partition/indexing_target_page_size--table-mean-page-on-wide-partition.md:440` | check |
 | cassandra | U13 | 31,744 MiB on the 125 GiB nodes (G1) † | mixed / conditional | 15,872 MiB only: below the shipped default | … no SAI index 0/3; 4 GiB/512 MiB OOM 3/3, 15,872 MiB /2 GiB OOM 1/1; cassandra-env.sh pairings (direct ≥ heap/2) all survive at ≈ 0.3 … | `…/cassandra/cases/_INDEX.md:158` | check |
-| cassandra | U15 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 3/3 heap OOM at W+658–681 s, same chain as stage 2 (two failed flushes, all 32 MutationStage threads parked, … | `…/cassandra/default-heap/README.md:54` | check |
+| cassandra | U15 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 3/3 heap OOM at W+658–681 s, same chain as stage 2 (two failed flushes, all 32 MutationStage threads parked, … | `…/cassandra/default-heap/README.md:56` | check |
 | cassandra | C10 | 31,744 MiB on the 125 GiB nodes (G1) † | boundary below default | 31,744 MiB | no OOM up to 120 readers at 31,744 MiB (0/1, GC <= 20 %); largest failing heap 8 GiB; one run, stand-in topology | `paper/a11-columns/step0/check/cassandra-C10.md` | ✔ |
 | cassandra | R24 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: largest failing heap 2 GiB · verified-OOM · deployment | `…/cassandra/cases/_INDEX.md:162` | ✔ |
-| cassandra | B23 | 31,744 MiB on the 125 GiB nodes (G1) † | no – service loss only | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 0/3 heap OOM within 1,200 s; 3/3 GC service loss (hint backlog 257.7–259.6 k = 63 × the 4,096 … | `…/cassandra/default-heap/README.md:55` | check |
+| cassandra | B23 | 31,744 MiB on the 125 GiB nodes (G1) † | no – service loss only | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 0/3 heap OOM within 1,200 s; 3/3 GC service loss (hint backlog 257.7–259.6 k = 63 × the 4,096 … | `…/cassandra/default-heap/README.md:57` | check |
 | cassandra | U14 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: largest failing heap): heap OOM 3/3 at 8 | `…/cassandra/cases/_INDEX.md:164` | ✔ |
-| cassandra | U17 | 31,744 MiB on the 125 GiB nodes (G1) † | no – service loss only | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 0/3 heap OOM within the 2,400 s cap (32 concurrent 13 MB vector-literal INSERTs); 3/3 GC service loss (≥ … | `…/cassandra/default-heap/README.md:60` | check |
-| cassandra | B25 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 3/3 heap OOM ("Java heap space") after 106–107 profiled tables at 1,750–1,760 s; dumps: ≈ 26.9 k slab regions … | `…/cassandra/default-heap/README.md:57` | check |
+| cassandra | U17 | 31,744 MiB on the 125 GiB nodes (G1) † | no – service loss only | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 0/3 heap OOM within the 2,400 s cap (32 concurrent 13 MB vector-literal INSERTs); 3/3 GC service loss (≥ … | `…/cassandra/default-heap/README.md:62` | check |
+| cassandra | B25 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 3/3 heap OOM ("Java heap space") after 106–107 profiled tables at 1,750–1,760 s; dumps: ≈ 26.9 k slab regions … | `…/cassandra/default-heap/README.md:59` | check |
 | cassandra | B26 | 31,744 MiB on the 125 GiB nodes (G1) † | mixed / conditional | – | All-tables 60 s session OOMs at 15,872 MiB and at 31,744 MiB; single-table 10 s session survives at 4 GiB and 8 GiB (default not run) | `…/cassandra/cases/_INDEX.md:168` | check |
 | cassandra | B27 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: largest tested) · verified-OOM · deployment | `…/cassandra/cases/_INDEX.md:169` | ✔ |
 | cassandra | B28 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | largest heap named: 12 GiB survives at the 1000-task ca | `…/cassandra/cases/_INDEX.md:170` | ✔ |
 | cassandra | B29 | 31,744 MiB on the 125 GiB nodes (G1) † | no – survives | 15,872 MiB only: below the shipped default | … (all answered); OOM up to 12 GiB (Q 48), 15,872 MiB survives via the 5 s read deadline; byte read thresholds on: still OOM · … | `…/cassandra/cases/_INDEX.md:171` | check |
-| cassandra | U18 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 3/3 heap OOM ("Java heap space" at ByteBufferUtil.read:449) 1.2–1.6 s after sending: 17 frames declaring 1.90 GiB each on … | `…/cassandra/default-heap/README.md:59` | ✔ |
-| cassandra | B30 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | A17 re-run at 31,744 MiB: D-T 3/3 heap OOM ("Java heap space" at ForwardingInfo.java:103) at +4.06–4.17 s: two connections, one 27-byte FORWARD_TO frame each declaring … | `…/cassandra/default-heap/README.md:58` | ✔ |
+| cassandra | U18 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 3/3 heap OOM ("Java heap space" at ByteBufferUtil.read:449) 1.2–1.6 s after sending: 17 frames declaring 1.90 GiB each on … | `…/cassandra/default-heap/README.md:61` | ✔ |
+| cassandra | B30 | 31,744 MiB on the 125 GiB nodes (G1) † | yes | 31,744 MiB | re-run at 31,744 MiB (A17/A11): D-T 3/3 heap OOM ("Java heap space" at ForwardingInfo.java:103) at +4.06–4.17 s: two connections, one 27-byte FORWARD_TO frame each declaring … | `…/cassandra/default-heap/README.md:60` | ✔ |
 | cassandra | B31 | 31,744 MiB on the 125 GiB nodes (G1) † | not run at default | – | not measured: handshake rate falls as 1/N; ~65 h to fill 31,744 MiB, a 4 h cap reaches ~25 % of the heap | `paper/a11-columns/step0/paper-check/B31.md` | ✔ |
 | hadoop | C1 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … ≈ 117 (16 GiB), ≈ 206–209 3/3 at the shipped default heap (30.0 GiB; predicted 215–251, row O7); 8 GiB: Reader dies, process stays up … | `…/hadoop/cases/_INDEX.md:13` | ✔ |
 | hadoop | U2 | JVM default 1/4 of RAM = 30.0 GiB on the 125 GiB nodes (all daemons) | yes | – | … 8, 16 GiB), k = 10–14 3/3 at the JVM-default 30.0 GiB (6–7 handlers holding a builder; predicted 4–5 / 8–11, row O7); `ipc.Server` catches … | `…/hadoop/cases/_INDEX.md:14` | ✔ |
@@ -109,14 +109,14 @@ VM-limit rows (owner ruling 2026-12-10: `OutOfMemoryError: Requested array size 
 
 | System | Case | Reasons | Other sources read |
 |---|---|---|---|
-| cassandra | C2 | direct-memory endpoint: the default direct limit (heap/2) matters too | – |
+| cassandra | C2 | shipped-heap re-run (A17/A11, frozen category): owner to confirm; direct-memory endpoint: the default direct limit (heap/2) matters too | – |
 | cassandra | U3 | index row silent; from case file; case-file clauses ambiguous or disagree (None, no – service loss only, no – survives, not run at default) | case: no – service loss only, no – survives, not run at default; 3-b: no – survives |
 | cassandra | R7 | direct-memory endpoint: the default direct limit (heap/2) matters too | – |
 | cassandra | R13 | index row silent; from case file | – |
-| cassandra | R20 | A17 shipped-heap re-run (frozen category) | – |
+| cassandra | R20 | shipped-heap re-run (A17/A11, frozen category): owner to confirm | – |
 | cassandra | U7 | index row silent; from case file | case: not run at default, yes |
 | cassandra | U10 | index row silent; from case file | – |
-| cassandra | R22 | A17 shipped-heap re-run (frozen category) | case: no – survives, yes; 3-b: not run at default, yes |
+| cassandra | R22 | shipped-heap re-run (A17/A11, frozen category): owner to confirm | case: no – survives, yes; 3-b: not run at default, yes |
 | cassandra | B16 | index row silent; from case file | – |
 | cassandra | R21 | hand override | case: no – survives |
 | cassandra | C9 | direct-memory endpoint: the default direct limit (heap/2) matters too | – |
@@ -124,10 +124,10 @@ VM-limit rows (owner ruling 2026-12-10: `OutOfMemoryError: Requested array size 
 | cassandra | B21 | index row silent; from case file; case-file clauses ambiguous or disagree (no – survives, yes); only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB) | case: no – survives, yes |
 | cassandra | B20 | index row silent; from case file; case-file clauses ambiguous or disagree (not run at default); only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB) | – |
 | cassandra | U13 | index clauses ambiguous or disagree (no – survives, yes); only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB); direct-memory endpoint: the default direct limit (heap/2) matters too | case: no – survives, yes |
-| cassandra | U15 | A17 shipped-heap re-run (frozen category) | – |
-| cassandra | B23 | A17 shipped-heap re-run (frozen category) | case: yes; 3-b: yes |
-| cassandra | U17 | A17 shipped-heap re-run (frozen category) | case: no – service loss only, yes |
-| cassandra | B25 | A17 shipped-heap re-run (frozen category) | case: no – survives, yes |
+| cassandra | U15 | shipped-heap re-run (A17/A11, frozen category): owner to confirm | – |
+| cassandra | B23 | shipped-heap re-run (A17/A11, frozen category): owner to confirm | case: yes; 3-b: yes |
+| cassandra | U17 | shipped-heap re-run (A17/A11, frozen category): owner to confirm | case: no – service loss only, yes |
+| cassandra | B25 | shipped-heap re-run (A17/A11, frozen category): owner to confirm | case: no – survives, yes |
 | cassandra | B26 | hand override | case: no – survives, yes; 3-b: yes |
 | cassandra | B29 | only 15,872 MiB named (†: shipped G1 heap is 31,744 MiB) | case: no – survives, yes |
 | hadoop | U3 | VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "yes" | case: yes; 3-b: yes |

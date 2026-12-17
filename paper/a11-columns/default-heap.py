@@ -190,7 +190,7 @@ def a17_results():
         ruled = 'owner ruling' in cat
         cat = re.split(r'\s*[(;]', cat)[0].strip().strip('*').strip()
         assert cat in CATS, (cid, cat)
-        out[cid] = (cat, words('A17 re-run at 31,744 MiB: D-T ' + dt + ' · control ' + dc),
+        out[cid] = (cat, words('re-run at 31,744 MiB (A17/A11): D-T ' + dt + ' · control ' + dc),
                     '%s:%d' % (os.path.relpath(A17_README, ROOT_DIR), n), '31,744 MiB')
     return out
 
@@ -428,7 +428,7 @@ def collect():
                 clear = True
             elif system == 'cassandra' and cid in A17:
                 cat, ev, src, ran = A17[cid]
-                clear = True; reasons.append('A17 shipped-heap re-run (frozen category)')
+                clear = True; reasons.append('shipped-heap re-run (A17/A11, frozen category): owner to confirm')
             elif (system, cid) in VM_LIMIT:
                 cat, ev, src, ran = VM_LIMIT[(system, cid)]
                 clear = False; reasons.append('VM-limit ruling 2026-12-10 (vm-limit-cases.md); keyword rules read "%s"'

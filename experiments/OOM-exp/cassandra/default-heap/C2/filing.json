@@ -1,0 +1,28 @@
+{
+ "case": "C2",
+ "node": "pc89",
+ "budget": "heap 31,744 MiB / direct 15,872 MiB (jcmd VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272, G1; cassandra-env.sh resolved, no overrides; Netty counter max 16642998272)",
+ "dt": "3/3 Netty OutOfDirectMemoryError in Message.encode on Native-Transport-Requests (used = max = 16,642,998,272 B, 992 PoolChunk) at 24.8-24.9 s; then forced heap OOM and kill -9 within 12 s",
+ "dc": "0/1: NONE through 240 s of load (512 outstanding); NMT Other <= 3,780 MiB (<= 24 % of D), 8,704 responses, 0 errors, STW 0 %",
+ "category": "yes",
+ "scaling": "every direct-sized stage-2 S-A quantity x f = 15,872/3,982 = 3.986, rounded up per connection: outstanding 16 -> 64 per conn = 4,096 (64 conns, 2 MiB/s drain unchanged), step 120 -> 479 s, cap 150 -> 598 s, sent as four 1,024 bursts at 0/8/16/24 s (12 s queue age); control M-S-A 2 -> 8 per conn = 512, 60 -> 240 s, cap 70 -> 280 s",
+ "index_note": "31,744 MiB heap / 15,872 MiB direct (shipped G1 default): Netty direct OOM 3/3 at 25 s with 4,096 outstanding reads, control 0/1",
+ "frozen_sha256": "6142179ed809460e8b9d9f226768189be0ef6f62ce7f6cf7f053432afe24f4f5",
+ "owner_calls": [],
+ "findings": [
+  "The S-A OOM holds at the real shipped default: same first error and stack as stage 2 (OutOfDirectMemoryError in Message.encode <- PreV5Handlers toFlushItem), Netty counter used = max = 16,642,998,272 B = 992 x 16 MiB chunks, 992 PoolChunk in the histogram at failure",
+  "Only the outstanding count had to scale, by the direct limit (1,024 -> 4,096; 248 -> 992 chunks; Entry 1,702-1,812 -> 7,572-7,596); the unscaled stage-2 load (IC-2, pre-freeze, not a reading) survives at ~40 % of the limit",
+  "The heap plays no part: old post-GC <= 126 MiB at a 31,744 MiB heap; STW <= 1 % per 60 s",
+  "Correction to the case file and 3-b: 7,936 MiB is the CMS-branch direct limit; under the shipped G1 cassandra-env.sh resolves 15,872 MiB, and the endpoint holds there",
+  "pc89 encodes >= 500 responses/s (apt140 ~176-300/s), so the 12 s queue age never bound (0 timeouts); time to OOM 24.8-24.9 s is set by the stepped send (0.8 s into the fourth 1,024 burst)"
+ ],
+ "lessons": [
+  "Size a direct-endpoint load from the direct limit and the chunk packing bound (<= 4 x 3.5 MiB responses per 16 MiB chunk), not from the heap",
+  "Netty's per-held direct cost grows under closed-loop churn (~4.2 -> 5.8-7.0 MiB per held 3.5 MiB response); size controls with headroom",
+  "ChannelOutboundBuffer$Entry instances are recycled (896 left with no client connected): histogram counts bound, not measure, pending writes",
+  "-Dcassandra.printHeapHistogramOnOutOfMemoryError=true works on pc89's JRE (falls back to JDK 8 jcmd on PATH) and logs the holder histogram before the forced heap OOM; -XX:-HeapDumpOnOutOfMemoryError avoids a 31 GiB dump",
+  "Search the whole system.log for the HeapUtils histogram: ~600 interleaved OOM stack traces pushed it past c2peaks.py's 4,000-line window (it fell back to the watcher's identical jcmd histogram)"
+ ],
+ "left_on_node": "/mydata/jingsong-oom/a11-C2 (47 MB: harness h/, runs/ logs and readings, logs/gc/samples/nmt/histograms gzipped; distribution copy, compiled classes and data deleted); nothing running (jvm.py leftovers clean, no listener on 9042/7000/7199); NODE-LOCK untouched",
+ "wall_minutes": 40
+}
