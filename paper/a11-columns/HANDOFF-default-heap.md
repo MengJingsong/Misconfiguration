@@ -84,7 +84,7 @@
 ## 要做的事 / Steps
 
 0. **开跑前的关卡（owner 2026-12-12 同意）。下面四件做完才占节点。**
-   **2026-12-17 状态：前三件已做出，汇总在 [`check-proposals.md`](check-proposals.md)（D1–D6），证据在 `step0/`；等 owner 确认后开跑。**
+   **2026-12-17 状态：第 0 步完成，owner 同日同意 [`check-proposals.md`](check-proposals.md) 的 D1–D6（证据在 `step0/`）。A1 按 C2 → C9 → C7 → B27，C2（pc89）和 C9（pc34）同时开跑；C1、C8、R18、S1 归"按自身上界不 OOM"，C5、B31 记"未测量"，combo 一格按"没确认"写。R1-V、S2 的依据仍待补一句。**
    **第 2 步（数字宏）同日完成。**
    - **AI 先核对 "check" 行**：A 批 11 个和无凭据 19 个里标 "check" 的行，由 AI 读案例文件，每行给出建议类别和出处行号，
      写成一张表（`paper/a11-columns/check-proposals.md`）交 owner 确认；owner 不用从头读。有的"没跑过"可能只是关键词没

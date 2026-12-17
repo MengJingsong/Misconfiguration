@@ -28,7 +28,9 @@ the real shipped default.
 | 10 | B30 | same as U18 | two n = 2,147,483,645 frames: heap OOM + kill 1/1 at 31,744 MiB (exploratory); one frame survives 1/1 → bring to 3/3 with a matched control | next free |
 
 Not re-run: B9 and B29 (survive at 15,872 MiB; a larger heap cannot make them OOM sooner, so they stay "no – survives"
-with the 15,872 MiB label); B21 and U13 (mixed at 15,872 MiB; to the owner if needed); the first-wave cases B30, B31, U18
+with the 15,872 MiB label); *(Withdrawn for B9 on 2026-12-17, A11 D1 and D6: B9's 15,872 MiB was the direct limit, with a 4 GiB heap,
+and its half-sent variant HS-auto reached a direct OOM 1/1 there; B9 is now "mixed / conditional",
+`paper/a11-columns/check-proposals.md` §2. B29, covered by the same sentence, reads heap there (index row: OOM up to 12 GiB, 15,872 MiB heap survives through the 5 s read deadline), so the reason still holds for B29.)* B21 and U13 (mixed at 15,872 MiB; to the owner if needed); the first-wave cases B30, B31, U18
 already name a 31,744 MiB run; the 35 Cassandra rows never run at any default stay "not run at default" (W1 is answered
 by grouping them, A11).
 

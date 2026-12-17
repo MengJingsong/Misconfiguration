@@ -1,5 +1,7 @@
 # A11 第 0 步：给 owner 确认的建议 / Step 0 proposals for the owner
 
+**owner 2026-12-17：D1–D6 全部同意。** 已落实：D1、D2 写进 `default-heap.py` 的 `OWNER` 表（新类别 `no – by own bound (not run)`，宏 `DefNoOOMOwnBound`）；D6 的两处更正已改（B29 复查：它的 15,872 MiB 是堆，A17 的理由对它成立）；D3 的 C2（pc89）、C9（pc34）已开跑。D4、D5 按 §3 定稿。
+
 *2026-12-17，AI 汇总。依据：10 个 A 批案例的纸面检查（`step0/paper-check/`，5 个新 agent，只读 pc89 上的 5.0.9 源码，
 没跑任何东西）、5 个 check 行的核对（`step0/check/`，1 个新 agent）、A17 结果表（我自己核对）。agent 简报：
 [`step0/BRIEF-paper-check.md`](step0/BRIEF-paper-check.md)。交接文件：[`HANDOFF-default-heap.md`](HANDOFF-default-heap.md) 第 0 步。*

@@ -28,7 +28,7 @@ in §4. Arms B are `diagnostic` because enabling the read thresholds at the `tes
   outstanding each (1,024 outstanding) and an aggregate drain of 128 MiB/s (one 1 GbE client NIC's worth) reach
   Netty `OutOfDirectMemoryError` at the auto-resolved 3,982 MiB direct limit about 11 s after the load starts:
   **3/3 with thresholds enabled, 3/3 with them at their default (disabled), 3/3 at the auto-resolved 7,965 MiB heap,
-  1/1 at the largest direct limit `cassandra-env.sh` can resolve (7,936 MiB, 2,048 outstanding)**.
+  1/1 at 7,936 MiB direct (2,048 outstanding)**. *(Corrected 2026-12-17, A11: 7,936 MiB is not the largest direct limit `cassandra-env.sh` can resolve; under the shipped G1 it resolves 15,872 MiB on nodes with > 63 GiB RAM.)*
   The arm-A result uses only shipped defaults and is `verified-OOM · deployment`, an unprotected configuration. Cassandra then
   forces a heap OOM, dumps and kills itself. The same reads at 128 outstanding (0/6) and with the client capped at
   512 outstanding (0/6, same drain-limited throughput) survive. With fast clients (10 GbE Java driver) server-side
@@ -107,7 +107,7 @@ configuration-sizing gap only in the sense that no setting exists to bound it.
 | interventions | F: `native_transport_max_threads: 16`; S: client outstanding cap 8/connection; (S, failed attempt) `native_transport_rate_limiting_enabled: true`, 30/s | intervention arms only |
 | JVM extras | `-XX:NativeMemoryTracking=summary`, `-Xlog:gc=info,safepoint=info` (run folder) | instrumentation |
 | heap | 512 MiB, 768 MiB, 1 GiB, 2 GiB, auto (`cassandra-env.sh` ½ RAM → **7965 MiB**) | budget |
-| direct | auto (`cassandra-env.sh:66,139-158` ¼ RAM → **3982 MiB**, from every JVM command line); 7936 MiB once (the value `cassandra-env.sh` resolves on any node with > 31 GiB RAM, `:62`) | budget |
+| direct | auto (`cassandra-env.sh:66,139-158` ¼ RAM → **3982 MiB**, from every JVM command line); 7936 MiB once (the CMS value, `:62`; *corrected 2026-12-17, A11:* with the shipped G1 a node with > 63 GiB RAM resolves 15,872 MiB) | budget |
 | other capacity settings | all default (resolved values in each `system.log` "Node configuration" line): `native_transport_max_threads=128`, `concurrent_reads=32`, in-flight limits null (= heap/10, heap/40), `native_transport_receive_queue_capacity=1MiB`, `file_cache_enabled=false`, `memtable_allocation_type=heap_buffers` | default |
 | client | v4 (Java driver 3.12.1, F) / raw v4 (`slowread.py`, S); CL ONE; prepared or simple `SELECT v FROM c2.t WHERE pk=?`, page size 5000 | workload |
 
@@ -214,7 +214,7 @@ at + 12/11/11 s (96/110/108 completed reads), Netty counter as above; the larger
 3.3–3.5 GiB, old post-GC ≤ 107 MiB). X-S-d7936-1 (heap 2 GiB, direct 7936 MiB, 2,048 outstanding): direct OOM at
 +28 s, `used: 8321499136` (7936 MiB). The endpoint follows outstanding × ≈ 4.4 MiB > direct limit; the heap is not
 the binding domain. **Largest failing budget tested: heap 7965 MiB with the auto 3982 MiB direct limit (3/3), and
-direct 7936 MiB (1/1)** — i.e. every budget `cassandra-env.sh` can resolve.
+direct 7936 MiB (1/1)**. *(Corrected 2026-12-17, A11: not every budget `cassandra-env.sh` can resolve; the shipped G1 gives 31,744 MiB heap / 15,872 MiB direct on these nodes; that run is A11 batch A1.)*
 
 ### 3.3 Initiating failure (V5), condition S
 

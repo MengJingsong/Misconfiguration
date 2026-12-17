@@ -40,7 +40,8 @@ SYSTEMS = ('cassandra', 'hadoop', 'hbase')
 # a heap OOM) are set only through VM_LIMIT below, never by the keyword rules.
 YES_MULTI = 'yes – heap OOM at default only in an exploratory multi-frame run (1/1); single frame: VM limit'
 LOST_VM = 'no – process lost at default, not a heap OOM (VM limit)'
-CATS = ['yes', YES_MULTI, 'no – service loss only', LOST_VM, 'no – survives', 'boundary below default',
+OWN_BOUND = 'no – by own bound (not run)'
+CATS = ['yes', YES_MULTI, 'no – service loss only', LOST_VM, 'no – survives', OWN_BOUND, 'boundary below default',
         'mixed / conditional', 'not run at default']
 
 # Cassandra: systems.json says 15,872 MiB, but conf/cassandra-env.sh:51-56 (cassandra-5.0.9) sets the heap cap to
@@ -83,6 +84,42 @@ DIRECT_ENDPOINT = re.compile(r'direct(?:-buffer)? OOM|Direct buffer memory|OutOf
 
 # Hand-maintained overrides: ONLY rows whose text cannot be parsed by the rules above. Each cites file:line.
 # (system, case) -> (category, evidence, source)
+# Rows the owner has checked (2026-12-17, paper/a11-columns/check-proposals.md D1 and D2; evidence in step0/). A row
+# here is no longer marked "check". Value None: confirm the category the rules above produce (the A17 frozen category);
+# otherwise (category, evidence, source). OWN_BOUND: a bound that does not grow with the heap keeps the held memory
+# below the shipped budget, from the paper check, not a run (handoff step 1).
+P0 = 'paper/a11-columns/step0/'
+OWNER_RAN = {('cassandra', 'U2'): '31,744 MiB', ('cassandra', 'C10'): '31,744 MiB',
+             ('cassandra', 'B9'): '15,872 MiB direct only (heap 4 GiB)'}
+OWNER = {
+    ('cassandra', 'B13'): None, ('cassandra', 'B19'): None, ('cassandra', 'U18'): None, ('cassandra', 'B30'): None,
+    ('cassandra', 'U2'): ('yes', 'direct OOM then forced heap OOM and kill -9 at 31,744 MiB heap / 15,872 MiB direct, '
+                          '3/3 (AT1-3), also AU1 1/1 and 3-b T-A-1 1/1', P0 + 'check/cassandra-U2.md'),
+    ('cassandra', 'B9'): ('mixed / conditional', 'at the shipped 15,872 MiB direct limit (heap 4 GiB): the unscaled '
+                          '128-connection burst survives 1/1; the half-sent ~1,000-connection variant (3-b HS-auto) '
+                          'reaches a direct OOM 1/1', P0 + 'check/cassandra-B9.md'),
+    ('cassandra', 'C10'): ('boundary below default', 'no OOM up to 120 readers at 31,744 MiB (0/1, GC <= 20 %); largest '
+                           'failing heap 8 GiB; one run, stand-in topology', P0 + 'check/cassandra-C10.md'),
+    ('cassandra', 'C1'): (OWN_BOUND, 'receive-queue capacity 4 MiB, endpoint 128 MiB and global 512 MiB reserves are fixed; '
+                          '8 peers hold <= ~757 MiB; 15,872 MiB direct needs ~3,790 loaded peers', P0 + 'paper-check/C1.md'),
+    ('cassandra', 'S1'): (OWN_BOUND, 'every holder has a fixed cap: <= ~2.1-2.6 GiB, 13-17 % of 15,872 MiB direct; '
+                          '32 MutationStage permits and 16 MiB max_mutation_size stop the load from scaling',
+                          P0 + 'paper-check/S1.md'),
+    ('cassandra', 'C8'): (OWN_BOUND, 'global SAI segment limiter ~1 GiB (yaml, shared by all builders); all terms ~29 % '
+                          'of 31,744 MiB; holds only at heaps <= ~1.5 GiB', P0 + 'paper-check/C8.md'),
+    ('cassandra', 'R18'): (OWN_BOUND, 'holder is JNA native memory (not heap or direct); endpoint was a 2,560 MiB '
+                           'container memcg kill; a host-level kill needs ~95 GiB native, >= 3.2 TiB Index.db',
+                           P0 + 'paper-check/R18.md'),
+    ('cassandra', 'C5'): ('not run at default', 'not measured: at the case topology (64 down nodes) ~7 % of 15,872 MiB '
+                          'direct; an OOM needs ~1,045 destinations down at once', P0 + 'paper-check/C5.md'),
+    ('cassandra', 'B31'): ('not run at default', 'not measured: handshake rate falls as 1/N; ~65 h to fill 31,744 MiB, '
+                           'a 4 h cap reaches ~25 % of the heap', P0 + 'paper-check/B31.md'),
+    ('hadoop', 'C5'): ('yes', 'xceiver "Java heap space" OOM at the 30.0 GiB default heap 3/3 (k = 1,277 / 1,297 / 1,278); '
+                       'the "service loss" wording is the full-GC thrash after the OOM', P0 + 'check/hadoop-C5.md'),
+    ('hbase', 'B11'): ('yes', 'RegionServer OOM and exit at the 30.0 GiB default heap 3/3 once memstore and block cache are '
+                       'filled to their shipped capacities (condition); without the fill 0/1', P0 + 'check/hbase-B11.md'),
+}
+
 OVERRIDE = {
     ('cassandra', 'R21'): ('yes', "largest failing budget is R16's 15,872 MiB result (U-T OOM 3/3 ...), reused; only the "
                            "patched P16-T-1 survived at 15,872 MiB",
@@ -386,7 +423,10 @@ def collect():
             cat_s, clear_s, set_s = decide(s3b_found)
             disagree = ''
             used = []  # findings of the source the category came from
-            if system == 'cassandra' and cid in A17:
+            if OWNER.get((system, cid)):
+                cat, ev, src = OWNER[(system, cid)]
+                clear = True
+            elif system == 'cassandra' and cid in A17:
                 cat, ev, src, ran = A17[cid]
                 clear = True; reasons.append('A17 shipped-heap re-run (frozen category)')
             elif (system, cid) in VM_LIMIT:
@@ -456,6 +496,10 @@ def collect():
                 clear = False if not bt else clear
             if disagree:
                 clear = False
+            if (system, cid) in OWNER:
+                if OWNER[(system, cid)]:
+                    cat = OWNER[(system, cid)][0]; ran = OWNER_RAN.get((system, cid), '')
+                reasons, clear, disagree = [], True, ''
             src = src.replace('experiments/OOM-exp/', '…/')
             rows_out.append(dict(system=system, case=cid, path=os.path.relpath(case_path, ROOT_DIR) if case_path else '',
                                  heap=heap_cell, cat=cat, ran=ran, ev=ev.replace('|', '\\|'),

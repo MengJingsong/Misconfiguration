@@ -31,7 +31,7 @@ Besides results.py, two fields come from other scripts, through their own code:
   - Def*: A11's "OOM at the shipped default heap?" column, from paper/a11-columns/default-heap.py's collect() (the
     same rows as default-heap-draft.md, matched to the index rows by case-file path). DRAFT until the owner has
     checked the rows marked "check" (DefCheck counts them; owner-confirmed rows stop being "check"). Four classes:
-    OOM (yes), NoOOM (survives, GC service loss only, VM limit), Mixed (mixed / conditional, boundary below default,
+    OOM (yes), NoOOM (survives, no OOM by the case's own bound (paper check, not run), GC service loss only, VM limit), Mixed (mixed / conditional, boundary below default,
     multi-frame-only), NotRun (never run at a shipped default heap: the paper says "not measured", owner 2026-12-12).
 Numbers from other scripts (strict vs lenient, ablation, recall, cost) are not here yet; add them as those items
 settle, with the same rule: computed, not copied.
@@ -56,9 +56,9 @@ SCORE = _module('score', 'paper/fix-patterns/score.py')
 DH = _module('defaultheap', 'paper/a11-columns/default-heap.py')
 # default-heap.py category -> A11 class
 DEF_CLASS = {'yes': 'OOM', DH.YES_MULTI: 'Mixed', 'no – service loss only': 'NoOOM', DH.LOST_VM: 'NoOOM',
-             'no – survives': 'NoOOM', 'boundary below default': 'Mixed', 'mixed / conditional': 'Mixed',
+             'no – survives': 'NoOOM', DH.OWN_BOUND: 'NoOOM', 'boundary below default': 'Mixed', 'mixed / conditional': 'Mixed',
              'not run at default': 'NotRun'}
-DEF_DETAIL = {'no – survives': 'DefNoOOMSurvive', 'no – service loss only': 'DefNoOOMServiceLoss',
+DEF_DETAIL = {'no – survives': 'DefNoOOMSurvive', DH.OWN_BOUND: 'DefNoOOMOwnBound', 'no – service loss only': 'DefNoOOMServiceLoss',
               DH.LOST_VM: 'DefNoOOMVMLimit', 'boundary below default': 'DefBoundary'}
 
 
@@ -175,6 +175,8 @@ for _k, _m in _CLS:
     FIELDS['Def' + _k] = 'true positives: ' + _m + DRAFT
 FIELDS['DefTested'] = 'true positives run at a shipped default heap (all classes but NotRun)' + DRAFT
 FIELDS['DefNoOOMSurvive'] = 'of DefNoOOM: survives' + DRAFT
+FIELDS['DefNoOOMOwnBound'] = ('of DefNoOOM: not run; a bound that does not grow with the heap keeps the held memory '
+                              'below the shipped budget (paper check, owner 2026-12-17)') + DRAFT
 FIELDS['DefNoOOMServiceLoss'] = 'of DefNoOOM: GC service loss only (owner 2026-12-10: not an OOM)' + DRAFT
 FIELDS['DefNoOOMVMLimit'] = 'of DefNoOOM: process lost through the VM limit, not a heap OOM (owner 2026-12-10)' + DRAFT
 FIELDS['DefBoundary'] = 'of DefMixed: boundary below the default heap' + DRAFT
