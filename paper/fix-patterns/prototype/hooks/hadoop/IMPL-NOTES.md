@@ -541,3 +541,28 @@ The v4 jars are kept as `jars-v4/` on both nodes.
 - After the attacker closed, used was 0 and phantom 0: **charged and released**.
 - Live `[B` went from 12.6 MB to 409.8 MB while the frames were held, and back to 7.0 MB after close.
 - NM alive, 0 leftover processes.
+
+## 12. AMENDMENT-A2 (2026-12-17): collector-aware heap capacity (no code change)
+
+- **No hook or library change.** B reaches the ledger only through `-Da18.budget` (ERRATUM-F1 E-Q6), so the v5 jars and
+  `a18-ledger.jar` are unchanged. BREAKER keeps heap used against 0.95 × `a18.xmx` (2 GiB).
+- **H** = the "PS Old Gen" `MemoryPoolMXBean` `Usage.max` = **1,431,830,528 B (1,398,272 KiB)**, the same in all six OFF
+  idle warm-ups (`f2/f2-wu-b8-1..3`, `f2/f2-wu-b13-1..3`, `jmx-pools.json`, written by `harness/f2-warmup.sh` from the NM
+  `/jmx?qry=java.lang:type=MemoryPool,*` after two `jcmd GC.run`; `heap-info.txt` shows `ParOldGen total 1398272K`). No new
+  warm-up was needed. `budget.py` reads it from those files and stops if they disagree.
+- **New values** (`f2/budget.json`): B = 0.85 × H − 0 − L_base = **1,178,556,620**; s = min(0.6 × (H − L_base), 0.95 × B)
+  = **835,998,720** (the 0.6 term binds); K8 = s / 8,289 = **100,856**; c = ⌈s / 128 MiB⌉ = **7**; B/2 = 589,278,310.
+  The F1 values (B 1,786,861,772, s 1,265,390,592, K8 152,659, c 10) are kept in `budget.json` as `superseded_A2`.
+- **Harness:** `f2/f2-common.sh` carries the A2 S/B/K8 (C1N follows S); `f2/queue7-*.sh` (components alone, gated by
+  `STOP-a2-not-constructible`) and `f2/queue8-*.sh` (combined steps, combined controls) write `f2a2-*` runs.
+  `f2/queue-explore-adaptive.sh` and the new `f2/queue-counted.sh` (every counted arm; refuses without
+  `$A18_BASE/F2-SIGNED`) pass `BUDGET=1178556620` to every ledger arm.
+- **Run naming:** A2 runs are `f2a2-*`; the `f2-comp-b8/c1-*`, `f2-comb-c1-*` runs at the F1 s are kept and marked
+  superseded by A2 in `budget.json`.
+- **A2 D1 smoke** (`smoke/smoke6-a2-d1-296k`, pc82): H-B13 at N = 296,060 with B = 1,178,556,620. The listing was
+  admitted (971,673,722 B). The join charge (301,981,224 B) was refused, and the `IOException` was caught at
+  `ContainerLaunch` ("Failed to get tail of the container's error log file"). Joincopy was not reached; no OOM; NM
+  alive. Smoke only, not a result.
+- **A2 combined calibration** (pc91): E 0/3 at s, 0/3 at 1.1 s, 3/3 at 1.2 s. Calibrated values: s' = 1,003,198,464,
+  K8' = 121,027, c' = 8. `f2/queue-counted.sh` carries them. `f2/queue9-*.sh` reruns the components alone at s' (STOCK,
+  gated).

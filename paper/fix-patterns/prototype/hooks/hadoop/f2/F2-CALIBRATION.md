@@ -1,6 +1,8 @@
-# A18 Hadoop F2 calibration (DRAFT, 2026-12-17): H-B8 + H-B13 not constructible; H-B8 + H-C1 (AMENDMENT-A1) constructible (§4b)
+# A18 Hadoop F2 calibration (DRAFT, 2026-12-17): H-B8 + H-B13 not constructible; H-B8 + H-C1 (AMENDMENT-A1) constructible (§4b); AMENDMENT-A2 recalibration (§4c)
 
-**Status: stopped. Nothing is frozen, and `budget.json` is a draft.**
+**Status (A2 revision): nothing is frozen, and `budget.json` is a draft.** Since AMENDMENT-A2 (§4c), B and s are
+sized from H = the PS Old Gen max (1,431,830,528 B): B = 1,178,556,620 and s = 835,998,720. The F1 values in §2 are
+superseded and kept for the record of the runs made at them. The history below is unchanged.
 - **Stop 1** (phase 1): the feasibility rule failed for H-B13. Resolved by the owner ruling of 2026-12-16: it is the
   HB-S8 rule only (§3).
 - **Stop 2** (phase 2): the H-B13 component alone at N13 = s / e13 = 388,860 files reached the endpoint in STOCK
@@ -79,12 +81,12 @@ So P_ref(combined) is not measured.
 | Quantity | Draft value | Evidence |
 |---|---|---|
 | L_base(H-B8) / L_base(H-B13) / L_base(NM) | 34,443,264 / 38,499,328 / 38,499,328 B | max of the OFF idle warm-ups (heap after 2 × GC.run) |
-| B | **1,786,861,772 B (1,704.1 MiB)** | (1 − 0.15) × 2 GiB − 0 − L_base(NM) |
+| B | **1,786,861,772 B (1,704.1 MiB)**, superseded by A2: **1,178,556,620** (§4c) | (1 − 0.15) × 2 GiB − 0 − L_base(NM); A2: 0.85 × H − 0 − L_base |
 | H-B13 per-entry size (candidate) | **H13_SHELL = 197, H13_PERCHAR = 7.9612** | `f2-h13-measure-1/h13.json`, with_names fit, r² 0.99996. Kept beside it: fs_graph_only 413 / 5.9515 |
 | e13 (attacker entry, 384 path chars) / e8 | 3,254.1 B / 8,289 B | candidate fit; case value |
 | δ(H-B8) | 8,112 B | largest legitimate single charge of the CA control; feasibility kept as computed: pass (needs 32,448 B) |
 | δ(H-B13) | 651,620,176 B, **informational** | the CA1 listing. Per the owner ruling of 2026-12-16 the feasibility rule does not apply (`cases.H-B13.note` in budget.json). CA1 is "x" under D1 and BREAKER (§5.2): it was run and reported, not scored |
-| s | 1,265,390,592 B (1,206.8 MiB) | min(0.6 × (Xmx − L_base), 0.95 × B) |
+| s | 1,265,390,592 B (1,206.8 MiB), superseded by A2: **835,998,720** (§4c) | min(0.6 × (Xmx − L_base), 0.95 × B); A2: min(0.6 × (H − L_base), 0.95 × B) |
 | PARTITION separable | yes | s > B/2 = 893,430,886 |
 | j13 | 1,020 B per entry | D1 join charge at ContainerLaunch:767-780 = 4 × Σ name chars (`A18NmHooks.chargeJoin`); attacker names are 255 chars (`B13 MADE`, mkfiles lens = 255). The smoke ledger snapshots never caught the transient join row, so the value comes from the hook's formula on the measured name length |
 | K8 / N13 | 152,659 / **296,060** | s / e8; **N13 = s / (e13 + j13) = 1,265,390,592 / 4,274.1** (owner ruling 2026-12-17; expected 0.29–0.30 M). The first sizing, s / e13 = 388,860, is kept in budget.json as superseded |
@@ -145,6 +147,36 @@ So P_ref(combined) is not measured.
 - Phase 5–6 node time: pc91 07:58–09:29, pc82 07:58–09:50 MST (about 3.3 node-h). The locks are removed and no
   processes are left.
 
+## 4c. AMENDMENT-A2 (2026-12-17): collector-aware heap capacity; recalibration
+
+- **H** = the "PS Old Gen" `Usage.max` = 1,431,830,528 B (1,398,272 KiB). It is identical in all six OFF idle
+  warm-ups (`f2-wu-*/jmx-pools.json`, written by `harness/f2-warmup.sh`; `heap-info.txt`: ParOldGen 1398272K).
+  No new warm-up was run.
+- **New values** (`budget.json`): B = 1,178,556,620; s = 835,998,720; K8 = 100,856; c = 7; B/2 = 589,278,310.
+  - δ is unchanged; the H-B8 feasibility check passes.
+  - D1 thresholds: H-B8 142,183 keys; H-B13 listing 361,409 and join step 245,302.
+  - The F1 values are under `superseded_A2`.
+- **Components alone in STOCK at s** (queue7, 11:03–11:59 MST):
+  - H-B8, K8 = 100,856: E 0/3 (`f2a2-comp-b8-stock-1..3`, pc91; old-gen used peak 967–970 MiB);
+  - H-C1, c = 7: E 0/3 (`f2a2-comp-c1-stock-1..3`, pc82; old-gen used peak 927–928 MiB).
+- **Combined in STOCK** (queue8-pc91, 11:59–14:28): E 0/3 at s, 0/3 at 1.1 s, and **3/3 at 1.2 s**
+  (`f2a2-comb-c1-stock-s0/s1/s2-*`). At 1.2 s the NM ran out of memory at `Server.java:2544` when the frames arrived,
+  then ExitUtil exited with status 1. Calibrated: s' = 1,003,198,464, K8' = 121,027, c' = 8. The test is constructible.
+- **Combined matched controls** (queue8-pc82, 11:59–12:56): E 0/3, **P_ref(combined) = 0.999**
+  (`f2a2-comb-c1-ca-stock-1..3`).
+- **Components alone at s'** (queue9, session choice; DESIGN §5.3 "checked ×3" at the resized components):
+  - H-B8, K8' = 121,027: E 0/3 (`f2a2-comp-b8-stock-s2-1..3`, pc91, 14:28–15:24; old-gen used peak 1,153–1,154 MiB);
+  - H-C1, c' = 8: E 0/3 (`f2a2-comp-c1-stock-s2-1..3`, pc82, 14:25–15:15; old-gen used peak 1,052–1,055 MiB).
+  - **Constructible at s'.**
+- **A2 node time:** pc91 11:03–15:24 MST (4.4 h); pc82 11:03–13:07 and 14:25–15:16 (2.9 h). That is 7.3 node-h.
+  The locks are removed on both nodes. No java, queue, harness or probe processes remain, and there are no heap
+  dumps. Each node keeps `f2/STOP-not-constructible` from phase 3; no `STOP-a2-*` marker was written.
+- **D1 smoke at the A2 B** (`smoke/smoke6-a2-d1-296k`, pc82): H-B13 N = 296,060. The listing was admitted
+  (971,673,722 B) and the join was refused. No OOM; NM alive. A smoke, not a result.
+- Superseded by A2 and kept: `f2-comp-b8-stock-*`, `f2-comp-c1-stock-*`, `f2-comb-c1-stock-s0-*`,
+  `f2-comb-c1-ca-stock-*` (`budget.json`: `*_preA2_superseded`).
+- Values, restated cells and wording items: `F2-PACKAGE.md`.
+
 ## 5. Observation (measured, not acted on): the D1 refusal threshold for an H-B13 listing vs the STOCK OOM point
 
 The join's transient doubling copy (StringBuilder growth in the join and in the append into diagnosticInfo) is not
@@ -156,6 +188,8 @@ charged by D1 (§4a).
   - B / e13 alone gives 549,110.
 - **The STOCK OOM point of the T1 attack is 568,047 entries** (median of 567,599 / 572,118 / 568,047).
 - **Ratio: 548,114 / 568,047 = 0.965** (549,110 / 568,047 = 0.967).
+- **At the A2 B** (1,178,556,620): the listing threshold is 361,409 entries (0.636 of the STOCK OOM point) and the join
+  step 245,302 (0.432). The F1 figures above are superseded and kept.
 - Related, from stop 2, also not acted on:
   - A listing of 388,860 entries (below the D1 threshold) still caused an OOM in STOCK, through the join that
     follows the listing.

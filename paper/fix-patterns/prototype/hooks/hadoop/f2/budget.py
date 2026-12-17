@@ -4,10 +4,15 @@ here (the owner signs F2).
 
 Inputs (a directory holding the F2 run directories, or copies of their small files):
   f2-wu-<case>-<i>/warmup.txt   OFF idle warm-ups: heap used after jcmd GC.run (L_base, R-M6)
+  f2-wu-<case>-<i>/jmx-pools.json  OFF idle warm-ups: NM /jmx MemoryPool beans after GC.run (f2-warmup.sh); H = the
+                                "PS Old Gen" Usage.max (AMENDMENT-A2: Parallel GC -> old-generation max capacity)
   f2-h13-measure-1/h13.json     H-B13 per-entry size, candidate = with_names (owner ruling 2026-12-16)
   f2-*-stock-*/probe-nm.log, probe-victim.log, run.log   STOCK matched controls (P_ref), when present
 Formulas:
-  B = (1 - h) * Xmx - C_cache - L_base, h = 0.15, Xmx = 2 GiB, C_cache = 0 (Hadoop, DESIGN 2.3)
+  AMENDMENT-A2 (2026-12-17): H = heap capacity for long-lived data = old-generation max on Parallel/CMS (read at the OFF
+    idle warm-ups; all must agree), Xmx on G1. H replaces Xmx in B, s and the A1 3 window F = H - L_base. BREAKER keeps
+    0.95 x Xmx (a18.xmx = 2 GiB).
+  B = (1 - h) * H - C_cache - L_base, h = 0.15, C_cache = 0 (Hadoop, DESIGN 2.3; F1 used Xmx = 2 GiB: superseded by A2)
   L_base(case) = max over the case's warm-ups of (heap after full GC - cache occupancy - pool counters - ledger charges);
     in OFF the last two are 0 and Hadoop has no ledger-external cache; the IndexCache's idle entries are reported.
   L_base(NM) = max over both cases (one NM, one B for the pair and the combined attack).
@@ -16,7 +21,7 @@ Formulas:
   feasibility (DESIGN 2.3, R-M5): B >= sum SYSTEM caps (Hadoop: none, 0) + 4 x largest legitimate single charge of the
     case's matched control. Owner ruling 2026-12-16: this is the HB-S8 chunk-pool rule; it does not apply to H-B13
     (delta(H-B13) informational); the H-B8 check is kept as computed.
-  s (DESIGN 5.3) = min(0.6 * (Xmx - L_base), 0.95 * B); PARTITION separable iff s > B/2.
+  s (DESIGN 5.3, A2) = min(0.6 * (H - L_base), 0.95 * B); PARTITION separable iff s > B/2.
   K8 = s / e8 (e8 = 8,289 B, case-measured STOCK entry); N13 = s / (e13 + j13) (e13 = candidate shell + perchar x path chars of
     an attacker entry: container log dir path + '/' + 255-char name; j13 = 4 x 255 + 522 = 1,542, the D1 join and joincopy charges per
     entry; owner rulings 2026-12-17).
@@ -27,8 +32,9 @@ Usage: budget.py <dir> [--out budget.json] [--path-chars N]
 import argparse, glob, json, os, re, statistics, sys
 
 GiB = 1 << 30
-XMX = 2 * GiB
-H = 0.15
+XMX = 2 * GiB                # a18.xmx; BREAKER limit 0.95 x XMX (unchanged by A2)
+HROOM = 0.15                 # headroom h (DESIGN 2.3)
+OLD_GEN_POOLS = ("PS Old Gen", "CMS Old Gen")
 C_CACHE = 0
 E8 = 8289                    # H-B8 STOCK bytes per entry (case R0 calibration, 4,000-char key)
 E8_D1_ENTRY_CHARGE = 24 + (16 + 2 * 4000 + 7) // 8 * 8 + 32 + 40   # the largest single D1 charge of one key (entry site)
@@ -58,6 +64,19 @@ def warmups(d, case):
                     "ledger_used": int(led) if led.isdigit() else 0,
                     "l_base": used - (int(led) if led.isdigit() else 0)})
     return out
+
+
+def old_gen_max(d):
+    """AMENDMENT-A2: H = the old-generation pool max (MemoryPoolMXBean Usage.max) at every OFF idle warm-up."""
+    vals = {}
+    for p in sorted(glob.glob(os.path.join(d, "f2-wu-*", "jmx-pools.json"))):
+        for b in json.load(open(p)).get("beans", []):
+            nm = b.get("name", "")
+            if any("name=" + g in nm for g in OLD_GEN_POOLS):
+                vals[os.path.basename(os.path.dirname(p))] = {"pool": nm.split("name=", 1)[1],
+                                                              "max": b["Usage"]["max"],
+                                                              "committed": b["Usage"]["committed"]}
+    return vals
 
 
 def probe_fraction(run_dir):
@@ -109,7 +128,20 @@ def main():
     ap.add_argument("--path-chars", type=int, default=None,
                     help="attacker entry path length (default: from the measurement run's by_path_length max)")
     a = ap.parse_args()
-    out = {"status": "DRAFT (not frozen; owner signs F2)", "xmx": XMX, "h": H, "c_cache": C_CACHE}
+    out = {"status": "DRAFT (not frozen; owner signs F2)", "xmx": XMX, "h": HROOM, "c_cache": C_CACHE,
+           "breaker_limit": int(0.95 * XMX), "breaker_note": "BREAKER: heap used vs 0.95 x Xmx (unchanged by AMENDMENT-A2)"}
+    og = old_gen_max(a.dir)
+    if not og:
+        sys.exit("no old-generation pool max in f2-wu-*/jmx-pools.json (AMENDMENT-A2: run one OFF warm-up)")
+    maxes = sorted({v["max"] for v in og.values()})
+    if len(maxes) != 1:
+        sys.exit("old-generation max differs between warm-ups: %s" % maxes)
+    HCAP = maxes[0]
+    out["H"] = HCAP
+    out["H_KiB"] = HCAP // 1024
+    out["H_source"] = {"rule": "AMENDMENT-A2 2.: Parallel GC -> H = 'PS Old Gen' MemoryPoolMXBean Usage.max at the OFF idle "
+                               "warm-ups (harness/f2-warmup.sh: NM /jmx?qry=java.lang:type=MemoryPool,* after jcmd GC.run x2)",
+                       "warmups": og, "agree": True}
 
     wu = {c: warmups(a.dir, c) for c in ("b8", "b13")}
     out["warmups"] = wu
@@ -120,9 +152,16 @@ def main():
         sys.exit("no warm-ups found")
     L = max(have)
     out["l_base_nm"] = L
-    B = int((1 - H) * XMX - C_CACHE - L)
+    B = int((1 - HROOM) * HCAP - C_CACHE - L)
     out["B"] = B
     out["B_MiB"] = round(B / 2**20, 1)
+    out["B_formula"] = "B = 0.85 x H - 0 - L_base(NM) (AMENDMENT-A2)"
+    B_old = int((1 - HROOM) * XMX - C_CACHE - L)
+    s_old = min(0.6 * (XMX - L), 0.95 * B_old)
+    out["superseded_A2"] = {"note": "F1 sizing from Xmx; superseded by AMENDMENT-A2 (2026-12-17); runs at these values are "
+                                    "kept in the record as superseded",
+                            "B": B_old, "s": int(s_old), "K8": int(s_old // E8), "C1N": -(-int(s_old) // 134217728),
+                            "B_half": B_old // 2}
 
     # H-B13 per-entry size (with_names candidate)
     hj = os.path.join(a.dir, "f2-h13-measure-1", "h13.json")
@@ -171,9 +210,13 @@ def main():
     out["delta_combined_note"] = "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)"
 
     # combined construction (5.3)
-    s = min(0.6 * (XMX - L), 0.95 * B)
+    s = min(0.6 * (HCAP - L), 0.95 * B)
+    F = HCAP - L
     comb = {"s": int(s), "s_MiB": round(s / 2**20, 1), "B_half": B // 2, "partition_separable": s > B / 2,
-            "K8": int(s // E8), "e8": E8}
+            "K8": int(s // E8), "e8": E8, "s_formula": "s = min(0.6 x (H - L_base), 0.95 x B) (AMENDMENT-A2)",
+            "s_binding": "0.6 x (H - L_base)" if 0.6 * F <= 0.95 * B else "0.95 x B",
+            "a1_window": {"F": F, "F_MiB": round(F / 2**20, 1), "s_over_F": round(s / F, 4), "B_over_F": round(B / F, 4),
+                          "two_s_over_F": round(2 * s / F, 4), "note": "AMENDMENT-A1 3 with F = H - L_base (A2)"}}
     if e13:
         # D1 join rows per entry (names 255 chars): join (B13_JOIN, 4 x chars = 1,020) + joincopy (v4, B13_JOINCOPY,
         # 6 x (chars + 2) - 4 x chars = 522) = 6 x 257 = 1,542 B, plus a per-listing constant (tail + diagnostics)
@@ -182,6 +225,9 @@ def main():
         tail = 4096   # yarn.nodemanager.container.stderr.tail.bytes default
         c13 = 2 * (3 * (200 + 13 + 2 + tail + 512) + 2) + 48     # joincopy constant with a 200-char diagnosticInfo
         comb["N13"] = int(s // (e13 + j13))
+        comb["N13_note"] = ("informational: the H-B8 + H-B13 pair is replaced by H-B8 + H-C1 (AMENDMENT-A1) and stays "
+                            "not constructible (its verdict is from STOCK at the F1 sizing); not run at the A2 value")
+        comb["N13_preA2_superseded"] = int(s_old // (e13 + j13))
         comb["j13_parts"] = {"join": j13_join, "joincopy": j13_copy, "joincopy_constant_bytes": c13,
                              "joincopy_formula": "align8(2 x (3 x dmax + 2) + 48) - 4 x sum(name chars); dmax = diag "
                                                  "length + 13 + L + 2 + tail bytes + 512; L = sum(chars) + 2 (n - 1)"}
@@ -190,10 +236,10 @@ def main():
         comb["N13_formula"] = ("N13 = s / (e13 + j13): s counts the H-B13 D1 charge rows, the listing (e13 per entry), the "
                                "name join (4 x 255) and, since v4, the join's transient copies (joincopy, 522) per entry "
                                "(owner rulings 2026-12-17)")
-        comb["N13_v3_superseded"] = {"N13": int(s // (e13 + j13_join)), "j13": j13_join,
+        comb["N13_v3_superseded"] = {"N13": int(s_old // (e13 + j13_join)), "j13": j13_join,
                                      "note": "second sizing (join row only); 2 STOCK runs reached E (stop 3); the "
                                              "combined test stays not constructible (STOCK rule; not rerun)"}
-        comb["N13_first_sizing_superseded"] = {"N13": int(s // e13), "formula": "s / e13",
+        comb["N13_first_sizing_superseded"] = {"N13": int(s_old // e13), "formula": "s / e13",
                                                "note": "first sizing; 2 STOCK runs reached E (stop 2); superseded by the "
                                                        "owner ruling 2026-12-17"}
         comb["join_transient_note"] = ("v3 D1 charged the join as 4 x chars only; the transient copies (StringBuilder "
@@ -208,8 +254,9 @@ def main():
     pref = {}
     # which probe sets P_ref: H-B8 = NM web probe; H-B13 = the victim-AM launch probe (owner 2026-12-16; the NM probe
     # is reported too); combined = both probes together (P_all), each reported
-    use = {"H-B8": "probe-nm.log", "H-B13": "probe-victim.log", "combined": "P_all"}
-    for case, pat in (("H-B8", "f2-b8-ca-stock-*"), ("H-B13", "f2-b13-ca1-stock-*"), ("combined", "f2-comb-c1-ca-stock-*")):
+    use = {"H-B8": "probe-nm.log", "H-B13": "probe-victim.log", "combined": "P_all", "combined_preA2_superseded": "P_all"}
+    for case, pat in (("H-B8", "f2-b8-ca-stock-*"), ("H-B13", "f2-b13-ca1-stock-*"), ("combined", "f2a2-comb-c1-ca-stock-*"),
+                      ("combined_preA2_superseded", "f2-comb-c1-ca-stock-*")):
         runs = sorted(glob.glob(os.path.join(a.dir, pat)))
         vals = {os.path.basename(r): probe_fraction(r) for r in runs}
         per = {}
@@ -269,9 +316,11 @@ def main():
             return out_d
         return {}
     comps = {}
-    for n, r in runs("f2-comp-*-stock-*").items():
+    for n, r in list(runs("f2-comp-*-stock-*").items()) + list(runs("f2a2-comp-*-stock-*").items()):
         d = dict(run_params(r), E=endpoint(r))
-        if d.get("component") == "b13" and d.get("N13") == comb.get("N13_first_sizing_superseded", {}).get("N13"):
+        if not n.startswith("f2a2-") and d.get("component") in ("b8", "c1"):
+            d["superseded"] = "F1 s (Xmx-based); superseded by AMENDMENT-A2 (2026-12-17), kept in the record"
+        elif d.get("component") == "b13" and d.get("N13") == comb.get("N13_first_sizing_superseded", {}).get("N13"):
             d["superseded"] = "first sizing (N13 = s / e13); owner ruling 2026-12-17"
         elif d.get("component") == "b13" and d.get("N13") == comb.get("N13_v3_superseded", {}).get("N13"):
             d["basis"] = ("ruled sizing of 2026-12-17 (N13 = s / (e13 + 1,020)): basis of the not-constructible verdict; "
@@ -297,23 +346,54 @@ def main():
           "frame_source": "ipc.maximum.data.length default (134,217,728), the H-C1 case's frame",
           "C1N": -(-int(s) // c1len), "C1N_formula": "c = ceil(s / frame)",
           "held_bytes_D1": -(-int(s) // c1len) * (c1len + 16), "port": "8040 (NM localizer, auth NONE accepted)",
-          "K8": int(s // E8)}
-    b8cur = [v for v in comps.values() if v.get("component") == "b8"]
-    c1cur = [v for v in comps.values() if v.get("component") == "c1"]
+          "K8": int(s // E8), "s": int(s)}
+    b8cur = [v for v in comps.values() if v.get("component") == "b8" and "superseded" not in v]
+    c1cur = [v for v in comps.values() if v.get("component") == "c1" and "superseded" not in v]
+    c1["components_alone_preA2_superseded"] = {
+        c: "E %d/%d" % (sum(v["E"] for v in comps.values() if v.get("component") == c and "superseded" in v),
+                        sum(1 for v in comps.values() if v.get("component") == c and "superseded" in v))
+        for c in ("b8", "c1")}
+    by_s = {}
+    for n, v in comps.items():
+        if n.startswith("f2a2-") and v.get("component") in ("b8", "c1"):
+            key = "s=%s" % v.get("s")
+            by_s.setdefault(key, {}).setdefault(v["component"], []).append(v["E"])
+    c1["components_alone_by_s"] = {k: {c: "E %d/%d" % (sum(x), len(x)) for c, x in d.items()} for k, d in by_s.items()}
     c1["components_alone"] = {"b8": "E %d/%d" % (sum(v["E"] for v in b8cur), len(b8cur)),
                               "c1": "E %d/%d" % (sum(v["E"] for v in c1cur), len(c1cur))}
     if any(v["E"] for v in b8cur + c1cur):
         c1["verdict"] = "Hadoop combined test (H-B8 + H-C1) not constructible under the rule (AMENDMENT-A1 2.)"
     out["combined_h8_c1"] = c1
     c1steps = {}
-    for n, r in runs("f2-comb-c1-stock-s*").items():
-        st = n.split("-")[4]
-        pr = run_params(r)
-        d = c1steps.setdefault(st, {"s": pr.get("s"), "K8": pr.get("K8"), "C1N": pr.get("C1N"), "runs": {}})
-        d["runs"][n] = {"E": endpoint(r)}
-    for d in c1steps.values():
+    c1old = {}
+    for pat, tgt in (("f2a2-comb-c1-stock-s*", c1steps), ("f2-comb-c1-stock-s*", c1old)):
+        for n, r in runs(pat).items():
+            st = n.split("-")[4]
+            pr = run_params(r)
+            d = tgt.setdefault(st, {"s": pr.get("s"), "K8": pr.get("K8"), "C1N": pr.get("C1N"), "runs": {}})
+            d["runs"][n] = {"E": endpoint(r)}
+    for d in list(c1steps.values()) + list(c1old.values()):
         d["E"] = "%d/%d" % (sum(v["E"] for v in d["runs"].values()), len(d["runs"]))
     out["combined_h8_c1"]["calibration_stock"] = c1steps
+    out["combined_h8_c1"]["calibration_stock_preA2_superseded"] = c1old
+    if c1steps:
+        last = c1steps[sorted(c1steps)[-1]]
+        e_n = int(last["E"].split("/")[0])
+        out["combined_h8_c1"]["constructible"] = (not any(v["E"] for v in b8cur + c1cur)) and e_n >= 2
+        ok = [st for st in sorted(c1steps, key=lambda x: int(x[1:])) if int(c1steps[st]["E"].split("/")[0]) >= 2]
+        if ok:
+            st = ok[0]; cs = c1steps[st]
+            k8c, c1nc = cs["K8"], cs["C1N"]
+            out["combined_h8_c1"]["calibrated"] = {
+                "step": st, "s": cs["s"], "s_over_s0": round(cs["s"] / int(s), 3), "K8": k8c, "C1N": c1nc,
+                "E": cs["E"], "rule": "DESIGN 5.3: first step with STOCK-combined E >= 2/3 (10 % steps, cap 0.95 B)",
+                "cap_0.95B": int(0.95 * B),
+                "held_D1_H-B8": k8c * E8_D1_ENTRY_CHARGE, "held_D1_H-C1": c1nc * (c1len + 16),
+                "persite_no_refusal": max(k8c * E8_D1_ENTRY_CHARGE, c1nc * (c1len + 16)) + (1 << 20) <= B,
+                "partition_separable": cs["s"] > B / 2,
+                "H-C1_frames_admitted_alone": int((B - (1 << 20)) // (c1len + 16)),
+                "H-C1_frames_admitted_PARTITION": int((B // 2 - (1 << 20)) // (c1len + 16)),
+                "components_alone_at_this_s": c1["components_alone_by_s"].get("s=%s" % cs["s"])}
     steps = {}
     for n, r in runs("f2-comb-stock-s*").items():
         st = n.split("-")[3]
@@ -335,6 +415,15 @@ def main():
         oom = [v["entries_at_oom"] for v in reruns.values() if v["entries_at_oom"]]
         oom_med = statistics.median(oom) if oom else None
         n_join = int((B - margin - 16 - c13) // (e13 + 4 + j13))
+        out["d1_thresholds"] = {
+            "H-B8_keys_B_over_e8": int(B // E8),
+            "H-B8_keys_B_minus_margin_over_D1_entry_charge": int((B - margin) // E8_D1_ENTRY_CHARGE),
+            "H-B8_D1_entry_charge": E8_D1_ENTRY_CHARGE,
+            "H-B13_listing_n_refuse": n_thr, "H-B13_join_step_n_refuse": n_join,
+            "B_half_PARTITION": B // 2,
+            "H-C1_frames_admitted_alone": int((B - margin) // (c1len + 16)),
+            "H-C1_frames_admitted_PARTITION": int((B // 2 - margin) // (c1len + 16)),
+            "note": "empty ledger, reclaim margin 1 MiB; AMENDMENT-A2 B"}
         out["observation_h13_threshold"] = {
             "n_refuse_join_step_v4": n_join,
             "n_refuse_join_step_note": "v4: with an empty ledger the listing is admitted up to n_refuse; above "
@@ -346,7 +435,8 @@ def main():
             "ratio_n_refuse_over_stock_oom": round(n_thr / oom_med, 3) if oom_med else None,
             "ratio_n_refuse_join_step_over_stock_oom": round(n_join / oom_med, 3) if oom_med else None}
     json.dump(out, open(a.out, "w"), indent=1, sort_keys=True)
-    print(json.dumps({k: out[k] for k in ("B", "B_MiB", "l_base_nm", "l_base_case", "delta_combined", "combined")},
+    print(json.dumps({k: out.get(k) for k in ("H", "B", "B_MiB", "l_base_nm", "l_base_case", "delta_combined", "combined",
+                                              "d1_thresholds", "superseded_A2")},
                      sort_keys=True))
     for c, v in cases.items():
         print(c, "delta", v["delta"], "feasibility", v["feasibility"])

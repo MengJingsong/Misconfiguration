@@ -1,13 +1,54 @@
 {
- "B": 1786861772,
- "B_MiB": 1704.1,
+ "B": 1178556620,
+ "B_MiB": 1124.0,
+ "B_formula": "B = 0.85 x H - 0 - L_base(NM) (AMENDMENT-A2)",
+ "H": 1431830528,
+ "H_KiB": 1398272,
+ "H_source": {
+  "agree": true,
+  "rule": "AMENDMENT-A2 2.: Parallel GC -> H = 'PS Old Gen' MemoryPoolMXBean Usage.max at the OFF idle warm-ups (harness/f2-warmup.sh: NM /jmx?qry=java.lang:type=MemoryPool,* after jcmd GC.run x2)",
+  "warmups": {
+   "f2-wu-b13-1": {
+    "committed": 1431830528,
+    "max": 1431830528,
+    "pool": "PS Old Gen"
+   },
+   "f2-wu-b13-2": {
+    "committed": 1431830528,
+    "max": 1431830528,
+    "pool": "PS Old Gen"
+   },
+   "f2-wu-b13-3": {
+    "committed": 1431830528,
+    "max": 1431830528,
+    "pool": "PS Old Gen"
+   },
+   "f2-wu-b8-1": {
+    "committed": 1431830528,
+    "max": 1431830528,
+    "pool": "PS Old Gen"
+   },
+   "f2-wu-b8-2": {
+    "committed": 1431830528,
+    "max": 1431830528,
+    "pool": "PS Old Gen"
+   },
+   "f2-wu-b8-3": {
+    "committed": 1431830528,
+    "max": 1431830528,
+    "pool": "PS Old Gen"
+   }
+  }
+ },
+ "breaker_limit": 2040109465,
+ "breaker_note": "BREAKER: heap used vs 0.95 x Xmx (unchanged by AMENDMENT-A2)",
  "c_cache": 0,
  "cases": {
   "H-B13": {
    "delta": 651620176,
    "delta_informational": true,
    "feasibility": {
-    "B": 1786861772,
+    "B": 1178556620,
     "applies": false,
     "pass": false,
     "required": 2606480704,
@@ -22,7 +63,7 @@
   "H-B8": {
    "delta": 8112,
    "feasibility": {
-    "B": 1786861772,
+    "B": 1178556620,
     "pass": true,
     "required": 32448,
     "rule": "B >= sum SYSTEM caps (0) + 4 x largest legitimate single charge"
@@ -33,19 +74,29 @@
   }
  },
  "combined": {
-  "B_half": 893430886,
-  "K8": 152659,
-  "N13": 263837,
+  "B_half": 589278310,
+  "K8": 100856,
+  "N13": 174307,
   "N13_first_sizing_superseded": {
    "N13": 388860,
    "formula": "s / e13",
    "note": "first sizing; 2 STOCK runs reached E (stop 2); superseded by the owner ruling 2026-12-17"
   },
   "N13_formula": "N13 = s / (e13 + j13): s counts the H-B13 D1 charge rows, the listing (e13 per entry), the name join (4 x 255) and, since v4, the join's transient copies (joincopy, 522) per entry (owner rulings 2026-12-17)",
+  "N13_note": "informational: the H-B8 + H-B13 pair is replaced by H-B8 + H-C1 (AMENDMENT-A1) and stays not constructible (its verdict is from STOCK at the F1 sizing); not run at the A2 value",
+  "N13_preA2_superseded": 263837,
   "N13_v3_superseded": {
    "N13": 296060,
    "j13": 1020,
    "note": "second sizing (join row only); 2 STOCK runs reached E (stop 3); the combined test stays not constructible (STOCK rule; not rerun)"
+  },
+  "a1_window": {
+   "B_over_F": 0.8459,
+   "F": 1393331200,
+   "F_MiB": 1328.8,
+   "note": "AMENDMENT-A1 3 with F = H - L_base (A2)",
+   "s_over_F": 0.6,
+   "two_s_over_F": 1.2
   },
   "e13": 3254.1,
   "e8": 8289,
@@ -58,8 +109,10 @@
   },
   "join_transient_note": "v3 D1 charged the join as 4 x chars only; the transient copies (StringBuilder growth in the join, the copy into diagnosticInfo, diagnosticInfo.toString()) are charged since v4 by H-B13.joincopy@ContainerLaunch:767-797",
   "partition_separable": true,
-  "s": 1265390592,
-  "s_MiB": 1206.8
+  "s": 835998720,
+  "s_MiB": 797.3,
+  "s_binding": "0.6 x (H - L_base)",
+  "s_formula": "s = min(0.6 x (H - L_base), 0.95 x B) (AMENDMENT-A2)"
  },
  "combined_calibration_stock": {},
  "combined_construction_h13_pair": {
@@ -73,10 +126,83 @@
   "verdict": "Hadoop combined test not constructible under the rule (DESIGN 5.3; owner ruling 2026-12-17)"
  },
  "combined_h8_c1": {
-  "C1N": 10,
+  "C1N": 7,
   "C1N_formula": "c = ceil(s / frame)",
-  "K8": 152659,
+  "K8": 100856,
+  "calibrated": {
+   "C1N": 8,
+   "E": "3/3",
+   "H-C1_frames_admitted_PARTITION": 4,
+   "H-C1_frames_admitted_alone": 8,
+   "K8": 121027,
+   "cap_0.95B": 1119628789,
+   "components_alone_at_this_s": {
+    "b8": "E 0/3",
+    "c1": "E 0/3"
+   },
+   "held_D1_H-B8": 981771024,
+   "held_D1_H-C1": 1073741952,
+   "partition_separable": true,
+   "persite_no_refusal": true,
+   "rule": "DESIGN 5.3: first step with STOCK-combined E >= 2/3 (10 % steps, cap 0.95 B)",
+   "s": 1003198464,
+   "s_over_s0": 1.2,
+   "step": "s2"
+  },
   "calibration_stock": {
+   "s0": {
+    "C1N": 7,
+    "E": "0/3",
+    "K8": 100856,
+    "runs": {
+     "f2a2-comb-c1-stock-s0-1": {
+      "E": false
+     },
+     "f2a2-comb-c1-stock-s0-2": {
+      "E": false
+     },
+     "f2a2-comb-c1-stock-s0-3": {
+      "E": false
+     }
+    },
+    "s": 835998720
+   },
+   "s1": {
+    "C1N": 7,
+    "E": "0/3",
+    "K8": 110942,
+    "runs": {
+     "f2a2-comb-c1-stock-s1-1": {
+      "E": false
+     },
+     "f2a2-comb-c1-stock-s1-2": {
+      "E": false
+     },
+     "f2a2-comb-c1-stock-s1-3": {
+      "E": false
+     }
+    },
+    "s": 919598592
+   },
+   "s2": {
+    "C1N": 8,
+    "E": "3/3",
+    "K8": 121027,
+    "runs": {
+     "f2a2-comb-c1-stock-s2-1": {
+      "E": true
+     },
+     "f2a2-comb-c1-stock-s2-2": {
+      "E": true
+     },
+     "f2a2-comb-c1-stock-s2-3": {
+      "E": true
+     }
+    },
+    "s": 1003198464
+   }
+  },
+  "calibration_stock_preA2_superseded": {
    "s0": {
     "C1N": 10,
     "E": "3/3",
@@ -96,14 +222,30 @@
    }
   },
   "components_alone": {
+   "b8": "E 0/6",
+   "c1": "E 0/6"
+  },
+  "components_alone_by_s": {
+   "s=1003198464": {
+    "b8": "E 0/3",
+    "c1": "E 0/3"
+   },
+   "s=835998720": {
+    "b8": "E 0/3",
+    "c1": "E 0/3"
+   }
+  },
+  "components_alone_preA2_superseded": {
    "b8": "E 0/3",
    "c1": "E 0/3"
   },
+  "constructible": true,
   "frame_bytes": 134217728,
   "frame_source": "ipc.maximum.data.length default (134,217,728), the H-C1 case's frame",
-  "held_bytes_D1": 1342177440,
+  "held_bytes_D1": 939524208,
   "pair": "H-B8 + H-C1 (AMENDMENT-A1, 2026-12-17)",
-  "port": "8040 (NM localizer, auth NONE accepted)"
+  "port": "8040 (NM localizer, auth NONE accepted)",
+  "s": 835998720
  },
  "components_alone_stock": {
   "f2-comp-b13-stock-1": {
@@ -142,19 +284,22 @@
    "E": false,
    "K8": 152659,
    "component": "b8",
-   "s": 1265390592
+   "s": 1265390592,
+   "superseded": "F1 s (Xmx-based); superseded by AMENDMENT-A2 (2026-12-17), kept in the record"
   },
   "f2-comp-b8-stock-2": {
    "E": false,
    "K8": 152659,
    "component": "b8",
-   "s": 1265390592
+   "s": 1265390592,
+   "superseded": "F1 s (Xmx-based); superseded by AMENDMENT-A2 (2026-12-17), kept in the record"
   },
   "f2-comp-b8-stock-3": {
    "E": false,
    "K8": 152659,
    "component": "b8",
-   "s": 1265390592
+   "s": 1265390592,
+   "superseded": "F1 s (Xmx-based); superseded by AMENDMENT-A2 (2026-12-17), kept in the record"
   },
   "f2-comp-c1-stock-1": {
    "C1LEN": 134217728,
@@ -162,7 +307,8 @@
    "E": false,
    "K8": 152659,
    "component": "c1",
-   "s": 1265390592
+   "s": 1265390592,
+   "superseded": "F1 s (Xmx-based); superseded by AMENDMENT-A2 (2026-12-17), kept in the record"
   },
   "f2-comp-c1-stock-2": {
    "C1LEN": 134217728,
@@ -170,7 +316,8 @@
    "E": false,
    "K8": 152659,
    "component": "c1",
-   "s": 1265390592
+   "s": 1265390592,
+   "superseded": "F1 s (Xmx-based); superseded by AMENDMENT-A2 (2026-12-17), kept in the record"
   },
   "f2-comp-c1-stock-3": {
    "C1LEN": 134217728,
@@ -178,13 +325,109 @@
    "E": false,
    "K8": 152659,
    "component": "c1",
-   "s": 1265390592
+   "s": 1265390592,
+   "superseded": "F1 s (Xmx-based); superseded by AMENDMENT-A2 (2026-12-17), kept in the record"
+  },
+  "f2a2-comp-b8-stock-1": {
+   "E": false,
+   "K8": 100856,
+   "component": "b8",
+   "s": 835998720
+  },
+  "f2a2-comp-b8-stock-2": {
+   "E": false,
+   "K8": 100856,
+   "component": "b8",
+   "s": 835998720
+  },
+  "f2a2-comp-b8-stock-3": {
+   "E": false,
+   "K8": 100856,
+   "component": "b8",
+   "s": 835998720
+  },
+  "f2a2-comp-b8-stock-s2-1": {
+   "E": false,
+   "K8": 121027,
+   "component": "b8",
+   "s": 1003198464
+  },
+  "f2a2-comp-b8-stock-s2-2": {
+   "E": false,
+   "K8": 121027,
+   "component": "b8",
+   "s": 1003198464
+  },
+  "f2a2-comp-b8-stock-s2-3": {
+   "E": false,
+   "K8": 121027,
+   "component": "b8",
+   "s": 1003198464
+  },
+  "f2a2-comp-c1-stock-1": {
+   "C1LEN": 134217728,
+   "C1N": 7,
+   "E": false,
+   "K8": 100856,
+   "component": "c1",
+   "s": 835998720
+  },
+  "f2a2-comp-c1-stock-2": {
+   "C1LEN": 134217728,
+   "C1N": 7,
+   "E": false,
+   "K8": 100856,
+   "component": "c1",
+   "s": 835998720
+  },
+  "f2a2-comp-c1-stock-3": {
+   "C1LEN": 134217728,
+   "C1N": 7,
+   "E": false,
+   "K8": 100856,
+   "component": "c1",
+   "s": 835998720
+  },
+  "f2a2-comp-c1-stock-s2-1": {
+   "C1LEN": 134217728,
+   "C1N": 8,
+   "E": false,
+   "K8": 121027,
+   "component": "c1",
+   "s": 1003198464
+  },
+  "f2a2-comp-c1-stock-s2-2": {
+   "C1LEN": 134217728,
+   "C1N": 8,
+   "E": false,
+   "K8": 121027,
+   "component": "c1",
+   "s": 1003198464
+  },
+  "f2a2-comp-c1-stock-s2-3": {
+   "C1LEN": 134217728,
+   "C1N": 8,
+   "E": false,
+   "K8": 121027,
+   "component": "c1",
+   "s": 1003198464
   }
  },
  "components_alone_summary": {
   "b13": "E 2/2",
-  "b8": "E 0/3",
-  "c1": "E 0/3"
+  "b8": "E 0/6",
+  "c1": "E 0/6"
+ },
+ "d1_thresholds": {
+  "B_half_PARTITION": 589278310,
+  "H-B13_join_step_n_refuse": 245302,
+  "H-B13_listing_n_refuse": 361409,
+  "H-B8_D1_entry_charge": 8112,
+  "H-B8_keys_B_minus_margin_over_D1_entry_charge": 145156,
+  "H-B8_keys_B_over_e8": 142183,
+  "H-C1_frames_admitted_PARTITION": 4,
+  "H-C1_frames_admitted_alone": 8,
+  "note": "empty ledger, reclaim margin 1 MiB; AMENDMENT-A2 B"
  },
  "delta_combined": 651620176,
  "delta_combined_note": "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)",
@@ -261,13 +504,13 @@
  },
  "l_base_nm": 38499328,
  "observation_h13_threshold": {
-  "n_B_over_e13": 549110,
+  "n_B_over_e13": 362175,
   "n_refuse_join_step_note": "v4: with an empty ledger the listing is admitted up to n_refuse; above n_refuse_join_step the join/joincopy charge is refused (IOException caught at :791, diagnostics without the name list)",
-  "n_refuse_join_step_v4": 372030,
-  "n_refuse_with_array_and_margin": 548114,
+  "n_refuse_join_step_v4": 245302,
+  "n_refuse_with_array_and_margin": 361409,
   "note": "measured, not acted on (owner 2026-12-16): D1 refuses an H-B13 listing (empty ledger) above n_refuse",
-  "ratio_n_refuse_join_step_over_stock_oom": 0.655,
-  "ratio_n_refuse_over_stock_oom": 0.965,
+  "ratio_n_refuse_join_step_over_stock_oom": 0.432,
+  "ratio_n_refuse_over_stock_oom": 0.636,
   "stock_entries_at_oom": [
    567599,
    572118,
@@ -425,6 +668,82 @@
      "median": 0.999,
      "values": [
       0.999,
+      0.999,
+      0.999
+     ]
+    },
+    "probe-nm.log": {
+     "median": 1.0,
+     "values": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "probe-victim.log": {
+     "median": 0.9667,
+     "values": [
+      0.9667,
+      0.9667,
+      0.9667
+     ]
+    }
+   },
+   "floor_0.90_pass": true,
+   "n_runs": 3,
+   "runs": {
+    "f2a2-comb-c1-ca-stock-1": {
+     "P_all": 0.999,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1021,
+      "ops": 1021
+     },
+     "probe-victim.log": {
+      "P": 0.9667,
+      "ok": 29,
+      "ops": 30
+     },
+     "window_s": 1024.7
+    },
+    "f2a2-comb-c1-ca-stock-2": {
+     "P_all": 0.999,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1019,
+      "ops": 1019
+     },
+     "probe-victim.log": {
+      "P": 0.9667,
+      "ok": 29,
+      "ops": 30
+     },
+     "window_s": 1023.2
+    },
+    "f2a2-comb-c1-ca-stock-3": {
+     "P_all": 0.999,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1021,
+      "ops": 1021
+     },
+     "probe-victim.log": {
+      "P": 0.9667,
+      "ok": 29,
+      "ops": 30
+     },
+     "window_s": 1025.2
+    }
+   }
+  },
+  "combined_preA2_superseded": {
+   "P_ref": 0.999,
+   "P_ref_from": "P_all",
+   "by_probe": {
+    "P_all": {
+     "median": 0.999,
+     "values": [
+      0.999,
       0.9991,
       0.999
      ]
@@ -499,6 +818,14 @@
   "value": 1048576
  },
  "status": "DRAFT (not frozen; owner signs F2)",
+ "superseded_A2": {
+  "B": 1786861772,
+  "B_half": 893430886,
+  "C1N": 10,
+  "K8": 152659,
+  "note": "F1 sizing from Xmx; superseded by AMENDMENT-A2 (2026-12-17); runs at these values are kept in the record as superseded",
+  "s": 1265390592
+ },
  "warmups": {
   "b13": [
    {

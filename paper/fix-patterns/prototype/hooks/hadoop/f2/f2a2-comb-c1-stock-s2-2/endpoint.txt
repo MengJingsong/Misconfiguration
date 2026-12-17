@@ -1,0 +1,67 @@
+victim NM=exited
+nm.exit: exit=1 1797541784752
+--- ledger START
+--- ledger actions
+--- refusals by site/owner
+--- last ledger.csv row
+--- hook events (v3 reclaim over-budget guard: GUARD_OVERBUDGET, never evicts)
+guard events: 0
+--- first OutOfMemoryError in NM log (with 30 lines)
+489-2026-12-17 21:07:12,939 INFO http.requests.nodemanager: 198.22.255.102 - - [17/Dec/2026:21:07:12 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+490-2026-12-17 21:07:14,219 ERROR org.apache.hadoop.ipc.Server: Bug in read selector!
+491:java.lang.OutOfMemoryError: Java heap space
+492-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+493-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+494-	at org.apache.hadoop.ipc.Server$Connection.readAndProcess(Server.java:2544)
+495-	at org.apache.hadoop.ipc.Server$Listener.doRead(Server.java:1650)
+496-	at org.apache.hadoop.ipc.Server$Listener$Reader.doRunLoop(Server.java:1505)
+497-	at org.apache.hadoop.ipc.Server$Listener$Reader.run(Server.java:1476)
+498-2026-12-17 21:07:14,221 INFO http.requests.nodemanager: 198.22.255.102 - - [17/Dec/2026:21:07:14 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+499-2026-12-17 21:07:14,222 INFO org.apache.hadoop.util.ExitUtil: Exiting with status 1: Bug in read selector!
+500-2026-12-17 21:07:14,565 INFO org.apache.hadoop.yarn.server.nodemanager.NodeStatusUpdaterImpl: Successfully Unregistered the Node pc91.cloudlab.umass.edu:40829 with ResourceManager.
+501-2026-12-17 21:07:14,566 INFO http.requests.nodemanager: 198.22.255.102 - - [17/Dec/2026:21:07:14 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 818 "-" "curl/7.81.0"
+502-2026-12-17 21:07:14,567 INFO SecurityLogger.org.apache.hadoop.ipc.Server: Auth successful for appattempt_1797541473267_0001_000001 (auth:SIMPLE) from 198.22.255.102:46930
+503-2026-12-17 21:07:14,567 INFO SecurityLogger.org.apache.hadoop.ipc.Server: Auth successful for appattempt_1797541473267_0001_000001 (auth:SIMPLE) from 198.22.255.102:46902
+504-2026-12-17 21:07:14,568 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.w.WebAppContext@6a2c717f{node,/,null,STOPPED}{jar:file:/mydata/jingsong-oom/a18-proto/hadoop-stock/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/node}
+505-2026-12-17 21:07:14,569 INFO SecurityLogger.org.apache.hadoop.ipc.Server: Auth successful for appattempt_1797541473267_0002_000001 (auth:SIMPLE) from 198.22.255.102:46914
+506-2026-12-17 21:07:14,933 INFO org.eclipse.jetty.server.AbstractConnector: Stopped ServerConnector@5cbf9e9f{HTTP/1.1, (http/1.1)}{0.0.0.0:8042}
+507-2026-12-17 21:07:14,933 INFO org.eclipse.jetty.server.session: node0 Stopped scavenging
+508-2026-12-17 21:07:14,934 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@2a551a63{static,/static,jar:file:/mydata/jingsong-oom/a18-proto/hadoop-stock/share/hadoop/yarn/hadoop-yarn-common-3.4.2.jar!/webapps/static,STOPPED}
+509-2026-12-17 21:07:14,934 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.ContainerManagerImpl: Stopping container with container Id: container_1797541473267_0001_01_000002
+510-2026-12-17 21:07:14,934 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.ContainerManagerImpl: Stopping container with container Id: container_1797541473267_0002_01_000001
+511-2026-12-17 21:07:14,934 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.ContainerManagerImpl: Stopping container with container Id: container_1797541473267_0001_01_000001
+512-2026-12-17 21:07:14,934 INFO org.eclipse.jetty.server.handler.ContextHandler: Stopped o.e.j.s.ServletContextHandler@7db0565c{logs,/logs,file:///mydata/jingsong-oom/a18-proto/f2/f2a2-comb-c1-stock-s2-2/logs/,STOPPED}
+513-2026-12-17 21:07:14,934 INFO SecurityLogger.org.apache.hadoop.ipc.Server: Auth successful for appattempt_1797541473267_0002_000001 (auth:SIMPLE) from 198.22.255.102:46934
+514-2026-12-17 21:07:14,936 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1797541473267_0001_01_000002 transitioned from RELAUNCHING to KILLING
+515-2026-12-17 21:07:14,938 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.ContainerManagerImpl: Stopping container with container Id: container_1797541473267_0002_01_000003
+516-2026-12-17 21:07:14,938 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1797541473267_0001_01_000001 transitioned from RUNNING to KILLING
+517-2026-12-17 21:07:14,938 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1797541473267_0002_01_000001 transitioned from RUNNING to KILLING
+518-2026-12-17 21:07:14,938 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerCleanup: Cleaning up container container_1797541473267_0001_01_000002
+519-2026-12-17 21:07:14,940 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.container.ContainerImpl: Container container_1797541473267_0002_01_000003 transitioned from RUNNING to KILLING
+520-2026-12-17 21:07:14,940 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerCleanup: Cleaning up container container_1797541473267_0001_01_000001
+521-2026-12-17 21:07:14,940 INFO org.apache.hadoop.yarn.server.nodemanager.containermanager.ContainerManagerImpl: Applications still running : [application_1797541473267_0002, application_1797541473267_0001]
+--- markers
+68:2026-12-17 21:04:33,599 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+165:2026-12-17 21:04:54,979 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+292:2026-12-17 21:05:25,094 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+351:2026-12-17 21:05:55,173 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+410:2026-12-17 21:06:25,251 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+469:2026-12-17 21:06:55,333 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+491:java.lang.OutOfMemoryError: Java heap space
+--- nm.out (non-ulimit lines)
+Dec 17, 2026 9:04:34 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 17, 2026 9:04:34 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 17, 2026 9:04:34 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 17, 2026 9:04:34 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 17, 2026 9:04:34 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 9:04:34 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 9:04:35 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+--- dmesg oom

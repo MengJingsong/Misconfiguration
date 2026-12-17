@@ -455,6 +455,8 @@
 
 - 2026-12-17：owner 同意修订 A2（`paper/fix-patterns/prototype/AMENDMENT-A2.md`）：设计中预算 B 与组合规模 s 里的 Xmx 改为"能存放长期数据的堆容量"H（Parallel/CMS 为老年代最大容量，G1 为 Xmx），熔断器仍按 Elasticsearch 定义用 0.95 × Xmx；依赖 B、s 的 F2 数值全部重算，组合原版校准在新 s 下重跑（两部分单独各 ×3、组合 ×3、组合对照 ×3）。owner 同时接受 agent 的选择（帧 128 MiB、端口 8040、对照发一个完整 128 MiB 帧、计费含 16 B 数组头、以连接对象挂回收引用、复用 F2 的 3 次 H-B13 原版重跑），并定：理由已不成立的 §5.2/§5.3 预测格改为 x，不写新的有把握预测。F1 未考虑分代 GC 是设计错误，在冒烟中发现，论文如实写。/ Owner approved Amendment A2 (collector-aware H), the agent's choices, and x for cells whose reasons no longer hold; combined calibration rerunning.
 
+- 2026-12-17：修订 A2 实施完成（约 7.3 节点小时，F2 累计约 15.8）：H = 老年代最大容量 1,431,830,528 B（OFF 空载预热的 JMX 记录），B = 1,178,556,620 B，s = 835,998,720 B。组合原版校准：两部分单独在 s 下各 0/3；组合在 s、1.1s 下 0/3，1.2s 下 3/3（`Server:2544`）；按 1.2s 再跑两部分单独各 0/3（agent 自行补做，使单独对照与冻结规模一致）；组合对照 0/3，参考成功率 0.999。冒烟：新 B 下 29.6 万文件的 H-B13 在拼接一步被拒，NodeManager 未 OOM。F2 包预测格逐格"原文 → 新文"，理由失效的格改为 x。agent 如实报告：收尾时在仓库里运行了一次只读 `git status`，违反"不在仓库运行 git"，未改任何文件。F2 包下一步做轻量独立审查。/ A2 done: H = old-gen max, B = 1.18 GB, s = 0.84 GB; combined constructible at 1.2 s (components alone 0/3 at s and 1.2 s); P_ref 0.999; D1 smoke at the new B refuses the 296k listing at the join; F2 package updated; agent's read-only git status noted.
+
 ---
 
 ## A19

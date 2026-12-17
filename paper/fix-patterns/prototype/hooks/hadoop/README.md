@@ -139,8 +139,10 @@ ssh pc91 'jps | grep -v Jps; pgrep -u $USER -f "a18-proto" ; rm -f /mydata/s4/NO
 ```
 RUN=smoke4-d1-20k MODE=D1 BUDGET=1786861772 H13_SHELL=197 H13_PERCHAR=7.9612 N=20000 VICTIM=1 DUMP=0 bash harness/run-b13.sh   # NM log: "A18 charge H-B13.join|joincopy ..."
 RUN=smoke5-d1-c1 MODE=D1 BUDGET=1786861772 C1N=3 bash harness/run-c1-reach.sh       # 3 stalled 128 MiB frames: charged, then released at close
+RUN=smoke6-a2-d1-296k MODE=D1 BUDGET=1178556620 H13_SHELL=197 H13_PERCHAR=7.9612 A18_CSV_MS=100 N=296060 VICTIM=1 DUMP=0 bash harness/run-b13.sh   # A2 B: listing admitted, join refused, no OOM (smoke only)
 RUNS_DIR=$A18_BASE/f2 RUN=f2-c1-reach-stock-1 MODE=STOCK C1N=3 bash harness/run-c1-reach.sh   # reachability (live [B grows by c x frame)
 # combined (AMENDMENT-A1): component 1 = H-B8 keys, component 2 = C1N stalled frames of C1LEN bytes on port C1PORT (8040)
+# AMENDMENT-A2 values: sizing S_BYTES=835998720 K8=100856 C1N=7; calibrated (step 2) S_BYTES=1003198464 K8=121027 C1N=8; BUDGET=1178556620 (the F1 values below are superseded)
 RUN=... MODE=STOCK COMPONENT=c1 S_BYTES=1265390592 C1N=10 C1LEN=134217728 bash harness/run-combined.sh          # H-C1 alone
 RUN=... MODE=STOCK COMPONENT=both SECOND=c1 S_BYTES=1265390592 K8=152659 C1N=10 bash harness/run-combined.sh  # combined
 RUN=... MODE=STOCK COMPONENT=both SECOND=c1 C1CONTROL=1 C1N=1 B8MODE=same K8=400000 S_BYTES=0 bash harness/run-combined.sh  # combined control
@@ -153,6 +155,9 @@ RUN=... MODE=STOCK COMPONENT=both SECOND=c1 C1CONTROL=1 C1N=1 B8MODE=same K8=400
 | `queue5-*.sh` | components alone, gated |
 | `queue6-pc91.sh` | combined calibration in 10 % steps |
 | `queue6-pc82.sh` | combined controls |
-| `queue-explore-adaptive.sh` | the exploratory arm; runs only after F2 sign-off and requires `$A18_BASE/F2-SIGNED` |
+| `queue7-*.sh` | AMENDMENT-A2: components alone at the A2 s (`f2a2-comp-*`), gated |
+| `queue8-pc91.sh` / `queue8-pc82.sh` | AMENDMENT-A2: combined calibration steps (`f2a2-comb-c1-stock-s*`) / combined controls (`f2a2-comb-c1-ca-stock-*`) |
+| `queue-explore-adaptive.sh` | the exploratory arm (`BUDGET=1178556620`, A2); runs only after F2 sign-off and requires `$A18_BASE/F2-SIGNED` |
+| `queue-counted.sh` | every counted arm after sign-off (`b8 b13 ca ca1 comb comp fp`); passes `BUDGET=1178556620` (A2) to every ledger arm; requires `$A18_BASE/F2-SIGNED` |
 
 The owner's package is `f2/F2-PACKAGE.md`.
