@@ -16,7 +16,8 @@
 #                                              paper/draft/snapshots/NAME/ here; commit that with tools/git-sync.sh
 #
 # Push mode refuses to run unless this checkout is on main, the inputs (the OOM-exp _INDEX.md files, results.py,
-# gen-numbers.py, paper/draft/tables/, upstream-report/candidates.py, paper/fix-patterns/) have no uncommitted changes, and HEAD is already on origin/main, so the commit
+# gen-numbers.py, paper/draft/tables/, upstream-report/candidates.py, paper/fix-patterns/, the default-heap sources:
+# paper/a11-columns/, the case files and stage-3-b files) have no uncommitted changes, and HEAD is already on origin/main, so the commit
 # named in numbers.tex exists on GitHub. numbers.tex is replaced only when a macro value changed (its header alone is
 # not a change). A manifest (.generated.sha256 in the paper repo) records what this script last wrote; if the files
 # there no longer match it, someone edited them in Overleaf and the script stops (re-run with --force to overwrite).
