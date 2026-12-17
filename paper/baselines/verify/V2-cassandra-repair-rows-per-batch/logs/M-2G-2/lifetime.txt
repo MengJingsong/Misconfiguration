@@ -1,0 +1,46 @@
+[2026-12-17 14:58:31 EST] lifetime M-2G-2 arm=A heap=2G table=r2p alterVia=none; V disk: /dev/mapper/emulab-node2--bs  753G   23G  692G   4% /mydata
+[2026-12-17 14:58:33 EST] started M-2G-2-V pid 2290718 cgroup /user.slice/user-20001.slice/user@20001.service/app.slice/v2-M-2G-2-V-1797537512.scope
+[2026-12-17 14:58:51 EST] ready M-2G-2
+-XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/bl1-verify/V2/M-2G-2-V/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760 -Xms2G -Xmx2G -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/bl1-verify/V2/M-2G-2-V/cassandra-1797537512-pid2290718.hprof -XX:NativeMemoryTracking=summary -Xlog:gc*,gc+humongous=debug,safepoint:file=/mydata/bl1-verify/V2/M-2G-2-V/gc.log:time,uptime,level,tags:filecount=20,filesize=50m 
+[2026-12-17 14:58:55 EST] ring: UN=2 schemaVersions=1 after 4 s
+[2026-12-17 14:58:55 EST] no ALTER
+[2026-12-17 14:59:02 EST] DESCRIBE v2.r2p on V: cdc = false; on P: cdc = false
+[2026-12-17 14:59:02 EST] system_schema.tables.cdc on V for r2p: null
+[2026-12-17 14:59:04 EST] schema versions:  c235a1d0-4990-36ab-b381-0c378ba1ea8a: [10.10.1.3, 10.10.1.4]
+[2026-12-17 14:59:04 EST] repair start
+[2026-12-17 15:01:15 EST] end: repair ended (RC=0), V ALIVE after 131 s from repair start
+[2026-12-17 15:01:27 EST] V alive:  SSTable count: 1; Old SSTable count: 0; Space used (live): 2529188423; Number of partitions (estimate): 1; Local write count: 0;
+[2026-12-17 15:01:36 EST] stopped M-2G-2
+--- repair.out tail
+[2026-12-17 20:01:13,010] Repair completed successfully
+[2026-12-17 20:01:13,014] Repair command #1 finished in 2 minutes 6 seconds
+[2026-12-17 20:01:13,023] condition satisfied queried for parent session status and discovered repair completed.
+[2026-12-17 20:01:13,024] Repair completed successfully
+--- memory.events.last
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+--- first OOM
+--- MutationExceededMaxSize
+0
+--- Received lines for r2p
+1
+--- stream lines
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-3db9e286] 2026-12-17T19:59:11,784 CassandraEntireSSTableStreamReader.java:127 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Finished receiving Statistics.db component from /10.10.1.4:7
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-3db9e286] 2026-12-17T19:59:11,785 CassandraEntireSSTableStreamReader.java:127 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Finished receiving Filter.db component from /10.10.1.4:7000,
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-3db9e286] 2026-12-17T19:59:11,786 CassandraEntireSSTableStreamReader.java:127 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Finished receiving Digest.crc32 component from /10.10.1.4:70
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-3db9e286] 2026-12-17T19:59:11,787 CassandraEntireSSTableStreamReader.java:127 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Finished receiving Index.db component from /10.10.1.4:7000, 
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-3db9e286] 2026-12-17T20:01:12,917 CassandraEntireSSTableStreamReader.java:127 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Finished receiving Data.db component from /10.10.1.4:7000, c
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-3db9e286] 2026-12-17T20:01:12,925 CassandraEntireSSTableStreamReader.java:127 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Finished receiving CompressionInfo.db component from /10.10.
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-3db9e286] 2026-12-17T20:01:12,926 CassandraEntireSSTableStreamReader.java:127 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Finished receiving Summary.db component from /10.10.1.4:7000
+INFO  [NonPeriodicTasks:1] 2026-12-17T20:01:12,976 StreamResultFuture.java:201 - [Stream #53d91ad0-fa54-11f1-a86d-a7eb270edc8d] Session with /10.10.1.4:7000 is complete
+--- hprof/hs_err
+--- samples: peak heap MiB, last oversized, last wc_r2p
+peakHeapMiB=736 oversized=0 wc=0
+--- exit
+INFO  [RMI TCP Connection(56)-127.0.0.1] 2026-12-17T20:01:35,676 HintsService.java:234 - Paused hints dispatch
+INFO  [RMI TCP Connection(56)-127.0.0.1] 2026-12-17T20:01:35,700 StorageService.java:2086 - DRAINED
+INFO  [StorageServiceShutdownHook] 2026-12-17T20:01:35,718 StorageService.java:1004 - Cassandra shutdown complete
+[2026-12-17 15:01:37 EST] done M-2G-2

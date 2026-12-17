@@ -1,0 +1,45 @@
+2026-12-17T19:05:01Z
+ALTER ps via V
+rc=0
+ALTER pm via V
+rc=0
+ALTER ps2 via P
+rc=0
+DESCRIBE ps on 10.10.1.3: cdc = false
+DESCRIBE psp on 10.10.1.3: cdc = false
+DESCRIBE ps2 on 10.10.1.3: cdc = false
+DESCRIBE pm on 10.10.1.3: cdc = false
+DESCRIBE ps on 10.10.1.4: cdc = false
+DESCRIBE psp on 10.10.1.4: cdc = false
+DESCRIBE ps2 on 10.10.1.4: cdc = true
+DESCRIBE pm on 10.10.1.4: cdc = false
+system_schema on V:
+
+ keyspace_name | table_name | cdc
+---------------+------------+------
+            v2 |         pm | null
+            v2 |         ps | null
+            v2 |        ps2 | null
+            v2 |        psp | null
+            v2 |         r1 | null
+            v2 |         r2 | null
+            v2 |        r2p | null
+            v2 |         r4 | null
+            v2 |         r8 | null
+
+(9 rows)
+system_schema on P:
+
+ keyspace_name | table_name | cdc
+---------------+------------+------
+            v2 |         pm | null
+            v2 |         ps | null
+            v2 |        ps2 | null
+            v2 |        psp | null
+            v2 |         r1 | null
+            v2 |         r2 | null
+            v2 |        r2p | null
+            v2 |         r4 | null
+            v2 |         r8 | null
+
+(9 rows)

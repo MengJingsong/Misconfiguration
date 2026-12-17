@@ -7,13 +7,16 @@
 | Phase-1 case file | `experiments/capacity-enforcement-exp/cassandra/stage3-ai-deep-read/cases/mutation_repair_rows_per_batch-throttledunfilterediterator-maxbatchsize--autonomous.md` (repository path) |
 | System / pinned source | Cassandra 5.0.9 (`/mydata/baselines/src/cassandra`, `build.xml` `base.version` 5.0.9; not a git checkout) |
 | Stage 1 (design) | phase-2 OOM agent, stage 1 only (BL1 verification brief), 2026-12-17 ≈ 13:00–13:40 EST; nothing run |
-| Stage 2 (verify) | pending (a fresh session) |
-| Verdict | `pending` |
-| Client type | careless — ordinary writes of 12 MiB blob values (each write legal, under `max_mutation_size` and the 16 MiB native frame), a table owner's `ALTER TABLE … WITH cdc = true` that 5.0.9 accepts silently with `cdc_enabled: false`, and a routine operator `nodetool repair -full`; no crafted input (owner rule 2026-12-08) |
+| Stage 2 (verify) | phase-2 OOM agent, stage 2 (fresh session), 2026-12-17 ≈ 13:50–16:15 EST, V = `pc72`, P = `pc75`; 21 V lifetimes (PREP and PILOT included) |
+| Verdict | `true positive` — `verified-OOM` · bypass · `deployment` (2G 3/3, 8G 3/3; `diagnostic` if the owner does not accept D4's hint-window equivalence) |
+| Client type | careless — ordinary writes of 12 MiB blob values (each write legal, under `max_mutation_size` and the 16 MiB native frame), a table owner's `ALTER TABLE … WITH cdc = true` that 5.0.9 accepts silently with `cdc_enabled: false`, and a routine operator `nodetool repair -full`; no crafted input (owner rule 2026-12-08). Checked against the runs 2026-12-17: unchanged |
 
 ## Summary
 
-- **Conclusion:** pending (stage 2).
+- **Conclusion:** true positive, `verified-OOM` · bypass · `deployment` (stage 2, 2026-12-17): at shipped defaults a
+  routine full repair of one partition of 100 legal 24 MiB rows, after a silently accepted `ALTER … WITH cdc = true`
+  through the victim, ends in `OutOfMemoryError: Java heap space` on the receiver 3/3 at a 2 GiB heap and 3/3 at 8 GiB
+  (8 × 12 MiB per row); the same data on the normal receive path survives 3/3, a 2-row batch removes the OOM 3/3.
 - **Root cause under test:** on the stream receiver's write path (taken for a table whose in-memory metadata says
   `cdc = true`, with `cdc_on_repair_enabled` at its default `true`), `CassandraStreamReceiver.sendThroughWritePath`
   builds each `PartitionUpdate` from up to `cassandra.repair.mutation_repair_rows_per_batch` = 100 rows of the received
@@ -350,8 +353,211 @@ either node; leave `$ROOT/runs/` logs, delete hprofs after analysis and the load
 
 ## 3. Runs (stage 2)
 
-pending
+Stage 2 by a fresh phase-2 OOM agent session, 2026-12-17 ≈ 13:50–16:15 EST. Freeze hash checked first
+(`2283dbc8…fa45`, matches). Harness: `~/bl1-verify/V2/harness/` (`setup.sh`, `node-ctl.sh`, `run-lifetime.sh`,
+`load.sh`, `V2Load.java`, `V2Sampler.java`, `v2hprof.py`, plus `hprofstacks.py` and `gcwin.py` copied from U4's
+harness). Small excerpts per lifetime: `~/bl1-verify/V2/logs/<label>/` (`lifetime.txt`, `summary.txt`, `run.meta`,
+`yaml.diff`, `samples.csv`, `mon.txt`, `repair.out`, `memory.events.last`, `gcwin.txt`, `humongous.txt`, and
+`hprof-chain.txt`/`hprof-ls.txt` where a dump was analysed). Full logs on the nodes in `/mydata/bl1-verify/V2/<label>-V/`
+(V) and `…/<label>-P/` (P).
+
+### 3.1 Environment
+
+| Item | V = `pc72` (node2.jason92-326665) | P = `pc75` (node3.jason92-326665) |
+|---|---|---|
+| Arch / cores / RAM | x86_64 / 40 / 128,850 MiB | x86_64 / 40 / 128,850 MiB |
+| OS / kernel | Ubuntu 22.04.2, 5.15.0-203-generic | same |
+| JDK | OpenJDK 11.0.33+9 (Ubuntu build) | same |
+| cgroup / swap | v2 (memory controller), 8 GiB swap on the host; every Cassandra JVM in its own `systemd-run --user --scope -p MemorySwapMax=0` | same |
+| Idle check before start | no `java`/`CassandraDaemon` of jason92 (2026-12-17 13:52 EST) | same |
+| Build | `/mydata/s4/cassandra-base` (5.0.9-SNAPSHOT, `build.xml` 5.0.9) copied to `/mydata/bl1-verify/V2/tree`; jar `apache-cassandra-5.0.9-SNAPSHOT.jar` sha256 `570b5249…0176e` on both nodes; pristine `conf/` kept | same |
+| LAN | 10.10.1.3 | 10.10.1.4 (seed) |
+
+- **`cassandra.yaml` diff (environment only, both nodes; `logs/*/yaml.diff`):** `cluster_name: 'v2'`,
+  `listen_address`/`rpc_address` = the node's LAN address, `seeds: "10.10.1.4:7000"`, data/commitlog/hints/
+  saved_caches/cdc_raw directories under `/mydata/bl1-verify/V2/node/`. Condition B adds `cdc_enabled: true` on both.
+  Nothing else differs from the shipped file. P's startup `Config.java` line confirms the constraint defaults of §2:
+  `cdc_enabled=false`, `cdc_on_repair_enabled=true`, `commitlog_segment_size=32MiB`, `max_mutation_size=null`
+  (→ 16 MiB, confirmed by every rejection `…/16777216`), `native_transport_max_frame_size=16MiB`,
+  `max_value_size=256MiB`, all size guardrails `null`, `memtable_allocation_type=heap_buffers`,
+  `memtable_heap_space=null`, `repair_session_space=null`, `stream_entire_sstables=true`, stream throughputs 24 MiB/s,
+  `hinted_handoff_enabled=true`, `max_hint_window=3h`, `num_tokens=16`, `materialized_views_enabled=false`;
+  `cassandra.repair.mutation_repair_rows_per_batch` unset (100) except arm I.
+- **Resolved budgets (from `ps` of each V JVM, `logs/<label>/run.meta`):** `-Xms=-Xmx` 2G / 4G / 8G per arm,
+  `-XX:MaxDirectMemorySize=15872M` (auto, `MAX_DIRECT_MEMORY_SIZE` unset), G1 with `G1HeapRegionSize=16m`,
+  `+HeapDumpOnOutOfMemoryError` (8G: `-XX:-HeapDumpOnOutOfMemoryError` appended after it; no dump was written, so the
+  later flag won), shipped `-XX:OnOutOfMemoryError="kill -9 %p"`. V scope `MemoryMax` = heap + 15872M + 8G =
+  26112M / 28160M / 32256M, isolation only. P: `-Xmx16G`, direct 15872M, scope 40448M. Arm I shows
+  `-Dcassandra.repair.mutation_repair_rows_per_batch=2` on V's command line.
+- Instruments: GC log with `gc*,gc+humongous=debug,safepoint`, NMT summary on, 1 s JMX sampler on V's host
+  (heap, old gen, direct, `CommitLog.OverSizedMutations`, `WriteLatency` count of each `v2` table), 5 s monitor
+  (`RssAnon`, scope `memory.current`, `memory.events`, `nodetool netstats`). Controller (`run-lifetime.sh`) on the
+  session's local node by `ssh`; cqlsh and the loader on P's host. No Byteman, no patch.
+
+### 3.2 Runs
+
+**`PREP`** (13:54–14:32 EST, not a reading). P started first (16G, empty), then V (2G, empty); both UN, one schema
+version. Schema created through P (`schema ok, agreement=true`). V drained and stopped; its `node/` saved as
+`v-template` (1.1 MiB, `saved_caches` emptied). Pilot tables loaded through P with V down (ps/ps2/psp 250 × 1 KiB,
+pm 100 × 1 MiB; 0 errors), flushed, compacted: one sstable each (`ps` 265,709 B, `pm` 105,391,828 B). Hints:
+see deviation D4 (P restarted to close the open hints file, then `truncatehints`: hints directory empty). The large
+tables were loaded after the PILOT gate (D3): r1 100 × 1, r2 and r2p 100 × 2 (seed 12, identical data), r4 100 × 4,
+r8 100 × 8 values of 12,582,912 B, one `UPDATE` per value, CL ONE, 2 in flight; coordinator write timeouts on some
+writes (D6), but a per-row `writetime()` read on P found all 100 rows with all k cells present in every table. Flush +
+compact: one sstable per table; live space r1 1,264,598,752 B, r2 2,529,188,509 B, r2p 2,529,188,515 B, r4
+5,058,367,999 B, r8 10,116,726,989 B; 1 partition each. P restarted again (`PREP3`), `truncatehints` → 0 hint
+files, `listpendinghints` empty. P then stayed up from 14:32 until the condition-B restart at 15:55.
+
+**`PILOT`** (one V lifetime, 2G, arm A, 14:04–14:09 EST; `logs/PILOT/`).
+
+| Table | ALTER | `DESCRIBE` on V / P at repair time | Repair | V `WriteLatency` count | `Received … sstables` line (normal path) | Other |
+|---|---|---|---|---|---|---|
+| `ps` | through V | `cdc = true` / `false` | success | **3** (= ⌈250/100⌉ mutations) | **none** | write path taken |
+| `psp` | none | `false` / `false` | success | 0 | 1 line | normal path |
+| `ps2` | through P | `false` / `false` (P showed `true` until V's re-ALTER) | success | 0 | 1 line | normal path on V |
+| `pm` | through V | `true` / `false` | **failed** (rc 2) | 0 | none | `MutationExceededMaxSizeException: Rejected an oversized mutation (104859168/16777216) … Top keys are: pm.0` on `StreamReceiveTask:1`, stack `Mutation.validateSize` ← `CommitLog.add` ← `Keyspace.apply` ← `CassandraStreamReceiver.sendThroughWritePath:221` ← `finished:245`; `OverSizedMutations` 0 → 1; V alive; heap 544 → 656 MiB |
+
+`system_schema.tables.cdc` was `null` for every `v2` table on V and P (not persisted). The first ALTER order needed
+deviation D5: the ALTER of `ps2` through P, issued right after the ALTERs of `ps`/`pm` through V, reset V's in-memory
+flags (V `debug.log` 19:05:05.718 UTC: "Applying schema change due to received mutations … altered=[v2.ps -> v2.ps
+(SHALLOW), v2.pm -> v2.pm (SHALLOW)]"; `DESCRIBE` on V then `cdc = false` for both); after the two ALTERs were re-issued
+through V, the flags stayed `true` for > 60 s and through the repairs. **Gate decision: `ps` shows the write path on V
+(write count 3, no `Received` line) → the stream receiver reads the coordinator-only in-memory flag; condition A
+continues.** Predictions met for all four tables.
+
+**Arm A and I lifetimes** (each from the V template; ALTER of the arm's table through V except M; stream =
+entire-sstable, 7 components; `logs/<label>/`). "Held values" = humongous regions in the GC log at the failure (each
+value one 16 MiB region) or 12 MiB `byte[]` in the hprof.
+
+| Label | Heap / table / arm | Flag on V | Outcome (from repair start) | Peak heap (1 s) | Max humongous regions | Path evidence | Notes |
+|---|---|---|---|---|---|---|---|
+| `CAL-2G-r1` | 2G / r1 (k = 1) / A | true | **survive**; repair failed at 63 s, `MutationExceededMaxSizeException (1258292932/16777216)`; `OverSizedMutations` 1 | 1,874 MiB | 100 | no `Received` line | the whole 1.17 GiB, 100-row mutation was built, then rejected; no Full GC |
+| `T-2G-1` | 2G / r2 / A | true | **Java heap OOM**, V dead at 173 s | 2,025 MiB | 122 | no `Received` line, no rejection | receive complete 19:44:53.2, OOM ≈ 7 s later; heap ≤ 308 MiB during the receive |
+| `T-2G-2` | 2G / r2 / A | true | **Java heap OOM**, dead at 136 s | 2,009 MiB | 122 | same | receive complete 19:49:34.5, OOM ≈ 13 s later |
+| `T-2G-3` | 2G / r2 / A | true | **Java heap OOM**, dead at 136 s | 1,650 | 122 | same | receive complete 19:53:46.9, OOM ≈ 10 s later |
+| `M-2G-1..3` | 2G / r2p / A, no ALTER | false | **survive 3/3**, repair success (rc 0) at 141 / 131 / 126 s | 368 / 736 / 736 MiB | 0 | `Received 1 sstables` line; table write count 0; V then holds 1 sstable, 2,529,188,423 B, 1 partition | protected (normal) path, same data |
+| `I-2G-1..3` | 2G / r2 / **I** (N = 2) | true | **survive 3/3**; repair failed at 136 / 131 / 136 s, `MutationExceededMaxSizeException (50331765/16777216)`; `OverSizedMutations` 1 each | 752 / 736 / 736 MiB | 0 (no GC saw a humongous value) | no `Received` line | the first 2-row batch (48 MiB) is rejected; useful work 0 in both arms (design: rows of 24 MiB never pass the write path) |
+| `CAL-4G-r2` | 4G / r2 / A | true | **survive**; repair failed at 146 s with `PartitionSerializationException` ← `BufferOverflowException` in `DataOutputBuffer.validateReallocation` under `CommitLog.add:308` ← `sendThroughWritePath:221` (`logs/CAL-4G-r2/bufferoverflow-excerpt.txt`); **no** `MutationExceededMaxSizeException`, `OverSizedMutations` 0 | 3,410 MiB | 198 | no `Received` line | see §3.4 finding 2 (size check passed for a > 2 GiB mutation) |
+| `CAL-4G-r4` | 4G / r4 / A | true | **Java heap OOM**, dead at 309 s | 4,073 MiB | 250 | no `Received` line | hprof: 249 + 1 values, 62 rows; GC max 60 s STW 85 % |
+| `CAL-8G-r8` | 8G / r8 / A | true (ALTER applied late, D8) | **Java heap OOM**, dead at 553 s | 8,155 MiB | 506 | no `Received` line | no dump (8G); service-loss criterion met first: 66 s at ≥ 90 % STW (543–609 s), OOM at 609 s |
+| `REP-8G-1` | 8G / r8 / A | true | **Java heap OOM**, dead at 543 s | 8,171 MiB | 506 | same | service loss 63 s (508–571 s), OOM at 571 s |
+| `REP-8G-2` | 8G / r8 / A | true | **Java heap OOM**, dead at 553 s | 8,164 MiB | 506 | same | service loss 78 s (504–581 s), OOM at 581 s |
+
+`memory.events` of every V scope: `oom 0`, `oom_kill 0` (no lifetime invalid). Every OOM is
+`java.lang.OutOfMemoryError: Java heap space` printed by the JVM, followed by `kill -9` from the shipped
+`OnOutOfMemoryError` (2G/4G after `Heap dump file created`).
+
+**hprof at the OOM (V3/V5; `logs/T-2G-*/hprof-chain.txt`, `logs/CAL-4G-r4/hprof-chain.txt`).**
+
+| Dump | 12 MiB `byte[]` (MiB) | Retention chain (reverse, from `v2hprof.py`) | Thread and stack |
+|---|---|---|---|
+| `T-2G-1` (2,154,087,927 B) | 122 (1,464.0) | 121 referenced by 121 `ArrayCell` → 61 `Object[]` (row btrees) → **60 `BTreeRow` + 1 `BTree$Builder`** (row in progress) → `Object[]` + `BTreeRow$Builder` → **`BTree$Builder` held in a Java frame of `StreamReceiveTask:1`** (frame of `AbstractBTreePartition.build`), iterators `SSTableIdentityIterator` / `ThrottledUnfilteredIterator` / `SSTableSimpleScanner` on the same thread | `StreamReceiveTask:1`: `ByteArrayAccessor.read:102` ← `Cell$Serializer.deserialize` ← `UnfilteredSerializer.deserializeRowBody` ← `SSTableIdentityIterator.hasNext` ← `ThrottledUnfilteredIterator$1.hasNext:108` ← `AbstractBTreePartition.build:314` ← `PartitionUpdate.fromIterator:193` ← `CassandraStreamReceiver.sendThroughWritePath:221` ← `finished:245` ← `StreamReceiveTask$OnCompletionRunnable.run:137` |
+| `T-2G-2` (2,154,072,930 B) | 122 (1,464.0) | same chain: 121 cells, 60 + 1 rows, builder on `StreamReceiveTask:1` | same, at `ByteArrayAccessor.read:103` (reading the 122nd value) |
+| `T-2G-3` (2,151,310,784 B) | 121 (1,452.0) | 121 cells, 60 + 1 rows, builder → iterators → `SSTableSimpleScanner` in a frame of `StreamReceiveTask:1` | the thread is already unwinding: `SSTableSimpleScanner.close:94` ← `sendThroughWritePath:211` ← `finished:245` (the dump was taken after its OOM; the rows were still reachable) |
+| `CAL-4G-r4` (4,301,841,153 B) | 250 (3,000.0) | 249 cells → 63 row btrees → **62 `BTreeRow` + 1 builder** → builder on `StreamReceiveTask:1` | `… fromIterator:193` ← `sendThroughWritePath:221` |
+| others | — | `MerkleTrees` 2 instances, no `MerkleTree` node bucket of note; `PartitionUpdate` 0 (still being built), 1 `Mutation`; `other` `byte[]` ≈ 8.6 MiB; top small classes < 7 MiB each | — |
+
+So **K = 61 rows (≤ 100) in the batch, U = 121 × 12 MiB ≈ 1.42 GiB** of live value arrays in one batch (2G), and
+K = 63, U ≈ 2.93 GiB at 4G; against the byte control's 16 MiB this is ≈ 91× and 187× the late limit, before it runs.
+Dumps deleted after analysis (`hprof-ls.txt` keeps the `ls -l` lines).
+
+**Supplementary condition B** (`cdc_enabled: true` on both nodes; P restarted with it at 15:55, V from the template
+with it; ALTER of `r2` **through P**, persisted; `logs/B-*`).
+
+| Label | Flag V / P | Outcome | Peak heap | Max humongous | Notes |
+|---|---|---|---|---|---|
+| `B-T-2G-1..3` | true / true | **Java heap OOM 3/3**, dead at 136 / 173 / 141 s | 1,716 / 2,008 / 1,874 MiB | 122 / 122 / 122 | no `Received` line; hprof 1, 2: 121 cells, 60 + 1 rows, builder on `StreamReceiveTask:1` in `fromIterator:193`; hprof 3 (140,038,966 B) was written after a Full GC (GC 101: 2024M → 88M, humongous 122 → 1) that followed the failing thread's unwinding, so it holds 1 value: its holder evidence is the GC log |
+| `B-M-2G-1` | false / false | **survive**, repair success | 293 MiB | 0 | `Received` line, normal path |
+
+### 3.3 Deviations (all dated 2026-12-17; none changes §1–§2)
+
+- **D1 Paths.** Run data under `/mydata/bl1-verify/V2/` (brief) instead of `/mydata/v2`; per-lifetime directories
+  `<label>-V` / `<label>-P`. The controller runs on the session's local node (not P's host); it only issues `ssh`,
+  cqlsh and the loader run on P's host, outside V's scope.
+- **D2 Monitor.** `nodetool netstats` every 5 s from V's host as designed; the 1 s sampler and the hprof analyses of
+  earlier lifetimes ran on V's host (one Python process, ≤ 1 of 40 cores) during some later lifetimes.
+- **D3 Load order.** PREP loaded the four pilot tables first and the five large tables only after the PILOT gate passed
+  (14:09–14:32, V down, same P, same flush/compact/truncate steps). Avoided writing ≈ 20 GiB if the gate had failed;
+  no effect on any reading (each lifetime starts V from the same pre-load template).
+- **D4 Hint truncation needs a P restart.** `nodetool truncatehints` left the hints file that was still open for writing
+  (105 MB after the pilot load; `HintsStore.deleteAllHints` only deletes the dispatch queue). P was drained and
+  restarted (`PREP2`, `PREP3`), which closes the writer, then `truncatehints` removed every file (0 left, 20 GiB after
+  the large load). P's restart is environment; V never received a hint. The state still stands for "outage longer
+  than `max_hint_window`" (§2 state preparation); the owner's acceptance of that equivalence decides `deployment` vs
+  `diagnostic` (§4).
+- **D5 PILOT ALTER order.** As recorded above: `ps2`'s ALTER through P reset V's in-memory flags of `ps` and `pm`; both
+  were re-ALTERed through V (19:06:36 UTC) before any repair. Reading kept: the coordinator-only flag also lasts only
+  until the next schema change of the keyspace that another node coordinates.
+- **D6 Loader timeouts.** 8 / 11 / 14 / 29 of the 200 / 200 / 400 / 800 `UPDATE`s to r2 / r2p / r4 / r8 returned a
+  coordinator `WriteTimeoutException` (2 s `write_request_timeout`, V down); r1 and the pilots had none. The local
+  writes had applied: per-row `writetime()` checks on P found 100 rows with no null cell in r1, r2, r2p, r4, r8. No
+  rewrite; r2 and r2p sstables differ by 6 bytes (timestamps), same rows and values.
+- **D7 First-OOM stack from the dump.** The design expected the first `OutOfMemoryError` with its thread and stack in
+  `system.log`; the shipped `-XX:OnOutOfMemoryError="kill -9 %p"` kills the JVM right after the JVM's own
+  "java.lang.OutOfMemoryError: Java heap space" line (and the dump), so Cassandra logs nothing. The thread and stack come
+  from the hprof's stack traces (2G, 4G) and the GC log's `ReportJavaOutOfMemory` safepoint (8G).
+- **D8 `CAL-8G-r8` flag reading.** cqlsh's ALTER through V returned rc 2 (its 10 s request timeout; V was slow on its
+  first schema flush) but V applied it at 20:24:37.887 UTC (`debug.log`: "Schema updated … altered=[v2.r8 -> v2.r8
+  (SHALLOW)]", `logs/CAL-8G-r8/schema-lines.txt`), 12 s before the repair started; the `DESCRIBE` taken at that moment
+  read `false`. The write path then ran (no `Received` line, 506 humongous regions). From `REP-8G-1` on, the harness
+  gives cqlsh a 60 s request timeout and waits until the coordinator's `DESCRIBE` shows `cdc = true` before reading the
+  flag (REP and B rows show `true`).
+- **Prediction misses (not deviations):** held values at the 2G OOM 121–122 (band 90–120, predicted 105–118);
+  `CAL-4G-r2` survived as predicted but failed with `BufferOverflowException`, not `MutationExceededMaxSizeException`;
+  `T-2G` repair client reported failure on lost JMX as predicted.
+
+### 3.4 Findings beyond the design (for the owner)
+
+1. **The coordinator-only flag is fragile but sufficient.** It holds on the DDL coordinator until restart or until a
+   schema change of the same keyspace coordinated by another node arrives (D5); with no other DDL it held through every
+   lifetime (up to ≈ 10 min). CASSANDRA-19948's silent `ALTER … WITH cdc` is the reachability condition.
+2. **Second holder, not claimed: the commit log's scratch buffer after an int overflow.** `Mutation.serializedSize`
+   casts the long size to `int` (`db/Mutation.java:326-337`); a 2.36 GiB mutation wraps to a negative value, so
+   `validateSize` (`:169-177`) passes and `CommitLog.add:308` serializes the mutation into the thread-local heap
+   `DataOutputBuffer.scratchBuffer`, which grows until `validateReallocation` throws `BufferOverflowException`
+   (`CAL-4G-r2`: peak heap 3,410 MiB with 198 values ≈ 2.3 GiB held, i.e. ≈ 1 GiB of serialized copy on top). For
+   mutations of 2–4 GiB the late byte check never fires and a second copy is built; this is a separate holder
+   (commit-log scratch DOB) the launching session may propose as a candidate-list row (stage-2 step 5).
+3. **Path-independent.** Condition B (a documented CDC deployment, flag persisted on every node) reaches the same OOM
+   3/3 from a DDL coordinated on P, so the endpoint does not depend on the coordinator-only flag.
+
+### 3.5 Left on the nodes
+
+No process of this case runs on either node (`pgrep -u jason92 -af "java|mon.sh|v2hprof"` empty on both, no `v2-*`
+user scope, 16:13 EST). Loaded data deleted at the end: V `node/` (2.4 GiB) and `v-template/` (1.1 MiB), P `node/`
+(21 GiB). All heap dumps deleted after analysis. Left (files only): `pc72:/mydata/bl1-verify/V2/` (1.2 GB: build copy
+`tree/`, `conf-pristine/`, `harness/`, `cls/`, one directory per V lifetime with logs, GC logs, samples) and
+`pc75:/mydata/bl1-verify/V2/` (596 MB: `tree/`, `harness/`, `cls/`, `client/` loader outputs, P lifetimes `PREP-P`,
+`PREP2-P`, `PREP3-P`, `B-P-P`).
 
 ## 4. Conclusion (stage 2)
 
-pending
+**Verdict: `true positive`.** Protocol status: **`verified-OOM` · bypass (U > C, K ≤ C: accounting mismatch, the
+batch counts rows, with late byte enforcement) · `deployment`**, condition A (shipped defaults, `cdc_enabled: false`,
+table property `cdc = true` set by an ALTER through V, 2 GiB heap); the label becomes `diagnostic` only if the owner does
+not accept `truncatehints` as the state after an outage longer than `max_hint_window` (D4). Largest budget tested that
+still fails: **8 GiB heap, 3/3** (`r8`; the search stopped at 8G per the stopping budget), with GC service loss
+(≥ 90 % STW for 63–78 s) before each OOM. Supplementary condition B (CDC deployed): OOM 3/3, matched survive 1/1.
+
+| Requirement | Evidence |
+|---|---|
+| V1 Repetition | `T-2G-1..3`: Java heap OOM 3/3 at 2G; `CAL-8G-r8`, `REP-8G-1..2`: 3/3 at 8G; also `CAL-4G-r4` 1/1 |
+| V2 Matched control | `M-2G-1..3` (same data `r2p`, never altered → normal receive path): survive 3/3, repair success, peak ≤ 736 MiB |
+| V3 Measurement | hprof: 121 × 12 MiB values (1.42 GiB) in 60 + 1 rows of one batch (K = 61 ≤ 100) held by the `BTree$Builder` on `StreamReceiveTask:1`; GC log 122 humongous regions; byte control 16 MiB, never reached |
+| V4 Intervention | `I-2G-1..3` (`mutation_repair_rows_per_batch=2` on V): no OOM 3/3, the first 48 MiB batch rejected by the byte check (`OverSizedMutations` 1); useful work 0 in both arms |
+| V5 Initiating failure | JVM `java.lang.OutOfMemoryError: Java heap space` + dump; `StreamReceiveTask:1` stack `PartitionUpdate.fromIterator` ← `sendThroughWritePath:221` ← `finished:245` (T-2G-1, T-2G-2, CAL-4G-r4); receive completed 7–13 s before the OOM, heap ≤ 310 MiB during the receive |
+| V6 Default constraints | every capacity constraint of the protection map at its default in arms A (§3.1); the property differs only in arm I; `cdc = true` is a schema choice (§2) |
+| V7 Acceptable budget | 2 GiB heap (ideal), auto direct 15872M; also 4G and 8G heaps fail |
+
+**Reason.** On the stream receiver's write path, taken for a table whose in-memory metadata says `cdc = true` (which
+5.0.9 produces on the DDL coordinator from a silently accepted `ALTER … WITH cdc = true` with `cdc_enabled: false`) and
+with `cdc_on_repair_enabled` at its default, `CassandraStreamReceiver.sendThroughWritePath` builds each
+`PartitionUpdate` from up to `mutation_repair_rows_per_batch` = 100 rows. The control counts rows, not bytes; the
+only byte limit (`max_mutation_size`, 16 MiB) runs in `CommitLog.add` after the whole batch is on the heap. The pilot
+showed the path (3 mutations for 250 rows, an oversized 100 MiB batch built and rejected), `CAL-2G-r1` built a whole
+1.17 GiB batch before the rejection, and a routine full repair of one partition of 100 legal rows of 24 MiB killed a
+2 GiB node 3/3 (8 GiB node 3/3 with 8 × 12 MiB per row), with the batch's `BTree$Builder` holding 1.42 GiB of value
+arrays on `StreamReceiveTask:1`; the same data on the normal receive path survived 3/3, and a 2-row batch removed the
+OOM 3/3. The 100-row throttle is by design (CASSANDRA-13299) and its byte blindness is not discussed there; the
+coordinator-only flag is CASSANDRA-19948 (open). For mutations of 2–4 GiB the late byte check is also defeated by an
+int overflow (§3.4 finding 2).

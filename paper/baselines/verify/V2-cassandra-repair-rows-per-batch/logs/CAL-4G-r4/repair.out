@@ -1,0 +1,32 @@
+[2026-12-17 20:18:27,771] Starting repair command #1 (04f3c7a0-fa57-11f1-ba30-7dbc4a4ea773), repairing keyspace v2 with repair options (parallelism: parallel, primary range: false, incremental: false, job threads: 1, ColumnFamilies: [r4], dataCenters: [], hosts: [], previewKind: NONE, # of ranges: 32, pull repair: false, force repair: false, optimise streams: false, ignore unreplicated keyspaces: false, repairPaxos: true, paxosOnly: false)
+Exception occurred during clean-up. java.lang.reflect.UndeclaredThrowableExceptionDec 17, 2026 8:23:29 PM com.sun.jmx.remote.internal.ClientCommunicatorAdmin$Checker run
+WARNING: Failed to check connection: java.net.SocketException: Connection reset
+
+Cassandra has shutdown.
+Dec 17, 2026 8:23:30 PM com.sun.jmx.remote.internal.ClientCommunicatorAdmin$Checker run
+WARNING: stopping
+error: Connection reset
+-- StackTrace --
+java.net.SocketException: Connection reset
+	at java.base/java.net.SocketInputStream.read(SocketInputStream.java:186)
+	at java.base/java.net.SocketInputStream.read(SocketInputStream.java:140)
+	at java.base/java.io.BufferedInputStream.fill(BufferedInputStream.java:252)
+	at java.base/java.io.BufferedInputStream.read(BufferedInputStream.java:271)
+	at java.base/java.io.DataInputStream.readByte(DataInputStream.java:270)
+	at java.rmi/sun.rmi.transport.tcp.TCPChannel.createConnection(TCPChannel.java:239)
+	at java.rmi/sun.rmi.transport.tcp.TCPChannel.newConnection(TCPChannel.java:196)
+	at java.rmi/sun.rmi.server.UnicastRef.invoke(UnicastRef.java:132)
+	at jdk.remoteref/jdk.jmx.remote.internal.rmi.PRef.invoke(Unknown Source)
+	at java.management.rmi/javax.management.remote.rmi.RMIConnectionImpl_Stub.invoke(Unknown Source)
+	at java.management.rmi/javax.management.remote.rmi.RMIConnector$RemoteMBeanServerConnection.invoke(RMIConnector.java:1021)
+	at java.management/javax.management.MBeanServerInvocationHandler.invoke(MBeanServerInvocationHandler.java:298)
+	at com.sun.proxy.$Proxy7.getParentRepairStatus(Unknown Source)
+	at org.apache.cassandra.tools.RepairRunner.queryForCompletedRepair(RepairRunner.java:150)
+	at org.apache.cassandra.tools.RepairRunner.run(RepairRunner.java:76)
+	at org.apache.cassandra.tools.NodeProbe.repairAsync(NodeProbe.java:527)
+	at org.apache.cassandra.tools.nodetool.Repair.execute(Repair.java:149)
+	at org.apache.cassandra.tools.NodeTool$NodeToolCmd.runInternal(NodeTool.java:392)
+	at org.apache.cassandra.tools.NodeTool$NodeToolCmd.run(NodeTool.java:377)
+	at org.apache.cassandra.tools.NodeTool.execute(NodeTool.java:276)
+	at org.apache.cassandra.tools.NodeTool.main(NodeTool.java:87)
+

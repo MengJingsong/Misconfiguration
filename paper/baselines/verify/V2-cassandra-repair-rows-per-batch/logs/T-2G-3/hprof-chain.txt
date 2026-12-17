@@ -1,0 +1,75 @@
+== hprof cassandra-1797537056-pid2282113.hprof idsize 8
+== byte[] buckets (count, total MiB)
+  12MiB             121     1452.0
+  1MiB               10       10.0
+  1KiB                5        0.0
+  other>=8MiB         0        0.0
+  other          107879        8.6
+== top classes by shallow bytes
+  [Ljava.lang.Object;(array)                                                 16448        6.3 MiB
+  java.lang.String                                                          104260        2.9 MiB
+  java.util.concurrent.ConcurrentHashMap$Node                                39212        1.6 MiB
+  javax.management.ObjectName$Property                                       54209        1.4 MiB
+  java.util.HashMap$Node                                                     31795        1.3 MiB
+  [Ljavax.management.ObjectName$Property;(array)                             28336        0.8 MiB
+  io.netty.buffer.PoolSubpage                                                 7939        0.7 MiB
+  javax.management.ObjectName                                                14168        0.7 MiB
+  com.sun.jmx.mbeanserver.StandardMBeanSupport                               14102        0.5 MiB
+  java.util.concurrent.atomic.LongAdder                                      15384        0.5 MiB
+  com.sun.jmx.mbeanserver.NamedObject                                        14147        0.4 MiB
+  java.nio.HeapByteBuffer                                                     7803        0.4 MiB
+== instances of named classes
+  org.apache.cassandra.db.rows.BTreeRow                                  1185
+  org.apache.cassandra.db.rows.ArrayCell                                 121
+  org.apache.cassandra.db.rows.BufferCell                                2430
+  org.apache.cassandra.utils.btree.BTree$Builder                         2
+  org.apache.cassandra.db.partitions.PartitionUpdate                     0
+  org.apache.cassandra.db.Mutation                                       1
+  org.apache.cassandra.db.partitions.BTreePartitionData                  48
+  org.apache.cassandra.utils.MerkleTree                                  0
+  org.apache.cassandra.utils.MerkleTrees                                 2
+  org.apache.cassandra.db.rows.ThrottledUnfilteredIterator               1
+  org.apache.cassandra.db.streaming.CassandraStreamReceiver              1
+  org.apache.cassandra.utils.MerkleTree$$Lambda$1888                     1
+  org.apache.cassandra.utils.MerkleTrees$$Lambda$1900                    1
+  org.apache.cassandra.utils.MerkleTrees$MerkleTreesSerializer           1
+  org.apache.cassandra.utils.MerkleTrees$TokenRangeComparator            2
+  org.apache.cassandra.utils.MerkleTree$TreeRange                        1
+== level 1: 121 referrers of the level-0 objects; classes: {'org.apache.cassandra.db.rows.ArrayCell': 121}
+   12 MiB arrays referenced by a level-1 object: 121 of 121
+== level 2: 61 referrers of the level-1 objects; classes: {'[Ljava.lang.Object;(array)': 61}
+== level 3: 61 referrers of the level-2 objects; classes: {'org.apache.cassandra.db.rows.BTreeRow': 60, 'org.apache.cassandra.utils.btree.BTree$Builder': 1}
+== level 4: 2 referrers of the level-3 objects; classes: {'[Ljava.lang.Object;(array)': 1, 'org.apache.cassandra.db.rows.BTreeRow$Builder': 1}
+== level 5: 2 referrers of the level-4 objects; classes: {'org.apache.cassandra.io.sstable.SSTableSimpleIterator$CurrentFormatIterator': 1, 'org.apache.cassandra.utils.btree.BTree$Builder': 1}
+== level 6: 1 referrers of the level-5 objects; classes: {'org.apache.cassandra.io.sstable.SSTableIdentityIterator': 1}
+== level 7: 2 referrers of the level-6 objects; classes: {'org.apache.cassandra.io.sstable.format.SSTableSimpleScanner': 1, 'org.apache.cassandra.db.rows.ThrottledUnfilteredIterator': 1}
+   Java-frame root: 0xdbf2ca10 (org.apache.cassandra.io.sstable.format.SSTableSimpleScanner) refs 1 level-6 objects; thread serial/depth [(97, 17), (97, 18)] -> ['StreamReceiveTask:1', 'StreamReceiveTask:1']
+   stack of thread serial 97 "StreamReceiveTask:1":
+      at java.util.concurrent.ConcurrentHashMap.replaceNode:1173
+      at java.util.concurrent.ConcurrentHashMap.remove:1102
+      at java.lang.invoke.MethodType$ConcurrentWeakInternSet.expungeStaleElements:1318
+      at java.lang.invoke.MethodType$ConcurrentWeakInternSet.get:1277
+      at java.lang.invoke.MethodType.makeImpl:300
+      at java.lang.invoke.MethodType.dropParameterTypes:590
+      at java.lang.invoke.LambdaFormEditor.bindArgumentType:434
+      at java.lang.invoke.LambdaFormEditor.bindArgumentL:394
+      at java.lang.invoke.BoundMethodHandle.bindArgumentL:95
+      at java.lang.invoke.MethodHandle.bindArgumentL:1551
+      at java.lang.invoke.MethodHandle.bindTo:1511
+      at org.apache.cassandra.io.util.FileUtils.clean:373
+      at org.apache.cassandra.io.util.ThreadLocalReadAheadBuffer.clear:147
+      at org.apache.cassandra.io.util.CompressedChunkReader$ScanCompressedReader.deallocateResources:210
+      at org.apache.cassandra.io.util.CompressedChunkReader$Standard.releaseUnderlyingResources:253
+      at org.apache.cassandra.io.util.BufferManagingRebufferer.closeReader:53
+      at org.apache.cassandra.io.util.RandomAccessReader.close:163
+      at org.apache.cassandra.io.sstable.format.SSTableSimpleScanner.close:94
+      at org.apache.cassandra.db.streaming.CassandraStreamReceiver.sendThroughWritePath:211
+      at org.apache.cassandra.db.streaming.CassandraStreamReceiver.finished:245
+      at org.apache.cassandra.streaming.StreamReceiveTask$OnCompletionRunnable.run:137
+      at org.apache.cassandra.concurrent.FutureTask$2.call:124
+      at org.apache.cassandra.concurrent.FutureTask.call:61
+      at org.apache.cassandra.concurrent.FutureTask.run:71
+      at java.util.concurrent.ThreadPoolExecutor.runWorker:1128
+      at java.util.concurrent.ThreadPoolExecutor$Worker.run:628
+      at io.netty.util.concurrent.FastThreadLocalRunnable.run:30
+      at java.lang.Thread.run:829

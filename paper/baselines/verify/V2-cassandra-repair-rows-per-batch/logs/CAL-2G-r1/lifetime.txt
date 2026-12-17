@@ -1,0 +1,76 @@
+[2026-12-17 14:34:00 EST] lifetime CAL-2G-r1 arm=A heap=2G table=r1 alterVia=V; V disk: /dev/mapper/emulab-node2--bs  753G   15G  700G   3% /mydata
+[2026-12-17 14:34:01 EST] started CAL-2G-r1-V pid 2264288 cgroup /user.slice/user-20001.slice/user@20001.service/app.slice/v2-CAL-2G-r1-V-1797536040.scope
+[2026-12-17 14:34:19 EST] ready CAL-2G-r1
+-XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/bl1-verify/V2/CAL-2G-r1-V/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760 -Xms2G -Xmx2G -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/bl1-verify/V2/CAL-2G-r1-V/cassandra-1797536040-pid2264288.hprof -XX:NativeMemoryTracking=summary -Xlog:gc*,gc+humongous=debug,safepoint:file=/mydata/bl1-verify/V2/CAL-2G-r1-V/gc.log:time,uptime,level,tags:filecount=20,filesize=50m 
+[2026-12-17 14:34:23 EST] ring: UN=2 schemaVersions=1 after 3 s
+[2026-12-17 14:34:25 EST] ALTER v2.r1 WITH cdc = true through V: rc=0
+[2026-12-17 14:34:32 EST] DESCRIBE v2.r1 on V: cdc = true; on P: cdc = false
+[2026-12-17 14:34:33 EST] system_schema.tables.cdc on V for r1: null
+[2026-12-17 14:34:34 EST] schema versions:  c20b4801-c8d7-3f63-a921-5bfef996c660: [10.10.1.3, 10.10.1.4]
+[2026-12-17 14:34:34 EST] repair start
+[2026-12-17 14:35:37 EST] end: repair ended (RC=2), V ALIVE after 63 s from repair start
+[2026-12-17 14:41:01 EST] OOM logged; V ALIVE
+[2026-12-17 14:41:03 EST] V alive:  SSTable count: 0; Old SSTable count: 0; Space used (live): 0; Number of partitions (estimate): 0; Local write count: 0;
+[2026-12-17 14:41:12 EST] stopped CAL-2G-r1
+--- repair.out tail
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.run(ClientNotifForwarder.java:474)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$LinearExecutor.lambda$execute$0(ClientNotifForwarder.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+--- memory.events.last
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+--- first OOM
+CompileCommand: dontinline org/apache/cassandra/io/util/BufferedDataOutputStreamPlus.writeSlow(JI)V
+CompileCommand: dontinline org/apache/cassandra/io/util/RebufferingInputStream.readPrimitiveSlowly(I)J
+CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+CompileCommand: inline org/apache/cassandra/db/NativeDecoratedKey.address()J
+CompileCommand: inline org/apache/cassandra/db/NativeDecoratedKey.length()I
+CompileCommand: inline org/apache/cassandra/db/rows/UnfilteredSerializer.serializeRowBody(Lorg/apache/cassandra/db/rows/Row;ILorg/apache/cassandra/db/rows/SerializationHelper;Lorg/apache/cassandra/io/util/DataOutputPlus;)V
+CompileCommand: inline org/apache/cassandra/io/util/Memory.checkBounds(JJ)V
+CompileCommand: inline org/apache/cassandra/io/util/SafeMemory.checkBounds(JJ)V
+CompileCommand: inline org/apache/cassandra/io/util/TrackedDataInputPlus.checkCanRead(I)V
+CompileCommand: inline org/apache/cassandra/net/FrameDecoderWith8bHeader.decode(Ljava/util/Collection;Lorg/apache/cassandra/net/ShareableBytes;I)V
+CompileCommand: inline org/apache/cassandra/service/reads/repair/RowIteratorMergeListener.applyToPartition(ILjava/util/function/Consumer;)V
+CompileCommand: inline org/apache/cassandra/utils/AsymmetricOrdering.selectBoundary(Lorg/apache/cassandra/utils/AsymmetricOrdering/Op;II)I
+CompileCommand: inline org/apache/cassandra/utils/AsymmetricOrdering.strictnessOfLessThan(Lorg/apache/cassandra/utils/AsymmetricOrdering/Op;)I
+CompileCommand: inline org/apache/cassandra/utils/BloomFilter.indexes(Lorg/apache/cassandra/utils/IFilter/FilterKey;)[J
+CompileCommand: inline org/apache/cassandra/utils/BloomFilter.setIndexes(JJIJ[J)V
+CompileCommand: inline org/apache/cassandra/utils/ByteBufferUtil.compare(Ljava/nio/ByteBuffer;[B)I
+CompileCommand: inline org/apache/cassandra/utils/ByteBufferUtil.compare([BLjava/nio/ByteBuffer;)I
+CompileCommand: inline org/apache/cassandra/utils/ByteBufferUtil.compareUnsigned(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)I
+CompileCommand: inline org/apache/cassandra/utils/FastByteOperations$UnsafeOperations.compareTo(Ljava/lang/Object;JILjava/lang/Object;JI)I
+CompileCommand: inline org/apache/cassandra/utils/FastByteOperations$UnsafeOperations.compareTo(Ljava/lang/Object;JILjava/nio/ByteBuffer;)I
+CompileCommand: inline org/apache/cassandra/utils/FastByteOperations$UnsafeOperations.compareTo(Ljava/nio/ByteBuffer;Ljava/nio/ByteBuffer;)I
+CompileCommand: inline org/apache/cassandra/utils/concurrent/Awaitable$AsyncAwaitable.await(Ljava/util/concurrent/atomic/AtomicReferenceFieldUpdater;Ljava/util/function/Predicate;Lorg/apache/cassandra/utils/concurrent/Awaitable;)Lorg/apache/cassandra
+CompileCommand: inline org/apache/cassandra/utils/concurrent/Awaitable$AsyncAwaitable.awaitUntil(Ljava/util/concurrent/atomic/AtomicReferenceFieldUpdater;Ljava/util/function/Predicate;Lorg/apache/cassandra/utils/concurrent/Awaitable;J)Z
+CompileCommand: inline org/apache/cassandra/utils/concurrent/Awaitable$AsyncAwaitable.register(Ljava/util/concurrent/atomic/AtomicReferenceFieldUpdater;Ljava/util/function/Predicate;Lorg/apache/cassandra/utils/concurrent/Awaitable;)Lorg/apache/cassan
+CompileCommand: inline org/apache/cassandra/utils/concurrent/Awaitable$AsyncAwaitable.signalAll(Ljava/util/concurrent/atomic/AtomicReferenceFieldUpdater;Lorg/apache/cassandra/utils/concurrent/Awaitable;)V
+CompileCommand: inline org/apache/cassandra/utils/concurrent/IntrusiveStack.push(Ljava/util/concurrent/atomic/AtomicReferenceFieldUpdater;Ljava/lang/Object;Lorg/apache/cassandra/utils/concurrent/IntrusiveStack;)Lorg/apache/cassandra/utils/concurrent/
+CompileCommand: inline org/apache/cassandra/utils/concurrent/IntrusiveStack.push(Ljava/util/function/Function;Lorg/apache/cassandra/utils/concurrent/IntrusiveStack/Setter;Ljava/lang/Object;Lorg/apache/cassandra/utils/concurrent/IntrusiveStack;)Lorg/a
+CompileCommand: inline org/apache/cassandra/utils/concurrent/ListenerList.push(Ljava/util/concurrent/atomic/AtomicReferenceFieldUpdater;Ljava/lang/Object;Lorg/apache/cassandra/utils/concurrent/ListenerList;)V
+--- MutationExceededMaxSize
+5
+org.apache.cassandra.db.MutationExceededMaxSizeException: Rejected an oversized mutation (1258292932/16777216) for keyspace: v2. Top keys are: r1.0
+--- Received lines for r1
+0
+--- stream lines
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-481e958f] 2026-12-17T19:34:39,778 CassandraEntireSSTableStreamReader.java:127 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Finished receiving Statistics.db component from /10.10.1.4:7
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-481e958f] 2026-12-17T19:34:39,780 CassandraEntireSSTableStreamReader.java:127 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Finished receiving Filter.db component from /10.10.1.4:7000,
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-481e958f] 2026-12-17T19:34:39,781 CassandraEntireSSTableStreamReader.java:127 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Finished receiving Digest.crc32 component from /10.10.1.4:70
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-481e958f] 2026-12-17T19:34:39,782 CassandraEntireSSTableStreamReader.java:127 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Finished receiving Index.db component from /10.10.1.4:7000, 
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-481e958f] 2026-12-17T19:35:32,976 CassandraEntireSSTableStreamReader.java:127 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Finished receiving Data.db component from /10.10.1.4:7000, c
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-481e958f] 2026-12-17T19:35:33,117 CassandraEntireSSTableStreamReader.java:127 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Finished receiving CompressionInfo.db component from /10.10.
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-481e958f] 2026-12-17T19:35:33,130 CassandraEntireSSTableStreamReader.java:127 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Finished receiving Summary.db component from /10.10.1.4:7000
+INFO  [NonPeriodicTasks:1] 2026-12-17T19:35:34,695 StreamResultFuture.java:201 - [Stream #e66d81a0-fa50-11f1-94b4-9912e3a69ab9] Session with /10.10.1.4:7000 is failed
+--- hprof/hs_err
+--- samples: peak heap MiB, last oversized, last wc_r1
+peakHeapMiB=1874 oversized=1 wc=0
+--- exit
+INFO  [RMI TCP Connection(139)-127.0.0.1] 2026-12-17T19:41:11,315 HintsService.java:234 - Paused hints dispatch
+INFO  [RMI TCP Connection(139)-127.0.0.1] 2026-12-17T19:41:11,329 StorageService.java:2086 - DRAINED
+INFO  [StorageServiceShutdownHook] 2026-12-17T19:41:11,352 StorageService.java:1004 - Cassandra shutdown complete
+[2026-12-17 14:41:13 EST] done CAL-2G-r1

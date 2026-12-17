@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [ ] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：BL1 验证 stage 2：V3 判为真阳性（`paper/baselines/verify/V3-hadoop-ipc-handler-queue/`）；V2、V4 运行中。/ Verification stage 2: V3 is a true positive; V2 and V4 running.
+  - 最新 / Latest: 2026-12-17：BL1 验证 stage 2：V2、V3 判为真阳性（`paper/baselines/verify/`；V2 的 D4 偏差待 owner 认可）；V4 运行中。/ Verification stage 2: V2 and V3 are true positives (V2's deviation D4 for the owner); V4 running.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

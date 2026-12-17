@@ -1,0 +1,92 @@
+== hprof cassandra-1797536826-pid2278288.hprof idsize 8
+== byte[] buckets (count, total MiB)
+  12MiB             122     1464.0
+  1MiB               10       10.0
+  1KiB                8        0.0
+  other>=8MiB         0        0.0
+  other          107809        8.6
+== top classes by shallow bytes
+  [Ljava.lang.Object;(array)                                                 16665        6.5 MiB
+  java.lang.String                                                          104229        2.9 MiB
+  java.util.concurrent.ConcurrentHashMap$Node                                39218        1.6 MiB
+  javax.management.ObjectName$Property                                       54205        1.4 MiB
+  java.util.HashMap$Node                                                     31816        1.3 MiB
+  [Ljavax.management.ObjectName$Property;(array)                             28331        0.8 MiB
+  io.netty.buffer.PoolSubpage                                                 7944        0.7 MiB
+  javax.management.ObjectName                                                14166        0.7 MiB
+  com.sun.jmx.mbeanserver.StandardMBeanSupport                               14102        0.5 MiB
+  java.util.concurrent.atomic.LongAdder                                      15384        0.5 MiB
+  com.sun.jmx.mbeanserver.NamedObject                                        14147        0.4 MiB
+  java.nio.HeapByteBuffer                                                     7803        0.4 MiB
+== instances of named classes
+  org.apache.cassandra.db.rows.BTreeRow                                  1185
+  org.apache.cassandra.db.rows.ArrayCell                                 121
+  org.apache.cassandra.db.rows.BufferCell                                2430
+  org.apache.cassandra.utils.btree.BTree$Builder                         2
+  org.apache.cassandra.db.partitions.PartitionUpdate                     0
+  org.apache.cassandra.db.Mutation                                       1
+  org.apache.cassandra.db.partitions.BTreePartitionData                  48
+  org.apache.cassandra.utils.MerkleTree                                  0
+  org.apache.cassandra.utils.MerkleTrees                                 2
+  org.apache.cassandra.db.rows.ThrottledUnfilteredIterator               1
+  org.apache.cassandra.db.streaming.CassandraStreamReceiver              1
+  org.apache.cassandra.utils.MerkleTree$$Lambda$1888                     1
+  org.apache.cassandra.utils.MerkleTrees$$Lambda$1900                    1
+  org.apache.cassandra.utils.MerkleTrees$MerkleTreesSerializer           1
+  org.apache.cassandra.utils.MerkleTrees$TokenRangeComparator            2
+  org.apache.cassandra.utils.MerkleTree$TreeRange                        1
+== level 1: 121 referrers of the level-0 objects; classes: {'org.apache.cassandra.db.rows.ArrayCell': 121}
+   12 MiB arrays referenced by a level-1 object: 121 of 122
+== level 2: 61 referrers of the level-1 objects; classes: {'[Ljava.lang.Object;(array)': 61}
+== level 3: 61 referrers of the level-2 objects; classes: {'org.apache.cassandra.db.rows.BTreeRow': 60, 'org.apache.cassandra.utils.btree.BTree$Builder': 1}
+== level 4: 2 referrers of the level-3 objects; classes: {'org.apache.cassandra.db.rows.BTreeRow$Builder': 1, '[Ljava.lang.Object;(array)': 1}
+   Java-frame root: 0xe4050438 (org.apache.cassandra.db.rows.BTreeRow$Builder) refs 1 level-3 objects; thread serial/depth [(96, 17), (96, 26), (96, 28)] -> ['StreamReceiveTask:1', 'StreamReceiveTask:1', 'StreamReceiveTask:1']
+   stack of thread serial 96 "StreamReceiveTask:1":
+      at java.lang.Double.valueOf:524
+      at org.apache.cassandra.io.sstable.format.big.BigSSTableReaderLoadingBuilder.lambda$openComponents$0:144
+      at org.apache.cassandra.io.sstable.format.big.BigSSTableReaderLoadingBuilder$$Lambda$1037.get:-1
+      at org.apache.cassandra.io.util.CompressedChunkReader.getCrcCheckChance:60
+      at org.apache.cassandra.io.util.CompressedChunkReader.shouldCheckCrc:65
+      at org.apache.cassandra.io.util.CompressedChunkReader$Standard.readChunk:266
+      at org.apache.cassandra.io.util.BufferManagingRebufferer.rebuffer:80
+      at org.apache.cassandra.io.util.RandomAccessReader.reBufferAt:67
+      at org.apache.cassandra.io.util.RandomAccessReader.reBuffer:61
+      at org.apache.cassandra.io.util.RebufferingInputStream.read:90
+      at org.apache.cassandra.io.util.RebufferingInputStream.readFully:68
+      at org.apache.cassandra.io.util.RebufferingInputStream.readFully:62
+      at org.apache.cassandra.io.util.TrackedDataInputPlus.readFully:118
+      at org.apache.cassandra.db.marshal.ByteArrayAccessor.read:103
+      at org.apache.cassandra.db.marshal.ByteArrayAccessor.read:40
+      at org.apache.cassandra.db.marshal.AbstractType.read:599
+      at org.apache.cassandra.db.rows.Cell$Serializer.deserialize:339
+      at org.apache.cassandra.db.rows.UnfilteredSerializer.readSimpleColumn:652
+      at org.apache.cassandra.db.rows.UnfilteredSerializer.lambda$deserializeRowBody$2:617
+      at org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1074.accept:-1
+      at org.apache.cassandra.utils.btree.BTree$$Lambda$1075.accept:-1
+      at org.apache.cassandra.utils.btree.BTree.applyValue:1765
+      at org.apache.cassandra.utils.btree.BTree.applyLeaf:1773
+      at org.apache.cassandra.utils.btree.BTree.apply:1788
+      at org.apache.cassandra.utils.btree.BTree.apply:1814
+      at org.apache.cassandra.db.Columns.apply:415
+      at org.apache.cassandra.db.rows.UnfilteredSerializer.deserializeRowBody:613
+      at org.apache.cassandra.db.rows.UnfilteredSerializer.deserializeOne:482
+      at org.apache.cassandra.db.rows.UnfilteredSerializer.deserialize:438
+      at org.apache.cassandra.io.sstable.SSTableSimpleIterator$CurrentFormatIterator.computeNext:92
+      at org.apache.cassandra.io.sstable.SSTableSimpleIterator$CurrentFormatIterator.computeNext:70
+      at org.apache.cassandra.utils.AbstractIterator.hasNext:47
+      at org.apache.cassandra.io.sstable.SSTableIdentityIterator.hasNext:175
+      at org.apache.cassandra.db.rows.ThrottledUnfilteredIterator$1.hasNext:108
+      at org.apache.cassandra.db.partitions.AbstractBTreePartition.build:314
+      at org.apache.cassandra.db.partitions.AbstractBTreePartition.build:301
+      at org.apache.cassandra.db.partitions.PartitionUpdate.fromIterator:193
+      at org.apache.cassandra.db.streaming.CassandraStreamReceiver.sendThroughWritePath:221
+      at org.apache.cassandra.db.streaming.CassandraStreamReceiver.finished:245
+      at org.apache.cassandra.streaming.StreamReceiveTask$OnCompletionRunnable.run:137
+== level 5: 3 referrers of the level-4 objects; classes: {'org.apache.cassandra.io.sstable.SSTableSimpleIterator$CurrentFormatIterator': 1, 'org.apache.cassandra.utils.btree.BTree$Builder': 1, 'org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1074': 1}
+   Java-frame root: 0xe40504c0 (org.apache.cassandra.io.sstable.SSTableSimpleIterator$CurrentFormatIterator) refs 1 level-4 objects; thread serial/depth [(96, 29), (96, 30), (96, 31), (96, 31)] -> ['StreamReceiveTask:1', 'StreamReceiveTask:1', 'StreamReceiveTask:1', 'StreamReceiveTask:1']
+   Java-frame root: 0xe40505e0 (org.apache.cassandra.utils.btree.BTree$Builder) refs 1 level-4 objects; thread serial/depth [(96, 34)] -> ['StreamReceiveTask:1']
+   Java-frame root: 0xe42a11d0 (org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1074) refs 1 level-4 objects; thread serial/depth [(96, 22)] -> ['StreamReceiveTask:1']
+== level 6: 1 referrers of the level-5 objects; classes: {'org.apache.cassandra.io.sstable.SSTableIdentityIterator': 1}
+   Java-frame root: 0xe40504e8 (org.apache.cassandra.io.sstable.SSTableIdentityIterator) refs 1 level-5 objects; thread serial/depth [(96, 32)] -> ['StreamReceiveTask:1']
+== level 7: 2 referrers of the level-6 objects; classes: {'org.apache.cassandra.io.sstable.format.SSTableSimpleScanner': 1, 'org.apache.cassandra.db.rows.ThrottledUnfilteredIterator': 1}
+   Java-frame root: 0xe4050768 (org.apache.cassandra.io.sstable.format.SSTableSimpleScanner) refs 1 level-6 objects; thread serial/depth [(96, 37)] -> ['StreamReceiveTask:1']

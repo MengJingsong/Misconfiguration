@@ -1,0 +1,47 @@
+[2026-12-17 15:04:55 EST] lifetime I-2G-1 arm=I heap=2G table=r2 alterVia=V; V disk: /dev/mapper/emulab-node2--bs  753G   17G  698G   3% /mydata
+[2026-12-17 15:04:57 EST] started I-2G-1-V pid 2299321 cgroup /user.slice/user-20001.slice/user@20001.service/app.slice/v2-I-2G-1-V-1797537896.scope
+[2026-12-17 15:05:15 EST] ready I-2G-1
+-XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/bl1-verify/V2/I-2G-1-V/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760 -Xms2G -Xmx2G -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/bl1-verify/V2/I-2G-1-V/cassandra-1797537896-pid2299321.hprof -XX:NativeMemoryTracking=summary -Xlog:gc*,gc+humongous=debug,safepoint:file=/mydata/bl1-verify/V2/I-2G-1-V/gc.log:time,uptime,level,tags:filecount=20,filesize=50m -Dcassandra.repair.mutation_repair_rows_per_batch=2 
+[2026-12-17 15:05:18 EST] ring: UN=2 schemaVersions=1 after 3 s
+[2026-12-17 15:05:20 EST] ALTER v2.r2 WITH cdc = true through V: rc=0
+[2026-12-17 15:05:27 EST] DESCRIBE v2.r2 on V: cdc = true; on P: cdc = false
+[2026-12-17 15:05:28 EST] system_schema.tables.cdc on V for r2: null
+[2026-12-17 15:05:29 EST] schema versions:  147aed11-2991-303b-86f2-685382bdb0f7: [10.10.1.3, 10.10.1.4]
+[2026-12-17 15:05:30 EST] repair start
+[2026-12-17 15:07:46 EST] end: repair ended (RC=2), V ALIVE after 136 s from repair start
+[2026-12-17 15:07:58 EST] V alive:  SSTable count: 0; Old SSTable count: 0; Space used (live): 0; Number of partitions (estimate): 0; Local write count: 0;
+[2026-12-17 15:08:07 EST] stopped I-2G-1
+--- repair.out tail
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.run(ClientNotifForwarder.java:474)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$LinearExecutor.lambda$execute$0(ClientNotifForwarder.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+--- memory.events.last
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+--- first OOM
+--- MutationExceededMaxSize
+5
+org.apache.cassandra.db.MutationExceededMaxSizeException: Rejected an oversized mutation (50331765/16777216) for keyspace: v2. Top keys are: r2.0
+--- Received lines for r2
+0
+--- stream lines
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-87d4f6fc] 2026-12-17T20:05:37,186 CassandraEntireSSTableStreamReader.java:127 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Finished receiving Statistics.db component from /10.10.1.4:7
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-87d4f6fc] 2026-12-17T20:05:37,187 CassandraEntireSSTableStreamReader.java:127 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Finished receiving Filter.db component from /10.10.1.4:7000,
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-87d4f6fc] 2026-12-17T20:05:37,188 CassandraEntireSSTableStreamReader.java:127 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Finished receiving Digest.crc32 component from /10.10.1.4:70
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-87d4f6fc] 2026-12-17T20:05:37,189 CassandraEntireSSTableStreamReader.java:127 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Finished receiving Index.db component from /10.10.1.4:7000, 
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-87d4f6fc] 2026-12-17T20:07:41,357 CassandraEntireSSTableStreamReader.java:127 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Finished receiving Data.db component from /10.10.1.4:7000, c
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-87d4f6fc] 2026-12-17T20:07:41,364 CassandraEntireSSTableStreamReader.java:127 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Finished receiving CompressionInfo.db component from /10.10.
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-87d4f6fc] 2026-12-17T20:07:41,365 CassandraEntireSSTableStreamReader.java:127 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Finished receiving Summary.db component from /10.10.1.4:7000
+INFO  [NonPeriodicTasks:1] 2026-12-17T20:07:41,465 StreamResultFuture.java:201 - [Stream #3992c440-fa55-11f1-b78e-d137a53004e8] Session with /10.10.1.4:7000 is failed
+--- hprof/hs_err
+--- samples: peak heap MiB, last oversized, last wc_r2
+peakHeapMiB=752 oversized=1 wc=0
+--- exit
+INFO  [RMI TCP Connection(60)-127.0.0.1] 2026-12-17T20:08:06,123 HintsService.java:234 - Paused hints dispatch
+INFO  [RMI TCP Connection(60)-127.0.0.1] 2026-12-17T20:08:06,140 StorageService.java:2086 - DRAINED
+INFO  [StorageServiceShutdownHook] 2026-12-17T20:08:06,157 StorageService.java:1004 - Cassandra shutdown complete
+[2026-12-17 15:08:07 EST] done I-2G-1

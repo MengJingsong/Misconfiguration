@@ -18,7 +18,7 @@ re-checked). Relative links inside the case files are written as if the case sat
 | Case | Claims | Stage 1 |
 |---|---|---|
 | V1 | C001, C007, C018 | excluded: self-limited (only the bulk writer's own JVM) |
-| V2 | C008 | designed; its PILOT step first checks that the in-memory `cdc` flag reaches the write path at defaults |
+| V2 | C008 | designed; PILOT passed (the in-memory `cdc` flag on the coordinating node takes the write path at defaults); **stage 2: true positive** (`verified-OOM · bypass · deployment`; heap OOM 3/3 at 2 GiB and 3/3 at 8 GiB; matched control and the rows-per-batch intervention no OOM 3/3; `deployment` rests on the owner accepting deviation D4, else `diagnostic`) |
 | V3 | H006, H028 | designed (call-queue holder, isolated from hadoop:C1); **stage 2: true positive** (`verified-OOM · deployment`; NameNode heap OOM and exit 3/3 at 8 GiB and 3/3 at the shipped 30 GiB default; controls and the queue-size intervention no OOM 3/3 each) |
 | V4 | H023, H037 | designed (JobHistory loaded-job cache) |
 | V5 | H030 | excluded: optional connector, client-side only, needs a third-party Azure account |

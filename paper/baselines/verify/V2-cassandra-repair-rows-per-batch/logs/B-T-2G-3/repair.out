@@ -1,0 +1,22 @@
+[2026-12-17 21:05:01,405] Starting repair command #1 (8615bc70-fa5d-11f1-a9be-8f56438ca07d), repairing keyspace v2 with repair options (parallelism: parallel, primary range: false, incremental: false, job threads: 1, ColumnFamilies: [r2], dataCenters: [], hosts: [], previewKind: NONE, # of ranges: 32, pull repair: false, force repair: false, optimise streams: false, ignore unreplicated keyspaces: false, repairPaxos: true, paxosOnly: false)
+Exception occurred during clean-up. javax.management.ListenerNotFoundException: Listener not found
+Cassandra has shutdown.
+error: [2026-12-17 21:07:19,499] JMX connection closed. You should check server log for repair status of keyspace v2(Subsequent keyspaces are not going to be repaired).
+-- StackTrace --
+java.io.IOException: [2026-12-17 21:07:19,499] JMX connection closed. You should check server log for repair status of keyspace v2(Subsequent keyspaces are not going to be repaired).
+	at org.apache.cassandra.tools.RepairRunner.handleConnectionFailed(RepairRunner.java:119)
+	at org.apache.cassandra.utils.progress.jmx.JMXNotificationProgressListener.handleNotification(JMXNotificationProgressListener.java:86)
+	at java.management/javax.management.NotificationBroadcasterSupport.handleNotification(NotificationBroadcasterSupport.java:275)
+	at java.management/javax.management.NotificationBroadcasterSupport$SendNotifJob.run(NotificationBroadcasterSupport.java:352)
+	at java.management/javax.management.NotificationBroadcasterSupport$1.execute(NotificationBroadcasterSupport.java:337)
+	at java.management/javax.management.NotificationBroadcasterSupport.sendNotification(NotificationBroadcasterSupport.java:248)
+	at java.management.rmi/javax.management.remote.rmi.RMIConnector.sendNotification(RMIConnector.java:442)
+	at java.management.rmi/javax.management.remote.rmi.RMIConnector$RMIClientCommunicatorAdmin.gotIOException(RMIConnector.java:1528)
+	at java.management.rmi/javax.management.remote.rmi.RMIConnector$RMINotifClient.fetchNotifs(RMIConnector.java:1354)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.fetchOneNotif(ClientNotifForwarder.java:705)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.fetchNotifs(ClientNotifForwarder.java:657)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.doRun(ClientNotifForwarder.java:493)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.run(ClientNotifForwarder.java:474)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$LinearExecutor.lambda$execute$0(ClientNotifForwarder.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+

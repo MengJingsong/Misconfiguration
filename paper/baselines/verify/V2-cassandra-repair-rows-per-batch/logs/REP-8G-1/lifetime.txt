@@ -1,0 +1,50 @@
+[2026-12-17 15:35:20 EST] lifetime REP-8G-1 arm=A heap=8G table=r8 alterVia=V; V disk: /dev/mapper/emulab-node2--bs  753G   25G  691G   4% /mydata
+[2026-12-17 15:35:23 EST] started REP-8G-1-V pid 2334237 cgroup /user.slice/user-20001.slice/user@20001.service/app.slice/v2-REP-8G-1-V-1797539722.scope
+[2026-12-17 15:35:41 EST] ready REP-8G-1
+-XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/bl1-verify/V2/REP-8G-1-V/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760 -Xms8G -Xmx8G -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/bl1-verify/V2/REP-8G-1-V/cassandra-1797539722-pid2334237.hprof -XX:NativeMemoryTracking=summary -Xlog:gc*,gc+humongous=debug,safepoint:file=/mydata/bl1-verify/V2/REP-8G-1-V/gc.log:time,uptime,level,tags:filecount=20,filesize=50m -XX:-HeapDumpOnOutOfMemoryError 
+[2026-12-17 15:35:44 EST] ring: UN=2 schemaVersions=1 after 3 s
+[2026-12-17 15:35:46 EST] ALTER v2.r8 WITH cdc = true through V: rc=0
+[2026-12-17 15:35:54 EST] DESCRIBE v2.r8 on V: cdc = true; on P: cdc = false
+[2026-12-17 15:35:55 EST] system_schema.tables.cdc on V for r8: null
+[2026-12-17 15:35:56 EST] schema versions:  05d32bfe-b67d-3991-bcfd-30ec94bac8af: [10.10.1.3, 10.10.1.4]
+[2026-12-17 15:35:57 EST] repair start
+[2026-12-17 15:45:00 EST] end: repair ended (RC=2), V DEAD after 543 s from repair start
+[2026-12-17 15:45:11 EST] OOM logged; V DEAD
+--- repair.out tail
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.run(ClientNotifForwarder.java:474)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$LinearExecutor.lambda$execute$0(ClientNotifForwarder.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+--- memory.events.last
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+--- first OOM
+WARN  [GossipTasks:1] 2026-12-17T20:44:47,195 Gossiper.java:1143 - Gossip stage has 28 pending tasks; skipping status check (no nodes will be marked down)
+#
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 2334237"...
+--- MutationExceededMaxSize
+0
+--- Received lines for r8
+0
+--- stream lines
+INFO  [Stream-Deserializer-/10.10.1.4:7000-6b04ad36] 2026-12-17T20:36:19,211 StreamResultFuture.java:187 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d ID#0] Prepare completed. Receiving 7 files(9.422GiB), sending 0 files(0B)
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-680f8b93] 2026-12-17T20:36:19,568 CassandraEntireSSTableStreamReader.java:127 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d] Finished receiving Statistics.db component from /10.10.1.4:7
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-680f8b93] 2026-12-17T20:36:19,570 CassandraEntireSSTableStreamReader.java:127 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d] Finished receiving Filter.db component from /10.10.1.4:7000,
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-680f8b93] 2026-12-17T20:36:19,572 CassandraEntireSSTableStreamReader.java:127 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d] Finished receiving Digest.crc32 component from /10.10.1.4:70
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-680f8b93] 2026-12-17T20:36:19,575 CassandraEntireSSTableStreamReader.java:127 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d] Finished receiving Index.db component from /10.10.1.4:7000, 
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-680f8b93] 2026-12-17T20:43:46,659 CassandraEntireSSTableStreamReader.java:127 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d] Finished receiving Data.db component from /10.10.1.4:7000, c
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-680f8b93] 2026-12-17T20:43:46,688 CassandraEntireSSTableStreamReader.java:127 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d] Finished receiving CompressionInfo.db component from /10.10.
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-680f8b93] 2026-12-17T20:43:46,689 CassandraEntireSSTableStreamReader.java:127 - [Stream #838c2830-fa59-11f1-a47b-f5f633ef590d] Finished receiving Summary.db component from /10.10.1.4:7000
+--- hprof/hs_err
+--- samples: peak heap MiB, last oversized, last wc_r8
+peakHeapMiB=8171 oversized=-1 wc=-1
+--- exit
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 2334237"...
+[2026-12-17 15:45:14 EST] done REP-8G-1

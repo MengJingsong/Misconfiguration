@@ -1,0 +1,33 @@
+--- repair.out tail
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.run(ClientNotifForwarder.java:474)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$LinearExecutor.lambda$execute$0(ClientNotifForwarder.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+--- memory.events.last
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+--- first OOM
+--- MutationExceededMaxSize
+5
+org.apache.cassandra.db.MutationExceededMaxSizeException: Rejected an oversized mutation (50331765/16777216) for keyspace: v2. Top keys are: r2.0
+--- Received lines for r2
+0
+--- stream lines
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-5f193e29] 2026-12-17T20:08:49,522 CassandraEntireSSTableStreamReader.java:127 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Finished receiving Statistics.db component from /10.10.1.4:7
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-5f193e29] 2026-12-17T20:08:49,523 CassandraEntireSSTableStreamReader.java:127 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Finished receiving Filter.db component from /10.10.1.4:7000,
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-5f193e29] 2026-12-17T20:08:49,524 CassandraEntireSSTableStreamReader.java:127 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Finished receiving Digest.crc32 component from /10.10.1.4:70
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-5f193e29] 2026-12-17T20:08:49,525 CassandraEntireSSTableStreamReader.java:127 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Finished receiving Index.db component from /10.10.1.4:7000, 
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-5f193e29] 2026-12-17T20:10:48,370 CassandraEntireSSTableStreamReader.java:127 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Finished receiving Data.db component from /10.10.1.4:7000, c
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-5f193e29] 2026-12-17T20:10:48,520 CassandraEntireSSTableStreamReader.java:127 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Finished receiving CompressionInfo.db component from /10.10.
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-5f193e29] 2026-12-17T20:10:48,521 CassandraEntireSSTableStreamReader.java:127 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Finished receiving Summary.db component from /10.10.1.4:7000
+INFO  [NonPeriodicTasks:1] 2026-12-17T20:10:48,627 StreamResultFuture.java:201 - [Stream #ac37d3a0-fa55-11f1-89a0-877a105bf2cc] Session with /10.10.1.4:7000 is failed
+--- hprof/hs_err
+--- samples: peak heap MiB, last oversized, last wc_r2
+peakHeapMiB=736 oversized=1 wc=0
+--- exit
+INFO  [RMI TCP Connection(54)-127.0.0.1] 2026-12-17T20:11:13,347 HintsService.java:234 - Paused hints dispatch
+INFO  [RMI TCP Connection(54)-127.0.0.1] 2026-12-17T20:11:13,361 StorageService.java:2086 - DRAINED
+INFO  [StorageServiceShutdownHook] 2026-12-17T20:11:13,380 StorageService.java:1004 - Cassandra shutdown complete

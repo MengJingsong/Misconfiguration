@@ -1,0 +1,19 @@
+ERROR [StreamReceiveTask:1] 2026-12-17T19:08:23,341 StreamSession.java:759 - [Stream #38e98590-fa4d-11f1-82d2-7b4584db5868] Streaming error occurred on session with peer 10.10.1.4:7000
+org.apache.cassandra.db.MutationExceededMaxSizeException: Rejected an oversized mutation (104859168/16777216) for keyspace: v2. Top keys are: pm.0
+	at org.apache.cassandra.db.Mutation.validateSize(Mutation.java:175)
+	at org.apache.cassandra.db.commitlog.CommitLog.add(CommitLog.java:304)
+	at org.apache.cassandra.db.CassandraKeyspaceWriteHandler.addToCommitLog(CassandraKeyspaceWriteHandler.java:99)
+	at org.apache.cassandra.db.CassandraKeyspaceWriteHandler.beginWrite(CassandraKeyspaceWriteHandler.java:53)
+	at org.apache.cassandra.db.Keyspace.applyInternal(Keyspace.java:625)
+	at org.apache.cassandra.db.Keyspace.apply(Keyspace.java:510)
+	at org.apache.cassandra.db.streaming.CassandraStreamReceiver.sendThroughWritePath(CassandraStreamReceiver.java:221)
+	at org.apache.cassandra.db.streaming.CassandraStreamReceiver.finished(CassandraStreamReceiver.java:245)
+	at org.apache.cassandra.streaming.StreamReceiveTask$OnCompletionRunnable.run(StreamReceiveTask.java:137)
+	at org.apache.cassandra.concurrent.FutureTask$2.call(FutureTask.java:124)
+	at org.apache.cassandra.concurrent.FutureTask.call(FutureTask.java:61)
+	at org.apache.cassandra.concurrent.FutureTask.run(FutureTask.java:71)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1128)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+INFO  [NonPeriodicTasks:1] 2026-12-17T19:08:23,345 StreamResultFuture.java:201 - [Stream #38e98590-fa4d-11f1-82d2-7b4584db5868] Session with /10.10.1.4:7000 is failed

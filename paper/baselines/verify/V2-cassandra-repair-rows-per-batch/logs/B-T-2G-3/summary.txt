@@ -1,0 +1,42 @@
+--- repair.out tail
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.run(ClientNotifForwarder.java:474)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$LinearExecutor.lambda$execute$0(ClientNotifForwarder.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+--- memory.events.last
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+--- first OOM
+INFO  [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:07:10,684 SSTableZeroCopyWriter.java:217 - Block Writing component to /mydata/bl1-verify/V2/node/data/v2/r2-41623650fa4c11f19ff7bde3b098b257/nb-1-big-Summary.db length 56B
+INFO  [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:07:10,708 SortedTableReaderLoadingBuilder.java:55 - Opening /mydata/bl1-verify/V2/node/data/v2/r2-41623650fa4c11f19ff7bde3b098b257/nb-1-big (2.354GiB)
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/bl1-verify/V2/B-T-2G-3-V/cassandra-1797541418-pid2365592.hprof ...
+Heap dump file created [140038966 bytes in 5.315 secs]
+#
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 2365592"...
+--- MutationExceededMaxSize
+0
+--- Received lines for r2
+0
+--- stream lines
+INFO  [Stream-Deserializer-/10.10.1.4:7000-be5b9a16] 2026-12-17T21:05:06,370 StreamResultFuture.java:187 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d ID#0] Prepare completed. Receiving 7 files(2.355GiB), sending 0 files(0B)
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:05:06,479 CassandraEntireSSTableStreamReader.java:127 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d] Finished receiving Statistics.db component from /10.10.1.4:7
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:05:06,480 CassandraEntireSSTableStreamReader.java:127 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d] Finished receiving Filter.db component from /10.10.1.4:7000,
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:05:06,481 CassandraEntireSSTableStreamReader.java:127 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d] Finished receiving Digest.crc32 component from /10.10.1.4:70
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:05:06,482 CassandraEntireSSTableStreamReader.java:127 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d] Finished receiving Index.db component from /10.10.1.4:7000, 
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:07:10,676 CassandraEntireSSTableStreamReader.java:127 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d] Finished receiving Data.db component from /10.10.1.4:7000, c
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:07:10,683 CassandraEntireSSTableStreamReader.java:127 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d] Finished receiving CompressionInfo.db component from /10.10.
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-8b04d5b9] 2026-12-17T21:07:10,685 CassandraEntireSSTableStreamReader.java:127 - [Stream #89082170-fa5d-11f1-a9be-8f56438ca07d] Finished receiving Summary.db component from /10.10.1.4:7000
+--- hprof/hs_err
+-rw------- 1 jason92 misconfiguration 140038966 Dec 17 14:07 cassandra-1797541418-pid2365592.hprof
+--- samples: peak heap MiB, last oversized, last wc_r2
+peakHeapMiB=1874 oversized=-1 wc=-1
+--- exit
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 2365592"...

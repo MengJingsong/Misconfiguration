@@ -1,0 +1,55 @@
+[2026-12-17 15:56:23 EST] lifetime B-T-2G-1 arm=B heap=2G table=r2 alterVia=P; V disk: /dev/mapper/emulab-node2--bs  753G   25G  690G   4% /mydata
+[2026-12-17 15:56:25 EST] started B-T-2G-1-V pid 2357760 cgroup /user.slice/user-20001.slice/user@20001.service/app.slice/v2-B-T-2G-1-V-1797540984.scope
+[2026-12-17 15:56:44 EST] ready B-T-2G-1
+-XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/bl1-verify/V2/B-T-2G-1-V/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760 -Xms2G -Xmx2G -XX:MaxDirectMemorySize=15872M -XX:HeapDumpPath=/mydata/bl1-verify/V2/B-T-2G-1-V/cassandra-1797540985-pid2357760.hprof -XX:NativeMemoryTracking=summary -Xlog:gc*,gc+humongous=debug,safepoint:file=/mydata/bl1-verify/V2/B-T-2G-1-V/gc.log:time,uptime,level,tags:filecount=20,filesize=50m 
+[2026-12-17 15:56:47 EST] ring: UN=2 schemaVersions=1 after 3 s
+[2026-12-17 15:56:49 EST] ALTER v2.r2 WITH cdc = true through P: rc=0
+[2026-12-17 15:56:57 EST] DESCRIBE v2.r2 on V: cdc = true; on P: cdc = true
+[2026-12-17 15:56:57 EST] system_schema.tables.cdc on V for r2: True
+[2026-12-17 15:56:59 EST] schema versions:  c7a96386-94c0-3b99-b71d-30057a944f66: [10.10.1.3, 10.10.1.4]
+[2026-12-17 15:56:59 EST] repair start
+[2026-12-17 15:59:15 EST] end: repair ended (RC=2), V DEAD after 136 s from repair start
+[2026-12-17 15:59:26 EST] OOM logged; V DEAD
+--- repair.out tail
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$NotifFetcher.run(ClientNotifForwarder.java:474)
+	at java.management/com.sun.jmx.remote.internal.ClientNotifForwarder$LinearExecutor.lambda$execute$0(ClientNotifForwarder.java:108)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+--- memory.events.last
+low 0
+high 0
+max 0
+oom 0
+oom_kill 0
+--- first OOM
+INFO  [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:59:01,748 SSTableZeroCopyWriter.java:217 - Block Writing component to /mydata/bl1-verify/V2/node/data/v2/r2-41623650fa4c11f19ff7bde3b098b257/nb-1-big-Summary.db length 56B
+INFO  [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:59:01,769 SortedTableReaderLoadingBuilder.java:55 - Opening /mydata/bl1-verify/V2/node/data/v2/r2-41623650fa4c11f19ff7bde3b098b257/nb-1-big (2.354GiB)
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /mydata/bl1-verify/V2/B-T-2G-1-V/cassandra-1797540985-pid2357760.hprof ...
+Heap dump file created [2152979466 bytes in 8.599 secs]
+#
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 2357760"...
+--- MutationExceededMaxSize
+0
+--- Received lines for r2
+0
+--- stream lines
+INFO  [Stream-Deserializer-/10.10.1.4:7000-030f28a5] 2026-12-17T20:57:06,838 StreamResultFuture.java:187 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35 ID#0] Prepare completed. Receiving 7 files(2.355GiB), sending 0 files(0B)
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:57:06,970 CassandraEntireSSTableStreamReader.java:127 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35] Finished receiving Statistics.db component from /10.10.1.4:7
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:57:06,971 CassandraEntireSSTableStreamReader.java:127 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35] Finished receiving Filter.db component from /10.10.1.4:7000,
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:57:06,972 CassandraEntireSSTableStreamReader.java:127 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35] Finished receiving Digest.crc32 component from /10.10.1.4:70
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:57:06,974 CassandraEntireSSTableStreamReader.java:127 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35] Finished receiving Index.db component from /10.10.1.4:7000, 
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:59:01,740 CassandraEntireSSTableStreamReader.java:127 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35] Finished receiving Data.db component from /10.10.1.4:7000, c
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:59:01,747 CassandraEntireSSTableStreamReader.java:127 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35] Finished receiving CompressionInfo.db component from /10.10.
+DEBUG [Stream-Deserializer-/10.10.1.4:7000-e039c063] 2026-12-17T20:59:01,748 CassandraEntireSSTableStreamReader.java:127 - [Stream #6b2b6fa0-fa5c-11f1-8b69-094fda3efd35] Finished receiving Summary.db component from /10.10.1.4:7000
+--- hprof/hs_err
+-rw------- 1 jason92 misconfiguration 2152979466 Dec 17 13:59 cassandra-1797540985-pid2357760.hprof
+--- samples: peak heap MiB, last oversized, last wc_r2
+peakHeapMiB=1716 oversized=-1 wc=-1
+--- exit
+# java.lang.OutOfMemoryError: Java heap space
+# -XX:OnOutOfMemoryError="kill -9 %p"
+#   Executing /bin/sh -c "kill -9 2357760"...
+[2026-12-17 15:59:29 EST] done B-T-2G-1

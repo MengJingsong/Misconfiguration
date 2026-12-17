@@ -1,0 +1,19 @@
+[2026-12-17 20:24:51,976] Starting repair command #1 (e9f56bb0-fa57-11f1-b1bf-efc012ba7797), repairing keyspace v2 with repair options (parallelism: parallel, primary range: false, incremental: false, job threads: 1, ColumnFamilies: [r8], dataCenters: [], hosts: [], previewKind: NONE, # of ranges: 32, pull repair: false, force repair: false, optimise streams: false, ignore unreplicated keyspaces: false, repairPaxos: true, paxosOnly: false)
+Exception occurred during clean-up. javax.management.ListenerNotFoundException: Listener not found
+Cassandra has shutdown.
+error: [2026-12-17 20:34:01,560] JMX connection closed. You should check server log for repair status of keyspace v2(Subsequent keyspaces are not going to be repaired).
+-- StackTrace --
+java.io.IOException: [2026-12-17 20:34:01,560] JMX connection closed. You should check server log for repair status of keyspace v2(Subsequent keyspaces are not going to be repaired).
+	at org.apache.cassandra.tools.RepairRunner.handleConnectionFailed(RepairRunner.java:119)
+	at org.apache.cassandra.utils.progress.jmx.JMXNotificationProgressListener.handleNotification(JMXNotificationProgressListener.java:86)
+	at java.management/javax.management.NotificationBroadcasterSupport.handleNotification(NotificationBroadcasterSupport.java:275)
+	at java.management/javax.management.NotificationBroadcasterSupport$SendNotifJob.run(NotificationBroadcasterSupport.java:352)
+	at java.management/javax.management.NotificationBroadcasterSupport$1.execute(NotificationBroadcasterSupport.java:337)
+	at java.management/javax.management.NotificationBroadcasterSupport.sendNotification(NotificationBroadcasterSupport.java:248)
+	at java.management.rmi/javax.management.remote.rmi.RMIConnector.sendNotification(RMIConnector.java:442)
+	at java.management.rmi/javax.management.remote.rmi.RMIConnector$RMIClientCommunicatorAdmin.gotIOException(RMIConnector.java:1528)
+	at java.management/com.sun.jmx.remote.internal.ClientCommunicatorAdmin$Checker.run(ClientCommunicatorAdmin.java:204)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+Dec 17, 2026 8:34:01 PM com.sun.jmx.remote.internal.ClientCommunicatorAdmin$Checker run
+WARNING: Failed to check connection: java.io.EOFException
