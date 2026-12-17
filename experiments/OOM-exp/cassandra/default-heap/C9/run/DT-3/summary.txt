@@ -1,0 +1,76 @@
+DT-3: arm=DT budget=auto C=40 D=2325 N=15500 | OOM=direct (first: java.lang.OutOfMemoryError: Direct buffer memory) | node_gone=22.5s | peak direct 15872 MiB dCount 86559 A_max 32 | pages 0 workers_ok 0/40 | gate ok
+arm=DT budget=auto C=40 D=2325 N=15500
+up_after_s=79
+gate: LiveSSTableCount=15500 pending_compactions=2 table_pending=0
+NODE GONE at load+22.5s
+load_end at load+27.5s; node_alive=False
+stopped_clean=True valid_gate=True
+
+B0 (idle 10 s before load): direct Count 97, MemoryUsed 52.1 MiB, chunk-cache size 16.0 MiB, networking size 0.0 MiB, heap used 959 MiB, live sstables 15500
+peak direct_count: 86656 at load+6.4s
+peak direct_used: 15872.0 at load+6.4s
+peak cc_size: 931.5 at load+6.4s
+peak cc_used: 931.5 at load+6.4s
+peak cc_overflow: 419.5 at load+6.4s
+peak net_size: 0.0 at load+0.0s
+peak net_overflow: 0.0 at load+0.0s
+peak read_active: 32 at load+2.6s
+peak read_pending: 32 at load+18.2s
+peak heap_used: 9336.8 at load+18.4s
+at peak direct_used: Count 86656 (dCount 86559), dUsed 15819.9 MiB, A 32, pending 8, cc_overflow 419.5 MiB, cc_size 931.5 MiB
+last 5 samples (ms_rel, count, used MiB, cap MiB, A, pending, cc_size, cc_ovf, heap MiB):
+  17.6 86655 15872.0 15872.0 32 8 931.5 419.5 841
+  17.8 86655 15872.0 15872.0 32 9 931.5 419.5 9049
+  18.0 86655 15872.0 15872.0 32 9 931.5 419.5 9049
+  18.2 81274 14938.9 14934.0 32 32 902.3 389.4 9321
+  18.4 84210 15550.1 15557.7 32 32 913.2 401.6 9337
+A distribution (samples): 0:12, 5:1, 32:29
+dUsed per executing command, MiB (samples with A>0, includes the pool growth): median 378, p90 494
+  A=0: n=12 median dCount 47 dUsed 1 MiB; max dUsed 1 MiB
+  A=5: n=1 median dCount 156 dUsed 28 MiB; max dUsed 28 MiB
+  A=32: n=29 median dCount 58444 dUsed 12088 MiB; max dUsed 15820 MiB
+dCount per executing command (samples with A>0): median 1826, p90 2705, max 2705
+client: workers 40, workers with >=1 page 0, pages ok 0, full scans completed 0, latency median -1 ms p99 -1 ms, errors {'ReadTimeout': 39, 'NoHostAvailable': 40, 'ReadFailure': 1}
+first client error at load+12.0s: ReadFailure:Error from server: code=1300 [Replica(s) failed to execute read] message="Operation failed - received 0 responses and 1 
+first OOM (system.log):
+  ERROR [ReadStage-49] 2026-12-17T16:17:22,012 JVMStabilityInspector.java:70 - Exception in thread Thread[ReadStage-49,10,SharedPool]
+  java.lang.OutOfMemoryError: Direct buffer memory
+  	at java.base/java.nio.Bits.reserveMemory(Bits.java:175)
+  	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:118)
+  	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:317)
+  	at org.apache.cassandra.utils.memory.BufferPool.allocate(BufferPool.java:238)
+  	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.get(BufferPool.java:923)
+  	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.get(BufferPool.java:896)
+  	at org.apache.cassandra.utils.memory.BufferPool.get(BufferPool.java:211)
+  	at org.apache.cassandra.io.util.BufferManagingRebufferer.<init>(BufferManagingRebufferer.java:45)
+  	at org.apache.cassandra.io.util.BufferManagingRebufferer$Aligned.<init>(BufferManagingRebufferer.java:132)
+  	at org.apache.cassandra.io.util.CompressedChunkReader.instantiateRebufferer(CompressedChunkReader.java:95)
+  	at org.apache.cassandra.io.util.FileHandle.instantiateRebufferer(FileHandle.java:204)
+  	at org.apache.cassandra.io.util.FileHandle.createReader(FileHandle.java:156)
+  	at org.apache.cassandra.io.util.FileHandle.createReaderForScan(FileHandle.java:139)
+  	at org.apache.cassandra.io.sstable.format.SSTableReader.openDataReaderForScan(SSTableReader.java:1385)
+  	at org.apache.cassandra.io.sstable.format.SSTableScanner.<init>(SSTableScanner.java:78)
+  	at org.apache.cassandra.io.sstable.format.big.BigTableScanner.<init>(BigTableScanner.java:62)
+  	at org.apache.cassandra.io.sstable.format.big.BigTableScanner.getScanner(BigTableScanner.java:53)
+  	at org.apache.cassandra.io.sstable.format.big.BigTableReader.partitionIterator(BigTableReader.java:149)
+  	at org.apache.cassandra.io.sstable.format.big.BigTableReader.partitionIterator(BigTableReader.java:85)
+  	at org.apache.cassandra.db.PartitionRangeReadCommand.queryStorage(PartitionRangeReadCommand.java:340)
+  	at org.apache.cassandra.db.ReadCommand.executeLocally(ReadCommand.java:452)
+  	at org.apache.cassandra.service.StorageProxy$LocalReadRunnable.runMayThrow(StorageProxy.java:2209)
+  	at org.apache.cassandra.service.StorageProxy$DroppableRunnable.run(StorageProxy.java:2608)
+  	at org.apache.cassandra.concurrent.ExecutionFailure$2.run(ExecutionFailure.java:163)
+  	at org.apache.cassandra.concurrent.SEPWorker.run(SEPWorker.java:143)
+  	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+  	at java.base/java.lang.Thread.run(Thread.java:829)
+histogram lines:
+     6:        123706        7917184  java.nio.DirectByteBuffer (java.base@11.0.33.1)
+    11:         59619        4292568  org.apache.cassandra.io.sstable.format.big.BigTableScanner
+    12:        102141        4085640  jdk.internal.ref.Cleaner (java.base@11.0.33.1)
+    19:         86620        2771840  java.nio.DirectByteBuffer$Deallocator (java.base@11.0.33.1)
+    43:         61677        1480248  org.apache.cassandra.io.util.ThreadLocalReadAheadBuffer$Block
+    71:         15519         744912  org.apache.cassandra.io.util.CompressedChunkReader$Standard
+    97:         15519         496608  org.apache.cassandra.io.util.ThreadLocalReadAheadBuffer
+   112:         15519         372456  org.apache.cassandra.io.util.CompressedChunkReader$RandomAccessCompressedReader
+   113:         15519         372456  org.apache.cassandra.io.util.CompressedChunkReader$ScanCompressedReader
+  4467:             1             16  org.apache.cassandra.io.util.ThreadLocalReadAheadBuffer$$Lambda$1089/0x0000000840644040
+  4468:             1             16  org.apache.cassandra.io.util.ThreadLocalReadAheadBuffer$1

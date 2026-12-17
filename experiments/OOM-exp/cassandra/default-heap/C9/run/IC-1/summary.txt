@@ -1,0 +1,32 @@
+IC-1: arm=IC budget=auto C=1 D=30 N=15500 | OOM=none | node_gone=no | peak direct 4431 MiB dCount 15535 A_max 1 | pages 13 workers_ok 1/1 | gate ok
+arm=IC budget=auto C=1 D=30 N=15500
+up_after_s=85
+gate: LiveSSTableCount=15500 pending_compactions=2 table_pending=0
+trace: Executing seq scan across 15500 sstables
+load_end at load+34.0s; node_alive=True
+stopped_clean=True valid_gate=True
+
+B0 (idle 10 s before load): direct Count 143, MemoryUsed 292.3 MiB, chunk-cache size 248.0 MiB, networking size 8.0 MiB, heap used 1183 MiB, live sstables 15500
+peak direct_count: 15678 at load+6.4s
+peak direct_used: 4431.4 at load+17.6s
+peak cc_size: 512.0 at load+5.4s
+peak cc_used: 242.2 at load+3.8s
+peak cc_overflow: 0.0 at load+0.0s
+peak net_size: 8.0 at load+0.0s
+peak net_overflow: 0.0 at load+0.0s
+peak read_active: 1 at load+2.0s
+peak read_pending: 0 at load+0.0s
+peak heap_used: 1951.0 at load+34.8s
+at peak direct_used: Count 15677 (dCount 15534), dUsed 4139.2 MiB, A 1, pending 0, cc_overflow 0.0 MiB, cc_size 512.0 MiB
+last 5 samples (ms_rel, count, used MiB, cap MiB, A, pending, cc_size, cc_ovf, heap MiB):
+  34.0 176 556.4 556.4 0 0 512.0 0.0 1935
+  34.2 176 556.4 556.4 0 0 512.0 0.0 1935
+  34.4 176 556.4 556.4 0 0 512.0 0.0 1935
+  34.6 176 556.4 556.4 0 0 512.0 0.0 1935
+  34.8 176 556.4 556.4 0 0 512.0 0.0 1951
+A distribution (samples): 0:21, 1:154
+dUsed per executing command, MiB (samples with A>0, includes the pool growth): median 4139, p90 4139
+  A=0: n=21 median dCount 32 dUsed 240 MiB; max dUsed 264 MiB
+  A=1: n=154 median dCount 15534 dUsed 4139 MiB; max dUsed 4139 MiB
+dCount per executing command (samples with A>0): median 15533, p90 15534, max 15535
+client: workers 1, workers with >=1 page 1, pages ok 13, full scans completed 0, latency median 2220 ms p99 3415 ms, errors {}

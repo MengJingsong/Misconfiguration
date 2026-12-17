@@ -1,0 +1,51 @@
+INFO  [Service Thread] 2026-12-17T16:14:55,381 StatusLogger.java:121 - system.prepared_statements                 0,0
+ERROR [ReadStage-47] 2026-12-17T16:14:55,783 JVMStabilityInspector.java:70 - Exception in thread Thread[ReadStage-47,10,SharedPool]
+java.lang.OutOfMemoryError: Direct buffer memory
+	at java.base/java.nio.Bits.reserveMemory(Bits.java:175)
+	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:118)
+	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:317)
+	at org.apache.cassandra.utils.memory.BufferPool.allocate(BufferPool.java:238)
+	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.get(BufferPool.java:923)
+	at org.apache.cassandra.utils.memory.BufferPool$LocalPool.get(BufferPool.java:896)
+	at org.apache.cassandra.utils.memory.BufferPool.get(BufferPool.java:211)
+	at org.apache.cassandra.io.util.BufferManagingRebufferer.<init>(BufferManagingRebufferer.java:45)
+	at org.apache.cassandra.io.util.BufferManagingRebufferer$Aligned.<init>(BufferManagingRebufferer.java:132)
+	at org.apache.cassandra.io.util.CompressedChunkReader.instantiateRebufferer(CompressedChunkReader.java:95)
+	at org.apache.cassandra.io.util.FileHandle.instantiateRebufferer(FileHandle.java:204)
+	at org.apache.cassandra.io.util.FileHandle.createReader(FileHandle.java:156)
+	at org.apache.cassandra.io.util.FileHandle.createReaderForScan(FileHandle.java:139)
+	at org.apache.cassandra.io.sstable.format.SSTableReader.openDataReaderForScan(SSTableReader.java:1385)
+	at org.apache.cassandra.io.sstable.format.SSTableScanner.<init>(SSTableScanner.java:78)
+	at org.apache.cassandra.io.sstable.format.big.BigTableScanner.<init>(BigTableScanner.java:62)
+	at org.apache.cassandra.io.sstable.format.big.BigTableScanner.getScanner(BigTableScanner.java:53)
+	at org.apache.cassandra.io.sstable.format.big.BigTableReader.partitionIterator(BigTableReader.java:149)
+	at org.apache.cassandra.io.sstable.format.big.BigTableReader.partitionIterator(BigTableReader.java:85)
+	at org.apache.cassandra.db.PartitionRangeReadCommand.queryStorage(PartitionRangeReadCommand.java:340)
+	at org.apache.cassandra.db.ReadCommand.executeLocally(ReadCommand.java:452)
+	at org.apache.cassandra.service.StorageProxy$LocalReadRunnable.runMayThrow(StorageProxy.java:2209)
+	at org.apache.cassandra.service.StorageProxy$DroppableRunnable.run(StorageProxy.java:2608)
+	at org.apache.cassandra.concurrent.ExecutionFailure$2.run(ExecutionFailure.java:163)
+	at org.apache.cassandra.concurrent.SEPWorker.run(SEPWorker.java:143)
+	at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+INFO  [ReadStage-47] 2026-12-17T16:14:55,789 HeapUtils.java:61 - Trying to log the heap histogram using jcmd
+WARN  [Service Thread] 2026-12-17T16:15:01,763 GCInspector.java:284 - G1 Old Generation GC in 5574ms.  G1 Eden Space: 335544320 -> 0; G1 Old Gen: 344560904 -> 344699488; 
+INFO  [Service Thread] 2026-12-17T16:15:01,764 StatusLogger.java:67 - Pool Name                       Active   Pending      Completed   Blocked  All Time Blocked
+INFO  [Native-Transport-Requests-8] 2026-12-17T16:15:01,764 NoSpamLogger.java:104 - ReadTimeoutException "Operation timed out - received only 0 responses." while executing SELECT * FROM c9.t LIMIT 1000 ALLOW FILTERING
+INFO  [Service Thread] 2026-12-17T16:15:01,764 StatusLogger.java:71 - ReadStage                           32         8            116         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,765 StatusLogger.java:71 - Native-Transport-Auth-Requests         0         0              0         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,765 StatusLogger.java:71 - CompactionExecutor                   0         0             49         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,765 StatusLogger.java:71 - SecondaryIndexExecutor               0         0              0         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,765 StatusLogger.java:71 - MemtableReclaimMemory                0         0              5         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,765 StatusLogger.java:71 - PendingRangeCalculator               0         0              2         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,765 StatusLogger.java:71 - GossipStage                          0         0              0         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,766 StatusLogger.java:71 - SecondaryIndexManagement             0         0              1         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,766 StatusLogger.java:71 - HintsDispatcher                      0         0              0         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,766 StatusLogger.java:71 - Native-Transport-Requests           11         0            190         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,766 StatusLogger.java:71 - MigrationStage                       0         0              0         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,766 StatusLogger.java:71 - StatusPropagationExecutor            0         0              0         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,766 StatusLogger.java:71 - MemtableFlushWriter                  0         0              5         0                 0
+INFO  [Service Thread] 2026-12-17T16:15:01,766 StatusLogger.java:71 - MemtablePostFlush                    0         0              6         0                 0
+...
+23:INFO  [main] 2026-12-17T16:13:06,759 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava.net.preferIPv4Stack=true, -Dchronicle.analytics.disable=true, -XX:-UseBiasedLocking, -XX:+UseG1GC, -XX:+ParallelRefProcEnabled, -XX:MaxTenuringThreshold=2, -XX:G1HeapRegionSize=16m, -XX:+UnlockExperimentalVMOptions, -XX:G1NewSizePercent=50, -XX:G1RSetUpdatingPauseTimePercent=5, -XX:MaxGCPauseMillis=300, -XX:InitiatingHeapOccupancyPercent=70, -Djdk.attach.allowAttachSelf=true, --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED, --add-exports=java.base/jdk.internal.ref=ALL-UNNAMED, --add-exports=java.base/jdk.internal.util=ALL-UNNAMED, --add-exports=java.base/sun.nio.ch=ALL-UNNAMED, --add-exports=java.management.rmi/com.sun.jmx.remote.internal.rmi=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED, --add-exports=java.rmi/sun.rmi.server=ALL-UNNAMED, --add-exports=java.sql/java.sql=ALL-UNNAMED, --add-opens=java.base/java.lang.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.loader=ALL-UNNAMED, --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED, --add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED, --add-opens=java.base/jdk.internal.math=ALL-UNNAMED, --add-opens=java.base/jdk.internal.module=ALL-UNNAMED, --add-opens=java.base/jdk.internal.util.jar=ALL-UNNAMED, --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED, -Dio.netty.tryReflectionSetAccessible=true, -Dio.netty.allocator.useCacheForAllThreads=true, -Dio.netty.allocator.maxOrder=11, -Xlog:gc=info,heap*=trace,age*=debug,safepoint=info,promotion*=trace:file=/mydata/jingsong-oom/a11-C9/inst/DT-2/logs/gc.log:time,uptime,pid,tid,level:filecount=10,filesize=10485760, -Xms31744M, -Xmx31744M, -XX:MaxDirectMemorySize=15872M, -XX:ParallelGCThreads=40, -XX:ConcGCThreads=40, -XX:CompileCommandFile=/mydata/jingsong-oom/a11-C9/inst/DT-2/conf/hotspot_compiler, -javaagent:/mydata/jingsong-oom/a11-C9/cassandra/bin/../lib/jamm-0.4.0.jar, -XX:HeapDumpPath=/mydata/jingsong-oom/a11-C9/inst/DT-2/dumps/cassandra-1797523980-pid367804.hprof, -Dcassandra.jmx.local.port=7199, -Dcom.sun.management.jmxremote.authenticate=false, -Dcom.sun.management.jmxremote.password.file=/etc/cassandra/jmxremote.password, -Djava.library.path=/mydata/jingsong-oom/a11-C9/cassandra/bin/../lib/sigar-bin, -Dcassandra.printHeapHistogramOnOutOfMemoryError=true, -XX:-HeapDumpOnOutOfMemoryError, -XX:OnOutOfMemoryError=kill -9 %p, -Dlogback.configurationFile=logback.xml, -Dcassandra.logdir=/mydata/jingsong-oom/a11-C9/inst/DT-2/logs, -Dcassandra.storagedir=/mydata/jingsong-oom/a11-C9/cassandra/bin/../data, -Dcassandra-foreground=yes]
+21124:ERROR [ReadStage-47] 2026-12-17T16:15:01,801 JVMStabilityInspector.java:197 - Force heap space OutOfMemoryError in the presence of

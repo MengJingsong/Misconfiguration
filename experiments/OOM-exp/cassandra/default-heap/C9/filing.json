@@ -1,0 +1,29 @@
+{
+ "case": "C9",
+ "node": "pc34",
+ "budget": "heap 31,744 MiB / direct 15,872 MiB (jcmd VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272, G1; cassandra-env.sh resolved on the 251 GiB node, no MAX_HEAP_SIZE/HEAP_NEWSIZE/MAX_DIRECT_MEMORY_SIZE; ParallelGCThreads/ConcGCThreads 40)",
+ "dt": "3/3 JVM direct-buffer OOM ('Direct buffer memory') on ReadStage in the scanner-opening loop of PartitionRangeReadCommand.queryStorage at load+29.1 / 11.8 / 12.0 s (DT-1 at ThreadLocalReadAheadBuffer.getBlock; DT-2/3 at the scanner's chunk-cache BufferPool overflow allocation, counted by the frozen D1 >= 0.8 D rule); D1 14,904 MiB = 59,618 x 256 KiB (94 % of D) in each; then forced heap OOM and kill -9 at 21.9-38.1 s",
+ "dc": "0/1: no OOM to the 1,395 s cap (C = 1, same 15,500 sstables); direct peak 4,423 MiB = 27.9 % of D, 510 pages, 0 errors, STW60 0.0014",
+ "category": "yes",
+ "scaling": "N sstables = ceil(2,000 x 15,872 / 2,048) = 15,500 (keeps T2's demand/limit margin: 60 + 32 x N x 272 KiB = 131,810 MiB = 8.30 x D; T2 8.33); C 40 / 1 unchanged; caps x 7.75: D-T 300 -> 2,325 s, D-C 180 -> 1,395 s",
+ "index_note": "31,744 MiB heap / 15,872 MiB direct (shipped G1 default), 15,500 sstables: direct OOM 3/3 at 12-29 s, control 0/1",
+ "frozen_sha256": "4efc9cb2003276e918cc51e7c4e07e0c4ee95b181a3594fd19077b27275874f0",
+ "owner_calls": [],
+ "findings": [
+  "The OOM holds at the shipped default budget once the sstable count is scaled with the direct limit: 3/3 at 15,872 MiB direct (stage 2's only run above 8 GiB direct, T16 at 16,384 MiB with N = 2,000, survived at the limit)",
+  "Scaling choice differs from the paper check: N = 15,500 (verified arm T2's margin 8.30 x D) instead of 4,000 (T8's 2.15 x D); N = 4,000 was not run",
+  "At N = 15,500 the chunk-cache pool overflows (931 MiB, 419 MiB overflow) and 2/3 first OOMs are the scanner's 16 KiB BufferPool overflow allocation in the same SSTableScanner constructor, not getBlock; D1 = 94 % of D and 59,619-59,633 live BigTableScanner in every run",
+  "Heap plays no part: 271-331 MiB live after the full GC at failure of 31,744 MiB; no GC pause before the OOM",
+  "Each executing command held ~1,863 of its 15,500 read-ahead buffers at the limit (T2 ~220, T8 ~927): the limit is the sum over the 32 concurrent_reads commands",
+  "CPU-derived Cassandra defaults identical to stage 2 (availableProcessors 20 by taskset in both; concurrent_reads is a constant); only cassandra-env.sh's GC thread count differs (40 vs 32)"
+ ],
+ "lessons": [
+  "For a multiplicity case scale the attacker-controlled multiplicand (sstable count) with the limit, not the client count; the unscaled N = 2,000 is a boundary at 15,872 MiB",
+  "An endpoint rule naming only the claimed frame would have scored 2/3 as other-stack; a measured-holder fallback (D1 >= 0.8 D) is needed when sibling allocations race at the limit",
+  "Build large sstable-count goldens on tmpfs: per-flush fsyncs on the HDD gave 2.3 sstables/s (15,500 took 59 min at 4.4/s on tmpfs)",
+  "measure-lib jvm.py snapshot/direct/leftovers work against Cassandra 5.0.9 on a full JDK 11 node (pc34)",
+  "Do not wait on node logs with a bare 'Error' pattern: the JVM argument line contains OutOfMemoryError"
+ ],
+ "left_on_node": "pc34:/mydata/jingsong-oom/a11-C9 (22 MB: harness h/, runs/ logs and readings with large logs gzipped; distribution copy, 5.4 GB golden, instances deleted; /dev/shm empty); nothing of this case running (no JVM, client, sampler, scope; nothing on 9042/7199/7000); only another worker's pre-existing tail -F/grep on old-branches (since 2026-12-12) left untouched; NODE-LOCK untouched",
+ "wall_minutes": 115
+}

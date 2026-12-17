@@ -1,0 +1,31 @@
+TRACING set to ON
+
+ pk
+----------------------
+  2777426795037661279
+  7296102024766322511
+   114276734193243997
+ -3803845049248841168
+  7381199927547566555
+  6702893588484001585
+ -3496364479175743166
+ -5723559071440606660
+  8825326442401507056
+  1791326938803305716
+
+(10 rows)
+
+Tracing session: 78fbfb30-fa30-11f1-8a04-b32d1a538c9f
+
+ activity                                                                                                                         | timestamp                  | source    | source_elapsed | client
+----------------------------------------------------------------------------------------------------------------------------------+----------------------------+-----------+----------------+-----------
+                                                                                                               Execute CQL3 query | 2026-12-17 08:42:32.037000 | 127.0.0.1 |              0 | 127.0.0.1
+                                                              Parsing SELECT pk FROM c9.t LIMIT 10; [Native-Transport-Requests-1] | 2026-12-17 08:42:32.039000 | 127.0.0.1 |           3233 | 127.0.0.1
+                                                                                Preparing statement [Native-Transport-Requests-1] | 2026-12-17 08:42:32.040000 | 127.0.0.1 |           3808 | 127.0.0.1
+                                                                          Computing ranges to query [Native-Transport-Requests-1] | 2026-12-17 08:42:32.041000 | 127.0.0.1 |           4523 | 127.0.0.1
+ Submitting range requests on 17 ranges with a concurrency of 1 (1004400.0 rows per range expected) [Native-Transport-Requests-1] | 2026-12-17 08:42:32.090000 | 127.0.0.1 |          53957 | 127.0.0.1
+                                                              Submitted 1 concurrent range requests [Native-Transport-Requests-1] | 2026-12-17 08:42:32.092000 | 127.0.0.1 |          56009 | 127.0.0.1
+                Executing seq scan across 15500 sstables for (min(-9223372036854775808), min(-9223372036854775808)] [ReadStage-2] | 2026-12-17 08:42:32.096000 | 127.0.0.1 |          60367 | 127.0.0.1
+                                                                            Read 10 live rows and 0 tombstone cells [ReadStage-2] | 2026-12-17 08:42:37.023000 | 127.0.0.1 |        4987296 | 127.0.0.1
+                                                                                                                 Request complete | 2026-12-17 08:42:37.080510 | 127.0.0.1 |        5043510 | 127.0.0.1
+
