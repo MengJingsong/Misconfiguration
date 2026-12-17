@@ -451,6 +451,8 @@
 
 - 2026-12-17：接入 v4：新增方向 1 计费点 `H-B13.joincopy`（拼接的 StringBuilder 扩容、复制进 diagnosticInfo、toString 三份临时复制，按源码与原版 OOM 栈取最坏值，记为"校准中由 OOM 栈补出"）。接入 v5（修订 A1）：`H-C1.frame@Server:2544` 方向 1 计费（按连接归属，帧完成或连接关闭释放），熔断器检查点在 `checkDataLength`；攻击用 H-C1 case 原 `stall.py`（原样复制），打 NodeManager 本地化端口 8040（非安全模式无认证）。F2 校准（原版）：H-B8 部分单独 0/3、H-C1 部分单独（10 个 128 MiB 帧）0/3、组合在 s 下 3/3 OOM（`Server:2544`），无需加步；组合正常负载对照 0/3，参考成功率 0.999。冒烟中发现：方向 1 在 296,060 文件时放行合计 1,421,155,576 B（小于 B），NodeManager 仍 OOM；B（1.79 GB）大于 Parallel GC 老年代容量（1,398,272 KB），H-B8 部分单独在原版下已把老年代填到 1.36–1.40 GB。F2 包草稿（数值、证据、哈希、正式运行计划约 22 节点小时、探索性对照脚本、§5.2/§5.3 措辞对不上的 8 处）已入库，未冻结。F2 累计约 8.5 节点小时；节点已清理、解锁。/ Hooks v4 (joincopy) and v5 (H-C1 frame); H-B8 + H-C1 combined constructible (alone 0/3 each, combined 3/3, P_ref 0.999); smoke: D1 admitted 1.42 GB below B and the NM still OOMed; B exceeds the Parallel old generation; F2 package drafted, not frozen.
 
+- 2026-12-17：owner 同意修订 A2（`paper/fix-patterns/prototype/AMENDMENT-A2.md`）：设计中预算 B 与组合规模 s 里的 Xmx 改为"能存放长期数据的堆容量"H（Parallel/CMS 为老年代最大容量，G1 为 Xmx），熔断器仍按 Elasticsearch 定义用 0.95 × Xmx；依赖 B、s 的 F2 数值全部重算，组合原版校准在新 s 下重跑（两部分单独各 ×3、组合 ×3、组合对照 ×3）。owner 同时接受 agent 的选择（帧 128 MiB、端口 8040、对照发一个完整 128 MiB 帧、计费含 16 B 数组头、以连接对象挂回收引用、复用 F2 的 3 次 H-B13 原版重跑），并定：理由已不成立的 §5.2/§5.3 预测格改为 x，不写新的有把握预测。F1 未考虑分代 GC 是设计错误，在冒烟中发现，论文如实写。/ Owner approved Amendment A2 (collector-aware H), the agent's choices, and x for cells whose reasons no longer hold; combined calibration rerunning.
+
 ---
 
 ## A19

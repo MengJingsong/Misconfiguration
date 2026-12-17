@@ -368,7 +368,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-17：接入 v4（拼接临时复制）、v5（H-C1 帧）完成，H-B8 + H-C1 组合可构造；F2 包草稿 `prototype/hooks/hadoop/f2/F2-PACKAGE.md`，发现预算 B 大于 Parallel GC 老年代，待 owner 定后再签 F2。/ Hooks v4/v5 done; H-B8 + H-C1 combined constructible; F2 package drafted; B exceeds the Parallel old generation, owner to decide before F2.
+  - 最新 / Latest: 2026-12-17：修订 A2（`prototype/AMENDMENT-A2.md`）：预算与组合规模改按 GC 可用容量（Parallel 用老年代）；组合校准按新规模重跑中，之后轻量审查 F2 包、交 owner 签字。/ Amendment A2: collector-aware B and s; combined calibration rerunning; then a light review and owner sign-off.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
