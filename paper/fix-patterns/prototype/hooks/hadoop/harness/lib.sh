@@ -135,7 +135,7 @@ instruments_start() {
 
 histo() { # $1 tag (forces a full GC: never during an attack)
   jcmd $PID GC.class_histogram > $R/histo-$1.txt 2>&1
-  log "histo $1: IndexInformation=$(awk '/IndexCache\$(A18)?IndexInformation$/{s+=$2} END{print s+0}' $R/histo-$1.txt) [C=$(awk '$4=="[C"{print $2" "$3}' $R/histo-$1.txt) Total=$(awk '/^Total/{print $2" "$3}' $R/histo-$1.txt)"
+  log "histo $1: IndexInformation=$(awk '/IndexCache\$(A18)?IndexInformation$/{s+=$2} END{print s+0}' $R/histo-$1.txt) [C=$(awk '$4=="[C"{print $2" "$3}' $R/histo-$1.txt) [B=$(awk '$4=="[B"{print $2" "$3}' $R/histo-$1.txt) Total=$(awk '/^Total/{print $2" "$3}' $R/histo-$1.txt)"
 }
 
 # Ledger state: last ledger.csv row (used, budget, per-site held, refusals, ...).
@@ -256,3 +256,22 @@ b13_wait_handled() {
   done
   log "H-B13 wait: not handled within $MAX s"
 }
+
+# H-C1 component (AMENDMENT-A1): c stalled IPC connections against the NM's own IPC server (default the localizer
+# port 8040, auth NONE in this non-secure setup), each sending the connection header and a declared frame length of
+# LEN bytes, then stalling (c1-stall.py = the H-C1 case's stall.py, copied unchanged). Held for HOLD s or until the NM exits.
+c1_attack_start() { # $1 connections, $2 frame bytes, $3 hold s
+  log "H-C1 attacker: c=$1 frame=$2 port=${C1PORT:-8040} gap=${C1GAP:-0.25} hold=$3"
+  python3 -I $HN/c1-stall.py --host $H --port ${C1PORT:-8040} --n $1 --len $2 --gap ${C1GAP:-0.25} --hold $3 \
+    --pid $PID --log $R/c1-attacker.log > $R/c1-attacker.out 2>&1 &
+  C1PID=$!
+}
+c1_attack_wait_sent() { # wait until all connections are sent (or the attacker ended), max $1 s
+  local t0=$(now)
+  while [ $(( ($(now) - t0) / 1000 )) -lt $1 ]; do
+    grep -q '"ev": "sent_done"' $R/c1-attacker.log 2>/dev/null && break
+    kill -0 $C1PID 2>/dev/null || break; sleep 1
+  done
+  log "H-C1 sent: $(grep -c '"ev": "sent"' $R/c1-attacker.log 2>/dev/null) connections; server closes: $(grep -c server_close $R/c1-attacker.log 2>/dev/null); jstat: $(tail -1 $R/jstat.log 2>/dev/null)"
+}
+c1_attack_stop() { [ -n "${C1PID:-}" ] && kill $C1PID 2>/dev/null; wait ${C1PID:-} 2>/dev/null; log "H-C1 attacker end: $(tail -1 $R/c1-attacker.out 2>/dev/null)"; }

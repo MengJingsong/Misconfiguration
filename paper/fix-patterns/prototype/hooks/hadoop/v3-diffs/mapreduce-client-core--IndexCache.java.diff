@@ -1,0 +1,395 @@
+diff --git a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+index 70328ea0..3abb08da 100644
+--- a/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
++++ b/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/IndexCache.java
+@@ -24,9 +24,18 @@
+ 
+ import org.apache.hadoop.fs.Path;
+ import org.apache.hadoop.mapreduce.MRJobConfig;
++import org.apache.hadoop.util.A18Hooks;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
++import a18.ledger.Charge;
++import a18.ledger.Ledger;
++import a18.ledger.LedgerFullException;
++import a18.ledger.Mode;
++import a18.ledger.Owner;
++import a18.ledger.Site;
++import a18.ledger.Sizes;
++
+ class IndexCache {
+ 
+   private final JobConf conf;
+@@ -45,6 +54,9 @@ public IndexCache(JobConf conf) {
+     totalMemoryAllowed =
+       conf.getInt(MRJobConfig.SHUFFLE_INDEX_CACHE, 10) * 1024 * 1024;
+     LOG.info("IndexCache created with max memory = " + totalMemoryAllowed);
++    if (A18_ON) {
++      a18Init();
++    }
+   }
+ 
+   /**
+@@ -99,8 +111,16 @@ private IndexInformation readIndexFileToCache(Path indexFileName,
+                                                 String expectedIndexOwner)
+     throws IOException {
+     IndexInformation info;
+-    IndexInformation newInd = new IndexInformation();
++    IndexInformation newInd = A18_ON ? new A18IndexInformation(mapId)
++        : new IndexInformation();
++    if (Ledger.on(A18_ENTRY)) {
++      // A18 H-B8 D1 row :102-103: key String + CHM node + IndexInformation
++      a18ChargeEntry((A18IndexInformation) newInd, mapId);
++    }
+     if ((info = cache.putIfAbsent(mapId, newInd)) != null) {
++      if (A18_ON) {
++        a18Release(newInd); // lost the race: no new entry
++      }
+       synchronized(info) {
+         while (isUnderConstruction(info)) {
+           try {
+@@ -117,9 +137,18 @@ private IndexInformation readIndexFileToCache(Path indexFileName,
+     SpillRecord tmp = null;
+     try { 
+       tmp = new SpillRecord(indexFileName, conf, expectedIndexOwner);
++      if (Ledger.on(A18_SPILL)) {
++        // A18 H-B8 D1 row :119: the SpillRecord (refusal -> the catch below)
++        A18IndexInformation a = (A18IndexInformation) newInd;
++        a.spill = Ledger.node().charge(A18_SPILL, a.owner, a18SpillBytes(tmp),
++            null, true);
++      }
+     } catch (Throwable e) { 
+       tmp = new SpillRecord(0);
+       cache.remove(mapId);
++      if (A18_ON) {
++        a18Release(newInd); // A18: the catch removal at :121 releases the entry
++      }
+       throw new IOException("Error Reading IndexFile", e);
+     } finally { 
+       synchronized (newInd) { 
+@@ -127,6 +156,11 @@ private IndexInformation readIndexFileToCache(Path indexFileName,
+         newInd.notifyAll();
+       } 
+     } 
++    if (A18_ON) {
++      // A18 H-B8 D1 row :130 (LBQ node) and the existing point :132 (SIMPLE_COINCIDENT, SIMPLE_PLUS,
++      // BREAKER); admitted before queue.add so that a refusal removes the entry without an O(n) queue scan
++      a18AdmitQueued((A18IndexInformation) newInd, mapId);
++    }
+     queue.add(mapId);
+     
+     if (totalMemoryUsed.addAndGet(newInd.getSize()) > totalMemoryAllowed) {
+@@ -151,6 +185,9 @@ public void removeMap(String mapId) {
+     info = cache.remove(mapId);
+     if (info != null) {
+       totalMemoryUsed.addAndGet(-info.getSize());
++      if (A18_ON) {
++        a18Release(info); // A18: removeMap releases the entry
++      }
+       if (!queue.remove(mapId)) {
+         LOG.warn("Map ID" + mapId + " not found in queue!!");
+       }
+@@ -181,10 +218,302 @@ private synchronized void freeIndexInformation() {
+       IndexInformation info = cache.remove(s);
+       if (info != null) {
+         totalMemoryUsed.addAndGet(-info.getSize());
++        if (A18_ON) {
++          a18Release(info); // A18: stock FIFO eviction releases the entry
++        }
+       }
+     }
+   }
+ 
++  // ==================================================================== A18 prototype (node-wide ledger)
++  // H-B8 rows of paper/fix-patterns/prototype/derive-review/final/H-B8.final.yaml and DESIGN 4.2.
++  // Every site is family "H-B8". Sizes are object-graph sizes (Sizes helper; HotSpot 64-bit, compressed oops,
++  // JDK 8 String = 24-B shell + char[]); the same helper serves D1, SIMPLE_PLUS and BREAKER (R-M3).
++
++  /** D1 :102-103: key String (+ char[]) + ConcurrentHashMap node + IndexInformation. */
++  static final Site A18_ENTRY = Site.of("H-B8.entry@IndexCache:102-103", "H-B8", Site.Role.D1);
++  /** D1 :119: the SpillRecord (object, HeapByteBuffer, LongBuffer view, byte[24 P]). */
++  static final Site A18_SPILL = Site.of("H-B8.spill@IndexCache:119", "H-B8", Site.Role.D1);
++  /** D1 :130: the LinkedBlockingQueue node. */
++  static final Site A18_QUEUE = Site.of("H-B8.queue@IndexCache:130", "H-B8", Site.Role.D1);
++  /** SIMPLE :132, coinciding with the D1 points (ERRATUM-F1 E-Q2): existing quantity getSize() = 24 P. */
++  static final Site A18_SIMPLE = Site.of("H-B8.counter@IndexCache:132", "H-B8",
++      Site.Role.SIMPLE_COINCIDENT);
++  /** SIMPLE_PLUS :132: the whole entry's object-graph size (DESIGN 4.2), with the ledger reclaimer. */
++  static final Site A18_SPLUS = Site.of("H-B8.splus@IndexCache:132", "H-B8", Site.Role.SIMPLE_PLUS);
++  /** BREAKER :132 (DESIGN 4.2 check site): heap used + entry size <= 0.95 Xmx. */
++  static final Site A18_BREAKER = Site.of("H-B8.breaker@IndexCache:132", "H-B8", Site.Role.BREAKER);
++
++  /** Reclaim margin (owner ruling 2026-12-16): the reclaimer evicts until headroom >= need + margin.
++   *  -Da18.reclaim.margin (bytes, or with k/m/g), default 1 MiB; frozen at F2. */
++  static final long A18_RECLAIM_MARGIN = a18Bytes(System.getProperty("a18.reclaim.margin"), 1L << 20);
++
++  static long a18Bytes(String v, long dflt) {
++    if (v == null || v.trim().isEmpty()) {
++      return dflt;
++    }
++    String t = v.trim().toLowerCase();
++    long m = 1;
++    char c = t.charAt(t.length() - 1);
++    if (c == 'k' || c == 'm' || c == 'g') {
++      m = c == 'k' ? 1L << 10 : c == 'm' ? 1L << 20 : 1L << 30;
++      t = t.substring(0, t.length() - 1);
++    }
++    return (long) (Double.parseDouble(t) * m);
++  }
++
++  static final boolean A18_ON = Ledger.on(A18_ENTRY) || Ledger.on(A18_SPILL)
++      || Ledger.on(A18_QUEUE) || Ledger.on(A18_SIMPLE) || Ledger.on(A18_SPLUS)
++      || Ledger.on(A18_BREAKER);
++
++  /** JDK 8 String shell: header 12 + char[] ref 4 + int hash 4 = 20 -> 24. */
++  static final long A18_STRING_SHELL = Sizes.shell(8);
++  /** ConcurrentHashMap.Node: int hash, key, val, next = 16 -> 32. */
++  static final long A18_CHM_NODE = Sizes.shell(16);
++  /** A18IndexInformation: mapSpillRecord + 4 Charge refs + owner ref = 24 -> 40 (the shell held in ON modes). */
++  static final long A18_INFO_SHELL = Sizes.shell(24);
++  /** LinkedBlockingQueue.Node: item, next = 8 -> 24. */
++  static final long A18_LBQ_NODE = Sizes.shell(8);
++  /** SpillRecord: buf, entries = 8 -> 24. */
++  static final long A18_SPILL_SHELL = Sizes.shell(8);
++  /** HeapByteBuffer: Buffer (4 ints + long address = 24) + ByteBuffer (hb, offset, 3 booleans = 11) -> 48. */
++  static final long A18_HEAP_BB = Sizes.shell(35);
++  /** ByteBufferAsLongBufferB: Buffer 24 + LongBuffer (hb, offset, isReadOnly = 9) + (bb, offset = 8) -> 56. */
++  static final long A18_LONG_BUF = Sizes.shell(41);
++
++  static long a18EntryBytes(String mapId) {
++    return A18_STRING_SHELL + Sizes.charArray(mapId.length()) + A18_CHM_NODE
++        + A18_INFO_SHELL;
++  }
++
++  static long a18SpillBytes(SpillRecord sr) {
++    return A18_SPILL_SHELL + A18_HEAP_BB + A18_LONG_BUF
++        + Sizes.array((long) sr.size() * MapTask.MAP_OUTPUT_INDEX_RECORD_LENGTH);
++  }
++
++  /** The whole entry (D1 rows summed): SIMPLE_PLUS quantity and BREAKER request. */
++  static long a18FullBytes(String mapId, SpillRecord sr) {
++    return a18EntryBytes(mapId) + a18SpillBytes(sr) + A18_LBQ_NODE;
++  }
++
++  /** JOB owner from the attempt-ID prefix of mapId (DESIGN 2.6): attempt_T_N_... -> job_T_N. */
++  static String a18JobOf(String mapId) {
++    if (mapId.startsWith("attempt_")) {
++      int a = mapId.indexOf('_', 8);
++      if (a > 0) {
++        int b = mapId.indexOf('_', a + 1);
++        if (b > 0) {
++          return "job" + mapId.substring(7, b);
++        }
++      }
++    }
++    return "unparsed";
++  }
++
++  /** The IndexInformation of ON modes: carries the entry's charges and owner. */
++  private static final class A18IndexInformation extends IndexInformation {
++    final Owner owner;
++    volatile Charge entry;
++    volatile Charge spill;
++    volatile Charge lbq;
++    volatile Charge point; // the :132 charge (SIMPLE_COINCIDENT or SIMPLE_PLUS)
++
++    A18IndexInformation(String mapId) {
++      owner = Ledger.node().owner(Owner.Kind.JOB, a18JobOf(mapId));
++    }
++  }
++
++  private void a18ChargeEntry(A18IndexInformation a, String mapId)
++      throws IOException {
++    try {
++      a.entry = Ledger.node().charge(A18_ENTRY, a.owner, a18EntryBytes(mapId), null,
++          true);
++    } catch (LedgerFullException e) {
++      throw new IOException("A18 ledger refused IndexCache entry", e);
++    }
++  }
++
++  /** D1 :130 and the :132 point; on refusal the entry just inserted at :103 is removed (R-M4). */
++  private void a18AdmitQueued(A18IndexInformation a, String mapId)
++      throws IOException {
++    Ledger l = Ledger.node();
++    SpillRecord sr = a.mapSpillRecord;
++    try {
++      if (Ledger.on(A18_QUEUE)) {
++        a.lbq = l.charge(A18_QUEUE, a.owner, A18_LBQ_NODE, null, true);
++      }
++      if (Ledger.on(A18_SIMPLE)) {
++        a.point = l.charge(A18_SIMPLE, a.owner, a.getSize(), null, true);
++      }
++      if (Ledger.on(A18_SPLUS)) {
++        a.point = l.charge(A18_SPLUS, a.owner, a18FullBytes(mapId, sr), null, true);
++      }
++      if (Ledger.on(A18_BREAKER)) {
++        l.charge(A18_BREAKER, a.owner, a18FullBytes(mapId, sr), null, true);
++      }
++    } catch (LedgerFullException e) {
++      cache.remove(mapId, a);
++      a18Release(a);
++      throw new IOException("A18 ledger refused IndexCache entry", e);
++    }
++  }
++
++  /** Releases every charge of an entry (idempotent). */
++  static long a18Release(IndexInformation info) {
++    if (!(info instanceof A18IndexInformation)) {
++      return 0;
++    }
++    A18IndexInformation a = (A18IndexInformation) info;
++    Ledger l = Ledger.node();
++    long b = 0;
++    Charge c;
++    if ((c = a.entry) != null) { b += c.bytes(); l.release(c); }
++    if ((c = a.spill) != null) { b += c.bytes(); l.release(c); }
++    if ((c = a.lbq) != null) { b += c.bytes(); l.release(c); }
++    if ((c = a.point) != null) { b += c.bytes(); l.release(c); }
++    return b;
++  }
++
++  /**
++   * The ledger reclaimer (DESIGN 2.5 step 2, R-M4): evicts entries FIFO until the requested bytes plus the
++   * margin fit. Called under the ledger's slow-path lock by the refused thread; site is the requester's site
++   * (an H-B8 site, or in the single-sum modes also an H-B13 site: node-wide cache reclaim).
++   */
++  private long a18Reclaim(Site site, long need) {
++    Ledger l = Ledger.node();
++    long freed = 0;
++    long target = need + A18_RECLAIM_MARGIN;
++    // Over-budget guard (owner ruling 2026-12-16, v3): a request that cannot fit even in an empty cap is refused
++    // at once; nothing is evicted.
++    long cap = a18Cap(l);
++    if (target > cap) {
++      a18Guard(site, need, cap);
++      return 0;
++    }
++    while (l.headroom(site) < target) {
++      String s = queue.poll();
++      if (s == null) {
++        break;
++      }
++      IndexInformation info = cache.remove(s);
++      if (info != null) {
++        totalMemoryUsed.addAndGet(-info.getSize());
++        freed += a18Release(info);
++      }
++    }
++    return freed;
++  }
++
++  /** Hook-side over-budget guard counter (v3); events in <a18.out>/hook-events.log and the NM log. */
++  static final java.util.concurrent.atomic.AtomicLong A18_GUARD_REFUSALS =
++      new java.util.concurrent.atomic.AtomicLong();
++
++  /** The cap the requester is admitted against: B in the single-sum modes, B (PERSITE) or B/k (PARTITION). */
++  static long a18Cap(Ledger l) {
++    if (l.mode() == Mode.PARTITION) {
++      return l.budget() / Math.max(1, Integer.getInteger("a18.families", 2));
++    }
++    return l.budget();
++  }
++
++  private static void a18Guard(Site site, long need, long cap) {
++    long n = A18_GUARD_REFUSALS.incrementAndGet();
++    String line = String.format("%.3f %s - %d %d %d %d %s GUARD_OVERBUDGET count=%d%n",
++        System.currentTimeMillis() / 1000.0, site.name, need, A18_RECLAIM_MARGIN, cap, 0L,
++        Ledger.node().mode(), n);
++    LOG.info("A18 reclaim guard: " + line.trim());
++    String dir = Ledger.node().outputDir();
++    if (dir != null) {
++      synchronized (A18_GUARD_REFUSALS) {
++        try (java.io.FileWriter w = new java.io.FileWriter(new java.io.File(dir, "hook-events.log"), true)) {
++          w.write(line);
++        } catch (IOException e) {
++          LOG.warn("A18 hook-events.log", e);
++        }
++      }
++    }
++  }
++
++  /** Independent recount of the live holders per site (drift check (a), DESIGN 5.1). */
++  private long a18Recount(Site site) {
++    long sum = 0;
++    for (java.util.Map.Entry<String, IndexInformation> e : cache.entrySet()) {
++      IndexInformation info = e.getValue();
++      SpillRecord sr;
++      synchronized (info) {
++        sr = info.mapSpillRecord;
++      }
++      if (sr == null || !(info instanceof A18IndexInformation)) {
++        continue; // under construction, or not charged
++      }
++      if (site == A18_ENTRY) {
++        sum += a18EntryBytes(e.getKey());
++      } else if (site == A18_SPILL) {
++        sum += a18SpillBytes(sr);
++      } else if (site == A18_QUEUE) {
++        sum += A18_LBQ_NODE;
++      } else if (site == A18_SIMPLE) {
++        sum += info.getSize();
++      } else if (site == A18_SPLUS) {
++        sum += a18FullBytes(e.getKey(), sr);
++      }
++    }
++    return sum;
++  }
++
++  private void a18Init() {
++    final Ledger l = Ledger.node();
++    // Owner ruling 2026-12-16: in the single-sum modes (SIMPLE, SIMPLE_PLUS, D1, D1_NOGC, D14) the cache is a
++    // node-wide reclaimable pool: its reclaimer is registered on every hooked charge site, H-B13's included, so
++    // any requester facing a full budget evicts the cache first. In PERSITE and PARTITION it stays on the H-B8
++    // sites only (evicting another family does not free the requester's own cap).
++    Mode m = l.mode();
++    boolean nodeWide = m == Mode.SIMPLE || m == Mode.SIMPLE_PLUS || m == Mode.D1
++        || m == Mode.D1_NOGC || m == Mode.D14;
++    Site[] sites = nodeWide
++        ? new Site[] {A18_ENTRY, A18_SPILL, A18_QUEUE, A18_SIMPLE, A18_SPLUS,
++            A18Hooks.B13_LIST, A18Hooks.B13_JOIN}
++        : new Site[] {A18_ENTRY, A18_SPILL, A18_QUEUE, A18_SPLUS};
++    StringBuilder reg = new StringBuilder();
++    for (Site s : sites) {
++      if (l.enabled(s)) {
++        reg.append(' ').append(s.name);
++        final Site site = s;
++        l.registerReclaimer(site, (st, need) -> a18Reclaim(st, need));
++      }
++    }
++    final String dir = l.outputDir();
++    if (dir == null) {
++      return;
++    }
++    // Recount trigger: the run script touches <a18.out>/recount.request at a quiescent point.
++    Thread t = new Thread(() -> {
++      java.io.File req = new java.io.File(dir, "recount.request");
++      while (true) {
++        try {
++          Thread.sleep(1000);
++          if (req.exists()) {
++            req.delete();
++            for (Site s : new Site[] {A18_ENTRY, A18_SPILL, A18_QUEUE, A18_SIMPLE, A18_SPLUS}) {
++              if (l.enabled(s)) {
++                final Site site = s;
++                l.recount(site, () -> a18Recount(site));
++              }
++            }
++          }
++        } catch (InterruptedException e) {
++          return;
++        } catch (Throwable e) {
++          LOG.warn("A18 recount failed", e);
++        }
++      }
++    }, "a18-indexcache-recount");
++    t.setDaemon(true);
++    t.start();
++    LOG.info("A18 IndexCache hooks on: mode=" + l.mode() + " budget=" + l.budget() + " reclaimMargin="
++        + A18_RECLAIM_MARGIN + " reclaimer on:" + reg);
++  }
++
+   private static class IndexInformation {
+     SpillRecord mapSpillRecord;
+ 

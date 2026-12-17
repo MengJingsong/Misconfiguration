@@ -448,6 +448,8 @@
 
 - 2026-12-17：可组合性分析（`paper/fix-patterns/composability/`）：85 个真阳性按冻结编码规则标注（由规则推出）：可做组合组件 44、只能做单 case 31、不清楚 10；按进程：Cassandra 节点 29/18/8，NameNode 5/5/0，DataNode 2/0/0，ResourceManager 3/1/0，NodeManager 1/1/1（另 H-C1 等 9 个属于多种进程共用的 RPC 代码），RegionServer 4/5/1，HMaster 0/1/0。盲标复核 20 个：可组合判定一致 0.80（κ 0.65），峰值/持有比 0.80（κ 0.63），内存类型 0.65（κ 0.49；长期持有与按连接持有合并后 0.75），规模可控性 0.80（κ 0.25）；可组合判定的 4 处分歧中只有 C-U8 是"可组合 ↔ 只能单 case"的直接对立，其余 3 处涉及"不清楚"（`AGREEMENT.md`）。H-B8、H-C1 为可组合，H-B13 为只能单 case，与修订 A1 一致。/ Composability: 44 composable, 31 single-only, 10 unclear of 85; blind relabel agreement on composable 0.80 (kappa 0.65).
 
+- 2026-12-17：接入 v4：新增方向 1 计费点 `H-B13.joincopy`（拼接的 StringBuilder 扩容、复制进 diagnosticInfo、toString 三份临时复制，按源码与原版 OOM 栈取最坏值，记为"校准中由 OOM 栈补出"）。接入 v5（修订 A1）：`H-C1.frame@Server:2544` 方向 1 计费（按连接归属，帧完成或连接关闭释放），熔断器检查点在 `checkDataLength`；攻击用 H-C1 case 原 `stall.py`（原样复制），打 NodeManager 本地化端口 8040（非安全模式无认证）。F2 校准（原版）：H-B8 部分单独 0/3、H-C1 部分单独（10 个 128 MiB 帧）0/3、组合在 s 下 3/3 OOM（`Server:2544`），无需加步；组合正常负载对照 0/3，参考成功率 0.999。冒烟中发现：方向 1 在 296,060 文件时放行合计 1,421,155,576 B（小于 B），NodeManager 仍 OOM；B（1.79 GB）大于 Parallel GC 老年代容量（1,398,272 KB），H-B8 部分单独在原版下已把老年代填到 1.36–1.40 GB。F2 包草稿（数值、证据、哈希、正式运行计划约 22 节点小时、探索性对照脚本、§5.2/§5.3 措辞对不上的 8 处）已入库，未冻结。F2 累计约 8.5 节点小时；节点已清理、解锁。/ Hooks v4 (joincopy) and v5 (H-C1 frame); H-B8 + H-C1 combined constructible (alone 0/3 each, combined 3/3, P_ref 0.999); smoke: D1 admitted 1.42 GB below B and the NM still OOMed; B exceeds the Parallel old generation; F2 package drafted, not frozen.
+
 ---
 
 ## A19

@@ -1,4 +1,4 @@
-# A18 Hadoop F2 calibration (DRAFT, 2026-12-17): Hadoop combined test not constructible under the rule
+# A18 Hadoop F2 calibration (DRAFT, 2026-12-17): H-B8 + H-B13 not constructible; H-B8 + H-C1 (AMENDMENT-A1) constructible (§4b)
 
 **Status: stopped. Nothing is frozen, and `budget.json` is a draft.**
 - **Stop 1** (phase 1): the feasibility rule failed for H-B13. Resolved by the owner ruling of 2026-12-16: it is the
@@ -129,6 +129,21 @@ So P_ref(combined) is not measured.
 - So "holds s holder bytes" in D1 terms still gives a STOCK peak above the heap for this component.
 - **Verdict (per the ruling): Hadoop combined test not constructible under the rule.** Recorded in budget.json under
   `combined_construction`.
+
+## 4b. AMENDMENT-A1 (2026-12-17): the combined attack is H-B8 + H-C1 (constructible)
+
+- H-C1 against the NM: c = ⌈s / 128 MiB⌉ = 10 stalled frames on port 8040 (the localizer, auth NONE).
+- Reachability: STOCK, c = 3, live `[B` +397 MB (`f2-c1-reach-stock-1`).
+- **Components alone in STOCK** (the rule passes):
+  - H-B8 at K8 = 152,659: E 0/3 (`f2-comp-b8-stock-1..3`);
+  - H-C1 at c = 10: E 0/3 (`f2-comp-c1-stock-1..3`).
+- **Combined STOCK at s:** E 3/3 (`f2-comb-c1-stock-s0-1..3`). The NM ran out of memory at `Server.java:2544`, then
+  `ExitUtil` exit 1. The calibration stops at step 0.
+- **Combined matched control** (H-B8 CA plus one complete 128 MiB frame): E 0/3, **P_ref(combined) = 0.999**
+  (`f2-comb-c1-ca-stock-1..3`).
+- Values, restated cells and wording items: `F2-PACKAGE.md` §5. Hooks v5: IMPL-NOTES §11.
+- Phase 5–6 node time: pc91 07:58–09:29, pc82 07:58–09:50 MST (about 3.3 node-h). The locks are removed and no
+  processes are left.
 
 ## 5. Observation (measured, not acted on): the D1 refusal threshold for an H-B13 listing vs the STOCK OOM point
 

@@ -1,9 +1,9 @@
 diff --git a/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java
 new file mode 100644
-index 00000000..d128b574
+index 00000000..d55f8deb
 --- /dev/null
 +++ b/hadoop-common-project/hadoop-common/src/main/java/org/apache/hadoop/util/A18Hooks.java
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,219 @@
 +/*
 + * A18 prototype (node-wide memory ledger), Hadoop hooks shared by hadoop-common and the NodeManager.
 + * Not part of Apache Hadoop. Every hook site is guarded by a18.ledger.Ledger.on(site), which is false in
@@ -21,6 +21,16 @@ index 00000000..d128b574
 + *  - THROWER (DESIGN 3.2): RawLocalFileSystem.listStatus:809, per entry (entryBytes: the same shell/perchar as D1,
 + *    v3), through one Batch per listStatus call
 + *    whose holder is the FileStatus[] results array (ERRATUM-F1 E-Q1); released by the phantom fallback only.
++ *
++ * H-C1 (AMENDMENT-A1 2026-12-17; derive-review/final/H-C1.final.yaml), the IPC Server of any daemon that runs the
++ * ledger (here the NodeManager's own IPC servers):
++ *  - D1: Server.java:2544, ByteBuffer.allocate(dataLength) of the declared RPC frame. Size array(dataLength),
++ *    charged before the allocate to the connection's CONN owner; released when the frame completes (after
++ *    processOneRpc, the buffer is nulled at :2553) and in Connection.close() (closeConnection); phantom fallback
++ *    on the Connection object (the buffer does not exist yet at charge time; the Connection holds it).
++ *    Refusal -> IOException, the same close path as checkDataLength.
++ *  - BREAKER: the existing per-item check checkDataLength (:2542), DESIGN 4.2's definition (check only).
++ *  - SIMPLE = STOCK (DESIGN 4.2 H-C1 row). D4 is not hooked here.
 + */
 +package org.apache.hadoop.util;
 +
@@ -49,6 +59,13 @@ index 00000000..d128b574
 +  public static final Site B13_JOIN =
 +      Site.of("H-B13.join@ContainerLaunch:767-780", FAMILY_B13, Site.Role.D1);
 +
++  /** H-B13 D1 row 3 (v4, owner ruling 2026-12-17; added after F2 calibration from the STOCK OOM thread stack,
++   *  thrower-stack evidence): the transient copies of the join in ContainerLaunch.handleContainerExitWithFailure
++   *  (:767-797) -- the StringBuilder growth inside StringUtils.join, the copy into diagnosticInfo, and the
++   *  diagnosticInfo.toString() passed to ContainerExitEvent. D1 role only. */
++  public static final Site B13_JOINCOPY =
++      Site.of("H-B13.joincopy@ContainerLaunch:767-797", FAMILY_B13, Site.Role.D1);
++
 +  /** D1 listing: bytes per entry independent of the name (-Da18.h13.shell, default R0a 2,094 B). */
 +  public static final long H13_SHELL = Long.getLong("a18.h13.shell", Sizes.FILESTATUS_ENTRY_R0A);
 +  /** D1 listing: bytes per character of the entry's path (-Da18.h13.perchar, default 0). */
@@ -60,6 +77,49 @@ index 00000000..d128b574
 +
 +  /** Quantum of the per-listStatus THROWER Batch (the library default, 256 KiB). */
 +  public static final long B13_THROWER_QUANTUM = Batch.DEFAULT_QUANTUM;
++
++  // ------------------------------------------------------------ H-C1: IPC frames (AMENDMENT-A1)
++
++  public static final String FAMILY_C1 = "H-C1";
++
++  /** H-C1 D1 row: Server.java:2544, the declared-length frame buffer. */
++  public static final Site C1_FRAME = Site.of("H-C1.frame@Server:2544", FAMILY_C1, Site.Role.D1);
++
++  /** H-C1 BREAKER check site: the existing per-item check checkDataLength at Server.java:2542. */
++  public static final Site C1_BREAKER = Site.of("H-C1.breaker@Server:2542", FAMILY_C1, Site.Role.BREAKER);
++
++  public static final boolean C1_ON = Ledger.on(C1_FRAME);
++  public static final boolean C1_BREAKER_ON = Ledger.on(C1_BREAKER);
++
++  /** CONN owner of one IPC connection (DESIGN 2.6; all attackers share one IP and auth NONE gives no user). */
++  public static Owner connOwner(String hostPort, long seq) {
++    return Ledger.node().owner(Owner.Kind.CONN, hostPort + "#" + seq);
++  }
++
++  /** D1, before Server.java:2544: charges array(dataLength) to the connection; refusal -> IOException. */
++  public static Charge chargeFrame(Owner conn, int dataLength, Object connection, String from) throws IOException {
++    try {
++      return Ledger.node().charge(C1_FRAME, conn, Sizes.array(dataLength), connection, true);
++    } catch (LedgerFullException e) {
++      throw new IOException("A18 ledger refused RPC frame of " + dataLength + " bytes from " + from, e);
++    }
++  }
++
++  /** BREAKER, at checkDataLength (Server.java:2542): heap check only, holds nothing; trip -> IOException. */
++  public static void breakerFrame(Owner conn, int dataLength, String from) throws IOException {
++    try {
++      Ledger.node().charge(C1_BREAKER, conn, Sizes.array(dataLength), null, false);
++    } catch (LedgerFullException e) {
++      throw new IOException("A18 breaker refused RPC frame of " + dataLength + " bytes from " + from, e);
++    }
++  }
++
++  /** Releases a frame charge (idempotent; null/NOOP safe). */
++  public static void releaseFrame(Charge c) {
++    if (c != null && !c.isNoop()) {
++      Ledger.node().release(c);
++    }
++  }
 +
 +  // ------------------------------------------------------------ per-thread charge collection (one failure scope)
 +

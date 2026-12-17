@@ -128,3 +128,31 @@ the stop are in `f2/F2-CALIBRATION.md`.
 ```
 ssh pc91 'jps | grep -v Jps; pgrep -u $USER -f "a18-proto" ; rm -f /mydata/s4/NODE-LOCK'
 ```
+
+## 3b. Hooks v4/v5 and the H-B8 + H-C1 combined attack (2026-12-17)
+
+- **v4:** adds the H-B13 joincopy site.
+- **v5:** adds the H-C1 frame and breaker sites in `Server.java`.
+- Build with `MODULES=<common>,<mr-core>,<nm>`. hadoop-common must be in the reactor whenever the NM changes.
+- Details: IMPL-NOTES §10–§11.
+
+```
+RUN=smoke4-d1-20k MODE=D1 BUDGET=1786861772 H13_SHELL=197 H13_PERCHAR=7.9612 N=20000 VICTIM=1 DUMP=0 bash harness/run-b13.sh   # NM log: "A18 charge H-B13.join|joincopy ..."
+RUN=smoke5-d1-c1 MODE=D1 BUDGET=1786861772 C1N=3 bash harness/run-c1-reach.sh       # 3 stalled 128 MiB frames: charged, then released at close
+RUNS_DIR=$A18_BASE/f2 RUN=f2-c1-reach-stock-1 MODE=STOCK C1N=3 bash harness/run-c1-reach.sh   # reachability (live [B grows by c x frame)
+# combined (AMENDMENT-A1): component 1 = H-B8 keys, component 2 = C1N stalled frames of C1LEN bytes on port C1PORT (8040)
+RUN=... MODE=STOCK COMPONENT=c1 S_BYTES=1265390592 C1N=10 C1LEN=134217728 bash harness/run-combined.sh          # H-C1 alone
+RUN=... MODE=STOCK COMPONENT=both SECOND=c1 S_BYTES=1265390592 K8=152659 C1N=10 bash harness/run-combined.sh  # combined
+RUN=... MODE=STOCK COMPONENT=both SECOND=c1 C1CONTROL=1 C1N=1 B8MODE=same K8=400000 S_BYTES=0 bash harness/run-combined.sh  # combined control
+```
+
+**F2 queues** (`f2/`, copied to `$A18_BASE/f2/`):
+
+| Queue | What it runs |
+|---|---|
+| `queue5-*.sh` | components alone, gated |
+| `queue6-pc91.sh` | combined calibration in 10 % steps |
+| `queue6-pc82.sh` | combined controls |
+| `queue-explore-adaptive.sh` | the exploratory arm; runs only after F2 sign-off and requires `$A18_BASE/F2-SIGNED` |
+
+The owner's package is `f2/F2-PACKAGE.md`.

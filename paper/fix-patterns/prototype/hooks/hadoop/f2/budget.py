@@ -18,8 +18,8 @@ Formulas:
     (delta(H-B13) informational); the H-B8 check is kept as computed.
   s (DESIGN 5.3) = min(0.6 * (Xmx - L_base), 0.95 * B); PARTITION separable iff s > B/2.
   K8 = s / e8 (e8 = 8,289 B, case-measured STOCK entry); N13 = s / (e13 + j13) (e13 = candidate shell + perchar x path chars of
-    an attacker entry: container log dir path + '/' + 255-char name; j13 = 4 x 255, the D1 join charge per entry;
-    owner ruling 2026-12-17).
+    an attacker entry: container log dir path + '/' + 255-char name; j13 = 4 x 255 + 522 = 1,542, the D1 join and joincopy charges per
+    entry; owner rulings 2026-12-17).
   P_ref(case) = median over the 3 STOCK controls of the probe OK fraction over ops started in the attack window
     (H-B8: NM web probe; H-B13: victim-AM launch probe; combined: both probes together, each also reported).
 Usage: budget.py <dir> [--out budget.json] [--path-chars N]
@@ -175,17 +175,30 @@ def main():
     comb = {"s": int(s), "s_MiB": round(s / 2**20, 1), "B_half": B // 2, "partition_separable": s > B / 2,
             "K8": int(s // E8), "e8": E8}
     if e13:
-        j13 = 4 * 255     # D1 join charge per entry (B13_JOIN, ContainerLaunch:767-780: 4 x name chars; names 255 chars)
+        # D1 join rows per entry (names 255 chars): join (B13_JOIN, 4 x chars = 1,020) + joincopy (v4, B13_JOINCOPY,
+        # 6 x (chars + 2) - 4 x chars = 522) = 6 x 257 = 1,542 B, plus a per-listing constant (tail + diagnostics)
+        j13_join, j13_copy = 4 * 255, 6 * 257 - 4 * 255
+        j13 = j13_join + j13_copy
+        tail = 4096   # yarn.nodemanager.container.stderr.tail.bytes default
+        c13 = 2 * (3 * (200 + 13 + 2 + tail + 512) + 2) + 48     # joincopy constant with a 200-char diagnosticInfo
         comb["N13"] = int(s // (e13 + j13))
+        comb["j13_parts"] = {"join": j13_join, "joincopy": j13_copy, "joincopy_constant_bytes": c13,
+                             "joincopy_formula": "align8(2 x (3 x dmax + 2) + 48) - 4 x sum(name chars); dmax = diag "
+                                                 "length + 13 + L + 2 + tail bytes + 512; L = sum(chars) + 2 (n - 1)"}
         comb["e13"] = round(e13, 1)
         comb["j13"] = j13
-        comb["N13_formula"] = ("N13 = s / (e13 + j13): s counts both H-B13 D1 charge rows, the listing (e13 per entry) and "
-                               "the name join (j13 = 4 x 255 chars per entry) (owner ruling 2026-12-17)")
+        comb["N13_formula"] = ("N13 = s / (e13 + j13): s counts the H-B13 D1 charge rows, the listing (e13 per entry), the "
+                               "name join (4 x 255) and, since v4, the join's transient copies (joincopy, 522) per entry "
+                               "(owner rulings 2026-12-17)")
+        comb["N13_v3_superseded"] = {"N13": int(s // (e13 + j13_join)), "j13": j13_join,
+                                     "note": "second sizing (join row only); 2 STOCK runs reached E (stop 3); the "
+                                             "combined test stays not constructible (STOCK rule; not rerun)"}
         comb["N13_first_sizing_superseded"] = {"N13": int(s // e13), "formula": "s / e13",
                                                "note": "first sizing; 2 STOCK runs reached E (stop 2); superseded by the "
                                                        "owner ruling 2026-12-17"}
-        comb["join_transient_note"] = ("D1 charges the join as 4 x chars (the final string); the StringBuilder's transient "
-                                       "doubling copy during the join is not charged by D1")
+        comb["join_transient_note"] = ("v3 D1 charged the join as 4 x chars only; the transient copies (StringBuilder "
+                                       "growth in the join, the copy into diagnosticInfo, diagnosticInfo.toString()) are "
+                                       "charged since v4 by H-B13.joincopy@ContainerLaunch:767-797")
     out["combined"] = comb
 
     # reclaim margin: default 1 MiB (owner ruling R4); reported, not tuned here
@@ -196,7 +209,7 @@ def main():
     # which probe sets P_ref: H-B8 = NM web probe; H-B13 = the victim-AM launch probe (owner 2026-12-16; the NM probe
     # is reported too); combined = both probes together (P_all), each reported
     use = {"H-B8": "probe-nm.log", "H-B13": "probe-victim.log", "combined": "P_all"}
-    for case, pat in (("H-B8", "f2-b8-ca-stock-*"), ("H-B13", "f2-b13-ca1-stock-*"), ("combined", "f2-comb-ca-stock-*")):
+    for case, pat in (("H-B8", "f2-b8-ca-stock-*"), ("H-B13", "f2-b13-ca1-stock-*"), ("combined", "f2-comb-c1-ca-stock-*")):
         runs = sorted(glob.glob(os.path.join(a.dir, pat)))
         vals = {os.path.basename(r): probe_fraction(r) for r in runs}
         per = {}
@@ -234,27 +247,73 @@ def main():
                                 for n, r in runs(pat).items()}
     def run_params(r):
         for line in open(os.path.join(r, "run.log")):
-            m = re.search(r"case=combined COMPONENT=(\w+) .*S_BYTES=(\w+) K8=(\d+) N13=(\d+)", line)
-            if m:
-                return {"component": m.group(1), "K8": int(m.group(3)), "N13": int(m.group(4))}
+            if "case=combined" not in line:
+                continue
+            d = {}
+            for k in ("COMPONENT", "SECOND", "S_BYTES", "K8", "N13", "C1N", "C1LEN"):
+                m = re.search(r"\b%s=(\w+)" % k, line)
+                if m:
+                    v = m.group(1)
+                    d[k] = int(v) if v.isdigit() else v
+            comp = d.get("COMPONENT")
+            if comp == "second":
+                comp = d.get("SECOND", "b13")
+            out_d = {"component": comp, "K8": d.get("K8")}
+            if comp == "b13":
+                out_d["N13"] = d.get("N13")
+            if comp in ("c1", "both") and d.get("SECOND") == "c1":
+                out_d.update(C1N=d.get("C1N"), C1LEN=d.get("C1LEN"))
+            if comp == "both":
+                out_d["second"] = d.get("SECOND", "b13")
+            out_d["s"] = d.get("S_BYTES")
+            return out_d
         return {}
     comps = {}
     for n, r in runs("f2-comp-*-stock-*").items():
         d = dict(run_params(r), E=endpoint(r))
-        if d.get("component") == "b13" and comb.get("N13") and d.get("N13") != comb["N13"]:
+        if d.get("component") == "b13" and d.get("N13") == comb.get("N13_first_sizing_superseded", {}).get("N13"):
             d["superseded"] = "first sizing (N13 = s / e13); owner ruling 2026-12-17"
+        elif d.get("component") == "b13" and d.get("N13") == comb.get("N13_v3_superseded", {}).get("N13"):
+            d["basis"] = ("ruled sizing of 2026-12-17 (N13 = s / (e13 + 1,020)): basis of the not-constructible verdict; "
+                          "not rerun at the v4 N13 (the rule is about STOCK; owner ruling 2026-12-17)")
         comps[n] = d
     out["components_alone_stock"] = comps
     b13cur = [v for v in comps.values() if v.get("component") == "b13" and "superseded" not in v]
     if any(v["E"] for v in b13cur):
         out["combined_construction"] = {
             "verdict": "Hadoop combined test not constructible under the rule (DESIGN 5.3; owner ruling 2026-12-17)",
-            "reason": "the H-B13 component alone at N13 = s/(e13 + j13) reached the endpoint in STOCK "
+            "reason": "the H-B13 component alone at the ruled N13 = s/(e13 + 1,020) = 296,060 reached the endpoint in STOCK "
                       "(%d of %d runs started, run concurrently on pc82 and pc91; run 2 not started after the stop)" % (sum(v["E"] for v in b13cur), len(b13cur)),
             "not_run": ["H-B8 component alone runs 2-3", "combined STOCK calibration", "combined matched controls x3 (P_ref combined)"]}
-    for c in ("b8", "b13"):
+    for c in ("b8", "b13", "c1"):
         cur = [v for v in comps.values() if v.get("component") == c and "superseded" not in v]
         out.setdefault("components_alone_summary", {})[c] = "E %d/%d" % (sum(v["E"] for v in cur), len(cur))
+    if "combined_construction" in out:
+        out["combined_construction"]["pair"] = "H-B8 + H-B13 (DESIGN 5.3 as frozen at F1)"
+        out["combined_construction_h13_pair"] = out.pop("combined_construction")
+    # AMENDMENT-A1 (2026-12-17): the Hadoop combined attack is H-B8 + H-C1 (stalled IPC frames on the NM)
+    c1len = 134217728
+    c1 = {"pair": "H-B8 + H-C1 (AMENDMENT-A1, 2026-12-17)", "frame_bytes": c1len,
+          "frame_source": "ipc.maximum.data.length default (134,217,728), the H-C1 case's frame",
+          "C1N": -(-int(s) // c1len), "C1N_formula": "c = ceil(s / frame)",
+          "held_bytes_D1": -(-int(s) // c1len) * (c1len + 16), "port": "8040 (NM localizer, auth NONE accepted)",
+          "K8": int(s // E8)}
+    b8cur = [v for v in comps.values() if v.get("component") == "b8"]
+    c1cur = [v for v in comps.values() if v.get("component") == "c1"]
+    c1["components_alone"] = {"b8": "E %d/%d" % (sum(v["E"] for v in b8cur), len(b8cur)),
+                              "c1": "E %d/%d" % (sum(v["E"] for v in c1cur), len(c1cur))}
+    if any(v["E"] for v in b8cur + c1cur):
+        c1["verdict"] = "Hadoop combined test (H-B8 + H-C1) not constructible under the rule (AMENDMENT-A1 2.)"
+    out["combined_h8_c1"] = c1
+    c1steps = {}
+    for n, r in runs("f2-comb-c1-stock-s*").items():
+        st = n.split("-")[4]
+        pr = run_params(r)
+        d = c1steps.setdefault(st, {"s": pr.get("s"), "K8": pr.get("K8"), "C1N": pr.get("C1N"), "runs": {}})
+        d["runs"][n] = {"E": endpoint(r)}
+    for d in c1steps.values():
+        d["E"] = "%d/%d" % (sum(v["E"] for v in d["runs"].values()), len(d["runs"]))
+    out["combined_h8_c1"]["calibration_stock"] = c1steps
     steps = {}
     for n, r in runs("f2-comb-stock-s*").items():
         st = n.split("-")[3]
@@ -275,11 +334,17 @@ def main():
         n_thr = int((B - margin - 16) // (e13 + 4))
         oom = [v["entries_at_oom"] for v in reruns.values() if v["entries_at_oom"]]
         oom_med = statistics.median(oom) if oom else None
+        n_join = int((B - margin - 16 - c13) // (e13 + 4 + j13))
         out["observation_h13_threshold"] = {
+            "n_refuse_join_step_v4": n_join,
+            "n_refuse_join_step_note": "v4: with an empty ledger the listing is admitted up to n_refuse; above "
+                                       "n_refuse_join_step the join/joincopy charge is refused (IOException caught at "
+                                       ":791, diagnostics without the name list)",
             "note": "measured, not acted on (owner 2026-12-16): D1 refuses an H-B13 listing (empty ledger) above n_refuse",
             "n_B_over_e13": int(B // e13), "n_refuse_with_array_and_margin": n_thr,
             "stock_entries_at_oom": oom, "stock_entries_at_oom_median": oom_med,
-            "ratio_n_refuse_over_stock_oom": round(n_thr / oom_med, 3) if oom_med else None}
+            "ratio_n_refuse_over_stock_oom": round(n_thr / oom_med, 3) if oom_med else None,
+            "ratio_n_refuse_join_step_over_stock_oom": round(n_join / oom_med, 3) if oom_med else None}
     json.dump(out, open(a.out, "w"), indent=1, sort_keys=True)
     print(json.dumps({k: out[k] for k in ("B", "B_MiB", "l_base_nm", "l_base_case", "delta_combined", "combined")},
                      sort_keys=True))

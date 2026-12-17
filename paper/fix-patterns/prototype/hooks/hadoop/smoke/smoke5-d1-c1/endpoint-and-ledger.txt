@@ -1,0 +1,34 @@
+victim NM=alive
+nm.exit: 
+--- ledger START
+1797519664.082 - - 0 0 1786861772 D1 START xmx=2147483648,h=0.15,ccache=0,lbase=0,families=2,familyCap=1786861772,disableExplicitGC=false,g1=false,g1region=0
+--- ledger actions
+      1 D1 START
+--- refusals by site/owner
+--- last ledger.csv row
+epoch,mode,used,budget,external,phantom_bytes,site_held,family_held,top5_owners,refusals,gc_requests,gc_assists,assist_stw_ms,reaper_released_bytes,reaper_backlog,ledger_footprint_bytes,reclaims,reclaimed_bytes,victim_actions,owners,live_charges,phantom_refs,explicit_release_ignored,breaker_g1_runs
+1797519729.882,D1,0,1786861772,0,0,H-B13.join@ContainerLaunch:767-780=0;H-B13.joincopy@ContainerLaunch:767-797=0;H-B13.list@RawLocalFileSystem:803-812=0;H-B8.entry@IndexCache:102-103=0;H-B8.queue@IndexCache:130=0;H-B8.spill@IndexCache:119=0;H-C1.frame@Server:2544=0,H-B13=0;H-B8=0;H-C1=0,,0,0,0,0,0,0,864,0,0,0,1,0,0,0,0
+--- hook events (v3 reclaim over-budget guard: GUARD_OVERBUDGET, never evicts)
+guard events: 0
+--- first OutOfMemoryError in NM log (with 30 lines)
+--- markers
+68:2026-12-17 15:01:04,698 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+69:2026-12-17 15:01:04,701 INFO org.apache.hadoop.mapred.IndexCache: A18 IndexCache hooks on: mode=D1 budget=1786861772 reclaimMargin=1048576 reclaimer on: H-B8.entry@IndexCache:102-103 H-B8.spill@IndexCache:119 H-B8.queue@IndexCache:130 H-B13.list@RawLocalFileSystem:803-812 H-B13.join@ContainerLaun
+--- nm.out (non-ulimit lines)
+Dec 17, 2026 3:01:06 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 17, 2026 3:01:06 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 17, 2026 3:01:06 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 17, 2026 3:01:06 PM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 17, 2026 3:01:06 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 3:01:06 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 3:01:06 PM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+--- dmesg oom
+1797519664.082 - - 0 0 1786861772 D1 START xmx=2147483648,h=0.15,ccache=0,lbase=0,families=2,familyCap=1786861772,disableExplicitGC=false,g1=false,g1region=0

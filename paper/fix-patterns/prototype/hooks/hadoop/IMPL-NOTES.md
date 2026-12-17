@@ -401,3 +401,143 @@ Both runs: NM alive, 0 leftover processes.
 - `f2-warmup.sh` 5190df93… is new: the OFF idle warm-up.
 
 The F2 calibration and its stop are in `f2/F2-CALIBRATION.md`.
+
+## 10. v4: H-B13 joincopy (owner ruling 2026-12-17)
+
+**New site `H-B13.joincopy@ContainerLaunch:767-797`** (D1 role only; not SIMPLE, not THROWER). It was added after F2
+calibration from the STOCK OOM thread stack (thrower-stack evidence): both STOCK component OOMs
+(`f2/f2-comp-b13*-stock-*/nm-oom-excerpt.txt`) were in the join's transient copies, first in `StringUtils.join:1079`
+and then in the `StringBuilder.append` into diagnosticInfo at `ContainerLaunch:780`.
+
+**What it charges.** The worst-case live bytes of the join's short-lived copies, beyond the join row:
+- the StringBuilder growth inside `StringUtils.join` (JDK 8 doubling, `2 x cap + 2`; old and new `char[]` live together);
+- the copy into `diagnosticInfo` (its growth);
+- the `diagnosticInfo.toString()` copy passed to `ContainerExitEvent`.
+
+**Formula** (`A18NmHooks.joinCopyBytes`):
+- L = sum(name chars) + 2(n−1).
+- dmax = diagnosticInfo.length() + 13 + L + 2 + tailBytes + 512.
+- The peak is at most 3·dmax + 2 chars, the largest of the four phases.
+- joincopy = align8(2·(3·dmax + 2) + 48) − 4·sum(name chars).
+- Per 255-char name: join 1,020 + joincopy 522 = **j13 = 1,542 B per entry**, plus a constant of about 29 KB.
+
+**When it is charged and released.**
+- Charged right after the join row, before the join, in the same CONTAINER scope (`A18Hooks.collect`).
+- Released when `handleContainerExitWithFailure` returns, like the other H-B13 charges.
+- A refusal raises an IOException, caught at :791: the diagnostics are written without the name list.
+
+**Other changes:**
+- `IndexCache`'s node-wide reclaimer also serves the new site.
+- `A18NmHooks.chargeJoin` and `chargeJoinCopy` each log one INFO line, `A18 charge <site> names=… bytes=…`. These lines
+  are evidence for the smoke.
+- `budget.py`:
+  - N13 = s / (e13 + 1,542) = **263,837**. The combined test stays "not constructible": the rule is about STOCK, and
+    the component was not rerun.
+  - The D1 refusal threshold of the join step is **372,030** entries.
+
+**Build.**
+- `MODULES` must include hadoop-common whenever the NodeManager changes. An NM-only reactor compiles against the stock
+  common jar and fails, because `A18Hooks` is missing.
+- v4: common, mr-core and NM built on pc91; pc82 assembled from pc91's jars. The hashes are identical on both nodes.
+
+| v4 jar | sha256 |
+|---|---|
+| hadoop-common-3.4.2.jar | 7f94fb32f8e3db51ab1158414d2711de3674c2a6ef323408155fbb66f05d6b2a |
+| hadoop-yarn-common-3.4.2.jar (kept) | 9ef9921257ab59ffc15771fb5278d2e2ed012e0c19f434586e2eabdc26092c5c |
+| hadoop-mapreduce-client-core-3.4.2.jar | 1b9e22fc2f6ebce155a709354e22605d234b3a2d184f3d87948a7632bde80a47 |
+| hadoop-yarn-server-nodemanager-3.4.2.jar | 470bcbdebcbca3aea0422aa364f6a51b2d1ec88418cfaf289fd5444e03dcad52 |
+
+The v4 diffs (`v4-diffs/`) that changed from v3:
+
+| Diff | sha256 |
+|---|---|
+| A18Hooks | db03f9f4… |
+| IndexCache | e5112e59… |
+| A18NmHooks | be668048… |
+| ContainerLaunch | 364a09c1… |
+
+The v3 diffs are in `v3-diffs/`, and v3 jars are kept as `jars-v3/` on both nodes.
+
+**Smoke v4** (B = 1,786,861,772, H13 197 / 7.9612, csv every 100 ms; `smoke/smoke4-*`):
+- **D1, 20k listing (pc91).** NM log:
+  - `H-B13.join … names=20001 chars=5100006 bytes=20400024`. That is exactly 4 × chars.
+  - `H-B13.joincopy … names=20001 diagLen=108 tailBytes=4096 bytes=10468456`. That is exactly the formula:
+    L = 5,140,006, dmax = 5,144,737, align8(2·(3·dmax + 2) + 48) = 30,868,480, minus 20,400,024.
+  - The listing peaked at 65,011,990 B in ledger.csv.
+  - All three H-B13 sites returned to 0, and used returned to 0.
+  - The join rows are too short-lived to appear in a 100 ms csv row; the log lines are the evidence.
+  - Failure handled, NM alive, 0 leftover processes.
+- **D1, N = 296,060 (pc82).**
+  - Listing 964,602,576 + join 301,981,224 + joincopy 154,571,776 = **1,421,155,576 B, all admitted** (< B).
+  - Then the **NM hit `OutOfMemoryError: Java heap space`** in `StringBuilder.append` at
+    `a18HandleContainerExitWithFailure` (ContainerLaunch:812 in the patched file, the append into diagnosticInfo).
+  - Ledger back to 0 afterwards; NM process alive (the error is in the ContainersLauncher thread).
+  - **This is a smoke, not a result.** The charged bytes stayed below B while the real heap did not.
+    - Candidate reason, not tested: B (1.79 GB) is above the Parallel old-generation capacity (case value 1,365.5 MB),
+      and arrays this large are allocated in the old generation.
+    - Reported for the owner.
+- **OFF, 20k listing (pc91).** Stock behaviour: no `A18 charge` lines, failure handled normally, NM alive.
+
+## 11. v5: H-C1 frame hook on the IPC Server (AMENDMENT-A1, 2026-12-17)
+
+**Sites** (in `A18Hooks`, family `H-C1`):
+- `H-C1.frame@Server:2544` (D1).
+- `H-C1.breaker@Server:2542` (BREAKER, at the existing per-item check `checkDataLength`, DESIGN §4.2's definition).
+- SIMPLE = STOCK. D4 is not hooked.
+
+**`Server.Connection` changes.**
+- Each connection gets a CONN owner (`host:port#seq`), created on first use.
+- Before `ByteBuffer.allocate(dataLength)` it charges `array(dataLength)` (= dataLength + 16; the reviewed row's size)
+  with `mayBlock`.
+- The phantom fallback holder is the Connection object, because the buffer does not exist yet at charge time and the
+  Connection holds it.
+- A refusal raises an IOException: the same close path as `checkDataLength`, so the Reader's terminate is avoided.
+
+**Release:**
+- when the frame completes, in a finally after `processOneRpc` (the buffer is already nulled at :2553);
+- in `Connection.close()`, reached through `closeConnection`, which also closes the owner.
+
+**Other:**
+- `IndexCache`'s node-wide reclaimer also serves `H-C1.frame`.
+- PARTITION: k = 2 families, H-B8 and H-C1 (`-Da18.families=2`).
+- The site is in hadoop-common, so every daemon running the ledger (here only the NM) charges its IPC frames; other
+  JVMs stay OFF.
+
+**Build v5.**
+- Common, mr-core and NM built on pc91; pc82 assembled from pc91's jars, identical.
+- `build/files.txt` adds `hadoop-common--Server.java.diff`.
+
+| v5 jar | sha256 |
+|---|---|
+| hadoop-common-3.4.2.jar | 46947bbf330465f98024d931933fbf68490ce8baec2cea12b3cf9c23b969b339 |
+| hadoop-yarn-common-3.4.2.jar (kept) | 9ef9921257ab59ffc15771fb5278d2e2ed012e0c19f434586e2eabdc26092c5c |
+| hadoop-mapreduce-client-core-3.4.2.jar | 650d54070f0cd7ff10147a59eeedcb223c79fc5304b71ce979757520bfbe9c96 |
+| hadoop-yarn-server-nodemanager-3.4.2.jar | 26a6ec2fb435025569387faaebb2556fad489de9bfbf4f0d1666ad56471bfd2e |
+
+| v5 diff | sha256 |
+|---|---|
+| hadoop-common--Server.java.diff (new) | c2b88c74957c269e7039728063bc65d1fe5ad5de2bfa9d59e7d8bada73cfaa0d |
+| hadoop-common--A18Hooks.java.diff | f95a4694598fae46c05f06815781517eb62ae31f0cbc378e454b2d3b39a65fb8 |
+| mapreduce-client-core--IndexCache.java.diff | f29717a113a2268a82e5057e0bd3a0a93b99eaf9ecd435de15313954f5201a7a |
+| the other diffs | as v4 |
+
+The v4 jars are kept as `jars-v4/` on both nodes.
+
+**Harness (v5):**
+
+| File | sha256 | What |
+|---|---|---|
+| `c1-stall.py` | 4c317c8b… | the H-C1 case's `stall.py`, copied unchanged (byte-identical) |
+| `c1-frame.py` | dc9c98d1… | new: the combined control's complete 128 MiB frame |
+| `run-c1-reach.sh` | 6ea9456e… | new: reachability and smoke |
+| `run-combined.sh` | 9dcaa8cb… | `SECOND=c1`, `COMPONENT=c1`, `C1N`/`C1LEN`/`C1PORT`, `C1CONTROL=1` |
+| `lib.sh` | 58fe4b62… | `c1_attack_start` / `_wait_sent` / `_stop`; histograms report `[B` |
+
+- The attacker port is 8040, the NM localizer. In this non-secure setup it accepts the connection header with auth NONE.
+- Only stall.py was read in the H-C1 case's harness; its `i2/` diff was not opened.
+
+**Smoke v5, D1, c = 3 × 128 MiB stalled frames on port 8040 (pc82, `runs/smoke5-d1-c1`).**
+- Ledger used went to **402,653,232 B = 3 × array(134,217,728)**, with phantom-tracked bytes 402,653,232.
+- After the attacker closed, used was 0 and phantom 0: **charged and released**.
+- Live `[B` went from 12.6 MB to 409.8 MB while the frames were held, and back to 7.0 MB after close.
+- NM alive, 0 leftover processes.

@@ -35,30 +35,75 @@
  "combined": {
   "B_half": 893430886,
   "K8": 152659,
-  "N13": 296060,
+  "N13": 263837,
   "N13_first_sizing_superseded": {
    "N13": 388860,
    "formula": "s / e13",
    "note": "first sizing; 2 STOCK runs reached E (stop 2); superseded by the owner ruling 2026-12-17"
   },
-  "N13_formula": "N13 = s / (e13 + j13): s counts both H-B13 D1 charge rows, the listing (e13 per entry) and the name join (j13 = 4 x 255 chars per entry) (owner ruling 2026-12-17)",
+  "N13_formula": "N13 = s / (e13 + j13): s counts the H-B13 D1 charge rows, the listing (e13 per entry), the name join (4 x 255) and, since v4, the join's transient copies (joincopy, 522) per entry (owner rulings 2026-12-17)",
+  "N13_v3_superseded": {
+   "N13": 296060,
+   "j13": 1020,
+   "note": "second sizing (join row only); 2 STOCK runs reached E (stop 3); the combined test stays not constructible (STOCK rule; not rerun)"
+  },
   "e13": 3254.1,
   "e8": 8289,
-  "j13": 1020,
-  "join_transient_note": "D1 charges the join as 4 x chars (the final string); the StringBuilder's transient doubling copy during the join is not charged by D1",
+  "j13": 1542,
+  "j13_parts": {
+   "join": 1020,
+   "joincopy": 522,
+   "joincopy_constant_bytes": 28990,
+   "joincopy_formula": "align8(2 x (3 x dmax + 2) + 48) - 4 x sum(name chars); dmax = diag length + 13 + L + 2 + tail bytes + 512; L = sum(chars) + 2 (n - 1)"
+  },
+  "join_transient_note": "v3 D1 charged the join as 4 x chars only; the transient copies (StringBuilder growth in the join, the copy into diagnosticInfo, diagnosticInfo.toString()) are charged since v4 by H-B13.joincopy@ContainerLaunch:767-797",
   "partition_separable": true,
   "s": 1265390592,
   "s_MiB": 1206.8
  },
  "combined_calibration_stock": {},
- "combined_construction": {
+ "combined_construction_h13_pair": {
   "not_run": [
    "H-B8 component alone runs 2-3",
    "combined STOCK calibration",
    "combined matched controls x3 (P_ref combined)"
   ],
-  "reason": "the H-B13 component alone at N13 = s/(e13 + j13) reached the endpoint in STOCK (2 of 2 runs started, run concurrently on pc82 and pc91; run 2 not started after the stop)",
+  "pair": "H-B8 + H-B13 (DESIGN 5.3 as frozen at F1)",
+  "reason": "the H-B13 component alone at the ruled N13 = s/(e13 + 1,020) = 296,060 reached the endpoint in STOCK (2 of 2 runs started, run concurrently on pc82 and pc91; run 2 not started after the stop)",
   "verdict": "Hadoop combined test not constructible under the rule (DESIGN 5.3; owner ruling 2026-12-17)"
+ },
+ "combined_h8_c1": {
+  "C1N": 10,
+  "C1N_formula": "c = ceil(s / frame)",
+  "K8": 152659,
+  "calibration_stock": {
+   "s0": {
+    "C1N": 10,
+    "E": "3/3",
+    "K8": 152659,
+    "runs": {
+     "f2-comb-c1-stock-s0-1": {
+      "E": true
+     },
+     "f2-comb-c1-stock-s0-2": {
+      "E": true
+     },
+     "f2-comb-c1-stock-s0-3": {
+      "E": true
+     }
+    },
+    "s": 1265390592
+   }
+  },
+  "components_alone": {
+   "b8": "E 0/3",
+   "c1": "E 0/3"
+  },
+  "frame_bytes": 134217728,
+  "frame_source": "ipc.maximum.data.length default (134,217,728), the H-C1 case's frame",
+  "held_bytes_D1": 1342177440,
+  "pair": "H-B8 + H-C1 (AMENDMENT-A1, 2026-12-17)",
+  "port": "8040 (NM localizer, auth NONE accepted)"
  },
  "components_alone_stock": {
   "f2-comp-b13-stock-1": {
@@ -66,6 +111,7 @@
    "K8": 152659,
    "N13": 388860,
    "component": "b13",
+   "s": 1265390592,
    "superseded": "first sizing (N13 = s / e13); owner ruling 2026-12-17"
   },
   "f2-comp-b13-stock-2": {
@@ -73,30 +119,72 @@
    "K8": 152659,
    "N13": 388860,
    "component": "b13",
+   "s": 1265390592,
    "superseded": "first sizing (N13 = s / e13); owner ruling 2026-12-17"
   },
   "f2-comp-b13j-stock-1": {
    "E": true,
    "K8": 152659,
    "N13": 296060,
-   "component": "b13"
+   "basis": "ruled sizing of 2026-12-17 (N13 = s / (e13 + 1,020)): basis of the not-constructible verdict; not rerun at the v4 N13 (the rule is about STOCK; owner ruling 2026-12-17)",
+   "component": "b13",
+   "s": 1265390592
   },
   "f2-comp-b13j-stock-3": {
    "E": true,
    "K8": 152659,
    "N13": 296060,
-   "component": "b13"
+   "basis": "ruled sizing of 2026-12-17 (N13 = s / (e13 + 1,020)): basis of the not-constructible verdict; not rerun at the v4 N13 (the rule is about STOCK; owner ruling 2026-12-17)",
+   "component": "b13",
+   "s": 1265390592
   },
   "f2-comp-b8-stock-1": {
    "E": false,
    "K8": 152659,
-   "N13": 388860,
-   "component": "b8"
+   "component": "b8",
+   "s": 1265390592
+  },
+  "f2-comp-b8-stock-2": {
+   "E": false,
+   "K8": 152659,
+   "component": "b8",
+   "s": 1265390592
+  },
+  "f2-comp-b8-stock-3": {
+   "E": false,
+   "K8": 152659,
+   "component": "b8",
+   "s": 1265390592
+  },
+  "f2-comp-c1-stock-1": {
+   "C1LEN": 134217728,
+   "C1N": 10,
+   "E": false,
+   "K8": 152659,
+   "component": "c1",
+   "s": 1265390592
+  },
+  "f2-comp-c1-stock-2": {
+   "C1LEN": 134217728,
+   "C1N": 10,
+   "E": false,
+   "K8": 152659,
+   "component": "c1",
+   "s": 1265390592
+  },
+  "f2-comp-c1-stock-3": {
+   "C1LEN": 134217728,
+   "C1N": 10,
+   "E": false,
+   "K8": 152659,
+   "component": "c1",
+   "s": 1265390592
   }
  },
  "components_alone_summary": {
   "b13": "E 2/2",
-  "b8": "E 0/1"
+  "b8": "E 0/3",
+  "c1": "E 0/3"
  },
  "delta_combined": 651620176,
  "delta_combined_note": "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)",
@@ -174,8 +262,11 @@
  "l_base_nm": 38499328,
  "observation_h13_threshold": {
   "n_B_over_e13": 549110,
+  "n_refuse_join_step_note": "v4: with an empty ledger the listing is admitted up to n_refuse; above n_refuse_join_step the join/joincopy charge is refused (IOException caught at :791, diagnostics without the name list)",
+  "n_refuse_join_step_v4": 372030,
   "n_refuse_with_array_and_margin": 548114,
   "note": "measured, not acted on (owner 2026-12-16): D1 refuses an H-B13 listing (empty ledger) above n_refuse",
+  "ratio_n_refuse_join_step_over_stock_oom": 0.655,
   "ratio_n_refuse_over_stock_oom": 0.965,
   "stock_entries_at_oom": [
    567599,
@@ -327,25 +418,80 @@
    }
   },
   "combined": {
-   "P_ref": null,
+   "P_ref": 0.999,
    "P_ref_from": "P_all",
    "by_probe": {
     "P_all": {
-     "median": null,
-     "values": []
+     "median": 0.999,
+     "values": [
+      0.999,
+      0.9991,
+      0.999
+     ]
     },
     "probe-nm.log": {
-     "median": null,
-     "values": []
+     "median": 1.0,
+     "values": [
+      1.0,
+      1.0,
+      1.0
+     ]
     },
     "probe-victim.log": {
-     "median": null,
-     "values": []
+     "median": 0.9667,
+     "values": [
+      0.9667,
+      0.9667,
+      0.9667
+     ]
     }
    },
-   "floor_0.90_pass": null,
-   "n_runs": 0,
-   "runs": {}
+   "floor_0.90_pass": true,
+   "n_runs": 3,
+   "runs": {
+    "f2-comb-c1-ca-stock-1": {
+     "P_all": 0.999,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1020,
+      "ops": 1020
+     },
+     "probe-victim.log": {
+      "P": 0.9667,
+      "ok": 29,
+      "ops": 30
+     },
+     "window_s": 1024.2
+    },
+    "f2-comb-c1-ca-stock-2": {
+     "P_all": 0.9991,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1023,
+      "ops": 1023
+     },
+     "probe-victim.log": {
+      "P": 0.9667,
+      "ok": 29,
+      "ops": 30
+     },
+     "window_s": 1026.8
+    },
+    "f2-comb-c1-ca-stock-3": {
+     "P_all": 0.999,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1021,
+      "ops": 1021
+     },
+     "probe-victim.log": {
+      "P": 0.9667,
+      "ok": 29,
+      "ops": 30
+     },
+     "window_s": 1025.3
+    }
+   }
   }
  },
  "reclaim_margin": {

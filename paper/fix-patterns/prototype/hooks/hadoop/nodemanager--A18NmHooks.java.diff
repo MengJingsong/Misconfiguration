@@ -1,9 +1,9 @@
 diff --git a/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/A18NmHooks.java b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/A18NmHooks.java
 new file mode 100644
-index 00000000..f4c41127
+index 00000000..94d4c077
 --- /dev/null
 +++ b/hadoop-yarn-project/hadoop-yarn/hadoop-yarn-server/hadoop-yarn-server-nodemanager/src/main/java/org/apache/hadoop/yarn/server/nodemanager/A18NmHooks.java
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,159 @@
 +/*
 + * A18 prototype (node-wide memory ledger), NodeManager hooks for H-B13. Not part of Apache Hadoop.
 + * Rows: paper/fix-patterns/prototype/derive-review/final/H-B13.final.yaml; check sites: DESIGN 4.2.
@@ -31,19 +31,24 @@ index 00000000..f4c41127
 +import a18.ledger.Owner;
 +import a18.ledger.Scope;
 +import a18.ledger.Site;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
 +
 +public final class A18NmHooks {
 +  private A18NmHooks() {}
 +
 +  /** H-B13 D1 row 2: ContainerLaunch.java:767-780 (name list joined into the diagnostics); defined in A18Hooks. */
++  private static final Logger LOG = LoggerFactory.getLogger(A18NmHooks.class);
++
 +  public static final Site B13_JOIN = A18Hooks.B13_JOIN;
++  public static final Site B13_JOINCOPY = A18Hooks.B13_JOINCOPY;
 +  /** H-B13 BREAKER check site (DESIGN 4.2): ContainerImpl.java:1097-1102. */
 +  public static final Site B13_DIAG_BREAKER =
 +      Site.of("H-B13.breaker@ContainerImpl:1097-1102", A18Hooks.FAMILY_B13, Site.Role.BREAKER);
 +
 +  /** True when the failure scope is needed: any H-B13 charge site inside it is on. */
 +  public static final boolean FAILURE_SCOPE_ON = Ledger.on(A18Hooks.B13_LIST)
-+      || Ledger.on(A18Hooks.B13_LIST_THROWER) || Ledger.on(B13_JOIN);
++      || Ledger.on(A18Hooks.B13_LIST_THROWER) || Ledger.on(B13_JOIN) || Ledger.on(B13_JOINCOPY);
 +
 +  /** True when the ContainerImpl BREAKER check is on (BREAKER mode only). */
 +  public static final boolean DIAG_ON = Ledger.on(B13_DIAG_BREAKER);
@@ -84,9 +89,48 @@ index 00000000..f4c41127
 +    try {
 +      Charge c = Ledger.node().charge(B13_JOIN, null, 4 * chars, null, true);
 +      A18Hooks.collect(c);
++      LOG.info("A18 charge " + B13_JOIN.name + " names=" + names.length + " chars=" + chars + " bytes=" + (4 * chars));
 +    } catch (LedgerFullException e) {
 +      throw new IOException("A18 ledger refused the error-file name join ("
 +          + names.length + " names)", e);
++    }
++  }
++
++  /**
++   * D1 row 3 (v4), before the join at ContainerLaunch.java:780: the worst-case live bytes of the join's transient
++   * copies beyond the join row (4 x name chars). JDK 8 char[] = 2 B/char; StringBuilder growth = 2 x cap + 2 (or
++   * the needed length), so while a builder grows the old and the new array are both live.
++   *   L    = joined length = sum(name chars) + 2 x (n - 1)        (", " separator; null -> "null")
++   *   dmax = diagnosticInfo.length() + "Error files: " + L + ".\n" + tail section (tailBytes + 512)
++   *   peak chars <= 3 x dmax + 2, the largest of: join growth (old + new <= 3L + 2); join toString (cap <= 2L + 2,
++   *   plus the L-char copy); diagnosticInfo growth while appending (old cap <= dmax, new <= 2 x dmax + 2); and
++   *   the final diagnosticInfo.toString() for ContainerExitEvent (cap <= 2 x dmax + 2, plus a dmax-char copy)
++   *   joincopy = align8(2 x (3 x dmax + 2) + 3 x 16) - 4 x sum(name chars)  (>= 0)
++   * Per 255-char name: 6 x 257 - 4 x 255 = 522 B (join + joincopy = 1,542 B per entry), plus a constant.
++   */
++  public static long joinCopyBytes(String[] names, int diagLen, long tailBytes) {
++    long chars = 0;
++    for (String n : names) {
++      chars += n == null ? 4 : n.length();
++    }
++    long l = chars + 2L * Math.max(0, names.length - 1);
++    long dmax = diagLen + 13 + l + 2 + tailBytes + 512;
++    long peak = 2 * (3 * dmax + 2) + 3 * 16;
++    peak = (peak + 7) / 8 * 8;
++    return Math.max(0, peak - 4 * chars);
++  }
++
++  public static void chargeJoinCopy(String[] names, StringBuilder diagnosticInfo, long tailBytes)
++      throws IOException {
++    long bytes = joinCopyBytes(names, diagnosticInfo.length(), tailBytes);
++    try {
++      Charge c = Ledger.node().charge(B13_JOINCOPY, null, bytes, null, true);
++      A18Hooks.collect(c);
++      LOG.info("A18 charge " + B13_JOINCOPY.name + " names=" + names.length + " diagLen=" + diagnosticInfo.length()
++          + " tailBytes=" + tailBytes + " bytes=" + bytes);
++    } catch (LedgerFullException e) {
++      throw new IOException("A18 ledger refused the error-file name join copies ("
++          + names.length + " names, " + bytes + " B)", e);
 +    }
 +  }
 +
