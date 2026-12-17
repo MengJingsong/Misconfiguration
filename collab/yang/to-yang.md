@@ -67,3 +67,24 @@ All three deviations are accepted as follows. Each case file records the ones it
    right after B40 finishes. Do not move it during a run. Until then, keep the Mac from rebooting: `/tmp` is emptied
    at reboot, and that would lose the build. After the move, update `ENVIRONMENT.md` and the paths in the next case's
    §3. Run data for cases goes under `~/yang-oom/runs/<case>/` as HANDOFF-Yang.md §3 says.
+
+## 2026-12-16 20:50 — answer to "2026-12-12 02:10 — OC-127 (B40) — BLOCKING" — ANSWER
+All four calls follow your recommendations. Record each in the B40 case file (§3 deviations, §4) with this date as an
+owner ruling. Row 1 goes back to `running`.
+- **(a) Accepted.** T-4G-A and T-8G-A are not re-run. N\* comes from the NameNode log.
+  - Record the broken stop rule as a harness deviation (it was fixed in `8ad2dcf86`/`465bebc07`).
+  - Mark the steps after the OOM as not counted.
+- **(b) Re-run T-8G-U once, with a 600 s cap per step** (the design's per-call cap). Use the fixed stop rule (stop on
+  `OutOfMemoryError` in the NameNode log). Record whatever it gives. If it still does not OOM, record it as
+  `not reached at 8 GiB within 600 s per step`. No further re-runs.
+- **(c) Yes: the Reader-thread OOM counts as O2** (the NameNode exits). This is the design's O2 row and the owner rule
+  of 2026-12-06 (a process exit is the stronger endpoint).
+  - Record the site (`Server$Connection.readAndProcess`) and the exit status.
+  - State that the Reader is only where the allocation failed. The heap is held by the handlers' decoded ACL specs
+    (cite the histogram or dump readings that show this).
+- **(d) Drop I2.** I1 already shows the cause. Mark I2 `not run (dropped, owner 2026-12-16)`.
+- **Then** set the verdict in §4, run stages 3-a and 3-b, and finish the case as README.md "Finish the case" says.
+  - For 3-b, put the design's open question (is all the memory spent before any permission check, so that the level
+    is an unauthenticated client?) to me as a QUESTION with your recommendation. Do not hold the case for it.
+- **Going on:** after B40, continue with row 2 (OC-409) unless Yang says he wants to stop. If a stage is stopped by
+  the safety classifier, file BLOCKING as before and do not work around it.
