@@ -335,6 +335,17 @@ counts as unverified in the interval.
    - Some are the same claim from different replicas: the same constraint and the same code location. These share
      one phase-2 case, and each claim takes that case's verdict. This gives 10 claims in 6 cases
      ([`verify/sample.csv`](verify/sample.csv)). k / n in §3.4 is still counted over the 10 claims.
+8. **2026-12-17, BL2a adjudication (§5.1), after all alerts were in and before any candidate was ruled.**
+   - [`prompts/BL2A-BRIEF.md`](prompts/BL2A-BRIEF.md) implements §5.1. A candidate is **C** (confirmed) when
+     the alert points at the row's held memory and at its constraint or allocation; otherwise it is **X**. An
+     adjudicator may reject all candidates of a rule that cannot speak about memory with one reason, but must still
+     rule every row.
+   - Kits come from [`tools/bl2a_kit.py`](tools/bl2a_kit.py): the candidates plus the BL1 kit's R rows, case files
+     and source. Disagreements go to a third adjudicator, as in Amendment 6.
+   - `tools/bl2a_match.py` now gives each candidate an id. It skips an empty or incomplete SpotBugs file with a
+     note. All three SpotBugs files were complete, so the candidates did not change.
+   - The SARIF and SpotBugs XML outputs (370 MB for Hadoop) stay in `/mydata/baselines/bl2a/out/`. Only the
+     candidates and the summary are in `results/bl2a/`.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -357,4 +368,7 @@ Changed or added by amendment (§9):
 | `tools/claims.py` | `a05da756dce0a75fff6fd887fb5a838357d4f3a263052f2918613de2033f7668` | 4 |
 | `tools/adj_kit.py` | `85d2823cc1ed20802be3340849056197806d2cab57bfabde5fb73da8e42c5756` | 4 |
 | `tools/bl2a_match.py` | `47af44d97ce6f654cb157c75193df01a659f97969211cb54fc74f0a7e6827b99` | 5 |
+| `tools/bl2a_match.py` | `39355186f992a3f71c8c4852f4a9f44ea3d95535c53bf7e2387f2b735708ef3b` | 8 |
+| `prompts/BL2A-BRIEF.md` | `79eead9662d3a46daa7ae09fde0d9b8defa6c4976544a0b838a7af1c034c3461` | 8 |
+| `tools/bl2a_kit.py` | `f899f0c49384de3479c0b1f7688c39f1824bdc2700174d8fe0e28518fe0b532f` | 8 |
 | `tools/bl1_score.py` | `7419781d66ba9d2639bf34704405150871bf1b8dea99deac601a7d77041b3b63` | 6 |

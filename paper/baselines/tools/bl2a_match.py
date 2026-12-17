@@ -82,8 +82,9 @@ def main(ref_csv, bl2a_out, out_dir):
                                      message=msg))
         os.makedirs(os.path.join(out_dir, system), exist_ok=True)
         with open(os.path.join(out_dir, system, 'candidates.csv'), 'w', newline='', encoding='utf-8') as fh:
-            w = csv.DictWriter(fh, fieldnames=['case', 'group', 'tool', 'rule', 'file', 'line', 'message'])
-            w.writeheader(); w.writerows(cand)
+            w = csv.DictWriter(fh, fieldnames=['cand_id', 'case', 'group', 'tool', 'rule', 'file', 'line', 'message'])
+            w.writeheader()
+            w.writerows(dict(cand_id=f'{system[:2].upper()}{i:04d}', **c) for i, c in enumerate(cand, 1))
         by_tool = collections.Counter(a[0] for a in alerts)
         summary += [f'## {system}', '',
                     f"Alerts: CodeQL {by_tool['codeql']:,}, SpotBugs {by_tool['spotbugs']:,}. "

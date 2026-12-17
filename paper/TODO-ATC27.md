@@ -395,7 +395,7 @@ This file is the single entry point for progress; other files link to the source
   - [x] owner 审 DESIGN §8 三点后冻结 / Owner reviews DESIGN §8, then freeze
   - [x] BL1：3 个系统 × 3 次，审计，盲判匹配 / BL1: 3 systems × 3 replicas, audit, blind matching
   - [ ] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
-  - [ ] BL2a、BL2b / BL2a and BL2b
+  - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：BL1 盲判完成并计分（`paper/baselines/results/bl1.md`，修订 6–7）；P 说法全部进入验证，待 A11 默认堆补跑后上节点（`verify/sample.csv`）。/ BL1 adjudicated and scored; all P claims go to verification after A11's default-heap runs.
+  - 最新 / Latest: 2026-12-17：BL2a（CodeQL + SpotBugs）盲判完成（`paper/baselines/results/bl2a.md`，修订 8）；BL1 已计分；剩 BL1 的 6 个验证案例（A11 默认堆补跑之后上节点）和论文文字。/ BL2a adjudicated (amendment 8); BL1 scored; left: the 6 BL1 verification cases after A11, and the paper text.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)
