@@ -429,6 +429,8 @@
 
 - 2026-12-16：接入 v3 按 owner 裁定完成（文件名数组计入、超预算请求不清空缓存、抛出帧对照同用实测每项大小），冒烟通过。Hadoop F2 校准（只跑原版/OFF，约 1.6 节点小时，草稿在 `paper/fix-patterns/prototype/hooks/hadoop/f2/`，未冻结）：OFF 空载基础占用约 38 MB，B 草值 1,786,861,772 B；H-B13 每项大小（含文件名数组，原版 OOM 堆转储拟合）固定 197 B + 7.96 B/字符，攻击者路径下约 3,254 B/项；原版 H-B13 重现（567,599 项时 OOM，case 约 58.9 万）；OFF 下 H-B8 重现（k = 251,165）；H-B8 正常负载对照 1 次全部成功。按会话给 agent 的说明，把"B ≥ 系统池上限 + 4 × 匹配对照最大单次合法计费"当作通用规则检查，H-B13 的 CA1 对照（20 万文件，一次约 652 MB）不满足，agent 按规则停下，未自行改方案。会话复核：设计中该规则写在 HB-S8 内存块池一节（R-M5），且设计 §5.2 已把 CA1 定为 x（"峰值约 1.25 GB，接近 B"），待 owner 定。agent 如实报告：读对照定义时看到 case 文件中的干预行，未使用。/ Hooks v3 done; F2 calibration drafts filed (not frozen); stopped on the feasibility rule for H-B13 CA1, which the design states for the HB-S8 pool and whose CA1 cell is already x; owner to decide.
 
+- 2026-12-16：owner 定：可行性规则（B ≥ 系统池上限 + 4 × 最大单次合法计费）按设计原文只用于 HB-S8 内存块池（§2.3，R-M5），不用于 H-B13；H-B13 CA1 照设计 §5.2 在方向 1 和熔断器下为 x，照跑、只报告；论文如实写"一次 20 万文件的合法列目录约占预算 36%，两个同时到来时第二个会被拒"。会话说明中把该规则写成通用规则是会话的错误。另记一个观察（不改设计）：方向 1 对 H-B13 列目录的拒绝门槛与原版 OOM 点只差约 3%，余量比例 h = 0.15 在 Hadoop 上偏紧，留给 h 敏感性实验（D3）报告。剩余 F2 校准继续（约 3 节点小时）。/ Owner: feasibility rule applies to the HB-S8 pool only; H-B13 CA1 stays x; thin-margin observation recorded for D3; F2 calibration continues.
+
 ---
 
 ## A19
