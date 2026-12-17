@@ -117,6 +117,9 @@ RUN=f2-b8-off-attack-1 MODE=OFF DUMP=0 KEYS=400000 RATE=8000 bash harness/run-b8
 RUN=f2-b8-ca-stock-1 MODE=STOCK DUMP=0 B8MODE=same KEYS=400000 RATE=8000 bash harness/run-b8.sh   # H-B8 CA matched control (P_ref)
 RUN=f2-b13-ca1-stock-1 MODE=STOCK DUMP=1 N=200000 VICTIM=1 bash harness/run-b13.sh        # H-B13 CA1 matched control (not run: stopped)
 ```
+Phase 2 (after the owner ruling): `f2/queue2-pc91.sh`, `f2/queue2-pc82.sh` (sourcing `f2/f2-common.sh`, copied to
+`$A18_BASE/f2/`): CA/CA1 controls, OFF H-B13 check, components alone (`run-combined.sh COMPONENT=b8|b13`), combined
+calibration in 10 % steps, combined controls (`COMPONENT=both B8MODE=same K8=400000 N13=200000`).
 Then, locally, on a copy of the small files: `python3 -I f2/budget.py f2 --out f2/budget.json` (DRAFT). Results and
 the stop are in `f2/F2-CALIBRATION.md`.
 

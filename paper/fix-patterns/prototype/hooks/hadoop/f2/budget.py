@@ -13,12 +13,14 @@ Formulas:
   L_base(NM) = max over both cases (one NM, one B for the pair and the combined attack).
   delta(case) = largest legitimate single D1 charge of the case's matched control + quantum x threads (D1 Hadoop
     charges are not batched: 0) + G1 rounding (Parallel: 0).
-  feasibility (DESIGN 2.3): B >= sum SYSTEM caps (Hadoop: none, 0) + 4 x largest legitimate single charge of the
-    case's matched control.
+  feasibility (DESIGN 2.3, R-M5): B >= sum SYSTEM caps (Hadoop: none, 0) + 4 x largest legitimate single charge of the
+    case's matched control. Owner ruling 2026-12-16: this is the HB-S8 chunk-pool rule; it does not apply to H-B13
+    (delta(H-B13) informational); the H-B8 check is kept as computed.
   s (DESIGN 5.3) = min(0.6 * (Xmx - L_base), 0.95 * B); PARTITION separable iff s > B/2.
   K8 = s / e8 (e8 = 8,289 B, case-measured STOCK entry); N13 = s / e13 (e13 = candidate shell + perchar x path chars of
     an attacker entry: container log dir path + '/' + 255-char name).
-  P_ref(case) = median over the 3 STOCK controls of the probe OK fraction over ops started in the attack window.
+  P_ref(case) = median over the 3 STOCK controls of the probe OK fraction over ops started in the attack window
+    (H-B8: NM web probe; H-B13: victim-AM launch probe; combined: both probes together, each also reported).
 Usage: budget.py <dir> [--out budget.json] [--path-chars N]
 """
 import argparse, glob, json, os, re, statistics, sys
@@ -156,8 +158,16 @@ def main():
         need = 0 + 4 * v["largest_legit_single_charge"]
         v["feasibility"] = {"rule": "B >= sum SYSTEM caps (0) + 4 x largest legitimate single charge",
                             "required": need, "B": B, "pass": B >= need}
+    if "H-B13" in cases:
+        cases["H-B13"]["feasibility"]["applies"] = False
+        cases["H-B13"]["delta_informational"] = True
+        cases["H-B13"]["note"] = ("Owner ruling 2026-12-16: the feasibility rule is the HB-S8 chunk-pool rule (DESIGN 2.3, "
+                                  "R-M5) and does not apply to H-B13; delta(H-B13) is recorded as informational. CA1 stays "
+                                  "as designed (x under D1 and BREAKER, 5.2): run and reported, not scored.")
+    cases["H-B8"]["note"] = "Check kept as computed (owner ruling 2026-12-16: fine either way)."
     out["cases"] = cases
     out["delta_combined"] = max(v["delta"] for v in cases.values())
+    out["delta_combined_note"] = "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)"
 
     # combined construction (5.3)
     s = min(0.6 * (XMX - L), 0.95 * B)
@@ -173,15 +183,71 @@ def main():
 
     # P_ref and windows from STOCK controls, when present
     pref = {}
+    # which probe sets P_ref: H-B8 = NM web probe; H-B13 = the victim-AM launch probe (owner 2026-12-16; the NM probe
+    # is reported too); combined = both probes together (P_all), each reported
+    use = {"H-B8": "probe-nm.log", "H-B13": "probe-victim.log", "combined": "P_all"}
     for case, pat in (("H-B8", "f2-b8-ca-stock-*"), ("H-B13", "f2-b13-ca1-stock-*"), ("combined", "f2-comb-ca-stock-*")):
         runs = sorted(glob.glob(os.path.join(a.dir, pat)))
         vals = {os.path.basename(r): probe_fraction(r) for r in runs}
-        ps = [v["P_all"] for v in vals.values() if v and v.get("P_all") is not None]
-        pref[case] = {"runs": vals, "P_ref": statistics.median(ps) if ps else None,
-                      "floor_0.90_pass": (statistics.median(ps) >= 0.90) if ps else None}
+        per = {}
+        for key in ("probe-nm.log", "probe-victim.log", "P_all"):
+            xs = []
+            for v in vals.values():
+                if not v:
+                    continue
+                x = v.get(key)
+                x = x.get("P") if isinstance(x, dict) else x
+                if x is not None:
+                    xs.append(x)
+            per[key] = {"values": xs, "median": statistics.median(xs) if xs else None}
+        pr = per[use[case]]["median"]
+        pref[case] = {"runs": vals, "by_probe": per, "P_ref_from": use[case], "P_ref": pr, "n_runs": len(runs),
+                      "floor_0.90_pass": (pr >= 0.90) if pr is not None else None}
     out["p_ref"] = pref
     out["window"] = {"H-B8": "original: 600 s hold + 300 s post-hold (rule W)",
                      "H-B13": "attack submit -> failure handled + 120 s (case stopping budget)"}
+    def endpoint(r):
+        if any("OutOfMemoryError" in open(f, errors="replace").read()
+               for f in (os.path.join(r, "logs", "nm.log"), os.path.join(r, "nm.out")) if os.path.exists(f)):
+            return True
+        ep = os.path.join(r, "endpoint.txt")
+        t = open(ep, errors="replace").read() if os.path.exists(ep) else ""
+        return "victim NM=exited" in t or "java.lang.OutOfMemoryError" in t or bool(glob.glob(os.path.join(r, "*.hprof")))
+    def runs(pat):
+        return {os.path.basename(r): r for r in sorted(glob.glob(os.path.join(a.dir, pat)))}
+    reruns = {}
+    for n, r in runs("f2-b13-stock-*").items():
+        cj = os.path.join(r, "h13-count.json")
+        reruns[n] = {"E": endpoint(r), "entries_at_oom": json.load(open(cj)).get("n_entries") if os.path.exists(cj) else None}
+    out["h13_stock_reruns"] = {"runs": reruns, "case_band": 589000, "void_if_outside": 0.25}
+    out["off_attack_checks"] = {n: {"E": endpoint(r)} for pat in ("f2-b8-off-attack-*", "f2-b13-off-attack-*")
+                                for n, r in runs(pat).items()}
+    out["components_alone_stock"] = {n: {"E": endpoint(r)} for n, r in runs("f2-comp-*-stock-*").items()}
+    steps = {}
+    for n, r in runs("f2-comb-stock-s*").items():
+        st = n.split("-")[3]
+        sb = None
+        for line in open(os.path.join(r, "run.log")):
+            m = re.search(r"case=combined .*S_BYTES=(\d+) K8=(\d+) N13=(\d+)", line)
+            if m:
+                sb = [int(x) for x in m.groups()]
+                break
+        d = steps.setdefault(st, {"s": sb[0] if sb else None, "K8": sb[1] if sb else None, "N13": sb[2] if sb else None,
+                                  "runs": {}})
+        d["runs"][n] = {"E": endpoint(r)}
+    for d in steps.values():
+        d["E"] = "%d/%d" % (sum(v["E"] for v in d["runs"].values()), len(d["runs"]))
+    out["combined_calibration_stock"] = steps
+    if e13:
+        margin = out["reclaim_margin"]["value"]
+        n_thr = int((B - margin - 16) // (e13 + 4))
+        oom = [v["entries_at_oom"] for v in reruns.values() if v["entries_at_oom"]]
+        oom_med = statistics.median(oom) if oom else None
+        out["observation_h13_threshold"] = {
+            "note": "measured, not acted on (owner 2026-12-16): D1 refuses an H-B13 listing (empty ledger) above n_refuse",
+            "n_B_over_e13": int(B // e13), "n_refuse_with_array_and_margin": n_thr,
+            "stock_entries_at_oom": oom, "stock_entries_at_oom_median": oom_med,
+            "ratio_n_refuse_over_stock_oom": round(n_thr / oom_med, 3) if oom_med else None}
     json.dump(out, open(a.out, "w"), indent=1, sort_keys=True)
     print(json.dumps({k: out[k] for k in ("B", "B_MiB", "l_base_nm", "l_base_case", "delta_combined", "combined")},
                      sort_keys=True))

@@ -5,8 +5,10 @@
  "cases": {
   "H-B13": {
    "delta": 651620176,
+   "delta_informational": true,
    "feasibility": {
     "B": 1786861772,
+    "applies": false,
     "pass": false,
     "required": 2606480704,
     "rule": "B >= sum SYSTEM caps (0) + 4 x largest legitimate single charge"
@@ -14,7 +16,8 @@
    "join_charge": 204000000,
    "largest_legit_single_charge": 651620176,
    "listing_charge": 651620176,
-   "matched_control": "CA1: one failing container, 200,000 files (255-char names)"
+   "matched_control": "CA1: one failing container, 200,000 files (255-char names)",
+   "note": "Owner ruling 2026-12-16: the feasibility rule is the HB-S8 chunk-pool rule (DESIGN 2.3, R-M5) and does not apply to H-B13; delta(H-B13) is recorded as informational. CA1 stays as designed (x under D1 and BREAKER, 5.2): run and reported, not scored."
   },
   "H-B8": {
    "delta": 8112,
@@ -25,7 +28,8 @@
     "rule": "B >= sum SYSTEM caps (0) + 4 x largest legitimate single charge"
    },
    "largest_legit_single_charge": 8112,
-   "matched_control": "CA: one key (L = 4,000), 400,000 requests"
+   "matched_control": "CA: one key (L = 4,000), 400,000 requests",
+   "note": "Check kept as computed (owner ruling 2026-12-16: fine either way)."
   }
  },
  "combined": {
@@ -38,7 +42,20 @@
   "s": 1265390592,
   "s_MiB": 1206.8
  },
+ "combined_calibration_stock": {},
+ "components_alone_stock": {
+  "f2-comp-b13-stock-1": {
+   "E": true
+  },
+  "f2-comp-b13-stock-2": {
+   "E": true
+  },
+  "f2-comp-b8-stock-1": {
+   "E": false
+  }
+ },
  "delta_combined": 651620176,
+ "delta_combined_note": "max over the cases; the H-B13 term is informational (owner ruling 2026-12-16)",
  "h": 0.15,
  "h13": {
   "attacker_path_chars": 384,
@@ -88,20 +105,153 @@
   },
   "r2": 0.999964992884957
  },
+ "h13_stock_reruns": {
+  "case_band": 589000,
+  "runs": {
+   "f2-b13-stock-1": {
+    "E": true,
+    "entries_at_oom": 567599
+   },
+   "f2-b13-stock-2": {
+    "E": true,
+    "entries_at_oom": 572118
+   },
+   "f2-b13-stock-3": {
+    "E": true,
+    "entries_at_oom": 568047
+   }
+  },
+  "void_if_outside": 0.25
+ },
  "l_base_case": {
   "b13": 38499328,
   "b8": 34443264
  },
  "l_base_nm": 38499328,
+ "observation_h13_threshold": {
+  "n_B_over_e13": 549110,
+  "n_refuse_with_array_and_margin": 548114,
+  "note": "measured, not acted on (owner 2026-12-16): D1 refuses an H-B13 listing (empty ledger) above n_refuse",
+  "ratio_n_refuse_over_stock_oom": 0.965,
+  "stock_entries_at_oom": [
+   567599,
+   572118,
+   568047
+  ],
+  "stock_entries_at_oom_median": 568047
+ },
+ "off_attack_checks": {
+  "f2-b13-off-attack-1": {
+   "E": true
+  },
+  "f2-b8-off-attack-1": {
+   "E": true
+  }
+ },
  "p_ref": {
   "H-B13": {
-   "P_ref": null,
-   "floor_0.90_pass": null,
-   "runs": {}
+   "P_ref": 1.0,
+   "P_ref_from": "probe-victim.log",
+   "by_probe": {
+    "P_all": {
+     "median": 1.0,
+     "values": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "probe-nm.log": {
+     "median": 1.0,
+     "values": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "probe-victim.log": {
+     "median": 1.0,
+     "values": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "floor_0.90_pass": true,
+   "n_runs": 3,
+   "runs": {
+    "f2-b13-ca1-stock-1": {
+     "P_all": 1.0,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 184,
+      "ops": 184
+     },
+     "probe-victim.log": {
+      "P": 1.0,
+      "ok": 5,
+      "ops": 5
+     },
+     "window_s": 185.1
+    },
+    "f2-b13-ca1-stock-2": {
+     "P_all": 1.0,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 185,
+      "ops": 185
+     },
+     "probe-victim.log": {
+      "P": 1.0,
+      "ok": 5,
+      "ops": 5
+     },
+     "window_s": 185.1
+    },
+    "f2-b13-ca1-stock-3": {
+     "P_all": 1.0,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 186,
+      "ops": 186
+     },
+     "probe-victim.log": {
+      "P": 1.0,
+      "ok": 5,
+      "ops": 5
+     },
+     "window_s": 186.3
+    }
+   }
   },
   "H-B8": {
    "P_ref": 1.0,
+   "P_ref_from": "probe-nm.log",
+   "by_probe": {
+    "P_all": {
+     "median": 1.0,
+     "values": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "probe-nm.log": {
+     "median": 1.0,
+     "values": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "probe-victim.log": {
+     "median": null,
+     "values": []
+    }
+   },
    "floor_0.90_pass": true,
+   "n_runs": 3,
    "runs": {
     "f2-b8-ca-stock-1": {
      "P_all": 1.0,
@@ -111,12 +261,46 @@
       "ops": 1062
      },
      "window_s": 1065.6
+    },
+    "f2-b8-ca-stock-2": {
+     "P_all": 1.0,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1061,
+      "ops": 1061
+     },
+     "window_s": 1064.7
+    },
+    "f2-b8-ca-stock-3": {
+     "P_all": 1.0,
+     "probe-nm.log": {
+      "P": 1.0,
+      "ok": 1063,
+      "ops": 1063
+     },
+     "window_s": 1067.1
     }
    }
   },
   "combined": {
    "P_ref": null,
+   "P_ref_from": "P_all",
+   "by_probe": {
+    "P_all": {
+     "median": null,
+     "values": []
+    },
+    "probe-nm.log": {
+     "median": null,
+     "values": []
+    },
+    "probe-victim.log": {
+     "median": null,
+     "values": []
+    }
+   },
    "floor_0.90_pass": null,
+   "n_runs": 0,
    "runs": {}
   }
  },

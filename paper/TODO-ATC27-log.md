@@ -431,6 +431,8 @@
 
 - 2026-12-16：owner 定：可行性规则（B ≥ 系统池上限 + 4 × 最大单次合法计费）按设计原文只用于 HB-S8 内存块池（§2.3，R-M5），不用于 H-B13；H-B13 CA1 照设计 §5.2 在方向 1 和熔断器下为 x，照跑、只报告；论文如实写"一次 20 万文件的合法列目录约占预算 36%，两个同时到来时第二个会被拒"。会话说明中把该规则写成通用规则是会话的错误。另记一个观察（不改设计）：方向 1 对 H-B13 列目录的拒绝门槛与原版 OOM 点只差约 3%，余量比例 h = 0.15 在 Hadoop 上偏紧，留给 h 敏感性实验（D3）报告。剩余 F2 校准继续（约 3 节点小时）。/ Owner: feasibility rule applies to the HB-S8 pool only; H-B13 CA1 stays x; thin-margin observation recorded for D3; F2 calibration continues.
 
+- 2026-12-16：Hadoop F2 校准继续（第二阶段约 2.2 节点小时，合计约 3.8）。通过：H-B13 原版 3/3 OOM（567,599 / 572,118 / 568,047 项，case 约 58.9 万）；OFF 下两个 case 都重现原版；参考成功率 H-B8 1.00（3 次）、H-B13 1.00（CA1 3 次，受害者探针每次只有 5 次操作）。第二次停下：设计 §5.3"组合攻击的每一部分单独在原版下不得到达终点"不满足——H-B13 部分按 s / 每项列目录字节 = 388,860 个文件，原版 2/2 OOM，OOM 在拼接诊断字符串处（列目录仍被持有时又加约 400 MB 字符和一次翻倍复制）。H-B8 部分单独 1/1 未 OOM。组合攻击规模校准和组合对照未跑。观察：方向 1 对 H-B13 列目录的拒绝门槛约 548,114 项，原版 OOM 点中位 568,047 项，比值 0.965。草稿已更新入库，未冻结；节点已清理、解锁。/ F2 continued: STOCK reproduces, P_ref H-B8 and H-B13 1.00; stopped again on §5.3 (the H-B13 component alone OOMs in STOCK, through the join); combined calibration not run; drafts filed.
+
 ---
 
 ## A19

@@ -1,0 +1,71 @@
+victim NM=exited
+nm.exit: exit=255 1797473011788
+--- ledger START
+--- ledger actions
+--- refusals by site/owner
+--- last ledger.csv row
+--- hook events (v3 reclaim over-budget guard: GUARD_OVERBUDGET, never evicts)
+guard events: 0
+--- first OutOfMemoryError in NM log (with 30 lines)
+617-2026-12-17 02:03:23,603 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:02:03:22 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 816 "-" "curl/7.81.0"
+618-2026-12-17 02:03:25,839 ERROR org.apache.hadoop.yarn.YarnUncaughtExceptionHandler: Thread Thread[Container Monitor,5,main] threw an Error.  Shutting down now...
+619:java.lang.OutOfMemoryError: GC overhead limit exceeded
+620-	at java.nio.HeapByteBuffer.<init>(HeapByteBuffer.java:57)
+621-	at java.nio.ByteBuffer.allocate(ByteBuffer.java:335)
+622-	at sun.nio.cs.StreamDecoder.<init>(StreamDecoder.java:251)
+623-	at sun.nio.cs.StreamDecoder.<init>(StreamDecoder.java:231)
+624-	at sun.nio.cs.StreamDecoder.forInputStreamReader(StreamDecoder.java:78)
+625-	at java.io.InputStreamReader.<init>(InputStreamReader.java:116)
+626-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.constructProcessInfo(ProcfsBasedProcessTree.java:546)
+627-	at org.apache.hadoop.yarn.util.ProcfsBasedProcessTree.updateProcessTree(ProcfsBasedProcessTree.java:216)
+628-	at org.apache.hadoop.yarn.server.nodemanager.containermanager.monitor.ContainersMonitorImpl$MonitoringThread.run(ContainersMonitorImpl.java:539)
+629-2026-12-17 02:03:27,950 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:02:03:24 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 816 "-" "curl/7.81.0"
+630-2026-12-17 02:03:30,021 INFO http.requests.nodemanager: 198.22.255.93 - - [17/Dec/2026:02:03:30 +0000] "GET /ws/v1/node/info HTTP/1.1" 200 816 "-" "curl/7.81.0"
+631-2026-12-17 02:03:31,255 WARN org.apache.hadoop.util.concurrent.ExecutorHelper: Caught exception in thread ContainersLauncher #2  + : 
+632-java.lang.OutOfMemoryError: GC overhead limit exceeded
+633-	at java.util.Arrays.copyOf(Arrays.java:3332)
+634-	at java.lang.AbstractStringBuilder.ensureCapacityInternal(AbstractStringBuilder.java:124)
+635-	at java.lang.AbstractStringBuilder.append(AbstractStringBuilder.java:541)
+636-	at java.lang.StringBuffer.append(StringBuffer.java:356)
+637-	at java.util.regex.Matcher.appendTail(Matcher.java:911)
+638-	at java.util.regex.Matcher.replaceAll(Matcher.java:958)
+639-	at org.apache.hadoop.fs.Path.normalizePath(Path.java:299)
+640-	at org.apache.hadoop.fs.Path.initialize(Path.java:261)
+641-	at org.apache.hadoop.fs.Path.<init>(Path.java:222)
+642-	at org.apache.hadoop.fs.RawLocalFileSystem$DeprecatedRawLocalFileStatus.<init>(RawLocalFileSystem.java:1024)
+643-	at org.apache.hadoop.fs.RawLocalFileSystem.deprecatedGetFileStatus(RawLocalFileSystem.java:991)
+644-	at org.apache.hadoop.fs.RawLocalFileSystem.getFileLinkStatusInternal(RawLocalFileSystem.java:1315)
+645-	at org.apache.hadoop.fs.RawLocalFileSystem.getFileStatus(RawLocalFileSystem.java:984)
+646-	at org.apache.hadoop.fs.RawLocalFileSystem.listStatus(RawLocalFileSystem.java:823)
+647-	at org.apache.hadoop.fs.Globber.listStatus(Globber.java:128)
+648-	at org.apache.hadoop.fs.Globber.doGlob(Globber.java:291)
+649-	at org.apache.hadoop.fs.Globber.glob(Globber.java:202)
+--- markers
+68:2026-12-17 01:59:26,582 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+197:2026-12-17 02:00:22,823 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+291:2026-12-17 02:00:52,955 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+317:2026-12-17 02:00:59,344 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+376:2026-12-17 02:01:23,031 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+453:2026-12-17 02:01:54,186 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+530:2026-12-17 02:02:26,819 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+610:2026-12-17 02:03:15,386 WARN org.apache.hadoop.yarn.server.nodemanager.containermanager.launcher.ContainerLaunch: Container launch failed : Container exited with a non-zero exit code 1. 
+619:java.lang.OutOfMemoryError: GC overhead limit exceeded
+632:java.lang.OutOfMemoryError: GC overhead limit exceeded
+--- nm.out (non-ulimit lines)
+Dec 17, 2026 1:59:27 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 17, 2026 1:59:27 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 17, 2026 1:59:27 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 17, 2026 1:59:28 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 17, 2026 1:59:28 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 1:59:28 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 17, 2026 1:59:28 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+Halting due to Out Of Memory Error...
+--- dumps
+--- dmesg oom

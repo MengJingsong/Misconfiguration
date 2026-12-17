@@ -1,0 +1,16 @@
+# A18 Hadoop F2 phase 2: shared helpers for queue2-*.sh (sourced). Logs: $A/f2/<run>/, queue log f2/queue2-<node>.log.
+A=/mydata/jingsong-oom/a18-proto; H=$A/harness; export RUNS_DIR=$A/f2 HN=$H
+cd $A; mkdir -p f2
+QL=f2/queue2-$(hostname -s).log
+q() { echo "$(date +%s) $(date +%T) START $*" >> $QL; env "$@" >> ${QL%.log}.console 2>&1 < /dev/null; echo "$(date +%s) $(date +%T) END rc=$? $*" >> $QL; }
+# Endpoint E of a finished run (DESIGN 5.1): OOM in the NM, NM process exit before cluster_stop, or an hprof.
+ep() { local R=$A/f2/$1
+  grep -q 'OutOfMemoryError' $R/logs/nm.log $R/nm.out 2>/dev/null && return 0
+  grep -q '^victim NM=exited' $R/endpoint.txt 2>/dev/null && return 0
+  ls $R/*.hprof > /dev/null 2>&1 && return 0; return 1; }
+mark() { if ep $1; then echo "$(date +%s) E=1 $1" >> $QL; else echo "$(date +%s) E=0 $1" >> $QL; fi; }
+# count the entries at OOM from a STOCK H-B13 dump, then delete it
+count_dump() { local R=$A/f2/$1 D; D=$(ls $R/*.hprof 2>/dev/null | head -1)
+  if [ -n "$D" ]; then python3 -I $H/h13-fit.py $D --out $R/h13-count.json --perchar 0 >> $R/run.log 2>&1
+    rm -f -- "$D"; echo "$(date +%s) dump counted and deleted: $1" >> $QL; fi; }
+S=1265390592; B=1786861772; K8=152659; N13=388860     # draft budget.json (DESIGN 5.3: s, K8 = s/8,289, N13 = s/e13)
