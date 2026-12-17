@@ -301,7 +301,7 @@ This file is the single entry point for progress; other files link to the source
     - [x] 跑之前定好结果怎么写（Cassandra convergence 和 combo 两格"确认 / 没确认"的措辞）——owner 2026-12-12 同意提前到开跑前，措辞待 owner 定稿 / Fix before the runs how the Cassandra convergence and combination cells are worded either way — moved before the runs (owner, 2026-12-12); wording for the owner to finalize
     - [x] 没跑过的标"未测量"、不按换算归组——owner 2026-12-12 确认（会改掉上一条 12-10 的"按此换算归组"）/ Label cases without a run "not measured" instead of grouping them by conversion — owner confirmed 2026-12-12 (would replace the 12-10 rule above)
     - [ ] owner 确认 AI 对 "check" 行的建议表（`a11-columns/check-proposals.md`），先确认无凭据的和 convergence 的案例 / Owner confirms the AI's proposals for the rows marked "check" (`a11-columns/check-proposals.md`), the no-credential and the convergence cases first
-  - 最新 / Latest: 2026-12-17：C2（pc89）和 C9（pc34）在出厂预算下都 3/3 OOM（`experiments/OOM-exp/cassandra/default-heap/`），Cassandra convergence 一格确认，A 批结束；两行等 owner 确认。/ C2 and C9 both OOM 3/3 at the shipped budget; the Cassandra convergence cell is confirmed and batch A is done; both rows await the owner.
+  - 最新 / Latest: 2026-12-17：C2、C9 两行 owner 已确认；其余 26 个 check 行、R1-V、S2、R21 的第二轮建议在 [`a11-columns/check-proposals-2.md`](a11-columns/check-proposals-2.md)（E1–E6），等 owner 确认。/ C2 and C9 confirmed by the owner; round-2 proposals for the other 26 check rows, R1-V, S2 and R21 are in `a11-columns/check-proposals-2.md` (E1–E6), waiting for the owner.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a11`](TODO-ATC27-log.md#a11)
 
 - ⬜ **A12. CodeQL 预处理消融的完整运行 / Full run of the CodeQL-preprocessing ablation** — 整改项 10；可走订阅，有 API 额度时可走 API / item 10; can run on the subscription, or on the API once O6 is done
