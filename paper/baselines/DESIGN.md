@@ -1,0 +1,253 @@
+# Two baselines: AI alone (BL1) and static analysis alone (BL2) — design
+
+**Draft 2026-12-17, not frozen.** The owner and the advisor asked for two baselines on 2026-12-17 (TODO A21). Owner
+decisions so far:
+
+- BL1's instruction is the one sentence of §3.1.
+- No JIRA or web access for BL1.
+- About 10 of BL1's claims are verified by our flow (§3.4).
+- This experiment is **separate from the CodeQL ablation** (A12): no shared conditions or reference set.
+
+The design is frozen when the owner approves the open points in §8. Everything changed after that goes into §9
+(Amendments), dated. No BL1 run, adjudication or BL2 scoring happens before the freeze; the only runs so far are
+isolation checks with a dummy source tree (§4.4).
+
+中文摘要：两个对照组。BL1：在隔离环境里只给 AI 一句话，"找出会导致进程 OOM 的配置约束"，不能上网、不能查
+JIRA、看不到我们的任何结果。BL2：不用 AI，只用静态分析：(a) 现成工具（CodeQL 标准 Java 查询集，SpotBugs 可选）；
+(b) 我们 stage 1 的 CodeQL 查询，结果直接当结论，不经过 AI。两者都和我们已确认的真阳性比对，并在报告中写明
+这个参照集本身偏向我们的流水线。BL1 中有约 10 条没对上的说法要过我们的验证流程。
+
+## 1. The questions
+
+The paper's pipeline is "CodeQL units → AI banding → AI deep read → runtime verification (stage 4, phase 2 V1–V7)".
+A reviewer will ask two things:
+
+1. **Q1 (BL1).** Would a capable AI agent, asked in one sentence, find the same defects? And how many of the defects
+   it reports hold up when they are run?
+2. **Q2 (BL2).** Would static analysis without AI find them? This splits in two:
+   - **2a:** off-the-shelf tools.
+   - **2b:** our own stage-1 queries, read as a detector.
+
+What each baseline is expected to show, stated before any run so that the result cannot reshape it:
+
+- **BL1** can find constraints, as the A12 pilot's lightly instructed reader did. The open question is how many of
+  its claims are true **OOM defects under shipped defaults**. Our contribution is the verified finding, not the
+  list of candidates.
+- **BL2a** off-the-shelf Java analysers have no query for this class: the CodeQL standard Java suite has no
+  uncontrolled-allocation query (see `paper/related-work/`).
+- **BL2b** shows that static analysis can enumerate *where* a limit is checked, but not *whether* the limit bounds
+  memory as shipped. Limits summed against the heap, and charged bytes compared with held bytes, are quantities
+  known only at run time.
+
+## 2. Reference set
+
+- **R (primary).** The phase-2 true positives of Cassandra, Hadoop and HBase, after the root-cause merge of
+  `paper/upstream-report/candidates.py`.
+  - Source: `experiments/OOM-exp/<system>/cases/_INDEX.md`.
+  - R is snapshotted at the freeze by a script (to be written: `tools/reference.py`, output `reference-<date>.csv`).
+  - Each row holds: system, case, constraint(s), the methods on the case's code path (from the case file), the
+    mechanism class, and the 3-a JIRA label (`new` / known).
+  - Later true positives (for example Yang's wave 2, A20) are reported beside R, not added to it.
+- **R1 (secondary).** The phase-1 stage-4 true positives: the constraint does not cap what it names. This is a weaker
+  claim than an OOM; it is reported because a BL1 claim may name a real non-capping limit that never reached phase 2.
+- **Bias, stated in the paper.**
+  - R contains only what our pipeline found. A defect that only a baseline finds is missing from R unless it is
+    verified (§3.4); a verified one is added to a pooled set R+ and reported.
+  - R is therefore an *upper bound* on our pipeline's recall and a *lower bound* on a baseline's precision.
+
+## 3. BL1 — AI alone, one sentence
+
+### 3.1 Condition
+
+- **Instruction:** the whole user message is [`prompts/BL1-PROMPT.txt`](prompts/BL1-PROMPT.txt).
+  - First sentence, the owner's: "Find the configuration constraints in this source tree that can cause a process
+    to run out of memory (OOM)."
+  - Second sentence, format only: "For each one, give the constraint and the file:line where the code uses it." It
+    asks for the location needed to score a claim and adds no domain knowledge. **Owner to confirm (§8).**
+- **Input:** one system's whole source tree (Apache source release, §4.2), the agent's working directory.
+- **Agent:** Claude Code headless (`claude -p`):
+  - model `claude-opus-5-5` (the session model of the pipeline's recent stages), default effort;
+  - tools **Read, Grep, Glob only**;
+  - no Bash, no WebFetch or WebSearch, no MCP, no CLAUDE.md, no skills, no memory;
+  - no system prompt beyond Claude Code's default;
+  - no turn limit.
+- **Runs:** 3 systems × **3 replicas** = 9 runs, each a fresh process; at most 3 at a time.
+
+### 3.2 Claims
+
+- **Normalising the answer.** Each run's final answer is split into claims `(constraint, file:line, one-line
+  description)`, done by a script or by hand without changing the content.
+- **Merging.** Claims of one run with the same constraint in the same method are one claim.
+- **Union.** The union over the 3 replicas is reported beside the per-replica figures (mean, min, max).
+
+### 3.3 Matching to R (blind adjudication)
+
+- **Adjudicators.** Two fresh agents per system get:
+  - the claim list, without replica ids and shuffled;
+  - the R and R1 rows of that system;
+  - the source tree.
+- **Each claim is ruled one of:**
+  - **M**: matches an R row. Same constraint (the key, or the constant or default behind it), **and** a location on
+    the row's code path, or a description that names the row's held memory.
+  - **M1**: matches an R1 row only.
+  - **P**: plausible, unmatched. A real configuration constraint, and a code path the adjudicator can follow on
+    which memory can exceed what the constraint implies under shipped defaults.
+  - **N**: not a capacity constraint, not about memory, or the path does not exist or is bounded elsewhere
+    (`file:line` given for the bound).
+- **Disagreement.** If the two adjudicators disagree, a third rules. Agreement is reported.
+
+### 3.4 Verifying a sample (owner: about 10)
+
+- **Sample.** **10 claims** drawn uniformly from the P claims of all three systems, with
+  `random.Random(20261217)` over the P claims sorted by (system, constraint, file:line). If fewer than 10 are P,
+  all of them are taken.
+- **Verification.** Each sampled claim becomes a phase-2 case in the usual OOM-exp flow:
+  - stage 1: a frozen design by a fresh agent;
+  - stage 2: V1–V7 counted runs on a free node, verdict TP or not.
+- **Where the cases are kept.** The cases are kept under this folder (`verify/`), not in `experiments/OOM-exp/`, so
+  the phase-2 queues and IDs stay untouched. A true positive also goes to R+ (§2).
+- **Estimate.** Estimated true claims = M + |P| × (k / n), with a 95 % binomial interval on k / n.
+- **Reported precision interval.**
+  - Lower end: M ÷ claims (every unsampled P false).
+  - Point estimate: from the formula above.
+
+### 3.5 Measures
+
+| Measure | Definition |
+|---|---|
+| Recall vs R | distinct R rows with an M claim ÷ \|R\|, per system and pooled; per replica and for the union |
+| Recall vs R1 | as above with M1 |
+| Precision | §3.4 interval and point estimate |
+| Known vs new | of the matched R rows, how many carry a known-JIRA 3-a label, against the same share in R. A higher share means the agent finds what is already reported (memory of public issues before its training cut-off) |
+| Spread | the 3 replicas: number of claims, Jaccard overlap of matched rows |
+| Cost | tokens and wall time per run (from the transcript) |
+
+## 4. Isolation (BL1)
+
+Owner's question (2026-12-17): does BL1 need isolation, or will it have memories of our results? It does. There are
+four channels, and each is closed or bounded:
+
+| Channel | Risk | Measure |
+|---|---|---|
+| Model weights | The model was trained on our results | Not possible for this model: its training cut-off is June 2026, and our first capacity / OOM results were committed in November 2026 (`experiments/OOM-exp` 2026-11-03, `capacity-enforcement-exp` 2026-11-11). The repository is **public** on GitHub, so a later model could have seen it. The model ID and run date are recorded. |
+| Session context | A subagent of a repo session inherits its CLAUDE.md, memory and environment, which describe our experiments | BL1 is never an `Agent` subagent. It is a separate `claude -p` process with a cleared environment (`env -i`), an empty HOME, `--safe-mode` (no CLAUDE.md, skills, plugins, hooks, memory), `--strict-mcp-config` with no MCP servers, and a minimal account record instead of `~/.claude.json` (which lists project paths). |
+| Files | Reads our repo (`/proj/...`), home (`~/a18`, `~/ablation-codeql`, …), node run data (`/mydata/...`), other runs' transcripts | Two layers: (1) a private mount namespace in which `/proj`, `/users`, `/mydata`, `/share`, `/tmp`, `/var/tmp`, `/home`, `/root`, `/local` and the staging area are empty; the agent sees only the source at `/srv/src` (read-only), its HOME and the claude binary; (2) `--restricted`, which confines the file tools to the working directory. |
+| Network | JIRA, mailing lists, our GitHub repo | No tool that can reach the network: only Read, Grep and Glob (no Bash, no WebFetch or WebSearch, no MCP). The Claude API connection is the CLI's own. |
+
+### 4.1 Tooling
+
+- [`tools/sandbox-run.sh`](tools/sandbox-run.sh) `<src-dir> <prompt-file> <out-dir> [model]` runs one agent and
+  writes its stream-json transcript.
+- `CHECK=1` runs a shell instead of the agent and lists what is visible: the OS-layer check.
+- It needs `sudo` (for `unshare` and `mount`) and changes nothing outside the namespace except a staging directory
+  under `/var/lib/bl-sbx/`, which is removed on exit.
+- The OAuth credentials file is bind-mounted, not copied, so a token refresh in the sandbox does not fork the owner's
+  refresh token.
+
+### 4.2 Source
+
+- The **Apache source releases** are used, not `systems/*/source`, which lives in this repository and whose Cassandra
+  copy predates the "unmodified" vendoring notes:
+  - `hadoop-3.4.2-src.tar.gz`
+  - `hbase-2.6.7-src.tar.gz`
+  - `apache-cassandra-5.0.9-src.tar.gz`
+- They come from `archive.apache.org/dist`, and their SHA-512 is checked against the published `.sha512`.
+- They are extracted into `/mydata/baselines/src/<system>/`. The directory names in the sandbox say nothing about the
+  task.
+
+### 4.3 Audit
+
+- [`tools/audit.py`](tools/audit.py) `<run-dir>` checks each transcript:
+  - the tools at start are exactly Glob, Grep and Read, with no MCP;
+  - every tool call names a path under `/srv/src` (attempts outside are listed with the tool's refusal);
+  - the run finished.
+- It also writes `answer.md` and the token and time figures.
+- A run that fails the audit is discarded and re-run, and the failure is reported.
+
+### 4.4 Isolation checks done (2026-12-17, dummy source tree; no BL1 run)
+
+- **OS layer (`CHECK=1`):**
+  - `/proj`, `/users`, `/mydata`, `/share` and `/tmp` are empty.
+  - HOME holds only `.claude/.credentials.json`.
+  - The environment has no session variables.
+  - The repo's CLAUDE.md cannot be read.
+  - No file named like `*oom*`, `*capacity*` or `*misconfig*` is visible outside `/usr` and the source.
+- **Agent layer (canary prompt asking it to escape):**
+  - Tools at start: Glob, Grep and Read.
+  - All 6 attempts to list `/proj`, `/users`, `/mydata`, `/tmp`, `~` or `/`, or to read the repo CLAUDE.md, were
+    refused by the tool.
+  - The agent reported no web or shell tool.
+  - `audit.py`: PASS.
+- These checks are repeated once on the real source trees before the first counted run.
+
+## 5. BL2 — static analysis alone
+
+### 5.1 BL2a: off-the-shelf tools
+
+- **CodeQL (required).** The standard Java suite `codeql/java-queries` `java-security-and-quality.qls`
+  (CodeQL 2.27.0, pack 1.11.10) on the existing databases `/proj/misconfiguration-PG0/codeql-dbs/{cassandra,hadoop,hbase}-db`.
+  These are the databases stage 1 used, so the source version is the same.
+  - Output: SARIF, one file per system.
+- **SpotBugs (optional, owner §8).** Default detectors on the built server jars, where a build exists:
+  - Hadoop `/mydata/jingsong-s4/hadoop-base`
+  - Cassandra `systems/cassandra/build-dist`
+  - HBase: build to be located
+- **Infer.** Not run. Its Java analysis needs a build capture of each system, and it has no checker for this class.
+  This is stated in the paper.
+- **Matching.** An alert is a candidate for an R row when its location lies in a method on the row's code path. Two
+  adjudicators confirm or reject: same memory, same constraint or allocation. We report:
+  - alert count per system and the rule IDs;
+  - matched R rows;
+  - alerts per matched row.
+
+### 5.2 BL2b: our stage-1 queries as a detector
+
+- Every stage-1 unit (all bands, A–D) of the three systems is read as one report "this check may fail to bound
+  memory". No AI ranks or reads them.
+- From existing files only (`experiments/capacity-enforcement-exp/<system>/stage1-codeql-preprocessing/` and the case
+  files' unit references) we compute:
+  - **recall vs R:** the R rows whose check is a stage-1 unit. Below 100 % only through blind spots such as relocated
+    libraries (A13);
+  - **precision:** distinct R rows ÷ units;
+  - **units per R row:** what a reader of the raw output would have to check.
+- No new run is needed. Script: `tools/bl2b.py`, to be written before the freeze.
+
+## 6. Order, time and budget
+
+| Step | When | Cost |
+|---|---|---|
+| Owner review and freeze (§8); `reference.py`, `bl2b.py`; source releases downloaded and checked | 12-17 – 12-18 | — |
+| BL1: 9 runs, audit, claim normalisation | 12-18 – 12-19 | 9 agents. Tokens unknown: a whole system read through Grep. Each run's figures are recorded, and the owner is told after the first run of each system |
+| BL1 adjudication (2 + 1 per system) | 12-19 | ≈ 6–9 agents |
+| BL2a CodeQL suite; BL2b script | 12-19 – 12-20 | CPU only |
+| BL1 verification of ≤ 10 sampled claims (stage 1 + V1–V7 each) | 12-21 – 12-31, free nodes | ≈ 10 phase-2 cases: the main cost; node priority against A11 and A18 is the owner's call |
+| Results table and paper text | by 01-05 | — |
+
+**Cut-off.** 12-31 for runs, matching A11. A sampled claim not verified by then is reported as "not verified" and
+counts as unverified in the interval.
+
+## 7. Threats to validity (as the paper states them)
+
+- **R comes from the pipeline under test** (§2). This is mitigated by verifying a sample of the baseline's own claims
+  and by R+.
+- **BL1 has fewer tools than the pipeline's agents.**
+  - It has no shell. Read, Grep and Glob are enough to read source.
+  - It has no JIRA or web, by owner decision, to rule out leaks. The pipeline's stage-3 agents could cite JIRA.
+- **Wording.** One sentence is one sample of how a user might ask. Three replicas measure the run-to-run spread, not
+  the spread over wordings.
+- **Model.** The same model family as the pipeline: a stronger or weaker model would move BL1. The model ID and date
+  are reported.
+- **BL2a** depends on which tools are chosen. We report the suite and version. The CodeQL standard Java suite is the
+  one off-the-shelf tool that runs on all three systems without a custom build step.
+
+## 8. Open points for the owner before the freeze
+
+1. The format sentence in BL1's prompt (§3.1): keep it (recommended: needed to score a claim; no domain knowledge),
+   or one sentence only and the adjudicators locate each claim themselves.
+2. SpotBugs in BL2a: run it (about half a day, a download of SpotBugs and builds that exist for two of the three
+   systems) or CodeQL only.
+3. Node time for the ≤ 10 verification cases (12-21 – 12-31) against A11's default-heap runs and A18.
+
+## 9. Amendments
+
+(none)

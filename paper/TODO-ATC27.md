@@ -28,7 +28,7 @@ This file is the single entry point for progress; other files link to the source
 | 部分 / Part | ✅ | 🔄 | ⏸ | ⬜ | ⏭ | ➖ | 共 / Total |
 |---|---|---|---|---|---|---|---|
 | 一、你做的 / Owner | 4 | 6 | 0 | 4 | 0 | 0 | 14 |
-| 二、AI 做的 / AI | 7 | 5 | 1 | 4 | 1 | 2 | 20 |
+| 二、AI 做的 / AI | 7 | 5 | 1 | 5 | 1 | 2 | 21 |
 
 ## 如何更新本文件 / How to update this file
 
@@ -388,3 +388,14 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 合并到 main：Jingsong 同时更新 FLOWCHART、本文件和 PAPER-PLAN，并在 Linux 节点补跑出厂默认堆一组（A11）/ Merged into main: Jingsong updates FLOWCHART, this file and PAPER-PLAN, and runs the shipped-default-heap arm on a Linux node (A11)
   - 最新 / Latest: 2026-12-11：改为所有 owner call 由 Jingsong 裁定（`branch-yang` `f980bc049`）。/ Every owner call now goes to Jingsong (`branch-yang` `f980bc049`).
   - 进度日志 / Log: [`TODO-ATC27-log.md#a20`](TODO-ATC27-log.md#a20)
+
+- ⬜ **A21. 两个对照组：纯 AI（BL1）和纯静态分析（BL2）/ Two baselines: AI alone (BL1) and static analysis alone (BL2)** — owner 与导师 2026-12-17；不并入 A12 / owner and advisor 2026-12-17; separate from A12
+  - 设计 [`paper/baselines/DESIGN.md`](baselines/DESIGN.md)：BL1 在隔离环境（mount namespace + 只给 Read/Grep/Glob，不能上网、查 JIRA 或读仓库）只给一句话；BL2a 现成工具（CodeQL 标准 Java 套件，SpotBugs 可选）；BL2b stage-1 查询结果直接当结论。都和已确认真阳性比对，偏差如实写。/ BL1: one sentence in an isolated sandbox (no web, JIRA or repo); BL2a off-the-shelf tools; BL2b stage-1 output as a detector; all scored against the confirmed TPs, bias stated.
+  - [x] 隔离环境和审计脚本，用假源码验证 / Sandbox and audit script, checked on a dummy source tree
+  - [ ] owner 审 DESIGN §8 三点后冻结 / Owner reviews DESIGN §8, then freeze
+  - [ ] BL1：3 个系统 × 3 次，审计，盲判匹配 / BL1: 3 systems × 3 replicas, audit, blind matching
+  - [ ] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
+  - [ ] BL2a、BL2b / BL2a and BL2b
+  - [ ] 结果表和论文文字 / Results table and paper text
+  - 最新 / Latest: 2026-12-17：设计草稿、隔离脚本和审计脚本入库，隔离检查通过；待 owner 审 §8 后冻结。/ Draft design, sandbox and audit scripts filed; isolation checks pass; freeze after the owner reviews §8.
+  - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)
