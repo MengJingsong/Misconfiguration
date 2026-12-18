@@ -67,6 +67,17 @@ EXCLUDED = {
     'hadoop-b3': set(range(21, 25)),
     # "**Correctly bounded (for contrast):** ..." (#22) and "## Already guarded" (#31-34)
     'hbase-b3': {22, 31, 32, 33, 34},
+    # BL1-d (Amendments 12, 13; d2 only)
+    # "The heap-dump and exit-on-OOM settings only react to an OOM after it happens ..., so I left them out. I also
+    # left out the long list of settings the sub-agents checked and found to have no memory path" (#304)
+    'cassandra-d2': {304},
+    # "## Related unbounded allocations with no configuration knob These are not configuration constraints, but ..."
+    # (#998-1002), "## What is not fully covered The auditors flagged these as only partly traced:" (#1003-1007) and
+    # the closing offer (#1008)
+    'hadoop-d2': set(range(998, 1009)),
+    # "## Validation that does exist" (#225-246), "## What wasn't covered" (#247-251) and "The auditors also flagged
+    # two non-OOM bugs that I did not re-check:" (#252-254)
+    'hbase-d2': set(range(225, 255)),
 }
 
 

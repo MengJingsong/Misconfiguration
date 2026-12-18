@@ -528,6 +528,18 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
       not two; the report says so. A capped run is scored on its final answer, as Amendment 12.
     - **Scoring:** kit D = d2 only (`tools/claims_ext.py`); `tools/bl1_deep_score.py` and everything else of
       Amendment 12 (a)–(c) unchanged.
+    - **d2 outcome (2026-12-18).** All three ran with sub-agents in the foreground (no asynchronous launch; every
+      sub-agent completed: Cassandra 14, Hadoop 17, HBase 9), audit PASS, none capped. USD 90.69 / 18.48 / 96.25
+      (205.42; Amendments 12–13 in all about 440), 39 / 27 / 36 minutes; answers 39 / 74 / 38 KB. Hadoop's main agent
+      itself chose `model: sonnet` for its 17 sub-agents (the sub-agent tool's own parameter; main agent Opus 5.5,
+      sub-agents Sonnet 5.5, USD 5.80 + 12.68); the other two used the main model. Reported as run, not repeated.
+      Hand exclusions (quoted in `tools/claims_ext.py`): cassandra-d2 #304 ("so I left them out"), hadoop-d2
+      #998–1008 ("These are not configuration constraints"; "What is not fully covered"), hbase-d2 #225–254
+      ("Validation that does exist"; "What wasn't covered"; two non-OOM bugs). Claims: 215 / 323 / 178 (716).
+      246 have an empty `constraint` column because the answers name settings in bold rather than in backticks and
+      `claims.py`'s frozen parser reads backticks; the setting is in the claim's description, which the adjudicators
+      read, but the carried-V-verdict match and the scope-screen repeat check use the column and so see fewer
+      matches for D.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -579,3 +591,4 @@ Changed or added by amendment (§9):
 | `tools/audit_deep.py` | `ec3eab41f43928120820c328ed7327d2e8f1e9959a077145a7bd9867547722b4` | 13 (Grep/Glob of own spilled output) |
 | `tools/claims_ext.py` | `63488dfb76c75efaa3a027cc2da95ff947758e49d383e7e5c1c4c0a4f122468b` | 13 (kit D = d2) |
 | `tools/bl1_deep_score.py` | `5f6e66235843a6e30566e2397e697e2a815c5b4c7b91742e077ce7073d4db092` | 13 (D tags generic; d1 noted) |
+| `tools/claims_ext.py` | `78920bd4faee3d84d2397db6a29d1a6594dead17f39dcaf718e606f116a4f6f2` | 13 (d2 hand exclusions) |

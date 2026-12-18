@@ -1,0 +1,318 @@
+I audited the whole tree: the server code, every system property and env var, the launch scripts and JVM/OS settings, tools and cqlsh, and build/CI/test. I found about 200 settings that can cause an out-of-memory failure; they're all listed below.
+
+Eleven sub-agents each listed every setting in their slice and followed it to the line that allocates or holds memory. Settings with no memory path were dropped from the report. I re-checked six of the highest-impact claims in the source myself and all six held up. Lines marked *(inferred)* name the code site, but the memory effect wasn't confirmed in code. Nothing was modified.
+
+Read each line as: setting (default) — file:line where the code uses it — what grows. "High" means raising the value is the risk, "low" means lowering it.
+
+## Bugs and surprises
+- **Pre-auth memory request by any client (I checked this):** with `native_transport_allow_older_protocols: true` (the default), a v3/v4 client that negotiates LZ4 chooses the size of a heap buffer, up to about 2 GiB, before it authenticates. The code reads a 4-byte length from the frame and allocates that much without checking it. — src/java/org/apache/cassandra/transport/Compressor.java:179-184
+- **`batch_size_fail_threshold` can be switched off silently (I checked this):** the fail check sits inside the warn check, so setting warn above fail disables it. It also only runs after every mutation is already built. — src/java/org/apache/cassandra/cql3/statements/BatchStatement.java:340,352
+- **`buffer_pool_use_heap_if_exhausted` does nothing (I checked this):** it is declared at src/java/org/apache/cassandra/config/Config.java:514 and never read. When the pool runs out it always allocates direct memory (src/java/org/apache/cassandra/utils/memory/BufferPool.java:923).
+- **No guardrails without authentication:** with AllowAllAuthenticator (the default) every client counts as superuser, so all per-client guardrails are skipped. — src/java/org/apache/cassandra/db/guardrails/Guardrail.java:95
+- **Direct-memory default doesn't match its docs:** `MaxDirectMemorySize` defaults to RAM/4 (conf/cassandra-env.sh:139-141), but conf/jvm-server.options:173 says "half of max heap".
+- **Wrong property read:** `InMemoryTrie` reads `MEMTABLE_OVERHEAD_SIZE` as its trie size limit (src/java/org/apache/cassandra/db/tries/InMemoryTrie.java:63-67), and the intended `MEMTABLE_TRIE_SIZE_LIMIT` is never read.
+- **cassandra-stress leak:** `-pop read-lookback` never removes entries (tools/stress/src/org/apache/cassandra/stress/generate/SeedManager.java:218-220).
+
+## Server: memtables, caches, buffers
+- **memtable_heap_space** (heap/4, DatabaseDescriptor.java:586) — src/java/org/apache/cassandra/db/memtable/AbstractAllocatorMemtable.java:81; src/java/org/apache/cassandra/utils/memory/MemtablePool.java:59 — heap cap with no upper bound.
+- **memtable_offheap_space** (heap/4, src/java/org/apache/cassandra/config/DatabaseDescriptor.java:583) — src/java/org/apache/cassandra/utils/memory/SlabPool.java:28 — sized from the heap, not from RAM or the direct-memory cap.
+- **memtable_allocation_type** — src/java/org/apache/cassandra/db/memtable/AbstractAllocatorMemtable.java:95-108
+  - `offheap_buffers` uses direct memory (src/java/org/apache/cassandra/utils/memory/SlabAllocator.java:97,139).
+  - `offheap_objects` uses malloc, which `MaxDirectMemorySize` doesn't track (src/java/org/apache/cassandra/utils/memory/NativeAllocator.java:176,190).
+  - `heap_buffers` pins an uncounted 1 MiB slab per memtable.
+- **memtable_flush_writers** — src/java/org/apache/cassandra/db/ColumnFamilyStore.java:207,220 — one thread pool per data directory.
+- **Trie memtable configuration** — src/java/org/apache/cassandra/db/tries/InMemoryTrie.java:151,969-980 — buffers double up to 1 GiB, and the spare capacity isn't counted.
+- **shards / `cassandra.memtable.shard.count`** — src/java/org/apache/cassandra/db/memtable/AbstractShardedMemtable.java:46,61 — memory = shards × tables × memtables.
+- **key_cache_size** (min(5% heap, 100 MiB)) — src/java/org/apache/cassandra/service/CacheService.java:123-128
+- **counter_cache_size** — src/java/org/apache/cassandra/service/CacheService.java:176-179
+- **paxos_cache_size** — src/java/org/apache/cassandra/service/paxos/PaxosState.java:72-76 — the weigher undercounts.
+- **row_cache_size** — src/java/org/apache/cassandra/cache/OHCProvider.java:40 (native). Any value above 0 also builds whole partitions on heap (src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:604).
+- **row_cache_class_name** — src/java/org/apache/cassandra/cache/SerializingCache.java:69-70 — weighs only the values; key overhead is unbounded.
+- **\*_keys_to_save** — src/java/org/apache/cassandra/cache/AutoSavingCache.java:305-313 — takes a hot-key snapshot on save *(inferred)*.
+- **key_cache_migrate_during_compaction**, plus **sstable_preemptive_open_interval** disabled — src/java/org/apache/cassandra/io/sstable/format/big/BigTableWriter.java:84-122,190; src/java/org/apache/cassandra/io/sstable/SSTableRewriter.java:107
+- **file_cache_size / file_cache_enabled** — src/java/org/apache/cassandra/cache/ChunkCache.java:53; src/java/org/apache/cassandra/utils/memory/BufferPools.java:38
+- **networking_cache_size** — src/java/org/apache/cassandra/utils/memory/BufferPools.java:44; src/java/org/apache/cassandra/net/BufferPoolAllocator.java:40 — overflow falls back to unpooled direct memory.
+- **prepared_statements_cache_size** (max(10 MiB, heap/256)) — src/java/org/apache/cassandra/cql3/QueryProcessor.java:113-118
+- **permissions / roles / credentials_cache_max_entries** — src/java/org/apache/cassandra/auth/AuthCache.java:346. The roles value sizes three caches (src/java/org/apache/cassandra/auth/RolesCache.java:37, src/java/org/apache/cassandra/auth/NetworkPermissionsCache.java:33, src/java/org/apache/cassandra/auth/CIDRPermissionsCache.java:41).
+- **cidr_authorizer ip_cache_max_size** — src/java/org/apache/cassandra/auth/CIDRGroupsMappingCache.java:59-62
+- **auth_cache_warming_enabled** — src/java/org/apache/cassandra/auth/CassandraAuthorizer.java:462-480 — loads the whole auth table and ignores the max-entries caps.
+- **index_summary_capacity** (5% heap) — src/java/org/apache/cassandra/io/sstable/indexsummary/IndexSummaryManager.java:103-108; src/java/org/apache/cassandra/io/sstable/indexsummary/IndexSummaryRedistribution.java:235 (native).
+- **index_summary_resize_interval** — src/java/org/apache/cassandra/io/sstable/indexsummary/IndexSummaryManager.java:135-147 — when disabled, summaries are never shrunk.
+- **column_index_size** (low) — src/java/org/apache/cassandra/io/sstable/format/big/BigFormatPartitionWriter.java:145-188
+- **column_index_cache_size** (high) — src/java/org/apache/cassandra/io/sstable/format/big/RowIndexEntry.java:360-363
+- **compressed_read_ahead_buffer_size** — src/java/org/apache/cassandra/io/util/ThreadLocalReadAheadBuffer.java:41-48 — one buffer per thread per sstable.
+- **disk_access_mode** (mmap / legacy) — src/java/org/apache/cassandra/config/DatabaseDescriptor.java:533-550 → src/java/org/apache/cassandra/io/util/MmappedRegions.java:379 — exhausts `vm.max_map_count` ("Map failed").
+- **max_value_size** (256 MiB, must be < 2048) — src/java/org/apache/cassandra/db/marshal/AbstractType.java:594-599 — allocates whatever length the data says before reading it.
+- **initial_range_tombstone_list_allocation_size** — src/java/org/apache/cassandra/db/RangeTombstoneList.java:86-88
+- **range_tombstone_list_growth_factor** — src/java/org/apache/cassandra/db/RangeTombstoneList.java:683-688
+- **denylist_max_keys_per_table / denylist_max_keys_total** — src/java/org/apache/cassandra/schema/PartitionDenylist.java:390,404-448,484-497
+- **max_top_size_partition_count / max_top_tombstone_partition_count / min_tracked_\*** — src/java/org/apache/cassandra/metrics/TopPartitionTracker.java:85-90,173-178
+- **Sampler capacity** (toppartitions/profileload; a direct JMX call skips nodetool's 1024 cap) — src/java/org/apache/cassandra/service/StorageService.java:6533-6545; src/java/org/apache/cassandra/metrics/FrequencySampler.java:60
+
+## Server: native transport and internode messaging
+- **native_transport_max_request_data_in_flight** (heap/10) and **..._per_ip** (heap/40) — src/java/org/apache/cassandra/transport/ClientResourceLimits.java:42,160 — counts serialized bytes only; permits are released at the flusher (src/java/org/apache/cassandra/transport/Flusher.java:249).
+- **native_transport_receive_queue_capacity** — src/java/org/apache/cassandra/transport/CQLMessageHandler.java:124,134 — per connection, outside the global cap.
+- **native_transport_max_concurrent_connections(_per_ip)** (unlimited) — src/java/org/apache/cassandra/transport/PipelineConfigurator.java:240-245
+- **native_transport_max_frame_size** — src/java/org/apache/cassandra/transport/Envelope.java:197,429; src/java/org/apache/cassandra/transport/InitialConnectionHandler.java:52 — buffered even before authentication.
+- **native_transport_max_message_size** — src/java/org/apache/cassandra/transport/CQLMessageHandler.java:762-771
+- **native_transport_allow_older_protocols**, plus STARTUP compression — src/java/org/apache/cassandra/transport/Compressor.java:184; src/java/org/apache/cassandra/transport/PreV5Handlers.java:182-187
+- **native_transport_max_threads / native_transport_max_auth_threads** — src/java/org/apache/cassandra/transport/Dispatcher.java:58,77 — the request queue in front is unbounded (src/java/org/apache/cassandra/concurrent/SEPExecutor.java:68).
+- **native_transport_queue_max_item_age_threshold** (off) — src/java/org/apache/cassandra/transport/Dispatcher.java:341-349
+- **native_transport_rate_limiting_enabled / native_transport_max_requests_per_second** — src/java/org/apache/cassandra/transport/CQLMessageHandler.java:227-234 *(inferred)*
+- **native_transport_throw_on_overload** — src/java/org/apache/cassandra/transport/CQLMessageHandler.java:198-247
+- **native_transport_timeout** — src/java/org/apache/cassandra/transport/Dispatcher.java:238-244 *(inferred)*
+- **native_transport_idle_timeout** (0) — src/java/org/apache/cassandra/transport/PipelineConfigurator.java:247-259
+- **rpc_keepalive** — src/java/org/apache/cassandra/transport/Server.java:108 *(inferred)*
+- **client / server encryption options** — src/java/org/apache/cassandra/transport/PipelineConfigurator.java:173-229 — one SSL engine per connection *(inferred)*.
+- **internode_application_receive_queue_capacity / ..._reserve_endpoint_capacity** — src/java/org/apache/cassandra/net/InboundMessageHandlers.java:118-119,147. The endpoint value also sizes the outbound reserve (src/java/org/apache/cassandra/net/OutboundConnectionSettings.java:392-396).
+- **internode_application_receive_queue_reserve_global_capacity / ..._send_queue_reserve_global_capacity** (512 MiB each, not scaled to heap) — src/java/org/apache/cassandra/net/MessagingService.java:309-321
+- **internode_application_send_queue_capacity** — src/java/org/apache/cassandra/net/OutboundConnection.java:311,398-405
+- **internode_max_message_size** — src/java/org/apache/cassandra/net/Message.java:817; src/java/org/apache/cassandra/net/OutboundConnection.java:977-980
+- **internode_socket_send / receive_buffer_size** — src/java/org/apache/cassandra/net/OutboundConnectionInitiator.java:200; src/java/org/apache/cassandra/net/InboundConnectionInitiator.java:173 — kernel memory counts against cgroup limits *(inferred)*.
+- **concurrent_reads / writes / counter_writes / materialized_view_writes** — src/java/org/apache/cassandra/concurrent/Stage.java:45-48 — threads, with unbounded queues.
+- **available_processors / `-Dcassandra.available_processors`** — src/java/org/apache/cassandra/utils/FBUtilities.java:135. It sets 128× hints in flight (src/java/org/apache/cassandra/service/StorageProxy.java:202), 10× concurrent range reads (src/java/org/apache/cassandra/service/reads/range/RangeCommands.java:54) and the event-loop count (src/java/org/apache/cassandra/net/SocketFactory.java:86).
+- **write_request_timeout** — src/java/org/apache/cassandra/net/RequestCallbacks.java:104-109; src/java/org/apache/cassandra/service/StorageProxy.java:2822-2827 — writes that expire get re-queued as hints that still hold the mutation.
+- **read / range / counter_write / request_timeout** — src/java/org/apache/cassandra/net/RequestCallbacks.java:128-138; src/java/org/apache/cassandra/service/reads/ReadCallback.java:100
+
+## Server: commitlog, hints, streaming, logging, topology
+- **commitlog_segment_size** — src/java/org/apache/cassandra/db/commitlog/MemoryMappedSegment.java:62; src/java/org/apache/cassandra/db/commitlog/CompressedSegment.java:116; replay allocates byte[] at src/java/org/apache/cassandra/db/commitlog/CommitLogSegmentReader.java:324,328.
+- **commitlog_max_compression_buffers_in_pool** — src/java/org/apache/cassandra/io/util/SimpleCachedBufferPool.java:61,119
+- **commitlog_disk_access_mode** (auto/direct) — src/java/org/apache/cassandra/db/commitlog/DirectIOSegment.java:200-202
+- **commitlog_compression** — src/java/org/apache/cassandra/db/commitlog/CompressedSegment.java:67,117
+- **transparent_data_encryption_options.enabled** — src/java/org/apache/cassandra/db/commitlog/EncryptedSegment.java:112,175-177
+- **max_mutation_size** (segment/2) — src/java/org/apache/cassandra/db/commitlog/CommitLog.java:304-308; direct hint buffers at src/java/org/apache/cassandra/hints/HintsBuffer.java:77.
+- **`cassandra.MAX_HINT_BUFFERS`** — src/java/org/apache/cassandra/hints/HintsBufferPool.java:113-133
+- **max_hints_delivery_threads** — src/java/org/apache/cassandra/hints/HintsDispatchExecutor.java:70
+- **maxHintsInProgress** (JMX) — src/java/org/apache/cassandra/service/StorageProxy.java:1592-1597
+- **enforce_native_deadline_for_hints** — src/java/org/apache/cassandra/service/StorageProxy.java:2640-2654
+- **`cassandra.commitlog_max_outstanding_replay_bytes / _count`** — src/java/org/apache/cassandra/db/commitlog/CommitLogReplayer.java:517-529
+- **streaming_connections_per_host** — src/java/org/apache/cassandra/streaming/StreamCoordinator.java:220,291
+- **`cassandra.streaming.session.parallelTransfers`** — src/java/org/apache/cassandra/streaming/async/StreamingMultiplexedChannel.java:95-134
+- **streaming_state_size / streaming_state_expires** — src/java/org/apache/cassandra/streaming/StreamManager.java:266-272
+- **stream_transfer_task_timeout** — src/java/org/apache/cassandra/streaming/StreamTransferTask.java:179-194 *(inferred)*
+- **cdc_on_repair_enabled / materialized_views_on_repair_enabled**, plus **`cassandra.repair.mutation_repair_rows_per_batch`** — src/java/org/apache/cassandra/db/streaming/CassandraStreamReceiver.java:63,180-224
+- **full_query_logging_options / audit_logging_options max_queue_weight** — src/java/org/apache/cassandra/utils/binlog/BinLog.java:142; src/java/org/apache/cassandra/fql/FullQueryLogger.java:366; src/java/org/apache/cassandra/audit/BinAuditLogger.java:136
+- **num_tokens** — src/java/org/apache/cassandra/locator/AbstractReplicationStrategy.java:97-105; src/java/org/apache/cassandra/locator/TokenMetadata.java:920-1010
+
+## Server: read path, guardrails, UDFs
+- **tombstone_failure_threshold** — src/java/org/apache/cassandra/db/ReadCommand.java:529,591 (I checked this).
+- **read_thresholds_enabled** (false; master switch for the next three) — src/java/org/apache/cassandra/db/ReadCommandVerbHandler.java:88-89
+  - **coordinator_read_size_fail_threshold** — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:1061
+  - **local_read_size_fail_threshold** — src/java/org/apache/cassandra/db/ReadCommand.java:715-722
+  - **row_index_read_size_fail_threshold** — src/java/org/apache/cassandra/io/sstable/format/big/RowIndexEntry.java:392-401
+- **replica_filtering_protection.cached_rows_fail_threshold** (32000) — src/java/org/apache/cassandra/service/reads/ReplicaFilteringProtection.java:323-331,477-491
+- **page_size_fail_threshold** — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:517 — unpaged queries skip it.
+- **partition_keys_in_select_fail_threshold** — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:722
+- **in_select_cartesian_product_fail_threshold** — src/java/org/apache/cassandra/cql3/restrictions/PartitionKeySingleRestrictionSet.java:95; src/java/org/apache/cassandra/cql3/restrictions/ClusteringColumnRestrictions.java:112
+- **group_by_enabled** — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:1293
+- **allow_filtering_enabled** — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:277
+- **read_before_write_list_operations_enabled** — src/java/org/apache/cassandra/cql3/Lists.java:467,605,646
+- **column_value_size_fail_threshold** — src/java/org/apache/cassandra/cql3/UpdateParameters.java:154-169
+- **collection_size / items_per_collection fail thresholds** — src/java/org/apache/cassandra/cql3/Lists.java:531; src/java/org/apache/cassandra/cql3/Maps.java:480; src/java/org/apache/cassandra/cql3/Sets.java:399
+- **vector_dimensions_fail_threshold** — src/java/org/apache/cassandra/cql3/CQL3Type.java:725,924
+- **fields_per_udt_fail_threshold** — src/java/org/apache/cassandra/cql3/statements/schema/CreateTypeStatement.java:70
+- **Schema-count guardrails:**
+  - tables — src/java/org/apache/cassandra/cql3/statements/schema/CreateTableStatement.java:138
+  - keyspaces — src/java/org/apache/cassandra/cql3/statements/schema/CreateKeyspaceStatement.java:123
+  - secondary indexes per table — src/java/org/apache/cassandra/cql3/statements/schema/CreateIndexStatement.java:151
+  - materialized views per table — src/java/org/apache/cassandra/cql3/statements/schema/CreateViewStatement.java:159
+  - columns per table — src/java/org/apache/cassandra/cql3/statements/schema/CreateTableStatement.java:135
+- **read_consistency_levels_disallowed / maximum_replication_factor** — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:286
+- **sai_string / frozen / vector_term_size fail thresholds** — src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:207-210,815-831
+- **sai_sstable_indexes_per_query_fail_threshold** — src/java/org/apache/cassandra/index/sai/plan/QueryController.java:331-341
+- **user_defined_functions_enabled** — src/java/org/apache/cassandra/cql3/functions/UDFunction.java:429 — no allocation limit, and the class loader is never discarded (src/java/org/apache/cassandra/cql3/functions/JavaBasedUDFunction.java:83).
+- **user_function_timeout_policy=ignore** — src/java/org/apache/cassandra/cql3/functions/UDFunction.java:547-556
+- **user_defined_functions_threads_enabled=false** — src/java/org/apache/cassandra/cql3/functions/UDFunction.java:376,408
+- **paxos_repair_parallelism** — src/java/org/apache/cassandra/service/paxos/cleanup/PaxosCleanupLocalCoordinator.java:126 *(inferred)*
+- **Client-controlled:**
+  - unpaged reads (page size ≤ 0) — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:338; src/java/org/apache/cassandra/db/ReadResponse.java:197-203
+  - aggregates with paging off — src/java/org/apache/cassandra/service/pager/AggregationQueryPager.java:197
+  - LIMIT — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:881-920
+  - ORDER BY with IN — src/java/org/apache/cassandra/cql3/statements/SelectStatement.java:1177
+  - JSON output — src/java/org/apache/cassandra/cql3/selection/Selection.java:478
+
+## Server: compaction, repair, schema options
+- **repair_session_space** (heap/16) — src/java/org/apache/cassandra/repair/ValidationManager.java:62-63
+- **repair_session_max_tree_depth** — src/java/org/apache/cassandra/repair/ValidationManager.java:76-80
+- **concurrent_merkle_tree_requests** (0 = unlimited) — src/java/org/apache/cassandra/repair/Scheduler.java:43-48; src/java/org/apache/cassandra/repair/RepairJob.java:195
+- **use_offheap_merkle_trees** — src/java/org/apache/cassandra/utils/MerkleTree.java:733-761
+- **concurrent_validations**, plus **`cassandra.allow_unlimited_concurrent_validations`** — src/java/org/apache/cassandra/db/compaction/CompactionManager.java:2111-2119
+- **repair_command_pool_size / repair_command_pool_full_strategy=queue** — src/java/org/apache/cassandra/service/ActiveRepairService.java:205-216
+- **repair_state_size / repair_state_expires** — src/java/org/apache/cassandra/service/ActiveRepairService.java:250-260
+- **`cassandra.parent_repair_status_cache_size / _expiry_seconds`** — src/java/org/apache/cassandra/service/ActiveRepairService.java:243-247
+- **`cassandra.repair_delete_timeout / cleanup_interval / fail_timeout_seconds`** — src/java/org/apache/cassandra/repair/consistent/LocalSessions.java:136-146,461-504
+- **repair.retries.\*** — src/java/org/apache/cassandra/repair/messages/RepairMessage.java:137-207
+- **Auto-repair:**
+  - number_of_repair_threads — src/java/org/apache/cassandra/repair/autorepair/AutoRepairState.java:313; src/java/org/apache/cassandra/repair/RepairCoordinator.java:487 — skips the 4-thread cap.
+  - max_tables_per_assignment — src/java/org/apache/cassandra/repair/autorepair/RepairTokenRangeSplitter.java:305-313
+  - sstable_upper_threshold — src/java/org/apache/cassandra/repair/autorepair/AutoRepair.java:458
+  - bytes / partitions_per_assignment (low) — src/java/org/apache/cassandra/repair/autorepair/RepairTokenRangeSplitter.java:539-573
+  - number_of_subranges — src/java/org/apache/cassandra/repair/autorepair/FixedSplitTokenRangeSplitter.java:103-131
+  - repair_session_timeout + repair_max_retries — src/java/org/apache/cassandra/repair/autorepair/AutoRepair.java:344-376
+- **concurrent_compactors** — src/java/org/apache/cassandra/db/compaction/CompactionManager.java:2024
+- **default_compaction** — src/java/org/apache/cassandra/schema/CompactionParams.java:93
+- **compaction max_threshold** — src/java/org/apache/cassandra/db/compaction/SizeTieredCompactionStrategy.java:83,151
+- **UCS max_sstables_to_compact** (unbounded by default) — src/java/org/apache/cassandra/db/compaction/UnifiedCompactionStrategy.java:765-809
+- **UCS shard / size / scaling options, plus `unified_compaction.*` properties** — src/java/org/apache/cassandra/db/compaction/unified/Controller.java:264-341 *(inferred)*
+- **provide_overlapping_tombstones / `default.provide.overlapping.tombstones`** — src/java/org/apache/cassandra/db/compaction/CompactionController.java:300-316
+- **`cassandra.disable_stcs_in_l0`, LCS sstable_size_in_mb, TWCS window** — src/java/org/apache/cassandra/db/compaction/LeveledManifest.java:84,306; src/java/org/apache/cassandra/db/compaction/TimeWindowCompactionStrategy.java:252 *(inferred)*
+- **bloom_filter_fp_chance** (low) — src/java/org/apache/cassandra/utils/FilterFactory.java:60-73; src/java/org/apache/cassandra/utils/obs/OffHeapBitSet.java:48 — Unsafe allocation, not covered by `MaxDirectMemorySize`.
+- **min_index_interval / max_index_interval** — src/java/org/apache/cassandra/io/sstable/indexsummary/IndexSummaryBuilder.java:106-127; src/java/org/apache/cassandra/io/sstable/indexsummary/IndexSummaryRedistribution.java:224
+- **`cassandra.index_summary_expected_key_size`** — src/java/org/apache/cassandra/io/sstable/indexsummary/IndexSummaryBuilder.java:105-127
+- **caching rows_per_partition** — src/java/org/apache/cassandra/db/SinglePartitionReadCommand.java:547-604
+- **compression chunk_length_in_kb** — src/java/org/apache/cassandra/io/compress/CompressedSequentialWriter.java:90,98; src/java/org/apache/cassandra/io/util/CompressedChunkReader.java:76
+- **zstd compression_level** — src/java/org/apache/cassandra/io/compress/ZstdCompressor.java:165 *(inferred)*
+- **materialized_views_enabled** — src/java/org/apache/cassandra/db/view/TableViews.java:151-165,518
+- **concurrent_materialized_view_builders** — src/java/org/apache/cassandra/db/view/ViewBuilderTask.java:112 *(inferred)*
+
+## Server: secondary indexes
+- **sai_options.segment_write_buffer_size** (fixed 1 GiB, not a fraction of heap; up to 32 GiB) — src/java/org/apache/cassandra/index/sai/disk/v1/V1OnDiskFormat.java:126-180; src/java/org/apache/cassandra/index/sai/disk/v1/segment/SegmentBuilder.java:149,234
+  - Vector segments are undercounted: src/java/org/apache/cassandra/index/sai/disk/v1/vector/CompactionVectorValues.java:67-99.
+  - Setting it to 0 makes one segment per row.
+- **SAI with off-heap memtables** — src/java/org/apache/cassandra/index/sai/disk/v1/segment/SegmentTrieBuffer.java:48 — this direct memory isn't counted.
+- **maximum_node_connections**, unlocked by **`cassandra.sai.vector.allow_custom_parameters`** — src/java/org/apache/cassandra/index/sai/disk/v1/IndexWriterConfig.java:120-137; src/java/org/apache/cassandra/index/sai/disk/v1/vector/OnHeapGraph.java:111
+- **Vector dimension** — src/java/org/apache/cassandra/index/sai/disk/v1/vector/DiskAnn.java:51,68 — the product-quantization data sits on heap.
+- **`cassandra.sai.vector_search.max_top_k`** — src/java/org/apache/cassandra/index/sai/StorageAttachedIndex.java:503; src/java/org/apache/cassandra/index/sai/plan/VectorTopKProcessor.java:91-114
+- **`cassandra.sai.vector_search.max_materialized_keys`** — src/java/org/apache/cassandra/index/sai/plan/QueryController.java:441-452
+- **`cassandra.sai.test.timeout_disabled`**, and **range_request_timeout** used as the SAI query time budget — src/java/org/apache/cassandra/index/sai/QueryContext.java:87; src/java/org/apache/cassandra/index/sai/plan/StorageAttachedIndexQueryPlan.java:140
+- **`cassandra.sai.minimum_postings_leaves`** — src/java/org/apache/cassandra/index/sai/disk/v1/bbtree/BlockBalancedTreePostingsWriter.java:92,158 — used directly as a PriorityQueue capacity (I checked this).
+- **`cassandra.sai.postings_skip`** — src/java/org/apache/cassandra/index/sai/disk/v1/bbtree/BlockBalancedTreePostingsWriter.java:110-117; src/java/org/apache/cassandra/index/sai/disk/v1/bbtree/BlockBalancedTreeReader.java:148
+- **concurrent_index_builders** — src/java/org/apache/cassandra/db/compaction/CompactionManager.java:2253
+- **`cassandra.force_default_indexing_page_size`** — src/java/org/apache/cassandra/index/SecondaryIndexManager.java:1151-1170
+- **sasi_indexes_enabled** — src/java/org/apache/cassandra/cql3/statements/schema/CreateIndexStatement.java:122
+- **SASI max_compaction_flush_memory_in_mb** — src/java/org/apache/cassandra/index/sasi/conf/IndexMode.java:186-194; src/java/org/apache/cassandra/index/sasi/disk/PerSSTableIndexWriter.java:247-257
+- **SASI mode=CONTAINS** — src/java/org/apache/cassandra/index/sasi/sa/SuffixSA.java:41-84
+- **`cassandra.search_concurrency_factor`** — src/java/org/apache/cassandra/index/sasi/TermIterator.java:48-59
+
+## Server: other system properties
+- **`cassandra.btree.branchshift`** — src/java/org/apache/cassandra/utils/btree/BTree.java:66-70
+- **`cassandra.cacheable_mutation_size_limit_bytes`** — src/java/org/apache/cassandra/db/Mutation.java:451-456; src/java/org/apache/cassandra/io/util/TeeDataInputPlus.java:58
+- **`cassandra.dob.allocate_type` / `DOB_DOUBLING_THRESHOLD_MB` / `dob_max_recycle_bytes`** — src/java/org/apache/cassandra/io/util/DataOutputBuffer.java:48-88,166-181
+- **`cassandra.data_output_stream_plus_temp_buffer_size`** — src/java/org/apache/cassandra/io/util/DataOutputStreamPlus.java:59-68
+- **`cassandra.nio_data_output_stream_plus_buffer_size`** — src/java/org/apache/cassandra/io/util/BufferedDataOutputStreamPlus.java:47-52
+- **`cassandra.dehr_stripe_count`** — src/java/org/apache/cassandra/metrics/DecayingEstimatedHistogramReservoir.java:173-238
+- **`cassandra.internode-event-threads`** — src/java/org/apache/cassandra/net/SocketFactory.java:86,192
+- **`io.netty.eventLoopThreads`** — src/java/org/apache/cassandra/service/NativeTransportService.java:69-74 *(inferred)*
+- **`cassandra.max_concurrent_range_requests`** — src/java/org/apache/cassandra/service/reads/range/RangeCommands.java:54,84-96
+- **`cassandra.otcp_large_message_threshold`** — src/java/org/apache/cassandra/net/OutboundConnection.java:766,782
+- **`cassandra.netty_use_heap_allocator`** — src/java/org/apache/cassandra/transport/CBUtil.java:59-60
+- **`cassandra.virtual.logs.max.rows`** — src/java/org/apache/cassandra/db/virtual/LogMessagesTable.java:149-151
+- **`cassandra.memtable_row_overhead_computation_step`** — src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java:216-229
+- **`cassandra.memtable.row_overhead_size`** — src/java/org/apache/cassandra/db/memtable/SkipListMemtable.java:124
+- **`cassandra.monitoring_max_operations`** (negative = unbounded) **/ `monitoring_report_interval_ms`** — src/java/org/apache/cassandra/db/monitoring/MonitoringTask.java:90-99,210
+- **`cassandra.very_long_time_ms`** — src/java/org/apache/cassandra/gms/Gossiper.java:1181-1189
+- **`cassandra.autocompaction_on_startup_enabled`** — src/java/org/apache/cassandra/service/CassandraDaemon.java:418 *(inferred)*
+- **`org.caffinitas.ohc.segmentCount`** — read inside the OHC library *(inferred)*
+- **`cassandra.settings.<field>`** — src/java/org/apache/cassandra/config/YamlConfigurationLoader.java:152-169 — another way to set every yaml setting above.
+
+## JVM, launch scripts, OS limits
+- **MAX_HEAP_SIZE** (min(RAM/2, 31 GiB)) — conf/cassandra-env.sh:53-65 → :149-151 — uses host RAM from `free -m`, so it oversizes the heap inside containers.
+- **HEAP_NEWSIZE** (CMS only) — conf/cassandra-env.sh:166-167 *(inferred)*
+- **MAX_DIRECT_MEMORY_SIZE** (RAM/4) — conf/cassandra-env.sh:139-141,157-159
+- **MALLOC_ARENA_MAX** (4) — conf/cassandra-env.sh:143-145 *(inferred)*
+- **ParallelGCThreads / ConcGCThreads** (host core count) — conf/cassandra-env.sh:180-184 *(inferred)*
+- **-Xss256k** — conf/jvm-server.options:123
+- **-XX:+AlwaysPreTouch** — conf/jvm-server.options:128
+- **-ea with -da:net.openhft** — conf/jvm-server.options:109,113 — removing the `-da` line leaks heap via Chronicle (audit/FQL).
+- **io.netty.allocator.maxOrder / useCacheForAllThreads** — conf/jvm11-server.options:141-145; conf/jvm17-server.options:116-120 *(inferred)*
+- **G1HeapRegionSize=16m** — conf/jvm11-server.options:66; conf/jvm17-server.options:36 *(inferred)*
+- **MaxMetaspaceSize** — not set anywhere, so metaspace is unbounded *(inferred)*.
+- **NUMACTL_ARGS** — bin/cassandra:101-104
+- **CASSANDRA_LIBJEMALLOC** — bin/cassandra:157-161 *(inferred)*
+- **vm.max_map_count** — debian/cassandra-sysctl.conf:1; the RPM ships none; src/java/org/apache/cassandra/service/StartupChecks.java:513-559 only warns.
+- **nproc** — debian/cassandra.conf:22 (8096) vs redhat/cassandra.conf:20 (32768); checked at src/java/org/apache/cassandra/utils/SigarLibrary.java:73-92.
+- **as** (address space) — debian/cassandra.conf:21; src/java/org/apache/cassandra/utils/SigarLibrary.java:115-134
+- **memlock** — src/java/org/apache/cassandra/utils/NativeLibrary.java:184 *(inferred)*
+- **conf/cassandra_latest.yaml differs from conf/cassandra.yaml:**
+  - offheap_objects memtables (:836)
+  - trie memtables (:800)
+  - commitlog `auto`, i.e. direct I/O (:689)
+  - concurrent_compactors 8 (:1214)
+  - UCS max_sstables 64 (:1194)
+- **Logging** — conf/logback.xml:68 (async queue size, inferred); the virtual-table appender at src/java/org/apache/cassandra/utils/logging/VirtualTableAppender.java:121-127.
+
+## Tools and cqlsh
+- **Launcher heap caps:**
+  - nodetool `MAX_HEAP_SIZE` 128m — bin/nodetool:103-112
+  - sstable* tools 256M — bin/sstableloader:40-44 and siblings; tools/bin/*:40-44
+  - fqltool / jmxtool 512m — tools/bin/fqltool:56-60
+  - cassandra-stress sets no heap at all — tools/bin/cassandra-stress:40
+  - debug-cql starts with the full server heap — bin/debug-cql:35-41
+- **Scrub** keeps every out-of-order partition in memory — src/java/org/apache/cassandra/io/sstable/format/SortedTableScrubber.java:102,337
+- **sstablepartitions thresholds** — src/java/org/apache/cassandra/tools/SSTablePartitions.java:208-220,401
+- **sstableloader -cph** — src/java/org/apache/cassandra/tools/LoaderOptions.java:542
+- **generatetokens -n × -t** — src/java/org/apache/cassandra/dht/tokenallocator/OfflineTokenAllocator.java:44-58
+- **hash_password -i** — src/java/org/apache/cassandra/tools/HashPassword.java:77-88
+- **jmxtool dump** — src/java/org/apache/cassandra/tools/JMXTool.java:431-440
+- **fqltool replay** — tools/fqltool/src/org/apache/cassandra/fqltool/FQLQueryIterator.java:43
+- **nodetool commands that hold everything in its 128m heap:**
+  - compactionhistory — src/java/org/apache/cassandra/tools/nodetool/stats/CompactionHistoryHolder.java:99
+  - tablestats -F — src/java/org/apache/cassandra/tools/nodetool/stats/StatsPrinter.java:53
+  - listsnapshots — src/java/org/apache/cassandra/tools/nodetool/ListSnapshots.java:60
+  - ring / status — src/java/org/apache/cassandra/tools/nodetool/Ring.java:69
+  - describering — src/java/org/apache/cassandra/tools/nodetool/DescribeRing.java:44
+  - rangekeysample — src/java/org/apache/cassandra/service/StorageService.java:6509
+- **nodetool setters that change server settings above at runtime:** setcachecapacity, setcachekeystosave, setconcurrency, setconcurrentcompactors, setconcurrentviewbuilders, setcompactionthreshold, setcolumnindexsize, setauthcacheconfig, settimeout, setguardrailsconfig, enablefullquerylog/enableauditlog `--max-queue-weight`, repair -j, setautorepairconfig, compact, scrub -j, disableautocompaction.
+- **cassandra-stress:**
+  - `-rate threads` / `threads<=` — tools/stress/src/org/apache/cassandra/stress/StressAction.java:134-243
+  - `-log interval` — tools/stress/src/org/apache/cassandra/stress/report/StressMetrics.java:175
+  - `-graph` — tools/stress/src/org/apache/cassandra/stress/StressGraph.java:63-193
+  - `-mode simplenative` / `connectionsPerHost` — src/java/org/apache/cassandra/transport/SimpleClient.java:194; tools/stress/src/org/apache/cassandra/stress/util/JavaDriverClient.java:138
+  - `-tokenrange split-factor` — tools/stress/src/org/apache/cassandra/stress/generate/TokenRangeIterator.java:36-51
+  - profile `page_size` / `queries` (`rs.all()`) — tools/stress/src/org/apache/cassandra/stress/operations/userdefined/SchemaQuery.java:62
+  - `revisit` / `read-lookback` — tools/stress/src/org/apache/cassandra/stress/generate/SeedManager.java:78-128,218
+  - insert partitions / select / batchtype — tools/stress/src/org/apache/cassandra/stress/operations/userdefined/SchemaInsert.java:79-108
+  - columnspec cluster / size, `-col n/size`, keysize — tools/stress/src/org/apache/cassandra/stress/generate/values/Bytes.java:37
+  - qextreme quantas — tools/stress/src/org/apache/cassandra/stress/generate/DistributionQuantized.java:39
+- **compaction-stress `-t`, `-b`, `-v`** — tools/stress/src/org/apache/cassandra/stress/CompactionStress.java:129,196-210,313-320
+- **cqlsh** — PAGING OFF / large n (pylib/cqlshlib/cqlshmain.py:945,1290); TRACING (pylib/cqlshlib/tracing.py:42); float/double precision (pylib/cqlshlib/formatting.py:311); LOGIN leaks a Cluster each time (pylib/cqlshlib/cqlshmain.py:1774) *(inferred)*.
+- **cqlsh COPY:**
+  - NUMPROCESSES (an explicit value is uncapped) — pylib/cqlshlib/copyutil.py:260-269
+  - PAGESIZE / MAXREQUESTS — pylib/cqlshlib/copyutil.py:1576,1707
+  - CHUNKSIZE / MAXPENDINGCHUNKS / INGESTRATE — pylib/cqlshlib/copyutil.py:1302-1366
+  - MAXBATCHSIZE / MAXINFLIGHTMESSAGES — pylib/cqlshlib/copyutil.py:2287-2350
+  - reading from STDIN — pylib/cqlshlib/copyutil.py:1203
+  - FLOAT/DOUBLEPRECISION — pylib/cqlshlib/copyutil.py:1749
+  - `field_size_limit` — pylib/cqlshlib/copyutil.py:2545
+
+## Build, CI, tests
+- **junit heap:** `maxmemory=1024m` (build.xml:1153) may override the `-Xmx4G/8G` passed at build.xml:1255,1769,1803 *(inferred: Ant argument order can't be checked here)*.
+- **Test heaps vs container limits:** 4–8 GiB test heaps against a 5g docker limit (.build/docker/run-tests.sh:189), CircleCI medium at 4 GB (.circleci/config_template.yml:1565-1583) and the Jenkins medium pod at 5G (.jenkins/k8s/jenkins-deployment.yaml:316-317).
+- **JVM flags in build.xml:**
+  - `-Xss384k` — build.xml:222-229
+  - processor count — build.xml:136,1170
+  - debugrefcount=true — build.xml:1162
+  - Netty maxOrder / useCacheForAllThreads — build.xml:1186-1187
+  - no MaxMetaspaceSize and CMS class unloading off — build.xml:309-322
+  - `test.jvm.args` — build.xml:94
+  - javadoc 1024m — build.xml:370
+- **ccm node heaps:** .build/run-python-dtests.sh:92-93; .circleci/config_template.yml:42-43; pylib/cassandra-cqlsh-tests.sh:39-40.
+- **Jenkins/k8s:**
+  - small pod 2400M — .jenkins/k8s/jenkins-deployment.yaml:226
+  - large pod 30G on 32 GB nodes — .jenkins/k8s/jenkins-deployment.yaml:406
+  - controller `-Xmx8G` with AlwaysPreTouch — .jenkins/k8s/jenkins-deployment.yaml:46
+  - `xz -P$(nproc)` — .jenkins/Jenkinsfile:471
+- **IDE:** ide/idea/workspace.xml:203 (MaxMetaspaceSize=2G), :205 (-Xmx4G).
+- **test/conf:**
+  - file_cache_enabled: true — test/conf/cassandra.yaml:55
+  - offheap_objects memtables and 8 compactors — test/conf/latest_diff.yaml:45,65
+- **In-JVM dtests:**
+  - InstanceConfig.java:103 caps on-heap memtables at 10 MiB; :115-117 caps caches at 50 MiB each; `jvm_dtests.latest` switches settings at :119-163.
+  - The other heap-derived defaults aren't pinned, so they multiply by node count.
+  - One class loader per node (AbstractCluster.java:303).
+  - RMI lease settings — IsolatedJmx.java:79-80
+- **Simulator:**
+  - 4–16 nodes — test/simulator/main/org/apache/cassandra/simulator/ClusterSimulation.java:150
+  - 1000 threads — test/simulator/main/org/apache/cassandra/simulator/SimulationRunner.java:154
+  - `--with-self` doubles the cluster — test/simulator/main/org/apache/cassandra/simulator/debug/SelfReconcile.java:249. ShortPaxosSimulationTest is `@Ignore`d for "OOM DirectMemory".
+  - The liveness check deliberately triggers an OOM — test/simulator/main/org/apache/cassandra/simulator/SimulatorUtils.java:32-38
+- **JMH:**
+  - runner -Xmx1G — .build/build-bench.xml:105
+  - `@Fork -Xmx4G` (e.g. test/microbench/org/apache/cassandra/test/microbench/tries/InMemoryTrieWriteBench.java:34), 512M and 256M forks in about 20 benches
+  - forks get the server heap — test/bin/jmh:60-61,139
+- **Other test settings:**
+  - harry nodes — test/distributed/org/apache/cassandra/distributed/fuzz/InJvmSutBase.java:251-266
+  - `cassandra.test.row_cache_size` — test/unit/org/apache/cassandra/cql3/CQLTester.java:416
+  - nodetool doc batch — doc/scripts/gen-nodetool-docs.py:30
+
+The heap-dump and exit-on-OOM settings only react to an OOM after it happens (for example conf/jvm-server.options:120 and conf/cassandra-env.sh:209), so I left them out. I also left out the long list of settings the sub-agents checked and found to have no memory path; I can produce either list if you want them.
