@@ -88,7 +88,7 @@
    **2026-12-17 结果：C2 在出厂预算（31,744 MiB 堆 / 15,872 MiB direct）下 D-T 3/3 direct OOM、对照 0/1（`experiments/OOM-exp/cassandra/default-heap/C2/`），Cassandra convergence 一格已确认，A1 按停止规则结束：C7、B27 转入 B 批；C9 已按 D3 同时在跑，跑完照常入库。§3 的措辞用 (a)。**
    **同日 C9（pc34）也 D-T 3/3 direct OOM、对照 0/1（`default-heap/C9/`）。A 批到此结束：A2（S1）、A3（B31）按第 0 步不跑。下一步：owner 确认 C2、C9 两行；R1-V、S2 补依据；其余 26 个 check 行；B 批由 owner 定。**
    **同日全部完成：C2、C9 owner 确认；第二轮 [`check-proposals-2.md`](check-proposals-2.md)（E1–E6）owner 同意并落实，check 行 0，默认堆列定稿（OOM 30、不 OOM 15、混合 11、没跑 29）。剩下：B 批由 owner 定；论文正文按 §3 措辞写（O10）；R1-V 的 V6 问题若 owner 认为不满足，复查其真阳性判定。**
-   **2026-12-18 B 批：owner 2026-12-17 定"跑"；纸面检查 15/15（`step0/batchB/`），裁定 F1–F5 见 [`check-proposals-3.md`](check-proposals-3.md)（owner 同意）。已入库 R12、U8、R13、U7（yes，待 owner 确认）、B27、B10（no – survives）；在跑 C6、U14、B20、U3，B12 排队；U9、B28 的"按自身上界"待 owner 确认。做法同 A1，brief 模板 `~/a11-runs/mkbrief.sh`；锁客户端节点前先查是否同一 CloudLab 实验。**
+   **2026-12-18 B 批：owner 2026-12-17 定"跑"；纸面检查 15/15（`step0/batchB/`），裁定 F1–F5 见 [`check-proposals-3.md`](check-proposals-3.md)（owner 同意）。已入库 R12、U8、R13、U7、B20、U3、B12（yes）、B27、B10（no – survives）、C6（no – service loss only），这 8 个 re-run 行待 owner 确认；U14 在跑；U9、B28 的"按自身上界"待 owner 确认。做法同 A1，brief 模板 `~/a11-runs/mkbrief.sh`；锁客户端节点前先查是否同一 CloudLab 实验。**
    **第 2 步（数字宏）同日完成。**
    - **AI 先核对 "check" 行**：A 批 11 个和无凭据 19 个里标 "check" 的行，由 AI 读案例文件，每行给出建议类别和出处行号，
      写成一张表（`paper/a11-columns/check-proposals.md`）交 owner 确认；owner 不用从头读。有的"没跑过"可能只是关键词没

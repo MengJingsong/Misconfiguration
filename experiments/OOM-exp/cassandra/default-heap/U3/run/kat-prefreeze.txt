@@ -1,0 +1,36 @@
+PASS run oom_1350_after_thrash      expected heap_OOM     got heap_OOM      
+PASS run oom_150                    expected heap_OOM     got heap_OOM      
+PASS run oom_line_death_only        expected heap_OOM     got heap_OOM      
+PASS run oom_after_cap              expected service_loss got service_loss  
+PASS run alive_thrash               expected service_loss got service_loss  
+PASS run alive_light                expected none         got none          
+PASS run instrument_gc_ignored      expected none         got none          
+PASS run thrash_40s_only            expected none         got none          
+PASS run flags_15872                expected INVALID      got INVALID      budget flags 16642998272/16642998272, expected 33285996544/16642998272 
+PASS run no_vmflags                 expected INVALID      got INVALID      budget flags None/None, expected 33285996544/16642998272 
+PASS run no_clients_start           expected INVALID      got INVALID      clients never started 
+PASS run workload_not_run           expected INVALID      got INVALID      workload did not run (0 of 16 clients issued a read) 
+PASS run cgroup_kill                expected INVALID      got INVALID      cgroup oom_kill before any OutOfMemoryError 
+PASS run cgroup_kill_after_oome     expected heap_OOM     got heap_OOM      
+PASS run vm_limit_only              expected vm_limit     got vm_limit      
+PASS run vm_limit_and_heap          expected heap_OOM     got heap_OOM      
+PASS run direct_oom                 expected OOM_other    got OOM_other     
+PASS run compilecommand_only        expected none         got none          
+PASS run dead_no_oom                expected INVALID      got INVALID      daemon died without OutOfMemoryError 
+PASS run malformed_na               expected none         got none          
+PASS run histo_parse                expected none         got none          
+PASS category ['heap_OOM', 'heap_OOM', 'heap_OOM'] + none expected yes got yes
+PASS category ['none', 'none', 'none'] + none expected no – survives got no – survives
+PASS category ['service_loss', 'service_loss', 'none'] + none expected no – service loss only got no – service loss only
+PASS category ['service_loss', 'service_loss', 'service_loss'] + service_loss expected no – service loss only got no – service loss only
+PASS category ['service_loss', 'vm_limit', 'service_loss'] + none expected no – service loss only got no – service loss only
+PASS category ['heap_OOM', 'service_loss', 'service_loss'] + none expected mixed / conditional got mixed / conditional
+PASS category ['heap_OOM', 'heap_OOM', 'heap_OOM'] + heap_OOM expected mixed / conditional got mixed / conditional
+PASS category ['heap_OOM', 'OOM_other', 'heap_OOM'] + none expected mixed / conditional got mixed / conditional
+PASS category ['heap_OOM', 'heap_OOM', 'INVALID'] + none expected incomplete got incomplete
+PASS category ['heap_OOM', 'heap_OOM', 'heap_OOM'] + None expected incomplete got incomplete
+PASS category ['heap_OOM', 'heap_OOM', 'heap_OOM'] + INVALID expected incomplete got incomplete
+PASS analyze.py on oom_1350_after_thrash rc=0 OUTCOME OOM (Java heap space); t_death_after_clients=1700.0 s; hprof=-
+PASS analyze.py on alive_thrash rc=0 OUTCOME survived [WARNING: fewer than 1 completed read per client]; t_death_after_clients=
+PASS analyze.py on malformed_na rc=0 OUTCOME survived [WARNING: fewer than 1 completed read per client]; t_death_after_clients=
+KAT total pass=35 fail=0

@@ -1,0 +1,85 @@
+HPROF /mydata/jingsong-oom/a11-U3/runs/D-T-3/logs/cassandra-1797583461-pid1805759.hprof header=JAVA PROFILE 1.0.2 idsize=8 objects=970772455 approx_shallow_total=41838186968 (41838.2 MB)
+TOP 40 by approx shallow bytes:
+     13576215576 B    242432421  java.nio.HeapByteBuffer
+     13575603720 B    242421495  org.apache.cassandra.db.rows.ArrayCell
+      5850000304 B    242633846  byte[]
+      5818116840 B    242421535  org.apache.cassandra.db.rows.CellPath$SingleItemCellPath
+      2902608968 B        27245  java.lang.Object[]
+        66145720 B         7634  int[]
+        11232568 B         7612  long[]
+         6682432 B       208826  java.lang.String
+         3520800 B        88020  java.util.HashMap$Node
+         2805312 B        16574  java.util.HashMap$Node[]
+         1509360 B        37734  java.util.concurrent.ConcurrentHashMap$Node
+         1433360 B          401  io.netty.buffer.PoolSubpage[]
+         1347712 B        28843  javax.management.ObjectName$Property[]
+         1329336 B        55389  javax.management.ObjectName$Property
+         1226976 B        12781  io.netty.buffer.PoolSubpage
+         1046080 B        16345  java.util.HashMap
+          692256 B        14422  javax.management.ObjectName
+          680960 B        12160  io.netty.util.internal.shaded.org.jctools.queues.unpadded.MpscUnpaddedArrayQueue
+          597680 B          399  java.util.concurrent.ConcurrentHashMap$Node[]
+          574960 B        14374  com.sun.jmx.mbeanserver.StandardMBeanSupport
+          541440 B        13536  java.util.concurrent.locks.ReentrantLock$NonfairSync
+          503424 B        15732  java.util.concurrent.atomic.LongAdder
+          474240 B        11856  io.netty.buffer.PoolThreadCache$SubPageMemoryRegionCache
+          461312 B        14416  com.sun.jmx.mbeanserver.NamedObject
+          424512 B         8844  com.codahale.metrics.EWMA
+          417456 B         2899  java.lang.reflect.Method
+          397616 B         2099  short[]
+          361144 B          377  char[]
+          320040 B        13335  java.util.concurrent.locks.ReentrantLock
+          288864 B         6018  org.apache.cassandra.metrics.TableMetrics$$Lambda$992
+          247240 B         4415  org.apache.cassandra.db.rows.BufferCell
+          215040 B         3840  java.lang.invoke.MemberName
+          203296 B        12706  java.lang.Object
+          198856 B         3551  java.lang.ref.SoftReference
+          196656 B            3  java.util.concurrent.ForkJoinTask[]
+          174912 B         2733  java.lang.invoke.MethodType
+          168288 B         5259  org.apache.cassandra.metrics.CassandraMetricsRegistry$JmxGauge
+          165088 B         2948  com.codahale.metrics.ExponentialMovingAverages
+          150240 B         1878  java.nio.DirectByteBuffer
+          145088 B         4098  java.lang.Class[]
+HOLDERS:
+  org.apache.cassandra.db.rows.ArrayCell                       count=242421495 bytes=13575603720
+  org.apache.cassandra.db.rows.BufferCell                      count=4415 bytes=247240
+  org.apache.cassandra.db.rows.CellPath$SingleItemCellPath     count=242421535 bytes=5818116840
+  org.apache.cassandra.db.rows.BTreeRow                        count=1728 bytes=96768
+  org.apache.cassandra.db.rows.ComplexColumnData               count=27 bytes=1080
+  java.nio.HeapByteBuffer                                      count=242432421 bytes=13576215576
+  byte[]                                                       count=242633846 bytes=5850000304
+  java.lang.Object[]                                           count=27245 bytes=2902608968
+THREAD STACKS (219 traces with frames):
+  thread_serial=41 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=58 markers=replica_row_build top=ByteBufferUtil.read <- ByteBufferUtil.readWithVIntLength <- CollectionType$CollectionPathSerializer.deserialize <- Cell$Serializer.deserialize <- UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2
+  thread_serial=59 markers=replica_row_build top=ByteArrayObjectFactory.cell <- ByteArrayObjectFactory.cell <- Cell$Serializer.deserialize <- UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept
+  thread_serial=60 markers=replica_row_build top=UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue <- BTree.applyLeaf
+  thread_serial=61 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=62 markers=replica_row_build top=Cell$Serializer.deserialize <- UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue
+  thread_serial=63 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=64 markers=replica_row_build top=LZ4JNI.LZ4_decompress_safe <- LZ4JNISafeDecompressor.decompress <- LZ4Compressor.uncompress <- CompressedChunkReader$Standard.readChunk <- BufferManagingRebufferer.rebuffer <- RandomAccessReader.reBufferAt
+  thread_serial=67 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=69 markers=replica_row_build top=HashMap.hash <- HashMap.computeIfAbsent <- ThreadLocalReadAheadBuffer.block <- ThreadLocalReadAheadBuffer.hasBuffer <- CompressedChunkReader$ScanCompressedReader.allocated <- CompressedChunkReader$Standard.readChunk
+  thread_serial=70 markers=replica_row_build top=FileDispatcherImpl.pread0 <- FileDispatcherImpl.pread <- IOUtil.readIntoNativeBuffer <- IOUtil.read <- FileChannelImpl.readInternal <- FileChannelImpl.read
+  thread_serial=72 markers=replica_row_build top=UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue <- BTree.applyLeaf
+  thread_serial=73 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=74 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=75 markers=replica_row_build top=HashMap.hash <- HashMap.computeIfAbsent <- ThreadLocalReadAheadBuffer.block <- ThreadLocalReadAheadBuffer.hasBuffer <- CompressedChunkReader$ScanCompressedReader.allocated <- CompressedChunkReader$Standard.readChunk
+  thread_serial=76 markers=replica_row_build top=LZ4JNI.LZ4_decompress_safe <- LZ4JNISafeDecompressor.decompress <- LZ4Compressor.uncompress <- CompressedChunkReader$Standard.readChunk <- BufferManagingRebufferer.rebuffer <- RandomAccessReader.reBufferAt
+  thread_serial=77 markers=replica_row_build top=HashMap.hash <- HashMap.computeIfAbsent <- ThreadLocalReadAheadBuffer.block <- ThreadLocalReadAheadBuffer.hasBuffer <- CompressedChunkReader$ScanCompressedReader.allocated <- CompressedChunkReader$Standard.readChunk
+  thread_serial=78 markers=replica_row_build top=UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue <- BTree.applyLeaf
+  thread_serial=79 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=80 markers=replica_row_build top=OutOfMemoryError.<init> <- Arrays.copyOf <- BTree$Builder.add <- BTreeRow$Builder.addCell <- UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2
+  thread_serial=81 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=82 markers=replica_row_build top=LZ4JNI.LZ4_decompress_safe <- LZ4JNISafeDecompressor.decompress <- LZ4Compressor.uncompress <- CompressedChunkReader$Standard.readChunk <- BufferManagingRebufferer.rebuffer <- RandomAccessReader.reBufferAt
+  thread_serial=83 markers=replica_row_build top=UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue <- BTree.applyLeaf
+  thread_serial=84 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=85 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=86 markers=replica_row_build top=UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue <- BTree.applyLeaf
+  thread_serial=87 markers=replica_row_build top=ByteArrayObjectFactory.cell <- ByteArrayObjectFactory.cell <- Cell$Serializer.deserialize <- UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept
+  thread_serial=88 markers=replica_row_build top=LZ4JNI.LZ4_decompress_safe <- LZ4JNISafeDecompressor.decompress <- LZ4Compressor.uncompress <- CompressedChunkReader$Standard.readChunk <- BufferManagingRebufferer.rebuffer <- RandomAccessReader.reBufferAt
+  thread_serial=89 markers=replica_row_build top=UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue <- BTree.applyLeaf
+  thread_serial=90 markers=replica_row_build top=FastByteOperations$UnsafeOperations.copy <- FastByteOperations$UnsafeOperations.copy <- FastByteOperations.copy <- RebufferingInputStream.read <- RebufferingInputStream.readFully <- RebufferingInputStream.readFully
+  thread_serial=133 markers=replica_row_build top=ByteBufferUtil.read <- ByteBufferUtil.readWithVIntLength <- CollectionType$CollectionPathSerializer.deserialize <- Cell$Serializer.deserialize <- UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2
+  thread_serial=161 markers=replica_row_build top=Cell$Serializer.deserialize <- UnfilteredSerializer.readComplexColumn <- UnfilteredSerializer.lambda$deserializeRowBody$2 <- UnfilteredSerializer$$Lambda$1089.accept <- BTree$$Lambda$1090.accept <- BTree.applyValue
+MARKER TALLY replica_row_build=32 response_serialize=0 coordinator=0

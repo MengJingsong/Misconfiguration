@@ -1,0 +1,163 @@
+### IC1 (pc34, x86_64). Full logs on the node: /mydata/jingsong-oom/a11-B12/runs/IC1
+endpoint: alive
+client # start 2026-12-18T00:53:14-0700 cl=SERIAL K=65535 nmax=40000 m=10000 conns=32
+client # milestone 1 drained=10000 ok=10000 err=0 out=0 at 3415 ms
+client # milestone 1 done=True at 9422 ms
+client # milestone 2 drained=20000 ok=20000 err=0 out=0 at 11626 ms
+client # milestone 2 done=True at 18134 ms
+client # milestone 3 drained=30000 ok=29840 err=160 out=0 at 31353 ms
+client # milestone 3 done=True at 38863 ms
+client # end nmax at 40666 ms (load 21 s) issued=40000 ok=39840 err=160 out=0
+client last: t=41052 ms issued 40000 ok 39840 err 160 out 0 alive 0
+rate first ~30 s: 903 done/s
+errcounts: 160 err:0x1200:Operation timed out - received only 0 responses.
+ms   drained Snapshot      Key ACTIVE   DecKey      [B MB      HBB   Total MB  memtOn MB  allMem MB  KCent
+0          -        0        0      0        7       14.9      633       66.2        0.0        0.0      8
+1      10000    10000    10000      0    10007     2072.6    70649     2152.3     1320.1     1320.1      8
+2      20000    20000    20000      0    20007     4124.9   140648     4221.6     2640.2     2640.2      8
+3      30000    30000    30000      0    30007     6170.0   210197     6286.9     1173.0     1173.0      8
+end        -    40000    40000      0    40007     5281.0   153959     5387.2     2493.2     2493.2      8
+slope (Total - allMemtablesOnHeap) per Snapshot, first->last milestone: 68729 B
+metrics last: 1797580530.709 casread=40000 read=40002 casprepare=40000 caspropose=39840
+RssAnon max 33432 MiB
+heap_info used max 14012 MiB
+GC pauses 28; heap after GC: max 5995 MiB, last 5137 MiB
+STW share over last 60 s of GC log: 1%; Pause Full count 16
+dumps: none
+### verdict.json
+{"run": "IC1", "arm": "SERIAL", "heap": "default", "notes": [], "done": "alive", "MaxHeapSize": 33285996544, "MaxDirectMemorySize": 16642998272, "casread_max": 40000, "casprepare_max": 40000, "client_end": "nmax", "load_s": 21, "issued": 40000, "ok": 39840, "err": 160, "plateau_at_rel": null, "plateau_load_s": null, "t0": 1797580394.0, "t_end_rel": 40.7, "gc_pauses": 14, "full_gcs": 8, "heap_after_full_max_MiB": 5995, "heap_after_gc_last_MiB": 5137, "heap_capacity_MiB": 31744, "stw60_max": 0.022, "stw60_max_at_rel": 0, "sl_windows": 0, "sl_first_at_rel": null, "stw_last60": 0.022, "label": "none"}
+### histograms (verdict.py histo)
+histo-end.json: {"file":"histo-end.txt","valid":true,"total_B":5387186056,"snapshot":40000,"key":40000,"byte_arr_B":5281041488,"recent_key_B_est":2622080000,"keyshare":0.4867,"byte_other_B":2658961488,"holder":"other"}
+histo-0.txt {'valid': True, 'snapshot': 0, 'key': 0, 'total_B': 66217680, 'keyshare': 0.0, 'holder': 'other', 'why': None}
+histo-1.txt {'valid': True, 'snapshot': 10000, 'key': 10000, 'total_B': 2152272968, 'keyshare': 0.3046, 'holder': 'other', 'why': None}
+histo-2.txt {'valid': True, 'snapshot': 20000, 'key': 20000, 'total_B': 4221566264, 'keyshare': 0.3106, 'holder': 'other', 'why': None}
+histo-3.txt {'valid': True, 'snapshot': 30000, 'key': 30000, 'total_B': 6286873112, 'keyshare': 0.3128, 'holder': 'other', 'why': None}
+histo-end.txt {'valid': True, 'snapshot': 40000, 'key': 40000, 'total_B': 5387186056, 'keyshare': 0.4867, 'holder': 'other', 'why': None}
+### histo-near.meta
+not triggered (threshold 28569 MiB)
+### driver
+2026-12-18T00:52:15 run IC1 heap=default K=65535 cl=SERIAL nmax=40000 m=10000 plateau=0 hold=0 maxload=300 arch=x86_64 host=node0
+2026-12-18T00:52:15 free /mydata 714G /dev/shm 126G MemAvailable 249G
+714ee9bf58b3bc1710377ac16bcbba03  /mydata/jingsong-oom/a11-B12/cassandra/conf/cassandra.yaml
+fbad82a853f1b85aea0fa5ea34b6d1bf  /mydata/jingsong-oom/a11-B12/cassandra/conf/jvm11-server.options
+8be0588e87c594a03360751b1dbf4fbf  /mydata/jingsong-oom/a11-B12/cassandra/conf/cassandra-env.sh
+2026-12-18T00:53:01 daemon pid 644245 up
+2026-12-18T00:53:14 client start
+2026-12-18T00:53:18 milestone 1 drained=10000
+2026-12-18T00:53:26 milestone 2 drained=20000
+2026-12-18T00:53:46 milestone 3 drained=30000
+2026-12-18T00:53:57 client ended; daemon alive; hold 60 s
+2026-12-18T00:55:48 END alive
+9.9G	/mydata/jingsong-oom/a11-B12/cassandra/data
+2026-12-18T00:55:50 DONE alive
+2026-12-18T00:55:50 done
+### client # lines
+# start 2026-12-18T00:53:14-0700 cl=SERIAL K=65535 nmax=40000 m=10000 conns=32
+# milestone 1 drained=10000 ok=10000 err=0 out=0 at 3415 ms
+# milestone 1 done=True at 9422 ms
+# milestone 2 drained=20000 ok=20000 err=0 out=0 at 11626 ms
+# milestone 2 done=True at 18134 ms
+# milestone 3 drained=30000 ok=29840 err=160 out=0 at 31353 ms
+# milestone 3 done=True at 38863 ms
+# end nmax at 40666 ms (load 21 s) issued=40000 ok=39840 err=160 out=0
+### client per-second (every 60th line)
+1008 1897 1865 0 32 32
+### first errors
+20140 err:0x1200:Operation timed out - received only 0 responses.
+20141 err:0x1200:Operation timed out - received only 0 responses.
+20142 err:0x1200:Operation timed out - received only 0 responses.
+20142 err:0x1200:Operation timed out - received only 0 responses.
+20142 err:0x1200:Operation timed out - received only 0 responses.
+160 err:0x1200:Operation timed out - received only 0 responses.
+### metrics.txt (last 3)
+1797580500.162 casread=40000 read=40002 casprepare=40000 caspropose=39840
+1797580514.590 casread=40000 read=40002 casprepare=40000 caspropose=39840
+1797580530.709 casread=40000 read=40002 casprepare=40000 caspropose=39840
+### milestone memtable/keycache/df lines
+== 2026-12-18T00:53:09 0
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 0
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 0
+system.paxos AllMemtablesOnHeapDataSize 0
+Heap Memory (MB)       : 207.15 / 31744.00
+Off Heap Memory (MB)   : 0.00
+Key Cache              : entries 8, size 640 bytes, capacity 100 MiB, 78 hits, 85 requests, 0.918 recent hit rate, 14400 save period in seconds
+df_mydata 1420M 730434M
+== 2026-12-18T00:53:19 1
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 0
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 1320110000
+system.paxos AllMemtablesOnHeapDataSize 1320110000
+Heap Memory (MB)       : 2180.57 / 31744.00
+Off Heap Memory (MB)   : 0.00
+Key Cache              : entries 8, size 640 bytes, capacity 100 MiB, 79 hits, 86 requests, 0.919 recent hit rate, 14400 save period in seconds
+df_mydata 3299M 728555M
+== 2026-12-18T00:53:27 2
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 0
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 2640220000
+system.paxos AllMemtablesOnHeapDataSize 2640220000
+Heap Memory (MB)       : 4122.00 / 31744.00
+Off Heap Memory (MB)   : 0.00
+Key Cache              : entries 8, size 640 bytes, capacity 100 MiB, 80 hits, 87 requests, 0.920 recent hit rate, 14400 save period in seconds
+df_mydata 5178M 726676M
+== 2026-12-18T00:53:47 3
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 0
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 1173048426
+system.paxos AllMemtablesOnHeapDataSize 1173048426
+Heap Memory (MB)       : 6235.63 / 31744.00
+Off Heap Memory (MB)   : 0.00
+Key Cache              : entries 8, size 640 bytes, capacity 100 MiB, 81 hits, 88 requests, 0.920 recent hit rate, 14400 save period in seconds
+df_mydata 11199M 720655M
+== 2026-12-18T00:54:57 end
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 1
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 2493158426
+system.paxos AllMemtablesOnHeapDataSize 2493158426
+Heap Memory (MB)       : 5201.62 / 31744.00
+Off Heap Memory (MB)   : 11.69
+Key Cache              : entries 8, size 640 bytes, capacity 100 MiB, 82 hits, 89 requests, 0.921 recent hit rate, 14400 save period in seconds
+df_mydata 10318M 721536M
+### Full GCs (gc.log.pauses, every 10th)
+[2026-12-18T00:53:07.263-0700][mmand) 1036M->62M(31744M) 154.386ms
+### last 15 pauses
+[2026-12-18T00:52:20.756-0700][art) (Metadata GC Threshold) 180M->24M(31744M) 33.362ms
+[2026-12-18T00:52:20.773-0700][4M) 3.089ms
+[2026-12-18T00:52:20.775-0700][44M) 0.363ms
+[2026-12-18T00:52:21.614-0700][art) (Metadata GC Threshold) 160M->28M(31744M) 56.204ms
+[2026-12-18T00:52:21.645-0700][4M) 4.351ms
+[2026-12-18T00:52:21.647-0700][44M) 0.607ms
+[2026-12-18T00:53:07.263-0700][mmand) 1036M->62M(31744M) 154.386ms
+[2026-12-18T00:53:07.733-0700][on Initiated GC) 110M->62M(31744M) 114.738ms
+[2026-12-18T00:53:08.996-0700][on Initiated GC) 142M->63M(31744M) 134.680ms
+[2026-12-18T00:53:09.391-0700][on Initiated GC) 95M->63M(31744M) 108.191ms
+[2026-12-18T00:53:18.947-0700][on Initiated GC) 7967M->2052M(31744M) 240.169ms
+[2026-12-18T00:53:27.429-0700][on Initiated GC) 9812M->4025M(31744M) 278.670ms
+[2026-12-18T00:53:46.869-0700][ion Initiated GC) 11770M->5995M(31744M) 373.051ms
+[2026-12-18T00:54:57.843-0700][tion Initiated GC) 14031M->5137M(31744M) 376.993ms
+### memtable pool cleaner (system.log)
+INFO  [SlabPoolCleaner] 2026-12-18T07:53:43,730 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+### OOM lines (stdout/system.log)
+12:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+### dump analysis
+### last heap_info
+1797580540.568 rssanon_kb= memcur= 644245:|
+### resolved flags / settings
+MaxDirectMemorySize=16642998272
+MaxHeapSize=33285996544
+ParallelGCThreads=40
+UseG1GC
+paxos_cache_size = None
+paxos_variant = 'v1'
+memtable_heap_space = '7936MiB'

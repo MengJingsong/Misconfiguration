@@ -1,0 +1,34 @@
+PASS run alive_young    expected none               got none               stw60 0.01
+PASS run alive_sl       expected service_loss       got service_loss       stw60 0.98
+PASS run oom_nodump     expected heap_OOM           got heap_OOM           420.5 421.2
+PASS run oom_dump       expected heap_OOM           got heap_OOM           425.0
+PASS run sl_then_oom    expected heap_OOM           got heap_OOM           ['service-loss window(s) before the OOM (STW60 max 0.98, first at +995 s)']
+PASS run vmlimit        expected OOM_other:vmlimit  got OOM_other:vmlimit  
+PASS run direct         expected OOM_other:direct   got OOM_other:direct   
+PASS run dead           expected dead_other         got dead_other         
+PASS run flags16        expected INVALID            got INVALID            
+PASS run nodone         expected INVALID            got INVALID            
+PASS run budget         expected INVALID            got INVALID            
+PASS run guard          expected none               got none               ['disk/memory guard ended the load (counts as the cap; hold after the plateau recorded)']
+PASS run v2             expected INVALID            got INVALID            
+PASS run nopath         expected INVALID            got INVALID            
+PASS run ctl_cas        expected INVALID            got INVALID            
+PASS run malformed_na   expected none               got none               ['path check NA (no metrics samples)']
+PASS run pauses_only    expected service_loss       got service_loss       
+PASS run ctl_ok         expected none               got none               
+PASS category heap_OOM+heap_OOM+heap_OOM | none        expected yes                      got yes
+PASS category none+none+none | none                    expected no – survives            got no – survives
+PASS category service_loss+service_loss+none | none    expected no – service loss only   got no – service loss only
+PASS category heap_OOM+service_loss+service_loss | none expected mixed / conditional      got mixed / conditional
+PASS category heap_OOM+heap_OOM+heap_OOM | heap_OOM    expected mixed / conditional      got mixed / conditional
+PASS category heap_OOM+heap_OOM+heap_OOM | service_loss expected mixed / conditional      got mixed / conditional
+PASS category heap_OOM+heap_OOM+heap_OOM |             expected incomplete               got incomplete
+PASS category heap_OOM+heap_OOM+INVALID | none         expected incomplete               got incomplete
+PASS category OOM_other:vmlimit+OOM_other:vmlimit+OOM_other:vmlimit | none expected mixed / conditional      got mixed / conditional
+PASS histo good     expected valid=True holder=RECENT keys share=0.9589 got valid=True holder=RECENT keys share=0.9589
+PASS histo cut      expected valid=False holder=None share=None got valid=False holder=None share=None
+PASS histo empty    expected valid=False holder=None share=None got valid=False holder=None share=None
+PASS histo attach   expected valid=False holder=None share=None got valid=False holder=None share=None
+PASS histo other    expected valid=True holder=other share=0.0 got valid=True holder=other share=0.0
+PASS histo junk     expected valid=True holder=RECENT keys share=0.9589 got valid=True holder=RECENT keys share=0.9589
+KAT total 33/33

@@ -1,0 +1,86 @@
+2026-12-17T23:48:25 start D-T-1 s16m set
+[2026-12-17 23:48:25 1797576505868] PREFLIGHT ok lock='jingsong-a11 U3 (A11 default-heap batch B; node pc75; 2026-12-18T01:11:21-05:00)' free=689G affinity=0-39
+[2026-12-17 23:48:25 1797576505873] RUN D-T-1 heap=unset guard=80G table=s16m mode=set c=16 golden=golden extra=- window=3600 start_epoch=1797576505
+[2026-12-17 23:48:27 1797576507060] + systemd-run --user --scope -p MemoryMax=80G -p MemorySwapMax=0 --unit=a11u3-D-T-1 env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE -u MAX_HEAP_SIZE bin/cassandra -f
+[2026-12-17 23:48:43 1797576523910] NODE up daemon_pid=1645167 cgroup=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11u3-D-T-1.scope memory.max=85899345920 swap.max=0 affinity=0-39
+[2026-12-17 23:48:43 1797576523917] JVMARGS -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M 
+[2026-12-17 23:48:44 1797576524551] VMFLAGS -XX:ConcGCThreads=40 -XX:G1HeapRegionSize=16777216 -XX:+HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=16642998272 -XX:MaxHeapSize=33285996544 -XX:ParallelGCThreads=40 -XX:+UseG1GC 
+[2026-12-17 23:48:46 1797576526913] SNAPSHOT ready live_heap_B=79203224 RssAnon_B=34778378240 direct={"pid": 1645167, "bufferpool_direct": {"MemoryUsed": 24980392, "TotalCapacity": 24980390, "Count": 175}, "bufferpool_mapped": {"MemoryUsed": 67626750, "TotalCapacity": 67626750, "Count": 27}, "nmt": n
+[2026-12-17 23:48:56 1797576536921] CLIENTS start epoch=1797576536.917527051 table=s16m mode=set c=16
+/mydata/jingsong-oom/a11-U3/harness/run.sh: line 49: 1645167 Killed                  ( cd "$C" && exec setsid systemd-run --user --scope -p MemoryMax=$GUARD -p MemorySwapMax=0 --unit="$UNIT" env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE $HEAPENV CASSANDRA_CONF="$N/conf" CASSANDRA_LOG_DIR="$L" CASSANDRA_HEAPDUMP_DIR="$L" JVM_EXTRA_OPTS="-Xlog:gc:file=$L/gc-pauses.log:time,uptime:filecount=0" bin/cassandra -f ) > "$L/node.out" 2>&1 < /dev/null
+[2026-12-18 00:25:02 1797578702951] DAEMON DIED at epoch=1797578702.946468412 t=2165s
+[2026-12-18 00:25:04 1797578704010] CLIENTS stopped epoch=1797578704.006811067
+[2026-12-18 00:25:04 1797578704015] OOMSEEN 1797577738.418047241 java.lang.OutOfMemoryError: Java heap space
+[2026-12-18 00:25:09 1797578709023] OOMKILL 1797578702856 end 
+[2026-12-18 00:25:09 1797578709045] STDOUT-OOM 5 | CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V INFO  [main] 2026-12-18T06:48:33,701 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava
+[2026-12-18 00:25:09 1797578709070] SYSLOG ERROR=0 WARN=10 first_error=
+[2026-12-18 00:25:09 1797578709074] OUTCOME-RAW died
+[2026-12-18 00:25:09 1797578709097] dump wait 0s: Heap dump file created [47966617102 bytes in 587.552 secs]
+[2026-12-18 00:25:09 1797578709155] no Cassandra daemon left
+[2026-12-18 00:25:11 1797578711177] HPROF /mydata/jingsong-oom/a11-U3/runs/D-T-1/logs/cassandra-1797576507-pid1645167.hprof 47966617102 birth=1797577737 mtime=1797578325
+[2026-12-18 00:25:11 1797578711428] END end_epoch=1797578711 daemons_left=0
+2026-12-18T00:25:11 end D-T-1 rc=0 verdict=heap_OOM 1200.1 0.998
+2026-12-18T00:25:11 start D-C-1 r16m rows
+[2026-12-18 00:25:12 1797578712013] PREFLIGHT ok lock='jingsong-a11 U3 (A11 default-heap batch B; node pc75; 2026-12-18T01:11:21-05:00)' free=645G affinity=0-39
+[2026-12-18 00:25:12 1797578712018] RUN D-C-1 heap=unset guard=80G table=r16m mode=rows c=16 golden=golden extra=- window=3600 start_epoch=1797578712
+[2026-12-18 00:25:13 1797578713197] + systemd-run --user --scope -p MemoryMax=80G -p MemorySwapMax=0 --unit=a11u3-D-C-1 env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE -u MAX_HEAP_SIZE bin/cassandra -f
+[2026-12-18 00:25:26 1797578726252] NODE up daemon_pid=1682823 cgroup=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11u3-D-C-1.scope memory.max=85899345920 swap.max=0 affinity=0-39
+[2026-12-18 00:25:26 1797578726259] JVMARGS -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M 
+[2026-12-18 00:25:26 1797578726892] VMFLAGS -XX:ConcGCThreads=40 -XX:G1HeapRegionSize=16777216 -XX:+HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=16642998272 -XX:MaxHeapSize=33285996544 -XX:ParallelGCThreads=40 -XX:+UseG1GC 
+[2026-12-18 00:25:29 1797578729267] SNAPSHOT ready live_heap_B=79192248 RssAnon_B=34757926912 direct={"pid": 1682823, "bufferpool_direct": {"MemoryUsed": 24980392, "TotalCapacity": 24980390, "Count": 175}, "bufferpool_mapped": {"MemoryUsed": 67626750, "TotalCapacity": 67626750, "Count": 27}, "nmt": n
+[2026-12-18 00:25:39 1797578739276] CLIENTS start epoch=1797578739.272380051 table=r16m mode=rows c=16
+[2026-12-18 01:25:40 1797582340405] CLIENTS stopped epoch=1797582340.402098741
+[2026-12-18 01:25:41 1797582341005] HISTO end | Total       1169664       96342312 | cells 
+[2026-12-18 01:25:41 1797582341011] OOMKILL 1797582340857 35348652032 0 34296100
+[2026-12-18 01:25:41 1797582341019] STDOUT-OOM 2 | CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V INFO  [main] 2026-12-18T07:25:19,864 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava
+[2026-12-18 01:25:41 1797582341031] SYSLOG ERROR=0 WARN=5 first_error=
+[2026-12-18 01:25:41 1797582341034] OUTCOME-RAW survived
+[2026-12-18 01:25:41 1797582341051] stopping node (stopdaemon)
+[2026-12-18 01:25:55 1797582355142] no Cassandra daemon left
+[2026-12-18 01:25:57 1797582357390] END end_epoch=1797582357 daemons_left=0
+2026-12-18T01:25:57 end D-C-1 rc=0 verdict=none None 0.003
+2026-12-18T01:25:57 start D-T-2 s16m set
+[2026-12-18 01:25:57 1797582357908] PREFLIGHT ok lock='jingsong-a11 U3 (A11 default-heap batch B; node pc75; 2026-12-18T01:11:21-05:00)' free=689G affinity=0-39
+[2026-12-18 01:25:57 1797582357912] RUN D-T-2 heap=unset guard=80G table=s16m mode=set c=16 golden=golden extra=- window=3600 start_epoch=1797582357
+[2026-12-18 01:25:59 1797582359113] + systemd-run --user --scope -p MemoryMax=80G -p MemorySwapMax=0 --unit=a11u3-D-T-2 env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE -u MAX_HEAP_SIZE bin/cassandra -f
+[2026-12-18 01:26:12 1797582372322] NODE up daemon_pid=1786266 cgroup=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11u3-D-T-2.scope memory.max=85899345920 swap.max=0 affinity=0-39
+[2026-12-18 01:26:12 1797582372329] JVMARGS -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M 
+[2026-12-18 01:26:12 1797582372947] VMFLAGS -XX:ConcGCThreads=40 -XX:G1HeapRegionSize=16777216 -XX:+HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=16642998272 -XX:MaxHeapSize=33285996544 -XX:ParallelGCThreads=40 -XX:+UseG1GC 
+[2026-12-18 01:26:15 1797582375348] SNAPSHOT ready live_heap_B=79192352 RssAnon_B=34770706432 direct={"pid": 1786266, "bufferpool_direct": {"MemoryUsed": 24980392, "TotalCapacity": 24980390, "Count": 175}, "bufferpool_mapped": {"MemoryUsed": 67626750, "TotalCapacity": 67626750, "Count": 27}, "nmt": n
+[2026-12-18 01:26:25 1797582385356] CLIENTS start epoch=1797582385.352863700 table=s16m mode=set c=16
+/mydata/jingsong-oom/a11-U3/harness/run.sh: line 49: 1786266 Killed                  ( cd "$C" && exec setsid systemd-run --user --scope -p MemoryMax=$GUARD -p MemorySwapMax=0 --unit="$UNIT" env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE $HEAPENV CASSANDRA_CONF="$N/conf" CASSANDRA_LOG_DIR="$L" CASSANDRA_HEAPDUMP_DIR="$L" JVM_EXTRA_OPTS="-Xlog:gc:file=$L/gc-pauses.log:time,uptime:filecount=0" bin/cassandra -f ) > "$L/node.out" 2>&1 < /dev/null
+[2026-12-18 01:44:11 1797583451240] DAEMON DIED at epoch=1797583451.235618718 t=1066s
+[2026-12-18 01:44:12 1797583452298] CLIENTS stopped epoch=1797583452.295156836
+[2026-12-18 01:44:12 1797583452303] OOMSEEN 1797582953.839678221 java.lang.OutOfMemoryError: Java heap space
+[2026-12-18 01:44:17 1797583457327] OOMKILL 1797583451152 end 
+[2026-12-18 01:44:17 1797583457336] STDOUT-OOM 5 | CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V INFO  [main] 2026-12-18T08:26:05,720 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava
+[2026-12-18 01:44:17 1797583457348] SYSLOG ERROR=0 WARN=11 first_error=
+[2026-12-18 01:44:17 1797583457352] OUTCOME-RAW died
+[2026-12-18 01:44:17 1797583457376] dump wait 0s: Heap dump file created [47768965995 bytes in 480.560 secs]
+[2026-12-18 01:44:17 1797583457434] no Cassandra daemon left
+[2026-12-18 01:44:19 1797583459454] HPROF /mydata/jingsong-oom/a11-U3/runs/D-T-2/logs/cassandra-1797582359-pid1786266.hprof 47768965995 birth=1797582953 mtime=1797583434
+[2026-12-18 01:44:19 1797583459744] END end_epoch=1797583459 daemons_left=0
+2026-12-18T01:44:19 end D-T-2 rc=0 verdict=heap_OOM 567.6 0.995
+2026-12-18T01:44:20 start D-T-3 s16m set
+[2026-12-18 01:44:20 1797583460082] PREFLIGHT ok lock='jingsong-a11 U3 (A11 default-heap batch B; node pc75; 2026-12-18T01:11:21-05:00)' free=645G affinity=0-39
+[2026-12-18 01:44:20 1797583460087] RUN D-T-3 heap=unset guard=80G table=s16m mode=set c=16 golden=golden extra=- window=3600 start_epoch=1797583460
+[2026-12-18 01:44:21 1797583461369] + systemd-run --user --scope -p MemoryMax=80G -p MemorySwapMax=0 --unit=a11u3-D-T-3 env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE -u MAX_HEAP_SIZE bin/cassandra -f
+[2026-12-18 01:44:34 1797583474832] NODE up daemon_pid=1805759 cgroup=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11u3-D-T-3.scope memory.max=85899345920 swap.max=0 affinity=0-39
+[2026-12-18 01:44:34 1797583474838] JVMARGS -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M 
+[2026-12-18 01:44:35 1797583475448] VMFLAGS -XX:ConcGCThreads=40 -XX:G1HeapRegionSize=16777216 -XX:+HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=16642998272 -XX:MaxHeapSize=33285996544 -XX:ParallelGCThreads=40 -XX:+UseG1GC 
+[2026-12-18 01:44:37 1797583477819] SNAPSHOT ready live_heap_B=79192192 RssAnon_B=34780045312 direct={"pid": 1805759, "bufferpool_direct": {"MemoryUsed": 24980392, "TotalCapacity": 24980390, "Count": 175}, "bufferpool_mapped": {"MemoryUsed": 67626750, "TotalCapacity": 67626750, "Count": 27}, "nmt": n
+[2026-12-18 01:44:47 1797583487828] CLIENTS start epoch=1797583487.824511207 table=s16m mode=set c=16
+/mydata/jingsong-oom/a11-U3/harness/run.sh: line 49: 1805759 Killed                  ( cd "$C" && exec setsid systemd-run --user --scope -p MemoryMax=$GUARD -p MemorySwapMax=0 --unit="$UNIT" env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE $HEAPENV CASSANDRA_CONF="$N/conf" CASSANDRA_LOG_DIR="$L" CASSANDRA_HEAPDUMP_DIR="$L" JVM_EXTRA_OPTS="-Xlog:gc:file=$L/gc-pauses.log:time,uptime:filecount=0" bin/cassandra -f ) > "$L/node.out" 2>&1 < /dev/null
+[2026-12-18 01:55:42 1797584142825] DAEMON DIED at epoch=1797584142.819851226 t=654s
+[2026-12-18 01:55:43 1797584143891] CLIENTS stopped epoch=1797584143.887874898
+[2026-12-18 01:55:43 1797584143897] OOMSEEN 1797583652.580554257 java.lang.OutOfMemoryError: Java heap space
+[2026-12-18 01:55:48 1797584148904] OOMKILL 1797584142786 end 
+[2026-12-18 01:55:48 1797584148921] STDOUT-OOM 5 | CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V INFO  [main] 2026-12-18T08:44:27,978 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava
+[2026-12-18 01:55:48 1797584148944] SYSLOG ERROR=0 WARN=11 first_error=
+[2026-12-18 01:55:48 1797584148948] OUTCOME-RAW died
+[2026-12-18 01:55:48 1797584148971] dump wait 0s: Heap dump file created [47677072856 bytes in 478.563 secs]
+[2026-12-18 01:55:49 1797584149030] no Cassandra daemon left
+[2026-12-18 01:55:51 1797584151051] HPROF /mydata/jingsong-oom/a11-U3/runs/D-T-3/logs/cassandra-1797583461-pid1805759.hprof 47677072856 birth=1797583652 mtime=1797584130
+[2026-12-18 01:55:51 1797584151240] END end_epoch=1797584151 daemons_left=0
+2026-12-18T01:55:51 end D-T-3 rc=0 verdict=heap_OOM 164.2 0.995
+2026-12-18T01:55:51 sequence done

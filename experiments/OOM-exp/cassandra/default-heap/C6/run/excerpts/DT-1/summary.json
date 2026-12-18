@@ -1,0 +1,150 @@
+{
+ "label": "DT-1",
+ "mode": "life",
+ "args": [
+  "life",
+  "DT-1",
+  "T",
+  "T27001",
+  "27001"
+ ],
+ "budget": "auto (A11)",
+ "cotenancy": {
+  "daemons": "none",
+  "MemAvailable_MiB": 255126
+ },
+ "restored": {
+  "template": "T27001",
+  "seconds": 1.6
+ },
+ "start": {
+  "pid": 632695,
+  "up_s": 164,
+  "unit": "c6a11-dt-1-1797573027",
+  "cgroup": "/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/c6a11-dt-1-1797573027.scope",
+  "memory.max": "51539607552",
+  "swap.max": "0",
+  "scope_ok": true,
+  "flags": {
+   "-XX:+UseG1GC": true,
+   "-XX:G1HeapRegionSize=16m": true,
+   "-XX:+AlwaysPreTouch": true,
+   "-XX:+HeapDumpOnOutOfMemoryError": true,
+   "-XX:OnOutOfMemoryError=kill -9 %p": true,
+   "-XX:G1NewSizePercent=50": true,
+   "-Xms31744M": true,
+   "-Xmx31744M": true,
+   "-XX:MaxDirectMemorySize=15872M": true,
+   "one_Xmx": true,
+   "one_MaxDirect": true
+  },
+  "flags_ok": true,
+  "vmflags": {
+   "MaxHeapSize": "33285996544",
+   "MaxDirectMemorySize": "16642998272",
+   "UseG1GC": true
+  },
+  "vmflags_ok": true,
+  "budget_vars": "",
+  "MaxDirectMemorySize": [
+   "-XX:MaxDirectMemorySize=15872M"
+  ],
+  "xmx": [
+   "-Xmx31744M"
+  ]
+ },
+ "settings": {
+  "values": {
+   "memtable_allocation_type": "heap_buffers",
+   "memtable_heap_space": "7936MiB",
+   "memtable_offheap_space": "7936MiB",
+   "memtable_cleanup_threshold": "0.33333334",
+   "memtable_flush_writers": "2",
+   "commitlog_total_space": "8192MiB",
+   "num_tokens": "16",
+   "key_cache_size": "100MiB",
+   "counter_cache_size": "50MiB",
+   "prepared_statements_cache_size": "124MiB",
+   "tables_fail_threshold": "-1",
+   "tables_warn_threshold": "-1",
+   "concurrent_writes": "32"
+  },
+  "ok": true
+ },
+ "tablecount": {
+  "cmd": "tablecount",
+  "args": [],
+  "start_ms": 1797573199982,
+  "tables": 27001,
+  "seconds": 0.83
+ },
+ "commitlog_replay_lines": "INFO  [main] 2026-12-18T05:52:55,756 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a11-C6/run/commitlog/CommitLog-7-1797571998480.log\nINFO  [main] 2026-12-18T05:52:55,875 CommitLog.java:210 - Log replay complete, 0 replayed mutations in 118 ms\n",
+ "hist s0": {
+  "h1_total": 9709143880,
+  "total": 9714678504,
+  "bb": 1622397232,
+  "bn": 17707158,
+  "K": 906477670,
+  "ms": 1797573242565
+ },
+ "L0": {
+  "h1_total": 9709143880,
+  "total": 9714678504,
+  "bb": 1622397232,
+  "bn": 17707158,
+  "K": 906477670,
+  "ms": 1797573242565
+ },
+ "gate": {
+  "L0_MiB": 9264.6,
+  "test_ok": true,
+  "control_ok": true
+ },
+ "flush_lines_before": 0,
+ "caps": {
+  "rows": 27000,
+  "workload_limit_s": 9720,
+  "stall_wait_s": 1200,
+  "dump_wait_s": 1200,
+  "serve_s": 1800
+ },
+ "client": {
+  "cmd": "spread",
+  "args": [
+   "1",
+   "27000",
+   "100",
+   "8",
+   "/mydata/jingsong-oom/a11-C6/logs/DT-1"
+  ],
+  "start_ms": 1797573253321,
+  "first_error": "WriteTimeout('Error from server: code=1100 [Coordinator node timed out waiting for replica nodes\\' responses] message=\"Operation timed out - received only 0 responses.\" info={\\'consistency\\': \\'ONE\\', \\'required_responses\\': 1, \\'received_responses\\': 0, \\'write_type\\': \\'SIMPLE\\'}')",
+  "ok": 21089,
+  "err": 55,
+  "timeouts": 55,
+  "passes": 1,
+  "unacked_at_end": 55,
+  "stopped": "stall60",
+  "inflight_at_end": 0,
+  "seconds": 392.86
+ },
+ "flush_lines_ks": [],
+ "stall_wait": {
+  "start_ms": 1797573646318
+ },
+ "stall_wait_end": {
+  "end_ms": 1797574846993,
+  "alive": true
+ },
+ "stall_hist": {
+  "bb": 23799660712,
+  "bn": 17723262,
+  "total": 31910674352,
+  "ms": 1797574853096
+ },
+ "stall_end": "node killed after the stall wait (no OOM)",
+ "end": {
+  "daemons_left": "none"
+ },
+ "DONE": true
+}

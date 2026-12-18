@@ -1,0 +1,38 @@
+PASS verdict run oom_dump: got ('heap_OOM', 'confirmed', 201.5) want ('heap_OOM', 'confirmed', 201.5)
+PASS verdict run oom_dump_small: got ('heap_OOM', 'not_confirmed', 50.0) want ('heap_OOM', 'not_confirmed', 50.0)
+PASS verdict run oom_nodump_ch: got ('heap_OOM', 'confirmed', 180.0) want ('heap_OOM', 'confirmed', 180.0)
+PASS verdict run oom_nodump_na: got ('heap_OOM', 'NA', 180.0) want ('heap_OOM', 'NA', 180.0)
+PASS verdict run oom_after_sl: got ('heap_OOM', 'confirmed', 900.0) want ('heap_OOM', 'confirmed', 900.0)
+PASS verdict run vmlimit: got ('vm_limit', None, 20.0) want ('vm_limit', None, 20.0)
+PASS verdict run direct: got ('OOM_other', None, 20.0) want ('OOM_other', None, 20.0)
+PASS verdict run completed: got ('completed', None, 300.0) want ('completed', None, 300.0)
+PASS verdict run timeout: got ('none', None, 7440.0) want ('none', None, 7440.0)
+PASS verdict run timeout_sl: got ('service_loss', None, 7440.0) want ('service_loss', None, 7440.0)
+PASS verdict run died: got ('dead_other', None, 100.0) want ('dead_other', None, 100.0)
+PASS verdict run budget: got ('INVALID', None, None) want ('INVALID', None, None)
+PASS verdict run compaction: got ('INVALID', None, 1.0) want ('INVALID', None, 1.0)
+PASS verdict run rc1: got ('INVALID', None, 1.0) want ('INVALID', None, 1.0)
+PASS verdict run noresult: got ('INVALID', None, None) want ('INVALID', None, None)
+PASS verdict run startfail: got ('INVALID', None, None) want ('INVALID', None, None)
+PASS verdict run malformed_gcwin: got ('none', None, 7440.0) want ('none', None, 7440.0)
+PASS category ['oom_dump', 'oom_nodump_ch', 'oom_after_sl']+completed: got 'yes' want 'yes'
+PASS category ['oom_dump', 'oom_nodump_na', 'oom_nodump_ch']+completed: got 'yes' want 'yes'
+PASS category ['oom_dump', 'oom_dump_small', 'oom_nodump_ch']+completed: got 'mixed / conditional' want 'mixed / conditional'
+PASS category ['timeout', 'completed', 'timeout']+completed: got 'no – survives' want 'no – survives'
+PASS category ['timeout', 'timeout_sl', 'vmlimit']+completed: got 'no – service loss only' want 'no – service loss only'
+PASS category ['vmlimit', 'timeout', 'completed']+completed: got 'no – survives' want 'no – survives'
+PASS category ['oom_dump', 'timeout', 'oom_dump']+completed: got 'mixed / conditional' want 'mixed / conditional'
+PASS category ['oom_dump', 'oom_dump', 'oom_dump']+oom_dump: got 'mixed / conditional' want 'mixed / conditional'
+PASS category ['oom_dump', 'budget', 'oom_dump']+completed: got 'incomplete' want 'incomplete'
+PASS category ['oom_dump', 'oom_dump', 'oom_dump']+startfail: got 'incomplete' want 'incomplete'
+PASS category ['direct', 'timeout', 'timeout']+completed: got 'mixed / conditional' want 'mixed / conditional'
+PASS gcwin MET: got True want True
+PASS gcwin not met: got True want True
+PASS gcwin empty: got 'no pauses' want 'no pauses'
+PASS kcalc stage-2 T: got 'K=6618' want 'K=6618'
+PASS kcalc stage-2 C: got 'K=32' want 'K=32'
+PASS kcalc malformed -> fallback 10000 (gate must not rely on it): got 'K=10000' want 'K=10000'
+PASS kgate stage-2 K 6618 >= 4000: got 'PASS' want 'PASS'
+PASS kgate stage-2 K 6618 < 8858: got 'FAIL' want 'FAIL'
+PASS kgate malformed: got 'FAIL' want 'FAIL'
+KAT 37/37

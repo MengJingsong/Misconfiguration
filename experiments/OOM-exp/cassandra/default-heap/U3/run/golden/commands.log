@@ -1,0 +1,26 @@
+[2026-12-17 23:29:13 1797575353635] PREFLIGHT ok lock='jingsong-a11 U3 (A11 default-heap batch B; node pc75; 2026-12-18T01:11:21-05:00)' free=690G affinity=0-39
+[2026-12-17 23:29:13 1797575353640] GOLDEN mode=golden start_epoch=1797575353
+[2026-12-17 23:29:13 1797575353719] + systemd-run --user --scope -p MemoryMax=48G -p MemorySwapMax=0 --unit=a11u3-golden env -u HEAP_NEWSIZE -u MAX_DIRECT_MEMORY_SIZE MAX_HEAP_SIZE=24G bin/cassandra -f
+[2026-12-17 23:29:57 1797575397296] NODE up daemon_pid=1627438 cgroup=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11u3-golden.scope memory.max=51539607552 swap.max=0 affinity=0-39
+[2026-12-17 23:29:57 1797575397303] JVMARGS -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xms24G -Xmx24G -XX:MaxDirectMemorySize=15872M 
+[2026-12-17 23:29:57 1797575397921] VMFLAGS -XX:ConcGCThreads=40 -XX:G1HeapRegionSize=16777216 -XX:+HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=16642998272 -XX:MaxHeapSize=25769803776 -XX:ParallelGCThreads=40 -XX:+UseG1GC 
+[2026-12-17 23:29:57 1797575397927] + u3client.py setup
+[2026-12-17 23:29:59 1797575399902] RESULT setup release=5.0.9-SNAPSHOT seconds=1.5
+[2026-12-17 23:29:59 1797575399906] + u3client.py loadsetp s16m 15500000 100000 8
+[2026-12-17 23:30:50 1797575450896] RESULT loadsetp table=s16m M=15500000 chunk=100000 P=8 accepted=1233 rejected=7 seconds=50.5 first=WriteTimeout:_Error_from_server:_code=1100_[Coordinator_node_timed_out_waiting_for_replica_nodes'_responses]_message="Operation_timed_out_-_received_only_0_responses."_info={'consistency':_'ONE',_'req
+[2026-12-17 23:30:50 1797575450899] + u3client.py loadrowsp r16m 15500000 8
+[2026-12-17 23:36:50 1797575810629] RESULT loadrowsp table=r16m M=15500000 chunk=1000 P=8 accepted=123844 rejected=156 seconds=359.3 first=WriteTimeout:_Error_from_server:_code=1100_[Coordinator_node_timed_out_waiting_for_replica_nodes'_responses]_message="Operation_timed_out_-_received_only_0_responses."_info={'consistency':_'ONE',_'req
+[2026-12-17 23:36:50 1797575810632] + flush
+[2026-12-17 23:36:54 1797575814515] + compact s16m
+[2026-12-17 23:39:09 1797575949451] + compact r16m
+[2026-12-17 23:43:09 1797576189114] SIZES Table: b1m;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: bz;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: r16m;SSTable count: 1;Old SSTable count: 0;Space used (live): 549850887;Number of partitions (estimate): 8;Table: r1m;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: rz;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: s16m;SSTable count: 1;Old SSTable count: 0;Space used (live): 499010554;Number of partitions (estimate): 8;Table: s1m;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: s2m;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: s4m;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: s8m;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;Table: sz;SSTable count: 0;Old SSTable count: 0;Space used (live): 0;Number of partitions (estimate): 0;
+[2026-12-17 23:43:09 1797576189118] + u3client.py check s16m set 0
+[2026-12-17 23:43:14 1797576194660] RESULT missing (see client.err)
+[2026-12-17 23:43:14 1797576194664] + u3client.py check r16m rows 0
+[2026-12-17 23:46:07 1797576367263] RESULT check table=r16m mode=rows k=0 count=15500000 seconds=172.1
+[2026-12-17 23:46:07 1797576367267] + drain
+[2026-12-17 23:46:12 1797576372812] stopping node (stopdaemon)
+Cassandra has shutdown.
+[2026-12-17 23:46:21 1797576381890] no Cassandra daemon left
+[2026-12-17 23:46:25 1797576385062] GOLDEN data du=1049326150 commitlog_files=1
+[2026-12-17 23:46:25 1797576385310] END end_epoch=1797576385 daemons_left=0

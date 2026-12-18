@@ -1,0 +1,325 @@
+### D-T-1 (pc34, x86_64). Full logs on the node: /mydata/jingsong-oom/a11-B12/runs/D-T-1
+endpoint: daemon-exit oom:java.lang.OutOfMemoryError: Java heap space
+stdout: java.lang.OutOfMemoryError: Java heap space
+stdout: Dumping heap to /dev/shm/a11-B12/D-T-1/cassandra-1797581934-pid706670.hprof ...
+stdout: Heap dump file created [33108724607 bytes in 18.633 secs]
+stdout: # java.lang.OutOfMemoryError: Java heap space
+stdout: # -XX:OnOutOfMemoryError="kill -9 %p"
+stdout: #   Executing /bin/sh -c "kill -9 706670"...
+client # start 2026-12-18T01:19:53-0700 cl=SERIAL K=65535 nmax=2048000 m=102400 conns=32
+client # milestone 1 drained=102400 ok=97760 err=4640 out=0 at 321267 ms
+client # milestone 1 done=True at 328776 ms
+client # milestone 2 drained=204800 ok=196319 err=8481 out=0 at 603669 ms
+client # milestone 2 done=True at 611679 ms
+client # milestone 3 drained=307200 ok=293497 err=13703 out=0 at 975083 ms
+client # milestone 3 done=True at 983593 ms
+client # end all-threads-ended at 1430516 ms (load 1404 s) issued=374847 ok=356436 err=18411 out=0
+client last: t=1431024 ms issued 374847 ok 356436 err 18411 out 0 alive 0
+rate first ~30 s: 1602 done/s
+errcounts: 18379 err:0x1200:Operation timed out - received only 0 responses. | 32 io:ConnectionResetError:[Errno 104] Connection reset by peer
+ms   drained Snapshot      Key ACTIVE   DecKey      [B MB      HBB   Total MB  memtOn MB  allMem MB  KCent
+0          -        0        0      0        7       14.9      633       66.2        0.0        0.0      8
+1     102400   102400   102400      0   102610     9015.2   204488     9159.0     2148.7     2161.9    290
+2     204800   205981   205521   1264   215680    21595.6   448641    22032.3     1699.3     1699.3    347
+3     307200   305491   305459     32   309401    27148.3   500438    27416.6      889.8     1015.4    397
+slope (Total - allMemtablesOnHeap) per Snapshot, first->last milestone: 95544 B
+metrics last: 1797583352.307 casread=org.apache.cassandra.metrics:type=ClientRequest,scope=CASRead,name=Latency read= casprepare= caspropose=
+RssAnon max 33722 MiB
+heap_info used max 31429 MiB
+GC pauses 2337; heap after GC: max 31616 MiB, last 31432 MiB
+STW share over last 60 s of GC log: 113%; Pause Full count 1079
+dumps: /dev/shm/a11-B12/D-T-1/cassandra-1797581934-pid706670.hprof (31574 MiB)
+### verdict.json
+{"run": "D-T-1", "arm": "SERIAL", "heap": "default", "notes": ["service-loss window(s) before the OOM (STW60 max 0.91, first at +1092 s)"], "done": "daemon-exit", "MaxHeapSize": 33285996544, "MaxDirectMemorySize": 16642998272, "casread_max": 373712, "casprepare_max": 377880, "client_end": "all-threads-ended", "load_s": 1404, "issued": 374847, "ok": 356436, "err": 18411, "plateau_at_rel": null, "plateau_load_s": null, "t0": 1797581993.0, "t_end_rel": 1432.2, "gc_pauses": 2202, "full_gcs": 1013, "heap_after_full_max_MiB": 31400, "heap_after_gc_last_MiB": 31432, "heap_capacity_MiB": 31744, "stw60_max": 0.912, "stw60_max_at_rel": 1103, "sl_windows": 64, "sl_first_at_rel": 1092, "stw_last60": 0.569, "sl_span_s": 318, "label": "heap_OOM", "t_oom_rel": 1409.4, "t_oom_basis": "HeapDumper safepoint", "t_exit_rel": 1432.2}
+### histograms (verdict.py histo)
+histo-near.json: {"file":"histo-near.txt","valid":true,"total_B":30812011936,"snapshot":322085,"key":322078,"byte_arr_B":30531735144,"recent_key_B_est":21112857056,"keyshare":0.6852,"byte_other_B":9418878088,"holder":"RECENTkeys"}
+histo-0.txt {'valid': True, 'snapshot': 0, 'key': 0, 'total_B': 66214336, 'keyshare': 0.0, 'holder': 'other', 'why': None}
+histo-1.txt {'valid': True, 'snapshot': 102400, 'key': 102400, 'total_B': 9158983400, 'keyshare': 0.7329, 'holder': 'RECENT keys', 'why': None}
+histo-2.txt {'valid': True, 'snapshot': 205981, 'key': 205521, 'total_B': 22032301400, 'keyshare': 0.6115, 'holder': 'RECENT keys', 'why': None}
+histo-3.txt {'valid': True, 'snapshot': 305491, 'key': 305459, 'total_B': 27416624456, 'keyshare': 0.7303, 'holder': 'RECENT keys', 'why': None}
+histo-near.txt {'valid': True, 'snapshot': 322085, 'key': 322078, 'total_B': 30812011936, 'keyshare': 0.6852, 'holder': 'RECENT keys', 'why': None}
+### histo-near.meta
+trigger 1797582984.784 after_full_MiB=28722 threshold_MiB=28569
+end 1797582985.781 rc=0
+### driver
+2026-12-18T01:18:54 run D-T-1 heap=default K=65535 cl=SERIAL nmax=2048000 m=102400 plateau=409600 hold=3600 maxload=7200 arch=x86_64 host=node0
+2026-12-18T01:18:54 free /mydata 714G /dev/shm 126G MemAvailable 249G
+714ee9bf58b3bc1710377ac16bcbba03  /mydata/jingsong-oom/a11-B12/cassandra/conf/cassandra.yaml
+fbad82a853f1b85aea0fa5ea34b6d1bf  /mydata/jingsong-oom/a11-B12/cassandra/conf/jvm11-server.options
+8be0588e87c594a03360751b1dbf4fbf  /mydata/jingsong-oom/a11-B12/cassandra/conf/cassandra-env.sh
+2026-12-18T01:19:40 daemon pid 706670 up
+2026-12-18T01:19:53 client start
+2026-12-18T01:25:15 milestone 1 drained=102400
+2026-12-18T01:29:57 milestone 2 drained=204800
+2026-12-18T01:36:08 milestone 3 drained=307200
+/mydata/jingsong-oom/a11-B12/harness/run.sh: line 95: 706670 Killed                  ( ulimit -n 100000; cd $T; exec $HEAPENV JVM_EXTRA_OPTS= CASSANDRA_HEAPDUMP_DIR=$D systemd-run --user --scope -p MemorySwapMax=0 --unit=a11b12-$RID -- bin/cassandra -f > $R/stdout.txt 2>&1 < /dev/null )
+2026-12-18T01:43:45 daemon gone while client running
+2026-12-18T01:43:52 END daemon-exit oom:java.lang.OutOfMemoryError: Java heap space
+75G	/mydata/jingsong-oom/a11-B12/cassandra/data
+2026-12-18T01:44:06 DONE daemon-exit
+2026-12-18T01:44:06 done
+### client # lines
+# start 2026-12-18T01:19:53-0700 cl=SERIAL K=65535 nmax=2048000 m=102400 conns=32
+# milestone 1 drained=102400 ok=97760 err=4640 out=0 at 321267 ms
+# milestone 1 done=True at 328776 ms
+# milestone 2 drained=204800 ok=196319 err=8481 out=0 at 603669 ms
+# milestone 2 done=True at 611679 ms
+# milestone 3 drained=307200 ok=293497 err=13703 out=0 at 975083 ms
+# milestone 3 done=True at 983593 ms
+# end all-threads-ended at 1430516 ms (load 1404 s) issued=374847 ok=356436 err=18411 out=0
+### client per-second (every 60th line)
+1007 1788 1756 0 32 32
+62065 50645 49877 736 32 32
+124178 51637 49877 1728 32 32
+186461 98174 95646 2496 32 32
+248705 99166 95646 3488 32 32
+309650 100133 95646 4455 32 32
+368104 148575 143487 5056 32 32
+429443 149535 143487 6016 32 32
+489799 191389 184605 6752 32 32
+551377 192381 184605 7744 32 32
+610549 204800 196319 8481 0 32
+670809 213892 204490 9370 32 32
+732252 262598 252460 10106 32 32
+794970 263590 252460 11098 32 32
+855570 293217 281287 11898 32 32
+917016 306308 293497 12779 32 32
+976674 307200 293497 13703 0 32
+1036821 330025 315714 14279 32 32
+1096893 340288 325411 14845 32 32
+1156955 341046 325539 15475 32 32
+1218747 370726 354583 16111 32 32
+1280756 371698 354583 17083 32 32
+1340913 373983 356227 17724 32 32
+1400991 374763 356429 18302 32 32
+### first errors
+16408 err:0x1200:Operation timed out - received only 0 responses.
+16410 err:0x1200:Operation timed out - received only 0 responses.
+16411 err:0x1200:Operation timed out - received only 0 responses.
+16411 err:0x1200:Operation timed out - received only 0 responses.
+16411 err:0x1200:Operation timed out - received only 0 responses.
+18379 err:0x1200:Operation timed out - received only 0 responses.
+32 io:ConnectionResetError:[Errno 104] Connection reset by peer
+### metrics.txt (last 3)
+1797583298.401 casread=372066 read=372084 casprepare=374683 caspropose=358987
+1797583314.893 casread=373712 read=373829 casprepare=377880 caspropose=360724
+1797583352.307 casread=org.apache.cassandra.metrics:type=ClientRequest,scope=CASRead,name=Latency read= casprepare= caspropose=
+### milestone memtable/keycache/df lines
+== 2026-12-18T01:19:48 0
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 0
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 0
+system.paxos AllMemtablesOnHeapDataSize 0
+Heap Memory (MB)       : 207.15 / 31744.00
+Off Heap Memory (MB)   : 0.00
+Key Cache              : entries 8, size 640 bytes, capacity 100 MiB, 78 hits, 85 requests, 0.918 recent hit rate, 14400 save period in seconds
+df_mydata 1573M 730282M
+== 2026-12-18T01:25:16 1
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 31
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 2148669640
+system.paxos AllMemtablesOnHeapDataSize 2161936615
+Heap Memory (MB)       : 11550.69 / 31744.00
+Off Heap Memory (MB)   : 67.28
+Key Cache              : entries 290, size 17.64 MiB, capacity 100 MiB, 79 hits, 1239 requests, 0.064 recent hit rate, 14400 save period in seconds
+df_mydata 32846M 699008M
+== 2026-12-18T01:29:58 2
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 40
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 1699270735
+system.paxos AllMemtablesOnHeapDataSize 1699270735
+Heap Memory (MB)       : 23815.53 / 31744.00
+Off Heap Memory (MB)   : 95.06
+Key Cache              : entries 347, size 21.15 MiB, capacity 100 MiB, 80 hits, 5477 requests, 0.015 recent hit rate, 14400 save period in seconds
+df_mydata 50508M 681346M
+== 2026-12-18T01:36:12 3
+		SSTable count: 0
+		Old SSTable count: 0
+		SSTable count: 46
+		Old SSTable count: 0
+system.paxos MemtableOnHeapDataSize 889814363
+system.paxos AllMemtablesOnHeapDataSize 1015395440
+Heap Memory (MB)       : 29234.53 / 31744.00
+Off Heap Memory (MB)   : 166.63
+Key Cache              : entries 397, size 24.28 MiB, capacity 100 MiB, 82 hits, 14749 requests, 0.006 recent hit rate, 14400 save period in seconds
+df_mydata 68508M 663346M
+### Full GCs (gc.log.pauses, every 10th)
+[2026-12-18T01:19:46.457-0700][mmand) 1036M->62M(31744M) 125.379ms
+[2026-12-18T01:27:55.491-0700][on Pause) 31263M->21857M(31744M) 485.794ms
+[2026-12-18T01:34:02.147-0700][tion Pause) 31331M->19463M(31744M) 443.707ms
+[2026-12-18T01:36:21.190-0700][uation Pause) 31260M->27779M(31744M) 357.512ms
+[2026-12-18T01:36:27.569-0700][uation Pause) 31184M->29957M(31744M) 210.084ms
+[2026-12-18T01:36:31.581-0700][uation Pause) 31275M->30660M(31744M) 218.029ms
+[2026-12-18T01:36:35.587-0700][uation Pause) 31258M->30908M(31744M) 454.077ms
+[2026-12-18T01:37:44.157-0700][uation Pause) 31202M->30146M(31744M) 226.271ms
+[2026-12-18T01:37:47.588-0700][uation Pause) 31229M->30711M(31744M) 189.868ms
+[2026-12-18T01:37:50.310-0700][uation Pause) 31262M->30916M(31744M) 174.681ms
+[2026-12-18T01:37:52.807-0700][uation Pause) 31261M->30994M(31744M) 169.629ms
+[2026-12-18T01:37:55.201-0700][uation Pause) 31282M->31060M(31744M) 218.642ms
+[2026-12-18T01:37:58.361-0700][uation Pause) 31298M->31088M(31744M) 202.398ms
+[2026-12-18T01:38:06.565-0700][uation Pause) 31272M->31110M(31744M) 262.988ms
+[2026-12-18T01:38:08.719-0700][r Initiated GC) 31299M->31124M(31744M) 174.879ms
+[2026-12-18T01:38:10.806-0700][r Initiated GC) 31260M->31133M(31744M) 179.040ms
+[2026-12-18T01:38:13.091-0700][r Initiated GC) 31305M->31146M(31744M) 171.845ms
+[2026-12-18T01:38:15.275-0700][r Initiated GC) 31269M->31158M(31744M) 177.315ms
+[2026-12-18T01:38:17.454-0700][r Initiated GC) 31309M->31165M(31744M) 169.805ms
+[2026-12-18T01:38:19.715-0700][r Initiated GC) 31347M->31172M(31744M) 192.131ms
+[2026-12-18T01:38:21.933-0700][r Initiated GC) 31304M->31179M(31744M) 172.761ms
+[2026-12-18T01:38:24.111-0700][r Initiated GC) 31311M->31184M(31744M) 160.581ms
+[2026-12-18T01:38:26.232-0700][r Initiated GC) 31347M->31188M(31744M) 182.602ms
+[2026-12-18T01:38:28.297-0700][r Initiated GC) 31307M->31195M(31744M) 170.268ms
+[2026-12-18T01:38:30.403-0700][r Initiated GC) 31280M->31200M(31744M) 180.003ms
+[2026-12-18T01:38:32.608-0700][r Initiated GC) 31295M->31199M(31744M) 261.580ms
+[2026-12-18T01:38:34.699-0700][r Initiated GC) 31301M->31205M(31744M) 164.051ms
+[2026-12-18T01:38:36.804-0700][r Initiated GC) 31303M->31207M(31744M) 175.042ms
+[2026-12-18T01:38:38.908-0700][r Initiated GC) 31273M->31210M(31744M) 169.153ms
+[2026-12-18T01:38:41.042-0700][r Initiated GC) 31310M->31214M(31744M) 174.903ms
+[2026-12-18T01:38:43.213-0700][r Initiated GC) 31312M->31218M(31744M) 171.602ms
+[2026-12-18T01:38:45.330-0700][uation Pause) 31268M->31220M(31744M) 159.010ms
+[2026-12-18T01:38:47.415-0700][r Initiated GC) 31319M->31224M(31744M) 179.029ms
+[2026-12-18T01:38:49.482-0700][r Initiated GC) 31309M->31229M(31744M) 172.191ms
+[2026-12-18T01:38:51.513-0700][r Initiated GC) 31294M->31230M(31744M) 181.315ms
+[2026-12-18T01:38:53.603-0700][uation Pause) 31328M->31232M(31744M) 172.907ms
+[2026-12-18T01:38:55.721-0700][r Initiated GC) 31316M->31236M(31744M) 181.419ms
+[2026-12-18T01:38:57.912-0700][r Initiated GC) 31438M->31248M(31744M) 207.073ms
+[2026-12-18T01:39:00.038-0700][er Initiated GC) 31395M->31267M(31744M) 166.471ms
+[2026-12-18T01:39:02.208-0700][er Initiated GC) 31332M->31284M(31744M) 164.232ms
+[2026-12-18T01:39:04.331-0700][er Initiated GC) 31366M->31287M(31744M) 177.378ms
+[2026-12-18T01:39:06.440-0700][er Initiated GC) 31371M->31291M(31744M) 180.092ms
+[2026-12-18T01:39:08.548-0700][er Initiated GC) 31360M->31296M(31744M) 177.330ms
+[2026-12-18T01:39:10.629-0700][er Initiated GC) 31362M->31298M(31744M) 163.742ms
+[2026-12-18T01:39:12.769-0700][er Initiated GC) 31395M->31299M(31744M) 165.300ms
+[2026-12-18T01:39:14.900-0700][er Initiated GC) 31381M->31302M(31744M) 172.688ms
+[2026-12-18T01:39:17.105-0700][er Initiated GC) 31372M->31308M(31744M) 164.404ms
+[2026-12-18T01:39:19.232-0700][er Initiated GC) 31373M->31325M(31744M) 164.575ms
+[2026-12-18T01:39:21.363-0700][er Initiated GC) 31344M->31265M(31744M) 179.425ms
+[2026-12-18T01:39:23.486-0700][er Initiated GC) 31379M->31267M(31744M) 174.314ms
+[2026-12-18T01:39:25.554-0700][er Initiated GC) 31367M->31271M(31744M) 187.267ms
+[2026-12-18T01:39:27.661-0700][er Initiated GC) 31369M->31275M(31744M) 169.789ms
+[2026-12-18T01:39:31.320-0700][er Initiated GC) 31233M->25540M(31744M) 348.620ms
+[2026-12-18T01:39:40.644-0700][cuation Pause) 31225M->29363M(31744M) 265.486ms
+[2026-12-18T01:39:44.933-0700][cuation Pause) 31241M->30532M(31744M) 248.417ms
+[2026-12-18T01:40:45.539-0700][cuation Pause) 31277M->30716M(31744M) 233.956ms
+[2026-12-18T01:41:45.365-0700][cuation Pause) 31216M->30876M(31744M) 186.418ms
+[2026-12-18T01:41:48.080-0700][cuation Pause) 31280M->31000M(31744M) 215.149ms
+[2026-12-18T01:41:50.415-0700][cuation Pause) 31291M->31056M(31744M) 186.194ms
+[2026-12-18T01:41:52.742-0700][cuation Pause) 31306M->31101M(31744M) 190.634ms
+[2026-12-18T01:41:55.007-0700][cuation Pause) 31301M->31127M(31744M) 182.155ms
+[2026-12-18T01:41:57.217-0700][cuation Pause) 31305M->31147M(31744M) 191.351ms
+[2026-12-18T01:41:59.352-0700][cuation Pause) 31273M->31162M(31744M) 172.903ms
+[2026-12-18T01:42:01.439-0700][cuation Pause) 31270M->31175M(31744M) 177.663ms
+[2026-12-18T01:42:03.531-0700][cuation Pause) 31311M->31186M(31744M) 165.777ms
+[2026-12-18T01:42:05.569-0700][cuation Pause) 31268M->31188M(31744M) 160.503ms
+[2026-12-18T01:42:07.642-0700][cuation Pause) 31311M->31200M(31744M) 169.987ms
+[2026-12-18T01:42:09.701-0700][cuation Pause) 31321M->31210M(31744M) 163.480ms
+[2026-12-18T01:42:11.756-0700][cuation Pause) 31312M->31216M(31744M) 175.425ms
+[2026-12-18T01:42:13.899-0700][cuation Pause) 31304M->31256M(31744M) 170.205ms
+[2026-12-18T01:42:15.927-0700][cuation Pause) 31307M->31259M(31744M) 168.568ms
+[2026-12-18T01:42:18.045-0700][cuation Pause) 31339M->31275M(31744M) 168.058ms
+[2026-12-18T01:42:20.116-0700][cuation Pause) 31293M->31277M(31744M) 171.750ms
+[2026-12-18T01:42:22.211-0700][cuation Pause) 31342M->31278M(31744M) 218.477ms
+[2026-12-18T01:42:24.649-0700][er Initiated GC) 31478M->31222M(31744M) 184.607ms
+[2026-12-18T01:42:26.773-0700][er Initiated GC) 31376M->31232M(31744M) 157.693ms
+[2026-12-18T01:42:28.906-0700][er Initiated GC) 31382M->31242M(31744M) 182.311ms
+[2026-12-18T01:42:31.043-0700][cuation Pause) 31375M->31246M(31744M) 167.535ms
+[2026-12-18T01:42:33.129-0700][er Initiated GC) 31350M->31255M(31744M) 172.631ms
+[2026-12-18T01:42:35.328-0700][er Initiated GC) 31372M->31260M(31744M) 182.216ms
+### last 15 pauses
+[2026-12-18T01:43:21.043-0700][cuation Pause) 31463M->31383M(31744M) 195.032ms
+[2026-12-18T01:43:21.079-0700][l) (G1 Humongous Allocation) 31473M->31384M(31744M) 15.682ms
+[2026-12-18T01:43:21.118-0700][rrent Start) (G1 Evacuation Pause) 31480M->31480M(31744M) 17.032ms
+[2026-12-18T01:43:21.303-0700][cuation Pause) 31480M->31399M(31744M) 185.082ms
+[2026-12-18T01:43:21.335-0700][l) (GCLocker Initiated GC) 31495M->31495M(31744M) 15.693ms
+[2026-12-18T01:43:21.510-0700][er Initiated GC) 31495M->31400M(31744M) 174.634ms
+[2026-12-18T01:43:21.546-0700][rrent Start) (GCLocker Initiated GC) 31480M->31480M(31744M) 17.796ms
+[2026-12-18T01:43:21.731-0700][er Initiated GC) 31480M->31400M(31744M) 185.110ms
+[2026-12-18T01:43:21.771-0700][l) (GCLocker Initiated GC) 31464M->31464M(31744M) 16.319ms
+[2026-12-18T01:43:21.945-0700][er Initiated GC) 31464M->31383M(31744M) 174.286ms
+[2026-12-18T01:43:21.981-0700][rrent Start) (GCLocker Initiated GC) 31479M->31479M(31744M) 18.313ms
+[2026-12-18T01:43:22.166-0700][er Initiated GC) 31479M->31383M(31744M) 185.396ms
+[2026-12-18T01:43:22.200-0700][l) (GCLocker Initiated GC) 31463M->31463M(31744M) 17.595ms
+[2026-12-18T01:43:22.378-0700][er Initiated GC) 31463M->31384M(31744M) 177.040ms
+[2026-12-18T01:43:22.412-0700][rrent Start) (GCLocker Initiated GC) 31448M->31432M(31744M) 18.133ms
+### memtable pool cleaner (system.log)
+INFO  [SlabPoolCleaner] 2026-12-18T08:19:59,879 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:20:04,403 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:22:22,596 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:22:27,357 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:25:23,459 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:25:28,739 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:27:42,915 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:27:49,039 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:29:52,283 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:30:07,788 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:31:45,044 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:31:51,250 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:34:03,827 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:34:11,420 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:36:23,692 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:38:10,807 AbstractAllo free up room. Used total: 0.33/0.00, live: 0.33/0.00, flushing: 0.00/0.00, this: 0.33/0.00
+INFO  [SlabPoolCleaner] 2026-12-18T08:39:39,259 AbstractAllo free up room. Used total: 0.67/0.00, live: 0.33/0.00, flushing: 0.33/0.00, this: 0.33/0.00
+### OOM lines (stdout/system.log)
+12:CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V
+1927:java.lang.OutOfMemoryError: Java heap space
+1928:Dumping heap to /dev/shm/a11-B12/D-T-1/cassandra-1797581934-pid706670.hprof ...
+1929:Heap dump file created [33108724607 bytes in 18.633 secs]
+1931:# java.lang.OutOfMemoryError: Java heap space
+1932:# -XX:OnOutOfMemoryError="kill -9 %p"
+1933:#   Executing /bin/sh -c "kill -9 706670"...
+### dump analysis
+== D-T-1 /dev/shm/a11-B12/D-T-1/cassandra-1797581934-pid706670.hprof 33108724607 B 2026-12-18T01:44:17
+OOME-initiating thread: trace serial 7, thread serial 6
+    at java.lang.OutOfMemoryError.<init>(OutOfMemoryError.java:48)
+    at java.util.Arrays.copyOf(Arrays.java:3745)
+    at java.lang.StringCoding.encodeUTF8(StringCoding.java:910)
+    at java.lang.StringCoding.encode(StringCoding.java:502)
+    at java.lang.String.getBytes(String.java:981)
+    at ch.qos.logback.core.encoder.LayoutWrappingEncoder.convertToBytes(LayoutWrappingEncoder.java:107)
+    at ch.qos.logback.core.encoder.LayoutWrappingEncoder.encode(LayoutWrappingEncoder.java:115)
+    at ch.qos.logback.core.OutputStreamAppender.writeOut(OutputStreamAppender.java:203)
+    at ch.qos.logback.core.FileAppender.writeOut(FileAppender.java:247)
+    at ch.qos.logback.core.OutputStreamAppender.subAppend(OutputStreamAppender.java:257)
+    at ch.qos.logback.core.rolling.RollingFileAppender.subAppend(RollingFileAppender.java:259)
+    at ch.qos.logback.core.OutputStreamAppender.append(OutputStreamAppender.java:111)
+    at ch.qos.logback.core.UnsynchronizedAppenderBase.doAppend(UnsynchronizedAppenderBase.java:85)
+    at ch.qos.logback.core.spi.AppenderAttachableImpl.appendLoopOnAppenders(AppenderAttachableImpl.java:51)
+    at ch.qos.logback.core.AsyncAppenderBase$Worker.run(AsyncAppenderBase.java:302)
+oome_thread 1.13 s 3711948 KB
+dump /dev/shm/a11-B12/D-T-1/cassandra-1797581934-pid706670.hprof: all objects 31473.3 MiB shallow; arrays >= 65535 B: 386608, 31130.3 MiB
+type             length  count        MiB   live   NTRframe
+byte[]            65535 379201    23705.8 379030          0
+byte[]          1048576   7350     7350.1   7350          0
+byte[]         16264090      1       15.5      1          0
+byte[]         16264014      1       15.5      1          0
+byte[]         16263964      1       15.5      1          0
+int[]           2097148      1        8.0      0          0
+long[]           524288      1        4.0      1          0
+int[]           1048572      1        4.0      0          0
+int[]            633554      1        2.4      0          0
+long[]           262144      1        2.0      1          0
+int[]            262144      1        1.0      1          0
+byte[]           131108      6        0.8      1          0
+byte[]           131224      5        0.6      0          0
+byte[]           632502      1        0.6      1          0
+int[]            128304      1        0.5      0          0
+int[]            128292      1        0.5      0          0
+int[]            128272      1        0.5      0          0
+byte[]            65536      7        0.4      7          0
+byte[]            65631      6        0.4      1          0
+byte[]            65554      5        0.3      0          0
+### last heap_info
+1797583415.386 rssanon_kb= memcur= 706670:|
+### resolved flags / settings
+MaxDirectMemorySize=16642998272
+MaxHeapSize=33285996544
+ParallelGCThreads=40
+UseG1GC
+paxos_cache_size = None
+paxos_variant = 'v1'
+memtable_heap_space = '7936MiB'

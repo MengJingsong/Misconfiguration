@@ -1,0 +1,29 @@
+{
+ "case": "B12",
+ "node": "pc34",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272; -Xms31744M -Xmx31744M written by cassandra-env.sh with the shipped G1 jvm11-server.options; 251 GiB node; no container limit)",
+ "dt": "3/3 heap OOM (java.lang.OutOfMemoryError: Java heap space, shipped dump + kill -9) at +1,409.4 / +1,584.7 / +1,643.5 s (374,847 / 416,642 / 429,869 issued keys, 1,404-1,633 s of load), each after 98-318 s of GC service-loss windows (STW60 max 0.91-0.92); dumps: RECENT key arrays byte[65535] 75-85 % of the heap plus 4,196-7,350 MiB of system.paxos memtable slabs",
+ "dc": "0/1: consistency ONE, same 2,048,000 keys: alive at N_max (221 s of load), Snapshot 0, CASRead 0, heap after GC <= 75 MiB, STW60 <= 0.011",
+ "category": "yes",
+ "scaling": "Data shape changed per owner F4: partition key K = 65,535 B (protocol maximum) instead of the verified 61,440 B; at the verified shape the case is 'no OOM by its own bound' (RECENT <= 409,600 x ~62 KB = 76 % of the heap). Load: holder capacity E_max = min(max(1, floor(0.01 x 31,744)), 50) MiB / 128 B = 409,600 entries; time-bounded: stop at completed-OK >= 409,600 + 3,600 s of load, absolute cap 7,200 s; N_max = 5 x E_max = 2,048,000 (disk bound, >= 2 x E_max); milestones every E_max/4 = 102,400 keys; 32 connections unscaled; D-C same N_max/M/plateau/hold/cap. No D-T reached the plateau marker (OOM first).",
+ "index_note": "31,744 MiB (shipped G1 default, x86 pc34, 65,535 B keys per F4): heap OOM 3/3 at +1,409-1,644 s after service loss; control 0/1; 61,440 B keys: own bound",
+ "frozen_sha256": "74abb2337ffc54a1c5d9f5a41ef34e6467188e3510b9d8bde2402ca647d68a01",
+ "owner_calls": [],
+ "findings": [
+  "At the shipped 31,744 MiB heap the verified SERIAL-read arm with 65,535 B keys reaches heap OOM 3/3 at 356-409 k completed keys (within the frozen 330-420 k band), 23-27 min into the load, each after 98-318 s of >= 90 % stop-the-world windows.",
+  "The claimed holder alone is capped above 5 GiB (paxos_cache_size auto = 50 MiB = 409,600 entries): RECENT keys reached 23.2-26.1 GiB (75-85 % of the dump; D-T-2/3 at the cap, Snapshot 409,280/409,352, U/K ~530); the OOM needed the system.paxos memtable pool (heap/4 = 7,936 MiB) holding 4.1-7.2 GiB of slabs at the same time.",
+  "At the verified 61,440 B key the case stays 'no OOM by its own bound' (RECENT <= 76 % of the heap); with the pool at its limit the sum would exceed the heap by ~630 MiB, so an OOM there is not excluded on a disk-bound node; not run.",
+  "pc34's spinning disk (commit log, flushes, compaction on one device) keeps the memtable pool high: 513 MiB of slabs (the whole pool) in the 2 GiB x86 shakedown vs stage 2's 350-365 MiB on aarch64/flash; 2-min write stalls with a 19.4 s commit-log sync in IC2.",
+  "Each OOM was an allocation G1 failed after its GCLocker retries ('Retried waiting for GCLocker too often') with the heap >= 98.7 % live after Full GC; banner 'Java heap space' in 3/3; throwing threads: debug-log appender (D-T-1), MonitoringTask slow-query logging of 64 KiB hex keys (D-T-2, D-T-3); no VM-limit or direct OOM.",
+  "x86 shakedown SH2 at 2 GiB with the stage-2 arm unchanged: heap OOM at 23,506 issued keys (stage 2: 26,360-26,597), dump 69 % byte[61440]."
+ ],
+ "lessons": [
+  "For a capped holder whose cap stops growing with the heap, the own-bound arithmetic is not the whole answer: the second heap-derived domain the same load fills (here the memtable pool) and the node's storage decide; record the disk type in the design.",
+  "The OOMs came 1,404-1,633 s into the load: the stage-2 15 min cap, unscaled, would have stopped every run first.",
+  "A 33 GB shipped heap dump in /dev/shm is written in ~18 s and bigarrays.py reads it in 54-60 s (27-29 GB RSS, one CPU); analyse and delete it at once.",
+  "Slow-query logging of 64 KiB keys writes ~150-240 MB of debug.log per run; trim before filing.",
+  "summarize.py double-counts GC lines once gc.log.pauses sits in the run folder; read GC from verdict.py."
+ ],
+ "left_on_node": "pc34:/mydata/jingsong-oom/a11-B12/ (harness + runs/<run> logs, large logs gzipped, debug.log trimmed) 56 MB; distribution copy, data dirs, commit logs, sstables and all 4 dumps deleted; nothing of this case running (no Cassandra JVM, client, monitor or analysis; ports 7000/7199/9042 free; only the other session's tail -F old-branches pipeline remains); linger reset to no",
+ "wall_minutes": 135
+}

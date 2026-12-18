@@ -94,7 +94,7 @@ P3 = 'paper/a11-columns/step0/batchB/'
 OWNER_RAN = {('cassandra', 'U2'): '31,744 MiB', ('cassandra', 'C10'): '31,744 MiB',
              ('cassandra', 'B9'): '15,872 MiB direct only (heap 4 GiB)', ('cassandra', 'U10'): '31,744 MiB',
              ('cassandra', 'B16'): '31,744 MiB', ('cassandra', 'B21'): BELOW, ('cassandra', 'R21'): BELOW,
-             ('cassandra', 'B29'): BELOW, ('cassandra', 'U13'): BELOW, ('cassandra', 'U3'): BELOW,
+             ('cassandra', 'B29'): BELOW, ('cassandra', 'U13'): BELOW,
              ('cassandra', 'B17'): '31,744 MiB'}
 OWNER = {
     ('cassandra', 'B13'): None, ('cassandra', 'B19'): None, ('cassandra', 'U18'): None, ('cassandra', 'B30'): None,
@@ -104,9 +104,6 @@ OWNER = {
     ('cassandra', 'R20'): None, ('cassandra', 'B23'): None, ('cassandra', 'U17'): None,
     ('cassandra', 'R22'): None, ('cassandra', 'U15'): None, ('cassandra', 'B25'): None, ('cassandra', 'B26'): None,
     ('hadoop', 'U3'): None, ('hadoop', 'U34'): None, ('hadoop', 'B13'): None,
-    ('cassandra', 'U3'): ('not run at default', 'the only 31,744 MiB attempt was invalid (JVM killed at start, no client); '
-                          '15,872 MiB heap (hand-set) 0/3 OOM, GC service loss, load grew with the heap, 180 s window',
-                          P2 + 'cassandra-U3.md'),
     ('cassandra', 'R7'): (OWN_BOUND, '32 writers x 2 copies of a 16 MiB mutation + pools ~1,210 MiB (<= 1,722 MiB), ~11 % of '
                           '15,872 MiB direct, nothing grows with the heap; 60 s at the shipped direct limit alive',
                           P2 + 'cassandra-R7.md'),
@@ -121,8 +118,6 @@ OWNER = {
                            'with the heap (Q 8 to 64), a fixed 96 queries, 5 s read deadline', P2 + 'cassandra-B29.md'),
     ('cassandra', 'B21'): ('boundary below default', 'OOM at 2 and 4 GiB, none at 8 GiB or 15,872 MiB heap; 32 ReadStage '
                            'threads x 10 s timeout cap ~11 GiB; larger rows not run at >= 8 GiB', P2 + 'cassandra-B21.md'),
-    ('cassandra', 'B20'): ('not run at default', 'largest heap run 5 GiB; the 15,872 MiB is a "would resolve" sentence; '
-                           'held page grows with the partition', P2 + 'cassandra-B20.md'),
     ('cassandra', 'U13'): (OWN_BOUND, '2 GiB per-trie limit x 2 flush writers ~4 GiB at any heap (~26 % of 15,872 MiB '
                            'direct); 15,872 / 7,936 MiB survived; one data directory, default flush writers',
                            P2 + 'cassandra-U13.md'),
@@ -165,7 +160,8 @@ OWNER = {
     ('cassandra', 'B31'): ('not run at default', 'not measured: handshake rate falls as 1/N; ~65 h to fill 31,744 MiB, '
                            'a 4 h cap reaches ~25 % of the heap', P0 + 'paper-check/B31.md'),
     # Batch B, owner 2026-12-18 (paper/a11-columns/check-proposals-3.md F1-F5; paper checks in step0/batchB/). R13 and
-    # U7 lost their round-2 "not run" rows: they were run at the shipped budget (A17 README rows, owner to confirm).
+    # U7 (and later U3, B20) lost their round-2 "not run" rows: they were run at the shipped budget (A17 README rows,
+    # owner to confirm).
     ('cassandra', 'B27'): None, ('cassandra', 'B10'): None,
     ('cassandra', 'B17'): ('boundary below default', 'CAL-31G at 31,744 / 15,872 MiB: c = 12 to 96 at k = 6, no OOM (0/1), '
                            'old-gen after GC <= 85 %, STW <= 16 %, most reads cancelled by the 5 s timeout; largest failing '

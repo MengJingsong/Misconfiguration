@@ -1,0 +1,28 @@
+{
+ "case": "C6",
+ "node": "pc34",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (G1; jcmd VM.flags MaxHeapSize=33285996544, MaxDirectMemorySize=16642998272, resolved by cassandra-env.sh, no override)",
+ "dt": "0/3 heap OOM; 3/3 GC service loss: heap pinned at 30.46–30.53 GiB after Full GC (0.96 H), STW 0.97–0.98 per 60 s, load stalled after 21,055–21,141 tables, no OOM within the 1,200 s wait",
+ "dc": "0/1: survives, 27,000/27,000 rows into one table, U_end = L0 + 65 MiB, 134 regions in end dump, STW max 0.10",
+ "category": "no – service loss only",
+ "scaling": "table count M = ceil1000((1.10H − B0 + r)/(b + r)) = 26,000 (H 31,744, B0 63.7, b 0.3429, r 1.000 MiB) → gate failed at IC-1 by 0.6 MiB → extended to 27,001 tables, 27,000 rows; caps: workload 9,720 s (900 s × M/2,500), serve 1,800 s, stall wait 1,200 s, dump wait 1,200 s",
+ "index_note": "31,744 MiB (shipped G1 default): no OOM 0/3; GC service loss 3/3 (heap 0.96 full, STW 0.98) after ≈21,100 tables; control 0/1",
+ "frozen_sha256": "65b86b633135688b0aadaafd1aec1d52e04ebbce3f1a657b406125f60e6b5662",
+ "owner_calls": [],
+ "findings": [
+  "At the shipped heap the holder scales exactly as in stage 2 (1.003–1.005 MiB of [B per written table; (L0+N)/H 0.954–0.958 vs 0.96 at 2/4 GiB; N within 0.7 % of the predicted 21,200), but the endpoint is GC service loss, not heap OOM: back-to-back ≈1.1 s Full GCs each free 16–48 MiB, so no allocation fails; mutations are dropped and writes time out, the client stops on its 60 s rule and the live set stops growing ≈1.3 GiB short of the heap.",
+  "Bypass still holds: U ≈ 20.7 GiB ≈ 2.67 C uncounted while K = 0.95 GB = 0.11–0.12 C, BlockedOnAllocation Δ 0, no ks flush. U measured by class-histogram [B growth (no OOM dump exists); the region count by dump is only for the control (134).",
+  "The case meets V1–V7 at the default budget for GC service loss (verified-gap shape), not for the heap OOM verified at 2,048/4,096 MiB.",
+  "Limit: the post-stall wait was 1,200 s (frozen), not 3,240 s (300 s × M/2,500); every D-T node was still in the same Full-GC cycle with a flat heap at the end, so a later OOM is not measured.",
+  "Frozen ERROR reference (first Full GC) falls on the s0 histogram's own Full GC, so its window is short; harmless here (0 ERROR lines in every system.log); not changed.",
+  "Disclosed deviations: describe.py written after DT-1 (descriptive, not a verdict input); IC-1 ran with run.py before the per-lifetime gate check; the template was built on tmpfs and includes 400 tables from a parallel-DDL test."
+ ],
+ "lessons": [
+  "A heap OOM verified at 2–4 GiB can turn into GC service loss at the shipped 31 GiB heap even when the holder scales exactly; plan the service-loss criterion and a long enough post-stall wait.",
+  "The client's stop rule and the server's mutation-drop timeout decide the endpoint at a large heap.",
+  "Schema-heavy cases: DDL is serialized and O(schema) per change; 27,000 tables took ≈2.5 h on tmpfs and would take >11 h on a rotational disk; budget the template build.",
+  "Follow the shipped gc.log with tail -F: the 10 × 10 MB rotation kept only minutes; the follower kept all 2,300–2,600 pauses."
+ ],
+ "left_on_node": "pc34:/mydata/jingsong-oom/a11-C6/ 50 MB (logs compressed, excerpts, harness, DESIGN.FROZEN.md; distribution copy, templates, data and dumps deleted); nothing running, no ports, no scopes (only the other session's tail -F pids 305765–305767)",
+ "wall_minutes": 311
+}

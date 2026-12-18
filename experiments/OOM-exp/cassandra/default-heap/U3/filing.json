@@ -1,0 +1,28 @@
+{
+ "case": "U3",
+ "node": "pc75",
+ "budget": "31,744 MiB heap / 15,872 MiB direct (VM.flags MaxHeapSize 33285996544, MaxDirectMemorySize 16642998272; shipped G1 via cassandra-env.sh, ParallelGCThreads 40; MAX_HEAP_SIZE/HEAP_NEWSIZE/MAX_DIRECT_MEMORY_SIZE unset)",
+ "dt": "3/3 heap OOM ('Java heap space', replica whole-collection row build in UnfilteredSerializer.readComplexColumn, all 32 ReadStage permits building, 15.6-15.8 rows of 15.5e6 items held) at +164 / +568 / +1,200 s after the first client, each after 103-1,138 s of GC service loss (>= 94.5 % STW per 60 s, Full GCs ~4.1-4.3 s); 0 reads completed; shipped dump then kill -9",
+ "dc": "0/1: paged clustering table, same 15.5e6 items per partition, c = 16, same budget and 3,600 s cap: alive, 448 complete reads (6.94e9 rows), heap after GC <= 121 MB, max60 STW 0.3 %",
+ "category": "yes",
+ "scaling": "data shape (owner ruling 2026-12-18): items per set M = 10^6 x H / 2,048 MiB (stage 2's frozen heap-search rule) = 10^6 x 31,744 / 2,048 = 15,500,000 (was 10^6; at M = 10^6 the case is 'no OOM by own bound': <= (32 + 128) x 150 MB = 24.0 GB < 31,744 MiB); c = 16, 8 partitions, appends of 100,000 (155 per partition), retry at once unchanged; per-read share 6.6 % of heap and c / N_fill = 16 / 15.2 as at 2 GiB; window 180 s -> cap 3,600 s (max of 180 s x 15.5 = 2,790 s and 1 h); D-C = the same 15.5e6 items as clustering rows (blob control impossible: 124,000,004 B > 16 MiB max_mutation_size)",
+ "index_note": "31,744 MiB (shipped G1 default), M scaled 10^6 -> 1.55e7 (owner ruling): OOM 3/3 at +2.7-20 min after GC service loss, control 0/1",
+ "frozen_sha256": "854364bdd58a74e32e094dea54b04a764927a9b99d548bbc8bc17c20318e1cb4",
+ "owner_calls": [],
+ "findings": [
+  "At the verified shape (10^6 items per set) U3 cannot OOM the shipped 31,744 MiB heap by its own count bounds (<= 32 replica + 128 coordinator rows x 150 MB = 24.0 GB): 'no OOM by own bound'.",
+  "With the stored set scaled to the heap by stage 2's own rule (15.5e6 items, owner-allowed shape change), 16 naive readers OOM the shipped heap 3/3 ('Java heap space' at +164 / +568 / +1,200 s); the paged clustering table with the same items survives 0/1 with 448 complete reads. Category yes (frozen mapping).",
+  "Holder in all three dumps: 242.4-244.7e6 ArrayCell with matching CellPath/HeapByteBuffer/byte[] = 15.6-15.8 whole rows (~136 B per item), all 32 ReadStage permits in replica row builds, no coordinator frames; OOME thread in readComplexColumn (cell buffer in D-T-1, BTree builder array growth in D-T-2/3).",
+  "One 15.5e6-item read does not finish inside the shipped 5 s read_request_timeout even alone; timed-out builds continue, and the client's retries fill all 32 ReadStage permits (Active 32, Pending up to 31).",
+  "Each OOM came after GC service loss of 103-1,138 s; only 1 of 3 would have counted within stage 2's fixed 180 s window, which explains stage 2's 'no OOM at 15,872 MiB in 180 s' (window-limited; node pc99 -> pc75 and budget not separated).",
+  "Cassandra's own offline sstablepartitions (256 MiB default heap) died with 'Java heap space' in UnfilteredSerializer.readComplexColumn on one such row: the materialization is in the shared row deserializer."
+ ],
+ "lessons": [
+  "Scale the window with the load (180 s x 15.5 = 2,790 s) and keep >= 1 h at the shipped heap: the times to OOM spread x7 (164-1,200 s), each after GC service loss.",
+  "A 31 GiB heap dump is ~48 GB, ~8-10 min to write and ~23-30 min to parse in pure Python; size the guard for heap + direct + the dump's page cache (peak memory.current 78.9 GiB under an 80 GiB guard) and parse outside the next run's endpoint window.",
+  "cassandra-env.sh sets ParallelGCThreads/ConcGCThreads from /proc/cpuinfo, not the affinity mask: taskset cannot reproduce a smaller node's GC threads; state the node difference instead.",
+  "pgrep -f/pkill -f inside an ssh command line matches the ssh shell itself; wait on files, not on process names."
+ ],
+ "left_on_node": "pc75:/mydata/jingsong-oom/a11-U3/ 40 MB (harness, measure-lib copy, run logs with shipped GC/system/debug logs gzipped, gc-pauses.log, client lines, hprof parse outputs, excerpts; no distribution copy, data, commit logs, SSTables or dumps); nothing running, no listening ports (jvm.py leftovers clean); linger disabled; lock untouched",
+ "wall_minutes": 192
+}

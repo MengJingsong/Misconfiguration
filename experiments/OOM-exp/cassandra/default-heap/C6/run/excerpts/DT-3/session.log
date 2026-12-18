@@ -1,0 +1,29 @@
+[2026-12-18 00:06:42 1797577602698] cotenancy: {"daemons": "none", "MemAvailable_MiB": 255142}
+[2026-12-18 00:06:42 1797577602710] + diff /mydata/jingsong-oom/a11-C6/cassandra/conf/cassandra.yaml /mydata/jingsong-oom/a11-C6/run/conf/cassandra.yaml > /mydata/jingsong-oom/a11-C6/logs/DT-3/yaml.diff; true
+
+[2026-12-18 00:06:42 1797577602713] + diff /mydata/jingsong-oom/a11-C6/cassandra/conf/cassandra-env.sh /mydata/jingsong-oom/a11-C6/run/conf/cassandra-env.sh > /mydata/jingsong-oom/a11-C6/logs/DT-3/env.diff; true
+
+[2026-12-18 00:06:44 1797577604346] restored: {"template": "T27001", "seconds": 1.6}
+[2026-12-18 00:06:44 1797577604346] + systemd-run --user --scope --unit=c6a11-dt-3-1797577604 -p MemoryMax=48G -p MemorySwapMax=0 bash -c 'ulimit -n 100000 && exec bin/cassandra -f -p /mydata/jingsong-oom/a11-C6/run/cassandra.pid' > /mydata/jingsong-oom/a11-C6/run/stdout.txt 2>&1
+[2026-12-18 00:09:28 1797577768212] start: {"pid": 640061, "up_s": 164, "unit": "c6a11-dt-3-1797577604", "cgroup": "/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/c6a11-dt-3-1797577604.scope", "memory.max": "51539607552", "swap.max": "0", "scope_ok": true, "flags": {"-XX:+UseG1GC": true, "-XX:G1HeapRegionSize=16m": true, "-XX:+AlwaysPreTouch": true, "-XX:+HeapDumpOnOutOfMemoryError": true, "-XX:OnOutOfMemoryError=kill -9 %p": true, "-XX:G1NewSizePercent=50": true, "-Xms31744M": true, "-Xmx31744M": true, "-XX:MaxDirectMemorySize=15872M": true, "one_Xmx": true, "one_MaxDirect": true}, "flags_ok": true, "vmflags": {"MaxHeapSize": "33285996544", "MaxDirectMemorySize": "16642998272", "UseG1GC": true}, "vmflags_ok": true, "budget_vars": "", "MaxDirectMemorySize": ["-XX:MaxDirectMemorySize=15872M"], "xmx": ["-Xmx31744M"]}
+[2026-12-18 00:09:35 1797577775927] settings: {"values": {"memtable_allocation_type": "heap_buffers", "memtable_heap_space": "7936MiB", "memtable_offheap_space": "7936MiB", "memtable_cleanup_threshold": "0.33333334", "memtable_flush_writers": "2", "commitlog_total_space": "8192MiB", "num_tokens": "16", "key_cache_size": "100MiB", "counter_cache_size": "50MiB", "prepared_statements_cache_size": "124MiB", "tables_fail_threshold": "-1", "tables_warn_threshold": "-1", "concurrent_writes": "32"}, "ok": true}
+[2026-12-18 00:09:37 1797577777257] tablecount: {"cmd": "tablecount", "args": [], "start_ms": 1797577776276, "tables": 27001, "seconds": 0.95}
+[2026-12-18 00:09:37 1797577777271] commitlog_replay_lines: "INFO  [main] 2026-12-18T07:09:10,724 CommitLog.java:206 - Replaying /mydata/jingsong-oom/a11-C6/run/commitlog/CommitLog-7-1797571998480.log\nINFO  [main] 2026-12-18T07:09:10,852 CommitLog.java:210 - Log replay complete, 0 replayed mutations in 128 ms\n"
+[2026-12-18 00:10:19 1797577819652] hist s0: {"h1_total": 9717861440, "total": 9717850104, "bb": 1622447472, "bn": 17709127, "K": 906477670, "ms": 1797577819338}
+[2026-12-18 00:10:19 1797577819652] L0: {"h1_total": 9717861440, "total": 9717850104, "bb": 1622447472, "bn": 17709127, "K": 906477670, "ms": 1797577819338}
+[2026-12-18 00:10:19 1797577819660] gate: {"L0_MiB": 9267.7, "test_ok": true, "control_ok": true}
+[2026-12-18 00:10:29 1797577829742] flush_lines_before: 0
+[2026-12-18 00:10:29 1797577829742] caps: {"rows": 27000, "workload_limit_s": 9720, "stall_wait_s": 1200, "dump_wait_s": 1200, "serve_s": 1800}
+[2026-12-18 00:10:29 1797577829750] + python3 -I /mydata/jingsong-oom/a11-C6/h/client.py 127.0.9.1 spread 1 27000 100 8 /mydata/jingsong-oom/a11-C6/logs/DT-3
+{"cmd": "spread", "args": ["1", "27000", "100", "8", "/mydata/jingsong-oom/a11-C6/logs/DT-3"], "start_ms": 1797577830107, "first_error": "WriteTimeout('Error from server: code=1100 [Coordinator node timed out waiting for replica nodes\\' responses] message=\"Operation timed out - received only 0 responses.\" info={\\'consistency\\': \\'ONE\\', \\'required_responses\\': 1, \\'received_responses\\': 0, \\'write_type\\': \\'SIMPLE\\'}')", "ok": 21141, "err": 65, "timeouts": 62, "passes": 1, "unacked_at_end": 65, "stopped": "stall60", "inflight_at_end": 0, "seconds": 511.23}
+
+[2026-12-18 00:19:01 1797578341417] client: {"cmd": "spread", "args": ["1", "27000", "100", "8", "/mydata/jingsong-oom/a11-C6/logs/DT-3"], "start_ms": 1797577830107, "first_error": "WriteTimeout('Error from server: code=1100 [Coordinator node timed out waiting for replica nodes\\' responses] message=\"Operation timed out - received only 0 responses.\" info={\\'consistency\\': \\'ONE\\', \\'required_responses\\': 1, \\'received_responses\\': 0, \\'write_type\\': \\'SIMPLE\\'}')", "ok": 21141, "err": 65, "timeouts": 62, "passes": 1, "unacked_at_end": 65, "stopped": "stall60", "inflight_at_end": 0, "seconds": 511.23}
+[2026-12-18 00:19:01 1797578341520] flush_lines_ks: []
+[2026-12-18 00:19:01 1797578341542] client stopped (stall60, unacked 65) with the node alive: wait <= 1200 s for an OOM
+[2026-12-18 00:19:01 1797578341543] stall_wait: {"start_ms": 1797578341542}
+[2026-12-18 00:39:01 1797579541662] stall_wait_end: {"end_ms": 1797579541662, "alive": true}
+[2026-12-18 00:39:07 1797579547950] stall_hist: {"bb": 23863627024, "bn": 17723283, "total": 31975446728, "ms": 1797579547950}
+[2026-12-18 00:39:09 1797579549187] stopping node pid 640061 (SIGKILL)
+[2026-12-18 00:39:09 1797579549390] stall_end: "node killed after the stall wait (no OOM)"
+[2026-12-18 00:39:09 1797579549407] end: {"daemons_left": "none"}
+[2026-12-18 00:39:10 1797579550754] DONE: true

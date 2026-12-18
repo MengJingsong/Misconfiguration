@@ -1,0 +1,21 @@
+=== D-C-1
+label=D-C-1 arm=C set=C heap=default direct=default cap=7440 opt=
+budget: MaxHeapSize=33285996544 MaxDirectMemorySize=16642998272
+budget=OK
+pre_compactionstats: concurrent compactors            2            active=0
+baseline_histo_total: Total        729344       77823432
+trigger_epoch=1797580871.519788940
+endpoint_seconds=283.2
+outcome=COMPLETED
+trigger: rc=0 
+useful_ck1: {"cql": "SELECT count(*) FROM ks.t WHERE ck = 1", "rows": [["1"]], "seconds": 0.1}
+trace: TRACE [SecondaryIndexExecutor:1] 2026-12-18T08:01:12,325 SecondaryIndexManager.java:1172 - Calculated page size 4 for indexing ks.t (3.6904729268E10/4768/4768/7740085.836409396)
+syslog: INFO  [SecondaryIndexManagement:1] 2026-12-18T08:00:36,227 SecondaryIndexManager.java:1880 - Index [PaxosUncommittedIndex] became queryable after successful build.
+syslog: INFO  [SecondaryIndexManagement:1] 2026-12-18T08:01:12,322 CassandraIndex.java:704 - Submitting index build of t_ck for data in BigTableReader:big(path='/mydata/jingsong-oom/a11-B20/work/data/ks/t-3a195160faad11f180cea14dad4f8f9b/nb-1-big-Data.db'), BigTableRe
+syslog: INFO  [SecondaryIndexManagement:1] 2026-12-18T08:05:53,697 CassandraIndex.java:716 - Index build of t_ck complete
+syslog: INFO  [SecondaryIndexManagement:1] 2026-12-18T08:05:53,697 SecondaryIndexManager.java:1880 - Index [t_ck] became queryable after successful build.
+baseline_used=1036 MiB  peak_sampled_used_after_trigger=15962 MiB  peak_rssAnon_after_trigger=33254 MiB
+gc_after_trigger: pauses=4 full=0 max_post_gc=105 MiB last=(229.46821093559265, 'Young', 16152, 105, 31744, 35.882)
+last_index_build_progress: t+277.4s completed=0 total=65018206773 (0.0%)
+classhisto: histograms=2 full_gcs=1 | last: uptime=40.82s kind=after full gc GC(4) total_bytes=77823432 total_MiB=74 byte[]_instances=98156 byte[]_MiB=26 byte[]_share=0.352 |         26.1 MiB       98156 [B |         14.7 MiB        4583 [I
+gcwin: pauses=11 full_gcs=1 total_pause=0s max60=0% longest>=90%win=0s - service_loss(all STW)=not met oom_marks=none

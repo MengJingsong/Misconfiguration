@@ -1,0 +1,16 @@
+PREFLIGHT ok lock='jingsong-a11 U3 (A11 default-heap batch B; node pc75; 2026-12-18T01:11:21-05:00)' free=689G affinity=0-39
+RUN D-T-2 heap=unset guard=80G table=s16m mode=set c=16 golden=golden extra=- window=3600 start_epoch=1797582357
+NODE up daemon_pid=1786266 cgroup=/sys/fs/cgroup/user.slice/user-20001.slice/user@20001.service/app.slice/a11u3-D-T-2.scope memory.max=85899345920 swap.max=0 affinity=0-39
+JVMARGS -XX:+HeapDumpOnOutOfMemoryError -XX:+UseG1GC -XX:G1HeapRegionSize=16m -Xms31744M -Xmx31744M -XX:MaxDirectMemorySize=15872M 
+VMFLAGS -XX:ConcGCThreads=40 -XX:G1HeapRegionSize=16777216 -XX:+HeapDumpOnOutOfMemoryError -XX:MaxDirectMemorySize=16642998272 -XX:MaxHeapSize=33285996544 -XX:ParallelGCThreads=40 -XX:+UseG1GC 
+SNAPSHOT ready live_heap_B=79192352 RssAnon_B=34770706432 direct={"pid": 1786266, "bufferpool_direct": {"MemoryUsed": 24980392, "TotalCapacity": 24980390, "Count": 175}, "bufferpool_mapped": {"MemoryUsed": 67626750, "TotalCapacity": 67626750, "Count": 27}, "nmt": n
+CLIENTS start epoch=1797582385.352863700 table=s16m mode=set c=16
+DAEMON DIED at epoch=1797583451.235618718 t=1066s
+CLIENTS stopped epoch=1797583452.295156836
+OOMSEEN 1797582953.839678221 java.lang.OutOfMemoryError: Java heap space
+OOMKILL 1797583451152 end 
+STDOUT-OOM 5 | CompileCommand: exclude org/apache/cassandra/utils/JVMStabilityInspector.forceHeapSpaceOomMaybe(Ljava/lang/OutOfMemoryError;)V INFO  [main] 2026-12-18T08:26:05,720 CassandraDaemon.java:619 - JVM Arguments: [-ea, -da:net.openhft..., -XX:+UseThreadPriorities, -XX:+HeapDumpOnOutOfMemoryError, -Xss256k, -XX:+AlwaysPreTouch, -XX:+UseTLAB, -XX:+ResizeTLAB, -XX:+UseNUMA, -XX:+PerfDisableSharedMem, -Djava
+SYSLOG ERROR=0 WARN=11 first_error=
+OUTCOME-RAW died
+HPROF /mydata/jingsong-oom/a11-U3/runs/D-T-2/logs/cassandra-1797582359-pid1786266.hprof 47768965995 birth=1797582953 mtime=1797583434
+END end_epoch=1797583459 daemons_left=0

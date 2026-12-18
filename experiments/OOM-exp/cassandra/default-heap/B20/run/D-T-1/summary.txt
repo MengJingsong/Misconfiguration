@@ -1,0 +1,59 @@
+=== D-T-1
+label=D-T-1 arm=T set=T heap=default direct=default cap=7440 opt=
+budget: MaxHeapSize=33285996544 MaxDirectMemorySize=16642998272
+budget=OK
+pre_compactionstats: concurrent compactors            2           active=0
+baseline_histo_total: Total        733975       78053112
+trigger_epoch=1797580542.220704429
+endpoint_seconds=234.0
+outcome=OOM
+trigger: rc=0 
+first_oom: /mydata/jingsong-oom/a11-B20/runs/D-T-1/stdout.log:792:java.lang.OutOfMemoryError: Java heap space
+jvm_gone_seconds=266.2
+syslog: INFO  [SecondaryIndexManagement:1] 2026-12-18T07:55:06,102 SecondaryIndexManager.java:1880 - Index [PaxosUncommittedIndex] became queryable after successful build.
+syslog: INFO  [SecondaryIndexManagement:1] 2026-12-18T07:55:43,245 CassandraIndex.java:704 - Submitting index build of t_ck for data in BigTableReader:big(path='/mydata/jingsong-oom/a11-B20/work/data/ks/t-3a195160faad11f180cea14dad4f8f9b/nb-1-big-Data.db'), BigTableRe
+hprof=/dev/shm/a11-B20/dump-D-T-1/cassandra-1797580499-pid269850.hprof size=29260179917
+hprof deleted after analysis
+baseline_used=941 MiB  peak_sampled_used_after_trigger=31144 MiB  peak_rssAnon_after_trigger=33356 MiB
+gc_after_trigger: pauses=132 full=73 max_post_gc=27845 MiB last=(214.58729577064514, 'Full', 27842, 27826, 31744, 125.271)
+last_index_build_progress: t+187.1s completed=24978821 total=67709511425 (0.0%)
+hprof: total shallow 27858 MiB, objects 3211620
+hprof: B20 byte[1048576]: 9 arrays, 9.0 MiB = 0.009 GB
+hprof: A11 byte[7340032]: 3956 arrays, 27692.0 MiB = 29.037 GB
+hprof: org.apache.cassandra.db.rows.BTreeRow: 250680
+hprof: java.nio.HeapByteBuffer: 259366
+hprof: org.apache.cassandra.db.partitions.ImmutableBTreePartition: 1
+hprof: org.apache.cassandra.db.rows.BufferCell: 1598
+stack (first with SecondaryIndexManager):
+--- thread serial 61, 47 frames
+  org.apache.cassandra.db.marshal.ByteArrayAccessor.read(ByteArrayAccessor.java:102)
+  org.apache.cassandra.db.marshal.ByteArrayAccessor.read(ByteArrayAccessor.java:40)
+  org.apache.cassandra.db.marshal.AbstractType.read(AbstractType.java:599)
+  org.apache.cassandra.db.rows.Cell$Serializer.deserialize(Cell.java:339)
+  org.apache.cassandra.db.rows.UnfilteredSerializer.readSimpleColumn(UnfilteredSerializer.java:652)
+  org.apache.cassandra.db.rows.UnfilteredSerializer.lambda$deserializeRowBody$2(UnfilteredSerializer.java:617)
+  org.apache.cassandra.db.rows.UnfilteredSerializer$$Lambda$1075.accept(?:-1)
+  org.apache.cassandra.utils.btree.BTree$$Lambda$1076.accept(?:-1)
+  org.apache.cassandra.utils.btree.BTree.applyValue(BTree.java:1765)
+  org.apache.cassandra.utils.btree.BTree.applyLeaf(BTree.java:1773)
+  org.apache.cassandra.utils.btree.BTree.apply(BTree.java:1788)
+  org.apache.cassandra.utils.btree.BTree.apply(BTree.java:1814)
+  org.apache.cassandra.db.Columns.apply(Columns.java:415)
+  org.apache.cassandra.db.rows.UnfilteredSerializer.deserializeRowBody(UnfilteredSerializer.java:613)
+  org.apache.cassandra.db.UnfilteredDeserializer.readNext(UnfilteredDeserializer.java:143)
+  org.apache.cassandra.io.sstable.format.big.SSTableIterator$ForwardIndexedReader.computeNext(SSTableIterator.java:174)
+  org.apache.cassandra.io.sstable.AbstractSSTableIterator$ForwardReader.hasNextInternal(AbstractSSTableIterator.java:563)
+  org.apache.cassandra.io.sstable.AbstractSSTableIterator$AbstractReader.hasNext(AbstractSSTableIterator.java:398)
+  org.apache.cassandra.io.sstable.AbstractSSTableIterator.hasNext(AbstractSSTableIterator.java:263)
+  org.apache.cassandra.db.transform.BaseRows.hasNext(BaseRows.java:133)
+  org.apache.cassandra.db.rows.LazilyInitializedUnfilteredRowIterator.computeNext(LazilyInitializedUnfilteredRowIterator.java:95)
+  org.apache.cassandra.db.rows.UnfilteredRowIteratorWithLowerBound.computeNext(UnfilteredRowIteratorWithLowerBound.java:129)
+  org.apache.cassandra.db.rows.UnfilteredRowIteratorWithLowerBound.computeNext(UnfilteredRowIteratorWithLowerBound.java:54)
+  org.apache.cassandra.utils.AbstractIterator.hasNext(AbstractIterator.java:47)
+  org.apache.cassandra.utils.MergeIterator$Candidate.advance(MergeIterator.java:375)
+  org.apache.cassandra.utils.MergeIterator$ManyToOne.advance(MergeIterator.java:187)
+  org.apache.cassandra.utils.MergeIterator$ManyToOne.computeNext(MergeIterator.java:156)
+  org.apache.cassandra.utils.AbstractIterator.hasNext(AbstractIterator.java:47)
+  org.apache.cassandra.db.rows.UnfilteredRowIterators$UnfilteredRowMergeIterator.computeNext(UnfilteredRowIterators.java:525)
+classhisto: histograms=11 full_gcs=6 | last: uptime=306.256s kind=after full gc GC(277) total_bytes=29188993928 total_MiB=27837 byte[]_instances=352965 byte[]_MiB=27717 byte[]_share=0.996 |      27716.8 MiB      352965 [B |         14.8 MiB        8966 [I
+gcwin: pauses=132 full_gcs=73 total_pause=12s max60=21% longest>=90%win=0s - service_loss(all STW)=not met oom_marks=ReportJavaOutOfMemory@306.358s,HeapDumper@275.034s
