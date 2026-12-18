@@ -23,7 +23,7 @@ if alive; then
   log "attacker app $B13APP state=$(app_state $B13APP); $(grep -o 'Failed to get tail[^,]*' $R/logs/nm.log | head -1)"
   yarn application -kill $B13APP > /dev/null 2>&1
   [ "$VICTIM" = 1 ] && b13_victim_stop
-  sleep 10; alive && histo end
+  sleep 10; alive && recount; alive && histo end   # quiescent-point recount (owner 2026-12-17, analysis Q32); no H-B13 recount hook: recount = 0 by rule
 fi
 kill ${B13SUB:-} 2>/dev/null
 cluster_stop

@@ -73,6 +73,10 @@ def main():
     line(f.get("unfollowed_unexpected_targets", 1) == 0, "fingerprint: unfollowed refs only to expected classes",
          "unfollowed=%s unexpected targets=%s (expected classes: %s)" % (
              f.get("unfollowed_refs"), f.get("unfollowed_unexpected_targets"), f.get("expected_unfollowed_classes")))
+    lo = f.get("ledger_overhead")
+    if lo is not None:
+        print("%-5s %-58s %s" % ("-", "fingerprint: ledger's own memory overhead (not holder)",
+                                 "%s B = %s %% of holder %s" % (lo["bytes"], lo["pct_of_holder"], lo["by_class"])))
     for k, v in sorted(ub.items()):
         for c, t in sorted(v["target_classes"].items()):
             print("      unfollowed %-66s -> %-28s %8d objects %12d B shallow%s" % (

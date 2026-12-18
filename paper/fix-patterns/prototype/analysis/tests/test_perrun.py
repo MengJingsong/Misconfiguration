@@ -150,6 +150,37 @@ class TestDrift(Base):
         o = drift.analyse(self.mk13(5, points=()), self.B)
         self.assertEqual((o["a"]["status"], o["b"]["status"], o["drift_pass"]), ("not measured", "not measured", None))
 
+    def test_q32_run_b13_order(self):
+        """Ruling Q32: run-b13.sh order: marker, "after handling: ledger:" row, recount(), histo end. The recount line
+        is the H-B13 quiescent point; H-B13 sites get recount = 0 by rule there."""
+        for held, exp in ((20000, True), (20001, False)):
+            r = self.run_dir()
+            S.runlog(r, case="H-B13", start="submit H-B13 attacker (mallory): app N=500", extra=[
+                (S.T0 + 30, self.MK13 + "; made: B13 MADE 500"), (S.T0 + 31, "after handling: ledger: x"),
+                (S.T0 + 44, "recount: "), (S.T0 + 45, "histo end: IndexInformation=0")])
+            S.ledger_csv(r, [S.csv_row(S.T0 + 5, {self.SITE13: 900000}, {"H-B13": 900000}),
+                             S.csv_row(S.T0 + 31, {self.SITE13: 500000}, {"H-B13": 500000}),
+                             S.csv_row(S.T0 + 44.5, {self.SITE13: held}, {"H-B13": held})])
+            o = drift.analyse(r, self.B)
+            row = [x for x in o["a"]["rows"] if x["site"] == self.SITE13][0]
+            self.assertEqual((o["release"]["H-B13"]["point"], row["recount"], row["held"], o["drift_pass"]),
+                             (round(S.T0 + 44, 3), 0, held, exp))
+            shutil.rmtree(r)
+
+    def test_q33_excluded_site(self):
+        site = "H-B8.thrower@ProcfsBasedProcessTree:486"
+        plan = C.load_json(os.path.join(S.ANALYSIS, "plan-hadoop.json"))
+        ex = plan["drift_a_excluded_sites"]
+        self.assertEqual(ex, {site: "excluded by ruling Q33: not attacker holder state; per-call batch released by "
+                                    "phantom"})
+        r = self.mk([0], fam_rows=[S.csv_row(S.T0 + 1, {"H-B8.entry@IndexCache": 50000, site: 999999},
+                                             {"H-B8": 1049999})])
+        self.assertEqual(drift.analyse(r, self.B)["a"]["status"], "not measured")      # without the ruling
+        o = drift.analyse(r, self.B, ex)
+        row = [x for x in o["a"]["rows"] if x["site"] == site][0]
+        self.assertEqual((row["result"], row["kind"], o["a"]["status"], o["drift_pass"]),
+                         ("excluded", ex[site], "pass", True))
+
     def test_b_missing_marker_not_measured(self):
         o = drift.analyse(self.mk13(5, marker=None), self.B)
         self.assertEqual((o["b"]["status"], o["drift_pass"]), ("not measured", None))
@@ -572,6 +603,11 @@ class TestFingerprint(Base):
         self.assertEqual((ub[A + "owner"]["refs"], ub[A + "owner"]["distinct_targets"]), (3, 1))
         self.assertEqual(ub[A + "extra"]["target_classes"]["java.util.ArrayList"]["expected"], False)
         self.assertEqual(fp["unfollowed_unexpected_targets"], 1)
+        # ledger bookkeeping reported apart (ruling 2026-12-17): 3 Charge x 24 + 1 shared Owner 16, % of holder
+        lo = fp["ledger_overhead"]
+        self.assertEqual((lo["bytes"], lo["by_class"]["a18.ledger.Charge"]["objects"],
+                          lo["by_class"]["a18.ledger.Owner"]["objects"]), (3 * 24 + 16, 3, 1))
+        self.assertEqual(lo["pct_of_holder"], round(100.0 * 88 / (3 * 104), 3))
         # holder bytes do not include the unfollowed objects: 3 x (CHM$Node 32 + String 24 + char[3] 24 + A18II 24)
         self.assertEqual(fp["holder_bytes"], 3 * (32 + 24 + 24 + 24))
 

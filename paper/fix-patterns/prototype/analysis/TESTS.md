@@ -1,6 +1,6 @@
 # Tests of the A18 analysis scripts
 
-Run: `python3 -I analysis/tests/run_tests.py` (exit 0 = all pass). Result on 2026-12-17, after the owner rulings and the smoke-check fixes: **81 tests, all pass**
+Run: `python3 -I analysis/tests/run_tests.py` (exit 0 = all pass). Result on 2026-12-17, after the owner rulings and the smoke-check fixes: **83 tests, all pass** (the freeze)
 (Python 3.10).
 
 The inputs are synthetic and small, built by `tests/synth.py`: run directories in the node layout (run.log,
@@ -9,7 +9,7 @@ nm-gc.log, ledger/*.log|csv, probes, attacker logs, state), a minimal HPROF writ
 `hooks/hadoop/f2/budget.json` (read only), so the budget values are tested where they are used: P_ref, the H-B13 band
 589,000 +/- 25 %, B, held_check.
 
-## Per-run scripts (`tests/test_perrun.py`, 50 tests)
+## Per-run scripts (`tests/test_perrun.py`, 52 tests)
 
 | Area | Test | Checks |
 |---|---|---|
@@ -26,6 +26,8 @@ nm-gc.log, ledger/*.log|csv, probes, attacker logs, state), a minimal HPROF writ
 | | `test_point_before_marker_uses_next_point` | the end-hold point precedes the release (combined-run order): the post-hold point is used; no point after the marker: not measured |
 | | `test_no_quiescent_point_not_measured` | no run.log `recount:` line (run-b13.sh): (a) and (b) not measured (Q32) |
 | | `test_b_missing_marker_not_measured` | a charged family with no release marker: (b) not measured |
+| | `test_q32_run_b13_order` | ruling Q32: run-b13.sh order (marker, after-handling row, recount, histo end): the recount line is the H-B13 quiescent point, recount = 0 by rule; held = 0.02 B passes, + 1 fails |
+| | `test_q33_excluded_site` | ruling Q33: the ProcfsBasedProcessTree thrower site is excluded from (a) with the ruling note (plan drift_a_excluded_sites); without it (a) is not measured |
 | | `test_non_charging_mode_na`, `test_missing_ledger_not_measured` | STOCK/BREAKER/OFF n/a; no ledger: not measured |
 | probe | `test_P_and_post_endpoint_rule` | P over ops in the window; ops at or after the endpoint count as ERR; rule not applied without endpoint.json |
 | | `test_missing_probe_not_measured` | no probe log: not measured |
@@ -51,7 +53,7 @@ nm-gc.log, ledger/*.log|csv, probes, attacker logs, state), a minimal HPROF writ
 | fingerprint | `test_hprof_sizes` | the HPROF walk and size model (instance chain, char[], unfollowed refs, array fingerprints) |
 | | `test_hb8_and_hc1_specs` | the H-B8 spec (root condition on `val`, `next` excluded, LBQ attach) and the H-C1 spec (roots not counted, field `data` only) |
 | | `test_pass_rule_boundaries` | holder = 1.1 x before + δ passes; holder > 1.1 x after + δ fails; between them inconclusive |
-| | `test_unfollowed_breakdown` | (smoke-check fix) unfollowed refs by referring field and target class with shallow bytes; Charge/Owner expected, another class counted as unexpected; holder bytes unchanged |
+| | `test_unfollowed_breakdown` | (smoke-check fix) unfollowed refs by referring field and target class with shallow bytes; Charge/Owner expected, another class counted as unexpected; holder bytes unchanged; the ledger's own memory overhead (Charge + Owner bytes, % of holder) reported apart |
 | | `test_size_check`, `test_no_dump_not_measured` | relative error; no dump: not measured with the reason |
 
 ## decide.py (`tests/test_decide.py`, 25 tests)

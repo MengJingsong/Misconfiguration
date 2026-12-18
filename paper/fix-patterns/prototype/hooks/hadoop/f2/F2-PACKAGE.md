@@ -93,14 +93,14 @@ distribution.
 | yarn-common--pom.xml.diff | 87d1f50f989d855d6d85796e70cc59771b5327f9d094d10e848eda318e4fa609 |
 | yarn-common--ProcfsBasedProcessTree.java.diff | 7f5768f320d2ef5439d5f2f5188b695f3bfecf9f0cb30af050ae2e340ed7941b |
 
-**Harness and build** (the same files on both nodes; `lib.sh`, `smoke.sh` and the new `a18-summary.py` changed for the review, the rest unchanged):
+**Harness and build** (the same files on both nodes; `lib.sh`, `smoke.sh` and the new `a18-summary.py` changed for the review, `run-b13.sh` for Q32, the rest unchanged):
 
 | File | sha256 |
 |---|---|
 | harness/lib.sh (summary.json at cluster stop; v6 EVICT section in endpoint.txt) | b07b2ea9d2a34d88ff8542367d32fd1fde8d622bd3e48de1317dfbea3753750b |
 | harness/a18-summary.py (new: refusals, evictions by owner class, held check) | 38cb32e41ffc9deabfaeb3cf5238fc834fef2a063ee6d44b0939a79cee9892bb |
 | harness/run-b8.sh | cffbe72181207c710f5e4fbdb7ccb8c688787cdf5d0f0f14db714c3609139765 |
-| harness/run-b13.sh | 95539ba6eef0098d9bae4c70d7d410a8b698711d03d236f2ace10bbe1160952b |
+| harness/run-b13.sh (quiescent recount, owner 2026-12-17 Q32) | 43394a121fbc859812c2bc2bc9ff3532deecfb2fd231b847fef468b88f5b1097 (was 95539ba6…) |
 | harness/run-combined.sh | 9dcaa8cb2048d0e251deaa054737078dd58a283c7eb6204f69b922d269b23e96 |
 | harness/run-c1-reach.sh | 6ea9456ec9a465af6fee9021db5fcba25d19e1ed9141da910f27121ff19f7405 |
 | harness/c1-stall.py (= the H-C1 case's stall.py) | 4c317c8b0b483ab576cb8554c335a34a58b9a78e3a6d4b1df064294dc67a974f |
@@ -572,6 +572,20 @@ The counted-run estimate for after sign-off (the run counts match `queue-counted
     tagging, logging only). Each finding and its change are in §8.
 13. **Owner rulings 2026-12-17: BREAKER-at-H exploratory arm** (§4.2; `-Da18.xmx=1431830528`, no library change):
     H-B8, the combined attack at s', and (second ruling) the NM large legitimate request, ×3 each, pc91, x.
+14. **Owner 2026-12-17: H-B13 quiescent recount (analysis Q32).** `harness/run-b13.sh`, in the `if alive; then`
+    block after the attacker app is killed and the victim stopped: `sleep 10; alive && recount; alive && histo end`
+    (was `sleep 10; alive && histo end`). `recount()` (lib.sh) touches `$R/ledger/recount.request`, waits 3 s and logs
+    a `recount:` line. There is no recount hook for the H-B13 sites, so the analysis takes recount = 0 for them by
+    rule (the IndexCache hook recounts the H-B8 sites, which hold nothing in an H-B13 run).
+    - Effect per mode: `cluster_setup` creates `$R/ledger` in every mode, so the `[ -d $R/ledger ]` guard is always
+      true; the step is harmless because nothing acts on the request outside the charging modes. STOCK (stock jars)
+      and OFF (no ledger output dir, so no recount thread): the request file stays in `$R/ledger`, the log line is
+      empty, and the run takes 3 s longer. BREAKER: the recount thread deletes the request and recounts nothing (no
+      H-B8 D1/SIMPLE site is enabled). Charging modes: recount lines for the enabled H-B8 sites (expected 0 vs 0).
+      No full GC, no charge, no refusal.
+    - Coverage: every H-B13 flow runs `run-b13.sh` (`queue-counted.sh` b13, ca1 and the H-B13 fingerprint run;
+      `queue-explore-adaptive.sh` d1 and stock). `b13-container.sh` is the attacker's container script and has no
+      quiescent point; nothing else needed the change.
 
 ## 8. Review fixes (2026-12-17)
 
@@ -594,6 +608,7 @@ no counted run was made; the only node work was the v6 build and one smoke (§5.
 | m7 no H-C1.frame fingerprint; no NM large-request run | add both | `queue-counted.sh fp` (`c-fp-c1-d1-1`, pc82) and `llr` (one complete 128 MiB frame, D1 and BREAKER × 3, admitted, l); §3 |
 | m8 rounding c up | state it | §5.1 (1.12 s at step 0; c stays 7 at step 1, so only H-B8 grew; 1.07 s' at s') |
 | m9 N13 | 174,308 | `budget.py` (round), `budget.json`; §1 |
+| owner 2026-12-17: H-B13 quiescent recount (analysis Q32) | recount at the quiescent point of every H-B13 run; H-B13 sites recount = 0 by rule | `harness/run-b13.sh` (43394a12…); §2; §7 item 14 |
 | owner 2026-12-17: BREAKER-at-H arm | exploratory BREAKER with limit 0.95 × H on H-B8, combined at s' and (second ruling) the NM large legitimate request, ×3 each, pc91 | §4.2; `budget.py`/`budget.json` `breaker_limit_at_H_exploratory` (1,360,239,001; flag `-Da18.xmx=1431830528`); `queue-explore-adaptive.sh brkh`; §1 BREAKER row; §6 (+9 runs, +2.8 node-h); §7 item 13; §9 item 1 |
 
 **Hashes after the fixes** (sha256):
@@ -605,7 +620,8 @@ no counted run was made; the only node work was the v6 build and one smoke (§5.
 | f2/queue-counted.sh | a1bd00fac58750e8c087e106203a58ae067ae92b55ad037c40bad4bcdf3cbdbf |
 | f2/queue-explore-adaptive.sh (`brkh` target incl. the large legitimate request) | d8a645c978bebf661d93986774e8e9d703aba51276ccbda12d54f7c729dcd397 (pc91 has an earlier copy, b17ae740…, without the large-request runs; the final file is placed at sign-off) |
 | f2/F2-PACKAGE.md | (this file; its hash is given in the hand-off to the owner) |
-| hooks v6 diff, jars, harness | §2 |
+| harness/run-b13.sh (Q32 recount) | 43394a121fbc859812c2bc2bc9ff3532deecfb2fd231b847fef468b88f5b1097 |
+| hooks v6 diff, jars, other harness files | §2 |
 
 ## 9. Paper disclosures (Hadoop F2)
 

@@ -474,6 +474,8 @@
 
 - 2026-12-17：owner 裁定分析脚本的 Q1、Q3、Q19、Q20、Q26（崩溃前按计划发出负载的运行计数；H-B13 原版 3 次重跑在缺 `B13 MADE` 行时按 owner 认可计入并逐次注明；无清点功能的计费点以 0 为清点值；释放检查在攻击后平静时刻取数；指纹规格在冻结前用一次不计数冒烟检查），其余各条保留字面读法。不计数冒烟 `sc-b8-d1-diag-1`（pc91，H-B8 方向 1，带 0.9 B 诊断堆转储，约 0.2 节点小时；数据在 `paper/fix-patterns/prototype/analysis/smoke-check-run/`，堆转储未入库）：GC 日志、账本、清点、指纹都读通；查出的问题（冒烟脚本按主机名认节点而 CloudLab 主机名为 node0、节点上找不到 `a18-summary.py`、指纹未跟进引用的来源未列出、诊断堆转储暂停导致攻击端落后的说明）在冻结前修好并在 `QUESTIONS.md` Q26 下注明；未跟进的引用全部指向账本自己的记账对象，指纹规格无需修改。测试 81 个全部通过。新问题 Q32（H-B13 运行没有平静时刻）、Q33（H-B8 计费点不在 IndexCache 的漂移检查）待 owner 定。/ Owner rulings on the analysis readings; uncounted parser smoke on pc91 parsed GC log, ledger, recount and dump; fixes made before the freeze; Q32-Q33 open.
 
+- 2026-12-17：owner 定 Q32（`run-b13.sh` 在 `histo end` 前加一次清点，作为 H-B13 的平静时刻）、Q33（`ProcfsBasedProcessTree:486` 的 THROWER 计费点不做一致性检查，它不是攻击者持有的数据）、账本自身记账对象不计入指纹持有量而在开销部分单独报告（冒烟中约为持有量的 1.7%）。随后 owner 签署 Hadoop F2：`paper/fix-patterns/prototype/hooks/hadoop/f2/F2-SIGNED` 列出冻结的 F2 包、预算、运行脚本、钩子 diff、构建脚本、账本库和节点 jar 的哈希，以及同时冻结的分析脚本清单（测试 83 个全部通过）。节点 jar 已在 pc91 核对；pc82 在其第一次正式运行前核对，并在那里查找 H-B13 原版重跑的 `B13 MADE` 行。正式计划 104 次、约 27.3 节点小时；pc82 目前由 A11 会话占用。/ Owner ruled Q32-Q33 and the ledger-overhead reporting, then signed the Hadoop F2; analysis scripts frozen (83 tests); counted runs start on pc91.
+
 ---
 
 ## A19

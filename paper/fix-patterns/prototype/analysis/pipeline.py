@@ -60,7 +60,8 @@ def run_one(run, out, budget, plan, scope=None, specs=None, summary=None):
     else:
         h = C.not_measured("held.py", run, "no threshold for this run (scope unknown)")
     C.dump_json(h, os.path.join(od, "held.json"))
-    C.dump_json(guarded("drift.py", run, lambda: drift.analyse(run, int(budget["B"]))), os.path.join(od, "drift.json"))
+    C.dump_json(guarded("drift.py", run, lambda: drift.analyse(run, int(budget["B"]),
+                                                                      plan.get("drift_a_excluded_sites", {}))), os.path.join(od, "drift.json"))
     C.dump_json(guarded("refusals.py", run, lambda: refusals.analyse(run, summary)), os.path.join(od, "refusals.json"))
     C.dump_json(guarded("gccost.py", run, lambda: gccost.analyse(run)), os.path.join(od, "gccost.json"))
     if scd and scd.get("fp_family"):

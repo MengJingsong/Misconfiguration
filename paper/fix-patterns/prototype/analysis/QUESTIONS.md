@@ -217,6 +217,10 @@ DIAG_HPROF=1, KEYS=135000, HOLD 60 s, POSTHOLD 30 s; run data read only at `~/a1
    So **no holder class is missing and no spec fix to the holder walk is needed**. Holder bytes are unchanged before
    and after the fix (1,060,860,912; pass; size check -0.0137). If the owner prefers to count the Charge objects as
    held, the holder grows by 18.4 MB (1.7 %) to about 1,079.26 MB, still under the limit of 1,150,988,395 B.
+   Ruling 2026-12-17 (owner): the ledger's bookkeeping objects (a18.ledger.Charge, a18.ledger.Owner) are **not**
+   counted in holder bytes. fingerprint.json (`fingerprint.ledger_overhead`) and the checklist report them separately
+   as "ledger's own memory overhead": shallow bytes of the distinct objects and % of holder. On the smoke this is
+   18,396,432 B = 1.734 % of holder. The figure also goes to the overhead section later.
 4. `load.py`: the run is "not fully issued" (late = 7,218, lateMaxMs 3,521). The dumpHeap(live) stop-the-world pause
    made the open-loop attacker fall behind (IxFloodOL counts a request more than 1 s late). This is expected for a
    fingerprint run, which is not counted for E; the filed H-B8 runs without a dump have late = 0. No rule change; the
@@ -264,7 +268,10 @@ protects on H-B13 (K3's H-B13 comparison is unscored, F2 10), so nothing scored 
 Readings: (a) keep "not measured" (implemented); (b) take the "after handling: ledger:" row (or the `histo end`
 point, 10 s later) of `run-b13.sh` as the H-B13 quiescent point; (c) add `recount` to `run-b13.sh` before `histo end`
 (a hooks/harness change, outside these scripts, before the signing).
-Owner to decide.
+Ruling 2026-12-17 (owner): (c). The harness gets a `recount` before `histo end` in `run-b13.sh` (another agent edits
+the harness). `drift.py` takes that run.log `recount:` line as the H-B13 quiescent point (it comes after the "attacker
+container failure handled" marker), with recount = 0 by rule for H-B13 sites (Q19). No code change was needed: the
+quiescent points are already the `recount:` lines. Test `test_q32_run_b13_order`.
 
 **Q33. Charged H-B8 sites outside IndexCache.** Some modes charge H-B8-family sites with no recount hook (the filed
 smoke3-thrower-1 and smoke-thrower-1 charge `H-B8.thrower@ProcfsBasedProcessTree:486`, IMPL-NOTES site 12: a per-call batch of owner
@@ -273,3 +280,7 @@ H-C1 sites; H-B8 has no natural release point, so the premise "released by then"
 Implemented: (a) for such a site is "not measured" (reason "family without a natural release point"), so a THROWER arm on
 H-B8 (an x cell) has drift "not measured" and protects "undetermined". Readings: (a) keep; (b) read held at the end-hold
 quiescent point against 0.02 B with recount = 0; (c) exclude these sites from (a). Owner to decide.
+Ruling 2026-12-17 (owner): (c). `H-B8.thrower@ProcfsBasedProcessTree:486` (owner OTHER:ContainersMonitor) is excluded
+from drift (a) and reported as "excluded by ruling Q33: not attacker holder state; per-call batch released by
+phantom". The site is listed with this note in `plan-hadoop.json drift_a_excluded_sites`, which `pipeline.py` passes to
+`drift.py` (`--plan` on the drift CLI). It is not generalised beyond this one site. Test `test_q33_excluded_site`.

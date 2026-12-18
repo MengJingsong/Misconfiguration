@@ -19,6 +19,10 @@ window: end of hold, post-hold; lib.sh). The ledger row of a point = the first l
     Evaluated at the post-attack quiescent point, provided it is after the family's release marker: the first
     quiescent point at or after the last marker in the window; its ledger row's family held <= 0.02 x B. A family that
     held bytes but has no marker, or no quiescent point after the marker: "not measured".
+Excluded from (a) (owner ruling 2026-12-17 on Q33): the sites in plan-hadoop.json drift_a_excluded_sites, reported
+    with the ruling note and result "excluded" (H-B8.thrower@ProcfsBasedProcessTree:486, owner OTHER:ContainersMonitor).
+H-B13 (ruling 2026-12-17 on Q32): run-b13.sh calls recount() before "histo end", after the "attacker container failure
+    handled" marker; that run.log "recount:" line is the H-B13 quiescent point (recount = 0 by rule for H-B13 sites).
 Mode: drift applies to arms that charge (CHARGING_MODES); BREAKER, OFF, STOCK: "n/a" (DESIGN 5.1, E2).
 drift_pass = true if (a) passes and (b) passes or is n/a; false if any part fails; null if a part is not measured.
 
@@ -76,7 +80,9 @@ def recount_rows(run, rows):
     return out, (src if out else None)
 
 
-def analyse(run, B):
+def analyse(run, B, excluded=None):
+    """excluded: {site: ruling note} of plan-hadoop.json drift_a_excluded_sites (ruling Q33): left out of (a)."""
+    excluded = excluded or {}
     name = os.path.basename(os.path.normpath(run))
     try:
         rows = C.runlog(run)
@@ -117,6 +123,9 @@ def analyse(run, B):
     rc_sites = {x["site"] for x in rc_win}
     a_missing = []
     for site in charged_sites:
+        if site in excluded:
+            a_rows.append({"site": site, "kind": excluded[site], "result": "excluded"})
+            continue
         if has_hook(site):
             if site not in rc_sites:
                 a_missing.append(site)
@@ -137,13 +146,15 @@ def analyse(run, B):
         a_rows.append({"site": site, "kind": "(a) recount=0 by rule (no recount hook)", "t": info["point"],
                        "row_epoch": r["epoch"], "held": held, "recount": 0, "diff": held,
                        "result": "pass" if held <= limit else "fail"})
-    if any(x["result"] == "fail" for x in a_rows):
+    eff = [x for x in a_rows if x["result"] != "excluded"]
+    eff_charged = [x for x in charged_sites if x not in excluded]
+    if any(x["result"] == "fail" for x in eff):
         a_status = "fail"
-    elif a_missing or any(x["result"] == "not measured" for x in a_rows):
+    elif a_missing or any(x["result"] == "not measured" for x in eff):
         a_status = "not measured"
-    elif not a_rows:
+    elif not eff:
         # with only the sparse run.log copies of ledger rows, "nothing charged" is not established
-        a_status = "not measured" if (charged_sites or lsrc != "ledger.csv") else "pass (nothing charged)"
+        a_status = "not measured" if (eff_charged or lsrc != "ledger.csv") else "pass (nothing charged)"
     else:
         a_status = "pass"
     # (b)
@@ -194,6 +205,8 @@ def main():
     ap.add_argument("run")
     ap.add_argument("--B", type=int)
     ap.add_argument("--budget")
+    ap.add_argument("--plan", default=os.path.join(C.SCRIPT_DIR, "plan-hadoop.json"),
+                    help="plan-hadoop.json (drift_a_excluded_sites, ruling Q33)")
     ap.add_argument("--out")
     a = ap.parse_args()
     if not os.path.isdir(a.run):
@@ -204,7 +217,8 @@ def main():
         B = int(C.load_json(a.budget)["B"])
     else:
         sys.exit("drift.py: give --B or --budget")
-    C.dump_json(analyse(a.run, B), a.out)
+    ex = C.load_json(a.plan).get("drift_a_excluded_sites", {}) if os.path.exists(a.plan) else {}
+    C.dump_json(analyse(a.run, B, ex), a.out)
 
 
 if __name__ == "__main__":

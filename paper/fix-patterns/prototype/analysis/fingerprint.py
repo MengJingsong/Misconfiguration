@@ -16,6 +16,9 @@ Result: "pass" if holder <= 1.1 x held(before) + delta; "fail" if holder > 1.1 x
 (held(before) - holder) / holder, per family (the specs fingerprint families, not single sites).
 The array-size fingerprint counts (arrays of a type and minimum length over the whole dump) are reported as well.
 Not measured: no dump, no DIAG_DUMP lines, or no ledger rows around the dump.
+Ledger bookkeeping (owner ruling 2026-12-17): objects of fingerprint-specs.json expected_unfollowed_classes
+(a18.ledger.Charge, a18.ledger.Owner) are not holder bytes; they are reported apart as "ledger's own memory overhead"
+(fingerprint.ledger_overhead: shallow bytes and % of holder), an input of the overhead section later.
 
 Usage: fingerprint.py RUN_DIR --family H-B8|H-B13|H-C1 --budget budget.json [--specs fingerprint-specs.json]
                       [--hprof PATH] [--out fingerprint.json]
@@ -124,6 +127,7 @@ def holder_bytes(h, spec):
     cls = h.classes_of(allt) if allt else {}
     expected = set(spec.get("expected_unfollowed_classes", []))
     unf_out, unexpected = {}, 0
+    ovh = {}          # ledger bookkeeping objects (expected classes), distinct targets over all fields
     for k, (n, ts) in sorted(unf.items()):
         tc = {}
         for o in ts:
@@ -135,7 +139,22 @@ def holder_bytes(h, spec):
                       "target_classes": {c: {"objects": tc[c][0], "shallow_bytes": tc[c][1],
                                              "expected": c in expected} for c in sorted(tc)}}
         unexpected += sum(tc[c][0] for c in tc if c not in expected)
+    seen = set()
+    for k, (n, ts) in sorted(unf.items()):
+        for o in ts:
+            c, b = cls.get(o, ("?", 0))
+            if c in expected and o not in seen:
+                seen.add(o)
+                e = ovh.setdefault(c, [0, 0])
+                e[0] += 1
+                e[1] += b
+    ob = sum(v[1] for v in ovh.values())
+    overhead = {"what": "ledger's own memory overhead (not holder bytes; owner ruling 2026-12-17): shallow bytes of the "
+                        "distinct ledger bookkeeping objects referenced from the holder",
+                "bytes": ob, "pct_of_holder": round(100.0 * ob / total, 3) if total else None,
+                "by_class": {c: {"objects": v[0], "shallow_bytes": v[1]} for c, v in sorted(ovh.items())}}
     return {"roots": len(roots), "objects": len(reached), "holder_bytes": total, "unfollowed_refs": unfollowed,
+            "ledger_overhead": overhead,
             "unfollowed_by_field": unf_out, "unfollowed_unexpected_targets": unexpected,
             "expected_unfollowed_classes": sorted(expected),
             "by_class": {k: {"count": v[0], "bytes": v[1]} for k, v in sorted(by.items())},

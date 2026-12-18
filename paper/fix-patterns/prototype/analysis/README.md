@@ -3,8 +3,8 @@
 These scripts turn the raw output of a counted run into per-run JSON. From that JSON they build per-cell verdicts and the
 Hadoop inputs to K1-K7. They were written on 2026-12-17, before any counted result, from DESIGN-v3 5.0-5.6 and
 `hooks/hadoop/f2/F2-PACKAGE.md` (DRAFT for sign-off). They are frozen by `MANIFEST.sha256`. Every point where a reading
-had to be chosen is in `QUESTIONS.md`, with the owner's rulings of 2026-12-17 (Q1, Q3, Q19, Q20, Q26 changed; the
-others keep the literal reading).
+had to be chosen is in `QUESTIONS.md`, with the owner's rulings of 2026-12-17 (Q1, Q3, Q19, Q20, Q26, Q32, Q33 changed;
+the others keep the literal reading). Frozen 2026-12-17 (MANIFEST.sha256).
 
 Requirements: Python 3 (tested with 3.10), standard library only. Run with `python3 -I`. Nothing writes into a run
 directory or into `hooks/`. The output is deterministic: no clock, sorted keys. An input that is missing gives
@@ -24,7 +24,7 @@ directory or into `hooks/`. The output is deterministic: no clock, sorted keys. 
 | `refusals.py` | runs the frozen `harness/a18-summary.py` in-process; refusals split attacker/other x own/other sites; evictions attacker/collateral; R(attacker) (ruling M2); ledger action counts | DESIGN 5.1 R; F2 8 M2 |
 | `gccost.py` | System.gc() collections (count, STW) over the log and in the window; GC_ASSIST ms; reaper bytes | DESIGN 5.1 GC cost, R-m12 |
 | `hprof.py` | HPROF reader and the ledger's size model (compressed oops) | adapted from the cases' hprof scripts and h13-fit.py |
-| `fingerprint.py` | holder bytes of a family from the diagnostic dump vs 1.1 x ledger held + δ; size check; array fingerprints | DESIGN 5.1; F2 3 |
+| `fingerprint.py` | holder bytes of a family from the diagnostic dump vs 1.1 x ledger held + δ; size check; array fingerprints; unfollowed references by field; the ledger's own memory overhead (Charge/Owner, not holder bytes) | DESIGN 5.1; F2 3; ruling Q26 |
 | `pipeline.py` | runs the above on run directories in order, into `OUT/<run>/*.json` | - |
 | `decide.py` | per-cell verdicts (`verdicts.md`), K-check inputs (`checks.md`), `decide.json` | DESIGN 5.0, 5.1, 5.6; F2 3, 4, 5.2, 10 |
 | `cases.json` | frozen endpoint definition `hadoop-nm` | DESIGN 7 (`cases.yaml`) |
@@ -92,7 +92,7 @@ construction (component-alone STOCK) and fingerprint cells are reported, not tal
 
 ## Tests and the dry run
 
-- `python3 -I analysis/tests/run_tests.py`: 81 unit tests on synthetic inputs (see `TESTS.md`).
+- `python3 -I analysis/tests/run_tests.py`: 83 unit tests on synthetic inputs (see `TESTS.md`).
 - `bash analysis/dry-run/run-dry.sh`: the pipeline on the filed runs under `hooks/hadoop/{smoke,f2}`, then
   `decide.py`, `dry-run/coverage.md` (which inputs parsed) and `dry-run/alias/` (decide.py's complete-arm paths run on
   filed STOCK runs under substituted names. This only exercises the formats; those verdicts mean nothing).
