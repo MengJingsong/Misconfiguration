@@ -1,0 +1,324 @@
+claim_id,ruling,matched_case,matched_group,evidence
+D001,N,,,No constraint named; only a location (ContainerLauncherImpl.java:264-324) with no claim about memory.
+D002,N,,,Federation cache is count- and TTL-bounded: CacheBuilder...maximumSize(cacheEntityNums) at FederationGuavaCache.java:72-73 (JCache heap(cacheEntityNums) at FederationJCache.java:80); entries are small state-store records.
+D003,N,,,io.file.buffer.size gives one fixed-size buffer per IFile stream (mapred/IFile.java:296); bounded per stream at the default.
+D004,N,,,No constraint named; only locations in ProcfsBasedProcessTree.java:142-144.
+D005,N,,,"Coder selection flag, not a capacity constraint; buffers sized by the caller's cell size (io/erasurecode/CodecUtil.java:178-278)."
+D006,M1,11,,Same constraint dfs.client.socketcache.capacity; ClientContext.java:174-175 is the read site on the R1-11 case's PeerCache path (true negative: the key does not cap the memory).
+D007,N,,,"Non-default only: nfs.file.dump defaults to true (NfsConfigKeys.java:30), and pending non-sequential writes are dumped above DUMP_WRITE_WATER_MARK=1 MiB (OpenFileCtx.java:73, :284-294)."
+D008,N,,,Default store is the in-memory store (YarnConfigurationStoreFactory.java:41-45); the log stores prune to max-logs=1000 (LeveldbConfigurationStore.java:87); bounded at defaults.
+D009,N,,,raised: only a problem when mapreduce.reduce.memory.totalbytes is set above the real heap; the default derives from -Xmx (MergeManagerImpl.java:175-177).
+D010,N,,,"Thread count for parallel image loading (FSImageFormatProtobuf.java:343-352); not a memory cap, bounded at 4."
+D011,N,,,"stderr.tail.bytes bounds each tail read to 4096 B (launcher/ContainerLaunch.java:724-808); the unbounded name list there is governed by another constraint (container-diagnostics-maximum-size), not this one."
+D012,N,,,"Count-bounded LRU of 10 entries (fs/HarFileSystem.java:110-111); each entry is the client's own opened archive index, needed to use it; no growth past what the client requests."
+D013,N,,,"Thread-pool sizes (DFSClient.java:405-411); not a memory capacity, bounded at defaults (hedged pool off at 0)."
+D014,N,,,No constraint named; only locations in ipc/DecayRpcScheduler.java.
+D015,N,,,Jetty acceptor/selector thread counts (HttpServer2.java:576-577); not a memory capacity.
+D016,N,,,The edit cache is capped at fraction 0.5 of heap (JournaledEditsCache.java:125-132) and is only used when dfs.ha.tail-edits.in-progress is on (off by default); bounded.
+D017,N,,,Apps-info cache is disabled by default (YarnConfiguration.java:4608 DEFAULT_ROUTER_APPSINFO_ENABLED=false; FederationInterceptorREST.java:267-271).
+D018,N,,,"Router interceptor thread-pool sizes (FederationClientInterceptor.java:220-241); thread counts, not a memory capacity."
+D019,N,,,Thread count of the resource tracker server (ResourceTrackerService.java:321); not a memory capacity.
+D020,N,,,No constraint named; only a location (LevelDBCacheTimelineStore.java:92-95).
+D021,N,,,"Compression level/buffer selection (ZStandardCompressor.java:99-100), not a capacity constraint; native window fixed per stream at level 3."
+D022,N,,,"No constraint named; only locations (ContainersMonitorImpl.java:203-231, CGroupElasticMemoryController.java:116-144)."
+D023,N,,,No constraint named; only a location (LocalJobRunner.java:415-459).
+D024,M,C5;10,hadoop:C5,Same constraint dfs.data.transfer.max.packet.size; PacketReceiver.java:82-84 (static read) and :282 (heap allocate of the declared packet) lie on C5's path; R1 row 10 names the same key (R match takes precedence).
+D025,N,,,Thread count per volume (FsDatasetAsyncDiskService.java:94-122); the queued deletion tasks are small and bounded by block count; not a memory cap.
+D026,N,,,Page size per LIST call bounds each page (S3AFileSystem.java:667; Listing.java:453-455); per-call bounded at 5000.
+D027,N,,,Bounded ArrayBlockingQueue of 4096 edits (FSEditLogAsync.java:64-69); enforced.
+D028,N,,,"io.file.buffer.size is a fixed per-stream buffer (io/IOUtils.java:94, SequenceFile.java:1118-1119); bounded per stream at 4096 B."
+D029,N,,,Semaphore on concurrent FileSystem creations (FileSystem.java:3658-3662); not a memory capacity.
+D030,N,,,SQL connection-pool size (SQLFederationStateStore.java:256-294); not a memory capacity.
+D031,N,,,"Per-stream client buffering bounded by packet size x max-packets-in-flight (DFSOutputStream.java:140-143, DataStreamer.java:1010-1011); bounded at defaults."
+D032,N,,,No constraint named; only locations (HistoryFileManager.java:615-626).
+D033,N,,,"The 12,800-byte tokens-conf limit is enforced before parsing (ClientRMService.java:644-649); bounded."
+D034,N,,,Name-cache threshold (FSDirectory.java:411-416) only decides which names are cached; not a memory capacity.
+D035,N,,,Number of args per topology-script call (ScriptBasedMapping.java:238-241); not a memory capacity.
+D036,N,,,Balancer thread counts and getBlocks sizes (balancer/Balancer.java:301-315); the getBlocks.size bound is enforced per call; bounded at defaults.
+D037,N,,,"Count bound of 10 in-memory log-aggregation diagnostics per app (rmapp/RMAppLogAggregation.java:88, :272-288); enforced."
+D038,N,,,"The MapFile reader index is the file's own index, sampled every 128 keys (io/MapFile.java:325, :582-614); client-side, proportional to the file the client opens."
+D039,N,,,"Fixed 256 KB direct buffers per codec instance (SnappyCompressor.java:59-60); CodecPool only keeps returned codecs (CodecPool.java:50-58), bounded by concurrent use."
+D040,N,,,State-store retention count (RMAppManager.java:136-140); recovery is off by default so no state store holds apps; not the in-memory max-completed-applications.
+D041,N,,,Thread count per JournalNode channel (IPCLoggerChannel.java:258-262); not a memory capacity.
+D042,N,,,"Store class selection (RMStateStoreFactory.java:31-33), not a capacity constraint; RM recovery is disabled by default."
+D043,N,,,Scheduled-executor thread counts (Router.java:162-164); not a memory capacity.
+D044,N,,,No constraint named; only a location (FileDistributionCalculator.java:63-93) in an offline tool.
+D045,N,,,Count-bounded LRU of 25 user pipelines (RouterClientRMService.java:170-173); enforced.
+D046,N,,,"Sink queue is bounded: capacity read at MetricsSystemImpl.java:527 (queue.capacity, default 1) into SinkQueue (SinkQueue.java:45); retry knobs do not grow memory."
+D047,N,,,Client packets in flight capped at 80 (DataStreamer.java:1010-1011); enforced per stream.
+D048,N,,,dfs.namenode.max.objects ships 0 (off) (FSNamesystem.java:964); a disabled limit implies no cap to exceed; claim names no held memory or path (C7's xattr holder not named).
+D049,N,,,Snapshot-diff listing limit 1000 per call (snapshot/SnapshotDiffListingInfo.java:82); enforced per response.
+D050,N,,,Reader thread count (ipc/Server.java:1441); not a memory capacity.
+D051,N,,,No constraint named; only locations (JobHistoryEventHandler.java:122).
+D052,N,,,Close-thread count (lib/output/MultipleOutputs.java:588-596); not a memory capacity.
+D053,N,,,"Count bound on applications returned per call (MemoryFederationStateStore.java:143-145, :346); enforced; entries are small."
+D054,N,,,raised: markreset.buffer.size/percent only cause trouble when set above the heap; default percent 0 (mapred/BackupStore.java:94-111).
+D055,N,,,No constraint named; only locations (fs/FileSystem.java:551-554).
+D056,N,,,Tag count 10 and length 100 enforced at submission (ClientRMService.java:753-764).
+D057,N,,,"Count-bounded cache of 100,000 small token entries (DelegationTokenLoadingCache.java:42-43); only with the SQL secret manager (not default)."
+D058,N,,,"Print thread-pool and print threshold (event/AsyncDispatcher.java:108, :320-348) are logging knobs that cap nothing; the queue they describe is not governed by them."
+D059,N,,,"Trie depth bound 200 (TotalOrderPartitioner.java:110, :372-377); enforced, client-side."
+D060,N,,,Per-stream buffering bounded by part size x active blocks (AliyunOSSFileSystem.java:143-147); default buffer is disk; bounded at defaults.
+D061,M,B13,hadoop:B13,Same constraint yarn.nodemanager.container-diagnostics-maximum-size; ContainerImpl.java:1101-1102 (trim with no shrink of the builder) is on B13's path.
+D062,N,,,"WASB client-side per-stream buffers and thread pools (BlockBlobAppendStream.java:346-351, NativeAzureFileSystem.java:1435-1436); fixed sizes at defaults, memory scales only with the client's own streams."
+D063,N,,,Bloom vector sized once per writer from io.mapfile.bloom.size (io/BloomMapFile.java:167-179); bounded at the default; overflow only at huge raised key counts.
+D064,N,,,"Handler thread counts (NameNodeRpcServer.java:285, :359-368); not a memory capacity."
+D065,N,,,"No constraint named; only locations (BlockManager.java:526, INodeMap.java:39)."
+D066,N,,,"Audit aggregation entries expire after the 10 s window (KMSAudit.java:83-86) and hold small counters; a time setting, not a capacity cap."
+D067,P,,,"nfs.wtmax (1 MB) is not enforced on receive: RpcUtil.java:84-92 waits until a client-declared fragment length (up to 2^31-1) is buffered, then WRITE3Request.java:41 allocates xdr.readFixedOpaque(xdr.readInt()) of the client-chosen size; NFS gateway heap exceeds the advertised write size."
+D068,N,,,"A time-based expiry (Groups.java:135-139, refresh 300 s, expire 10x), not a capacity constraint; entries are small per-user group lists."
+D069,N,,,No constraint named; only locations (RollingLevelDB.java:253-256).
+D070,N,,,"Cache on/off flag (ViewFileSystem.java:316), not a capacity constraint."
+D071,P,,,"The 10,000-application count (CapacitySchedulerConfiguration.java:506, AbstractLeafQueue.java:2440-2446) bounds apps, not bytes: each pending app keeps its whole submission context in RMAppImpl.submissionContext (RMAppImpl.java:139, :450) with no size bound beyond the 128 MiB RPC frame, so RM heap can exceed what the count implies."
+D072,N,,,"Shuffle knobs are thread counts and fixed per-transfer buffers (ShuffleHandler.java:335-354, ShuffleChannelHandler.java:510, :522); pathcache bounded by max-weight (ShuffleHandler.java:362-377)."
+D073,N,,,"OBS client thread-pool sizes (OBSFileSystem.java:385-503); thread counts, client-side, not a memory cap."
+D074,N,,,"TTL / retention settings (RollingLevelDB.java:194-197), not a capacity constraint; timeline store not on by default."
+D075,N,,,"Proxy-cache count, 0 disables caching (ContainerManagementProtocolProxy.java:75-96); bounded."
+D076,N,,,Handler thread count (ApplicationHistoryClientService.java:95-97); not a memory capacity.
+D077,N,,,SFTP connection-pool count (fs/sftp/SFTPFileSystem.java:133-134); not a memory capacity.
+D078,N,,,Per-response count of 100 pools/directives (CacheManager.java:227-232); enforced.
+D079,N,,,Block-map sizing as 0.25% of heap (server/namenode/CacheManager.java:236-246); a heap-relative bound.
+D080,N,,,Shared cache manager store selection (SharedCacheManager.java:98-106); SCM is not run by default and the store is staleness-pruned (InMemorySCMStore.java:440-467).
+D081,N,,,Fixed-size direct buffer pool allocated once (BufferPool.java:118-139); bounded at the default.
+D082,N,,,Jetty header buffer limits enforced per connection (HttpServer2.java:526-537); bounded by the Jetty thread/connection pool.
+D083,N,,,Thread count (LocatedBlocksRefresher.java:75-85); not a memory capacity.
+D084,N,,,"raised: the native sort size overflow needs io.sort.mb >= 2048 (MapOutputCollector.cc:117, :158); at the default 100 MB the buffer is bounded inside the container."
+D085,N,,,Location does not exist: no security/RMSecretManagerService.java in the source tree; no constraint named.
+D086,M,C1,hadoop:C1,Same constraint ipc.maximum.data.length; ipc/Server.java:2542-2544 (ByteBuffer.allocate of the declared length per connection) is C1's holder; the description names connections x frame.
+D087,N,,,Counter count and name-length limits enforced (counters/Limits.java:45-112).
+D088,N,,,Expiry interval of the node IP cache (NodesListManager.java:104-112); not a capacity constraint.
+D089,N,,,Publisher thread count and batch size (AbstractSystemMetricsPublisher.java:53-57); bounded.
+D090,N,,,"Per-iteration work limits (DatanodeManager.java:311, :358); enforced, not memory caps."
+D091,N,,,Fixed 512 B buffer (client/impl/BlockReaderRemote.java:405-409); bounded.
+D092,N,,,One block buffer of ~1 MB per block-compressed writer (SequenceFile.java:1612-1615); bounded per writer.
+D093,N,,,Caller context length cap 128 enforced (FSNamesystem.java:8870-8874).
+D094,M,C5;10,hadoop:C5,Same constraint dfs.data.transfer.max.packet.size; BlockReceiver.java:96 (new PacketReceiver(false)) is on C5's path and the description names the per-writer receive buffer; R1 row 10 names the same key.
+D095,N,,,No constraint named; only a location (QuorumJournalManager.java:453-461).
+D096,N,,,ByteArrayManager is disabled by default (DfsClientConf.java:328-340); when on it is count-limited (util/ByteArrayManager.java:166-363).
+D097,N,,,Page size per bulk delete capped at 1000 (S3AFileSystem.java:795-798); enforced.
+D098,N,,,No constraint named; only a location (PBImageTextWriter.java:718-723) in an offline tool.
+D099,N,,,Queued-edits byte limit enforced per channel (qjournal/client/IPCLoggerChannel.java:451-455).
+D100,N,,,"Weighted cache keeps at most one over-weight job (CachedHistoryStorage.java:88-91, :128-138); memory scales with one job's own history, bounded."
+D101,N,,,No constraint named; only locations (LeveldbTimelineStore.java:203-220).
+D102,N,,,"Launch-script heap variables (hadoop-functions.sh:1494-1514); JVM sizing, not a capacity constraint on a code path."
+D103,N,,,"Short-circuit stream cache count 256 with expiry (shortcircuit/ShortCircuitCache.java:371-394); bounded, client-side."
+D104,N,,,Call-queue implementation and weights (ipc/Server.java:799-824); total capacity is still bounded by handler.queue.size.
+D105,N,,,Thread count setting (fsdataset/impl/FsVolumeImpl.java:221-235); queued cache tasks are small and limited by the cache-directive blocks; not a memory capacity.
+D106,N,,,No constraint named; only locations (DelegationTokenManager.java:72-76).
+D107,N,,,"Per-iteration work limits (BlockManager.java:552-577); enforced, not memory caps."
+D108,M,B9,H-concat-blocks,Same constraint dfs.namenode.fs-limits.max-blocks-per-file; FSNamesystem.java:970 is the read site that B9's case file cites on its path (FSNamesystem.java:970-971).
+D109,N,,,"Per-task EC buffers of fixed size times bounded threads (erasurecode/StripedReader.java:93-95, StripedReconstructor.java:195-201); bounded."
+D110,N,,,"Activity queue length bounded and TTL-cleaned (scheduler/activities/ActivitiesManager.java:112-124, :270-348)."
+D111,N,,,Fixed 8 KB buffers per encrypted stream (crypto/CryptoStreamUtils.java:66); bounded per stream.
+D112,N,,,"Store-class selection (EntityCacheItem.java:100-104), not a capacity constraint; the entity-group store is not run by default and its app cache is count-bounded."
+D113,N,,,No constraint named; only locations (ContainersMonitorImpl.java:186-202).
+D114,N,,,No constraint named; only a location (EntityCacheItem.java:100-104).
+D115,N,,,No constraint named; only locations in an admin tool (tools/DebugAdmin.java:475-493).
+D116,N,,,"Async-scheduling thread count and backlog count (scheduler/capacity/CapacityScheduler.java:653-654, :3494-3507); bounded."
+D117,N,,,No constraint named; locations show a bounded SinkQueue (SinkQueue.java:45).
+D118,N,,,"Metrics feature toggles (DNConf.java:195-201), not capacity constraints."
+D119,N,,,Shared-cache server thread counts (ClientProtocolService.java:105); not a memory capacity.
+D120,N,,,"Opportunistic queue length limit (default 0) enforced (scheduler/ContainerScheduler.java:122-125, :513-517)."
+D121,N,,,"Fixed per-stream buffer and checksum chunk sizes (fs/ChecksumFileSystem.java:90-94, FSOutputSummer.java:55-56); bounded per stream."
+D122,N,,,"Merge fan-in of 10 bounds open segments per merge pass (MapTask.java:1967-1975, MergeManagerImpl.java:179-180); bounded."
+D123,N,,,HttpFS buffer per request is fixed (fs/http/server/FSOperations.java:95-96) and bounded by the thread pool (HttpFSServerWebServer.java:91-96); FS cache purge is on at the default 60 s (FileSystemAccessService.java:246-302).
+D124,N,,,No constraint named; only locations (DFSStripedOutputStream.java:208-223).
+D125,M1,8,,"Same constraint ipc.server.max.response.size at ipc/Server.java:3557, the R1-8 check (true negative: it only decides buffer reuse/logging and caps nothing)."
+D126,N,,,Document buffer count for the document-store writer (documentstore/writer/TimelineCollectionWriter.java:72-98); bounded and not on by default.
+D127,N,,,"Prefetch of block locations per stream bounded by 10 x blocksize worth of blocks (DFSClient.java:909); client-side, bounded."
+D128,N,,,No constraint named; only a location in an offline tool (PBImageTextWriter.java:526-530).
+D129,N,,,Netty write-buffer watermarks (web/DatanodeHttpServer.java:171-178) bound queued writes; not exceeded at defaults.
+D130,N,,,Default Integer.MAX_VALUE is effectively off (lib/input/LineRecordReader.java:85); memory is the task's own input line and never exceeds what the setting implies.
+D131,N,,,"Fixed 4 MB per-stream buffers (AdlFsInputStream.java:52-53, AdlFsOutputStream.java:55); client-side, bounded per stream."
+D132,N,,,Dispatcher thread count (ahs/RMApplicationHistoryWriter.java:115); history writer off by default.
+D133,N,,,Uber mode is off by default (JobImpl.java:1221-1272); the limits are counts enforced when on.
+D134,N,,,Fixed native state per compressor at block size 9 (Bzip2Compressor.java:116-118); bounded.
+D135,N,,,Per-key-name queue capped at 100 (EagerKeyGeneratorKeyProviderCryptoExtension.java:94-100); key names are admin-created; bounded.
+D136,N,,,Time-expiry caches keyed by admin-created key names (crypto/key/CachingKeyProvider.java:46-75); bounded by the key count.
+D137,N,,,Vectored-read merge size and active ranged reads bounded (S3AInputStream.java:877-889); client-side.
+D138,N,,,"Localizer thread counts (ResourceLocalizationService.java:410, :849-855); not a memory capacity."
+D139,N,,,"Block size per buffer with overflow to mmapped temp files (BufferPool.java:106-116, :202-211); client-side, bounded."
+D140,N,,,"Cleanup interval (ResourceLocalizationService.java:271-274), not a capacity constraint."
+D141,N,,,No constraint named; only a location (EntityGroupFSTimelineStore.java:181-192).
+D142,N,,,"raised: ContainerLogAppender keeps limit/100 events (ContainerLogAppender.java:47-64); the default userlog limit is 0 (no tail kept), so retention only grows when the limit is raised."
+D143,N,,,"Drain threshold (S3AInputStream.java:666), not a memory capacity."
+D144,P,,,"ipc.server.max.connections ships 0 (no cap, ipc/Server.java:4020, checked at :4090), so connections and each one's reader buffer are unbounded; each stalled connection can pin a declared-length ByteBuffer (ipc/Server.java:2538-2544)."
+D145,N,,,"Upload-mode flag (S3AFileSystem.java:695), not a capacity constraint."
+D146,N,,,"reserve() is synchronized and stalls once usedMemory > memoryLimit (MergeManagerImpl.java:264-292), so overshoot is at most one single-shuffle limit; bounded within the reducer heap."
+D147,P,,,"nfs.wtmax is advertised but not enforced: WRITE3Request.java:41 allocates the client-declared length after RpcUtil.java:84-92 buffers a frame of client-chosen size, so NFS gateway heap per WRITE is unbounded by the 1 MB setting."
+D148,N,,,Re-encryption batch size and thread count (ReencryptionHandler.java:201-225); batch bounded at 1000; admin-triggered.
+D149,N,,,Status length truncated to 512 (mapred/Task.java:636-643); enforced.
+D150,N,,,"Upload buffer mode, disk by default (OBSFileSystem.java:330-335); client-side."
+D151,N,,,No constraint named; only a location (CGroupsMemoryResourceHandlerImpl.java:69-137).
+D152,N,,,"Readahead size hint (IFileInputStream.java:82-85); OS page-cache advice, not heap."
+D153,N,,,No constraint named; only locations (ManifestCommitterConfig.java:210-212).
+D154,N,,,"One fixed 1 MB direct buffer per local reader (client/impl/BlockReaderLocal.java:253-305); client-side, bounded."
+D155,N,,,"Below 1,000,000 blocks the report is one message (BPServiceActor.java:421-448); bounded by the DataNode's own block count."
+D156,N,,,Thread count (AMRMProxyService.java:172-182); not a memory capacity.
+D157,N,,,Default Long.MAX_VALUE is effectively off (ValueAggregatorBaseDescriptor.java:111-112); task-local aggregation of the job's own data.
+D158,M1,45,,Same constraint mapreduce.task.index.cache.limit.bytes; MapTask.java:988 (read) and :1775 (spillSingleRecord check) are on the R1-45 path.
+D159,N,,,"Per-response count 100 (EncryptionZoneManager.java:242, :256); enforced."
+D160,N,,,Flow-name length setting (util/timeline/TimelineUtils.java:201); 0 means no truncation of a short name; not a memory capacity.
+D161,N,,,"AM container size vs -Xmx setting (ServiceClient.java:1034-1037); a sizing default, not a capacity on a code path."
+D162,N,,,No constraint named; only locations (RollingLevelDBTimelineStore.java:356).
+D163,N,,,Heap/container sizing derivation (mapred/JobConf.java:2169-2209); not a capacity constraint on a growth path.
+D164,N,,,"Fixed TFile buffers per writer/scanner (io/file/tfile/TFile.java:143-152, BCFile.java:125); bounded per open object."
+D165,N,,,"Jetty thread count (http/HttpServer2.java:746, :753); not a memory capacity."
+D166,N,,,raised: byte[sortmb<<20] is 100 MB at the default and checked < 2048 (MapTask.java:1001-1011); trouble only if raised past the task heap.
+D167,N,,,Scan thread count and reconcile batch (DirectoryScanner.java:312-326); bounded.
+D168,N,,,Admin thread count (AdminService.java:203); not a memory capacity.
+D169,N,,,Per-RPC transaction cap 5000 (QuorumJournalManager.java:149-152); enforced.
+D170,P,,,"Job-history cache counts loaded jobs (5) not bytes (CachedHistoryStorage.java:80, :110); each entry is a whole CompletedJob parsed from a user-written history file with no task or size cap, so JHS heap can exceed what 5 entries imply."
+D171,N,,,Dead-node detector thread counts (DeadNodeDetector.java:229-242); off by default.
+D172,N,,,"Readahead bounded by block size x queue size, 2.5 MB per stream (CosNInputStream.java:132-140); client-side."
+D173,N,,,"Persistent-memory cache dirs (PmemVolumeManager.java:77), not set by default; not a heap capacity."
+D174,N,,,"Active upload blocks bounded at 4 per stream, disk buffer by default (S3AFileSystem.java:759); client-side."
+D175,N,,,SPS limits on outstanding paths (sps/StoragePolicySatisfyManager.java:76-80); SPS is off by default and limits are enforced.
+D176,N,,,"The job's own reduce count sizes one SpillRecord of 24 B per partition (SpillRecord.java:51-52, MapTask.java:980); task-local, not a capacity cap."
+D177,N,,,"Number of short-circuit shared-memory slots per client, range 1-5 (DfsClientConf.java:306-314); bounded."
+D178,N,,,"Retry cache pre-sized as 0.03 of heap with expiry (FSNamesystem.java:1160-1170, ipc/RetryCache.java:197); bounded."
+D179,N,,,Client-side per-key queue capped at 500 with expiry (crypto/key/kms/KMSClientProvider.java:404-422); key names are admin-created.
+D180,N,,,Paging and multi-delete page sizes (OBSCommonUtils.java:549-562); bounded per call.
+D181,N,,,Placement-constraint processor thread counts (PlacementConstraintProcessor.java:133-152); not a memory capacity.
+D182,N,,,"raised: sort buffer 100 MB at the default, checked < 2048 (mapred/MapTask.java:1001-1011); fits the default task heap."
+D183,N,,,No constraint named; only a location (EntityGroupFSTimelineStore.java:340-347).
+D184,N,,,Client idle time for connection threads (ipc/Client.java:1688); not a memory capacity.
+D185,N,,,"Split location count capped at 15 (split/JobSplitWriter.java:117, :152); enforced."
+D186,P,,,"loadedjob.tasks.max ships -1 (no cap, HistoryFileManager.java:481), so the JobHistoryServer parses and keeps every task of a user-written history file when loading a job (HistoryFileManager.java:531, :600); heap per loaded job is unbounded."
+D187,N,,,Container-manager thread count (ContainerManagerImpl.java:691); not a memory capacity.
+D188,N,,,Response count cap 100 (FSNamesystem.java:983); enforced.
+D189,N,,,Edit cache bounded at 0.5 of heap (JournaledEditsCache.java:125-132) and used only with in-progress tailing (off by default).
+D190,N,,,Default buffer mode is disk (AliyunOSSFileSystem.java:359-363); the unlimited array/bytebuffer modes need a non-default setting; client-side.
+D191,N,,,Thread cap holds (S3AFileSystem.java:985-1016); queued tasks are the client's own submitted work; not a memory capacity.
+D192,N,,,"HBase column version count for timeline v2 tables (EntityTableRW.java:56-114); storage-side, not daemon heap; not on by default."
+D193,N,,,Bounded per-reader pending-connection queue of 100 (ipc/Server.java:1468).
+D194,N,,,"Split sizing (lib/input/FileInputFormat.java:203, :222); split list scales with the job's own input, client/AM-side."
+D195,N,,,"Log retention time (NonAggregatingLogHandler.java:93-94), not a capacity constraint."
+D196,M,B30;S1,H-batched-listing,Same constraint dfs.batched.ls.limit; FSNamesystem.java:972-978 (read of the 100-path limit) is cited on the B30 and S1 paths.
+D197,N,,,"raised: the record length is the job's own setting, one array per reader (lib/input/FixedLengthRecordReader.java:140); task-local."
+D198,N,,,Full block report lease count 6 (BlockReportLeaseManager.java:161-166); enforced.
+D199,N,,,Client-side per-output-stream block buffers bounded by active-block count (AzureBlobFileSystem.java:188-198); scales only with the client's own streams.
+D200,N,,,"No constraint named; only locations (Client.java:954, :1322-1326)."
+D201,N,,,"Bounded queue of 1024 reports (BlockManager.java:597-600) filled only by DataNodes holding a full-report lease (6, BlockReportLeaseManager.java:161-166); bounded."
+D202,N,,,No constraint named; only a location in an offline tool (FSImageLoader.java:240-247).
+D203,N,,,No constraint named; only a location (RMContainerAllocator.java:228-230).
+D204,N,,,"Quota init thread count (FSDirectory.java:421, :856-860); not a memory capacity."
+D205,N,,,Client-side mmap cache; mappings in use belong to the client's open readers (ShortCircuitCache.java:373-394); mmap off by default for zero-copy only.
+D206,N,,,Merge threshold fraction (MergeManagerImpl.java:204-207); bounded by the shuffle memory limit.
+D207,N,,,Deletion thread count (DeletionService.java:173); not a memory capacity.
+D208,N,,,Attempt count cap 2 (rmapp/RMAppImpl.java:473-477); enforced.
+D209,M,C7,hadoop:C7,Names dfs.namenode.fs-limits.max-xattr-size and max-xattrs-per-inode (the per-inode limits C7 shows hold per inode but not in aggregate); FSDirectory.java:348-409 is cited by C7's case (FSDirectory.java:348-358).
+D210,N,,,Thread-pool max size (NMClientAsyncImpl.java:133-187); client-side thread count.
+D211,N,,,"AM container vs -Xmx sizing (YARNRunner.java:475-482); a sizing default, not a capacity on a growth path."
+D212,N,,,"Apps cache disabled by default (webapp/RMWebServices.java:289-296, yarn.apps.cache.enable=false); count-bounded when on."
+D213,N,,,"Input stream type selection (StreamIntegration.java:140-178), not a capacity constraint."
+D214,N,,,"Flush interval (TimelineCollectorManager.java:66-70), not a capacity constraint."
+D215,N,,,"Store-class fallback (recovery/RMStateStoreFactory.java:31-33); recovery off by default, not a capacity constraint."
+D216,N,,,"Access-based expiry of the client's KMS provider cache (KeyProviderCache.java:52-54); keyed by KMS URI, few entries."
+D217,N,,,"Snapshot count limits enforced (SnapshotManager.java:155-192); a related limit, not the R1-39 constant, and snapshots need an admin allowSnapshot."
+D218,N,,,"Connection-pool size (impl/AWSClientConfig.java:155, :181); client-side."
+D219,N,,,Batch size of the in-memory alias map (aliasmap/InMemoryAliasMap.java:133-143); PROVIDED storage off by default.
+D220,M,U11,hadoop:U11,"Same constraint yarn.app.attempt.diagnostics.limit.kc (U11's phase-1 constraint, shown bypassed in the heap); the description names the per-attempt diagnostics that U11 shows retained (RMAppAttemptImpl.java:550)."
+D221,N,,,Reload thread count (Groups.java:315-321); reload tasks are one per cached user; not a memory capacity.
+D222,N,,,OSS client thread/task counts (AliyunOSSFileSystem.java:371-400); client-side.
+D223,N,,,No constraint named; only locations (ManagedParentQueue.java:298-301).
+D224,M,U11;B33,hadoop:U11;H-RM-launch-context,Same constraint yarn.resourcemanager.max-completed-applications; RMAppManager.java:360 lies in the count check (RMAppManager.java:344-370) that U11 and B33 cite as the only bound on retained completed apps.
+D225,N,,,"Merge fan-in 100 with fixed per-reader buffers (SequenceFile.java:2964-2970); task/client-side, bounded."
+D226,N,,,Client RPC handler thread count (ClientRMService.java:285); not a memory capacity.
+D227,N,,,AHS max-applications count enforced (ApplicationHistoryManagerOnTimelineStore.java:100-120); the generic history service is not run by default.
+D228,N,,,"Async call count cap 100 (ipc/Client.java:1432); enforced, client-side."
+D229,P,,,"ipc.maximum.data.length bounds one frame, but each connection's reader allocates its own declared-length buffer before data arrives (ipc/Server.java:2538-2544) with connections unlimited (ipc/Server.java:4020), so NameNode heap can exceed one frame per connection; the claim's block-report point is not on that path."
+D230,N,,,"Shuffle memory limit = heap x 0.70, range-checked (MergeManagerImpl.java:166-177); enforced."
+D231,N,,,Renewer thread count (security/DelegationTokenRenewer.java:170-185); pending events are per submitted app and bounded by app limits.
+D232,N,,,Bounded async writer queue of 100 (collector/TimelineCollector.java:85-92); enforced.
+D233,N,,,No constraint named; only a location (AnalyticsStreamFactory.java:59-62).
+D234,N,,,Client-side cap 128 MB on a declared response (ipc/Client.java:1937-1941); enforced per call.
+D235,N,,,"Node resource declaration (util/NodeManagerHardwareUtils.java:250-336); scheduling capacity, not heap on a code path."
+D236,N,,,"Store-class selection (ApplicationHistoryServer.java:221); the shipped default is the LevelDB store, timeline server not run by default."
+D237,N,,,"Compression type (AggregatedLogFormat.java:492-494), not a capacity constraint."
+D238,N,,,raised: the int overflow needs io.sort.mb >= 2048 (io/SequenceFile.java:2957-2962); 100 MB at the default.
+D239,N,,,Federation state-store class selection (FederationStateStoreFacade.java:130-131); federation is off by default.
+D240,N,,,Opportunistic allocation limits (OpportunisticContainerAllocatorAMService.java:231-252); opportunistic containers are off by default.
+D241,N,,,No constraint named; only locations in the distributed-shell ApplicationMaster.
+D242,N,,,"Environment heap variable for the JHS (bin/mapred:77-78); JVM sizing, not a capacity on a code path."
+D243,N,,,No constraint named; only locations (ContainersMonitorImpl.java:143-146).
+D244,N,,,Map count is the job's own; AM bookkeeping scales with its own job (mapreduce/JobSubmitter.java:205-208).
+D245,N,,,Per-op size cap of 50 MB enforced while reading edits (server/namenode/FSEditLogOp.java:5199-5352).
+D246,N,,,"Collector linger time (PerNodeTimelineCollectorsAuxService.java:91-93), not a capacity constraint."
+D247,N,,,Router-side submission-context size guard enforced (RouterServerUtil.java:689-694); the Router is not run by default.
+D248,N,,,Negative cache entries expire after 30 s (Groups.java:141-146) and are small per-user markers; a time setting.
+D249,N,,,Fixed 256 KB buffers per log file reader/writer (LogAggregationIndexedFileController.java:1172-1177); bounded.
+D250,N,,,"Example/benchmark program settings (TeraInputFormat.java:130-162, RandomWriter.java:193-225); client/task-side."
+D251,N,,,Reduce input buffer fraction 0.0 (MergeManagerImpl.java:684-702); bounded.
+D252,N,,,Shell confirmation threshold (fs/shell/Delete.java:133-137); not a memory capacity.
+D253,N,,,EC reconstruction thread count (ErasureCodingWorker.java:60-72); tasks are NameNode-issued and bounded by xmits.
+D254,N,,,"S3A task/executor counts (S3AFileSystem.java:990, :1004-1009); client-side."
+D255,N,,,No constraint named; only locations (LeveldbTimelineStore.java:246-249).
+D256,N,,,Split meta-info size cap 10 MB enforced (split/SplitMetaInfoReader.java:47-70).
+D257,N,,,"Spill-file count limit off by default (-1) but spill index records are task-local and bounded by the index cache (MapTask.java:990, :2051-2054); memory scales with the task's own output."
+D258,N,,,"Committer thread counts (commit/impl/CommitContext.java:211-244); client-side, not a memory capacity."
+D259,N,,,Response count cap 1000 (FSNamesystem.java:1058-1062); enforced.
+D260,N,,,"Spill threshold fraction of the sort buffer (MapTask.java:985, :992); bounded by io.sort.mb."
+D261,N,,,"Mapper thread count (MultithreadedMapRunner.java:72-92); task-local, not a memory capacity."
+D262,N,,,No constraint named; only locations (NodeManagerHardwareUtils.java:46-49).
+D263,N,,,"OBS client socket/stream buffer sizes (DefaultOBSClientFactory.java:61-114); client-side, bounded per connection."
+D264,N,,,Prefetch buffers bounded by (count+1) x 8 MB per stream (prefetch/PrefetchingInputStreamFactory.java:70-76); client-side.
+D265,N,,,No location given; a one-line fragment with no memory claim or path.
+D266,N,,,"Multipart buffer size per block, disk buffer by default (S3AFileSystem.java:668, S3ABlockOutputStream.java:273-275); client-side."
+D267,M,B30;S1,H-batched-listing,Same constraint dfs.ls.limit (the per-path location budget); FSDirectory.java:368-371 is cited on the B30 and S1 paths as the budget's source.
+D268,N,,,DataNode IPC handler count (DataNode.java:1546); not a memory capacity.
+D269,N,,,Allocation history capped at 100 entries (ContainerAllocationHistory.java:44-65); federation AMRMProxy not default.
+D270,N,,,"Heap of each localizer JVM (-Xmx256m) (localizer/ContainerLocalizer.java:411-429); a JVM sizing setting, bounded."
+D271,N,,,"ABFS client-side read/write buffers and pools (services/AbfsInputStream.java:146, ReadBufferManager.java:46-50); fixed per stream or JVM-wide singleton."
+D272,N,,,Replica-add thread pool size (BlockPoolSlice.java:283-289); not a memory capacity.
+D273,N,,,Log deletion thread count (NonAggregatingLogHandler.java:232); not a memory capacity.
+D274,N,,,"Locked-memory cache off by default (0) and enforced when set (DNConf.java:265, fsdataset/impl/MemoryMappableBlockLoader.java:48); native, not heap."
+D275,N,,,"Tool/benchmark settings (SimpleCopyListing.java:94-99, RetriableFileCopyCommand.java:203-205); client/task-side and bounded at defaults."
+D276,N,,,Non-default: fs.<scheme>.impl.disable.cache is false by default (fs/FileSystem.java:551-554); instance leaks need it set.
+D277,N,,,Timeline client FD retention timers and a bounded attempt-dir cache (FileSystemTimelineWriter.java:130-164); client-side.
+D278,N,,,Download readahead bounded by 512 KB x 4 per stream (AliyunOSSInputStream.java:70-71); client-side.
+D279,N,,,Default buffer is disk (S3AFileSystem.java:756-759); the heap/direct modes are non-default and client-side.
+D280,N,,,Volume load / layout upgrade thread counts (DataStorage.java:351-387); not a memory capacity.
+D281,N,,,No constraint named; only locations (HistoryFileManager.java:109-117).
+D282,N,,,COSN client thread pools and connection count (CosNFileSystem.java:115-139); client-side.
+D283,N,,,"Concurrent balancer moves cap 100 (DataXceiverServer.java:91, :203); enforced."
+D284,P,,,"Call queue capacity is handlers x ipc.server.handler.queue.size = 10 x 100 calls (ipc/Server.java:3328, :3352), and each queued call holds a request read whole up to ipc.maximum.data.length = 128 MiB (ipc/Server.java:2538-2544), so the queue can hold far more than the heap at defaults."
+D285,N,,,Events per inotify RPC capped at 1000 (NameNodeRpcServer.java:2406); enforced.
+D286,N,,,Collector service thread count (NMCollectorService.java:85); not a memory capacity.
+D287,P,,,"ipc.maximum.data.length bounds one frame, but the DataNode IPC server (same Server class) allocates a declared-length buffer per connection before data arrives (ipc/Server.java:2538-2544) with connections unlimited (ipc/Server.java:4020); the claim's block-report point is bounded."
+D288,P,,,"max.transfer.threads=4096 admits 4096 concurrent xceivers (server/datanode/DataXceiverServer.java:189-192, :246), and each write xceiver can pin a declared-size packet buffer of up to 16 MiB (BlockReceiver.java:96, PacketReceiver.java:282), i.e. up to 64 GiB at defaults."
+D289,N,,,"Parallel copies 5 with in-memory outputs bounded by the merge manager's reserve (InMemoryMapOutput.java:60, MergeManagerImpl.java:264-292); reducer-local."
+D290,N,,,"io.file.buffer.size gives fixed per-stream client buffers (DFSClient.java:1049, DFSUtilClient.java:846-853); bounded per stream."
+D291,N,,,Log aggregation rollover size (LogAggregationIndexedFileController.java:962-972); the metadata block read is the reader's own aggregated log; client-side tool path.
+D292,N,,,No constraint named; only a location (TaskAttemptImpl.java:1761).
+D293,N,,,"Time window for tracking stopped containers (NodeStatusUpdaterImpl.java:237-239); a time setting, bounded by container count."
+D294,N,,,"Kernel socket buffer sizes (DNConf.java:156-161); not heap, bounded by the transfer thread count."
+D295,N,,,"No location given; native/libhdfs settings sized by the caller's own request (environment JVM options), not a server capacity."
+D296,N,,,Per-peer network error counters (DataNode.java:597-602) are small maps keyed by host; growth bounded by distinct peer hosts; not a memory-capacity defect.
+D297,N,,,No constraint named; only locations (ImageTagToManifestPlugin.java:280-328).
+D298,N,,,AM client thread count (MRClientService.java:124); not a memory capacity.
+D299,N,,,List-status thread count (LocatedFileStatusFetcher.java:120-125); client-side.
+D300,N,,,Scheduler client thread count (ApplicationMasterService.java:229); not a memory capacity.
+D301,N,,,Non-default: chunked transfer is on at 64 KB (TransferFsImage.java:297-305); only a value <= 0 buffers whole images.
+D302,N,,,"io.file.buffer.size per transfer is a fixed buffer (BlockSender.java:117-120, DataXceiver.java:147); bounded by the xceiver count."
+D303,P,,,"Purge interval of 15 min (ipc/Server.java:3382) is the only release for responses a slow client does not read; until then each connection's responseQueue is an unbounded LinkedList of built responses (ipc/Server.java:1927-1938, :2016), so heap can grow far past one response per call."
+D304,N,,,Metrics unregister delay (ContainersMonitorImpl.java:173-175); a time setting.
+D305,N,,,Task listener thread count (TaskAttemptListenerImpl.java:150-162); not a memory capacity.
+D306,M,B8;B10,hadoop:B8;hadoop:B10,Same constraint mapreduce.reduce.shuffle.indexcache.mb; mapred/IndexCache.java:45-46 (the 10 MiB limit read) is cited on both the B8 and B10 paths.
+D307,N,,,"RBF Router handler/thread/pool sizes (router/RouterRpcServer.java:276-290, RouterRpcClient.java:188-202); the Router is not run by default."
+D308,N,,,No constraint named; only locations (DatanodeAdminBackoffMonitor.java:104-132).
+D309,N,,,In-memory magic commit tracking is client/task-side and scoped to the job's own pending commits (commit/magic/InMemoryMagicCommitTracker.java:52-113).
+D310,N,,,Client-side async entity queue (TimelineV2ClientImpl.java:437-439); timeline v2 off by default.
+D311,N,,,Memory-to-memory merge is off by default (MergeManagerImpl.java:202-203); reducer-local.
+D312,N,,,Per-stream buffering 100 MB x 4 with disk buffer default (OBSFileSystem.java:296-298); client-side.
+D313,N,,,AM launcher thread count (ApplicationMasterLauncher.java:58-65); not a memory capacity.
+D314,N,,,Log aggregation thread pool size (LogAggregationService.java:153); not a memory capacity.
+D315,N,,,Mover thread count and window (mover/Mover.java:130-135); admin tool.
+D316,N,,,LDAP hierarchy levels 0 (LdapGroupsMapping.java:810); LDAP mapping not default.
+D317,N,,,"Top-users window/bucket counts (top/window/RollingWindowManager.java:225, :235); bounded by num.users."
+D318,N,,,No constraint named; only a location (fs/shell/CopyCommandWithMultiThread.java:49-124).
+D319,N,,,"ZK znode size check 1 MB (recovery/ZKRMStateStore.java:324, :853); ZK store not default."
+D320,N,,,JournalNode handler count (JournalNodeRpcServer.java:95-102); not a memory capacity.
+D321,N,,,Corrupt files response cap 500 (BlockManager.java:542); enforced.
+D322,N,,,"Time-based UGI cache (web/webhdfs/DataNodeUGIProvider.java:54-60); small per-user entries expire; a time setting, not a capacity."
+D323,N,,,Uploader thread count (SharedCacheUploadService.java:72-74); shared cache off by default.

@@ -540,6 +540,21 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
       `claims.py`'s frozen parser reads backticks; the setting is in the claim's description, which the adjudicators
       read, but the carried-V-verdict match and the scope-screen repeat check use the column and so see fewer
       matches for D.
+    - **Adjudication and scoring of d2 (2026-12-18).** Two blind adjudicators per kit, a3 on the a1/a2 disputes
+      (Cassandra 36, Hadoop 22, HBase 14; agreement on the ruling 92 / 96 / 97 %); rulings in
+      `results/adj-ext/d/`, report `results/bl1-deep.md`. Three first-round adjudicators wrote helper files to the
+      session's shared scratch directory and overwrote or deleted each other's (two source-viewing scripts, an
+      append-to-own-rulings script, a summary of the reference case files); none held a ruling, all six rulings
+      files were checked complete (one row per claim, no foreign ids), and the a3 briefs then confined scratch files
+      to the adjudicator's own directory. Hadoop a3 tagged D194 `raised:` for a value set far *below* its default
+      (the brief's tag is for values raised above it); kept as ruled (the tag does not change the ruling). Hadoop-d2's
+      Sonnet 5.5 tokens are priced in `tools/bl1_cost.py`'s copy of model-cost.py's table (that table has no Sonnet
+      5.5 row; model-cost.py unchanged); priced so they equal the CLI's figure to the cent.
+    - **Reading of the d2 result (descriptive, not a rule change).** The d2 answers list most memory-related settings
+      of each tree (about 200 / 300 / 300) in one line each (setting, default, `file:line`); the M test (same
+      constraint and a location on the row's path, or the held memory) is met by such a line without the claim
+      stating the mechanism. Recall and precision are reported under the unchanged rule; the human audit (c) drew
+      14 of its 30 rulings from D.
 
 ## 10. Frozen files (sha256, 2026-12-17)
 
@@ -592,3 +607,4 @@ Changed or added by amendment (§9):
 | `tools/claims_ext.py` | `63488dfb76c75efaa3a027cc2da95ff947758e49d383e7e5c1c4c0a4f122468b` | 13 (kit D = d2) |
 | `tools/bl1_deep_score.py` | `5f6e66235843a6e30566e2397e697e2a815c5b4c7b91742e077ce7073d4db092` | 13 (D tags generic; d1 noted) |
 | `tools/claims_ext.py` | `78920bd4faee3d84d2397db6a29d1a6594dead17f39dcaf718e606f116a4f6f2` | 13 (d2 hand exclusions) |
+| `tools/bl1_cost.py` | `9fdf579c8c5881a7db117ade7ad2cd9624e07127004ea0cf8cf6c9d1b3be23a6` | 13 (Sonnet 5.5 price row for hadoop-d2) |

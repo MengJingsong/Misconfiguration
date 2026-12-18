@@ -1,0 +1,216 @@
+claim_id,ruling,matched_case,matched_group,evidence
+D001,N,,,"SASI index creation is refused at shipped defaults (sasi_indexes_enabled: false, Config.java:606; CreateIndexStatement.java:122), so the CONTAINS suffix array (SuffixSA.java:59) is not reachable without opting in; index mode is not a capacity constraint."
+D002,N,,,"Request timeouts bound time, not memory; RequestCallbacks.java:128-138 only expires callbacks. Not a capacity constraint."
+D003,N,,,"Auto-repair ships disabled (cassandra.yaml:2342 commented out; AutoRepairConfig.java:145), so number_of_repair_threads (AutoRepairState.java:313) is not on a default path; it is a thread count, not a memory cap."
+D004,M,B6,cassandra:B6,internode_max_message_size check at Message.java:817 is the entry of B6's phase-1 case (inferMessageSize); B6 shows the cap counts on-wire bytes while deserialized mutations hold 17-20x on heap.
+D005,M,B19,cassandra:B19,"Compressor.java:179-184 allocates the client-declared LZ4 uncompressed length before any check on the v3/v4 path; this is B19 condition T2 (OOM through Compressor.java:184), with the in-flight/frame limits not covering it."
+D006,N,,,"cassandra-stress client option (SeedManager.java:78-128); memory is in the stress client and sized by the user's own population/lookback arguments, not a shipped-default server constraint."
+D007,N,,,"The 'as' ulimit (debian/cassandra.conf:21, unlimited) is an OS limit that SigarLibrary.java:115-134 only checks and warns about; not a Cassandra memory constraint."
+D008,M,U10,C-unpaged-read-holder,AggregationQueryPager.java:197 handlePagingOff turns paging-off into NO_LIMIT; U10 shows a plain unpaged aggregate read as one sub-read into one replica DataOutputBuffer (DEFAULT_PAGE_SIZE only applied to GROUP BY).
+D009,N,,,"In-JVM dtest harness class loader (AbstractCluster.java:303); test code, no shipped configuration constraint."
+D010,M,C6,cassandra:C6,"memtable_heap_space (heap/4, DatabaseDescriptor.java:586) pool built at AbstractAllocatorMemtable.java:81 / MemtablePool.java:59; C6 shows the same pool charged only bytes written while each written table pins an uncounted 1 MiB slab region."
+D011,N,,,"Mapping count, not memory bytes; the shipped disk_access_mode is mmap_index_only (Config.java:122, DatabaseDescriptor.java:533-536) and the deb ships vm.max_map_count=1048575 (debian/cassandra-sysctl.conf:1); mmap/legacy is an operator opt-in."
+D012,N,,,Auto-repair ships disabled (cassandra.yaml:2342 commented out; AutoRepairConfig.java:145); number_of_subranges (FixedSplitTokenRangeSplitter.java:103-131) is not on a default path.
+D013,N,,,"Real misread, but at shipped defaults neither property is set and the trie limit is the intended 2048*10/11 MiB (InMemoryTrie.java:63); it only changes when an operator sets cassandra.memtable.row_overhead_size."
+D014,N,,,"nodetool ring output formatting (Ring.java:69); a client tool, no capacity constraint."
+D015,N,,,"repair_state_size/expires are a count- and time-bounded Guava cache (ActiveRepairService.java:250-260, maximumSize 100000) of small per-repair state; filling it needs operator-started repairs; bounded."
+D016,N,,,"raised: initial_range_tombstone_list_allocation_size ships 1 (Config.java:798); RangeTombstoneList.java:86-88 allocates exactly that capacity and grows on demand, so it costs memory only if raised."
+D017,N,,,"rpc_keepalive is a TCP socket option (Server.java:108), not a memory capacity constraint."
+D018,N,,,"sai_sstable_indexes_per_query_fail_threshold is a count guardrail (off, Config.java:940; QueryController.java:331-341); per-sstable-index query state is bounded by the sstable count compaction maintains; no memory path beyond it shown."
+D019,M,S2,cassandra:S2,"concurrent_writes threads in front of the unbounded MUTATION stage queue (Stage.java:45-48); S2 shows the coordinator's own local writes queuing without bound on that stage (Stage.java:46, StorageProxy.java:1674-1690)."
+D020,N,,,"Fixed 32 KiB direct buffer per stream (CassandraRelevantProperties.java:375; BufferedDataOutputStreamPlus.java:50-52); one per writer, bounded; only larger if raised."
+D021,M,U10;U4,C-unpaged-read-holder,"page_size_fail_threshold (off, counts rows; guard at SelectStatement.java:517) is a phase-1 lead clustered into U10 (OC-44) and named in U4's protection map; both show pages/unpaged reads held whole in replica DataOutputBuffers."
+D022,N,,,"cassandra.index_summary_expected_key_size only presizes the summary builder's buffers (IndexSummaryBuilder.java:105-127); actual summary size follows the keys written and min_index_interval, not this property."
+D023,N,,,"generatetokens is an offline tool (OfflineTokenAllocator.java:44-58); its -n/-t arguments are user input to a client process, not a shipped server constraint."
+D024,M,B10,cassandra:B10,"B10 is the default non-throwing mode (native_transport_throw_on_overload: false): a request that fails acquireCapacity on CQLMessageHandler.java:198-247 is still decoded and queued uncharged, holding 25-28x the receive-queue bound."
+D025,N,,,max_hints_delivery_threads is a thread count (HintsDispatchExecutor.java:70); dispatch reads one hints page per thread; no memory capacity implied or exceeded.
+D026,M,C1;B6,cassandra:C1;cassandra:B6,The 512 MiB global receive/send reserves (MessagingService.java:309-321) are C1's phase-1 constraint (reserve_global_capacity) and B6's send/receive reserves; C1 OOMs a 2 GiB-heap node's direct memory with the queues within these default capacities.
+D027,N,,,"Per-message 16 MiB cap; LargeMessage assembly (CQLMessageHandler.java:762-771) only follows the size check at CQLMessageHandler.java:551 and the first-frame capacity acquire, so one message is bounded by the limit."
+D028,N,,,"Replica validations are bounded in count by the validation executor (concurrent_validations->concurrent_compactors, CompactionManager.java:2111-2119) and each tree by repair_session_space (ValidationManager.java:62-63); unlimited needs the opt-in property."
+D029,N,,,"native_transport_max_threads is a thread count (Dispatcher.java:58); requests queued in front of it are bounded by the native in-flight byte reserves (ClientResourceLimits.java:42), not by this setting."
+D030,N,,,"nodetool describering output (DescribeRing.java:44); client tool, no capacity constraint."
+D031,N,,,"raised: maximum_node_connections cannot be set unless the operator enables cassandra.sai.vector.allow_custom_parameters (default false, CassandraRelevantProperties.java:465; IndexWriterConfig.java:120-123); default graph degree is fixed."
+D032,M,B19,cassandra:B19,"With older protocols allowed (default) and STARTUP LZ4, Compressor.java:184 allocates the declared uncompressed length while PreV5Handlers.java:182-187 charges only the compressed body; this is B19 (T and T2)."
+D033,N,,,"SegmentTrieBuffer.java:48 uses the memtable allocation type's buffer type; the shipped memtable_allocation_type is heap_buffers (on heap), so the uncounted direct case needs an operator switch to off-heap memtables."
+D034,N,,,"allow_filtering_enabled is a boolean feature guardrail (SelectStatement.java:277), not a capacity constraint; filtering reads are paged like any other."
+D035,M,B23;C10,cassandra:B23;cassandra:C10,"available_processors is the default behind maxHintsInProgress (128x, StorageProxy.java:202, cited by B23) and max_concurrent_range_requests (10x, RangeCommands.java:54, cited by C10); both rows show those defaults do not bound the held memory."
+D036,M,C9,cassandra:C9,compressed_read_ahead_buffer_size: ThreadLocalReadAheadBuffer.java:41-48 allocates a 256 KiB direct buffer per sstable scanner; C9 shows range reads x sstables exhaust direct memory with it uncharged.
+D037,N,,,cassandra-stress client option (TokenRangeIterator.java:36-51); memory in the stress client set by the user's own arguments.
+D038,N,,,"raised: sstable_preemptive_open_interval ships 50MiB (cassandra.yaml:1260); cachedKeys (BigTableWriter.java:114-121) only collects keys already present in the key cache, so it is bounded by key_cache_size."
+D039,N,,,"sstablepartitions is an offline tool (SSTablePartitions.java:208-220); thresholds are report filters, not memory caps."
+D040,N,,,"io.netty.eventLoopThreads is a thread count (NativeTransportService.java:69-74), not a memory capacity constraint."
+D041,N,,,"test.jvm.args is a build/test property (build.xml:94), not a shipped server constraint."
+D042,N,,,"cassandra-stress reporting interval (StressMetrics.java:175); client tool option, no server memory constraint."
+D043,N,,,"nodetool tablestats output format (StatsPrinter.java:53); client tool, no capacity constraint."
+D044,M,R24;B29,cassandra:R24;cassandra:B29,"cached_rows_fail_threshold (32000 rows) at ReplicaFilteringProtection.java:323-331,477-491 is the constraint of R24 (whole partition from every replica, counted in rows not bytes) and B29 (static-fetch whole partition, uncounted)."
+D045,N,,,"cassandra.memtable.row_overhead_size is an accounting estimate (SkipListMemtable.java:75-79,124); at default -1 the overhead is measured by estimateRowOverhead, and it is charged to the pool, so it does not let memory exceed the memtable cap."
+D046,N,,,"Thread-local temp byte[] that grows only to min(request, MAX_BUFFER_SIZE) (DataOutputStreamPlus.java:59-68); bounded per thread by the property itself."
+D047,N,,,concurrent_compactors is a thread count (CompactionManager.java:2024); per-compaction memory is bounded by its own buffers; no capacity is implied or exceeded by the count.
+D048,N,,,"repair.retries.* are retry counts/timeouts for repair messages (RepairMessage.java:137-207), not a memory capacity constraint."
+D049,N,,,"buffer_pool_use_heap_if_exhausted (Config.java:514) is indeed unread, but its shipped default (false) means direct allocation on exhaustion, which is what BufferPool.java:923 does; nothing changes at defaults."
+D050,M,R1-V,cassandra:R1-V,"file_cache_size sizes the chunk-cache BufferPool (BufferPools.java:38, ChunkCache.java:53); R1-V shows that pool (376-504 of 512 MiB) plus the off-heap memtable pool, both sized from the heap, exceed a container limit at defaults."
+D051,M,C4;R18,cassandra:C4;cassandra:R18,"index_summary_resize_interval is the only enforcement of index_summary_capacity (IndexSummaryManager.java:135-147, cited 117-147 by C4/R18); both rows show full-sampling summaries held outside the cap between periodic resizes."
+D052,N,,,"commitlog_compression ships off (cassandra.yaml:665 commented); when on, CompressedSegment buffers (CompressedSegment.java:67,117) are pooled and capped by commitlog_max_compression_buffers_in_pool."
+D053,N,,,Names no capacity constraint; JSON rendering at Selection.java:478 is only a code site (the vector_dimensions guardrail behind U8 is not named).
+D054,N,,,"cassandra.settings.<field> is an alternative way to set yaml values (YamlConfigurationLoader.java:152-169), not a capacity constraint of its own."
+D055,M,R12,cassandra:R12,"monitoring_max_operations / report interval at MonitoringTask.java:90-99,210 is R12's constraint: the slow-query monitor keeps whole finished commands with their uncut 16 MB filter values."
+D056,N,,,"min_index_interval is the densest sampling, so a summary never exceeds keys/min_index_interval entries (IndexSummaryBuilder.java:106-127; IndexSummaryRedistribution.java:224 only lowers sampling); the aggregate cap is index_summary_capacity, not named."
+D057,N,,,"native_transport_queue_max_item_age_threshold is a time-based shedding threshold (Dispatcher.java:341-349), not a memory capacity."
+D058,N,,,"column_value_size_fail_threshold is off (Config.java:916), but any value is already bounded by max_mutation_size and the native frame/message size before UpdateParameters.java:154-169."
+D059,M,B20,cassandra:B20,"cassandra.force_default_indexing_page_size selects the 2i build page size in calculateIndexingPageSize (SecondaryIndexManager.java:1149-1170), B20's code path; B20 shows that row-count page holds a whole wide partition (4.19 GB page)."
+D060,N,,,Auto-repair ships disabled (cassandra.yaml:2342 commented out; AutoRepairConfig.java:145); max_tables_per_assignment (RepairTokenRangeSplitter.java:305-313) is not on a default path.
+D061,N,,,"UDFs ship disabled (user_defined_functions_enabled=false, Config.java:588) and threads_enabled ships true (Config.java:627); the false setting at UDFunction.java:376,408 is an operator opt-in."
+D062,N,,,bin/nodetool:103-112 sets the heap of the nodetool client JVM; not a server capacity constraint.
+D063,N,,,nproc is an OS process/thread ulimit (debian/cassandra.conf:22) that SigarLibrary.java:73-92 only checks; not a memory capacity constraint.
+D064,N,,,sstableloader -cph is a client tool connection option (LoaderOptions.java:542); no server memory constraint.
+D065,M,C7,cassandra:C7,"use_offheap_merkle_trees (true) allocates the trees off heap at MerkleTree.java:733-761, which C7 cites (747-761); C7 shows the repair coordinator holding every session x table's off-heap Merkle trees at once."
+D066,N,,,"Names a query shape, not a capacity constraint; SelectStatement.java:1177 only sorts the already-built ResultSet (orderResults)."
+D067,N,,,cassandra-stress -graph output (StressGraph.java:63-193); client tool option.
+D068,N,,,"cassandra-stress profile page_size / rs.all() (SchemaQuery.java:62); memory in the stress client, set by the user's profile."
+D069,N,,,RMI lease settings in the in-JVM dtest harness (IsolatedJmx.java:79-80); test code.
+D070,N,,,"stream_transfer_task_timeout bounds time (StreamTransferTask.java:179-194), not memory."
+D071,M,U8;U17,cassandra:U8;cassandra:U17,"vector_dimensions_fail_threshold (off, -1) is guarded at CQL3Type.java:725,924; U8 (SELECT JSON per-element slices) and U17 (vector literal parsed into ~168 B/element) both rest on this guardrail shipping off."
+D072,N,,,SimpleClient / cassandra-stress connectionsPerHost (SimpleClient.java:194; JavaDriverClient.java:138) are client-side settings.
+D073,N,,,"Sharded memtables are not the shipped default (cassandra.yaml:783-786 uses SkipListMemtable); shard count (AbstractShardedMemtable.java:46,61) only splits one memtable's pool-charged data."
+D074,M,B8;R23;B15,cassandra:B8;cassandra:R23;cassandra:B15,"commitlog_max_outstanding_replay_bytes/_count at CommitLogReplayer.java:517-529 counts serialized bytes; B8, R23 and B15 show the queued deserialized mutations hold ~14-15x that on heap."
+D075,M,R22,cassandra:R22,"range_tombstone_list_growth_factor (growToFree, RangeTombstoneList.java:683-688) is R22's phase-1 constraint (its grow case cites 680-689); R22 shows the uncharged per-attempt list copies stall MutationStage until queued writes exhaust the heap."
+D076,M,B6,cassandra:B6,"internode_application_send_queue_capacity at OutboundConnection.java:311,398-405 is B6's phase-1 constraint (releaseCapacity); B6 shows the queues charge on-wire bytes while queued mutations hold 17-20x on heap."
+D077,N,,,cqlsh field_size_limit (pylib/cqlshlib/copyutil.py:2545) is a client COPY setting.
+D078,M,B12,cassandra:B12,paxos_cache_size weigher at PaxosState.java:72-76 omits the partition key; this is exactly B12.
+D079,N,,,"cassandra.internode-event-threads is a thread count (SocketFactory.java:86,192), not a memory capacity."
+D080,N,,,compaction-stress tool arguments (CompactionStress.java:129); client/offline tool.
+D081,N,,,cassandra.memtable_row_overhead_computation_step only tunes the startup estimate of row overhead (SkipListMemtable.java:216-229); not a memory capacity.
+D082,M,C7,cassandra:C7,concurrent_merkle_tree_requests (0 = unlimited) at Scheduler.java:43-48 / RepairJob.java:195 is C7's constraint: the repair coordinator holds every session x table's Merkle trees at once.
+D083,N,,,The SAI term-size guardrails are enforced on every indexed write at StorageAttachedIndex.java:815-831 with shipped fail thresholds 8 KiB / 32 KiB (Config.java:942-946); bounded.
+D084,M,R7;S1,cassandra:R7;cassandra:S1,"max_mutation_size (segment/2) checked at CommitLog.java:304-308 bounds one write only; R7 (cites 300-330) shows concurrent_writes x 16 MiB mutations fill DataOutputBuffers, and S1 (cites 306-308) combines them with direct hint buffers (HintsBuffer)."
+D085,N,,,"sasi_indexes_enabled is a boolean feature switch, shipped false (Config.java:606; checked at CreateIndexStatement.java:122); not a capacity constraint."
+D086,N,,,num_tokens (16) sizes token metadata and replica maps (TokenMetadata.java:920-1010) that are small and proportional to cluster size; no memory path beyond it.
+D087,N,,,key_cache_size is enforced by a weighed cache (CacheService.java:123-128); bounded by its own capacity.
+D088,N,,,cassandra.sai.postings_skip only sets the postings skip interval at index write/read (BlockBalancedTreePostingsWriter.java:110-117); not a memory capacity.
+D089,M,U18,C-internode-forged-peer,"max_value_size is U18's phase-1 constraint (checked only in AbstractType.read, AbstractType.java:594-599); U18 shows a declared length is allocated as new byte[length] before any byte is read and kills the node."
+D090,N,,,"write_request_timeout bounds time, not memory (RequestCallbacks.java:104-109); the hint re-submission at StorageProxy.java:2822-2827 is governed by maxHintsInProgress, which is not named."
+D091,M1,chunk_length_in_kb-loadNextChunk-compressedChunk--autonomous.md;compressed-sequentialwriter-resetandtruncate-compressedbuffer--autonomous.md,,"chunk_length_in_kb at CompressedSequentialWriter.java:90,98 and CompressedChunkReader.java:76 matches the two R1 chunk-length rows (loadNextChunk, resetAndTruncate compressed buffer); no R row has this constraint."
+D092,M,C2;B16,cassandra:C2;cassandra:B16,"read_thresholds_enabled ships false; coordinator_read_size_fail_threshold (SelectStatement.java:1061) and local_read_size_fail_threshold (ReadCommand.java:715-722) are C2's phase-1 constraints, and B16 (cites ReadCommand.java:663-739) shows the local byte guard off and blind to marker bounds."
+D093,M,C6;U14,cassandra:C6;cassandra:U14,"The tables guardrail (off) at CreateTableStatement.java:138, cited 138-145 by C6 (1 MiB slab region per written table, tables uncapped) and U14 (per-table metrics/schema heap, table count uncapped)."
+D094,N,,,"read_before_write_list_operations_enabled is a boolean feature guardrail (Config.java:905; Lists.java:467), not a capacity constraint."
+D095,M,B25;B26,cassandra:B25;cassandra:B26,"Sampler capacity (StorageService.java:6533-6545; FrequencySampler.java:60) is the profileload/toppartitions capacity of B25 (samples pin 1 MiB slab regions) and B26 (256 whole rendered CQL strings, counted not sized)."
+D096,N,,,cassandra.streaming.session.parallelTransfers is a concurrency count (StreamingMultiplexedChannel.java:95-134); per-transfer buffers are bounded.
+D097,M,U2;B27,cassandra:U2;cassandra:B27,native_transport_max_concurrent_connections(_per_ip) ship -1 (PipelineConfigurator.java:240-245); U2 (pre-login 16 MiB frames x connections) and B27 (1 MiB per-connection allowance x unlimited connections) both rest on it.
+D098,M,B9;R13;B19,cassandra:B9;cassandra:R13;cassandra:B19,"native_transport_max_request_data_in_flight(_per_ip) (ClientResourceLimits.java:42,160) counts serialized bytes; B9 (v4 frames force-admitted), R13 (v5 batch decode expands 10x) and B19 (LZ4 charged compressed) show it does not bound the held memory."
+D099,N,,,"Repair session cleanup timeouts (LocalSessions.java:136-146,461-504) bound time of small session records; not a memory capacity."
+D100,N,,,"org.caffinitas.ohc.segmentCount is read inside OHC for the row cache, which ships off (row_cache_size 0); no path in src/."
+D101,N,,,"cassandra.very_long_time_ms is a gossip time constant (Gossiper.java:1181-1189), not a memory capacity."
+D102,N,,,fqltool replay is an offline client tool (FQLQueryIterator.java:43); no shipped server constraint.
+D103,N,,,raised: row_cache_size ships 0 (row cache off); the OHC cache (OHCProvider.java:40) and whole-partition caching (SinglePartitionReadCommand.java:604) only run when an operator sets it above 0.
+D104,M,B27;B10,cassandra:B27;cassandra:B10,"native_transport_receive_queue_capacity at CQLMessageHandler.java:124,134 is the constraint of B27 (1 MiB per-connection allowance outside the reserves x unlimited connections) and B10 (refused v5 requests queued uncharged)."
+D105,P,,,"keyspaces_fail_threshold ships -1 (Config.java:863), so CreateKeyspaceStatement.java:123 never refuses; each keyspace builds a Keyspace with its own KeyspaceMetrics (Keyspace.java:343; ~78 registered metrics in KeyspaceMetrics.java), heap that grows with keyspace count with no cap."
+D106,N,,,"denylist_max_keys_per_table/total ship 1000/10000 (Config.java:774,780) and are enforced when loading the denylist (PartitionDenylist.java:390,404-448); bounded."
+D107,M,U2;B19,cassandra:U2;cassandra:B19,"native_transport_max_frame_size (16 MiB) buffering pre-auth at Envelope.java:197,429 / InitialConnectionHandler.java:52 is U2's per-connection bound (pre-login 16 MiB frames x unlimited connections); B19's T2 cites Envelope.java:429 and the same frame cap."
+D108,N,,,Simulator test harness thread count (SimulationRunner.java:154); test code.
+D109,N,,,"cassandra.dehr_stripe_count sets histogram stripes (DecayingEstimatedHistogramReservoir.java:173-238), a small fixed per-metric cost; not a memory capacity that is exceeded."
+D110,M,B23,cassandra:B23,maxHintsInProgress at StorageProxy.java:1592-1597 (cited 1592-1593 by B23); B23 shows the per-destination counter is never charged so hint tasks queue unbounded on MutationStage.
+D111,N,,,"The CIDR authorizer ships off (AllowAllCIDRAuthorizer), and ip_cache_max_size is a count-bounded cache (CIDRGroupsMappingCache.java:59-62)."
+D112,M1,sstable_size_in_mb-getnextlevel-candidate-total-bytes--autonomous.md;lcs-maxBytesForLevel-fanoutXsstableSize--autonomous.md;max-compacting-l0-getSTCSInL0CompactionCandidate-l0SstableCount--autonomous.md,,LCS sstable_size_in_mb (LeveledManifest.java:84) and disable_stcs_in_l0 (LeveledManifest.java:306) match the R1 rows that cite those lines; no R row has these constraints.
+D113,M,R14;U7,cassandra:R14;cassandra:U7,in_select_cartesian_product_fail_threshold (off) at PartitionKeySingleRestrictionSet.java:95 / ClusteringColumnRestrictions.java:112; R14 (SELECT IN x IN product growth) and U7 (UPDATE/DELETE IN x IN builds every row) both cite these files.
+D114,N,,,Top-partition trackers keep at most max_top_*_count = 10 entries (Config.java:1150; TopPartitionTracker.java:85-90); bounded.
+D115,N,,,jmxtool dump is a client tool (JMXTool.java:431-440).
+D116,M,B17,C-unpaged-read-holder,"The CQL row limit (LIMIT) in getDataLimits (SelectStatement.java:881-920, cited 880-896 by B17); B17 shows IN + ORDER BY leaves the read at NO_LIMIT and every listed partition is read whole before LIMIT."
+D117,N,,,"concurrent_index_builders is a thread count (CompactionManager.java:2253), not a memory capacity."
+D118,N,,,"Timeouts bound query time, not memory (QueryContext.java:87; StorageAttachedIndexQueryPlan.java:140); the test property is a test switch."
+D119,N,,,fields_per_udt_fail_threshold (off) counts UDT fields (CreateTypeStatement.java:70); per-field schema heap is tiny and bounded by the DDL statement size.
+D120,M,B16,cassandra:B16,"tombstone_failure_threshold at ReadCommand.java:529,591 (cited 529-537, 588-601 by B16); B16 shows it counts markers, not their bound bytes, so the replica response buffer reaches ~1.6 GiB."
+D121,N,,,cassandra.netty_use_heap_allocator only picks heap vs direct for the native allocator (CBUtil.java:59-60); not a capacity.
+D122,M,C7,cassandra:C7,repair_session_space (heap/16) at ValidationManager.java:62-63 is C7's constraint; C7 shows the coordinator holds the Merkle trees of every session x table at once beyond it.
+D123,N,,,"cassandra-stress client-side map (SeedManager.java:218-220); memory of the stress client, opted into by -pop read-lookback."
+D124,N,,,"vm.max_map_count limits mapping count, not bytes; the deb ships 1048575 (debian/cassandra-sysctl.conf:1) and with the default mmap_index_only only index files are mapped; StartupChecks.java:513-559 is a warning."
+D125,M,C8,cassandra:C8,"sai_options.segment_write_buffer_size is a fixed 1 GiB, not scaled to heap (V1OnDiskFormat.java:126-180; SegmentBuilder.java:149); this is C8 exactly."
+D126,N,,,"Auth caches are count-bounded (AuthCache.java:346) with small entries, and the shipped authenticator/authorizer are AllowAll so they are barely used; bounded."
+D127,N,,,"cdc_on_repair / materialized_views_on_repair only matter with CDC or MVs, both shipped off (materialized_views_enabled=false, Config.java:596); batch rows property (CassandraStreamReceiver.java:63) is a fixed small count."
+D128,M1,logs_virtual_table_default_rows-addtobuffer-messagebuffer_size--autonomous.md,,"cassandra.virtual.logs.max.rows (default LOGS_VIRTUAL_TABLE_DEFAULT_ROWS, LogMessagesTable.java:149-151) matches the R1 logs-virtual-table row; no R row."
+D129,M,R1-V,cassandra:R1-V,"memtable_offheap_space (heap/4, DatabaseDescriptor.java:583) sizing SlabPool (SlabPool.java:28) from the heap, not RAM or the direct cap, is R1-V (with file_cache_size, both heap-sized, past a container limit at defaults)."
+D130,N,,,"Row cache ships off (row_cache_size 0), so SerializingCache (SerializingCache.java:69-70) is not reached at defaults."
+D131,N,,,"Client/server encryption ship disabled; an SSL engine per connection (PipelineConfigurator.java:173-229) is bounded by connection count, not a capacity constraint of its own."
+D132,N,,,"Repair commands are operator-started; the queue strategy (ActiveRepairService.java:205-216) holds small command runnables, bounded by how many repairs an operator submits."
+D133,N,,,"auth_cache_warming_enabled ships false (Config.java:749), so CassandraAuthorizer.java:462-480 warming does not run at defaults."
+D134,N,,,cassandra-stress distribution option (DistributionQuantized.java:39); client tool.
+D135,N,,,"streaming_connections_per_host is a connection count (StreamCoordinator.java:220,291) for operator-started streams; per-connection buffers bounded."
+D136,N,,,Auto-repair ships disabled (cassandra.yaml:2342 commented out; AutoRepairConfig.java:145); RepairTokenRangeSplitter.java:539-573 is not on a default path.
+D137,N,,,cassandra-stress -rate threads (StressAction.java:134-243); client tool option.
+D138,M,R7;U12;S1,cassandra:R7;cassandra:U12;cassandra:S1,"DOB allocate type / doubling threshold / DOB_MAX_RECYCLE_BYTES (DataOutputBuffer.java:48-88,166-181) are R7's and S1's phase-1 constraint and U12's holder: the direct scratch DOB grows without a capacity check and is only trimmed at close."
+D139,N,,,"Socket buffer sizes are kernel buffers per connection (OutboundConnectionInitiator.java:200), not JVM memory, and ship unset (OS default); inferred only."
+D140,N,,,"UCS is not the shipped compaction (CompactionParams.java:93-96 defaults to SizeTiered), so max_sstables_to_compact (UnifiedCompactionStrategy.java:765-809) is not on a default path."
+D141,P,,,"secondary_indexes_per_table_fail_threshold ships -1 (Config.java:870), so CreateIndexStatement.java:151 never refuses; each legacy 2i creates its own index ColumnFamilyStore with full per-table metrics (CassandraIndex.java:236), heap per index not covered by the tables guardrail."
+D142,N,,,Auto-repair ships disabled (cassandra.yaml:2342 commented out; AutoRepairConfig.java:145); repair_session_timeout/max_retries (AutoRepair.java:344-376) are time/retry settings.
+D143,N,,,"Scrub is an operator-run tool path, not a capacity constraint; out-of-order partitions are kept only while scrubbing a corrupt sstable (SortedTableScrubber.java:102,337)."
+D144,M1,logs_virtual_table_default_rows-addtobuffer-messagebuffer_size--autonomous.md,,"The virtual-table appender's buffer cap (VirtualTableAppender.java:121-127, LOGS_VIRTUAL_TABLE_DEFAULT_ROWS at :125) is that R1 row's check; no R row; the appender is commented out in conf/logback.xml:114."
+D145,M,S1,cassandra:S1,cassandra.MAX_HINT_BUFFERS bounds the hint buffer slabs allocated at HintsBufferPool.java:113-133; S1 lists MAX_HINT_BUFFERS at default and shows hint slabs combining with receive queues and DOB to exhaust direct memory.
+D146,N,,,"rows_per_partition only applies with the row cache, which ships off (row_cache_size 0); SinglePartitionReadCommand.java:547-604 is not on a default path."
+D147,N,,,columns_per_table_fail_threshold (off) counts columns (CreateTableStatement.java:135); per-column schema heap is small and bounded by DDL size; no memory path shown.
+D148,N,,,"cassandra.btree.branchshift sets the BTree fan-out (BTree.java:66-70); a structural constant, not a memory capacity."
+D149,M,C1;B6,cassandra:C1;cassandra:B6,"internode_application_receive_queue_capacity / reserve_endpoint_capacity (InboundMessageHandlers.java:118-119,147) are C1's phase-1 constraint (receive-queue x peers, default capacities) and B6's receive tiers."
+D150,N,,,Auto-repair ships disabled (cassandra.yaml:2342 commented out; AutoRepairConfig.java:145); sstable_upper_threshold (AutoRepair.java:458) is not on a default path.
+D151,N,,,"memtable_flush_writers is a thread count per data directory (ColumnFamilyStore.java:207,220); flush memory is charged to the memtable pool."
+D152,M1,sasi-compaction-flush-memory-ensurecapacity-tmp--autonomous.md,,"SASI max_compaction_flush_memory_in_mb at IndexMode.java:186-194 and PerSSTableIndexWriter.java:247-257 matches the R1 SASI flush-memory row (cites IndexMode 186-193, PerSSTableIndexWriter 247); no R row."
+D153,N,,,"The cached serialized copy is only kept for mutations under cassandra.cacheable_mutation_size_limit_bytes (1,000,000 B; Mutation.java:451-456), so the per-mutation copy is bounded by the constraint itself."
+D154,N,,,default_compaction selects the strategy class (CompactionParams.java:93); not a memory capacity.
+D155,M,U10;B17,C-unpaged-read-holder,"Unpaged reads (page size <= 0, SelectStatement.java:338) serialize whole results into the replica response buffer (ReadResponse.java:197-203); U10 (unpaged aggregate) and B17 (IN + ORDER BY, paging refused) show these buffers exhaust the heap."
+D156,M,C7,cassandra:C7,"repair_session_max_tree_depth caps tree depth in ValidationManager.java:76-80, inside the tree sizing C7 cites (61-80); C7 shows the coordinator holds all session x table trees at once."
+D157,N,,,Simulator test harness (SelfReconcile.java:249); test code.
+D158,N,,,"raised: bloom_filter_fp_chance ships 0.01 (0.1 for LCS); only an operator lowering it far enlarges the off-heap filter (FilterFactory.java:60-73; OffHeapBitSet.java:48), which is sized by key count."
+D159,N,,,Simulator cluster size (ClusterSimulation.java:150); test code.
+D160,N,,,"cassandra.search_concurrency_factor is SASI-only (TermIterator.java:48-59) and SASI ships disabled (sasi_indexes_enabled=false); a concurrency factor, not a capacity."
+D161,N,,,JMH @Fork heap settings in microbenchmarks (InMemoryTrieWriteBench.java:34); test code.
+D162,M,B21,cassandra:B21,"cassandra.sai.vector_search.max_top_k (StorageAttachedIndex.java:503; VectorTopKProcessor.java:91-114) is B21's constraint: unpaged ANN top-K capped in rows, not bytes, builds the whole map and response before any byte check."
+D163,N,,,Harry/in-JVM dtest node setup (InJvmSutBase.java:251-266); test code.
+D164,M,B13;C2,cassandra:B13;cassandra:C2,"networking_cache_size (BufferPools.java:44; BufferPoolAllocator.java:40) overflow to unpooled direct memory is B13 (stalled v5 client, response frames in unbounded overflow); it is also a phase-1 constraint of C2 (allocateMoreChunks)."
+D165,N,,,cassandra-stress profile options (SchemaInsert.java:79-108); client tool.
+D166,P,,,"With the shipped AllowAllAuthenticator every client is superuser (ClientState.java:602-604), so Guardrail.enabled returns false (Guardrail.java:95) and per-client capacity guardrails (e.g. term size StorageAttachedIndex.java:819, collection/value size fail thresholds) are never applied to client requests."
+D167,N,,,"paxos_repair_parallelism is a concurrency count (PaxosCleanupLocalCoordinator.java:126); inferred, no memory capacity."
+D168,N,,,"Full query logging and audit logging ship disabled, so the BinLog queue (BinLog.java:142) is not created at defaults; when on, max_queue_weight bounds it."
+D169,N,,,cassandra.test.row_cache_size is a unit-test property (CQLTester.java:416).
+D170,N,,,"Materialized views ship disabled (materialized_views_enabled=false, Config.java:596); concurrent_materialized_view_builders is a thread count (ViewBuilderTask.java:112)."
+D171,N,,,"zstd compression_level (ZstdCompressor.java:165) applies only to tables configured with Zstd (default LZ4); level sets per-context work memory, bounded per compressor."
+D172,N,,,"memlock is an OS ulimit used for mlockall (NativeLibrary.java:184), not a heap/direct capacity."
+D173,N,,,"cassandra.otcp_large_message_threshold only routes messages to the large-message connection (OutboundConnection.java:766,782); each message stays bounded by internode_max_message_size."
+D174,N,,,nodetool listsnapshots output (ListSnapshots.java:60); client tool.
+D175,M,U9,cassandra:U9,"column_index_size granularity drives addIndexBlock (BigFormatPartitionWriter.java:145-188), which collects IndexInfo past column_index_cache_size into one growing DataOutputBuffer; U9 shows that buffer reach 2x the partition data on the heap."
+D176,N,,,In-JVM dtest InstanceConfig defaults (InstanceConfig.java:103-163); test code.
+D177,N,,,"commitlog_max_compression_buffers_in_pool (SimpleCachedBufferPool.java:61,119) only applies with commit-log compression/encryption, both shipped off, and it bounds the pool count."
+D178,P,,,"vector_dimensions_fail_threshold ships -1; for each opened SAI vector segment DiskAnn loads the product-quantization codes onto the heap (DiskAnn.java:51,68 CompressedVectors.load) for the sstable's lifetime, charged to no limiter."
+D179,M,C4;R18,cassandra:C4;cassandra:R18,"index_summary_capacity (5% heap, IndexSummaryManager.java:103-108) is enforced only by redistribution (IndexSummaryRedistribution.java:235); C4 and R18 show native summaries loaded/merged outside the cap exhaust the native headroom."
+D180,M,C10,cassandra:C10,"cassandra.max_concurrent_range_requests at RangeCommands.java:54,84-96 (cited by C10); C10 shows after an empty first batch one range read fans out to every sub-range with a full page, responses held uncounted."
+D181,N,,,"cassandra.autocompaction_on_startup_enabled is a boolean scheduling switch (CassandraDaemon.java:418); inferred, not a capacity."
+D182,N,,,"raised: cassandra.sai.minimum_postings_leaves ships 64 (CassandraRelevantProperties.java:442); the PriorityQueue at BlockBalancedTreePostingsWriter.java:92,158 is presized to that small value and only matters if raised."
+D183,M,U3,cassandra:U3,"items_per_collection / collection_size fail thresholds (off; Lists.java:531, Maps.java:480, Sets.java:399) are U3's constraint: concurrent reads materialize appended collections whole on the heap."
+D184,N,,,"native_transport_timeout bounds request time (Dispatcher.java:238-244), not memory."
+D185,N,,,"native_transport_idle_timeout is a time setting (PipelineConfigurator.java:247-259), not a memory capacity; connection count is the separate max_concurrent_connections."
+D186,N,,,commitlog_disk_access_mode ships legacy (Config.java:401); the direct-I/O buffer (DirectIOSegment.java:200-202) is one segment-sized buffer when an operator opts in.
+D187,N,,,"Transparent data encryption ships disabled; EncryptedSegment buffers (EncryptedSegment.java:112,175-177) are per segment and pooled."
+D188,M1,batch_size_fail_threshold-verifyBatchSize-failThreshold--guided.md;batch_size_warn_threshold-verifyBatchSize-size--autonomous.md,,"batch_size_fail/warn_threshold checks at BatchStatement.java:340,352 match the two R1 batch-size rows (they cite 338-365); no R row has this constraint."
+D189,N,,,"Parent repair status cache is count- and time-bounded (ActiveRepairService.java:243-247, maximumSize); small entries."
+D190,N,,,Simulator liveness check (SimulatorUtils.java:32-38); test code.
+D191,M,U9,cassandra:U9,"column_index_cache_size at RowIndexEntry.java:360-363 (cited 360-369 by U9); U9 shows it does not limit the BIG row-index DataOutputBuffer, which grows to 2x the partition data on the heap."
+D192,N,,,nodetool compactionhistory output (CompactionHistoryHolder.java:99); client tool.
+D193,N,,,hash_password tool iterations (HashPassword.java:77-88); client tool.
+D194,M1,commitlog-segment-size-addAdditionalInformationIfPossible-segmentSize--autonomous.md,,commitlog_segment_size at MemoryMappedSegment.java:62 / CompressedSegment.java:116 matches the R1 commitlog-segment-size row (cites both lines); no R row has this constraint.
+D195,M1,scaling_parameters-Level-maxSize--autonomous.md;scaling_parameters-getBuckets-maxOverlap--autonomous.md;max_shard_split-getnumshards-count--autonomous.md,,UCS scaling/shard options at Controller.java:264-341 match the R1 UCS rows that cite those lines; no R row.
+D196,N,,,"enforce_native_deadline_for_hints is a boolean deadline rule (StorageProxy.java:2640-2654), a time bound, not a capacity."
+D197,N,,,materialized_views_enabled ships false (Config.java:596); view update paths (TableViews.java:151-165) are not reached at defaults.
+D198,N,,,provide_overlapping_tombstones ships NONE (CompactionController.java:300-316); not a memory capacity.
+D199,N,,,"user_defined_functions_enabled ships false (Config.java:588), so UDF allocation/class loading (UDFunction.java:429) is not reachable at defaults."
+D200,N,,,"STCS max_threshold (32) bounds how many sstables one compaction takes (SizeTieredCompactionStrategy.java:83,151); per-sstable scanner buffers are fixed, so memory is bounded."
+D201,N,,,"Materialized views ship disabled (Config.java:596), so materialized_views_per_table (CreateViewStatement.java:159) is not reached at defaults."
+D202,N,,,"*_keys_to_save snapshots keys of the existing cache on save (AutoSavingCache.java:305-313), bounded by the cache's own capacity."
+D203,N,,,cassandra-stress column/size options (Bytes.java:37); client tool.
+D204,N,,,"Trie memtables are not the shipped memtable (cassandra.yaml:783-786 SkipListMemtable); the trie configuration named is an opt-in (InMemoryTrie.java:151,969-980 doubling is used at defaults only by SAI RowMapping, which this claim does not name)."
+D205,M,B17,C-unpaged-read-holder,"partition_keys_in_select_fail_threshold (off, counts keys) is guarded at SelectStatement.java:722 on the IN-partition-key read path; B17 names this guardrail as one that does not bound every listed partition being read whole."
+D206,M,C6,cassandra:C6,"memtable_allocation_type: the shipped heap_buffers pins an uncounted 1 MiB slab region per memtable (AbstractAllocatorMemtable.java:95-108; SlabAllocator.java:97,139), exactly C6's held memory."
+D207,N,,,rangekeysample is an operator JMX/nodetool call (StorageService.java:6509); no capacity constraint.
+D208,N,,,"Native rate limiting (CQLMessageHandler.java:227-234) ships off and bounds request rate, not memory."
+D209,N,,,"read_consistency_levels_disallowed and maximum_replication_factor are policy guardrails (SelectStatement.java:286), not memory capacities."
+D210,N,,,streaming_state_size/expires bound a count- and time-limited cache of stream states (StreamManager.java:266-272).
+D211,N,,,counter_cache_size is enforced by a weighed cache (CacheService.java:176-179); bounded.
+D212,N,,,"UDFs ship disabled (Config.java:588), so the timeout policy (UDFunction.java:547-556) is not reached at defaults; a time policy, not a capacity."
+D213,N,,,"group_by_enabled is a boolean feature guardrail (SelectStatement.java:1293), not a capacity constraint."
+D214,N,,,"cassandra.sai.vector_search.max_materialized_keys (16000, CassandraRelevantProperties.java:476) caps the PrimaryKey list at QueryController.java:441-452 and switches strategy when exceeded; bounded."
+D215,N,,,"prepared_statements_cache_size is a weighed Caffeine cache (QueryProcessor.java:113-118, weigher getSizeOfPreparedStatementForCache); bounded by its capacity."

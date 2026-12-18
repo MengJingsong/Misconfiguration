@@ -1,0 +1,179 @@
+claim_id,ruling,matched_case,matched_group,evidence
+D001,N,,,"max.queue.size is a batching threshold, not a memory cap: RemoteProcedureDispatcher.java:403-406 dispatches the per-server operation set as soon as it exceeds 32 (or after the dispatch delay, :400), so the set is drained; pool threads are bounded at :104."
+D002,N,,,"Time/idle settings, not capacity caps: the Thrift scanner map expires entries after the scanner timeout (HBaseServiceHandler.java:84-93); the increment coalescer is off by default and refuses work past maxQueueSize 500000 (IncrementCoalescer.java:145,159-163)."
+D003,N,,,"Region-replica replication buffers are bounded by hbase.region.replica.replication.buffersize (128 MB, RegionReplicaReplicationEndpoint.java:131-132), and the path is only active with region replication > 1 (default 1)."
+D004,N,,,"Bounded thread pools (Threads.getBoundedCachedThreadPool, HFileArchiver.java:225-227, SnapshotManifest.java:604-607) whose queued tasks are small per-file/per-region work items bounded by the number of files/regions; no memory exceeding a capacity constraint at defaults."
+D005,N,,,Not a memory capacity issue at defaults: copies.hfiles.perthread=10 by default; only a non-default value 0 makes the loop at HFileReplicator.java:283-289 never advance.
+D006,M1,80,,"Same constraint (hbase.hregion.memstore.mslab.max.allocation), read at MemStoreLABImpl.java:102, which the R1 case file gives as its read point; the R1 case (check at MemStoreLABImpl.java:152) shows cells above the limit bypass MSLAB, as the claim says."
+D007,N,,,"Only the initial capacity of the cleaner's priority queue (10240 references, HFileCleaner.java:66,71,158-162); entries are small file-delete tasks; no memory cap is exceeded."
+D008,N,,,"Not a capacity constraint on any memory consumer: HBASE_HEAPSIZE/HBASE_OFFHEAPSIZE only choose -Xmx/-XX:MaxDirectMemorySize (bin/hbase:173-190); unset means JVM default sizing, which is the heap budget itself."
+D009,N,,,"zookeeper.multi.max.size bounds each ZK multi batch at 1 MB (RecoverableZooKeeper.java:122-124, split by maxMultiSize); maxClientCnxns is a ZooKeeper server property passed through (ZKConfig.java:86-95); no path exceeds them."
+D010,N,,,"Per-stream crypto buffer passed to Commons Crypto (CommonsCryptoAES.java:85-91), default empty (library default, a few KB); one buffer per stream as configured, nothing exceeds it."
+D011,N,,,"MapReduce tool, not a daemon: ExportSnapshot allocates exactly one bufferSize byte[] per copy (ExportSnapshot.java:306-307,517), which is what the setting implies."
+D012,N,,,"Thread-count tuning, not a memory capacity: extra workers are added only while workerThreads.size() < maxPoolSize (ProcedureExecutor.java:2242-2245) and time out."
+D013,N,,,"MapReduce job-side scan settings (client tasks, not the daemons); defaults leave scans bounded by the client max result size; whole rows/versions in a mapper are by design, no constraint exceeded."
+D014,N,,,MOB is off by default (no MOB families); the compactor's reference sets (DefaultMobStoreCompactor.java:171-175) apply only to MOB stores; no shipped-default path.
+D015,N,,,Fixed arrays of numPeriodsInWindow (12) longs (CacheStats.java:151-157); negligible and exactly sized by the setting.
+D016,N,,,"Compaction/split queues hold small CompactionRunner requests, at most a few per store (CompactSplit.java:147-159); bounded by the store count; thread counts are not memory caps."
+D017,N,,,"flush.per.changes is a flush trigger; memstore memory per region is bounded by hbase.hregion.memstore.flush.size and the blocking multiplier (HRegion.java:933-942), so entries cannot accumulate beyond it."
+D018,N,,,"The UI by-file view holds at most min(cached blocks, 1M) small CachedBlock references per request (BlockCacheUtil.java:328-329); the cached-block count is bounded by the block cache size; no OOM path at defaults."
+D019,N,,,Selects the BucketCache engine (BlockCacheFactory.java:214); not a capacity constraint and the bucket cache is off by default.
+D020,N,,,raised: per-peer configuration overrides (ReplicationSourceManager.java:321-331) only matter when an operator sets values above defaults for a peer; replication is not on by default.
+D021,N,,,MapReduce bulk-load tooling (task-side): CellSortReducer holds a row in a TreeSet by design (CellSortReducer.java:41-44); not a daemon capacity constraint and nothing exceeds a configured bound.
+D022,N,,,"Quota cache exists only when hbase.quota.enabled (default false); the override key is unset by default (QuotaCache.java:90-91), so clients cannot grow the user map at defaults."
+D023,N,,,"MapReduce reducers stop each in-memory batch at the threshold (PutSortReducer.java:68-76); the bound holds; a 1 GB threshold versus a task heap is a job-sizing question, not a daemon path exceeding the constraint."
+D024,N,,,"Balancer decision/rejection ring buffers are disabled by default (hbase.master.balancer.decision.buffer.enabled=false, hbase-default.xml:2065-2066) and are size-bounded when on."
+D025,N,,,"WAL event tracker is off by default (WAL_EVENT_TRACKER_ENABLED_DEFAULT=false, WALEventTrackerTableCreator.java:45; WALEventTrackerQueueService.java:57-61) and uses a bounded EvictingQueue when on (:63-64)."
+D026,N,,,Date-tiered and stripe compaction are not the default store engine; writers per window/stripe are bounded by the files compacted; no shipped-default path.
+D027,M,B2,hbase:B2,"Same constraint (hbase.master.buffer.for.rs.fatals, 1 MiB), read at HMaster.java:499-500, which the B2 case file cites as the constraint's read point on its path (MasterRpcServices.reportRSFatalError -> MemoryBoundedLogMessageBuffer.add)."
+D028,N,,,"raised: the index-chunk percentage only matters at out-of-range values (HRegionServer.java:1819, ChunkCreator.java:95-104); the default 0.1 splits the existing pool and adds no memory."
+D029,N,,,"Directory-scan pool sizes are thread counts (DirScanPool.java:60,90); queued scan tasks are per directory, bounded by the archive tree; no memory capacity exceeded at defaults."
+D030,N,,,"The manifest cache is bounded by maximumSize(10) and expiry (RSSnapshotVerifier.java:62-66), and each manifest by snapshot.manifest.size.limit; holds what the setting implies."
+D031,N,,,"blockingStoreFiles (HStore.java:294) blocks flushes past 16 files; it bounds, rather than causes, open readers; reader memory is small per file."
+D032,N,,,"Client CLI tool parameters (hbtop, shell scan options), not daemon capacity constraints; their memory is the client process's own results."
+D033,N,,,"Simple RPC server only; the shipped default server is Netty (hbase.rpc.server.impl), so SimpleRpcServer.java:377 / SimpleServerRpcConnection.java:78 are not on a shipped-default path."
+D034,N,,,Heap-tuner ranges: the tuner is off by default (max range = min range) and HeapMemoryManager checks the summed fractions (HeapMemoryManager.java:141-158); resizing does not exceed the configured shares.
+D035,N,,,"Named queues are populated only when the slow log / balancer buffers are enabled, all false by default (hbase.regionserver.slowlog.buffer.enabled=false, hbase-default.xml:2018-2019); slots are bounded by the ring size."
+D036,N,,,"Client-side concurrency threshold (AbstractRpcClient.java:186); the pending calls are the client application's own requests, not a server memory path exceeding a capacity constraint."
+D037,N,,,REST gateway is optional; queued Jetty jobs are small connection tasks and request bodies are not read until a worker runs (RESTServer.java:261-271); no shipped-default memory path exceeding a constraint.
+D038,N,,,"Idle-close time, not a capacity constraint; idle client connections hold only small per-connection buffers (AbstractRpcClient.java:174)."
+D039,N,,,"Backup is off by default (hbase.backup.enable=false); BackupSystemTable history loading (BackupSystemTable.java:973,1012) has no shipped-default path."
+D040,N,,,"Canary tool (not a daemon) allocates byte[hbase.canary.write.value.size] (CanaryTool.java:659), default 10 bytes, exactly what the setting implies."
+D041,N,,,"Thread-count and procedure-batching settings (SplitTableRegionProcedure.java:742-748, ReopenTableRegionsProcedure.java:96-131); child procedures are small objects bounded by the table's region count; no memory constraint exceeded."
+D042,N,,,"A flush-interval timer, not a capacity constraint; only a non-default 0 disables periodic flushing (HRegion.java:804); memstore memory stays bounded by the flush size and global memstore limit at defaults."
+D043,N,,,Client-side HTable batch pool (HTable.java:136-151); threads are bounded by the caller's concurrency and region count; not a server memory path exceeding a capacity constraint.
+D044,N,,,"REST scanner cache is count- and time-bounded (maximumSize, expireAfterAccess at ScannerResource.java:66-73), each scanner fetching hbase.rest.scan.fetchsize=10 rows per call (TableResource.java:204-205); the optional gateway holds what those settings imply."
+D045,N,,,Replication is not active without a peer (none at defaults); WAL entry batches are bounded by replication.source.size.capacity and the total buffer quota (ReplicationSourceWALReader.java:100-110).
+D046,N,,,"raised: the pool is capped at the default ~1860 x 65 KB (~118 MB) direct (ByteBuffAllocator.java:183-185); never-shrink, direct-limit and overflow concerns arise only at much larger values."
+D047,N,,,"Client Netty event-loop thread count (NettyRpcClientConfigHelper.java:98-116); thread count, not a memory capacity constraint."
+D048,N,,,"Client location cache holds one entry per region located (AsyncNonMetaRegionLocator.java:217-220), bounded by the cluster's regions; client-side, no constraint exceeded."
+D049,N,,,"Slow-log buffer is off by default (hbase.regionserver.slowlog.buffer.enabled=false, RpcServer.java:355-357), so RpcLogDetails copies are not kept; the warn path only logs a truncated short text (RpcServer.java:550-556)."
+D050,M,C7,hbase:C7,"Same constraint (hbase.table.max.rowsize, 1 GB), location StoreScanner.java:428-430/682-690 is on C7's path (StoreScanner.java:610, :667-689); the claim names the memory C7 shows held, a whole ~1 GB row per handler."
+D051,N,,,"The deadline call-queue type is not the default (fifo, RpcExecutor.java:197-200); its preallocated array is queueHardLimit references (BoundedPriorityBlockingQueue.java:50-51), small and as configured."
+D052,N,,,"Balancer keeps 15 small RegionLoad records per region (StochasticLoadBalancer.java:280-286); bounded by region count x 15, small; no constraint exceeded."
+D053,N,,,"FSHLog sync arrays and threads (FSHLog.java:263-265); FSHLog is not the default WAL provider (asyncfs), and the arrays are sized as configured."
+D054,N,,,Completed procedures are evicted after the TTL (CompletedProcedureCleaner.java:89-95); they are bounded by the procedure rate within 15 min; not a capacity constraint exceeded at defaults.
+D055,N,,,Master executor pools are thread-count settings (HMaster.java:1603-1632); queued events are small per-region/server handlers bounded by cluster size.
+D056,M,S8;64,hbase:S8,"Same constraint (hbase.hregion.memstore.mslab.chunksize, 2 MiB) at HRegionServer.java:1818 / OnheapChunk.java:41, both cited on S8's path (HRegionServer.java:1804-1825, OnheapChunk.java:39-44) and in R1 64's case; R match takes precedence, R1 64 also matches."
+D057,N,,,"Client AsyncProcess task limits (SimpleRequestController.java:125-159) bound the client's own in-flight requests; client-side, no server memory path."
+D058,N,,,About 17 small histograms per table (MetricsTableRequests.java:130-133); bounded by table count; not a capacity constraint.
+D059,N,,,Recovered-edits writers per region (OutputSink.java:99-105) during WAL split; buffered edits stay bounded by hbase.regionserver.hlog.splitlog.buffersize (EntryBuffers.java:67-90).
+D060,N,,,Only a non-default 0 lets memstore plus block cache take the whole heap (MemorySizeUtil.java:131-155); at the default 20% the check holds.
+D061,N,,,"compaction.max bounds files per minor compaction (CompactionConfiguration.java:158); a user major compaction opens every file with small per-file readers, and the compaction scanner is bounded by kv.max/size limits; no memory constraint exceeded."
+D062,N,,,"raised: per-table/per-family overrides (ColumnFamilyDescriptorBuilder.java:766-801, StoreUtils.java:173-178) only cause trouble when a user sets values above the defaults."
+D063,N,,,raised: hbase.client.ipc.pool.size defaults to 1 (AbstractRpcClient.java:297-309); the immediate OOME needs Integer.MAX_VALUE; thread-local type is a non-default choice.
+D064,N,,,"RegionLocationFinder cache holds one HDFS block distribution per region (RegionLocationFinder.java:111), bounded by the region count and refreshed; no capacity constraint exceeded."
+D065,M1,23,,"Same constraint (hbase.master.procedure.threads) at HMaster.java:1826, inside the read site HMaster.java:1822-1830 that the R1 23 case file cites on its path."
+D066,P,,,"Default hbase.rest.filter.classes is GzipFilter (RESTServer.java:376-377); a request with Content-Encoding gzip is inflated (GzipFilter.java:64-65, GZIPRequestStream.java:32) and parsed whole by ProtobufMessageBodyConsumer.java:61 -> ProtobufMessageHandler.java:85-88 with size limit Integer.MAX_VALUE, so a few-MB gzip bomb becomes up to 2 GB of parsed protobuf on the REST heap with no inflated-size cap."
+D067,N,,,"Allocator choice for the Netty server (NettyRpcServer.java:291-317), not a capacity constraint; pooled arenas are bounded by Netty's chunk/arena sizing."
+D068,N,,,Store open/close pool size (HRegion.java:2020-2043) is a thread count; its queue holds at most one task per store of the region.
+D069,N,,,"Not a capacity constraint: descriptor sanity checks run on the master at create/alter (TableDescriptorChecker.java:89,92); describes validation scope, no memory path."
+D070,N,,,wal.batch.size is a write-batching threshold (AsyncFSWAL.java:258); pending appends are bounded by the WAL ring buffer slots and by handlers waiting on sync under the default SYNC_WAL durability.
+D071,N,,,"Index block size bounds each index block (HFileBlockIndex.java:1570-1576, check :1016-1028); index blocks are cached under block cache limits."
+D072,N,,,A concurrency setting (SimpleRpcSchedulerFactory.java:48-56); multiplying per-request bounds by 30 handlers is what it implies; no specific path is given where memory exceeds it.
+D073,N,,,"Block-size ratios bound encoded/uncompressed block sizes (HFileWriterImpl.java:224,343-345); at defaults blocks stay within 10 x BLOCKSIZE, as configured."
+D074,N,,,"Wire protection is off by default (dfs.data.transfer.protection unset), so the SASL wrap path (FanOutOneBlockAsyncDFSOutputSaslHelper.java:585-588) is not on a default path, and its peer is the DataNode."
+D075,P,,,Nonces are on by default (HRegionServer.java:653); every Increment/Append with a nonce inserts a NonceKey/OperationContext (ServerNonceManager.java:147-154) kept for the 30-min grace period (:128) with no size cap (:116-122); a client sending distinct nonces at a high rate grows the map without bound in that window.
+D076,N,,,Bulk-load file limit (LoadIncrementalHFiles.java:202-206) bounds files per region/family; backup raising it (BackupUtils.java:687) is backup-only (off by default); no shipped-default path.
+D077,N,,,"BucketCache persistence is off by default (no persistent path; bucket cache itself off), so BucketCache.java:954-964 / BucketProtoUtils.java:72-99 are not on a default path."
+D078,N,,,Simple RPC server only (not the shipped Netty default); overflow needs values far above the defaults (SimpleRpcServer.java:376).
+D079,N,,,Only the non-default -1 keeps an RS running after handler OOMs (RpcExecutor.java:290); at 0.5 the RS aborts as designed; not a memory capacity issue.
+D080,N,,,"Lower limit is a fraction of the global memstore limit, capped at 1.0 (MemorySizeUtil.java:202-211); it cannot raise memory above the upper limit."
+D081,N,,,raised: only a value <= 0 (cap disabled) makes the compaction scanner unbounded (Compactor.java:112); the default 10 MB bounds each batch.
+D082,N,,,A CircularFifoQueue of 10 small sync-stat records (WALProcedureStore.java:301-302); ByteSlots are recycled through slotsCache (:281-285); nothing exceeds the setting at defaults.
+D083,N,,,"Not a memory capacity constraint: loading table coprocessors or dynamic jars needs admin-written descriptors/jars (CoprocessorHost.java:145, DynamicClassLoader.java:60-118); metaspace per jar is as deployed."
+D084,N,,,Flusher thread count (MemStoreFlusher.java:951); flush snapshots are part of memstore memory bounded by the global memstore limit.
+D085,M,B3,hbase:B3,"Same constraint (hbase.ipc.max.request.size, 256 MB); the claim's NettyRpcFrameDecoder.java:72-103 contains the check :78 that B3's case file shows on its path (and RpcServer.java:294 is the read site its phase-1 case gives)."
+D086,N,,,"Short-circuit reads are off by default (dfs.client.read.shortcircuit=false), so the per-reader direct buffer (FSUtils.java:1736-1742) is not on a default path."
+D087,N,,,Used only as a scanner caching count / ArrayList capacity of 100 (HRegionLocator.java:123-134); small and as configured.
+D088,N,,,Thrift gateway thread/queue counts (TBoundedThreadPoolServer.java:108-140); thread stacks are native memory sized by the count; queued frames are bounded by the queue length; optional gateway.
+D089,N,,,"raised: int overflow of initial buffer x 3 needs a multiplier or block far beyond the defaults (CellBlockBuilder.java:73-79,274-298); the key is not B3's constraint (hbase.ipc.max.request.size)."
+D090,N,,,"Row processors (deprecated, rarely used) run on a cached pool (HRegion.java:422,867); no shipped-default client path and timeouts are a time setting, not a capacity constraint."
+D091,N,,,In-memory compaction is off by default (CompactingMemStore type NONE); HStore.java:366-391 only builds the compacting memstore when configured.
+D092,N,,,The master-local region has its own flush size/changes (MasterRegionFactory.java:120-131) bounding its memstore; ring buffer slot count is a fixed preallocation as configured.
+D093,M,B6;B9,hbase:B6;hbase:B9,"Same constraint (hbase.server.scanner.max.result.size, 100 MB) read at RSRpcServices.java:4241 (setReloadableGuardrails :4236-4243, the read site the B6/B9 phase-1 case cites), feeding the multi cap :823-827 on the B6/B9 path."
+D094,N,,,raised: client-side cell cap; only a value <= 0 disables it (ConnectionUtils.java:528); the server keeps its own 10 MB check.
+D095,N,,,raised: only a value <= 0 makes the compaction/flush batch unbounded (Compactor.java:110-111); default 10 cells per batch.
+D096,N,,,"Slow-log ring buffer is off by default (hbase.regionserver.slowlog.buffer.enabled=false, hbase-default.xml:2018-2019); when on it is a bounded EvictingQueue of 256 (SlowLogQueueService.java:77-95)."
+D097,N,,,Client scans are bounded by hbase.client.scanner.max.result.size (2 MB) per RPC (ConnectionConfiguration.java:133-153); client-side; the bound holds.
+D098,N,,,DictionaryCache is used only when a compression dictionary is configured (none by default); entries are bounded by the 10 MB max size each (DictionaryCache.java:71).
+D099,N,,,BLOCKSIZE is bounded 1 KB-16 MB by the checker (TableDescriptorChecker.java:176-180); default 64 KB; no memory beyond what it implies.
+D100,N,,,Only the non-default identity strategy makes one WAL per region (RegionGroupingProvider.java:258-266); the default provider uses one WAL (numgroups applies only to bounded grouping).
+D101,N,,,"A 4 KB buffer per open stream (CommonFSUtils.java:169, FileLink.java:97), exactly as configured; streams are bounded by open store files."
+D102,N,,,"The trailer is read from the server's own WAL files on HDFS (AbstractProtobufWALReader.java:139,421), not client input; the warn size is a log threshold, not a capacity cap."
+D103,N,,,"A fixed preallocated ring of 16384 small event slots (AbstractFSWAL.java:397-407); sized by the setting, no growth beyond it."
+D104,N,,,Cost arrays of tables x servers in the balancer (BalancerClusterState.java:216-239); small and bounded by cluster size; not a capacity constraint exceeded.
+D105,N,,,"chunkpool.initialsize defaults to 0 (HRegionServer.java:1816, ChunkCreator.java:338-342), so nothing is preallocated at defaults; a different key from R1 69/70's chunkpool.maxsize."
+D106,N,,,"BucketCache is off by default (hbase.bucketcache.ioengine unset), so its writer threads/queues (BucketCache.java:363-365) are not on a default path."
+D107,N,,,"raised: bloom chunks stay at the 128 KB block size at defaults (BloomFilterFactory.java:123,128); 1 GB chunks need max.fold raised far above 7."
+D108,N,,,"RPC TLS is off by default (hbase.server.netty.tls.enabled=false), so the wrap buffer (NettyRpcServer.java:443) is not on a default path."
+D109,M1,2,,"Same constraint (hbase.client.write.buffer) at ConnectionConfiguration.java:119 and BufferedMutatorImpl.java:309, both cited by the R1 2 case file, which shows the async mutator's drained in-flight mutations are not capped, as the claim says."
+D110,N,,,"Client metrics are off by default (hbase.client.metrics.enable=false, MetricsConnection.java:121-124); status publishing is off by default; maps are keyed by servers/tables."
+D111,N,,,"raised: only an invalid 0 bucket size breaks BucketAllocator (BucketAllocator.java:327-340), and BucketCache is off by default."
+D112,N,,,"Per-region memstore up to flush.size x multiplier is what the settings imply; the RS-wide sum is bounded by the global memstore limit (RegionServerAccounting.java, blocking at the global limit)."
+D113,N,,,raised: client pool queue capacity overflow needs values far above defaults (ConnectionImplementation.java:602-646); client-side.
+D114,N,,,"The heap auto-tuner is off by default; the arrays are four long[60] (DefaultHeapMemoryTuner.java:408, RollingStatCalculator.java:96), as configured."
+D115,N,,,MOB is off by default; MobFileCompactionChore.java:66 batch size applies only to MOB tables.
+D116,N,,,"hbase.wal.split.to.hfile is false by default, so BoundedRecoveredHFilesOutputSink.java:77-125 is not on a default path."
+D117,N,,,Replication has no peers at defaults; source threads (HBaseInterClusterReplicationEndpoint.java:180-183) are bounded by batch size/quota when on.
+D118,N,,,"At the default 0.02 rate LossyCounting sweeps every bucket (LossyCounting.java:63-66,81), bounding the per-user map; only a non-default 0 stops sweeping."
+D119,N,,,raised: codec buffer sizes are small by default and only a raised value enlarges per-codec buffers (ZstdCodec.java:153-191 etc.); pools hold at most one buffer per active codec.
+D120,N,,,Unread keys bound nothing and allocate nothing (thr/Constants.java:119); not a memory path.
+D121,N,,,"Executor pool thread counts (HRegionServer.java:2217-2286, ExecutorService.java:239,248); queued events are small open/close/flush handlers bounded by region count; no memory capacity exceeded."
+D122,M,B4;B3,hbase:B4;hbase:B3,"Same constraint (hbase.ipc.server.max.callqueue.size, 1 GB); ServerRpcConnection.java:581-584 is the check B4 and B3 cite on their paths (:581-591, checked before the parse/inflation and charged at wire bytes); the claim's 'checked after the request is read; counts requests only' is that mismatch."
+D123,N,,,"A long[32] per cleaner run (CompletedProcedureCleaner.java:93-95), as configured; negligible."
+D124,N,,,"The unwrap path is in the Simple RPC server (SimpleServerRpcConnection.java:179,186), not the shipped Netty default, and needs SASL protection (Kerberos) configured."
+D125,M,U5,hbase:U5,"Same constraint (hbase.server.netty.writable.watermark.{low,high,fatal}, all 0 = off) read at NettyRpcServer.java:211-217 and checked at NettyRpcServerChannelWritabilityHandler.java:88-95, both on U5's path; the claim names U5's holder, outbound bytes kept for slow readers."
+D126,N,,,"raised: the int overflow needs max_frame_size_in_mb >= 2048 (ThriftServer.java:484), far above the default 2."
+D127,N,,,"MapReduce split planning arrays (TableInputFormatBase.java:252,375); job-side, small per region."
+D128,N,,,"minibatch.size bounds operations per mini-batch (HRegion.java:909,3549); it caps the per-batch state rather than exceeding a constraint."
+D129,N,,,"Local-mode/tables-on-master topology settings (LoadBalancer.java:71, HMasterCommandLine.java:235-242), not capacity constraints."
+D130,M,B1,hbase:B1,"Same constraint (hbase.server.keyvalue.maxsize, 10 MB); the claim's HRegion.java:4107-4115 is the per-merged-cell check that B1's case file shows on its path (reckonDeltasByStore, HRegion.java:4107-4114)."
+D131,N,,,Only a non-default perthread=0 stalls the loop (HFileReplicator.java:283-289); default 10; bulk-load replication is off by default.
+D132,N,,,Not a capacity constraint: a statement that direct memory is not compared with MaxDirectMemorySize; the heap check MemorySizeUtil.java:95-122 bounds on-heap fractions as designed; no specific path.
+D133,N,,,"Admin tool thread counts (HBaseFsck.java:338 etc.), not daemon capacity constraints."
+D134,N,,,"Block cache is a heap share bounded by the summed check (MemorySizeUtil.java:274-281, :309-312); the cache evicts to its size."
+D135,N,,,Queue ratios split handlers/queues (RWQueueRpcExecutor.java:82-84); not a memory capacity constraint.
+D136,N,,,Replication has no peers at defaults; the total buffer quota (ReplicationSourceManager.java:224) gates WAL reading when on.
+D137,N,,,A worker count (ReplicationSourceManager.java:212-216); queued tasks are small claim-queue jobs; replication not active by default.
+D138,N,,,"LRU factors set eviction watermarks (LruBlockCache.java:265-276, checked :301-313); they bound the cache, not exceed it."
+D139,N,,,raised: blocks above 16 MB are not cached (LruBlockCache.java:396-406); only a raised value lets bigger blocks in.
+D140,N,,,Thrift HTTP thread count (ThriftServer.java:382-386); optional gateway; thread stacks per configured count.
+D141,N,,,"The profiler servlet needs ASYNC_PROFILER_HOME installed and an admin-accessible info port (ProfileServlet.java:225,357); bufsize goes to the external profiler; HTTP thread count is not a memory cap."
+D142,N,,,"The manifest is refused above snapshot.manifest.size.limit (SnapshotManifest.java:113,590); holding it whole is what the 64 MB limit implies."
+D143,N,,,"A lease time, not a capacity constraint: open scanners expire after 60 s (RSRpcServices.java:1301-1302) and closed-scanner entries are small names in a cache expiring after the same period (:1317-1318)."
+D144,N,,,"Offline admin CLI (RegionPlacementMaintainer.java:199-212), not a daemon capacity constraint."
+D145,N,,,"Deprecated client-side multiplexer (HTableMultiplexer.java:112-115,439) with a per-server queue size; client memory, bounded by its queue."
+D146,N,,,raised: only dfs.bytes-per-checksum above 12 MiB (default 512 B) makes maxDataLen 0 and loops (FanOutOneBlockAsyncDFSOutput.java:384); not a default memory path.
+D147,P,,,"hfile.block.cache.size (0.4) is assumed by the summed heap check (MemorySizeUtil.java:274-281,:309-312), but LruBlockCache.cacheBlock admits blocks until size >= hard.capacity.limit.factor (1.2) x acceptableSize (0.99 x max) (LruBlockCache.java:412-415, defaults :134,:141) and evicts asynchronously (:423-424), so the on-heap cache can reach ~1.19 x its share (~0.475 of heap) at shipped defaults."
+D148,N,,,raised: hfile.onheap.block.cache.fixed.size is 0 by default (MemorySizeUtil.java:319-324); only a set value escapes the summed check.
+D149,N,,,"MapReduce job-side classes (MultithreadedTableMapper.java:73, ResultSerialization.java:87-91); reads the job's own serialized data; not daemon capacity constraints."
+D150,N,,,Old-WAL cleaner thread count (LogCleaner.java:79-80); queued deletes are small path entries bounded by the oldWALs directory.
+D151,N,,,"Codec class choice (Compression.java:620), not a capacity constraint."
+D152,N,,,FifoRpcScheduler is not the default scheduler (SimpleRpcScheduler is); its preallocated queue is sized by the configured length (FifoRpcScheduler.java:62-66).
+D153,M,B9;B6,hbase:B9;hbase:B6,"The claim's threshold (hbase.rpc.rows.warning.threshold 5000, reject=false) at RSRpcServices.java:2716-2737 is the action-count bound that the B9 and B6 case files show on their path as only warning (RSRpcServices.java:2716-2736), which lets one multi carry millions of actions."
+D154,N,,,Allocator buffer sizing (ByteBuffAllocator.java:163-195); defaults give 65 KB pooled buffers; a too-small minimum is only a warning about a non-default value.
+D155,N,,,Chore pool is a thread count (ChoreService.java:65-67); the Hadoop groups cache is keyed by authenticated users and expires (UserProvider.java:75-81).
+D156,N,,,The Export endpoint coprocessor is not loaded by default (Export.java:216-224); no shipped-default path.
+D157,N,,,Netty event-loop thread count (NettyEventLoopGroupConfig.java:65-80); per-thread allocator caches are bounded by Netty's cache sizing.
+D158,N,,,REGION_REPLICATION is a replica count checked on create (CreateTableProcedure.java:289-294); default 1; not a memory path at defaults.
+D159,N,,,Only a non-default 0 min block size pre-sizes a 2^30 map (LruBlockCache.java:317); default 64 KB sizes small maps.
+D160,N,,,"Canary/HFile validator tools (CanaryTool.java:655-659, HFileContentValidator.java:108), not daemons; byte[n] with default 10."
+D161,N,,,"WAL compression is off by default (hbase.regionserver.wal.enablecompression=false), so the LRU dictionaries (LRUDictionary.java:86-99) are not on a default path; each is fixed-size when on."
+D162,N,,,A long[32] per cleaner run (CompletedProcedureCleaner.java:95); negligible and as configured.
+D163,M1,14,,"Same constraint (hbase.ipc.client.write.queueSize, 1000) at BlockingRpcConnection.java:145, the read/allocation site cited in the R1 14 case file next to the capacity-set :147 and check :153."
+D164,N,,,The memcached external block cache is not enabled by default (MemcachedBlockCache.java:101-126 only with hbase.cache.memcached.servers configured).
+D165,N,,,"Prefetch-on-open is off by default (hbase.rs.prefetchblocksonopen=false, CacheConfig.java:86); prefetched blocks go into the size-bounded block cache."
+D166,N,,,"raised: the off-heap memstore needs hbase.regionserver.offheap.global.memstore.size raised from its default 0 (MemorySizeUtil.java:233); the overflow-chunk path (MemStoreLABImpl.java:387-393) is then live, and S8's case file puts this same variant out of scope for that reason."
+D167,N,,,raised: hbase.client.ipc.pool.size defaults to 1 (PoolMap.java:200); only a huge value fails.
+D168,M,S8,hbase:S8,"The MSLAB-on default (hbase.hregion.memstore.mslab.enabled=true, MemStoreLAB.java:123, HRegionServer.java:1805) is the default behind S8 (its case cites HRegionServer.java:1804-1825; intervention I1 turns MSLAB off), and the claim names S8's holder: at least one chunk per store segment."
+D169,N,,,"Split-log buffering is bounded by hbase.regionserver.hlog.splitlog.buffersize (EntryBuffers.java:67-90: writers wait when over it) per split, x 2 splitters; the overshoot is at most one batch."
+D170,N,,,Tasks are bounded by CircularFifoQueue(maxTasks=1000) (TaskMonitor.java:67-70); journals are enabled only for tasks created with enableJournal (TaskMonitor.java:100-105) and record a few stage entries each.
+D171,N,,,"BucketCache is off by default (hbase.bucketcache.size/ioengine unset), so ByteBufferIOEngine allocation (ByteBufferIOEngine.java:72) is not on a default path."
+D172,M,S8,hbase:S8,"Same constraint (hbase.regionserver.global.memstore.size, 0.4) at MemorySizeUtil.java:184 / RegionServerAccounting.java:56-57 (S8 cites RegionServerAccounting.java:159-210, MemorySizeUtil.java:53); the claim names S8's held memory, MSLAB chunk space the limit does not count."
+D173,N,,,MOB is off by default (no MOB families); MobFileCache.java:104-121 is bounded by its count and eviction when used.
+D174,N,,,raised: the int overflow needs max_frame_size_in_mb >= 2048 (ThriftServer.java:478-487); the unframed Thrift transport is bounded by libthrift's message-size limit; optional gateway.
+D175,M1,69;70,,"Same constraint (hbase.hregion.memstore.chunkpool.maxsize, 1.0) at HRegionServer.java:1815 (inside HRegionServer.java:1813-1815/1804-1824 cited by R1 69/70) and the pool putback ChunkCreator.java:390-399 that both R1 cases examine."
+D176,N,,,"The wait-queue size is a dispatch trigger (AssignmentManager.java:2405-2410 signals the dispatcher when size >= max), not a memory cap; queued nodes are bounded by the region count."
+D177,N,,,"BucketCache is off by default, so its eviction factors (BucketCache.java:954-964, :426-447) are not on a default path."
+D178,M,U12,hbase:U12,"Same constraint (the pre-auth SASL frame cap: Integer.MAX_VALUE instead of hbase.ipc.max.request.size); NettyRpcServerPreambleHandler.java:84 lies in the decoder U12 cites (:83-88) and the claim names U12's held memory, the pre-auth SASL frame."

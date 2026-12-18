@@ -27,6 +27,11 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('model_cost', os.path.join(REPO, 'paper', 'model-cost', 'model-cost.py'))
 mc = importlib.util.module_from_spec(spec); spec.loader.exec_module(mc)
+# Models the baselines used that model-cost.py's table (fetched 2026-12-10) does not list; added to this script's copy
+# of the table only (model-cost.py itself is unchanged). Sonnet 5.5: $2 input, $10 output, $0.10 cache read per MTok
+# (Anthropic model table, cached 2026-11-03), cache writes at the same 1.25x / 2x of input as Opus 5.5's row. Checked
+# 2026-12-18: hadoop-d2's Sonnet tokens priced this way equal the CLI's costUSD (12.682858). Amendment 13.
+mc.PRICES.setdefault("claude-sonnet-5-5", (2.00, 2.50, 4.00, 0.10, 10.00))
 
 SYSTEMS = ('cassandra', 'hadoop', 'hbase')
 GROUPS = [  # (label, regex on the description, user cost?)
