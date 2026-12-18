@@ -472,6 +472,8 @@
 
 - 2026-12-17：分析脚本草稿完成（`paper/fix-patterns/prototype/analysis/`，未冻结）：DESIGN-v3 §7 中 Hadoop 需要的 endpoint、probe、load、goodput、held（Parallel）、drift、fingerprint、refusals（含 M2 淘汰拆分，调用已冻结的 `a18-summary.py`）、gccost、decide，以及 pipeline；单元测试 64 个全部通过；在 78 个已存档运行上试跑，格式能读通，但存档副本缺 GC 日志和堆转储，持有量检查和指纹检查没有在真实数据上试过。规则按原文实现，31 处歧义列在 `analysis/QUESTIONS.md`，交 owner 定；试跑未改动任何规则。/ Analysis scripts drafted (64 tests pass; dry run on 78 filed runs; GC logs and dumps missing from the filed copies); 31 readings for the owner in QUESTIONS.md.
 
+- 2026-12-17：owner 裁定分析脚本的 Q1、Q3、Q19、Q20、Q26（崩溃前按计划发出负载的运行计数；H-B13 原版 3 次重跑在缺 `B13 MADE` 行时按 owner 认可计入并逐次注明；无清点功能的计费点以 0 为清点值；释放检查在攻击后平静时刻取数；指纹规格在冻结前用一次不计数冒烟检查），其余各条保留字面读法。不计数冒烟 `sc-b8-d1-diag-1`（pc91，H-B8 方向 1，带 0.9 B 诊断堆转储，约 0.2 节点小时；数据在 `paper/fix-patterns/prototype/analysis/smoke-check-run/`，堆转储未入库）：GC 日志、账本、清点、指纹都读通；查出的问题（冒烟脚本按主机名认节点而 CloudLab 主机名为 node0、节点上找不到 `a18-summary.py`、指纹未跟进引用的来源未列出、诊断堆转储暂停导致攻击端落后的说明）在冻结前修好并在 `QUESTIONS.md` Q26 下注明；未跟进的引用全部指向账本自己的记账对象，指纹规格无需修改。测试 81 个全部通过。新问题 Q32（H-B13 运行没有平静时刻）、Q33（H-B8 计费点不在 IndexCache 的漂移检查）待 owner 定。/ Owner rulings on the analysis readings; uncounted parser smoke on pc91 parsed GC log, ledger, recount and dump; fixes made before the freeze; Q32-Q33 open.
+
 ---
 
 ## A19

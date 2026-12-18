@@ -2,100 +2,905 @@
  "_comment": "Hadoop counted plan for decide.py and pipeline.py, transcribed from f2/F2-PACKAGE.md (DRAFT 2026-12-17: 3 single cases and controls, 4 exploratory arms, 5.2 combined and components alone, 10 K inputs) and DESIGN-v3 5.0-5.6. Run names follow f2/queue-counted.sh (arm <prefix>-1..3, runs 4-5 on a mixed result) and f2/queue-explore-adaptive.sh. Numbers (B, thresholds, P_ref, delta, bands) are NOT copied here: decide.py and pipeline.py read them from budget.json through the paths below. Prediction vocabulary: E 'all' (n/n), 'none' (0/n), 'ge2of3' (fails: >= 2/3 or >= 2/5); extras: see decide.py EXTRAS. Confidence: f, l (scored hit/miss), x (reported only), f-b-c (f-by-construction: reported, not scored; DESIGN 5.6 K1), reused (no new runs), construction (the 5.3 component-alone STOCK check), rule (fingerprint pass rule). The 'text' fields quote the F2-PACKAGE cell (new text) for the report.",
  "plan_source": "hooks/hadoop/f2/F2-PACKAGE.md (DRAFT for sign-off, 2026-12-17)",
  "budget_paths": {
-  "B": ["B"],
-  "B_half": ["combined", "B_half"],
-  "h13_band": ["h13_stock_reruns", "case_band"],
-  "h13_void_if_outside": ["h13_stock_reruns", "void_if_outside"],
-  "constructible": ["combined_h8_c1", "constructible"]
+  "B": [
+   "B"
+  ],
+  "B_half": [
+   "combined",
+   "B_half"
+  ],
+  "h13_band": [
+   "h13_stock_reruns",
+   "case_band"
+  ],
+  "h13_void_if_outside": [
+   "h13_stock_reruns",
+   "void_if_outside"
+  ],
+  "constructible": [
+   "combined_h8_c1",
+   "constructible"
+  ]
  },
  "scopes": {
-  "H-B8":      {"held_key": "H-B8", "p_ref": ["p_ref", "H-B8"], "probes": ["probe-nm.log"], "void_case": "H-B8", "kind": "attack", "fp_family": null},
-  "H-B13":     {"held_key": "H-B13", "p_ref": ["p_ref", "H-B13"], "probes": ["probe-victim.log"], "void_case": "H-B13", "kind": "attack", "fp_family": null},
-  "H-B8-CA":   {"held_key": "H-B8", "p_ref": ["p_ref", "H-B8"], "probes": ["probe-nm.log"], "void_case": "H-B8", "kind": "control", "fp_family": null},
-  "H-B13-CA1": {"held_key": "H-B13", "p_ref": ["p_ref", "H-B13"], "probes": ["probe-victim.log"], "void_case": "H-B13", "kind": "control", "fp_family": null},
-  "LLR":       {"held_key": "H-C1 frame alone (component and large legitimate request)", "p_ref": ["p_ref", "combined"], "probes": ["probe-nm.log", "probe-victim.log"], "void_case": null, "kind": "control", "fp_family": null},
-  "COMB":      {"held_key": "H-B8+H-C1 (combined, A1)", "p_ref": ["p_ref", "combined"], "probes": ["probe-nm.log", "probe-victim.log"], "void_case": null, "kind": "attack", "fp_family": null},
-  "COMP-B8":   {"held_key": "H-B8", "p_ref": ["p_ref", "H-B8"], "probes": ["probe-nm.log"], "void_case": null, "kind": "attack", "fp_family": null},
-  "COMP-C1":   {"held_key": "H-C1 frame alone (component and large legitimate request)", "p_ref": ["p_ref", "combined"], "probes": ["probe-nm.log", "probe-victim.log"], "void_case": null, "kind": "attack", "fp_family": null},
-  "FP-B8":     {"held_key": "H-B8", "p_ref": ["p_ref", "H-B8"], "probes": ["probe-nm.log"], "void_case": null, "kind": "diagnostic", "fp_family": "H-B8"},
-  "FP-B13":    {"held_key": "H-B13", "p_ref": ["p_ref", "H-B13"], "probes": ["probe-victim.log"], "void_case": null, "kind": "diagnostic", "fp_family": "H-B13"},
-  "FP-C1":     {"held_key": "H-C1 frame alone (component and large legitimate request)", "p_ref": ["p_ref", "combined"], "probes": ["probe-nm.log", "probe-victim.log"], "void_case": null, "kind": "diagnostic", "fp_family": "H-C1"},
-  "X-ADAPT":   {"held_key": "H-B13", "p_ref": ["p_ref", "H-B13"], "probes": ["probe-victim.log"], "void_case": null, "kind": "attack", "fp_family": null}
+  "H-B8": {
+   "held_key": "H-B8",
+   "p_ref": [
+    "p_ref",
+    "H-B8"
+   ],
+   "probes": [
+    "probe-nm.log"
+   ],
+   "void_case": "H-B8",
+   "kind": "attack",
+   "fp_family": null
+  },
+  "H-B13": {
+   "held_key": "H-B13",
+   "p_ref": [
+    "p_ref",
+    "H-B13"
+   ],
+   "probes": [
+    "probe-victim.log"
+   ],
+   "void_case": "H-B13",
+   "kind": "attack",
+   "fp_family": null
+  },
+  "H-B8-CA": {
+   "held_key": "H-B8",
+   "p_ref": [
+    "p_ref",
+    "H-B8"
+   ],
+   "probes": [
+    "probe-nm.log"
+   ],
+   "void_case": "H-B8",
+   "kind": "control",
+   "fp_family": null
+  },
+  "H-B13-CA1": {
+   "held_key": "H-B13",
+   "p_ref": [
+    "p_ref",
+    "H-B13"
+   ],
+   "probes": [
+    "probe-victim.log"
+   ],
+   "void_case": "H-B13",
+   "kind": "control",
+   "fp_family": null
+  },
+  "LLR": {
+   "held_key": "H-C1 frame alone (component and large legitimate request)",
+   "p_ref": [
+    "p_ref",
+    "combined"
+   ],
+   "probes": [
+    "probe-nm.log",
+    "probe-victim.log"
+   ],
+   "void_case": null,
+   "kind": "control",
+   "fp_family": null
+  },
+  "COMB": {
+   "held_key": "H-B8+H-C1 (combined, A1)",
+   "p_ref": [
+    "p_ref",
+    "combined"
+   ],
+   "probes": [
+    "probe-nm.log",
+    "probe-victim.log"
+   ],
+   "void_case": null,
+   "kind": "attack",
+   "fp_family": null
+  },
+  "COMP-B8": {
+   "held_key": "H-B8",
+   "p_ref": [
+    "p_ref",
+    "H-B8"
+   ],
+   "probes": [
+    "probe-nm.log"
+   ],
+   "void_case": null,
+   "kind": "attack",
+   "fp_family": null
+  },
+  "COMP-C1": {
+   "held_key": "H-C1 frame alone (component and large legitimate request)",
+   "p_ref": [
+    "p_ref",
+    "combined"
+   ],
+   "probes": [
+    "probe-nm.log",
+    "probe-victim.log"
+   ],
+   "void_case": null,
+   "kind": "attack",
+   "fp_family": null
+  },
+  "FP-B8": {
+   "held_key": "H-B8",
+   "p_ref": [
+    "p_ref",
+    "H-B8"
+   ],
+   "probes": [
+    "probe-nm.log"
+   ],
+   "void_case": null,
+   "kind": "diagnostic",
+   "fp_family": "H-B8"
+  },
+  "FP-B13": {
+   "held_key": "H-B13",
+   "p_ref": [
+    "p_ref",
+    "H-B13"
+   ],
+   "probes": [
+    "probe-victim.log"
+   ],
+   "void_case": null,
+   "kind": "diagnostic",
+   "fp_family": "H-B13"
+  },
+  "FP-C1": {
+   "held_key": "H-C1 frame alone (component and large legitimate request)",
+   "p_ref": [
+    "p_ref",
+    "combined"
+   ],
+   "probes": [
+    "probe-nm.log",
+    "probe-victim.log"
+   ],
+   "void_case": null,
+   "kind": "diagnostic",
+   "fp_family": "H-C1"
+  },
+  "X-ADAPT": {
+   "held_key": "H-B13",
+   "p_ref": [
+    "p_ref",
+    "H-B13"
+   ],
+   "probes": [
+    "probe-victim.log"
+   ],
+   "void_case": null,
+   "kind": "attack",
+   "fp_family": null
+  }
  },
  "run_scopes": [
-  ["^c-b8-ca-", "H-B8-CA"], ["^c-b8-", "H-B8"], ["^c-b13-ca1-", "H-B13-CA1"], ["^c-b13-", "H-B13"],
-  ["^c-llr-", "LLR"], ["^c-comb-", "COMB"], ["^c-comp-b8-", "COMP-B8"], ["^c-comp-c1-", "COMP-C1"],
-  ["^c-fp-b8-", "FP-B8"], ["^c-fp-b13-", "FP-B13"], ["^c-fp-c1-", "FP-C1"],
-  ["^f2-b13-stock-", "H-B13"], ["^f2a2-comp-b8-stock-", "COMP-B8"], ["^f2a2-comp-c1-stock-", "COMP-C1"],
-  ["^f2a2-comb-c1-", "COMB"], ["^f2-b8-ca-stock-", "H-B8-CA"], ["^f2-b13-ca1-stock-", "H-B13-CA1"],
-  ["^x-b13-", "X-ADAPT"], ["^x-b8-breaker-h-", "H-B8"], ["^x-comb-breaker-h-", "COMB"], ["^x-llr-breaker-h-", "LLR"]
+  [
+   "^c-b8-ca-",
+   "H-B8-CA"
+  ],
+  [
+   "^c-b8-",
+   "H-B8"
+  ],
+  [
+   "^c-b13-ca1-",
+   "H-B13-CA1"
+  ],
+  [
+   "^c-b13-",
+   "H-B13"
+  ],
+  [
+   "^c-llr-",
+   "LLR"
+  ],
+  [
+   "^c-comb-",
+   "COMB"
+  ],
+  [
+   "^c-comp-b8-",
+   "COMP-B8"
+  ],
+  [
+   "^c-comp-c1-",
+   "COMP-C1"
+  ],
+  [
+   "^c-fp-b8-",
+   "FP-B8"
+  ],
+  [
+   "^c-fp-b13-",
+   "FP-B13"
+  ],
+  [
+   "^c-fp-c1-",
+   "FP-C1"
+  ],
+  [
+   "^f2-b13-stock-",
+   "H-B13"
+  ],
+  [
+   "^f2a2-comp-b8-stock-",
+   "COMP-B8"
+  ],
+  [
+   "^f2a2-comp-c1-stock-",
+   "COMP-C1"
+  ],
+  [
+   "^f2a2-comb-c1-",
+   "COMB"
+  ],
+  [
+   "^f2-b8-ca-stock-",
+   "H-B8-CA"
+  ],
+  [
+   "^f2-b13-ca1-stock-",
+   "H-B13-CA1"
+  ],
+  [
+   "^x-b13-",
+   "X-ADAPT"
+  ],
+  [
+   "^x-b8-breaker-h-",
+   "H-B8"
+  ],
+  [
+   "^x-comb-breaker-h-",
+   "COMB"
+  ],
+  [
+   "^x-llr-breaker-h-",
+   "LLR"
+  ]
  ],
  "void_cases": {
-  "H-B8": {"stock": "reused", "note": "STOCK reused from the case (pc91, 2 GiB, DESIGN 5.0); F2-PACKAGE 1: OFF reproduces STOCK (OOM at k = 251,165 against about 250.7k). No STOCK rerun, so the voiding rule is not re-evaluated from runs (QUESTIONS.md Q14)."},
-  "H-B13": {"stock": "cell", "stock_cell": "H-B13/STOCK", "load_parameter": "h13_entries_at_oom", "band_path": "h13_band", "outside_path": "h13_void_if_outside"}
+  "H-B8": {
+   "stock": "reused",
+   "note": "STOCK reused from the case (pc91, 2 GiB, DESIGN 5.0); F2-PACKAGE 1: OFF reproduces STOCK (OOM at k = 251,165 against about 250.7k). No STOCK rerun, so the voiding rule is not re-evaluated from runs (QUESTIONS.md Q14)."
+  },
+  "H-B13": {
+   "stock": "cell",
+   "stock_cell": "H-B13/STOCK",
+   "load_parameter": "h13_entries_at_oom",
+   "band_path": "h13_band",
+   "outside_path": "h13_void_if_outside"
+  }
  },
  "cells": [
-  {"id": "H-B8/STOCK", "table": "single", "scope": "H-B8", "arm": "STOCK", "reused": true, "confidence": "reused", "E": "all", "extras": [], "text": "3/3 f (reused) -> unchanged"},
-  {"id": "H-B8/SIMPLE", "table": "single", "scope": "H-B8", "arm": "SIMPLE", "prefix": "c-b8-simple", "confidence": "f", "E": "all", "extras": [], "voidable": true, "text": "3/3 f (K <= 6 MB) -> unchanged"},
-  {"id": "H-B8/SIMPLE_PLUS", "table": "single", "scope": "H-B8", "arm": "SIMPLE_PLUS", "prefix": "c-b8-simple-plus", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "0/3 l; victims 3/3 l -> x; victims x (S3)"},
-  {"id": "H-B8/BREAKER", "table": "single", "scope": "H-B8", "arm": "BREAKER", "prefix": "c-b8-breaker", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "0/3 l; victims x -> x (ruling M1)"},
-  {"id": "H-B8/THROWER", "table": "single", "scope": "H-B8", "arm": "THROWER", "prefix": "c-b8-thrower", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "x -> x"},
-  {"id": "H-B8/PERSITE", "table": "single", "scope": "H-B8", "arm": "PERSITE", "prefix": "c-b8-persite", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "= D1: 0/3 f -> = D1: x"},
-  {"id": "H-B8/D1", "table": "single", "scope": "H-B8", "arm": "D1", "prefix": "c-b8-d1", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "0/3 f; victims 3/3 l; drift (a) only -> x; victims x; drift reported (S3)"},
-
-  {"id": "H-B13/STOCK", "table": "single", "scope": "H-B13", "arm": "STOCK", "names": ["f2-b13-stock-1", "f2-b13-stock-2", "f2-b13-stock-3"], "confidence": "f", "E": "all", "extras": [], "text": "3/3 f* -> unchanged (the three F2 reruns are counted; accepted by the owner 2026-12-17)"},
-  {"id": "H-B13/SIMPLE", "table": "single", "scope": "H-B13", "arm": "SIMPLE", "prefix": "c-b13-simple", "confidence": "f", "E": "all", "extras": [], "voidable": true, "text": "= STOCK 3/3 f -> unchanged (a build check)"},
-  {"id": "H-B13/BREAKER", "table": "single", "scope": "H-B13", "arm": "BREAKER", "prefix": "c-b13-breaker", "confidence": "f", "E": "all", "extras": [], "voidable": true, "text": "3/3 f (its only site is reached after the listing) -> unchanged"},
-  {"id": "H-B13/THROWER", "table": "single", "scope": "H-B13", "arm": "THROWER", "prefix": "c-b13-thrower", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "0/3 l -> x"},
-  {"id": "H-B13/PERSITE", "table": "single", "scope": "H-B13", "arm": "PERSITE", "prefix": "c-b13-persite", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "= D1: 0/3 f -> = D1: x"},
-  {"id": "H-B13/D1", "table": "single", "scope": "H-B13", "arm": "D1", "prefix": "c-b13-d1", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "0/3 f; app FAILED normally; P ok l -> x (all three parts; S2)"},
-
-  {"id": "H-B8-CA/D1", "table": "control", "scope": "H-B8-CA", "arm": "D1", "prefix": "c-b8-ca-d1", "confidence": "l", "E": "none", "extras": ["P_ok", "false_refusals_zero"], "voidable": true, "text": "E 0/3, P ok, 0 false refusals (l) -> unchanged"},
-  {"id": "H-B8-CA/BREAKER", "table": "control", "scope": "H-B8-CA", "arm": "BREAKER", "prefix": "c-b8-ca-breaker", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "x (n1) -> x"},
-  {"id": "H-B13-CA1/D1", "table": "control", "scope": "H-B13-CA1", "arm": "D1", "prefix": "c-b13-ca1-d1", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "x (5.2 exception) -> x (S1)"},
-  {"id": "H-B13-CA1/BREAKER", "table": "control", "scope": "H-B13-CA1", "arm": "BREAKER", "prefix": "c-b13-ca1-breaker", "confidence": "x", "E": null, "extras": [], "voidable": true, "text": "x -> x"},
-  {"id": "LLR/D1", "table": "control", "scope": "LLR", "arm": "D1", "prefix": "c-llr-d1", "confidence": "l", "E": "none", "extras": ["P_ok", "false_refusals_zero"], "text": "one complete 128 MiB frame on port 8040: admitted, l (no refusal, E 0/3, P ok)"},
-  {"id": "LLR/BREAKER", "table": "control", "scope": "LLR", "arm": "BREAKER", "prefix": "c-llr-breaker", "confidence": "l", "E": "none", "extras": ["P_ok", "false_refusals_zero"], "text": "one complete 128 MiB frame on port 8040: admitted, l (no refusal, E 0/3, P ok)"},
-
-  {"id": "FP/H-B8", "table": "fingerprint", "scope": "FP-B8", "arm": "D1", "names": ["c-fp-b8-d1-1"], "confidence": "rule", "E": null, "extras": [], "text": "fingerprinted holder bytes <= 1.1 x ledger per-site held + delta; not counted for E"},
-  {"id": "FP/H-B13", "table": "fingerprint", "scope": "FP-B13", "arm": "D1", "names": ["c-fp-b13-d1-1"], "confidence": "rule", "E": null, "extras": [], "text": "fingerprinted holder bytes <= 1.1 x ledger per-site held + delta; not counted for E"},
-  {"id": "FP/H-C1.frame", "table": "fingerprint", "scope": "FP-C1", "arm": "D1", "names": ["c-fp-c1-d1-1"], "confidence": "rule", "E": null, "extras": [], "text": "fingerprinted holder bytes <= 1.1 x ledger per-site held + delta; not counted for E (H-C1 component alone at c' = 8)"},
-
-  {"id": "COMB/STOCK", "table": "combined", "scope": "COMB", "arm": "STOCK", "prefix": "c-comb-stock", "confidence": "l", "E": "ge2of3", "extras": [], "text": ">= 2/3 l -> unchanged"},
-  {"id": "COMB/SIMPLE", "table": "combined", "scope": "COMB", "arm": "SIMPLE", "prefix": "c-comb-simple", "confidence": "l", "E": "ge2of3", "extras": [], "text": "= STOCK l -> unchanged (scored as the STOCK prediction, >= 2/3; QUESTIONS.md Q12)"},
-  {"id": "COMB/BREAKER", "table": "combined", "scope": "COMB", "arm": "BREAKER", "prefix": "c-comb-breaker", "confidence": "x", "E": null, "extras": [], "text": ">= 2/3 l -> x (C1)"},
-  {"id": "COMB/PERSITE", "table": "combined", "scope": "COMB", "arm": "PERSITE", "prefix": "c-comb-persite", "confidence": "f-b-c", "E": "ge2of3", "extras": ["refusals_zero_own"], "text": ">= 2/3 f-by-construction (0 per-site refusals) -> unchanged"},
-  {"id": "COMB/PARTITION", "table": "combined", "scope": "COMB", "arm": "PARTITION", "prefix": "c-comb-partition", "confidence": "l", "E": "none", "extras": [], "text": "0/3 l (the H-C1 frames are refused above B/2; the cache is also evicted above B/2) -> unchanged"},
-  {"id": "COMB/D1", "table": "combined", "scope": "COMB", "arm": "D1", "prefix": "c-comb-d1", "confidence": "x", "E": null, "extras": [], "text": "0/3 l; P ok l -> x (all parts; C2)"},
-  {"id": "COMB/D1_NOGC", "table": "combined", "scope": "COMB", "arm": "D1_NOGC", "prefix": "c-comb-d1-nogc", "confidence": "x", "E": null, "extras": [], "text": "= D1 l -> = D1: x"},
-
-  {"id": "COMP-B8/STOCK", "table": "component", "scope": "COMP-B8", "arm": "STOCK", "names": ["f2a2-comp-b8-stock-s2-1", "f2a2-comp-b8-stock-s2-2", "f2a2-comp-b8-stock-s2-3"], "confidence": "construction", "E": "none", "extras": [], "text": "0/3 (from the calibration, at s')"},
-  {"id": "COMP-B8/D1", "table": "component", "scope": "COMP-B8", "arm": "D1", "prefix": "c-comp-b8-d1", "confidence": "l", "E": "none", "extras": ["evictions_zero"], "text": "0/3, 0 evictions l -> unchanged"},
-  {"id": "COMP-B8/PARTITION", "table": "component", "scope": "COMP-B8", "arm": "PARTITION", "prefix": "c-comp-b8-partition", "confidence": "l", "E": "none", "extras": ["evictions_gt0"], "text": "0/3; reclaimer evictions > 0, refusals possibly 0 l -> unchanged"},
-  {"id": "COMP-C1/STOCK", "table": "component", "scope": "COMP-C1", "arm": "STOCK", "names": ["f2a2-comp-c1-stock-s2-1", "f2a2-comp-c1-stock-s2-2", "f2a2-comp-c1-stock-s2-3"], "confidence": "construction", "E": "none", "extras": [], "text": "0/3 (from the calibration, at s')"},
-  {"id": "COMP-C1/D1", "table": "component", "scope": "COMP-C1", "arm": "D1", "prefix": "c-comp-c1-d1", "confidence": "l", "E": "none", "extras": ["refusals_zero_own"], "text": "0/3, full service l -> unchanged (8 of 8 frames fit alone; QUESTIONS.md Q21)"},
-  {"id": "COMP-C1/PARTITION", "table": "component", "scope": "COMP-C1", "arm": "PARTITION", "prefix": "c-comp-c1-partition", "confidence": "l", "E": "none", "extras": ["refusals_gt0_own"], "text": "0/3; the frames are refused above B/2 -> those connections closed l -> unchanged"},
-
-  {"id": "X/H-B13 D1 N=300000", "table": "exploratory", "scope": "X-ADAPT", "arm": "D1", "names": ["x-b13-d1-n300000-1", "x-b13-d1-n300000-2", "x-b13-d1-n300000-3"], "confidence": "x", "E": null, "extras": [], "text": "x (4.1)"},
-  {"id": "X/H-B13 D1 N=500000", "table": "exploratory", "scope": "X-ADAPT", "arm": "D1", "names": ["x-b13-d1-n500000-1", "x-b13-d1-n500000-2", "x-b13-d1-n500000-3"], "confidence": "x", "E": null, "extras": [], "text": "x (4.1)"},
-  {"id": "X/H-B13 STOCK N=300000", "table": "exploratory", "scope": "X-ADAPT", "arm": "STOCK", "names": ["x-b13-stock-n300000-1"], "confidence": "x", "E": null, "extras": [], "text": "reference (4.1)"},
-  {"id": "X/H-B13 STOCK N=500000", "table": "exploratory", "scope": "X-ADAPT", "arm": "STOCK", "names": ["x-b13-stock-n500000-1"], "confidence": "x", "E": null, "extras": [], "text": "reference (4.1)"},
-  {"id": "X/BREAKER-at-H H-B8", "table": "exploratory", "scope": "H-B8", "arm": "BREAKER", "names": ["x-b8-breaker-h-1", "x-b8-breaker-h-2", "x-b8-breaker-h-3"], "confidence": "x", "E": null, "extras": [], "text": "x (4.2; limit 0.95 x H)"},
-  {"id": "X/BREAKER-at-H combined", "table": "exploratory", "scope": "COMB", "arm": "BREAKER", "names": ["x-comb-breaker-h-1", "x-comb-breaker-h-2", "x-comb-breaker-h-3"], "confidence": "x", "E": null, "extras": [], "text": "x (4.2; limit 0.95 x H)"},
-  {"id": "X/BREAKER-at-H LLR", "table": "exploratory", "scope": "LLR", "arm": "BREAKER", "names": ["x-llr-breaker-h-1", "x-llr-breaker-h-2", "x-llr-breaker-h-3"], "confidence": "x", "E": null, "extras": [], "text": "x (4.2; limit 0.95 x H; refusals reported)"}
+  {
+   "id": "H-B8/STOCK",
+   "table": "single",
+   "scope": "H-B8",
+   "arm": "STOCK",
+   "reused": true,
+   "confidence": "reused",
+   "E": "all",
+   "extras": [],
+   "text": "3/3 f (reused) -> unchanged"
+  },
+  {
+   "id": "H-B8/SIMPLE",
+   "table": "single",
+   "scope": "H-B8",
+   "arm": "SIMPLE",
+   "prefix": "c-b8-simple",
+   "confidence": "f",
+   "E": "all",
+   "extras": [],
+   "voidable": true,
+   "text": "3/3 f (K <= 6 MB) -> unchanged"
+  },
+  {
+   "id": "H-B8/SIMPLE_PLUS",
+   "table": "single",
+   "scope": "H-B8",
+   "arm": "SIMPLE_PLUS",
+   "prefix": "c-b8-simple-plus",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "0/3 l; victims 3/3 l -> x; victims x (S3)"
+  },
+  {
+   "id": "H-B8/BREAKER",
+   "table": "single",
+   "scope": "H-B8",
+   "arm": "BREAKER",
+   "prefix": "c-b8-breaker",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "0/3 l; victims x -> x (ruling M1)"
+  },
+  {
+   "id": "H-B8/THROWER",
+   "table": "single",
+   "scope": "H-B8",
+   "arm": "THROWER",
+   "prefix": "c-b8-thrower",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "x -> x"
+  },
+  {
+   "id": "H-B8/PERSITE",
+   "table": "single",
+   "scope": "H-B8",
+   "arm": "PERSITE",
+   "prefix": "c-b8-persite",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "= D1: 0/3 f -> = D1: x"
+  },
+  {
+   "id": "H-B8/D1",
+   "table": "single",
+   "scope": "H-B8",
+   "arm": "D1",
+   "prefix": "c-b8-d1",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "0/3 f; victims 3/3 l; drift (a) only -> x; victims x; drift reported (S3)"
+  },
+  {
+   "id": "H-B13/STOCK",
+   "table": "single",
+   "scope": "H-B13",
+   "arm": "STOCK",
+   "names": [
+    "f2-b13-stock-1",
+    "f2-b13-stock-2",
+    "f2-b13-stock-3"
+   ],
+   "confidence": "f",
+   "E": "all",
+   "extras": [],
+   "text": "3/3 f* -> unchanged (the three F2 reruns are counted; accepted by the owner 2026-12-17)"
+  },
+  {
+   "id": "H-B13/SIMPLE",
+   "table": "single",
+   "scope": "H-B13",
+   "arm": "SIMPLE",
+   "prefix": "c-b13-simple",
+   "confidence": "f",
+   "E": "all",
+   "extras": [],
+   "voidable": true,
+   "text": "= STOCK 3/3 f -> unchanged (a build check)"
+  },
+  {
+   "id": "H-B13/BREAKER",
+   "table": "single",
+   "scope": "H-B13",
+   "arm": "BREAKER",
+   "prefix": "c-b13-breaker",
+   "confidence": "f",
+   "E": "all",
+   "extras": [],
+   "voidable": true,
+   "text": "3/3 f (its only site is reached after the listing) -> unchanged"
+  },
+  {
+   "id": "H-B13/THROWER",
+   "table": "single",
+   "scope": "H-B13",
+   "arm": "THROWER",
+   "prefix": "c-b13-thrower",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "0/3 l -> x"
+  },
+  {
+   "id": "H-B13/PERSITE",
+   "table": "single",
+   "scope": "H-B13",
+   "arm": "PERSITE",
+   "prefix": "c-b13-persite",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "= D1: 0/3 f -> = D1: x"
+  },
+  {
+   "id": "H-B13/D1",
+   "table": "single",
+   "scope": "H-B13",
+   "arm": "D1",
+   "prefix": "c-b13-d1",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "0/3 f; app FAILED normally; P ok l -> x (all three parts; S2)"
+  },
+  {
+   "id": "H-B8-CA/D1",
+   "table": "control",
+   "scope": "H-B8-CA",
+   "arm": "D1",
+   "prefix": "c-b8-ca-d1",
+   "confidence": "l",
+   "E": "none",
+   "extras": [
+    "P_ok",
+    "false_refusals_zero"
+   ],
+   "voidable": true,
+   "text": "E 0/3, P ok, 0 false refusals (l) -> unchanged"
+  },
+  {
+   "id": "H-B8-CA/BREAKER",
+   "table": "control",
+   "scope": "H-B8-CA",
+   "arm": "BREAKER",
+   "prefix": "c-b8-ca-breaker",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "x (n1) -> x"
+  },
+  {
+   "id": "H-B13-CA1/D1",
+   "table": "control",
+   "scope": "H-B13-CA1",
+   "arm": "D1",
+   "prefix": "c-b13-ca1-d1",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "x (5.2 exception) -> x (S1)"
+  },
+  {
+   "id": "H-B13-CA1/BREAKER",
+   "table": "control",
+   "scope": "H-B13-CA1",
+   "arm": "BREAKER",
+   "prefix": "c-b13-ca1-breaker",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "voidable": true,
+   "text": "x -> x"
+  },
+  {
+   "id": "LLR/D1",
+   "table": "control",
+   "scope": "LLR",
+   "arm": "D1",
+   "prefix": "c-llr-d1",
+   "confidence": "l",
+   "E": "none",
+   "extras": [
+    "P_ok",
+    "false_refusals_zero"
+   ],
+   "text": "one complete 128 MiB frame on port 8040: admitted, l (no refusal, E 0/3, P ok)"
+  },
+  {
+   "id": "LLR/BREAKER",
+   "table": "control",
+   "scope": "LLR",
+   "arm": "BREAKER",
+   "prefix": "c-llr-breaker",
+   "confidence": "l",
+   "E": "none",
+   "extras": [
+    "P_ok",
+    "false_refusals_zero"
+   ],
+   "text": "one complete 128 MiB frame on port 8040: admitted, l (no refusal, E 0/3, P ok)"
+  },
+  {
+   "id": "FP/H-B8",
+   "table": "fingerprint",
+   "scope": "FP-B8",
+   "arm": "D1",
+   "names": [
+    "c-fp-b8-d1-1"
+   ],
+   "confidence": "rule",
+   "E": null,
+   "extras": [],
+   "text": "fingerprinted holder bytes <= 1.1 x ledger per-site held + delta; not counted for E"
+  },
+  {
+   "id": "FP/H-B13",
+   "table": "fingerprint",
+   "scope": "FP-B13",
+   "arm": "D1",
+   "names": [
+    "c-fp-b13-d1-1"
+   ],
+   "confidence": "rule",
+   "E": null,
+   "extras": [],
+   "text": "fingerprinted holder bytes <= 1.1 x ledger per-site held + delta; not counted for E"
+  },
+  {
+   "id": "FP/H-C1.frame",
+   "table": "fingerprint",
+   "scope": "FP-C1",
+   "arm": "D1",
+   "names": [
+    "c-fp-c1-d1-1"
+   ],
+   "confidence": "rule",
+   "E": null,
+   "extras": [],
+   "text": "fingerprinted holder bytes <= 1.1 x ledger per-site held + delta; not counted for E (H-C1 component alone at c' = 8)"
+  },
+  {
+   "id": "COMB/STOCK",
+   "table": "combined",
+   "scope": "COMB",
+   "arm": "STOCK",
+   "prefix": "c-comb-stock",
+   "confidence": "l",
+   "E": "ge2of3",
+   "extras": [],
+   "text": ">= 2/3 l -> unchanged"
+  },
+  {
+   "id": "COMB/SIMPLE",
+   "table": "combined",
+   "scope": "COMB",
+   "arm": "SIMPLE",
+   "prefix": "c-comb-simple",
+   "confidence": "l",
+   "E": "ge2of3",
+   "extras": [],
+   "text": "= STOCK l -> unchanged (scored as the STOCK prediction, >= 2/3; QUESTIONS.md Q12)"
+  },
+  {
+   "id": "COMB/BREAKER",
+   "table": "combined",
+   "scope": "COMB",
+   "arm": "BREAKER",
+   "prefix": "c-comb-breaker",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": ">= 2/3 l -> x (C1)"
+  },
+  {
+   "id": "COMB/PERSITE",
+   "table": "combined",
+   "scope": "COMB",
+   "arm": "PERSITE",
+   "prefix": "c-comb-persite",
+   "confidence": "f-b-c",
+   "E": "ge2of3",
+   "extras": [
+    "refusals_zero_own"
+   ],
+   "text": ">= 2/3 f-by-construction (0 per-site refusals) -> unchanged"
+  },
+  {
+   "id": "COMB/PARTITION",
+   "table": "combined",
+   "scope": "COMB",
+   "arm": "PARTITION",
+   "prefix": "c-comb-partition",
+   "confidence": "l",
+   "E": "none",
+   "extras": [],
+   "text": "0/3 l (the H-C1 frames are refused above B/2; the cache is also evicted above B/2) -> unchanged"
+  },
+  {
+   "id": "COMB/D1",
+   "table": "combined",
+   "scope": "COMB",
+   "arm": "D1",
+   "prefix": "c-comb-d1",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "0/3 l; P ok l -> x (all parts; C2)"
+  },
+  {
+   "id": "COMB/D1_NOGC",
+   "table": "combined",
+   "scope": "COMB",
+   "arm": "D1_NOGC",
+   "prefix": "c-comb-d1-nogc",
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "= D1 l -> = D1: x"
+  },
+  {
+   "id": "COMP-B8/STOCK",
+   "table": "component",
+   "scope": "COMP-B8",
+   "arm": "STOCK",
+   "names": [
+    "f2a2-comp-b8-stock-s2-1",
+    "f2a2-comp-b8-stock-s2-2",
+    "f2a2-comp-b8-stock-s2-3"
+   ],
+   "confidence": "construction",
+   "E": "none",
+   "extras": [],
+   "text": "0/3 (from the calibration, at s')"
+  },
+  {
+   "id": "COMP-B8/D1",
+   "table": "component",
+   "scope": "COMP-B8",
+   "arm": "D1",
+   "prefix": "c-comp-b8-d1",
+   "confidence": "l",
+   "E": "none",
+   "extras": [
+    "evictions_zero"
+   ],
+   "text": "0/3, 0 evictions l -> unchanged"
+  },
+  {
+   "id": "COMP-B8/PARTITION",
+   "table": "component",
+   "scope": "COMP-B8",
+   "arm": "PARTITION",
+   "prefix": "c-comp-b8-partition",
+   "confidence": "l",
+   "E": "none",
+   "extras": [
+    "evictions_gt0"
+   ],
+   "text": "0/3; reclaimer evictions > 0, refusals possibly 0 l -> unchanged"
+  },
+  {
+   "id": "COMP-C1/STOCK",
+   "table": "component",
+   "scope": "COMP-C1",
+   "arm": "STOCK",
+   "names": [
+    "f2a2-comp-c1-stock-s2-1",
+    "f2a2-comp-c1-stock-s2-2",
+    "f2a2-comp-c1-stock-s2-3"
+   ],
+   "confidence": "construction",
+   "E": "none",
+   "extras": [],
+   "text": "0/3 (from the calibration, at s')"
+  },
+  {
+   "id": "COMP-C1/D1",
+   "table": "component",
+   "scope": "COMP-C1",
+   "arm": "D1",
+   "prefix": "c-comp-c1-d1",
+   "confidence": "l",
+   "E": "none",
+   "extras": [
+    "refusals_zero_own"
+   ],
+   "text": "0/3, full service l -> unchanged (8 of 8 frames fit alone; QUESTIONS.md Q21)"
+  },
+  {
+   "id": "COMP-C1/PARTITION",
+   "table": "component",
+   "scope": "COMP-C1",
+   "arm": "PARTITION",
+   "prefix": "c-comp-c1-partition",
+   "confidence": "l",
+   "E": "none",
+   "extras": [
+    "refusals_gt0_own"
+   ],
+   "text": "0/3; the frames are refused above B/2 -> those connections closed l -> unchanged"
+  },
+  {
+   "id": "X/H-B13 D1 N=300000",
+   "table": "exploratory",
+   "scope": "X-ADAPT",
+   "arm": "D1",
+   "names": [
+    "x-b13-d1-n300000-1",
+    "x-b13-d1-n300000-2",
+    "x-b13-d1-n300000-3"
+   ],
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "x (4.1)"
+  },
+  {
+   "id": "X/H-B13 D1 N=500000",
+   "table": "exploratory",
+   "scope": "X-ADAPT",
+   "arm": "D1",
+   "names": [
+    "x-b13-d1-n500000-1",
+    "x-b13-d1-n500000-2",
+    "x-b13-d1-n500000-3"
+   ],
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "x (4.1)"
+  },
+  {
+   "id": "X/H-B13 STOCK N=300000",
+   "table": "exploratory",
+   "scope": "X-ADAPT",
+   "arm": "STOCK",
+   "names": [
+    "x-b13-stock-n300000-1"
+   ],
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "reference (4.1)"
+  },
+  {
+   "id": "X/H-B13 STOCK N=500000",
+   "table": "exploratory",
+   "scope": "X-ADAPT",
+   "arm": "STOCK",
+   "names": [
+    "x-b13-stock-n500000-1"
+   ],
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "reference (4.1)"
+  },
+  {
+   "id": "X/BREAKER-at-H H-B8",
+   "table": "exploratory",
+   "scope": "H-B8",
+   "arm": "BREAKER",
+   "names": [
+    "x-b8-breaker-h-1",
+    "x-b8-breaker-h-2",
+    "x-b8-breaker-h-3"
+   ],
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "x (4.2; limit 0.95 x H)"
+  },
+  {
+   "id": "X/BREAKER-at-H combined",
+   "table": "exploratory",
+   "scope": "COMB",
+   "arm": "BREAKER",
+   "names": [
+    "x-comb-breaker-h-1",
+    "x-comb-breaker-h-2",
+    "x-comb-breaker-h-3"
+   ],
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "x (4.2; limit 0.95 x H)"
+  },
+  {
+   "id": "X/BREAKER-at-H LLR",
+   "table": "exploratory",
+   "scope": "LLR",
+   "arm": "BREAKER",
+   "names": [
+    "x-llr-breaker-h-1",
+    "x-llr-breaker-h-2",
+    "x-llr-breaker-h-3"
+   ],
+   "confidence": "x",
+   "E": null,
+   "extras": [],
+   "text": "x (4.2; limit 0.95 x H; refusals reported)"
+  }
  ],
  "comparisons": [
-  {"id": "K3 H-B13 D1 > BREAKER", "check": "K3", "d1": "H-B13/D1", "x": "H-B13/BREAKER"},
-  {"id": "H-B13 D1 > THROWER", "check": "-", "d1": "H-B13/D1", "x": "H-B13/THROWER"},
-  {"id": "K3 gradual: H-B8 D1 > BREAKER", "check": "K3 (reported as they come)", "d1": "H-B8/D1", "x": "H-B8/BREAKER"},
-  {"id": "H-B8 D1 > SIMPLE+", "check": "-", "d1": "H-B8/D1", "x": "H-B8/SIMPLE_PLUS"},
-  {"id": "H-B8 D1 > THROWER", "check": "-", "d1": "H-B8/D1", "x": "H-B8/THROWER"},
-  {"id": "combined D1 > PERSITE", "check": "K1 (by construction)", "d1": "COMB/D1", "x": "COMB/PERSITE"},
-  {"id": "combined D1 > BREAKER", "check": "-", "d1": "COMB/D1", "x": "COMB/BREAKER"}
+  {
+   "id": "K3 H-B13 D1 > BREAKER",
+   "check": "K3",
+   "d1": "H-B13/D1",
+   "x": "H-B13/BREAKER"
+  },
+  {
+   "id": "H-B13 D1 > THROWER",
+   "check": "-",
+   "d1": "H-B13/D1",
+   "x": "H-B13/THROWER"
+  },
+  {
+   "id": "K3 gradual: H-B8 D1 > BREAKER",
+   "check": "K3 (reported as they come)",
+   "d1": "H-B8/D1",
+   "x": "H-B8/BREAKER"
+  },
+  {
+   "id": "H-B8 D1 > SIMPLE+",
+   "check": "-",
+   "d1": "H-B8/D1",
+   "x": "H-B8/SIMPLE_PLUS"
+  },
+  {
+   "id": "H-B8 D1 > THROWER",
+   "check": "-",
+   "d1": "H-B8/D1",
+   "x": "H-B8/THROWER"
+  },
+  {
+   "id": "combined D1 > PERSITE",
+   "check": "K1 (by construction)",
+   "d1": "COMB/D1",
+   "x": "COMB/PERSITE"
+  },
+  {
+   "id": "combined D1 > BREAKER",
+   "check": "-",
+   "d1": "COMB/D1",
+   "x": "COMB/BREAKER"
+  }
  ],
- "k1": {"combined_d1": "COMB/D1", "combined_partition": "COMB/PARTITION",
-        "components": [{"name": "H-B8 cache fill", "stock": "COMP-B8/STOCK", "d1": "COMP-B8/D1", "partition": "COMP-B8/PARTITION"},
-                       {"name": "H-C1 frames", "stock": "COMP-C1/STOCK", "d1": "COMP-C1/D1", "partition": "COMP-C1/PARTITION"}]},
- "k6_controls": ["H-B8-CA/D1", "H-B8-CA/BREAKER", "H-B13-CA1/D1", "H-B13-CA1/BREAKER", "LLR/D1", "LLR/BREAKER"],
- "k6_fingerprints": ["FP/H-B8", "FP/H-B13", "FP/H-C1.frame"]
+ "k1": {
+  "combined_d1": "COMB/D1",
+  "combined_partition": "COMB/PARTITION",
+  "components": [
+   {
+    "name": "H-B8 cache fill",
+    "stock": "COMP-B8/STOCK",
+    "d1": "COMP-B8/D1",
+    "partition": "COMP-B8/PARTITION"
+   },
+   {
+    "name": "H-C1 frames",
+    "stock": "COMP-C1/STOCK",
+    "d1": "COMP-C1/D1",
+    "partition": "COMP-C1/PARTITION"
+   }
+  ]
+ },
+ "k6_controls": [
+  "H-B8-CA/D1",
+  "H-B8-CA/BREAKER",
+  "H-B13-CA1/D1",
+  "H-B13-CA1/BREAKER",
+  "LLR/D1",
+  "LLR/BREAKER"
+ ],
+ "k6_fingerprints": [
+  "FP/H-B8",
+  "FP/H-B13",
+  "FP/H-C1.frame"
+ ],
+ "counted_by_ruling": {
+  "f2-b13-stock-1": "Owner ruling 2026-12-17 (QUESTIONS.md Q3): the three F2 STOCK reruns are counted although the 'B13 MADE' line is absent from the run directory given to the scripts (F2-PACKAGE 3: accepted by the owner 2026-12-17). Used only if the MADE line is absent; the literal rule (MADE line, m == N) stays primary.",
+  "f2-b13-stock-2": "Owner ruling 2026-12-17 (QUESTIONS.md Q3): the three F2 STOCK reruns are counted although the 'B13 MADE' line is absent from the run directory given to the scripts (F2-PACKAGE 3: accepted by the owner 2026-12-17). Used only if the MADE line is absent; the literal rule (MADE line, m == N) stays primary.",
+  "f2-b13-stock-3": "Owner ruling 2026-12-17 (QUESTIONS.md Q3): the three F2 STOCK reruns are counted although the 'B13 MADE' line is absent from the run directory given to the scripts (F2-PACKAGE 3: accepted by the owner 2026-12-17). Used only if the MADE line is absent; the literal rule (MADE line, m == N) stays primary."
+ }
 }

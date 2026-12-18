@@ -1,0 +1,37 @@
+victim NM=alive
+nm.exit: 
+--- ledger START
+1797566835.365 - - 0 0 1178556620 D1 START xmx=2147483648,h=0.15,ccache=0,lbase=0,families=2,familyCap=1178556620,disableExplicitGC=false,g1=false,g1region=0
+--- ledger actions
+      1 D1 DIAG_DUMP_DONE
+      1 D1 DIAG_DUMP_START
+      1 D1 START
+--- refusals by site/owner
+--- last ledger.csv row
+epoch,mode,used,budget,external,phantom_bytes,site_held,family_held,top5_owners,refusals,gc_requests,gc_assists,assist_stw_ms,reaper_released_bytes,reaper_backlog,ledger_footprint_bytes,reclaims,reclaimed_bytes,victim_actions,owners,live_charges,phantom_refs,explicit_release_ignored,breaker_g1_runs
+1797567041.365,D1,1121040384,1178556620,0,0,H-B13.join@ContainerLaunch:767-780=0;H-B13.joincopy@ContainerLaunch:767-797=0;H-B13.list@RawLocalFileSystem:803-812=0;H-B8.entry@IndexCache:102-103=1095120192;H-B8.queue@IndexCache:130=3240024;H-B8.spill@IndexCache:119=22680168;H-C1.frame@Server:2544=0,H-B13=0;H-B8=1121040384;H-C1=0,JOB:job_1797566835699_0001=1121040384,0,0,0,0,0,0,25921248,0,0,0,2,405003,0,0,0
+--- hook events (v3 GUARD_OVERBUDGET, never evicts; v6 EVICT per evicted owner)
+guard events: 0
+--- ledger evictions by owner (v6 EVICT lines: count, bytes)
+--- first OutOfMemoryError in NM log (with 30 lines)
+--- markers
+68:2026-12-18 04:07:15,859 INFO org.apache.hadoop.mapred.IndexCache: IndexCache created with max memory = 10485760
+69:2026-12-18 04:07:15,861 INFO org.apache.hadoop.mapred.IndexCache: A18 IndexCache hooks on: mode=D1 budget=1178556620 reclaimMargin=1048576 reclaimer on: H-B8.entry@IndexCache:102-103 H-B8.spill@IndexCache:119 H-B8.queue@IndexCache:130 H-B13.list@RawLocalFileSystem:803-812 H-B13.join@ContainerLaun
+--- nm.out (non-ulimit lines)
+Dec 18, 2026 4:07:16 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices as a root resource class
+Dec 18, 2026 4:07:16 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.webapp.GenericExceptionHandler as a provider class
+Dec 18, 2026 4:07:16 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory register
+INFO: Registering org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver as a provider class
+Dec 18, 2026 4:07:16 AM com.sun.jersey.server.impl.application.WebApplicationImpl _initiate
+INFO: Initiating Jersey application, version 'Jersey: 1.19.4 05/24/2017 03:20 PM'
+Dec 18, 2026 4:07:16 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.JAXBContextResolver to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 18, 2026 4:07:17 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.webapp.GenericExceptionHandler to GuiceManagedComponentProvider with the scope "Singleton"
+Dec 18, 2026 4:07:17 AM com.sun.jersey.guice.spi.container.GuiceComponentProviderFactory getComponentProvider
+INFO: Binding org.apache.hadoop.yarn.server.nodemanager.webapp.NMWebServices to GuiceManagedComponentProvider with the scope "Singleton"
+--- dumps
+-rw------- 1 jason92 misconfiguration 1186417761 Dec 17 21:08 /mydata/jingsong-oom/a18-proto/smoke-check/sc-b8-d1-diag-1/diag-0.9B.hprof
+--- dmesg oom

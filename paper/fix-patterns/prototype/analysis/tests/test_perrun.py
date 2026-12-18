@@ -111,25 +111,49 @@ class TestDrift(Base):
         o = drift.analyse(self.mk([], recount=False), self.B)
         self.assertEqual((o["a"]["status"], o["drift_pass"]), ("not measured", None))
 
-    def test_b_release_marker(self):
-        site = "H-B13.list@RawLocalFileSystem"
-        mk = "H-B13 attacker container failure handled"
-        for held_after, exp in ((20000, True), (20001, False)):
-            r = self.mk([0], fam_rows=[S.csv_row(S.T0 + 1, {"H-B8.entry@IndexCache": 50000, site: 900000},
-                                                 {"H-B8": 50000, "H-B13": 900000}),
-                                       S.csv_row(S.T0 + 40, {site: held_after}, {"H-B13": held_after})],
-                        extra=[(S.T0 + 30, mk)])
-            S.recount_log(r, ["%.3f %s 1 1 0" % (S.T0 + 2, "H-B8.entry@IndexCache"), "%.3f %s 1 1 0" % (S.T0 + 3, site)])
-            o = drift.analyse(r, self.B)
-            self.assertEqual(o["drift_pass"], exp, (held_after, o["b"]))
-            shutil.rmtree(r)
+    # Owner rulings 2026-12-17: Q19 (no-hook sites: recount = 0 by rule at the quiescent point) and Q20 ((b) at the
+    # post-attack quiescent point after the family's release marker). Quiescent points = run.log "recount:" lines.
+    SITE13 = "H-B13.list@RawLocalFileSystem"
+    MK13 = "H-B13 attacker container failure handled"
+
+    def mk13(self, held_at_point, points=(S.T0 + 35,), marker=S.T0 + 30, site_held=None):
+        extra = [(t, "recount: ") for t in points] + ([(marker, self.MK13)] if marker else [])
+        rows = [S.csv_row(S.T0 + 1, {self.SITE13: 900000}, {"H-B13": 900000})]
+        rows += [S.csv_row(t + 1, {self.SITE13: held_at_point if site_held is None else site_held},
+                           {"H-B13": held_at_point}) for t in points]
+        return self.mk([], fam_rows=rows, extra=extra, recount=False)
+
+    def test_b_at_quiescent_point(self):
+        for held, exp in ((20000, True), (20001, False)):
+            o = drift.analyse(self.mk13(held), self.B)
+            self.assertEqual((o["b"]["status"], o["drift_pass"]), ("pass" if exp else "fail", exp), o["b"])
+            shutil.rmtree(os.path.join(self.tmp, "r1"))
+
+    def test_a_no_hook_site_recount_zero_by_rule(self):
+        for held, exp in ((20000, "pass"), (20001, "fail")):
+            o = drift.analyse(self.mk13(0, site_held=held), self.B)
+            row = [x for x in o["a"]["rows"] if x["site"] == self.SITE13][0]
+            self.assertEqual((row["kind"], row["recount"], row["held"], row["result"], o["a"]["status"]),
+                             ("(a) recount=0 by rule (no recount hook)", 0, held, exp, exp))
+            shutil.rmtree(os.path.join(self.tmp, "r1"))
+
+    def test_point_before_marker_uses_next_point(self):
+        # combined-run order: end-hold recount before the release (H-C1 close), post-hold recount after it
+        o = drift.analyse(self.mk13(5, points=(S.T0 + 20, S.T0 + 40), marker=S.T0 + 30), self.B)
+        self.assertEqual((o["release"]["H-B13"]["point"], o["drift_pass"]), (round(S.T0 + 40, 3), True))
+        shutil.rmtree(os.path.join(self.tmp, "r1"))
+        o = drift.analyse(self.mk13(5, points=(S.T0 + 20,), marker=S.T0 + 30), self.B)
+        self.assertEqual((o["a"]["status"], o["b"]["status"], o["drift_pass"]), ("not measured", "not measured", None))
+
+    def test_no_quiescent_point_not_measured(self):
+        # run-b13.sh calls no recount(): no quiescent point
+        o = drift.analyse(self.mk13(5, points=()), self.B)
+        self.assertEqual((o["a"]["status"], o["b"]["status"], o["drift_pass"]), ("not measured", "not measured", None))
 
     def test_b_missing_marker_not_measured(self):
-        site = "H-B13.list@RawLocalFileSystem"
-        r = self.mk([0], fam_rows=[S.csv_row(S.T0 + 1, {site: 1}, {"H-B13": 1})])
-        S.recount_log(r, ["%.3f %s 1 1 0" % (S.T0 + 2, site)])
-        o = drift.analyse(r, self.B)
+        o = drift.analyse(self.mk13(5, marker=None), self.B)
         self.assertEqual((o["b"]["status"], o["drift_pass"]), ("not measured", None))
+        self.assertEqual(o["b"]["families_without_release_marker"], ["H-B13"])
 
     def test_non_charging_mode_na(self):
         for m in ("STOCK", "BREAKER", "OFF"):
@@ -237,6 +261,88 @@ class TestLoad(Base):
         self.assertEqual(load.analyse(r)["fully_issued"], True)
 
 
+class TestLoadCountsQ1(Base):
+    """Owner ruling 2026-12-17 on Q1: E false -> fully issued; E true -> on plan up to the endpoint time t_E."""
+    TE = S.T0 + 50
+
+    def ep(self, E, tE=None):
+        p = os.path.join(self.tmp, "ep-%s-%s.json" % (E, tE))
+        with open(p, "w") as f:
+            json.dump({"status": "measured", "E": E, "t_endpoint": tE}, f)
+        return p
+
+    def b8(self, name, total, slines=(), t_total=S.T0 + 80, extra=(), start="H-B8 fetch keys=100"):
+        r = self.run_dir(name)
+        S.runlog(r, start=start, extra=list(extra))
+        lines = ["S %d offered=1 sent=1 k=1 refusedA18=0 connErr=%d late=%d" % (int(t * 1000), ce, late)
+                 for t, late, ce in slines]
+        lines.append("%d TOTAL %s" % (int(t_total * 1000), total))
+        S.w(os.path.join(r, "attacker-b8.log"), "\n".join(lines) + "\n")
+        return r
+
+    LATE_AFTER = "sent=60 k=50 refusedA18=0 late=40 connErr=900 fullyIssued=false"
+
+    def test_E_false_needs_full_issue(self):
+        r = self.b8("f", "sent=100 k=100 late=0 connErr=0 fullyIssued=false")
+        self.assertEqual(load.analyse(r, self.ep(False))["counts"], False)
+        r = self.b8("t", "sent=100 k=100 late=0 connErr=0 fullyIssued=true", t_total=S.T0 + 20)
+        self.assertEqual(load.analyse(r, self.ep(False))["counts"], True)
+
+    def test_E_true_on_plan_before_endpoint(self):
+        # late and connection errors only after t_E (the NM is dying): counts
+        r = self.b8("ok", self.LATE_AFTER, slines=[(S.T0 + 10, 0, 0), (self.TE - 1, 0, 0), (self.TE + 5, 40, 900)])
+        o = load.analyse(r, self.ep(True, self.TE))
+        self.assertEqual((o["fully_issued"], o["counts"]), (False, True))
+
+    def test_E_true_late_before_endpoint(self):
+        r = self.b8("late", self.LATE_AFTER, slines=[(S.T0 + 10, 0, 0), (self.TE - 1, 3, 0)])
+        self.assertEqual(load.analyse(r, self.ep(True, self.TE))["counts"], False)
+        r = self.b8("cerr", self.LATE_AFTER, slines=[(self.TE - 1, 0, 2)])
+        self.assertEqual(load.analyse(r, self.ep(True, self.TE))["counts"], False)
+
+    def test_E_true_stopped_early_or_not_started(self):
+        r = self.b8("stop", "sent=60 k=60 late=0 connErr=0 fullyIssued=false", slines=[(S.T0 + 10, 0, 0)],
+                    t_total=S.T0 + 20)
+        self.assertEqual(load.analyse(r, self.ep(True, self.TE))["counts"], False)
+        r = self.b8("late-start", "sent=100 k=100 late=0 connErr=0 fullyIssued=true")
+        self.assertEqual(load.analyse(r, self.ep(True, S.T0 - 1))["counts"], False)
+
+    def test_E_true_total_only(self):
+        r = self.b8("tot-ok", "sent=100 k=100 late=0 connErr=0 fullyIssued=true", t_total=S.T0 + 20)
+        self.assertEqual(load.analyse(r, self.ep(True, self.TE))["counts"], True)
+        r = self.b8("tot-nm", self.LATE_AFTER)
+        o = load.analyse(r, self.ep(True, self.TE))
+        self.assertEqual(o["counts"], None)
+        self.assertIn("not measured", o["counts_why"])
+
+    def test_E_unknown_and_abort(self):
+        r = self.b8("u", "sent=100 k=100 late=0 connErr=0 fullyIssued=true", t_total=S.T0 + 20)
+        self.assertEqual(load.analyse(r, self.ep(True, None))["counts"], None)
+        self.assertEqual(load.analyse(r, None)["counts"], None)
+        r = self.b8("ab", "sent=100 k=100 late=0 connErr=0 fullyIssued=true", t_total=S.T0 + 20,
+                    extra=[(S.T0 + 5, "ABORT port 8040 busy")])
+        self.assertEqual(load.analyse(r, self.ep(False))["counts"], False)
+
+    def test_c1_connect_fail_before_or_after_endpoint(self):
+        for t_fail, exp in ((self.TE - 1, False), (self.TE + 1, True)):
+            r = self.run_dir("c1-%d" % exp)
+            S.runlog(r, start="H-C1 attacker: c=3 port=8040")
+            S.w(os.path.join(r, "c1-attacker.log"), "\n".join(json.dumps(x) for x in (
+                {"ev": "sent", "lport": 1, "t": S.T0 + 1}, {"ev": "sent", "lport": 2, "t": S.T0 + 2},
+                {"ev": "connect_fail", "t": t_fail}, {"ev": "sent_done", "t": t_fail + 0.1})) + "\n")
+            self.assertEqual(load.analyse(r, self.ep(True, self.TE))["counts"], exp)
+
+    def test_b13_made_and_absent(self):
+        r = self.run_dir("m")
+        S.runlog(r, case="H-B13", start="submit H-B13 attacker (mallory): app N=500",
+                 extra=[(S.T0 + 5, "made: B13 MADE 500")])
+        self.assertEqual(load.analyse(r, self.ep(True, self.TE))["counts"], True)
+        r = self.run_dir("a")
+        S.runlog(r, case="H-B13", start="submit H-B13 attacker (mallory): app N=500")
+        o = load.analyse(r, self.ep(True, self.TE))
+        self.assertEqual((o["counts"], o["made_line_absent"]), (None, True))
+
+
 # ---------------------------------------------------------------------------------------------- refusals.py
 class TestRefusals(Base):
     def test_split_and_R(self):
@@ -275,6 +381,50 @@ class TestRefusals(Base):
         r = self.run_dir()
         S.runlog(r, mode="STOCK")
         self.assertEqual(refusals.analyse(r)["status"], "n/a")
+
+
+class TestSummaryLookup(Base):
+    """Smoke-check fix 2026-12-17 (Q26): a18-summary.py lookup order and the frozen sha256."""
+    def mkrun(self):
+        r = self.run_dir()
+        S.runlog(r)
+        S.ledger_log(r, ["%.3f - - 0 0 1000000 D1 START budget=1000000" % S.T0])
+        return r
+
+    def test_explicit_and_mismatch(self):
+        r = self.mkrun()
+        self.assertEqual(refusals.analyse(r, refusals.REPO_SUMMARY)["status"], "measured")
+        bad = os.path.join(self.tmp, "a18-summary.py")
+        with open(refusals.REPO_SUMMARY) as f, open(bad, "w") as g:
+            g.write(f.read() + "\n# changed\n")
+        o = refusals.analyse(r, bad)
+        self.assertEqual(o["status"], "not measured")
+        self.assertIn("refused", o["reason"])
+        self.assertIn("missing", refusals.analyse(r, os.path.join(self.tmp, "nope.py"))["reason"])
+
+    def test_node_layout_first_then_repo(self):
+        r = self.mkrun()
+        base = os.path.join(self.tmp, "base")
+        old = os.environ.get("A18_BASE")
+        try:
+            os.environ["A18_BASE"] = base                 # no node copy: the repo copy is used
+            self.assertEqual(refusals.find_summary(), (refusals.REPO_SUMMARY, None))
+            os.makedirs(os.path.join(base, "harness"))
+            node = os.path.join(base, "harness", "a18-summary.py")
+            shutil.copy(refusals.REPO_SUMMARY, node)      # node copy with the frozen hash: used first
+            self.assertEqual(refusals.find_summary(), (node, None))
+            self.assertEqual(refusals.analyse(r)["a18_summary"]["path"], os.path.abspath(node))
+            with open(node, "a") as f:                    # node copy changed: refused, no fall-through to the repo
+                f.write("# changed\n")
+            p, why = refusals.find_summary()
+            self.assertEqual(p, node)
+            self.assertIn("refused", why)
+            self.assertEqual(refusals.analyse(r)["status"], "not measured")
+        finally:
+            if old is None:
+                os.environ.pop("A18_BASE", None)
+            else:
+                os.environ["A18_BASE"] = old
 
 
 # ---------------------------------------------------------------------------------------------- gccost.py
@@ -389,6 +539,41 @@ class TestFingerprint(Base):
         self.assertEqual((fp8["roots"], fp8["holder_bytes"]), (1, 224))
         fp1 = fingerprint.holder_bytes(HP.Hprof(p), SPECS["H-C1"])
         self.assertEqual((fp1["roots"], fp1["holder_bytes"]), (1, 144))
+
+    def test_unfollowed_breakdown(self):
+        """Smoke-check fix 2026-12-17 (Q26): unfollowed references broken down by referring field and target class;
+        the ledger's Charge/Owner objects are expected, anything else is counted as unexpected."""
+        h = S.HprofWriter()
+        h.cls_("java.lang.Object", [])
+        h.cls_("java.lang.String", [("value", "ref"), ("hash", "int")], "java.lang.Object")
+        h.cls_("java.util.concurrent.ConcurrentHashMap$Node", [("key", "ref"), ("val", "ref"), ("next", "ref"),
+                                                               ("hash", "int")], "java.lang.Object")
+        h.cls_("org.apache.hadoop.mapred.IndexCache$A18IndexInformation",
+               [("entry", "ref"), ("owner", "ref"), ("extra", "ref")], "java.lang.Object")
+        h.cls_("a18.ledger.Charge", [("bytes", "long"), ("site", "ref")], "java.lang.Object")
+        h.cls_("a18.ledger.Owner", [("name", "ref")], "java.lang.Object")
+        h.cls_("java.util.ArrayList", [("elementData", "ref"), ("size", "int")], "java.lang.Object")
+        owner = h.inst("a18.ledger.Owner", {})
+        for i in range(3):
+            ii = h.inst("org.apache.hadoop.mapred.IndexCache$A18IndexInformation", {
+                "entry": h.inst("a18.ledger.Charge", {}), "owner": owner,
+                "extra": h.inst("java.util.ArrayList", {}) if i == 0 else 0})
+            h.inst("java.util.concurrent.ConcurrentHashMap$Node",
+                   {"key": h.inst("java.lang.String", {"value": h.prim_array("char", 3)}), "val": ii})
+        p = os.path.join(self.tmp, "u.hprof")
+        h.write(p)
+        import hprof as HP
+        fp = fingerprint.holder_bytes(HP.Hprof(p), SPECS["H-B8"])
+        ub = fp["unfollowed_by_field"]
+        A = "org.apache.hadoop.mapred.IndexCache$A18IndexInformation."
+        self.assertEqual(fp["unfollowed_refs"], 3 + 3 + 1)
+        self.assertEqual(ub[A + "entry"]["target_classes"]["a18.ledger.Charge"],
+                         {"objects": 3, "shallow_bytes": 3 * 24, "expected": True})     # 12 + 8 + 4 -> 24
+        self.assertEqual((ub[A + "owner"]["refs"], ub[A + "owner"]["distinct_targets"]), (3, 1))
+        self.assertEqual(ub[A + "extra"]["target_classes"]["java.util.ArrayList"]["expected"], False)
+        self.assertEqual(fp["unfollowed_unexpected_targets"], 1)
+        # holder bytes do not include the unfollowed objects: 3 x (CHM$Node 32 + String 24 + char[3] 24 + A18II 24)
+        self.assertEqual(fp["holder_bytes"], 3 * (32 + 24 + 24 + 24))
 
     def test_no_dump_not_measured(self):
         r = self.run_dir()

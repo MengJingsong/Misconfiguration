@@ -168,6 +168,33 @@ class Hprof:
             if tag in (0x0C, 0x1C):
                 self._subrecords(body, ln, on_inst=on_inst, on_parr=on_parr, on_oarr=on_oarr)
 
+    def classes_of(self, oids):
+        """Pass 3 (diagnostics): {oid: (class name, shallow bytes)} for the given object ids (instances, object and
+        primitive arrays, class objects), ("?", 0) for ids not found in the dump records."""
+        want = set(oids)
+        out = {}
+
+        def on_inst(oid, cid, off, n):
+            if oid in want:
+                out[oid] = (self.class_name.get(cid, "?"), self.instance_size(cid))
+
+        def on_oarr(oid, acid, off, n):
+            if oid in want:
+                out[oid] = (self.class_name.get(acid, "?[]"), align8(16 + 4 * n))
+
+        def on_parr(oid, t, n):
+            if oid in want:
+                out[oid] = (PRIM_NAME[t], align8(16 + n * T_SIZE[t]))
+
+        def on_class(cid, sup, fields):
+            if cid in want:
+                out[cid] = ("java.lang.Class (%s)" % self.class_name.get(cid, "?"), 0)
+
+        for tag, body, ln in self._records():
+            if tag in (0x0C, 0x1C):
+                self._subrecords(body, ln, on_class=on_class, on_inst=on_inst, on_oarr=on_oarr, on_parr=on_parr)
+        return {o: out.get(o, ("?", 0)) for o in want}
+
     def fields(self, oid):
         """{name: (type, value)} of an instance found by scan()."""
         cid, off = self.inst[oid]

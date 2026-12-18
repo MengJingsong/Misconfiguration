@@ -58,17 +58,19 @@ def holder_bytes(h, spec):
             roots.append(oid)
     roots.sort()
     reached, unfollowed = set(), 0
+    unf = {}        # (referring class.field) -> [count, set of target oids]
     stack = []
     for oid in roots:
         if spec.get("count_roots", True):
             reached.add(oid)
         rf = spec.get("root_fields")
+        rk = h.kind_name(oid)
         for fname, (t, v) in sorted(h.fields(oid).items()):
             if t != 2 or not v or fname in excl or (rf is not None and fname not in rf):
                 continue
-            stack.append(v)
+            stack.append((v, rk, fname))
     while stack:
-        v = stack.pop()
+        v, rk, fname = stack.pop()
         if v in reached:
             continue
         if v in h.parr:
@@ -76,11 +78,15 @@ def holder_bytes(h, spec):
             continue
         if v in h.inst and h.kind_name(v) in names:
             reached.add(v)
-            for fname, (t, w) in h.fields(v).items():
-                if t == 2 and w and fname not in excl and w not in reached:
-                    stack.append(w)
+            vk = h.kind_name(v)
+            for f2, (t, w) in h.fields(v).items():
+                if t == 2 and w and f2 not in excl and w not in reached:
+                    stack.append((w, vk, f2))
             continue
         unfollowed += 1
+        u = unf.setdefault("%s.%s" % (rk, fname), [0, set()])
+        u[0] += 1
+        u[1].add(v)
     for a in spec.get("attach", []):
         ac = set(h.cid_by_name.get(a["class"], []))
         for oid, (cid, _) in list(h.inst.items()):
@@ -110,7 +116,28 @@ def holder_bytes(h, spec):
         top = sorted(lens.items(), key=lambda x: (-x[1], x[0]))[:5]
         arrays.append({"type": af["type"], "min_len": af["min_len"], "count": cnt, "bytes": byt,
                        "top_lengths": [{"length": n, "count": c} for n, c in top]})
+    # unfollowed references by referring field and target class (diagnostic: a holder class missing from the spec
+    # shows up here as many distinct targets of a holder class; shared objects and class objects show few targets)
+    allt = set()
+    for k in unf:
+        allt |= unf[k][1]
+    cls = h.classes_of(allt) if allt else {}
+    expected = set(spec.get("expected_unfollowed_classes", []))
+    unf_out, unexpected = {}, 0
+    for k, (n, ts) in sorted(unf.items()):
+        tc = {}
+        for o in ts:
+            c, b = cls.get(o, ("?", 0))
+            e = tc.setdefault(c, [0, 0])
+            e[0] += 1
+            e[1] += b
+        unf_out[k] = {"refs": n, "distinct_targets": len(ts),
+                      "target_classes": {c: {"objects": tc[c][0], "shallow_bytes": tc[c][1],
+                                             "expected": c in expected} for c in sorted(tc)}}
+        unexpected += sum(tc[c][0] for c in tc if c not in expected)
     return {"roots": len(roots), "objects": len(reached), "holder_bytes": total, "unfollowed_refs": unfollowed,
+            "unfollowed_by_field": unf_out, "unfollowed_unexpected_targets": unexpected,
+            "expected_unfollowed_classes": sorted(expected),
             "by_class": {k: {"count": v[0], "bytes": v[1]} for k, v in sorted(by.items())},
             "array_fingerprints": arrays}
 

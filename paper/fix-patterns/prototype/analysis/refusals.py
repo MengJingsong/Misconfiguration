@@ -18,7 +18,13 @@ temporary directory before a18-summary.py runs.
 Not measured: a ledger mode (not STOCK/OFF) without ledger.log. STOCK and OFF: "n/a" (no ledger output). hook-events.log absent
 with ledger.log present = no EVICT/GUARD event written (the hook creates the file on its first event; noted).
 
-Usage: refusals.py RUN_DIR [--summary-script PATH] [--out refusals.json]
+a18-summary.py lookup (smoke-check fix 2026-12-17, QUESTIONS.md Q26): the explicit --summary path, else
+$A18_BASE/harness/a18-summary.py (node layout; A18_BASE defaults to /mydata/jingsong-oom/a18-proto), else
+../hooks/hadoop/harness/a18-summary.py next to this analysis directory (repo / work-copy layout). The first path that
+exists is used and must have the frozen sha256 (FROZEN_SUMMARY_SHA256, F2-PACKAGE 2); a mismatch is refused
+("not measured"), never replaced by another copy.
+
+Usage: refusals.py RUN_DIR [--summary PATH] [--out refusals.json]
 """
 import argparse, contextlib, hashlib, io, os, runpy, shutil, sys, tempfile
 
@@ -26,7 +32,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a18common as C  # noqa: E402
 
 SCRIPT = "refusals.py"
-DEFAULT_SUMMARY = os.path.normpath(os.path.join(C.SCRIPT_DIR, "..", "hooks", "hadoop", "harness", "a18-summary.py"))
+FROZEN_SUMMARY_SHA256 = "38cb32e41ffc9deabfaeb3cf5238fc834fef2a063ee6d44b0939a79cee9892bb"
+REPO_SUMMARY = os.path.normpath(os.path.join(C.SCRIPT_DIR, "..", "hooks", "hadoop", "harness", "a18-summary.py"))
+
+
+def summary_candidates(explicit=None):
+    if explicit:
+        return [explicit]
+    base = os.environ.get("A18_BASE", "/mydata/jingsong-oom/a18-proto")
+    return [os.path.join(base, "harness", "a18-summary.py"), REPO_SUMMARY]
+
+
+def find_summary(explicit=None):
+    """(path, None) for the first existing candidate with the frozen sha256, else (path or None, reason)."""
+    cands = summary_candidates(explicit)
+    for p in cands:
+        if os.path.exists(p):
+            h = sha256(p)
+            if h != FROZEN_SUMMARY_SHA256:
+                return p, "a18-summary.py at %s has sha256 %s, not the frozen %s: refused" % (p, h, FROZEN_SUMMARY_SHA256)
+            return p, None
+    return None, "missing a18-summary.py (looked for %s)" % ", ".join(cands)
 
 # site role token -> role (IMPL-NOTES 2 (sites 1-12), 10 (joincopy), 11 (H-C1 frame, breaker))
 SITE_ROLES = {"list": "D1", "join": "D1", "joincopy": "D1", "entry": "D1", "spill": "D1", "queue": "D1",
@@ -94,7 +120,7 @@ def run_summary(script, rdir):
     return g["out"], g["cls"]
 
 
-def analyse(run, summary_script=DEFAULT_SUMMARY):
+def analyse(run, summary_script=None):
     name = os.path.basename(os.path.normpath(run))
     try:
         rows = C.runlog(run)
@@ -107,8 +133,9 @@ def analyse(run, summary_script=DEFAULT_SUMMARY):
                 "reason": "%s: no ledger output (OFF writes no ledger files, IMPL-NOTES 5)" % mode}
     if led is None:
         return C.not_measured(SCRIPT, run, "missing input: ledger.log (mode %s)" % mode, {"mode": mode})
-    if not os.path.exists(summary_script):
-        return C.not_measured(SCRIPT, run, "missing a18-summary.py at %s" % summary_script, {"mode": mode})
+    summary_script, why = find_summary(summary_script)
+    if why:
+        return C.not_measured(SCRIPT, run, why, {"mode": mode})
     rdir, tmp = stage(run)
     try:
         summ, cls = run_summary(summary_script, rdir)
@@ -157,7 +184,7 @@ def analyse(run, summary_script=DEFAULT_SUMMARY):
     r_ref = ref["attacker_own_sites"]["count"]
     r_ev = summ["evictions"]["attacker"]["count"]
     out = {"script": SCRIPT, "run": name, "status": "measured", "mode": mode, "own_roles": sorted(own_roles),
-           "a18_summary": {"path": os.path.relpath(summary_script, C.SCRIPT_DIR), "sha256": sha256(summary_script),
+           "a18_summary": {"path": os.path.abspath(summary_script), "sha256": sha256(summary_script),
                            "refusals": summ["refusals"], "evictions": summ["evictions"],
                            "R_attacker": summ["R_attacker"], "guard_events": summ["guard_events"],
                            "attacker_job": summ["attacker_job"], "c1_attacker_lports": summ["c1_attacker_lports"]},
@@ -175,12 +202,13 @@ def analyse(run, summary_script=DEFAULT_SUMMARY):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run")
-    ap.add_argument("--summary-script", default=DEFAULT_SUMMARY)
+    ap.add_argument("--summary", "--summary-script", dest="summary",
+                    help="explicit a18-summary.py (must have the frozen sha256)")
     ap.add_argument("--out")
     a = ap.parse_args()
     if not os.path.isdir(a.run):
         sys.exit("no run directory %s" % a.run)
-    C.dump_json(analyse(a.run, a.summary_script), a.out)
+    C.dump_json(analyse(a.run, a.summary), a.out)
 
 
 if __name__ == "__main__":

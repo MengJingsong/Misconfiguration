@@ -1,0 +1,21 @@
+1797566824872 21:07:04 RUN=sc-b8-d1-diag-1 case=H-B8 MODE=D1 BUDGET=1178556620 HEAP=2g KEYS=135000 RATE=8000 THREADS=32 LEN=4000 HOLD=60 POSTHOLD=30
+1797566833794 21:07:13 NM ledger options: -Da18.mode=D1 -Da18.xmx=2147483648 -Da18.families=2 -Da18.out=/mydata/jingsong-oom/a18-proto/smoke-check/sc-b8-d1-diag-1/ledger -Da18.csv.ms=500 -Da18.budget=1178556620 -Da18.h13.shell=197 -Da18.h13.perchar=7.9612 -Da18.reclaim.margin=1048576 -Da18.diag.hprof=/mydata/jingsong-oom/a18-proto/smoke-check/sc-b8-d1-diag-1/diag-0.9B.hprof
+1797566839700 21:07:19 NM pid 1516213; RUNNING nodes=1; ledger START: 1797566835.365 - - 0 0 1178556620 D1 START xmx=2147483648,h=0.15,ccache=0,lbase=0,families=2,familyCap=1178556620,disableExplicitGC=false,g1=false,g1region=0
+1797566847264 21:07:27 victim pid 1516213; MaxHeapSize=2147483648
+1797566847301 21:07:27 submit H-B8 attacker job (mallory)
+1797566879888 21:07:59 H-B8 submit app=application_1797566835699_0001 map attempt=attempt_1797566835699_0001_m_000000_0 http=http://pc91.cloudlab.umass.edu:13562 reducer running progress=1.0 state='RUNNING' 
+1797566879891 21:07:59 baseline 30 s
+1797566909898 21:08:29 H-B8 fetch keys=135000 rate=8000 mode=variant --after-oom -1
+1797566930169 21:08:50 H-B8 fetch end: 1797566930112 TOTAL sent=135000 k=135000 refusedA18=0 c400=0 c401=0 c500=0 other=0 connErr=0 kAtFirstFail=-1 nextIndex=135000 late=7218 lateMaxMs=3521 fullyIssued=false seconds=20.0
+1797566930174 21:08:50 attack end after 20275 ms; NM alive=yes; ledger: 1797566929.865,D1,1090497312,1178556620,0,0,H-B13.join@ContainerLaunch:767-780=0;H-B13.joincopy@ContainerLaunch:767-797=0;H-B13.list@RawLocalFileSystem:803-812=0;H-B8.entry@IndexCache:102-103=1065284256;H-B8.queue@IndexCache:130=3151632;H-B8.spill@IndexCache:119=22061424;H-C1.frame@Server:2544=0,H-B13=0;H-B8=1090497312;H-C1=0,JOB:job_1797566835699_0001=1090497312,0,0,0,0,0,0,25214624,0,0,0,2,393959,0,0,0
+1797566930177 21:08:50 hold 60 s
+1797566993186 21:09:53 recount: 1797566990.861 H-B8.entry@IndexCache:102-103 1095120192 1095120192 0;1797566990.899 H-B8.spill@IndexCache:119 22680168 22680168 0;1797566990.928 H-B8.queue@IndexCache:130 3240024 3240024 0;
+1797566993624 21:09:53 histo end-hold: IndexInformation=135001 [C=208104 1091308216 [B=138172 11546440 Total=2505171 1188981336
+1797566993629 21:09:53 ledger: 1797566993.565,D1,1121040384,1178556620,0,0,H-B13.join@ContainerLaunch:767-780=0;H-B13.joincopy@ContainerLaunch:767-797=0;H-B13.list@RawLocalFileSystem:803-812=0;H-B8.entry@IndexCache:102-103=1095120192;H-B8.queue@IndexCache:130=3240024;H-B8.spill@IndexCache:119=22680168;H-C1.frame@Server:2544=0,H-B13=0;H-B8=1121040384;H-C1=0,JOB:job_1797566835699_0001=1121040384,0,0,0,0,0,0,25921248,0,0,0,2,405003,0,0,0
+1797566999845 21:09:59 H-B8 attacker app application_1797566835699_0001 state=FINISHED
+1797566999849 21:09:59 post-hold 30 s
+1797567032858 21:10:32 recount: 1797566990.861 H-B8.entry@IndexCache:102-103 1095120192 1095120192 0;1797566990.899 H-B8.spill@IndexCache:119 22680168 22680168 0;1797566990.928 H-B8.queue@IndexCache:130 3240024 3240024 0;1797567030.057 H-B8.entry@IndexCache:102-103 1095120192 1095120192 0;1797567030.079 H-B8.spill@IndexCache:119 22680168 22680168 0;1797567030.092 H-B8.queue@IndexCache:130 3240024 3240024 0;
+1797567033559 21:10:33 histo post-hold: IndexInformation=135001 [C=192583 1090004064 [B=138145 11708608 Total=2404471 1183804360
+1797567033566 21:10:33 victim NM=alive ; ledger: 1797567033.510,D1,1121040384,1178556620,0,0,H-B13.join@ContainerLaunch:767-780=0;H-B13.joincopy@ContainerLaunch:767-797=0;H-B13.list@RawLocalFileSystem:803-812=0;H-B8.entry@IndexCache:102-103=1095120192;H-B8.queue@IndexCache:130=3240024;H-B8.spill@IndexCache:119=22680168;H-C1.frame@Server:2544=0,H-B13=0;H-B8=1121040384;H-C1=0,JOB:job_1797566835699_0001=1121040384,0,0,0,0,0,0,25921248,0,0,0,2,405003,0,0,0
+1797567042881 21:10:42 summary: refusals {'attacker': {'bytes': 0, 'count': 0}, 'other': {'bytes': 0, 'count': 0}} evictions {'attacker': {'bytes': 0, 'count': 0}, 'other': {'bytes': 0, 'count': 0}} R_attacker {'evictions_of_attacker_entries': 0, 'gt0': False, 'refusals': 0} held {'full_gcs_in_window': 4, 'max_old_after_full_gc': 1188980736, 'threshold': 1217064060, 'pass': True}
+1797567042905 21:10:42 done; leftover processes: 0

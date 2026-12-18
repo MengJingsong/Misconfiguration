@@ -177,6 +177,35 @@ class TestVoiding(Base):
         self.assertEqual(self.dec().verdict("H-B8/STOCK")[0], "reused")
 
 
+class TestRulingQ3(Base):
+    """Owner ruling 2026-12-17 on Q3: plan counted_by_ruling, used only when the MADE line is absent."""
+    def stock(self, **kw):
+        for i in (1, 2, 3):
+            S.result(self.rd, "f2-b13-stock-%d" % i, True, mode="STOCK", refusals_status="n/a", drift="n/a",
+                     h13=589000, P={"probe-victim.log": 0.5}, **kw)
+
+    def test_counted_by_ruling(self):
+        self.assertEqual(sorted(PLAN["counted_by_ruling"]), ["f2-b13-stock-1", "f2-b13-stock-2", "f2-b13-stock-3"])
+        self.stock(fully=None, counts=None, made_absent=True)
+        d = self.dec()
+        a = d.arm("H-B13/STOCK")
+        self.assertEqual((a["status"], a["e"], d.verdict("H-B13/STOCK")[0]), ("complete", 3, "hit"))
+        self.assertEqual(d.void_status("H-B13")[0], "not void")
+        v, k, js = decide.render(d, {"results": "r", "plan": "p", "plan_sha": "0", "budget": "b", "budget_sha": "0"})
+        for i in (1, 2, 3):
+            self.assertIn("f2-b13-stock-%d [counted by owner ruling 2026-12-17 (MADE line absent)]" % i, v)
+
+    def test_ruling_not_used_when_made_present_or_other_run(self):
+        self.stock(fully=False, counts=False)            # MADE present but m != N (or MAKE-FAILED): not counted
+        self.assertEqual(self.dec().arm("H-B13/STOCK")["status"], "incomplete")
+        self.stock(fully=True, counts=True)              # MADE present: the literal rule, no ruling note
+        a = self.dec().arm("H-B13/STOCK")
+        self.assertEqual((a["status"], a["by_ruling"]), ("complete", {}))
+        for i in (1, 2, 3):                              # a run not in the list is never counted by the ruling
+            S.result(self.rd, "c-b13-simple-%d" % i, True, mode="SIMPLE", fully=None, counts=None, made_absent=True)
+        self.assertEqual(self.dec().arm("H-B13/SIMPLE")["status"], "incomplete")
+
+
 class TestProtects(Base):
     def comb(self, **kw):
         base = dict(mode="PARTITION", ref_att_own=3, ref_own=3, held="pass", drift=True,

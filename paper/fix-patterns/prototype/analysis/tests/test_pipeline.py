@@ -15,8 +15,8 @@ def h8_d1_run(run, oom=False, gc_after_k=1000, diff=0, refuse=True):
     S.runlog(run, mode="D1", extra=[(S.T0 + 20, "H-B8 fetch end: TOTAL sent=100 k=90 refusedA18=10 late=0 connErr=0 "
                                                 "seconds=20.0 fullyIssued=true")])
     S.w(os.path.join(run, "state"), "job=job_1_7\n")
-    S.w(os.path.join(run, "logs", "nm.log"), "2026-12-17 10:00:00,000 INFO up\n" +
-        ("2026-12-17 10:00:05,000 FATAL java.lang.OutOfMemoryError: Java heap space\n" if oom else ""))
+    S.w(os.path.join(run, "logs", "nm.log"), "%s INFO up\n" % S.log4j(S.T0 - 20) +
+        ("%s FATAL java.lang.OutOfMemoryError: Java heap space\n" % S.log4j(S.T0 + 30) if oom else ""))
     S.probe_log(run, "probe-nm.log", [(S.T0 + i, "OK", 4) for i in range(1, 51)])
     S.nm_gc_log(run, [S.full_gc(S.T0 + 30, gc_after_k)])
     site = "H-B8.entry@IndexCache"
@@ -74,6 +74,19 @@ class TestPipeline(unittest.TestCase):
     def test_E_end_to_end(self):
         d = self.go(self.mk(oom=True))
         self.assertEqual((d.arm("H-B8/D1")["e"], d.protects("H-B8/D1")[0]), (3, False))
+
+    def test_smoke_check_report(self):
+        import runpy
+        self.go(self.mk(n=1))
+        buf = io.StringIO()
+        sys.argv = ["smoke-check-report.py", os.path.join(self.out, "c-b8-d1-1")]
+        with contextlib.redirect_stdout(buf):
+            runpy.run_path(os.path.join(S.ANALYSIS, "smoke-check-report.py"), run_name="__main__")
+        out = buf.getvalue()
+        for what in ("endpoint: logs/nm.log read", "held: nm-gc.log Parallel Full GC records in the window",
+                     "drift: ledger.csv + ledger-recount.log", "refusals: ledger.log + a18-summary"):
+            self.assertIn("ok    " + what, out)
+        self.assertIn("CHECK fingerprint: dump read", out)
 
     def test_missing_gc_log_undetermined(self):
         runs = self.mk()

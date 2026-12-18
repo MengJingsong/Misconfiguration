@@ -2,14 +2,15 @@
 """pipeline.py: runs the per-run scripts on run directories, in the order of README.md, and writes
 OUT/<run>/{run,endpoint,probe,load,goodput,held,drift,refusals,gccost[,fingerprint]}.json.
 
-Order per run: endpoint -> probe (needs endpoint.json) -> load -> goodput -> held -> drift -> refusals -> gccost
-[-> fingerprint for the diagnostic runs]. The run's scope (plan-hadoop.json "scopes") is found from its name
+Order per run: endpoint -> probe (needs endpoint.json) -> load (needs endpoint.json) -> goodput -> held -> drift ->
+refusals -> gccost [-> fingerprint for the diagnostic runs]. The run's scope (plan-hadoop.json "scopes") is found from its name
 (plan-hadoop.json "run_scopes") unless --scope is given; the scope names the held-check key of budget.json and, for the
 diagnostic runs, the fingerprint family. A run whose scope is unknown gets held.json "not measured (no threshold for
 this run)" rather than a default threshold. A script that fails (for example NotImplementedError from a G1/CMS parser)
 leaves a "not measured" JSON with the error. Nothing is written into the run directories.
 
 Usage: pipeline.py RUN_DIR [RUN_DIR ...] --out OUT --budget budget.json [--plan plan-hadoop.json] [--scope SCOPE]
+                   [--summary a18-summary.py]
 """
 import argparse, os, re, sys, traceback
 
@@ -37,7 +38,7 @@ def guarded(script, run, fn):
                 "traceback_last": traceback.format_exc().strip().splitlines()[-1]}
 
 
-def run_one(run, out, budget, plan, scope=None, specs=None):
+def run_one(run, out, budget, plan, scope=None, specs=None, summary=None):
     name = os.path.basename(os.path.normpath(run))
     sc = scope or scope_of(plan, name)
     scd = plan["scopes"].get(sc) if sc else None
@@ -49,7 +50,8 @@ def run_one(run, out, budget, plan, scope=None, specs=None):
     C.dump_json(ep, os.path.join(od, "endpoint.json"))
     C.dump_json(guarded("probe.py", run, lambda: probe.analyse(run, os.path.join(od, "endpoint.json"))),
                 os.path.join(od, "probe.json"))
-    C.dump_json(guarded("load.py", run, lambda: load.analyse(run)), os.path.join(od, "load.json"))
+    C.dump_json(guarded("load.py", run, lambda: load.analyse(run, os.path.join(od, "endpoint.json"))),
+                os.path.join(od, "load.json"))
     C.dump_json(guarded("goodput.py", run, lambda: goodput.analyse(run)), os.path.join(od, "goodput.json"))
     if scd:
         key = scd["held_key"]
@@ -59,7 +61,7 @@ def run_one(run, out, budget, plan, scope=None, specs=None):
         h = C.not_measured("held.py", run, "no threshold for this run (scope unknown)")
     C.dump_json(h, os.path.join(od, "held.json"))
     C.dump_json(guarded("drift.py", run, lambda: drift.analyse(run, int(budget["B"]))), os.path.join(od, "drift.json"))
-    C.dump_json(guarded("refusals.py", run, lambda: refusals.analyse(run)), os.path.join(od, "refusals.json"))
+    C.dump_json(guarded("refusals.py", run, lambda: refusals.analyse(run, summary)), os.path.join(od, "refusals.json"))
     C.dump_json(guarded("gccost.py", run, lambda: gccost.analyse(run)), os.path.join(od, "gccost.json"))
     if scd and scd.get("fp_family"):
         C.dump_json(guarded("fingerprint.py", run, lambda: fingerprint.analyse(run, scd["fp_family"], budget, specs)),
@@ -75,6 +77,7 @@ def main():
     ap.add_argument("--plan", default=os.path.join(C.SCRIPT_DIR, "plan-hadoop.json"))
     ap.add_argument("--specs", default=os.path.join(C.SCRIPT_DIR, "fingerprint-specs.json"))
     ap.add_argument("--scope")
+    ap.add_argument("--summary", help="explicit a18-summary.py for refusals.py (default: refusals.py lookup order)")
     a = ap.parse_args()
     budget, plan, specs = C.load_json(a.budget), C.load_json(a.plan), C.load_json(a.specs)
     if a.scope and a.scope not in plan["scopes"]:
@@ -83,7 +86,7 @@ def main():
         if not os.path.isdir(r):
             sys.exit("no run directory %s" % r)
     for r in sorted(a.runs):
-        sc = run_one(r, a.out, budget, plan, a.scope, specs)
+        sc = run_one(r, a.out, budget, plan, a.scope, specs, a.summary)
         print("%s scope=%s" % (os.path.basename(os.path.normpath(r)), sc))
 
 

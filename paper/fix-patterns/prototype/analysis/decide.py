@@ -5,8 +5,10 @@ transcribed from F2-PACKAGE) and budget.json (B, held-check thresholds, P_ref, b
 and decide.json into --out. Deterministic: no clock, sorted keys.
 
 Rules as implemented (QUESTIONS.md lists every point where a reading had to be chosen):
-  Run counted (5.0 R-M8 "A run counts only if its offered load was fully issued inside the window"): endpoint.json
-    measured and load.json fully_issued = true. Other runs are listed as not counted.
+  Run counted (5.0 R-M8, owner ruling 2026-12-17 on Q1): endpoint.json measured and load.json counts = true (E false:
+    the load fully issued in the window; E true: issued on plan up to the endpoint, see load.py). Q3 ruling: a run
+    listed in plan-hadoop.json counted_by_ruling whose only gap is an absent H-B13 MADE line counts, and the report
+    prints "counted by owner ruling 2026-12-17 (MADE line absent)" for it. Other runs are listed as not counted.
   Arm runs: <prefix>-1..3; if 1 or 2 of runs 1-3 reach E (mixed), runs 4-5 are required and the arm is scored on all
     five (5.0 "+2 runs"); runs 4-5 of a non-mixed arm are ignored (listed). Cells with fixed run names (STOCK reruns,
     component STOCK from the calibration, exploratory arms, the fingerprint runs) get no +2 runs (F2-PACKAGE 4.2).
@@ -46,6 +48,7 @@ import a18common as C  # noqa: E402
 SCRIPT = "decide.py"
 PER_RUN = ("run", "endpoint", "probe", "load", "goodput", "held", "drift", "refusals", "gccost", "fingerprint")
 NOT_SCORED_CONF = ("x", "f-b-c", "reused", "construction", "rule")
+RULING_TEXT = "counted by owner ruling 2026-12-17 (MADE line absent)"
 
 
 def sha(path):
@@ -91,14 +94,24 @@ class Decider:
         ld = d.get("load", {})
         f["fully_issued"] = ld.get("fully_issued")
         f["load_parameters"] = ld.get("load_parameters", {})
+        f["ruling"] = None
+        counts = ld.get("counts") if "counts" in ld else None
         if f["E"] is None:
             f["counted"], f["why_not"] = False, "endpoint not measured: %s" % ep.get("reason", "no endpoint.json")
-        elif f["fully_issued"] is not True:
-            f["counted"] = False
-            f["why_not"] = ("offered load not fully issued" if f["fully_issued"] is False else
-                            "offered load not measured: %s" % ld.get("reason", "no load.json"))
-        else:
+        elif counts is True:
             f["counted"], f["why_not"] = True, None
+        elif counts is None and ld.get("made_line_absent") and name in self.plan.get("counted_by_ruling", {}) \
+                and self._only_made_missing(ld):
+            # Q3 ruling: the MADE line is absent from the run directory given; the run counts by the owner's ruling
+            f["counted"], f["why_not"] = True, None
+            f["ruling"] = RULING_TEXT
+        else:
+            f["counted"] = False
+            if counts is False:
+                f["why_not"] = "offered load not issued on plan: %s" % ld.get("counts_why", "")
+            else:
+                f["why_not"] = "offered load not measured: %s" % (ld.get("counts_why") or ld.get("reason") or
+                                                                  "no load.json")
         f["mode"] = (d.get("refusals", {}).get("mode") or d.get("drift", {}).get("mode"))
         # probes
         pr = d.get("probe", {})
@@ -134,6 +147,18 @@ class Decider:
         f["fingerprint"] = d.get("fingerprint")
         return f
 
+    @staticmethod
+    def _only_made_missing(ld):
+        """True if the only component that is not on plan is an H-B13 container whose MADE line is absent."""
+        for c in ld.get("components", []):
+            v = c.get("on_plan_to_endpoint", c.get("fully_issued"))
+            if v is True:
+                continue
+            if c.get("made_line_absent"):
+                continue
+            return False
+        return True
+
     # ------------------------------------------------------------------ arms
     def arm(self, cid):
         if cid in self._arm:
@@ -152,6 +177,9 @@ class Decider:
         missing = [n for n in first if facts[n] is None]
         notc = [n for n in first if facts[n] is not None and not facts[n]["counted"]]
         out["not_counted"] = {n: facts[n]["why_not"] for n in names if facts[n] is not None and not facts[n]["counted"]}
+        out["by_ruling"] = {n: facts[n]["ruling"] for n in names if facts[n] is not None and facts[n].get("ruling")}
+        for n in sorted(out["by_ruling"]):
+            out["notes"].append("%s %s" % (n, out["by_ruling"][n]))
         if missing or notc:
             out.update(status="incomplete", runs=[n for n in first if facts[n] and facts[n]["counted"]], n=None,
                        e=None, missing=missing)
@@ -509,7 +537,8 @@ def render(dec, srcs):
         v, det = dec.verdict(cid)
         out = dec.outcome(cid)
         cells_out[cid] = {"confidence": c["confidence"], "verdict": v, "detail": det, "outcome": out,
-                          "runs": a.get("runs"), "not_counted": a.get("not_counted", {}), "status": a["status"]}
+                          "runs": a.get("runs"), "not_counted": a.get("not_counted", {}), "status": a["status"],
+                          "by_ruling": a.get("by_ruling", {})}
         if c["confidence"] in ("f", "l"):
             tally.setdefault(c["confidence"], {}).setdefault(v, 0)
             tally[c["confidence"]][v] += 1
@@ -538,7 +567,8 @@ def render(dec, srcs):
         v_lines.append("|---|---|---|---|---|---|---|")
         for cid in ids:
             co = cells_out[cid]
-            runs = ", ".join(co["runs"] or []) or "-"
+            runs = ", ".join("%s [%s]" % (r, co["by_ruling"][r]) if r in co["by_ruling"] else r
+                             for r in (co["runs"] or [])) or "-"
             if co["not_counted"]:
                 runs += "; not counted: " + ", ".join("%s (%s)" % (k, w) for k, w in sorted(co["not_counted"].items()))
             v_lines.append("| %s | %s | %s | %s | **%s** | %s | %s |" % (

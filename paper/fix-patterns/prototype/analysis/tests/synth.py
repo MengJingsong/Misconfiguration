@@ -32,6 +32,11 @@ def runlog(run, mode="D1", case="H-B8", extra=(), start="H-B8 fetch keys=100", e
     w(os.path.join(run, "run.log"), "\n".join(lines) + "\n")
 
 
+def log4j(t):
+    """NM log4j time stamp (UTC) of epoch t."""
+    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S,%f")[:-3]
+
+
 def gc_stamp(t):
     return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "+0000"
 
@@ -160,7 +165,7 @@ class HprofWriter:
 
 
 # ------------------------------------------------------------------ per-run result JSON for decide.py
-def result(rd, name, E, fully=True, P=None, mode="D1", ref_own=0, ref_att_own=0, ref_total=None, ev_att=0, ev_coll=0,
+def result(rd, name, E, fully=True, P=None, counts="same", made_absent=False, mode="D1", ref_own=0, ref_att_own=0, ref_total=None, ev_att=0, ev_coll=0,
            held="pass", drift=True, h13=None, endpoint_status="measured", refusals_status="measured", fingerprint=None):
     """Write RESULTS/<name>/*.json in the shape pipeline.py writes. P: {probe: value or None}."""
     d = os.path.join(rd, name)
@@ -173,7 +178,10 @@ def result(rd, name, E, fully=True, P=None, mode="D1", ref_own=0, ref_att_own=0,
     dj("run", {"run": name})
     dj("endpoint", {"status": endpoint_status, "E": E if endpoint_status == "measured" else None,
                     "t_endpoint": T0 + 50 if E else None, "reason": "synthetic"})
+    counts = fully if counts == "same" else counts
+    comps = [{"component": "H-B13 container", "fully_issued": None, "made_line_absent": True}] if made_absent else []
     dj("load", {"status": "measured" if fully is not None else "not measured", "fully_issued": fully,
+                "counts": counts, "counts_why": "synthetic", "made_line_absent": made_absent, "components": comps,
                 "load_parameters": {"h13_entries_at_oom": h13}, "reason": "synthetic"})
     P = P if P is not None else {"probe-nm.log": 1.0, "probe-victim.log": 1.0}
     dj("probe", {"status": "measured", "post_endpoint_rule": "applied (synthetic)" if E else "n/a (E false)",
