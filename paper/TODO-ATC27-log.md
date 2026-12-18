@@ -482,6 +482,8 @@
 
 - 2026-12-18：A11 释放 pc82 后，Hadoop 正式运行的 pc82 部分开始（2026-12-17 22:25 MST）。开跑前在 pc82 上核对 25 个 f2/harness 文件和 5 个 jar，全部与 F2-SIGNED 一致。H-B13 原版 3 次重跑的 `B13 MADE 800000` 行在节点原始目录的容器输出里都找到了，故不需要"按 owner 认可计入"。`f2/counted-driver-pc82.sh` 依次跑 H-B13 各组、H-B13 CA1、大的合法请求、H-C1 组件单独、H-B13 与 H-C1 指纹运行、H-B13 自适应规模探索组，跑完释放锁。/ pc82 part started; files and jars verified; the MADE lines of the H-B13 STOCK reruns were found on the node.
 
+- 2026-12-18：pc82 部分（35 次正式运行 + H-B13 自适应探索组）跑完后，应 owner 询问，在 pc91 仍在运行时先用冻结的分析脚本（MANIFEST 核对一致）处理了 pc82 的数据；中间结果在 `paper/fix-patterns/prototype/results/hadoop-interim-pc82/`。此时脚本、预测和运行计划都已冻结，提前查看不会也没有改动任何内容；全部跑完后整体重算。pc82 上已完成的打分格全部命中（f 3、l 4，无 miss），其余格待 pc91。/ pc82 half analysed early with the frozen scripts at the owner's request (all completed scored cells hit); nothing changed; full analysis after pc91.
+
 ---
 
 ## A19
