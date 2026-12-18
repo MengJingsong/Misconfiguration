@@ -557,3 +557,5 @@
 - 2026-12-18：BL1-d 答案出来前提交修订 12 (b)(c) 的抽样脚本 `tools/draw12.py`（种子 20261218；范围筛查：E/B/D 中最终 P 且不带 V 判定的说法，按系统占比分配 10 个，跳过同约束同位置的重复；人工抽查：M/P/N 各 10 个，H01–H30 打乱编号，`sheet.csv` 不含 AI 判定，`key.csv` 另放）。未含 D 的试抽已确认可运行；正式抽样等 D 评分后进行。
 
 - 2026-12-18：BL1-d 的三次 d1 运行没有产出审计结果。这个 CLI（2.1.337）的 Agent 工具默认异步启动子代理；主代理派出子代理（Cassandra 11、Hadoop 9、HBase 12 个，另有嵌套）后说“正在运行”就结束了回合，`claude -p` 随即停掉还在跑的子代理（Cassandra 17 个中 15 个、Hadoop 15 个中 9 个、HBase 12 个全部）并以 success 退出。最终答案：Cassandra、Hadoop 只有分工列表、没有约束；HBase 只有主代理自己读的启动脚本 / 构建 / CI 堆设置。花费 $82.94 / $67.26 / $79.28（共 $229.48），都没到预算上限。审计：Cassandra、Hadoop PASS；HBase FAIL，原因是一次对本运行自己溢出的工具输出文件做了 Grep（`audit.py` 只允许 Read 它）。假源码检查没暴露这个问题，因为那里唯一的子代理在主回合结束前就跑完了。在环境里加 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` 后在 117 个文件的小树上试（不计入正式运行，$3.83）：子代理同步运行，主代理汇总出 9 KB 答案，审计 PASS。数据在 `runs/<system>-d1/`、`runs/sync-test/`。怎么继续由 owner 决定。
+
+- 2026-12-18：owner 批准 DESIGN 修订 13，先登记再跑 d2。d1 照实报告为运行环境导致的失败启动，不计入 BL1-d 召回（论文加脚注）；`sandbox-run-deep.sh` 在清空的环境里加 `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`（子代理同步运行），其余不变；`audit_deep.py` 对本运行自己溢出的工具输出允许 Grep/Glob（与 Read 同等；按新规则 hbase-d1 为 PASS，仓库里保留原 FAIL 记录）；只跑一轮 d2（三个系统并行），修订 12–13 总花费不超过 $600；D 套件只含 d2。

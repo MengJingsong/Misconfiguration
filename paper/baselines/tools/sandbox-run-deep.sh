@@ -2,6 +2,8 @@
 # Run one BL1-d agent (DESIGN.md §9, Amendment 12): sandbox-run.sh with three changes to the claude flags only:
 # the sub-agent tool (Agent) beside Read, Grep and Glob, --effort max, and --max-budget-usd ${BUDGET:-100}
 # (BUDGET is set lower only for the dummy-tree check). Everything else is sandbox-run.sh unchanged.
+# Amendment 13: CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 in the cleared environment, so sub-agents run in the
+# foreground and the main agent gets their reports before it answers (in d1 they were stopped at exit).
 #
 #   sandbox-run.sh <src-dir> <prompt-file> <out-dir> [model]
 #   CHECK=1 sandbox-run.sh <src-dir> - <out-dir>     # OS-layer check only: no agent, a shell lists what is visible
@@ -60,7 +62,7 @@ cp /srv/.stage/prompt.txt /home/agent/.prompt 2>/dev/null || true
 umount -l /srv/.stage && rmdir /srv/.stage
 chown "$UID_:$GID_" /tmp /home/agent; chmod 1777 /tmp
 cd /srv/src
-ENVV=(env -i HOME=/home/agent USER=agent LOGNAME=agent PATH=/usr/local/bin:/usr/bin:/bin TERM=dumb LANG=C.UTF-8)
+ENVV=(env -i CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1 HOME=/home/agent USER=agent LOGNAME=agent PATH=/usr/local/bin:/usr/bin:/bin TERM=dumb LANG=C.UTF-8)
 if [ "$CHECK" = 1 ]; then
   exec setpriv --reuid="$UID_" --regid="$GID_" --clear-groups "${ENVV[@]}" bash -c '
     for p in / /proj /users /mydata /share /tmp /home /home/agent /home/agent/.claude /srv /srv/src; do

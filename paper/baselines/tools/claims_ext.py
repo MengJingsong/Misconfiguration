@@ -6,7 +6,8 @@
 
 E = the effort replicas <system>-r4..r10 (original prompt, prompts/ADJ-BRIEF.md);
 B = the prompt variant <system>-b1..b3 (prompts/BL1B-PROMPT.txt, prompts/ADJ-BRIEF-B.md);
-D = the effort-scaled agent <system>-d1..d2 (prompts/BL1D-PROMPT.txt, prompts/ADJ-BRIEF.md; Amendment 12).
+D = the effort-scaled agent <system>-d2 (prompts/BL1D-PROMPT.txt, prompts/ADJ-BRIEF.md; Amendments 12, 13: d1 lost
+    its sub-agents and is reported, not scored).
 
 Claims come from claims.py's claims_of() unchanged. Writes, like claims.py:
   <claims-out>/claims-all.csv            one row per claim, with system and run tag
@@ -25,7 +26,7 @@ sys.path.insert(0, HERE)
 from claims import SEED, SYSTEMS, claims_of, items  # noqa: E402
 import adj_kit  # noqa: E402
 
-TAGS = {'E': [f'r{k}' for k in range(4, 11)], 'B': ['b1', 'b2', 'b3'], 'D': ['d1', 'd2']}
+TAGS = {'E': [f'r{k}' for k in range(4, 11)], 'B': ['b1', 'b2', 'b3'], 'D': ['d2']}
 
 # Items excluded by hand, by run and item position (1-based, as --items lists them): only passages where the answer
 # says the items are NOT part of its list. Each one is quoted here and listed in results/bl1-ext.md.

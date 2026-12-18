@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score BL1-d, the effort-scaled agent (DESIGN.md §9, Amendment 12 (a)).
+"""Score BL1-d, the effort-scaled agent (DESIGN.md §9, Amendment 12 (a), 13).
 
     bl1_deep_score.py <reference.csv> <bl1-rulings.csv> <bl1-ext-rulings.csv> <claims-dir> <verify/sample.csv>
                       <runs-dir> <D-claims> <D-adj> <bl1-warned.csv> [--out results/bl1-deep.md]
@@ -82,7 +82,9 @@ def main(ref_csv, base_rulings, ext_rulings, claims_dir, sample_csv, runs_dir, d
           'Prompt `prompts/BL1D-PROMPT.txt` (BL1\'s two sentences plus one on effort only), the BL1 sandbox plus the '
           'sub-agent tool, `--effort max`, `--max-budget-usd 100` per run; claims and blind adjudication as r4–r10 '
           '(`prompts/ADJ-BRIEF.md`). USD at `paper/model-cost/model-cost.py`\'s price table on each run\'s '
-          '`modelUsage` (sub-agent calls included).', '']
+          '`modelUsage` (sub-agent calls included). Scored: d2, run with sub-agents in the foreground (Amendment 13); '
+          'd1 lost its sub-agents when `claude -p` exited and is reported in DESIGN §9 and `runs/<system>-d1/`, not '
+          'scored.', '']
 
     # runs
     md += ['## Runs', '',
@@ -114,24 +116,24 @@ def main(ref_csv, base_rulings, ext_rulings, claims_dir, sample_csv, runs_dir, d
 
     # recall
     md += ['', '## Recall vs R (cases and root-cause groups)', '',
-           '| System | d1 | d2 | Union d1–d2 | Groups d1 / d2 / union | r1–r3 union | r1–r10 union | '
-           'r1–r10 ∪ d1–d2 | Rows only BL1-d matched (not r1–r10, not BL1-b) |', '|---|---|---|---|---|---|---|---|---|']
+           '| System | ' + ' | '.join(D_TAGS) + ' | BL1-d groups | r1–r3 union | r1–r10 union | r1–r10 ∪ BL1-d | '
+           'Rows only BL1-d matched (not r1–r10, not BL1-b) |', '|---|' + '---|' * (len(D_TAGS) + 5)]
     tot = collections.Counter()
     only_d = []
     for s in SYSTEMS:
-        d1, d2 = m_d.get((s, 'd1'), set()), m_d.get((s, 'd2'), set())
         new = sorted(UD[s] - U10[s] - UB[s])
         only_d += [(s, c) for c in new]
-        tot.update(d1=len(d1), d2=len(d2), ud=len(UD[s]), g1=len(G(s, d1)), g2=len(G(s, d2)), gd=len(G(s, UD[s])),
-                   u3=len(U3[s]), u10=len(U10[s]), both=len(U10[s] | UD[s]), g3=len(G(s, U3[s])),
-                   g10=len(G(s, U10[s])), gboth=len(G(s, U10[s] | UD[s])))
-        md.append(f'| {s} | {pct(len(d1), nR[s])} | {pct(len(d2), nR[s])} | {pct(len(UD[s]), nR[s])} | '
-                  f'{len(G(s, d1))} / {len(G(s, d2))} / {len(G(s, UD[s]))} of {nG[s]} | {pct(len(U3[s]), nR[s])} | '
-                  f'{pct(len(U10[s]), nR[s])} | {pct(len(U10[s] | UD[s]), nR[s])} | {", ".join(new) or "—"} |')
-    md.append(f'| all, cases | {pct(tot["d1"], NR)} | {pct(tot["d2"], NR)} | {pct(tot["ud"], NR)} | | '
-              f'{pct(tot["u3"], NR)} | {pct(tot["u10"], NR)} | {pct(tot["both"], NR)} | |')
-    md.append(f'| all, groups | {pct(tot["g1"], NG)} | {pct(tot["g2"], NG)} | {pct(tot["gd"], NG)} | | '
-              f'{pct(tot["g3"], NG)} | {pct(tot["g10"], NG)} | {pct(tot["gboth"], NG)} | |')
+        for t in D_TAGS:
+            tot[t] += len(m_d.get((s, t), set()))
+        tot.update(ud=len(UD[s]), gd=len(G(s, UD[s])), u3=len(U3[s]), u10=len(U10[s]), both=len(U10[s] | UD[s]),
+                   g3=len(G(s, U3[s])), g10=len(G(s, U10[s])), gboth=len(G(s, U10[s] | UD[s])))
+        md.append(f'| {s} | ' + ' | '.join(pct(len(m_d.get((s, t), set())), nR[s]) for t in D_TAGS) +
+                  f' | {len(G(s, UD[s]))} of {nG[s]} | {pct(len(U3[s]), nR[s])} | {pct(len(U10[s]), nR[s])} | '
+                  f'{pct(len(U10[s] | UD[s]), nR[s])} | {", ".join(new) or "—"} |')
+    md.append('| all, cases | ' + ' | '.join(pct(tot[t], NR) for t in D_TAGS) +
+              f' | | {pct(tot["u3"], NR)} | {pct(tot["u10"], NR)} | {pct(tot["both"], NR)} | |')
+    md.append('| all, groups | ' + ' | '.join('' for _ in D_TAGS) +
+              f' | {pct(tot["gd"], NG)} | {pct(tot["g3"], NG)} | {pct(tot["g10"], NG)} | {pct(tot["gboth"], NG)} | |')
 
     # on the saturation curve's USD axis
     usd_r = {}
@@ -154,7 +156,8 @@ def main(ref_csv, base_rulings, ext_rulings, claims_dir, sample_csv, runs_dir, d
            f'in groups, all three systems; one point costs k × {mean_run:.2f} USD. It ends at k = 10 '
            f'({curve[-1][0]:.2f} USD, {curve[-1][1]:.1f} groups); beyond that it is not extrapolated.', '',
            '| BL1-d | USD (3 systems) | Groups matched | Curve at the same USD |', '|---|---|---|---|']
-    for label, tags in (('d1', ['d1']), ('d2', ['d2']), ('union d1–d2', D_TAGS)):
+    rows_ = [(t, [t]) for t in D_TAGS] + ([('union', D_TAGS)] if len(D_TAGS) > 1 else [])
+    for label, tags in rows_:
         u = sum(usd_d[(s, t)] for s in SYSTEMS for t in tags)
         g = sum(len(G(s, union(m_d, tags, s))) for s in SYSTEMS)
         c = at(u)

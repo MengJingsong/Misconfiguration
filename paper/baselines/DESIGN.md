@@ -513,6 +513,22 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
     - **Whatever the outcome**, (a)–(c) are reported; r1–r10, BL1-b and their scores do not change. Results go to
       `results/bl1-deep.md`, `results/scope-screen.md`, `results/human-audit.md`.
 
+13. **2026-12-18, BL1-d after the d1 failure (owner approved 2026-12-18), written before d2 runs.** Threat: d1 (Amendment
+    12, "d1 outcome") lost its sub-agents to the CLI, not to the model, so scoring it would measure the harness.
+    - **d1** is reported as a failed launch (cost, audit, what each answer holds), not scored as BL1-d recall; the
+      paper says so in a footnote. Its data stay in `runs/<system>-d1/`.
+    - **Fix:** `tools/sandbox-run-deep.sh` adds `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` to the cleared environment
+      (sub-agents run in the foreground; checked in `runs/sync-test/`). Prompt, tools, model, `--effort max` and
+      `--max-budget-usd 100` are unchanged.
+    - **Audit:** `tools/audit_deep.py` allows a Grep or Glob of the run's own spilled tool output as audit.py allows a
+      Read of it (it holds only the run's own earlier output). Under this rule hbase-d1 passes; the committed
+      `runs/hbase-d1/audit.txt` keeps the FAIL of the rule it ran under.
+    - **Runs:** one round, `<system>-d2` for the three systems, in parallel, none repeated; the total for Amendments
+      12–13 stays within USD 600 (d1 and checks: about 234; d2 at most 300). So BL1-d has one valid run per system,
+      not two; the report says so. A capped run is scored on its final answer, as Amendment 12.
+    - **Scoring:** kit D = d2 only (`tools/claims_ext.py`); `tools/bl1_deep_score.py` and everything else of
+      Amendment 12 (a)–(c) unchanged.
+
 ## 10. Frozen files (sha256, 2026-12-17)
 
 | File | sha256 |
@@ -559,3 +575,7 @@ Changed or added by amendment (§9):
 | `tools/bl1_deep_score.py` | `c7b877cc3a4d481585ec7211e0f7e65b56b02d53114093b1e27dbc7e98478b8b` | 12 (written and smoke-tested on stand-in data before any BL1-d answer) |
 | `tools/draw12.py` | `a13419778d63d4e744597c18963c662d8e301565f50f5732726b66461a49421e` | 12 (draws for (b) and (c), written before any BL1-d answer) |
 | `tools/bl1_extra.py` | `66279b9c3e8730c392e5e279cfcfef8c631cccf29cdfeae3fce2b3b24f0ad785` | 11 (no-run analyses) |
+| `tools/sandbox-run-deep.sh` | `7b887160171cefb624121b512cdfc0ba2c61a1dc4e179af9b469d9485a101f6f` | 13 (sub-agents in the foreground) |
+| `tools/audit_deep.py` | `ec3eab41f43928120820c328ed7327d2e8f1e9959a077145a7bd9867547722b4` | 13 (Grep/Glob of own spilled output) |
+| `tools/claims_ext.py` | `63488dfb76c75efaa3a027cc2da95ff947758e49d383e7e5c1c4c0a4f122468b` | 13 (kit D = d2) |
+| `tools/bl1_deep_score.py` | `5f6e66235843a6e30566e2397e697e2a815c5b4c7b91742e077ce7073d4db092` | 13 (D tags generic; d1 noted) |

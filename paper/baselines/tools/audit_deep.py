@@ -2,7 +2,8 @@
 """Audit one sandboxed BL1-d run (DESIGN.md §9, Amendment 12) and extract its answer: audit.py with the sub-agent
 tool allowed. The session must start with exactly Task (the sub-agent tool), Glob, Grep and Read; every call, by the
 main agent or a sub-agent (records with parent_tool_use_id), must be Agent/Task, Glob, Grep or Read; every other
-check is audit.py's.
+check is audit.py's, except that a Grep or Glob of the run's own spilled tool output is allowed as a Read of it is
+(Amendment 13).
 
     audit_deep.py <run-dir>     # reads <run-dir>/transcript.jsonl, writes <run-dir>/answer.md and audit.txt
 
@@ -56,7 +57,8 @@ def main(run_dir):
                 if c["name"] not in ALLOWED:
                     problems.append(f"tool not allowed: {c['name']}")
                 for p in paths_of(c["input"]):
-                    if own and c["name"] == "Read" and p.startswith(own) and ".." not in p:
+                    # Amendment 13: Grep and Glob of the run's own spilled output count as a Read of it does
+                    if own and c["name"] in ("Read", "Grep", "Glob") and p.startswith(own) and ".." not in p:
                         spilled.append(p)
                     elif p.startswith(("/", "~")) and not (p == ROOT or p.startswith(ROOT + "/")):
                         pending[c["id"]] = f"{c['name']} {p}"
@@ -90,7 +92,7 @@ def main(run_dir):
         f"verdict: {'PASS' if not problems else 'FAIL'}",
         f"model: {(init or {}).get('model')}",
         f"tool calls: {calls} (by sub-agents: {sub_calls}; sub-agents started: {agents})",
-        f"reads of the run's own spilled tool output: {len(spilled)}",
+        f"reads (Read/Grep/Glob) of the run's own spilled tool output: {len(spilled)}",
         f"refused out-of-root attempts: {len(refused)}",
         *[f"  - {r}" for r in refused],
         f"problems: {len(problems)}",
