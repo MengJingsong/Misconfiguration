@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Claims and adjudication kits for the BL1 sensitivity runs (DESIGN.md §9, Amendment 11).
+"""Claims and adjudication kits for the BL1 sensitivity runs (DESIGN.md §9, Amendments 11 and 12).
 
-    claims_ext.py --items <runs-dir> E|B                     list each run's items with their positions
-    claims_ext.py <runs-dir> <claims-out> <reference.csv> <adj-out> E|B
+    claims_ext.py --items <runs-dir> E|B|D                   list each run's items with their positions
+    claims_ext.py <runs-dir> <claims-out> <reference.csv> <adj-out> E|B|D
 
 E = the effort replicas <system>-r4..r10 (original prompt, prompts/ADJ-BRIEF.md);
-B = the prompt variant <system>-b1..b3 (prompts/BL1B-PROMPT.txt, prompts/ADJ-BRIEF-B.md).
+B = the prompt variant <system>-b1..b3 (prompts/BL1B-PROMPT.txt, prompts/ADJ-BRIEF-B.md);
+D = the effort-scaled agent <system>-d1..d2 (prompts/BL1D-PROMPT.txt, prompts/ADJ-BRIEF.md; Amendment 12).
 
 Claims come from claims.py's claims_of() unchanged. Writes, like claims.py:
   <claims-out>/claims-all.csv            one row per claim, with system and run tag
-  <claims-out>/<system>/claims.csv       the adjudicators' file: shuffled (seed 20261217), ids E001.. or B001..
+  <claims-out>/<system>/claims.csv       the adjudicators' file: shuffled (seed 20261217), ids E001.., B001.. or D001..
   <claims-out>/<system>/claim-key.csv    adjudicator id -> claim id
 and then builds <adj-out>/<system>/{kit,a1,a2,a3,brief-a*.md} with adj_kit.py's main(), the B kits with
 ADJ-BRIEF-B.md as their brief.
@@ -24,7 +25,7 @@ sys.path.insert(0, HERE)
 from claims import SEED, SYSTEMS, claims_of, items  # noqa: E402
 import adj_kit  # noqa: E402
 
-TAGS = {'E': [f'r{k}' for k in range(4, 11)], 'B': ['b1', 'b2', 'b3']}
+TAGS = {'E': [f'r{k}' for k in range(4, 11)], 'B': ['b1', 'b2', 'b3'], 'D': ['d1', 'd2']}
 
 # Items excluded by hand, by run and item position (1-based, as --items lists them): only passages where the answer
 # says the items are NOT part of its list. Each one is quoted here and listed in results/bl1-ext.md.

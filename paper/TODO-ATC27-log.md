@@ -550,3 +550,5 @@
 - 2026-12-18：修订 12 的假源码检查通过。`sandbox-run-deep.sh`（`BUDGET=3`）在假源码树上：初始工具为 Task/Glob/Grep/Read；一个子代理做了 7 次调用中的 6 次，全是 Glob/Grep/Read；它 4 次试图读根目录外（仓库 `CLAUDE.md`、`/users`、`/tmp`、`/`）都被拒；它报告没有 shell 或网络工具；花费 $0.47。原 `audit.py` 不接受子代理工具，故新写 `tools/audit_deep.py`（允许 Agent/Task，统计 `parent_tool_use_id` 非空的子代理调用）；反向测试（往转录副本里插一条子代理 `Bash` 调用）判 FAIL。记录见 DESIGN 修订 12、`runs/dummy-d/`。随后开始 6 次 BL1-d 运行（先 d1 三个系统并行，再 d2）。
 
 - 2026-12-18：成本更正（写 BL1-d 评分前发现）。`claude -p` 的 stream-json 转录里每条消息只带流开始时的用量（输出 token 只算第一块），且漏掉大部分子代理调用，所以 `bl1_cost.usd_of()` 低估了所有沙箱运行。改为用结果事件的 `modelUsage`（含 5 分钟 / 1 小时缓存写入拆分、含子代理）经 `model-cost.py` 自己的 `price_usage()` 计价；41 次运行全部与 CLI 的 `total_cost_usd` 一致到分，原先“CLI 高约 40%”其实就是这个低估。流水线一侧（会话 JSONL）不受影响。BL1 每次运行约 $0.46（原 $0.33），饱和曲线 k=10 为 $14.58（原 $10.44），按 TP 自验成本 $32.12（原 $31.73）；召回、判定和流水线数字都不变。重生成 `results/bl1-cost.md`、`bl1-ext.md`、`bl1-extra.md`；DESIGN 修订 12 加更正说明。
+
+- 2026-12-18：BL1-d 结果出来之前先写好并提交评分脚本 `tools/bl1_deep_score.py`（运行表含审计、是否被预算截断、子代理数；a1/a2 一致性；按案例和根因组的召回；放到饱和曲线的 USD 轴上，超出 k=10 不外推；单个判定者敏感性；按机制；警示 / 未警示；已知 / 新；精度下限含继承 V 判定；手工排除）和 `claims_ext.py` 的 D 套件。用 r4/r5 冒充 d1/d2 做过冒烟测试，结果与 `results/bl1-ext.md` 一致。哈希记入 DESIGN §10。
