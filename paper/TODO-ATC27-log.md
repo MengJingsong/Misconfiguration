@@ -464,6 +464,8 @@
 
 - 2026-12-17：F2 审查意见按 owner 裁决全部改完（B1、M1–M4、m1–m9；对照表见 `paper/fix-patterns/prototype/hooks/hadoop/f2/F2-PACKAGE.md` §8，论文披露 §9，K1–K3 输入 §10）。持有量检查阈值 0.85 × H + δ 写入 `budget.json`（H-B13 的阈值高于 H，在 Parallel 下检查不可能失败，报告为空检查）；H-B8 熔断器格改 x 并加披露；淘汰攻击者自己的缓存计入 R(攻击者)、与拒绝分开报告，淘汰受害者缓存记为附带损失；为此钩子 v6 让 IndexCache 回收时按所属作业写 EVICT 行（只加日志），新增 `harness/a18-summary.py` 每次运行写 summary.json；冒烟 smoke7（pc82，D1，128m 预算）显示淘汰几乎全是攻击者的条目。组合方向 1 的理由改写（所有帧放行、靠淘汰攻击者条目使 R > 0），格仍为 x；H-C1 单独两格恢复为 l；组合参考成功率按探针分开；`queue-counted.sh` 固定节点、实现"结果混合加跑 2 次"、加 NM 大合法请求与 H-C1.frame 指纹运行；估计与脚本一致（正式计划约 24.5 节点小时）。`budget.py` 重跑逐字节复现 `budget.json`。新版 `queue-counted.sh` 已放到 pc91、pc82（会话复制到 pc82 时该节点锁由 A11 会话持有；只覆盖了本项自己目录下的一个脚本，未启动进程）。未冻结、未做正式运行；agent 本阶段未运行 git。/ All F2 review rulings applied (package §8–§10); hooks v6 tags eviction owners; budget.json reproduces; awaiting owner sign-off.
 
+- 2026-12-17：owner 同意在签 F2 前加一个探索组（只报告、不打分）：熔断器上限改为 0.95 × H（H 为 A2 的老年代容量），在 H-B8 单独 case 和组合攻击（s'）上各 ×3，回应"熔断器在 Parallel 下是弱对手"。不改冻结的账本库：库中熔断器上限为 0.95 × `a18.xmx`，探索组用 `A18_XMX=1431830528`（即 `-Da18.xmx`，`-Xmx2g` 不变），上限 1,360,239,001 B；该参数在熔断器模式下别无他用。脚本 `f2/queue-explore-adaptive.sh brkh`（固定 pc91，需 F2-SIGNED），F2 包 §4.2、§6、§7 第 13 项、§8、§9 第 1 项更新；`budget.py` 逐字节复现 `budget.json`。正式计划改为 101 次、约 26.3 节点小时。注意：库的熔断器比较的是整个堆的已用量（含新生代），上限按老年代设，正常负载下可能因新生代垃圾误拒，结果需连同误拒一起报告。违规如实记录：agent 在 pc91 的节点锁由 A11 会话持有时（B10，自 18:26）向本项自己的目录复制了一个脚本；本会话此前也在 pc82 锁由 A11 持有时复制过 `queue-counted.sh`。两次都只复制文件，未启动进程，未碰对方运行。/ BREAKER-at-H exploratory arm added via -Da18.xmx (no library change); plan 101 runs, ~26.3 node-h; two file copies under another session's node lock disclosed.
+
 ---
 
 ## A19

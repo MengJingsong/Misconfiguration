@@ -145,6 +145,10 @@ def main():
     HCAP = maxes[0]
     out["H"] = HCAP
     out["H_KiB"] = HCAP // 1024
+    # owner ruling 2026-12-17: exploratory BREAKER-at-H arm (reported, not scored); the frozen ledger's limit is
+    # (long) (0.95 x a18.xmx), so the arm passes -Da18.xmx=H (harness A18_XMX); the counted BREAKER arms keep 0.95 x Xmx
+    out["breaker_limit_at_H_exploratory"] = {"limit": int(0.95 * HCAP), "a18.xmx": HCAP, "flag": "-Da18.xmx=%d (A18_XMX=%d)" % (HCAP, HCAP),
+        "note": "exploratory arm only (owner ruling 2026-12-17): BREAKER limit 0.95 x H instead of 0.95 x Xmx, H-B8 and combined at s', x3 each, pc91; -Xmx stays 2g; no library change"}
     out["H_source"] = {"rule": "AMENDMENT-A2 2.: Parallel GC -> H = 'PS Old Gen' MemoryPoolMXBean Usage.max at the OFF idle "
                                "warm-ups (harness/f2-warmup.sh: NM /jmx?qry=java.lang:type=MemoryPool,* after jcmd GC.run x2)",
                        "warmups": og, "agree": True}
