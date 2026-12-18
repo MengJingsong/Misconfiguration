@@ -468,6 +468,8 @@
 
 - 2026-12-17：owner 同意在按 H 设限的熔断器下加"大的合法请求"×3（向 NM 发一个完整 128 MiB 帧，只报告不打分），用来看这个熔断器是不是靠误拒才防住；并入 `queue-explore-adaptive.sh brkh`（pc91，需 F2-SIGNED）。按 H 设限的熔断器探索组共 9 次、约 2.8 节点小时，正式计划共 104 次、约 27.3 节点小时。`budget.py` 逐字节复现 `budget.json`。agent 列出签字要冻结的全部文件哈希，并指出 DESIGN-v3 §7 的分析工具（`fingerprint.py`、`decide.py`、`overhead.py` 等）尚未编写；签字前请 owner 定这些工具何时冻结。/ Large legitimate request added to the BREAKER-at-H arm (plan 104 runs, ~27.3 node-h); analysis tools not yet written, owner to decide when they are frozen.
 
+- 2026-12-17：owner 定分析工具的冻结方式：现在就编写 DESIGN-v3 §7 的分析脚本（`endpoint`、`probe`、`load`、`goodput`、`held`、`drift`、`fingerprint`、`refusals`、`gccost`、`decide`；`overhead` 留到开销测试前）。若工具先完成，则冻结后再签 F2；若节点先空出来，则先签字开跑，运行时只检查运行是否正常，工具在算出任何打分结果之前冻结哈希并提交。偏离如实记录：DESIGN-v3 §7 原定这些脚本在 F1 冻结、并在已存档的 STOCK 日志上试跑，实际 F1 只冻结了账本库和推导工具，分析脚本当时没有编写。脚本按设计文字实现，有歧义的地方列给 owner 定。/ Owner: write the analysis scripts now; freeze them before F2 sign-off, or, if nodes free first, sign and freeze them before any scored result is computed. Deviation: DESIGN-v3 §7 had them frozen at F1; they were not written then.
+
 ---
 
 ## A19
