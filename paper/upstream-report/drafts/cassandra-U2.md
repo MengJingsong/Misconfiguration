@@ -2,6 +2,10 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner decision 2026-12-17 (O2):** sent from the owner's own university address and signed with the real name
+  (replaces the pseudonym); plain-text version for pasting in [`outbox/`](outbox/README.md) (regenerate after edits).
+  Pre-send re-check of issues and code done 2026-12-17 (`outbox/README.md`).
+
 - **Owner review 2026-12-12 (O2): merged with B9 into this one email.** Body rewritten: U2 (stalled frame before
   `STARTUP`, fixed unreleased by 21755/21756) is the main part; B9 path (a) (frames after `STARTUP` → `AUTHENTICATE`,
   not covered by 21755; 5.0.9 run 1/1 with auth on at the automatic direct limit, `stage3b-client-trigger/B9.md`
@@ -153,7 +157,7 @@ covered by the same fix.
 **Path 2: stalled frame after `STARTUP` → `AUTHENTICATE`** (not covered by the 21755 cap)
 
 After `STARTUP`, an unauthenticated v4 connection runs the legacy pipeline, whose decoder caps only `STARTUP`. Any
-other opcode (we used `EXECUTE`) may declare up to 16 MiB and is buffered whole before the stage check refuses it
+other opcode (I used `EXECUTE`) may declare up to 16 MiB and is buffered whole before the stage check refuses it
 ("Unexpected message EXECUTE, expecting SASL_RESPONSE").
 
 - Auth on, automatic direct limit (15,872 MiB, 40-core x86_64, 125 GiB RAM): about 1,000 connections from 138 source
@@ -208,4 +212,5 @@ CASSANDRA-12034 (direct OOM escalated by design).
 Thank you. Please let me know if you need more detail or the run logs.
 
 Best regards,
-JasonM
+Jingsong Meng
+The Ohio State University

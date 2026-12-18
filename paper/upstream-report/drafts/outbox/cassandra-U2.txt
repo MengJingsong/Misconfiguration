@@ -1,0 +1,147 @@
+To: security@apache.org
+Subject: Apache Cassandra: unauthenticated clients can kill a node with stalled native-protocol v4 frames; CASSANDRA-21755/21756 fixes unreleased, not on 4.0/4.1, and not covering frames after STARTUP
+
+Hello Cassandra security team,
+
+CASSANDRA-21755 notes that an unauthenticated client can make a node buffer
+up to 16 MiB per connection, for any number of connections. Its fix
+(5f11d4bd5c) and the authentication timeout of CASSANDRA-21756 (e8f7a79fdd)
+are on cassandra-5.0 for 5.0.10 and on 6.0/trunk, but neither is in any
+released version, and neither is on cassandra-4.0 or cassandra-4.1. I
+measured what the public issue does not state: on 5.0.9 this kills the node,
+with PasswordAuthenticator and CassandraAuthorizer on, and also with
+client-certificate TLS for a client that holds a certificate but no role. I
+also found a second path, after STARTUP, that the 21755 cap does not cover.
+
+I would like to ask you to consider:
+
+1. releasing these fixes (5.0.10) as a security fix;
+2. backporting them to 4.0 and 4.1;
+3. extending the small pre-authentication frame cap to every opcode until
+   the connection is READY (path 2 below).
+
+Common mechanism (5.0.9, every capacity setting at its shipped default). On
+protocol v4, a request frame of up to native_transport_max_frame_size (16
+MiB) is accumulated whole in Netty's pooled direct memory before Cassandra
+looks at it: before authentication, before the connection-stage check, and
+before native_transport_max_request_data_in_flight is charged. Connections
+are unlimited and there is no idle timeout by default, so a client that
+sends a frame minus its last byte holds about 16 MiB of direct memory per
+connection for as long as it wants. At Netty's direct limit, the
+OutOfDirectMemoryError reaches JVMStabilityInspector, which forces a heap
+OOM, and the shipped kill -9 %p ends the JVM.
+
+Path 1: stalled frame before STARTUP (what 21755 / 21756 fix on the 5.0
+branch)
+
+A client with no role opens connections to the native port. On each one it
+sends a v4 header declaring a ≈ 16 MiB body, then all but the last byte, and
+never sends STARTUP.
+
+- Auth on (40-core x86_64, OpenJDK 11): 106 connections at 4 GiB heap / 2
+  GiB direct (10.6 s), 911 at the automatic budget (31,744 / 15,872 MiB, 91
+  s). The node was killed in both runs. A logged-in role on the same node
+  was served normally until the error, then got nothing.
+- Client-certificate TLS (client_encryption_options.enabled: true,
+  require_client_auth: true, same authenticator and authorizer, automatic
+  budget): a client with a valid certificate and no role killed the node in
+  3/3 runs (Netty direct OOM at about 83 s, 830–833 connections; new
+  connections 0 % from then on). A client without a certificate was refused
+  at the TLS handshake in 3/3 runs.
+- Shipped AllowAllAuthenticator: 927 connections at the automatic budget,
+  killed 4/4; 106 at 2 GiB direct, 3/3. Control: 448 held frames survived
+  3/3. native_transport_max_concurrent_connections: 512 prevented the
+  failure 3/3.
+
+A large OPTIONS frame sent before STARTUP is read whole and answered in the
+same way (run with auth on, 1/1); it is covered by the same fix.
+
+Path 2: stalled frame after STARTUP → AUTHENTICATE (not covered by the 21755
+cap)
+
+After STARTUP, an unauthenticated v4 connection runs the legacy pipeline,
+whose decoder caps only STARTUP. Any other opcode (I used EXECUTE) may
+declare up to 16 MiB and is buffered whole before the stage check refuses it
+("Unexpected message EXECUTE, expecting SASL_RESPONSE").
+
+- Auth on, automatic direct limit (15,872 MiB, 40-core x86_64, 125 GiB RAM):
+  about 1,000 connections from 138 source addresses each completed STARTUP →
+  AUTHENTICATE, sent an ≈ 15 MiB EXECUTE frame minus its last byte, and
+  stayed silent. Netty's counter was full (used: 16642998272, max:
+  16642998272) 6.24 s after the start and the JVM was killed at 8.98 s
+  (1/1). A separate check held 8 such frames for 60 s: the server kept the
+  connections and the memory (about 160 MiB) the whole time.
+- Auth on, burst (heap 4 GiB, direct 1,280 MiB): 128 connections each sent
+  one complete ≈ 15 MiB EXECUTE frame at the same moment; direct OOM after
+  0.65 s, JVM killed at 2.87 s (1/1).
+- Repeatability (8-core aarch64, shipped AllowAllAuthenticator, heap 4 GiB,
+  direct 1,280 MiB, 128 connections × one 15 MiB request): killed 3/3; the
+  in-flight counter held only 75–180 MiB of its 409.6 MiB limit and no
+  connection had been paused. Control (same frames over 32 connections)
+  survived 3/3; the same 128 requests over 8 connections survived 3/3 with
+  all requests completed.
+- A legitimate role on its own table (20 operations/s) had 99–100 % success
+  before each run, 8–62 % during, and 0 % after the kill until an operator
+  restart.
+
+On the 5.0 branch head (by reading, not run), the 15 s authentication
+timeout of 21756 limits how long each such frame is held, but about 1 Gbit/s
+(2 GiB direct) to 9 Gbit/s (15.5 GiB) of client upload could keep the limit
+full. Applying the small cap to every opcode until the connection is READY,
+as protocol v5 already does for multi-frame messages
+(CQLMessageHandler.java#L537-L548 [1]), would close it.
+
+Affected versions. Tested: 5.0.9, 4.1.12 and 4.0.21 (official binaries,
+unmodified, shipped settings plus PasswordAuthenticator and
+CassandraAuthorizer, automatic budget: 8 GiB heap / 7,987 MiB direct on
+4.x).
+- 4.1.12 (Java 11): both paths reproduce. The node logs the same Netty
+  OutOfDirectMemoryError and is killed by the shipped kill -9 (path 1: 3/3,
+  at about 42 s with 418 connections; path 2: 1/1, after about 1 s). A
+  matched control holding 50 frames survived.
+- 4.0.21 (Java 8): the same traffic exhausts Netty's direct memory in the
+  same way (path 1: 3/3 at about 42 s with 418 connections; path 2: 1/1),
+  but 4.0's JVMStabilityInspector does not escalate Netty's error, so the
+  node keeps running with all of its direct memory held by unauthenticated
+  connections and its log flooded with errors.
+
+Root cause (5.0.9):
+- uncapped initial decoder: PipelineConfigurator.java#L265 [2]; legacy
+  pipeline after STARTUP: PipelineConfigurator.java#L391 [3];
+- whole body accumulated before any check: Envelope.java#L428-L442 [4];
+  pooled direct allocator: CBUtil.java#L60 [5];
+- stage check only after decode: ServerConnection.java#L61-L83 [6],
+  in-flight limit charged after decode: PreV5Handlers.java#L82-L88 [7];
+- escalation: PreV5Handlers.java#L368 [8],
+  JVMStabilityInspector.java#L193-L206 [9];
+- no connection limit or idle timeout by default: Config.java#L289-L290
+  [10], Config.java#L139 [11].
+
+Reproduction. Scripts attached (Python standard library only):
+prelogin_stall_client.py (path 1), v4_frames_client.py with cql_v4.py (path
+2, and the OPTIONS variant), optional v4_preauth_probe.py; README.txt has
+the commands.
+
+Related: CASSANDRA-21755, CASSANDRA-21756 (above); CASSANDRA-15013 (v4
+in-flight limit, charged after decode); CASSANDRA-20052 (v5 message size; v4
+is a different path); CASSANDRA-8086 (connection limit, off by default);
+CASSANDRA-12034 (direct OOM escalated by design).
+
+Thank you. Please let me know if you need more detail or the run logs.
+
+Best regards,
+Jingsong Meng
+The Ohio State University
+
+Links:
+[1] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/CQLMessageHandler.java#L537-L548
+[2] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/PipelineConfigurator.java#L265
+[3] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/PipelineConfigurator.java#L391
+[4] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/Envelope.java#L428-L442
+[5] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/CBUtil.java#L60
+[6] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/ServerConnection.java#L61-L83
+[7] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/PreV5Handlers.java#L82-L88
+[8] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/transport/PreV5Handlers.java#L368
+[9] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/utils/JVMStabilityInspector.java#L193-L206
+[10] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/config/Config.java#L289-L290
+[11] https://github.com/apache/cassandra/blob/cassandra-5.0.9/src/java/org/apache/cassandra/config/Config.java#L139

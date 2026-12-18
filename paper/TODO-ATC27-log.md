@@ -37,6 +37,9 @@
 - 2026-12-14：owner 要求保留双语合并版：`ADVISOR-BRIEF-2026-12-14.md` 恢复，与中文版、英文版并存。/ Bilingual brief restored alongside the two single-language versions.
 
 - 2026-12-12：Cassandra 范围删除 65,536 B 边界线索的确认运行完成（pc82，新 agent，官方 5.0.9，先冻结设计，私有，`experiments/OOM-exp/cassandra/leads/range-delete-confirm/`）：只有 MODIFY 的角色发一条范围删除即被接受；flush 断言失败，节点不退出；drain 后两次重启都在 commitlog 重放时以退出码 3 失败（原先按代码推断，现为实测）；`UPGRADING`/`NONE` 对照正常。上报渠道待 owner 定（线索文件 §5 建议 security@）。/ Range-delete lead confirm run: every restart fails (exit 3, 2/2) under the shipped CASSANDRA_4 mode; controls fine; channel for the owner.
+
+- 2026-12-17：owner 决定先发 security@ 的前三份（Hadoop C1 → security@hadoop.apache.org；Cassandra B13、U2 → security@apache.org），从 owner 自己的学校邮箱发、署真名（取代化名 JasonM；B32、U12 暂不改）。发送前复查：CASSANDRA-11082 仍 Open，21755/21756 修复版本 5.0.10/6.0-alpha3 均未发布（4.0.22、4.1.13 也未发布），`cassandra-5.0` 和 trunk 的 transport 仍无 `isWritable()`，STARTUP 之后的解码器仍只限 STARTUP；HADOOP-9441、19922 仍 Open，Hadoop trunk 仍按声明长度分配（`Server.java:2651`）并在 Reader 出错时退出。改稿：B13 复查日期改为 12-17 并说明 `cassandra-5.0` 新增的 `channel.isOpen()` 检查只处理已关闭连接；C1 加 Hadoop `SECURITY.md` "Resource Exhaustion" 放大攻击条款原文一句、trunk 行号；U2、C1 人称统一为 I。三份转成纯文本邮件 `paper/upstream-report/drafts/outbox/`（含发送顺序、附件清单、复查记录）；附件扫描无内部标识。尚未发出。/ First three security@ reports ready to send from the owner's university address under the real name; pre-send checks done; plain-text emails in `drafts/outbox/`.
+
 ---
 
 ## O3

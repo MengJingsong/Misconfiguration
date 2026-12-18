@@ -2,6 +2,10 @@
 
 ## Notes for the owner (not part of the report)
 
+- **Owner decision 2026-12-17 (O2):** sent from the owner's own university address and signed with the real name
+  (replaces the pseudonym); plain-text version for pasting in [`outbox/`](outbox/README.md) (regenerate after edits).
+  Pre-send re-check of issues and code done 2026-12-17 (`outbox/README.md`).
+
 - **Owner review 2026-12-12 (O2):** the Kerberos arm was then also run at the shipped heap (2026-12-12, pc72,
   `experiments/OOM-exp/hadoop/kerberos/C1-shipped/`: 3/3, k = 201–206, exit 1; NONE control refused 32/32), and the
   body says so; the mitigation diff is now attached and named in the body. Open questions
@@ -80,8 +84,8 @@ NameNode process exits.
 
 **Affected version**
 
-Tested: Apache Hadoop 3.4.2 (release tarball built from `rel/release-3.4.2`). The lines involved were unchanged on trunk
-when last checked (early December 2026). The per-frame cap exists since 2.1.0-beta (HADOOP-9676); I expect earlier 2.x/3.x
+Tested: Apache Hadoop 3.4.2 (release tarball built from `rel/release-3.4.2`). The mechanism is unchanged on trunk
+(checked 2026-12-17; the allocation is now at `Server.java:2651`). The per-frame cap exists since 2.1.0-beta (HADOOP-9676); I expect earlier 2.x/3.x
 releases to behave the same, but only 3.4.2 was tested.
 
 **Who can trigger it (with security on)**
@@ -98,7 +102,7 @@ task container must reach. No account, principal, ticket, token or RPC call is n
   any of these connections before the OOM, and the security audit log had no success or failure line for any of them (the
   legitimate Kerberos logins were logged). A Kerberos-authenticated user making calls once per second had every call fail
   afterwards (`Connection refused`). The same bytes with the NONE auth byte are refused at once (`SIMPLE authentication is
-  not enabled`) and allocate nothing (1/1), so it is the SASL header that reaches the allocation. We also ran the
+  not enabled`) and allocate nothing (1/1), so it is the SASL header that reaches the allocation. I also ran the
   Kerberos configuration at the shipped default heap (no `-Xmx`; the JVM default resolved to 30.0 GiB on a 125 GiB
   host): with no credential the NameNode ran out of memory in the IPC Reader and exited after 201–206 stalled
   connections (3/3), the same count as with simple authentication below (206–209); the NONE byte was again refused
@@ -199,9 +203,13 @@ not tested.
 
 None of these covers many within-cap frames held on stalled connections, the pre-authentication reach under Kerberos, or
 the Reader OOM terminating the daemon. Because the trigger needs no credential on a Kerberos cluster, I am reporting it
-here rather than on JIRA.
+here rather than on JIRA. It also matches the special case in the "Resource Exhaustion" section of Hadoop's
+`SECURITY.md`: "Where a single low-cost request forces a disproportionate resource cost on a service and so degrades it
+for other users (an amplification attack), this SHALL be considered a vulnerability rather than a bug". Here 11 bytes
+from a caller with no credential pin 128 MiB of NameNode heap, and a few hundred such connections make the NameNode exit.
 
 I am happy to provide more detail (heap dump analysis, logs, the test patch) and to coordinate on disclosure timing.
 
 Best regards,
-JasonM
+Jingsong Meng
+The Ohio State University

@@ -91,7 +91,7 @@ This file is the single entry point for progress; other files link to the source
   - [ ] 从你的账号发出，在 `paper/upstream-report/README.md` 跟踪表记下链接和日期 / Send from your account; record link and date in the tracking table of `paper/upstream-report/README.md`.
   - 开发者回复（确认、拒绝、"按设计如此"）是 W3 的证据，越早发越可能赶在截稿前收到。
     Developer replies (confirmed, rejected, "works as designed") are the W3 evidence; the earlier they go out, the likelier replies arrive before the deadline.
-  - 最新 / Latest: 2026-12-12：第一批 12 份逐份审完 Notes 并改稿（`c8dd061d1`；U2 与 B9 合并；署名 JasonM）；名单和待导师定的 JIRA 真名问题见 `upstream-report/drafts/FIRST-WAVE.md`；尚未发出。/ All 12 first-wave drafts reviewed and revised; list and the JIRA real-name question in `drafts/FIRST-WAVE.md`; nothing sent yet.
+  - 最新 / Latest: 2026-12-17：owner 定先发 security@ 前三份（Hadoop C1、Cassandra B13、U2），用学校邮箱、署真名；发送前复查完成，纯文本邮件在 `upstream-report/drafts/outbox/`；尚未发出。/ Owner: send the first three security@ reports from the university address under the real name; pre-send checks done, plain-text emails in `drafts/outbox/`; not sent yet.
   - 进度日志 / Log: [`TODO-ATC27-log.md#o2`](TODO-ATC27-log.md#o2)
 
 - 🔄 **O3. 随时裁定 HBase stage 4 的 owner call / Rule on HBase stage-4 owner calls as they come** — 持续项 / ongoing until A1 ends
