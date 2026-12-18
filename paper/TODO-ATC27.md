@@ -368,7 +368,7 @@ This file is the single entry point for progress; other files link to the source
     - [ ] 论文：一节"修复模式与原型"，诚实报告覆盖范围和开销；完整通用机制写作后续工作 / Paper: a "fix patterns and prototype" section reporting coverage and overhead honestly; the fully general mechanism is future work
   - 风险：一旦称为"方案"，审稿人会问开销、通用性、误伤；与写作（O8–O10）抢时间，节点时间与 A17、HBase Kerberos 补跑冲突。建议：第一步 12-13 前完成；原型最迟 01-05 定稿，到时没有可信的开销数据就只报告修复模式。
     Risks: once called a solution, reviewers ask about overhead, generality and false refusals; it competes with writing (O8–O10) and with node time for A17 and the HBase Kerberos runs. Suggested: step 1 by 12-13; the prototype settled by 01-05 at the latest; if there is no credible overhead data by then, the paper reports the fix patterns only.
-  - 最新 / Latest: 2026-12-17：修订 A2（`prototype/AMENDMENT-A2.md`）：预算与组合规模改按 GC 可用容量（Parallel 用老年代）；组合校准按新规模重跑中，之后轻量审查 F2 包、交 owner 签字。/ Amendment A2: collector-aware B and s; combined calibration rerunning; then a light review and owner sign-off.
+  - 最新 / Latest: 2026-12-17：F2 审查意见按 owner 裁决改完（`prototype/hooks/hadoop/f2/F2-PACKAGE.md` §8–§10，钩子 v6 记录淘汰归属）；等 owner 签 F2 后开始正式运行。/ F2 review fixes applied (package §8–§10, hooks v6 eviction owners); awaiting owner sign-off.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a18`](TODO-ATC27-log.md#a18)
 
 - 🔄 **A19. HBase 认证前 SASL 帧上限线索：Kerberos 下实测 / HBase pre-SASL frame lead: a run under Kerberos** — owner 2026-12-10 批准；pc85 / approved by the owner 2026-12-10; pc85
@@ -397,5 +397,5 @@ This file is the single entry point for progress; other files link to the source
   - [x] BL1：抽约 10 条未匹配说法走验证流程（12-31 截止）/ BL1: verify ~10 sampled unmatched claims (cut-off 12-31)
   - [x] BL2a、BL2b / BL2a and BL2b
   - [ ] 结果表和论文文字 / Results table and paper text
-  - 最新 / Latest: 2026-12-17：BL1 验证完成（V2、V3、V4 判为真阳性，V1、V5、V6 按范围排除），精度写入 `paper/baselines/results/bl1.md`；剩结果表和论文文字（01-05）。/ BL1 verification done; precision in results/bl1.md; left: results table and paper text.
+  - 最新 / Latest: 2026-12-17：owner 批准 BL1 两项敏感性运行并先登记（DESIGN 修订 11：变体提示词 BL1-b 3×3、原提示词追加到 10 次）；其余分析（R∪R+ 召回、盲判敏感性、按机制、成本、模型）进行中。/ Two BL1 sensitivity runs pre-registered (amendment 11); other analyses in progress.
   - 进度日志 / Log: [`TODO-ATC27-log.md#a21`](TODO-ATC27-log.md#a21)

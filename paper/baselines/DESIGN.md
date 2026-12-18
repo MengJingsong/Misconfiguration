@@ -386,6 +386,38 @@ The owner reviewed Amendments 6–8 on 2026-12-17 and agreed to them as written.
 
     FLOWCHART counts were refreshed in the same commit.
 
+11. **2026-12-17, BL1 sensitivity runs (owner approved), written before any of these runs.** Two threats to BL1's
+    fairness are tested.
+    - **(a) The prompt's wording.** BL1 found almost none of the unprotected-accumulation rows, and its prompt asks
+      for "constraints", which that class by definition lacks.
+      - **BL1-b:** the same sandbox and audit (§4), 3 systems × 3 replicas (`<system>-b1..b3`), with
+        [`prompts/BL1B-PROMPT.txt`](prompts/BL1B-PROMPT.txt). It is the original prompt with "configuration
+        constraints" replaced by "code paths", and the format sentence asks for the file:line where the memory is
+        held.
+      - **Adjudication:** [`prompts/ADJ-BRIEF-B.md`](prompts/ADJ-BRIEF-B.md). M is decided by the held memory plus a
+        location on the row's path. A `same_constraint` column records whether the claim also names the row's
+        constraint, which gives the original rule's M as a subset. P also admits a path with no constraint.
+    - **(b) Effort.** Each BL1 run took about a minute. Replicas `<system>-r4..r10` repeat the original prompt
+      unchanged (7 × 3 runs). They are adjudicated with the unchanged [`prompts/ADJ-BRIEF.md`](prompts/ADJ-BRIEF.md)
+      and so are comparable with r1–r3.
+    - **Order:** at most 3 runs at a time.
+    - **Audit:** a run that fails `audit.py` stays in the count and is reported. No run is repeated.
+    - **Claims:** claims come from `claims.py`'s `claims_of()` unchanged, through `tools/claims_ext.py`.
+      - Hand exclusions are limited to passages where the answer says the items are not part of its list, and each
+        one is listed in the result.
+      - Each prompt has its own kit per system: shuffled with seed 20261217, ids prefixed `E` (r4–r10) or `B`
+        (BL1-b), without the run name.
+    - **Rulings:** two blind adjudicators per kit, and a third on disputes as in Amendment 6.
+    - **Measures:**
+      - **Recall vs R, (b):** the expected union recall over all k-subsets of r1–r10, for k = 1…10. This is the
+        saturation curve, with the cumulative notional USD.
+      - **Recall vs R, (a):** per replica and for the union, under the holder rule and under the original rule
+        (`same_constraint = yes`). It is compared with r1–r3, overall and per mechanism class.
+      - **Precision:** the lower end M ÷ claims. New P claims are **not** verified: the cut-off is 12-31 and node
+        time goes to A11 first. A new P claim with the same constraint and location as a verified V case takes that
+        case's verdict.
+    - **What does not change:** r1–r3 and their scores stay as they are. Results go to `results/bl1-ext.md`.
+
 ## 10. Frozen files (sha256, 2026-12-17)
 
 | File | sha256 |
@@ -414,3 +446,5 @@ Changed or added by amendment (§9):
 | `prompts/VERIFY-STAGE2-BRIEF.md` | `a632e7849ce6265073f76fecdbeaef428e8e1474711b81ea3d5c181184019e6a` | 9 |
 | `tools/bl1_score.py` | `7419781d66ba9d2639bf34704405150871bf1b8dea99deac601a7d77041b3b63` | 6 |
 | `tools/bl1_score.py` | `01b894736c8265ebeff3b1620e723d02c86f4de1547c5c5f2914cb29d3ac8e43` | 9 (precision) |
+| `prompts/BL1B-PROMPT.txt` | `5310a6bb2eb52475d99021a9ec7a5d37dfbb47d469ade95bb959283280683db7` | 11 |
+| `prompts/ADJ-BRIEF-B.md` | `6685d08f57a4473d0ef64186365cde4dd4412123bc65bea823870fe2e01d4280` | 11 |
